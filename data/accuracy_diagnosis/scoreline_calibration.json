@@ -3,76 +3,76 @@
     "v8": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22562559274002317,
-          "expected_events": 45.67686472299304,
+          "brier": 0.22367477694817797,
+          "expected_events": 46.30614298850317,
           "observed_events": 44,
-          "observed_rate": 0.3464566929133858,
-          "predicted_rate": 0.3596603521495515,
-          "rate_gap_observed_minus_predicted": -0.013203659236165654
+          "observed_rate": 0.34108527131782945,
+          "predicted_rate": 0.3589623487480866,
+          "rate_gap_observed_minus_predicted": -0.01787707743025712
         },
         "exact_0_3": {
-          "brier": 0.015543705802176098,
-          "expected_events": 2.7379799986780715,
+          "brier": 0.01530463313755997,
+          "expected_events": 2.7600640370090934,
           "observed_events": 2,
-          "observed_rate": 0.015748031496062992,
-          "predicted_rate": 0.02155889762738639,
-          "rate_gap_observed_minus_predicted": -0.005810866131323398
+          "observed_rate": 0.015503875968992248,
+          "predicted_rate": 0.021395845248132508,
+          "rate_gap_observed_minus_predicted": -0.005891969279140259
         },
         "exact_3_0": {
-          "brier": 0.03792477178713398,
-          "expected_events": 5.382560207247025,
+          "brier": 0.03738595089827906,
+          "expected_events": 5.494617385749815,
           "observed_events": 5,
-          "observed_rate": 0.03937007874015748,
-          "predicted_rate": 0.04238236383659075,
-          "rate_gap_observed_minus_predicted": -0.003012285096433265
+          "observed_rate": 0.03875968992248062,
+          "predicted_rate": 0.04259393322286678,
+          "rate_gap_observed_minus_predicted": -0.003834243300386163
         },
         "winning_margin_at_least_three": {
-          "brier": 0.17065751763521175,
-          "expected_events": 22.755407683181758,
+          "brier": 0.16844749868407918,
+          "expected_events": 23.088297187622903,
           "observed_events": 27,
-          "observed_rate": 0.2125984251968504,
-          "predicted_rate": 0.17917643845025005,
-          "rate_gap_observed_minus_predicted": 0.03342198674660033
+          "observed_rate": 0.20930232558139536,
+          "predicted_rate": 0.178979047966069,
+          "rate_gap_observed_minus_predicted": 0.030323277615326334
         }
       },
-      "verified_fixtures": 127
+      "verified_fixtures": 129
     },
     "v8_near": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22774702060447574,
-          "expected_events": 42.38160227175402,
+          "brier": 0.22563343169631,
+          "expected_events": 43.01108861732491,
           "observed_events": 40,
-          "observed_rate": 0.33613445378151263,
-          "predicted_rate": 0.3561479182500338,
-          "rate_gap_observed_minus_predicted": -0.02001346446852117
+          "observed_rate": 0.3305785123966942,
+          "predicted_rate": 0.3554635422919414,
+          "rate_gap_observed_minus_predicted": -0.024885029895247178
         },
         "exact_0_3": {
-          "brier": 0.008792516024123495,
-          "expected_events": 2.528248662742393,
+          "brier": 0.008649216019010269,
+          "expected_events": 2.55025611559665,
           "observed_events": 1,
-          "observed_rate": 0.008403361344537815,
-          "predicted_rate": 0.02124578708186885,
-          "rate_gap_observed_minus_predicted": -0.012842425737331034
+          "observed_rate": 0.008264462809917356,
+          "predicted_rate": 0.02107649682311281,
+          "rate_gap_observed_minus_predicted": -0.012812034013195455
         },
         "exact_3_0": {
-          "brier": 0.040284159898391146,
-          "expected_events": 5.030733485653666,
+          "brier": 0.039671101942311035,
+          "expected_events": 5.143149380662623,
           "observed_events": 5,
-          "observed_rate": 0.04201680672268908,
-          "predicted_rate": 0.042275071308014,
-          "rate_gap_observed_minus_predicted": -0.00025826458532492684
+          "observed_rate": 0.04132231404958678,
+          "predicted_rate": 0.042505366782335734,
+          "rate_gap_observed_minus_predicted": -0.0011830527327489537
         },
         "winning_margin_at_least_three": {
-          "brier": 0.1720234649350924,
-          "expected_events": 20.98262214464873,
+          "brier": 0.16964762524139523,
+          "expected_events": 21.316406239905447,
           "observed_events": 26,
-          "observed_rate": 0.2184873949579832,
-          "predicted_rate": 0.1763245558373843,
-          "rate_gap_observed_minus_predicted": 0.04216283912059891
+          "observed_rate": 0.21487603305785125,
+          "predicted_rate": 0.17616864661078882,
+          "rate_gap_observed_minus_predicted": 0.03870738644706242
         }
       },
-      "verified_fixtures": 119
+      "verified_fixtures": 121
     }
   },
   "focus": {
@@ -2907,6 +2907,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "1-0",
+        "captured_at_utc": "2026-11-28T11:48:03.697945+00:00",
+        "fixture_id": "1563288",
+        "fixture_name": "Blackburn vs Charlton",
+        "forecast_id": "c35a6188f860cf11d1399dbdcae9ce4a723437bb64105e3ed8706802268402f4",
+        "kickoff_utc": "2026-11-28T12:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.11202177570687241,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.2863514975561102
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.012304060046140404
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.050405276838741894
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1462596154761193
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "2-0",
         "captured_at_utc": "2026-11-14T02:31:38.012531+00:00",
         "fixture_id": "1563294",
@@ -3221,6 +3250,35 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.12566176215493124
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "0-1",
+        "captured_at_utc": "2026-11-28T11:48:07.636745+00:00",
+        "fixture_id": "1570463",
+        "fixture_name": "Real Betis vs Rayo Vallecano",
+        "forecast_id": "f5c53c902fae2b7e059f5068ffcea3cce796b84ad8ac34043db435cdb8e38476",
+        "kickoff_utc": "2026-11-28T13:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.05215910757199302,
+          "actual_exact_score_rank_min": 9,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.3429267679540199
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.009779978284881285
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.06165190166404895
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.18662988896502353
           }
         },
         "provider": "API-Football"
@@ -6418,6 +6476,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "1-0",
+        "captured_at_utc": "2026-11-26T16:23:48.003517+00:00",
+        "fixture_id": "1563288",
+        "fixture_name": "Blackburn vs Charlton",
+        "forecast_id": "f68fcbd8c97b281d147542f7098b83a492bd4f94c9dd43dbd6edd753642e84cc",
+        "kickoff_utc": "2026-11-28T12:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.11196919729986962,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.2862541074199486
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.01233928604397273
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.05030708376448508
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1461024371263597
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "2-0",
         "captured_at_utc": "2026-11-25T23:27:23.692454+00:00",
         "fixture_id": "1563294",
@@ -6674,6 +6761,35 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.12591091920775727
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "0-1",
+        "captured_at_utc": "2026-11-26T16:23:56.364754+00:00",
+        "fixture_id": "1570463",
+        "fixture_name": "Real Betis vs Rayo Vallecano",
+        "forecast_id": "d7486a804863d5b2d74cc5d32be9222a502c5646ac33a106d7d897f979161626",
+        "kickoff_utc": "2026-11-28T13:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.05182344169899005,
+          "actual_exact_score_rank_min": 9,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.34323223815094256
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.009668166810284099
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.0621088112444724
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1876816581303588
           }
         },
         "provider": "API-Football"
@@ -7436,7 +7552,7 @@
   },
   "production_model_promoted": false,
   "result_conflicts_excluded": 0,
-  "result_cutoff_utc": "2026-11-28T04:24:38.714612+00:00",
+  "result_cutoff_utc": "2026-11-28T15:10:29.312418+00:00",
   "result_source_rejections": {},
   "schema_version": 1,
   "source_rejections": {},
