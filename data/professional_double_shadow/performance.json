@@ -1,12 +1,12 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-11-28T18:01:03.386807+00:00",
+  "evaluated_at_utc": "2026-11-28T19:55:57.802202+00:00",
   "external_requests": 0,
   "frozen_set_files": 22,
   "hits": 0,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
   "observed_hit_rate": 0.0,
-  "pending_sets": 12,
+  "pending_sets": 11,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
   "result_rejections": {},
@@ -177,11 +177,14 @@
           0,
           1
         ],
-        null
+        [
+          5,
+          0
+        ]
       ],
       "estimated_coverage": 0.052211024562287336,
-      "hit": null,
-      "status": "pending",
+      "hit": false,
+      "status": "verified",
       "sydney_date": "2026-11-29"
     },
     {
@@ -690,11 +693,50 @@
       "source_record_sha256": "fb5a7070f06bd02d7ef33391c443d82de8dbd2dc71a79969c48684f53d91b703",
       "verification_status": "verified",
       "verified_at_utc": "2026-11-27T23:22:18.135837+00:00"
+    },
+    {
+      "estimated_coverage": 0.052211024562287336,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1570463"
+        ],
+        [
+          "API-Football",
+          "1575236"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Real Betis",
+          "Rayo Vallecano"
+        ],
+        [
+          "1. FC K\u00f6ln",
+          "SV Elversberg"
+        ]
+      ],
+      "hit": false,
+      "kickoffs_utc": [
+        "2026-11-28T13:00:00.000000Z",
+        "2026-11-28T14:30:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-v8-near-kickoff-research-v1",
+        "ziczac-v8-near-kickoff-research-v1"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-11-26T16:26:43.828638+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "8885b262c0b58f98b7671293a626e0b455084fcfc554e8cf53db235c840bebbf",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-11-28T18:05:16.909619+00:00"
     }
   ],
-  "verified_sets": 10,
+  "verified_sets": 11,
   "wilson_95": [
     0.0,
-    0.2775327998628892
+    0.2588329669680317
   ]
 }
