@@ -1,16 +1,16 @@
 {
-  "evaluated_at_utc": "2026-11-28T13:28:33.458982+00:00",
+  "evaluated_at_utc": "2026-11-28T14:03:23.147787+00:00",
   "no_new_external_requests": true,
   "original_frozen_predictions_modified": false,
   "production_model_promoted": false,
   "prospective_comparison": {
     "70_percent_five_double_accuracy_proven": false,
-    "abstained_days": 1,
+    "abstained_days": 2,
     "both_policies_verified_same_days": 5,
     "comparability_warning": "The same-day policies may select DIFFERENT match fixtures. Compare day-level selection success, NOT same-match probability calibration or a controlled same-fixture prediction experiment.",
     "different_fixture_pairs_same_day": 1,
-    "evaluated_at_utc": "2026-11-28T13:28:33.458982+00:00",
-    "frozen_decision_days": 6,
+    "evaluated_at_utc": "2026-11-28T14:03:23.147787+00:00",
+    "frozen_decision_days": 7,
     "invalid_or_tampered_decisions_excluded": {},
     "invalid_verified_results_excluded": {},
     "no_live_model_promotion": true,
@@ -245,6 +245,16 @@
         "reason": "fewer_than_two_distinct_eligible_pairs",
         "status": "abstained",
         "sydney_date": "2026-11-29"
+      },
+      {
+        "candidate_fixtures": 5,
+        "decision": "V27_ABSTAIN",
+        "eligible_pairs": 10,
+        "evaluated_pairs": 10,
+        "model_mass_is_not_measured_accuracy": true,
+        "reason": "best_pair_below_research_model_coverage_gate",
+        "status": "abstained",
+        "sydney_date": "2026-11-30"
       }
     ],
     "same_fixture_pair_comparisons": 4,
@@ -270,8 +280,15 @@
   },
   "prospective_freeze": {
     "live_predictions_unchanged": true,
-    "new_decisions": [],
-    "not_created": {},
+    "new_decisions": [
+      {
+        "day": "2026-11-30",
+        "decision": "V27_ABSTAIN"
+      }
+    ],
+    "not_created": {
+      "not_a_new_v25_freeze": 11
+    },
     "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
   },
   "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
