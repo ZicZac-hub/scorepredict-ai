@@ -2,35 +2,70 @@
   "automatic_promotion": false,
   "comparisons": {
     "fresh_blend": {
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
-      "mean_log_loss": null,
-      "pairs": 0,
-      "wilson_95": null
+      "mean_log_loss": 4.1872533745963505,
+      "pairs": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     },
     "fresh_ratings": {
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
-      "mean_log_loss": null,
-      "pairs": 0,
-      "wilson_95": null
+      "mean_log_loss": 4.241195085169492,
+      "pairs": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     },
     "fresh_v8": {
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
-      "mean_log_loss": null,
-      "pairs": 0,
-      "wilson_95": null
+      "mean_log_loss": 4.173421384858637,
+      "pairs": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     }
   },
   "counts": {
-    "authenticated": 1,
-    "pending": 1
+    "authenticated": 1
   },
   "external_requests": 0,
   "registered": true,
   "result_conflicts": 0,
   "result_rejections": {},
-  "rows": [],
+  "rows": [
+    {
+      "day": "2026-11-29",
+      "metrics": {
+        "fresh_blend": {
+          "estimated_coverage": 0.054170856871900104,
+          "hit": false,
+          "outcome_brier": 0.7685800369727686,
+          "score_log_loss": 4.1872533745963505,
+          "set_brier_descriptive": 0.0029344817342358866
+        },
+        "fresh_ratings": {
+          "estimated_coverage": 0.06149000855515024,
+          "hit": false,
+          "outcome_brier": 0.7777880317208699,
+          "score_log_loss": 4.241195085169492,
+          "set_brier_descriptive": 0.0037810211521124492
+        },
+        "fresh_v8": {
+          "estimated_coverage": 0.05221102456228733,
+          "hit": false,
+          "outcome_brier": 0.765583165831771,
+          "score_log_loss": 4.173421384858637,
+          "set_brier_descriptive": 0.002725991085843771
+        }
+      }
+    }
+  ],
   "study_type": "v44-fresh-history-v1"
 }
