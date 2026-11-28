@@ -2,9 +2,9 @@
   "ai_exact_score_probability_weight": 0.0,
   "automatic_promotion": false,
   "configured_keys_not_automatic_success": true,
-  "evaluated_at_utc": "2026-11-28T14:06:33.309480+00:00",
+  "evaluated_at_utc": "2026-11-28T15:06:19.184616+00:00",
   "excluded": {
-    "unmatched_identity_result_or_time": 2
+    "unmatched_identity_result_or_time": 1
   },
   "fixture_reuse_in_provider_denominator_allowed": false,
   "independence_of_distinct_events_not_established": true,
@@ -13,18 +13,18 @@
   "note": "Brier superiority on 1X2 opinions is not proof of exact-score double superiority.",
   "provider_metrics": {
     "cohere": {
-      "conservative_95pct_lower_bound": -2.796183192367858e-17,
-      "mean_paired_outcome_brier_advantage": -6.1679056923619804e-18,
+      "conservative_95pct_lower_bound": -2.5081646060046385e-17,
+      "mean_paired_outcome_brier_advantage": -5.551115123125783e-18,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 9
+      "source_matched_verified_fixtures": 10
     },
     "gemini": {
-      "conservative_95pct_lower_bound": -0.0007407703574136179,
-      "mean_paired_outcome_brier_advantage": 0.0004913456048110581,
+      "conservative_95pct_lower_bound": -0.0007194040471458817,
+      "mean_paired_outcome_brier_advantage": 0.0004773071589593136,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 34
+      "source_matched_verified_fixtures": 35
     },
     "groqcloud": {
       "conservative_95pct_lower_bound": -0.001136063761757298,
@@ -34,11 +34,11 @@
       "source_matched_verified_fixtures": 13
     },
     "openai": {
-      "conservative_95pct_lower_bound": -2.7986759330301924e-07,
-      "mean_paired_outcome_brier_advantage": -9.45498625910614e-08,
+      "conservative_95pct_lower_bound": -2.612097537493252e-07,
+      "mean_paired_outcome_brier_advantage": -8.824653841832398e-08,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 14
+      "source_matched_verified_fixtures": 15
     }
   },
   "saved_provider_panel_count": 37
