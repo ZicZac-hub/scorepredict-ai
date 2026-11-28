@@ -3,76 +3,76 @@
     "v8": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22367477694817797,
-          "expected_events": 46.30614298850317,
+          "brier": 0.22188622354370766,
+          "expected_events": 47.443585116332144,
           "observed_events": 44,
-          "observed_rate": 0.34108527131782945,
-          "predicted_rate": 0.3589623487480866,
-          "rate_gap_observed_minus_predicted": -0.01787707743025712
+          "observed_rate": 0.3333333333333333,
+          "predicted_rate": 0.35942109936615263,
+          "rate_gap_observed_minus_predicted": -0.026087766032819277
         },
         "exact_0_3": {
-          "brier": 0.01530463313755997,
-          "expected_events": 2.7600640370090934,
+          "brier": 0.01500644340107763,
+          "expected_events": 2.8818778997473418,
           "observed_events": 2,
-          "observed_rate": 0.015503875968992248,
-          "predicted_rate": 0.021395845248132508,
-          "rate_gap_observed_minus_predicted": -0.005891969279140259
+          "observed_rate": 0.015151515151515152,
+          "predicted_rate": 0.021832408331419254,
+          "rate_gap_observed_minus_predicted": -0.006680893179904104
         },
         "exact_3_0": {
-          "brier": 0.03738595089827906,
-          "expected_events": 5.494617385749815,
-          "observed_events": 5,
-          "observed_rate": 0.03875968992248062,
-          "predicted_rate": 0.04259393322286678,
-          "rate_gap_observed_minus_predicted": -0.003834243300386163
+          "brier": 0.04317169319082726,
+          "expected_events": 5.582242029897369,
+          "observed_events": 6,
+          "observed_rate": 0.045454545454545456,
+          "predicted_rate": 0.04228971234770734,
+          "rate_gap_observed_minus_predicted": 0.003164833106838114
         },
         "winning_margin_at_least_three": {
-          "brier": 0.16844749868407918,
-          "expected_events": 23.088297187622903,
-          "observed_events": 27,
-          "observed_rate": 0.20930232558139536,
-          "predicted_rate": 0.178979047966069,
-          "rate_gap_observed_minus_predicted": 0.030323277615326334
+          "brier": 0.16969783623900775,
+          "expected_events": 23.67492980110251,
+          "observed_events": 28,
+          "observed_rate": 0.21212121212121213,
+          "predicted_rate": 0.17935552879623115,
+          "rate_gap_observed_minus_predicted": 0.032765683324980976
         }
       },
-      "verified_fixtures": 129
+      "verified_fixtures": 132
     },
     "v8_near": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22563343169631,
-          "expected_events": 43.01108861732491,
+          "brier": 0.22367546814160588,
+          "expected_events": 44.14755814683667,
           "observed_events": 40,
-          "observed_rate": 0.3305785123966942,
-          "predicted_rate": 0.3554635422919414,
-          "rate_gap_observed_minus_predicted": -0.024885029895247178
+          "observed_rate": 0.3225806451612903,
+          "predicted_rate": 0.35602869473255383,
+          "rate_gap_observed_minus_predicted": -0.03344804957126349
         },
         "exact_0_3": {
-          "brier": 0.008649216019010269,
-          "expected_events": 2.55025611559665,
+          "brier": 0.008493061984308778,
+          "expected_events": 2.6723892845767385,
           "observed_events": 1,
-          "observed_rate": 0.008264462809917356,
-          "predicted_rate": 0.02107649682311281,
-          "rate_gap_observed_minus_predicted": -0.012812034013195455
+          "observed_rate": 0.008064516129032258,
+          "predicted_rate": 0.021551526488522085,
+          "rate_gap_observed_minus_predicted": -0.013487010359489827
         },
         "exact_3_0": {
-          "brier": 0.039671101942311035,
-          "expected_events": 5.143149380662623,
-          "observed_events": 5,
-          "observed_rate": 0.04132231404958678,
-          "predicted_rate": 0.042505366782335734,
-          "rate_gap_observed_minus_predicted": -0.0011830527327489537
+          "brier": 0.045777624437706485,
+          "expected_events": 5.230506058387685,
+          "observed_events": 6,
+          "observed_rate": 0.04838709677419355,
+          "predicted_rate": 0.042181500470868424,
+          "rate_gap_observed_minus_predicted": 0.006205596303325121
         },
         "winning_margin_at_least_three": {
-          "brier": 0.16964762524139523,
-          "expected_events": 21.316406239905447,
-          "observed_events": 26,
-          "observed_rate": 0.21487603305785125,
-          "predicted_rate": 0.17616864661078882,
-          "rate_gap_observed_minus_predicted": 0.03870738644706242
+          "brier": 0.17096394756617245,
+          "expected_events": 21.902604768366484,
+          "observed_events": 27,
+          "observed_rate": 0.21774193548387097,
+          "predicted_rate": 0.17663390942231036,
+          "rate_gap_observed_minus_predicted": 0.04110802606156062
         }
       },
-      "verified_fixtures": 121
+      "verified_fixtures": 124
     }
   },
   "focus": {
@@ -1278,6 +1278,35 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.13318425207050175
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "3-0",
+        "captured_at_utc": "2026-11-28T12:57:15.140690+00:00",
+        "fixture_id": "1550210",
+        "fixture_name": "Frosinone vs Parma",
+        "forecast_id": "af72b0fd36c8b51e1d8912fc7018e7fe977ffca11c2bc38c1e7e31a479206f45",
+        "kickoff_utc": "2026-11-28T14:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.06426770292457265,
+          "actual_exact_score_rank_min": 6,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.413557716867952
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.008795079757496684
+          },
+          "exact_3_0": {
+            "observed": 1,
+            "predicted_probability": 0.06426770292457265
+          },
+          "winning_margin_at_least_three": {
+            "observed": 1,
+            "predicted_probability": 0.22272278450289523
           }
         },
         "provider": "API-Football"
@@ -2931,6 +2960,64 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.1462596154761193
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "0-0",
+        "captured_at_utc": "2026-11-28T11:48:04.848271+00:00",
+        "fixture_id": "1563290",
+        "fixture_name": "Lincoln vs Wolves",
+        "forecast_id": "e2f3ab706d3e087355151c46391fb0bdad29748faa02fc102fd45fc77eac2f2f",
+        "kickoff_utc": "2026-11-28T12:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.056010532681705784,
+          "actual_exact_score_rank_min": 7,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.33111221961266996
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.06317565415566684
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.009662265079196642
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.18440458374633967
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "1-1",
+        "captured_at_utc": "2026-11-28T11:48:06.016005+00:00",
+        "fixture_id": "1563292",
+        "fixture_name": "Preston vs Norwich",
+        "forecast_id": "7a806bdb73a9b13fed51ee1769e6cdb976fe1fcc7ac582d3f7ceb5f6fa2d6734",
+        "kickoff_utc": "2026-11-28T12:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.10135541688586869,
+          "actual_exact_score_rank_min": 1,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.3927721913483528
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.04984312882508502
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.013694676143784248
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.17950524523037578
           }
         },
         "provider": "API-Football"
@@ -4939,6 +5026,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "3-0",
+        "captured_at_utc": "2026-11-26T16:23:59.394136+00:00",
+        "fixture_id": "1550210",
+        "fixture_name": "Frosinone vs Parma",
+        "forecast_id": "7998b22b016e3fc2ad1fe6c63b4a0340a09ec3a1b8f656ba4d1b8a7104409305",
+        "kickoff_utc": "2026-11-28T14:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.06408162477202123,
+          "actual_exact_score_rank_min": 6,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.41253606941619303
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.008848279600049538
+          },
+          "exact_3_0": {
+            "observed": 1,
+            "predicted_probability": 0.06408162477202123
+          },
+          "winning_margin_at_least_three": {
+            "observed": 1,
+            "predicted_probability": 0.22171404086584168
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "0-0",
         "captured_at_utc": "2026-11-25T23:27:14.420727+00:00",
         "fixture_id": "1550216",
@@ -6505,6 +6621,64 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "0-0",
+        "captured_at_utc": "2026-11-26T16:23:50.684193+00:00",
+        "fixture_id": "1563290",
+        "fixture_name": "Lincoln vs Wolves",
+        "forecast_id": "82a16a3f7212a7b9656b26b08cd748c049c7b66f19400ffdc7fbce7bb3e1b897",
+        "kickoff_utc": "2026-11-28T12:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.05597034856293403,
+          "actual_exact_score_rank_min": 7,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.3312504606349296
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.06333283411222794
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.009634263936713261
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.18482477767127128
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "1-1",
+        "captured_at_utc": "2026-11-26T16:23:53.420219+00:00",
+        "fixture_id": "1563292",
+        "fixture_name": "Preston vs Norwich",
+        "forecast_id": "f185452d4ec3de3c43b8b26d5d49a679402389f71b1c9b2e784940af2001d6bd",
+        "kickoff_utc": "2026-11-28T12:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.10133435062812635,
+          "actual_exact_score_rank_min": 1,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.3926829994606409
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.0499520552678109
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.013640789016326886
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1796597099239243
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "2-0",
         "captured_at_utc": "2026-11-25T23:27:23.692454+00:00",
         "fixture_id": "1563294",
@@ -7552,7 +7726,7 @@
   },
   "production_model_promoted": false,
   "result_conflicts_excluded": 0,
-  "result_cutoff_utc": "2026-11-28T15:10:29.312418+00:00",
+  "result_cutoff_utc": "2026-11-28T16:12:47.154527+00:00",
   "result_source_rejections": {},
   "schema_version": 1,
   "source_rejections": {},
