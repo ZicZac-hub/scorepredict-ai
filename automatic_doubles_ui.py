@@ -84,9 +84,26 @@ def read_daily_revision(packet, report_path, now=None):
         kickoffs=[_time(packet[s]["kickoff_utc"]) for s in ("first","second")]
         if not now or not original or any(k is None for k in kickoffs) or now>=min(kickoffs):
             return None
-        report=json.loads(Path(report_path).read_text(encoding="utf-8"))
+        # Runtime rescoring can replace latest_report.json with an incomplete
+        # run. Read the append-only per-day archive independently as well.
+        report_path=Path(report_path)
+        rows=[]
+        try:
+            report=json.loads(report_path.read_text(encoding="utf-8"))
+            if isinstance(report,dict) and isinstance(report.get("revisions"),list):
+                rows.extend(report["revisions"])
+        except (OSError,ValueError,TypeError):
+            pass
+        daily=report_path.parent/"daily_revisions"/packet["sydney_date"]
+        for path in daily.glob("*.json"):
+            try:
+                row=json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(row,dict) and row.get("revision_id")==path.stem:
+                    rows.append(row)
+            except (OSError,ValueError,TypeError):
+                continue
         candidates=[]
-        for row in report.get("revisions", []):
+        for row in rows:
             try:
                 if (row.get("original_pair_key")!="frozen_daily:"+packet["sydney_date"]
                     or row.get("mode")!="upcoming"
