@@ -1,5 +1,8 @@
 {
-  "actual_score": null,
+  "actual_score": [
+    0,
+    4
+  ],
   "away_team": "FC Augsburg",
   "away_team_id": 170,
   "changed": false,
@@ -8,21 +11,22 @@
   "excluded_from_original_accuracy": true,
   "fallback_reason": null,
   "fixture_id": 1575232,
-  "history_as_of_utc": "2026-11-29T10:25:15.735271+00:00",
+  "history_as_of_utc": "2026-11-15T16:58:54.921340+00:00",
   "history_availability_policy": "shared two-season as-of policy; final-whistle timestamp when supplied, otherwise kickoff plus three hours",
-  "history_count": 404,
+  "history_count": 389,
   "history_warnings": [],
-  "history_window_start_utc": "2024-11-29T10:25:15.735271+00:00",
+  "history_window_start_utc": "2024-11-15T16:58:54.921340+00:00",
   "home_team": "1899 Hoffenheim",
   "home_team_id": 167,
-  "input_digest": "706f336e8e0dba7448415e6cc7e21cab37eb4974196f9a7c3515a9e3324e05ab",
+  "input_digest": "e10d2ffc128726d627e7d52fb43dd638b0b900877fd08944e8d6d615fe28b7f9",
   "kickoff_utc": "2026-11-29T16:30:00Z",
-  "label": "Upcoming forecast revision",
-  "mode": "upcoming",
+  "label": "Retrospective as-of comparison",
+  "mode": "retrospective",
   "model_sources": [
     "Time-decayed fitted opponent attack/defence with fitted Dixon-Coles dependence"
   ],
   "original_captured_at_utc": "2026-11-15T16:58:54.921340+00:00",
+  "original_hit": false,
   "original_kickoff_utc": "2026-11-29T16:30:00Z",
   "original_model": "reference-informed-v7-v6-retained",
   "original_provider": "API-Football",
@@ -36,7 +40,7 @@
   "provenance": {
     "history_days": 730,
     "provider": "API-Football",
-    "requested_as_of_utc": "2026-11-29T10:25:15.735271+00:00",
+    "requested_as_of_utc": "2026-11-15T16:58:54.921340+00:00",
     "result_availability_policy": "finishedAt, otherwise kickoff plus three hours",
     "seasons": [
       2026,
@@ -44,26 +48,26 @@
     ],
     "sources": [
       {
-        "age_seconds": 23.58754873275757,
-        "cache_status": "fresh_cache",
+        "age_seconds": 0.003988027572631836,
+        "cache_status": "network",
         "endpoint": "/fixtures",
-        "fetched_at_utc": "2026-11-29T10:24:52.807627+00:00",
+        "fetched_at_utc": "2026-11-29T23:22:04.191138+00:00",
         "freshness_known": true,
         "provider": "API-Football",
-        "retrieved_at_utc": "2026-11-29T10:25:16.395175+00:00",
+        "retrieved_at_utc": "2026-11-29T23:22:04.195126+00:00",
         "season": 2026,
         "source_season_mismatches": 0,
         "stale": false,
         "ttl_seconds": 900
       },
       {
-        "age_seconds": 23.45144557952881,
-        "cache_status": "fresh_cache",
+        "age_seconds": 0.003961801528930664,
+        "cache_status": "network",
         "endpoint": "/fixtures",
-        "fetched_at_utc": "2026-11-29T10:24:52.946122+00:00",
+        "fetched_at_utc": "2026-11-29T23:22:04.376292+00:00",
         "freshness_known": true,
         "provider": "API-Football",
-        "retrieved_at_utc": "2026-11-29T10:25:16.397568+00:00",
+        "retrieved_at_utc": "2026-11-29T23:22:04.380254+00:00",
         "season": 2025,
         "source_season_mismatches": 0,
         "stale": false,
@@ -72,75 +76,76 @@
     ]
   },
   "provider": "API-Football",
-  "rescored_at_utc": "2026-11-29T10:25:15.735271+00:00",
-  "revision_id": "20261129T102515735271Z-983400b0-3818b2107fcd",
-  "run_id": "20261129T102515735271Z-983400b0",
+  "rescored_at_utc": "2026-11-29T23:22:03.178219+00:00",
+  "revision_id": "20261129T232203178219Z-5c949201-0f37f6db0e1a",
+  "run_id": "20261129T232203178219Z-5c949201",
   "source_ref": null,
   "updated_expected_goals": {
-    "away": 1.4793622803634858,
-    "home": 2.3306727150067332
+    "away": 1.5840459919525662,
+    "home": 2.4331305432574877
   },
+  "updated_hit": false,
   "updated_model": "reference-informed-v7",
   "updated_outcome_probabilities": {
-    "away": 0.23583972036280745,
-    "draw": 0.20039118075447204,
-    "home": 0.5637690988827205
+    "away": 0.24421341036546115,
+    "draw": 0.1920861061571567,
+    "home": 0.5637004834773821
   },
   "updated_score": [
     2,
     1
   ],
-  "updated_score_probability": 0.08898769447253635,
+  "updated_score_probability": 0.08441721303527197,
   "updated_top10_scores": [
     [
       2,
       1,
-      0.08898769447253635
+      0.08441721303527197
     ],
     [
       1,
       1,
-      0.07865310703839465
+      0.06994770075629812
     ],
     [
       3,
       1,
-      0.0691337305262211
+      0.06846603314598144
     ],
     [
       2,
       2,
-      0.06582251930962307
-    ],
-    [
-      2,
-      0,
-      0.06015273990264733
+      0.0668603739801727
     ],
     [
       1,
       2,
-      0.056483708634005265
+      0.05495831216887604
     ],
     [
       3,
       2,
-      0.05113691662067808
+      0.05422667269489858
+    ],
+    [
+      2,
+      0,
+      0.05329214774326396
     ],
     [
       1,
       0,
-      0.04932748272255196
+      0.04324750871841267
     ],
     [
       3,
       0,
-      0.046732116563902235
+      0.0432222508019344
     ],
     [
       4,
       1,
-      0.04028202487547769
+      0.04164669911089119
     ]
   ]
 }

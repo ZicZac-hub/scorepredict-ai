@@ -1,8 +1,8 @@
 {
-  "actual_successful_ai_votes": 3,
+  "actual_successful_ai_votes": 2,
   "attempted": 1,
   "captured": 1,
-  "checked_at_utc": "2026-11-29T16:35:28.839308+00:00",
+  "checked_at_utc": "2026-11-29T23:26:47.657193+00:00",
   "configured_providers": [
     "openai",
     "claude",
@@ -11,14 +11,18 @@
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 19,
+  "eligible_fixture_count": 5,
   "enabled": true,
-  "last_attempt_at_utc": "2026-11-29T16:35:30.686911+00:00",
+  "last_attempt_at_utc": "2026-11-29T23:26:49.830492+00:00",
   "last_attempt_errors": {
     "claude": {
       "http_status": 400,
       "reason": "invalid_request_or_model",
       "type": "HTTPError"
+    },
+    "cohere": {
+      "reason": "response_format_or_model_configuration",
+      "type": "ValueError"
     },
     "grok": {
       "http_status": 400,
@@ -41,6 +45,10 @@
       "reason": "invalid_request_or_model",
       "type": "HTTPError"
     },
+    "cohere": {
+      "reason": "response_format_or_model_configuration",
+      "type": "ValueError"
+    },
     "grok": {
       "http_status": 400,
       "reason": "invalid_request_or_model",
@@ -54,18 +62,19 @@
   },
   "provider_error_types": {
     "claude": "HTTPError",
+    "cohere": "ValueError",
     "grok": "HTTPError",
     "groqcloud": "HTTPError"
   },
   "reason": "frozen_pre_match_ai_research_saved",
   "research_context_counts": {
     "with_cached_history": 1,
-    "with_provider_packet": 0
+    "with_provider_packet": 1
   },
   "research_history_external_requests": 0,
   "same_day_pair_selected": false,
   "selected_fixture_ids": [
-    "1570464"
+    "1550212"
   ],
   "selected_original_frozen_pair_day": null,
   "source_quality": "shared_time_checked_research_dossier_missing_inputs_explicit",
