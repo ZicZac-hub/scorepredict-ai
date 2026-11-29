@@ -445,7 +445,8 @@ jobs:
       - name: Collect independent verified Sportmonks historical xG (bounded)
         # Uses the owner's existing Sportmonks token only. Subscription/add-on
         # access is NOT presumed and no paid package is purchased.
-        # Strictly <=4 provider requests per UTC day and zero on code pushes.
+        # Defaults to four; owner variable can authorize up to 48 per UTC day.
+        # Zero collector calls on code pushes. Existing explicit caps remain respected.
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         env:
           SPORTMONKS_XG_ENABLED: "true"

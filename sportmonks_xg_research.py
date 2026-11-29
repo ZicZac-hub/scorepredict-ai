@@ -24,8 +24,8 @@ from sportmonks_probability_research import (
 
 ROOT = Path("data/sportmonks_xg")
 DEFAULT_DAILY_REQUESTS = 4
-MAX_DAILY_REQUESTS = 12
-MAX_PER_RUN = 4
+MAX_DAILY_REQUESTS = 48
+MAX_PER_RUN = 8
 MAX_FORECASTS_PER_RUN = 1
 MAX_HISTORY_DAYS = 60
 MAX_DISCOVERY_PAGES = 8  # Hard stop on pagination; incomplete scans never certify a match.
@@ -506,10 +506,53 @@ def parse_history(items, team_id, as_of, target_kickoff):
                  r["sportmonks_fixture_id"]), reverse=True)[:6]
 
 
+def _historical_pages(url, call, diagnostics):
+    """Read bounded historical pages, retaining only safe shape diagnostics.
+
+    A partial history is usable only as an explicitly incomplete sample;
+    downstream validation still requires genuine completed match observations.
+    """
+    rows = []
+    page = 1
+    cursor = None
+    for _ in range(2):
+        params = {"include":"participants;state;xGFixture", "order":"desc"}
+        if cursor is None:
+            params.update({"per_page":50,"page":page})
+        else:
+            params["cursor"] = cursor
+        payload = call(url, params)
+        diag = _schema_diagnostic(payload)
+        diagnostics.append(diag)
+        if not isinstance(payload,dict) or not isinstance(payload.get("data"),list):
+            return None, "invalid_historical_response"
+        if diag["error_present"]:
+            return None, "provider_reported_error"
+        if diag["message_class"] in ("provider_access_or_subscription",
+                                    "provider_quota_or_rate_limit","provider_invalid_request"):
+            return None, diag["message_class"]
+        rows.extend(payload["data"])
+        if "pagination" not in payload:
+            return rows, "pagination_not_reported"
+        _, state, error, _ = _decode_page(payload, page)
+        if error:
+            return None, "invalid_historical_response"
+        if not state["more"]:
+            return rows, "complete"
+        if state["mode"] == "cursor":
+            cursor = state["cursor"]
+        elif state["mode"] == "page":
+            cursor = None
+            page = state["page"]
+        else:
+            return None, "invalid_historical_response"
+    return rows, "bounded_partial"
+
+
 def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             request=None, clock=None, originals=None,
             daily_limit=None, max_per_run=MAX_PER_RUN):
-    """One immutable multi-provider xG research packet, at most 4 requests/day.
+    """One immutable multi-provider xG research packet with bounded requests.
 
     The bound is for Sportmonks calls. We do not make API-Football HTTP calls.
     """
@@ -679,14 +722,16 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         since=(cutoff-timedelta(days=MAX_HISTORY_DAYS)).date().isoformat()
         until=(cutoff-timedelta(days=1)).date().isoformat()
         evidence = {}
+        status["history_response_shapes"] = {}
+        status["history_page_status"] = {}
         for side in ("home", "away"):
             tid = match[side+"_team_id"]
-            payload=call(f"{API_ROOT}/fixtures/between/{since}/{until}/{tid}",
-                         {"include":"participants;state;xGFixture",
-                          "per_page":50,"page":1,"order":"desc"})
-            items=payload.get("data") or []
-            if not isinstance(items,list):
-                return finish("invalid_historical_response")
+            shapes = status["history_response_shapes"][side] = []
+            items, page_status = _historical_pages(
+                f"{API_ROOT}/fixtures/between/{since}/{until}/{tid}", call, shapes)
+            status["history_page_status"][side] = page_status
+            if items is None:
+                return finish(page_status)
             evidence[side]=parse_history(items,tid,observed(),
                                          utc(forecast["kickoff_utc"]))
         finished=observed()
@@ -721,6 +766,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             "source_discovery_scope":status["fixture_discovery_scope"],
             "source_discovery_pages":status["fixture_discovery_pages"],
             "historical_source":"Sportmonks_fixture_5304_both_participants",
+            "historical_page_status":status["history_page_status"],
             "not_api_football_xg":True,
             "not_automatically_promoted":True,
         }
