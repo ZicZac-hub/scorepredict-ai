@@ -2,22 +2,25 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-11-28T23:20:40.020368+00:00",
+      "at_utc": "2026-11-29T00:20:57.985745+00:00",
       "enabled": true,
-      "reason": "daily_attempt_budget_exhausted",
-      "eligible_legs": 40,
-      "attempted_legs": 0,
+      "reason": "partial_or_complete_source_packets",
+      "eligible_legs": 39,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 6,
-      "new_packets": []
+      "daily_attempts_used": 2,
+      "new_packets": [
+        "1552235",
+        "1550215"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-11-28T23:20:42.663198+00:00",
+      "at_utc": "2026-11-29T00:21:08.155758+00:00",
       "enabled": true,
-      "reason": "daily_request_budget_exhausted",
+      "reason": "provider_access_or_subscription",
       "eligible_frozen_forecasts": 39,
       "daily_request_limit": 4,
-      "daily_requests_used": 4,
+      "daily_requests_used": 1,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
@@ -31,17 +34,19 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 517,
-    "authenticated_packets": 517,
-    "packets_with_3_xg_rows_each_side": 52,
-    "packets_with_6_xg_rows_each_side": 44,
+    "packets_seen": 527,
+    "authenticated_packets": 527,
+    "packets_with_3_xg_rows_each_side": 54,
+    "packets_with_6_xg_rows_each_side": 46,
     "packets_with_both_provider_XIs": 2,
-    "unique_fixtures_with_authenticated_packets": 179
+    "unique_fixtures_with_authenticated_packets": 186
   },
-  "frozen_history_records": 28,
+  "frozen_history_records": 30,
   "comparison_uses_original_pre_kickoff_probabilities": true,
   "independently_settled_candidate_cases": 24,
-  "case_exclusions": {},
+  "case_exclusions": {
+    "missing_verified_final": 2
+  },
   "minimum_evidence": {
     "training_cases": 30,
     "holdout_cases": 50,
