@@ -549,6 +549,47 @@ def _historical_pages(url, call, diagnostics):
     return rows, "bounded_partial"
 
 
+def prioritize_daily_legs(candidates, original_root, now):
+    """Prioritize eligible daily pair legs, without expanding subscription scope.
+
+    Read only frozen originals, verify exact fixture/kickoff identity, and do
+    not select a replacement pair or access an additional provider endpoint.
+    """
+    from zoneinfo import ZoneInfo
+    daily = set()
+    for path in sorted((Path(original_root)/"doubles").glob("*.json")):
+        try:
+            packet = json.loads(path.read_text(encoding="utf-8"))
+            if (packet.get("mode") != "prospective" or
+                    packet.get("status") != "frozen_pre_kickoff" or
+                    packet.get("sydney_date") != path.stem):
+                continue
+            legs = [packet[side] for side in ("first", "second")]
+            times = [utc(leg["kickoff_utc"]) for leg in legs]
+            captured = utc(packet["captured_at_utc"])
+            if (not captured <= now < min(times) or
+                    any(t.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+                        != path.stem for t in times) or
+                    any(leg.get("provider") != "API-Football" for leg in legs) or
+                    str(legs[0]["fixture_id"]) == str(legs[1]["fixture_id"])):
+                continue
+            daily.update((leg["provider"], str(leg["fixture_id"]), kickoff,
+                          str(leg["home_team_id"]), str(leg["away_team_id"]))
+                         for leg,kickoff in zip(legs,times))
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
+            continue
+    def priority(row):
+        try:
+            key = (row["provider"],str(row["fixture_id"]),utc(row["kickoff_utc"]),
+                   str(row["home_team_id"]),str(row["away_team_id"]))
+            return key in daily
+        except (ValueError,TypeError,KeyError):
+            return False
+    prioritized = [row for row in candidates if priority(row)]
+    other = [row for row in candidates if not priority(row)]
+    return prioritized+other, len(prioritized)
+
+
 def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             request=None, clock=None, originals=None,
             daily_limit=None, max_per_run=MAX_PER_RUN):
@@ -641,6 +682,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         status["subscription_eligible_forecasts"] = len(candidates)
         if not candidates:
             return finish("no_forecasts_in_configured_sportmonks_competitions")
+    candidates, daily_count = prioritize_daily_legs(candidates, original_root, started)
+    status["eligible_daily_pair_legs"] = daily_count
     selected = None
     for item in candidates:
         path = root/"forecasts"/(
