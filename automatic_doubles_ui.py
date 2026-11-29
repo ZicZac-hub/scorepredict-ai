@@ -146,7 +146,7 @@ def render_daily_revision(st, packet, report_path, now):
     if revision is None:
         st.info("No eligible fresh revision for both matches yet. The original scores below are archived research, not a new xG forecast.")
         return
-    st.caption("Recalculated "+_time(revision["rescored_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · separate research revision")
+    st.caption("Model: "+" / ".join(map(str,revision.get("updated_models") or ["archived revision"]))+" · recalculated "+_time(revision["rescored_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · separate research revision")
     st.caption("History cutoffs: "+ " / ".join(_time(t).astimezone(SYDNEY).strftime("%d %b %I:%M %p") for t in revision["history_as_of_utc"]))
     st.metric("Revised estimated coverage",f"{float(revision['estimated_coverage']):.2%}")
     st.caption("Not verified accuracy. This revision does not establish that Sportmonks xG or confirmed lineups were used.")
@@ -162,7 +162,7 @@ def render_advanced_daily(st, packet, root, now):
     st.markdown("#### V43 advanced same-pair research")
     row = read_latest(packet, root=Path(root).parent/"v43_daily_same_pair", now=now)
     if row is None:
-        st.info("No qualified fresh V43 same-pair forecast yet. Both source forecasts must be under 48 hours old; the scheduled research runs within three hours of the first kickoff.")
+        st.info("No qualified fresh V43 same-pair forecast yet. Both source forecasts must be under 48 hours old; the scheduled research runs within three hours of the first kickoff. Any available V7 revision is shown separately below.")
         return
     st.caption("Generated "+_time(row["predicted_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · experimental; original unchanged")
     used = row["lineage"]["evidence_used"]
@@ -176,6 +176,20 @@ def render_advanced_daily(st, packet, root, now):
     st.caption("Not verified accuracy or a promoted production model. Earlier research revisions and the original forecast remain separate.")
 
 
+def default_research_date(root=ROOT, now=None):
+    """Prefer a not-yet-started pair today; never silently switch explicit dates."""
+    now=_time(now or datetime.now(timezone.utc))
+    if now is None:
+        return "Tomorrow"
+    today=now.astimezone(SYDNEY).date().isoformat()
+    tomorrow=(now.astimezone(SYDNEY).date()+timedelta(days=1)).isoformat()
+    for label,day in (("Today",today),("Tomorrow",tomorrow)):
+        packet=read_upcoming(root,now=now,target_day=day)
+        if packet and all(_time(packet[k]["kickoff_utc"])>now for k in ("first","second")):
+            return label
+    return "Next available"
+
+
 def render(st,root=ROOT):
     st.subheader("⚡ Automatically Frozen Five Doubles")
     st.caption("Created by ZicZac's pre-match research workflow; no manual research button needed.")
@@ -184,8 +198,11 @@ def render(st,root=ROOT):
     now=datetime.now(timezone.utc)
     today=now.astimezone(SYDNEY).date().isoformat()
     tomorrow=(now.astimezone(SYDNEY).date()+timedelta(days=1)).isoformat()
-    selection=st.radio("Frozen research date (Sydney)", ["Tomorrow","Today","Next available"],
-                       horizontal=True,key="frozen_double_date")
+    choices=["Today","Tomorrow","Next available"]
+    selection=st.radio("Frozen research date (Sydney)", choices,
+                       index=choices.index(default_research_date(root,now)),
+                       format_func=lambda choice: choice+(" · "+today if choice=="Today" else " · "+tomorrow if choice=="Tomorrow" else ""),
+                       horizontal=True,key="frozen_double_date_"+today)
     target={"Today":today,"Tomorrow":tomorrow,"Next available":None}[selection]
     packet=read_upcoming(root,now=now,target_day=target)
     if not packet:
