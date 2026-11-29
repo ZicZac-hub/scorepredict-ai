@@ -3,76 +3,76 @@
     "v8": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22480048498064,
-          "expected_events": 58.69113691967985,
+          "brier": 0.22379707081653902,
+          "expected_events": 58.9345237473924,
           "observed_events": 58,
-          "observed_rate": 0.35365853658536583,
-          "predicted_rate": 0.35787278609560885,
-          "rate_gap_observed_minus_predicted": -0.004214249510242981
+          "observed_rate": 0.3515151515151515,
+          "predicted_rate": 0.35717893180237814,
+          "rate_gap_observed_minus_predicted": -0.005663780287226651
         },
         "exact_0_3": {
-          "brier": 0.01224363128560243,
-          "expected_events": 3.6377580421458426,
+          "brier": 0.012172779855695464,
+          "expected_events": 3.6612770844510307,
           "observed_events": 2,
-          "observed_rate": 0.012195121951219513,
-          "predicted_rate": 0.02218145147649904,
-          "rate_gap_observed_minus_predicted": -0.009986329525279529
+          "observed_rate": 0.012121212121212121,
+          "predicted_rate": 0.022189558087582006,
+          "rate_gap_observed_minus_predicted": -0.010068345966369883
         },
         "exact_3_0": {
-          "brier": 0.04044151094509227,
-          "expected_events": 6.867076531793423,
+          "brier": 0.040201908215693666,
+          "expected_events": 6.89719397847011,
           "observed_events": 7,
-          "observed_rate": 0.042682926829268296,
-          "predicted_rate": 0.041872417876789164,
-          "rate_gap_observed_minus_predicted": 0.0008105089524791305
+          "observed_rate": 0.04242424242424243,
+          "predicted_rate": 0.041801175627091576,
+          "rate_gap_observed_minus_predicted": 0.0006230667971508487
         },
         "winning_margin_at_least_three": {
-          "brier": 0.17384596508568217,
-          "expected_events": 29.318740342773236,
+          "brier": 0.1728633985792858,
+          "expected_events": 29.427010798255235,
           "observed_events": 36,
-          "observed_rate": 0.21951219512195122,
-          "predicted_rate": 0.17877280696812947,
-          "rate_gap_observed_minus_predicted": 0.040739388153821735
+          "observed_rate": 0.21818181818181817,
+          "predicted_rate": 0.17834551998942566,
+          "rate_gap_observed_minus_predicted": 0.03983629819239251
         }
       },
-      "verified_fixtures": 164
+      "verified_fixtures": 165
     },
     "v8_near": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.2263918281409998,
-          "expected_events": 55.392655520653236,
+          "brier": 0.2253271486490442,
+          "expected_events": 55.636042348365784,
           "observed_events": 54,
-          "observed_rate": 0.34615384615384615,
-          "predicted_rate": 0.35508112513239254,
-          "rate_gap_observed_minus_predicted": -0.008927278978546381
+          "observed_rate": 0.34394904458598724,
+          "predicted_rate": 0.35436969648640626,
+          "rate_gap_observed_minus_predicted": -0.010420651900419006
         },
         "exact_0_3": {
-          "brier": 0.006924808997630188,
-          "expected_events": 3.428681665651967,
+          "brier": 0.006884225152746896,
+          "expected_events": 3.4522007079571555,
           "observed_events": 1,
-          "observed_rate": 0.00641025641025641,
-          "predicted_rate": 0.021978728625974147,
-          "rate_gap_observed_minus_predicted": -0.015568472215717737
+          "observed_rate": 0.006369426751592357,
+          "predicted_rate": 0.02198853954112838,
+          "rate_gap_observed_minus_predicted": -0.015619112789536023
         },
         "exact_3_0": {
-          "brier": 0.04237276637231662,
-          "expected_events": 6.514801319831094,
+          "brier": 0.042108653596660606,
+          "expected_events": 6.544918766507782,
           "observed_events": 7,
-          "observed_rate": 0.04487179487179487,
-          "predicted_rate": 0.04176154692199419,
-          "rate_gap_observed_minus_predicted": 0.0031102479498006774
+          "observed_rate": 0.044585987261146494,
+          "predicted_rate": 0.04168738067839351,
+          "rate_gap_observed_minus_predicted": 0.0028986065827529828
         },
         "winning_margin_at_least_three": {
-          "brier": 0.17505870193892456,
-          "expected_events": 27.545083857702064,
+          "brier": 0.174018343910844,
+          "expected_events": 27.653354313184064,
           "observed_events": 35,
-          "observed_rate": 0.22435897435897437,
-          "predicted_rate": 0.17657105036988502,
-          "rate_gap_observed_minus_predicted": 0.047787923989089334
+          "observed_rate": 0.2229299363057325,
+          "predicted_rate": 0.17613601473365645,
+          "rate_gap_observed_minus_predicted": 0.04679392157207603
         }
       },
-      "verified_fixtures": 156
+      "verified_fixtures": 157
     }
   },
   "focus": {
@@ -901,6 +901,35 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.13886234706349668
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "1-2",
+        "captured_at_utc": "2026-11-28T23:17:43.741781+00:00",
+        "fixture_id": "1492471",
+        "fixture_name": "Botafogo vs Bahia",
+        "forecast_id": "a5417d458738db21d5d16ab03a12c0b099b758c07054173df406848b482660ce",
+        "kickoff_utc": "2026-11-29T00:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.07653830217728985,
+          "actual_exact_score_rank_min": 6,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.243386827712547
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.02351904230518839
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.030117446676687153
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1082704554819995
           }
         },
         "provider": "API-Football"
@@ -5606,6 +5635,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "1-2",
+        "captured_at_utc": "2026-11-28T09:53:18.869554+00:00",
+        "fixture_id": "1492471",
+        "fixture_name": "Botafogo vs Bahia",
+        "forecast_id": "660a727ab2bd2b2dd30b6b5152c9215f52c495559df150046fe96576b059dddf",
+        "kickoff_utc": "2026-11-29T00:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.07653830217728985,
+          "actual_exact_score_rank_min": 6,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.243386827712547
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.02351904230518839
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.030117446676687153
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1082704554819995
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "3-0",
         "captured_at_utc": "2026-11-23T09:44:00.824273+00:00",
         "fixture_id": "1492472",
@@ -9582,7 +9640,7 @@
   },
   "production_model_promoted": false,
   "result_conflicts_excluded": 0,
-  "result_cutoff_utc": "2026-11-29T00:04:44.926925+00:00",
+  "result_cutoff_utc": "2026-11-29T04:26:10.235944+00:00",
   "result_source_rejections": {},
   "schema_version": 1,
   "source_rejections": {},
