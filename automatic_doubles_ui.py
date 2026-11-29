@@ -90,7 +90,7 @@ def render(st,root=ROOT):
         st.info("No qualified frozen five-double selection for this date yet. Missing predictions are not replaced by another day or invented.")
         return
     day=packet["sydney_date"]
-    status="Today's research" if day==today else "Next scheduled research"
+    status="Today's research" if day==today else "Tomorrow's research" if day==tomorrow else "Next scheduled research"
     st.markdown("**"+status+" · "+day+" (Sydney)**")
     st.caption("Frozen at "+_time(packet["captured_at_utc"]).astimezone(SYDNEY).strftime("%d %b · %I:%M %p")+" Sydney · original exact scores cannot be edited after kickoff.")
     c1,c2=st.columns(2)
