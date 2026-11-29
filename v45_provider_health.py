@@ -108,6 +108,47 @@ def _is_team_xg(row):
                 and _xg_number(value.get("value")))
 
 
+def probe_xg_feed(*, environ=None, request=None, now=None):
+    """One read-only call to the documented team xG endpoint; no forecast writes."""
+    env = os.environ if environ is None else environ
+    token = env.get("SPORTMONKS_API_TOKEN") or env.get("THIRD_FOOTBALL_API_KEY")
+    report = {"report_type": "v45_sportmonks_direct_xg_probe_v1",
+              "checked_at_utc": utc(now or datetime.now(timezone.utc)).isoformat(),
+              "token_present": bool(token), "requests_this_run": 0,
+              "team_xg_feed": _step("not_checked"), "xg_access": "unconfirmed",
+              "valid_team_xg_rows": 0, "valid_two_team_fixtures": 0}
+    if not token:
+        report["status"] = "sportmonks_token_missing"
+        return report
+    report["requests_this_run"] = 1
+    step, rows = _read_response(request or requests.get, token, "/expected/fixtures",
+                                {"per_page": 50})
+    report["team_xg_feed"] = step
+    if step["status"] == "available":
+        if not isinstance(rows, list):
+            step["status"] = "invalid_response"
+        else:
+            valid = [row for row in rows if _is_team_xg(row)]
+            report["valid_team_xg_rows"] = len(valid)
+            pairs = {}
+            for row in valid:
+                fixture = pairs.setdefault(_id(row["fixture_id"]), {})
+                side = fixture.setdefault(row["location"], set())
+                side.add((_id(row["participant_id"]), float(row["data"]["value"])))
+            report["valid_two_team_fixtures"] = sum(
+                len(sides.get("home", ())) == 1 and len(sides.get("away", ())) == 1
+                and next(iter(sides["home"]))[0] != next(iter(sides["away"]))[0]
+                for sides in pairs.values())
+            if valid:
+                report["xg_access"] = "observed"
+            else:
+                step["status"] = "xg_not_observed"
+    elif step["status"] in ("subscription_denied", "provider_access_or_subscription"):
+        report["xg_access"] = "restricted"
+    report["status"] = step["status"]
+    return report
+
+
 def probe_sportmonks(*, fixture_id=None, environ=None, request=None, now=None):
     """Check one known fixture with up to four requests and no automatic retries.
 
@@ -218,5 +259,7 @@ def archived_health(root=ROOT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixture-id", help="Sportmonks ID of a recent completed fixture")
+    parser.add_argument("--feed-only", action="store_true", help="One direct xG access request")
     arguments = parser.parse_args()
-    print(json.dumps(probe_sportmonks(fixture_id=arguments.fixture_id), indent=2))
+    report = probe_xg_feed() if arguments.feed_only else probe_sportmonks(fixture_id=arguments.fixture_id)
+    print(json.dumps(report, indent=2))
