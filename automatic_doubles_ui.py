@@ -74,6 +74,72 @@ def result_status(packet,report_path=RESULTS):
     return {"status":"awaiting_verified_results"}
 
 
+def read_daily_revision(packet, report_path, now=None):
+    """Only display same-pair, time-safe, separate upcoming revisions."""
+    import math
+    import re
+    now=_time(now or datetime.now(timezone.utc))
+    try:
+        original=_time(packet["captured_at_utc"])
+        kickoffs=[_time(packet[s]["kickoff_utc"]) for s in ("first","second")]
+        if not now or not original or any(k is None for k in kickoffs) or now>=min(kickoffs):
+            return None
+        report=json.loads(Path(report_path).read_text(encoding="utf-8"))
+        candidates=[]
+        for row in report.get("revisions", []):
+            try:
+                if (row.get("original_pair_key")!="frozen_daily:"+packet["sydney_date"]
+                    or row.get("mode")!="upcoming"
+                    or row.get("excluded_from_original_accuracy") is not True
+                    or row.get("original_was_pre_kickoff") is not True
+                    or _time(row.get("original_captured_at_utc"))!=original):
+                    continue
+                if any(str(row.get(s+"_fixture_id"))!=str(packet[s]["fixture_id"])
+                       or row.get(s+"_provider")!=packet[s]["provider"]
+                       or _time(row.get(s+"_kickoff_utc"))!=k
+                       for s,k in zip(("first","second"),kickoffs)):
+                    continue
+                at=_time(row.get("rescored_at_utc"))
+                cutoffs=[_time(t) for t in row["history_as_of_utc"]]
+                if (not at or not original<at<=now or at>=min(kickoffs)
+                    or len(cutoffs)!=2 or any(t is None or not original<t<=at for t in cutoffs)
+                    or now-min(cutoffs)>timedelta(hours=48)):
+                    continue
+                scores=row["updated_five_doubles"]
+                probs=[float(v["probability"]) for v in scores]
+                if (len(scores)!=5 or len({(v["score1"],v["score2"]) for v in scores})!=5
+                    or any(not isinstance(v[k],str) or not re.fullmatch(r"[0-9]+-[0-9]+",v[k])
+                           for v in scores for k in ("score1","score2"))
+                    or any(not math.isfinite(p) or not 0<p<=1 for p in probs)
+                    or not 0<sum(probs)<=1
+                    or not math.isclose(sum(probs),float(row["estimated_coverage"]),abs_tol=1e-9)
+                    or len(row.get("leg_revision_ids",[]))!=2 or not all(row["leg_revision_ids"])):
+                    continue
+                candidates.append((at,row))
+            except (TypeError,ValueError,KeyError,AttributeError):
+                continue
+        return max(candidates,key=lambda x:x[0])[1] if candidates else None
+    except (OSError,TypeError,ValueError,KeyError,AttributeError):
+        return None
+
+
+def render_daily_revision(st, packet, report_path, now):
+    st.markdown("#### Latest recalculated five doubles")
+    revision=read_daily_revision(packet,report_path,now)
+    if revision is None:
+        st.info("No eligible fresh revision for both matches yet. The original scores below are archived research, not a new xG forecast.")
+        return
+    st.caption("Recalculated "+_time(revision["rescored_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · separate research revision")
+    st.caption("History cutoffs: "+ " / ".join(_time(t).astimezone(SYDNEY).strftime("%d %b %I:%M %p") for t in revision["history_as_of_utc"]))
+    st.metric("Revised estimated coverage",f"{float(revision['estimated_coverage']):.2%}")
+    st.caption("Not verified accuracy. This revision does not establish that Sportmonks xG or confirmed lineups were used.")
+    st.dataframe([{"Double":i,"Match 1":v["score1"],"Match 2":v["score2"],
+                   "Joint estimate":f"{float(v['probability']):.2%}"}
+                  for i,v in enumerate(revision["updated_five_doubles"],1)],
+                 hide_index=True,use_container_width=True)
+    st.caption("Original forecast and its result are tracked separately.")
+
+
 def render(st,root=ROOT):
     st.subheader("⚡ Automatically Frozen Five Doubles")
     st.caption("Created by ZicZac's pre-match research workflow; no manual research button needed.")
@@ -102,6 +168,8 @@ def render(st,root=ROOT):
             st.caption(t.astimezone(SYDNEY).strftime("%a %d %b · %I:%M %p"))
             source=leg.get("model_key","v8")
             st.caption("Research source: "+("Latest verified pre-kickoff form" if source=="v8_near" else "Original frozen v8 research"))
+    render_daily_revision(st,packet,Path(root).parent/"prematch"/"double_rescores"/"latest_report.json",now)
+    st.markdown("#### Original frozen five doubles")
     source_times=[_time(item.get("captured_at_utc")) for item in (packet.get("selected_forecasts") or {}).values() if isinstance(item,dict)]
     source_times=[t for t in source_times if t is not None]
     if source_times:
