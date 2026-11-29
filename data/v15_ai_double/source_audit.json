@@ -14,24 +14,24 @@
   "latest_scheduled_captured": 1,
   "saved_valid_individual_ai_fixture_records": 43,
   "actual_successful_provider_counts_by_name": {
-    "openai": 22,
     "gemini": 41,
-    "groqcloud": 13,
-    "cohere": 15
+    "cohere": 15,
+    "openai": 22,
+    "groqcloud": 13
   },
   "unique_providers_with_valid_saved_votes": 4,
-  "frozen_original_double_sets_checked": 13,
+  "frozen_original_double_sets_checked": 14,
   "original_sets_with_any_individual_ai_evidence": 3,
   "original_sets_with_at_least_two_ai_votes_on_both_legs": 0,
   "source_match_abstention_counts": {
-    "no_source_matched_pre_kickoff_ai_panel": 23,
+    "no_source_matched_pre_kickoff_ai_panel": 25,
     "ready": 3
   },
   "complete_five_ai_panels_with_verified_results": 0,
   "complete_ten_ai_panels_with_verified_results": 0,
   "actually_verified_original_five_doubles": 12,
   "actually_verified_original_five_double_wins": 0,
-  "original_five_doubles_pending": 1,
+  "original_five_doubles_pending": 2,
   "v15_real_ai_double_accuracy": null,
   "v15_approval_for_production": false,
   "explanation": "Counts demand matching original forecast IDs, source digests, timestamps and both-leg valid votes. The independent V15 settlement report supplies future real win rates.",
@@ -265,6 +265,24 @@
     },
     {
       "sydney_day": "2026-11-30",
+      "actual_provider_votes_per_leg": [
+        0,
+        0
+      ],
+      "actual_provider_names_per_leg": [
+        [],
+        []
+      ],
+      "shared_provider_names": [],
+      "leg_reasons": [
+        "no_source_matched_pre_kickoff_ai_panel",
+        "no_source_matched_pre_kickoff_ai_panel"
+      ],
+      "both_legs_have_at_least_two_providers": false,
+      "exact_frozen_source_and_digest_validation_enforced": true
+    },
+    {
+      "sydney_day": "2026-12-01",
       "actual_provider_votes_per_leg": [
         0,
         0

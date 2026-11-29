@@ -1,51 +1,85 @@
 {
-  "at_utc": "2026-11-29T17:26:15.425317+00:00",
+  "at_utc": "2026-11-29T18:20:17.383488+00:00",
   "attempt_number": 1,
-  "captured": 0,
+  "captured": 1,
   "daily_request_limit": 36,
-  "daily_requests_used": 23,
-  "eligible_daily_pair_legs": 0,
-  "eligible_frozen_forecasts": 17,
+  "daily_requests_used": 26,
+  "eligible_daily_pair_legs": 1,
+  "eligible_frozen_forecasts": 13,
   "enabled": true,
   "fixture_discovery_cached_pages": 0,
-  "fixture_discovery_candidates": 0,
-  "fixture_discovery_pages": 0,
+  "fixture_discovery_candidates": 1,
+  "fixture_discovery_pages": 1,
   "fixture_discovery_response_schema": {
     "body_kind": "object",
     "data_kind": "list",
     "error_present": false,
-    "has_more_kind": "NoneType",
-    "message_class": "provider_access_or_subscription",
-    "message_present": true,
+    "has_more_kind": "bool",
+    "message_class": "absent",
+    "message_present": false,
     "next_cursor_present": false,
     "next_page_present": false,
-    "pagination_kind": "NoneType",
-    "row_count": 0
+    "pagination_kind": "dict",
+    "row_count": 1
   },
   "fixture_discovery_scope": "team",
+  "history_page_status": {
+    "away": "complete",
+    "home": "complete"
+  },
+  "history_response_shapes": {
+    "away": [
+      {
+        "body_kind": "object",
+        "data_kind": "list",
+        "error_present": false,
+        "has_more_kind": "bool",
+        "message_class": "absent",
+        "message_present": false,
+        "next_cursor_present": false,
+        "next_page_present": false,
+        "pagination_kind": "dict",
+        "row_count": 6
+      }
+    ],
+    "home": [
+      {
+        "body_kind": "object",
+        "data_kind": "list",
+        "error_present": false,
+        "has_more_kind": "bool",
+        "message_class": "absent",
+        "message_present": false,
+        "next_cursor_present": false,
+        "next_page_present": false,
+        "pagination_kind": "dict",
+        "row_count": 6
+      }
+    ]
+  },
   "last_provider_observation": {
-    "at_utc": "2026-11-29T17:26:15.425317+00:00",
-    "captured": 0,
+    "at_utc": "2026-11-29T18:20:17.383488+00:00",
+    "captured": 1,
     "http_status_category": "not_reported",
-    "matched_future_fixtures": 0,
-    "matched_historical_xg_fixtures": 0,
-    "reason": "provider_access_or_subscription",
-    "requests_this_run": 1,
+    "matched_future_fixtures": 1,
+    "matched_historical_xg_fixtures": 12,
+    "reason": "genuine_sportmonks_xg_captured",
+    "requests_this_run": 3,
     "response_shape": {
       "data_kind": "list",
-      "message_class": "provider_access_or_subscription",
-      "pagination_kind": "NoneType",
-      "row_count": 0
+      "message_class": "absent",
+      "pagination_kind": "dict",
+      "row_count": 1
     }
   },
-  "matched_future_fixtures": 0,
-  "matched_historical_xg_fixtures": 0,
+  "matched_future_fixtures": 1,
+  "matched_historical_xg_fixtures": 12,
   "no_production_model_changes": true,
   "provider": "Sportmonks",
-  "reason": "provider_access_or_subscription",
-  "requests_this_run": 1,
+  "reason": "genuine_sportmonks_xg_captured",
+  "requests_this_run": 3,
   "scope": "independent_historical_xg_shadow_only",
-  "selected_forecast_fixture_id": "1575230",
+  "selected_forecast_fixture_id": "1570467",
   "subscription_competitions": [
     "BL1",
     "FL1",
@@ -53,7 +87,7 @@
     "PL",
     "SA"
   ],
-  "subscription_confirmed": false,
-  "subscription_eligible_forecasts": 7,
+  "subscription_confirmed": true,
+  "subscription_eligible_forecasts": 6,
   "token_present": true
 }
