@@ -6,7 +6,7 @@ import json
 import pytest
 import requests
 
-from v45_provider_health import archived_health, probe_sportmonks
+from v45_provider_health import archived_health, probe_sportmonks, probe_xg_feed
 
 
 TOKEN = "private-sportmonks-token"
@@ -167,3 +167,49 @@ def test_archived_run_and_last_provider_observation_remain_distinct(tmp_path):
     assert report["last_provider_observation"]["requests_this_run"] == 1
     assert report["requests_this_run"] == 0
     assert TOKEN not in json.dumps(report)
+
+
+def test_direct_feed_observes_both_teams_without_publishing_rows():
+    calls = []
+    def get(url, **options):
+        calls.append(url)
+        assert url.endswith("/expected/fixtures")
+        assert options["headers"]["Authorization"] == TOKEN
+        assert options["allow_redirects"] is False
+        return Response(200, {"data": XG_ROWS})
+    report = probe_xg_feed(environ={"SPORTMONKS_API_TOKEN": TOKEN}, request=get)
+    assert len(calls) == report["requests_this_run"] == 1
+    assert report["xg_access"] == "observed"
+    assert report["valid_two_team_fixtures"] == 1
+    assert TOKEN not in json.dumps(report)
+    assert "participant_id" not in json.dumps(report)
+
+
+@pytest.mark.parametrize(("code", "body", "status", "access"), [
+    (403, {}, "subscription_denied", "restricted"),
+    (401, {}, "authentication_failed", "unconfirmed"),
+    (429, {}, "rate_limited", "unconfirmed"),
+    (200, {"data": []}, "xg_not_observed", "unconfirmed"),
+    (200, {"message": "Not included in your plan"}, "provider_access_or_subscription", "restricted"),
+    (200, {"data": {"invalid": 1}}, "invalid_response", "unconfirmed"),
+])
+def test_direct_feed_does_not_mistake_denial_or_empty_data_for_access(code, body, status, access):
+    report = probe_xg_feed(environ={"SPORTMONKS_API_TOKEN": TOKEN},
+                           request=lambda *args, **kwargs: Response(code, body))
+    assert report["status"] == status
+    assert report["xg_access"] == access
+    assert report["valid_two_team_fixtures"] == 0
+    assert TOKEN not in json.dumps(report)
+
+
+def test_direct_feed_missing_token_makes_no_request():
+    def never(*args, **kwargs):
+        pytest.fail("Unexpected request")
+    assert probe_xg_feed(environ={}, request=never)["requests_this_run"] == 0
+
+
+def test_direct_feed_conflicting_team_values_do_not_count_as_complete_pair():
+    rows = XG_ROWS + [dict(XG_ROWS[0], data={"value": 2.1})]
+    report = probe_xg_feed(environ={"SPORTMONKS_API_TOKEN": TOKEN},
+                           request=lambda *args, **kwargs: Response(200, {"data": rows}))
+    assert report["valid_two_team_fixtures"] == 0
