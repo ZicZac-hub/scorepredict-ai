@@ -576,8 +576,10 @@ jobs:
                 fi
               fi
               if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
-                echo "SAFE STOP: unmerged research artifacts after autostash"
-                exit 1
+                if ! python reconcile_capture_conflicts.py --restored-reports; then
+                  echo "SAFE STOP: unverified research artifacts after autostash"
+                  exit 1
+                fi
               fi
               if git push origin HEAD:main; then
                 echo "Permanent research history committed successfully."
