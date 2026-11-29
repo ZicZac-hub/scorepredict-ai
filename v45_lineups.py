@@ -364,7 +364,7 @@ def collect(*, root=ROOT, source=FORECAST_ROOT, now=None, clock=None, environ=No
     root = Path(root)
     lineups = root/"lineups"
     enabled = str(env.get("V45_LINEUPS_ENABLED", "")).lower() == "true"
-    sportmonks_key = env.get("THIRD_FOOTBALL_API_KEY") or env.get("SPORTMONKS_API_TOKEN")
+    sportmonks_key = env.get("SPORTMONKS_API_TOKEN") or env.get("THIRD_FOOTBALL_API_KEY")
     api_key = env.get("API_FOOTBALL_KEY")
     try:
         daily_limit = int(env.get("V45_LINEUP_DAILY_REQUESTS") or DEFAULT_DAILY_REQUESTS)
