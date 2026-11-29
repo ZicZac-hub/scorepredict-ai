@@ -1,5 +1,5 @@
 {
-  "candidate_pair_rows_awaiting_verified_finals": 0,
+  "candidate_pair_rows_awaiting_verified_finals": 10,
   "candidate_pair_rows_independently_verified": 408,
   "complete_day_unweighted_mean_candidate_hit_fraction": 0.02886904761904762,
   "days": [
@@ -11105,12 +11105,70 @@
       "reason": "best_quality_pair_below_prespecified_mass_gate",
       "status": "abstained_originally",
       "sydney_day": "2026-11-30"
+    },
+    {
+      "candidate_count": 10,
+      "candidate_hit_rows_are_correlated_not_independent_trials": true,
+      "candidate_pairs_pending": 10,
+      "candidate_pairs_verified": 0,
+      "candidate_rows": [],
+      "complete_slate": false,
+      "exploratory_verified_candidate_rows": {
+        "mean_v8_reference_mass_for_robust_five": null,
+        "model_expected_robust_hits_sum_correlated": null,
+        "observed_robust_five_fraction": null,
+        "observed_robust_five_hits": 0,
+        "observed_v8_optimal_five_hits": 0,
+        "verified_pair_rows": 0
+      },
+      "frozen_source_count": 5,
+      "missing_fixture_evidence": [
+        {
+          "fixture_id": "1550208",
+          "kickoff_utc": "2026-11-30T19:45:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        },
+        {
+          "fixture_id": "1550212",
+          "kickoff_utc": "2026-11-30T17:30:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        },
+        {
+          "fixture_id": "1570467",
+          "kickoff_utc": "2026-11-30T20:00:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        },
+        {
+          "fixture_id": "1575547",
+          "kickoff_utc": "2026-11-30T20:15:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        },
+        {
+          "fixture_id": "1575548",
+          "kickoff_utc": "2026-11-30T20:15:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        }
+      ],
+      "no_forecasts_created_during_grading": true,
+      "original_candidate_catalog_sha256": "51d0543b7a3b7ffcf23d4452a57130fd7a863252265a2223d456af0ede0208e5",
+      "original_cutoff_utc": "2026-11-29T20:27:20.630906+00:00",
+      "original_issued_at_utc": "2026-11-29T20:27:23.546163+00:00",
+      "original_policy": "FROZEN",
+      "status": "awaiting_verified_finals",
+      "sydney_day": "2026-12-01",
+      "unique_fixtures_missing_verified_final": 5,
+      "unique_fixtures_verified": 0
     }
   ],
-  "days_still_missing_results": 0,
+  "days_still_missing_results": 1,
   "days_with_some_verified_pairs": 8,
-  "evaluated_at_utc": "2026-11-29T19:33:03.347292+00:00",
-  "frozen_candidate_pair_rows": 408,
+  "evaluated_at_utc": "2026-11-29T20:28:56.376925+00:00",
+  "frozen_candidate_pair_rows": 418,
   "fully_verified_slate_days": 8,
   "initial_full_slate_day_review_target": 30,
   "initial_review_ready": false,
@@ -11121,7 +11179,7 @@
   "no_production_model_promotion": true,
   "no_retroactive_chosen_pair_alteration": true,
   "original_abstained_days": 1,
-  "original_frozen_days": 8,
+  "original_frozen_days": 9,
   "overlapping_pairs_are_not_independent_samples": true,
   "partially_verified_slate_days": 0,
   "research_scope": "original_pre_match_write_once_v28_full_candidate_catalogs",
