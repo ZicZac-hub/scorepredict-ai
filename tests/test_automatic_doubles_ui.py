@@ -153,3 +153,26 @@ def test_daily_revision_requires_fresh_same_pair_and_pre_kickoff(tmp_path):
                    {"original_was_pre_kickoff":False}):
         path.write_text(json.dumps({"revisions":[dict(row,**change)]}))
         assert read_daily_revision(packet,path,now) is None
+
+
+def test_default_date_follows_sydney_midnight_without_rewriting_original(tmp_path):
+    from automatic_doubles_ui import default_research_date
+    now=datetime(2026,11,29,23,50,tzinfo=SYD).astimezone(timezone.utc)
+    first=now+timedelta(minutes=75)
+    second=first+timedelta(hours=2)
+    day=first.astimezone(SYD).date().isoformat()
+    folder=tmp_path/"doubles"
+    folder.mkdir()
+    packet={"mode":"prospective","status":"frozen_pre_kickoff","sydney_date":day,
+            "captured_at_utc":now.isoformat(),
+            "first":{"kickoff_utc":first.isoformat()},
+            "second":{"kickoff_utc":second.isoformat()},
+            "estimated_coverage":.05,
+            "five_doubles":[{"score1":f"{i}-0","score2":"1-0","joint_probability":.01} for i in range(5)]}
+    path=folder/(day+".json")
+    path.write_text(json.dumps(packet))
+    before=path.read_bytes()
+    assert default_research_date(tmp_path,now)=="Tomorrow"
+    assert default_research_date(tmp_path,now+timedelta(minutes=20))=="Today"
+    assert default_research_date(tmp_path,second+timedelta(hours=1))=="Next available"
+    assert path.read_bytes()==before
