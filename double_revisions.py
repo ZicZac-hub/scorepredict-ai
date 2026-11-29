@@ -38,8 +38,48 @@ def _choices(raw):
     return output
 
 
+def _load_daily_originals(directory):
+    """Include the automatic daily archive as read-only revision input."""
+    from zoneinfo import ZoneInfo
+    from math import isfinite
+    from v10_prospective import utc
+    for path in sorted(Path(directory).glob("*.json")):
+        key = "frozen_daily:" + path.stem
+        try:
+            row = json.loads(path.read_text(encoding="utf-8"))
+            if row.get("mode") != "prospective" or row.get("status") != "frozen_pre_kickoff":
+                continue
+            first, second = row["first"], row["second"]
+            legs = (first, second)
+            captured = utc(row["captured_at_utc"])
+            kickoffs = [utc(leg["kickoff_utc"]) for leg in legs]
+            day = row["sydney_date"]
+            if (day != path.stem or captured >= min(kickoffs)
+                    or any(k.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat() != day for k in kickoffs)
+                    or any(leg.get("provider") not in KNOWN_PROVIDERS or not leg.get("fixture_id")
+                           or not leg.get("forecast_id") for leg in legs)
+                    or len({(leg["provider"], str(leg["fixture_id"])) for leg in legs}) != 2):
+                raise ValueError("invalid original daily identity or chronology")
+            choices = [{"score1": v["score1"], "score2": v["score2"],
+                        "probability": float(v["joint_probability"])} for v in row["five_doubles"]]
+            if (len(choices) != 5 or len({(v["score1"], v["score2"]) for v in choices}) != 5
+                    or any(not isfinite(v["probability"]) or not 0 < v["probability"] <= 1 for v in choices)
+                    or sum(v["probability"] for v in choices) > 1):
+                raise ValueError("invalid original daily combinations")
+            yield {"pair_key": key, "source": str(path), "captured_at_utc": captured.isoformat(),
+                   "first_fixture_id": str(first["fixture_id"]), "second_fixture_id": str(second["fixture_id"]),
+                   "first_provider": first["provider"], "second_provider": second["provider"],
+                   "first_match": first["home_team"] + " vs " + first["away_team"],
+                   "second_match": second["home_team"] + " vs " + second["away_team"],
+                   "first_kickoff_utc": kickoffs[0].isoformat(), "second_kickoff_utc": kickoffs[1].isoformat(),
+                   "original_models": [leg.get("model_version") for leg in legs],
+                   "original_five_doubles": choices}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            yield {"pair_key": key, "source": str(path), "load_error": "invalid frozen daily pair"}
+
+
 def load_saved_pairs(conn=None, pair_dir='data/prematch/double_pairs',
-                     smart_dir='data/prematch/smart_double_pairs'):
+                     smart_dir='data/prematch/smart_double_pairs', daily_dir=None):
     """Read SQLite and explicitly API-Football-origin permanent pair archives."""
     output = []
     if conn is not None:
@@ -78,6 +118,8 @@ def load_saved_pairs(conn=None, pair_dir='data/prematch/double_pairs',
             except (ValueError, TypeError, KeyError, OSError):
                 output.append({'pair_key': kind+':'+path.stem, 'source': str(path),
                                'load_error': 'invalid saved pair record'})
+    if daily_dir is not None:
+        output.extend(_load_daily_originals(daily_dir))
     return output
 
 
@@ -111,8 +153,8 @@ def revise_saved_pairs(pairs, fixture_revisions, now=None, model_version=None):
             if identities[0] == identities[1]:
                 raise ValueError('same fixture cannot supply both legs')
             captured = _date(pair.get('captured_at_utc'))
-            if captured is None:
-                raise ValueError('original capture time unavailable')
+            if captured is None or captured > now:
+                raise ValueError('original capture time unavailable or after revision time')
             groups = [indexed.get(identity, []) for identity in identities]
             if any(not group for group in groups):
                 raise ValueError('one or both fixtures have no revised score distribution')

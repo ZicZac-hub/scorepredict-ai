@@ -69,7 +69,8 @@ def _saved_pairs(db_path, pair_dir, smart_dir):
     try:
         if db_path and db_path != ':memory:' and Path(db_path).exists():
             conn = connect(db_path)
-        return load_saved_pairs(conn=conn, pair_dir=pair_dir, smart_dir=smart_dir)
+        return load_saved_pairs(conn=conn, pair_dir=pair_dir, smart_dir=smart_dir,
+                                daily_dir='data/v10_prospective/doubles')
     finally:
         if conn is not None:
             conn.close()
