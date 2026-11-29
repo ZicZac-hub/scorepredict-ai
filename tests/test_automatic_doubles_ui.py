@@ -113,3 +113,33 @@ def test_explicit_sydney_date_never_substitutes_another_day(tmp_path):
     packet["second"]["kickoff_utc"]=(now+timedelta(days=2)).isoformat()
     path.write_text(json.dumps(packet))
     assert read_upcoming(tmp_path,now,target_day="2027-01-12") is None
+
+
+def test_daily_revision_requires_fresh_same_pair_and_pre_kickoff(tmp_path):
+    from automatic_doubles_ui import read_daily_revision
+    now=datetime(2026,11,29,10,tzinfo=timezone.utc)
+    original=now-timedelta(days=1)
+    first=now+timedelta(hours=4)
+    second=now+timedelta(hours=8)
+    packet={"sydney_date":"2026-11-30","captured_at_utc":original.isoformat(),
+            "first":{"fixture_id":"1","provider":"API-Football","kickoff_utc":first.isoformat()},
+            "second":{"fixture_id":"2","provider":"API-Football","kickoff_utc":second.isoformat()}}
+    row={"original_pair_key":"frozen_daily:2026-11-30","mode":"upcoming",
+         "original_was_pre_kickoff":True,"excluded_from_original_accuracy":True,
+         "original_captured_at_utc":original.isoformat(),"rescored_at_utc":now.isoformat(),
+         "history_as_of_utc":[(now-timedelta(minutes=5)).isoformat()]*2,
+         "first_fixture_id":"1","second_fixture_id":"2","first_provider":"API-Football",
+         "second_provider":"API-Football","first_kickoff_utc":first.isoformat(),
+         "second_kickoff_utc":second.isoformat(),"leg_revision_ids":["a","b"],
+         "updated_five_doubles":[{"score1":f"{i}-0","score2":"1-0","probability":.01} for i in range(5)],
+         "estimated_coverage":.05}
+    path=tmp_path/"report.json"
+    path.write_text(json.dumps({"revisions":[row]}))
+    assert read_daily_revision(packet,path,now)==row
+    assert read_daily_revision(packet,path,first) is None
+    for change in ({"second_fixture_id":"3"},{"mode":"retrospective"},
+                   {"estimated_coverage":.7},{"rescored_at_utc":second.isoformat()},
+                   {"history_as_of_utc":[(original-timedelta(days=1)).isoformat()]*2},
+                   {"original_was_pre_kickoff":False}):
+        path.write_text(json.dumps({"revisions":[dict(row,**change)]}))
+        assert read_daily_revision(packet,path,now) is None
