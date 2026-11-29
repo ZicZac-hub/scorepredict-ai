@@ -15,7 +15,9 @@ def test_shared_gamma_preserves_means_and_marginals_but_adds_covariance():
     assert float((shared*a).sum())==pytest.approx(1.2)
 
 def test_proper_scores_keep_out_of_grid_actuals():
-    rows=compare([[.2,.3],[.3,.2]],(5,4))
+    grid=np.zeros((5,5))
+    grid[:2,:2]=[[.2,.3],[.3,.2]]
+    rows=compare(grid,(5,4))
     assert rows["archived_control"]["top_score_hit"] is False
     assert rows["archived_control"]["exact_log_loss"]>30
     assert rows["shared_gamma"]["exact_log_loss"]>0
