@@ -80,6 +80,9 @@ jobs:
           CROSS_COMPETITION_HISTORY_MAX_CALLS: ${{ steps.cadence.outputs.heavy == 'true' && '20' || '0' }}
           V10_BACKFILL_LIMIT: ${{ steps.cadence.outputs.heavy == 'true' && '12' || '0' }}
           V10_MARKET_REFRESH_LIMIT: ${{ steps.cadence.outputs.heavy == 'true' && '8' || '0' }}
+          V45_STAGED_REFRESH_ENABLED: ${{ vars.V45_STAGED_REFRESH_ENABLED != 'false' && 'true' || 'false' }}
+          # At most one additional fixture per scheduled pass, within existing global call/time caps.
+          V45_STAGED_REFRESH_LIMIT: '1'
         run: python capture_prematch.py
       - name: Persist newly captured originals
         id: persist_originals
