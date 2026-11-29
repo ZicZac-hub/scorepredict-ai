@@ -394,3 +394,34 @@ def test_starter_scope_uses_explicit_sportmonks_token(tmp_path):
     assert len(calls) == 1
     assert calls[0]["headers"]["Authorization"] == "new-token"
     assert "new-token" not in json.dumps(status)
+
+
+def test_history_pages_read_second_page_and_classify_provider_errors():
+    from sportmonks_xg_research import _historical_pages
+    calls = []
+    shapes = []
+    def call(url, params):
+        calls.append(params)
+        if params["page"] == 1:
+            return {"data": [], "pagination": {"has_more": True}}
+        return {"data": [historical(900,NOW-timedelta(days=4),31,80)],
+                "pagination": {"has_more": False}}
+    rows, status = _historical_pages("unused", call, shapes)
+    assert status == "complete" and len(rows) == 1
+    assert [p["page"] for p in calls] == [1,2]
+    assert len(shapes) == 2
+    rows, status = _historical_pages("unused",
+        lambda *args: {"data": [], "message": "Subscription required PRIVATE"}, [])
+    assert rows is None and status == "provider_access_or_subscription"
+
+
+def test_history_cursor_and_bounded_partial():
+    from sportmonks_xg_research import _historical_pages
+    calls = []
+    def call(url, params):
+        calls.append(params)
+        return {"data": [], "pagination": {"has_more": True, "next_cursor": "private"}}
+    rows, status = _historical_pages("unused", call, [])
+    assert rows == [] and status == "bounded_partial"
+    assert len(calls) == 2
+    assert calls[1]["cursor"] == "private" and "page" not in calls[1]
