@@ -4,7 +4,7 @@
   "ai_research_memo_is_non_executable": true,
   "goal_verified": false,
   "integrity": "SOURCE_AUDITS_RECORDED",
-  "last_run_utc": "2026-11-29T16:11:10.512974+00:00",
+  "last_run_utc": "2026-11-29T17:13:04.175860+00:00",
   "next_priority": "Investigate why original score distributions miss one or both final leg scores; prioritize independent high-goal calibration trials.",
   "no_claimed_70_percent_without_independent_evidence": true,
   "original_v8_daily_five_doubles": {
@@ -17,11 +17,11 @@
   "production_model_changed_by_bot": false,
   "runtime_mode": "recurring_GitHub_Actions_not_continuous_host_process",
   "source_capture_health": {
-    "age_minutes": 26.7,
+    "age_minutes": 43.2,
     "collector_freshness": "recent",
-    "collector_started_at_utc": "2026-11-29T15:44:29.035804+00:00",
+    "collector_started_at_utc": "2026-11-29T16:29:51.972958+00:00",
     "not_a_prediction_accuracy_measure": true,
-    "processed_fixtures": 5,
+    "processed_fixtures": 15,
     "producer_api_budget_unchanged": true,
     "uefa_fixtures_one_qualified_match_short": 0,
     "uefa_history_audit_available": true,
@@ -36,12 +36,12 @@
     "v8_away_history_bins_by_league": {},
     "v8_home_history_bins_by_league": {},
     "v8_min_team_history_bins_by_league": {},
-    "v8_saved": 5,
+    "v8_saved": 15,
     "v8_saved_by_league": {
-      "BL1": 1,
+      "DED": 2,
       "FL1": 1,
-      "PL": 1,
-      "PPL": 2
+      "PD": 11,
+      "SA": 1
     },
     "v8_source_errors": 0
   },
@@ -52,9 +52,9 @@
     "original_frozen_decisions": 9,
     "pending_days": 0,
     "source_ineligibility": {
-      "invalid_source_time": 354,
-      "not_original_v8_model": 1285,
-      "outside_research_freeze_window": 210
+      "invalid_source_time": 362,
+      "not_original_v8_model": 1321,
+      "outside_research_freeze_window": 219
     },
     "verified_paired_days": 8
   },
@@ -267,15 +267,15 @@
   },
   "v41_unified_final": {
     "abstained": 0,
-    "capture_at_utc": "2026-11-29T15:46:58.038501+00:00",
-    "evaluated_at_utc": "2026-11-29T15:46:58.038542+00:00",
-    "hits": 0,
+    "capture_at_utc": "2026-11-29T16:35:56.709034+00:00",
+    "evaluated_at_utc": "2026-11-29T16:35:56.709066+00:00",
+    "hits": 1,
     "issued": 3,
     "minimum_review_pairs": 100,
     "new_trials": [],
-    "observed_hit_rate": 0.0,
+    "observed_hit_rate": 0.3333333333333333,
     "outside_decision_window": 20,
-    "pending": 1,
+    "pending": 0,
     "report_available": true,
     "research_only": true,
     "same_pair_comparison": {
@@ -283,56 +283,56 @@
       "challenger_only_set_wins": 0,
       "positive_advantage_means_lower_challenger_loss": true,
       "proper_same_event_outcome_brier_advantage": {
-        "mean": 0.0612279103107585,
+        "mean": 0.06366968540016739,
         "normal_95_interval": [
-          -0.06074185381897919,
-          0.18319767444049617
+          -0.006912033857970734,
+          0.1342514046583055
         ],
-        "sample_pairs": 2
+        "sample_pairs": 3
       },
       "proper_same_event_score_log_loss_advantage": {
-        "mean": 0.2120271102931235,
+        "mean": 0.17925551222162164,
         "normal_95_interval": [
-          -0.17442352234188901,
-          0.598477742928136
+          -0.05292363482602497,
+          0.41143465926926825
         ],
-        "sample_pairs": 2
+        "sample_pairs": 3
       },
       "same_pair_metrics": {
         "baseline_v8": {
-          "hit_rate": 0.0,
-          "hits": 0,
-          "outcome_brier": 0.5056316209382172,
-          "single_score_log_loss": 3.136446113656669,
-          "verified_sets": 2,
+          "hit_rate": 0.3333333333333333,
+          "hits": 1,
+          "outcome_brier": 0.5505669959489993,
+          "single_score_log_loss": 2.845011404168634,
+          "verified_sets": 3,
           "wilson_95": [
-            0.0,
-            0.6576197724933469
+            0.06149194472039621,
+            0.7923403991979522
           ]
         },
         "unified_final": {
-          "hit_rate": 0.0,
-          "hits": 0,
-          "outcome_brier": 0.4444037106274587,
-          "single_score_log_loss": 2.9244190033635453,
-          "verified_sets": 2,
+          "hit_rate": 0.3333333333333333,
+          "hits": 1,
+          "outcome_brier": 0.4868973105488319,
+          "single_score_log_loss": 2.6657558919470126,
+          "verified_sets": 3,
           "wilson_95": [
-            0.0,
-            0.6576197724933469
+            0.06149194472039621,
+            0.7923403991979522
           ]
         }
       },
-      "verified_common_pairs": 2
+      "verified_common_pairs": 3
     },
     "source_rejections": {},
     "target_70_percent_proven": false,
-    "verified": 2
+    "verified": 3
   },
   "v8_v25_same_pair": {
-    "pending_pairs": 1,
+    "pending_pairs": 0,
     "v25_wins": 1,
     "v8_wins": 0,
-    "verified_same_pair_sets": 11
+    "verified_same_pair_sets": 12
   },
   "version": "ziczac-five-double-research-bot-v1"
 }
