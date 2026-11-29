@@ -164,7 +164,7 @@ def capture(*, now=None, environ=None, root=ROOT, source=V10_ROOT, request=None,
     clock=utc(now or datetime.now(timezone.utc))
     env=os.environ if environ is None else environ
     enabled=env.get("SPORTMONKS_PREDICTIONS_ENABLED")=="true"
-    token=env.get("THIRD_FOOTBALL_API_KEY") or env.get("SPORTMONKS_API_TOKEN")
+    token=env.get("SPORTMONKS_API_TOKEN") or env.get("THIRD_FOOTBALL_API_KEY")
     status={"checked_at_utc":clock.isoformat(),"enabled":enabled,
             "token_present":bool(token),"provider":"Sportmonks","attempted":0,
             "captured":0,"unmatched":0,"no_correct_scores":0,
