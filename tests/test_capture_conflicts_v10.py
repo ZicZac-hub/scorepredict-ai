@@ -42,3 +42,29 @@ def test_five_double_original_is_pre_match_and_unique():
          "first":{**packet["first"],"fixture_id":11}})
     assert not valid_freeze(path,{**packet,
          "captured_at_utc":(now+timedelta(hours=3)).isoformat()})
+
+
+def test_restored_reports_only_accept_head_and_known_generated_paths(monkeypatch):
+    import pytest
+    import reconcile_capture_conflicts as module
+    report="data/v35_continuous_challengers/status.json"
+    calls=[]
+    def fake(*args):
+        calls.append(args)
+        if args==("diff","--name-only","--diff-filter=U"):
+            return report+"\n"
+        if args[0]=="rev-parse":
+            return "head-blob"
+        return ""
+    monkeypatch.setattr(module,"_git",fake)
+    module.reconcile_restored_reports()
+    assert ("checkout","--ours","--",report) in calls
+    assert ("add","--",report) in calls
+    calls.clear()
+    def unsafe(*args):
+        calls.append(args)
+        return "data/prematch/snapshots/original.json\n"
+    monkeypatch.setattr(module,"_git",unsafe)
+    with pytest.raises(RuntimeError,match="Unverified autostash conflict"):
+        module.reconcile_restored_reports()
+    assert len(calls)==1

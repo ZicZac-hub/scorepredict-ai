@@ -136,7 +136,17 @@ def test_daily_revision_requires_fresh_same_pair_and_pre_kickoff(tmp_path):
     path=tmp_path/"report.json"
     path.write_text(json.dumps({"revisions":[row]}))
     assert read_daily_revision(packet,path,now)==row
+    daily=tmp_path/"daily_revisions"/packet["sydney_date"]
+    daily.mkdir(parents=True)
+    durable=dict(row, revision_id="saved")
+    archived=daily/"saved.json"
+    archived.write_text(json.dumps(durable))
+    path.write_text(json.dumps({"revisions":[]}))
+    assert read_daily_revision(packet,path,now)==durable
+    path.unlink()
+    assert read_daily_revision(packet,path,now)==durable
     assert read_daily_revision(packet,path,first) is None
+    archived.unlink()
     for change in ({"second_fixture_id":"3"},{"mode":"retrospective"},
                    {"estimated_coverage":.7},{"rescored_at_utc":second.isoformat()},
                    {"history_as_of_utc":[(original-timedelta(days=1)).isoformat()]*2},

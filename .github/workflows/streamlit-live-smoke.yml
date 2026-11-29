@@ -7,6 +7,8 @@ on:
     paths:
       - 'app.py'
       - 'dashboard_ui.py'
+      - 'automatic_doubles_ui.py'
+      - 'double_revisions.py'
       - 'v43_*.py'
       - 'v25_upcoming_ui.py'
       - 'v25_upcoming.py'
@@ -46,7 +48,7 @@ jobs:
 
           opener=build_opener(NoRedirect())
           base="https://ziczacscorepredict-ai.streamlit.app"
-          endpoints=("/_stcore/health","/?view=predict","/?view=v43")
+          endpoints=("/_stcore/health","/?view=predict","/?view=v43","/?view=doubles&mode=auto")
           records=[]
           for endpoint in endpoints:
               url=base+endpoint

@@ -277,6 +277,13 @@ def test_frozen_daily_archive_is_read_only_revision_input(tmp_path):
     assert result["upcoming_pairs"] == 1
     assert result["revisions"][0]["excluded_from_original_accuracy"]
     assert path.read_bytes() == before
+    output=tmp_path/"output"
+    persist_double_revisions(result, output)
+    record=result["revisions"][0]
+    saved=output/"daily_revisions"/"2026-11-15"/(record["revision_id"]+".json")
+    assert json.loads(saved.read_text()) == record
+    persist_double_revisions({"revisions":[]}, output)
+    assert json.loads(saved.read_text()) == record
     original["second"]["kickoff_utc"] = "2026-11-16T12:00:00Z"
     path.write_text(json.dumps(original))
     assert load_saved_pairs(None, tmp_path/"legacy", tmp_path/"smart", daily_dir=daily)[0]["load_error"]
