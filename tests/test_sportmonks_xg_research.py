@@ -425,3 +425,26 @@ def test_history_cursor_and_bounded_partial():
     assert rows == [] and status == "bounded_partial"
     assert len(calls) == 2
     assert calls[1]["cursor"] == "private" and "page" not in calls[1]
+
+
+def test_daily_pair_priority_respects_exact_identity_and_existing_scope(tmp_path):
+    from sportmonks_xg_research import prioritize_daily_legs
+    from zoneinfo import ZoneInfo
+    target = dict(original(), fixture_id="322", competition="PL")
+    other = dict(original(), fixture_id="321", competition="SA")
+    day = KICK.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+    folder = tmp_path/"doubles"
+    folder.mkdir()
+    packet = {"mode":"prospective","status":"frozen_pre_kickoff",
+              "sydney_date":day,"captured_at_utc":NOW.isoformat(),
+              "first":target,"second":dict(target,fixture_id="999")}
+    (folder/(day+".json")).write_text(json.dumps(packet))
+    rows,count = prioritize_daily_legs([other,target],tmp_path,NOW)
+    assert rows == [target,other] and count == 1
+    wrong = dict(target,away_team_id="9999")
+    rows,count = prioritize_daily_legs([other,wrong],tmp_path,NOW)
+    assert rows == [other,wrong] and count == 0
+    rows,count = prioritize_daily_legs([other],tmp_path,NOW)
+    assert rows == [other] and count == 0
+    rows,count = prioritize_daily_legs([other,target],tmp_path,KICK)
+    assert rows == [other,target] and count == 0
