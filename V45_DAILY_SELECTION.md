@@ -26,3 +26,16 @@ The new workflow can be paused with V45_DAILY_SELECTION_ENABLED=false.
 GitHub schedules can still be delayed; the wider decision window reduces but
 does not eliminate skipped days. No new provider requests or subscription cost
 are introduced by this selector.
+
+## V45 v2 Sportmonks repair
+
+Collect up to twelve completed xG matches per team across a 90-day window,
+record venue counts, and exclude conflicting duplicate history. Use exact
+whole-name aliases while preserving kickoff, home/away and identity checks.
+Use verified independent Sportmonks historical xG when the existing xG source
+is unavailable, only with six overall and three venue-specific observations
+per team and an exact original forecast match. No duplicate xG adjustment.
+Choose the best evidence among eligible archived versions of a fixture rather
+than letting a newer receipt hide qualified V8 evidence. The v1 daily records
+remain readable and unchanged. Existing Sportmonks packets are not overwritten;
+new collection uses the wider history window. No subscription or quota increase.

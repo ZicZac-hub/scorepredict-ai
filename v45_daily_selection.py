@@ -16,8 +16,10 @@ from v43_prediction import combine_grids
 from v44_early_history import _once, digest
 from v45_data_intelligence import fixture_quality
 from v45_lineups import _atomic_status
+from v45_sportmonks_evidence import fallback
 
-VERSION = "v45-daily-evidence-pair-v1"
+LEGACY_VERSION = "v45-daily-evidence-pair-v1"
+VERSION = "v45-daily-evidence-pair-v2"
 ROOT = Path("data")
 MIN_QUALITY = 55
 MIN_COVERAGE = .04
@@ -62,6 +64,12 @@ def _rank(coverage, first_quality, second_quality):
     return coverage * min(first_quality, second_quality) / 100
 
 
+def _evidence(model, root, cutoff, *, legacy=False):
+    bundle = _components(model, provider_root=root / "v21_sources", cutoff=cutoff)
+    quality = fixture_quality(model, cutoff=cutoff, root=root)
+    return (bundle, quality) if legacy else fallback(bundle, quality, model, root=root, cutoff=cutoff)
+
+
 def _scan(root, cutoff):
     models, conflicts, rejected = {}, set(), Counter()
     for path in sorted((root / "v10_prospective" / "forecasts").glob("*/*/*.json")):
@@ -77,31 +85,34 @@ def _scan(root, cutoff):
                 raise ValueError("archive_identity")
             if not _eligible(model, cutoff):
                 continue
-            old = models.get(key)
-            if old is not None:
-                if any(old[k] != model[k] for k in ("kickoff_utc", "home_team_id", "away_team_id")):
-                    conflicts.add(key)
-                if (utc(old["captured_at_utc"]), old["forecast_id"]) >= (utc(model["captured_at_utc"]), model["forecast_id"]):
-                    continue
-            models[key] = model
+            group = models.setdefault(key, [])
+            if group and any(group[0][k] != model[k] for k in ("kickoff_utc", "home_team_id", "away_team_id")):
+                conflicts.add(key)
+            group.append(model)
         except BAD:
             rejected["invalid_archive"] += 1
     days, counts = {}, Counter()
-    for key, model in sorted(models.items()):
+    for key, group in sorted(models.items()):
         if key in conflicts:
             rejected["conflicting_identity"] += 1
             continue
-        day = utc(model["kickoff_utc"]).astimezone(SYDNEY).date().isoformat()
+        day = utc(group[0]["kickoff_utc"]).astimezone(SYDNEY).date().isoformat()
         counts[day] += 1
-        try:
-            quality = fixture_quality(model, cutoff=cutoff, root=root)
-            if not _quality_ready(quality):
-                rejected["insufficient_evidence"] += 1
-                continue
-            bundle = _components(model, provider_root=root / "v21_sources", cutoff=cutoff)
-            days.setdefault(day, []).append((model, quality, bundle))
-        except BAD:
-            rejected["invalid_evidence"] += 1
+        candidates = []
+        for model in group:
+            try:
+                bundle, quality = _evidence(model, root, cutoff)
+                if _quality_ready(quality):
+                    candidates.append((model, quality, bundle))
+            except BAD:
+                rejected["invalid_evidence"] += 1
+        if not candidates:
+            rejected["insufficient_evidence"] += 1
+            continue
+        # A newer V8-near archive must not hide an authenticated V8 source.
+        selected = max(candidates, key=lambda row: (row[1]["score"],
+                       utc(row[0]["captured_at_utc"]), row[0]["forecast_id"]))
+        days.setdefault(day, []).append(selected)
     return days, counts, rejected
 
 
@@ -151,8 +162,9 @@ def freeze(*, root=ROOT, now=None, clock=None):
             continue
         # Recheck evidence at actual observation time; if the source or quality
         # changed, leave the day open and let the next scheduled scan retry.
-        fresh = [fixture_quality(m, cutoff=predicted, root=root) for m in models]
-        current = [_components(m, provider_root=root / "v21_sources", cutoff=predicted) for m in models]
+        checked = [_evidence(m, root, predicted) for m in models]
+        current = [item[0] for item in checked]
+        fresh = [item[1] for item in checked]
         if (not all(_quality_ready(q) for q in fresh)
                 or [q["score"] for q in fresh] != [q["score"] for q in qualities]
                 or _references(current) != _references(bundles)):
@@ -184,7 +196,7 @@ def evaluate(*, root=ROOT, now=None):
             body = {k: v for k, v in row.items() if k != "record_sha256"}
             predicted = utc(row["predicted_at_utc"])
             decision = utc(row["cutoff_utc"])
-            if (row["version"] != VERSION or row["sydney_date"] != path.stem
+            if (row["version"] not in (LEGACY_VERSION, VERSION) or row["sydney_date"] != path.stem
                     or row["prospective"] is not True or digest(body) != row["record_sha256"]
                     or not decision <= predicted <= cutoff):
                 raise ValueError("invalid_daily_record")
@@ -194,7 +206,15 @@ def evaluate(*, root=ROOT, now=None):
                     or {utc(m["kickoff_utc"]).astimezone(SYDNEY).date().isoformat() for m in models} != {path.stem}
                     or any(m["input_digest"] != f["input_digest"] for m, f in zip(models, row["fixtures"]))):
                 raise ValueError("invalid_daily_sources")
-            bundles = [_components(m, provider_root=root / "v21_sources", cutoff=decision) for m in models]
+            if row["version"] == LEGACY_VERSION:
+                bundles = [_components(m, provider_root=root / "v21_sources", cutoff=decision) for m in models]
+            else:
+                checked = [_evidence(m, root, decision) for m in models]
+                bundles = [item[0] for item in checked]
+                quality = [item[1] for item in checked]
+                if (not all(_quality_ready(q) for q in quality)
+                        or digest(quality) != digest(row["quality"])):
+                    raise ValueError("daily_quality_not_reproducible")
             expected = combine_grids([m["score_matrix"] for m in models], bundles)
             if (_references(bundles) != row["component_sources"]
                     or expected["status"] != "issued" or digest(expected) != digest(row["forecast"])
