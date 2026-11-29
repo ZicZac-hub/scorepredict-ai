@@ -264,6 +264,16 @@ def persist_double_revisions(report, output_dir=DEFAULT_OUTPUT):
     output.mkdir(parents=True, exist_ok=True)
     for record in report.get('revisions', []):
         _write_once(output/'revisions'/(record['revision_id']+'.json'), record)
+        # A per-day immutable index survives incomplete later runs and keeps
+        # Streamlit from scanning thousands of unrelated revision files.
+        key = str(record.get('original_pair_key', ''))
+        if key.startswith('frozen_daily:') and record.get('mode') == 'upcoming':
+            from datetime import date
+            try:
+                day = date.fromisoformat(key.split(':',1)[1]).isoformat()
+            except ValueError:
+                continue
+            _write_once(output/'daily_revisions'/day/(record['revision_id']+'.json'), record)
     run_id = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
     _write_once(output/'runs'/(run_id+'.json'), report)
     with tempfile.NamedTemporaryFile('w', dir=output, suffix='.tmp', encoding='utf-8', delete=False) as target:
