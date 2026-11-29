@@ -175,9 +175,39 @@ def reconcile():
     print("Reconciled derived reports without touching immutable originals:",len(paths))
 
 
+def reconcile_restored_reports():
+    """Resolve only generated report conflicts left AFTER a completed rebase.
+
+    The stage-2 blob must equal HEAD. Never accept an immutable or unknown
+    path and never touch the stash itself; it remains available for review.
+    """
+    paths=[p for p in _git("diff","--name-only","--diff-filter=U").splitlines() if p]
+    allowed=REPORT_EXACT | frozenset(
+        "data/"+name+"/status.json" for name in (
+            "v34_score_error_research","v35_continuous_challengers",
+            "v36_prospective_challengers","v38_prospective_challengers",
+            "v39_prospective_challengers"))
+    if not paths:
+        return
+    for path in paths:
+        if path not in allowed or _git("rev-parse",":2:"+path).strip()!=_git("rev-parse","HEAD:"+path).strip():
+            raise RuntimeError("Unverified autostash conflict: "+path)
+    for path in paths:
+        _git("checkout","--ours","--",path)
+        _git("add","--",path)
+    if _git("diff","--cached","--name-only").strip():
+        raise RuntimeError("Unexpected staged change after restored-report reconciliation")
+    print("Recovered generated-report autostash conflicts:",len(paths))
+
+
 if __name__=="__main__":
     try:
-        reconcile()
+        if sys.argv[1:]==['--restored-reports']:
+            reconcile_restored_reports()
+        elif len(sys.argv)==1:
+            reconcile()
+        else:
+            raise RuntimeError('Unknown reconciliation mode')
     except (RuntimeError,ValueError,TypeError,KeyError) as exc:
         print("SAFETY STOP:",str(exc),file=sys.stderr)
         sys.exit(1)
