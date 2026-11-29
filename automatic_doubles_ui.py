@@ -157,6 +157,25 @@ def render_daily_revision(st, packet, report_path, now):
     st.caption("Original forecast and its result are tracked separately.")
 
 
+def render_advanced_daily(st, packet, root, now):
+    from v43_daily_same_pair import read_latest
+    st.markdown("#### V43 advanced same-pair research")
+    row = read_latest(packet, root=Path(root).parent/"v43_daily_same_pair", now=now)
+    if row is None:
+        st.info("No qualified fresh V43 same-pair forecast yet. Both source forecasts must be under 48 hours old; the scheduled research runs within three hours of the first kickoff.")
+        return
+    st.caption("Generated "+_time(row["predicted_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · experimental; original unchanged")
+    used = row["lineage"]["evidence_used"]
+    st.caption("Numerical inputs: V41/V42 statistical blend · shot xG: "+("used on both legs" if used.get("xg") else "not used")+" · market: "+("used on both legs" if used.get("market") else "not used")+" · lineups and AI: not numerical inputs")
+    st.caption("Underlying source times: "+" / ".join(_time(t).astimezone(SYDNEY).strftime("%d %b · %I:%M %p") for t in row["source_times_utc"]))
+    st.metric("Experimental estimated coverage",f"{row['estimated_coverage']:.2%}")
+    st.dataframe([{"Double":i,"Match 1":v["score1"],"Match 2":v["score2"],
+                   "Joint estimate":f"{v['joint_probability']:.2%}"}
+                  for i,v in enumerate(row["five_doubles"],1)],
+                 hide_index=True,use_container_width=True)
+    st.caption("Not verified accuracy or a promoted production model. Earlier research revisions and the original forecast remain separate.")
+
+
 def render(st,root=ROOT):
     st.subheader("⚡ Automatically Frozen Five Doubles")
     st.caption("Created by ZicZac's pre-match research workflow; no manual research button needed.")
@@ -185,6 +204,7 @@ def render(st,root=ROOT):
             st.caption(t.astimezone(SYDNEY).strftime("%a %d %b · %I:%M %p"))
             source=leg.get("model_key","v8")
             st.caption("Research source: "+("Latest verified pre-kickoff form" if source=="v8_near" else "Original frozen v8 research"))
+    render_advanced_daily(st,packet,root,now)
     render_daily_revision(st,packet,Path(root).parent/"prematch"/"double_rescores"/"latest_report.json",now)
     st.markdown("#### Original frozen five doubles")
     source_times=[_time(item.get("captured_at_utc")) for item in (packet.get("selected_forecasts") or {}).values() if isinstance(item,dict)]
