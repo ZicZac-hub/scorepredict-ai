@@ -1,0 +1,37 @@
+name: Independent Sportmonks xG shadow research
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sportmonks_xg_shadow.py'
+      - '.github/workflows/sportmonks-xg-shadow.yml'
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sportmonks-xg-shadow
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
+      - run: python -m pytest -q tests/test_sportmonks_xg_shadow.py
+      - name: Generate separate pre-match research artifact
+        run: python sportmonks_xg_shadow.py > sportmonks-xg-shadow.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sportmonks-xg-shadow
+          path: sportmonks-xg-shadow.json
+          retention-days: 90
