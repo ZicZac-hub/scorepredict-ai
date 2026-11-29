@@ -19,7 +19,8 @@ from v45_lineups import _atomic_status
 from v45_sportmonks_evidence import fallback
 
 LEGACY_VERSION = "v45-daily-evidence-pair-v1"
-VERSION = "v45-daily-evidence-pair-v2"
+V2_VERSION = "v45-daily-evidence-pair-v2"
+VERSION = "v45-daily-evidence-pair-v3"
 ROOT = Path("data")
 MIN_QUALITY = 55
 MIN_COVERAGE = .04
@@ -64,10 +65,10 @@ def _rank(coverage, first_quality, second_quality):
     return coverage * min(first_quality, second_quality) / 100
 
 
-def _evidence(model, root, cutoff, *, legacy=False):
+def _evidence(model, root, cutoff, *, legacy=False, allow_near=True):
     bundle = _components(model, provider_root=root / "v21_sources", cutoff=cutoff)
     quality = fixture_quality(model, cutoff=cutoff, root=root)
-    return (bundle, quality) if legacy else fallback(bundle, quality, model, root=root, cutoff=cutoff)
+    return (bundle, quality) if legacy else fallback(bundle, quality, model, root=root, cutoff=cutoff, allow_near=allow_near)
 
 
 def _scan(root, cutoff):
@@ -196,7 +197,7 @@ def evaluate(*, root=ROOT, now=None):
             body = {k: v for k, v in row.items() if k != "record_sha256"}
             predicted = utc(row["predicted_at_utc"])
             decision = utc(row["cutoff_utc"])
-            if (row["version"] not in (LEGACY_VERSION, VERSION) or row["sydney_date"] != path.stem
+            if (row["version"] not in (LEGACY_VERSION, V2_VERSION, VERSION) or row["sydney_date"] != path.stem
                     or row["prospective"] is not True or digest(body) != row["record_sha256"]
                     or not decision <= predicted <= cutoff):
                 raise ValueError("invalid_daily_record")
@@ -209,7 +210,7 @@ def evaluate(*, root=ROOT, now=None):
             if row["version"] == LEGACY_VERSION:
                 bundles = [_components(m, provider_root=root / "v21_sources", cutoff=decision) for m in models]
             else:
-                checked = [_evidence(m, root, decision) for m in models]
+                checked = [_evidence(m, root, decision, allow_near=row["version"] == VERSION) for m in models]
                 bundles = [item[0] for item in checked]
                 quality = [item[1] for item in checked]
                 if (not all(_quality_ready(q) for q in quality)
