@@ -22,6 +22,8 @@ REPORT_PREFIXES = (
 )
 REPORT_EXACT = frozenset((
     "data/tracking/status.json",  # Regenerated audit summary; not an immutable forecast
+    "data/v28_independent_pair_trial/status.json",  # Derived from immutable decisions
+    "data/v37_sparse_prospective/status.json",  # Derived from immutable forecast receipts
     "data/prematch/accuracy_report.json",
     "data/prematch/prospective_comparison.json",
     "data/prematch/prospective_double_comparison.json",
