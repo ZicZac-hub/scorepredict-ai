@@ -1,10 +1,10 @@
 {
   "ai_connection": "daily_research_memo_saved",
-  "ai_memo": "For future-only pre-kickoff research in football probability modeling, I recommend employing a **Bayesian hierarchical modeling approach**. This method can effectively account for the uncertainty in predicting multiple outcomes and allows for incorporating prior knowledge about teams, conditions, and historical performance. The hierarchical structure handles data from various leagues or match conditions, enhancing the model's adaptability and robustness.\n\nFor a falsifiable validation test, consider conducting a **cross-validation study** on datasets with different conditions (e.g., home and away matches). The hypothesis should be that the predictive accuracy under these varied conditions differs significantly. If the model's performance across conditions does not show statistically significant differences, this would contradict the model\u2019s assumptions about its ability to generalize and adapt, thereby highlighting areas needing refinement or validation.",
+  "ai_memo": "**Recommended Method: Correlational Analysis of Team Dynamics Pre-Match**  \nInvestigate the influence of team dynamics, including injuries, recent form, and managerial changes, using a weighted scoring model. This model should factor in the correlations between these variables and historical performance metrics to create a pre-match prediction index based on team cohesion and adaptability.\n\n**Validation Test: Proximity to Match Outcomes Analysis**  \nImplement a validation test by comparing the model\u2019s pre-match predictions to actual match outcomes over a set of fixtures. Specifically, assess the model's ability to predict match results within a 1-goal margin. A significant divergence from actual results (e.g., over 60% deviation across multiple matches) would falsify the model\u2019s effectiveness, providing a practical benchmark for validation. \n\nBoth approaches ensure that any future-only predictions are thoroughly vetted against real-world outcomes, maintaining integrity and reliability in research methodologies.",
   "ai_research_memo_is_non_executable": true,
   "goal_verified": false,
   "integrity": "SOURCE_AUDITS_RECORDED",
-  "last_run_utc": "2026-11-28T23:48:10.662024+00:00",
+  "last_run_utc": "2026-11-29T00:29:52.007354+00:00",
   "next_priority": "Investigate why original score distributions miss one or both final leg scores; prioritize independent high-goal calibration trials.",
   "no_claimed_70_percent_without_independent_evidence": true,
   "original_v8_daily_five_doubles": {
@@ -17,11 +17,11 @@
   "production_model_changed_by_bot": false,
   "runtime_mode": "recurring_GitHub_Actions_not_continuous_host_process",
   "source_capture_health": {
-    "age_minutes": 30.5,
+    "age_minutes": 12.3,
     "collector_freshness": "recent",
-    "collector_started_at_utc": "2026-11-28T23:17:41.443681+00:00",
+    "collector_started_at_utc": "2026-11-29T00:17:34.982287+00:00",
     "not_a_prediction_accuracy_measure": true,
-    "processed_fixtures": 1,
+    "processed_fixtures": 0,
     "producer_api_budget_unchanged": true,
     "uefa_fixtures_one_qualified_match_short": 0,
     "uefa_history_audit_available": true,
@@ -36,10 +36,8 @@
     "v8_away_history_bins_by_league": {},
     "v8_home_history_bins_by_league": {},
     "v8_min_team_history_bins_by_league": {},
-    "v8_saved": 1,
-    "v8_saved_by_league": {
-      "BSA": 1
-    },
+    "v8_saved": 0,
+    "v8_saved_by_league": {},
     "v8_source_errors": 0
   },
   "target_five_double_hit_rate": 0.7,
@@ -49,9 +47,9 @@
     "original_frozen_decisions": 9,
     "pending_days": 0,
     "source_ineligibility": {
-      "invalid_source_time": 320,
+      "invalid_source_time": 322,
       "not_original_v8_model": 1223,
-      "outside_research_freeze_window": 193
+      "outside_research_freeze_window": 191
     },
     "verified_paired_days": 8
   },
@@ -264,8 +262,8 @@
   },
   "v41_unified_final": {
     "abstained": 0,
-    "capture_at_utc": "2026-11-28T23:20:58.818332+00:00",
-    "evaluated_at_utc": "2026-11-28T23:20:58.818367+00:00",
+    "capture_at_utc": "2026-11-29T00:21:26.581290+00:00",
+    "evaluated_at_utc": "2026-11-29T00:21:26.581325+00:00",
     "hits": 0,
     "issued": 2,
     "minimum_review_pairs": 100,
