@@ -450,6 +450,8 @@ jobs:
         env:
           SPORTMONKS_XG_ENABLED: "true"
           SPORTMONKS_XG_DAILY_REQUESTS: ${{ vars.SPORTMONKS_XG_DAILY_REQUESTS }}
+          # Match the owner-selected Starter plan; override only if coverage changes.
+          SPORTMONKS_XG_COMPETITIONS: ${{ vars.SPORTMONKS_XG_COMPETITIONS || 'PL,PD,BL1,SA,FL1' }}
           THIRD_FOOTBALL_API_KEY: ${{ secrets.THIRD_FOOTBALL_API_KEY }}
           SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
         run: python sportmonks_xg_research.py

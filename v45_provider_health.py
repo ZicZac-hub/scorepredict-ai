@@ -28,6 +28,7 @@ STOP_REASONS = {
 }
 ARCHIVED_REASONS = {
     "disabled", "sportmonks_token_missing", "no_frozen_forecasts_within_48_hours",
+    "no_configured_sportmonks_competitions", "no_forecasts_in_configured_sportmonks_competitions",
     "eligible_forecasts_already_checked", "daily_request_budget_exhausted",
     "past_kickoff_not_valid_for_research", "invalid_historical_response",
     "collection_finished_after_kickoff", "genuine_xg_unavailable_subscription_or_coverage",
@@ -117,7 +118,7 @@ def probe_sportmonks(*, fixture_id=None, environ=None, request=None, now=None):
     environ = os.environ if environ is None else environ
     requested = fixture_id if fixture_id is not None else environ.get(FIXTURE_ID_ENV)
     fixture_id = _id(requested)
-    token = environ.get("THIRD_FOOTBALL_API_KEY") or environ.get("SPORTMONKS_API_TOKEN")
+    token = environ.get("SPORTMONKS_API_TOKEN") or environ.get("THIRD_FOOTBALL_API_KEY")
     report = {
         "report_type": "v45_sportmonks_provider_probe_v1",
         "checked_at_utc": utc(now or datetime.now(timezone.utc)).isoformat(),

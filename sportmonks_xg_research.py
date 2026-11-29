@@ -516,7 +516,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     started, observed = capture_clock(now, clock)
     env = os.environ if environ is None else environ
     root = Path(root)
-    token = env.get("THIRD_FOOTBALL_API_KEY") or env.get("SPORTMONKS_API_TOKEN")
+    token = env.get("SPORTMONKS_API_TOKEN") or env.get("THIRD_FOOTBALL_API_KEY")
     active = str(env.get("SPORTMONKS_XG_ENABLED", "")).lower() == "true"
     if daily_limit is None:
         try:
@@ -585,6 +585,19 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     status["eligible_frozen_forecasts"] = len(candidates)
     if not candidates:
         return finish("no_frozen_forecasts_within_48_hours")
+    # Scope the limited subscription before spending any request budget.
+    # Use local API-Football competition codes, not Sportmonks numeric IDs.
+    configured = env.get("SPORTMONKS_XG_COMPETITIONS", "")
+    if configured:
+        allowed = {code.strip().upper() for code in configured.split(",") if code.strip()}
+        if not allowed:
+            return finish("no_configured_sportmonks_competitions")
+        candidates = [row for row in candidates
+                      if str(row.get("competition", "")).upper() in allowed]
+        status["subscription_competitions"] = sorted(allowed)
+        status["subscription_eligible_forecasts"] = len(candidates)
+        if not candidates:
+            return finish("no_forecasts_in_configured_sportmonks_competitions")
     selected = None
     for item in candidates:
         path = root/"forecasts"/(
