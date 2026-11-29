@@ -1,31 +1,31 @@
 {
   "calibration": {
     "baseline_v8": {
-      "calibration_sample_size": 11,
-      "five_event_brier_score": 0.005383363087492488,
-      "mean_predicted_five_coverage": 0.072862314205491,
-      "observed_minus_expected_rate": -0.072862314205491
+      "calibration_sample_size": 12,
+      "five_event_brier_score": 0.005488896670734866,
+      "mean_predicted_five_coverage": 0.07358596284858278,
+      "observed_minus_expected_rate": -0.07358596284858278
     },
     "bivariate_poisson_c012": {
-      "calibration_sample_size": 11,
-      "five_event_brier_score": 0.00574741577201145,
-      "mean_predicted_five_coverage": 0.07531443531028942,
-      "observed_minus_expected_rate": -0.07531443531028942
+      "calibration_sample_size": 12,
+      "five_event_brier_score": 0.005872498921029157,
+      "mean_predicted_five_coverage": 0.07613303365316666,
+      "observed_minus_expected_rate": -0.07613303365316666
     },
     "negative_binomial_r3": {
-      "calibration_sample_size": 11,
-      "five_event_brier_score": 0.005573086808690688,
-      "mean_predicted_five_coverage": 0.0738743951185226,
-      "observed_minus_expected_rate": -0.0738743951185226
+      "calibration_sample_size": 12,
+      "five_event_brier_score": 0.005771213987383229,
+      "mean_predicted_five_coverage": 0.07514871300065669,
+      "observed_minus_expected_rate": -0.07514871300065669
     },
     "poisson_marginal": {
-      "calibration_sample_size": 11,
-      "five_event_brier_score": 0.00528177818082679,
-      "mean_predicted_five_coverage": 0.0722930327997948,
-      "observed_minus_expected_rate": -0.0722930327997948
+      "calibration_sample_size": 12,
+      "five_event_brier_score": 0.005389344911338107,
+      "mean_predicted_five_coverage": 0.07302456702264762,
+      "observed_minus_expected_rate": -0.07302456702264762
     }
   },
-  "evaluated_at_utc": "2026-11-29T15:46:49.999027+00:00",
+  "evaluated_at_utc": "2026-11-29T16:35:47.639743+00:00",
   "evidence_rejections": {},
   "fixture_reuse_in_denominator_allowed": false,
   "full_variant_and_choice_reconstruction": true,
@@ -34,26 +34,26 @@
   "methods": {
     "baseline_v8": {
       "observed_hit_rate": 0.0,
-      "pending": 2,
-      "verified": 11,
+      "pending": 1,
+      "verified": 12,
       "wins": 0
     },
     "bivariate_poisson_c012": {
       "observed_hit_rate": 0.0,
-      "pending": 2,
-      "verified": 11,
+      "pending": 1,
+      "verified": 12,
       "wins": 0
     },
     "negative_binomial_r3": {
       "observed_hit_rate": 0.0,
-      "pending": 2,
-      "verified": 11,
+      "pending": 1,
+      "verified": 12,
       "wins": 0
     },
     "poisson_marginal": {
       "observed_hit_rate": 0.0,
-      "pending": 2,
-      "verified": 11,
+      "pending": 1,
+      "verified": 12,
       "wins": 0
     }
   },
@@ -259,19 +259,22 @@
       "verified": true
     },
     {
-      "actual_scores": null,
+      "actual_scores": [
+        "2-3",
+        "0-2"
+      ],
       "model_hits": {
-        "baseline_v8": null,
-        "bivariate_poisson_c012": null,
-        "negative_binomial_r3": null,
-        "poisson_marginal": null
+        "baseline_v8": false,
+        "bivariate_poisson_c012": false,
+        "negative_binomial_r3": false,
+        "poisson_marginal": false
       },
       "source_model_versions": [
         "ziczac-evidence-ensemble-v8-experimental",
         "ziczac-evidence-ensemble-v8-experimental"
       ],
       "sydney_date": "2026-11-30",
-      "verified": false
+      "verified": true
     },
     {
       "actual_scores": null,

@@ -1,8 +1,8 @@
 {
-  "actual_successful_ai_votes": 2,
+  "actual_successful_ai_votes": 3,
   "attempted": 1,
   "captured": 1,
-  "checked_at_utc": "2026-11-29T10:28:12.715425+00:00",
+  "checked_at_utc": "2026-11-29T16:35:28.839308+00:00",
   "configured_providers": [
     "openai",
     "claude",
@@ -11,18 +11,13 @@
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 37,
+  "eligible_fixture_count": 19,
   "enabled": true,
-  "last_attempt_at_utc": "2026-11-29T10:28:14.077162+00:00",
+  "last_attempt_at_utc": "2026-11-29T16:35:30.686911+00:00",
   "last_attempt_errors": {
     "claude": {
       "http_status": 400,
       "reason": "invalid_request_or_model",
-      "type": "HTTPError"
-    },
-    "gemini": {
-      "http_status": 503,
-      "reason": "provider_server_error",
       "type": "HTTPError"
     },
     "grok": {
@@ -46,11 +41,6 @@
       "reason": "invalid_request_or_model",
       "type": "HTTPError"
     },
-    "gemini": {
-      "http_status": 503,
-      "reason": "provider_server_error",
-      "type": "HTTPError"
-    },
     "grok": {
       "http_status": 400,
       "reason": "invalid_request_or_model",
@@ -64,19 +54,18 @@
   },
   "provider_error_types": {
     "claude": "HTTPError",
-    "gemini": "HTTPError",
     "grok": "HTTPError",
     "groqcloud": "HTTPError"
   },
   "reason": "frozen_pre_match_ai_research_saved",
   "research_context_counts": {
     "with_cached_history": 1,
-    "with_provider_packet": 1
+    "with_provider_packet": 0
   },
   "research_history_external_requests": 0,
   "same_day_pair_selected": false,
   "selected_fixture_ids": [
-    "1557480"
+    "1570464"
   ],
   "selected_original_frozen_pair_day": null,
   "source_quality": "shared_time_checked_research_dossier_missing_inputs_explicit",

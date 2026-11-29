@@ -1,12 +1,12 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-11-29T15:46:31.165884+00:00",
+  "evaluated_at_utc": "2026-11-29T16:35:12.304797+00:00",
   "external_requests": 0,
   "frozen_set_files": 23,
-  "hits": 0,
+  "hits": 1,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
-  "observed_hit_rate": 0.0,
-  "pending_sets": 12,
+  "observed_hit_rate": 0.08333333333333333,
+  "pending_sets": 11,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
   "result_rejections": {},
@@ -189,15 +189,18 @@
     },
     {
       "actual_scores": [
-        null,
+        [
+          1,
+          1
+        ],
         [
           1,
           2
         ]
       ],
       "estimated_coverage": 0.05174631681896663,
-      "hit": null,
-      "status": "pending",
+      "hit": true,
+      "status": "verified",
       "sydney_date": "2026-11-30"
     },
     {
@@ -745,11 +748,50 @@
       "source_record_sha256": "8885b262c0b58f98b7671293a626e0b455084fcfc554e8cf53db235c840bebbf",
       "verification_status": "verified",
       "verified_at_utc": "2026-11-28T18:05:16.909619+00:00"
+    },
+    {
+      "estimated_coverage": 0.05174631681896663,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1570472"
+        ],
+        [
+          "API-Football",
+          "1552241"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Valencia",
+          "Osasuna"
+        ],
+        [
+          "Fortuna Sittard",
+          "Heerenveen"
+        ]
+      ],
+      "hit": true,
+      "kickoffs_utc": [
+        "2026-11-29T13:00:00.000000Z",
+        "2026-11-29T13:30:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-v8-near-kickoff-research-v1",
+        "ziczac-v8-near-kickoff-research-v1"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-11-28T16:09:31.462978+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "f84a00ef0fb1b4abfa83838254db4cb7e5f3fdb387b942f5530454d7b72d2b70",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-11-29T16:29:51.623261+00:00"
     }
   ],
-  "verified_sets": 11,
+  "verified_sets": 12,
   "wilson_95": [
-    0.0,
-    0.2588329669680317
+    0.014865094404917095,
+    0.35387991114111694
   ]
 }
