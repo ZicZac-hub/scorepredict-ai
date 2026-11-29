@@ -61,10 +61,39 @@ def _automatic_market(st, capture, trial):
         ], hide_index=True, use_container_width=True)
 
 
+def _daily_selection(st):
+    import json
+    from pathlib import Path
+    st.subheader("V45 Daily Five-Double Research")
+    st.caption("One experimental selection per Sydney day, ranked across qualified archived fixtures. No guaranteed accuracy.")
+    try:
+        report = json.loads(Path("data/v45_daily_selection/status.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        st.info("Awaiting the first daily research scan.")
+        return
+    metrics = st.columns(3)
+    metrics[0].metric("Verified pairs", report["verified_pairs"])
+    metrics[1].metric("Hits", report["hits"])
+    metrics[2].metric("Pending", report["pending_pairs"])
+    if report.get("invalid_records"):
+        st.warning("Some records failed reproducibility checks and were excluded.")
+    for day, row in sorted(report.get("scan", {}).get("days", {}).items()):
+        st.write(f"{day}: {row['scanned_fixtures']} scanned · {row['qualified_fixtures']} qualified · {row['eligible_pairs']} pairs compared · {_label(row['status'])}")
+    for row in reversed(report["rows"][-7:]):
+        with st.expander(f"{row['day']} · {_label(row['status'])}", expanded=row == report["rows"][-1]):
+            for fixture, quality, actual in zip(row["fixtures"], row["quality"], row["actual_scores"]):
+                st.write(f"{fixture['home_team']} vs {fixture['away_team']} · Evidence {quality['score']}/100 · Final {actual or 'Pending'}")
+            st.dataframe(row["five_doubles"], hide_index=True, use_container_width=True)
+            st.caption(f"Estimated joint coverage {row['estimated_coverage']:.2%}; not measured accuracy.")
+            if row["hit"] is not None:
+                st.write("Hit" if row["hit"] else "Miss")
+
+
 def render(st):
     clock = datetime.now(timezone.utc)
     report = _report(int(clock.timestamp() // 60))
     st.caption(f"Archive checked {sydney_timestamp(report['as_of_utc'])} · Kickoffs in the next 24 hours")
+    _daily_selection(st)
     st.subheader("Match information quality")
     st.caption("Points reflect evidence available at the check time. History 35, historical shot xG 25, bookmaker data 20, cross-checked starting XIs 20. Lineup collection opens 60 minutes before kickoff.")
     fixtures = report["fixtures"]

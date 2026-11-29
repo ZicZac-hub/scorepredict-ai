@@ -1,0 +1,235 @@
+"""Experimental V45 daily slate selector; no new provider calls or old archive edits."""
+import argparse
+from collections import Counter
+from datetime import timedelta
+from itertools import combinations
+import json
+from pathlib import Path
+
+from five_double_accuracy import SYDNEY, _final, _result_index, _sources, wilson
+from forecast_ledger import _forecast
+from professional_double_optimizer import optimal_five
+from source_capture_clock import capture_clock
+from v10_prospective import utc
+from v42_research_trial import _components, _references
+from v43_prediction import combine_grids
+from v44_early_history import _once, digest
+from v45_data_intelligence import fixture_quality
+from v45_lineups import _atomic_status
+
+VERSION = "v45-daily-evidence-pair-v1"
+ROOT = Path("data")
+MIN_QUALITY = 55
+MIN_COVERAGE = .04
+MIN_LEAD = timedelta(minutes=15)
+DECISION_LEAD = timedelta(hours=2)
+MAX_AGE = timedelta(hours=24)
+BAD = (ValueError, TypeError, KeyError, OSError, AttributeError, ArithmeticError)
+REF_FIELDS = ("provider", "fixture_id", "forecast_id", "input_digest",
+              "home_team_id", "away_team_id", "kickoff_utc")
+
+
+def _identity(model):
+    return model["provider"], str(model["fixture_id"])
+
+
+def _team_names(model):
+    return {" ".join(model[key].casefold().split()) for key in ("home_team", "away_team")}
+
+
+def _eligible(model, cutoff):
+    return (model["model_key"] in ("v8", "v8_near")
+            and timedelta(0) <= cutoff - utc(model["captured_at_utc"]) <= MAX_AGE
+            and MIN_LEAD < utc(model["kickoff_utc"]) - cutoff <= MAX_AGE
+            and len(_team_names(model)) == 2 and "" not in _team_names(model)
+            and model.get("score_basis", "regulation") == "regulation")
+
+
+def _quality_ready(quality):
+    return quality["score"] >= MIN_QUALITY and quality["statuses"]["history"] == "ready"
+
+
+def _distinct(first, second):
+    return (_identity(first) != _identity(second)
+            and len(_team_names(first) | _team_names(second)) == 4
+            and first["provider"] == second["provider"]
+            and len({str(m[k]) for m in (first, second)
+                     for k in ("home_team_id", "away_team_id")}) == 4)
+
+
+def _rank(coverage, first_quality, second_quality):
+    # Operational ranking only: not a calibrated hit probability.
+    return coverage * min(first_quality, second_quality) / 100
+
+
+def _scan(root, cutoff):
+    models, conflicts, rejected = {}, set(), Counter()
+    for path in sorted((root / "v10_prospective" / "forecasts").glob("*/*/*.json")):
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if raw.get("model_key") not in ("v8", "v8_near"):
+                continue
+            if not MIN_LEAD < utc(raw["kickoff_utc"]) - cutoff <= MAX_AGE:
+                continue
+            model = _forecast(raw)
+            key = _identity(model)
+            if (path.parent.parent.name, path.parent.name, path.stem) != (*key, model["forecast_id"]):
+                raise ValueError("archive_identity")
+            if not _eligible(model, cutoff):
+                continue
+            old = models.get(key)
+            if old is not None:
+                if any(old[k] != model[k] for k in ("kickoff_utc", "home_team_id", "away_team_id")):
+                    conflicts.add(key)
+                if (utc(old["captured_at_utc"]), old["forecast_id"]) >= (utc(model["captured_at_utc"]), model["forecast_id"]):
+                    continue
+            models[key] = model
+        except BAD:
+            rejected["invalid_archive"] += 1
+    days, counts = {}, Counter()
+    for key, model in sorted(models.items()):
+        if key in conflicts:
+            rejected["conflicting_identity"] += 1
+            continue
+        day = utc(model["kickoff_utc"]).astimezone(SYDNEY).date().isoformat()
+        counts[day] += 1
+        try:
+            quality = fixture_quality(model, cutoff=cutoff, root=root)
+            if not _quality_ready(quality):
+                rejected["insufficient_evidence"] += 1
+                continue
+            bundle = _components(model, provider_root=root / "v21_sources", cutoff=cutoff)
+            days.setdefault(day, []).append((model, quality, bundle))
+        except BAD:
+            rejected["invalid_evidence"] += 1
+    return days, counts, rejected
+
+
+def rank_pairs(rows):
+    candidates = []
+    for (first, qa, ba), (second, qb, bb) in combinations(rows, 2):
+        if not _distinct(first, second):
+            continue
+        result = combine_grids([first["score_matrix"], second["score_matrix"]], [ba, bb])
+        if result["status"] != "issued" or result["estimated_coverage"] < MIN_COVERAGE:
+            continue
+        score = _rank(result["estimated_coverage"], qa["score"], qb["score"])
+        candidates.append((score, (first, second), (qa, qb), (ba, bb), result))
+    return sorted(candidates, key=lambda r: (-r[0], -r[4]["estimated_coverage"],
+                                              _identity(r[1][0]), _identity(r[1][1])))
+
+
+def freeze(*, root=ROOT, now=None, clock=None):
+    root = Path(root)
+    cutoff, observed = capture_clock(now, clock)
+    destination = root / "v45_daily_selection"
+    days, counts, rejected = _scan(root, cutoff)
+    summaries = {}
+    for day in sorted(counts):
+        path = destination / "sets" / (day + ".json")
+        rows = days.get(day, [])
+        summary = {"scanned_fixtures": counts[day], "qualified_fixtures": len(rows),
+                   "eligible_pairs": 0, "status": "insufficient_evidence"}
+        summaries[day] = summary
+        if path.exists():
+            summary["status"] = "already_frozen"
+            continue
+        ranked = rank_pairs(rows)
+        summary["eligible_pairs"] = len(ranked)
+        if not ranked:
+            continue
+        # Wait until the first qualified pair is approaching kickoff; compare
+        # all eligible still-upcoming fixtures for the day at that cutoff.
+        earliest = min(utc(m["kickoff_utc"]) for candidate in ranked for m in candidate[1])
+        if earliest - cutoff > DECISION_LEAD:
+            summary["status"] = "waiting_for_daily_decision"
+            continue
+        score, models, qualities, bundles, result = ranked[0]
+        predicted = observed()
+        if any(not _eligible(model, predicted) for model in models):
+            summary["status"] = "decision_expired_retry"
+            continue
+        # Recheck evidence at actual observation time; if the source or quality
+        # changed, leave the day open and let the next scheduled scan retry.
+        fresh = [fixture_quality(m, cutoff=predicted, root=root) for m in models]
+        current = [_components(m, provider_root=root / "v21_sources", cutoff=predicted) for m in models]
+        if (not all(_quality_ready(q) for q in fresh)
+                or [q["score"] for q in fresh] != [q["score"] for q in qualities]
+                or _references(current) != _references(bundles)):
+            summary["status"] = "evidence_changed_retry"
+            continue
+        record = {"version": VERSION, "sydney_date": day, "cutoff_utc": cutoff.isoformat(),
+                  "predicted_at_utc": predicted.isoformat(), "prospective": True,
+                  "scanned_fixtures": counts[day], "qualified_fixtures": len(rows),
+                  "eligible_pairs": len(ranked), "ranking_score_not_probability": score,
+                  "fixtures": [{**{k: m[k] for k in REF_FIELDS},
+                                "home_team": m["home_team"], "away_team": m["away_team"]}
+                               for m in models],
+                  "quality": list(qualities), "component_sources": _references(bundles),
+                  "forecast": result, "model_promoted": False}
+        record["record_sha256"] = digest(record)
+        summary["status"] = "frozen" if _once(path, record) else "already_frozen"
+    return {"checked_at_utc": cutoff.isoformat(), "days": summaries,
+            "rejections": dict(rejected), "external_requests": 0}
+
+
+def evaluate(*, root=ROOT, now=None):
+    root = Path(root)
+    cutoff, _ = capture_clock(now)
+    finals, conflicts, _ = _result_index(root / "v10_prospective", root / "prematch")
+    rows, invalid = [], 0
+    for path in sorted((root / "v45_daily_selection" / "sets").glob("*.json")):
+        try:
+            row = json.loads(path.read_text(encoding="utf-8"))
+            body = {k: v for k, v in row.items() if k != "record_sha256"}
+            predicted = utc(row["predicted_at_utc"])
+            decision = utc(row["cutoff_utc"])
+            if (row["version"] != VERSION or row["sydney_date"] != path.stem
+                    or row["prospective"] is not True or digest(body) != row["record_sha256"]
+                    or not decision <= predicted <= cutoff):
+                raise ValueError("invalid_daily_record")
+            refs = dict(zip(("first", "second"), row["fixtures"]))
+            models = _sources(root / "v10_prospective", refs, predicted)
+            if (not _distinct(*models) or not all(_eligible(m, predicted) for m in models)
+                    or {utc(m["kickoff_utc"]).astimezone(SYDNEY).date().isoformat() for m in models} != {path.stem}
+                    or any(m["input_digest"] != f["input_digest"] for m, f in zip(models, row["fixtures"]))):
+                raise ValueError("invalid_daily_sources")
+            bundles = [_components(m, provider_root=root / "v21_sources", cutoff=decision) for m in models]
+            expected = combine_grids([m["score_matrix"] for m in models], bundles)
+            if (_references(bundles) != row["component_sources"]
+                    or expected["status"] != "issued" or digest(expected) != digest(row["forecast"])
+                    or len(row["forecast"]["five_doubles"]) != 5):
+                raise ValueError("daily_calculation_not_reproducible")
+            actual = [_final(m, finals.get(_identity(m)), cutoff) for m in models]
+            scores = [f"{s[0]}-{s[1]}" if s is not None else None for s in actual]
+            hit = (any([p["score1"], p["score2"]] == scores for p in expected["five_doubles"])
+                   if all(s is not None for s in scores) else None)
+            rows.append({"day": path.stem, "fixtures": row["fixtures"], "quality": row["quality"],
+                         "five_doubles": expected["five_doubles"], "estimated_coverage": expected["estimated_coverage"],
+                         "actual_scores": scores, "hit": hit,
+                         "predicted_at_utc": row["predicted_at_utc"],
+                         "status": "verified" if hit is not None else "pending"})
+        except BAD:
+            invalid += 1
+    verified = sum(r["hit"] is not None for r in rows)
+    hits = sum(r["hit"] is True for r in rows)
+    return {"version": VERSION, "research_only": True, "rows": rows, "verified_pairs": verified,
+            "hits": hits, "pending_pairs": len(rows)-verified, "invalid_records": invalid,
+            "hit_rate": hits/verified if verified else None, "wilson_95": wilson(hits, verified),
+            "conflicting_results": len(conflicts), "target_70_percent_proven": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--freeze", action="store_true")
+    args = parser.parse_args()
+    scan = freeze() if args.freeze else None
+    report = evaluate()
+    if scan is not None:
+        report["scan"] = scan
+        _atomic_status(ROOT / "v45_daily_selection" / "status.json", report)
+    print(json.dumps(report, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
