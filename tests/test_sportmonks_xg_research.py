@@ -358,3 +358,39 @@ def test_http_403_category_is_preserved_without_response_text(tmp_path):
     assert result["last_provider_observation"]["http_status_category"]=="authentication_or_permission"
     assert secret not in json.dumps(result)
     assert secret not in (tmp_path/"last_provider_observation.json").read_text()
+
+
+def test_starter_scope_skips_outside_leagues_before_provider_call(tmp_path):
+    outside = dict(original(), competition="BSA")
+    calls = []
+    def forbidden(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError("Outside subscription must not consume calls")
+    env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": "secret",
+           "SPORTMONKS_XG_COMPETITIONS": "PL,PD,BL1,SA,FL1"}
+    status = capture(now=NOW, root=tmp_path, originals=[outside], environ=env,
+                     request=forbidden, clock=lambda: NOW)
+    assert status["reason"] == "no_forecasts_in_configured_sportmonks_competitions"
+    assert status["subscription_eligible_forecasts"] == 0
+    assert status["requests_this_run"] == 0 and not calls
+
+
+def test_starter_scope_uses_explicit_sportmonks_token(tmp_path):
+    outside = dict(original(), competition="BSA", fixture_id="320")
+    inside = dict(original(), competition="PL")
+    class Denied:
+        def raise_for_status(self):
+            raise requests.HTTPError("denied")
+    calls = []
+    def get(url, **kwargs):
+        calls.append(kwargs)
+        return Denied()
+    env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": "new-token",
+           "THIRD_FOOTBALL_API_KEY": "legacy-token", "SPORTMONKS_XG_COMPETITIONS": "PL"}
+    status = capture(now=NOW, root=tmp_path, originals=[outside, inside], environ=env,
+                     request=get, clock=lambda: NOW)
+    assert status["subscription_eligible_forecasts"] == 1
+    assert status["selected_forecast_fixture_id"] == "321"
+    assert len(calls) == 1
+    assert calls[0]["params"]["api_token"] == "new-token"
+    assert "new-token" not in json.dumps(status)
