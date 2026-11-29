@@ -253,3 +253,30 @@ def test_settle_counts_five_as_one_and_matches_regulation_fixture_identity():
         'duration': 'REGULAR', 'fullTime': {'home': 4, 'away': 4}}}
     rows = settle(conn, [result1, losing_second], now=clock)
     assert [row['Set status'] for row in rows if row['Double'] == 1] == ['Lost']
+
+
+def test_frozen_daily_archive_is_read_only_revision_input(tmp_path):
+    daily = tmp_path / "daily"
+    daily.mkdir()
+    original = {"mode": "prospective", "status": "frozen_pre_kickoff",
+                "sydney_date": "2026-11-15", "captured_at_utc": "2026-11-13T11:00:00Z",
+                "first": {"provider": "API-Football", "fixture_id": "1", "forecast_id": "first",
+                          "home_team": "A1", "away_team": "B1", "kickoff_utc": "2026-11-15T12:00:00Z",
+                          "model_version": "v8"},
+                "second": {"provider": "API-Football", "fixture_id": "2", "forecast_id": "second",
+                           "home_team": "A2", "away_team": "B2", "kickoff_utc": "2026-11-15T12:00:00Z",
+                           "model_version": "v8"},
+                "five_doubles": [{"score1": str(i)+"-0", "score2": "1-0", "joint_probability": .01}
+                                 for i in range(5)]}
+    path = daily / "2026-11-15.json"
+    path.write_text(json.dumps(original))
+    before = path.read_bytes()
+    loaded = load_saved_pairs(None, tmp_path/"legacy", tmp_path/"smart", daily_dir=daily)
+    assert len(loaded) == 1 and loaded[0]["pair_key"] == "frozen_daily:2026-11-15"
+    result = revise_saved_pairs(loaded, revisions(), now=NOW)
+    assert result["upcoming_pairs"] == 1
+    assert result["revisions"][0]["excluded_from_original_accuracy"]
+    assert path.read_bytes() == before
+    original["second"]["kickoff_utc"] = "2026-11-16T12:00:00Z"
+    path.write_text(json.dumps(original))
+    assert load_saved_pairs(None, tmp_path/"legacy", tmp_path/"smart", daily_dir=daily)[0]["load_error"]
