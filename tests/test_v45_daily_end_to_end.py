@@ -1,0 +1,71 @@
+"""Synthetic end-to-end V45 ledger test; not a historical accuracy result."""
+from datetime import datetime, timedelta, timezone
+import json
+from forecast_ledger import append_file_record
+from v45_daily_selection import freeze, evaluate, SYDNEY
+
+NOW = datetime(2030, 11, 30, 8, tzinfo=timezone.utc)
+
+
+def make_model(fid, kickoff):
+    # A normalized finite score grid; no actual scores in forecast records.
+    probabilities = [.28, .34, .22, .10, .04, .015, .005]
+    grid = [[a*b for b in probabilities] for a in probabilities]
+    return {"provider":"API-Football","fixture_id":str(fid),"model_key":"v8",
+            "model_version":"synthetic-v8","input_digest":"synthetic-"+str(fid),
+            "home_team_id":str(fid*10+1),"away_team_id":str(fid*10+2),
+            "home_team":"Home "+str(fid),"away_team":"Away "+str(fid),
+            "competition":"PL","kickoff_utc":kickoff.isoformat(),
+            "captured_at_utc":(NOW-timedelta(hours=1)).isoformat(),
+            "evidence_as_of_utc":(NOW-timedelta(hours=1)).isoformat(),
+            "score_basis":"regulation","score_matrix":grid}
+
+
+def test_daily_freeze_and_verified_settlement(tmp_path, monkeypatch):
+    # Only the evidence adapter is stubbed; real score-grid combination,
+    # ledger publication, immutable reload, and verified settlement run.
+    def evidence(model, root, cutoff, **kwargs):
+        return {"xg":None,"market":None,"lineup":None}, {
+            "score":55,"statuses":{"history":"ready"},
+            "points":{"history":35,"lineup":20}}
+    monkeypatch.setattr("v45_daily_selection._evidence", evidence)
+    models = [make_model(i,NOW+timedelta(minutes=70+i*5)) for i in (1,2,3)]
+    root=tmp_path/"v10_prospective"
+    for m in models:
+        assert append_file_record(m,root=root,kind="forecasts")
+    day=models[0]["kickoff_utc"][:10]
+    day=datetime.fromisoformat(models[0]["kickoff_utc"]).astimezone(SYDNEY).date().isoformat()
+    scan=freeze(root=tmp_path,now=NOW,clock=lambda:NOW)
+    assert scan["days"][day]["status"]=="frozen"
+    assert scan["days"][day]["scanned_fixtures"]==3
+    assert scan["days"][day]["eligible_pairs"]==3
+    file=tmp_path/"v45_daily_selection"/"sets"/(day+".json")
+    original=file.read_bytes()
+    assert freeze(root=tmp_path,now=NOW,clock=lambda:NOW)["days"][day]["status"]=="already_frozen"
+    assert file.read_bytes()==original
+    pending=evaluate(root=tmp_path,now=NOW)
+    assert pending["invalid_records"]==0
+    assert pending["pending_pairs"]==1 and pending["verified_pairs"]==0
+    record=json.loads(original)
+    pick=record["forecast"]["five_doubles"][0]
+    finished=NOW+timedelta(hours=5)
+    finals={}
+    for leg,score in zip(record["fixtures"],(pick["score1"],pick["score2"])):
+        h,a=map(int,score.split("-"))
+        finals[leg["fixture_id"]]={**leg,"home_goals":h,"away_goals":a,
+            "status":"FT","score_basis":"regulation","evidence_version":2,
+            "verified_at_utc":finished.isoformat()}
+    (root/"verified_results.json").write_text(json.dumps(finals))
+    result=evaluate(root=tmp_path,now=finished)
+    assert result["invalid_records"]==0
+    assert result["verified_pairs"]==1 and result["hits"]==1
+    assert result["pending_pairs"]==0
+    assert file.read_bytes()==original
+    # Disagreement between result providers must not create a false settlement.
+    conflict=tmp_path/"prematch"
+    conflict.mkdir()
+    bad={k:dict(v,home_goals=v["home_goals"]+1) for k,v in finals.items()}
+    (conflict/"verified_results.json").write_text(json.dumps(bad))
+    report=evaluate(root=tmp_path,now=finished)
+    assert report["verified_pairs"]==0 and report["pending_pairs"]==1
+    assert report["conflicting_results"]==2

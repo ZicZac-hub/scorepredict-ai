@@ -2,6 +2,15 @@ name: V45 daily evidence-first selection
 on:
   schedule:
     - cron: '3,13,23,33,43,53 * * * *'
+  # Also scan after deploying this workflow or its numerical/source adapters.
+  # Data-only bot commits cannot retrigger this event.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v45-daily-selection.yml'
+      - 'v45_daily_selection.py'
+      - 'v45_sportmonks_evidence.py'
+      - 'v45_staged_refresh.py'
   workflow_dispatch:
 permissions:
   contents: write
