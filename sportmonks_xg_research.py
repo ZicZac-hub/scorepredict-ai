@@ -27,7 +27,8 @@ DEFAULT_DAILY_REQUESTS = 4
 MAX_DAILY_REQUESTS = 48
 MAX_PER_RUN = 8
 MAX_FORECASTS_PER_RUN = 1
-MAX_HISTORY_DAYS = 60
+MAX_HISTORY_DAYS = 90
+MAX_HISTORY_PER_TEAM = 12
 MAX_DISCOVERY_PAGES = 8  # Hard stop on pagination; incomplete scans never certify a match.
 DISCOVERY_CACHE_HOURS = 36
 MAX_ATTEMPTS_PER_FORECAST = 3
@@ -123,6 +124,12 @@ _ALIAS_GROUPS = (
     ("fluminense", "fluminense fc", "fluminense football club"),
     ("vasco da gama", "vasco da gama rj", "cr vasco da gama"),
     ("botafogo", "botafogo fr", "botafogo de futebol e regatas"),
+    ("ipswich", "ipswich town", "ipswich town fc"),
+    ("leeds", "leeds united", "leeds united fc"),
+    ("tottenham", "tottenham hotspur", "tottenham hotspur fc"),
+    ("nottingham forest", "nottingham forest fc"),
+    ("ac milan", "milan", "ac milan fc"),
+    ("inter", "inter milan", "internazionale", "fc internazionale milano"),
 )
 _ALIASES = { _name(variant): _name(group[0])
              for group in _ALIAS_GROUPS for variant in group }
@@ -503,7 +510,7 @@ def parse_history(items, team_id, as_of, target_kickoff):
             found[source_fixture_id] = result
     valid = [r for r in found.values() if r is not None]
     return sorted(valid, key=lambda r:(r["kickoff_utc"],
-                 r["sportmonks_fixture_id"]), reverse=True)[:6]
+                 r["sportmonks_fixture_id"]), reverse=True)[:MAX_HISTORY_PER_TEAM]
 
 
 def _historical_pages(url, call, diagnostics):
@@ -780,8 +787,29 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         finished=observed()
         if finished >= utc(forecast["kickoff_utc"]):
             return finish("collection_finished_after_kickoff")
-        merged={r["sportmonks_fixture_id"]:r
-                for side in ("home","away") for r in evidence[side]}
+        # A shared head-to-head may appear in both provider queries. Never
+        # overwrite conflicting observations or count the same match twice.
+        merged = {}
+        conflicts = set()
+        for side in ("home", "away"):
+            for row in evidence[side]:
+                fid = row["sportmonks_fixture_id"]
+                if fid in merged and merged[fid] != row:
+                    conflicts.add(fid)
+                merged.setdefault(fid, row)
+        for fid in conflicts:
+            merged.pop(fid, None)
+        counts = {}
+        venues = {}
+        for side in ("home", "away"):
+            tid = str(match[side+"_team_id"])
+            counts[side] = sum(tid in (r["home_team_id"], r["away_team_id"])
+                               for r in merged.values())
+            venues[side] = sum(tid == r[side+"_team_id"] for r in merged.values())
+        status["historical_xg_team_counts"] = counts
+        status["historical_xg_venue_counts"] = venues
+        status["venue_qualified_both_teams"] = min(counts.values()) >= 6 and min(venues.values()) >= 3
+        status["conflicting_historical_fixtures_excluded"] = len(conflicts)
         status["matched_historical_xg_fixtures"] = len(merged)
         if not merged:
             return finish("genuine_xg_unavailable_subscription_or_coverage")
@@ -801,10 +829,12 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             "captured_at_utc":finished.isoformat(),
             "xg_type_id":EXPECTED_GOALS_TYPE,
             "historical_xg":list(merged.values()),
-            "historical_xg_home_count":len(evidence["home"]),
-            "historical_xg_away_count":len(evidence["away"]),
-            "both_teams_six_xg":min(len(evidence["home"]),
-                                   len(evidence["away"])) >= 6,
+            "historical_xg_home_count":counts["home"],
+            "historical_xg_away_count":counts["away"],
+            "both_teams_six_xg":min(counts.values()) >= 6,
+            "historical_xg_home_venue_count":venues["home"],
+            "historical_xg_away_venue_count":venues["away"],
+            "both_teams_venue_qualified":status["venue_qualified_both_teams"],
             "source_identity_policy":"reviewed_whole_name_aliases_and_kickoff_within_5min",
             "source_discovery_scope":status["fixture_discovery_scope"],
             "source_discovery_pages":status["fixture_discovery_pages"],
