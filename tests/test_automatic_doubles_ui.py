@@ -84,3 +84,32 @@ def test_automatic_doubles_outcome_remains_pending_until_verified(tmp_path):
     file.write_text(json.dumps({"five_doubles":{"rows":[{"sydney_date":"2027-01-11",
                             "status":"verified","hit":True,"actual_scores":["1-0","1-1"]}]}}))
     assert result_status(packet,file)["hit"] is True
+
+
+def test_explicit_sydney_date_never_substitutes_another_day(tmp_path):
+    now=datetime(2027,1,11,10,tzinfo=SYD).astimezone(timezone.utc)
+    folder=tmp_path/"doubles"
+    folder.mkdir()
+    for offset in (0,1):
+        first=now+timedelta(days=offset,hours=2)
+        second=first+timedelta(hours=1)
+        day=first.astimezone(SYD).date().isoformat()
+        packet={"mode":"prospective","status":"frozen_pre_kickoff","sydney_date":day,
+                "captured_at_utc":now.isoformat(),
+                "first":{"kickoff_utc":first.isoformat()},
+                "second":{"kickoff_utc":second.isoformat()},
+                "estimated_coverage":.05,
+                "five_doubles":[{"score1":f"{i}-0","score2":"1-0","joint_probability":.01} for i in range(5)]}
+        (folder/(day+".json")).write_text(json.dumps(packet))
+    assert read_upcoming(tmp_path,now)["sydney_date"]=="2027-01-11"
+    assert read_upcoming(tmp_path,now,target_day="2027-01-12")["sydney_date"]=="2027-01-12"
+    assert read_upcoming(tmp_path,now,target_day="2027-01-13") is None
+    path=folder/"2027-01-12.json"
+    packet=json.loads(path.read_text())
+    packet["captured_at_utc"]=(now+timedelta(minutes=1)).isoformat()
+    path.write_text(json.dumps(packet))
+    assert read_upcoming(tmp_path,now,target_day="2027-01-12") is None
+    packet["captured_at_utc"]=now.isoformat()
+    packet["second"]["kickoff_utc"]=(now+timedelta(days=2)).isoformat()
+    path.write_text(json.dumps(packet))
+    assert read_upcoming(tmp_path,now,target_day="2027-01-12") is None
