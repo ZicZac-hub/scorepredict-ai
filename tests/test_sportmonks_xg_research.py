@@ -392,5 +392,5 @@ def test_starter_scope_uses_explicit_sportmonks_token(tmp_path):
     assert status["subscription_eligible_forecasts"] == 1
     assert status["selected_forecast_fixture_id"] == "321"
     assert len(calls) == 1
-    assert calls[0]["params"]["api_token"] == "new-token"
+    assert calls[0]["headers"]["Authorization"] == "new-token"
     assert "new-token" not in json.dumps(status)
