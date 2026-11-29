@@ -179,7 +179,8 @@ def collect(key, now=None, *, codes=CODES, max_fixtures=0, max_seconds=600,
             evidence_loader=None, pair_builder=None, clock=None,
             daily_recorder=None, research_recorder=None,
             research_backfill_limit=0,market_refresher=None,
-            research_market_refresh_limit=0,recovery_refresher=None,cache_recovery_refresher=None):
+            research_market_refresh_limit=0,recovery_refresher=None,cache_recovery_refresher=None,
+            staged_refresher=None,staged_refresh_limit=0):
     """Return old-format snapshots and full-grid ledger coverage without fake history.
 
     Optional callbacks make data policy, timing and budget tests independent of
@@ -600,6 +601,36 @@ def collect(key, now=None, *, codes=CODES, max_fixtures=0, max_seconds=600,
         except Exception as exc:
             diagnostics['v10_market_refresh_errors'].append({
                 'stage':'market_refresh_discovery','error_type':type(exc).__name__})
+    # V45 staged refresh uses the same bounded adapter and in-run history cache.
+    # Existing legacy near forecasts, market forecasts and recovery remain untouched.
+    diagnostics["v45_staged_refresh"] = {"checked": 0, "recorded": 0, "reasons": {}}
+    if staged_refresher is not None and staged_refresh_limit > 0:
+        from v45_staged_refresh import plan
+        stage = diagnostics["v45_staged_refresh"]
+        try:
+            targets = plan(fixtures.values(), now=_time(current_time()), limit=staged_refresh_limit)
+            for kickoff, fixture, code in targets:
+                if max_seconds and time.monotonic()-monotonic_start >= max_seconds:
+                    break
+                if max_api_calls and provider_calls >= max_api_calls:
+                    break
+                stage["checked"] += 1
+                try:
+                    observed = _time(current_time())
+                    if observed >= kickoff:
+                        continue
+                    packet = evidence_loader(fixture, as_of=observed, api_key=key,
+                                             api_request=request, cache=history_cache)
+                    result = staged_refresher(fixture, packet, _time(current_time()))
+                    reason = result["status"]
+                    stage["recorded"] += int(reason == "recorded")
+                except CaptureBudgetExceeded:
+                    reason = "provider_call_budget"
+                except Exception as exc:
+                    reason = "error_" + type(exc).__name__
+                stage["reasons"][reason] = stage["reasons"].get(reason, 0) + 1
+        except Exception as exc:
+            stage["error_type"] = type(exc).__name__
     # After ALL baseline and market refresh work: use only the remaining run
     # budget. Cache-only on light runs; bounded extra history on heavy runs.
     if os.environ.get("CROSS_COMPETITION_RESEARCH_ENABLED") == "true":
@@ -681,6 +712,11 @@ def main():
         from v44_recovery_capture import capture as recover_cached_history
         def cache_recovery_callback(fixture,evidence,observed):
             return recover_cached_history(fixture,evidence,now=observed)
+    staged_callback = None
+    if os.environ.get("V45_STAGED_REFRESH_ENABLED") == "true":
+        from v45_staged_refresh import capture as capture_staged
+        def staged_callback(fixture, evidence, observed):
+            return capture_staged(fixture, evidence, now=observed)
     payload = collect(key, max_fixtures=_positive_limit(os.environ.get('CAPTURE_MAX_FIXTURES'), 0),
         max_seconds=_positive_limit(os.environ.get('CAPTURE_MAX_SECONDS'), 600),
         database_url=os.environ.get('DATABASE_URL') or None,
@@ -689,7 +725,9 @@ def main():
         research_backfill_limit=_positive_limit(os.environ.get('V10_BACKFILL_LIMIT'),0),
         market_refresher=_refresh_market,
         research_market_refresh_limit=_positive_limit(os.environ.get('V10_MARKET_REFRESH_LIMIT'),0),
-        recovery_refresher=recovery_callback,cache_recovery_refresher=cache_recovery_callback)
+        recovery_refresher=recovery_callback,cache_recovery_refresher=cache_recovery_callback,
+        staged_refresher=staged_callback,
+        staged_refresh_limit=_positive_limit(os.environ.get('V45_STAGED_REFRESH_LIMIT'),0))
     payload['diagnostics']['v44_early_history']=early_history_counts
     saved_days=save_for_dates(_daily_candidates)
     payload['diagnostics']['daily_research_candidates']=len(_daily_candidates)

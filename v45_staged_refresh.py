@@ -1,0 +1,133 @@
+"""Bounded staged V8-near refresh for V45, retaining original forecast records."""
+from datetime import timedelta
+from forecast_ledger import append_file_record, read_file_records
+from history_pipeline import build_evidence, season_year
+from research_ensemble_v8 import predict
+from source_capture_clock import capture_clock
+from v10_prospective import ROOT, _record, utc
+from v44_early_history import ROOT as HISTORY_ROOT, freeze as freeze_history
+
+MAX_FRESHNESS = timedelta(hours=6)
+WINDOWS = (("h24", timedelta(hours=6), timedelta(hours=24)),
+           ("h6", timedelta(hours=2), timedelta(hours=6)),
+           ("h1", timedelta(minutes=45), timedelta(hours=2)))
+BAD = (ValueError, KeyError, TypeError, OSError, AttributeError, ArithmeticError)
+
+
+def phase_at(kickoff, now):
+    lead = utc(kickoff) - utc(now)
+    return next((name for name, low, high in WINDOWS if low < lead <= high), None)
+
+
+def fixture_identity(f):
+    return (str(f["provider"]), str(f["id"]), utc(f["utcDate"]),
+            str(f["homeTeam"]["id"]), str(f["awayTeam"]["id"]))
+
+
+def record_identity(r):
+    return (str(r["provider"]), str(r["fixture_id"]), utc(r["kickoff_utc"]),
+            str(r["home_team_id"]), str(r["away_team_id"]))
+
+
+def _due(fixture, records, now):
+    if fixture.get("provider_status") not in ("NS", "TBD") or fixture.get("provider") != "API-Football":
+        return None
+    key = fixture_identity(fixture)
+    phase = phase_at(key[2], now)
+    if not phase:
+        return None
+    matching = [r for r in records if record_identity(r) == key
+                and utc(r["captured_at_utc"]) <= now]
+    # Keep the original and the historical one-shot near policy intact.
+    if not any(r["model_key"] == "v8" for r in matching):
+        return None
+    if not any(r["model_key"] == "v8_near" for r in matching):
+        return None
+    if any(r["model_key"] == "v8_near"
+           and phase_at(key[2], utc(r["captured_at_utc"])) == phase for r in matching):
+        return None
+    return phase
+
+
+def plan(fixtures, *, now, root=ROOT, limit=1):
+    records = read_file_records(root, "forecasts")
+    groups = {}
+    for row in records:
+        if row.get("model_key") in ("v8", "v8_near"):
+            groups.setdefault((row["provider"], str(row["fixture_id"])), []).append(row)
+    due = []
+    for kickoff, fixture, code in fixtures:
+        try:
+            rows = groups.get((fixture["provider"], str(fixture["id"])), [])
+            if _due(fixture, rows, now):
+                due.append((kickoff, fixture, code))
+        except BAD:
+            continue
+    return sorted(due, key=lambda item: (item[0], str(item[1]["id"])))[:max(0, limit)]
+
+
+def fresh_sources(fixture, evidence, cutoff):
+    sources = evidence.get("provenance", {}).get("sources", [])
+    current = season_year(fixture)
+    # Both seasons must be genuine observations, and the current-season
+    # source must be recent. A cached response is allowed if still fresh.
+    if len(sources) != 2 or {s.get("season") for s in sources} != {current, current-1}:
+        return False
+    try:
+        for source in sources:
+            if (source.get("provider") != fixture["provider"]
+                    or source.get("stale") is not False
+                    or source.get("freshness_known") is not True
+                    or source.get("source_season_mismatches", 0)):
+                return False
+            age = cutoff - utc(source["fetched_at_utc"])
+            if age < timedelta(0) or (source["season"] == current and age > MAX_FRESHNESS):
+                return False
+    except BAD:
+        return False
+    return True
+
+
+def capture(fixture, evidence, *, now=None, clock=None, root=ROOT, history_root=HISTORY_ROOT):
+    started, observed = capture_clock(now, clock)
+    key = fixture_identity(fixture)
+    records = read_file_records(root, "forecasts", provider=key[0], fixture_id=key[1])
+    records = [r for r in records if r.get("model_key") in ("v8", "v8_near")]
+    phase = _due(fixture, records, started)
+    if not phase:
+        return {"status": "not_due"}
+    cutoff = utc(evidence["as_of_utc"])
+    if not cutoff <= started or started-cutoff > timedelta(minutes=15):
+        return {"status": "stale_evidence_cutoff"}
+    if not fresh_sources(fixture, evidence, cutoff):
+        return {"status": "history_source_not_fresh"}
+    matching = [r for r in records if record_identity(r) == key
+                and utc(r["captured_at_utc"]) <= started]
+    if any(utc(r["evidence_as_of_utc"]) >= cutoff for r in matching):
+        return {"status": "history_not_newer"}
+    rebuilt = build_evidence(fixture, evidence["history"], cutoff)
+    if rebuilt["input_digest"] != evidence["input_digest"]:
+        return {"status": "history_digest_mismatch"}
+    model = predict(fixture, rebuilt["history"], league_history=rebuilt["league_history"], as_of=cutoff)
+    if model is None or len(model.get("component_weights") or {}) < 2:
+        return {"status": "insufficient_history"}
+    # Persist exact, independently reconstructable history before the forecast.
+    receipt = freeze_history(fixture, rebuilt, root=history_root, clock=observed)
+    if receipt not in ("written", "original_preserved"):
+        return {"status": "history_receipt_unavailable"}
+    completed = observed()
+    if phase_at(key[2], completed) != phase:
+        return {"status": "refresh_window_closed"}
+    challenger = dict(model, model_version="ziczac-v8-near-kickoff-research-v1")
+    row = _record(fixture, rebuilt, challenger, "v8_near", completed)
+    row["numerical_model_version"] = model["model_version"]
+    row["horizon"] = "v45_staged_" + phase
+    row["early_original_forecast_id"] = min(
+        (r for r in matching if r["model_key"] == "v8"),
+        key=lambda r: utc(r["captured_at_utc"]))["forecast_id"]
+    row["refresh_policy"] = "v45-staged-freshness-v1"
+    row["refresh_history_sources"] = evidence["provenance"]["sources"]
+    saved = append_file_record(row, root=root, kind="forecasts")
+    return {"status": "recorded" if saved else "already_recorded", "phase": phase}
+
+
