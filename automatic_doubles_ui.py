@@ -4,7 +4,7 @@ The automatic capture job runs outside Streamlit and archives predictions
 before kickoff. This view never invents a new pair or overwrites one after
 the game has started. Displayed coverage is a model estimate, not a win rate.
 """
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import json
@@ -22,7 +22,7 @@ def _time(value):
         return None
 
 
-def read_upcoming(root=ROOT,now=None,mode="original"):
+def read_upcoming(root=ROOT,now=None,mode="original",target_day=None):
     now=_time(now or datetime.now(timezone.utc))
     if now is None:
         return None
@@ -34,7 +34,7 @@ def read_upcoming(root=ROOT,now=None,mode="original"):
     expected_mode="prospective_robust_v14" if mode=="robust_v14" else "prospective"
     coverage_field="lower_envelope_score" if mode=="robust_v14" else "estimated_coverage"
     for path in sorted((Path(root)/subdir).glob("*.json")):
-        if path.stem<today:
+        if path.stem<today or (target_day is not None and path.stem!=str(target_day)):
             continue
         try:
             packet=json.loads(path.read_text(encoding="utf-8"))
@@ -44,7 +44,9 @@ def read_upcoming(root=ROOT,now=None,mode="original"):
             first=_time(packet["first"]["kickoff_utc"])
             second=_time(packet["second"]["kickoff_utc"])
             if (not captured or not first or not second
-                    or captured>=min(first,second)
+                    or captured>now or captured>=min(first,second)
+                    or first.astimezone(SYDNEY).date().isoformat()!=path.stem
+                    or second.astimezone(SYDNEY).date().isoformat()!=path.stem
                     or max(first,second)<=now
                     or packet.get("sydney_date")!=path.stem):
                 continue
@@ -77,13 +79,18 @@ def render(st,root=ROOT):
     st.caption("Created by ZicZac's pre-match research workflow; no manual research button needed.")
     from five_double_accuracy_ui import render as render_diagnosis
     render_diagnosis(st)
-    packet=read_upcoming(root)
+    now=datetime.now(timezone.utc)
+    today=now.astimezone(SYDNEY).date().isoformat()
+    tomorrow=(now.astimezone(SYDNEY).date()+timedelta(days=1)).isoformat()
+    selection=st.radio("Frozen research date (Sydney)", ["Tomorrow","Today","Next available"],
+                       horizontal=True,key="frozen_double_date")
+    target={"Today":today,"Tomorrow":tomorrow,"Next available":None}[selection]
+    packet=read_upcoming(root,now=now,target_day=target)
     if not packet:
-        st.info("No qualified upcoming automatic five-double selection has been frozen yet. ZicZac can abstain when the match data or modeled coverage is insufficient.")
+        st.info("No qualified frozen five-double selection for this date yet. Missing predictions are not replaced by another day or invented.")
         return
     day=packet["sydney_date"]
-    today=datetime.now(timezone.utc).astimezone(SYDNEY).date().isoformat()
-    status="Today's research" if day==today else "Next scheduled research"
+    status="Today's research" if day==today else "Tomorrow's research" if day==tomorrow else "Next scheduled research"
     st.markdown("**"+status+" · "+day+" (Sydney)**")
     st.caption("Frozen at "+_time(packet["captured_at_utc"]).astimezone(SYDNEY).strftime("%d %b · %I:%M %p")+" Sydney · original exact scores cannot be edited after kickoff.")
     c1,c2=st.columns(2)
@@ -95,6 +102,15 @@ def render(st,root=ROOT):
             st.caption(t.astimezone(SYDNEY).strftime("%a %d %b · %I:%M %p"))
             source=leg.get("model_key","v8")
             st.caption("Research source: "+("Latest verified pre-kickoff form" if source=="v8_near" else "Original frozen v8 research"))
+    source_times=[_time(item.get("captured_at_utc")) for item in (packet.get("selected_forecasts") or {}).values() if isinstance(item,dict)]
+    source_times=[t for t in source_times if t is not None]
+    if source_times:
+        oldest=min(source_times)
+        st.caption("Oldest underlying forecast: "+oldest.astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney")
+        if now-oldest>timedelta(hours=48):
+            st.warning("Underlying forecast is more than 48 hours old. This is the original archived research, not refreshed lineup or xG analysis.")
+    if min(_time(packet["first"]["kickoff_utc"]),_time(packet["second"]["kickoff_utc"]))<=now:
+        st.info("At least one match has started. Displaying archived research only, not a new pre-match prediction.")
     st.metric("Five-double estimated coverage",f"{float(packet['estimated_coverage']):.2%}")
     st.caption("The figure above is the mathematical probability assigned to five distinct combinations assuming both matches are independent. It is NOT measured accuracy or a guaranteed win.")
     for index,item in enumerate(packet["five_doubles"],1):
@@ -118,7 +134,7 @@ def render(st,root=ROOT):
             st.caption("Other models are shown only when their pre-kickoff evidence is genuinely comparable.")
             st.write(packet["challenger_exclusions"])
     st.caption("Original frozen selection · every result is graded after completion · alternative models remain experimental.")
-    alternate=read_upcoming(root,mode="robust_v14")
+    alternate=read_upcoming(root,now=now,mode="robust_v14",target_day=day)
     if alternate:
         st.divider()
         st.markdown("#### 🧪 V14 Robust Agreement · separately frozen auto double")
