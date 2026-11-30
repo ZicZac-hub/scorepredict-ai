@@ -17,6 +17,7 @@ import requests
 
 from persist_prematch import load_json, write_json
 from source_capture_clock import capture_clock
+from sportmonks_xg_validation import validate_packet
 from v10_prospective import ROOT as ORIGINAL_ROOT, read_latest, utc
 from sportmonks_probability_research import (
     API_ROOT, _get, _kickoff, _name,
@@ -27,6 +28,8 @@ DEFAULT_DAILY_REQUESTS = 4
 MAX_DAILY_REQUESTS = 48
 MAX_PER_RUN = 8
 MAX_FORECASTS_PER_RUN = 1
+REFRESH_LEAD = timedelta(hours=18)
+XG_MAX_AGE = timedelta(hours=24)
 MAX_HISTORY_DAYS = 90
 MAX_HISTORY_PER_TEAM = 12
 MAX_DISCOVERY_PAGES = 8  # Hard stop on pagination; incomplete scans never certify a match.
@@ -600,6 +603,23 @@ def prioritize_daily_legs(candidates, original_root, now):
     return prioritized+other, len(prioritized)
 
 
+def _refresh_candidate(path, attempt, forecast, now):
+    """One fresh observation, only if the old source expires before kickoff."""
+    if attempt.exists():
+        return None
+    try:
+        packet = json.loads(path.read_text(encoding="utf-8"))
+        kickoff = utc(forecast["kickoff_utc"])
+        captured = utc(packet["captured_at_utc"])
+        if (not timedelta(minutes=45) < kickoff - now <= REFRESH_LEAD
+                or captured > now or kickoff - captured <= XG_MAX_AGE
+                or not validate_packet(packet, [forecast])["valid"]):
+            return None
+        return packet
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError):
+        return None
+
+
 def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             request=None, clock=None, originals=None,
             daily_limit=None, max_per_run=MAX_PER_RUN):
@@ -636,6 +656,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     attempt_path=None
     attempt_number=0
     recovery=False
+    refresh_packet=None
 
     def finish(reason):
         status["reason"] = reason
@@ -648,6 +669,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             terminal=(reason=="genuine_sportmonks_xg_captured" or
                       reason=="ambiguous_cross_provider_fixture" or
                       reason=="past_kickoff_not_valid_for_research" or
+                      refresh_packet is not None or
                       attempt_number>=MAX_ATTEMPTS_PER_FORECAST)
             write_json(attempt_path, {
                 "forecast_id":forecast["forecast_id"],
@@ -703,6 +725,16 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         attempt = root/"attempts"/(
             "API-Football_"+str(item["fixture_id"])+"_"+str(item["forecast_id"])+".json")
         if path.exists():
+            refreshed = root/"refreshes"/path.name
+            refresh_attempt = root/"attempts"/(path.stem+"_refresh.json")
+            if refreshed.exists():
+                continue
+            old_packet = _refresh_candidate(path, refresh_attempt, item, started)
+            if old_packet is not None:
+                selected = (item, refreshed, refresh_attempt, 0)
+                refresh_packet = old_packet
+                recovery = True
+                break
             continue
         previous=load_json(attempt,{})
         try:
@@ -745,7 +777,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     forecast, destination, attempt_path, previous_attempts = selected
     attempt_number=previous_attempts+1
     status["attempt_number"]=attempt_number
-    status["legacy_unmatched_recovery"]=recovery
+    status["legacy_unmatched_recovery"]=recovery and refresh_packet is None
+    status["fresh_xg_refresh"]=refresh_packet is not None
     status["selected_forecast_fixture_id"]=str(forecast["fixture_id"])
     per_run = min(MAX_PER_RUN, max(0, int(max_per_run)))
 
@@ -774,7 +807,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         "match_policy":MATCH_POLICY,
         "next_retry_at_utc":(
             started+timedelta(minutes=RETRY_MINUTES)).isoformat(),
-        "terminal":attempt_number>=MAX_ATTEMPTS_PER_FORECAST,
+        "terminal":refresh_packet is not None or attempt_number>=MAX_ATTEMPTS_PER_FORECAST,
     })
     try:
         match,discovery_reason,discovery_meta=_query_pages(
@@ -791,6 +824,10 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             "response_schema")
         if match is None:
             return finish(discovery_reason)
+        if refresh_packet is not None and any(
+                str(match[key]) != str(refresh_packet["sportmonks_"+key])
+                for key in ("fixture_id", "home_team_id", "away_team_id")):
+            return finish("refresh_source_identity_changed")
         status["matched_future_fixtures"] = 1
         cutoff = observed()
         if cutoff >= utc(forecast["kickoff_utc"]):
@@ -869,6 +906,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             "not_api_football_xg":True,
             "not_automatically_promoted":True,
         }
+        if refresh_packet is not None and not validate_packet(record, [forecast])["valid"]:
+            return finish("invalid_refresh_packet")
         destination.parent.mkdir(parents=True,exist_ok=True)
         with destination.open("x",encoding="utf-8") as output:
             output.write(json.dumps(record,sort_keys=True,indent=2,allow_nan=False)+"\n")
