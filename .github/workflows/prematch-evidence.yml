@@ -451,6 +451,7 @@ jobs:
           V23_EARLY_ODDS_ENABLED: "true"
           V24_DAILY_ODDS_REQUESTS: ${{ vars.V24_DAILY_ODDS_REQUESTS }}
           V45_MARKET_ENABLED: ${{ vars.V45_MARKET_ENABLED }}
+          V45_CANDIDATE_MARKET_ENABLED: "true"
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: |
           python - <<'PYCODE'
