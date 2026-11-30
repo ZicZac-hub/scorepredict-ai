@@ -336,6 +336,93 @@ def bind_catalog(*,now,root=ROOT,original_root=ORIGINAL_ROOT,
     return summary
 
 
+def _candidate_market(root, clock, daily_budget, request, key, observed,
+                      original_root, source_root, originals):
+    """Use at most one existing broad slot for a near-decision missing market."""
+    from v42_research_trial import _components
+    from api_football import LEAGUES
+    report = {"queries": 0, "saved": [], "reason": "no_eligible_candidate"}
+    if _day_count(root, clock) >= daily_budget:
+        report["reason"] = "daily_budget_exhausted"
+        return report
+    rows = originals if originals is not None else read_latest(original_root)
+    rows = rows.values() if isinstance(rows, dict) else rows
+    candidates = {}
+    for row in rows or []:
+        try:
+            fid = _safe_positive_int(row["fixture_id"])
+            kickoff = utc(row["kickoff_utc"])
+            if (not fid or row["provider"] != "API-Football"
+                    or row["model_key"] not in ("v8", "v8_near")
+                    or row["competition"] not in LEAGUES
+                    or not timedelta(minutes=15) < kickoff-clock <= timedelta(hours=3)
+                    or not timedelta(0) <= clock-utc(row["captured_at_utc"]) <= timedelta(hours=24)):
+                continue
+            # Do not spend on a fixture already covered by any eligible grid.
+            market = _components(row, provider_root=source_root, cutoff=clock)["market"]
+            prior = candidates.setdefault(fid, [kickoff, row, False])
+            if prior[0] != kickoff:
+                prior[2] = True
+            prior[2] |= bool(market)
+        except (OSError, TypeError, ValueError, KeyError, AttributeError):
+            continue
+    for fid, (kickoff, row, covered) in sorted(candidates.items(), key=lambda x:(x[1][0],x[0])):
+        if covered:
+            continue
+        marker = Path(root)/"requests"/clock.date().isoformat()/f"v45_candidate_{fid}.json"
+        previous = Path(root)/"requests"/(clock.date()-timedelta(days=1)).isoformat()/marker.name
+        if marker.exists() or previous.exists():
+            continue
+        stamp = observed()
+        if stamp.date() != clock.date() or not timedelta(minutes=15) < kickoff-stamp <= timedelta(hours=3):
+            continue
+        if _day_count(root, stamp) >= daily_budget:
+            break
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with marker.open("x", encoding="utf-8") as out:
+                out.write(json.dumps({"fixture_id":fid,"reserved_at_utc":stamp.isoformat()})+"\n")
+        except FileExistsError:
+            continue
+        report.update(queries=1, fixture_id=str(fid))
+        try:
+            response = (request(key,"/odds",{"fixture":fid},with_metadata=True)
+                        if request is _request else request(key,"/odds",{"fixture":fid}))
+            meta = response.get("metadata") or {}
+            fetched = meta.get("fetched_at_utc")
+            finished = observed()
+            if (meta.get("provider") != "API-Football" or meta.get("stale") is not False
+                    or not fetched or not timedelta(0) <= finished-utc(fetched) <= timedelta(minutes=5)
+                    or finished >= kickoff):
+                report["reason"] = "stale_or_unverified_response"
+                return report
+            data = response.get("data")
+            matched = [item for item in data if isinstance(item,dict)
+                       and _safe_positive_int((item.get("fixture") or {}).get("id")) == fid] if isinstance(data,list) else []
+            if len(matched) != 1:
+                report["reason"] = "missing_or_ambiguous_fixture"
+                return report
+            item = matched[0]
+            if utc(item["fixture"]["date"]) != kickoff or (
+                    (item.get("league") or {}).get("id") is not None
+                    and str(item["league"]["id"]) != str(LEAGUES[row["competition"]])):
+                report["reason"] = "fixture_identity_mismatch"
+                return report
+            for side in ("home","away"):
+                team = ((item.get("teams") or {}).get(side) or {}).get("id")
+                if team is not None and str(team) != str(row[side+"_team_id"]):
+                    report["reason"] = "fixture_identity_mismatch"
+                    return report
+            saved = _save_fixture_market(item, clock=finished, fetched=fetched,
+                        root=root, query_date=kickoff.date().isoformat())
+            report.update(saved=[saved] if saved else [], reason="captured" if saved else "no_qualified_market")
+        except Exception as exc:
+            report.update(reason="provider_or_source_error", error_type=type(exc).__name__,
+                          stop=type(exc).__name__ in ("ProviderQuotaError","ProviderAccessError"))
+        return report
+    return report
+
+
 def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_time=None,priority_dates=None):
     run={"queries":0,"new_catalog_fixtures":[],"empty_pages":0,
          "skipped_stale":0,"provider_errors":[],"attempts":[],
@@ -483,9 +570,17 @@ def capture(*,now=None,enabled=None,api_key=None,root=ROOT,
     cb=request or _request
     priority_dates=_forecast_priority_dates(clock,original_root,originals)
     status["forecast_priority_dates"]=priority_dates
-    run=_request_dates(root,clock,min(MAX_PER_RUN,max(0,int(max_per_run))),
+    cap=min(MAX_PER_RUN,max(0,int(max_per_run)))
+    candidate={"queries":0,"saved":[],"reason":"not_enabled"}
+    if cap and os.environ.get("V45_CANDIDATE_MARKET_ENABLED") == "true":
+        candidate=_candidate_market(root,clock,daily_limit,cb,key,observation_time,
+                                    original_root,source_root,originals)
+    run=_request_dates(root,clock,0 if candidate.get("stop") else cap-candidate["queries"],
                        daily_limit,cb,key,observation_time,priority_dates=priority_dates)
+    run["queries"]+=candidate["queries"]
+    run["new_catalog_fixtures"]=candidate["saved"]+run["new_catalog_fixtures"]
     status.update(run)
+    status["v45_candidate_market"]=candidate
     status["requests_used_today"]=_day_count(root,clock)
     completed=observation_time()
     status["completed_at_utc"]=completed.isoformat()
