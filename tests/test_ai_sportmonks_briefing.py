@@ -45,3 +45,48 @@ def test_http_413_has_actionable_classification():
 def test_sportmonks_collection_precedes_ai_briefing():
     workflow = Path(".github/workflows/prematch-evidence.yml").read_text()
     assert workflow.index("run: python sportmonks_xg_research.py") < workflow.index("run: python llm_research_panel.py")
+
+
+def test_compact_transport_preserves_verified_features_and_full_archive():
+    info = {"ai_prompt_format": "compact_v1",
+            "professional_match_evidence": {
+                "features": {"goal_form": {"status": "verified", "value": [1, 2]}},
+                "historical_results": [{"details": "x" * 18000}],
+                "dossier_sha256": "source-digest"},
+            "available_schedule_and_form_context": {"large": "x" * 18000},
+            "independent_sportmonks_xg": {"status": "qualified"}}
+    sent = json.loads(panel._transport_json(info))
+    assert len(panel._transport_json(info)) < 16000
+    assert sent["professional_match_evidence"]["features"] == info["professional_match_evidence"]["features"]
+    assert sent["professional_match_evidence"]["historical_results_omitted_from_transport"] == 1
+    assert sent["independent_sportmonks_xg"]["status"] == "qualified"
+    assert "historical_results" in info["professional_match_evidence"]
+    assert sent["professional_match_evidence"]["dossier_sha256"] == "source-digest"
+
+def test_legacy_transport_is_byte_compatible():
+    info = {"b": [1, 2], "a": "test"}
+    assert panel._transport_json(info) == json.dumps(info, ensure_ascii=True, sort_keys=True, default=str)
+
+def test_provider_error_classification_does_not_expose_message():
+    response = requests.Response()
+    response.status_code = 400
+    response._content = b'{"error":{"message":"model not found private-example-key"}}'
+    result = panel.classify_provider_error(requests.HTTPError(response=response))
+    assert result["reason"] == "configured_model_unavailable"
+    assert "private-example-key" not in json.dumps(result)
+
+def test_cohere_uses_schema_and_still_validates_response():
+    expected = {"home_win": 0.5, "draw": 0.3, "away_win": 0.2,
+                "exact_home": 1, "exact_away": 0,
+                "factors": ["form"], "uncertainty": "limited sample"}
+    class Reply:
+        def raise_for_status(self): pass
+        def json(self):
+            return {"message": {"content": [{"type": "text", "text": json.dumps(expected)}]}}
+    def post(url, **kwargs):
+        schema = kwargs["json"]["response_format"]["schema"]
+        assert set(schema["required"]) == set(expected)
+        assert kwargs["allow_redirects"] is False
+        return Reply()
+    vote = panel.ask("cohere", "synthetic-key", "test-model", "JSON please", request=post)
+    assert vote["score"] == [1, 0]
