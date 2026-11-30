@@ -139,8 +139,52 @@ def independent_xg_evidence(row, *, data_root, cutoff):
             "interpretation": "Historical xG indicators, not observed target-match xG; do not double count correlated sources."}
 
 
+MAX_COMPACT_JSON_BYTES = 11000
+
+
+def _bounded_transport(info):
+    """Common deterministic, size-bounded view; preserve the full dossier on disk."""
+    def encode(value):
+        return json.dumps(value, ensure_ascii=True, sort_keys=True,
+                          separators=(",", ":"), default=str)
+    if len(encode(info).encode("utf-8")) <= MAX_COMPACT_JSON_BYTES:
+        return encode(info)
+    # Keep the old transport reproducible. Only new records use compact_v2.
+    view = json.loads(encode(info))
+    dossier = view.get("professional_match_evidence") or {}
+    view["professional_match_evidence"] = dossier
+    rows = dossier.pop("historical_results", [])
+    dossier["historical_results_omitted_from_transport"] = len(rows)
+    view["available_schedule_and_form_context"] = {
+        "status": "omitted_from_transport_use_verified_dossier"}
+    features = dossier.get("features") or {}
+    # Retain all feature statuses and timestamps; prose reasons are available
+    # in the archived dossier. Large optional detail is explicitly omitted,
+    # never relabelled as missing or as a numerical zero.
+    for item in features.values():
+        if isinstance(item, dict):
+            item.pop("reason", None)
+    view["transport_note"] = "Full dossier archived; selected details omitted only to fit request size."
+    for name in ("head_to_head", "injuries_absences", "suspensions", "starting_lineups",
+                 "shots_on_target", "shots", "markets_totals_btts", "markets_1x2",
+                 "rest_schedule", "formations", "shot_xg_xga", "venue_form", "goal_form"):
+        payload = encode(view)
+        if len(payload.encode("utf-8")) <= MAX_COMPACT_JSON_BYTES:
+            return payload
+        item = features.get(name)
+        if isinstance(item, dict) and item.get("value") is not None:
+            item["value"] = None
+            item["detail_omitted_from_transport"] = True
+    payload = encode(view)
+    if len(payload.encode("utf-8")) > MAX_COMPACT_JSON_BYTES:
+        raise ValueError("bounded research transport exceeds size limit")
+    return payload
+
+
 def _transport_json(info):
     """Versioned compact transport; keep the full archived evidence unchanged."""
+    if info.get("ai_prompt_format") == "compact_v2":
+        return _bounded_transport(info)
     if info.get("ai_prompt_format") != "compact_v1":
         return json.dumps(info, ensure_ascii=True, sort_keys=True, default=str)
     compact = json.dumps(info, ensure_ascii=True, sort_keys=True,
@@ -404,8 +448,10 @@ def classify_provider_error(exc):
               413:"request_payload_or_context_too_large",
               422:"invalid_request_or_model", 429:"quota_or_rate_limit"}.get(code)
     if code is not None:
-        if code in (400, 404, 413, 422):
+        if code in (400, 404, 422):
             reason = _safe_request_error_detail(response) or reason
+        # HTTP 413 is a request-size rejection even if the explanatory
+        # message also mentions a paid plan. Do not retry or infer billing.
         return {"type": type(exc).__name__, "http_status": code,
                 "reason":reason or ("provider_server_error" if code >= 500 else "provider_http_error")}
     if isinstance(exc, requests.Timeout):
@@ -565,9 +611,13 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
         independent_xg = independent_xg_evidence(
             row, data_root=Path(source).parent, cutoff=clock)
         shared_evidence["independent_sportmonks_xg"] = independent_xg
-        shared_evidence["ai_prompt_format"] = "compact_v1"
+        shared_evidence["ai_prompt_format"] = "compact_v2"
         status["qualified_sportmonks_briefings"] += int(independent_xg["status"] == "qualified")
-        prompt = _briefing_text(shared_evidence)
+        try:
+            prompt = _briefing_text(shared_evidence)
+        except ValueError:
+            status.setdefault("transport_size_rejections", []).append(str(row["fixture_id"]))
+            continue
         status["maximum_prompt_bytes"] = max(status["maximum_prompt_bytes"], len(prompt.encode("utf-8")))
         status["research_context_counts"]["with_cached_history"]+=bool(research["history"])
         status["research_context_counts"]["with_provider_packet"]+=bool(
