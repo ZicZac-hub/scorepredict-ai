@@ -263,6 +263,37 @@ def _bind_packet(row,source,now):
     return record
 
 
+def _market_forecasts(original_root, clock, originals=None):
+    """Preserve broad earliest forecasts and include fresh staged V45 versions.
+
+    read_latest intentionally returns the earliest V8/V8-near record, so a
+    later staged near forecast needs a separate immutable market binding.
+    Never modify the earliest records or look at completed results.
+    """
+    if originals is not None:
+        return list(originals.values() if isinstance(originals,dict) else originals)
+    from forecast_ledger import read_file_records
+    first = read_latest(original_root)
+    rows = list(first.values())
+    seen = {(r["provider"],str(r["fixture_id"]),r["forecast_id"]) for r in rows}
+    for row in read_file_records(original_root, "forecasts"):
+        try:
+            if (row.get("provider") != "API-Football"
+                    or row.get("model_key") != "v8_near"
+                    or row.get("refresh_policy") != "v45-staged-freshness-v1"
+                    or row.get("score_basis","regulation") != "regulation"
+                    or not timedelta(0) <= clock-utc(row["captured_at_utc"]) <= timedelta(hours=24)
+                    or not timedelta(minutes=5) < utc(row["kickoff_utc"])-clock <= timedelta(hours=24)):
+                continue
+            key=(row["provider"],str(row["fixture_id"]),row["forecast_id"])
+            if key not in seen:
+                rows.append(row)
+                seen.add(key)
+        except (KeyError,TypeError,ValueError):
+            continue
+    return rows
+
+
 def bind_catalog(*,now,root=ROOT,original_root=ORIGINAL_ROOT,
                  source_root=SOURCE_ROOT,originals=None):
     """Bind ALL supported saved V8 fixtures to authentic pre-match market data.
@@ -271,9 +302,7 @@ def bind_catalog(*,now,root=ROOT,original_root=ORIGINAL_ROOT,
     already analysed a fixture; binding waits for its immutable V8 identity.
     """
     clock=utc(now)
-    forecast_rows=(originals if originals is not None else read_latest(original_root))
-    forecasts=(forecast_rows.values() if isinstance(forecast_rows,dict)
-               else forecast_rows)
+    forecasts=_market_forecasts(original_root,clock,originals)
     found={}
     summary={"v8_checked":0,"v8_with_catalog":0,"new_bindings":[],
              "missing_catalog":0,"out_of_window":0,
@@ -289,7 +318,7 @@ def bind_catalog(*,now,root=ROOT,original_root=ORIGINAL_ROOT,
                 continue
             source=original_model(original_root,row)
             if (not source or str(source.get("input_digest"))!=
-                    str(row.get("input_digest"))):
+                    str(row.get("input_digest")) or utc(source["captured_at_utc"])>clock):
                 continue
             key=(str(source["provider"]),str(source["fixture_id"]),
                  str(source["forecast_id"]))
@@ -569,6 +598,7 @@ def capture(*,now=None,enabled=None,api_key=None,root=ROOT,
     daily_limit=max(0,min(MAX_DAILY_REQUESTS,int(daily_limit)))
     status["daily_limit"]=daily_limit
     cb=request or _request
+    originals=_market_forecasts(original_root,clock,originals)
     priority_dates=_forecast_priority_dates(clock,original_root,originals)
     status["forecast_priority_dates"]=priority_dates
     cap=min(MAX_PER_RUN,max(0,int(max_per_run)))
