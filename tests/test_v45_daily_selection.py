@@ -66,3 +66,16 @@ def test_gate_diagnostics_distinguish_history_and_sportmonks(monkeypatch, tmp_pa
     assert first["forecasts"][0]["xg_provider"] == "Sportmonks"
     assert first["forecasts"][0]["score"] == 25
     assert second["qualified"] and second["forecasts"][0]["score"] == 60
+
+
+def test_daily_selection_refreshes_after_successful_main_evidence_collection():
+    from pathlib import Path
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/v45-daily-selection.yml").read_text()
+    assert 'workflows: ["Capture verified pre-match evidence"]' in workflow
+    assert "types: [completed]" in workflow
+    assert "github.event.workflow_run.conclusion == 'success'" in workflow
+    assert "github.event.workflow_run.head_branch == 'main'" in workflow
+    assert "github.event.workflow_run.head_repository.full_name == github.repository" in workflow
+    assert "ref: main" in workflow
+    assert "python v45_daily_selection.py --freeze" in workflow
+    assert "cancel-in-progress: false" in workflow

@@ -11,6 +11,12 @@ on:
       - 'v45_daily_selection.py'
       - 'v45_sportmonks_evidence.py'
       - 'v45_staged_refresh.py'
+  # Re-evaluate fresh authenticated receipts immediately after publication.
+  # Only the successful main-branch collector can trigger this read-only scan.
+  workflow_run:
+    workflows: ["Capture verified pre-match evidence"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -19,11 +25,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   research:
-    if: github.ref == 'refs/heads/main' && vars.V45_DAILY_SELECTION_ENABLED != 'false'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.V45_DAILY_SELECTION_ENABLED != 'false' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
