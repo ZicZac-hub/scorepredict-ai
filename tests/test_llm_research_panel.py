@@ -100,3 +100,35 @@ def test_413_with_paid_plan_hint_is_still_payload_rejection():
             return {"error":{"message":"Request too large; see billing for paid limits"}}
     error=requests.HTTPError(response=Response())
     assert classify_provider_error(error)["reason"]=="request_payload_or_context_too_large"
+
+
+def test_compact_v3_preserves_core_summary_values_under_large_source_detail():
+    from copy import deepcopy
+    from llm_research_panel import _transport_json, MAX_COMPACT_JSON_BYTES
+    feature=lambda value: {"status":"available","value":value,"source_observed_at_utc":"2026-11-30T00:00:00Z"}
+    window={"matches":10,"goals_for_per_match":1.2,"source_fixture_ids":["id"*1000]*10,
+            "last_scores_for_against":[[1,0]]*10}
+    market={"probabilities":{"home":.5,"draw":.3,"away":.2},"n_bookmakers":9,
+            "last_source_update_utc":"2026-11-30T00:00:00Z","quotes":["raw"*2000]*9}
+    info={"ai_prompt_format":"compact_v3","professional_match_evidence":{
+        "historical_results":[{"detail":"x"*20000}],
+        "features":{"goal_form":feature({"home":{"last10":window}}),
+                    "venue_form":feature({"away":{"last10":window}}),
+                    "shot_xg_xga":feature({"home":{"last10":{"matches":6,"xg_for_per_match":1.4}}}),
+                    "markets_1x2":feature(market),
+                    "markets_totals_btts":feature({"over_2_5":market})}},
+        "independent_sportmonks_xg":{"status":"qualified"}}
+    original=deepcopy(info)
+    payload=_transport_json(info)
+    assert len(payload.encode())<=MAX_COMPACT_JSON_BYTES
+    assert info==original
+    result=json.loads(payload)
+    f=result["professional_match_evidence"]["features"]
+    assert f["goal_form"]["value"]["home"]["last10"]["goals_for_per_match"]==1.2
+    assert f["venue_form"]["value"]["away"]["last10"]["matches"]==10
+    assert f["shot_xg_xga"]["value"]["home"]["last10"]["xg_for_per_match"]==1.4
+    assert f["markets_1x2"]["value"]["probabilities"]==market["probabilities"]
+    assert f["markets_totals_btts"]["value"]["over_2_5"]["n_bookmakers"]==9
+    assert "quotes" not in f["markets_1x2"]["value"]
+    assert result["independent_sportmonks_xg"]["status"]=="qualified"
+    assert payload==_transport_json(info)
