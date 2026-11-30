@@ -1,13 +1,15 @@
 {
-  "abstained_pairs": 0,
-  "as_of_utc": "2026-11-29T13:40:41.040251+00:00",
+  "abstained_pairs": 1,
+  "as_of_utc": "2026-11-30T19:41:30.910720+00:00",
   "automatic_promotion": false,
   "both_markets_qualified_pairs": 0,
   "conflicting_result_fixtures": 0,
   "invalid_receipts": 0,
   "issued_pairs": 0,
   "latest_freeze": {
-    "abstained": [],
+    "abstained": [
+      "2026-12-01"
+    ],
     "issued": [],
     "preserved": [],
     "rejections": {}
@@ -56,16 +58,50 @@
   },
   "minimum_review_pairs": 100,
   "missed_windows": 2,
-  "pair_opportunities": 2,
+  "pair_opportunities": 3,
   "paired_market_coverage": 0.0,
   "pending_kickoff_pairs": 0,
   "pending_verification_pairs": 0,
   "receipt_rejections": {},
   "registered_at_utc": "2026-11-28T09:34:48.530607+00:00",
   "result_rejections": {},
-  "rows": [],
+  "rows": [
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "fixtures": [
+        {
+          "away_team": "Getafe",
+          "fixture_id": "1570467",
+          "home_team": "Espanyol",
+          "kickoff_utc": "2026-11-30T20:00:00.000000Z",
+          "provider": "API-Football"
+        },
+        {
+          "away_team": "SC Braga",
+          "fixture_id": "1575548",
+          "home_team": "Casa Pia",
+          "kickoff_utc": "2026-11-30T20:15:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "market_observed_at_utc": [
+        "2026-11-30T19:41:30.213676+00:00",
+        null
+      ],
+      "methods": {},
+      "predicted_at_utc": "2026-11-30T19:41:30.910322+00:00",
+      "qualified_market_legs": 1,
+      "reason": "market_missing_on_one_leg",
+      "settlement_conflict": false,
+      "status": "abstained",
+      "sydney_date": "2026-12-01"
+    }
+  ],
   "skip_rate": 1.0,
-  "skipped_pairs": 2,
+  "skipped_pairs": 3,
   "status": "collecting",
   "version": "v45-automatic-paired-market-v1"
 }
