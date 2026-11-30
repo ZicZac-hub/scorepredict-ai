@@ -215,6 +215,7 @@ def evaluate(*, root=ROOT, now=None):
     cutoff, _ = capture_clock(now)
     finals, conflicts, _ = _result_index(root / "v10_prospective", root / "prematch")
     rows, invalid = [], 0
+    invalid_reasons, invalid_details = Counter(), []
     for path in sorted((root / "v45_daily_selection" / "sets").glob("*.json")):
         try:
             row = json.loads(path.read_text(encoding="utf-8"))
@@ -254,12 +255,22 @@ def evaluate(*, root=ROOT, now=None):
                          "actual_scores": scores, "hit": hit,
                          "predicted_at_utc": row["predicted_at_utc"],
                          "status": "verified" if hit is not None else "pending"})
-        except BAD:
+        except BAD as exc:
             invalid += 1
+            # Keep rejection reasons visible without exposing arbitrary paths or payloads.
+            known = {"invalid_daily_record", "invalid_daily_sources",
+                     "daily_quality_not_reproducible", "daily_calculation_not_reproducible",
+                     "invalid_source_path", "missing_original_forecast",
+                     "source_is_not_original_v8_family", "source_identity_mismatch",
+                     "source_kickoff_mismatch", "source_created_after_pair_selection"}
+            reason = str(exc) if str(exc) in known else type(exc).__name__
+            invalid_reasons[reason] += 1
+            invalid_details.append({"day": path.stem, "reason": reason})
     verified = sum(r["hit"] is not None for r in rows)
     hits = sum(r["hit"] is True for r in rows)
     return {"version": VERSION, "research_only": True, "rows": rows, "verified_pairs": verified,
             "hits": hits, "pending_pairs": len(rows)-verified, "invalid_records": invalid,
+            "invalid_reasons": dict(invalid_reasons), "invalid_details": invalid_details,
             "hit_rate": hits/verified if verified else None, "wilson_95": wilson(hits, verified),
             "conflicting_results": len(conflicts), "target_70_percent_proven": False}
 
