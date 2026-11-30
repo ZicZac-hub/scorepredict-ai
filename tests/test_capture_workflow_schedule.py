@@ -36,8 +36,12 @@ def test_matched_study_uses_collected_sources_before_permanent_publication():
 def test_ai_reads_new_source_packets_and_accuracy_is_authenticated_before_board():
     workflow=Path(".github/workflows/prematch-evidence.yml").read_text()
     capture=workflow.index("run: python v21_capture_sources_v2.py")
-    panel=workflow.index("run: python llm_research_panel.py")
-    assert capture < panel
+    health_step=workflow.index("- name: Refresh redacted AI configuration before long research audits")
+    paid_step=workflow.index("- name: Optional independent ten-AI research panel (shadow only)")
+    panel=workflow.index("run: python llm_research_panel.py",paid_step)
+    assert health_step < capture < paid_step < panel
+    assert "LLM_RESEARCH_CONFIGURATION_ONLY: 'true'" in workflow[health_step:workflow.index("- name:",health_step+1)]
+    assert "LLM_RESEARCH_CONFIGURATION_ONLY: 'false'" in workflow[paid_step:panel]
     legacy=workflow.index("run: python v23_prospective.py")
     verified=workflow.index("run: python verified_pair_reports.py")
     board=workflow.index("run: python v22_quality_report.py")

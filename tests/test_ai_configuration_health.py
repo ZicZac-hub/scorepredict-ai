@@ -45,8 +45,26 @@ def test_claude_http_400_billing_error_is_actionable_without_disclosure():
 
 def test_light_pass_has_explicit_configuration_only_guard():
     workflow = Path(".github/workflows/prematch-evidence.yml").read_text()
-    step = workflow.split("Optional independent ten-AI research panel", 1)[1].split("- name:", 1)[0]
-    assert "LLM_RESEARCH_CONFIGURATION_ONLY:" in step
-    assert "steps.cadence.outputs.heavy != 'true'" in step
-    assert "success() &&" in step
-    assert "run: python llm_research_panel.py" in step
+    health = workflow.split("Refresh redacted AI configuration before long research audits", 1)[1].split("- name:", 1)[0]
+    paid = workflow.split("Optional independent ten-AI research panel", 1)[1].split("- name:", 1)[0]
+    assert "LLM_RESEARCH_CONFIGURATION_ONLY: 'true'" in health
+    assert "run: python llm_research_panel.py" in health
+    assert "steps.cadence.outputs.heavy == 'true'" in paid
+    assert "success() &&" in paid
+    assert "LLM_RESEARCH_CONFIGURATION_ONLY: 'false'" in paid
+    assert "run: python llm_research_panel.py" in paid
+
+
+def test_early_checkpoint_preserves_bounded_sportmonks_receipts_and_ai_health():
+    workflow = Path(".github/workflows/prematch-evidence.yml").read_text()
+    sport = workflow.index("run: python sportmonks_xg_research.py")
+    health = workflow.index("Refresh redacted AI configuration before long research audits")
+    checkpoint = workflow.index("Commit write-once source receipts early")
+    paid = workflow.index("Optional independent ten-AI research panel")
+    assert sport < health < checkpoint < paid
+    assert workflow.count("run: python sportmonks_xg_research.py") == 1
+    step = workflow[checkpoint:workflow.index("Back up uncommitted source files")]
+    assert "data/sportmonks_xg/forecasts data/sportmonks_xg/requests" in step
+    assert "--diff-filter=DMRTUXB -- data/sportmonks_xg/forecasts data/sportmonks_xg/requests" in step
+    assert "data/llm_research/configuration_health.json" in step
+    assert "data/sportmonks_xg/attempts data/sportmonks_xg/discovery" in step
