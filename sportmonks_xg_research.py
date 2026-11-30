@@ -604,7 +604,7 @@ def prioritize_daily_legs(candidates, original_root, now):
 
 
 def _refresh_candidate(path, attempt, forecast, now):
-    """One fresh observation, only if the old source expires before kickoff."""
+    """One fresh observation for incomplete or expiring historical xG."""
     if attempt.exists():
         return None
     try:
@@ -612,10 +612,19 @@ def _refresh_candidate(path, attempt, forecast, now):
         kickoff = utc(forecast["kickoff_utc"])
         captured = utc(packet["captured_at_utc"])
         if (not timedelta(minutes=45) < kickoff - now <= REFRESH_LEAD
-                or captured > now or kickoff - captured <= XG_MAX_AGE
-                or not validate_packet(packet, [forecast])["valid"]):
+                or captured > now or not validate_packet(packet, [forecast])["valid"]):
             return None
-        return packet
+        # Recompute venue coverage from actual rows, including older receipts
+        # without venue count metadata. Do not trust a summary flag.
+        for side in ("home", "away"):
+            team = str(packet["sportmonks_"+side+"_team_id"])
+            rows = [r for r in packet["historical_xg"]
+                    if team in (str(r["home_team_id"]), str(r["away_team_id"]))
+                    and 0 <= r["home_xg"] <= 8 and 0 <= r["away_xg"] <= 8]
+            venue = sum(str(r[side+"_team_id"]) == team for r in rows)
+            if len(rows) < 6 or venue < 3:
+                return packet
+        return packet if kickoff - captured > XG_MAX_AGE else None
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError):
         return None
 
