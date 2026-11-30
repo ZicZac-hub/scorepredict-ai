@@ -987,5 +987,39 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         return finish("provider_access_subscription_or_network_error")
 
 
+def capture_batch(*, now=None, clock=None, root=ROOT, max_per_run=MAX_PER_RUN, **kwargs):
+    """At most two successful fixture opportunities within the original HTTP cap."""
+    start, observed = capture_clock(now, clock)
+    cap = min(MAX_PER_RUN, max(0, int(max_per_run)))
+    first = capture(now=start, clock=observed, root=root, max_per_run=cap, **kwargs)
+    reports = [first]
+    remaining = cap - first["requests_this_run"]
+    daily_remaining = first["daily_request_limit"] - first["daily_requests_used"]
+    instant = observed()
+    # Only proceed after a successful first capture with enough remaining
+    # capacity for typical discovery plus two historical lookups and recovery.
+    # Do not extend access-error retries or carry a batch across UTC midnight.
+    if (first["captured"] == 1 and remaining >= 5 and daily_remaining >= 5
+            and instant.date() == start.date()):
+        second = capture(now=instant, clock=observed, root=root,
+                         max_per_run=remaining, **kwargs)
+        reports.append(second)
+    last = reports[-1]
+    actual = [r for r in reports if r["requests_this_run"]]
+    selected = actual[-1] if actual else last
+    report = {**last, **selected,
+              "daily_requests_used":last["daily_requests_used"],
+              "requests_this_run":sum(r["requests_this_run"] for r in reports),
+              "captured":sum(r["captured"] for r in reports),
+              "matched_historical_xg_fixtures":sum(r["matched_historical_xg_fixtures"] for r in reports),
+              "matched_future_fixtures":sum(r["matched_future_fixtures"] for r in reports),
+              "batch_attempts":[{k:r.get(k) for k in (
+                  "selected_forecast_fixture_id","reason","captured","requests_this_run",
+                  "historical_xg_team_counts","historical_xg_venue_counts",
+                  "venue_qualified_both_teams")} for r in reports]}
+    write_json(Path(root)/"status.json",report)
+    return report
+
+
 if __name__ == "__main__":
-    print(json.dumps(capture(),indent=2))
+    print(json.dumps(capture_batch(),indent=2))
