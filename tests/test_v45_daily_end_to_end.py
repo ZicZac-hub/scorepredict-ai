@@ -69,3 +69,80 @@ def test_daily_freeze_and_verified_settlement(tmp_path, monkeypatch):
     report=evaluate(root=tmp_path,now=finished)
     assert report["verified_pairs"]==0 and report["pending_pairs"]==1
     assert report["conflicting_results"]==2
+
+
+def test_exact_parent_lookup_isolated_from_unrelated_corrupt_record(tmp_path):
+    from forecast_ledger import read_file_records, LedgerValidationError
+    import pytest
+    root = tmp_path / "v10_prospective"
+    original = make_model(1, NOW+timedelta(hours=2))
+    assert append_file_record(original, root=root, kind="forecasts")
+    records = read_file_records(root, "forecasts", provider="API-Football", fixture_id="1")
+    parent = records[0]["forecast_id"]
+    folder = root / "forecasts" / "API-Football" / "1"
+    (folder / ("f"*64 + ".json")).write_text("not-json")
+    with pytest.raises(LedgerValidationError):
+        read_file_records(root, "forecasts", provider="API-Football", fixture_id="1")
+    assert read_file_records(root, "forecasts", provider="API-Football",
+                             fixture_id="1", forecast_id=parent) == records
+    # A corrupted exact parent still fails closed.
+    (folder / (parent+".json")).write_text("not-json")
+    with pytest.raises(LedgerValidationError):
+        read_file_records(root, "forecasts", provider="API-Football",
+                          fixture_id="1", forecast_id=parent)
+
+
+def test_invalid_record_reports_reason(tmp_path):
+    folder = tmp_path / "v45_daily_selection" / "sets"
+    folder.mkdir(parents=True)
+    (folder / "2030-11-30.json").write_text("{invalid")
+    result = evaluate(root=tmp_path, now=NOW)
+    assert result["invalid_records"] == 1
+    assert result["verified_pairs"] == 0
+    assert result["invalid_reasons"] == {"JSONDecodeError": 1}
+    assert result["invalid_details"] == [{"day": "2030-11-30", "reason": "JSONDecodeError"}]
+
+
+def test_december_1_archived_pair_replays_when_present():
+    # Replay the actual incident against archived pre-match inputs, not a new
+    # prediction. No external calls and no mutation of the archived ledger.
+    from pathlib import Path
+    import pytest
+    data = Path(__file__).resolve().parents[1] / "data"
+    frozen = data / "v45_daily_selection" / "sets" / "2026-12-01.json"
+    if not frozen.is_file():
+        pytest.skip("December 1 incident archive not present")
+    original = frozen.read_bytes()
+    result = evaluate(root=data, now=datetime.fromisoformat("2026-11-30T19:12:24.994907+00:00"))
+    day_rows = [row for row in result["rows"] if row["day"] == "2026-12-01"]
+    assert len(day_rows) == 1, result["invalid_details"]
+    assert day_rows[0]["status"] == "pending"
+    assert frozen.read_bytes() == original
+
+
+def test_replay_diagnostics_distinguish_exact_numeric_and_structural_changes():
+    from copy import deepcopy
+    from v45_daily_selection import _calculation_difference
+    expected = {"full_score_grids": [[[.4, .6]], [[.3, .7]]],
+                "five_doubles": [{"score1": "0-1", "score2": "0-1",
+                                  "joint_probability": .42}],
+                "estimated_coverage": .42, "status": "issued",
+                "lineage": {"numerical_ai_weight": 0.0}}
+    changed = deepcopy(expected)
+    changed["full_score_grids"][0][0][0] += 1e-16
+    assert _calculation_difference(expected, changed) == "daily_probability_grid_changed"
+    changed = deepcopy(expected)
+    changed["five_doubles"][0]["score1"] = "1-0"
+    assert _calculation_difference(expected, changed) == "daily_selected_scores_changed"
+    changed = deepcopy(expected)
+    changed["five_doubles"][0]["joint_probability"] += .01
+    assert _calculation_difference(expected, changed) == "daily_joint_probabilities_changed"
+    changed = deepcopy(expected)
+    changed["estimated_coverage"] += .01
+    assert _calculation_difference(expected, changed) == "daily_coverage_changed"
+    changed = deepcopy(expected)
+    changed["lineage"]["numerical_ai_weight"] = .1
+    assert _calculation_difference(expected, changed) == "daily_calculation_metadata_changed"
+    changed = deepcopy(expected)
+    changed["full_score_grids"].pop()
+    assert _calculation_difference(expected, changed) == "daily_calculation_structure_changed"

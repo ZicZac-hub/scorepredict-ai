@@ -210,11 +210,40 @@ def freeze(*, root=ROOT, now=None, clock=None):
             "external_requests": 0}
 
 
+def _calculation_difference(expected, original):
+    """Fixed safe categories only; never accept a changed calculation."""
+    if set(expected) != set(original):
+        return "daily_calculation_structure_changed"
+    numeric_fields = {"full_score_grids", "five_doubles", "estimated_coverage"}
+    if any(digest(expected[key]) != digest(original[key])
+           for key in expected if key not in numeric_fields):
+        return "daily_calculation_metadata_changed"
+    try:
+        choices = lambda record: [(p["score1"], p["score2"])
+                                  for p in record["five_doubles"]]
+        if choices(expected) != choices(original):
+            return "daily_selected_scores_changed"
+        if any(len(a) != len(b) or any(len(x) != len(y) for x, y in zip(a,b))
+               for a,b in zip(expected["full_score_grids"], original["full_score_grids"])) \
+                or len(expected["full_score_grids"]) != len(original["full_score_grids"]):
+            return "daily_calculation_structure_changed"
+        if digest(expected["full_score_grids"]) != digest(original["full_score_grids"]):
+            return "daily_probability_grid_changed"
+        if digest(expected["five_doubles"]) != digest(original["five_doubles"]):
+            return "daily_joint_probabilities_changed"
+        if digest(expected["estimated_coverage"]) != digest(original["estimated_coverage"]):
+            return "daily_coverage_changed"
+    except BAD:
+        return "daily_calculation_structure_changed"
+    return "daily_calculation_not_reproducible"
+
+
 def evaluate(*, root=ROOT, now=None):
     root = Path(root)
     cutoff, _ = capture_clock(now)
     finals, conflicts, _ = _result_index(root / "v10_prospective", root / "prematch")
     rows, invalid = [], 0
+    invalid_reasons, invalid_details = Counter(), []
     for path in sorted((root / "v45_daily_selection" / "sets").glob("*.json")):
         try:
             row = json.loads(path.read_text(encoding="utf-8"))
@@ -241,10 +270,16 @@ def evaluate(*, root=ROOT, now=None):
                         or digest(quality) != digest(row["quality"])):
                     raise ValueError("daily_quality_not_reproducible")
             expected = combine_grids([m["score_matrix"] for m in models], bundles)
-            if (_references(bundles) != row["component_sources"]
-                    or expected["status"] != "issued" or digest(expected) != digest(row["forecast"])
-                    or len(row["forecast"]["five_doubles"]) != 5):
-                raise ValueError("daily_calculation_not_reproducible")
+            if _references(bundles) != row["component_sources"]:
+                raise ValueError("daily_component_references_not_reproducible")
+            if expected["status"] != "issued":
+                raise ValueError("daily_calculation_not_issued")
+            if len(row["forecast"]["five_doubles"]) != 5:
+                raise ValueError("daily_five_double_count_invalid")
+            if digest(expected) != digest(row["forecast"]):
+                # The exact digest gate stays unchanged. Differentiate metadata,
+                # selected score identities and numeric-only replay discrepancies.
+                raise ValueError(_calculation_difference(expected, row["forecast"]))
             actual = [_final(m, finals.get(_identity(m)), cutoff) for m in models]
             scores = [f"{s[0]}-{s[1]}" if s is not None else None for s in actual]
             hit = (any([p["score1"], p["score2"]] == scores for p in expected["five_doubles"])
@@ -254,12 +289,27 @@ def evaluate(*, root=ROOT, now=None):
                          "actual_scores": scores, "hit": hit,
                          "predicted_at_utc": row["predicted_at_utc"],
                          "status": "verified" if hit is not None else "pending"})
-        except BAD:
+        except BAD as exc:
             invalid += 1
+            # Keep rejection reasons visible without exposing arbitrary paths or payloads.
+            known = {"invalid_daily_record", "invalid_daily_sources",
+                     "daily_quality_not_reproducible", "daily_calculation_not_reproducible",
+                     "daily_component_references_not_reproducible", "daily_calculation_not_issued",
+                     "daily_five_double_count_invalid", "daily_calculation_structure_changed",
+                     "daily_calculation_metadata_changed", "daily_selected_scores_changed",
+                     "daily_probability_grid_changed", "daily_joint_probabilities_changed",
+                     "daily_coverage_changed",
+                     "invalid_source_path", "missing_original_forecast",
+                     "source_is_not_original_v8_family", "source_identity_mismatch",
+                     "source_kickoff_mismatch", "source_created_after_pair_selection"}
+            reason = str(exc) if str(exc) in known else type(exc).__name__
+            invalid_reasons[reason] += 1
+            invalid_details.append({"day": path.stem, "reason": reason})
     verified = sum(r["hit"] is not None for r in rows)
     hits = sum(r["hit"] is True for r in rows)
     return {"version": VERSION, "research_only": True, "rows": rows, "verified_pairs": verified,
             "hits": hits, "pending_pairs": len(rows)-verified, "invalid_records": invalid,
+            "invalid_reasons": dict(invalid_reasons), "invalid_details": invalid_details,
             "hit_rate": hits/verified if verified else None, "wilson_95": wilson(hits, verified),
             "conflicting_results": len(conflicts), "target_70_percent_proven": False}
 
