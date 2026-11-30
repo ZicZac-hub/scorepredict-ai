@@ -72,29 +72,42 @@ def evaluate(*, root=DATA, now=None):
             captured = utc(model["captured_at_utc"])
             if captured > clock or model.get("score_basis", "regulation") != "regulation":
                 raise ValueError("Forecast unavailable by cutoff")
-            previous = selected.get(key)
-            if previous is not None:
-                event = (model["kickoff_utc"], model["home_team_id"], model["away_team_id"])
-                if event != tuple(previous[0][field] for field in ("kickoff_utc", "home_team_id", "away_team_id")):
-                    conflicts.add(key)
-                if captured <= previous[1]:
-                    continue
-            selected[key] = (model, captured)
+            group = selected.setdefault(key, [])
+            if group and any(group[0][field] != model[field]
+                             for field in ("kickoff_utc", "home_team_id", "away_team_id")):
+                conflicts.add(key)
+            group.append(model)
         except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError):
             exclusions["invalid_archive_entry"] += 1
 
+    # Import lazily: the selector uses fixture_quality above, while the
+    # read-only display must use its same Sportmonks fallback and gates.
+    from v45_daily_selection import _evidence, _eligible, _quality_ready
     rows = []
-    for key, (model, _) in sorted(selected.items(), key=lambda item: (item[1][0]["kickoff_utc"], item[0])):
+    for key, group in sorted(selected.items(), key=lambda item: (item[1][0]["kickoff_utc"], item[0])):
         if key in conflicts:
             continue
-        try:
-            quality = fixture_quality(model, cutoff=clock, root=root)
-        except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError):
-            exclusions["invalid_quality_evidence"] += 1
+        candidates = []
+        for model in group:
+            try:
+                bundle, quality = _evidence(model, root, clock)
+                eligible = _eligible(model, clock)
+                qualified = eligible and _quality_ready(quality)
+                candidates.append((qualified, eligible, quality["score"],
+                                   utc(model["captured_at_utc"]), model["forecast_id"],
+                                   model, quality, bundle))
+            except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError):
+                exclusions["invalid_quality_evidence"] += 1
+        if not candidates:
             continue
+        qualified, eligible, _, _, _, model, quality, bundle = max(
+            candidates, key=lambda item: item[:5])
         rows.append({"provider": key[0], "fixture_id": key[1], "kickoff_utc": model["kickoff_utc"],
                      "home": model.get("home_team"), "away": model.get("away_team"),
-                     "competition": model.get("competition"), **quality})
+                     "competition": model.get("competition"), **quality,
+                     "forecast_id": model["forecast_id"], "model_key": model["model_key"],
+                     "selector_eligible": eligible, "selector_qualified": qualified,
+                     "xg_provider": (bundle.get("xg") or {}).get("reference", {}).get("provider")})
 
     return {
         "report_type": "v45_information_quality",
