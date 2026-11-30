@@ -2,25 +2,22 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-11-30T19:10:30.726479+00:00",
+      "at_utc": "2026-11-30T20:22:59.710302+00:00",
       "enabled": true,
-      "reason": "partial_or_complete_source_packets",
-      "eligible_legs": 6,
-      "attempted_legs": 2,
+      "reason": "daily_attempt_budget_exhausted",
+      "eligible_legs": 10,
+      "attempted_legs": 0,
       "daily_attempts_limit": 6,
       "daily_attempts_used": 6,
-      "new_packets": [
-        "1570467",
-        "1575548"
-      ]
+      "new_packets": []
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-11-30T19:06:53.734078+00:00",
+      "at_utc": "2026-11-30T20:16:05.825273+00:00",
       "enabled": true,
       "reason": "provider_access_or_subscription",
-      "eligible_frozen_forecasts": 5,
+      "eligible_frozen_forecasts": 10,
       "daily_request_limit": 36,
-      "daily_requests_used": 14,
+      "daily_requests_used": 15,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
@@ -43,9 +40,9 @@
   },
   "frozen_history_records": 40,
   "comparison_uses_original_pre_kickoff_probabilities": true,
-  "independently_settled_candidate_cases": 30,
+  "independently_settled_candidate_cases": 31,
   "case_exclusions": {
-    "missing_verified_final": 6
+    "missing_verified_final": 5
   },
   "minimum_evidence": {
     "training_cases": 30,
@@ -56,14 +53,14 @@
   "status": "insufficient_matched_authenticated_evidence",
   "comparison": {
     "cutoff": "2026-12-15",
-    "received_cases": 30,
-    "verified_cases": 30,
-    "training_cases": 30,
+    "received_cases": 31,
+    "verified_cases": 31,
+    "training_cases": 31,
     "holdout_cases": 0,
     "factors_from_training_only": [
-      1.150272754404086,
-      1.061155730507458,
-      0.8244765527690043
+      1.1433923626337996,
+      1.0738246323453149,
+      0.8171145786107876
     ],
     "model_metrics": {
       "dynamic_baseline": {
