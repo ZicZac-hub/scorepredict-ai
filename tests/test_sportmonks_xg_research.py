@@ -623,3 +623,53 @@ def test_refresh_incomplete_venue_even_before_expiry(tmp_path,monkeypatch):
     path.write_text(json.dumps(packet))
     marker.write_text("{}")
     assert collector._refresh_candidate(path,marker,row,later) is None
+
+
+def test_refresh_extends_only_deficient_venue_with_existing_budget(tmp_path):
+    from v45_sportmonks_evidence import sportmonks_component
+    root = tmp_path / "sportmonks_xg"
+    kickoff = NOW + timedelta(hours=40)
+    row = dict(original(), kickoff_utc=kickoff.isoformat())
+    fixture = next_match()
+    fixture["starting_at_timestamp"] = int(kickoff.timestamp())
+    home = [historical(100+i, NOW-timedelta(days=i+3),
+                       31 if i<2 else 80, 80 if i<2 else 31)
+            for i in range(6)]
+    away = [historical(200+i, NOW-timedelta(days=i+3),
+                       70 if i<3 else 32, 32 if i<3 else 70)
+            for i in range(6)]
+    later = NOW+timedelta(hours=25)
+    older_since = (later-timedelta(days=180)).date().isoformat()
+    older_until = (later-timedelta(days=91)).date().isoformat()
+    extra = historical(999, later-timedelta(days=100),31,80)
+    calls = []
+    class Response:
+        status_code = 200
+        def __init__(self, rows): self.rows=rows
+        def raise_for_status(self): pass
+        def json(self): return {"data": self.rows, "pagination": {"has_more":False}}
+    def get(url, **kwargs):
+        calls.append(url)
+        if "/fixtures/date/" in url: return Response([fixture])
+        if f"/between/{older_since}/{older_until}/" in url:
+            assert url.endswith("/31")
+            return Response([extra])
+        if url.endswith("/31"): return Response(home)
+        if url.endswith("/32"): return Response(away)
+        raise AssertionError(url)
+    env={"SPORTMONKS_XG_ENABLED":"true","SPORTMONKS_API_TOKEN":"synthetic"}
+    def run(at):
+        return capture(now=at,root=root,originals=[row],environ=env,
+                       request=get,clock=lambda:at,daily_limit=36)
+    assert run(NOW)["captured"]==1
+    path=next((root/"forecasts").glob("*.json"))
+    before=path.read_bytes()
+    assert sportmonks_component(row,root=tmp_path,cutoff=NOW+timedelta(hours=1)) is None
+    refreshed=run(later)
+    assert refreshed["captured"]==1 and refreshed["fresh_xg_refresh"]
+    assert refreshed["venue_qualified_both_teams"]
+    assert refreshed["historical_xg_venue_counts"]=={"home":3,"away":3}
+    assert refreshed["requests_this_run"]<=8
+    assert sum(f"/between/{older_since}/{older_until}/" in u for u in calls)==1
+    assert path.read_bytes()==before
+    assert sportmonks_component(row,root=tmp_path,cutoff=later)["value"]["ready"]

@@ -519,7 +519,23 @@ def parse_history(items, team_id, as_of, target_kickoff):
                  r["sportmonks_fixture_id"]), reverse=True)[:MAX_HISTORY_PER_TEAM]
 
 
-def _historical_pages(url, call, diagnostics):
+def _venue_sample(rows, team_id, side):
+    unique, conflicts = {}, set()
+    for row in rows:
+        fid = row["sportmonks_fixture_id"]
+        if fid in unique and unique[fid] != row:
+            conflicts.add(fid)
+        unique.setdefault(fid, row)
+    ordered = sorted((row for fid, row in unique.items() if fid not in conflicts),
+                     key=lambda r:(r["kickoff_utc"], r["sportmonks_fixture_id"]), reverse=True)
+    venue = [r for r in ordered if str(r[side+"_team_id"]) == str(team_id)
+             and 0 <= r["home_xg"] <= 8 and 0 <= r["away_xg"] <= 8][:3]
+    selected = {r["sportmonks_fixture_id"] for r in venue}
+    sample = venue + [r for r in ordered if r["sportmonks_fixture_id"] not in selected][:MAX_HISTORY_PER_TEAM-len(venue)]
+    return sorted(sample,key=lambda r:(r["kickoff_utc"],r["sportmonks_fixture_id"]),reverse=True)
+
+
+def _historical_pages(url, call, diagnostics, *, max_pages=2):
     """Read bounded historical pages, retaining only safe shape diagnostics.
 
     A partial history is usable only as an explicitly incomplete sample;
@@ -528,7 +544,7 @@ def _historical_pages(url, call, diagnostics):
     rows = []
     page = 1
     cursor = None
-    for _ in range(2):
+    for _ in range(max(0, min(2, max_pages))):
         params = {"include":"participants;state;xGFixture", "order":"desc"}
         if cursor is None:
             params.update({"per_page":50,"page":page})
@@ -857,6 +873,37 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
                 return finish(page_status)
             evidence[side]=parse_history(items,tid,observed(),
                                          utc(forecast["kickoff_utc"]))
+        # A repeated 90-day query can return exactly the same deficient
+        # sample. On a one-shot refresh only, search one older page for
+        # each deficient side using remaining existing request capacity.
+        if refresh_packet is not None:
+            status["extended_history"] = {}
+            for side in ("home", "away"):
+                tid = str(match[side+"_team_id"])
+                rows = [r for r in evidence[side]
+                        if 0 <= r["home_xg"] <= 8 and 0 <= r["away_xg"] <= 8]
+                venue = sum(str(r[side+"_team_id"]) == tid for r in rows)
+                if len(rows) >= 6 and venue >= 3:
+                    continue
+                if used >= daily_limit or status["requests_this_run"] >= per_run:
+                    status["extended_history"][side] = "budget_unavailable"
+                    continue
+                older_since=(cutoff-timedelta(days=2*MAX_HISTORY_DAYS)).date().isoformat()
+                older_until=(cutoff-timedelta(days=MAX_HISTORY_DAYS+1)).date().isoformat()
+                shapes = []
+                older, older_status = _historical_pages(
+                    f"{API_ROOT}/fixtures/between/{older_since}/{older_until}/{tid}",
+                    call, shapes, max_pages=1)
+                status["extended_history"][side] = older_status
+                if older is None:
+                    # Stop additional requests on provider rejection. The
+                    # original packet is immutable and remains available.
+                    break
+                extra = parse_history(older, tid, observed(), utc(forecast["kickoff_utc"]))
+                # Choose up to twelve real recent rows, preserving at least
+                # three venue rows if available rather than dropping them
+                # when the newest twelve are venue-imbalanced.
+                evidence[side] = _venue_sample(evidence[side]+extra, tid, side)
         finished=observed()
         if finished >= utc(forecast["kickoff_utc"]):
             return finish("collection_finished_after_kickoff")
