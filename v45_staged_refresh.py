@@ -107,7 +107,26 @@ def capture(fixture, evidence, *, now=None, clock=None, root=ROOT, history_root=
     cutoff = utc(evidence["as_of_utc"])
     if not cutoff <= started or started-cutoff > timedelta(minutes=15):
         return {"status": "stale_evidence_cutoff"}
+    # Network responses are genuinely observed after the caller's initial
+    # as-of timestamp. Rebuild only this new staged research input at the
+    # actual completed observation time, never rewrite any old forecast.
+    # The earlier filtered history is a conservative subset of the later
+    # cutoff; no newly available results are invented or backfilled.
     freshness = source_freshness_reason(fixture, evidence, cutoff)
+    if freshness == "source_timestamp_after_cutoff":
+        if phase_at(key[2], cutoff) != phase:
+            return {"status": "refresh_window_closed"}
+        original = build_evidence(fixture, evidence["history"], cutoff)
+        if original["input_digest"] != evidence["input_digest"]:
+            return {"status": "history_digest_mismatch"}
+        completed_freshness = source_freshness_reason(fixture, evidence, started)
+        if completed_freshness != "ready":
+            return {"status": "history_source_not_fresh",
+                    "freshness_reason": completed_freshness}
+        evidence = build_evidence(fixture, evidence["history"], started,
+                                  evidence["provenance"]["sources"])
+        cutoff = utc(evidence["as_of_utc"])
+        freshness = source_freshness_reason(fixture, evidence, cutoff)
     if freshness != "ready":
         return {"status": "history_source_not_fresh", "freshness_reason": freshness}
     matching = [r for r in records if record_identity(r) == key
