@@ -77,7 +77,7 @@ def _quality_diagnostic(model, quality, bundle):
             "score": quality["score"], "points": quality["points"],
             "statuses": quality["statuses"],
             "xg_provider": (bundle.get("xg") or {}).get("reference", {}).get("provider"),
-            "xg_captured_at_utc": quality["evidence_captured_utc"].get("xg"),
+            "xg_captured_at_utc": quality.get("evidence_captured_utc", {}).get("xg"),
             "history_ready": quality["statuses"]["history"] == "ready",
             "qualified": _quality_ready(quality)}
 
