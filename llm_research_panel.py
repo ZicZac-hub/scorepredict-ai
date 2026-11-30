@@ -181,8 +181,74 @@ def _bounded_transport(info):
     return payload
 
 
+def _core_transport(info):
+    """Compact new dossiers without dropping qualified form, xG or market summaries."""
+    def encode(value):
+        return json.dumps(value, ensure_ascii=True, sort_keys=True,
+                          separators=(",", ":"), default=str)
+    full = encode(info)
+    if len(full.encode("utf-8")) <= MAX_COMPACT_JSON_BYTES:
+        return full
+    view = json.loads(full)
+    dossier = view.get("professional_match_evidence") or {}
+    view["professional_match_evidence"] = dossier
+    rows = dossier.pop("historical_results", [])
+    dossier["historical_results_omitted_from_transport"] = len(rows)
+    view["available_schedule_and_form_context"] = {
+        "status": "omitted_from_transport_use_verified_dossier"}
+    features = dossier.get("features") or {}
+    for item in features.values():
+        if isinstance(item, dict):
+            item.pop("reason", None)
+    for name in ("goal_form", "venue_form", "shot_xg_xga", "shots", "shots_on_target"):
+        item = features.get(name)
+        if not isinstance(item, dict) or not isinstance(item.get("value"), dict):
+            continue
+        for side in item["value"].values():
+            if isinstance(side, dict):
+                for window in side.values():
+                    if isinstance(window, dict):
+                        window.pop("source_fixture_ids", None)
+                        window.pop("last_scores_for_against", None)
+        item["detail_omitted_from_transport"] = True
+
+    def market_summary(market):
+        return {key: market[key] for key in
+                ("probabilities", "n_bookmakers", "last_source_update_utc")
+                if key in market}
+
+    for name in ("markets_1x2", "markets_totals_btts"):
+        item = features.get(name)
+        if not isinstance(item, dict) or not isinstance(item.get("value"), dict):
+            continue
+        value = item["value"]
+        if name == "markets_1x2":
+            item["value"] = market_summary(value)
+        else:
+            item["value"] = {key: market_summary(market)
+                             for key, market in value.items()
+                             if isinstance(market, dict)}
+        item["detail_omitted_from_transport"] = True
+    view["transport_note"] = "Full dossier archived; detail omitted only to fit request size."
+    for name in ("head_to_head", "shots_on_target", "shots", "injuries_absences",
+                 "suspensions", "rest_schedule", "formations", "starting_lineups"):
+        payload = encode(view)
+        if len(payload.encode("utf-8")) <= MAX_COMPACT_JSON_BYTES:
+            return payload
+        item = features.get(name)
+        if isinstance(item, dict) and item.get("value") is not None:
+            item["value"] = None
+            item["detail_omitted_from_transport"] = True
+    payload = encode(view)
+    if len(payload.encode("utf-8")) > MAX_COMPACT_JSON_BYTES:
+        raise ValueError("core research transport exceeds size limit")
+    return payload
+
+
 def _transport_json(info):
     """Versioned compact transport; keep the full archived evidence unchanged."""
+    if info.get("ai_prompt_format") == "compact_v3":
+        return _core_transport(info)
     if info.get("ai_prompt_format") == "compact_v2":
         return _bounded_transport(info)
     if info.get("ai_prompt_format") != "compact_v1":
@@ -611,7 +677,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
         independent_xg = independent_xg_evidence(
             row, data_root=Path(source).parent, cutoff=clock)
         shared_evidence["independent_sportmonks_xg"] = independent_xg
-        shared_evidence["ai_prompt_format"] = "compact_v2"
+        shared_evidence["ai_prompt_format"] = "compact_v3"
         status["qualified_sportmonks_briefings"] += int(independent_xg["status"] == "qualified")
         try:
             prompt = _briefing_text(shared_evidence)
