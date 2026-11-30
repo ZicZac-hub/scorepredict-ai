@@ -71,7 +71,18 @@ def _evidence(model, root, cutoff, *, legacy=False, allow_near=True):
     return (bundle, quality) if legacy else fallback(bundle, quality, model, root=root, cutoff=cutoff, allow_near=allow_near)
 
 
-def _scan(root, cutoff):
+def _quality_diagnostic(model, quality, bundle):
+    """Report the actual selector evidence, not a second quality estimate."""
+    return {"forecast_id": model["forecast_id"], "model_key": model["model_key"],
+            "score": quality["score"], "points": quality["points"],
+            "statuses": quality["statuses"],
+            "xg_provider": (bundle.get("xg") or {}).get("reference", {}).get("provider"),
+            "xg_captured_at_utc": quality.get("evidence_captured_utc", {}).get("xg"),
+            "history_ready": quality["statuses"]["history"] == "ready",
+            "qualified": _quality_ready(quality)}
+
+
+def _scan(root, cutoff, diagnostics=None):
     models, conflicts, rejected = {}, set(), Counter()
     for path in sorted((root / "v10_prospective" / "forecasts").glob("*/*/*.json")):
         try:
@@ -100,6 +111,7 @@ def _scan(root, cutoff):
         day = utc(group[0]["kickoff_utc"]).astimezone(SYDNEY).date().isoformat()
         counts[day] += 1
         candidates = []
+        details = []
         for model in group:
             try:
                 bundle, quality = _evidence(model, root, cutoff)
@@ -107,6 +119,16 @@ def _scan(root, cutoff):
                     candidates.append((model, quality, bundle))
             except BAD:
                 rejected["invalid_evidence"] += 1
+                if diagnostics is not None:
+                    details.append({"forecast_id": model["forecast_id"],
+                                    "model_key": model["model_key"], "status": "invalid_evidence"})
+                continue
+            if diagnostics is not None:
+                details.append(_quality_diagnostic(model, quality, bundle))
+        if diagnostics is not None:
+            diagnostics.append({"provider": key[0], "fixture_id": key[1],
+                                "sydney_date": day, "qualified": bool(candidates),
+                                "forecasts": details})
         if not candidates:
             rejected["insufficient_evidence"] += 1
             continue
@@ -135,7 +157,8 @@ def freeze(*, root=ROOT, now=None, clock=None):
     root = Path(root)
     cutoff, observed = capture_clock(now, clock)
     destination = root / "v45_daily_selection"
-    days, counts, rejected = _scan(root, cutoff)
+    diagnostics = []
+    days, counts, rejected = _scan(root, cutoff, diagnostics=diagnostics)
     summaries = {}
     for day in sorted(counts):
         path = destination / "sets" / (day + ".json")
@@ -183,7 +206,8 @@ def freeze(*, root=ROOT, now=None, clock=None):
         record["record_sha256"] = digest(record)
         summary["status"] = "frozen" if _once(path, record) else "already_frozen"
     return {"checked_at_utc": cutoff.isoformat(), "days": summaries,
-            "rejections": dict(rejected), "external_requests": 0}
+            "rejections": dict(rejected), "fixture_evidence": diagnostics,
+            "external_requests": 0}
 
 
 def evaluate(*, root=ROOT, now=None):

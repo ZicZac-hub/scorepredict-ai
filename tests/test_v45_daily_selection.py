@@ -32,3 +32,37 @@ def test_all_pairs_ranked(monkeypatch):
     ranked = rank_pairs(rows)
     assert len(ranked) == 3
     assert {m["fixture_id"] for m in ranked[0][1]} == {"2","3"}
+
+
+def test_gate_diagnostics_distinguish_history_and_sportmonks(monkeypatch, tmp_path):
+    import json
+    from v45_daily_selection import _scan
+    from v10_prospective import utc
+    rows = [dict(model(1, "A", "B"), forecast_id="original-one"),
+            dict(model(2, "C", "D"), forecast_id="original-two")]
+    for row in rows:
+        path = tmp_path / "v10_prospective" / "forecasts" / row["provider"] / row["fixture_id"] / (row["forecast_id"] + ".json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(row))
+    monkeypatch.setattr("v45_daily_selection._forecast", lambda raw: raw)
+    def evidence(row, root, cutoff):
+        history = row["fixture_id"] == "2"
+        points = {"history": 35 if history else 0, "xg": 25, "market": 0, "lineup": 0}
+        quality = {"score": sum(points.values()), "points": points,
+                   "statuses": {"history": "ready" if history else "missing",
+                                "xg": "qualified", "market": "missing_or_stale",
+                                "lineup": "window_not_open"},
+                   "evidence_captured_utc": {"xg": cutoff.isoformat()}}
+        return {"xg": {"reference": {"provider": "Sportmonks"}}}, quality
+    monkeypatch.setattr("v45_daily_selection._evidence", evidence)
+    diagnostics = []
+    days, counts, rejected = _scan(tmp_path, NOW, diagnostics=diagnostics)
+    assert sum(counts.values()) == 2
+    assert rejected["insufficient_evidence"] == 1
+    assert sum(len(v) for v in days.values()) == 1
+    assert _scan(tmp_path, NOW) == (days, counts, rejected)
+    first, second = diagnostics
+    assert not first["qualified"] and not first["forecasts"][0]["history_ready"]
+    assert first["forecasts"][0]["xg_provider"] == "Sportmonks"
+    assert first["forecasts"][0]["score"] == 25
+    assert second["qualified"] and second["forecasts"][0]["score"] == 60
