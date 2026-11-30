@@ -623,6 +623,15 @@ def collect(key, now=None, *, codes=CODES, max_fixtures=0, max_seconds=600,
                                              api_request=request, cache=history_cache)
                     result = staged_refresher(fixture, packet, _time(current_time()))
                     reason = result["status"]
+                    if reason == "history_source_not_fresh":
+                        detail = result.get("freshness_reason")
+                        allowed = {"missing_or_wrong_season_sources", "provider_mismatch",
+                                   "source_season_mismatches", "source_freshness_unknown",
+                                   "source_stale_or_unverified", "source_timestamp_after_cutoff",
+                                   "current_season_source_expired", "invalid_source_metadata"}
+                        detail = detail if detail in allowed else "unspecified"
+                        counts = stage.setdefault("freshness_rejections", {})
+                        counts[detail] = counts.get(detail, 0) + 1
                     stage["recorded"] += int(reason == "recorded")
                 except CaptureBudgetExceeded:
                     reason = "provider_call_budget"
