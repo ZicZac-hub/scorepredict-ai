@@ -612,7 +612,8 @@ def _refresh_candidate(path, attempt, forecast, now):
         kickoff = utc(forecast["kickoff_utc"])
         captured = utc(packet["captured_at_utc"])
         if (not timedelta(minutes=45) < kickoff - now <= REFRESH_LEAD
-                or captured > now or not validate_packet(packet, [forecast])["valid"]):
+                or now - captured < timedelta(minutes=RETRY_MINUTES)
+                or not validate_packet(packet, [forecast])["valid"]):
             return None
         # Recompute venue coverage from actual rows, including older receipts
         # without venue count metadata. Do not trust a summary flag.
