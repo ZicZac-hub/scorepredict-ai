@@ -712,3 +712,48 @@ def test_batch_does_not_retry_failed_first_or_exceed_remaining_budget(tmp_path,m
         result=collector.capture_batch(now=NOW,clock=lambda:NOW,root=tmp_path)
         assert calls==[8]
         assert result["requests_this_run"]==first["requests_this_run"]
+
+
+def test_discovery_rejects_provider_denial_even_with_pagination_or_data():
+    from sportmonks_xg_research import _decode_page, _historical_pages
+    for message, expected in (
+        ("Subscription required PRIVATE", "provider_access_or_subscription"),
+        ("Rate limit exceeded PRIVATE", "provider_quota_or_rate_limit"),
+        ("Invalid filter PRIVATE", "provider_invalid_request"),
+    ):
+        for payload in (
+            {"data": [], "pagination": {"has_more": False}, "message": message},
+            {"data": [next_match()], "pagination": {"has_more": True}, "message": message},
+            {"message": message},
+        ):
+            rows, state, reason, diag = _decode_page(payload, 1)
+            assert rows is None and state is None and reason == expected
+            assert "PRIVATE" not in json.dumps(diag)
+            rows, reason = _historical_pages("unused", lambda *a: payload, [])
+            assert rows is None and reason == expected
+
+
+def test_structured_subscription_denial_respects_long_cooldown(tmp_path):
+    env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": "PRIVATE"}
+    calls = []
+    class Reply:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self):
+            return {"data": [], "message": "Subscription required",
+                    "pagination": {"has_more": False}}
+    def denied(*args, **kwargs):
+        calls.append(1)
+        return Reply()
+    first = capture(now=NOW, root=tmp_path, originals=[original()],
+                    environ=env, request=denied, clock=lambda: NOW, daily_limit=4)
+    assert first["reason"] == "provider_access_or_subscription"
+    attempt = json.loads(next((tmp_path / "attempts").glob("*.json")).read_text())
+    assert datetime.fromisoformat(attempt["next_retry_at_utc"]) == NOW + timedelta(hours=24)
+    later = NOW + timedelta(minutes=46)
+    second = capture(now=later, root=tmp_path, originals=[original()],
+                     environ=env, request=denied, clock=lambda: later, daily_limit=4)
+    assert second["requests_this_run"] == 0
+    assert second["daily_requests_used"] == 1
+    assert len(calls) == 1
+    assert not list((tmp_path / "forecasts").glob("*.json"))
