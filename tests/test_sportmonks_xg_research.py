@@ -540,3 +540,59 @@ def test_reviewed_alias_recovery_is_exact_original_only_and_bounded(tmp_path):
                      request=get, clock=lambda: later, daily_limit=4)
     assert status["reason"] == "eligible_forecasts_already_checked"
     assert len(calls) == 2
+
+
+def test_one_append_only_refresh_keeps_v45_xg_fresh(tmp_path):
+    from v45_sportmonks_evidence import sportmonks_component
+    root = tmp_path / "sportmonks_xg"
+    kickoff = NOW + timedelta(hours=40)
+    row = dict(original(), kickoff_utc=kickoff.isoformat())
+    fixture = next_match()
+    fixture["starting_at_timestamp"] = int(kickoff.timestamp())
+    home = [historical(100+i, NOW-timedelta(days=i+3),
+                       31 if i%2==0 else 80, 80 if i%2==0 else 31)
+            for i in range(6)]
+    away = [historical(200+i, NOW-timedelta(days=i+3),
+                       70 if i%2==0 else 32, 32 if i%2==0 else 70)
+            for i in range(6)]
+    calls = []
+    class Response:
+        status_code = 200
+        def __init__(self, rows): self.rows = rows
+        def raise_for_status(self): pass
+        def json(self): return {"data": self.rows, "pagination": {"has_more": False}}
+    def get(url, **kwargs):
+        calls.append(url)
+        if "/fixtures/date/" in url:
+            return Response([fixture])
+        if url.endswith("/31"):
+            return Response(home)
+        if url.endswith("/32"):
+            return Response(away)
+        raise AssertionError(url)
+    env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": "secret"}
+    def run(at, daily_limit=36):
+        return capture(now=at, root=root, originals=[row], environ=env,
+                       request=get, clock=lambda:at, daily_limit=daily_limit)
+    assert run(NOW)["captured"] == 1
+    original_path = next((root/"forecasts").glob("*.json"))
+    original_bytes = original_path.read_bytes()
+    assert run(NOW+timedelta(hours=1))["requests_this_run"] == 0
+    later = NOW+timedelta(hours=25)
+    assert sportmonks_component(row, root=tmp_path, cutoff=later) is None
+    assert run(later, daily_limit=0)["reason"] == "daily_request_budget_exhausted"
+    assert not list((root/"refreshes").glob("*.json"))
+    refreshed = run(later)
+    assert refreshed["captured"] == 1 and refreshed["fresh_xg_refresh"]
+    assert refreshed["daily_requests_used"] <= 36
+    assert original_path.read_bytes() == original_bytes
+    assert len(list((root/"refreshes").glob("*.json"))) == 1
+    before = sportmonks_component(row, root=tmp_path, cutoff=NOW+timedelta(hours=1))
+    after = sportmonks_component(row, root=tmp_path, cutoff=later)
+    assert "/forecasts/" in before["reference"]["path"]
+    assert "/refreshes/" in after["reference"]["path"]
+    assert after["value"]["ready"]
+    count = len(calls)
+    assert run(later+timedelta(hours=1))["requests_this_run"] == 0
+    assert len(calls) == count
+    assert sportmonks_component(row, root=tmp_path, cutoff=kickoff) is None
