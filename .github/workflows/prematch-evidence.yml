@@ -111,6 +111,48 @@ jobs:
           mkdir -p data/v45_intelligence
           python v45_provider_health.py > /tmp/v45-sportmonks-probe.json
           mv /tmp/v45-sportmonks-probe.json data/v45_intelligence/sportmonks_probe.json
+      - name: Collect independent verified Sportmonks historical xG (bounded)
+        # Uses the owner's existing Sportmonks token only. Subscription/add-on
+        # access is NOT presumed and no paid package is purchased.
+        # Defaults to four; owner variable can authorize up to 48 per UTC day.
+        # Zero collector calls on code pushes. Existing explicit caps remain respected.
+        if: ${{ !cancelled() && steps.persist_originals.outcome == 'success' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        env:
+          SPORTMONKS_XG_ENABLED: "true"
+          SPORTMONKS_XG_DAILY_REQUESTS: ${{ vars.SPORTMONKS_XG_DAILY_REQUESTS }}
+          # Match the owner-selected Starter plan; override only if coverage changes.
+          SPORTMONKS_XG_COMPETITIONS: ${{ vars.SPORTMONKS_XG_COMPETITIONS || 'PL,PD,BL1,SA,FL1' }}
+          THIRD_FOOTBALL_API_KEY: ${{ secrets.THIRD_FOOTBALL_API_KEY }}
+          SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
+        run: python sportmonks_xg_research.py
+      - name: Refresh redacted AI configuration before long research audits
+        # No provider requests, even on heavy passes.
+        if: ${{ !cancelled() && steps.persist_originals.outcome == 'success' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        env:
+          LLM_RESEARCH_CONFIGURATION_ONLY: 'true'
+          LLM_RESEARCH_ENABLED: ${{ vars.LLM_RESEARCH_ENABLED }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          XAI_MODEL: ${{ vars.XAI_MODEL }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          DEEPSEEK_MODEL: ${{ vars.DEEPSEEK_MODEL }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          PERPLEXITY_MODEL: ${{ vars.PERPLEXITY_MODEL }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          MISTRAL_MODEL: ${{ vars.MISTRAL_MODEL }}
+          QWEN_API_KEY: ${{ secrets.QWEN_API_KEY }}
+          QWEN_MODEL: ${{ vars.QWEN_MODEL }}
+          QWEN_API_URL: ${{ vars.QWEN_API_URL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          COHERE_MODEL: ${{ vars.COHERE_MODEL }}
+        run: python llm_research_panel.py
       - name: Commit write-once source receipts early before long research stages
         id: early_checkpoint
         # The ordinary 50+ step audit can be interrupted by timeout. Publish
@@ -159,6 +201,28 @@ jobs:
             exit 1
           fi
           for report in data/v45_intelligence/lineups/status.json data/v45_intelligence/sportmonks_probe.json; do
+            if [ -f "$report" ]; then
+              git add -- "$report"
+            fi
+          done
+          # Preserve the Sportmonks request reservations as well as outcomes.
+          # The same workflow concurrency group serializes these writes.
+          # Never discard or overwrite an existing immutable receipt.
+          for folder in data/sportmonks_xg/forecasts data/sportmonks_xg/requests; do
+            if [ -d "$folder" ]; then
+              git add -- "$folder"
+            fi
+          done
+          if [ -n "$(git diff --cached --name-only --diff-filter=DMRTUXB -- data/sportmonks_xg/forecasts data/sportmonks_xg/requests)" ]; then
+            echo 'SAFE STOP: existing Sportmonks receipt changed'
+            exit 1
+          fi
+          for folder in data/sportmonks_xg/attempts data/sportmonks_xg/discovery; do
+            if [ -d "$folder" ]; then
+              git add -- "$folder"
+            fi
+          done
+          for report in data/sportmonks_xg/status.json data/sportmonks_xg/last_provider_observation.json data/llm_research/configuration_health.json; do
             if [ -f "$report" ]; then
               git add -- "$report"
             fi
@@ -234,6 +298,8 @@ jobs:
             data/v44_early_history/blobs/
             data/v44_recovery_sources/
             data/v45_intelligence/
+            data/sportmonks_xg/
+            data/llm_research/configuration_health.json
             data/prematch/snapshots/
             data/daily_picks/
           if-no-files-found: warn
@@ -414,26 +480,11 @@ jobs:
           V21_DAILY_CAPTURE_ATTEMPTS: ${{ vars.V21_DAILY_CAPTURE_ATTEMPTS }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python v21_capture_sources_v2.py
-      - name: Collect independent verified Sportmonks historical xG (bounded)
-        # Uses the owner's existing Sportmonks token only. Subscription/add-on
-        # access is NOT presumed and no paid package is purchased.
-        # Defaults to four; owner variable can authorize up to 48 per UTC day.
-        # Zero collector calls on code pushes. Existing explicit caps remain respected.
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        env:
-          SPORTMONKS_XG_ENABLED: "true"
-          SPORTMONKS_XG_DAILY_REQUESTS: ${{ vars.SPORTMONKS_XG_DAILY_REQUESTS }}
-          # Match the owner-selected Starter plan; override only if coverage changes.
-          SPORTMONKS_XG_COMPETITIONS: ${{ vars.SPORTMONKS_XG_COMPETITIONS || 'PL,PD,BL1,SA,FL1' }}
-          THIRD_FOOTBALL_API_KEY: ${{ secrets.THIRD_FOOTBALL_API_KEY }}
-          SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
-        run: python sportmonks_xg_research.py
       - name: Optional independent ten-AI research panel (shadow only)
-        # Refresh redacted configuration on light scheduled passes, without
-        # making paid requests. The existing six-hour paid cadence is unchanged.
-        if: ${{ success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        # The configuration-only check runs early. Paid calls keep the old cadence.
+        if: ${{ success() && steps.cadence.outputs.heavy == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         env:
-          LLM_RESEARCH_CONFIGURATION_ONLY: ${{ steps.cadence.outputs.heavy != 'true' && 'true' || 'false' }}
+          LLM_RESEARCH_CONFIGURATION_ONLY: 'false'
           # Used only to identify existing local fixture-cache files.
           # No additional sports API requests are made by the AI briefing.
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
