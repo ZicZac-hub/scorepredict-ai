@@ -4,16 +4,16 @@
       "hit": 1,
       "hit_rate": 0.06666666666666667,
       "miss": 14,
-      "pending": 1,
-      "recorded": 16,
+      "pending": 2,
+      "recorded": 17,
       "verified": 15
     },
     "ai_gemini": {
       "hit": 5,
       "hit_rate": 0.12195121951219512,
       "miss": 36,
-      "pending": 2,
-      "recorded": 43,
+      "pending": 3,
+      "recorded": 44,
       "verified": 41
     },
     "ai_groqcloud": {
@@ -28,8 +28,8 @@
       "hit": 3,
       "hit_rate": 0.13636363636363635,
       "miss": 19,
-      "pending": 2,
-      "recorded": 24,
+      "pending": 3,
+      "recorded": 25,
       "verified": 22
     },
     "automatic_five_double": {
@@ -105,7 +105,7 @@
       "verified": 169
     }
   },
-  "checked_at_utc": "2026-11-30T10:26:24.567383+00:00",
+  "checked_at_utc": "2026-11-30T10:37:46.741061+00:00",
   "five_doubles": {
     "hit": 0,
     "hit_rate": 0.0,
@@ -24971,6 +24971,93 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v8_control",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T10:37:24.844795+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1570467', 'cohere')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Getafe",
+          "away_team_id": "546",
+          "fixture_id": "1570467",
+          "home_team": "Espanyol",
+          "home_team_id": "540",
+          "kickoff_utc": "2026-11-30T20:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "command-r7b-12-2024",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
+      "source": "ai_cohere",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T10:37:24.844795+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1570467', 'gemini')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Getafe",
+          "away_team_id": "546",
+          "fixture_id": "1570467",
+          "home_team": "Espanyol",
+          "home_team_id": "540",
+          "kickoff_utc": "2026-11-30T20:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
+      "source": "ai_gemini",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T10:37:24.844795+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1570467', 'openai')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Getafe",
+          "away_team_id": "546",
+          "fixture_id": "1570467",
+          "home_team": "Espanyol",
+          "home_team_id": "540",
+          "kickoff_utc": "2026-11-30T20:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
+      "source": "ai_openai",
       "status": "pending"
     },
     {
@@ -77403,8 +77490,8 @@
     "hit": 192,
     "hit_rate": 0.12427184466019417,
     "miss": 1353,
-    "pending": 876,
-    "recorded": 2421,
+    "pending": 879,
+    "recorded": 2424,
     "verified": 1545
   },
   "unique_verified_single_fixtures": 199
