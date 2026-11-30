@@ -575,8 +575,14 @@ def capture(*,now=None,enabled=None,api_key=None,root=ROOT,
     if cap and os.environ.get("V45_CANDIDATE_MARKET_ENABLED") == "true":
         candidate=_candidate_market(root,clock,daily_limit,cb,key,observation_time,
                                     original_root,source_root,originals)
+    # Keep two of the existing broad slots for imminent V45 candidates.
+    # A candidate reservation counts toward both limits; no additional spend.
+    broad_limit=daily_limit
+    if os.environ.get("V45_CANDIDATE_MARKET_ENABLED") == "true":
+        used_candidates=len(list((Path(root)/"requests"/clock.date().isoformat()).glob("v45_candidate_*.json")))
+        broad_limit=max(0,daily_limit-max(0,min(2,daily_limit)-used_candidates))
     run=_request_dates(root,clock,0 if candidate.get("stop") else cap-candidate["queries"],
-                       daily_limit,cb,key,observation_time,priority_dates=priority_dates)
+                       broad_limit,cb,key,observation_time,priority_dates=priority_dates)
     run["queries"]+=candidate["queries"]
     run["new_catalog_fixtures"]=candidate["saved"]+run["new_catalog_fixtures"]
     status.update(run)
