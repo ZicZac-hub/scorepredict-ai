@@ -431,7 +431,7 @@ jobs:
       - name: Optional independent ten-AI research panel (shadow only)
         # Refresh redacted configuration on light scheduled passes, without
         # making paid requests. The existing six-hour paid cadence is unchanged.
-        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        if: ${{ success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         env:
           LLM_RESEARCH_CONFIGURATION_ONLY: ${{ steps.cadence.outputs.heavy != 'true' && 'true' || 'false' }}
           # Used only to identify existing local fixture-cache files.
