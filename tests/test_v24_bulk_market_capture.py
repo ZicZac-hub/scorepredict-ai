@@ -225,3 +225,29 @@ def test_v45_candidate_requires_five_minute_provider_cache(monkeypatch,tmp_path)
     assert report["v45_candidate_market"]["reason"]=="captured"
     assert report["new_source_bindings"]==["5001"]
     assert report["queries"]==1
+
+
+def test_catalog_binds_staged_near_versions_without_extra_provider_calls(monkeypatch,tmp_path):
+    from v42_research_trial import _components
+    source=setup_fixture()
+    source["kickoff_utc"]=(NOW+timedelta(hours=2)).isoformat()
+    staged=dict(source,model_key="v8_near",forecast_id="staged_5001",
+                input_digest="staged_digest_5001",captured_at_utc=(NOW-timedelta(minutes=20)).isoformat(),
+                refresh_policy="v45-staged-freshness-v1")
+    future=dict(staged,forecast_id="future_5001",captured_at_utc=(NOW+timedelta(minutes=1)).isoformat())
+    monkeypatch.setattr(bulk,"read_latest",lambda root:{"earliest":source})
+    monkeypatch.setattr("forecast_ledger.read_file_records",lambda *a,**k:[source,staged,future])
+    monkeypatch.setattr(bulk,"original_model",lambda root,leg:leg)
+    root=tmp_path/"market"
+    sources=tmp_path/"sources"
+    assert bulk._save_fixture_market(market_item(5001,source["kickoff_utc"]),clock=NOW,
+                  fetched=(NOW-timedelta(minutes=2)).isoformat(),root=root,
+                  query_date=NOW.date().isoformat())=="5001"
+    report=bulk.bind_catalog(now=NOW,root=root,source_root=sources,original_root=tmp_path/"original")
+    assert report["v8_checked"]==2
+    assert len(report["new_bindings"])==2
+    assert _components(source,provider_root=sources,cutoff=NOW)["market"]
+    assert _components(staged,provider_root=sources,cutoff=NOW)["market"]
+    assert not _components(future,provider_root=sources,cutoff=NOW)["market"]
+    assert bulk.bind_catalog(now=NOW,root=root,source_root=sources,
+                         original_root=tmp_path/"original")["new_bindings"]==[]
