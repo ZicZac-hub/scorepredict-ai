@@ -66,26 +66,34 @@ def plan(fixtures, *, now, root=ROOT, limit=1):
     return sorted(due, key=lambda item: (item[0], str(item[1]["id"])))[:max(0, limit)]
 
 
-def fresh_sources(fixture, evidence, cutoff):
+def source_freshness_reason(fixture, evidence, cutoff):
+    """Safe fixed-category diagnostics; never include provider payloads or keys."""
     sources = evidence.get("provenance", {}).get("sources", [])
     current = season_year(fixture)
-    # Both seasons must be genuine observations, and the current-season
-    # source must be recent. A cached response is allowed if still fresh.
-    if len(sources) != 2 or {s.get("season") for s in sources} != {current, current-1}:
-        return False
     try:
+        if len(sources) != 2 or {s.get("season") for s in sources} != {current, current-1}:
+            return "missing_or_wrong_season_sources"
         for source in sources:
-            if (source.get("provider") != fixture["provider"]
-                    or source.get("stale") is not False
-                    or source.get("freshness_known") is not True
-                    or source.get("source_season_mismatches", 0)):
-                return False
+            if source.get("provider") != fixture["provider"]:
+                return "provider_mismatch"
+            if source.get("source_season_mismatches", 0):
+                return "source_season_mismatches"
+            if source.get("freshness_known") is not True:
+                return "source_freshness_unknown"
+            if source.get("stale") is not False:
+                return "source_stale_or_unverified"
             age = cutoff - utc(source["fetched_at_utc"])
-            if age < timedelta(0) or (source["season"] == current and age > MAX_FRESHNESS):
-                return False
+            if age < timedelta(0):
+                return "source_timestamp_after_cutoff"
+            if source["season"] == current and age > MAX_FRESHNESS:
+                return "current_season_source_expired"
     except BAD:
-        return False
-    return True
+        return "invalid_source_metadata"
+    return "ready"
+
+
+def fresh_sources(fixture, evidence, cutoff):
+    return source_freshness_reason(fixture, evidence, cutoff) == "ready"
 
 
 def capture(fixture, evidence, *, now=None, clock=None, root=ROOT, history_root=HISTORY_ROOT):
@@ -99,8 +107,9 @@ def capture(fixture, evidence, *, now=None, clock=None, root=ROOT, history_root=
     cutoff = utc(evidence["as_of_utc"])
     if not cutoff <= started or started-cutoff > timedelta(minutes=15):
         return {"status": "stale_evidence_cutoff"}
-    if not fresh_sources(fixture, evidence, cutoff):
-        return {"status": "history_source_not_fresh"}
+    freshness = source_freshness_reason(fixture, evidence, cutoff)
+    if freshness != "ready":
+        return {"status": "history_source_not_fresh", "freshness_reason": freshness}
     matching = [r for r in records if record_identity(r) == key
                 and utc(r["captured_at_utc"]) <= started]
     if any(utc(r["evidence_as_of_utc"]) >= cutoff for r in matching):
