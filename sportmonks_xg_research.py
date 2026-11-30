@@ -280,6 +280,14 @@ def _decode_page(body, current_page):
     that missing pagination means has_more=False.
     """
     diag=_schema_diagnostic(body)
+    # A provider rejection is never a successful page, even when the
+    # envelope has pagination or nonempty data. Do not spend more calls
+    # or accept partial identity evidence from an explicitly denied request.
+    if diag.get("message_class") in (
+        "provider_access_or_subscription", "provider_quota_or_rate_limit",
+        "provider_invalid_request",
+    ):
+        return None,None,diag["message_class"],diag
     if not isinstance(body,dict) or not isinstance(body.get("data"),list):
         return None,None,"invalid_discovery_response",diag
     rows=body["data"]
@@ -553,13 +561,13 @@ def _historical_pages(url, call, diagnostics, *, max_pages=2):
         payload = call(url, params)
         diag = _schema_diagnostic(payload)
         diagnostics.append(diag)
+        if diag.get("message_class") in ("provider_access_or_subscription",
+                                        "provider_quota_or_rate_limit","provider_invalid_request"):
+            return None, diag["message_class"]
         if not isinstance(payload,dict) or not isinstance(payload.get("data"),list):
             return None, "invalid_historical_response"
         if diag["error_present"]:
             return None, "provider_reported_error"
-        if diag["message_class"] in ("provider_access_or_subscription",
-                                    "provider_quota_or_rate_limit","provider_invalid_request"):
-            return None, diag["message_class"]
         rows.extend(payload["data"])
         if "pagination" not in payload:
             return rows, "pagination_not_reported"
@@ -690,6 +698,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         if attempt_path is not None:
             delay=(24*60 if reason in (
                 "provider_access_subscription_or_network_error",
+                "provider_access_or_subscription", "provider_quota_or_rate_limit",
+                "provider_invalid_request", "provider_reported_error",
                 "source_error", "invalid_discovery_response")
                    else RETRY_MINUTES)
             terminal=(reason=="genuine_sportmonks_xg_captured" or
