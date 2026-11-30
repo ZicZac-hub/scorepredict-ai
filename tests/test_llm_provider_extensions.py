@@ -109,7 +109,19 @@ def test_structured_json_requested_for_supported_providers(name):
             return response({"message": {"content": [{"type": "text", "text": json.dumps(VOTE)}]}})
         return response({"choices": [{"message": {"content": json.dumps(VOTE)}}]})
     ask(name, "placeholder", "test-model", "Return only JSON", request=post)
-    assert seen["json"]["response_format"] == {"type": "json_object"}
+    fmt = seen["json"]["response_format"]
+    if name == "cohere":
+        assert fmt["type"] == "json_object"
+        schema = fmt["schema"]
+        assert schema["type"] == "object"
+        assert set(schema["required"]) == {
+            "home_win", "draw", "away_win", "exact_home", "exact_away",
+            "factors", "uncertainty"}
+        assert set(schema["properties"]) == set(schema["required"])
+        assert schema["properties"]["exact_home"]["type"] == "integer"
+        assert schema["properties"]["home_win"]["type"] == "number"
+    else:
+        assert fmt == {"type": "json_object"}
     assert seen["allow_redirects"] is False
 
 

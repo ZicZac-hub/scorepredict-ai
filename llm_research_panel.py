@@ -100,6 +100,39 @@ def briefing_evidence(row, provider_packet=None, *, as_of=None, history=None):
     return info
 
 
+def independent_xg_evidence(row, *, data_root, cutoff):
+    """Read only qualified, pre-kickoff Sportmonks receipts; no provider calls."""
+    from v45_sportmonks_evidence import sportmonks_component
+    component = sportmonks_component(
+        row, root=Path(data_root), cutoff=cutoff, allow_near=True)
+    if component is None:
+        return {"status": "missing_or_unqualified"}
+    return {"status": "qualified", "reference": component["reference"],
+            "historical_xg_indicators": component["value"],
+            "interpretation": "Historical xG indicators, not observed target-match xG; do not double count correlated sources."}
+
+
+def _transport_json(info):
+    """Versioned compact transport; keep the full archived evidence unchanged."""
+    if info.get("ai_prompt_format") != "compact_v1":
+        return json.dumps(info, ensure_ascii=True, sort_keys=True, default=str)
+    compact = json.dumps(info, ensure_ascii=True, sort_keys=True,
+                         separators=(",", ":"), default=str)
+    if len(compact.encode("utf-8")) <= 16000:
+        return compact
+    # Raw match rows duplicate the validated form windows. Keep the complete
+    # dossier in the archive and explicitly identify omissions in the prompt.
+    view = dict(info)
+    dossier = dict(view.get("professional_match_evidence") or {})
+    rows = dossier.pop("historical_results", [])
+    dossier["historical_results_omitted_from_transport"] = len(rows)
+    view["professional_match_evidence"] = dossier
+    view["available_schedule_and_form_context"] = {
+        "status": "omitted_from_transport_use_verified_dossier"}
+    return json.dumps(view, ensure_ascii=True, sort_keys=True,
+                      separators=(",", ":"), default=str)
+
+
 def _briefing_text(info):
     return (
         "Independently assess this football fixture using ONLY these frozen "
@@ -110,7 +143,7 @@ def _briefing_text(info):
         "JSON with keys home_win, draw, away_win (probabilities summing to 1), "
         "exact_home, exact_away (nonnegative integer goals), factors (up to 3 "
         "short points), and uncertainty (short string). No guarantees.\n"
-        + json.dumps(info, ensure_ascii=True, sort_keys=True, default=str)
+        + _transport_json(info)
     )
 
 
@@ -220,7 +253,18 @@ def ask(name, key, model, prompt, request=None, endpoint=None):
         headers = {"Authorization": "Bearer " + key}
         body = {"model": model, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 800,
-                "response_format": {"type": "json_object"}}
+                "response_format": {"type": "json_object", "schema": {
+                    "type": "object",
+                    "properties": {
+                        "home_win": {"type": "number"},
+                        "draw": {"type": "number"},
+                        "away_win": {"type": "number"},
+                        "exact_home": {"type": "integer"},
+                        "exact_away": {"type": "integer"},
+                        "factors": {"type": "array", "items": {"type": "string"}},
+                        "uncertainty": {"type": "string"}},
+                    "required": ["home_win", "draw", "away_win", "exact_home",
+                                 "exact_away", "factors", "uncertainty"]}}}
     elif name == "claude":
         url = "https://api.anthropic.com/v1/messages"
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
@@ -283,6 +327,34 @@ def consensus(votes):
                     "not measured exact-score accuracy or a substitute for the baseline."}
 
 
+def _safe_request_error_detail(response):
+    """Classify only fixed categories; never persist provider error messages."""
+    try:
+        payload = response.json()
+        if not isinstance(payload, dict):
+            return None
+        error = payload.get("error", payload)
+        if not isinstance(error, dict):
+            return None
+        fields = [error.get(k) for k in ("message", "code", "type", "param")]
+        message = " ".join(v.casefold() for v in fields if isinstance(v, str))
+    except (ValueError, TypeError, AttributeError):
+        return None
+    if any(x in message for x in ("context_length", "context window", "prompt is too long",
+                                   "request too large", "request entity too large",
+                                   "token limit", "tokens per minute", "payload too large")):
+        return "request_payload_or_context_too_large"
+    if any(x in message for x in ("model_not_found", "model not found", "model does not exist",
+                                   "model has been decommissioned", "model is deprecated",
+                                   "model is not available", "invalid model")):
+        return "configured_model_unavailable"
+    if any(x in message for x in ("unsupported parameter", "unsupported value",
+                                   "unknown parameter", "unrecognized request argument",
+                                   "not supported", "extra inputs are not permitted")):
+        return "unsupported_request_parameter_or_model_feature"
+    return None
+
+
 def classify_provider_error(exc):
     """Safe diagnostics: no credential, URL query, request body or provider text."""
     from provider_response_diagnostics import ProviderResponseError
@@ -294,8 +366,11 @@ def classify_provider_error(exc):
               402:"billing_required", 403:"insufficient_permissions_or_plan",
               404:"model_or_endpoint_unavailable",
               408:"provider_timeout", 409:"provider_conflict",
+              413:"request_payload_or_context_too_large",
               422:"invalid_request_or_model", 429:"quota_or_rate_limit"}.get(code)
     if code is not None:
+        if code in (400, 404, 413, 422):
+            reason = _safe_request_error_detail(response) or reason
         return {"type": type(exc).__name__, "http_status": code,
                 "reason":reason or ("provider_server_error" if code >= 500 else "provider_http_error")}
     if isinstance(exc, requests.Timeout):
@@ -348,6 +423,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     configured = settings(env)
     status = {"checked_at_utc": clock.isoformat(), "enabled": env.get("LLM_RESEARCH_ENABLED") == "true",
               "configured_providers": list(configured), "captured": 0, "attempted": 0,
+              "missing_provider_configuration": {
+                  name: [field for field in ("API_KEY", "MODEL")
+                         if not env.get(SECRETS[name] + "_" + field)]
+                  for name in PROVIDERS if name not in configured},
               "provider_error_types": {}, "provider_error_details": {}, "reason": ""}
     previous_status = load_json(Path(root)/"status.json", {})
     # Retain the last actual provider diagnostic across scheduled passes with
@@ -423,6 +502,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["source_quality"]="shared_time_checked_research_dossier_missing_inputs_explicit"
     status["research_context_counts"]={"with_cached_history":0,"with_provider_packet":0}
     status["research_history_external_requests"]=0
+    status["qualified_sportmonks_briefings"]=0
+    status["maximum_prompt_bytes"]=0
     status["prioritization_policy"]=(
         "exact_original_frozen_v8_two_match_pair_first_when_eligible"
         if budget==2 else "single_fixture_default_no_extra_paid_calls")
@@ -446,7 +527,13 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                                 cache_root=history_cache_root)
         shared_evidence=briefing_evidence(row,provider_packet=extra,as_of=clock,
                                           history=research["history"])
+        independent_xg = independent_xg_evidence(
+            row, data_root=Path(source).parent, cutoff=clock)
+        shared_evidence["independent_sportmonks_xg"] = independent_xg
+        shared_evidence["ai_prompt_format"] = "compact_v1"
+        status["qualified_sportmonks_briefings"] += int(independent_xg["status"] == "qualified")
         prompt = _briefing_text(shared_evidence)
+        status["maximum_prompt_bytes"] = max(status["maximum_prompt_bytes"], len(prompt.encode("utf-8")))
         status["research_context_counts"]["with_cached_history"]+=bool(research["history"])
         status["research_context_counts"]["with_provider_packet"]+=bool(
             shared_evidence["professional_match_evidence"]["provider_snapshot_sha256"])
