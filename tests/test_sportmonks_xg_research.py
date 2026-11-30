@@ -613,9 +613,13 @@ def test_refresh_incomplete_venue_even_before_expiry(tmp_path,monkeypatch):
     path=tmp_path/"original.json"
     marker=tmp_path/"attempt.json"
     path.write_text(json.dumps(packet))
-    assert collector._refresh_candidate(path,marker,row,NOW)==packet
+    assert collector._refresh_candidate(path,marker,row,NOW) is None
+    later=NOW+timedelta(minutes=collector.RETRY_MINUTES)
+    assert collector._refresh_candidate(path,marker,row,later)==packet
     packet["historical_xg"][2].update(home_team_id="31",away_team_id="80")
     path.write_text(json.dumps(packet))
-    assert collector._refresh_candidate(path,marker,row,NOW) is None
+    assert collector._refresh_candidate(path,marker,row,later) is None
+    packet["historical_xg"][2].update(home_team_id="80",away_team_id="31")
+    path.write_text(json.dumps(packet))
     marker.write_text("{}")
-    assert collector._refresh_candidate(path,marker,row,NOW) is None
+    assert collector._refresh_candidate(path,marker,row,later) is None
