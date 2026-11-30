@@ -1,26 +1,29 @@
 {
-  "checked_at_utc": "2026-11-30T15:27:56.658214+00:00",
+  "capture_phase": "early",
+  "checked_at_utc": "2026-11-30T16:33:56.295418+00:00",
   "daily_request_limit": 12,
-  "daily_requests_used": 0,
-  "eligible_fixtures": 0,
+  "daily_requests_used": 3,
+  "eligible_fixtures": 1,
   "enabled": true,
+  "fixture_id": "1550212",
+  "kickoff_utc": "2026-11-30T17:30:00+00:00",
   "last_provider_observation": {
-    "checked_at_utc": "2026-11-29T13:54:08.289930+00:00",
-    "fixture_id": "1550213",
-    "private_archive": "database_not_configured",
+    "checked_at_utc": "2026-11-30T16:33:56.295418+00:00",
+    "fixture_id": "1550212",
+    "private_archive": "not_attempted",
     "providers": {
-      "API-Football": "reported",
-      "Sportmonks": "request_budget_exhausted"
+      "API-Football": "incomplete_or_duplicate_starting_xis",
+      "Sportmonks": "lineups_not_confirmed"
     },
-    "reason": "unconfirmed"
+    "reason": "no_qualified_starting_xis"
   },
   "private_archive": "not_attempted",
   "providers": {
-    "API-Football": "not_attempted",
-    "Sportmonks": "not_attempted"
+    "API-Football": "incomplete_or_duplicate_starting_xis",
+    "Sportmonks": "lineups_not_confirmed"
   },
-  "reason": "no_frozen_fixtures_in_lineup_window",
-  "requests_this_run": 0,
+  "reason": "no_qualified_starting_xis",
+  "requests_this_run": 3,
   "saved_receipt": false,
   "schema": "v45-lineups-v1"
 }
