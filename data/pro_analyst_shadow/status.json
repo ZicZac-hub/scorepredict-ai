@@ -22,12 +22,12 @@
   },
   "conflicting_verified_results_excluded": 0,
   "external_api_requests": 0,
-  "generated_at_utc": "2026-11-30T21:10:24.694384+00:00",
+  "generated_at_utc": "2026-11-30T22:23:28.372140+00:00",
   "model_promotion": false,
   "model_version": "pro-analyst-v25-robust-sensitivity-shadow",
   "never_a_claim_of_70_percent_accuracy": true,
   "new_sets": [],
-  "observed_robust_hit_rate": 0.08333333333333333,
+  "observed_robust_hit_rate": 0.15384615384615385,
   "outcomes": [
     {
       "actual_scores": [
@@ -174,15 +174,21 @@
       "sydney_date": "2026-11-30"
     },
     {
+      "actual_scores": [
+        "0-0",
+        "1-1"
+      ],
+      "baseline_hit": false,
       "first": "1570467",
+      "robust_hit": true,
       "second": "1575548",
-      "status": "pending",
+      "status": "verified",
       "sydney_date": "2026-12-01"
     }
   ],
-  "pending_sets": 1,
+  "pending_sets": 0,
   "policy": "read_only_validation_of_immutable_source_forecasts_with_strict_provider_identity",
-  "robust_wins": 1,
+  "robust_wins": 2,
   "total_frozen_sets": 13,
-  "verified_sets": 12
+  "verified_sets": 13
 }

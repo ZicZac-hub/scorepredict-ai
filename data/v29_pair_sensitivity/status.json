@@ -7,10 +7,10 @@
     },
     "live_forecast_changed": false
   },
-  "generated_at_utc": "2026-11-30T21:11:39.651925+00:00",
+  "generated_at_utc": "2026-11-30T22:24:44.075488+00:00",
   "no_new_provider_or_llm_requests": true,
   "research": {
-    "evaluated_at_utc": "2026-11-30T21:11:39.651925+00:00",
+    "evaluated_at_utc": "2026-11-30T22:24:44.075488+00:00",
     "invalid_final_result_sources_excluded": {},
     "live_predictions_unchanged": true,
     "no_source_or_forecast_changes": true,
@@ -302,40 +302,46 @@
           "eligible_pairs": 10,
           "fixture_statuses": [
             {
-              "final_status": "awaiting_independently_verified_result",
+              "final_status": "verified_final",
               "fixture_id": "1570467",
               "kickoff_utc": "2026-11-30T20:00:00+00:00",
               "provider": "API-Football",
-              "verified_goals": null
+              "verified_goals": [
+                0,
+                0
+              ]
             },
             {
-              "final_status": "awaiting_independently_verified_result",
+              "final_status": "verified_final",
               "fixture_id": "1575548",
               "kickoff_utc": "2026-11-30T20:15:00+00:00",
               "provider": "API-Football",
-              "verified_goals": null
+              "verified_goals": [
+                1,
+                1
+              ]
             }
           ],
           "policy": "FROZEN",
           "quality_and_robustness_identical_pair": true,
-          "status": "pending",
+          "status": "verified",
           "sydney_day": "2026-12-01",
           "unique_fixture_count": 2,
           "unique_fixtures_awaiting_kickoff": 0,
-          "unique_fixtures_awaiting_verified_final": 2,
-          "verified_unique_fixtures": 0
+          "unique_fixtures_awaiting_verified_final": 0,
+          "verified_unique_fixtures": 2
         }
       ],
       "invalid_original_v28_days_excluded": {},
       "next_saved_fixture_kickoff_utc": null,
       "v28_distinct_policy_pair_days": 1,
       "v28_fixtures_before_kickoff": 0,
-      "v28_fixtures_past_kickoff_awaiting_verified_result": 2,
+      "v28_fixtures_past_kickoff_awaiting_verified_result": 0,
       "v28_frozen_active_days": 9,
       "v28_identical_policy_pair_days": 8,
       "v28_total_distinct_fixture_count": 19,
-      "v28_verified_day_count": 8,
-      "v28_verified_distinct_fixture_count": 17,
+      "v28_verified_day_count": 9,
+      "v28_verified_distinct_fixture_count": 19,
       "verified_fixture_count_is_not_five_double_win_rate": true
     },
     "v29_distinct_pair_experiment": {
@@ -563,8 +569,8 @@
               "1570467"
             ]
           ],
-          "alternative_verified_legs": 0,
-          "control_verified_legs": 0,
+          "alternative_verified_legs": 1,
+          "control_verified_legs": 2,
           "decision": "DISTINCT_PAIR_FROZEN",
           "status": "pending",
           "sydney_day": "2026-12-01",

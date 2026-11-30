@@ -2,19 +2,19 @@
   "by_source": {
     "ai_cohere": {
       "hit": 1,
-      "hit_rate": 0.06666666666666667,
-      "miss": 14,
-      "pending": 4,
+      "hit_rate": 0.0625,
+      "miss": 15,
+      "pending": 3,
       "recorded": 19,
-      "verified": 15
+      "verified": 16
     },
     "ai_gemini": {
       "hit": 6,
-      "hit_rate": 0.14285714285714285,
-      "miss": 36,
-      "pending": 4,
+      "hit_rate": 0.13953488372093023,
+      "miss": 37,
+      "pending": 3,
       "recorded": 46,
-      "verified": 42
+      "verified": 43
     },
     "ai_groqcloud": {
       "hit": 0,
@@ -26,93 +26,93 @@
     },
     "ai_openai": {
       "hit": 4,
-      "hit_rate": 0.17391304347826086,
-      "miss": 19,
-      "pending": 4,
+      "hit_rate": 0.16666666666666666,
+      "miss": 20,
+      "pending": 3,
       "recorded": 27,
-      "verified": 23
+      "verified": 24
     },
     "automatic_five_double": {
       "hit": 0,
       "hit_rate": 0.0,
-      "miss": 13,
-      "pending": 1,
+      "miss": 14,
+      "pending": 0,
       "recorded": 14,
-      "verified": 13
+      "verified": 14
     },
     "frozen_v10": {
       "hit": 25,
-      "hit_rate": 0.13020833333333334,
-      "miss": 167,
-      "pending": 9,
+      "hit_rate": 0.12886597938144329,
+      "miss": 169,
+      "pending": 7,
       "recorded": 201,
-      "verified": 192
+      "verified": 194
     },
     "frozen_v12": {
       "hit": 25,
-      "hit_rate": 0.12886597938144329,
-      "miss": 169,
-      "pending": 230,
+      "hit_rate": 0.12755102040816327,
+      "miss": 171,
+      "pending": 228,
       "recorded": 424,
-      "verified": 194
+      "verified": 196
     },
     "frozen_v13": {
       "hit": 25,
-      "hit_rate": 0.12886597938144329,
-      "miss": 169,
-      "pending": 230,
+      "hit_rate": 0.12755102040816327,
+      "miss": 171,
+      "pending": 228,
       "recorded": 424,
-      "verified": 194
+      "verified": 196
     },
     "frozen_v8": {
       "hit": 23,
-      "hit_rate": 0.115,
-      "miss": 177,
-      "pending": 230,
+      "hit_rate": 0.11386138613861387,
+      "miss": 179,
+      "pending": 228,
       "recorded": 430,
-      "verified": 200
+      "verified": 202
     },
     "frozen_v8_control": {
       "hit": 15,
-      "hit_rate": 0.11627906976744186,
-      "miss": 114,
-      "pending": 7,
+      "hit_rate": 0.11450381679389313,
+      "miss": 116,
+      "pending": 5,
       "recorded": 136,
-      "verified": 129
+      "verified": 131
     },
     "frozen_v8_near": {
       "hit": 24,
-      "hit_rate": 0.1276595744680851,
-      "miss": 164,
-      "pending": 13,
+      "hit_rate": 0.12631578947368421,
+      "miss": 166,
+      "pending": 11,
       "recorded": 201,
-      "verified": 188
+      "verified": 190
     },
     "frozen_v9": {
       "hit": 27,
-      "hit_rate": 0.13917525773195877,
-      "miss": 167,
-      "pending": 9,
+      "hit_rate": 0.1377551020408163,
+      "miss": 169,
+      "pending": 7,
       "recorded": 203,
-      "verified": 194
+      "verified": 196
     },
     "website_original": {
       "hit": 19,
-      "hit_rate": 0.11176470588235295,
-      "miss": 151,
-      "pending": 172,
+      "hit_rate": 0.11046511627906977,
+      "miss": 153,
+      "pending": 170,
       "recorded": 342,
-      "verified": 170
+      "verified": 172
     }
   },
-  "checked_at_utc": "2026-11-30T21:13:01.492151+00:00",
+  "checked_at_utc": "2026-11-30T22:26:07.344025+00:00",
   "five_doubles": {
     "hit": 0,
     "hit_rate": 0.0,
-    "miss": 13,
-    "pending": 1,
+    "miss": 14,
+    "pending": 0,
     "recorded": 14,
-    "verified": 13
+    "verified": 14
   },
   "identity_conflicts": 0,
   "legacy_records_without_verifiable_identity": 0,
@@ -25496,7 +25496,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-16T20:34:36.201555+00:00",
       "choices": [
         [
@@ -25518,11 +25520,13 @@
         }
       ],
       "model": "reference-informed-v7-v6-retained",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00Z",
       "source": "website_original",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [],
@@ -25699,7 +25703,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-16T20:34:36.143780+00:00",
       "choices": [
         [
@@ -25721,14 +25727,18 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v8",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-16T20:34:36.147410+00:00",
       "choices": [
         [
@@ -25750,14 +25760,18 @@
         }
       ],
       "model": "v12",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v12",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-29T23:21:48.106652+00:00",
       "choices": [
         [
@@ -25779,14 +25793,18 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-16T20:34:36.157384+00:00",
       "choices": [
         [
@@ -25808,14 +25826,18 @@
         }
       ],
       "model": "v13",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v13",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-29T23:21:48.123800+00:00",
       "choices": [
         [
@@ -25837,14 +25859,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-29T23:21:48.106652+00:00",
       "choices": [
         [
@@ -25866,14 +25892,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-29T23:21:45.713745+00:00",
       "choices": [
         [
@@ -25895,11 +25925,13 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [],
@@ -26018,7 +26050,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-16T20:34:35.624162+00:00",
       "choices": [
         [
@@ -26040,14 +26074,18 @@
         }
       ],
       "model": "reference-informed-v7-v6-retained",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00Z",
       "source": "website_original",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-29T23:21:38.347332+00:00",
       "choices": [
         [
@@ -26069,14 +26107,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-29T23:21:38.377219+00:00",
       "choices": [
         [
@@ -26098,14 +26140,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-16T20:34:35.560639+00:00",
       "choices": [
         [
@@ -26127,14 +26173,18 @@
         }
       ],
       "model": "v12",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v12",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-16T20:34:35.571718+00:00",
       "choices": [
         [
@@ -26156,14 +26206,18 @@
         }
       ],
       "model": "v13",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v13",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-29T23:21:35.793988+00:00",
       "choices": [
         [
@@ -26185,14 +26239,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-16T20:34:35.556700+00:00",
       "choices": [
         [
@@ -26214,14 +26272,18 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v8",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-29T23:21:38.347332+00:00",
       "choices": [
         [
@@ -26243,14 +26305,18 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-30T10:37:24.844795+00:00",
       "choices": [
         [
@@ -26272,14 +26338,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-30T10:37:24.844795+00:00",
       "choices": [
         [
@@ -26301,14 +26371,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-11-30T10:37:24.844795+00:00",
       "choices": [
         [
@@ -26330,14 +26404,19 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0",
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-29T18:18:23.416411+00:00",
       "choices": [
         [
@@ -26385,11 +26464,17 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:00:00.000000Z",
       "source": "automatic_five_double",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [],
@@ -78800,11 +78885,11 @@
   "single_record_counts_include_multiple_models": true,
   "singles": {
     "hit": 194,
-    "hit_rate": 0.12483912483912483,
-    "miss": 1360,
-    "pending": 914,
+    "hit_rate": 0.12333121424030515,
+    "miss": 1379,
+    "pending": 895,
     "recorded": 2468,
-    "verified": 1554
+    "verified": 1573
   },
-  "unique_verified_single_fixtures": 200
+  "unique_verified_single_fixtures": 202
 }
