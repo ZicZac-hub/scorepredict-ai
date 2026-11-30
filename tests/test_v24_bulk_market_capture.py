@@ -201,3 +201,27 @@ def test_v45_candidate_reserve_blocks_broad_spending(monkeypatch,tmp_path):
     report=bulk.capture(now=NOW,enabled=True,api_key="fake",root=tmp_path,
                         request=forbidden,originals=[],daily_limit=2,clock=lambda:NOW)
     assert report["queries"]==0
+
+
+def test_v45_candidate_requires_five_minute_provider_cache(monkeypatch,tmp_path):
+    monkeypatch.setenv("V45_CANDIDATE_MARKET_ENABLED","true")
+    source=setup_fixture()
+    source["kickoff_utc"]=(NOW+timedelta(hours=2)).isoformat()
+    monkeypatch.setattr(bulk,"original_model",lambda root,leg:source)
+    monkeypatch.setattr("v42_research_trial._components",lambda *a,**k:{"market":None})
+    calls=[]
+    def fake(key,endpoint,params,*,with_metadata=False,max_cache_age_seconds=None):
+        calls.append((params,max_cache_age_seconds))
+        assert with_metadata
+        assert max_cache_age_seconds==300
+        result=provider_response([market_item(5001,source["kickoff_utc"])])
+        result["metadata"]["provider"]="API-Football"
+        return result
+    monkeypatch.setattr(bulk,"_request",fake)
+    report=bulk.capture(now=NOW,enabled=True,api_key="synthetic",root=tmp_path/"market",
+                        original_root=tmp_path/"original",source_root=tmp_path/"sources",
+                        originals=[source],max_per_run=1,daily_limit=2,clock=lambda:NOW)
+    assert calls==[({"fixture":5001},300)]
+    assert report["v45_candidate_market"]["reason"]=="captured"
+    assert report["new_source_bindings"]==["5001"]
+    assert report["queries"]==1
