@@ -486,3 +486,57 @@ def test_legacy_terminal_unmatched_gets_one_fresh_bounded_recheck(tmp_path):
                    environ=env,request=empty,clock=lambda:again,daily_limit=4)
     assert status["reason"]=="eligible_forecasts_already_checked"
     assert len(calls)==4
+
+
+def test_reviewed_coventry_alias_preserves_exact_fixture_identity():
+    row = dict(original(), home_team="Coventry", away_team="Ipswich")
+    fixture = next_match()
+    fixture["participants"][0]["name"] = "Coventry City"
+    fixture["participants"][1]["name"] = "Ipswich Town"
+    assert _matched_future(row, [fixture])["fixture_id"] == 54321
+    wrong = next_match()
+    wrong["participants"][0]["name"] = "Coventry City U21"
+    wrong["participants"][1]["name"] = "Ipswich Town"
+    assert _matched_future(row, [wrong]) is None
+    fixture["starting_at_timestamp"] += 601
+    assert _matched_future(row, [fixture]) is None
+
+
+def test_reviewed_alias_recovery_is_exact_original_only_and_bounded(tmp_path):
+    from sportmonks_xg_research import MATCH_POLICY
+    fid = "a61b4ec5d6705741b68c6c78c7a7936885cbbe72fc89625c61b95bab3109aae6"
+    row = dict(original(), fixture_id="1557491", forecast_id=fid,
+               home_team="Coventry", away_team="Ipswich")
+    folder = tmp_path / "attempts"
+    folder.mkdir()
+    marker = folder / ("API-Football_1557491_" + fid + ".json")
+    previous = {"terminal": True, "attempt_count": 4,
+                "last_reason": "no_unique_cross_provider_fixture_match",
+                "match_policy": MATCH_POLICY, "next_retry_at_utc": NOW.isoformat()}
+    marker.write_text(json.dumps(previous))
+    env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": "synthetic"}
+    calls = []
+    class Reply:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"data": [], "pagination": {"has_more": False}}
+    def get(*args, **kwargs):
+        calls.append(True)
+        return Reply()
+    status = capture(now=NOW, root=tmp_path, originals=[row], environ=env,
+                     request=get, clock=lambda: NOW, daily_limit=4)
+    assert status["attempt_number"] == 5
+    assert status["reason"] == "no_unique_cross_provider_fixture_match"
+    assert len(calls) == 2
+    later = NOW + timedelta(hours=1)
+    status = capture(now=later, root=tmp_path, originals=[row], environ=env,
+                     request=get, clock=lambda: later, daily_limit=4)
+    assert status["reason"] == "eligible_forecasts_already_checked"
+    assert len(calls) == 2
+    # The same exhausted marker is not reopened for a different original.
+    other = dict(row, forecast_id="different-original")
+    (folder / "API-Football_1557491_different-original.json").write_text(json.dumps(previous))
+    status = capture(now=later, root=tmp_path, originals=[other], environ=env,
+                     request=get, clock=lambda: later, daily_limit=4)
+    assert status["reason"] == "eligible_forecasts_already_checked"
+    assert len(calls) == 2

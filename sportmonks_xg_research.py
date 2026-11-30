@@ -126,6 +126,8 @@ _ALIAS_GROUPS = (
     ("vasco da gama", "vasco da gama rj", "cr vasco da gama"),
     ("botafogo", "botafogo fr", "botafogo de futebol e regatas"),
     ("ipswich", "ipswich town", "ipswich town fc"),
+    # Verified live discovery 2026-11-30: exact opponent and kickoff.
+    ("coventry", "coventry city", "coventry city fc"),
     ("leeds", "leeds united", "leeds united fc"),
     ("tottenham", "tottenham hotspur", "tottenham hotspur fc"),
     ("nottingham forest", "nottingham forest fc"),
@@ -719,10 +721,22 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             count == MAX_ATTEMPTS_PER_FORECAST and ready and
             previous.get("last_reason") == "no_unique_cross_provider_fixture_match" and
             "match_policy" not in previous)
-        if (legacy_recovery or not previous or (not previous.get("terminal") and
+        # Reopen only the exact original for which the archived Sportmonks
+        # discovery demonstrated the newly reviewed Coventry alias. One
+        # additional attempt, never a general retry reset.
+        reviewed_alias_recovery = (
+            previous.get("terminal") is True and
+            count == MAX_ATTEMPTS_PER_FORECAST + 1 and ready and
+            previous.get("last_reason") == "no_unique_cross_provider_fixture_match" and
+            previous.get("match_policy") == MATCH_POLICY and
+            str(item.get("fixture_id")) == "1557491" and
+            item.get("forecast_id") == "a61b4ec5d6705741b68c6c78c7a7936885cbbe72fc89625c61b95bab3109aae6" and
+            _team_key(item.get("home_team")) == "coventry" and
+            _team_key(item.get("away_team")) == "ipswich")
+        if (legacy_recovery or reviewed_alias_recovery or not previous or (not previous.get("terminal") and
             count<MAX_ATTEMPTS_PER_FORECAST and ready)):
             selected = (item, path, attempt, count)
-            recovery = legacy_recovery
+            recovery = legacy_recovery or reviewed_alias_recovery
             break
     if selected is None:
         return finish("eligible_forecasts_already_checked")
