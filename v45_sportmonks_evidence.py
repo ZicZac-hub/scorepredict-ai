@@ -21,7 +21,8 @@ def _source_original(model, root, cutoff, allow_near):
         return None
     try:
         records = read_file_records(Path(root) / "v10_prospective", "forecasts",
-                                    provider=model["provider"], fixture_id=model["fixture_id"])
+                                    provider=model["provider"], fixture_id=model["fixture_id"],
+                                    forecast_id=parent)
         candidates = [r for r in records if r.get("model_key") == "v8"
                       and r.get("forecast_id") == parent]
         if len(candidates) != 1:
