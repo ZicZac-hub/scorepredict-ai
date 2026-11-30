@@ -386,7 +386,8 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
             continue
         report.update(queries=1, fixture_id=str(fid))
         try:
-            response = (request(key,"/odds",{"fixture":fid},with_metadata=True)
+            response = (request(key,"/odds",{"fixture":fid},with_metadata=True,
+                                max_cache_age_seconds=300)
                         if request is _request else request(key,"/odds",{"fixture":fid}))
             meta = response.get("metadata") or {}
             fetched = meta.get("fetched_at_utc")
