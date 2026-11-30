@@ -414,6 +414,20 @@ jobs:
           V21_DAILY_CAPTURE_ATTEMPTS: ${{ vars.V21_DAILY_CAPTURE_ATTEMPTS }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python v21_capture_sources_v2.py
+      - name: Collect independent verified Sportmonks historical xG (bounded)
+        # Uses the owner's existing Sportmonks token only. Subscription/add-on
+        # access is NOT presumed and no paid package is purchased.
+        # Defaults to four; owner variable can authorize up to 48 per UTC day.
+        # Zero collector calls on code pushes. Existing explicit caps remain respected.
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          SPORTMONKS_XG_ENABLED: "true"
+          SPORTMONKS_XG_DAILY_REQUESTS: ${{ vars.SPORTMONKS_XG_DAILY_REQUESTS }}
+          # Match the owner-selected Starter plan; override only if coverage changes.
+          SPORTMONKS_XG_COMPETITIONS: ${{ vars.SPORTMONKS_XG_COMPETITIONS || 'PL,PD,BL1,SA,FL1' }}
+          THIRD_FOOTBALL_API_KEY: ${{ secrets.THIRD_FOOTBALL_API_KEY }}
+          SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
+        run: python sportmonks_xg_research.py
       - name: Optional independent ten-AI research panel (shadow only)
         # Never make paid model calls merely because source code was pushed.
         if: steps.cadence.outputs.heavy == 'true' && github.event_name != 'push'
@@ -445,20 +459,6 @@ jobs:
           COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
           COHERE_MODEL: ${{ vars.COHERE_MODEL }}
         run: python llm_research_panel.py
-      - name: Collect independent verified Sportmonks historical xG (bounded)
-        # Uses the owner's existing Sportmonks token only. Subscription/add-on
-        # access is NOT presumed and no paid package is purchased.
-        # Defaults to four; owner variable can authorize up to 48 per UTC day.
-        # Zero collector calls on code pushes. Existing explicit caps remain respected.
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        env:
-          SPORTMONKS_XG_ENABLED: "true"
-          SPORTMONKS_XG_DAILY_REQUESTS: ${{ vars.SPORTMONKS_XG_DAILY_REQUESTS }}
-          # Match the owner-selected Starter plan; override only if coverage changes.
-          SPORTMONKS_XG_COMPETITIONS: ${{ vars.SPORTMONKS_XG_COMPETITIONS || 'PL,PD,BL1,SA,FL1' }}
-          THIRD_FOOTBALL_API_KEY: ${{ secrets.THIRD_FOOTBALL_API_KEY }}
-          SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
-        run: python sportmonks_xg_research.py
       - name: Freeze and score V21 same-day three-model pair tournament
         # Zero extra provider calls; immutable, never promoted automatically.
         if: always()
