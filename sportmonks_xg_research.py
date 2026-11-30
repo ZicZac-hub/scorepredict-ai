@@ -32,6 +32,7 @@ MAX_HISTORY_PER_TEAM = 12
 MAX_DISCOVERY_PAGES = 8  # Hard stop on pagination; incomplete scans never certify a match.
 DISCOVERY_CACHE_HOURS = 36
 MAX_ATTEMPTS_PER_FORECAST = 3
+MATCH_POLICY = "fresh-unmatched-recovery-v1"
 RETRY_MINUTES = 45
 EXPECTED_GOALS_TYPE = 5304  # Sportmonks EXPECTED_GOALS, not xGOT or xPTS.
 
@@ -317,7 +318,7 @@ def _decode_page(body, current_page):
     return None,None,"invalid_discovery_response",diag
 
 
-def _query_pages(forecast, now, root, call):
+def _query_pages(forecast, now, root, call, *, recovery=False):
     """Use verified Sportmonks cursor/legacy page modes, bounded and resumable.
 
     The last page must be observed before confirming unique fixture identity.
@@ -333,7 +334,7 @@ def _query_pages(forecast, now, root, call):
     for scope,extra in phases:
         fixtures=[]
         marker=hashlib.sha256((day+"|"+scope+"|"+
-               extra.get("filters","")).encode()).hexdigest()[:16]
+               extra.get("filters","") + ("|"+MATCH_POLICY if recovery else "")).encode()).hexdigest()[:16]
         folder=Path(root)/"discovery"/day/marker
         cursor=None
         next_page=1
@@ -632,6 +633,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     }
     attempt_path=None
     attempt_number=0
+    recovery=False
 
     def finish(reason):
         status["reason"] = reason
@@ -651,6 +653,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
                 "attempted_at_utc":started.isoformat(),
                 "attempt_count":attempt_number,
                 "last_reason":reason,
+                "match_policy":MATCH_POLICY,
                 "next_retry_at_utc":(
                     started+timedelta(minutes=delay)).isoformat(),
                 "terminal":terminal,
@@ -710,9 +713,16 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         except (TypeError,ValueError,KeyError):
             # Corrupt checkpoints never authorize unbounded retry traffic.
             continue
-        if (not previous or (not previous.get("terminal") and
+        # One fresh, quota-bound recheck of legacy terminal no-match records.
+        # Never reopen ambiguity, successful packets, access errors or new attempts.
+        legacy_recovery = (previous.get("terminal") is True and
+            count == MAX_ATTEMPTS_PER_FORECAST and ready and
+            previous.get("last_reason") == "no_unique_cross_provider_fixture_match" and
+            "match_policy" not in previous)
+        if (legacy_recovery or not previous or (not previous.get("terminal") and
             count<MAX_ATTEMPTS_PER_FORECAST and ready)):
             selected = (item, path, attempt, count)
+            recovery = legacy_recovery
             break
     if selected is None:
         return finish("eligible_forecasts_already_checked")
@@ -721,6 +731,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     forecast, destination, attempt_path, previous_attempts = selected
     attempt_number=previous_attempts+1
     status["attempt_number"]=attempt_number
+    status["legacy_unmatched_recovery"]=recovery
     status["selected_forecast_fixture_id"]=str(forecast["fixture_id"])
     per_run = min(MAX_PER_RUN, max(0, int(max_per_run)))
 
@@ -746,13 +757,14 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         "attempted_at_utc":started.isoformat(),
         "attempt_count":attempt_number,
         "last_reason":"attempt_reserved",
+        "match_policy":MATCH_POLICY,
         "next_retry_at_utc":(
             started+timedelta(minutes=RETRY_MINUTES)).isoformat(),
         "terminal":attempt_number>=MAX_ATTEMPTS_PER_FORECAST,
     })
     try:
         match,discovery_reason,discovery_meta=_query_pages(
-            forecast,started,root,call)
+            forecast,started,root,call,recovery=recovery)
         status["fixture_discovery_pages"]=discovery_meta["pages_read"]
         status["fixture_discovery_cached_pages"]=discovery_meta[
             "cached_pages_used"]
