@@ -1,6 +1,6 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-11-30T17:52:16.519022+00:00",
+  "evaluated_at_utc": "2026-11-30T19:10:55.291458+00:00",
   "external_requests": 0,
   "invalid_opportunities": 0,
   "limitations": [
@@ -21,10 +21,10 @@
       "hit_rate": 0.3333333333333333,
       "hits": 1,
       "invalid_opportunities": 0,
-      "issued": 3,
-      "opportunities": 3,
+      "issued": 4,
+      "opportunities": 4,
       "outcome_brier": 0.5505669959489993,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.30405671825597297,
       "single_fixtures_evaluated": 6,
       "single_score_log_loss": 2.845011404168634,
@@ -39,10 +39,10 @@
       "hit_rate": 0.5,
       "hits": 1,
       "invalid_opportunities": 0,
-      "issued": 2,
-      "opportunities": 3,
+      "issued": 3,
+      "opportunities": 4,
       "outcome_brier": 0.40671036579009406,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.44002616990945304,
       "single_fixtures_evaluated": 4,
       "single_score_log_loss": 2.3639869034543697,
@@ -53,12 +53,12 @@
       ]
     },
     "xg_market": {
-      "abstained": 2,
+      "abstained": 3,
       "hit_rate": 1.0,
       "hits": 1,
       "invalid_opportunities": 0,
       "issued": 1,
-      "opportunities": 3,
+      "opportunities": 4,
       "outcome_brier": 0.5720072715316543,
       "pending": 0,
       "set_brier_descriptive": 0.8757475008277361,
@@ -71,12 +71,12 @@
       ]
     },
     "xg_only": {
-      "abstained": 2,
+      "abstained": 3,
       "hit_rate": 1.0,
       "hits": 1,
       "invalid_opportunities": 0,
       "issued": 1,
-      "opportunities": 3,
+      "opportunities": 4,
       "outcome_brier": 0.6462818727514559,
       "pending": 0,
       "set_brier_descriptive": 0.8996271376379316,
@@ -90,7 +90,7 @@
     }
   },
   "model_promoted": false,
-  "opportunities": 3,
+  "opportunities": 4,
   "paired_comparisons": {
     "market_only": {
       "baseline_only_set_wins": 0,
@@ -219,7 +219,7 @@
       "verified_common_pairs": 1
     }
   },
-  "pending_opportunities": 0,
+  "pending_opportunities": 1,
   "realized_roi": null,
   "result_rejections": {},
   "rows": [
@@ -408,11 +408,53 @@
       },
       "status": "verified",
       "sydney_date": "2026-11-30"
+    },
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "lineup_context": [
+        {
+          "both_confirmed_xis": false,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 0
+        },
+        {
+          "both_confirmed_xis": false,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 0
+        }
+      ],
+      "methods": {
+        "baseline_v8": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "market_only": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "xg_market": {
+          "metrics": null,
+          "status": "abstained"
+        },
+        "xg_only": {
+          "metrics": null,
+          "status": "abstained"
+        }
+      },
+      "status": "pending",
+      "sydney_date": "2026-12-01"
     }
   ],
   "source_rejections": {},
   "target_70_percent_proven": false,
-  "valid_opportunities": 3,
+  "valid_opportunities": 4,
   "verified_opportunities": 3,
   "version": "professional-fixed-pair-ablation-v3"
 }
