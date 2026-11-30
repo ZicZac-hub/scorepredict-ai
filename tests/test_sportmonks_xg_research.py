@@ -673,3 +673,42 @@ def test_refresh_extends_only_deficient_venue_with_existing_budget(tmp_path):
     assert sum(f"/between/{older_since}/{older_until}/" in u for u in calls)==1
     assert path.read_bytes()==before
     assert sportmonks_component(row,root=tmp_path,cutoff=later)["value"]["ready"]
+
+
+def test_batch_reuses_remaining_http_budget_and_preserves_fixture_diagnostics(tmp_path,monkeypatch):
+    import sportmonks_xg_research as collector
+    calls=[]
+    def fake(**kwargs):
+        calls.append(kwargs["max_per_run"])
+        second=len(calls)==2
+        return {"requests_this_run":4 if second else 3,
+                "daily_request_limit":36,"daily_requests_used":7 if second else 3,
+                "captured":1,"matched_historical_xg_fixtures":20,
+                "matched_future_fixtures":1,"reason":"genuine_sportmonks_xg_captured",
+                "selected_forecast_fixture_id":"322" if second else "321",
+                "venue_qualified_both_teams":True}
+    monkeypatch.setattr(collector,"capture",fake)
+    report=collector.capture_batch(now=NOW,clock=lambda:NOW,root=tmp_path)
+    assert calls==[8,5]
+    assert report["requests_this_run"]==7 and report["captured"]==2
+    assert report["daily_requests_used"]==7
+    assert [x["selected_forecast_fixture_id"] for x in report["batch_attempts"]]==["321","322"]
+    assert json.loads((tmp_path/"status.json").read_text())==report
+
+
+def test_batch_does_not_retry_failed_first_or_exceed_remaining_budget(tmp_path,monkeypatch):
+    import sportmonks_xg_research as collector
+    for first in (
+        {"requests_this_run":3,"captured":0,"daily_requests_used":3},
+        {"requests_this_run":4,"captured":1,"daily_requests_used":4},
+        {"requests_this_run":3,"captured":1,"daily_requests_used":33},
+    ):
+        calls=[]
+        def fake(**kwargs):
+            calls.append(kwargs["max_per_run"])
+            return {"daily_request_limit":36,"matched_historical_xg_fixtures":0,
+                    "matched_future_fixtures":0,"reason":"synthetic",**first}
+        monkeypatch.setattr(collector,"capture",fake)
+        result=collector.capture_batch(now=NOW,clock=lambda:NOW,root=tmp_path)
+        assert calls==[8]
+        assert result["requests_this_run"]==first["requests_this_run"]
