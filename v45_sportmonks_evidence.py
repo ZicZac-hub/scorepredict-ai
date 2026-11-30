@@ -46,9 +46,10 @@ def sportmonks_component(model, *, root, cutoff, allow_near=False):
     original = _source_original(model, root, cutoff, allow_near)
     if original is None:
         return None
-    folder = Path(root) / "sportmonks_xg" / "forecasts"
+    folder = Path(root) / "sportmonks_xg"
     candidates = []
-    for path in sorted(folder.glob("*.json")):
+    paths = list((folder / "forecasts").glob("*.json")) + list((folder / "refreshes").glob("*.json"))
+    for path in sorted(paths):
         try:
             packet = json.loads(path.read_text(encoding="utf-8"))
             if packet.get("source_forecast_id") != original["forecast_id"]:
