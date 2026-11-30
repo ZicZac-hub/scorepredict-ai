@@ -596,3 +596,30 @@ def test_one_append_only_refresh_keeps_v45_xg_fresh(tmp_path):
     assert run(later+timedelta(hours=1))["requests_this_run"] == 0
     assert len(calls) == count
     assert sportmonks_component(row, root=tmp_path, cutoff=kickoff) is None
+
+
+def test_refresh_incomplete_venue_even_before_expiry(tmp_path,monkeypatch):
+    import sportmonks_xg_research as collector
+    row=original()
+    row["kickoff_utc"]=(NOW+timedelta(hours=12)).isoformat()
+    packet={"captured_at_utc":NOW.isoformat(),
+            "sportmonks_home_team_id":"31","sportmonks_away_team_id":"32",
+            "historical_xg":[
+                {"home_team_id":"31" if i<2 else "80","away_team_id":"80" if i<2 else "31",
+                 "home_xg":1.2,"away_xg":1.1} for i in range(6)]+[
+                {"home_team_id":"70" if i<3 else "32","away_team_id":"32" if i<3 else "70",
+                 "home_xg":1.2,"away_xg":1.1} for i in range(6)]}
+    monkeypatch.setattr(collector,"validate_packet",lambda *a:{"valid":True})
+    path=tmp_path/"original.json"
+    marker=tmp_path/"attempt.json"
+    path.write_text(json.dumps(packet))
+    assert collector._refresh_candidate(path,marker,row,NOW) is None
+    later=NOW+timedelta(minutes=collector.RETRY_MINUTES)
+    assert collector._refresh_candidate(path,marker,row,later)==packet
+    packet["historical_xg"][2].update(home_team_id="31",away_team_id="80")
+    path.write_text(json.dumps(packet))
+    assert collector._refresh_candidate(path,marker,row,later) is None
+    packet["historical_xg"][2].update(home_team_id="80",away_team_id="31")
+    path.write_text(json.dumps(packet))
+    marker.write_text("{}")
+    assert collector._refresh_candidate(path,marker,row,later) is None

@@ -167,3 +167,37 @@ def test_individual_v8_forecasts_no_longer_require_an_existing_double(monkeypatc
     monkeypatch.setattr(early,"original_model",lambda root,leg:source)
     found=early.eligible_legs(tmp_path,NOW)
     assert [x["fixture_id"] for x in found]==["5001"]
+
+
+def test_v45_candidate_market_uses_existing_quota_and_no_repeat(monkeypatch,tmp_path):
+    monkeypatch.setenv("V45_CANDIDATE_MARKET_ENABLED","true")
+    source=setup_fixture()
+    source["kickoff_utc"]=(NOW+timedelta(hours=2)).isoformat()
+    monkeypatch.setattr(bulk,"original_model",lambda root,leg:source)
+    monkeypatch.setattr("v42_research_trial._components",lambda *a,**k:{"market":None})
+    calls=[]
+    def fake(key,endpoint,params):
+        calls.append(params)
+        result=provider_response([market_item(5001,source["kickoff_utc"])])
+        result["metadata"]["provider"]="API-Football"
+        return result
+    kwargs=dict(now=NOW,enabled=True,api_key="fake",root=tmp_path/"market",
+                source_root=tmp_path/"sources",original_root=tmp_path/"original",
+                request=fake,originals=[source],max_per_run=2,daily_limit=2,
+                clock=lambda:NOW)
+    report=bulk.capture(**kwargs)
+    assert calls==[{"fixture":5001}]
+    assert report["v45_candidate_market"]["reason"]=="captured"
+    assert report["queries"]==1 and report["requests_used_today"]==1
+    assert report["new_source_bindings"]==["5001"]
+    assert bulk.capture(**kwargs)["queries"]==0
+    assert len(calls)==1
+
+
+def test_v45_candidate_reserve_blocks_broad_spending(monkeypatch,tmp_path):
+    monkeypatch.setenv("V45_CANDIDATE_MARKET_ENABLED","true")
+    def forbidden(*args,**kwargs):
+        raise AssertionError("Do not spend reserved candidate slots on broad dates")
+    report=bulk.capture(now=NOW,enabled=True,api_key="fake",root=tmp_path,
+                        request=forbidden,originals=[],daily_limit=2,clock=lambda:NOW)
+    assert report["queries"]==0
