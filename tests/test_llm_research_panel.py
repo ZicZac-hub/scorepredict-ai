@@ -132,3 +132,39 @@ def test_compact_v3_preserves_core_summary_values_under_large_source_detail():
     assert "quotes" not in f["markets_1x2"]["value"]
     assert result["independent_sportmonks_xg"]["status"]=="qualified"
     assert payload==_transport_json(info)
+
+
+def test_prefer_staged_sources_only_accepts_fresh_exact_parent_for_existing_candidate():
+    from datetime import timedelta
+    from llm_research_panel import prefer_staged_sources
+    now=datetime(2026,11,30,12,tzinfo=timezone.utc)
+    common={"provider":"API-Football","fixture_id":"123","home_team_id":"10",
+            "away_team_id":"20","home_team":"Home","away_team":"Away","competition":"PL",
+            "kickoff_utc":(now+timedelta(hours=4)).isoformat(),"score_basis":"regulation",
+            "expected_goals":{"home":1.4,"away":1.1},"top10_scores":[[1,1,.12]],
+            "input_digest":"a"*64}
+    parent=dict(common,model_key="v8",forecast_id="early",
+                captured_at_utc=(now-timedelta(days=2)).isoformat())
+    old=dict(common,model_key="v8_near",forecast_id="near",
+             captured_at_utc=(now-timedelta(hours=12)).isoformat())
+    stage=dict(common,model_key="v8_near",forecast_id="stage",
+               early_original_forecast_id="early",refresh_policy="v45-staged-freshness-v1",
+               captured_at_utc=(now-timedelta(minutes=5)).isoformat(),
+               evidence_as_of_utc=(now-timedelta(minutes=6)).isoformat())
+    identity=("API-Football","123")
+    candidates={identity:old}
+    originals={(*identity,"v8"):parent}
+    assert prefer_staged_sources(candidates,originals,[stage],cutoff=now)[identity]==stage
+    assert candidates[identity]==old
+    for field,value in [
+        ("early_original_forecast_id","other"),
+        ("home_team_id","99"),
+        ("home_team","Different"),
+        ("competition","SA"),
+        ("score_basis","extra_time"),
+        ("captured_at_utc",(now+timedelta(minutes=1)).isoformat()),
+        ("captured_at_utc",(now-timedelta(hours=8)).isoformat()),
+        ("evidence_as_of_utc",now.isoformat()),
+        ("refresh_policy","unknown")]:
+        assert prefer_staged_sources(candidates,originals,[dict(stage,**{field:value})],cutoff=now)==candidates
+    assert prefer_staged_sources({},originals,[stage],cutoff=now)=={}
