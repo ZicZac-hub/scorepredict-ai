@@ -587,14 +587,22 @@ def append_file_record(record, root=FILE_ROOT, kind='forecasts'):
         Path(temporary).unlink(missing_ok=True)
 
 
-def read_file_records(root=FILE_ROOT, kind='forecasts', provider=None, fixture_id=None):
+def read_file_records(root=FILE_ROOT, kind='forecasts', provider=None, fixture_id=None, forecast_id=None):
     directory = _root(root, kind) / kind
     if kind == 'forecasts' and provider is not None and fixture_id is not None:
         # Validate identity before using it in a filesystem path.
         source, identifier = _identity({'provider': provider, 'fixture_id': fixture_id})
         directory = directory / source / identifier
+    pattern = '*.json'
+    if forecast_id is not None:
+        if (kind != 'forecasts' or provider is None or fixture_id is None
+                or not isinstance(forecast_id, str) or not re.fullmatch(r'[0-9a-f]{64}', forecast_id)):
+            raise LedgerValidationError('Invalid exact forecast lookup')
+        # Unrelated later records must not invalidate an already frozen parent.
+        # Retain duplicate detection by returning every matching filename.
+        pattern = forecast_id + '.json'
     records = []
-    for path in sorted(directory.rglob('*.json')):
+    for path in sorted(directory.rglob(pattern)):
         try:
             record = json.loads(path.read_text(encoding='utf-8'))
             records.append(_forecast(record) if kind == 'forecasts' else _settlement(record))
