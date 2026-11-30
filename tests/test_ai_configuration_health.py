@@ -64,7 +64,8 @@ def test_early_checkpoint_preserves_bounded_sportmonks_receipts_and_ai_health():
     assert sport < health < checkpoint < paid
     assert workflow.count("run: python sportmonks_xg_research.py") == 1
     step = workflow[checkpoint:workflow.index("Back up uncommitted source files")]
-    assert "data/sportmonks_xg/forecasts data/sportmonks_xg/requests" in step
-    assert "--diff-filter=DMRTUXB -- data/sportmonks_xg/forecasts data/sportmonks_xg/requests" in step
+    immutable = "data/sportmonks_xg/forecasts data/sportmonks_xg/refreshes data/sportmonks_xg/requests"
+    assert f"for folder in {immutable}; do" in step
+    assert f"--diff-filter=DMRTUXB -- {immutable}" in step
     assert "data/llm_research/configuration_health.json" in step
     assert "data/sportmonks_xg/attempts data/sportmonks_xg/discovery" in step
