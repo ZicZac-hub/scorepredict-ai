@@ -1,38 +1,52 @@
 {
   "all_supported_odds_not_guaranteed": true,
-  "at_utc": "2026-11-29T23:26:37.369482+00:00",
-  "attempts": [],
+  "at_utc": "2026-11-30T00:24:54.217578+00:00",
+  "attempts": [
+    {
+      "date": "2026-11-30",
+      "page": 1
+    },
+    {
+      "date": "2026-11-30",
+      "page": 2
+    }
+  ],
   "binding": {
     "catalog_snapshot_rejections": {},
-    "fixtures_without_catalog": 233,
-    "missing_catalog": 233,
-    "new_bindings": [],
+    "fixtures_without_catalog": 227,
+    "missing_catalog": 227,
+    "new_bindings": [
+      "1550208",
+      "1550208",
+      "1550212",
+      "1550212",
+      "1570467",
+      "1570467"
+    ],
     "out_of_window": 386,
     "v8_checked": 233,
-    "v8_with_catalog": 0
+    "v8_with_catalog": 6
   },
   "catalog_rejection_counts": {},
-  "completed_at_utc": "2026-11-29T23:26:39.558932+00:00",
+  "completed_at_utc": "2026-11-30T00:24:57.689554+00:00",
   "coverage_health": {
     "catalog_snapshot_rejections": {},
     "does_not_establish_accuracy_gain": true,
     "eligible_frozen_forecasts": 233,
-    "fixtures_without_catalog": 233,
-    "matched_market_forecasts": 0,
-    "new_identity_validated_packets": 0,
+    "fixtures_without_catalog": 227,
+    "matched_market_forecasts": 6,
+    "new_identity_validated_packets": 6,
     "provider_request_errors": 0,
-    "reason": "market_not_matched_to_frozen_fixtures",
-    "unmatched_market_forecasts": 233
+    "reason": "market_available_for_some_fixtures",
+    "unmatched_market_forecasts": 227
   },
-  "daily_limit": 10,
+  "daily_limit": 8,
   "empty_pages": 0,
   "enabled": true,
   "forecast_priority_dates": [
     "2026-11-30",
     "2026-12-01",
     "2026-12-02",
-    "2026-12-03",
-    "2026-12-04",
     "2026-12-05",
     "2026-12-06",
     "2026-12-07",
@@ -41,16 +55,50 @@
     "2026-12-10",
     "2026-12-11",
     "2026-12-12",
-    "2026-12-13"
+    "2026-12-13",
+    "2026-12-03",
+    "2026-12-04"
   ],
-  "new_catalog_fixtures": [],
-  "new_source_bindings": [],
+  "new_catalog_fixtures": [
+    "1494815",
+    "1549066",
+    "1550208",
+    "1550212",
+    "1553238",
+    "1553926",
+    "1555554",
+    "1558286",
+    "1558567",
+    "1559843",
+    "1561453",
+    "1565318",
+    "1565541",
+    "1565544",
+    "1570045",
+    "1570467",
+    "1571637",
+    "1571638",
+    "1571640",
+    "1571641"
+  ],
+  "new_source_bindings": [
+    "1550208",
+    "1550208",
+    "1550212",
+    "1550212",
+    "1570467",
+    "1570467"
+  ],
   "note": "Date pages capped by quota, market availability, original fixture identity and kickoff",
   "provider_errors": [],
-  "provider_fixture_rows": 0,
-  "queries": 0,
-  "quote_diagnostics": {},
+  "provider_fixture_rows": 20,
+  "queries": 2,
+  "quote_diagnostics": {
+    "accepted_bookmaker_market": 860,
+    "incomplete_supported_market": 125,
+    "unsupported_market_type": 3733
+  },
   "request_budget_per_run": 2,
-  "requests_used_today": 10,
+  "requests_used_today": 2,
   "skipped_stale": 0
 }
