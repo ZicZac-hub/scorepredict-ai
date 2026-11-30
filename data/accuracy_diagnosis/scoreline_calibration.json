@@ -3,76 +3,76 @@
     "v8": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.2262303635040016,
-          "expected_events": 69.4088738047713,
+          "brier": 0.22555502306633832,
+          "expected_events": 69.71634571919546,
           "observed_events": 71,
-          "observed_rate": 0.36597938144329895,
-          "predicted_rate": 0.35777770002459436,
-          "rate_gap_observed_minus_predicted": 0.00820168141870462
+          "observed_rate": 0.3641025641025641,
+          "predicted_rate": 0.35751972163689977,
+          "rate_gap_observed_minus_predicted": 0.006582842465664312
         },
         "exact_0_3": {
-          "brier": 0.010510516081444961,
-          "expected_events": 4.46869079554092,
+          "brier": 0.01045818238513009,
+          "expected_events": 4.486167788990738,
           "observed_events": 2,
-          "observed_rate": 0.010309278350515464,
-          "predicted_rate": 0.023034488636808865,
-          "rate_gap_observed_minus_predicted": -0.012725210286293401
+          "observed_rate": 0.010256410256410256,
+          "predicted_rate": 0.02300598866149096,
+          "rate_gap_observed_minus_predicted": -0.012749578405080706
         },
         "exact_3_0": {
-          "brier": 0.04372331738660706,
-          "expected_events": 7.855461021246069,
+          "brier": 0.043508118517893955,
+          "expected_events": 7.897407868416641,
           "observed_events": 9,
-          "observed_rate": 0.04639175257731959,
-          "predicted_rate": 0.0404920671198251,
-          "rate_gap_observed_minus_predicted": 0.00589968545749449
+          "observed_rate": 0.046153846153846156,
+          "predicted_rate": 0.04049952753034175,
+          "rate_gap_observed_minus_predicted": 0.0056543186235044045
         },
         "winning_margin_at_least_three": {
-          "brier": 0.16946816573622242,
-          "expected_events": 34.30512824337025,
+          "brier": 0.16869702256299335,
+          "expected_events": 34.44331379600348,
           "observed_events": 42,
-          "observed_rate": 0.21649484536082475,
-          "predicted_rate": 0.17683055795551675,
-          "rate_gap_observed_minus_predicted": 0.039664287405308
+          "observed_rate": 0.2153846153846154,
+          "predicted_rate": 0.17663237844104349,
+          "rate_gap_observed_minus_predicted": 0.0387522369435719
         }
       },
-      "verified_fixtures": 194
+      "verified_fixtures": 195
     },
     "v8_near": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.227641641156759,
-          "expected_events": 66.1045332330575,
+          "brier": 0.22692986221025044,
+          "expected_events": 66.41200514748165,
           "observed_events": 67,
-          "observed_rate": 0.3602150537634409,
-          "predicted_rate": 0.35540071630676073,
-          "rate_gap_observed_minus_predicted": 0.004814337456680134
+          "observed_rate": 0.3582887700534759,
+          "predicted_rate": 0.3551444125533778,
+          "rate_gap_observed_minus_predicted": 0.003144357500098125
         },
         "exact_0_3": {
-          "brier": 0.005975593959264248,
-          "expected_events": 4.260827528837975,
+          "brier": 0.005945272308680187,
+          "expected_events": 4.278304522287793,
           "observed_events": 1,
-          "observed_rate": 0.005376344086021506,
-          "predicted_rate": 0.022907674886225672,
-          "rate_gap_observed_minus_predicted": -0.017531330800204168
+          "observed_rate": 0.0053475935828877,
+          "predicted_rate": 0.02287863380902563,
+          "rate_gap_observed_minus_predicted": -0.01753104022613793
         },
         "exact_3_0": {
-          "brier": 0.045478486275120356,
-          "expected_events": 7.502841527301265,
+          "brier": 0.04524469510780716,
+          "expected_events": 7.544788374471836,
           "observed_events": 9,
-          "observed_rate": 0.04838709677419355,
-          "predicted_rate": 0.040337857673662714,
-          "rate_gap_observed_minus_predicted": 0.008049239100530833
+          "observed_rate": 0.0481283422459893,
+          "predicted_rate": 0.04034646189557132,
+          "rate_gap_observed_minus_predicted": 0.007781880350417988
         },
         "winning_margin_at_least_three": {
-          "brier": 0.17027477486674752,
-          "expected_events": 32.531123129424564,
+          "brier": 0.169466328193431,
+          "expected_events": 32.669308682057796,
           "observed_events": 41,
-          "observed_rate": 0.22043010752688172,
-          "predicted_rate": 0.17489851144851917,
-          "rate_gap_observed_minus_predicted": 0.04553159607836256
+          "observed_rate": 0.2192513368983957,
+          "predicted_rate": 0.17470218546554972,
+          "rate_gap_observed_minus_predicted": 0.04454915143284601
         }
       },
-      "verified_fixtures": 186
+      "verified_fixtures": 187
     }
   },
   "focus": {
@@ -5396,6 +5396,35 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.17183127670784526
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "2-0",
+        "captured_at_utc": "2026-11-29T19:30:47.785996+00:00",
+        "fixture_id": "1575549",
+        "fixture_name": "FC Porto vs Sporting CP",
+        "forecast_id": "a19e6f045a07aacec6e6e52a7283f7f6f9a8546a2a694c2d9407efe9acbeb952",
+        "kickoff_utc": "2026-11-29T20:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.07842292820171853,
+          "actual_exact_score_rank_min": 4,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.30747191442416555
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.01747699344981788
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.04194684717057192
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.13818555263323248
           }
         },
         "provider": "API-Football"
@@ -10797,6 +10826,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "2-0",
+        "captured_at_utc": "2026-11-29T16:30:28.865352+00:00",
+        "fixture_id": "1575549",
+        "fixture_name": "FC Porto vs Sporting CP",
+        "forecast_id": "46fbcc0f23d1fe5d0304d17a9c9be08d3852f1203b3c67baa50fe38ca97c3c6e",
+        "kickoff_utc": "2026-11-29T20:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.07842292820171853,
+          "actual_exact_score_rank_min": 4,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.30747191442416555
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.01747699344981788
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.04194684717057192
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.13818555263323248
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "4-1",
         "captured_at_utc": "2026-11-29T10:25:09.105689+00:00",
         "fixture_id": "1575550",
@@ -11322,7 +11380,7 @@
   },
   "production_model_promoted": false,
   "result_conflicts_excluded": 0,
-  "result_cutoff_utc": "2026-11-29T23:10:18.723244+00:00",
+  "result_cutoff_utc": "2026-11-30T00:09:35.068753+00:00",
   "result_source_rejections": {},
   "schema_version": 1,
   "source_rejections": {},
