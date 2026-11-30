@@ -1,28 +1,31 @@
 {
-  "actual_successful_ai_votes": 2,
+  "actual_successful_ai_votes": 3,
   "attempted": 1,
   "captured": 1,
-  "checked_at_utc": "2026-11-29T23:26:47.657193+00:00",
+  "checked_at_utc": "2026-11-30T05:42:46.193713+00:00",
   "configured_providers": [
     "openai",
     "claude",
     "gemini",
     "grok",
+    "deepseek",
+    "mistral",
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 5,
+  "eligible_fixture_count": 4,
   "enabled": true,
-  "last_attempt_at_utc": "2026-11-29T23:26:49.830492+00:00",
+  "last_attempt_at_utc": "2026-11-30T05:42:47.715500+00:00",
   "last_attempt_errors": {
     "claude": {
       "http_status": 400,
-      "reason": "invalid_request_or_model",
+      "reason": "billing_or_credit_required",
       "type": "HTTPError"
     },
-    "cohere": {
-      "reason": "response_format_or_model_configuration",
-      "type": "ValueError"
+    "deepseek": {
+      "http_status": 401,
+      "reason": "invalid_or_expired_key",
+      "type": "HTTPError"
     },
     "grok": {
       "http_status": 400,
@@ -31,23 +34,40 @@
     },
     "groqcloud": {
       "http_status": 413,
-      "reason": "provider_http_error",
+      "reason": "billing_or_credit_required",
+      "type": "HTTPError"
+    },
+    "mistral": {
+      "http_status": 402,
+      "reason": "billing_required",
       "type": "HTTPError"
     }
   },
   "matched_original_forecast_ids": [],
-  "model_request_budget": 6,
-  "planned_model_requests": 6,
+  "maximum_prompt_bytes": 22521,
+  "missing_provider_configuration": {
+    "perplexity": [
+      "API_KEY",
+      "MODEL"
+    ],
+    "qwen": [
+      "API_KEY",
+      "MODEL"
+    ]
+  },
+  "model_request_budget": 8,
+  "planned_model_requests": 8,
   "prioritization_policy": "single_fixture_default_no_extra_paid_calls",
   "provider_error_details": {
     "claude": {
       "http_status": 400,
-      "reason": "invalid_request_or_model",
+      "reason": "billing_or_credit_required",
       "type": "HTTPError"
     },
-    "cohere": {
-      "reason": "response_format_or_model_configuration",
-      "type": "ValueError"
+    "deepseek": {
+      "http_status": 401,
+      "reason": "invalid_or_expired_key",
+      "type": "HTTPError"
     },
     "grok": {
       "http_status": 400,
@@ -56,16 +76,23 @@
     },
     "groqcloud": {
       "http_status": 413,
-      "reason": "provider_http_error",
+      "reason": "billing_or_credit_required",
+      "type": "HTTPError"
+    },
+    "mistral": {
+      "http_status": 402,
+      "reason": "billing_required",
       "type": "HTTPError"
     }
   },
   "provider_error_types": {
     "claude": "HTTPError",
-    "cohere": "ValueError",
+    "deepseek": "HTTPError",
     "grok": "HTTPError",
-    "groqcloud": "HTTPError"
+    "groqcloud": "HTTPError",
+    "mistral": "HTTPError"
   },
+  "qualified_sportmonks_briefings": 0,
   "reason": "frozen_pre_match_ai_research_saved",
   "research_context_counts": {
     "with_cached_history": 1,
@@ -74,7 +101,7 @@
   "research_history_external_requests": 0,
   "same_day_pair_selected": false,
   "selected_fixture_ids": [
-    "1550212"
+    "1550208"
   ],
   "selected_original_frozen_pair_day": null,
   "source_quality": "shared_time_checked_research_dossier_missing_inputs_explicit",
