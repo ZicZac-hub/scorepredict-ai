@@ -455,6 +455,7 @@ def test_legacy_terminal_unmatched_gets_one_fresh_bounded_recheck(tmp_path):
     forecast=original()
     calls=[]
     class Reply:
+        status_code=200
         def __init__(self, rows): self.rows=rows
         def raise_for_status(self): pass
         def json(self): return {"data":self.rows,"pagination":{"has_more":False}}
@@ -462,8 +463,9 @@ def test_legacy_terminal_unmatched_gets_one_fresh_bounded_recheck(tmp_path):
         calls.append(True)
         return Reply([])
     # Populate negative discovery caches using the old matching scope.
-    capture(now=NOW,root=tmp_path,originals=[forecast],
-            environ=env,request=empty,clock=lambda:NOW)
+    initial=capture(now=NOW,root=tmp_path,originals=[forecast],
+                    environ=env,request=empty,clock=lambda:NOW,daily_limit=4)
+    assert initial["reason"]=="no_unique_cross_provider_fixture_match"
     marker=tmp_path/"attempts"/"API-Football_321_original-xyz.json"
     old=json.loads(marker.read_text())
     old.pop("match_policy")
@@ -472,7 +474,8 @@ def test_legacy_terminal_unmatched_gets_one_fresh_bounded_recheck(tmp_path):
     marker.write_text(json.dumps(old))
     assert len(calls)==2
     status=capture(now=NOW,root=tmp_path,originals=[forecast],
-                   environ=env,request=empty,clock=lambda:NOW)
+                   environ=env,request=empty,clock=lambda:NOW,daily_limit=4)
+    assert status["reason"]=="no_unique_cross_provider_fixture_match"
     assert status["legacy_unmatched_recovery"] is True
     assert status["attempt_number"]==4
     assert status["requests_this_run"]==2
@@ -480,6 +483,6 @@ def test_legacy_terminal_unmatched_gets_one_fresh_bounded_recheck(tmp_path):
     assert len(calls)==4
     again=NOW+timedelta(hours=1)
     status=capture(now=again,root=tmp_path,originals=[forecast],
-                   environ=env,request=empty,clock=lambda:again)
+                   environ=env,request=empty,clock=lambda:again,daily_limit=4)
     assert status["reason"]=="eligible_forecasts_already_checked"
     assert len(calls)==4
