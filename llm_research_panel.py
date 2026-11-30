@@ -562,6 +562,41 @@ def paired_candidates(rows,limit=1):
     return ordered[:1],False
 
 
+def prefer_staged_sources(eligible_rows, originals, staged_rows, *, cutoff):
+    """Use newer exact-parent staged evidence for new single-fixture research only."""
+    from v45_staged_refresh import record_identity
+    output = dict(eligible_rows)
+    for row in staged_rows:
+        try:
+            if (row.get("model_key") != "v8_near"
+                    or row.get("refresh_policy") != "v45-staged-freshness-v1"
+                    or not eligible(row, cutoff)):
+                continue
+            identity = (row["provider"], str(row["fixture_id"]))
+            old = output.get(identity)
+            parent = originals.get((*identity, "v8"))
+            if old is None or parent is None:
+                continue
+            if (row.get("early_original_forecast_id") != parent["forecast_id"]
+                    or record_identity(parent) != record_identity(row)
+                    or record_identity(old) != record_identity(row)
+                    or any(str(parent[k]) != str(row[k])
+                           for k in ("home_team", "away_team", "competition"))):
+                continue
+            observed = utc(row["captured_at_utc"])
+            evidence_time = utc(row["evidence_as_of_utc"])
+            if not (utc(parent["captured_at_utc"]) <= evidence_time <= observed <= cutoff):
+                continue
+            if cutoff - observed > timedelta(hours=6) or observed <= utc(old["captured_at_utc"]):
+                continue
+            if row.get("score_basis") != "regulation":
+                continue
+            output[identity] = row
+        except (ValueError, TypeError, KeyError, AttributeError, ArithmeticError):
+            continue
+    return output
+
+
 def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             max_matches=MAX_MATCHES_PER_RUN, clock=None,
             provider_root=Path("data/v21_sources"),history_cache_root=None):
@@ -600,7 +635,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                 previously_frozen.add((str(prior["provider"]), str(prior["fixture_id"])))
         except (OSError,ValueError,TypeError,KeyError):
             continue
-    rows = list(read_latest(source).values())
+    originals = read_latest(source)
+    rows = list(originals.values())
     # Choose one valid frozen model per fixture, preferring newer near-kickoff evidence.
     eligible_rows = {}
     for row in rows:
@@ -626,6 +662,11 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     # Match original frozen V8 pair where possible. The generic earliest
     # same-day pair can miss BOTH legs of the actual saved five-double set.
     # Stay opt-in: no second paid fixture unless budget was explicitly set.
+    if budget == 1:
+        from forecast_ledger import read_file_records
+        eligible_rows = prefer_staged_sources(
+            eligible_rows, originals,
+            read_file_records(source, "forecasts"), cutoff=clock)
     selected_original_day=None
     preferred=[]
     if budget==2:
