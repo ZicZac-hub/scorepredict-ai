@@ -69,3 +69,48 @@ def test_source_freshness_rejection_categories_are_explicit():
         evidence["provenance"]["sources"][0][key]=value
         assert source_freshness_reason(f,evidence,NOW)==expected
         assert not fresh_sources(f,evidence,NOW)
+
+
+def test_staged_refresh_uses_real_completed_observation_without_weakening_gate(monkeypatch,tmp_path):
+    import v45_staged_refresh as staged
+    from history_pipeline import build_evidence
+    from copy import deepcopy
+    f=fixture()
+    start=NOW-timedelta(seconds=5)
+    season=season_year(f)
+    sources=[{"provider":"API-Football","season":s,"stale":False,"freshness_known":True,
+              "fetched_at_utc":(NOW-timedelta(seconds=1)).isoformat()} for s in (season,season-1)]
+    packet=build_evidence(f,[],start,sources)
+    assert staged.source_freshness_reason(f,packet,start)=="source_timestamp_after_cutoff"
+    originals=[dict(row(f,"v8",NOW-timedelta(days=5)),forecast_id="early",
+                    evidence_as_of_utc=(NOW-timedelta(days=5)).isoformat()),
+               dict(row(f,"v8_near",NOW-timedelta(hours=30)),forecast_id="near",
+                    evidence_as_of_utc=(NOW-timedelta(hours=30)).isoformat())]
+    saved=[]
+    monkeypatch.setattr(staged,"read_file_records",lambda *a,**k:originals)
+    monkeypatch.setattr(staged,"predict",lambda *a,**k:{
+        "component_weights":{"one":.5,"two":.5},"model_version":"synthetic"})
+    monkeypatch.setattr(staged,"freeze_history",lambda *a,**k:"written")
+    monkeypatch.setattr(staged,"_record",lambda fixture,evidence,model,key,completed:{
+        "input_digest":evidence["input_digest"],"evidence_as_of_utc":evidence["as_of_utc"]})
+    monkeypatch.setattr(staged,"append_file_record",lambda row,**k:saved.append(row) or True)
+    before=deepcopy(packet)
+    outcome=staged.capture(f,packet,now=NOW,clock=lambda:NOW,root=tmp_path)
+    assert outcome["status"]=="recorded"
+    assert saved[0]["evidence_as_of_utc"]==NOW.isoformat()
+    assert saved[0]["input_digest"]==build_evidence(f,[],NOW)["input_digest"]
+    assert saved[0]["input_digest"]!=packet["input_digest"]
+    assert packet==before
+    assert saved[0]["early_original_forecast_id"]=="early"
+    # Timestamps beyond real observation and stale fallbacks stay rejected.
+    for key,value,reason in [
+        ("fetched_at_utc",(NOW+timedelta(seconds=1)).isoformat(),"source_timestamp_after_cutoff"),
+        ("stale",True,"source_stale_or_unverified")]:
+        bad=deepcopy(packet)
+        bad["provenance"]["sources"][0][key]=value
+        result=staged.capture(f,bad,now=NOW,clock=lambda:NOW,root=tmp_path)
+        assert result=={"status":"history_source_not_fresh","freshness_reason":reason}
+    bad=deepcopy(packet)
+    bad["input_digest"]="invalid"
+    assert staged.capture(f,bad,now=NOW,clock=lambda:NOW,root=tmp_path)["status"]=="history_digest_mismatch"
+    assert len(saved)==1
