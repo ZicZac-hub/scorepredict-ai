@@ -101,3 +101,20 @@ def test_invalid_record_reports_reason(tmp_path):
     assert result["verified_pairs"] == 0
     assert result["invalid_reasons"] == {"JSONDecodeError": 1}
     assert result["invalid_details"] == [{"day": "2030-11-30", "reason": "JSONDecodeError"}]
+
+
+def test_december_1_archived_pair_replays_when_present():
+    # Replay the actual incident against archived pre-match inputs, not a new
+    # prediction. No external calls and no mutation of the archived ledger.
+    from pathlib import Path
+    import pytest
+    data = Path(__file__).resolve().parents[1] / "data"
+    frozen = data / "v45_daily_selection" / "sets" / "2026-12-01.json"
+    if not frozen.is_file():
+        pytest.skip("December 1 incident archive not present")
+    original = frozen.read_bytes()
+    result = evaluate(root=data, now=datetime.fromisoformat("2026-11-30T19:12:24.994907+00:00"))
+    day_rows = [row for row in result["rows"] if row["day"] == "2026-12-01"]
+    assert len(day_rows) == 1, result["invalid_details"]
+    assert day_rows[0]["status"] == "pending"
+    assert frozen.read_bytes() == original
