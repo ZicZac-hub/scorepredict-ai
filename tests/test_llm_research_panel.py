@@ -68,3 +68,35 @@ def test_missing_keys_make_no_paid_api_calls(tmp_path):
     assert result["attempted"] == 0
     assert result["reason"] == "provider_keys_or_models_missing"
     assert json.loads((tmp_path/"status.json").read_text())["captured"] == 0
+
+
+def test_compact_v2_preserves_archived_facts_and_bounds_shared_prompt():
+    from llm_research_panel import _transport_json, MAX_COMPACT_JSON_BYTES
+    from copy import deepcopy
+    dossier={"ai_prompt_format":"compact_v2",
+             "home_team":"Home","away_team":"Away",
+             "independent_sportmonks_xg":{"status":"qualified","historical_xg_indicators":{"ready":True}},
+             "professional_match_evidence":{"features":{
+                 "goal_form":{"status":"available","value":{"matches":10}},
+                 "injuries_absences":{"status":"available","value":["long injury detail"*3000]}},
+                 "historical_results":[{"detail":"x"*20000}]}}
+    original=deepcopy(dossier)
+    text=_transport_json(dossier)
+    result=json.loads(text)
+    assert len(text.encode())<=MAX_COMPACT_JSON_BYTES
+    assert dossier==original
+    assert result["professional_match_evidence"]["features"]["goal_form"]["value"]=={"matches":10}
+    assert result["professional_match_evidence"]["features"]["injuries_absences"]["detail_omitted_from_transport"]
+    assert result["independent_sportmonks_xg"]["status"]=="qualified"
+    assert text==_transport_json(dossier)
+
+
+def test_413_with_paid_plan_hint_is_still_payload_rejection():
+    import requests
+    from llm_research_panel import classify_provider_error
+    class Response:
+        status_code=413
+        def json(self):
+            return {"error":{"message":"Request too large; see billing for paid limits"}}
+    error=requests.HTTPError(response=Response())
+    assert classify_provider_error(error)["reason"]=="request_payload_or_context_too_large"
