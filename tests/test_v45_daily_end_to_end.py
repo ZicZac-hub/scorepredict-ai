@@ -118,3 +118,31 @@ def test_december_1_archived_pair_replays_when_present():
     assert len(day_rows) == 1, result["invalid_details"]
     assert day_rows[0]["status"] == "pending"
     assert frozen.read_bytes() == original
+
+
+def test_replay_diagnostics_distinguish_exact_numeric_and_structural_changes():
+    from copy import deepcopy
+    from v45_daily_selection import _calculation_difference
+    expected = {"full_score_grids": [[[.4, .6]], [[.3, .7]]],
+                "five_doubles": [{"score1": "0-1", "score2": "0-1",
+                                  "joint_probability": .42}],
+                "estimated_coverage": .42, "status": "issued",
+                "lineage": {"numerical_ai_weight": 0.0}}
+    changed = deepcopy(expected)
+    changed["full_score_grids"][0][0][0] += 1e-16
+    assert _calculation_difference(expected, changed) == "daily_probability_grid_changed"
+    changed = deepcopy(expected)
+    changed["five_doubles"][0]["score1"] = "1-0"
+    assert _calculation_difference(expected, changed) == "daily_selected_scores_changed"
+    changed = deepcopy(expected)
+    changed["five_doubles"][0]["joint_probability"] += .01
+    assert _calculation_difference(expected, changed) == "daily_joint_probabilities_changed"
+    changed = deepcopy(expected)
+    changed["estimated_coverage"] += .01
+    assert _calculation_difference(expected, changed) == "daily_coverage_changed"
+    changed = deepcopy(expected)
+    changed["lineage"]["numerical_ai_weight"] = .1
+    assert _calculation_difference(expected, changed) == "daily_calculation_metadata_changed"
+    changed = deepcopy(expected)
+    changed["full_score_grids"].pop()
+    assert _calculation_difference(expected, changed) == "daily_calculation_structure_changed"
