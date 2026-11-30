@@ -3,76 +3,76 @@
     "v8": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.2250673965731879,
-          "expected_events": 70.72654167797845,
+          "brier": 0.22259335774870614,
+          "expected_events": 71.40326432422007,
           "observed_events": 72,
-          "observed_rate": 0.36180904522613067,
-          "predicted_rate": 0.3554097571757711,
-          "rate_gap_observed_minus_predicted": 0.0063992880503595684
+          "observed_rate": 0.3564356435643564,
+          "predicted_rate": 0.35348150655554494,
+          "rate_gap_observed_minus_predicted": 0.0029541370088115105
         },
         "exact_0_3": {
-          "brier": 0.010255419370775037,
-          "expected_events": 4.562001962259609,
+          "brier": 0.010129378630307466,
+          "expected_events": 4.671113349623746,
           "observed_events": 2,
-          "observed_rate": 0.010050251256281407,
-          "predicted_rate": 0.02292463297617894,
-          "rate_gap_observed_minus_predicted": -0.012874381719897535
+          "observed_rate": 0.009900990099009901,
+          "predicted_rate": 0.02312432351298884,
+          "rate_gap_observed_minus_predicted": -0.01322333341397894
         },
         "exact_3_0": {
-          "brier": 0.04734166375829723,
-          "expected_events": 8.0457570160623,
+          "brier": 0.04665178510946048,
+          "expected_events": 8.118792893827756,
           "observed_events": 10,
-          "observed_rate": 0.05025125628140704,
-          "predicted_rate": 0.04043093977920754,
-          "rate_gap_observed_minus_predicted": 0.009820316502199498
+          "observed_rate": 0.04950495049504951,
+          "predicted_rate": 0.04019204402885028,
+          "rate_gap_observed_minus_predicted": 0.009312906466199228
         },
         "winning_margin_at_least_three": {
-          "brier": 0.16932776189558374,
-          "expected_events": 34.909166552515735,
+          "brier": 0.16705463448484908,
+          "expected_events": 35.28560024870052,
           "observed_events": 43,
-          "observed_rate": 0.21608040201005024,
-          "predicted_rate": 0.17542294750007908,
-          "rate_gap_observed_minus_predicted": 0.04065745450997118
+          "observed_rate": 0.21287128712871287,
+          "predicted_rate": 0.17468118935000257,
+          "rate_gap_observed_minus_predicted": 0.038190097778710304
         }
       },
-      "verified_fixtures": 199
+      "verified_fixtures": 202
     },
     "v8_near": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22692986221025044,
-          "expected_events": 66.41200514748165,
+          "brier": 0.22427024777260413,
+          "expected_events": 67.08877038730523,
           "observed_events": 67,
-          "observed_rate": 0.3582887700534759,
-          "predicted_rate": 0.3551444125533778,
-          "rate_gap_observed_minus_predicted": 0.003144357500098125
+          "observed_rate": 0.3526315789473684,
+          "predicted_rate": 0.3530987915121328,
+          "rate_gap_observed_minus_predicted": -0.00046721256476437724
         },
         "exact_0_3": {
-          "brier": 0.005945272308680187,
-          "expected_events": 4.278304522287793,
+          "brier": 0.0058794581167495525,
+          "expected_events": 4.387634672382372,
           "observed_events": 1,
-          "observed_rate": 0.0053475935828877,
-          "predicted_rate": 0.02287863380902563,
-          "rate_gap_observed_minus_predicted": -0.01753104022613793
+          "observed_rate": 0.005263157894736842,
+          "predicted_rate": 0.02309281406517038,
+          "rate_gap_observed_minus_predicted": -0.017829656170433538
         },
         "exact_3_0": {
-          "brier": 0.04524469510780716,
-          "expected_events": 7.544788374471836,
+          "brier": 0.04454435140187267,
+          "expected_events": 7.617781263655087,
           "observed_events": 9,
-          "observed_rate": 0.0481283422459893,
-          "predicted_rate": 0.04034646189557132,
-          "rate_gap_observed_minus_predicted": 0.007781880350417988
+          "observed_rate": 0.04736842105263158,
+          "predicted_rate": 0.04009358559818467,
+          "rate_gap_observed_minus_predicted": 0.00727483545444691
         },
         "winning_margin_at_least_three": {
-          "brier": 0.169466328193431,
-          "expected_events": 32.669308682057796,
+          "brier": 0.16704798926064668,
+          "expected_events": 33.04614815783782,
           "observed_events": 41,
-          "observed_rate": 0.2192513368983957,
-          "predicted_rate": 0.17470218546554972,
-          "rate_gap_observed_minus_predicted": 0.04454915143284601
+          "observed_rate": 0.21578947368421053,
+          "predicted_rate": 0.17392709556756747,
+          "rate_gap_observed_minus_predicted": 0.041862378116643055
         }
       },
-      "verified_fixtures": 187
+      "verified_fixtures": 190
     }
   },
   "focus": {
@@ -1597,6 +1597,35 @@
           "winning_margin_at_least_three": {
             "observed": 1,
             "predicted_probability": 0.2394962678622078
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "1-2",
+        "captured_at_utc": "2026-11-30T16:33:52.044679+00:00",
+        "fixture_id": "1550212",
+        "fixture_name": "Lecce vs Atalanta",
+        "forecast_id": "870f1584635b96eff35e8607b2755e55659de5d0a3c3548b66ebb63dc27f46cc",
+        "kickoff_utc": "2026-11-30T17:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.09405866193845779,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.34466011455438517
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.0444325340092191
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.01630999207483477
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1528985629316612
           }
         },
         "provider": "API-Football"
@@ -4792,6 +4821,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "0-0",
+        "captured_at_utc": "2026-11-30T19:06:43.126543+00:00",
+        "fixture_id": "1570467",
+        "fixture_name": "Espanyol vs Getafe",
+        "forecast_id": "d2059b717ba79a208d4d022344f3dfbb39c120d8b0055cece0c56db19d60e8ac",
+        "kickoff_utc": "2026-11-30T20:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.14681233285849113,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.13843606576879372
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.007438609183434666
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.04829501893755497
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.096774230231017
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "1-3",
         "captured_at_utc": "2026-11-14T02:31:38.815665+00:00",
         "fixture_id": "1570468",
@@ -5512,6 +5570,35 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.17183127670784526
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "1-1",
+        "captured_at_utc": "2026-11-30T19:06:45.334285+00:00",
+        "fixture_id": "1575548",
+        "fixture_name": "Casa Pia vs SC Braga",
+        "forecast_id": "d803978c96195b8f6c410527f4104868a87c25d7baee34e8598d7d90d189da25",
+        "kickoff_utc": "2026-11-30T20:15:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.11784821838317996,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.19362646591844987
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.057240244171483455
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.008430866753066304
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.12676090302210635
           }
         },
         "provider": "API-Football"
@@ -7167,6 +7254,35 @@
           "winning_margin_at_least_three": {
             "observed": 1,
             "predicted_probability": 0.23918777180786957
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "1-2",
+        "captured_at_utc": "2026-11-30T16:33:55.712584+00:00",
+        "fixture_id": "1550212",
+        "fixture_name": "Lecce vs Atalanta",
+        "forecast_id": "b8b955dd5603f8d427060fb172ad058dc73e927a88bed092391fab6beae5e6e9",
+        "kickoff_utc": "2026-11-30T17:30:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.09405866193845779,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.34466011455438517
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.0444325340092191
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.01630999207483477
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.1528985629316612
           }
         },
         "provider": "API-Football"
@@ -10217,6 +10333,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "0-0",
+        "captured_at_utc": "2026-11-30T19:06:48.962225+00:00",
+        "fixture_id": "1570467",
+        "fixture_name": "Espanyol vs Getafe",
+        "forecast_id": "4fc50d30bc2dce68c05b21c81f078151c079306631778607bfbada8996657b37",
+        "kickoff_utc": "2026-11-30T20:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.14681233285849113,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.13843606576879372
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.007438609183434666
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.04829501893755497
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.096774230231017
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "1-3",
         "captured_at_utc": "2026-11-25T23:27:25.579926+00:00",
         "fixture_id": "1570468",
@@ -10942,6 +11087,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "1-1",
+        "captured_at_utc": "2026-11-29T23:21:45.713745+00:00",
+        "fixture_id": "1575548",
+        "fixture_name": "Casa Pia vs SC Braga",
+        "forecast_id": "99f9deed5e6b3ae1874f4060c54d8f68ea4074f5403a53d0237064752b87acb1",
+        "kickoff_utc": "2026-11-30T20:15:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.11751013093517565,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.19366905950039986
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.05745900690192473
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.0083878781708606
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.127166682617344
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "2-0",
         "captured_at_utc": "2026-11-29T16:30:28.865352+00:00",
         "fixture_id": "1575549",
@@ -11496,7 +11670,7 @@
   },
   "production_model_promoted": false,
   "result_conflicts_excluded": 0,
-  "result_cutoff_utc": "2026-11-30T03:28:46.171445+00:00",
+  "result_cutoff_utc": "2026-11-30T22:30:03.151990+00:00",
   "result_source_rejections": {},
   "schema_version": 1,
   "source_rejections": {},
