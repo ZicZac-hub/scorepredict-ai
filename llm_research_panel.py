@@ -100,6 +100,18 @@ def briefing_evidence(row, provider_packet=None, *, as_of=None, history=None):
     return info
 
 
+def independent_xg_evidence(row, *, data_root, cutoff):
+    """Read only qualified, pre-kickoff Sportmonks receipts; no provider calls."""
+    from v45_sportmonks_evidence import sportmonks_component
+    component = sportmonks_component(
+        row, root=Path(data_root), cutoff=cutoff, allow_near=True)
+    if component is None:
+        return {"status": "missing_or_unqualified"}
+    return {"status": "qualified", "reference": component["reference"],
+            "historical_xg_indicators": component["value"],
+            "interpretation": "Historical xG indicators, not observed target-match xG; do not double count correlated sources."}
+
+
 def _briefing_text(info):
     return (
         "Independently assess this football fixture using ONLY these frozen "
@@ -294,6 +306,7 @@ def classify_provider_error(exc):
               402:"billing_required", 403:"insufficient_permissions_or_plan",
               404:"model_or_endpoint_unavailable",
               408:"provider_timeout", 409:"provider_conflict",
+              413:"request_payload_or_context_too_large",
               422:"invalid_request_or_model", 429:"quota_or_rate_limit"}.get(code)
     if code is not None:
         return {"type": type(exc).__name__, "http_status": code,
@@ -348,6 +361,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     configured = settings(env)
     status = {"checked_at_utc": clock.isoformat(), "enabled": env.get("LLM_RESEARCH_ENABLED") == "true",
               "configured_providers": list(configured), "captured": 0, "attempted": 0,
+              "missing_provider_configuration": {
+                  name: [field for field in ("API_KEY", "MODEL")
+                         if not env.get(SECRETS[name] + "_" + field)]
+                  for name in PROVIDERS if name not in configured},
               "provider_error_types": {}, "provider_error_details": {}, "reason": ""}
     previous_status = load_json(Path(root)/"status.json", {})
     # Retain the last actual provider diagnostic across scheduled passes with
@@ -423,6 +440,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["source_quality"]="shared_time_checked_research_dossier_missing_inputs_explicit"
     status["research_context_counts"]={"with_cached_history":0,"with_provider_packet":0}
     status["research_history_external_requests"]=0
+    status["qualified_sportmonks_briefings"]=0
     status["prioritization_policy"]=(
         "exact_original_frozen_v8_two_match_pair_first_when_eligible"
         if budget==2 else "single_fixture_default_no_extra_paid_calls")
@@ -446,6 +464,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                                 cache_root=history_cache_root)
         shared_evidence=briefing_evidence(row,provider_packet=extra,as_of=clock,
                                           history=research["history"])
+        independent_xg = independent_xg_evidence(
+            row, data_root=Path(source).parent, cutoff=clock)
+        shared_evidence["independent_sportmonks_xg"] = independent_xg
+        status["qualified_sportmonks_briefings"] += int(independent_xg["status"] == "qualified")
         prompt = _briefing_text(shared_evidence)
         status["research_context_counts"]["with_cached_history"]+=bool(research["history"])
         status["research_context_counts"]["with_provider_packet"]+=bool(
