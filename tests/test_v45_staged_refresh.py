@@ -42,3 +42,30 @@ def test_freshness_requires_both_seasons_and_current_recent_data():
     assert not fresh_sources(f,evidence,NOW)
     sources[0]["fetched_at_utc"]=(NOW+timedelta(seconds=1)).isoformat()
     assert not fresh_sources(f,evidence,NOW)
+
+
+def test_source_freshness_rejection_categories_are_explicit():
+    from v45_staged_refresh import source_freshness_reason
+    from copy import deepcopy
+    f=fixture()
+    season=season_year(f)
+    base={"provenance":{"sources":[
+        {"provider":"API-Football","season":s,"stale":False,"freshness_known":True,
+         "fetched_at_utc":(NOW-timedelta(hours=2)).isoformat()}
+        for s in (season,season-1)]}}
+    assert source_freshness_reason(f,base,NOW)=="ready"
+    cases=[
+        ("provider","other","provider_mismatch"),
+        ("source_season_mismatches",1,"source_season_mismatches"),
+        ("freshness_known",False,"source_freshness_unknown"),
+        ("stale",True,"source_stale_or_unverified"),
+        ("fetched_at_utc",(NOW+timedelta(seconds=1)).isoformat(),"source_timestamp_after_cutoff"),
+        ("fetched_at_utc",(NOW-timedelta(hours=7)).isoformat(),"current_season_source_expired"),
+        ("fetched_at_utc","invalid","invalid_source_metadata"),
+        ("season",season-2,"missing_or_wrong_season_sources"),
+    ]
+    for key,value,expected in cases:
+        evidence=deepcopy(base)
+        evidence["provenance"]["sources"][0][key]=value
+        assert source_freshness_reason(f,evidence,NOW)==expected
+        assert not fresh_sources(f,evidence,NOW)
