@@ -4,32 +4,32 @@
       "hit": 1,
       "hit_rate": 0.06666666666666667,
       "miss": 14,
-      "pending": 2,
-      "recorded": 17,
+      "pending": 3,
+      "recorded": 18,
       "verified": 15
     },
     "ai_gemini": {
       "hit": 5,
       "hit_rate": 0.12195121951219512,
       "miss": 36,
-      "pending": 3,
-      "recorded": 44,
+      "pending": 4,
+      "recorded": 45,
       "verified": 41
     },
     "ai_groqcloud": {
       "hit": 0,
       "hit_rate": 0.0,
       "miss": 13,
-      "pending": 0,
-      "recorded": 13,
+      "pending": 1,
+      "recorded": 14,
       "verified": 13
     },
     "ai_openai": {
       "hit": 3,
       "hit_rate": 0.13636363636363635,
       "miss": 19,
-      "pending": 3,
-      "recorded": 25,
+      "pending": 4,
+      "recorded": 26,
       "verified": 22
     },
     "automatic_five_double": {
@@ -105,7 +105,7 @@
       "verified": 169
     }
   },
-  "checked_at_utc": "2026-11-30T12:48:58.332505+00:00",
+  "checked_at_utc": "2026-11-30T13:19:52.475641+00:00",
   "five_doubles": {
     "hit": 0,
     "hit_rate": 0.0,
@@ -24739,6 +24739,122 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
       "source": "frozen_v9",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T13:19:28.121895+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575547', 'cohere')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Famalicao",
+          "away_team_id": "242",
+          "fixture_id": "1575547",
+          "home_team": "Benfica",
+          "home_team_id": "211",
+          "kickoff_utc": "2026-11-30T20:15:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "command-r7b-12-2024",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
+      "source": "ai_cohere",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T13:19:28.121895+00:00",
+      "choices": [
+        [
+          "2-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575547', 'gemini')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Famalicao",
+          "away_team_id": "242",
+          "fixture_id": "1575547",
+          "home_team": "Benfica",
+          "home_team_id": "211",
+          "kickoff_utc": "2026-11-30T20:15:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
+      "source": "ai_gemini",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T13:19:28.121895+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575547', 'groqcloud')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Famalicao",
+          "away_team_id": "242",
+          "fixture_id": "1575547",
+          "home_team": "Benfica",
+          "home_team_id": "211",
+          "kickoff_utc": "2026-11-30T20:15:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
+      "source": "ai_groqcloud",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T13:19:28.121895+00:00",
+      "choices": [
+        [
+          "2-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575547', 'openai')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Famalicao",
+          "away_team_id": "242",
+          "fixture_id": "1575547",
+          "home_team": "Benfica",
+          "home_team_id": "211",
+          "kickoff_utc": "2026-11-30T20:15:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-11-30T20:15:00.000000Z",
+      "source": "ai_openai",
       "status": "pending"
     },
     {
@@ -77490,8 +77606,8 @@
     "hit": 192,
     "hit_rate": 0.12427184466019417,
     "miss": 1353,
-    "pending": 879,
-    "recorded": 2424,
+    "pending": 883,
+    "recorded": 2428,
     "verified": 1545
   },
   "unique_verified_single_fixtures": 199
