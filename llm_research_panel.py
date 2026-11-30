@@ -42,10 +42,37 @@ def settings(environ=None):
     result = {}
     for name in PROVIDERS:
         prefix = SECRETS[name]
-        key, model = env.get(prefix + "_API_KEY", ""), env.get(prefix + "_MODEL", "")
+        key, model = ((env.get(prefix + "_" + field) or "").strip()
+                      for field in ("API_KEY", "MODEL"))
         if key and model:
             result[name] = (key, model)
     return result
+
+
+def configuration_health(*, environ=None, root=ROOT, now=None):
+    """Configuration-only report: zero paid calls, no keys, no model IDs."""
+    env = os.environ if environ is None else environ
+    configured = settings(env)
+    report = {"checked_at_utc": utc(now or datetime.now(timezone.utc)).isoformat(),
+              "scope": "configuration_only_not_live_authentication",
+              "external_requests": 0,
+              "enabled": env.get("LLM_RESEARCH_ENABLED") == "true",
+              "configured_providers": list(configured), "providers": {}}
+    for name in PROVIDERS:
+        prefix = SECRETS[name]
+        key, model = ((env.get(prefix + "_" + field) or "")
+                      for field in ("API_KEY", "MODEL"))
+        valid_model = bool(re.fullmatch(r"[A-Za-z0-9._/-]{1,120}", model.strip())
+                           and ".." not in model.strip() and "//" not in model.strip())
+        report["providers"][name] = {
+            "key_present": bool(key.strip()), "model_present": bool(model.strip()),
+            "model_identifier_syntax_valid": valid_model,
+            "surrounding_whitespace_normalized": key != key.strip() or model != model.strip(),
+            "status": ("configured_not_verified" if name in configured and valid_model
+                       else "invalid_model_identifier" if name in configured
+                       else "missing_configuration")}
+    write_json(Path(root)/"configuration_health.json", report)
+    return report
 
 
 def eligible(row, now):
@@ -340,6 +367,14 @@ def _safe_request_error_detail(response):
         message = " ".join(v.casefold() for v in fields if isinstance(v, str))
     except (ValueError, TypeError, AttributeError):
         return None
+    if any(x in message for x in ("credit balance", "insufficient credit",
+                                   "insufficient balance", "purchase credits",
+                                   "out of credits", "no credits", "billing",
+                                   "payment required", "spend limit")):
+        return "billing_or_credit_required"
+    if any(x in message for x in ("invalid_api_key", "invalid api key",
+                                   "authentication failed", "expired api key")):
+        return "invalid_or_expired_key"
     if any(x in message for x in ("context_length", "context window", "prompt is too long",
                                    "request too large", "request entity too large",
                                    "token limit", "tokens per minute", "payload too large")):
@@ -425,7 +460,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
               "configured_providers": list(configured), "captured": 0, "attempted": 0,
               "missing_provider_configuration": {
                   name: [field for field in ("API_KEY", "MODEL")
-                         if not env.get(SECRETS[name] + "_" + field)]
+                         if not (env.get(SECRETS[name] + "_" + field) or "").strip()]
                   for name in PROVIDERS if name not in configured},
               "provider_error_types": {}, "provider_error_details": {}, "reason": ""}
     previous_status = load_json(Path(root)/"status.json", {})
@@ -675,6 +710,10 @@ def evaluate(root=ROOT, results_path=V10_ROOT/"verified_results.json"):
 
 
 def main():
+    health = configuration_health()
+    if os.environ.get("LLM_RESEARCH_CONFIGURATION_ONLY") == "true":
+        print(json.dumps(health, indent=2))
+        return
     status = capture()
     report = evaluate()
     print(json.dumps({"status": status, "evaluation": report},indent=2))

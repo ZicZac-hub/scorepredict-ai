@@ -429,9 +429,11 @@ jobs:
           SPORTMONKS_API_TOKEN: ${{ secrets.SPORTMONKS_API_TOKEN }}
         run: python sportmonks_xg_research.py
       - name: Optional independent ten-AI research panel (shadow only)
-        # Never make paid model calls merely because source code was pushed.
-        if: steps.cadence.outputs.heavy == 'true' && github.event_name != 'push'
+        # Refresh redacted configuration on light scheduled passes, without
+        # making paid requests. The existing six-hour paid cadence is unchanged.
+        if: ${{ success() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         env:
+          LLM_RESEARCH_CONFIGURATION_ONLY: ${{ steps.cadence.outputs.heavy != 'true' && 'true' || 'false' }}
           # Used only to identify existing local fixture-cache files.
           # No additional sports API requests are made by the AI briefing.
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
@@ -624,6 +626,7 @@ jobs:
             data/v10_prospective/
             data/tracking/status.json
             data/llm_research/status.json
+            data/llm_research/configuration_health.json
             data/llm_research/evaluation.json
             data/llm_research/forecasts/*.json
             data/v15_ai_double/
