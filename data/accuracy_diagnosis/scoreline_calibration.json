@@ -3,76 +3,76 @@
     "v8": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22259335774870614,
-          "expected_events": 71.40326432422007,
-          "observed_events": 72,
-          "observed_rate": 0.3564356435643564,
-          "predicted_rate": 0.35348150655554494,
-          "rate_gap_observed_minus_predicted": 0.0029541370088115105
+          "brier": 0.2228444755063829,
+          "expected_events": 71.97883510718769,
+          "observed_events": 73,
+          "observed_rate": 0.35784313725490197,
+          "predicted_rate": 0.3528374269960181,
+          "rate_gap_observed_minus_predicted": 0.005005710258883864
         },
         "exact_0_3": {
-          "brier": 0.010129378630307466,
-          "expected_events": 4.671113349623746,
+          "brier": 0.01004254028029963,
+          "expected_events": 4.731005829535658,
           "observed_events": 2,
-          "observed_rate": 0.009900990099009901,
-          "predicted_rate": 0.02312432351298884,
-          "rate_gap_observed_minus_predicted": -0.01322333341397894
+          "observed_rate": 0.00980392156862745,
+          "predicted_rate": 0.02319120504674342,
+          "rate_gap_observed_minus_predicted": -0.013387283478115969
         },
         "exact_3_0": {
-          "brier": 0.04665178510946048,
-          "expected_events": 8.118792893827756,
+          "brier": 0.04621429594731469,
+          "expected_events": 8.193834005221786,
           "observed_events": 10,
-          "observed_rate": 0.04950495049504951,
-          "predicted_rate": 0.04019204402885028,
-          "rate_gap_observed_minus_predicted": 0.009312906466199228
+          "observed_rate": 0.049019607843137254,
+          "predicted_rate": 0.04016585296677346,
+          "rate_gap_observed_minus_predicted": 0.008853754876363792
         },
         "winning_margin_at_least_three": {
-          "brier": 0.16705463448484908,
-          "expected_events": 35.28560024870052,
-          "observed_events": 43,
-          "observed_rate": 0.21287128712871287,
-          "predicted_rate": 0.17468118935000257,
-          "rate_gap_observed_minus_predicted": 0.038190097778710304
+          "brier": 0.1687272108641957,
+          "expected_events": 35.60151387130416,
+          "observed_events": 44,
+          "observed_rate": 0.21568627450980393,
+          "predicted_rate": 0.1745172248593341,
+          "rate_gap_observed_minus_predicted": 0.04116904965046982
         }
       },
-      "verified_fixtures": 202
+      "verified_fixtures": 204
     },
     "v8_near": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22427024777260413,
-          "expected_events": 67.08877038730523,
-          "observed_events": 67,
-          "observed_rate": 0.3526315789473684,
-          "predicted_rate": 0.3530987915121328,
-          "rate_gap_observed_minus_predicted": -0.00046721256476437724
+          "brier": 0.22452373004368367,
+          "expected_events": 67.66374234552148,
+          "observed_events": 68,
+          "observed_rate": 0.3541666666666667,
+          "predicted_rate": 0.35241532471625775,
+          "rate_gap_observed_minus_predicted": 0.0017513419504089356
         },
         "exact_0_3": {
-          "brier": 0.0058794581167495525,
-          "expected_events": 4.387634672382372,
+          "brier": 0.005831467951729227,
+          "expected_events": 4.447577636321731,
           "observed_events": 1,
-          "observed_rate": 0.005263157894736842,
-          "predicted_rate": 0.02309281406517038,
-          "rate_gap_observed_minus_predicted": -0.017829656170433538
+          "observed_rate": 0.005208333333333333,
+          "predicted_rate": 0.02316446685584235,
+          "rate_gap_observed_minus_predicted": -0.017956133522509018
         },
         "exact_3_0": {
-          "brier": 0.04454435140187267,
-          "expected_events": 7.617781263655087,
+          "brier": 0.04410129631717752,
+          "expected_events": 7.692552218662671,
           "observed_events": 9,
-          "observed_rate": 0.04736842105263158,
-          "predicted_rate": 0.04009358559818467,
-          "rate_gap_observed_minus_predicted": 0.00727483545444691
+          "observed_rate": 0.046875,
+          "predicted_rate": 0.040065376138868077,
+          "rate_gap_observed_minus_predicted": 0.006809623861131921
         },
         "winning_margin_at_least_three": {
-          "brier": 0.16704798926064668,
-          "expected_events": 33.04614815783782,
-          "observed_events": 41,
-          "observed_rate": 0.21578947368421053,
-          "predicted_rate": 0.17392709556756747,
-          "rate_gap_observed_minus_predicted": 0.041862378116643055
+          "brier": 0.16883275978737602,
+          "expected_events": 33.36116483583711,
+          "observed_events": 42,
+          "observed_rate": 0.21875,
+          "predicted_rate": 0.17375606685331826,
+          "rate_gap_observed_minus_predicted": 0.04499393314668173
         }
       },
-      "verified_fixtures": 190
+      "verified_fixtures": 192
     }
   },
   "focus": {
@@ -1510,6 +1510,35 @@
           "winning_margin_at_least_three": {
             "observed": 1,
             "predicted_probability": 0.36893909200062314
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "0-1",
+        "captured_at_utc": "2026-11-30T19:06:41.738100+00:00",
+        "fixture_id": "1550208",
+        "fixture_name": "Cagliari vs AC Milan",
+        "forecast_id": "d74663389b086d8e0f684a3832f8327a400640c4db9157a31c52b164bccdc935",
+        "kickoff_utc": "2026-11-30T19:45:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.12816211108090136,
+          "actual_exact_score_rank_min": 1,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.23853180462988377
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.049313471095401976
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.012618779238747617
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.12770555503976944
           }
         },
         "provider": "API-Football"
@@ -5575,6 +5604,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "4-0",
+        "captured_at_utc": "2026-11-30T19:06:44.432747+00:00",
+        "fixture_id": "1575547",
+        "fixture_name": "Benfica vs Famalicao",
+        "forecast_id": "f0b88e1f0c3dced20fb703a5d321981d71892bc2e3348a751a1987eededf9ee5",
+        "kickoff_utc": "2026-11-30T20:15:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.030470296234448684,
+          "actual_exact_score_rank_min": 12,
+          "at_least_four_total_goals": {
+            "observed": 1,
+            "predicted_probability": 0.33703897833772933
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.010579008816509474
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.062422332155282576
+          },
+          "winning_margin_at_least_three": {
+            "observed": 1,
+            "predicted_probability": 0.18820806756386663
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "1-1",
         "captured_at_utc": "2026-11-30T19:06:45.334285+00:00",
         "fixture_id": "1575548",
@@ -7167,6 +7225,35 @@
           "winning_margin_at_least_three": {
             "observed": 1,
             "predicted_probability": 0.36756843202411066
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "0-1",
+        "captured_at_utc": "2026-11-30T17:48:46.477561+00:00",
+        "fixture_id": "1550208",
+        "fixture_name": "Cagliari vs AC Milan",
+        "forecast_id": "745bbf2ff737ce52a71577257a6cee288b238fa6d96d121b43a4b18a5a2d64a9",
+        "kickoff_utc": "2026-11-30T19:45:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.12816211108090136,
+          "actual_exact_score_rank_min": 1,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.23853180462988377
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.049313471095401976
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.012618779238747619
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.12770555503976944
           }
         },
         "provider": "API-Football"
@@ -11087,6 +11174,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "4-0",
+        "captured_at_utc": "2026-11-29T23:21:40.992839+00:00",
+        "fixture_id": "1575547",
+        "fixture_name": "Benfica vs Famalicao",
+        "forecast_id": "db36c841f8b47272925b61f908652b959f57ee0328ac2b197662f0cd930ee589",
+        "kickoff_utc": "2026-11-30T20:15:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.03025370789508585,
+          "actual_exact_score_rank_min": 12,
+          "at_least_four_total_goals": {
+            "observed": 1,
+            "predicted_probability": 0.336440153586362
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.010629492843957065
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.062152175768836936
+          },
+          "winning_margin_at_least_three": {
+            "observed": 1,
+            "predicted_probability": 0.18731112295952226
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "1-1",
         "captured_at_utc": "2026-11-29T23:21:45.713745+00:00",
         "fixture_id": "1575548",
@@ -11670,7 +11786,7 @@
   },
   "production_model_promoted": false,
   "result_conflicts_excluded": 0,
-  "result_cutoff_utc": "2026-11-30T22:30:03.151990+00:00",
+  "result_cutoff_utc": "2026-12-01T00:13:31.761444+00:00",
   "result_source_rejections": {},
   "schema_version": 1,
   "source_rejections": {},
