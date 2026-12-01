@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt 'numpy==2.4.6' 'pytest>=8,<10'
-      - run: python -m pytest -q tests/test_v45_independent_leg_trial.py
+      - run: python -m pytest -q tests/test_v45_independent_leg_trial.py tests/test_v45_independent_leg_trial_v2.py
       - run: python v45_independent_leg_trial_v2.py --freeze
       - name: Publish independent research only
         run: |
