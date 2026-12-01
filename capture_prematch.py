@@ -603,16 +603,21 @@ def collect(key, now=None, *, codes=CODES, max_fixtures=0, max_seconds=600,
                 'stage':'market_refresh_discovery','error_type':type(exc).__name__})
     # V45 staged refresh uses the same bounded adapter and in-run history cache.
     # Existing legacy near forecasts, market forecasts and recovery remain untouched.
-    diagnostics["v45_staged_refresh"] = {"checked": 0, "recorded": 0, "reasons": {}}
+    diagnostics["v45_staged_refresh"] = {"checked": 0, "recorded": 0, "reasons": {},
+                                         "enabled": staged_refresher is not None and staged_refresh_limit > 0,
+                                         "per_run_limit": staged_refresh_limit}
     if staged_refresher is not None and staged_refresh_limit > 0:
         from v45_staged_refresh import plan
         stage = diagnostics["v45_staged_refresh"]
         try:
-            targets = plan(fixtures.values(), now=_time(current_time()), limit=staged_refresh_limit)
+            targets = plan(fixtures.values(), now=_time(current_time()),
+                           limit=staged_refresh_limit, diagnostics=stage)
             for kickoff, fixture, code in targets:
                 if max_seconds and time.monotonic()-monotonic_start >= max_seconds:
+                    stage["execution_blocker"] = "time_budget"
                     break
                 if max_api_calls and provider_calls >= max_api_calls:
+                    stage["execution_blocker"] = "provider_call_budget"
                     break
                 stage["checked"] += 1
                 try:
