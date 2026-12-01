@@ -515,12 +515,21 @@ def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_
                           if previous_files else {})
                 if not previous or previous.get("result_count",0)<10:
                     break
+            # Do not spend tomorrow's UTC budget against today's marker.
+            # The next scheduled run starts with its own correctly dated budget.
+            reserved = observation_time() if observation_time is not None else clock
+            if reserved.date() != clock.date():
+                run["stopped_for_utc_day_rollover"] = True
+                return run
+            if _day_count(root, reserved) >= daily_budget:
+                run["stopped_for_daily_budget"] = True
+                return run
             marker.parent.mkdir(parents=True,exist_ok=True)
             try:
                 with marker.open("x",encoding="utf-8") as file:
                     file.write(json.dumps({"status":"attempt_reserved",
                                            "date":date,"page":page,
-                                           "reserved_at_utc":clock.isoformat()})+"\n")
+                                           "reserved_at_utc":reserved.isoformat()})+"\n")
             except FileExistsError:
                 continue
             run["queries"]+=1
@@ -569,7 +578,7 @@ def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_
                     for reason,count in counts.items():
                         run[name][reason]=run[name].get(reason,0)+count
                 write_json(marker,{"date":date,"page":page,
-                                   "reserved_at_utc":clock.isoformat(),
+                                   "reserved_at_utc":reserved.isoformat(),
                                    "result_count":len(results),
                                    "source_response_available":bool(results),
                                    "saved_market_fixture_count":len(page_saved),
@@ -585,7 +594,7 @@ def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_
                                                "kind":type(exc).__name__})
                 write_json(marker,{"date":date,"page":page,
                                    "result_count":0,"provider_error_type":type(exc).__name__,
-                                   "reserved_at_utc":clock.isoformat()})
+                                   "reserved_at_utc":reserved.isoformat()})
                 # Stop for the whole run on access/quota failure. Subsequent
                 # fixture dates cannot fix a provider-wide credential issue;
                 # repeated calls would only consume more allowance.
@@ -606,6 +615,7 @@ def capture(*,now=None,enabled=None,api_key=None,root=ROOT,
     key=api_key if api_key is not None else os.environ.get("API_FOOTBALL_KEY","")
     status={"at_utc":clock.isoformat(),"enabled":active,
             "request_budget_per_run":max_per_run,
+            "request_budget_date_utc":clock.date().isoformat(),
             "requests_used_today":_day_count(root,clock),
             "new_catalog_fixtures":[],"queries":0,
             "new_source_bindings":[]}
