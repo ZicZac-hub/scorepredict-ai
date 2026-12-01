@@ -160,14 +160,19 @@ def failure_code(exc):
     return "unclassified_error"
 
 
-def tick(*, use_ai=True):
+def tick(*, use_ai=True, new_protocol=False):
     clock=datetime.now(timezone.utc)
+    root = ROOT
+    refresh = main
+    if new_protocol:
+        import v42_research_trial_v2 as study
+        root, refresh = study.ROOT, study.main
     stage = "refresh_registered_trial"
     try:
-        report=main(now=None)
+        report=refresh(now=None)
         stage = "read_performance"
         e=report["evaluation"]
-        performance=json.loads((ROOT/"performance.json").read_text(encoding="utf-8"))
+        performance=json.loads((root/"performance.json").read_text(encoding="utf-8"))
         if performance["evaluated_at_utc"] != e["evaluated_at_utc"]:
             raise ValueError("performance_snapshot_mismatch")
         stage = "validate_evidence_coverage"
@@ -178,17 +183,18 @@ def tick(*, use_ai=True):
                 "capture_rejections":report["capture"]["rejections"],
                 "outside_decision_window":report["capture"]["outside_decision_window"],
                 "paired_data":e["lineup_coverage"],"evidence_coverage":coverage,
-                "decision_windows":window_diagnostics(now=clock),
+                "decision_windows":window_diagnostics(now=clock, root=root),
                 "ai_mode":"configured_advisory" if use_ai else "no_ai_smoke",
                 "ai":advisory(report) if use_ai else "skipped_no_ai_trigger",
                 "ai_configuration":advisory_configuration(use_ai=use_ai),
                 "ai_evidence":advisory_evidence(),
-                "auto_promotes":False,"auto_edits_code":False}
+                "auto_promotes":False,"auto_edits_code":False, "research_protocol": "v2" if new_protocol else "v1"}
     except Exception as exc:
         status={"checked_at_utc":clock.isoformat(),"status":"failed","error_class":type(exc).__name__,
                 "failure_stage":stage,"failure_code":failure_code(exc),
+                "research_protocol": "v2" if new_protocol else "v1",
                 "auto_promotes":False,"auto_edits_code":False}
-    write_json(ROOT/"watchdog.json",status)
+    write_json(root/"watchdog.json",status)
     print(json.dumps(status),flush=True)
     return status
 
@@ -196,10 +202,11 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--watch",action="store_true")
     parser.add_argument("--no-ai",action="store_true")
+    parser.add_argument("--new-protocol",action="store_true")
     args=parser.parse_args()
     while True:
         start=time.monotonic()
-        result=tick(use_ai=not args.no_ai)
+        result=tick(use_ai=not args.no_ai, new_protocol=args.new_protocol)
         if not args.watch:
             raise SystemExit(0 if result["status"]=="ok" else 1)
         time.sleep(max(0,60-(time.monotonic()-start)))
