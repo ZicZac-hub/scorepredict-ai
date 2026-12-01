@@ -68,3 +68,14 @@ def test_new_market_study_rejects_rewriting_published_protocol(tmp_path):
     result = subprocess.run(['bash', str(REPO / 'stage_v45_market_evidence.sh')], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 1
     assert 'SAFE STOP' in result.stdout
+
+
+def test_market_collectors_share_serialization_and_load_current_ledger():
+    for name in ('v45-market-automation.yml','prematch-evidence.yml'):
+        workflow=(WORKFLOWS / name).read_text(encoding='utf-8')
+        assert 'group: ziczac-prematch-persistence' in workflow
+        assert 'cancel-in-progress: false' in workflow
+        checkout=workflow.index('- uses: actions/checkout@v4')
+        setup=workflow.index('- uses: actions/setup-python@v5')
+        assert 'ref: main' in workflow[checkout:setup]
+        assert "github.ref == 'refs/heads/main'" in workflow[:checkout]
