@@ -1001,3 +1001,25 @@ def test_unrelated_conflict_or_malformed_participant_does_not_hide_valid_match()
     malformed["participants"][0]["meta"] = "invalid"
     assert _matched_future(original(), [other, conflict, malformed, right]) == {
         "fixture_id": 54321, "home_team_id": 31, "away_team_id": 32}
+
+
+def test_reviewed_newcastle_and_barcelona_aliases_require_exact_fixture_identity():
+    for home, away, sm_home, sm_away, fid in (
+            ("Newcastle", "Manchester United", "Newcastle United", "Manchester United", 19722075),
+            ("Barcelona", "Atletico Madrid", "FC Barcelona", "Atlético de Madrid", 19732516)):
+        forecast = dict(original(), home_team=home, away_team=away)
+        fixture = next_match()
+        fixture["id"] = fid
+        fixture["participants"][0]["name"] = sm_home
+        fixture["participants"][1]["name"] = sm_away
+        assert _matched_future(forecast, [fixture]) == {
+            "fixture_id": fid, "home_team_id": 31, "away_team_id": 32}
+        assert _matched_future(forecast, [fixture, dict(fixture, id=fid+100)]) is None
+        fixture["participants"][0]["name"] = sm_home+" U21"
+        assert _matched_future(forecast, [fixture]) is None
+        fixture["participants"][0]["name"] = sm_home
+        fixture["participants"][1]["name"] = sm_away+" Women"
+        assert _matched_future(forecast, [fixture]) is None
+        fixture["participants"][1]["name"] = sm_away
+        fixture["starting_at_timestamp"] += 600
+        assert _matched_future(forecast, [fixture]) is None
