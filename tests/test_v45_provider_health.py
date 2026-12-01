@@ -213,3 +213,28 @@ def test_direct_feed_conflicting_team_values_do_not_count_as_complete_pair():
     report = probe_xg_feed(environ={"SPORTMONKS_API_TOKEN": TOKEN},
                            request=lambda *args, **kwargs: Response(200, {"data": rows}))
     assert report["valid_two_team_fixtures"] == 0
+
+
+@pytest.mark.parametrize("fixture_reply,feed_reply", [
+    ((200, {"message": "Not included in your plan", "data": []}), (200, {"data": []})),
+    ((200, {"data": {**FIXTURE, "xgfixture": []}}),
+     (200, {"message": "Subscription required", "data": []})),
+    ((200, {"message": "Subscription required", "data": []}),
+     (429, {})),
+])
+def test_full_probe_reports_body_level_xg_access_denial(fixture_reply, feed_reply):
+    report, calls = sample([(200, {"data": [{"id": 8}]}),
+                            (200, {"data": FIXTURE}), fixture_reply, feed_reply])
+    assert len(calls) == 4
+    assert report["fixture_access"]["status"] == "available"
+    assert report["xg_access"] == "restricted"
+
+
+def test_observed_feed_overrides_denied_fixture_xg_route():
+    report, calls = sample([(200, {"data": [{"id": 8}]}),
+                            (200, {"data": FIXTURE}),
+                            (200, {"message": "Subscription required", "data": []}),
+                            (200, {"data": XG_ROWS})])
+    assert len(calls) == 4
+    assert report["fixture_xg"]["status"] == "provider_access_or_subscription"
+    assert report["xg_access"] == "observed"

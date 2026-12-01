@@ -222,7 +222,10 @@ def probe_sportmonks(*, fixture_id=None, environ=None, request=None, now=None):
                 feed["status"] = "xg_not_observed"
         if feed["status"] == "available":
             report["xg_access"] = "observed"
-        elif "subscription_denied" in (fixture_xg_status, feed["status"]):
+        elif {"subscription_denied", "provider_access_or_subscription"}.intersection(
+                {fixture_xg_status, feed["status"]}):
+            # Some provider denials arrive in a successful HTTP envelope.
+            # An independently observed xG route still takes precedence.
             report["xg_access"] = "restricted"
     report["status"] = "checked"
     return report
