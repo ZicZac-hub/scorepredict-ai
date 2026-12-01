@@ -238,3 +238,36 @@ def test_observed_feed_overrides_denied_fixture_xg_route():
     assert len(calls) == 4
     assert report["fixture_xg"]["status"] == "provider_access_or_subscription"
     assert report["xg_access"] == "observed"
+
+
+def test_archived_health_distinguishes_stale_publication_from_successful_access(tmp_path):
+    from datetime import timedelta
+    archive = tmp_path / "sportmonks_xg"
+    archive.mkdir()
+    now = datetime(2026, 12, 1, 8, tzinfo=timezone.utc)
+    at = now - timedelta(hours=3)
+    old = {"at_utc": at.isoformat(), "reason": "no_unique_cross_provider_fixture_match",
+           "batch_attempts": [{"captured": 1, "reason": "genuine_sportmonks_xg_captured",
+               "selected_forecast_fixture_id": "321",
+               "historical_xg_team_counts": {"home": 10, "away": 10},
+               "historical_xg_venue_counts": {"home": 5, "away": 5},
+               "venue_qualified_both_teams": True}]}
+    (archive / "status.json").write_text(json.dumps(old))
+    report = archived_health(tmp_path, now=now)
+    assert report["collector_freshness"] == {"status": "stale", "age_minutes": 180}
+    assert report["provider_observation_freshness"]["status"] == "missing"
+    assert report["last_successful_xg_capture"]["fixture_id"] == "321"
+    assert report["subscription_entitlement_verified"] is False
+    assert report["requests_this_run"] == 0
+
+
+def test_archived_health_future_and_fresh_timestamps(tmp_path):
+    from datetime import timedelta
+    archive = tmp_path / "sportmonks_xg"
+    archive.mkdir()
+    now = datetime(2026, 12, 1, 8, tzinfo=timezone.utc)
+    for offset, status in ((1, "future_timestamp"), (-15, "fresh"), (-61, "stale")):
+        (archive / "status.json").write_text(json.dumps({
+            "at_utc": (now + timedelta(minutes=offset)).isoformat(),
+            "reason": "eligible_forecasts_already_checked"}))
+        assert archived_health(tmp_path, now=now)["collector_freshness"]["status"] == status
