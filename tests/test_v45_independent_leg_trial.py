@@ -17,7 +17,12 @@ def test_one_sided_evidence_only_changes_qualified_leg():
               "reference":{"snapshot_sha256":"synthetic"}}}
     ordinary=trial.arms([grid(),grid().T],[{},{}])
     one=trial.arms([grid(),grid().T],[xg,{}])
-    assert one["paired_control"]==ordinary["paired_control"]
+    for field in ("full_score_grids","five_doubles","estimated_coverage"):
+        assert one["paired_control"][field]==ordinary["paired_control"][field]
+    # Sources remain auditable even when the paired policy does not use them.
+    assert one["paired_control"]["lineage"]["evidence_used"]["xg"] is False
+    assert one["paired_control"]["lineage"]["component_sources"][0]["xg"]==xg["xg"]["reference"]
+    assert one["independent_leg"]["different_treatment_by_leg"]==[True,False]
     a=one["independent_leg"]
     assert a["evidence_used_by_leg"][0]["xg"] is True
     assert a["evidence_used_by_leg"][1]["xg"] is False
@@ -33,7 +38,9 @@ def test_symmetric_evidence_matches_control():
     r=trial.arms([grid(),grid().T],[xg,xg])
     for a,b in zip(r["paired_control"]["full_score_grids"],r["independent_leg"]["full_score_grids"]):
         assert np.allclose(a,b,rtol=0,atol=1e-12)
-    assert r["independent_leg"]["estimated_coverage"]==pytest.approx(r["paired_control"]["estimated_coverage"])
+    assert r["independent_leg"]["estimated_coverage"]==r["paired_control"]["estimated_coverage"]
+    assert r["independent_leg"]["five_doubles"]==r["paired_control"]["five_doubles"]
+    assert r["independent_leg"]["different_treatment_by_leg"]==[False,False]
 
 def model(fid):
     return {"provider":"API-Football","fixture_id":str(fid),"model_key":"v8",
@@ -73,6 +80,9 @@ def test_prospective_trial_freezes_once_and_grades_same_finals(tmp_path,monkeypa
     assert report["matched_verified_pairs"]==1
     assert report["metrics"]["paired_control"]["hits"]==1
     assert report["metrics"]["independent_leg"]["hits"]==1
+    assert report["comparison"]["all_matched_pairs"]["head_to_head"]["both_hit"]==1
+    assert report["comparison"]["different_evidence_treatment_only"]["matched_verified_pairs"]==0
+    assert report["comparison"]["authenticated_treatment_counts"]=={"identical_evidence_treatment":1}
     assert report["automatic_promotion"] is False
     assert path.read_bytes()==before and parentpath.read_bytes()==original
 
@@ -86,3 +96,18 @@ def test_pre_registration_pair_excluded(tmp_path,monkeypatch):
     report=trial.run(root=tmp_path,now=later,clock=lambda:later,freeze=True)
     assert report["freeze"]["pre_registration_excluded"]==1
     assert not list((tmp_path/trial.TRIAL/"trials").glob("*.json"))
+
+
+def test_head_to_head_counts_only_common_verified_pairs():
+    def metric(hit):
+        return {"hit":hit,"score_log_loss":2.0,"outcome_brier":.5,
+                "set_brier_descriptive":.2,"estimated_coverage":.1}
+    rows=[{"metrics":{"paired_control":metric(a),"independent_leg":metric(b)}}
+          for a,b in [(True,True),(True,False),(False,True),(False,False),(False,True)]]
+    report=trial.summarize(rows)
+    assert report["matched_verified_pairs"]==5
+    assert report["head_to_head"]=={"both_hit":1,"current_only":1,"challenger_only":2,"both_miss":1}
+    assert report["metrics"]["paired_control"]["hits"]==2
+    assert report["metrics"]["independent_leg"]["hits"]==3
+    assert report["paired_differences"]["hit"]["mean"]==pytest.approx(.2)
+    assert trial.summarize([])["metrics"]["independent_leg"]["hit_rate"] is None
