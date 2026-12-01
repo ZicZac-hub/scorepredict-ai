@@ -1,0 +1,67 @@
+name: V44 original-protocol read-only replay
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/v44-legacy-replay.yml'
+      - 'tests/test_v44_legacy_replay_workflow.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout current evidence
+        uses: actions/checkout@v4
+        with:
+          path: current-evidence
+          persist-credentials: false
+      - name: Checkout original registration revision
+        uses: actions/checkout@v4
+        with:
+          ref: 9ac338b52f84be6127eaf0e130142843478d89cb
+          path: legacy-code
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r legacy-code/requirements.txt 'numpy==2.4.6'
+      - name: Authenticate frozen protocol and replay original trials
+        working-directory: legacy-code
+        env:
+          OPENAI_API_KEY: ""
+          API_FOOTBALL_KEY: ""
+          SPORTMONKS_API_KEY: ""
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          cmp data/v44_fresh_history_study/protocol.json ../current-evidence/data/v44_fresh_history_study/protocol.json
+          mv data registered-data
+          ln -s "$GITHUB_WORKSPACE/current-evidence/data" data
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          from datetime import datetime, timezone
+          import v44_fresh_history_study as study
+          root = Path("data/v44_fresh_history_study")
+          protocol = study.protocol(root, datetime.now(timezone.utc))
+          for name, expected in protocol["implementation_sha256"].items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name
+          report = study.evaluate()
+          destination = Path("../v44-legacy-replay.json")
+          destination.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+          print(json.dumps(report, indent=2, allow_nan=False))
+          assert report["registered"]
+          assert not report["counts"].get("rejected"), report["counts"]
+          assert report["counts"].get("authenticated", 0) == len(list((root/"trials").glob("*.json")))
+          PY
+      - name: Assert evidence checkout was not modified
+        if: always()
+        working-directory: current-evidence
+        run: test -z "$(git status --porcelain --untracked-files=all)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v44-original-protocol-replay
+          path: v44-legacy-replay.json
+          if-no-files-found: warn
