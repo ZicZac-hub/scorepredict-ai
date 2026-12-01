@@ -153,3 +153,58 @@ def test_daily_revision_requires_fresh_same_pair_and_pre_kickoff(tmp_path):
                    {"original_was_pre_kickoff":False}):
         path.write_text(json.dumps({"revisions":[dict(row,**change)]}))
         assert read_daily_revision(packet,path,now) is None
+
+
+def test_default_date_skips_started_pair_and_survives_midnight(tmp_path):
+    from automatic_doubles_ui import default_research_date
+    now=datetime(2026,11,29,23,50,tzinfo=SYD).astimezone(timezone.utc)
+    first=now+timedelta(minutes=75)
+    second=first+timedelta(hours=2)
+    day=first.astimezone(SYD).date().isoformat()
+    folder=tmp_path/"doubles"
+    folder.mkdir()
+    packet={"mode":"prospective","status":"frozen_pre_kickoff","sydney_date":day,
+            "captured_at_utc":now.isoformat(),
+            "first":{"kickoff_utc":first.isoformat()},
+            "second":{"kickoff_utc":second.isoformat()},
+            "estimated_coverage":.05,
+            "five_doubles":[{"score1":f"{i}-0","score2":"1-0","joint_probability":.01} for i in range(5)]}
+    path=folder/(day+".json")
+    path.write_text(json.dumps(packet))
+    before=path.read_bytes()
+    assert default_research_date(tmp_path,now)=="Tomorrow"
+    assert default_research_date(tmp_path,now+timedelta(minutes=20))=="Today"
+    assert default_research_date(tmp_path,first)=="Next available"
+    assert read_upcoming(tmp_path,first,target_day=day)==packet
+    assert read_upcoming(tmp_path,first,pre_kickoff_only=True) is None
+    assert path.read_bytes()==before
+
+
+def test_malformed_frozen_packets_do_not_hide_valid_later_date(tmp_path):
+    now=datetime(2027,1,11,10,tzinfo=SYD).astimezone(timezone.utc)
+    folder=tmp_path/"doubles"
+    folder.mkdir()
+    def packet(offset):
+        first=now+timedelta(days=offset,hours=2)
+        second=first+timedelta(hours=1)
+        day=first.astimezone(SYD).date().isoformat()
+        return {"mode":"prospective","status":"frozen_pre_kickoff","sydney_date":day,
+                "captured_at_utc":now.isoformat(),"first":{"kickoff_utc":first.isoformat()},
+                "second":{"kickoff_utc":second.isoformat()},"estimated_coverage":.05,
+                "five_doubles":[{"score1":f"{i}-0","score2":"1-0","joint_probability":.01} for i in range(5)]}
+    good=packet(1)
+    (folder/(good["sydney_date"]+".json")).write_text(json.dumps(good))
+    bad=packet(0)
+    path=folder/(bad["sydney_date"]+".json")
+    for invalid in (None,[],dict(bad,estimated_coverage=.7),
+                    dict(bad,five_doubles=[None]*5)):
+        path.write_text(json.dumps(invalid))
+        assert read_upcoming(tmp_path,now)==good
+    for key,value in (("joint_probability",float("nan")),("joint_probability",-.1),
+                      ("score1","unknown"),("joint_probability",None)):
+        broken=packet(0)
+        broken["five_doubles"][0][key]=value
+        path.write_text(json.dumps(broken))
+        assert read_upcoming(tmp_path,now)==good
+    path.write_text(json.dumps(bad))
+    assert read_upcoming(tmp_path,now)==bad
