@@ -61,13 +61,14 @@ jobs:
           done
           exit 1
       - name: Preserve a failed V45 checkpoint
-        if: ${{ !cancelled() && steps.publish.outcome == 'failure' }}
+        if: ${{ !cancelled() && (steps.publish.outcome == 'failure' || steps.market_capture.outcome == 'failure' || steps.market_trial.outcome == 'failure') }}
         uses: actions/upload-artifact@v4
         with:
           name: v45-market-recovery
           path: |
             data/v45_market_capture/
             data/v45_market_trial/
+            data/v45_market_trial_v2/
             data/v24_market_catalog/requests/*/v45_target_*.json
           if-no-files-found: ignore
       - name: Report V45 collection or trial failure
