@@ -114,3 +114,40 @@ def test_staged_refresh_uses_real_completed_observation_without_weakening_gate(m
     bad["input_digest"]="invalid"
     assert staged.capture(f,bad,now=NOW,clock=lambda:NOW,root=tmp_path)["status"]=="history_digest_mismatch"
     assert len(saved)==1
+
+
+def test_staged_planner_readiness_preserves_due_order_and_limits(monkeypatch,tmp_path):
+    import v45_staged_refresh as staged
+    f=fixture()
+    later=fixture(8)
+    later["id"]=2
+    future=fixture(30)
+    future["id"]=3
+    no_original=fixture(4)
+    no_original["id"]=4
+    ready=fixture(3)
+    ready["id"]=5
+    near_missing=fixture(4)
+    near_missing["id"]=6
+    def entry(f,key,stamp):
+        return dict(row(f,key,stamp),fixture_id=str(f["id"]))
+    records=[entry(f,"v8",NOW-timedelta(days=5)),
+             entry(f,"v8_near",NOW-timedelta(hours=30)),
+             entry(later,"v8",NOW-timedelta(days=5)),
+             entry(later,"v8_near",NOW-timedelta(hours=30)),
+             entry(ready,"v8",NOW-timedelta(days=5)),
+             entry(ready,"v8_near",NOW-timedelta(minutes=5)),
+             entry(near_missing,"v8",NOW-timedelta(days=5))]
+    monkeypatch.setattr(staged,"read_file_records",lambda *a,**kw:records)
+    fixtures=[(staged.utc(f["utcDate"]),f,"PL") for f in
+              (later,future,no_original,ready,near_missing,f)]
+    diagnostics={}
+    selected=staged.plan(fixtures,now=NOW,root=tmp_path,limit=1,diagnostics=diagnostics)
+    assert selected==staged.plan(fixtures,now=NOW,root=tmp_path,limit=1)
+    assert [item[1]["id"] for item in selected]==[1]
+    assert diagnostics["fixture_readiness"]=={
+        "due":2,"window_not_open":1,"missing_identity_matched_original":1,
+        "phase_already_refreshed":1,"waiting_for_original_near_forecast":1}
+    assert diagnostics["due_by_phase"]=={"h24":1,"h6":1}
+    assert diagnostics["due_fixtures"]==2 and diagnostics["deferred_by_limit"]==1
+    assert diagnostics["planned_fixture_ids"]==["1"]
