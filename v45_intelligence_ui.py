@@ -81,17 +81,23 @@ def _comparison_rows(report):
 def _independent_comparison(st, *, root=Path("data"), now=None):
     st.subheader("Current V45 vs independent-leg challenger")
     st.caption("Same prospectively frozen fixtures and verified results. Lifetime V45 wins are not included in the matched comparison.")
-    folder=Path(root)/"v45_independent_leg_trial"
+    folder=Path(root)/"v45_independent_leg_trial_v2"
+    expected_version="v45-independent-leg-evidence-v2"
+    if not folder.exists():
+        st.caption("V2 publication pending. The following V1 comparison is a separate historical cohort.")
+        folder=Path(root)/"v45_independent_leg_trial"
+        expected_version="v45-independent-leg-evidence-v1"
     protocol=read(folder/"protocol.json")
     report=read(folder/"status.json")
     if not protocol or not report:
         st.info("Awaiting the first published independent-leg research report.")
         return
     try:
-        if (report["version"]!="v45-independent-leg-evidence-v1"
+        if (report["version"]!=expected_version
                 or protocol["protocol"]["version"]!=report["version"]
                 or protocol["registered_at_utc"]!=report["registered_at_utc"]):
             raise ValueError("comparison_protocol_mismatch")
+        st.caption(f"Separate research cohort: {report['version']}")
         comparison=report["comparison"]
         full=comparison["all_matched_pairs"]
         informative=comparison["different_evidence_treatment_only"]
