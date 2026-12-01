@@ -142,3 +142,18 @@ def test_real_empty_study_runtime_is_read_only_and_makes_no_provider_calls(tmp_p
     assert set(table["Observed five-double hit rate"])=={"Unavailable"}
     assert (path/"protocol.json").read_bytes()==original
     assert not (path/"performance.json").exists()
+
+
+def test_old_cohort_never_substitutes_for_missing_active_protocol(tmp_path, monkeypatch):
+    old=tmp_path/"professional_paired_study_v3"
+    old.mkdir()
+    (old/"protocol.json").write_text(json.dumps({"fixed":True}))
+    (old/"performance.json").write_text(json.dumps({"hit_rate":1.0}))
+    def forbidden(**kwargs):
+        raise AssertionError("Old cohort must not be evaluated as active")
+    monkeypatch.setattr(ui,"_evaluate",forbidden)
+    app=app_for(tmp_path).run(timeout=15)
+    assert not app.exception
+    assert not app.dataframe
+    assert any("waiting for its fixed protocol" in x.value for x in app.info)
+    assert not (tmp_path/"professional_paired_study_v4").exists()
