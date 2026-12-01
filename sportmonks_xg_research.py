@@ -1085,7 +1085,17 @@ def capture_batch(*, now=None, clock=None, root=ROOT, max_per_run=MAX_PER_RUN, *
     last = reports[-1]
     actual = [r for r in reports if r["requests_this_run"]]
     selected = actual[-1] if actual else last
+    # The final attempted fixture can fail after an earlier successful capture.
+    # Keep last-provider diagnostics, but do not erase evidence of access in
+    # this batch or conflate a fixture identity miss with subscription denial.
+    successes = [r for r in reports if r["captured"] == 1]
     report = {**last, **selected,
+              "batch_outcome": ("partial_success" if successes and len(successes)<len(reports)
+                                else "success" if successes else "no_capture"),
+              "subscription_confirmed": any(r.get("subscription_confirmed") is True
+                                            for r in reports),
+              "successful_fixture_ids": [r["selected_forecast_fixture_id"] for r in successes
+                                         if r.get("selected_forecast_fixture_id")],
               "daily_requests_used":last["daily_requests_used"],
               "requests_this_run":sum(r["requests_this_run"] for r in reports),
               "captured":sum(r["captured"] for r in reports),
