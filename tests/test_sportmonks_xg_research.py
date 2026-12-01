@@ -587,9 +587,10 @@ def test_one_append_only_refresh_keeps_v45_xg_fresh(tmp_path):
             return Response(away)
         raise AssertionError(url)
     env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": "secret"}
-    def run(at, daily_limit=36):
+    def run(at, daily_limit=36, max_per_run=8):
         return capture(now=at, root=root, originals=[row], environ=env,
-                       request=get, clock=lambda:at, daily_limit=daily_limit)
+                       request=get, clock=lambda:at, daily_limit=daily_limit,
+                       max_per_run=max_per_run)
     assert run(NOW)["captured"] == 1
     original_path = next((root/"forecasts").glob("*.json"))
     original_bytes = original_path.read_bytes()
@@ -597,6 +598,15 @@ def test_one_append_only_refresh_keeps_v45_xg_fresh(tmp_path):
     later = NOW+timedelta(hours=25)
     assert sportmonks_component(row, root=tmp_path, cutoff=later) is None
     assert run(later, daily_limit=0)["reason"] == "daily_request_budget_exhausted"
+    before_calls = len(calls)
+    for limit, cap, reason in ((36, 0, "run_request_budget_exhausted"),
+                               (1, 8, "insufficient_budget_for_complete_refresh"),
+                               (36, 1, "insufficient_budget_for_complete_refresh")):
+        report = run(later, daily_limit=limit, max_per_run=cap)
+        assert report["reason"] == reason
+        assert report["requests_this_run"] == 0
+        assert not list((root/"attempts").glob("*_refresh.json"))
+    assert len(calls) == before_calls
     assert not list((root/"refreshes").glob("*.json"))
     refreshed = run(later)
     assert refreshed["captured"] == 1 and refreshed["fresh_xg_refresh"]
