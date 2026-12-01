@@ -821,3 +821,27 @@ def test_single_capture_does_not_reserve_new_request_after_utc_midnight(tmp_path
     assert report["requests_this_run"]==1
     assert report["request_receipts"]=={"reserved":1,"outcome_recorded":1,"outcome_unknown":0}
     assert not (tmp_path/"requests"/current[0].date().isoformat()).exists()
+
+
+def test_batch_success_is_not_erased_by_later_identity_miss(tmp_path,monkeypatch):
+    import sportmonks_xg_research as collector
+    calls=[]
+    def fake(**kwargs):
+        calls.append(kwargs["max_per_run"])
+        first=len(calls)==1
+        return {"requests_this_run":2,"daily_request_limit":36,
+                "daily_requests_used":2 if first else 4,"captured":int(first),
+                "matched_historical_xg_fixtures":20 if first else 0,
+                "matched_future_fixtures":int(first),
+                "reason":"genuine_sportmonks_xg_captured" if first else "no_unique_cross_provider_fixture_match",
+                "subscription_confirmed":first,
+                "selected_forecast_fixture_id":"321" if first else "322"}
+    monkeypatch.setattr(collector,"capture",fake)
+    report=collector.capture_batch(now=NOW,clock=lambda:NOW,root=tmp_path)
+    assert calls==[8,6]
+    assert report["batch_outcome"]=="partial_success"
+    assert report["captured"]==1 and report["subscription_confirmed"] is True
+    assert report["successful_fixture_ids"]==["321"]
+    assert report["reason"]=="no_unique_cross_provider_fixture_match"
+    assert report["requests_this_run"]==4
+    assert json.loads((tmp_path/"status.json").read_text())==report
