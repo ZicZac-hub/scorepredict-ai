@@ -79,7 +79,7 @@
     "verified_holdout_fixtures": 0,
     "version": "v26-temporal-tail-calibration-v1-research-only"
   },
-  "evaluated_at_utc": "2026-12-01T08:09:33.985110+00:00",
+  "evaluated_at_utc": "2026-12-01T10:03:01.706759+00:00",
   "no_provider_calls": true,
   "original_frozen_forecasts_changed": false,
   "production_model_promoted": false,
@@ -89,14 +89,16 @@
     },
     "live_model_changed": false,
     "model": "v26-temporal-tail-calibration-v1-research-only",
-    "new_frozen_days": []
+    "new_frozen_days": [
+      "2026-12-02"
+    ]
   },
   "prospective_verified": {
     "70_percent_proven": false,
     "invalid_or_tampered_sets_excluded": {},
     "no_historical_v26_probability_backfill": true,
     "no_model_promotion": true,
-    "pending_pairs": 0,
+    "pending_pairs": 1,
     "rows": [
       {
         "actual_scores": [
@@ -817,6 +819,13 @@
           }
         ],
         "v8_same_pair_five_hit": false
+      },
+      {
+        "new_v26_selection_at_utc": "2026-12-01T10:03:01.706759+00:00",
+        "original_v25_source_selected_at_utc": "2026-12-01T10:02:58.372469+00:00",
+        "status": "pending",
+        "sydney_date": "2026-12-02",
+        "training_fixtures_before_selection": 204
       }
     ],
     "same_legs_v26_score_metrics": {
