@@ -922,13 +922,21 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         return finish("eligible_forecasts_already_checked")
     if used >= daily_limit or used >= MAX_DAILY_REQUESTS:
         return finish("daily_request_budget_exhausted")
+    # A refresh is a one-shot opportunity and needs two team-history calls
+    # even when discovery is cached. Do not reserve it if the remaining
+    # capacity cannot possibly complete both legs of the source request.
+    per_run = min(MAX_PER_RUN, max(0, int(max_per_run)))
+    available = min(per_run, daily_limit - used)
+    if available <= 0:
+        return finish("run_request_budget_exhausted")
+    if refresh_packet is not None and available < 2:
+        return finish("insufficient_budget_for_complete_refresh")
     forecast, destination, attempt_path, previous_attempts = selected
     attempt_number=previous_attempts+1
     status["attempt_number"]=attempt_number
     status["legacy_unmatched_recovery"]=recovery and refresh_packet is None
     status["fresh_xg_refresh"]=refresh_packet is not None
     status["selected_forecast_fixture_id"]=str(forecast["fixture_id"])
-    per_run = min(MAX_PER_RUN, max(0, int(max_per_run)))
 
     def call(url, params):
         nonlocal used
