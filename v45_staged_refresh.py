@@ -29,41 +29,58 @@ def record_identity(r):
             str(r["home_team_id"]), str(r["away_team_id"]))
 
 
-def _due(fixture, records, now):
+def _due_reason(fixture, records, now):
+    """Return the original due phase and a fixed, redacted readiness reason."""
     if fixture.get("provider_status") not in ("NS", "TBD") or fixture.get("provider") != "API-Football":
-        return None
+        return None, "unsupported_provider_or_state"
     key = fixture_identity(fixture)
     phase = phase_at(key[2], now)
     if not phase:
-        return None
+        lead = key[2] - utc(now)
+        return None, ("window_not_open" if lead > timedelta(hours=24)
+                      else "window_closed_or_started")
     matching = [r for r in records if record_identity(r) == key
                 and utc(r["captured_at_utc"]) <= now]
     # Keep the original and the historical one-shot near policy intact.
     if not any(r["model_key"] == "v8" for r in matching):
-        return None
+        return None, "missing_identity_matched_original"
     if not any(r["model_key"] == "v8_near" for r in matching):
-        return None
+        return None, "waiting_for_original_near_forecast"
     if any(r["model_key"] == "v8_near"
            and phase_at(key[2], utc(r["captured_at_utc"])) == phase for r in matching):
-        return None
-    return phase
+        return None, "phase_already_refreshed"
+    return phase, "due"
 
 
-def plan(fixtures, *, now, root=ROOT, limit=1):
+def _due(fixture, records, now):
+    return _due_reason(fixture, records, now)[0]
+
+
+def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
     records = read_file_records(root, "forecasts")
     groups = {}
     for row in records:
         if row.get("model_key") in ("v8", "v8_near"):
             groups.setdefault((row["provider"], str(row["fixture_id"])), []).append(row)
     due = []
+    counts, phases = {}, {}
     for kickoff, fixture, code in fixtures:
         try:
             rows = groups.get((fixture["provider"], str(fixture["id"])), [])
-            if _due(fixture, rows, now):
+            phase, reason = _due_reason(fixture, rows, now)
+            if phase:
                 due.append((kickoff, fixture, code))
+                phases[phase] = phases.get(phase, 0) + 1
         except BAD:
-            continue
-    return sorted(due, key=lambda item: (item[0], str(item[1]["id"])))[:max(0, limit)]
+            reason = "invalid_fixture_or_forecast"
+        counts[reason] = counts.get(reason, 0) + 1
+    selected = sorted(due, key=lambda item: (item[0], str(item[1]["id"])))[:max(0, limit)]
+    if diagnostics is not None:
+        diagnostics.update({"fixture_readiness": counts, "due_by_phase": phases,
+                            "due_fixtures": len(due), "planned_fixtures": len(selected),
+                            "deferred_by_limit": len(due)-len(selected),
+                            "planned_fixture_ids": [str(item[1]["id"]) for item in selected]})
+    return selected
 
 
 def source_freshness_reason(fixture, evidence, cutoff):
