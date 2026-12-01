@@ -128,10 +128,12 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-01T03:25:28.782368+00:00",
+    "checked_at_utc": "2026-12-01T04:30:07.522983+00:00",
     "days": {
       "2026-12-02": {
+        "blocker": "fewer_than_two_qualified_fixtures",
         "eligible_pairs": 0,
+        "pair_rejections": {},
         "qualified_fixtures": 1,
         "scanned_fixtures": 1,
         "status": "insufficient_evidence"
@@ -149,15 +151,15 @@
             "points": {
               "history": 35,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 25
             },
             "qualified": true,
-            "score": 80,
+            "score": 60,
             "statuses": {
               "history": "ready",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "qualified"
             },
             "xg_captured_at_utc": "2026-12-01T03:14:34.416682+00:00",
@@ -169,7 +171,206 @@
         "sydney_date": "2026-12-02"
       }
     ],
-    "rejections": {}
+    "rejections": {},
+    "upcoming_preflight": {
+      "counts": {
+        "in_selection_window": 1,
+        "outside_24h_selection_window": 20
+      },
+      "fixtures": [
+        {
+          "fixture_id": "1492480",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492481",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492482",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492483",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492484",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492485",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492486",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492487",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492488",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1492489",
+          "forecast_versions": 1,
+          "kickoff_utc": "2026-12-03T00:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-02T00:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557487",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T20:15:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T20:15:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557488",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T20:15:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T20:15:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557489",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T20:15:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T20:15:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557490",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T19:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T19:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557491",
+          "forecast_versions": 3,
+          "kickoff_utc": "2026-12-01T20:00:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-11-30T20:00:00+00:00",
+          "status": "in_selection_window",
+          "sydney_date": "2026-12-02"
+        },
+        {
+          "fixture_id": "1557492",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T19:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T19:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557493",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T19:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T19:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557494",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T19:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T19:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1557495",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T20:15:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T20:15:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1570555",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T20:30:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T20:30:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        },
+        {
+          "fixture_id": "1570561",
+          "forecast_versions": 2,
+          "kickoff_utc": "2026-12-02T18:00:00+00:00",
+          "provider": "API-Football",
+          "selection_window_opens_utc": "2026-12-01T18:00:00+00:00",
+          "status": "outside_24h_selection_window",
+          "sydney_date": "2026-12-03"
+        }
+      ],
+      "lookahead_hours": 48,
+      "readiness_only": true
+    }
   },
   "target_70_percent_proven": false,
   "verified_pairs": 1,
