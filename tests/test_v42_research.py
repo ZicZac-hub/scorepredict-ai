@@ -92,3 +92,30 @@ def test_advisory_missing_or_disabled_does_not_request(monkeypatch,tmp_path):
     monkeypatch.setenv("OPENAI_API_KEY","synthetic")
     assert bot.advisory({},root=tmp_path)=="disabled"
     assert list(tmp_path.iterdir())==[]
+
+
+def test_watchdog_reports_safe_failure_reason_without_advisory(tmp_path, monkeypatch):
+    import json
+    import v42_research_bot as bot
+    monkeypatch.setattr(bot, "ROOT", tmp_path)
+    def fail(**kwargs):
+        raise ValueError("fixed_protocol_or_implementation_changed_use_new_study_version")
+    monkeypatch.setattr(bot, "main", fail)
+    monkeypatch.setattr(bot, "advisory", lambda *args: pytest.fail("paid advisory on failure"))
+    result = bot.tick()
+    assert result["status"] == "failed"
+    assert result["failure_stage"] == "refresh_registered_trial"
+    assert result["failure_code"] == "fixed_protocol_or_implementation_changed_use_new_study_version"
+    assert json.loads((tmp_path / "watchdog.json").read_text()) == result
+    assert bot.failure_code(ValueError("private-token")) == "unclassified_error"
+
+
+def test_independent_research_continues_after_v42_failure():
+    from pathlib import Path
+    workflow = Path(".github/workflows/v42-research-watchdog.yml").read_text()
+    refresh = workflow.split("id: refresh", 1)[1].split("- name:", 1)[0]
+    assert "continue-on-error: true" in refresh
+    assert "REFRESH_OUTCOME:" in workflow
+    assert 'git add -- data/v42_research/watchdog.json' in workflow
+    assert "Report a failed V42 refresh after independent publication" in workflow
+    assert "always() && steps.refresh.outcome == 'failure'" in workflow
