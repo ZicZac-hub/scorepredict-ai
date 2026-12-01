@@ -1,0 +1,41 @@
+name: V45 Sydney date discovery audit
+on:
+  workflow_dispatch:
+    inputs:
+      sydney_date:
+        description: "Sydney date YYYY-MM-DD (blank = tomorrow)"
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: v45-sydney-date-discovery-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'requests>=2.31,<3'
+      - run: python -m unittest discover -s tests -p test_v45_sydney_discovery_audit.py
+      - name: Read-only provider discovery (at most two calls)
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          SYDNEY_DATE: ${{ inputs.sydney_date }}
+        run: |
+          if [ -n "$SYDNEY_DATE" ]; then
+            python v45_sydney_discovery_audit.py --live --date "$SYDNEY_DATE" > v45-discovery.json
+          else
+            python v45_sydney_discovery_audit.py --live > v45-discovery.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v45-sydney-date-discovery
+          path: v45-discovery.json
+          if-no-files-found: ignore
