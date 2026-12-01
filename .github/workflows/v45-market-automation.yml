@@ -9,7 +9,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: v45-market-automation
+  # Serialize all writers to the shared V24 request reservation ledger.
+  group: ziczac-prematch-persistence
   cancel-in-progress: false
 
 jobs:
@@ -18,7 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      # Load published reservations after the shared lock is acquired.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
