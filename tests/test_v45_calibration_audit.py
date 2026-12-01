@@ -52,3 +52,19 @@ def test_holdout_rejects_training_not_verified_at_cutoff(tmp_path,monkeypatch):
     monkeypatch.setattr(audit.daily,"evaluate",lambda **kw:{"rows":[]})
     monkeypatch.setattr(audit,"_read_cases",lambda *a:([],{}))
     assert audit._holdout(cases,tmp_path,NOW)["status"]=="training_finals_not_verified_before_holdout"
+
+
+def test_score_shape_compares_forecast_mass_with_verified_outcomes(tmp_path, monkeypatch):
+    grid = np.zeros((3, 3))
+    grid[0, 0], grid[1, 0], grid[2, 2] = .4, .4, .2
+    legs = [audit.leg_metrics(grid, score) for score in ((1, 0), (2, 2))]
+    case = {"legs": legs, "coverage": .1, "hit": False}
+    monkeypatch.setattr(audit.daily, "evaluate", lambda **kw: {"invalid_records": 0})
+    monkeypatch.setattr(audit, "_read_cases", lambda *args: ([case], {}))
+    shape = audit.evaluate(root=tmp_path, now=NOW)["score_shape"]
+    assert shape["draw"] == pytest.approx({
+        "fixtures": 2, "mean_probability": .6, "observed_rate": .5, "brier": .26,
+    })
+    assert shape["over_3_5"] == pytest.approx({
+        "fixtures": 2, "mean_probability": .2, "observed_rate": .5, "brier": .34,
+    })
