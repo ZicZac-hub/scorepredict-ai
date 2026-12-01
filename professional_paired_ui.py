@@ -15,7 +15,7 @@ LABELS = {
 
 
 def _evaluate(**kwargs):
-    from professional_paired_study import evaluate
+    from professional_paired_study_v4 import evaluate
     return evaluate(**kwargs)
 
 
@@ -33,10 +33,11 @@ def render(st, root=Path("data"), *, now=None):
     """Re-evaluate immutable records; never display performance.json as proof."""
     base = Path(root)
     # Never substitute an older cohort for the currently registered study.
-    from professional_paired_study import ROOT as ACTIVE_ROOT
+    from professional_paired_study_v4 import ROOT as ACTIVE_ROOT, VERSION
     study_root = base/ACTIVE_ROOT.name
     protocol_path = study_root/"protocol.json"
     with st.expander("Prospective five-double evidence · same original pair"):
+        st.caption(f"Active prospective cohort: {VERSION}. Earlier cohorts remain separate.")
         st.caption("Original V8 control, market and historical xG variants use the same "
                    "two fixtures and a common decision before either kickoff. "
                    "All match dates use Australia/Sydney.")
