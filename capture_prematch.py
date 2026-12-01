@@ -19,6 +19,11 @@ from v10_source_readiness import team_history_band
 from uefa_history_coverage import audit_history
 
 CODES = ("PL", "PD", "BL1", "SA", "FL1", "CL", "EL", "DED", "PPL", "BSA", "ELC")
+def configured_capture_codes(environ):
+    """Enable one additional authenticated competition within the existing run budget."""
+    return CODES + ("EL1",) if environ.get("V45_LEAGUE_ONE_CAPTURE_ENABLED") == "true" else CODES
+
+
 LOOKAHEAD_DAYS = 14
 OUTPUT = Path("prematch_snapshots")
 LEDGER_ROOT = Path("data/prospective_ledger")
@@ -731,7 +736,7 @@ def main():
         from v45_staged_refresh import capture as capture_staged
         def staged_callback(fixture, evidence, observed):
             return capture_staged(fixture, evidence, now=observed)
-    payload = collect(key, max_fixtures=_positive_limit(os.environ.get('CAPTURE_MAX_FIXTURES'), 0),
+    payload = collect(key, codes=configured_capture_codes(os.environ), max_fixtures=_positive_limit(os.environ.get('CAPTURE_MAX_FIXTURES'), 0),
         max_seconds=_positive_limit(os.environ.get('CAPTURE_MAX_SECONDS'), 600),
         database_url=os.environ.get('DATABASE_URL') or None,
         max_api_calls=_positive_limit(os.environ.get('CAPTURE_MAX_API_CALLS'),120),
