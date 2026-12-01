@@ -18,7 +18,7 @@ def test_startup_smoke_is_scoped_and_has_no_paid_ai():
     # must not block independent research or hide its own diagnostic.
     assert "REFRESH_OUTCOME: ${{ steps.refresh.outcome }}" in workflow
     assert 'if [ "$REFRESH_OUTCOME" = "success" ]; then' in workflow
-    assert 'git add -- data/v42_research/watchdog.json' in workflow
+    assert 'git add -- data/v42_research_v2/watchdog.json' in workflow
     assert "always() && steps.refresh.outcome == 'failure'" in workflow
     assert "if: always()" in workflow
 
