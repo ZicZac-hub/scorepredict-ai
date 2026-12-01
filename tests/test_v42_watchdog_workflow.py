@@ -14,7 +14,12 @@ def test_startup_smoke_is_scoped_and_has_no_paid_ai():
     assert "cron: '*/5 * * * *'" in triggers
     assert 'python v42_research_bot.py --no-ai' in workflow
     assert "github.ref == 'refs/heads/main'" in workflow
-    assert "if: steps.refresh.outcome == 'success'" in workflow
+    # A failed V42 refresh may not publish its partial forecasts, but it
+    # must not block independent research or hide its own diagnostic.
+    assert "REFRESH_OUTCOME: ${{ steps.refresh.outcome }}" in workflow
+    assert 'if [ "$REFRESH_OUTCOME" = "success" ]; then' in workflow
+    assert 'git add -- data/v42_research/watchdog.json' in workflow
+    assert "always() && steps.refresh.outcome == 'failure'" in workflow
     assert "if: always()" in workflow
 
 
