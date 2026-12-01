@@ -1,10 +1,10 @@
 {
   "ai_connection": "daily_research_memo_saved",
-  "ai_memo": "**Recommended Method**: Employ a Bayesian hierarchical model to estimate team performance, accounting for both home and away contexts while integrating historical score distributions meaningfully. This method will allow for nuanced insights into the interdependencies between teams, as well as the variability in scores that traditional methods might overlook.\n\n**Falsifiable Validation Test**: Create a test where predictions from the Bayesian model are compared against a well-established scoring model using a split-sample approach. Analyze a fresh set of fixtures (at least 100 verified instances) from the current season. The hypothesis would be that the Bayesian model achieves a statistically significant improvement (p < 0.05) in predictive accuracy, measured via log-loss or mean squared error, over the baseline model. If this holds false, it signifies that the new method may not offer substantial improvements in insights or predictions.",
+  "ai_memo": "For future pre-kickoff research, I recommend implementing a weighted ensemble method that combines multiple validated prediction models, each focused on different aspects of match dynamics (e.g., historical performance, player form). This could address the limitations of relying solely on original score distributions.\n\nFor validation, conduct a falsifiable test by comparing the performance of the ensemble method against a baseline model on independent datasets. Specifically, both models should predict outcomes over a defined period (e.g., a month\u2019s worth of matches). Verify that the ensemble model consistently outperforms the baseline by a statistically significant margin in terms of hit rates and log loss scores, without overlapping candidate pairs. Ensure that these results hold across various leagues to alleviate bias from any single league\u2019s trends or anomalies. This structured validation will establish credibility in the predictive capability of the ensemble approach.",
   "ai_research_memo_is_non_executable": true,
   "goal_verified": false,
   "integrity": "SOURCE_AUDITS_RECORDED",
-  "last_run_utc": "2026-11-30T23:46:09.765719+00:00",
+  "last_run_utc": "2026-12-01T03:04:12.324442+00:00",
   "next_priority": "Investigate why original score distributions miss one or both final leg scores; prioritize independent high-goal calibration trials.",
   "no_claimed_70_percent_without_independent_evidence": true,
   "original_v8_daily_five_doubles": {
@@ -17,9 +17,9 @@
   "production_model_changed_by_bot": false,
   "runtime_mode": "recurring_GitHub_Actions_not_continuous_host_process",
   "source_capture_health": {
-    "age_minutes": 12.1,
+    "age_minutes": 135.4,
     "collector_freshness": "recent",
-    "collector_started_at_utc": "2026-11-30T23:34:04.681725+00:00",
+    "collector_started_at_utc": "2026-12-01T00:48:48.185743+00:00",
     "not_a_prediction_accuracy_measure": true,
     "processed_fixtures": 0,
     "producer_api_budget_unchanged": true,
