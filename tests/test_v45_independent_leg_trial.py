@@ -1,0 +1,88 @@
+"""Synthetic tests; never claim empirical model improvement."""
+from datetime import datetime,timedelta,timezone
+import json
+import numpy as np
+import pytest
+import v45_independent_leg_trial as trial
+import v45_daily_selection as daily
+from forecast_ledger import append_file_record
+
+NOW=datetime(2035,1,1,tzinfo=timezone.utc)
+
+def grid():
+    return np.outer([.30,.35,.20,.10,.04,.01],[.40,.30,.17,.08,.04,.01])
+
+def test_one_sided_evidence_only_changes_qualified_leg():
+    xg={"xg":{"value":{"ready":True,"expected_goal_indicators":[3,1]},
+              "reference":{"snapshot_sha256":"synthetic"}}}
+    ordinary=trial.arms([grid(),grid().T],[{},{}])
+    one=trial.arms([grid(),grid().T],[xg,{}])
+    assert one["paired_control"]==ordinary["paired_control"]
+    a=one["independent_leg"]
+    assert a["evidence_used_by_leg"][0]["xg"] is True
+    assert a["evidence_used_by_leg"][1]["xg"] is False
+    assert a["full_score_grids"][0]!=ordinary["independent_leg"]["full_score_grids"][0]
+    assert a["full_score_grids"][1]==ordinary["independent_leg"]["full_score_grids"][1]
+    assert all(np.asarray(g).sum()==pytest.approx(1) for g in a["full_score_grids"])
+    assert len({(t["score1"],t["score2"]) for t in a["five_doubles"]})==5
+    assert a["estimated_coverage"]==pytest.approx(sum(t["joint_probability"] for t in a["five_doubles"]))
+
+def test_symmetric_evidence_matches_control():
+    xg={"xg":{"value":{"ready":True,"expected_goal_indicators":[3,1]},
+              "reference":{"snapshot_sha256":"synthetic"}}}
+    r=trial.arms([grid(),grid().T],[xg,xg])
+    for a,b in zip(r["paired_control"]["full_score_grids"],r["independent_leg"]["full_score_grids"]):
+        assert np.allclose(a,b,rtol=0,atol=1e-12)
+    assert r["independent_leg"]["estimated_coverage"]==pytest.approx(r["paired_control"]["estimated_coverage"])
+
+def model(fid):
+    return {"provider":"API-Football","fixture_id":str(fid),"model_key":"v8",
+            "model_version":"synthetic-v8","input_digest":f"synthetic-{fid}",
+            "home_team_id":str(fid*10+1),"away_team_id":str(fid*10+2),
+            "home_team":f"Home {fid}","away_team":f"Away {fid}","competition":"PL",
+            "kickoff_utc":(NOW+timedelta(minutes=75+fid*5)).isoformat(),
+            "captured_at_utc":(NOW-timedelta(minutes=30)).isoformat(),
+            "evidence_as_of_utc":(NOW-timedelta(minutes=30)).isoformat(),
+            "score_basis":"regulation","score_matrix":grid().tolist()}
+
+def test_prospective_trial_freezes_once_and_grades_same_finals(tmp_path,monkeypatch):
+    def evidence(*args,**kwargs):
+        return {"xg":None,"market":None,"lineup":None},{"score":55,"statuses":{"history":"ready"},"points":{"history":35,"lineup":20}}
+    monkeypatch.setattr(daily,"_evidence",evidence)
+    for fid in (1,2):
+        assert append_file_record(model(fid),root=tmp_path/"v10_prospective",kind="forecasts")
+    trial.run(root=tmp_path,now=NOW-timedelta(minutes=1),clock=lambda:NOW-timedelta(minutes=1),freeze=True)
+    daily.freeze(root=tmp_path,now=NOW,clock=lambda:NOW)
+    result=trial.run(root=tmp_path,now=NOW,clock=lambda:NOW,freeze=True)
+    assert result["freeze"]["issued"]==1 and result["pending_pairs"]==1
+    assert result["invalid_records"]==0
+    path=next((tmp_path/trial.TRIAL/"trials").glob("*.json"))
+    before=path.read_bytes()
+    parentpath=next((tmp_path/"v45_daily_selection"/"sets").glob("*.json"))
+    original=parentpath.read_bytes()
+    row=json.loads(original)
+    pick=row["forecast"]["five_doubles"][0]
+    finished=NOW+timedelta(hours=5)
+    finals={}
+    for leg,score in zip(row["fixtures"],(pick["score1"],pick["score2"])):
+        h,a=map(int,score.split("-"))
+        finals[leg["fixture_id"]]={**leg,"home_goals":h,"away_goals":a,"status":"FT",
+            "score_basis":"regulation","evidence_version":2,"verified_at_utc":finished.isoformat()}
+    (tmp_path/"v10_prospective"/"verified_results.json").write_text(json.dumps(finals))
+    report=trial.run(root=tmp_path,now=finished,clock=lambda:finished,freeze=True)
+    assert report["matched_verified_pairs"]==1
+    assert report["metrics"]["paired_control"]["hits"]==1
+    assert report["metrics"]["independent_leg"]["hits"]==1
+    assert report["automatic_promotion"] is False
+    assert path.read_bytes()==before and parentpath.read_bytes()==original
+
+def test_pre_registration_pair_excluded(tmp_path,monkeypatch):
+    monkeypatch.setattr(daily,"_evidence",lambda *a,**kw:(
+        {"xg":None,"market":None,"lineup":None},{"score":55,"statuses":{"history":"ready"},"points":{}}))
+    for fid in (1,2):
+        assert append_file_record(model(fid),root=tmp_path/"v10_prospective",kind="forecasts")
+    daily.freeze(root=tmp_path,now=NOW,clock=lambda:NOW)
+    later=NOW+timedelta(minutes=1)
+    report=trial.run(root=tmp_path,now=later,clock=lambda:later,freeze=True)
+    assert report["freeze"]["pre_registration_excluded"]==1
+    assert not list((tmp_path/trial.TRIAL/"trials").glob("*.json"))
