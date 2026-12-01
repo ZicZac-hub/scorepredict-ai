@@ -24,7 +24,7 @@ def app_for(tmp_path):
 
 
 def protocol(tmp_path):
-    path=tmp_path/"professional_paired_study_v3"
+    path=tmp_path/"professional_paired_study_v4"
     path.mkdir()
     (path/"protocol.json").write_text(json.dumps({"fixed": True}))
     return path
@@ -38,7 +38,7 @@ def test_missing_protocol_does_not_create_a_study_or_accuracy(tmp_path, monkeypa
     assert not app.exception
     assert any("waiting for its fixed protocol" in text.value for text in app.info)
     assert len(app.dataframe)==0
-    assert not (tmp_path/"professional_paired_study_v3").exists()
+    assert not (tmp_path/"professional_paired_study_v4").exists()
 
 
 def test_no_settled_results_ignore_fabricated_cached_performance(tmp_path, monkeypatch):
@@ -126,9 +126,9 @@ def test_partial_final_result_stays_pending_and_clock_uses_sydney(tmp_path, monk
 
 def test_real_empty_study_runtime_is_read_only_and_makes_no_provider_calls(tmp_path, monkeypatch):
     import api_football
-    import professional_paired_study as study
+    import professional_paired_study_v4 as study
     import requests
-    path=tmp_path/"professional_paired_study_v3"
+    path=tmp_path/"professional_paired_study_v4"
     study.register_protocol(root=path)
     original=(path/"protocol.json").read_bytes()
     def forbidden(*args, **kwargs):
@@ -142,3 +142,18 @@ def test_real_empty_study_runtime_is_read_only_and_makes_no_provider_calls(tmp_p
     assert set(table["Observed five-double hit rate"])=={"Unavailable"}
     assert (path/"protocol.json").read_bytes()==original
     assert not (path/"performance.json").exists()
+
+
+def test_old_cohort_never_substitutes_for_missing_active_protocol(tmp_path, monkeypatch):
+    old=tmp_path/"professional_paired_study_v3"
+    old.mkdir()
+    (old/"protocol.json").write_text(json.dumps({"fixed":True}))
+    (old/"performance.json").write_text(json.dumps({"hit_rate":1.0}))
+    def forbidden(**kwargs):
+        raise AssertionError("Old cohort must not be evaluated as active")
+    monkeypatch.setattr(ui,"_evaluate",forbidden)
+    app=app_for(tmp_path).run(timeout=15)
+    assert not app.exception
+    assert not app.dataframe
+    assert any("waiting for its fixed protocol" in x.value for x in app.info)
+    assert not (tmp_path/"professional_paired_study_v4").exists()

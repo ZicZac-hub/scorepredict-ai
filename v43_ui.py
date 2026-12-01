@@ -187,7 +187,7 @@ def _replay(_hour):
 
 @lru_cache(maxsize=1)
 def _prospective(_hour):
-    from v43_prospective import evaluate
+    from v43_prospective_v2 import evaluate
     return evaluate()
 
 
@@ -237,7 +237,10 @@ def _render_target(st, retrospective, prospective):
             st.info("No matching original pair records are available to replay.")
 
     st.markdown("#### Prospective verification")
+    st.caption(f"Active research cohort: {prospective['version']}. Earlier cohorts are not combined.")
     total = prospective["verified_pairs"]
+    if prospective["status"] != "ready":
+        st.warning("Active prospective protocol is unavailable or could not be authenticated.")
     st.write(f"**{prospective['hits']} hits from {total} verified pairs** · {prospective['pending_pairs']} pending · {prospective['abstained_pairs']} abstained")
     st.caption(f"{prospective['pending_kickoff_pairs']} awaiting kickoff · {prospective['pending_verification_pairs']} awaiting verified finals · {prospective['missed_windows']} missed capture windows")
     if prospective["wilson_95"]:
