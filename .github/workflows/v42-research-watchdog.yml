@@ -186,6 +186,12 @@ jobs:
           # Other scheduled evidence writers may update main concurrently.
           # Retry non-fast-forward pushes, but never silently merge a frozen
           # receipt conflict or force-push. The artifact step preserves output.
+          # Preserve unstaged partial diagnostics for the artifact, not main.
+          saved_partial=false
+          if [ -n "$(git status --porcelain)" ]; then
+            git stash push --include-untracked -m "v42-partial-${GITHUB_RUN_ID}"
+            saved_partial=true
+          fi
           for attempt in 1 2 3 4; do
             git fetch origin main
             if ! git rebase origin/main; then
@@ -194,6 +200,9 @@ jobs:
               exit 1
             fi
             if git push origin HEAD:main; then
+              if [ "$saved_partial" = true ]; then
+                git stash pop || exit 1
+              fi
               exit 0
             fi
             echo "Main changed or push failed (attempt ${attempt}/4)."
