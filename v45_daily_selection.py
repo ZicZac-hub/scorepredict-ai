@@ -4,7 +4,10 @@ from collections import Counter
 from datetime import timedelta
 from itertools import combinations
 import json
+import platform
 from pathlib import Path
+
+import numpy as np
 
 from five_double_accuracy import SYDNEY, _final, _result_index, _sources, wilson
 from forecast_ledger import _forecast
@@ -238,6 +241,43 @@ def _calculation_difference(expected, original):
     return "daily_calculation_not_reproducible"
 
 
+def _replay_numeric_details(expected, original):
+    """Diagnostics only: each leg can have a different score-grid support."""
+    def delta(a, b):
+        try:
+            x, y = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+            if (x.shape != y.shape or not x.size
+                    or not np.isfinite(x).all() or not np.isfinite(y).all()):
+                return {"shape_or_nonfinite_mismatch": True}
+            d = np.abs(x - y)
+            if not np.isfinite(d).all() or not np.isfinite(d.sum()):
+                return {"shape_or_nonfinite_mismatch": True}
+            return {"shape": list(x.shape), "max_abs": float(d.max()),
+                    "l1": float(d.sum()), "different_cells": int(np.count_nonzero(d))}
+        except (ValueError, TypeError, OverflowError):
+            return {"shape_or_nonfinite_mismatch": True}
+
+    details = {"numpy_version": np.__version__, "python_version": platform.python_version(),
+               "machine": platform.machine()}
+    try:
+        left, right = expected["full_score_grids"], original["full_score_grids"]
+        details["grid_deltas"] = ([delta(a, b) for a, b in zip(left, right)]
+                                  if len(left) == len(right) == 2 else
+                                  [{"shape_or_nonfinite_mismatch": True}])
+        for field in ("first_probability", "second_probability", "joint_probability"):
+            details[field + "_delta"] = delta(
+                [p[field] for p in expected["five_doubles"]],
+                [p[field] for p in original["five_doubles"]])
+        details["coverage_delta"] = delta([expected["estimated_coverage"]],
+                                          [original["estimated_coverage"]])
+        details["choices_equal"] = (
+            [(p["score1"], p["score2"]) for p in expected["five_doubles"]] ==
+            [(p["score1"], p["score2"]) for p in original["five_doubles"]])
+    except (KeyError, ValueError, TypeError, AttributeError, ArithmeticError):
+        details["diagnostic_incomplete"] = True
+    return details
+
+
 def evaluate(*, root=ROOT, now=None):
     root = Path(root)
     cutoff, _ = capture_clock(now)
@@ -245,6 +285,7 @@ def evaluate(*, root=ROOT, now=None):
     rows, invalid = [], 0
     invalid_reasons, invalid_details = Counter(), []
     for path in sorted((root / "v45_daily_selection" / "sets").glob("*.json")):
+        replay_details = None
         try:
             row = json.loads(path.read_text(encoding="utf-8"))
             body = {k: v for k, v in row.items() if k != "record_sha256"}
@@ -279,6 +320,7 @@ def evaluate(*, root=ROOT, now=None):
             if digest(expected) != digest(row["forecast"]):
                 # The exact digest gate stays unchanged. Differentiate metadata,
                 # selected score identities and numeric-only replay discrepancies.
+                replay_details = _replay_numeric_details(expected, row["forecast"])
                 raise ValueError(_calculation_difference(expected, row["forecast"]))
             actual = [_final(m, finals.get(_identity(m)), cutoff) for m in models]
             scores = [f"{s[0]}-{s[1]}" if s is not None else None for s in actual]
@@ -304,7 +346,10 @@ def evaluate(*, root=ROOT, now=None):
                      "source_kickoff_mismatch", "source_created_after_pair_selection"}
             reason = str(exc) if str(exc) in known else type(exc).__name__
             invalid_reasons[reason] += 1
-            invalid_details.append({"day": path.stem, "reason": reason})
+            detail = {"day": path.stem, "reason": reason}
+            if replay_details is not None:
+                detail["replay_numeric_details"] = replay_details
+            invalid_details.append(detail)
     verified = sum(r["hit"] is not None for r in rows)
     hits = sum(r["hit"] is True for r in rows)
     return {"version": VERSION, "research_only": True, "rows": rows, "verified_pairs": verified,
