@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-01T21:34:08.733488+00:00",
+  "challenger_exclusions": {
+    "v10": "missing_one_or_both_challenger_forecasts",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "missing_one_or_both_challenger_forecasts"
+  },
+  "estimated_coverage": 0.08459301620718121,
+  "first": {
+    "away_team": "Mirassol",
+    "away_team_id": "7848",
+    "fixture_id": "1492485",
+    "forecast_id": "e1dde50ea8a5f709461343296293b206df094dac447422dcceeec6b52ba6ac55",
+    "home_team": "Gremio",
+    "home_team_id": "130",
+    "kickoff_utc": "2026-12-03T00:30:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.018400975081894984,
+      "score1": "1-1",
+      "score2": "2-0"
+    },
+    {
+      "joint_probability": 0.018093478532969526,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.017021761352273047,
+      "score1": "1-0",
+      "score2": "2-0"
+    },
+    {
+      "joint_probability": 0.01673731268315841,
+      "score1": "1-0",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.014339488556885239,
+      "score1": "0-1",
+      "score2": "2-0"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Coritiba",
+    "away_team_id": "147",
+    "fixture_id": "1492486",
+    "forecast_id": "c9c995bcd942f7762d81e13bace7ee209aa8be6bee8cf210eaf4b5fd9be9b986",
+    "home_team": "Palmeiras",
+    "home_team_id": "121",
+    "kickoff_utc": "2026-12-03T00:30:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-01T08:07:28.529584Z",
+      "input_digest": "993dda42235a731325727568dcfbe1e5d872a8eace30a9a96d3eaaf515eae053",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-01T21:32:34.635344Z",
+      "input_digest": "cd77bc9557891328fdecc59682d6c442395788b83ec81541e456f86ebd6dcf76",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-03"
+}
