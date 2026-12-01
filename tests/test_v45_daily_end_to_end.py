@@ -116,40 +116,9 @@ def test_december_1_archived_pair_replays_when_present():
     result = evaluate(root=data, now=datetime.fromisoformat("2026-11-30T19:12:24.994907+00:00"))
     day_rows = [row for row in result["rows"] if row["day"] == "2026-12-01"]
     if not day_rows:
-        # A digest difference alone does not show whether the underlying
-        # calculation changed or merely encountered platform-level rounding.
-        # Report bounded numeric deltas; never accept a mismatched record here.
-        import math
-        import numpy as np
-        from five_double_accuracy import _sources
-        from v45_daily_selection import _evidence, _references, combine_grids, utc, _calculation_difference
-        row = json.loads(original)
-        cutoff = utc(row["cutoff_utc"])
-        models = _sources(data / "v10_prospective",
-                          dict(zip(("first", "second"), row["fixtures"])),
-                          utc(row["predicted_at_utc"]))
-        bundles = [_evidence(m, data, cutoff, allow_near=True)[0] for m in models]
-        expected = combine_grids([m["score_matrix"] for m in models], bundles)
-        stored = row["forecast"]
-        def numeric_delta(a, b):
-            x, y = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
-            if x.shape != y.shape or not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
-                return {"shape_or_nonfinite_mismatch": True}
-            d = np.abs(x - y)
-            return {"max_abs": float(d.max()), "l1": float(d.sum()),
-                    "different_cells": int(np.count_nonzero(d))}
-        if expected["status"] == "issued":
-            print("V45 replay diagnostic:", json.dumps({
-                "numpy_version": np.__version__,
-                "reason": _calculation_difference(expected, stored),
-                "references_equal": _references(bundles) == row["component_sources"],
-                "grid_delta": numeric_delta(expected["full_score_grids"], stored["full_score_grids"]),
-                "choices_equal": [(p["score1"], p["score2"]) for p in expected["five_doubles"]] ==
-                                 [(p["score1"], p["score2"]) for p in stored["five_doubles"]],
-                "coverage_delta": abs(expected["estimated_coverage"] - stored["estimated_coverage"]),
-                "joint_delta": numeric_delta([p["joint_probability"] for p in expected["five_doubles"]],
-                                             [p["joint_probability"] for p in stored["five_doubles"]])
-            }, sort_keys=True))
+        # Use the production per-leg diagnostics; the real grids have unequal
+        # supports, so a single ragged np.asarray() is not valid.
+        print("V45 replay diagnostic:", json.dumps(result["invalid_details"], sort_keys=True))
     assert len(day_rows) == 1, result["invalid_details"]
     assert day_rows[0]["status"] == "pending"
     assert frozen.read_bytes() == original
@@ -181,3 +150,29 @@ def test_replay_diagnostics_distinguish_exact_numeric_and_structural_changes():
     changed = deepcopy(expected)
     changed["full_score_grids"].pop()
     assert _calculation_difference(expected, changed) == "daily_calculation_structure_changed"
+
+
+def test_replay_numeric_details_handle_unequal_leg_support_and_reject_changes():
+    from copy import deepcopy
+    from v45_daily_selection import _replay_numeric_details, _calculation_difference
+    original = {"full_score_grids": [[[.4, .6]], [[.2, .3], [.1, .4]]],
+                "five_doubles": [{"score1": "0-1", "score2": "1-1",
+                                  "first_probability": .6, "second_probability": .4,
+                                  "joint_probability": .24}],
+                "estimated_coverage": .24, "status": "issued"}
+    expected = deepcopy(original)
+    expected["full_score_grids"][1][0][0] += 1e-16
+    detail = _replay_numeric_details(expected, original)
+    assert detail["grid_deltas"][0]["shape"] == [1, 2]
+    assert detail["grid_deltas"][0]["different_cells"] == 0
+    assert detail["grid_deltas"][1]["shape"] == [2, 2]
+    assert detail["grid_deltas"][1]["different_cells"] == 1
+    assert 0 < detail["grid_deltas"][1]["max_abs"] < 1e-15
+    assert detail["choices_equal"] is True
+    assert _calculation_difference(expected, original) == "daily_probability_grid_changed"
+    expected["full_score_grids"][1][0][0] = float("nan")
+    assert _replay_numeric_details(expected, original)["grid_deltas"][1] == {
+        "shape_or_nonfinite_mismatch": True}
+    expected["full_score_grids"][1] = [[.2]]
+    assert _replay_numeric_details(expected, original)["grid_deltas"][1] == {
+        "shape_or_nonfinite_mismatch": True}
