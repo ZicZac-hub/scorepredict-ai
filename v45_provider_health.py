@@ -1,7 +1,7 @@
 """Probe Sportmonks fixture access and xG coverage with redacted diagnostics."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
@@ -10,7 +10,7 @@ import re
 import requests
 
 from sportmonks_probability_research import API_ROOT
-from sportmonks_xg_research import EXPECTED_GOALS_TYPE, _safe_message_class, _xg_pair
+from sportmonks_xg_research import EXPECTED_GOALS_TYPE, _safe_message_class, _xg_pair, _successful_xg_observation
 from sportmonks_xg_validation import _xg_number
 from v44_collection_health import read, utc
 
@@ -247,16 +247,38 @@ def _archive_entry(item, counters):
     return entry
 
 
-def archived_health(root=ROOT):
-    """Read the previous collector outcome and last actual provider observation."""
+def _freshness(entry, clock):
+    """Report publication freshness, not an inferred live provider outage."""
+    if not entry:
+        return {"status": "missing", "age_minutes": None}
+    try:
+        age = clock - utc(entry["at_utc"])
+        if age < timedelta(0):
+            return {"status": "future_timestamp", "age_minutes": None}
+        return {"status": "stale" if age > timedelta(hours=1) else "fresh",
+                "age_minutes": int(age.total_seconds() // 60)}
+    except (ValueError, TypeError, KeyError, OverflowError):
+        return {"status": "invalid_timestamp", "age_minutes": None}
+
+
+def archived_health(root=ROOT, now=None):
+    """Separate collector heartbeat, provider response and observed xG access."""
     root = Path(root) / "sportmonks_xg"
-    latest = _archive_entry(read(root / "status.json"),
+    clock = utc(now or datetime.now(timezone.utc))
+    raw = read(root / "status.json")
+    latest = _archive_entry(raw,
                             ("requests_this_run", "daily_requests_used", "daily_request_limit"))
     observation = _archive_entry(read(root / "last_provider_observation.json"),
                                  ("requests_this_run", "matched_future_fixtures",
                                   "matched_historical_xg_fixtures", "captured"))
+    success = _successful_xg_observation(raw, clock)
     return {"report_type": "v45_archived_sportmonks_health_v1", "latest_run": latest,
-            "last_provider_observation": observation, "requests_this_run": 0}
+            "last_provider_observation": observation,
+            "last_successful_xg_capture": success,
+            "collector_freshness": _freshness(latest, clock),
+            "provider_observation_freshness": _freshness(observation, clock),
+            "subscription_entitlement_verified": False,
+            "requests_this_run": 0}
 
 
 if __name__ == "__main__":
