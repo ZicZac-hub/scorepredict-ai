@@ -7,6 +7,7 @@ on:
       - '.github/workflows/v42-research-watchdog.yml'
       - 'v42_research_bot.py'
       - 'v42_research_trial.py'
+      - 'v42_research_trial_v2.py'
       - 'v42_research_engine.py'
       - 'v42_late_research_trial.py'
       - 'v42_cutoff_comparison.py'
@@ -58,9 +59,9 @@ jobs:
         run: |
           # Source pushes and collector completions only refresh local evidence.
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "workflow_run" ]; then
-            python v42_research_bot.py --no-ai
+            python v42_research_bot.py --no-ai --new-protocol
           else
-            python v42_research_bot.py
+            python v42_research_bot.py --new-protocol
           fi
       - name: Run separate late-cutoff trial without API requests
         id: late
@@ -135,7 +136,7 @@ jobs:
           python - <<'PY'
           import json, subprocess, os
           from pathlib import Path
-          roots=[Path("data/v42_research")] if os.environ["REFRESH_OUTCOME"] == "success" else []
+          roots=[Path("data/v42_research_v2")] if os.environ["REFRESH_OUTCOME"] == "success" else []
           if os.environ["LATE_OUTCOME"] == "success":
               roots.append(Path("data/v42_late_research"))
           volatile={"checked_at_utc","evaluated_at_utc","started_at_utc","completed_at_utc"}
@@ -151,10 +152,18 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [ "$REFRESH_OUTCOME" = "success" ]; then
-            git add -- data/v42_research/
-          elif [ -f data/v42_research/watchdog.json ]; then
+            git add -- data/v42_research_v2/
+          elif [ -f data/v42_research_v2/watchdog.json ]; then
             # Publish only the redacted failure diagnostic, never partial trials.
-            git add -- data/v42_research/watchdog.json
+            git add -- data/v42_research_v2/watchdog.json
+          fi
+          # Keep the existing shared UTC-day advisory reservation and outcomes.
+          for file in data/v42_research/ai_attempt_*.json data/v42_research/ai_outcome_*.json data/v42_research/ai_memo_*.json; do
+            if [ -f "$file" ]; then git add -- "$file"; fi
+          done
+          if [ -n "$(git diff --cached --name-only --diff-filter=DMRTUXB -- data/v42_research_v2/protocol.json data/v42_research_v2/trials/ data/v42_research/)" ]; then
+            echo "::error::Existing V42 protocol, trial or advisory receipt changed; refusing publication"
+            exit 1
           fi
           if [ "$LATE_OUTCOME" = "success" ]; then
             git add data/v42_late_research/
@@ -225,6 +234,7 @@ jobs:
           name: v42-research-reports
           path: |
             data/v42_research/
+            data/v42_research_v2/
             data/v42_late_research/
             data/v43_prospective/
             data/v44_ratings_prospective/
