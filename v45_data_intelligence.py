@@ -119,7 +119,7 @@ def evaluate(*, root=DATA, now=None):
         "invalid_archive_entries": exclusions["invalid_archive_entry"],
         "invalid_quality_evidence": exclusions["invalid_quality_evidence"],
         "collection": collection_health(root=root, now=clock),
-        "sportmonks": archived_health(root=root),
+        "sportmonks": archived_health(root=root, now=clock),
         "sportmonks_probe": read(root / "v45_intelligence" / "sportmonks_probe.json"),
         "lineup_collection": read(root / "v45_intelligence" / "lineups" / "status.json"),
         "automatic_market_capture": read(root / "v45_market_capture" / "status.json"),
