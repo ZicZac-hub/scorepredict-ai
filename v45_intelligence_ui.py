@@ -169,6 +169,21 @@ def _calibration_audit(st, *, root=Path("data")):
         else:
             raise ValueError("unknown_calibration_status")
         rendered_coverage = "Pending" if coverage is None else f"{coverage:.2%}"
+        replay_rows = []
+        replay = report.get("archived_market_weight") or {}
+        if replay.get("status") == "retrospective_holdout":
+            replay_caption = (
+                f"{replay['training_fixtures']} earlier training fixtures and "
+                f"{replay['holdout_fixtures']} holdout fixtures · "
+                f"Learned V9 weight {replay['market_weight']:.0%}"
+            )
+            for key, label in (("v8_control", "V8 control"), ("v9_market", "V9 market"),
+                               ("learned_blend", "Learned blend")):
+                metrics = replay["comparison"][key]
+                replay_rows.append({
+                    "Forecast": label, "Exact-score log loss": metrics["exact_log_loss"],
+                    "Top-score hit rate": f"{metrics['top_score_hit']:.1%}",
+                })
     except (KeyError, ValueError, TypeError, AttributeError):
         st.warning("Published calibration diagnostics are inconsistent or unreadable.")
         return
@@ -181,6 +196,12 @@ def _calibration_audit(st, *, root=Path("data")):
     st.write(detail)
     if event_rows:
         st.dataframe(event_rows, hide_index=True, use_container_width=True)
+    if replay_rows:
+        with st.expander("Archived market-weight holdout"):
+            st.caption(replay_caption)
+            st.dataframe(replay_rows, hide_index=True, use_container_width=True)
+            st.caption("Historical single fixtures. Lower log loss is better.")
+
 
 def _daily_selection(st):
     import json

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import v45_daily_selection as daily
+from v45_market_weight_replay import evaluate as market_weight_replay
 from source_capture_clock import capture_clock
 from v44_early_history import digest
 from v45_lineups import _atomic_status
@@ -178,6 +179,7 @@ def evaluate(*,root=Path("data"),now=None):
                       "brier":math.fsum((p-y)**2 for p,y in zip(probabilities,outcomes))/len(legs) if legs else None}
     return {"version":VERSION,"as_of_utc":now.isoformat(),"summary":summary,
             "score_shape":events,
+            "archived_market_weight":market_weight_replay(root=root,clock=now),
             "invalid_daily_records":report["invalid_records"],"case_rejections":rejected,
             "rows":[{k:v for k,v in c.items() if k!="grids"} for c in cases],
             "calibration_validation":_holdout(cases,root,now),
