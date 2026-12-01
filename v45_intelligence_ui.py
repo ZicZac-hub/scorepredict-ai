@@ -1,9 +1,8 @@
 """V45 verification dashboard backed by the repository evidence archives."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from v44_collection_health import read, timestamp
-from datetime import timedelta
 
 from sydney_display import sydney_timestamp
 from v45_data_intelligence import evaluate
@@ -123,6 +122,66 @@ def _independent_comparison(st, *, root=Path("data"), now=None):
         st.warning("Published comparison is inconsistent or unreadable. Results are withheld.")
 
 
+
+def _calibration_audit(st, *, root=Path("data")):
+    st.subheader("V45 exact-score calibration")
+    report = read(root / "v45_calibration_audit" / "status.json")
+    if report is None:
+        st.info("Awaiting the first published calibration audit.")
+        return
+    try:
+        if (report["version"] != "v45-chronological-calibration-audit-v1"
+                or report["research_only"] is not True or report["automatic_promotion"] is not False):
+            raise ValueError("calibration_report_mismatch")
+        summary = report["summary"]
+        validation = report["calibration_validation"]
+        sample = summary["verified_independent_days"]
+        hits = summary["hits"]
+        if type(sample) is not int or type(hits) is not int or not 0 <= hits <= sample:
+            raise ValueError("invalid_calibration_counts")
+        coverage = summary["mean_estimated_joint_coverage"]
+        published = sydney_timestamp(report["as_of_utc"])
+        event_rows = []
+        for key, label in (("draw", "Draw"), ("over_3_5", "Four or more goals")):
+            event = report.get("score_shape", {}).get(key)
+            if event is not None and sample:
+                if event["fixtures"] != 2 * sample:
+                    raise ValueError("calibration_event_sample_mismatch")
+                event_rows.append({
+                    "Event": label, "Verified fixtures": event["fixtures"],
+                    "Mean forecast": f"{event['mean_probability']:.1%}",
+                    "Observed rate": f"{event['observed_rate']:.1%}", "Brier score": event["brier"],
+                })
+        status = validation["status"]
+        if status == "historical_chronological_validation_only":
+            detail = (
+                f"Historical holdout · {validation['holdout_days']} days · "
+                f"exact-score log loss change {validation['mean_exact_log_loss_delta']:+.4f} "
+                "(negative favors the adjustment)."
+            )
+        elif status == "training_finals_not_verified_before_holdout":
+            detail = "Training results could not be verified as of the first holdout forecast."
+        elif status == "insufficient_days":
+            detail = (
+                f"{summary['training_plus_holdout_days_needed']} more verified days needed "
+                "for the chronological training and holdout split."
+            )
+        else:
+            raise ValueError("unknown_calibration_status")
+        rendered_coverage = "Pending" if coverage is None else f"{coverage:.2%}"
+    except (KeyError, ValueError, TypeError, AttributeError):
+        st.warning("Published calibration diagnostics are inconsistent or unreadable.")
+        return
+
+    st.caption(f"Published {published} · Authenticated daily selections with independently verified results")
+    columns = st.columns(3)
+    columns[0].metric("Verified days", sample)
+    columns[1].metric("Five-double hits", f"{hits}/{sample}" if sample else "Pending")
+    columns[2].metric("Mean forecast coverage", rendered_coverage)
+    st.write(detail)
+    if event_rows:
+        st.dataframe(event_rows, hide_index=True, use_container_width=True)
+
 def _daily_selection(st):
     import json
     from pathlib import Path
@@ -167,6 +226,7 @@ def render(st):
     st.caption(f"Archive checked {sydney_timestamp(report['as_of_utc'])} · Kickoffs in the next 24 hours")
     _daily_selection(st)
     _independent_comparison(st,now=clock)
+    _calibration_audit(st)
     st.subheader("Match information quality")
     st.caption("Points reflect evidence available at the check time. History 35, historical shot xG 25, bookmaker data 20, cross-checked starting XIs 20. Lineup collection opens 60 minutes before kickoff.")
     fixtures = report["fixtures"]

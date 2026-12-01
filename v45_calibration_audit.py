@@ -38,7 +38,10 @@ def leg_metrics(raw,actual):
     probability=float(g[h,a]) if inside else 0.
     home,away=np.indices(g.shape)
     high=float(g[home+away>=4].sum())
+    draw=float(np.trace(g))
     return {"actual_probability":probability,
+            "draw_probability":draw, "draw_observed":h==a,
+            "over_3_5_probability":high, "over_3_5_observed":h+a>=4,
             "actual_rank":int(1+np.count_nonzero(g>probability)) if inside and probability>0 else None,
             "outside_or_zero_support":not inside or probability==0.,
             "exact_log_loss":-math.log(max(probability,1e-15)),
@@ -164,7 +167,17 @@ def evaluate(*,root=Path("data"),now=None):
              "days_with_outside_or_zero_support":sum(any(l["outside_or_zero_support"] for l in c["legs"]) for c in cases),
              "training_days_needed":max(0,MIN_TRAIN_DAYS-n),
              "training_plus_holdout_days_needed":max(0,MIN_TRAIN_DAYS+MIN_HOLDOUT_DAYS-n)}
+    legs=[leg for case in cases for leg in case["legs"]]
+    events={}
+    for name in ("draw","over_3_5"):
+        probabilities=[leg[f"{name}_probability"] for leg in legs]
+        outcomes=[leg[f"{name}_observed"] for leg in legs]
+        events[name]={"fixtures":len(legs),
+                      "mean_probability":math.fsum(probabilities)/len(legs) if legs else None,
+                      "observed_rate":sum(outcomes)/len(legs) if legs else None,
+                      "brier":math.fsum((p-y)**2 for p,y in zip(probabilities,outcomes))/len(legs) if legs else None}
     return {"version":VERSION,"as_of_utc":now.isoformat(),"summary":summary,
+            "score_shape":events,
             "invalid_daily_records":report["invalid_records"],"case_rejections":rejected,
             "rows":[{k:v for k,v in c.items() if k!="grids"} for c in cases],
             "calibration_validation":_holdout(cases,root,now),
