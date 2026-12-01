@@ -186,6 +186,12 @@ _ALIAS_GROUPS = (
     ("leeds", "leeds united", "leeds united fc"),
     ("tottenham", "tottenham hotspur", "tottenham hotspur fc"),
     ("nottingham forest", "nottingham forest fc"),
+    # Archived completed Sportmonks date and team discovery, 2026-12-01:
+    # 19722075 / API-Football 1557495 and 19732516 / 1570555.
+    # Exact opponent, senior sides and UTC kickoffs matched in both scopes.
+    ("newcastle", "newcastle united"),
+    ("barcelona", "fc barcelona"),
+    ("atletico madrid", "atlético de madrid"),
     ("ac milan", "milan", "ac milan fc"),
     ("inter", "inter milan", "internazionale", "fc internazionale milano"),
 )
