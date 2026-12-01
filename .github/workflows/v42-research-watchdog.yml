@@ -54,6 +54,7 @@ jobs:
       - run: python -m pytest -q tests/test_v42_research.py tests/test_v42_late_cutoff.py tests/test_v42_cutoff_comparison.py
       - name: Refresh authenticated research archive
         id: refresh
+        continue-on-error: true
         run: |
           # Source pushes and collector completions only refresh local evidence.
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "workflow_run" ]; then
@@ -85,7 +86,7 @@ jobs:
           python v43_daily_same_pair.py
       - name: Freeze and verify V44 exact-history ratings trial
         id: v44
-        if: steps.refresh.outcome == 'success' && vars.V44_RATINGS_TRIAL_ENABLED != 'false'
+        if: ${{ !cancelled() && vars.V44_RATINGS_TRIAL_ENABLED != 'false' }}
         continue-on-error: true
         env:
           OPENAI_API_KEY: ""
@@ -122,8 +123,9 @@ jobs:
           python v44_live_evidence_diagnostics.py > /tmp/v44-readiness.json
           mv /tmp/v44-readiness.json data/v44_ratings_prospective/readiness.json
       - name: Publish only isolated research archive
-        if: steps.refresh.outcome == 'success'
+        if: ${{ !cancelled() }}
         env:
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           LATE_OUTCOME: ${{ steps.late.outcome }}
           V43_OUTCOME: ${{ steps.v43.outcome }}
           V43_DAILY_OUTCOME: ${{ steps.v43_daily.outcome }}
@@ -133,7 +135,7 @@ jobs:
           python - <<'PY'
           import json, subprocess, os
           from pathlib import Path
-          roots=[Path("data/v42_research")]
+          roots=[Path("data/v42_research")] if os.environ["REFRESH_OUTCOME"] == "success" else []
           if os.environ["LATE_OUTCOME"] == "success":
               roots.append(Path("data/v42_late_research"))
           volatile={"checked_at_utc","evaluated_at_utc","started_at_utc","completed_at_utc"}
@@ -148,7 +150,12 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/v42_research/
+          if [ "$REFRESH_OUTCOME" = "success" ]; then
+            git add -- data/v42_research/
+          elif [ -f data/v42_research/watchdog.json ]; then
+            # Publish only the redacted failure diagnostic, never partial trials.
+            git add -- data/v42_research/watchdog.json
+          fi
           if [ "$LATE_OUTCOME" = "success" ]; then
             git add data/v42_late_research/
           else
@@ -194,6 +201,9 @@ jobs:
           done
           echo "::error::V42 could not publish after four attempts."
           exit 1
+      - name: Report a failed V42 refresh after independent publication
+        if: ${{ always() && steps.refresh.outcome == 'failure' }}
+        run: exit 1
       - name: Report a failed V43 trial check
         if: steps.v43.outcome == 'failure'
         run: exit 1
