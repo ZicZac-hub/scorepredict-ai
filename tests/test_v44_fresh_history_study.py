@@ -82,17 +82,25 @@ def test_readiness_checks_future_without_issuing_or_registering(tmp_path,monkeyp
 
 def test_scheduler_preserves_isolated_protocol_and_trials():
     from pathlib import Path
-    text=Path(".github/workflows/v42-research-watchdog.yml").read_text()
-    step=text.split("      - name: Register and verify isolated fresh-history research",1)[1].split("      - name: Run separate late-cutoff trial",1)[0]
-    assert "vars.V44_FRESH_HISTORY_ENABLED != 'false'" in step
-    assert 'OPENAI_API_KEY: ""' in step
-    assert 'API_FOOTBALL_KEY: ""' in step
-    assert "python v44_fresh_history_study.py --freeze" in step
-    assert 'run["evaluation"]["counts"].get("rejected")' in step
-    assert '("readiness",run["readiness"])' in step
+    old=Path(".github/workflows/v42-research-watchdog.yml").read_text()
+    text=Path(".github/workflows/v44-fresh-history-research.yml").read_text()
+    assert "v44_fresh_history_study.py --freeze" not in old
+    assert "git add -- data/v44_fresh_history_study_v2/" not in old
+    assert "steps.refresh.outcome" not in text
+    assert "vars.V44_FRESH_HISTORY_ENABLED != 'false'" in text
+    assert 'OPENAI_API_KEY: ""' in text
+    assert 'API_FOOTBALL_KEY: ""' in text
+    assert "python v44_fresh_history_study.py --freeze" in text
+    assert 'run["evaluation"]["counts"].get("rejected")' in text
+    assert '("readiness",run["readiness"])' in text
     assert "github.ref == 'refs/heads/main'" in text
-    assert 'if [ "$V44_FRESH_OUTCOME" = "success" ]; then' in text
+    assert "github.event.workflow_run.conclusion == 'success'" in text
+    assert "github.event.workflow_run.head_repository.full_name == github.repository" in text
+    assert "ref: main" in text
+    assert "cancel-in-progress: false" in text
     assert "--diff-filter=DMRTUXB -- data/v44_fresh_history_study_v2/protocol.json data/v44_fresh_history_study_v2/trials/" in text
+    assert "git add -- data/v44_fresh_history_study_v2/" in text
+    assert "git add -- data/v44_fresh_history_study/" not in text
 
 
 def test_full_archive_to_verified_settlement_without_backfill(tmp_path,monkeypatch):
