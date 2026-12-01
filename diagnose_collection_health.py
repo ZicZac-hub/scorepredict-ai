@@ -1,6 +1,7 @@
 """Read-only diagnostics of ZicZac collection, verification and evidence coverage."""
 import json
 from database_health_probe import probe
+from injury_evidence_coverage import evaluate as injury_coverage
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -38,6 +39,7 @@ def main():
         "injury_records_in_earliest_snapshots": prematch.get("injury_records_in_earliest_snapshots"),
         "database_state_in_evaluation": comparison.get("persistence", {}).get("database", {}).get("state"),
         "database_read_only_probe": probe(),
+        "versioned_injury_evidence": injury_coverage(root=ROOT),
         "models": models,
         "diagnosis": [],
     }
