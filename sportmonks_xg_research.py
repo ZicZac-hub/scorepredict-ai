@@ -675,6 +675,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     daily_limit = max(0, min(MAX_DAILY_REQUESTS, int(daily_limit)))
     day_path = root/"requests"/started.date().isoformat()
     used = len(list(day_path.glob("*.json")))
+    receipt_path = root/"request_outcomes"/started.date().isoformat()
     status = {
         "at_utc": started.isoformat(), "enabled": active,
         "token_present": bool(token), "provider": "Sportmonks",
@@ -695,6 +696,13 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     def finish(reason):
         status["reason"] = reason
         status["daily_requests_used"] = used
+        reservations = {p.name for p in day_path.glob("*.json")}
+        outcomes = {p.name for p in receipt_path.glob("*.json")}
+        status["request_receipts"] = {
+            "reserved": len(reservations),
+            "outcome_recorded": len(reservations & outcomes),
+            "outcome_unknown": len(reservations - outcomes),
+        }
         if attempt_path is not None:
             delay=(24*60 if reason in (
                 "provider_access_subscription_or_network_error",
@@ -830,7 +838,30 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
                                      "endpoint":url.replace(API_ROOT, "")})+"\n")
         used += 1
         status["requests_this_run"] += 1
-        return _get(token, url, params=params, request=request)
+        # The quota reservation is immutable. Record the outcome separately;
+        # a crash or receipt-write failure remains an unknown reservation.
+        receipt = {"reservation": marker.name}
+        try:
+            body = _get(token, url, params=params, request=request)
+            receipt.update(outcome="response_received",
+                           response_schema=_schema_diagnostic(body))
+            return body
+        except requests.RequestException as exc:
+            receipt.update(outcome="request_exception",
+                           http_status_category=_http_status_category(exc))
+            raise
+        except Exception:
+            receipt.update(outcome="request_or_decode_error")
+            raise
+        finally:
+            try:
+                receipt["completed_at_utc"] = observed().isoformat()
+                receipt_path.mkdir(parents=True, exist_ok=True)
+                with (receipt_path/marker.name).open("x", encoding="utf-8") as output:
+                    output.write(json.dumps(receipt, sort_keys=True)+"\n")
+            except OSError:
+                # Never retry a provider call because recording it failed.
+                status["request_receipt_write_failed"] = True
 
     # Reservation persists across workflow runs, including failed requests.
     # A prior run's marker is compatible with the new bounded retry counter.
