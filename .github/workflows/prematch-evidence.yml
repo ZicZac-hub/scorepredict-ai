@@ -83,6 +83,8 @@ jobs:
           V45_STAGED_REFRESH_ENABLED: ${{ vars.V45_STAGED_REFRESH_ENABLED != 'false' && 'true' || 'false' }}
           # At most one additional fixture per scheduled pass, within existing global call/time caps.
           V45_STAGED_REFRESH_LIMIT: '1'
+          # Extend the existing bounded collection; explicit false restores original scope.
+          V45_LEAGUE_ONE_CAPTURE_ENABLED: ${{ vars.V45_LEAGUE_ONE_CAPTURE_ENABLED != 'false' && 'true' || 'false' }}
         run: python capture_prematch.py
       - name: Persist newly captured originals
         id: persist_originals
