@@ -4,22 +4,22 @@
   "ai_research_memo_is_non_executable": true,
   "goal_verified": false,
   "integrity": "SOURCE_AUDITS_RECORDED",
-  "last_run_utc": "2026-12-01T03:04:12.324442+00:00",
-  "next_priority": "Investigate why original score distributions miss one or both final leg scores; prioritize independent high-goal calibration trials.",
+  "last_run_utc": "2026-12-01T20:55:35.806557+00:00",
+  "next_priority": "Verify the pre-match source collector's freshness, then diagnose authenticated V8 historical-evidence gaps. Do not issue or backdate V36 scores without fresh originals.",
   "no_claimed_70_percent_without_independent_evidence": true,
   "original_v8_daily_five_doubles": {
     "hit_rate": 0.0,
     "hits": 0,
-    "pending_sets": 0,
+    "pending_sets": 1,
     "verified_sets": 14
   },
   "priority": "five_exact_score_doubles",
   "production_model_changed_by_bot": false,
   "runtime_mode": "recurring_GitHub_Actions_not_continuous_host_process",
   "source_capture_health": {
-    "age_minutes": 135.4,
-    "collector_freshness": "recent",
-    "collector_started_at_utc": "2026-12-01T00:48:48.185743+00:00",
+    "age_minutes": 596.8,
+    "collector_freshness": "stale",
+    "collector_started_at_utc": "2026-12-01T10:58:48.993562+00:00",
     "not_a_prediction_accuracy_measure": true,
     "processed_fixtures": 0,
     "producer_api_budget_unchanged": true,
@@ -42,28 +42,28 @@
   },
   "target_five_double_hit_rate": 0.7,
   "v28_upstream_capture": {
-    "new_original_decisions_last_run": 0,
+    "new_original_decisions_last_run": 1,
     "new_source_capture_required_for_future_v36": true,
-    "original_frozen_decisions": 10,
-    "pending_days": 0,
+    "original_frozen_decisions": 12,
+    "pending_days": 2,
     "source_ineligibility": {
-      "invalid_source_time": 396,
-      "not_original_v8_model": 1388,
-      "outside_research_freeze_window": 233
+      "invalid_source_time": 422,
+      "not_original_v8_model": 1494,
+      "outside_research_freeze_window": 234
     },
     "verified_paired_days": 9
   },
   "v30_frozen_candidate_pair_rows": {
     "completed_independent_sydney_days": 9,
     "correlated_verified": 418,
-    "pending": 0
+    "pending": 78
   },
   "v34_diagnosis": {
     "both_actual_leg_scores_missing": 225,
     "unique_verified_fixtures": 74
   },
   "v35_challengers": {
-    "frozen_days": 6,
+    "frozen_days": 8,
     "method_names": [
       "high_goal_tilt_0_15",
       "low_goal_tilt_0_15",
@@ -110,12 +110,12 @@
         "verified_days": 6
       }
     },
-    "pending_days": 0,
+    "pending_days": 2,
     "ready_for_separate_production_review": [],
     "verified_same_pair_days": 6
   },
   "v36_challengers": {
-    "frozen_days": 6,
+    "frozen_days": 8,
     "methods": {
       "baseline": {
         "hits": 0,
@@ -151,7 +151,7 @@
         "verified_days": 6
       }
     },
-    "pending_days": 0,
+    "pending_days": 2,
     "ready_for_separate_production_review": [],
     "research_only_not_live_promoted": true,
     "unique_verified_physical_fixtures": 12,
@@ -218,10 +218,10 @@
   },
   "v38_challengers": {
     "capture_skipped": {
-      "already_frozen": 5,
+      "already_frozen": 6,
       "original_v28_window_expired": 5
     },
-    "frozen_days": 5,
+    "frozen_days": 7,
     "methods": {
       "baseline": {
         "hits": 0,
@@ -248,14 +248,14 @@
         "verified_days": 5
       }
     },
-    "pending_days": 0,
+    "pending_days": 2,
     "report_available": true,
     "research_only_not_live_promoted": true,
     "verified_days": 5
   },
   "v39_challengers": {
-    "frozen_days": 5,
-    "pending_days": 0,
+    "frozen_days": 7,
+    "pending_days": 2,
     "report_available": true,
     "research_only": true,
     "verified_days": 5
@@ -324,7 +324,7 @@
     "verified": 3
   },
   "v8_v25_same_pair": {
-    "pending_pairs": 0,
+    "pending_pairs": 1,
     "v25_wins": 2,
     "v8_wins": 0,
     "verified_same_pair_sets": 13
