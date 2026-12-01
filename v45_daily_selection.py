@@ -86,19 +86,38 @@ def _quality_diagnostic(model, quality, bundle):
             "qualified": _quality_ready(quality)}
 
 
-def _scan(root, cutoff, diagnostics=None):
+def _scan(root, cutoff, diagnostics=None, preflight=None):
     models, conflicts, rejected = {}, set(), Counter()
+    upcoming = {}
+    # Read-only 48-hour readiness: diagnostics never enter the eligible pool.
+    # Count distinct physical fixtures, not individual forecast versions.
     for path in sorted((root / "v10_prospective" / "forecasts").glob("*/*/*.json")):
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
             if raw.get("model_key") not in ("v8", "v8_near"):
                 continue
-            if not MIN_LEAD < utc(raw["kickoff_utc"]) - cutoff <= MAX_AGE:
-                continue
+            lead = utc(raw["kickoff_utc"]) - cutoff
+            if not MIN_LEAD < lead <= MAX_AGE:
+                if preflight is None or not timedelta(0) < lead <= 2 * MAX_AGE:
+                    continue
             model = _forecast(raw)
             key = _identity(model)
             if (path.parent.parent.name, path.parent.name, path.stem) != (*key, model["forecast_id"]):
                 raise ValueError("archive_identity")
+            if preflight is not None:
+                if lead > MAX_AGE:
+                    reason = "outside_24h_selection_window"
+                elif lead <= MIN_LEAD:
+                    reason = "too_close_to_kickoff"
+                elif utc(model["captured_at_utc"]) > cutoff:
+                    reason = "forecast_not_yet_available"
+                elif cutoff - utc(model["captured_at_utc"]) > MAX_AGE:
+                    reason = "forecast_refresh_needed"
+                elif not _eligible(model, cutoff):
+                    reason = "invalid_selector_identity_or_basis"
+                else:
+                    reason = "in_selection_window"
+                upcoming.setdefault(key, []).append((model, reason))
             if not _eligible(model, cutoff):
                 continue
             group = models.setdefault(key, [])
@@ -140,16 +159,41 @@ def _scan(root, cutoff, diagnostics=None):
         selected = max(candidates, key=lambda row: (row[1]["score"],
                        utc(row[0]["captured_at_utc"]), row[0]["forecast_id"]))
         days.setdefault(day, []).append(selected)
+    if preflight is not None:
+        for key, group in sorted(upcoming.items()):
+            first = group[0][0]
+            if any(first[field] != model[field] for model, _ in group
+                   for field in ("kickoff_utc", "home_team_id", "away_team_id")):
+                reason = "conflicting_identity"
+            else:
+                priority = ("in_selection_window", "forecast_refresh_needed",
+                            "outside_24h_selection_window", "too_close_to_kickoff",
+                            "forecast_not_yet_available", "invalid_selector_identity_or_basis")
+                reason = min((why for _, why in group), key=priority.index)
+            kickoff = utc(first["kickoff_utc"])
+            preflight.append({"provider": key[0], "fixture_id": key[1],
+                              "sydney_date": kickoff.astimezone(SYDNEY).date().isoformat(),
+                              "kickoff_utc": kickoff.isoformat(), "status": reason,
+                              "forecast_versions": len(group),
+                              "selection_window_opens_utc": (kickoff-MAX_AGE).isoformat()})
     return days, counts, rejected
 
 
-def rank_pairs(rows):
+def rank_pairs(rows, diagnostics=None):
     candidates = []
     for (first, qa, ba), (second, qb, bb) in combinations(rows, 2):
         if not _distinct(first, second):
+            if diagnostics is not None:
+                diagnostics["overlapping_or_incompatible_fixtures"] += 1
             continue
         result = combine_grids([first["score_matrix"], second["score_matrix"]], [ba, bb])
-        if result["status"] != "issued" or result["estimated_coverage"] < MIN_COVERAGE:
+        if result["status"] != "issued":
+            if diagnostics is not None:
+                diagnostics["model_abstained"] += 1
+            continue
+        if result["estimated_coverage"] < MIN_COVERAGE:
+            if diagnostics is not None:
+                diagnostics["below_minimum_coverage"] += 1
             continue
         score = _rank(result["estimated_coverage"], qa["score"], qb["score"])
         candidates.append((score, (first, second), (qa, qb), (ba, bb), result))
@@ -161,8 +205,8 @@ def freeze(*, root=ROOT, now=None, clock=None):
     root = Path(root)
     cutoff, observed = capture_clock(now, clock)
     destination = root / "v45_daily_selection"
-    diagnostics = []
-    days, counts, rejected = _scan(root, cutoff, diagnostics=diagnostics)
+    diagnostics, preflight = [], []
+    days, counts, rejected = _scan(root, cutoff, diagnostics=diagnostics, preflight=preflight)
     summaries = {}
     for day in sorted(counts):
         path = destination / "sets" / (day + ".json")
@@ -173,9 +217,13 @@ def freeze(*, root=ROOT, now=None, clock=None):
         if path.exists():
             summary["status"] = "already_frozen"
             continue
-        ranked = rank_pairs(rows)
+        pair_rejections = Counter()
+        ranked = rank_pairs(rows, diagnostics=pair_rejections)
         summary["eligible_pairs"] = len(ranked)
+        summary["pair_rejections"] = dict(pair_rejections)
         if not ranked:
+            summary["blocker"] = ("fewer_than_two_qualified_fixtures" if len(rows)<2
+                                  else "no_pair_passed_selection_gates")
             continue
         # Wait until the first qualified pair is approaching kickoff; compare
         # all eligible still-upcoming fixtures for the day at that cutoff.
@@ -211,6 +259,9 @@ def freeze(*, root=ROOT, now=None, clock=None):
         summary["status"] = "frozen" if _once(path, record) else "already_frozen"
     return {"checked_at_utc": cutoff.isoformat(), "days": summaries,
             "rejections": dict(rejected), "fixture_evidence": diagnostics,
+            "upcoming_preflight": {"lookahead_hours": 48, "readiness_only": True,
+                                   "counts": dict(Counter(r["status"] for r in preflight)),
+                                   "fixtures": preflight},
             "external_requests": 0}
 
 

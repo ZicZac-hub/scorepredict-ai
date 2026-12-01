@@ -79,3 +79,42 @@ def test_daily_selection_refreshes_after_successful_main_evidence_collection():
     assert "ref: main" in workflow
     assert "python v45_daily_selection.py --freeze" in workflow
     assert "cancel-in-progress: false" in workflow
+
+
+def test_preflight_distinguishes_future_window_and_stale_original_without_issuing(tmp_path, monkeypatch):
+    import json
+    from v45_daily_selection import _scan
+    rows = [dict(model(1,"A","B",lead=1800),forecast_id="future"),
+            dict(model(2,"C","D"),forecast_id="stale",
+                 captured_at_utc=(NOW-timedelta(hours=25)).isoformat()),
+            dict(model(3,"E","F",lead=10),forecast_id="late"),
+            dict(model(4,"G","H"),forecast_id="fresh")]
+    for row in rows:
+        path=tmp_path/"v10_prospective"/"forecasts"/row["provider"]/row["fixture_id"]/(row["forecast_id"]+".json")
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(json.dumps(row))
+    monkeypatch.setattr("v45_daily_selection._forecast",lambda raw:raw)
+    calls=[]
+    def evidence(row,root,cutoff):
+        calls.append(row["fixture_id"])
+        return {}, {"score":60,"statuses":{"history":"ready"}}
+    monkeypatch.setattr("v45_daily_selection._evidence",evidence)
+    preflight=[]
+    days, counts, rejected=_scan(tmp_path,NOW,preflight=preflight)
+    assert sum(counts.values())==1
+    assert calls==["4"]
+    assert {r["fixture_id"]:r["status"] for r in preflight}=={
+        "1":"outside_24h_selection_window","2":"forecast_refresh_needed",
+        "3":"too_close_to_kickoff","4":"in_selection_window"}
+    assert _scan(tmp_path,NOW)==(days,counts,rejected)
+
+
+def test_pair_diagnostics_distinguish_overlap_and_low_coverage(monkeypatch):
+    from collections import Counter
+    monkeypatch.setattr("v45_daily_selection.combine_grids",
+                        lambda *a:{"status":"issued","estimated_coverage":.01})
+    rows=[(model(i,*teams),{"score":80},{}) for i,teams in
+          [(1,("A","B")),(2,("B","C")),(3,("D","E"))]]
+    reasons=Counter()
+    assert rank_pairs(rows,diagnostics=reasons)==[]
+    assert reasons=={"overlapping_or_incompatible_fixtures":1,"below_minimum_coverage":2}
