@@ -1131,10 +1131,15 @@ def capture_batch(*, now=None, clock=None, root=ROOT, max_per_run=MAX_PER_RUN, *
     remaining = cap - first["requests_this_run"]
     daily_remaining = first["daily_request_limit"] - first["daily_requests_used"]
     instant = observed()
-    # Only proceed after a successful first capture with enough remaining
-    # capacity for typical discovery plus two historical lookups and recovery.
-    # Do not extend access-error retries or carry a batch across UTC midnight.
-    if (first["captured"] == 1 and remaining >= 5 and daily_remaining >= 5
+    # A definitive identity miss is not a provider outage. The first
+    # fixture's persisted cooldown prevents immediate reselection, so a
+    # second eligible fixture may use remaining capacity. Never continue
+    # after access, quota, transport, ambiguity or incomplete-scan failures.
+    # Keep the original two-attempt, daily and per-run caps.
+    can_continue = (first["captured"] == 1 or
+                    (first["reason"] == "no_unique_cross_provider_fixture_match"
+                     and first.get("requests_this_run", 0) > 0))
+    if (can_continue and remaining >= 5 and daily_remaining >= 5
             and instant.date() == start.date()):
         second = capture(now=instant, clock=observed, root=root,
                          max_per_run=remaining, **kwargs)
