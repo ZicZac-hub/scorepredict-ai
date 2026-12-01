@@ -19,7 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # Scheduled/queued runs must load the current serialized budget ledger,
+      # not the trigger's older commit, which may predate the prior run's receipts.
+      # The job's main-only guard remains mandatory.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
