@@ -40,3 +40,36 @@ def test_market_weight_uses_only_finals_known_before_holdout(tmp_path, monkeypat
     assert scores["learned_blend"] == pytest.approx(scores["v9_market"])
     assert scores["learned_blend"]["exact_log_loss"] > scores["v8_control"]["exact_log_loss"]
     assert report["automatic_promotion"] is False
+
+
+def test_paired_diagnostics_weight_matchdays_not_fixture_counts():
+    import numpy as np
+    base = np.zeros((5, 5))
+    priced = np.zeros((5, 5))
+    base[0, :2] = [.9, .1]
+    priced[0, :2] = [.1, .9]
+    # Three favorable fixtures on one day, one unfavorable on another:
+    # equal-day mean is zero even though fixture-weighted mean is negative.
+    rows = [(base, priced, (0, 1), "2026-01-01")] * 3
+    rows += [(base, priced, (0, 0), "2026-01-02")]
+    result = replay.paired_day_diagnostics(rows, 1.)
+    assert result["holdout_sydney_days"] == 2
+    assert result["holdout_fixtures"] == 4
+    assert result["equal_day_mean_log_loss_delta"] == pytest.approx(0.)
+    assert result["days_lower_loss"] == 1
+    assert result["days_higher_loss"] == 1
+    assert result["descriptive_normal_95_interval"] is None
+    assert result["day_clusters_not_proven_independent"] is True
+
+
+def test_paired_diagnostics_zero_weight_and_interval_threshold():
+    import numpy as np
+    base = np.zeros((5, 5))
+    priced = np.zeros((5, 5))
+    base[0, :2] = [.9, .1]
+    priced[0, :2] = [.1, .9]
+    rows = [(base, priced, (0, 1), str(i)) for i in range(10)]
+    result = replay.paired_day_diagnostics(rows, 0.)
+    assert result["days_tied"] == 10
+    assert result["descriptive_normal_95_interval"] == [0., 0.]
+    assert replay.paired_day_diagnostics([], 1.)["equal_day_mean_log_loss_delta"] is None
