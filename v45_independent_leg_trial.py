@@ -25,6 +25,7 @@ PROTOCOL = {"version": VERSION, "same_daily_pair": True,
             "evidence_cutoff": "original_v45_decision",
             "single_leg_transform": "unchanged_v43_xg_and_market_weights",
             "minimum_lead_minutes": 15, "minimum_review_pairs": MIN_REVIEW_PAIRS,
+            "comparison_subgroup": "different_applied_evidence_flags_before_outcome",
             "automatic_promotion": False}
 
 
@@ -49,26 +50,40 @@ def protocol(folder, now, register=False):
     return row
 
 
-def arms(grids, bundles):
+def arms(grids, bundles, *, frozen_control=None):
     if len(grids)!=2 or len(bundles)!=2:
         raise ValueError("exactly_two_legs_required")
     control = integrated.combine_grids(grids,bundles)
     singles = [integrated._combine([grid],[bundle]) for grid,bundle in zip(grids,bundles)]
     if control["status"]!="issued" or any(s["status"]!="issued" for s in singles):
         raise ValueError("component_calculation_abstained")
-    matrices = [s["full_score_grids"][0] for s in singles]
-    tickets = optimal_five(*(np.asarray(g,dtype=float) for g in matrices))
+    if frozen_control is not None:
+        if digest(control)!=digest(frozen_control) and not daily._bounded_grid_replay(control,frozen_control):
+            raise ValueError("parent_control_changed")
+        control=frozen_control
+    used_by_leg=[s["lineage"]["evidence_used"] for s in singles]
+    # On legs whose applied flags are identical, use the exact control grid.
+    # Equal treatments must not introduce artificial differences from floating
+    # point replay or score tie-breaking. Preserve the original control tickets
+    # when neither leg receives a different treatment.
+    changed=[flags!=control["lineage"]["evidence_used"] for flags in used_by_leg]
+    matrices=[single["full_score_grids"][0] if differs else control["full_score_grids"][i]
+              for i,(single,differs) in enumerate(zip(singles,changed))]
+    tickets=(optimal_five(*(np.asarray(g,dtype=float) for g in matrices))
+             if any(changed) else control["five_doubles"])
     if len(tickets)!=5 or len({(t["score1"],t["score2"]) for t in tickets})!=5:
         raise ValueError("five_distinct_scores_required")
     challenger = {"full_score_grids": matrices, "five_doubles": tickets,
                   "estimated_coverage": math.fsum(t["joint_probability"] for t in tickets),
-                  "evidence_used_by_leg": [s["lineage"]["evidence_used"] for s in singles]}
+                  "evidence_used_by_leg": used_by_leg,
+                  "different_treatment_by_leg": changed}
     return {"paired_control": control, "independent_leg": challenger}
 
 
 def _read_parent(path, root, now, valid_days):
     parent = json.loads(path.read_text())
-    if path.stem not in valid_days or parent["version"]!=daily.VERSION:
+    if (path.stem not in valid_days or parent["version"]!=daily.VERSION
+            or parent["record_sha256"]!=digest({k:v for k,v in parent.items() if k!="record_sha256"})):
         raise ValueError("parent_not_authenticated")
     predicted, decision = map(utc,(parent["predicted_at_utc"],parent["cutoff_utc"]))
     models = daily._sources(root/"v10_prospective",
@@ -78,12 +93,8 @@ def _read_parent(path, root, now, valid_days):
     bundles = [daily._evidence(m,root,decision)[0] for m in models]
     if _references(bundles)!=parent["component_sources"]:
         raise ValueError("parent_evidence_changed")
-    computed=arms([m["score_matrix"] for m in models],bundles)
-    control=computed["paired_control"]
-    if digest(control)!=digest(parent["forecast"]) and not daily._bounded_grid_replay(control,parent["forecast"]):
-        raise ValueError("parent_control_changed")
     # Grade the exact original tickets and probabilities, not a replayed control.
-    computed["paired_control"]=parent["forecast"]
+    computed=arms([m["score_matrix"] for m in models],bundles,frozen_control=parent["forecast"])
     return parent,models,computed
 
 
@@ -126,7 +137,7 @@ def run(*, root=Path("data"), now=None, clock=None, freeze=False):
             except daily.BAD:
                 counts["invalid_parent"]+=1
     finals,conflicts,_=daily._result_index(root/"v10_prospective",root/"prematch")
-    scored=[]; pending=0; invalid=0; seen=set()
+    scored=[]; pending=0; invalid=0; seen=set(); treatments=Counter()
     for path in sorted((folder/"trials").glob("*.json")):
         try:
             row=json.loads(path.read_text())
@@ -145,13 +156,40 @@ def run(*, root=Path("data"), now=None, clock=None, freeze=False):
             if seen&identities:
                 raise ValueError("repeated_fixture")
             seen.update(identities)
+            changed=row["arms"]["independent_leg"]["different_treatment_by_leg"]
+            informative=any(changed)
+            treatment="different_evidence_treatment" if informative else "identical_evidence_treatment"
+            treatments[treatment]+=1
             actual=[daily._final(m,finals.get(daily._identity(m)),now) for m in models]
             if any(s is None for s in actual):
                 pending+=1
                 continue
-            scored.append({"day":path.stem,"metrics":{k:_metric(row["arms"][k],actual) for k in METHODS}})
+            scored.append({"day":path.stem,"informative_comparison":informative,
+                           "different_treatment_by_leg":changed,
+                           "actual_scores":[f"{h}-{a}" for h,a in actual],
+                           "metrics":{k:_metric(row["arms"][k],actual) for k in METHODS}})
         except daily.BAD:
             invalid+=1
+    all_matched=summarize(scored)
+    return {"version":VERSION,"registered_at_utc":p["registered_at_utc"],
+            "as_of_utc":now.isoformat(),"freeze":dict(counts),"matched_verified_pairs":len(scored),
+            "pending_pairs":pending,"invalid_records":invalid,"result_conflicts":len(conflicts),
+            "metrics":all_matched["metrics"],
+            "paired_differences":all_matched["paired_differences"],
+            "comparison":{"all_matched_pairs":all_matched,
+                          "different_evidence_treatment_only":summarize(
+                              [r for r in scored if r["informative_comparison"]]),
+                          "authenticated_treatment_counts":dict(treatments),
+                          "current_label":"Current V45 (original frozen control)",
+                          "challenger_label":"Independent-leg challenger",
+                          "comparison_scope":"same prospective pairs; subgroup fixed before results"},
+            "rows":scored,"minimum_review_pairs":MIN_REVIEW_PAIRS,
+            "review_sample_met":len(scored)>=MIN_REVIEW_PAIRS,
+            "automatic_promotion":False,"external_requests":0}
+
+
+def summarize(scored):
+    """Common-pair metrics; distinguish equal outcomes from actual model wins."""
     metrics={}
     for name in METHODS:
         rows=[r["metrics"][name] for r in scored]
@@ -163,12 +201,13 @@ def run(*, root=Path("data"), now=None, clock=None, freeze=False):
     delta={k:_mean_interval([float(r["metrics"]["independent_leg"][k])-float(r["metrics"]["paired_control"][k])
                              for r in scored])
            for k in ("hit","score_log_loss","outcome_brier","set_brier_descriptive")}
-    return {"version":VERSION,"registered_at_utc":p["registered_at_utc"],
-            "as_of_utc":now.isoformat(),"freeze":dict(counts),"matched_verified_pairs":len(scored),
-            "pending_pairs":pending,"invalid_records":invalid,"result_conflicts":len(conflicts),
-            "metrics":metrics,"paired_differences":delta,"rows":scored,
-            "minimum_review_pairs":MIN_REVIEW_PAIRS,"review_sample_met":len(scored)>=MIN_REVIEW_PAIRS,
-            "automatic_promotion":False,"external_requests":0}
+    outcomes=Counter()
+    for row in scored:
+        a,b=(row["metrics"][k]["hit"] for k in METHODS)
+        outcomes["both_hit" if a and b else "current_only" if a else
+                 "challenger_only" if b else "both_miss"]+=1
+    return {"matched_verified_pairs":len(scored),"metrics":metrics,"paired_differences":delta,
+            "head_to_head":{k:outcomes[k] for k in ("both_hit","current_only","challenger_only","both_miss")}}
 
 
 if __name__=="__main__":
