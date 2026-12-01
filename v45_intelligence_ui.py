@@ -1,6 +1,9 @@
 """V45 verification dashboard backed by the repository evidence archives."""
 from datetime import datetime, timezone
 from functools import lru_cache
+from pathlib import Path
+from v44_collection_health import read, timestamp
+from datetime import timedelta
 
 from sydney_display import sydney_timestamp
 from v45_data_intelligence import evaluate
@@ -61,6 +64,65 @@ def _automatic_market(st, capture, trial):
         ], hide_index=True, use_container_width=True)
 
 
+def _comparison_rows(report):
+    """Display only matched prospective statistics; missing samples are not losses."""
+    rows=[]
+    for name,label in (("paired_control","Current V45"),("independent_leg","Independent-leg challenger")):
+        m=report["metrics"][name]
+        n=m["verified_pairs"]
+        if n!=report["matched_verified_pairs"]:
+            raise ValueError("comparison_sample_mismatch")
+        rows.append({"Model":label,"Verified pairs":n,"Hits":m["hits"] if n else None,
+                     "Hit rate":f"{m['hit_rate']:.1%}" if n and m["hit_rate"] is not None else "Pending",
+                     "Exact-score log loss":m["score_log_loss"] if n else None,
+                     "Outcome Brier":m["outcome_brier"] if n else None})
+    return rows
+
+
+def _independent_comparison(st, *, root=Path("data"), now=None):
+    st.subheader("Current V45 vs independent-leg challenger")
+    st.caption("Same prospectively frozen fixtures and verified results. Lifetime V45 wins are not included in the matched comparison.")
+    folder=Path(root)/"v45_independent_leg_trial"
+    protocol=read(folder/"protocol.json")
+    report=read(folder/"status.json")
+    if not protocol or not report:
+        st.info("Awaiting the first published independent-leg research report.")
+        return
+    try:
+        if (report["version"]!="v45-independent-leg-evidence-v1"
+                or protocol["protocol"]["version"]!=report["version"]
+                or protocol["registered_at_utc"]!=report["registered_at_utc"]):
+            raise ValueError("comparison_protocol_mismatch")
+        comparison=report["comparison"]
+        full=comparison["all_matched_pairs"]
+        informative=comparison["different_evidence_treatment_only"]
+        if full["matched_verified_pairs"]!=report["matched_verified_pairs"]:
+            raise ValueError("comparison_sample_mismatch")
+        full_rows=_comparison_rows(full)
+        informative_rows=_comparison_rows(informative)
+        head=full["head_to_head"]
+        if sum(head[k] for k in ("both_hit","both_miss","current_only","challenger_only"))!=full["matched_verified_pairs"]:
+            raise ValueError("comparison_count_mismatch")
+        freshness=timestamp(report,"as_of_utc",now or datetime.now(timezone.utc),timedelta(minutes=45))
+        st.caption(f"Registered {sydney_timestamp(report['registered_at_utc'])} · Published {sydney_timestamp(report['as_of_utc'])}")
+        if freshness["status"]!="within_grace":
+            st.warning("The published comparison is not fresh. This does not establish a failed workflow.")
+        cols=st.columns(3)
+        cols[0].metric("Matched verified pairs",report["matched_verified_pairs"])
+        cols[1].metric("Pending pairs",report["pending_pairs"])
+        cols[2].metric("Invalid records",report["invalid_records"])
+        st.dataframe(full_rows,hide_index=True,use_container_width=True)
+        st.write(f"Both hit: {head['both_hit']} · Current only: {head['current_only']} · Challenger only: {head['challenger_only']} · Both miss: {head['both_miss']}")
+        with st.expander("Different applied evidence only"):
+            st.caption("This subgroup is determined before results, not selected by wins.")
+            st.dataframe(informative_rows,hide_index=True,use_container_width=True)
+        if not report["matched_verified_pairs"]:
+            st.info("Registered and collecting. No matched verified outcomes yet.")
+        st.caption("Research only. No automatic promotion; a larger verified sample is required.")
+    except (KeyError,ValueError,TypeError,AttributeError,ArithmeticError):
+        st.warning("Published comparison is inconsistent or unreadable. Results are withheld.")
+
+
 def _daily_selection(st):
     import json
     from pathlib import Path
@@ -79,6 +141,16 @@ def _daily_selection(st):
         st.warning("Some records failed reproducibility checks and were excluded.")
     for day, row in sorted(report.get("scan", {}).get("days", {}).items()):
         st.write(f"{day}: {row['scanned_fixtures']} scanned · {row['qualified_fixtures']} qualified · {row['eligible_pairs']} pairs compared · {_label(row['status'])}")
+    preflight=report.get("scan",{}).get("upcoming_preflight") or {}
+    if preflight:
+        counts=preflight.get("counts",{})
+        st.caption(f"48-hour readiness only · {sum(counts.values())} archived fixtures · {counts.get('outside_24h_selection_window',0)} outside the selection window")
+        with st.expander("Upcoming fixture readiness"):
+            st.dataframe([{"Fixture ID":r["fixture_id"],"Sydney day":r["sydney_date"],
+                           "Window opens":sydney_timestamp(r["selection_window_opens_utc"]),
+                           "Status":_label(r["status"])}
+                          for r in preflight.get("fixtures",[])],
+                         hide_index=True,use_container_width=True)
     for row in reversed(report["rows"][-7:]):
         with st.expander(f"{row['day']} · {_label(row['status'])}", expanded=row == report["rows"][-1]):
             for fixture, quality, actual in zip(row["fixtures"], row["quality"], row["actual_scores"]):
@@ -94,6 +166,7 @@ def render(st):
     report = _report(int(clock.timestamp() // 60))
     st.caption(f"Archive checked {sydney_timestamp(report['as_of_utc'])} · Kickoffs in the next 24 hours")
     _daily_selection(st)
+    _independent_comparison(st,now=clock)
     st.subheader("Match information quality")
     st.caption("Points reflect evidence available at the check time. History 35, historical shot xG 25, bookmaker data 20, cross-checked starting XIs 20. Lineup collection opens 60 minutes before kickoff.")
     fixtures = report["fixtures"]
