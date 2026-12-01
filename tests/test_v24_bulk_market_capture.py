@@ -251,3 +251,47 @@ def test_catalog_binds_staged_near_versions_without_extra_provider_calls(monkeyp
     assert not _components(future,provider_root=sources,cutoff=NOW)["market"]
     assert bulk.bind_catalog(now=NOW,root=root,source_root=sources,
                          original_root=tmp_path/"original")["new_bindings"]==[]
+
+
+def test_candidate_priority_prefers_history_ready_version_over_earlier_unready_fixture(monkeypatch,tmp_path):
+    old = dict(setup_fixture(), kickoff_utc=(NOW+timedelta(hours=2)).isoformat())
+    ready = dict(old, forecast_id="ready_5001", input_digest="ready_digest",
+                 model_key="v8_near", captured_at_utc=(NOW-timedelta(minutes=20)).isoformat())
+    earlier = dict(old, fixture_id="5002", forecast_id="unready_5002",
+                   home_team_id="201", away_team_id="202",
+                   kickoff_utc=(NOW+timedelta(hours=1)).isoformat())
+    monkeypatch.setattr("v44_live_evidence_diagnostics.history_status",
+                        lambda row,*a: "ready" if row is ready else "missing_exact_history_receipt")
+    monkeypatch.setattr("v42_research_trial._components",
+                        lambda row,**k: {"market": {"existing":True} if row is old else None})
+    calls=[]
+    def fake(key,endpoint,params):
+        calls.append(params)
+        response=provider_response([market_item(5001,ready["kickoff_utc"])])
+        response["metadata"]["provider"]="API-Football"
+        return response
+    result=bulk._candidate_market(tmp_path/"market",NOW,2,fake,"synthetic",lambda:NOW,
+                                  tmp_path/"original",tmp_path/"sources",[earlier,old,ready])
+    assert calls==[{"fixture":5001}]
+    assert result["history_ready_at_selection"] is True
+    assert result["history_ready_missing_market"]==1
+    assert result["reason"]=="captured"
+    assert bulk._day_count(tmp_path/"market",NOW)==1
+
+
+def test_candidate_skips_conflicting_identity_and_already_covered_ready_version(monkeypatch,tmp_path):
+    old=dict(setup_fixture(),kickoff_utc=(NOW+timedelta(hours=2)).isoformat())
+    conflict=dict(old,forecast_id="conflict",home_team_id="999")
+    covered=dict(old,fixture_id="5002",forecast_id="covered",home_team_id="201",away_team_id="202")
+    unready=dict(covered,forecast_id="unready")
+    monkeypatch.setattr("v44_live_evidence_diagnostics.history_status",
+                        lambda row,*a: "missing_exact_history_receipt" if row is unready else "ready")
+    monkeypatch.setattr("v42_research_trial._components",
+                        lambda row,**k: {"market": {"existing":True} if row is covered else None})
+    def forbidden(*args,**kwargs):
+        raise AssertionError("Conflicting or already covered fixture must not consume requests")
+    result=bulk._candidate_market(tmp_path/"market",NOW,2,forbidden,"synthetic",lambda:NOW,
+                                  tmp_path/"original",tmp_path/"sources",[old,conflict,covered,unready])
+    assert result["queries"]==0
+    assert result["conflicting_fixture_identities"]==1
+    assert result["history_ready_missing_market"]==0
