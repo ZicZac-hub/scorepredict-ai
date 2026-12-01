@@ -1,9 +1,9 @@
 {
-  "already_captured": 251,
+  "already_captured": 238,
   "api_call_limit": 120,
   "budget_skipped": [],
-  "captured_fixtures": 0,
-  "collector_started_at_utc": "2026-12-01T10:58:48.993562+00:00",
+  "captured_fixtures": 3,
+  "collector_started_at_utc": "2026-12-01T21:32:02.895984+00:00",
   "coverage_complete": true,
   "cross_competition_source_refresh": {
     "attempted_fixtures": 0,
@@ -40,13 +40,13 @@
   "database_recovered_settlements": 0,
   "database_status": "not_configured",
   "discovery_budget_skipped": [],
-  "discovery_cache_hits": 12,
-  "eligible_horizon_fixtures": 0,
+  "discovery_cache_hits": 0,
+  "eligible_horizon_fixtures": 3,
   "fixture_limit": 0,
   "history_source_errors": [],
   "league_errors": [],
   "leagues_checked": 12,
-  "ledger_records_written": 0,
+  "ledger_records_written": 12,
   "lookahead_days": 14,
   "news_coverage_complete": true,
   "news_errors": [],
@@ -56,18 +56,18 @@
     "CL": "2026-12-08T17:45:00+00:00",
     "DED": "2026-12-04T19:00:00+00:00",
     "EL": "2026-12-10T17:45:00+00:00",
-    "EL1": "2026-12-01T19:00:00+00:00",
+    "EL1": "2026-12-05T15:00:00+00:00",
     "ELC": "2026-12-04T20:00:00+00:00",
     "FL1": "2026-12-04T19:45:00+00:00",
     "PD": "2026-12-02T18:00:00+00:00",
-    "PL": "2026-12-01T20:00:00+00:00",
+    "PL": "2026-12-02T19:30:00+00:00",
     "PPL": "2026-12-04T20:15:00+00:00",
     "SA": "2026-12-04T19:45:00+00:00"
   },
   "prediction_errors": [],
   "prediction_unavailable": 0,
-  "processed_fixtures": 0,
-  "provider_adapter_calls": 8,
+  "processed_fixtures": 3,
+  "provider_adapter_calls": 24,
   "provider_fixture_counts": {
     "BL1": 18,
     "BSA": 10,
@@ -85,17 +85,17 @@
   "time_limit_seconds": 600,
   "uefa_history_audit_errors": [],
   "uefa_two_season_history_coverage": [],
-  "upcoming_fixtures": 251,
+  "upcoming_fixtures": 241,
   "v10_market_calls": 4,
   "v10_market_refresh_checked": 8,
   "v10_market_refresh_errors": [],
   "v10_market_refresh_reasons": {
-    "near_research_already_frozen": 4,
+    "research_refreshed": 3,
     "verified_market_comparison_saved": 4
   },
   "v10_market_refresh_v10_saved": 4,
   "v10_market_refresh_v9_saved": 4,
-  "v10_near_research_saved": 0,
+  "v10_near_research_saved": 3,
   "v10_research_backfill_checked": 0,
   "v10_research_backfill_errors": [],
   "v10_research_backfill_saved": 0,
@@ -103,44 +103,56 @@
   "v10_shadow_skipped": {},
   "v10_shadow_skipped_by_league": {},
   "v10_shadow_v10_saved": 4,
-  "v10_shadow_v12_saved": 0,
-  "v10_shadow_v13_saved": 0,
-  "v10_shadow_v8_saved": 0,
-  "v10_shadow_v8_saved_by_league": {},
+  "v10_shadow_v12_saved": 3,
+  "v10_shadow_v13_saved": 3,
+  "v10_shadow_v8_saved": 3,
+  "v10_shadow_v8_saved_by_league": {
+    "EL1": 3
+  },
   "v10_shadow_v9_saved": 4,
   "v37_sparse_shadow_coverage": {},
   "v37_sparse_shadow_saved": 0,
   "v37_sparse_shadow_saved_by_league": {},
   "v44_cache_only_recovery": {
-    "attempted": 0,
+    "attempted": 1,
     "external_requests": 0,
     "max_attempts": 1,
     "reasons": {
+      "already_recovered": 1,
       "authenticated_targets_in_discovery": 2,
-      "existing_history_usable_or_not_blocked": 2
+      "recovery_written": 1
     }
   },
   "v44_early_history": {
-    "near:written": 8
+    "near:written": 7,
+    "original:written": 3
   },
   "v44_pair_refresh_reserved": 0,
-  "v44_recovery_reasons": {},
-  "v44_recovery_reserved": 0,
+  "v44_recovery_reasons": {
+    "recovery_written": 1
+  },
+  "v44_recovery_reserved": 1,
   "v45_staged_refresh": {
-    "checked": 0,
-    "deferred_by_limit": 0,
-    "due_by_phase": {},
-    "due_fixtures": 0,
+    "checked": 1,
+    "deferred_by_limit": 9,
+    "due_by_phase": {
+      "h24": 10
+    },
+    "due_fixtures": 10,
     "enabled": true,
     "fixture_readiness": {
-      "phase_already_refreshed": 13,
-      "window_not_open": 238
+      "due": 10,
+      "window_not_open": 231
     },
     "per_run_limit": 1,
-    "planned_fixture_ids": [],
-    "planned_fixtures": 0,
-    "reasons": {},
-    "recorded": 0
+    "planned_fixture_ids": [
+      "1570561"
+    ],
+    "planned_fixtures": 1,
+    "reasons": {
+      "recorded": 1
+    },
+    "recorded": 1
   },
   "v8_min_team_history_bins_by_league": {},
   "v8_qualified_away_history_bins_by_league": {},
