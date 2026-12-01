@@ -369,6 +369,7 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
                       original_root, source_root, originals):
     """Use at most one existing broad slot for a near-decision missing market."""
     from v42_research_trial import _components
+    from v45_sportmonks_evidence import sportmonks_component
     from api_football import LEAGUES
     report = {"queries": 0, "saved": [], "reason": "no_eligible_candidate"}
     if _day_count(root, clock) >= daily_budget:
@@ -403,9 +404,16 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
         records = []
         for identity, row in group:
             try:
-                market = bool(_components(row, provider_root=source_root, cutoff=clock)["market"])
+                bundle = _components(row, provider_root=source_root, cutoff=clock)
+                market = bool(bundle["market"])
                 history = history_status(row, clock, Path(source_root).parent/"v44_early_history") == "ready"
-                records.append((row, history, market))
+                # Qualified xG can already satisfy the supplemental evidence gate.
+                # Prefer missing supplementary data over enriching that fixture.
+                xg = bool(bundle.get("xg"))
+                if history and not xg and not market:
+                    xg = bool(sportmonks_component(row, root=Path(source_root).parent,
+                                                  cutoff=clock, allow_near=True))
+                records.append((row, history, market, xg))
             except (OSError, TypeError, ValueError, KeyError, AttributeError, ArithmeticError):
                 continue
         # A market on an older, history-ineligible forecast must not hide
@@ -416,10 +424,12 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
             continue
         row = max(relevant, key=lambda record: (utc(record[0]["captured_at_utc"]),
                                                 record[0]["forecast_id"]))[0]
-        eligible.append((not bool(ready), identity[0], fid, row))
+        already_xg = any(record[3] for record in ready)
+        eligible.append((not bool(ready), already_xg, identity[0], fid, row))
     report["conflicting_fixture_identities"] = conflicts
     report["history_ready_missing_market"] = sum(not missing for missing, *_ in eligible)
-    for missing_history, kickoff, fid, row in sorted(eligible, key=lambda x:x[:3]):
+    report["history_ready_missing_market_and_xg"] = sum(not missing and not xg for missing, xg, *_ in eligible)
+    for missing_history, already_xg, kickoff, fid, row in sorted(eligible, key=lambda x:x[:4]):
         marker = Path(root)/"requests"/clock.date().isoformat()/f"v45_candidate_{fid}.json"
         previous = Path(root)/"requests"/(clock.date()-timedelta(days=1)).isoformat()/marker.name
         if marker.exists() or previous.exists():
@@ -436,7 +446,8 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
         except FileExistsError:
             continue
         report.update(queries=1, fixture_id=str(fid),
-                      history_ready_at_selection=not missing_history)
+                      history_ready_at_selection=not missing_history,
+                      qualified_xg_already_available=already_xg)
         try:
             response = (request(key,"/odds",{"fixture":fid},with_metadata=True,
                                 max_cache_age_seconds=300)
