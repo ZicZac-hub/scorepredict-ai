@@ -11,10 +11,10 @@ on:
       - 'v45_daily_selection.py'
       - 'v45_sportmonks_evidence.py'
       - 'v45_staged_refresh.py'
-  # Re-evaluate fresh authenticated receipts immediately after publication.
-  # Only the successful main-branch collector can trigger this read-only scan.
+  # Re-evaluate after successful main-branch evidence or final-score publication.
+  # Failed, foreign-repository and non-main workflows still cannot trigger a scan.
   workflow_run:
-    workflows: ["Capture verified pre-match evidence"]
+    workflows: ["Capture verified pre-match evidence", "Verify prospective prediction results", "Backfill independently verified final scores"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
