@@ -1,10 +1,11 @@
 """Chronological test of a learned market weight on authenticated archived grids."""
 import math
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
-from five_double_accuracy import _final
+from five_double_accuracy import _final, SYDNEY
 from v10_prospective import utc
 from v44_family_pool_research import _grid
 from v44_fixture_evidence import _identity
@@ -30,12 +31,39 @@ def _settled(captures, finals, clock):
             shape = tuple(max(a, b) for a, b in zip(base.shape, priced.shape))
             base, priced = (np.pad(grid, [(0, size - axis) for size, axis in zip(shape, grid.shape)])
                             for grid in (base, priced))
-            yield base, priced, score
+            day = utc(control["kickoff_utc"]).astimezone(SYDNEY).date().isoformat()
+            yield base, priced, score, day
 
 
 def _score(rows, weight):
     return summarize([_metrics((1. - weight) * base + weight * market, score)
-                      for base, market, score in rows])
+                      for base, market, score, _ in rows])
+
+
+def paired_day_diagnostics(rows, weight):
+    """Equal-day paired differences; no fixture-level independence assumption."""
+    daily = defaultdict(list)
+    for base, market, score, day in rows:
+        original = _metrics(base, score)
+        challenger = _metrics((1. - weight) * base + weight * market, score)
+        daily[day].append(challenger["exact_log_loss"] - original["exact_log_loss"])
+    means = [math.fsum(values) / len(values) for _, values in sorted(daily.items())]
+    n = len(means)
+    mean = math.fsum(means) / n if n else None
+    # Matchday clustering reduces same-day dependence, but cannot establish
+    # independence across days. This interval is descriptive research only.
+    interval = None
+    if n >= 10:
+        se = math.sqrt(math.fsum((v - mean) ** 2 for v in means) / (n * (n - 1)))
+        interval = [mean - 1.96 * se, mean + 1.96 * se]
+    return {"holdout_sydney_days": n, "holdout_fixtures": len(rows),
+            "equal_day_mean_log_loss_delta": mean,
+            "days_lower_loss": sum(v < 0 for v in means),
+            "days_higher_loss": sum(v > 0 for v in means),
+            "days_tied": sum(v == 0 for v in means),
+            "descriptive_normal_95_interval": interval,
+            "minimum_days_for_interval": 10,
+            "day_clusters_not_proven_independent": True}
 
 
 def summarize(metrics):
@@ -63,7 +91,10 @@ def evaluate(*, root: Path, clock):
     finals, _, _ = index_verified_results(source_root, prematch_root, clock)
     testing = list(_settled(holdout, finals, clock))
     report.update(training_cutoff_utc=cutoff.isoformat(), training_fixtures=len(training),
-                  holdout_fixtures=len(testing))
+                  holdout_fixtures=len(testing),
+                  training_captures_before_cutoff=len(earlier),
+                  training_without_verified_final=len(earlier)-len(training),
+                  holdout_without_verified_final=len(holdout)-len(testing))
     if len(training) < MIN_TRAIN_FINALS or len(testing) < MIN_HOLDOUT_FINALS:
         return {**report, "status": "insufficient_verified_finals"}
 
@@ -74,4 +105,5 @@ def evaluate(*, root: Path, clock):
     weight = min(MARKET_WEIGHTS, key=training_loss)
     return {**report, "status": "retrospective_holdout", "market_weight": weight,
             "comparison": {name: _score(testing, w) for name, w in
-                           (("v8_control", 0.), ("v9_market", 1.), ("learned_blend", weight))}}
+                           (("v8_control", 0.), ("v9_market", 1.), ("learned_blend", weight))},
+            "paired_day_diagnostics": paired_day_diagnostics(testing, weight)}
