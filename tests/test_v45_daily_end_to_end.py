@@ -176,3 +176,73 @@ def test_replay_numeric_details_handle_unequal_leg_support_and_reject_changes():
     expected["full_score_grids"][1] = [[.2]]
     assert _replay_numeric_details(expected, original)["grid_deltas"][1] == {
         "shape_or_nonfinite_mismatch": True}
+
+
+def test_bounded_grid_replay_only_accepts_roundoff_on_unselected_cells():
+    import math
+    from copy import deepcopy
+    from v45_daily_selection import _bounded_grid_replay
+    grid = [[.25, .25], [.25, .25]]
+    original = {"full_score_grids": [deepcopy(grid), deepcopy(grid)],
+                "five_doubles": [{"score1": s, "score2": a,
+                                  "first_probability": .25, "second_probability": .25,
+                                  "joint_probability": .0625}
+                                 for s,a in (("0-0","0-0"),("0-0","0-1"),("0-1","0-0"),
+                                             ("0-1","0-1"),("1-0","1-0"))],
+                "estimated_coverage": .3125, "status": "issued", "lineage": {}}
+    expected = deepcopy(original)
+    expected["full_score_grids"][0][1][1] = math.nextafter(.25, 1.)
+    assert _bounded_grid_replay(expected, original)
+    for key, value in (("estimated_coverage", .3126), ("lineage", {"changed":True})):
+        changed = deepcopy(expected); changed[key] = value
+        assert not _bounded_grid_replay(changed, original)
+    changed = deepcopy(expected)
+    changed["five_doubles"][0]["joint_probability"] = math.nextafter(.0625, 1.)
+    assert not _bounded_grid_replay(changed, original)
+    for value in (.25000000001, float("nan"), -1., True, 0.):
+        changed = deepcopy(expected); changed["full_score_grids"][0][1][1] = value
+        assert not _bounded_grid_replay(changed, original)
+    changed = deepcopy(expected)
+    changed["full_score_grids"][0][0][0] = math.nextafter(.25, 1.)
+    assert not _bounded_grid_replay(changed, original)
+
+
+def test_bounded_grid_replay_settles_original_and_rejects_material_difference(tmp_path, monkeypatch):
+    import math
+    from copy import deepcopy
+    import v45_daily_selection as daily
+    def evidence(model, root, cutoff, **kwargs):
+        return {"xg":None,"market":None,"lineup":None}, {
+            "score":55,"statuses":{"history":"ready"},"points":{"history":35,"lineup":20}}
+    monkeypatch.setattr(daily, "_evidence", evidence)
+    for i in (1,2):
+        assert append_file_record(make_model(i,NOW+timedelta(minutes=70+i*5)),
+                                  root=tmp_path/"v10_prospective",kind="forecasts")
+    daily.freeze(root=tmp_path,now=NOW,clock=lambda:NOW)
+    path=next((tmp_path/"v45_daily_selection"/"sets").glob("*.json"))
+    saved=path.read_bytes()
+    original=json.loads(saved)["forecast"]
+    real=daily.combine_grids
+    def altered(*args):
+        result=deepcopy(real(*args))
+        selected={p["score1"] for p in result["five_doubles"]}
+        for h, row in enumerate(result["full_score_grids"][0]):
+            for a,p in enumerate(row):
+                if p>0 and f"{h}-{a}" not in selected:
+                    row[a]=math.nextafter(p,1.)
+                    return result
+        raise AssertionError("no unselected positive score")
+    monkeypatch.setattr(daily,"combine_grids",altered)
+    report=daily.evaluate(root=tmp_path,now=NOW)
+    assert report["pending_pairs"]==1 and report["invalid_records"]==0
+    assert report["rows"][0]["replay_mode"]==daily.REPLAY_POLICY
+    assert report["rows"][0]["five_doubles"]==original["five_doubles"]
+    assert report["rows"][0]["estimated_coverage"]==original["estimated_coverage"]
+    assert path.read_bytes()==saved
+    def bad(*args):
+        result=altered(*args)
+        result["estimated_coverage"]+=.001
+        return result
+    monkeypatch.setattr(daily,"combine_grids",bad)
+    assert daily.evaluate(root=tmp_path,now=NOW)["invalid_records"]==1
+    assert path.read_bytes()==saved

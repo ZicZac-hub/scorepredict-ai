@@ -4,6 +4,7 @@ from collections import Counter
 from datetime import timedelta
 from itertools import combinations
 import json
+import math
 import platform
 from pathlib import Path
 
@@ -278,6 +279,70 @@ def _replay_numeric_details(expected, original):
     return details
 
 
+REPLAY_POLICY = "v45-grid-only-binary64-2ulp-v1"
+
+
+def _bounded_grid_replay(expected, original):
+    """Allow only bounded binary64 grid roundoff, never changed ticket data.
+
+    Archive digest, source references, decision time and quality are checked
+    independently by evaluate before this numerical equivalence check.
+    All non-grid fields (including ordered tickets, individual probabilities,
+    joint probabilities and coverage) must remain byte-canonically identical.
+    """
+    try:
+        if _calculation_difference(expected, original) != "daily_probability_grid_changed":
+            return False
+        key = "full_score_grids"
+        if digest({k: v for k, v in expected.items() if k != key}) != digest(
+                {k: v for k, v in original.items() if k != key}):
+            return False
+        if len(expected[key]) != 2 or len(original[key]) != 2:
+            return False
+        selected = [set(), set()]
+        if len(original["five_doubles"]) != 5:
+            return False
+        for pick in original["five_doubles"]:
+            for leg, field in enumerate(("score1", "score2")):
+                h, a = map(int, pick[field].split("-"))
+                if h < 0 or a < 0:
+                    return False
+                selected[leg].add((h, a))
+        for leg, (x, y) in enumerate(zip(expected[key], original[key])):
+            if not isinstance(x, list) or not isinstance(y, list) or len(x) != len(y) or not x:
+                return False
+            width = len(x[0])
+            if not width or any(h >= len(x) or a >= width for h, a in selected[leg]):
+                return False
+            differences, left, right = [], [], []
+            for h, (xr, yr) in enumerate(zip(x, y)):
+                if len(xr) != width or len(yr) != width:
+                    return False
+                for a, (p, q) in enumerate(zip(xr, yr)):
+                    if (type(p) not in (float, int) or type(q) not in (float, int)
+                            or not math.isfinite(p) or not math.isfinite(q)
+                            or not 0 <= p <= 1 or not 0 <= q <= 1):
+                        return False
+                    left.append(p)
+                    right.append(q)
+                    if p == q:
+                        continue
+                    if p == 0 or q == 0 or (h, a) in selected[leg]:
+                        return False
+                    # No relative tolerance floor for tiny or zero probabilities.
+                    d = abs(p - q)
+                    if d > min(1e-15, 2 * min(math.ulp(float(p)), math.ulp(float(q)))):
+                        return False
+                    differences.append(d)
+            if (math.fsum(differences) > 1e-14
+                    or abs(math.fsum(left) - 1) > 1e-12
+                    or abs(math.fsum(right) - 1) > 1e-12):
+                return False
+        return True
+    except BAD:
+        return False
+
+
 def evaluate(*, root=ROOT, now=None):
     root = Path(root)
     cutoff, _ = capture_clock(now)
@@ -286,6 +351,7 @@ def evaluate(*, root=ROOT, now=None):
     invalid_reasons, invalid_details = Counter(), []
     for path in sorted((root / "v45_daily_selection" / "sets").glob("*.json")):
         replay_details = None
+        replay_mode = "exact_digest"
         try:
             row = json.loads(path.read_text(encoding="utf-8"))
             body = {k: v for k, v in row.items() if k != "record_sha256"}
@@ -318,16 +384,19 @@ def evaluate(*, root=ROOT, now=None):
             if len(row["forecast"]["five_doubles"]) != 5:
                 raise ValueError("daily_five_double_count_invalid")
             if digest(expected) != digest(row["forecast"]):
-                # The exact digest gate stays unchanged. Differentiate metadata,
-                # selected score identities and numeric-only replay discrepancies.
                 replay_details = _replay_numeric_details(expected, row["forecast"])
-                raise ValueError(_calculation_difference(expected, row["forecast"]))
+                if not _bounded_grid_replay(expected, row["forecast"]):
+                    raise ValueError(_calculation_difference(expected, row["forecast"]))
+                replay_mode = REPLAY_POLICY
             actual = [_final(m, finals.get(_identity(m)), cutoff) for m in models]
             scores = [f"{s[0]}-{s[1]}" if s is not None else None for s in actual]
-            hit = (any([p["score1"], p["score2"]] == scores for p in expected["five_doubles"])
+            # Settle the immutable issued choices, never replace them with replay output.
+            hit = (any([p["score1"], p["score2"]] == scores for p in row["forecast"]["five_doubles"])
                    if all(s is not None for s in scores) else None)
             rows.append({"day": path.stem, "fixtures": row["fixtures"], "quality": row["quality"],
-                         "five_doubles": expected["five_doubles"], "estimated_coverage": expected["estimated_coverage"],
+                         "five_doubles": row["forecast"]["five_doubles"], "estimated_coverage": row["forecast"]["estimated_coverage"],
+                         "replay_mode": replay_mode,
+                         **({"replay_numeric_details": replay_details} if replay_mode != "exact_digest" else {}),
                          "actual_scores": scores, "hit": hit,
                          "predicted_at_utc": row["predicted_at_utc"],
                          "status": "verified" if hit is not None else "pending"})
@@ -355,6 +424,8 @@ def evaluate(*, root=ROOT, now=None):
     return {"version": VERSION, "research_only": True, "rows": rows, "verified_pairs": verified,
             "hits": hits, "pending_pairs": len(rows)-verified, "invalid_records": invalid,
             "invalid_reasons": dict(invalid_reasons), "invalid_details": invalid_details,
+            "replay_policy": REPLAY_POLICY,
+            "replay_modes": dict(Counter(r["replay_mode"] for r in rows)),
             "hit_rate": hits/verified if verified else None, "wilson_95": wilson(hits, verified),
             "conflicting_results": len(conflicts), "target_70_percent_proven": False}
 

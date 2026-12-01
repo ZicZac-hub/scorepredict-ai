@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "report_kind": "authenticated_original_protocol_read_only_replay",
+  "original_registration_commit": "9ac338b52f84be6127eaf0e130142843478d89cb",
+  "protocol_sha256": "98f3b666270c76dce67dc258e312e45041a9cca8da2e5673509c8922acff8594",
+  "verification_workflow_run": 46559449489,
+  "verification_workflow_head": "bec3dcfacbdea88849b606d2a23cd740051266ec",
+  "verification_job": 142342836112,
+  "verified_at_utc": "2026-12-01T02:14:22.131641Z",
+  "report": {
+    "study_type": "v44-fresh-history-v1",
+    "registered": true,
+    "counts": {
+      "authenticated": 3
+    },
+    "comparisons": {
+      "fresh_v8": {
+        "pairs": 3,
+        "hits": 1,
+        "hit_rate": 0.3333333333333333,
+        "wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ],
+        "mean_log_loss": 2.8218262705875117
+      },
+      "fresh_ratings": {
+        "pairs": 3,
+        "hits": 1,
+        "hit_rate": 0.3333333333333333,
+        "wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ],
+        "mean_log_loss": 2.822142127202692
+      },
+      "fresh_blend": {
+        "pairs": 3,
+        "hits": 1,
+        "hit_rate": 0.3333333333333333,
+        "wilson_95": [
+          0.06149194472039621,
+          0.7923403991979522
+        ],
+        "mean_log_loss": 2.8204320207925844
+      }
+    },
+    "result_conflicts": 0,
+    "result_rejections": {},
+    "external_requests": 0,
+    "automatic_promotion": false,
+    "rows": [
+      {
+        "day": "2026-11-29",
+        "metrics": {
+          "fresh_v8": {
+            "hit": false,
+            "estimated_coverage": 0.05221102456228733,
+            "set_brier_descriptive": 0.002725991085843771,
+            "score_log_loss": 4.173421384858637,
+            "outcome_brier": 0.765583165831771
+          },
+          "fresh_ratings": {
+            "hit": false,
+            "estimated_coverage": 0.06149000855515024,
+            "set_brier_descriptive": 0.0037810211521124492,
+            "score_log_loss": 4.241195085169492,
+            "outcome_brier": 0.7777880317208699
+          },
+          "fresh_blend": {
+            "hit": false,
+            "estimated_coverage": 0.054170856871900104,
+            "set_brier_descriptive": 0.0029344817342358866,
+            "score_log_loss": 4.1872533745963505,
+            "outcome_brier": 0.7685800369727686
+          }
+        }
+      },
+      {
+        "day": "2026-11-30",
+        "metrics": {
+          "fresh_v8": {
+            "hit": true,
+            "estimated_coverage": 0.05174631681896663,
+            "set_brier_descriptive": 0.8991850476663955,
+            "score_log_loss": 2.262141985192565,
+            "outcome_brier": 0.6404377459705636
+          },
+          "fresh_ratings": {
+            "hit": true,
+            "estimated_coverage": 0.061616644214590545,
+            "set_brier_descriptive": 0.8805633224150863,
+            "score_log_loss": 2.2063148253639158,
+            "outcome_brier": 0.5918556869617521
+          },
+          "fresh_blend": {
+            "hit": true,
+            "estimated_coverage": 0.053853016171339585,
+            "set_brier_descriptive": 0.8951941150080714,
+            "score_log_loss": 2.247868484714485,
+            "outcome_brier": 0.627912436465741
+          }
+        }
+      },
+      {
+        "day": "2026-12-01",
+        "metrics": {
+          "fresh_v8": {
+            "hit": false,
+            "estimated_coverage": 0.11074734036638606,
+            "set_brier_descriptive": 0.012264973398228162,
+            "score_log_loss": 2.0299154417113336,
+            "outcome_brier": 0.8328750664756294
+          },
+          "fresh_ratings": {
+            "hit": false,
+            "estimated_coverage": 0.11350904667968024,
+            "set_brier_descriptive": 0.012884303678129828,
+            "score_log_loss": 2.0189164710746677,
+            "outcome_brier": 0.7890017278307632
+          },
+          "fresh_blend": {
+            "hit": false,
+            "estimated_coverage": 0.10972856361002349,
+            "set_brier_descriptive": 0.012040357671918972,
+            "score_log_loss": 2.026174203066918,
+            "outcome_brier": 0.8202883511722376
+          }
+        }
+      }
+    ]
+  }
+}
