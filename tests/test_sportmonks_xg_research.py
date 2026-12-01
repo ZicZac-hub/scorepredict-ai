@@ -964,3 +964,30 @@ def test_success_observation_rejects_future_and_inconsistent_counts():
     ):
         assert _successful_xg_observation(
             {"last_successful_xg_capture": dict(prior, **changed)}, NOW) is None
+
+
+def test_matching_fixture_rejects_same_id_contradictory_team_observation():
+    from copy import deepcopy
+    right = next_match()
+    conflict = deepcopy(right)
+    conflict["participants"][1]["name"] = "Different Club"
+    for rows in ([right, conflict], [conflict, right]):
+        assert _matched_future(original(), rows) is None
+    conflict = deepcopy(right)
+    conflict["participants"][1]["id"] = 999
+    assert _matched_future(original(), [right, conflict]) is None
+    assert _matched_future(original(), [right, deepcopy(right)]) is not None
+
+
+def test_unrelated_conflict_or_malformed_participant_does_not_hide_valid_match():
+    from copy import deepcopy
+    right = next_match()
+    other = deepcopy(right)
+    other["id"] = 54322
+    other["participants"][0]["name"] = "Other Home"
+    conflict = deepcopy(other)
+    conflict["participants"][1]["name"] = "Other Away"
+    malformed = deepcopy(other)
+    malformed["participants"][0]["meta"] = "invalid"
+    assert _matched_future(original(), [other, conflict, malformed, right]) == {
+        "fixture_id": 54321, "home_team_id": 31, "away_team_id": 32}
