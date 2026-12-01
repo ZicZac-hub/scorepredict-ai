@@ -773,3 +773,51 @@ def test_structured_subscription_denial_respects_long_cooldown(tmp_path):
     assert second["daily_requests_used"] == 1
     assert len(calls) == 1
     assert not list((tmp_path / "forecasts").glob("*.json"))
+
+
+def test_malformed_receipt_is_not_a_completed_request(tmp_path):
+    day = NOW.date().isoformat()
+    requests_dir = tmp_path/"requests"/day
+    outcomes = tmp_path/"request_outcomes"/day
+    requests_dir.mkdir(parents=True)
+    outcomes.mkdir(parents=True)
+    for i in range(4):
+        name=f"{i:03d}_sportmonks.json"
+        (requests_dir/name).write_text(json.dumps({"reserved_at_utc":NOW.isoformat()}))
+    (outcomes/"000_sportmonks.json").write_text("{truncated")
+    (outcomes/"001_sportmonks.json").write_text(json.dumps({
+        "reservation":"different.json","outcome":"request_or_decode_error",
+        "completed_at_utc":NOW.isoformat()}))
+    (outcomes/"002_sportmonks.json").write_text(json.dumps({
+        "reservation":"002_sportmonks.json","outcome":"request_exception",
+        "http_status_category":"rate_limited","completed_at_utc":NOW.isoformat()}))
+    (outcomes/"003_sportmonks.json").write_text(json.dumps({
+        "reservation":"003_sportmonks.json","outcome":"request_or_decode_error",
+        "completed_at_utc":(NOW+timedelta(hours=1)).isoformat()}))
+    result=capture(now=NOW,clock=lambda:NOW,root=tmp_path,environ={})
+    assert result["request_receipts"]=={"reserved":4,"outcome_recorded":1,"outcome_unknown":3}
+    assert result["invalid_request_outcomes"]==3
+    assert result["daily_requests_used"]==4
+
+
+def test_single_capture_does_not_reserve_new_request_after_utc_midnight(tmp_path):
+    start=NOW.replace(hour=23,minute=59,second=59)
+    current=[start]
+    calls=[]
+    class Reply:
+        status_code=200
+        def raise_for_status(self): pass
+        def json(self): return {"data":[next_match()],"pagination":{"has_more":False}}
+    def get(*args,**kwargs):
+        calls.append(1)
+        current[0]=start+timedelta(seconds=2)
+        return Reply()
+    report=capture(now=start,clock=lambda:current[0],root=tmp_path,
+        originals=[original()],environ={"SPORTMONKS_XG_ENABLED":"true",
+        "SPORTMONKS_API_TOKEN":"test-secret"},request=get,daily_limit=36)
+    assert calls==[1]
+    assert report["request_budget_day_changed"] is True
+    assert report["captured"]==0
+    assert report["requests_this_run"]==1
+    assert report["request_receipts"]=={"reserved":1,"outcome_recorded":1,"outcome_unknown":0}
+    assert not (tmp_path/"requests"/current[0].date().isoformat()).exists()

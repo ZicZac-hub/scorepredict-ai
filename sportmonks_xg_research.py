@@ -654,6 +654,35 @@ def _refresh_candidate(path, attempt, forecast, now):
         return None
 
 
+def _valid_request_outcome(reservation, outcome, *, now):
+    """A filename alone is not proof of a completed provider request."""
+    try:
+        reserved = json.loads(reservation.read_text(encoding="utf-8"))
+        receipt = json.loads(outcome.read_text(encoding="utf-8"))
+        if not isinstance(reserved, dict) or not isinstance(receipt, dict):
+            return False
+        if receipt.get("reservation") != reservation.name:
+            return False
+        start = utc(reserved["reserved_at_utc"])
+        end = utc(receipt["completed_at_utc"])
+        if not start <= end <= now:
+            return False
+        kind = receipt.get("outcome")
+        fields = {"reservation", "completed_at_utc", "outcome"}
+        if kind == "response_received":
+            return (set(receipt) == fields | {"response_schema"}
+                    and isinstance(receipt["response_schema"], dict)
+                    and isinstance(receipt["response_schema"].get("body_kind"), str))
+        if kind == "request_exception":
+            return (set(receipt) == fields | {"http_status_category"}
+                    and receipt["http_status_category"] in {
+                        "not_reported", "authentication_or_permission", "rate_limited",
+                        "other_client_error", "provider_server_error", "other_http_status"})
+        return kind == "request_or_decode_error" and set(receipt) == fields
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return False
+
+
 def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             request=None, clock=None, originals=None,
             daily_limit=None, max_per_run=MAX_PER_RUN):
@@ -698,11 +727,15 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         status["daily_requests_used"] = used
         reservations = {p.name for p in day_path.glob("*.json")}
         outcomes = {p.name for p in receipt_path.glob("*.json")}
+        checked_at = observed()
+        valid = {name for name in reservations & outcomes
+                 if _valid_request_outcome(day_path/name, receipt_path/name, now=checked_at)}
         status["request_receipts"] = {
             "reserved": len(reservations),
-            "outcome_recorded": len(reservations & outcomes),
-            "outcome_unknown": len(reservations - outcomes),
+            "outcome_recorded": len(valid),
+            "outcome_unknown": len(reservations - valid),
         }
+        status["invalid_request_outcomes"] = len(outcomes - valid)
         if attempt_path is not None:
             delay=(24*60 if reason in (
                 "provider_access_subscription_or_network_error",
@@ -828,13 +861,17 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
 
     def call(url, params):
         nonlocal used
+        reserved_at = observed()
+        if reserved_at.date() != started.date():
+            status["request_budget_day_changed"] = True
+            raise RequestBudgetExhausted
         if used >= daily_limit or status["requests_this_run"] >= per_run:
             raise RequestBudgetExhausted
         # A call reservation survives failed requests and scheduled reruns.
         day_path.mkdir(parents=True, exist_ok=True)
         marker = day_path/(f"{used:03d}_sportmonks.json")
         with marker.open("x", encoding="utf-8") as output:
-            output.write(json.dumps({"reserved_at_utc":observed().isoformat(),
+            output.write(json.dumps({"reserved_at_utc":reserved_at.isoformat(),
                                      "endpoint":url.replace(API_ROOT, "")})+"\n")
         used += 1
         status["requests_this_run"] += 1
