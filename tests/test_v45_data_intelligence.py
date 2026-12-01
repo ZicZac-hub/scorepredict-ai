@@ -65,3 +65,16 @@ def test_report_prefers_selector_qualified_source_and_reports_sportmonks(monkeyp
     assert result[0]["xg_provider"]=="Sportmonks"
     assert result[0]["selector_eligible"] is True
     assert result[0]["selector_qualified"] is True
+
+
+def test_market_readiness_reads_current_v2_separately_from_legacy(tmp_path,monkeypatch):
+    import json
+    for folder, version in (("v45_market_trial","v1"),("v45_market_trial_v2","v2")):
+        path=tmp_path/folder/"status.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps({"version":version}))
+    monkeypatch.setattr(v45,"collection_health",lambda **kw:{})
+    monkeypatch.setattr(v45,"archived_health",lambda **kw:{})
+    report=v45.evaluate(root=tmp_path,now=NOW)
+    assert report["automatic_market_trial"]["version"]=="v2"
+    assert report["automatic_market_trial_legacy"]["version"]=="v1"
