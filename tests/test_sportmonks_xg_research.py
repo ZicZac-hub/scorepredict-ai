@@ -875,3 +875,46 @@ def test_archived_bournemouth_brighton_names_match_only_exact_senior_fixture():
     duplicate=deepcopy(fixture)
     duplicate["id"]=19722084
     assert _matched_future(row,[fixture,duplicate]) is None
+
+
+def test_previous_success_survives_idle_run_and_legacy_partial_batch(tmp_path):
+    from sportmonks_xg_research import _successful_xg_observation
+    old = {"at_utc": NOW.isoformat(), "captured": 1, "subscription_confirmed": False,
+           "reason": "no_unique_cross_provider_fixture_match",
+           "batch_attempts": [
+               {"captured": 1, "reason": "genuine_sportmonks_xg_captured",
+                "selected_forecast_fixture_id": "321",
+                "historical_xg_team_counts": {"home": 10, "away": 10},
+                "historical_xg_venue_counts": {"home": 5, "away": 5},
+                "venue_qualified_both_teams": True},
+               {"captured": 0, "reason": "no_unique_cross_provider_fixture_match",
+                "selected_forecast_fixture_id": "322"}]}
+    (tmp_path/"status.json").write_text(json.dumps(old))
+    expected = _successful_xg_observation(old, NOW)
+    assert expected["fixture_id"] == "321"
+    assert expected["venue_qualified_both_teams"] is True
+    for offset in (1, 2):
+        later = NOW + timedelta(minutes=offset)
+        report = capture(now=later, clock=lambda: later, root=tmp_path,
+                         environ={}, originals=[])
+        assert report["requests_this_run"] == 0
+        assert report["last_successful_xg_capture"] == expected
+        assert report["subscription_confirmed"] is False
+        assert report["subscription_entitlement_verified"] is False
+
+
+def test_success_observation_rejects_future_and_inconsistent_counts():
+    from sportmonks_xg_research import _successful_xg_observation
+    prior = {"reported_at_utc": NOW.isoformat(), "fixture_id": "321",
+             "historical_xg_team_counts": {"home": 10, "away": 10},
+             "historical_xg_venue_counts": {"home": 5, "away": 5},
+             "venue_qualified_both_teams": True}
+    assert _successful_xg_observation({"last_successful_xg_capture": prior}, NOW) == prior
+    for changed in (
+        {"reported_at_utc": (NOW+timedelta(seconds=1)).isoformat()},
+        {"historical_xg_venue_counts": {"home": 11, "away": 5}},
+        {"venue_qualified_both_teams": False},
+        {"fixture_id": "invalid"},
+    ):
+        assert _successful_xg_observation(
+            {"last_successful_xg_capture": dict(prior, **changed)}, NOW) is None

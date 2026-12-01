@@ -89,6 +89,54 @@ def _safe_provider_observation(status):
     }
 
 
+def _successful_xg_observation(report, now):
+    """Recover an actual reported capture, not a subscription entitlement claim."""
+    if not isinstance(report, dict):
+        return None
+    candidates = []
+    prior = report.get("last_successful_xg_capture")
+    if isinstance(prior, dict):
+        candidates.append(prior)
+    # Older batch reports can record a genuine first capture even when the
+    # second fixture was unmatched. The timestamp is the report observation,
+    # not a reconstructed exact provider response time.
+    attempts = report.get("batch_attempts")
+    attempts = attempts if isinstance(attempts, list) else [report]
+    for attempt in attempts:
+        if (isinstance(attempt, dict) and attempt.get("captured") == 1
+                and attempt.get("reason") == "genuine_sportmonks_xg_captured"):
+            candidates.append({
+                "reported_at_utc": report.get("at_utc"),
+                "fixture_id": attempt.get("selected_forecast_fixture_id"),
+                "historical_xg_team_counts": attempt.get("historical_xg_team_counts"),
+                "historical_xg_venue_counts": attempt.get("historical_xg_venue_counts"),
+                "venue_qualified_both_teams": attempt.get("venue_qualified_both_teams"),
+            })
+    valid = []
+    for candidate in candidates:
+        try:
+            at = utc(candidate["reported_at_utc"])
+            fixture = candidate["fixture_id"]
+            counts = candidate["historical_xg_team_counts"]
+            venues = candidate["historical_xg_venue_counts"]
+            qualified = candidate["venue_qualified_both_teams"]
+            if (at > now or not isinstance(fixture, str) or not fixture.isdigit()
+                    or not isinstance(counts, dict) or not isinstance(venues, dict)
+                    or set(counts) != {"home", "away"} or set(venues) != {"home", "away"}
+                    or any(type(counts[k]) is not int or type(venues[k]) is not int
+                           or not 0 <= venues[k] <= counts[k] <= 24 for k in counts)
+                    or sum(counts.values()) == 0 or type(qualified) is not bool
+                    or qualified != (min(counts.values()) >= 6 and min(venues.values()) >= 3)):
+                continue
+            safe = {"reported_at_utc": at.isoformat(), "fixture_id": fixture,
+                    "historical_xg_team_counts": counts, "historical_xg_venue_counts": venues,
+                    "venue_qualified_both_teams": qualified}
+            valid.append((at, safe))
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            continue
+    return max(valid, key=lambda row: row[0])[1] if valid else None
+
+
 def eligible_originals(rows, now):
     """Only genuinely frozen v8 forecasts 45 minutes to 48 hours ahead."""
     chosen = {}
@@ -709,6 +757,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     day_path = root/"requests"/started.date().isoformat()
     used = len(list(day_path.glob("*.json")))
     receipt_path = root/"request_outcomes"/started.date().isoformat()
+    previous_report = load_json(root/"status.json", {})
     status = {
         "at_utc": started.isoformat(), "enabled": active,
         "token_present": bool(token), "provider": "Sportmonks",
@@ -772,6 +821,10 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
         else:
             observation = load_json(root/"last_provider_observation.json", {})
         status["last_provider_observation"] = observation or None
+        status["last_successful_xg_capture"] = _successful_xg_observation(
+            {**status, "last_successful_xg_capture": _successful_xg_observation(previous_report, checked_at)},
+            checked_at)
+        status["subscription_entitlement_verified"] = False  # Not a plan metadata query.
         write_json(root/"status.json", status)
         return status
 
@@ -1105,6 +1158,8 @@ def capture_batch(*, now=None, clock=None, root=ROOT, max_per_run=MAX_PER_RUN, *
               "captured":sum(r["captured"] for r in reports),
               "matched_historical_xg_fixtures":sum(r["matched_historical_xg_fixtures"] for r in reports),
               "matched_future_fixtures":sum(r["matched_future_fixtures"] for r in reports),
+              "last_successful_xg_capture": last.get("last_successful_xg_capture"),
+              "subscription_entitlement_verified": False,
               "batch_attempts":[{k:r.get(k) for k in (
                   "selected_forecast_fixture_id","reason","captured","requests_this_run",
                   "historical_xg_team_counts","historical_xg_venue_counts",
