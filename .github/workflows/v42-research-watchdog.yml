@@ -80,7 +80,7 @@ jobs:
           run=json.loads(Path("/tmp/v44-fresh-run.json").read_text())
           if run["evaluation"]["counts"].get("rejected"):
               raise SystemExit("Fresh-history trial integrity failure")
-          root=Path("data/v44_fresh_history_study")
+          root=Path("data/v44_fresh_history_study_v2")
           for name,data in (("performance",run["evaluation"]),("capture_status",run["capture"]),("readiness",run["readiness"])):
               (root/(name+".json")).write_text(json.dumps(data,indent=2,sort_keys=True,allow_nan=False)+"\n")
           print(json.dumps(run["capture"],sort_keys=True))
@@ -200,8 +200,8 @@ jobs:
             fi
           fi
           if [ "$V44_FRESH_OUTCOME" = "success" ]; then
-            git add -- data/v44_fresh_history_study/
-            if [ -n "$(git diff --cached --name-only --diff-filter=DMRTUXB -- data/v44_fresh_history_study/protocol.json data/v44_fresh_history_study/trials/)" ]; then
+            git add -- data/v44_fresh_history_study_v2/
+            if [ -n "$(git diff --cached --name-only --diff-filter=DMRTUXB -- data/v44_fresh_history_study_v2/protocol.json data/v44_fresh_history_study_v2/trials/)" ]; then
               echo "::error::Existing fresh-history trial evidence changed; refusing publication"
               exit 1
             fi
@@ -245,5 +245,6 @@ jobs:
             data/v43_prospective/
             data/v44_ratings_prospective/
             data/v44_fresh_history_study/
+            data/v44_fresh_history_study_v2/
           if-no-files-found: warn
           retention-days: 14
