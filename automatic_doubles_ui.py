@@ -8,6 +8,8 @@ from datetime import datetime,timezone,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import json
+import math
+import re
 
 SYDNEY=ZoneInfo("Australia/Sydney")
 ROOT=Path("data/v10_prospective")
@@ -22,7 +24,7 @@ def _time(value):
         return None
 
 
-def read_upcoming(root=ROOT,now=None,mode="original",target_day=None):
+def read_upcoming(root=ROOT,now=None,mode="original",target_day=None,*,pre_kickoff_only=False):
     now=_time(now or datetime.now(timezone.utc))
     if now is None:
         return None
@@ -48,14 +50,26 @@ def read_upcoming(root=ROOT,now=None,mode="original",target_day=None):
                     or first.astimezone(SYDNEY).date().isoformat()!=path.stem
                     or second.astimezone(SYDNEY).date().isoformat()!=path.stem
                     or max(first,second)<=now
+                    or (pre_kickoff_only and min(first,second)<=now)
                     or packet.get("sydney_date")!=path.stem):
                 continue
             scores=packet["five_doubles"]
-            if (len(scores)!=5 or len({(x["score1"],x["score2"]) for x in scores})!=5
+            if (not isinstance(scores,list) or len(scores)!=5
+                    or any(not isinstance(x,dict) or any(not isinstance(x.get(k),str)
+                           or not re.fullmatch(r"[0-9]+-[0-9]+",x[k])
+                           for k in ("score1","score2")) for x in scores)
+                    or len({(x["score1"],x["score2"]) for x in scores})!=5
                     or not 0<float(packet.get(coverage_field,0))<1):
                 continue
+            fields=("v7_joint","v8_joint") if mode=="robust_v14" else ("joint_probability",)
+            values={k:[float(x[k]) for x in scores] for k in fields}
+            if any(not math.isfinite(v) or not 0<=v<=1 for vs in values.values() for v in vs):
+                continue
+            if mode=="original" and not math.isclose(math.fsum(values["joint_probability"]),
+                    float(packet[coverage_field]),rel_tol=1e-6,abs_tol=1e-9):
+                continue
             options.append((packet["sydney_date"],first,packet))
-        except (OSError,TypeError,ValueError,KeyError):
+        except (OSError,TypeError,ValueError,KeyError,AttributeError,OverflowError):
             continue
     return sorted(options,key=lambda item:(item[0],item[1]))[0][2] if options else None
 
@@ -146,7 +160,7 @@ def render_daily_revision(st, packet, report_path, now):
     if revision is None:
         st.info("No eligible fresh revision for both matches yet. The original scores below are archived research, not a new xG forecast.")
         return
-    st.caption("Recalculated "+_time(revision["rescored_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · separate research revision")
+    st.caption("Model: "+" / ".join(map(str,revision.get("updated_models") or ["archived revision"]))+" · recalculated "+_time(revision["rescored_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · separate research revision")
     st.caption("History cutoffs: "+ " / ".join(_time(t).astimezone(SYDNEY).strftime("%d %b %I:%M %p") for t in revision["history_as_of_utc"]))
     st.metric("Revised estimated coverage",f"{float(revision['estimated_coverage']):.2%}")
     st.caption("Not verified accuracy. This revision does not establish that Sportmonks xG or confirmed lineups were used.")
@@ -162,7 +176,7 @@ def render_advanced_daily(st, packet, root, now):
     st.markdown("#### V43 advanced same-pair research")
     row = read_latest(packet, root=Path(root).parent/"v43_daily_same_pair", now=now)
     if row is None:
-        st.info("No qualified fresh V43 same-pair forecast yet. Both source forecasts must be under 48 hours old; the scheduled research runs within three hours of the first kickoff.")
+        st.info("No qualified fresh V43 same-pair forecast yet. Both source forecasts must be under 48 hours old; the scheduled research runs within three hours of the first kickoff. Available earlier-model revisions are shown separately below.")
         return
     st.caption("Generated "+_time(row["predicted_at_utc"]).astimezone(SYDNEY).strftime("%d %b %Y · %I:%M %p")+" Sydney · experimental; original unchanged")
     used = row["lineage"]["evidence_used"]
@@ -176,6 +190,18 @@ def render_advanced_daily(st, packet, root, now):
     st.caption("Not verified accuracy or a promoted production model. Earlier research revisions and the original forecast remain separate.")
 
 
+def default_research_date(root=ROOT,now=None):
+    """Prefer a wholly pre-kickoff pair today or tomorrow in Sydney."""
+    now=_time(now or datetime.now(timezone.utc))
+    if now is None:
+        return "Next available"
+    day=now.astimezone(SYDNEY).date()
+    for label,target in (("Today",day),("Tomorrow",day+timedelta(days=1))):
+        if read_upcoming(root,now=now,target_day=target.isoformat(),pre_kickoff_only=True):
+            return label
+    return "Next available"
+
+
 def render(st,root=ROOT):
     st.subheader("⚡ Automatically Frozen Five Doubles")
     st.caption("Created by ZicZac's pre-match research workflow; no manual research button needed.")
@@ -184,10 +210,13 @@ def render(st,root=ROOT):
     now=datetime.now(timezone.utc)
     today=now.astimezone(SYDNEY).date().isoformat()
     tomorrow=(now.astimezone(SYDNEY).date()+timedelta(days=1)).isoformat()
-    selection=st.radio("Frozen research date (Sydney)", ["Tomorrow","Today","Next available"],
-                       horizontal=True,key="frozen_double_date")
+    choices=["Today","Tomorrow","Next available"]
+    selection=st.radio("Frozen research date (Sydney)",choices,
+                       index=choices.index(default_research_date(root,now)),
+                       format_func=lambda choice: choice+(" · "+today if choice=="Today" else " · "+tomorrow if choice=="Tomorrow" else ""),
+                       horizontal=True,key="frozen_double_date_"+today)
     target={"Today":today,"Tomorrow":tomorrow,"Next available":None}[selection]
-    packet=read_upcoming(root,now=now,target_day=target)
+    packet=read_upcoming(root,now=now,target_day=target,pre_kickoff_only=selection=="Next available")
     if not packet:
         st.info("No qualified frozen five-double selection for this date yet. Missing predictions are not replaced by another day or invented.")
         return
