@@ -64,3 +64,15 @@ def test_sportmonks_outcomes_checkpointed_and_write_once():
                for line in checkpoint.splitlines())
     assert "git add -- \"$folder\"" in checkpoint
     assert "SAFE STOP: existing Sportmonks receipt changed" in checkpoint
+
+
+def test_serialized_capture_reads_latest_main_before_any_provider_calls():
+    workflow=Path(".github/workflows/prematch-evidence.yml").read_text()
+    assert "group: ziczac-prematch-persistence" in workflow
+    assert "cancel-in-progress: false" in workflow
+    guard=workflow.index("if: github.ref == 'refs/heads/main'")
+    checkout=workflow.index("- uses: actions/checkout@v4")
+    setup=workflow.index("- uses: actions/setup-python@v5")
+    assert guard < checkout < setup
+    assert "ref: main" in workflow[checkout:setup]
+    assert checkout < workflow.index("Independently verify recently completed exact-score")
