@@ -201,7 +201,12 @@ def _team_key(value):
 
 def _fixture_candidates(forecast, rows):
     target = utc(forecast["kickoff_utc"])
+    expected = {side: _team_key(forecast.get(side+"_team"))
+                for side in ("home","away")}
+    if not all(expected.values()):
+        return [], False
     matches = {}
+    signatures = {}
     conflicts = set()
     for row in rows:
         if not isinstance(row,dict):
@@ -209,42 +214,51 @@ def _fixture_candidates(forecast, rows):
         at = _kickoff(row)
         if at is None or abs((at-target).total_seconds()) > 300:
             continue
-        expected = {side: _team_key(forecast.get(side+"_team"))
-                    for side in ("home","away")}
-        if not all(expected.values()):
+        try:
+            fid = int(row["id"])
+        except (KeyError,TypeError,ValueError,OverflowError):
+            continue
+        participants = row.get("participants")
+        if not isinstance(participants,list):
             continue
         sides = {}
-        for part in row.get("participants") or []:
-            if not isinstance(part,dict):
+        for part in participants:
+            if not isinstance(part,dict) or not isinstance(part.get("meta"),dict):
                 continue
-            side = (part.get("meta") or {}).get("location")
+            side = part["meta"].get("location")
             if side not in ("home","away"):
                 continue
             name = _team_key(part.get("name"))
             try:
                 tid = int(part["id"])
-            except (KeyError,ValueError,TypeError):
+            except (KeyError,ValueError,TypeError,OverflowError):
                 continue
             if side in sides and sides[side] != (name,tid):
                 sides[side] = None
             elif side not in sides:
                 sides[side] = (name,tid)
-        if any(sides.get(side) is None or
-               sides[side][0] != expected[side] for side in ("home","away")):
+        if any(sides.get(side) is None for side in ("home","away")):
+            continue
+        if not all(sides[side][0] for side in ("home","away")):
             continue
         if sides["home"][1] == sides["away"][1]:
             continue
-        try:
-            fid = int(row["id"])
-        except (KeyError,TypeError,ValueError):
+        # Check contradictory observations even when the other observation
+        # fails the requested team-name match. Otherwise a correct-looking
+        # row could hide a conflicting duplicate with the very same ID.
+        signature = (sides["home"], sides["away"])
+        if fid in signatures and signatures[fid] != signature:
+            conflicts.add(fid)
+        signatures.setdefault(fid, signature)
+        if any(sides[side][0] != expected[side] for side in ("home","away")):
             continue
         candidate={"fixture_id":fid,
                    "home_team_id":sides["home"][1],
                    "away_team_id":sides["away"][1]}
-        if fid in matches and matches[fid]!=candidate:
-            conflicts.add(fid)
-        else:
-            matches[fid]=candidate
+        matches[fid]=candidate
+    # Conflicting unrelated fixtures must not block an otherwise unique
+    # identity. Only contradictions involving a matching ID are material.
+    conflicts.intersection_update(matches)
     return [row for fid,row in matches.items() if fid not in conflicts],bool(conflicts)
 
 
