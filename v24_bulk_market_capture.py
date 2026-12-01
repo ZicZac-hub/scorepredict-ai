@@ -376,6 +376,7 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
         return report
     rows = originals if originals is not None else read_latest(original_root)
     rows = rows.values() if isinstance(rows, dict) else rows
+    from v44_live_evidence_diagnostics import history_status
     candidates = {}
     for row in rows or []:
         try:
@@ -384,20 +385,41 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
             if (not fid or row["provider"] != "API-Football"
                     or row["model_key"] not in ("v8", "v8_near")
                     or row["competition"] not in LEAGUES
+                    or row.get("score_basis", "regulation") != "regulation"
                     or not timedelta(minutes=15) < kickoff-clock <= timedelta(hours=3)
                     or not timedelta(0) <= clock-utc(row["captured_at_utc"]) <= timedelta(hours=24)):
                 continue
-            # Do not spend on a fixture already covered by any eligible grid.
-            market = _components(row, provider_root=source_root, cutoff=clock)["market"]
-            prior = candidates.setdefault(fid, [kickoff, row, False])
-            if prior[0] != kickoff:
-                prior[2] = True
-            prior[2] |= bool(market)
+            identity = (kickoff, str(row["home_team_id"]), str(row["away_team_id"]),
+                        row["competition"])
+            candidates.setdefault(fid, []).append((identity, row))
         except (OSError, TypeError, ValueError, KeyError, AttributeError):
             continue
-    for fid, (kickoff, row, covered) in sorted(candidates.items(), key=lambda x:(x[1][0],x[0])):
-        if covered:
+    eligible = []
+    conflicts = 0
+    for fid, group in candidates.items():
+        if len({identity for identity, _ in group}) != 1:
+            conflicts += 1
             continue
+        records = []
+        for identity, row in group:
+            try:
+                market = bool(_components(row, provider_root=source_root, cutoff=clock)["market"])
+                history = history_status(row, clock, Path(source_root).parent/"v44_early_history") == "ready"
+                records.append((row, history, market))
+            except (OSError, TypeError, ValueError, KeyError, AttributeError, ArithmeticError):
+                continue
+        # A market on an older, history-ineligible forecast must not hide
+        # a fresh history-ready forecast of the same physical match.
+        ready = [record for record in records if record[1]]
+        relevant = ready or records
+        if not relevant or any(record[2] for record in relevant):
+            continue
+        row = max(relevant, key=lambda record: (utc(record[0]["captured_at_utc"]),
+                                                record[0]["forecast_id"]))[0]
+        eligible.append((not bool(ready), identity[0], fid, row))
+    report["conflicting_fixture_identities"] = conflicts
+    report["history_ready_missing_market"] = sum(not missing for missing, *_ in eligible)
+    for missing_history, kickoff, fid, row in sorted(eligible, key=lambda x:x[:3]):
         marker = Path(root)/"requests"/clock.date().isoformat()/f"v45_candidate_{fid}.json"
         previous = Path(root)/"requests"/(clock.date()-timedelta(days=1)).isoformat()/marker.name
         if marker.exists() or previous.exists():
@@ -413,7 +435,8 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
                 out.write(json.dumps({"fixture_id":fid,"reserved_at_utc":stamp.isoformat()})+"\n")
         except FileExistsError:
             continue
-        report.update(queries=1, fixture_id=str(fid))
+        report.update(queries=1, fixture_id=str(fid),
+                      history_ready_at_selection=not missing_history)
         try:
             response = (request(key,"/odds",{"fixture":fid},with_metadata=True,
                                 max_cache_age_seconds=300)
