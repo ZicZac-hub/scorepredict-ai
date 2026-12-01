@@ -55,7 +55,7 @@ jobs:
           python-version: '3.11'
           cache: pip
       - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
-      - run: python -m pytest -q tests/test_v42_research.py tests/test_v42_late_cutoff.py tests/test_v42_cutoff_comparison.py
+      - run: python -m pytest -q tests/test_v42_research.py tests/test_v42_late_cutoff.py tests/test_v42_cutoff_comparison.py tests/test_v42_late_cutoff_v2.py tests/test_v42_cutoff_comparison_v2.py
       - name: Refresh authenticated research archive
         id: refresh
         continue-on-error: true
@@ -76,7 +76,7 @@ jobs:
         id: v43
         continue-on-error: true
         run: |
-          python -m pytest -q tests/test_v43_prospective.py tests/test_v43_feasibility.py
+          python -m pytest -q tests/test_v43_prospective.py tests/test_v43_feasibility.py tests/test_v43_prospective_v2.py
           python v43_prospective_v2.py --freeze
       - name: Calculate separate advanced daily same-pair forecasts
         id: v43_daily
