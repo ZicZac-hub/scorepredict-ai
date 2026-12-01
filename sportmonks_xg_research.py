@@ -131,6 +131,10 @@ _ALIAS_GROUPS = (
     ("ipswich", "ipswich town", "ipswich town fc"),
     # Verified live discovery 2026-11-30: exact opponent and kickoff.
     ("coventry", "coventry city", "coventry city fc"),
+    # Both archived Sportmonks discovery scopes matched this exact senior
+    # fixture, 19722083, at 2026-12-02T20:15Z (API-Football 1557488).
+    ("bournemouth", "afc bournemouth"),
+    ("brighton", "brighton & hove albion"),
     ("leeds", "leeds united", "leeds united fc"),
     ("tottenham", "tottenham hotspur", "tottenham hotspur fc"),
     ("nottingham forest", "nottingham forest fc"),
