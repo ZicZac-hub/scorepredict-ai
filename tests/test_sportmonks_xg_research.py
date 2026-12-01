@@ -730,6 +730,52 @@ def test_batch_does_not_retry_failed_first_or_exceed_remaining_budget(tmp_path,m
         assert result["requests_this_run"]==first["requests_this_run"]
 
 
+def test_batch_can_use_remaining_budget_after_identity_miss(tmp_path, monkeypatch):
+    import sportmonks_xg_research as collector
+    calls = []
+    def fake(**kwargs):
+        calls.append(kwargs["max_per_run"])
+        second = len(calls) == 2
+        return {"requests_this_run": 3 if second else 2,
+                "daily_request_limit": 36, "daily_requests_used": 5 if second else 2,
+                "captured": int(second), "matched_historical_xg_fixtures": 20 if second else 0,
+                "matched_future_fixtures": int(second),
+                "reason": "genuine_sportmonks_xg_captured" if second else "no_unique_cross_provider_fixture_match",
+                "selected_forecast_fixture_id": "322" if second else "321",
+                "subscription_confirmed": second}
+    monkeypatch.setattr(collector, "capture", fake)
+    report = collector.capture_batch(now=NOW, clock=lambda: NOW, root=tmp_path)
+    assert calls == [8, 6]
+    assert report["captured"] == 1
+    assert report["requests_this_run"] == 5
+    assert report["daily_requests_used"] == 5
+    assert report["successful_fixture_ids"] == ["322"]
+    assert report["batch_outcome"] == "partial_success"
+
+
+def test_batch_identity_miss_never_continues_without_safe_remaining_budget(tmp_path, monkeypatch):
+    import sportmonks_xg_research as collector
+    for reason, used, request_count in (
+        ("no_unique_cross_provider_fixture_match", 32, 2),
+        ("no_unique_cross_provider_fixture_match", 4, 4),
+        ("no_unique_cross_provider_fixture_match", 0, 0),
+        ("ambiguous_cross_provider_fixture", 2, 2),
+        ("provider_access_or_subscription", 2, 2),
+        ("request_budget_exhausted_mid_research", 2, 2),
+    ):
+        calls = []
+        def fake(**kwargs):
+            calls.append(kwargs["max_per_run"])
+            return {"requests_this_run": request_count, "daily_request_limit": 36,
+                    "daily_requests_used": used, "captured": 0,
+                    "matched_historical_xg_fixtures": 0, "matched_future_fixtures": 0,
+                    "reason": reason}
+        monkeypatch.setattr(collector, "capture", fake)
+        report = collector.capture_batch(now=NOW, clock=lambda: NOW, root=tmp_path)
+        assert calls == [8]
+        assert report["requests_this_run"] == request_count
+
+
 def test_discovery_rejects_provider_denial_even_with_pagination_or_data():
     from sportmonks_xg_research import _decode_page, _historical_pages
     for message, expected in (
