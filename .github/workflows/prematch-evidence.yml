@@ -208,12 +208,12 @@ jobs:
           # Preserve the Sportmonks request reservations as well as outcomes.
           # The same workflow concurrency group serializes these writes.
           # Never discard or overwrite an existing immutable receipt.
-          for folder in data/sportmonks_xg/forecasts data/sportmonks_xg/refreshes data/sportmonks_xg/requests; do
+          for folder in data/sportmonks_xg/forecasts data/sportmonks_xg/refreshes data/sportmonks_xg/requests data/sportmonks_xg/request_outcomes; do
             if [ -d "$folder" ]; then
               git add -- "$folder"
             fi
           done
-          if [ -n "$(git diff --cached --name-only --diff-filter=DMRTUXB -- data/sportmonks_xg/forecasts data/sportmonks_xg/refreshes data/sportmonks_xg/requests)" ]; then
+          if [ -n "$(git diff --cached --name-only --diff-filter=DMRTUXB -- data/sportmonks_xg/forecasts data/sportmonks_xg/refreshes data/sportmonks_xg/requests data/sportmonks_xg/request_outcomes)" ]; then
             echo 'SAFE STOP: existing Sportmonks receipt changed'
             exit 1
           fi
