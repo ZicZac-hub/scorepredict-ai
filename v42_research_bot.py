@@ -145,15 +145,34 @@ def window_diagnostics(*, now, root=ROOT, pair_root=PAIR_ROOT, source_root=SOURC
     return {**counts, "as_of_utc": now.isoformat(),
             "next_window_opens_utc": next_window.isoformat() if next_window else None}
 
+SAFE_FAILURE_CODES = {
+    "fixed_protocol_or_implementation_changed_use_new_study_version",
+    "protocol_not_registered_at_decision",
+    "performance_snapshot_mismatch",
+    "inconsistent_evidence_row_count",
+}
+
+
+def failure_code(exc):
+    # Never publish arbitrary exception messages, paths, tokens or input data.
+    if isinstance(exc, ValueError) and str(exc) in SAFE_FAILURE_CODES:
+        return str(exc)
+    return "unclassified_error"
+
+
 def tick(*, use_ai=True):
     clock=datetime.now(timezone.utc)
+    stage = "refresh_registered_trial"
     try:
         report=main(now=None)
+        stage = "read_performance"
         e=report["evaluation"]
         performance=json.loads((ROOT/"performance.json").read_text(encoding="utf-8"))
         if performance["evaluated_at_utc"] != e["evaluated_at_utc"]:
             raise ValueError("performance_snapshot_mismatch")
+        stage = "validate_evidence_coverage"
         coverage=evidence_coverage(performance)
+        stage = "assemble_watchdog_report"
         status={"checked_at_utc":clock.isoformat(),"status":"ok",
                 "verified_pairs":e["verified_opportunities"],"pending_pairs":e["pending_opportunities"],
                 "capture_rejections":report["capture"]["rejections"],
@@ -167,6 +186,7 @@ def tick(*, use_ai=True):
                 "auto_promotes":False,"auto_edits_code":False}
     except Exception as exc:
         status={"checked_at_utc":clock.isoformat(),"status":"failed","error_class":type(exc).__name__,
+                "failure_stage":stage,"failure_code":failure_code(exc),
                 "auto_promotes":False,"auto_edits_code":False}
     write_json(ROOT/"watchdog.json",status)
     print(json.dumps(status),flush=True)
