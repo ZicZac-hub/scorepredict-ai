@@ -7,6 +7,8 @@ import json
 import os
 from datetime import timedelta
 from pathlib import Path
+
+import requests
 from v21_capture_sources import (
     ROOT, ORIGINAL_ROOT, PAIR_ROOT, NEAR_REFRESH_MAX_MINUTES,
     capture_clock, utc, load_json, write_json, current_pair, targeted_pair_models,
@@ -34,7 +36,10 @@ def capture_pair(*,root=ROOT,source_root=ORIGINAL_ROOT,now=None,
     except (TypeError,ValueError):
         daily_limit=6
     daily_limit=max(0,min(24,daily_limit))
-    usage_path=root/"usage"/(clock.strftime("%Y-%m-%d")+".json")
+    budget_day=clock.date().isoformat()
+    result["attempt_budget_date_utc"]=budget_day
+    result["provider_blocker"]=None
+    usage_path=root/"usage"/(budget_day+".json")
     used=max(0,int(load_json(usage_path,{}).get("attempts",0)))
     result["daily_attempts_limit"]=daily_limit
     result["daily_attempts_used"]=used
@@ -50,7 +55,8 @@ def capture_pair(*,root=ROOT,source_root=ORIGINAL_ROOT,now=None,
         return finish("collection_disabled")
     if not key:
         return finish("API_FOOTBALL_KEY_missing")
-    from api_football import _request,LEAGUES
+    from api_football import (_request, LEAGUES, ProviderQuotaError,
+                              ProviderAccessError, ProviderRejectedError)
     cb=api_request or _request
     models=current_pair(source_root,clock)
     targeted=targeted_pair_models(source_root=source_root,pair_root=pair_root,now=clock)
@@ -72,6 +78,9 @@ def capture_pair(*,root=ROOT,source_root=ORIGINAL_ROOT,now=None,
     for leg in models:
         try:
             clock=observation_time()
+            # Never reserve a new request against yesterday's UTC allowance.
+            if clock.date().isoformat()!=budget_day:
+                return finish("utc_budget_day_changed")
             path=source_packet_path(root,leg)
             kickoff=utc(leg["kickoff_utc"])
             if not clock+timedelta(minutes=8)<kickoff<=clock+timedelta(hours=48):
@@ -235,6 +244,20 @@ def capture_pair(*,root=ROOT,source_root=ORIGINAL_ROOT,now=None,
                         str(leg["fixture_id"]))
             except FileExistsError:
                 result["skipped"].append(str(leg["fixture_id"])+":race_preserved")
+        except (ProviderQuotaError, ProviderAccessError) as exc:
+            reason=("provider_quota" if isinstance(exc,ProviderQuotaError)
+                    else "provider_credentials_or_plan")
+            result["provider_blocker"]={"fixture_id":str(leg.get("fixture_id")),
+                                        "reason":reason}
+            result["skipped"].append(str(leg.get("fixture_id"))+":"+reason)
+            return finish(reason)
+        except ProviderRejectedError:
+            result["skipped"].append(str(leg.get("fixture_id"))+":provider_endpoint_rejected")
+        except (requests.RequestException,RuntimeError):
+            result["provider_blocker"]={"fixture_id":str(leg.get("fixture_id")),
+                                        "reason":"provider_request_or_runtime_error"}
+            result["skipped"].append(str(leg.get("fixture_id"))+":provider_request_or_runtime_error")
+            return finish("provider_request_or_runtime_error")
         except (ValueError,TypeError,KeyError,OSError):
             result["skipped"].append(str(leg.get("fixture_id"))+":unavailable")
     return finish("partial_or_complete_source_packets" if result["new_packets"]
