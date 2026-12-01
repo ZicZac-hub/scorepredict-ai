@@ -115,6 +115,41 @@ def test_december_1_archived_pair_replays_when_present():
     original = frozen.read_bytes()
     result = evaluate(root=data, now=datetime.fromisoformat("2026-11-30T19:12:24.994907+00:00"))
     day_rows = [row for row in result["rows"] if row["day"] == "2026-12-01"]
+    if not day_rows:
+        # A digest difference alone does not show whether the underlying
+        # calculation changed or merely encountered platform-level rounding.
+        # Report bounded numeric deltas; never accept a mismatched record here.
+        import math
+        import numpy as np
+        from five_double_accuracy import _sources
+        from v45_daily_selection import _evidence, _references, combine_grids, utc, _calculation_difference
+        row = json.loads(original)
+        cutoff = utc(row["cutoff_utc"])
+        models = _sources(data / "v10_prospective",
+                          dict(zip(("first", "second"), row["fixtures"])),
+                          utc(row["predicted_at_utc"]))
+        bundles = [_evidence(m, data, cutoff, allow_near=True)[0] for m in models]
+        expected = combine_grids([m["score_matrix"] for m in models], bundles)
+        stored = row["forecast"]
+        def numeric_delta(a, b):
+            x, y = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+            if x.shape != y.shape or not np.all(np.isfinite(x)) or not np.all(np.isfinite(y)):
+                return {"shape_or_nonfinite_mismatch": True}
+            d = np.abs(x - y)
+            return {"max_abs": float(d.max()), "l1": float(d.sum()),
+                    "different_cells": int(np.count_nonzero(d))}
+        if expected["status"] == "issued":
+            print("V45 replay diagnostic:", json.dumps({
+                "numpy_version": np.__version__,
+                "reason": _calculation_difference(expected, stored),
+                "references_equal": _references(bundles) == row["component_sources"],
+                "grid_delta": numeric_delta(expected["full_score_grids"], stored["full_score_grids"]),
+                "choices_equal": [(p["score1"], p["score2"]) for p in expected["five_doubles"]] ==
+                                 [(p["score1"], p["score2"]) for p in stored["five_doubles"]],
+                "coverage_delta": abs(expected["estimated_coverage"] - stored["estimated_coverage"]),
+                "joint_delta": numeric_delta([p["joint_probability"] for p in expected["five_doubles"]],
+                                             [p["joint_probability"] for p in stored["five_doubles"]])
+            }, sort_keys=True))
     assert len(day_rows) == 1, result["invalid_details"]
     assert day_rows[0]["status"] == "pending"
     assert frozen.read_bytes() == original
