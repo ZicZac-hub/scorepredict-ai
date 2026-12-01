@@ -115,6 +115,11 @@ def test_collect_source_matched_real_historical_xg_with_request_limit(tmp_path):
     assert s["captured"]==1
     assert s["requests_this_run"]==3
     assert s["daily_requests_used"]==3
+    assert s["request_receipts"] == {"reserved":3, "outcome_recorded":3, "outcome_unknown":0}
+    receipts = list((tmp_path/"request_outcomes"/NOW.date().isoformat()).glob("*.json"))
+    assert len(receipts) == 3
+    assert all(json.loads(p.read_text())["outcome"] == "response_received" for p in receipts)
+    assert all("secret-value" not in p.read_text() for p in receipts)
     files=list((tmp_path/"forecasts").glob("*.json"))
     assert len(files)==1
     data=json.loads(files[0].read_text())
@@ -331,6 +336,11 @@ def test_last_real_provider_error_survives_following_quota_only_runs(tmp_path):
     observation=first["last_provider_observation"]
     assert observation["response_shape"]["message_class"]=="provider_access_or_subscription"
     assert observation["requests_this_run"]==1
+    receipts = list((tmp_path/"request_outcomes"/NOW.date().isoformat()).glob("*.json"))
+    assert len(receipts) == 1
+    receipt = json.loads(receipts[0].read_text())
+    assert receipt["response_schema"]["message_class"] == "provider_access_or_subscription"
+    assert secret not in receipts[0].read_text()
     assert secret not in json.dumps(first)
     later=NOW+timedelta(minutes=15)
     second=capture(now=later,root=tmp_path,originals=forecasts,
@@ -356,6 +366,12 @@ def test_http_403_category_is_preserved_without_response_text(tmp_path):
     assert result["reason"]=="provider_access_subscription_or_network_error"
     assert result["http_status_category"]=="authentication_or_permission"
     assert result["last_provider_observation"]["http_status_category"]=="authentication_or_permission"
+    receipts = list((tmp_path/"request_outcomes"/NOW.date().isoformat()).glob("*.json"))
+    assert len(receipts) == 1
+    receipt = json.loads(receipts[0].read_text())
+    assert receipt["outcome"] == "request_exception"
+    assert receipt["http_status_category"] == "authentication_or_permission"
+    assert secret not in receipts[0].read_text()
     assert secret not in json.dumps(result)
     assert secret not in (tmp_path/"last_provider_observation.json").read_text()
 

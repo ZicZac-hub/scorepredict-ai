@@ -46,3 +46,16 @@ def test_ai_reads_new_source_packets_and_accuracy_is_authenticated_before_board(
     verified=workflow.index("run: python verified_pair_reports.py")
     board=workflow.index("run: python v22_quality_report.py")
     assert legacy < verified < board
+
+
+def test_sportmonks_outcomes_checkpointed_and_write_once():
+    workflow = Path(".github/workflows/prematch-evidence.yml").read_text()
+    checkpoint = workflow.split("id: early_checkpoint", 1)[1].split(
+        "name: Back up uncommitted source files", 1)[0]
+    folder = "data/sportmonks_xg/request_outcomes"
+    assert any(folder in line and "for folder in " in line
+               for line in checkpoint.splitlines())
+    assert any(folder in line and "--diff-filter=DMRTUXB" in line
+               for line in checkpoint.splitlines())
+    assert "git add -- \"$folder\"" in checkpoint
+    assert "SAFE STOP: existing Sportmonks receipt changed" in checkpoint
