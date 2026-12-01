@@ -20,8 +20,8 @@ from v45_market_capture import ROOT as MARKET_ROOT, best_market, load_market_ref
 from verified_result_index import index_verified_results
 
 
-ROOT = Path("data/v45_market_trial")
-VERSION = "v45-automatic-paired-market-v1"
+ROOT = Path("data/v45_market_trial_v2")
+VERSION = "v45-automatic-paired-market-v2"
 LEAD_START = timedelta(minutes=20)
 LEAD_END = timedelta(minutes=5)
 METHODS = ("baseline", "with_market")

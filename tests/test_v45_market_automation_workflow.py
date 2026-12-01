@@ -31,7 +31,8 @@ def test_checkpoints_stage_new_market_records_and_reject_rewrites(tmp_path):
         'commit', '--allow-empty', '-qm', 'Base')
     marker = 'data/v24_market_catalog/requests/2026-11-28/v45_target_pair_late_10.json'
     records = (marker, 'data/v45_market_capture/versions/receipt.json',
-               'data/v45_market_trial/protocol.json', 'data/v45_market_trial/trials/2026-11-28.json')
+               'data/v45_market_trial/protocol.json', 'data/v45_market_trial/trials/2026-11-28.json',
+               'data/v45_market_trial_v2/protocol.json', 'data/v45_market_trial_v2/trials/2026-12-02.json')
     for name in (*records, 'data/v45_market_capture/unpublished.json'):
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -43,5 +44,27 @@ def test_checkpoints_stage_new_market_records_and_reject_rewrites(tmp_path):
     git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'Receipts')
     (tmp_path / marker).write_text('{"rewritten": true}\n', encoding='utf-8')
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert 'SAFE STOP' in result.stdout
+
+
+def test_new_market_study_preserves_old_protocol_namespace():
+    import v45_market_trial as trial
+    assert trial.ROOT == Path('data/v45_market_trial_v2')
+    assert trial.PROTOCOL['version'] == 'v45-automatic-paired-market-v2'
+    assert trial.PROTOCOL['automatic_promotion'] is False
+
+
+def test_new_market_study_rejects_rewriting_published_protocol(tmp_path):
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=tmp_path, text=True).strip()
+    git('init', '-q')
+    path = tmp_path / 'data/v45_market_trial_v2/protocol.json'
+    path.parent.mkdir(parents=True)
+    path.write_text('{}\n', encoding='utf-8')
+    git('add', '.')
+    git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'Frozen protocol')
+    path.write_text('{"changed": true}\n', encoding='utf-8')
+    result = subprocess.run(['bash', str(REPO / 'stage_v45_market_evidence.sh')], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 1
     assert 'SAFE STOP' in result.stdout

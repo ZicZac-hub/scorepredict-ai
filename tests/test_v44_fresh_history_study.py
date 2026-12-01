@@ -92,7 +92,7 @@ def test_scheduler_preserves_isolated_protocol_and_trials():
     assert '("readiness",run["readiness"])' in step
     assert "github.ref == 'refs/heads/main'" in text
     assert 'if [ "$V44_FRESH_OUTCOME" = "success" ]; then' in text
-    assert "--diff-filter=DMRTUXB -- data/v44_fresh_history_study/protocol.json data/v44_fresh_history_study/trials/" in text
+    assert "--diff-filter=DMRTUXB -- data/v44_fresh_history_study_v2/protocol.json data/v44_fresh_history_study_v2/trials/" in text
 
 
 def test_full_archive_to_verified_settlement_without_backfill(tmp_path,monkeypatch):
@@ -170,3 +170,24 @@ def test_full_archive_to_verified_settlement_without_backfill(tmp_path,monkeypat
     rejected=s.evaluate(**kwargs,prematch_root=tmp_path/"none",now=NOW+timedelta(hours=6))
     assert rejected["counts"]["rejected"]==1
     assert rejected["comparisons"]["fresh_v8"]["pairs"]==0
+
+
+def test_v2_protocol_and_legacy_trial_days_remain_separate(tmp_path,monkeypatch):
+    from pathlib import Path
+    assert s.LEGACY_ROOT == Path("data/v44_fresh_history_study")
+    assert s.ROOT == Path("data/v44_fresh_history_study_v2")
+    assert s.VERSION == "v44-fresh-history-v2"
+    legacy=tmp_path/"v1"; pairs=tmp_path/"pairs"; current=tmp_path/"v2"
+    (legacy/"trials").mkdir(parents=True); (pairs/"sets").mkdir(parents=True)
+    original=legacy/"trials"/"2025-02-01.json"
+    original.write_text('{"immutable":"legacy trial"}')
+    saved=original.read_bytes()
+    (pairs/"sets"/original.name).write_text("{}")
+    monkeypatch.setattr(s.sources,"_pair",lambda *a,**k:pytest.fail("V1 pair must not be reissued"))
+    assert s.freeze(root=current,pair_root=pairs,legacy_root=legacy,now=NOW,clock=lambda:NOW)=={
+        "legacy_day_preserved":1}
+    assert original.read_bytes()==saved
+    assert not (current/"trials"/original.name).exists()
+    assert json.loads((current/"protocol.json").read_text())["protocol"]["version"]==s.VERSION
+    monkeypatch.setattr(s,"_result_index",lambda *a:({},set(),{}))
+    assert s.evaluate(root=current,now=NOW)["comparisons"]["fresh_v8"]["pairs"]==0
