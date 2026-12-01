@@ -270,7 +270,20 @@ def render(st):
     st.write(f"Published pre-match collection · {_label(capture['status'])}")
     if capture["timestamp_utc"]:
         st.caption(sydney_timestamp(capture["timestamp_utc"]))
-    observation = (report["sportmonks"].get("last_provider_observation") or {})
+    health = report["sportmonks"]
+    freshness = health.get("collector_freshness") or {}
+    latest = health.get("latest_run") or {}
+    if latest.get("at_utc"):
+        st.caption(f"Last published Sportmonks collection · {sydney_timestamp(latest['at_utc'])}")
+    if freshness.get("status") == "stale":
+        st.warning("Sportmonks collection report is older than one hour. Current provider access and collection are unverified.")
+    elif freshness.get("status") in ("missing", "future_timestamp", "invalid_timestamp"):
+        st.warning("No trustworthy current Sportmonks collection timestamp is available.")
+    success = health.get("last_successful_xg_capture") or {}
+    if success.get("reported_at_utc"):
+        counts = success["historical_xg_team_counts"]
+        st.caption(f"Last reported successful xG capture · {sydney_timestamp(success['reported_at_utc'])} · home {counts['home']}, away {counts['away']} historical observations. Subscription entitlement is not independently verified.")
+    observation = (health.get("last_provider_observation") or {})
     if observation.get("reason"):
         st.write(f"Sportmonks historical xG · {_label(observation['reason'])}")
         if observation.get("at_utc"):
