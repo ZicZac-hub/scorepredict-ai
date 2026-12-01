@@ -295,3 +295,29 @@ def test_candidate_skips_conflicting_identity_and_already_covered_ready_version(
     assert result["queries"]==0
     assert result["conflicting_fixture_identities"]==1
     assert result["history_ready_missing_market"]==0
+
+
+def test_candidate_prefers_missing_supplement_over_already_xg_ready(monkeypatch,tmp_path):
+    early=dict(setup_fixture(),kickoff_utc=(NOW+timedelta(hours=1)).isoformat())
+    later=dict(early,fixture_id="5002",forecast_id="later_5002",
+               input_digest="later_digest",home_team_id="201",away_team_id="202",
+               kickoff_utc=(NOW+timedelta(hours=2)).isoformat())
+    monkeypatch.setattr("v44_live_evidence_diagnostics.history_status",lambda *a:"ready")
+    monkeypatch.setattr("v42_research_trial._components",
+                        lambda row,**k:{"market":None,"xg":None})
+    monkeypatch.setattr("v45_sportmonks_evidence.sportmonks_component",
+                        lambda row,**k: {"reference":{"provider":"Sportmonks"}} if row is early else None)
+    calls=[]
+    def fake(key,endpoint,params):
+        calls.append(params)
+        response=provider_response([market_item(5002,later["kickoff_utc"])])
+        response["metadata"]["provider"]="API-Football"
+        return response
+    result=bulk._candidate_market(tmp_path/"market",NOW,2,fake,"synthetic",lambda:NOW,
+                                  tmp_path/"original",tmp_path/"sources",[early,later])
+    assert calls==[{"fixture":5002}]
+    assert result["history_ready_missing_market"]==2
+    assert result["history_ready_missing_market_and_xg"]==1
+    assert result["qualified_xg_already_available"] is False
+    assert result["reason"]=="captured"
+    assert bulk._day_count(tmp_path/"market",NOW)==1
