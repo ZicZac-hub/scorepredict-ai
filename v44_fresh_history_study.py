@@ -19,13 +19,15 @@ import v44_score_driven_research as ratings
 from v44_family_pool_research import _grid
 from v44_pair_transfer_research import _arm
 
-ROOT=Path("data/v44_fresh_history_study")
-VERSION="v44-fresh-history-v1"
+LEGACY_ROOT=Path("data/v44_fresh_history_study")
+ROOT=Path("data/v44_fresh_history_study_v2")
+VERSION="v44-fresh-history-v2"
 METHODS=("fresh_v8","fresh_ratings","fresh_blend")
 PROTOCOL={"version":VERSION,"methods":list(METHODS),"blend_weight":ratings.BLEND,
           "selection":"unchanged_original_pair","source":"latest_qualified_v8_or_v8_near_with_exact_history",
           "source_max_age_hours":24,"window":"5_to_180_minutes_before_first_kickoff",
-          "no_retroactive_issuance":True,"automatic_promotion":False}
+          "no_retroactive_issuance":True,"automatic_promotion":False,
+          "legacy_trial_policy":"exclude previously issued V1 pair days; never pool cohorts"}
 
 def protocol(root,now,register=False):
     names=("v44_fresh_history_study.py","v44_early_history.py","v44_early_history_audit.py",
@@ -139,11 +141,15 @@ def readiness(*,root=ROOT,source_root=sources.SOURCE_ROOT,history_root=early.ROO
                            "No original forecast, receipt or trial is modified."]}
 
 
-def freeze(*,root=ROOT,source_root=sources.SOURCE_ROOT,history_root=early.ROOT,pair_root=sources.PAIR_ROOT,now=None,clock=None):
+def freeze(*,root=ROOT,source_root=sources.SOURCE_ROOT,history_root=early.ROOT,pair_root=sources.PAIR_ROOT,now=None,clock=None,legacy_root=None):
     started,observed=capture_clock(now,clock)
     root=Path(root); p=protocol(root,started,register=True); counts=Counter()
+    # Explicit test/custom roots remain isolated from the production ledger.
+    legacy = Path(legacy_root) if legacy_root is not None else (LEGACY_ROOT if root == ROOT else None)
     for path in sorted((Path(pair_root)/"sets").glob("*.json")):
         dst=root/"trials"/path.name
+        if legacy is not None and (legacy/"trials"/path.name).exists():
+            counts["legacy_day_preserved"]+=1;continue
         if dst.exists():
             counts["preserved"]+=1;continue
         try:
