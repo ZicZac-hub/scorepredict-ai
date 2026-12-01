@@ -71,7 +71,7 @@ def test_gate_diagnostics_distinguish_history_and_sportmonks(monkeypatch, tmp_pa
 def test_daily_selection_refreshes_after_successful_main_evidence_collection():
     from pathlib import Path
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/v45-daily-selection.yml").read_text()
-    assert 'workflows: ["Capture verified pre-match evidence"]' in workflow
+    assert 'workflows: ["Capture verified pre-match evidence", "Verify prospective prediction results", "Backfill independently verified final scores"]' in workflow
     assert "types: [completed]" in workflow
     assert "github.event.workflow_run.conclusion == 'success'" in workflow
     assert "github.event.workflow_run.head_branch == 'main'" in workflow
