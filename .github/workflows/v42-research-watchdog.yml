@@ -7,6 +7,7 @@ on:
       - '.github/workflows/v42-research-watchdog.yml'
       - 'v42_research_bot.py'
       - 'v42_research_trial.py'
+      - 'v42_research_trial_v2.py'
       - 'v42_research_engine.py'
       - 'v42_late_research_trial.py'
       - 'v42_cutoff_comparison.py'
@@ -54,12 +55,13 @@ jobs:
       - run: python -m pytest -q tests/test_v42_research.py tests/test_v42_late_cutoff.py tests/test_v42_cutoff_comparison.py
       - name: Refresh authenticated research archive
         id: refresh
+        continue-on-error: true
         run: |
           # Source pushes and collector completions only refresh local evidence.
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "workflow_run" ]; then
-            python v42_research_bot.py --no-ai
+            python v42_research_bot.py --no-ai --new-protocol
           else
-            python v42_research_bot.py
+            python v42_research_bot.py --new-protocol
           fi
       - name: Run separate late-cutoff trial without API requests
         id: late
@@ -85,7 +87,7 @@ jobs:
           python v43_daily_same_pair.py
       - name: Freeze and verify V44 exact-history ratings trial
         id: v44
-        if: steps.refresh.outcome == 'success' && vars.V44_RATINGS_TRIAL_ENABLED != 'false'
+        if: ${{ !cancelled() && vars.V44_RATINGS_TRIAL_ENABLED != 'false' }}
         continue-on-error: true
         env:
           OPENAI_API_KEY: ""
@@ -122,8 +124,9 @@ jobs:
           python v44_live_evidence_diagnostics.py > /tmp/v44-readiness.json
           mv /tmp/v44-readiness.json data/v44_ratings_prospective/readiness.json
       - name: Publish only isolated research archive
-        if: steps.refresh.outcome == 'success'
+        if: ${{ !cancelled() }}
         env:
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
           LATE_OUTCOME: ${{ steps.late.outcome }}
           V43_OUTCOME: ${{ steps.v43.outcome }}
           V43_DAILY_OUTCOME: ${{ steps.v43_daily.outcome }}
@@ -133,7 +136,7 @@ jobs:
           python - <<'PY'
           import json, subprocess, os
           from pathlib import Path
-          roots=[Path("data/v42_research")]
+          roots=[Path("data/v42_research_v2")] if os.environ["REFRESH_OUTCOME"] == "success" else []
           if os.environ["LATE_OUTCOME"] == "success":
               roots.append(Path("data/v42_late_research"))
           volatile={"checked_at_utc","evaluated_at_utc","started_at_utc","completed_at_utc"}
@@ -148,7 +151,20 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/v42_research/
+          if [ "$REFRESH_OUTCOME" = "success" ]; then
+            git add -- data/v42_research_v2/
+          elif [ -f data/v42_research_v2/watchdog.json ]; then
+            # Publish only the redacted failure diagnostic, never partial trials.
+            git add -- data/v42_research_v2/watchdog.json
+          fi
+          # Keep the existing shared UTC-day advisory reservation and outcomes.
+          for file in data/v42_research/ai_attempt_*.json data/v42_research/ai_outcome_*.json data/v42_research/ai_memo_*.json; do
+            if [ -f "$file" ]; then git add -- "$file"; fi
+          done
+          if [ -n "$(git diff --cached --name-only --diff-filter=DMRTUXB -- data/v42_research_v2/protocol.json data/v42_research_v2/trials/ data/v42_research/)" ]; then
+            echo "::error::Existing V42 protocol, trial or advisory receipt changed; refusing publication"
+            exit 1
+          fi
           if [ "$LATE_OUTCOME" = "success" ]; then
             git add data/v42_late_research/
           else
@@ -179,6 +195,12 @@ jobs:
           # Other scheduled evidence writers may update main concurrently.
           # Retry non-fast-forward pushes, but never silently merge a frozen
           # receipt conflict or force-push. The artifact step preserves output.
+          # Preserve unstaged partial diagnostics for the artifact, not main.
+          saved_partial=false
+          if [ -n "$(git status --porcelain)" ]; then
+            git stash push --include-untracked -m "v42-partial-${GITHUB_RUN_ID}"
+            saved_partial=true
+          fi
           for attempt in 1 2 3 4; do
             git fetch origin main
             if ! git rebase origin/main; then
@@ -187,6 +209,9 @@ jobs:
               exit 1
             fi
             if git push origin HEAD:main; then
+              if [ "$saved_partial" = true ]; then
+                git stash pop || exit 1
+              fi
               exit 0
             fi
             echo "Main changed or push failed (attempt ${attempt}/4)."
@@ -194,6 +219,9 @@ jobs:
           done
           echo "::error::V42 could not publish after four attempts."
           exit 1
+      - name: Report a failed V42 refresh after independent publication
+        if: ${{ always() && steps.refresh.outcome == 'failure' }}
+        run: exit 1
       - name: Report a failed V43 trial check
         if: steps.v43.outcome == 'failure'
         run: exit 1
@@ -206,6 +234,7 @@ jobs:
           name: v42-research-reports
           path: |
             data/v42_research/
+            data/v42_research_v2/
             data/v42_late_research/
             data/v43_prospective/
             data/v44_ratings_prospective/
