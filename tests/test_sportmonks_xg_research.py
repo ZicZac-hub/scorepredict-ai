@@ -845,3 +845,33 @@ def test_batch_success_is_not_erased_by_later_identity_miss(tmp_path,monkeypatch
     assert report["reason"]=="no_unique_cross_provider_fixture_match"
     assert report["requests_this_run"]==4
     assert json.loads((tmp_path/"status.json").read_text())==report
+
+
+def test_archived_bournemouth_brighton_names_match_only_exact_senior_fixture():
+    from copy import deepcopy
+    kickoff=datetime(2026,12,2,20,15,tzinfo=timezone.utc)
+    row=dict(original(), fixture_id="1557488", home_team="Bournemouth",
+             away_team="Brighton", kickoff_utc=kickoff.isoformat())
+    fixture={"id":19722083,"starting_at_timestamp":int(kickoff.timestamp()),
+             "participants":[{"id":78,"name":"Brighton & Hove Albion",
+                              "meta":{"location":"away"}},
+                             {"id":52,"name":"AFC Bournemouth",
+                              "meta":{"location":"home"}}]}
+    assert _matched_future(row,[fixture])=={
+        "fixture_id":19722083,"home_team_id":52,"away_team_id":78}
+    for index,name in [(0,"Brighton & Hove Albion U21"),
+                       (1,"AFC Bournemouth Women"),
+                       (1,"Bournemouth reserves"),
+                       (0,"Brighton and Hove Albion U18")]:
+        wrong=deepcopy(fixture)
+        wrong["participants"][index]["name"]=name
+        assert _matched_future(row,[wrong]) is None
+    wrong=deepcopy(fixture)
+    wrong["starting_at_timestamp"]+=301
+    assert _matched_future(row,[wrong]) is None
+    wrong=deepcopy(fixture)
+    wrong["participants"][0]["meta"]["location"]="home"
+    assert _matched_future(row,[wrong]) is None
+    duplicate=deepcopy(fixture)
+    duplicate["id"]=19722084
+    assert _matched_future(row,[fixture,duplicate]) is None
