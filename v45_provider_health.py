@@ -261,6 +261,71 @@ def _freshness(entry, clock):
         return {"status": "invalid_timestamp", "age_minutes": None}
 
 
+def fixture_attempt_health(model, *, root=ROOT, now=None):
+    """Read the exact original's checkpoint; never schedule or authorize a retry."""
+    from v45_sportmonks_evidence import _source_original
+    clock = utc(now or datetime.now(timezone.utc))
+    root = Path(root)
+    result = {"status": "no_matched_original", "last_reason": None,
+              "attempts": [], "requests_this_run": 0,
+              "subscription_entitlement_verified": False}
+    original = _source_original(model, root, clock, allow_near=True)
+    if original is None:
+        return result
+    try:
+        fixture = str(original["fixture_id"])
+        forecast = original["forecast_id"]
+        captured = utc(original["captured_at_utc"])
+        kickoff = utc(original["kickoff_utc"])
+        if (_id(fixture) is None or not isinstance(forecast,str)
+                or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}",forecast)
+                or not captured <= clock < kickoff):
+            return result
+    except (ValueError,TypeError,KeyError,OverflowError):
+        return result
+    stem = "API-Football_" + fixture + "_" + forecast
+    folder = root / "sportmonks_xg" / "attempts"
+    invalid = 0
+    for phase, suffix in (("initial",""),("refresh","_refresh")):
+        path = folder / (stem + suffix + ".json")
+        if not path.exists():
+            continue
+        raw = read(path)
+        try:
+            at = utc(raw["attempted_at_utc"])
+            retry = utc(raw["next_retry_at_utc"])
+            count = raw["attempt_count"]
+            terminal = raw["terminal"]
+            reason = raw["last_reason"]
+            if (raw["forecast_id"] != forecast or str(raw["api_football_fixture_id"]) != fixture
+                    or not captured <= at <= clock or at >= kickoff or retry < at
+                    or type(count) is not int or not 1 <= count <= 5
+                    or type(terminal) is not bool):
+                raise ValueError("invalid_checkpoint")
+            allowed = ARCHIVED_REASONS | {"attempt_reserved","refresh_source_identity_changed",
+                "invalid_refresh_packet","insufficient_budget_for_complete_refresh",
+                "run_request_budget_exhausted"}
+            safe_reason = reason if isinstance(reason,str) and reason in allowed else "unclassified"
+            state = ("terminal" if terminal else
+                     "window_closed_before_retry" if retry >= kickoff-timedelta(minutes=45)
+                     or clock >= kickoff-timedelta(minutes=45) else
+                     "cooldown" if retry > clock else "checkpoint_retry_due")
+            result["attempts"].append({"phase":phase,"status":state,"last_reason":safe_reason,
+                "attempt_count":count,"attempted_at_utc":at.isoformat(),
+                "next_retry_at_utc":retry.isoformat(),"terminal":terminal})
+        except (TypeError,ValueError,KeyError,AttributeError,OverflowError):
+            invalid += 1
+    result["invalid_checkpoints"] = invalid
+    if result["attempts"]:
+        latest = max(result["attempts"],key=lambda row:(row["attempted_at_utc"],row["phase"]))
+        result.update(status=latest["status"],last_reason=latest["last_reason"],
+                      latest_phase=latest["phase"],next_retry_at_utc=latest["next_retry_at_utc"],
+                      attempted_at_utc=latest["attempted_at_utc"])
+    else:
+        result["status"] = "invalid_checkpoint" if invalid else "no_archived_attempt"
+    return result
+
+
 def archived_health(root=ROOT, now=None):
     """Separate collector heartbeat, provider response and observed xG access."""
     root = Path(root) / "sportmonks_xg"

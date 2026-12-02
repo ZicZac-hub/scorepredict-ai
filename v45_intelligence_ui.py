@@ -262,11 +262,23 @@ def render(st):
             {"Fixture": f"{row['home']} vs {row['away']}", "Competition": row["competition"],
              "Kickoff": sydney_timestamp(row["kickoff_utc"]), "Quality / 100": row["score"],
              "History": _label(row["statuses"]["history"]), "Historical xG": _label(row["statuses"]["xg"]),
-             "Markets": _label(row["statuses"]["market"]), "Starting XIs": _label(row["statuses"]["lineup"])}
+             "Markets": _label(row["statuses"]["market"]), "Starting XIs": _label(row["statuses"]["lineup"]),
+             "Sportmonks attempt": _label((row.get("sportmonks_attempt") or {}).get("status")),
+             "Sportmonks reason": _label((row.get("sportmonks_attempt") or {}).get("last_reason"))}
             for row in fixtures
         ], hide_index=True, use_container_width=True)
     else:
         st.info("No eligible archived forecast in the next 24 hours.")
+    blocked = [r for r in fixtures if (r.get("sportmonks_attempt") or {}).get("attempts")]
+    if blocked:
+        with st.expander("Sportmonks fixture attempt and retry detail"):
+            st.caption("Archived checkpoints only. Retry due is not a promise of access, capacity or a new request. Current qualified evidence takes precedence over past attempt failures.")
+            st.dataframe([{"Fixture": f"{r['home']} vs {r['away']}",
+                           "Phase": a["phase"], "Status": _label(a["status"]),
+                           "Reason": _label(a["last_reason"]), "Attempts": a["attempt_count"],
+                           "Next retry checkpoint": sydney_timestamp(a["next_retry_at_utc"])}
+                          for r in blocked for a in r["sportmonks_attempt"]["attempts"]],
+                         hide_index=True,use_container_width=True)
     if report["conflicting_fixture_identities"]:
         st.warning(f"Excluded {report['conflicting_fixture_identities']} conflicting fixture identities.")
 

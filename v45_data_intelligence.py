@@ -10,7 +10,7 @@ from v42_research_trial import _components
 from v44_collection_health import evaluate as collection_health, read
 from v44_live_evidence_diagnostics import history_status
 from v45_lineups import status_for
-from v45_provider_health import archived_health
+from v45_provider_health import archived_health, fixture_attempt_health
 
 DATA = Path("data")
 WEIGHTS = {"history": 35, "xg": 25, "market": 20, "lineup": 20}
@@ -107,7 +107,8 @@ def evaluate(*, root=DATA, now=None):
                      "competition": model.get("competition"), **quality,
                      "forecast_id": model["forecast_id"], "model_key": model["model_key"],
                      "selector_eligible": eligible, "selector_qualified": qualified,
-                     "xg_provider": (bundle.get("xg") or {}).get("reference", {}).get("provider")})
+                     "xg_provider": (bundle.get("xg") or {}).get("reference", {}).get("provider"),
+                     "sportmonks_attempt": fixture_attempt_health(model, root=root, now=clock)})
 
     return {
         "report_type": "v45_information_quality",

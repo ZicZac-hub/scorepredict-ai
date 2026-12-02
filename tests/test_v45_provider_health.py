@@ -271,3 +271,62 @@ def test_archived_health_future_and_fresh_timestamps(tmp_path):
             "at_utc": (now + timedelta(minutes=offset)).isoformat(),
             "reason": "eligible_forecasts_already_checked"}))
         assert archived_health(tmp_path, now=now)["collector_freshness"]["status"] == status
+
+
+def test_fixture_checkpoint_distinguishes_denial_cooldown_and_terminal(tmp_path):
+    from datetime import timedelta
+    from v45_provider_health import fixture_attempt_health
+    now=datetime(2026,12,2,2,tzinfo=timezone.utc)
+    model={"provider":"API-Football","model_key":"v8","fixture_id":"1570561",
+           "forecast_id":"original","captured_at_utc":(now-timedelta(hours=5)).isoformat(),
+           "kickoff_utc":(now+timedelta(hours=5)).isoformat()}
+    folder=tmp_path/"sportmonks_xg"/"attempts"
+    folder.mkdir(parents=True)
+    path=folder/"API-Football_1570561_original.json"
+    assert fixture_attempt_health(model,root=tmp_path,now=now)["status"]=="no_archived_attempt"
+    data={"forecast_id":"original","api_football_fixture_id":"1570561","attempt_count":2,
+          "attempted_at_utc":(now-timedelta(hours=1)).isoformat(),
+          "next_retry_at_utc":(now+timedelta(hours=1)).isoformat(),
+          "terminal":False,"last_reason":"provider_access_or_subscription"}
+    path.write_text(json.dumps(data))
+    report=fixture_attempt_health(model,root=tmp_path,now=now)
+    assert report["status"]=="cooldown"
+    assert report["last_reason"]=="provider_access_or_subscription"
+    assert report["subscription_entitlement_verified"] is False
+    assert report["requests_this_run"]==0
+    assert fixture_attempt_health(model,root=tmp_path,now=now+timedelta(hours=2))["status"]=="checkpoint_retry_due"
+    data["next_retry_at_utc"]=(now+timedelta(hours=6)).isoformat()
+    path.write_text(json.dumps(data))
+    assert fixture_attempt_health(model,root=tmp_path,now=now)["status"]=="window_closed_before_retry"
+    data["terminal"]=True
+    data["attempt_count"]=3
+    path.write_text(json.dumps(data))
+    assert fixture_attempt_health(model,root=tmp_path,now=now)["status"]=="terminal"
+
+
+def test_fixture_checkpoint_rejects_wrong_identity_and_future_data(tmp_path):
+    from datetime import timedelta
+    from v45_provider_health import fixture_attempt_health
+    now=datetime(2026,12,2,2,tzinfo=timezone.utc)
+    model={"provider":"API-Football","model_key":"v8","fixture_id":"1234",
+           "forecast_id":"original","captured_at_utc":(now-timedelta(hours=5)).isoformat(),
+           "kickoff_utc":(now+timedelta(hours=5)).isoformat()}
+    folder=tmp_path/"sportmonks_xg"/"attempts"
+    folder.mkdir(parents=True)
+    path=folder/"API-Football_1234_original.json"
+    data={"forecast_id":"wrong","api_football_fixture_id":"1234","attempt_count":1,
+          "attempted_at_utc":now.isoformat(),"next_retry_at_utc":now.isoformat(),
+          "terminal":False,"last_reason":TOKEN}
+    path.write_text(json.dumps(data))
+    assert fixture_attempt_health(model,root=tmp_path,now=now)["status"]=="invalid_checkpoint"
+    data["forecast_id"]="original"
+    data["attempted_at_utc"]=(now+timedelta(minutes=1)).isoformat()
+    data["next_retry_at_utc"]=(now+timedelta(minutes=2)).isoformat()
+    path.write_text(json.dumps(data))
+    assert fixture_attempt_health(model,root=tmp_path,now=now)["status"]=="invalid_checkpoint"
+    data["attempted_at_utc"]=now.isoformat()
+    path.write_text(json.dumps(data))
+    report=fixture_attempt_health(model,root=tmp_path,now=now)
+    assert report["last_reason"]=="unclassified"
+    assert TOKEN not in json.dumps(report)
+    assert fixture_attempt_health({**model,"forecast_id":"../secret"},root=tmp_path,now=now)["status"]=="no_matched_original"
