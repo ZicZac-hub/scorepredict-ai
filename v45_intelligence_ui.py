@@ -6,6 +6,7 @@ from v44_collection_health import read, timestamp
 
 from sydney_display import sydney_timestamp
 from v45_data_intelligence import evaluate
+from v45_research_comparison_ui import render as render_research_comparison
 
 
 @lru_cache(maxsize=3)
@@ -252,6 +253,7 @@ def render(st):
     report = _report(int(clock.timestamp() // 60))
     st.caption(f"Archive checked {sydney_timestamp(report['as_of_utc'])} · Kickoffs in the next 24 hours")
     _daily_selection(st)
+    render_research_comparison(st,now=clock)
     _independent_comparison(st,now=clock)
     _calibration_audit(st)
     st.subheader("Match information quality")
