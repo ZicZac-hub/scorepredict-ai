@@ -56,6 +56,30 @@ def _due(fixture, records, now):
     return _due_reason(fixture, records, now)[0]
 
 
+def _expired_with_verified_xg(fixture, records, now, root):
+    """Prefer recoverable expired selector inputs, never waive a gate.
+
+    The original Sportmonks packet must still pass the same identity and
+    source-time checks used by V45. This is local archive inspection only.
+    """
+    from pathlib import Path
+    from v45_sportmonks_evidence import sportmonks_component
+    try:
+        key = fixture_identity(fixture)
+        matching = [r for r in records if record_identity(r) == key
+                    and utc(r["captured_at_utc"]) <= now]
+        if not matching or any(now - utc(r["captured_at_utc"]) <= timedelta(hours=24)
+                               for r in matching):
+            return False
+        originals = [r for r in matching if r["model_key"] == "v8"]
+        if not originals:
+            return False
+        original = min(originals, key=lambda r: utc(r["captured_at_utc"]))
+        return bool(sportmonks_component(original, root=Path(root).parent, cutoff=now))
+    except BAD:
+        return False
+
+
 def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
     records = read_file_records(root, "forecasts")
     groups = {}
@@ -63,7 +87,7 @@ def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
         if row.get("model_key") in ("v8", "v8_near"):
             groups.setdefault((row["provider"], str(row["fixture_id"])), []).append(row)
     due = []
-    counts, phases = {}, {}
+    counts, phases, priorities = {}, {}, {}
     for kickoff, fixture, code in fixtures:
         try:
             rows = groups.get((fixture["provider"], str(fixture["id"])), [])
@@ -71,10 +95,14 @@ def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
             if phase:
                 due.append((kickoff, fixture, code))
                 phases[phase] = phases.get(phase, 0) + 1
+                priorities[(fixture["provider"], str(fixture["id"]))] = (
+                    {"h1": 0, "h6": 1, "h24": 2}[phase],
+                    not _expired_with_verified_xg(fixture, rows, now, root))
         except BAD:
             reason = "invalid_fixture_or_forecast"
         counts[reason] = counts.get(reason, 0) + 1
-    selected = sorted(due, key=lambda item: (item[0], str(item[1]["id"])))[:max(0, limit)]
+    selected = sorted(due, key=lambda item: (*priorities[(item[1]["provider"], str(item[1]["id"]))],
+                                           item[0], str(item[1]["id"])))[:max(0, limit)]
     if diagnostics is not None:
         diagnostics.update({"fixture_readiness": counts, "due_by_phase": phases,
                             "due_fixtures": len(due), "planned_fixtures": len(selected),
