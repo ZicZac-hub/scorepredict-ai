@@ -151,3 +151,24 @@ def test_staged_planner_readiness_preserves_due_order_and_limits(monkeypatch,tmp
     assert diagnostics["due_by_phase"]=={"h24":1,"h6":1}
     assert diagnostics["due_fixtures"]==2 and diagnostics["deferred_by_limit"]==1
     assert diagnostics["planned_fixture_ids"]==["1"]
+
+
+def test_expired_forecasts_prioritized_and_batch_hard_capped(monkeypatch,tmp_path):
+    import v45_staged_refresh as staged
+    items=[]
+    records=[]
+    for fid,hours,age in [(1,4,8),(2,5,30),(3,9,31),(4,10,32),(5,11,33)]:
+        f=fixture(hours)
+        f["id"]=fid
+        items.append((staged.utc(f["utcDate"]),f,"PL"))
+        records.extend([dict(row(f,"v8",NOW-timedelta(days=5)),fixture_id=str(fid)),
+                        dict(row(f,"v8_near",NOW-timedelta(hours=age)),fixture_id=str(fid))])
+    monkeypatch.setattr(staged,"read_file_records",lambda *a,**kw:records)
+    diagnostics={}
+    selected=staged.plan(items,now=NOW,root=tmp_path,limit=100,diagnostics=diagnostics)
+    assert [i[1]["id"] for i in selected]==[2,3,4]
+    assert diagnostics["planned_expired_forecasts"]==3
+    assert diagnostics["deferred_by_limit"]==2
+    assert diagnostics["refresh_batch_cap"]==3
+    assert staged.plan(items,now=NOW,root=tmp_path,limit=0)==[]
+    assert [i[1]["id"] for i in staged.plan(items,now=NOW,root=tmp_path,limit=1)]==[2]
