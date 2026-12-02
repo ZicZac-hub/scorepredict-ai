@@ -24,6 +24,126 @@
     },
     "holdout_fixtures": 60,
     "holdout_without_verified_final": 0,
+    "low_score_exploration": {
+      "automatic_promotion": false,
+      "candidate_log_weights": [
+        -0.2,
+        0.0,
+        0.2
+      ],
+      "comparison": {
+        "low_score_challenger": {
+          "events": {
+            "both_teams_no_score": {
+              "brier": 0.2643404907064489,
+              "fixtures": 60,
+              "mean_probability": 0.46631588766029086,
+              "observed_rate": 0.5333333333333333
+            },
+            "goalless": {
+              "brier": 0.09255492053616443,
+              "fixtures": 60,
+              "mean_probability": 0.06399907170971984,
+              "observed_rate": 0.1
+            },
+            "under_1_5": {
+              "brier": 0.20421057733622971,
+              "fixtures": 60,
+              "mean_probability": 0.24275561702322906,
+              "observed_rate": 0.2833333333333333
+            },
+            "under_2_5": {
+              "brier": 0.2518883021651496,
+              "fixtures": 60,
+              "mean_probability": 0.45580572318966867,
+              "observed_rate": 0.48333333333333334
+            }
+          },
+          "exact_metrics": {
+            "exact_log_loss": 3.254192155595816,
+            "outcome_brier": 0.6300882241260023,
+            "score_brier": 0.9403935564083424,
+            "top_score_hit": 0.13333333333333333
+          }
+        },
+        "market_blend": {
+          "events": {
+            "both_teams_no_score": {
+              "brier": 0.2673774034219813,
+              "fixtures": 60,
+              "mean_probability": 0.4423404327892077,
+              "observed_rate": 0.5333333333333333
+            },
+            "goalless": {
+              "brier": 0.09305881060398247,
+              "fixtures": 60,
+              "mean_probability": 0.055082354286502204,
+              "observed_rate": 0.1
+            },
+            "under_1_5": {
+              "brier": 0.20793636571837418,
+              "fixtures": 60,
+              "mean_probability": 0.20858565454361788,
+              "observed_rate": 0.2833333333333333
+            },
+            "under_2_5": {
+              "brier": 0.25335981270626123,
+              "fixtures": 60,
+              "mean_probability": 0.43169998596718717,
+              "observed_rate": 0.48333333333333334
+            }
+          },
+          "exact_metrics": {
+            "exact_log_loss": 3.265784602864103,
+            "outcome_brier": 0.6305134251911024,
+            "score_brier": 0.9413885935158965,
+            "top_score_hit": 0.15
+          }
+        },
+        "v8_control": {
+          "events": {
+            "both_teams_no_score": {
+              "brier": 0.27243116640644605,
+              "fixtures": 60,
+              "mean_probability": 0.43749432387407755,
+              "observed_rate": 0.5333333333333333
+            },
+            "goalless": {
+              "brier": 0.09342075714541036,
+              "fixtures": 60,
+              "mean_probability": 0.055757675824874516,
+              "observed_rate": 0.1
+            },
+            "under_1_5": {
+              "brier": 0.21314977768701818,
+              "fixtures": 60,
+              "mean_probability": 0.20797034356322103,
+              "observed_rate": 0.2833333333333333
+            },
+            "under_2_5": {
+              "brier": 0.26509088218660354,
+              "fixtures": 60,
+              "mean_probability": 0.42741700109864866,
+              "observed_rate": 0.48333333333333334
+            }
+          },
+          "exact_metrics": {
+            "exact_log_loss": 3.3159242684807095,
+            "outcome_brier": 0.6500242047806747,
+            "score_brier": 0.9454604020091929,
+            "top_score_hit": 0.1
+          }
+        }
+      },
+      "equal_day_log_loss_delta_vs_market": -0.00970904990127151,
+      "holdout_days": 5,
+      "holdout_fixtures": 60,
+      "market_weight": 1.0,
+      "requires_new_prospective_validation": true,
+      "selected_log_weight": 0.2,
+      "status": "exploratory_reused_holdout",
+      "training_fixtures": 44
+    },
     "market_weight": 1.0,
     "paired_day_diagnostics": {
       "day_clusters_not_proven_independent": true,
@@ -43,7 +163,7 @@
     "training_fixtures": 44,
     "training_without_verified_final": 6
   },
-  "as_of_utc": "2026-12-02T17:24:42.702387+00:00",
+  "as_of_utc": "2026-12-02T22:41:17.591524+00:00",
   "automatic_promotion": false,
   "calibration_validation": {
     "automatic_promotion": false,
