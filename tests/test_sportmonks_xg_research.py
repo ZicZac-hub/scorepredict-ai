@@ -1023,3 +1023,53 @@ def test_reviewed_newcastle_and_barcelona_aliases_require_exact_fixture_identity
         fixture["participants"][1]["name"] = sm_away
         fixture["starting_at_timestamp"] += 600
         assert _matched_future(forecast, [fixture]) is None
+
+
+def test_first_capture_preserves_older_venue_rows_before_sample_cap(tmp_path):
+    from v45_sportmonks_evidence import sportmonks_component
+    root=tmp_path/"sportmonks_xg"
+    # Twelve newer opposite-venue matches and three older target-venue
+    # observations. Old truncation incorrectly discarded every venue row.
+    home=[historical(1000+i,NOW-timedelta(days=i+3),80,31) for i in range(12)]
+    home += [historical(1100+i,NOW-timedelta(days=i+20),31,80) for i in range(3)]
+    away=[historical(2000+i,NOW-timedelta(days=i+3),32,70) for i in range(12)]
+    away += [historical(2100+i,NOW-timedelta(days=i+20),70,32) for i in range(3)]
+    # Genuine provider observations beyond the model's existing admissible
+    # range must not consume the sample or falsely count toward readiness.
+    home.insert(0,historical(999,NOW-timedelta(days=2),31,80,xhome=9))
+    calls=[]
+    class Response:
+        status_code=200
+        def __init__(self, rows): self.rows=rows
+        def raise_for_status(self): pass
+        def json(self): return {"data":self.rows,"pagination":{"has_more":False}}
+    def get(url, **kwargs):
+        calls.append(url)
+        if "/fixtures/date/" in url: return Response([next_match()])
+        if url.endswith("/31"): return Response(home)
+        if url.endswith("/32"): return Response(away)
+        raise AssertionError(url)
+    env={"SPORTMONKS_XG_ENABLED":"true","SPORTMONKS_API_TOKEN":"synthetic"}
+    row=original()
+    report=capture(now=NOW,root=root,originals=[row],environ=env,
+                   request=get,clock=lambda:NOW,daily_limit=36)
+    assert report["captured"]==1
+    assert report["requests_this_run"]==len(calls)==3
+    assert report["venue_qualified_both_teams"] is True
+    assert report["historical_xg_team_counts"]=={"home":12,"away":12}
+    assert report["historical_xg_venue_counts"]=={"home":3,"away":3}
+    packet=json.loads(next((root/"forecasts").glob("*.json")).read_text())
+    assert len(packet["historical_xg"])==24
+    assert all(x["home_xg"]<=8 and x["away_xg"]<=8 for x in packet["historical_xg"])
+    component=sportmonks_component(row,root=tmp_path,cutoff=NOW+timedelta(minutes=1))
+    assert component["value"]["ready"] is True
+
+
+def test_venue_sample_rejects_conflicting_and_post_cutoff_rows():
+    good=historical(3100,NOW-timedelta(days=5),31,80)
+    conflict=historical(3100,NOW-timedelta(days=5),31,80,xhome=2.5)
+    future=historical(3101,NOW+timedelta(hours=1),31,80)
+    extreme=historical(3102,NOW-timedelta(days=6),31,80,xhome=9)
+    valid=historical(3103,NOW-timedelta(days=7),31,80)
+    rows=parse_history([good,conflict,future,extreme,valid],31,NOW,KICK,venue_side="home")
+    assert [r["sportmonks_fixture_id"] for r in rows]==["3103"]
