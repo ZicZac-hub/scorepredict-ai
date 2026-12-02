@@ -5,9 +5,9 @@
   "invalid_details": [],
   "invalid_reasons": {},
   "invalid_records": 0,
-  "pending_pairs": 0,
+  "pending_pairs": 1,
   "replay_modes": {
-    "exact_digest": 1
+    "exact_digest": 2
   },
   "replay_policy": "v45-grid-only-binary64-2ulp-v1",
   "research_only": true,
@@ -125,17 +125,132 @@
       ],
       "replay_mode": "exact_digest",
       "status": "verified"
+    },
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "day": "2026-12-03",
+      "estimated_coverage": 0.06385248163391362,
+      "five_doubles": [
+        {
+          "first_probability": 0.12085708224883317,
+          "joint_probability": 0.01467420938448726,
+          "score1": "1-1",
+          "score2": "1-0",
+          "second_probability": 0.12141786903538236
+        },
+        {
+          "first_probability": 0.12085708224883317,
+          "joint_probability": 0.013282130050290112,
+          "score1": "1-1",
+          "score2": "2-0",
+          "second_probability": 0.10989947633307477
+        },
+        {
+          "first_probability": 0.12085708224883317,
+          "joint_probability": 0.012944410813673889,
+          "score1": "1-1",
+          "score2": "1-1",
+          "second_probability": 0.10710510772569029
+        },
+        {
+          "first_probability": 0.12085708224883317,
+          "joint_probability": 0.011491775806119521,
+          "score1": "1-1",
+          "score2": "2-1",
+          "second_probability": 0.09508566310130717
+        },
+        {
+          "first_probability": 0.09438442356456851,
+          "joint_probability": 0.011459955579342837,
+          "score1": "1-0",
+          "score2": "1-0",
+          "second_probability": 0.12141786903538236
+        }
+      ],
+      "fixtures": [
+        {
+          "away_team": "Brighton",
+          "away_team_id": "51",
+          "fixture_id": "1557488",
+          "forecast_id": "d3a5e026fd9b5c7365de7b293c5f4287f9f120f7db8cfa2c02cc2616cd247a23",
+          "home_team": "Bournemouth",
+          "home_team_id": "35",
+          "input_digest": "46db62ea002dd305c40c067d58833acbd5dfd4b8a4d59af1f58002ecf8f5643b",
+          "kickoff_utc": "2026-12-02T20:15:00.000000Z",
+          "provider": "API-Football"
+        },
+        {
+          "away_team": "Sunderland",
+          "away_team_id": "746",
+          "fixture_id": "1557493",
+          "forecast_id": "16d6803a45a06353ccba183ce8ef17634871dc845fcc397fbdab2472cdca6012",
+          "home_team": "Liverpool",
+          "home_team_id": "40",
+          "input_digest": "6f0ae5d113f990161f213e3b5fbde435e43300e44a09614821fce64f50c766fa",
+          "kickoff_utc": "2026-12-02T19:30:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "hit": null,
+      "predicted_at_utc": "2026-12-02T17:26:40.451013+00:00",
+      "quality": [
+        {
+          "evidence_captured_utc": {
+            "xg": "2026-12-02T05:26:15.494489+00:00"
+          },
+          "points": {
+            "history": 35,
+            "lineup": 0,
+            "market": 0,
+            "xg": 25
+          },
+          "score": 60,
+          "statuses": {
+            "history": "ready",
+            "lineup": "window_not_open",
+            "market": "missing_or_stale",
+            "xg": "qualified"
+          },
+          "xg_provider": "Sportmonks"
+        },
+        {
+          "evidence_captured_utc": {
+            "xg": "2026-12-02T05:26:10.495090+00:00"
+          },
+          "points": {
+            "history": 35,
+            "lineup": 0,
+            "market": 0,
+            "xg": 25
+          },
+          "score": 60,
+          "statuses": {
+            "history": "ready",
+            "lineup": "window_not_open",
+            "market": "missing_or_stale",
+            "xg": "qualified"
+          },
+          "xg_provider": "Sportmonks"
+        }
+      ],
+      "replay_mode": "exact_digest",
+      "status": "pending"
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-02T17:03:43.801572+00:00",
+    "checked_at_utc": "2026-12-02T17:26:39.136829+00:00",
     "days": {
       "2026-12-03": {
-        "eligible_pairs": 3,
-        "pair_rejections": {},
-        "qualified_fixtures": 3,
+        "eligible_pairs": 5,
+        "pair_rejections": {
+          "below_minimum_coverage": 1
+        },
+        "qualified_fixtures": 4,
         "scanned_fixtures": 8,
-        "status": "waiting_for_daily_decision"
+        "status": "frozen"
       }
     },
     "external_requests": 0,
@@ -353,15 +468,15 @@
             "points": {
               "history": 35,
               "lineup": 0,
-              "market": 0,
+              "market": 20,
               "xg": 0
             },
-            "qualified": false,
-            "score": 35,
+            "qualified": true,
+            "score": 55,
             "statuses": {
               "history": "ready",
               "lineup": "missing",
-              "market": "missing_or_stale",
+              "market": "qualified",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -395,15 +510,15 @@
             "points": {
               "history": 35,
               "lineup": 0,
-              "market": 0,
+              "market": 20,
               "xg": 0
             },
-            "qualified": false,
-            "score": 35,
+            "qualified": true,
+            "score": 55,
             "statuses": {
               "history": "ready",
               "lineup": "missing",
-              "market": "missing_or_stale",
+              "market": "qualified",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -411,12 +526,12 @@
           }
         ],
         "provider": "API-Football",
-        "qualified": false,
+        "qualified": true,
         "sydney_date": "2026-12-03"
       }
     ],
     "rejections": {
-      "insufficient_evidence": 5
+      "insufficient_evidence": 4
     },
     "upcoming_preflight": {
       "counts": {
