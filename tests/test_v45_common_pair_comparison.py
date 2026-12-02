@@ -99,3 +99,22 @@ def test_pre_registration_pair_is_excluded(tmp_path,monkeypatch):
     report=trial.run(root=tmp_path,now=later,clock=lambda:later,freeze=True)
     assert report["freeze"]["pre_registration_excluded"]==1
     assert not list((tmp_path/trial.TRIAL/"trials").glob("*.json"))
+
+
+def test_all_four_policies_issue_when_both_legs_qualify(tmp_path,monkeypatch):
+    models=[model(1),model(2)]
+    xg={"value":{"ready":True,"expected_goal_indicators":[2.0,1.1]},
+        "reference":{"snapshot_sha256":"synthetic"}}
+    bundles=[{"xg":xg,"market":None,"lineup":None} for _ in models]
+    control=trial.integrated.combine_grids([m["score_matrix"] for m in models],bundles)
+    monkeypatch.setattr(trial.v44,"receipt_for",lambda model,*a:(
+        NOW,model["fixture_id"],{"fixture":{},"history":[],"as_of_utc":NOW.isoformat(),
+                                  "receipt_sha256":"synthetic-"+model["fixture_id"]}))
+    monkeypatch.setattr(trial.v44.ratings,"predict",lambda *a:{"status":"ready","grid":grid()})
+    output=trial.arms(models,bundles,{"forecast":control},tmp_path,NOW)
+    assert set(output)==set(trial.METHODS)
+    for arm in output.values():
+        assert arm["status"]=="issued"
+        assert len({(t["score1"],t["score2"]) for t in arm["five_doubles"]})==5
+        assert all(np.asarray(g).sum()==pytest.approx(1) for g in arm["full_score_grids"])
+    assert len(output["v44_ratings_blend"]["history_receipts"])==2
