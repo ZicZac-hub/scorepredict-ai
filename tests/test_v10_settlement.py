@@ -246,3 +246,48 @@ def test_fixture_specific_refusal_does_not_block_other_results(tmp_path):
     assert report["provider_blocker"] is None
     assert report["source_errors"][0]["error_type"]=="ProviderRejectedError"
     assert report["newly_verified"]==1 and report["still_pending"]==1
+
+
+def test_rejection_reasons_are_sanitized_and_not_losses(tmp_path):
+    row=one_frozen(tmp_path,98101)
+    def fetch(*args,**kwargs):
+        return Response({"response":[],"errors":[]})
+    report=settlement.collect("test",root=tmp_path,legacy_results={},request=fetch)
+    assert report["rejection_reasons"]=={"fixture_absent_from_response":1}
+    assert report["rejection_details"]==[{"fixture_id":str(row["fixture_id"]),
+                                          "reason":"fixture_absent_from_response"}]
+    assert report["still_pending"]==1 and report["newly_verified"]==0
+    assert report["checked_at_utc"]
+    assert json.loads((tmp_path/"verified_results.json").read_text())=={}
+
+
+def test_robust_and_authenticated_daily_pairs_get_priority(tmp_path):
+    import hashlib
+    root=tmp_path/"v10_prospective"
+    root.mkdir()
+    a,b,c,d,e=[one_frozen(root,i) for i in range(98110,98115)]
+    def leg(r):
+        return {k:r[k] for k in ("provider","fixture_id","kickoff_utc",
+                                  "home_team_id","away_team_id")}
+    folder=root/"robust_doubles"
+    folder.mkdir()
+    (folder/"example.json").write_text(json.dumps({
+        "mode":"prospective_robust_v14","status":"frozen_pre_kickoff",
+        "captured_at_utc":a["captured_at_utc"],"first":leg(a),"second":leg(b)}))
+    daily=tmp_path/"v45_daily_selection"/"sets"
+    daily.mkdir(parents=True)
+    packet={"prospective":True,"model_promoted":False,"sydney_date":"2026-12-02",
+            "predicted_at_utc":c["captured_at_utc"],"fixtures":[leg(c),leg(d)]}
+    packet["record_sha256"]=hashlib.sha256(json.dumps(
+        packet,sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+    path=daily/"2026-12-02.json"
+    path.write_text(json.dumps(packet))
+    refs={str(r["fixture_id"]):r for r in (a,b,c,d,e)}
+    now=datetime.now(timezone.utc)
+    ordered=settlement._verification_order(refs,root,now)
+    assert {fid for fid,_ in ordered[:4]}=={str(r["fixture_id"]) for r in (a,b,c,d)}
+    assert ordered[-1][0]==str(e["fixture_id"])
+    packet["record_sha256"]="invalid"
+    path.write_text(json.dumps(packet))
+    assert list(settlement._priority_pairs(root))==[
+        (a["captured_at_utc"],[leg(a),leg(b)])]
