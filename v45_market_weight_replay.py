@@ -19,6 +19,9 @@ MIN_TRAIN_FINALS = 30
 MIN_HOLDOUT_FINALS = 30
 MARKET_WEIGHTS = (0., .25, .5, .75, 1.)
 REGULARIZATION = .01
+# Fixed exploratory family; no change to the production selector.
+LOW_SCORE_TILTS = (-.20, 0., .20)
+LOW_SCORE_PENALTY = .05
 
 
 def _settled(captures, finals, clock):
@@ -66,6 +69,79 @@ def paired_day_diagnostics(rows, weight):
             "day_clusters_not_proven_independent": True}
 
 
+def low_score_grid(grid, tilt):
+    """Bounded log-weight adjustment for zero or one total goal."""
+    if tilt not in LOW_SCORE_TILTS:
+        raise ValueError("unregistered_low_score_tilt")
+    h, a = np.indices(grid.shape)
+    weights = grid * np.exp(tilt * (h + a <= 1))
+    return weights / weights.sum()
+
+
+def low_score_events(rows):
+    """Compare forecast mass with outcomes, including the exact 0-0 cell."""
+    events = {}
+    for name, predicate in (
+        ("goalless", lambda h, a: (h == 0) & (a == 0)),
+        ("under_1_5", lambda h, a: h + a <= 1),
+        ("under_2_5", lambda h, a: h + a <= 2),
+        ("both_teams_no_score", lambda h, a: (h == 0) | (a == 0)),
+    ):
+        pairs = []
+        for grid, score, day in rows:
+            h, a = np.indices(grid.shape)
+            p = float(grid[predicate(h, a)].sum())
+            y = int(predicate(*score))
+            pairs.append((p, y))
+        n = len(pairs)
+        events[name] = {
+            "fixtures": n,
+            "mean_probability": math.fsum(p for p, y in pairs) / n if n else None,
+            "observed_rate": math.fsum(y for p, y in pairs) / n if n else None,
+            "brier": math.fsum((p-y)**2 for p, y in pairs) / n if n else None,
+        }
+    return events
+
+
+def low_score_exploration(training, testing, weight):
+    """Fit only on earlier verified finals; reuse holdout for exploratory audit."""
+    def transformed(rows, market_weight, tilt):
+        return [(low_score_grid((1.-market_weight)*base+market_weight*market, tilt),
+                 score, day) for base, market, score, day in rows]
+
+    def loss(tilt):
+        by_day = defaultdict(list)
+        for grid, score, day in transformed(training, weight, tilt):
+            by_day[day].append(_metrics(grid, score)["exact_log_loss"])
+        means = [math.fsum(values)/len(values) for values in by_day.values()]
+        return (math.fsum(means)/len(means)+LOW_SCORE_PENALTY*tilt**2, abs(tilt))
+
+    tilt = min(LOW_SCORE_TILTS, key=loss)
+    candidates = {
+        "v8_control": transformed(testing, 0., 0.),
+        "market_blend": transformed(testing, weight, 0.),
+        "low_score_challenger": transformed(testing, weight, tilt),
+    }
+    comparisons = {
+        name: {"exact_metrics": summarize([_metrics(grid, score) for grid, score, _ in rows]),
+               "events": low_score_events(rows)}
+        for name, rows in candidates.items()
+    }
+    deltas = defaultdict(list)
+    for (base, score, day), (adjusted, _, _) in zip(candidates["market_blend"],
+                                                   candidates["low_score_challenger"]):
+        deltas[day].append(_metrics(adjusted, score)["exact_log_loss"]
+                           - _metrics(base, score)["exact_log_loss"])
+    daily = [math.fsum(values)/len(values) for values in deltas.values()]
+    return {"status": "exploratory_reused_holdout",
+            "training_fixtures": len(training), "holdout_fixtures": len(testing),
+            "holdout_days": len(daily), "market_weight": weight,
+            "selected_log_weight": tilt, "candidate_log_weights": list(LOW_SCORE_TILTS),
+            "equal_day_log_loss_delta_vs_market": math.fsum(daily)/len(daily),
+            "comparison": comparisons, "automatic_promotion": False,
+            "requires_new_prospective_validation": True}
+
+
 def summarize(metrics):
     return {key: math.fsum(row[key] for row in metrics) / len(metrics)
             for key in ("exact_log_loss", "score_brier", "outcome_brier", "top_score_hit")}
@@ -106,4 +182,5 @@ def evaluate(*, root: Path, clock):
     return {**report, "status": "retrospective_holdout", "market_weight": weight,
             "comparison": {name: _score(testing, w) for name, w in
                            (("v8_control", 0.), ("v9_market", 1.), ("learned_blend", weight))},
-            "paired_day_diagnostics": paired_day_diagnostics(testing, weight)}
+            "paired_day_diagnostics": paired_day_diagnostics(testing, weight),
+            "low_score_exploration": low_score_exploration(training, testing, weight)}
