@@ -151,3 +151,40 @@ def test_staged_planner_readiness_preserves_due_order_and_limits(monkeypatch,tmp
     assert diagnostics["due_by_phase"]=={"h24":1,"h6":1}
     assert diagnostics["due_fixtures"]==2 and diagnostics["deferred_by_limit"]==1
     assert diagnostics["planned_fixture_ids"]==["1"]
+
+
+def test_staged_plan_prioritizes_verified_xg_only_within_same_phase(monkeypatch,tmp_path):
+    import v45_staged_refresh as staged
+    early=fixture(8)
+    later=fixture(9)
+    later["id"]=2
+    urgent=fixture(5)
+    urgent["id"]=3
+    def entry(f,key,stamp):
+        return dict(row(f,key,stamp),fixture_id=str(f["id"]))
+    records=[entry(f,key,NOW-timedelta(hours=30))
+             for f in (early,later,urgent) for key in ("v8","v8_near")]
+    monkeypatch.setattr(staged,"read_file_records",lambda *a,**kw:records)
+    monkeypatch.setattr(staged,"_expired_with_verified_xg",
+                        lambda f,*a: f["id"]==2)
+    fixtures=[(staged.utc(f["utcDate"]),f,"PL") for f in (early,later,urgent)]
+    assert [item[1]["id"] for item in staged.plan(fixtures,now=NOW,root=tmp_path,limit=2)]==[3,2]
+    assert [item[1]["id"] for item in staged.plan(fixtures,now=NOW,root=tmp_path,limit=1)]==[3]
+
+
+def test_priority_requires_expired_identity_matched_forecast_and_validated_xg(monkeypatch,tmp_path):
+    import v45_staged_refresh as staged
+    import v45_sportmonks_evidence as xg
+    f=fixture(8)
+    records=[row(f,"v8",NOW-timedelta(days=5)),
+             row(f,"v8_near",NOW-timedelta(hours=30))]
+    calls=[]
+    monkeypatch.setattr(xg,"sportmonks_component",
+                        lambda model,**kwargs:calls.append((model,kwargs)) or {"value":{"ready":True}})
+    assert staged._expired_with_verified_xg(f,records,NOW,tmp_path/"v10_prospective")
+    assert calls[0][0]==records[0]
+    assert calls[0][1]=={"root":tmp_path,"cutoff":NOW}
+    assert not staged._expired_with_verified_xg(f,records+[row(f,"v8_near",NOW)],NOW,tmp_path)
+    assert not staged._expired_with_verified_xg(dict(f,homeTeam={"id":99}),records,NOW,tmp_path)
+    monkeypatch.setattr(xg,"sportmonks_component",lambda *a,**kw:None)
+    assert not staged._expired_with_verified_xg(f,records,NOW,tmp_path)
