@@ -74,12 +74,25 @@ def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
         except BAD:
             reason = "invalid_fixture_or_forecast"
         counts[reason] = counts.get(reason, 0) + 1
-    selected = sorted(due, key=lambda item: (item[0], str(item[1]["id"])))[:max(0, limit)]
+    # A stale original cannot enter the daily 24-hour selector at all.
+    # Prefer restoring that missing opportunity before optional additional
+    # phase refreshes, without relaxing identity or freshness requirements.
+    def priority(item):
+        kickoff, fixture, _ = item
+        identity = fixture_identity(fixture)
+        matching = [r for r in groups.get(identity[:2], [])
+                    if record_identity(r) == identity and utc(r["captured_at_utc"]) <= now]
+        fresh = any(timedelta(0) <= now-utc(r["captured_at_utc"]) <= timedelta(hours=24)
+                    for r in matching)
+        return (fresh, kickoff, str(fixture["id"]))
+    selected = sorted(due, key=priority)[:max(0, min(limit, 3))]
     if diagnostics is not None:
         diagnostics.update({"fixture_readiness": counts, "due_by_phase": phases,
                             "due_fixtures": len(due), "planned_fixtures": len(selected),
                             "deferred_by_limit": len(due)-len(selected),
-                            "planned_fixture_ids": [str(item[1]["id"]) for item in selected]})
+                            "planned_fixture_ids": [str(item[1]["id"]) for item in selected],
+                            "planned_expired_forecasts": sum(not priority(item)[0] for item in selected),
+                            "refresh_batch_cap": 3})
     return selected
 
 
