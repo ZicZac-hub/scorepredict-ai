@@ -73,3 +73,34 @@ def test_paired_diagnostics_zero_weight_and_interval_threshold():
     assert result["days_tied"] == 10
     assert result["descriptive_normal_95_interval"] == [0., 0.]
     assert replay.paired_day_diagnostics([], 1.)["equal_day_mean_log_loss_delta"] is None
+
+
+def test_low_score_events_and_fixed_tilt():
+    import numpy as np
+    grid = np.array([[.4, .2], [.1, .3]])
+    boosted = replay.low_score_grid(grid, .20)
+    assert boosted.sum() == pytest.approx(1.)
+    assert boosted[0, 0] > grid[0, 0]
+    assert boosted[1, 1] < grid[1, 1]
+    assert replay.low_score_grid(grid, 0.) == pytest.approx(grid)
+    with pytest.raises(ValueError):
+        replay.low_score_grid(grid, 9.)
+    events = replay.low_score_events([(grid, (0, 0), "a"),
+                                      (grid, (1, 1), "b")])
+    assert events["goalless"] == pytest.approx({
+        "fixtures": 2, "mean_probability": .4, "observed_rate": .5, "brier": .26})
+    assert events["under_1_5"]["mean_probability"] == pytest.approx(.7)
+    assert events["under_2_5"]["mean_probability"] == pytest.approx(1.)
+
+
+def test_low_score_fit_cannot_see_holdout_outcomes():
+    import numpy as np
+    grid = np.array([[.4, .2], [.1, .3]])
+    train = [(grid, grid, (0, 0), "earlier")]
+    one = replay.low_score_exploration(train, [(grid, grid, (0, 0), "later")], 1.)
+    two = replay.low_score_exploration(train, [(grid, grid, (1, 1), "later")], 1.)
+    assert one["selected_log_weight"] == two["selected_log_weight"] == .20
+    assert one["automatic_promotion"] is False
+    assert one["requires_new_prospective_validation"] is True
+    assert one["equal_day_log_loss_delta_vs_market"] < 0
+    assert two["equal_day_log_loss_delta_vs_market"] > 0
