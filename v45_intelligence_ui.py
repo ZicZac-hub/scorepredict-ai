@@ -208,6 +208,22 @@ def _calibration_audit(st, *, root=Path("data")):
             st.caption(replay_caption)
             st.dataframe(replay_rows, hide_index=True, use_container_width=True)
             st.caption("Historical single fixtures. Lower log loss is better.")
+            exploration = replay.get("low_score_exploration") or {}
+            if exploration.get("status") == "exploratory_reused_holdout":
+                st.caption("Low-goal challenger: exploratory historical replay, not a prospective prediction or promotion.")
+                st.write(f"Training-only low-goal log weight: {exploration['selected_log_weight']:+.2f} · Equal-day log loss change vs market: {exploration['equal_day_log_loss_delta_vs_market']:+.4f}")
+                event_rows = []
+                for name, metrics in exploration["comparison"].items():
+                    for event, values in metrics["events"].items():
+                        if values["fixtures"]:
+                            event_rows.append({
+                                "Model": name, "Event": event, "Fixtures": values["fixtures"],
+                                "Forecast": f"{values['mean_probability']:.1%}",
+                                "Observed": f"{values['observed_rate']:.1%}",
+                                "Brier": values["brier"],
+                            })
+                if event_rows:
+                    st.dataframe(event_rows, hide_index=True, use_container_width=True)
 
 
 def _daily_selection(st):
