@@ -1,12 +1,12 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-01T21:36:39.187700+00:00",
+  "evaluated_at_utc": "2026-12-02T04:28:35.538445+00:00",
   "external_requests": 0,
   "frozen_set_files": 27,
-  "hits": 1,
+  "hits": 2,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
-  "observed_hit_rate": 0.07692307692307693,
-  "pending_sets": 14,
+  "observed_hit_rate": 0.14285714285714285,
+  "pending_sets": 13,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
   "result_rejections": {},
@@ -221,12 +221,18 @@
     },
     {
       "actual_scores": [
-        null,
-        null
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
       ],
       "estimated_coverage": 0.08007060688653023,
-      "hit": null,
-      "status": "pending",
+      "hit": true,
+      "status": "verified",
       "sydney_date": "2026-12-02"
     },
     {
@@ -872,11 +878,50 @@
       "source_record_sha256": "2f27eda0b51ec56f6e15f82624ae20a645fe0600c3d03a4dc5fa34f82059255f",
       "verification_status": "verified",
       "verified_at_utc": "2026-11-30T22:23:00.065735+00:00"
+    },
+    {
+      "estimated_coverage": 0.08007060688653023,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1564444"
+        ],
+        [
+          "API-Football",
+          "1564447"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Huddersfield",
+          "Stevenage"
+        ],
+        [
+          "Notts County",
+          "AFC Wimbledon"
+        ]
+      ],
+      "hit": true,
+      "kickoffs_utc": [
+        "2026-12-01T19:45:00.000000Z",
+        "2026-12-01T19:45:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-v8-near-kickoff-research-v1",
+        "ziczac-evidence-ensemble-v8-experimental"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-12-01T10:05:26.588075+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "709b475fc476e878e9fc10b80b092f9b43aa94e4e14d22e4ecc12350188f2130",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-02T03:10:54.509234+00:00"
     }
   ],
-  "verified_sets": 13,
+  "verified_sets": 14,
   "wilson_95": [
-    0.013710421242556586,
-    0.3331395092109959
+    0.040093921271464966,
+    0.39941379496970353
   ]
 }

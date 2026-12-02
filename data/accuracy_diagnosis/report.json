@@ -13,7 +13,7 @@
       "one_leg_score_outside_selected_options": 5
     }
   },
-  "evaluated_at_utc": "2026-12-01T21:37:36.173811+00:00",
+  "evaluated_at_utc": "2026-12-02T04:29:37.462549+00:00",
   "evidence_policy": "original_archived_v8_source_ids_before_selection_and_both_kickoffs_identity_matched_verified_regulation_results",
   "external_requests_performed": 0,
   "limitations": [
@@ -27,16 +27,16 @@
   ],
   "model_updated_or_promoted": false,
   "observed": {
-    "hit_rate": 0.0,
-    "hits": 0,
+    "hit_rate": 0.06666666666666667,
+    "hits": 1,
     "independence_of_repeated_sets_not_established": true,
     "minimum_100_sets_and_lower_interval_at_target": false,
     "misses": 14,
-    "pending_sets": 2,
-    "verified_sets": 14,
+    "pending_sets": 1,
+    "verified_sets": 15,
     "wilson_95": [
-      1.3877787807814457e-17,
-      0.2153108027376358
+      0.011866895493268553,
+      0.2981652987378003
     ]
   },
   "original_forecasts_or_doubles_modified": false,
@@ -1512,10 +1512,42 @@
         "v8_near",
         "v8"
       ],
-      "status": "pending",
+      "status": "hit",
       "sydney_date": "2026-12-02",
       "target_model_mass_reached_by_five": false,
-      "verified_result_attribution": null
+      "verified_result_attribution": {
+        "actual_joint_model_probability": 0.01467839974403055,
+        "actual_joint_score_rank_max": 4,
+        "actual_joint_score_rank_min": 4,
+        "classification": "hit",
+        "legs": [
+          {
+            "actual_leg_score_covered": true,
+            "actual_model_probability": 0.12151023008894535,
+            "actual_score": "1-0",
+            "actual_score_rank_min": 2,
+            "fixture_id": "1564444",
+            "match": "Huddersfield vs Stevenage",
+            "selected_leg_scores": [
+              "1-0",
+              "1-1"
+            ]
+          },
+          {
+            "actual_leg_score_covered": true,
+            "actual_model_probability": 0.12079970331128481,
+            "actual_score": "1-1",
+            "actual_score_rank_min": 2,
+            "fixture_id": "1564447",
+            "match": "Notts County vs AFC Wimbledon",
+            "selected_leg_scores": [
+              "1-0",
+              "1-1",
+              "2-0"
+            ]
+          }
+        ]
+      }
     },
     {
       "captured_at_utc": "2026-12-01T21:34:08.733488+00:00",
