@@ -76,3 +76,15 @@ def test_serialized_capture_reads_latest_main_before_any_provider_calls():
     assert guard < checkout < setup
     assert "ref: main" in workflow[checkout:setup]
     assert checkout < workflow.index("Independently verify recently completed exact-score")
+
+
+
+def test_v45_two_leg_refresh_is_bounded_and_scheduled():
+    workflow=Path(".github/workflows/prematch-evidence.yml").read_text()
+    assert "V45_STAGED_REFRESH_LIMIT: '2'" in workflow
+    assert "V45_STAGED_REFRESH_ENABLED:" in workflow
+    assert "cron: '2,17,32,47 * * * *'" in workflow
+    capture=Path("capture_prematch.py").read_text()
+    assert 'limit=staged_refresh_limit' in capture
+    assert 'stage["execution_blocker"] = "provider_call_budget"' in capture
+    assert 'stage["execution_blocker"] = "time_budget"' in capture
