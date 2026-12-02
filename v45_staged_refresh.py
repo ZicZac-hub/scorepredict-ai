@@ -1,5 +1,6 @@
 """Bounded staged V8-near refresh for V45, retaining original forecast records."""
 from datetime import timedelta
+from pathlib import Path
 from forecast_ledger import append_file_record, read_file_records
 from history_pipeline import build_evidence, season_year
 from research_ensemble_v8 import predict
@@ -56,6 +57,23 @@ def _due(fixture, records, now):
     return _due_reason(fixture, records, now)[0]
 
 
+def _evidence_backed_expired_forecast(fixture, records, now, data_root):
+    """Scheduling only: recover an expired forecast with still-qualified xG first.
+
+    Never change the selector's forecast age, provider identity, or xG gates.
+    """
+    from v45_sportmonks_evidence import sportmonks_component
+
+    key = fixture_identity(fixture)
+    matching = [r for r in records if record_identity(r) == key
+                and utc(r["captured_at_utc"]) <= now]
+    if any(now - utc(r["captured_at_utc"]) <= timedelta(hours=24)
+           for r in matching):
+        return False
+    return any(sportmonks_component(r, root=data_root, cutoff=now) is not None
+               for r in matching if r["model_key"] == "v8")
+
+
 def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
     records = read_file_records(root, "forecasts")
     groups = {}
@@ -63,6 +81,7 @@ def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
         if row.get("model_key") in ("v8", "v8_near"):
             groups.setdefault((row["provider"], str(row["fixture_id"])), []).append(row)
     due = []
+    priority_keys = set()
     counts, phases = {}, {}
     for kickoff, fixture, code in fixtures:
         try:
@@ -71,14 +90,27 @@ def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
             if phase:
                 due.append((kickoff, fixture, code))
                 phases[phase] = phases.get(phase, 0) + 1
+                # Spend the existing bounded budget on evidence-backed recovery
+                # before ordinary kickoff order. Invalid evidence never qualifies.
+                try:
+                    if _evidence_backed_expired_forecast(fixture, rows, now, Path(root).parent):
+                        priority_keys.add((fixture["provider"], str(fixture["id"])))
+                except BAD:
+                    pass
         except BAD:
             reason = "invalid_fixture_or_forecast"
         counts[reason] = counts.get(reason, 0) + 1
-    selected = sorted(due, key=lambda item: (item[0], str(item[1]["id"])))[:max(0, limit)]
+    selected = sorted(due, key=lambda item: (
+        (item[1]["provider"], str(item[1]["id"])) not in priority_keys,
+        item[0], str(item[1]["id"])))[:max(0, limit)]
     if diagnostics is not None:
         diagnostics.update({"fixture_readiness": counts, "due_by_phase": phases,
                             "due_fixtures": len(due), "planned_fixtures": len(selected),
                             "deferred_by_limit": len(due)-len(selected),
+                            "evidence_backed_expired_due": len(priority_keys),
+                            "evidence_backed_expired_planned": sum(
+                                (item[1]["provider"], str(item[1]["id"])) in priority_keys
+                                for item in selected),
                             "planned_fixture_ids": [str(item[1]["id"]) for item in selected]})
     return selected
 

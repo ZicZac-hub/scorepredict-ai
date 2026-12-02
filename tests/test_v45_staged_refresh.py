@@ -151,3 +151,38 @@ def test_staged_planner_readiness_preserves_due_order_and_limits(monkeypatch,tmp
     assert diagnostics["due_by_phase"]=={"h24":1,"h6":1}
     assert diagnostics["due_fixtures"]==2 and diagnostics["deferred_by_limit"]==1
     assert diagnostics["planned_fixture_ids"]==["1"]
+
+
+
+def test_bounded_refresh_prioritizes_expired_evidence_backed_fixture(monkeypatch,tmp_path):
+    import v45_staged_refresh as staged
+    import v45_sportmonks_evidence as sportmonks
+
+    first=fixture(4)
+    second=fixture(5)
+    second["id"]=2
+    def entry(f,key,stamp):
+        return dict(row(f,key,stamp),fixture_id=str(f["id"]),
+                    forecast_id=f'{f["id"]}-{key}')
+    records=[entry(f,key,stamp) for f in (first,second)
+             for key,stamp in (("v8",NOW-timedelta(days=5)),
+                               ("v8_near",NOW-timedelta(hours=30)))]
+    monkeypatch.setattr(staged,"read_file_records",lambda *a,**kw:records)
+    monkeypatch.setattr(sportmonks,"sportmonks_component",
+                        lambda model,**kw: {"reference":{}} if model["fixture_id"]=="2" else None)
+    targets=[(staged.utc(f["utcDate"]),f,"PL") for f in (first,second)]
+    diagnostics={}
+    chosen=staged.plan(targets,now=NOW,root=tmp_path,limit=1,diagnostics=diagnostics)
+    assert [item[1]["id"] for item in chosen]==[2]
+    assert diagnostics["due_fixtures"]==2
+    assert diagnostics["deferred_by_limit"]==1
+    assert diagnostics["evidence_backed_expired_due"]==1
+    assert diagnostics["evidence_backed_expired_planned"]==1
+    assert staged.plan(targets,now=NOW,root=tmp_path,limit=0)==[]
+    monkeypatch.setattr(sportmonks,"sportmonks_component",lambda *a,**kw:None)
+    assert [item[1]["id"] for item in staged.plan(
+        targets,now=NOW,root=tmp_path,limit=1)]==[1]
+    # A fresh forecast outside the current phase must not receive expired priority.
+    records.append(entry(second,"v8_near",NOW-timedelta(hours=10)))
+    monkeypatch.setattr(sportmonks,"sportmonks_component",lambda *a,**kw:{"reference":{}})
+    assert not staged._evidence_backed_expired_forecast(second,records,NOW,tmp_path)
