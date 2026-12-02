@@ -1,25 +1,25 @@
 {
   "ai_connection": "daily_research_memo_saved",
-  "ai_memo": "For future pre-kickoff research, I recommend implementing a weighted ensemble method that combines multiple validated prediction models, each focused on different aspects of match dynamics (e.g., historical performance, player form). This could address the limitations of relying solely on original score distributions.\n\nFor validation, conduct a falsifiable test by comparing the performance of the ensemble method against a baseline model on independent datasets. Specifically, both models should predict outcomes over a defined period (e.g., a month\u2019s worth of matches). Verify that the ensemble model consistently outperforms the baseline by a statistically significant margin in terms of hit rates and log loss scores, without overlapping candidate pairs. Ensure that these results hold across various leagues to alleviate bias from any single league\u2019s trends or anomalies. This structured validation will establish credibility in the predictive capability of the ensemble approach.",
+  "ai_memo": "For future-only pre-kickoff research, I recommend implementing an **ensemble method** that aggregates outcomes from diverse predictive models (e.g., historical performance, player statistics, and weather conditions) while not treating overlapping candidate pairs as independent wins. Each model's contribution should be weighted based on its historical accuracy to improve predictive robustness.\n\nTo validate this method, conduct a **falsifiable test** by comparing the ensemble's predictions against actual match results over a designated season. Specifically, analyze the hit rate of the ensemble and each individual model. The ensemble should achieve a hit rate statistically significantly better than the best individual model (using, e.g., a chi-squared test for independence). \n\nIf the ensemble does not surpass this threshold, it would suggest the method lacks additional predictive power, allowing for falsification of the approach. Ensure that analyses consider only verified results to maintain integrity in validation.",
   "ai_research_memo_is_non_executable": true,
   "goal_verified": false,
   "integrity": "SOURCE_AUDITS_RECORDED",
-  "last_run_utc": "2026-12-01T20:55:35.806557+00:00",
+  "last_run_utc": "2026-12-02T16:33:47.223595+00:00",
   "next_priority": "Verify the pre-match source collector's freshness, then diagnose authenticated V8 historical-evidence gaps. Do not issue or backdate V36 scores without fresh originals.",
   "no_claimed_70_percent_without_independent_evidence": true,
   "original_v8_daily_five_doubles": {
-    "hit_rate": 0.0,
-    "hits": 0,
+    "hit_rate": 0.06666666666666667,
+    "hits": 1,
     "pending_sets": 1,
-    "verified_sets": 14
+    "verified_sets": 15
   },
   "priority": "five_exact_score_doubles",
   "production_model_changed_by_bot": false,
   "runtime_mode": "recurring_GitHub_Actions_not_continuous_host_process",
   "source_capture_health": {
-    "age_minutes": 596.8,
+    "age_minutes": 667.9,
     "collector_freshness": "stale",
-    "collector_started_at_utc": "2026-12-01T10:58:48.993562+00:00",
+    "collector_started_at_utc": "2026-12-02T05:25:55.468968+00:00",
     "not_a_prediction_accuracy_measure": true,
     "processed_fixtures": 0,
     "producer_api_budget_unchanged": true,
@@ -42,25 +42,25 @@
   },
   "target_five_double_hit_rate": 0.7,
   "v28_upstream_capture": {
-    "new_original_decisions_last_run": 1,
+    "new_original_decisions_last_run": 0,
     "new_source_capture_required_for_future_v36": true,
     "original_frozen_decisions": 12,
-    "pending_days": 2,
+    "pending_days": 1,
     "source_ineligibility": {
       "invalid_source_time": 422,
-      "not_original_v8_model": 1494,
-      "outside_research_freeze_window": 234
+      "not_original_v8_model": 1524,
+      "outside_research_freeze_window": 222
     },
-    "verified_paired_days": 9
+    "verified_paired_days": 10
   },
   "v30_frozen_candidate_pair_rows": {
-    "completed_independent_sydney_days": 9,
-    "correlated_verified": 418,
-    "pending": 78
+    "completed_independent_sydney_days": 10,
+    "correlated_verified": 496,
+    "pending": 45
   },
   "v34_diagnosis": {
-    "both_actual_leg_scores_missing": 225,
-    "unique_verified_fixtures": 74
+    "both_actual_leg_scores_missing": 249,
+    "unique_verified_fixtures": 87
   },
   "v35_challengers": {
     "frozen_days": 8,
@@ -77,85 +77,85 @@
         "hits": 0,
         "observed_hit_rate": 0.0,
         "review_gate_passed": false,
-        "verified_days": 6
+        "verified_days": 7
       },
       "low_goal_tilt_0_15": {
         "hits": 0,
         "observed_hit_rate": 0.0,
         "review_gate_passed": false,
-        "verified_days": 6
+        "verified_days": 7
       },
       "temperature_flatten_1_15": {
-        "hits": 0,
-        "observed_hit_rate": 0.0,
+        "hits": 1,
+        "observed_hit_rate": 0.14285714285714285,
         "review_gate_passed": false,
-        "verified_days": 6
+        "verified_days": 7
       },
       "temperature_sharpen_0_85": {
-        "hits": 0,
-        "observed_hit_rate": 0.0,
+        "hits": 1,
+        "observed_hit_rate": 0.14285714285714285,
         "review_gate_passed": false,
-        "verified_days": 6
+        "verified_days": 7
       },
       "v25_anchored_75_25": {
-        "hits": 0,
-        "observed_hit_rate": 0.0,
+        "hits": 1,
+        "observed_hit_rate": 0.14285714285714285,
         "review_gate_passed": false,
-        "verified_days": 6
+        "verified_days": 7
       },
       "v8_original": {
-        "hits": 0,
-        "observed_hit_rate": 0.0,
+        "hits": 1,
+        "observed_hit_rate": 0.14285714285714285,
         "review_gate_passed": false,
-        "verified_days": 6
+        "verified_days": 7
       }
     },
-    "pending_days": 2,
+    "pending_days": 1,
     "ready_for_separate_production_review": [],
-    "verified_same_pair_days": 6
+    "verified_same_pair_days": 7
   },
   "v36_challengers": {
     "frozen_days": 8,
     "methods": {
       "baseline": {
-        "hits": 0,
+        "hits": 1,
         "mean_proper_scores": {
-          "exact_score_log_loss": 3.5976765469115453,
-          "multiclass_score_brier": 0.9268697834733634,
-          "over_3_5_brier": 0.22524948728424984,
-          "under_1_5_brier": 0.21810641231799133
+          "exact_score_log_loss": 3.3852497738527485,
+          "multiclass_score_brier": 0.9141464523115383,
+          "over_3_5_brier": 0.20017519992096977,
+          "under_1_5_brier": 0.2311611870360335
         },
-        "observed_hit_rate": 0.0,
-        "verified_days": 6
+        "observed_hit_rate": 0.14285714285714285,
+        "verified_days": 7
       },
       "tail_shift_0_10": {
         "hits": 0,
         "mean_proper_scores": {
-          "exact_score_log_loss": 3.5858981863095587,
-          "multiclass_score_brier": 0.9309883299490957,
-          "over_3_5_brier": 0.2192896400747779,
-          "under_1_5_brier": 0.22419994429416146
+          "exact_score_log_loss": 3.3897089033817,
+          "multiclass_score_brier": 0.9196704942306185,
+          "over_3_5_brier": 0.19898223349114894,
+          "under_1_5_brier": 0.2393229424133085
         },
         "observed_hit_rate": 0.0,
-        "verified_days": 6
+        "verified_days": 7
       },
       "tail_temperature_1_10": {
-        "hits": 0,
+        "hits": 1,
         "mean_proper_scores": {
-          "exact_score_log_loss": 3.5313493492218817,
-          "multiclass_score_brier": 0.9280973029740357,
-          "over_3_5_brier": 0.22145851258599103,
-          "under_1_5_brier": 0.21930079431371421
+          "exact_score_log_loss": 3.3377800645859317,
+          "multiclass_score_brier": 0.9165057596593494,
+          "over_3_5_brier": 0.19881256990497165,
+          "under_1_5_brier": 0.23281941769388798
         },
-        "observed_hit_rate": 0.0,
-        "verified_days": 6
+        "observed_hit_rate": 0.14285714285714285,
+        "verified_days": 7
       }
     },
-    "pending_days": 2,
+    "pending_days": 1,
     "ready_for_separate_production_review": [],
     "research_only_not_live_promoted": true,
-    "unique_verified_physical_fixtures": 12,
-    "verified_independent_sydney_days": 6
+    "unique_verified_physical_fixtures": 14,
+    "verified_independent_sydney_days": 7
   },
   "v37_sparse_uefa_research": {
     "frozen_unique_physical_fixtures": 41,
@@ -218,47 +218,47 @@
   },
   "v38_challengers": {
     "capture_skipped": {
-      "already_frozen": 6,
+      "already_frozen": 7,
       "original_v28_window_expired": 5
     },
     "frozen_days": 7,
     "methods": {
       "baseline": {
-        "hits": 0,
+        "hits": 1,
         "mean_proper_scores": {
-          "exact_score_log_loss": 3.6614461825648634,
-          "margin_3_plus_brier": 0.16452138874928893,
-          "multiclass_score_brier": 0.9247333453855366,
-          "over_3_5_brier": 0.20134434342708607,
-          "under_1_5_brier": 0.2410139995865475
+          "exact_score_log_loss": 3.402986674720714,
+          "margin_3_plus_brier": 0.13962630268598256,
+          "multiclass_score_brier": 0.910245532044712,
+          "over_3_5_brier": 0.17607519881278666,
+          "under_1_5_brier": 0.252426638879504
         },
-        "observed_hit_rate": 0.0,
-        "verified_days": 5
+        "observed_hit_rate": 0.16666666666666666,
+        "verified_days": 6
       },
       "conditional_margin_125": {
-        "hits": 0,
+        "hits": 1,
         "mean_proper_scores": {
-          "exact_score_log_loss": 3.662044471655497,
-          "margin_3_plus_brier": 0.16280983797938847,
-          "multiclass_score_brier": 0.9277031050947746,
-          "over_3_5_brier": 0.20134434342708607,
-          "under_1_5_brier": 0.2410139995865475
+          "exact_score_log_loss": 3.403485248962909,
+          "margin_3_plus_brier": 0.13905994858415635,
+          "multiclass_score_brier": 0.9125947566691396,
+          "over_3_5_brier": 0.17607519881278666,
+          "under_1_5_brier": 0.252426638879504
         },
-        "observed_hit_rate": 0.0,
-        "verified_days": 5
+        "observed_hit_rate": 0.16666666666666666,
+        "verified_days": 6
       }
     },
-    "pending_days": 2,
+    "pending_days": 1,
     "report_available": true,
     "research_only_not_live_promoted": true,
-    "verified_days": 5
+    "verified_days": 6
   },
   "v39_challengers": {
     "frozen_days": 7,
-    "pending_days": 2,
+    "pending_days": 1,
     "report_available": true,
     "research_only": true,
-    "verified_days": 5
+    "verified_days": 6
   },
   "v41_unified_final": {
     "abstained": 0,
@@ -326,8 +326,8 @@
   "v8_v25_same_pair": {
     "pending_pairs": 1,
     "v25_wins": 2,
-    "v8_wins": 0,
-    "verified_same_pair_sets": 13
+    "v8_wins": 1,
+    "verified_same_pair_sets": 14
   },
   "version": "ziczac-five-double-research-bot-v1"
 }
