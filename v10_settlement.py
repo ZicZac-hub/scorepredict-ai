@@ -6,6 +6,8 @@ provider/team/kickoff identity and 90-minute goals, and saves results without
 changing any original predictions. The request budget is deliberately small.
 """
 import json
+import hashlib
+from collections import Counter
 import os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -88,6 +90,33 @@ def _verified_v37_references(root, known, clock):
             "v37_invalid_originals_excluded":rejected}
 
 
+def _priority_pairs(root):
+    """Yield archived pair references; never add lookup identities."""
+    root=Path(root)
+    for folder,mode in (("doubles","prospective"),
+                        ("robust_doubles","prospective_robust_v14")):
+        for path in sorted((root/folder).glob("*.json")):
+            try:
+                packet=load_json(path,{})
+                if (packet.get("mode")==mode and
+                        packet.get("status")=="frozen_pre_kickoff"):
+                    yield packet["captured_at_utc"],[packet["first"],packet["second"]]
+            except (ValueError,TypeError,KeyError,OSError,AttributeError):
+                continue
+    for path in sorted((root.parent/"v45_daily_selection"/"sets").glob("*.json")):
+        try:
+            packet=load_json(path,{})
+            body={k:v for k,v in packet.items() if k!="record_sha256"}
+            digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),
+                                               allow_nan=False).encode()).hexdigest()
+            if (packet.get("prospective") is True and packet.get("model_promoted") is False
+                    and packet.get("sydney_date")==path.stem
+                    and packet.get("record_sha256")==digest):
+                yield packet["predicted_at_utc"],packet["fixtures"]
+        except (ValueError,TypeError,KeyError,OSError,AttributeError):
+            continue
+
+
 def _verification_order(references, root, clock):
     """Verify fully due frozen five-double legs before unrelated old scores.
 
@@ -95,14 +124,13 @@ def _verification_order(references, root, clock):
     pre-match score, pairing, capture timestamp or result.
     """
     prioritized=[]
-    for path in sorted((Path(root)/"doubles").glob("*.json")):
+    for captured,legs in _priority_pairs(root):
         try:
-            packet=load_json(path,{})
-            if packet.get("mode")!="prospective" or packet.get("status")!="frozen_pre_kickoff":
+            if not isinstance(legs,list) or len(legs)!=2:
                 continue
-            first,second=packet["first"],packet["second"]
-            saved=utc(packet["captured_at_utc"])
-            legs=[first,second]
+            if len({str(leg["fixture_id"]) for leg in legs})!=2:
+                continue
+            saved=utc(captured)
             if saved>=min(utc(leg["kickoff_utc"]) for leg in legs):
                 continue
             if not all(utc(leg["kickoff_utc"])+MIN_FINAL_LAG<=clock
@@ -121,8 +149,10 @@ def _verification_order(references, root, clock):
                 matching.append((fixture_id,row))
             if len(matching)==2:
                 prioritized.extend(matching)
-        except (ValueError,TypeError,KeyError,OSError):
+        except (ValueError,TypeError,KeyError,OSError,AttributeError):
             continue
+    # Newest completed pairs first; stable order for simultaneous kickoffs.
+    prioritized.sort(key=lambda entry:utc(entry[1]["kickoff_utc"]),reverse=True)
     # Once frozen five-double legs are scheduled, do not starve the
     # newly collected research-only V37 finals behind an unrelated backlog.
     # These V37 lookups STILL use the same overall provider-call limit and
@@ -143,6 +173,10 @@ def _verification_order(references, root, clock):
         seen.add(fid)
         ordered.append((fid,row))
     return ordered
+
+class UnverifiedFinal(ValueError):
+    """Closed, sanitized reason for a response that cannot settle a forecast."""
+
 
 def _provider_match(key,fixture_id,reference,request=None):
     get=request or requests.get
@@ -171,18 +205,18 @@ def _provider_match(key,fixture_id,reference,request=None):
     raw=next((r for r in data.get("response") or []
               if str((r.get("fixture") or {}).get("id"))==str(fixture_id)),None)
     if raw is None:
-        return None
+        raise UnverifiedFinal("fixture_absent_from_response")
     match=_convert(raw,reference.get("competition") or "WORLD")
     if not matches_snapshot(match,reference,fixture_id):
-        return None
+        raise UnverifiedFinal("fixture_identity_mismatch")
     if match.get("status")!="FINISHED" or match.get("provider_status") not in ("FT","AET","PEN"):
-        return None
+        raise UnverifiedFinal("regulation_final_not_available")
     goals=(match.get("score") or {}).get("fullTime") or {}
     if any(type(goals.get(side)) is not int or goals[side]<0 for side in ("home","away")):
-        return None
+        raise UnverifiedFinal("regulation_goals_invalid")
     now=datetime.now(timezone.utc)
     if utc(match["utcDate"])>=now:
-        return None
+        raise UnverifiedFinal("kickoff_not_in_past")
     return {
         "fixture_id":int(fixture_id),"provider":"API-Football",
         "kickoff_utc":match["utcDate"],
@@ -216,6 +250,8 @@ def collect(key, *, now=None, limit=20, root=ROOT, request=None,
             "still_pending":0,"rejected_or_unavailable":0,
             "waiting_for_full_time":0,"retry_cooldown":0,
             "source_errors":[],"provider_blocker":None,"deferred_provider_block":0}
+    rejection_counts=Counter()
+    rejection_details=[]
     merged=merge_verified(old,own)
     for fixture_id,reference in _verification_order(references,root,clock):
         known=merged.get(str(fixture_id))
@@ -256,6 +292,17 @@ def collect(key, *, now=None, limit=20, root=ROOT, request=None,
                 status["newly_verified"]+=1
             else:
                 status["rejected_or_unavailable"]+=1
+                rejection_counts["verified_result_validation_failed"]+=1
+                rejection_details.append({"fixture_id":fixture_id,"reason":"verified_result_validation_failed"})
+        except UnverifiedFinal as exc:
+            status["rejected_or_unavailable"]+=1
+            reason=str(exc)
+            if reason not in {"fixture_absent_from_response","fixture_identity_mismatch",
+                              "regulation_final_not_available","regulation_goals_invalid",
+                              "kickoff_not_in_past"}:
+                reason="unclassified_unverified_final"
+            rejection_counts[reason]+=1
+            rejection_details.append({"fixture_id":fixture_id,"reason":reason})
         except (requests.RequestException,ValueError,TypeError,RuntimeError,KeyError) as exc:
             status["source_errors"].append({"fixture_id":fixture_id,
                                              "error_type":type(exc).__name__})
@@ -273,6 +320,9 @@ def collect(key, *, now=None, limit=20, root=ROOT, request=None,
                                 status["newly_verified"])
     # The destination contains verified results ONLY; a re-run never changes
     # an already published result's score or timestamp.
+    status["rejection_reasons"]=dict(rejection_counts)
+    status["rejection_details"]=rejection_details
+    status["checked_at_utc"]=clock.isoformat()
     own_file.parent.mkdir(parents=True,exist_ok=True)
     write_json(own_file,own)
     write_json(attempts_file,attempts)
