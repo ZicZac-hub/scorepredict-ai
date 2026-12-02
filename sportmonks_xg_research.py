@@ -558,7 +558,7 @@ def _xg_pair(item):
             "away_team_id": participants["away"]}
 
 
-def parse_history(items, team_id, as_of, target_kickoff):
+def parse_history(items, team_id, as_of, target_kickoff, *, venue_side=None):
     """Keep only pre-cutoff, completed 90-minute historical genuine xG pairs."""
     found = {}
     team_id = str(team_id)
@@ -595,6 +595,13 @@ def parse_history(items, team_id, as_of, target_kickoff):
         elif source_fixture_id not in found:
             found[source_fixture_id] = result
     valid = [r for r in found.values() if r is not None]
+    # Apply the existing V45 admissible xG range and venue sampling
+    # BEFORE truncating the provider history. An older genuine venue row
+    # must not be discarded by twelve newer opposite-venue observations.
+    if venue_side is not None:
+        if venue_side not in ("home", "away"):
+            raise ValueError("unsupported_venue_side")
+        return _venue_sample(valid, team_id, venue_side)
     return sorted(valid, key=lambda r:(r["kickoff_utc"],
                  r["sportmonks_fixture_id"]), reverse=True)[:MAX_HISTORY_PER_TEAM]
 
@@ -606,7 +613,9 @@ def _venue_sample(rows, team_id, side):
         if fid in unique and unique[fid] != row:
             conflicts.add(fid)
         unique.setdefault(fid, row)
-    ordered = sorted((row for fid, row in unique.items() if fid not in conflicts),
+    ordered = sorted((row for fid, row in unique.items()
+                      if fid not in conflicts
+                      and 0 <= row["home_xg"] <= 8 and 0 <= row["away_xg"] <= 8),
                      key=lambda r:(r["kickoff_utc"], r["sportmonks_fixture_id"]), reverse=True)
     venue = [r for r in ordered if str(r[side+"_team_id"]) == str(team_id)
              and 0 <= r["home_xg"] <= 8 and 0 <= r["away_xg"] <= 8][:3]
@@ -1035,7 +1044,7 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             if items is None:
                 return finish(page_status)
             evidence[side]=parse_history(items,tid,observed(),
-                                         utc(forecast["kickoff_utc"]))
+                                         utc(forecast["kickoff_utc"]),venue_side=side)
         # A repeated 90-day query can return exactly the same deficient
         # sample. On a one-shot refresh only, search one older page for
         # each deficient side using remaining existing request capacity.
@@ -1062,7 +1071,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
                     # Stop additional requests on provider rejection. The
                     # original packet is immutable and remains available.
                     break
-                extra = parse_history(older, tid, observed(), utc(forecast["kickoff_utc"]))
+                extra = parse_history(older, tid, observed(), utc(forecast["kickoff_utc"]),
+                                      venue_side=side)
                 # Choose up to twelve real recent rows, preserving at least
                 # three venue rows if available rather than dropping them
                 # when the newest twelve are venue-imbalanced.
