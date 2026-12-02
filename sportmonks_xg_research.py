@@ -735,6 +735,40 @@ def _refresh_candidate(path, attempt, forecast, now):
         return None
 
 
+def prioritize_expiring_xg(candidates, root, now, daily_count=0):
+    """Schedule valid, due xG renewals before new discovery within each tier.
+
+    Keep frozen daily legs first, original order otherwise, and all existing
+    request limits and one-shot refresh checks. No external calls here.
+    """
+    root = Path(root)
+    def urgent(item):
+        stem = "API-Football_"+str(item["fixture_id"])+"_"+str(item["forecast_id"])
+        path = root/"forecasts"/(stem+".json")
+        attempt = root/"attempts"/(stem+"_refresh.json")
+        if not path.is_file() or (root/"refreshes"/path.name).exists():
+            return False
+        packet = _refresh_candidate(path, attempt, item, now)
+        if packet is None:
+            return False
+        try:
+            # Preserve xG through the earliest V45 decision window.
+            return utc(packet["captured_at_utc"])+XG_MAX_AGE <= (
+                utc(item["kickoff_utc"])-timedelta(hours=2))
+        except (ValueError, TypeError, KeyError, ArithmeticError):
+            return False
+
+    prioritized = []
+    count = 0
+    for group in (candidates[:daily_count], candidates[daily_count:]):
+        due, other = [], []
+        for item in group:
+            (due if urgent(item) else other).append(item)
+        prioritized.extend(due+other)
+        count += len(due)
+    return prioritized, count
+
+
 def _valid_request_outcome(reservation, outcome, *, now):
     """A filename alone is not proof of a completed provider request."""
     try:
@@ -881,6 +915,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             return finish("no_forecasts_in_configured_sportmonks_competitions")
     candidates, daily_count = prioritize_daily_legs(candidates, original_root, started)
     status["eligible_daily_pair_legs"] = daily_count
+    candidates, expiring_count = prioritize_expiring_xg(candidates, root, started, daily_count)
+    status["expiring_xg_refresh_candidates"] = expiring_count
     selected = None
     for item in candidates:
         path = root/"forecasts"/(
