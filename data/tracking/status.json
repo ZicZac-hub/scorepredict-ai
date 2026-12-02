@@ -4,32 +4,32 @@
       "hit": 2,
       "hit_rate": 0.09090909090909091,
       "miss": 20,
-      "pending": 3,
-      "recorded": 25,
+      "pending": 4,
+      "recorded": 26,
       "verified": 22
     },
     "ai_gemini": {
       "hit": 8,
       "hit_rate": 0.16326530612244897,
       "miss": 41,
-      "pending": 3,
-      "recorded": 52,
+      "pending": 4,
+      "recorded": 53,
       "verified": 49
     },
     "ai_groqcloud": {
       "hit": 0,
       "hit_rate": 0.0,
       "miss": 18,
-      "pending": 3,
-      "recorded": 21,
+      "pending": 4,
+      "recorded": 22,
       "verified": 18
     },
     "ai_openai": {
       "hit": 5,
       "hit_rate": 0.16666666666666666,
       "miss": 25,
-      "pending": 3,
-      "recorded": 33,
+      "pending": 4,
+      "recorded": 34,
       "verified": 30
     },
     "automatic_five_double": {
@@ -44,8 +44,8 @@
       "hit": 28,
       "hit_rate": 0.1339712918660287,
       "miss": 181,
-      "pending": 20,
-      "recorded": 229,
+      "pending": 21,
+      "recorded": 230,
       "verified": 209
     },
     "frozen_v12": {
@@ -76,8 +76,8 @@
       "hit": 16,
       "hit_rate": 0.11428571428571428,
       "miss": 124,
-      "pending": 20,
-      "recorded": 160,
+      "pending": 21,
+      "recorded": 161,
       "verified": 140
     },
     "frozen_v8_near": {
@@ -92,8 +92,8 @@
       "hit": 31,
       "hit_rate": 0.14691943127962084,
       "miss": 180,
-      "pending": 20,
-      "recorded": 231,
+      "pending": 21,
+      "recorded": 232,
       "verified": 211
     },
     "website_original": {
@@ -105,7 +105,7 @@
       "verified": 187
     }
   },
-  "checked_at_utc": "2026-12-02T05:31:16.103327+00:00",
+  "checked_at_utc": "2026-12-02T17:07:06.022006+00:00",
   "five_doubles": {
     "hit": 1,
     "hit_rate": 0.06666666666666667,
@@ -24018,6 +24018,64 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-02T17:00:45.050849+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1557496', 'v9')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557496",
+          "home_team": "Tottenham",
+          "home_team_id": "47",
+          "kickoff_utc": "2026-12-03T20:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v9",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-03T20:00:00.000000Z",
+      "source": "frozen_v9",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-02T17:00:45.076375+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1557496', 'v10')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557496",
+          "home_team": "Tottenham",
+          "home_team_id": "47",
+          "kickoff_utc": "2026-12-03T20:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v10",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-03T20:00:00.000000Z",
+      "source": "frozen_v10",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-11-19T20:27:37.508504+00:00",
       "choices": [
         [
@@ -24101,6 +24159,35 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-12-03T20:00:00.000000Z",
       "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-02T17:00:45.050849+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1557496', 'v8_control')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557496",
+          "home_team": "Tottenham",
+          "home_team_id": "47",
+          "kickoff_utc": "2026-12-03T20:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_control",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-03T20:00:00.000000Z",
+      "source": "frozen_v8_control",
       "status": "pending"
     },
     {
@@ -28800,6 +28887,122 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-02T17:06:41.937179+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1557493', 'cohere')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Sunderland",
+          "away_team_id": "746",
+          "fixture_id": "1557493",
+          "home_team": "Liverpool",
+          "home_team_id": "40",
+          "kickoff_utc": "2026-12-02T19:30:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "command-r7b-12-2024",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-02T19:30:00.000000Z",
+      "source": "ai_cohere",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-02T17:06:41.937179+00:00",
+      "choices": [
+        [
+          "2-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1557493', 'gemini')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Sunderland",
+          "away_team_id": "746",
+          "fixture_id": "1557493",
+          "home_team": "Liverpool",
+          "home_team_id": "40",
+          "kickoff_utc": "2026-12-02T19:30:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-02T19:30:00.000000Z",
+      "source": "ai_gemini",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-02T17:06:41.937179+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1557493', 'groqcloud')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Sunderland",
+          "away_team_id": "746",
+          "fixture_id": "1557493",
+          "home_team": "Liverpool",
+          "home_team_id": "40",
+          "kickoff_utc": "2026-12-02T19:30:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-02T19:30:00.000000Z",
+      "source": "ai_groqcloud",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-02T17:06:41.937179+00:00",
+      "choices": [
+        [
+          "2-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1557493', 'openai')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Sunderland",
+          "away_team_id": "746",
+          "fixture_id": "1557493",
+          "home_team": "Liverpool",
+          "home_team_id": "40",
+          "kickoff_utc": "2026-12-02T19:30:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-02T19:30:00.000000Z",
+      "source": "ai_openai",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-11-18T18:06:48.088345+00:00",
       "choices": [
         [
@@ -28825,35 +29028,6 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-12-02T18:00:00Z",
       "source": "website_original",
-      "status": "pending"
-    },
-    {
-      "actual_scores": [],
-      "captured_at_utc": "2026-11-30T20:15:27.391454+00:00",
-      "choices": [
-        [
-          "0-2"
-        ]
-      ],
-      "detail": "",
-      "id": "('API-Football', '1570561', 'v9')",
-      "kind": "single",
-      "legs": [
-        {
-          "away_team": "Real Madrid",
-          "away_team_id": "541",
-          "fixture_id": "1570561",
-          "home_team": "Real Sociedad",
-          "home_team_id": "548",
-          "kickoff_utc": "2026-12-02T18:00:00.000000Z",
-          "provider": "API-Football"
-        }
-      ],
-      "model": "v9",
-      "option_hits": [],
-      "private": false,
-      "scheduled_kickoff_utc": "2026-12-02T18:00:00.000000Z",
-      "source": "frozen_v9",
       "status": "pending"
     },
     {
@@ -28887,6 +29061,64 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-11-30T20:15:24.114817+00:00",
+      "choices": [
+        [
+          "1-2"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1570561', 'v8_near')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Real Madrid",
+          "away_team_id": "541",
+          "fixture_id": "1570561",
+          "home_team": "Real Sociedad",
+          "home_team_id": "548",
+          "kickoff_utc": "2026-12-02T18:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_near",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-02T18:00:00.000000Z",
+      "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-30T20:15:27.391454+00:00",
+      "choices": [
+        [
+          "0-2"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1570561', 'v9')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Real Madrid",
+          "away_team_id": "541",
+          "fixture_id": "1570561",
+          "home_team": "Real Sociedad",
+          "home_team_id": "548",
+          "kickoff_utc": "2026-12-02T18:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v9",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-02T18:00:00.000000Z",
+      "source": "frozen_v9",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-11-18T18:06:47.947489+00:00",
       "choices": [
         [
@@ -28916,14 +29148,14 @@
     },
     {
       "actual_scores": [],
-      "captured_at_utc": "2026-11-30T20:15:24.114817+00:00",
+      "captured_at_utc": "2026-11-30T20:15:27.425453+00:00",
       "choices": [
         [
-          "1-2"
+          "0-2"
         ]
       ],
       "detail": "",
-      "id": "('API-Football', '1570561', 'v8_near')",
+      "id": "('API-Football', '1570561', 'v10')",
       "kind": "single",
       "legs": [
         {
@@ -28936,11 +29168,11 @@
           "provider": "API-Football"
         }
       ],
-      "model": "v8_near",
+      "model": "v10",
       "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-02T18:00:00.000000Z",
-      "source": "frozen_v8_near",
+      "source": "frozen_v10",
       "status": "pending"
     },
     {
@@ -28999,35 +29231,6 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-12-02T18:00:00.000000Z",
       "source": "frozen_v12",
-      "status": "pending"
-    },
-    {
-      "actual_scores": [],
-      "captured_at_utc": "2026-11-30T20:15:27.425453+00:00",
-      "choices": [
-        [
-          "0-2"
-        ]
-      ],
-      "detail": "",
-      "id": "('API-Football', '1570561', 'v10')",
-      "kind": "single",
-      "legs": [
-        {
-          "away_team": "Real Madrid",
-          "away_team_id": "541",
-          "fixture_id": "1570561",
-          "home_team": "Real Sociedad",
-          "home_team_id": "548",
-          "kickoff_utc": "2026-12-02T18:00:00.000000Z",
-          "provider": "API-Football"
-        }
-      ],
-      "model": "v10",
-      "option_hits": [],
-      "private": false,
-      "scheduled_kickoff_utc": "2026-12-02T18:00:00.000000Z",
-      "source": "frozen_v10",
       "status": "pending"
     },
     {
@@ -86543,8 +86746,8 @@
     "hit": 220,
     "hit_rate": 0.1286549707602339,
     "miss": 1490,
-    "pending": 999,
-    "recorded": 2709,
+    "pending": 1006,
+    "recorded": 2716,
     "verified": 1710
   },
   "unique_verified_single_fixtures": 217
