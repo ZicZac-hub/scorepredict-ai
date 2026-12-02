@@ -1,10 +1,10 @@
 {
-  "ai": "disabled",
+  "ai": "skipped_no_ai_trigger",
   "ai_configuration": {
     "attempt_allowed": false,
     "enabled": false,
     "key_present": true,
-    "reason": "disabled_by_configuration"
+    "reason": "no_ai_trigger"
   },
   "ai_evidence": {
     "day_utc": "2026-12-02",
@@ -12,41 +12,41 @@
     "outcome": "not_attempted",
     "reserved": false
   },
-  "ai_mode": "configured_advisory",
+  "ai_mode": "no_ai_smoke",
   "auto_edits_code": false,
   "auto_promotes": false,
   "capture_rejections": {},
-  "checked_at_utc": "2026-12-02T00:29:31.084723+00:00",
+  "checked_at_utc": "2026-12-02T17:26:38.613503+00:00",
   "decision_windows": {
-    "already_frozen": 0,
-    "as_of_utc": "2026-12-02T00:29:31.084723+00:00",
+    "already_frozen": 1,
+    "as_of_utc": "2026-12-02T17:26:38.613503+00:00",
     "in_window": 0,
     "invalid": 0,
-    "next_window_opens_utc": "2026-12-02T16:30:00+00:00",
-    "too_early": 13,
+    "next_window_opens_utc": "2026-12-04T16:30:00+00:00",
+    "too_early": 12,
     "too_late": 14
   },
   "evidence_coverage": {
     "confirmed_lineups_both_matches": 0,
     "market": {
-      "not_used": 0,
+      "not_used": 1,
       "unknown": 0,
       "used": 0
     },
-    "valid_pairs": 0,
+    "valid_pairs": 1,
     "xg": {
-      "not_used": 0,
+      "not_used": 1,
       "unknown": 0,
       "used": 0
     }
   },
-  "outside_decision_window": 27,
+  "outside_decision_window": 26,
   "paired_data": {
     "both_matches_confirmed_at_decision": 0,
     "numerical_lineup_weight": 0.0,
     "some_reported_lineup_at_decision": 0
   },
-  "pending_pairs": 0,
+  "pending_pairs": 1,
   "research_protocol": "v2",
   "status": "ok",
   "verified_pairs": 0
