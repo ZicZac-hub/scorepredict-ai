@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '2,17,32,47 * * * *'
   workflow_dispatch:
+    inputs:
+      recovery_light:
+        description: 'Stale collection recovery; respect normal six-hour heavy cadence'
+        type: boolean
+        default: false
 permissions:
   contents: write
 
@@ -34,6 +39,7 @@ jobs:
         id: cadence
         env:
           EVENT_NAME: ${{ github.event_name }}
+          RECOVERY_LIGHT: ${{ inputs.recovery_light == true && 'true' || 'false' }}
         run: |
           python - <<'PYCODE'
           import json,os
@@ -45,7 +51,8 @@ jobs:
               last=datetime.fromisoformat(json.loads(path.read_text())['last_heavy_at_utc'])
           except (OSError,ValueError,KeyError,TypeError):
               last=now-timedelta(days=1)
-          heavy=os.environ['EVENT_NAME']!='schedule' or now-last>=timedelta(hours=6)
+          manual_heavy=os.environ['EVENT_NAME']=='workflow_dispatch' and os.environ.get('RECOVERY_LIGHT')!='true'
+          heavy=manual_heavy or now-last>=timedelta(hours=6)
           with open(os.environ['GITHUB_OUTPUT'],'a') as handle:
               handle.write('heavy='+str(heavy).lower()+'\n')
           PYCODE
@@ -108,7 +115,7 @@ jobs:
           THIRD_FOOTBALL_API_KEY: ${{ secrets.THIRD_FOOTBALL_API_KEY }}
         run: python v45_lineup_collection.py
       - name: V45 diagnose Sportmonks fixture and xG access on demand
-        if: ${{ !cancelled() && steps.persist_originals.outcome == 'success' && github.event_name == 'workflow_dispatch' && vars.V45_SPORTMONKS_FIXTURE_ID != '' }}
+        if: ${{ !cancelled() && steps.persist_originals.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.recovery_light != true && vars.V45_SPORTMONKS_FIXTURE_ID != '' }}
         continue-on-error: true
         env:
           V45_SPORTMONKS_FIXTURE_ID: ${{ vars.V45_SPORTMONKS_FIXTURE_ID }}
