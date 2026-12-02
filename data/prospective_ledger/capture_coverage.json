@@ -1,9 +1,9 @@
 {
-  "already_captured": 241,
+  "already_captured": 240,
   "api_call_limit": 120,
   "budget_skipped": [],
-  "captured_fixtures": 0,
-  "collector_started_at_utc": "2026-12-02T05:25:55.468968+00:00",
+  "captured_fixtures": 1,
+  "collector_started_at_utc": "2026-12-02T17:00:30.328524+00:00",
   "coverage_complete": true,
   "cross_competition_source_refresh": {
     "attempted_fixtures": 0,
@@ -19,7 +19,7 @@
     "domestic_retry_entries": 0,
     "eligible_fixtures": 0,
     "extra_adapter_calls": 0,
-    "extra_call_limit": 0,
+    "extra_call_limit": 20,
     "new_league_history_audit": {
       "attempted_groups": 0,
       "candidate_groups": 0,
@@ -33,20 +33,22 @@
     "source_groups": {},
     "sparse_context_gaps": {}
   },
-  "daily_pick_days_written": [],
-  "daily_research_candidates": 0,
+  "daily_pick_days_written": [
+    "2026-12-03"
+  ],
+  "daily_research_candidates": 1,
   "database_records_written": 0,
   "database_recovered_forecasts": 0,
   "database_recovered_settlements": 0,
   "database_status": "not_configured",
   "discovery_budget_skipped": [],
-  "discovery_cache_hits": 12,
-  "eligible_horizon_fixtures": 0,
+  "discovery_cache_hits": 0,
+  "eligible_horizon_fixtures": 1,
   "fixture_limit": 0,
   "history_source_errors": [],
   "league_errors": [],
   "leagues_checked": 12,
-  "ledger_records_written": 0,
+  "ledger_records_written": 4,
   "lookahead_days": 14,
   "news_coverage_complete": true,
   "news_errors": [],
@@ -66,8 +68,8 @@
   },
   "prediction_errors": [],
   "prediction_unavailable": 0,
-  "processed_fixtures": 0,
-  "provider_adapter_calls": 2,
+  "processed_fixtures": 1,
+  "provider_adapter_calls": 21,
   "provider_fixture_counts": {
     "BL1": 18,
     "BSA": 10,
@@ -86,11 +88,14 @@
   "uefa_history_audit_errors": [],
   "uefa_two_season_history_coverage": [],
   "upcoming_fixtures": 241,
-  "v10_market_calls": 0,
-  "v10_market_refresh_checked": 0,
+  "v10_market_calls": 2,
+  "v10_market_refresh_checked": 1,
   "v10_market_refresh_errors": [],
-  "v10_market_refresh_v10_saved": 0,
-  "v10_market_refresh_v9_saved": 0,
+  "v10_market_refresh_reasons": {
+    "verified_market_comparison_saved": 1
+  },
+  "v10_market_refresh_v10_saved": 1,
+  "v10_market_refresh_v9_saved": 1,
   "v10_near_research_saved": 0,
   "v10_research_backfill_checked": 0,
   "v10_research_backfill_errors": [],
@@ -98,12 +103,14 @@
   "v10_shadow_errors": [],
   "v10_shadow_skipped": {},
   "v10_shadow_skipped_by_league": {},
-  "v10_shadow_v10_saved": 0,
-  "v10_shadow_v12_saved": 0,
-  "v10_shadow_v13_saved": 0,
-  "v10_shadow_v8_saved": 0,
-  "v10_shadow_v8_saved_by_league": {},
-  "v10_shadow_v9_saved": 0,
+  "v10_shadow_v10_saved": 2,
+  "v10_shadow_v12_saved": 1,
+  "v10_shadow_v13_saved": 1,
+  "v10_shadow_v8_saved": 1,
+  "v10_shadow_v8_saved_by_league": {
+    "PD": 1
+  },
+  "v10_shadow_v9_saved": 2,
   "v37_sparse_shadow_coverage": {},
   "v37_sparse_shadow_saved": 0,
   "v37_sparse_shadow_saved_by_league": {},
@@ -116,31 +123,40 @@
       "authenticated_targets_in_discovery": 2
     }
   },
-  "v44_early_history": {},
+  "v44_early_history": {
+    "near:written": 1,
+    "original:written": 1
+  },
+  "v44_pair_refresh_reserved": 0,
+  "v44_recovery_reasons": {},
+  "v44_recovery_reserved": 0,
   "v45_staged_refresh": {
-    "checked": 1,
-    "deferred_by_limit": 16,
+    "checked": 2,
+    "deferred_by_limit": 17,
     "due_by_phase": {
-      "h24": 17
+      "h1": 1,
+      "h24": 9,
+      "h6": 9
     },
-    "due_fixtures": 17,
+    "due_fixtures": 19,
     "enabled": true,
-    "evidence_backed_expired_due": 4,
+    "evidence_backed_expired_due": 1,
     "evidence_backed_expired_planned": 1,
     "fixture_readiness": {
-      "due": 17,
-      "phase_already_refreshed": 3,
+      "due": 19,
+      "phase_already_refreshed": 1,
       "window_not_open": 221
     },
-    "per_run_limit": 1,
+    "per_run_limit": 2,
     "planned_fixture_ids": [
-      "1557488"
+      "1557493",
+      "1570561"
     ],
-    "planned_fixtures": 1,
+    "planned_fixtures": 2,
     "reasons": {
-      "recorded": 1
+      "recorded": 2
     },
-    "recorded": 1
+    "recorded": 2
   },
   "v8_min_team_history_bins_by_league": {},
   "v8_qualified_away_history_bins_by_league": {},
