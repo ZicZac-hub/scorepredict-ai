@@ -30,6 +30,7 @@ MIN_QUALITY = 55
 MIN_COVERAGE = .04
 MIN_LEAD = timedelta(minutes=15)
 DECISION_LEAD = timedelta(hours=2)
+PREVIEW_LEAD = timedelta(hours=12)
 MAX_AGE = timedelta(hours=24)
 BAD = (ValueError, TypeError, KeyError, OSError, AttributeError, ArithmeticError)
 REF_FIELDS = ("provider", "fixture_id", "forecast_id", "input_digest",
@@ -230,6 +231,26 @@ def freeze(*, root=ROOT, now=None, clock=None):
         earliest = min(utc(m["kickoff_utc"]) for candidate in ranked for m in candidate[1])
         if earliest - cutoff > DECISION_LEAD:
             summary["status"] = "waiting_for_daily_decision"
+            if earliest - cutoff <= PREVIEW_LEAD:
+                _, models, qualities, bundles, result = ranked[0]
+                preview = {
+                    "version": VERSION, "sydney_date": day,
+                    "observed_at_utc": cutoff.isoformat(),
+                    "status": "provisional_preview", "research_only": True,
+                    "official_frozen": False,
+                    "decision_window_opens_utc": (earliest - DECISION_LEAD).isoformat(),
+                    "fixtures": [{**{k: m[k] for k in REF_FIELDS},
+                                  "home_team": m["home_team"], "away_team": m["away_team"]}
+                                 for m in models],
+                    "quality": list(qualities), "component_sources": _references(bundles),
+                    "five_doubles": result["five_doubles"],
+                    "estimated_coverage": result["estimated_coverage"],
+                }
+                preview["preview_sha256"] = digest(preview)
+                # First preview is audit-only and outside the official sets ledger.
+                first_path = destination / "first_previews" / (day + ".json")
+                _once(first_path, preview)
+                summary["preview"] = preview
             continue
         score, models, qualities, bundles, result = ranked[0]
         predicted = observed()
