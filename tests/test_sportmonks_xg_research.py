@@ -1073,3 +1073,33 @@ def test_venue_sample_rejects_conflicting_and_post_cutoff_rows():
     valid=historical(3103,NOW-timedelta(days=7),31,80)
     rows=parse_history([good,conflict,future,extreme,valid],31,NOW,KICK,venue_side="home")
     assert [r["sportmonks_fixture_id"] for r in rows]==["3103"]
+
+
+
+def test_expiring_xg_renewal_precedes_discovery_without_crossing_daily_tier(tmp_path, monkeypatch):
+    import sportmonks_xg_research as collector
+    kickoff=NOW+timedelta(hours=14)
+    earlier=dict(original(),fixture_id="100",kickoff_utc=(NOW+timedelta(hours=8)).isoformat())
+    renewal=dict(original(),fixture_id="200",kickoff_utc=kickoff.isoformat())
+    frozen=dict(original(),fixture_id="300",kickoff_utc=kickoff.isoformat())
+    folder=tmp_path/"forecasts"
+    folder.mkdir()
+    name="API-Football_200_original-xyz.json"
+    path=folder/name
+    path.write_text("{}")
+    packet={"captured_at_utc":(NOW-timedelta(hours=16)).isoformat()}
+    monkeypatch.setattr(collector,"_refresh_candidate",lambda *a:packet)
+    rows,count=collector.prioritize_expiring_xg([frozen,earlier,renewal],tmp_path,NOW,1)
+    assert rows==[frozen,renewal,earlier] and count==1
+    rows,count=collector.prioritize_expiring_xg([earlier,renewal],tmp_path,NOW)
+    assert rows==[renewal,earlier] and count==1
+    # A completed refresh must never be scheduled again.
+    refreshed=tmp_path/"refreshes"
+    refreshed.mkdir()
+    (refreshed/name).write_text("{}")
+    rows,count=collector.prioritize_expiring_xg([earlier,renewal],tmp_path,NOW)
+    assert rows==[earlier,renewal] and count==0
+    (refreshed/name).unlink()
+    packet["captured_at_utc"]=NOW.isoformat()
+    rows,count=collector.prioritize_expiring_xg([earlier,renewal],tmp_path,NOW)
+    assert rows==[earlier,renewal] and count==0
