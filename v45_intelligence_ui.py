@@ -228,6 +228,13 @@ def _daily_selection(st):
         st.warning("Some records failed reproducibility checks and were excluded.")
     for day, row in sorted(report.get("scan", {}).get("days", {}).items()):
         st.write(f"{day}: {row['scanned_fixtures']} scanned · {row['qualified_fixtures']} qualified · {row['eligible_pairs']} pairs compared · {_label(row['status'])}")
+        preview = row.get("preview")
+        if preview and row.get("status") == "waiting_for_daily_decision":
+            st.info("Early preview — provisional scores may change. Not an official frozen prediction.")
+            for fixture, quality in zip(preview["fixtures"], preview["quality"]):
+                st.write(f"{fixture['home_team']} vs {fixture['away_team']} · Evidence {quality['score']}/100")
+            st.dataframe(preview["five_doubles"], hide_index=True, use_container_width=True)
+            st.caption(f"Estimated coverage {preview['estimated_coverage']:.2%}; not measured accuracy. Official decision window opens {sydney_timestamp(preview['decision_window_opens_utc'])}.")
     preflight=report.get("scan",{}).get("upcoming_preflight") or {}
     if preflight:
         counts=preflight.get("counts",{})
@@ -244,6 +251,18 @@ def _daily_selection(st):
                 st.write(f"{fixture['home_team']} vs {fixture['away_team']} · Evidence {quality['score']}/100 · Final {actual or 'Pending'}")
             st.dataframe(row["five_doubles"], hide_index=True, use_container_width=True)
             st.caption(f"Estimated joint coverage {row['estimated_coverage']:.2%}; not measured accuracy.")
+            try:
+                first = json.loads((Path("data/v45_daily_selection/first_previews") / (row["day"] + ".json")).read_text(encoding="utf-8"))
+                st.caption("Original early preview (audit only; never counted as an official prediction).")
+                for fixture in first["fixtures"]:
+                    st.write(f"{fixture['home_team']} vs {fixture['away_team']}")
+                st.dataframe(first["five_doubles"], hide_index=True, use_container_width=True)
+                original = [(p["score1"], p["score2"]) for p in first["five_doubles"]]
+                final = [(p["score1"], p["score2"]) for p in row["five_doubles"]]
+                same_fixtures = [f["fixture_id"] for f in first["fixtures"]] == [f["fixture_id"] for f in row["fixtures"]]
+                st.caption("Preview and final score selections unchanged." if same_fixtures and original == final else "Final selection differs from the early preview.")
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
             if row["hit"] is not None:
                 st.write("Hit" if row["hit"] else "Miss")
 
