@@ -1,5 +1,5 @@
 {
-  "completed_independently_verified_days": 10,
+  "completed_independently_verified_days": 11,
   "days": [
     {
       "frozen_candidate_pairs": 3,
@@ -960,9 +960,105 @@
         }
       },
       "sydney_day": "2026-12-02"
+    },
+    {
+      "frozen_candidate_pairs": 45,
+      "original_candidate_catalog_sha256": "82b918a5d7208cfd4fa8838c084b0adb4edd631f83df3335ca099d1d9b4daa62",
+      "original_fixtures_verified": 10,
+      "policies": {
+        "quality": {
+          "equal_ticket_top_vs_bottom": {
+            "1": {
+              "actual_pairs_per_arm": 1,
+              "bottom_any_hit": false,
+              "bottom_hit_pair_fraction_correlated": 0.0,
+              "bottom_hits": 0,
+              "different_underlying_fixtures_not_guaranteed": true,
+              "requested_pairs_per_arm": 1,
+              "tickets_per_arm": 5,
+              "top_any_hit": false,
+              "top_hit_pair_fraction_correlated": 0.0,
+              "top_hits": 0,
+              "top_minus_bottom_pair_fraction_descriptive": 0.0
+            },
+            "10": {
+              "actual_pairs_per_arm": 10,
+              "bottom_any_hit": false,
+              "bottom_hit_pair_fraction_correlated": 0.0,
+              "bottom_hits": 0,
+              "different_underlying_fixtures_not_guaranteed": true,
+              "requested_pairs_per_arm": 10,
+              "tickets_per_arm": 50,
+              "top_any_hit": false,
+              "top_hit_pair_fraction_correlated": 0.0,
+              "top_hits": 0,
+              "top_minus_bottom_pair_fraction_descriptive": 0.0
+            },
+            "5": {
+              "actual_pairs_per_arm": 5,
+              "bottom_any_hit": false,
+              "bottom_hit_pair_fraction_correlated": 0.0,
+              "bottom_hits": 0,
+              "different_underlying_fixtures_not_guaranteed": true,
+              "requested_pairs_per_arm": 5,
+              "tickets_per_arm": 25,
+              "top_any_hit": false,
+              "top_hit_pair_fraction_correlated": 0.0,
+              "top_hits": 0,
+              "top_minus_bottom_pair_fraction_descriptive": 0.0
+            }
+          },
+          "within_day_hit_vs_miss_rank_concordance": null
+        },
+        "robustness": {
+          "equal_ticket_top_vs_bottom": {
+            "1": {
+              "actual_pairs_per_arm": 1,
+              "bottom_any_hit": false,
+              "bottom_hit_pair_fraction_correlated": 0.0,
+              "bottom_hits": 0,
+              "different_underlying_fixtures_not_guaranteed": true,
+              "requested_pairs_per_arm": 1,
+              "tickets_per_arm": 5,
+              "top_any_hit": false,
+              "top_hit_pair_fraction_correlated": 0.0,
+              "top_hits": 0,
+              "top_minus_bottom_pair_fraction_descriptive": 0.0
+            },
+            "10": {
+              "actual_pairs_per_arm": 10,
+              "bottom_any_hit": false,
+              "bottom_hit_pair_fraction_correlated": 0.0,
+              "bottom_hits": 0,
+              "different_underlying_fixtures_not_guaranteed": true,
+              "requested_pairs_per_arm": 10,
+              "tickets_per_arm": 50,
+              "top_any_hit": false,
+              "top_hit_pair_fraction_correlated": 0.0,
+              "top_hits": 0,
+              "top_minus_bottom_pair_fraction_descriptive": 0.0
+            },
+            "5": {
+              "actual_pairs_per_arm": 5,
+              "bottom_any_hit": false,
+              "bottom_hit_pair_fraction_correlated": 0.0,
+              "bottom_hits": 0,
+              "different_underlying_fixtures_not_guaranteed": true,
+              "requested_pairs_per_arm": 5,
+              "tickets_per_arm": 25,
+              "top_any_hit": false,
+              "top_hit_pair_fraction_correlated": 0.0,
+              "top_hits": 0,
+              "top_minus_bottom_pair_fraction_descriptive": 0.0
+            }
+          },
+          "within_day_hit_vs_miss_rank_concordance": null
+        }
+      },
+      "sydney_day": "2026-12-03"
     }
   ],
-  "evaluated_at_utc": "2026-12-02T22:49:05.721445+00:00",
+  "evaluated_at_utc": "2026-12-03T02:46:35.761975+00:00",
   "initial_review_complete_day_target": 30,
   "initial_review_ready": false,
   "live_model_unchanged": true,
@@ -970,7 +1066,7 @@
   "no_hindsight_selections_or_new_predictions": true,
   "original_candidate_pair_rows": 541,
   "original_frozen_slate_days": 11,
-  "pending_or_incomplete_days": 1,
+  "pending_or_incomplete_days": 0,
   "rank_concordance_is_descriptive_not_iid_inference": true,
   "seventy_percent_five_double_accuracy_not_proven": true,
   "source": "reverified_original_V28_sources_via_V30_full_slate_audit",
@@ -980,64 +1076,64 @@
   "version": "v32-original-full-slate-ranked-lift-v1-research-only",
   "within_day_rank_lift": {
     "quality_top_bottom_1": {
-      "complete_day_units": 10,
+      "complete_day_units": 11,
       "days_bottom_outperformed_top": 0,
-      "days_tied": 9,
+      "days_tied": 10,
       "days_top_outperformed_bottom": 1,
       "not_an_independent_pair_win_rate": true,
       "paired_day_sign_test_two_sided_exploratory": null,
       "statistical_review_ready": false,
-      "unweighted_mean_day_level_pair_fraction_difference": 0.1
+      "unweighted_mean_day_level_pair_fraction_difference": 0.09090909090909091
     },
     "quality_top_bottom_10": {
-      "complete_day_units": 10,
+      "complete_day_units": 11,
       "days_bottom_outperformed_top": 1,
-      "days_tied": 6,
+      "days_tied": 7,
       "days_top_outperformed_bottom": 3,
       "not_an_independent_pair_win_rate": true,
       "paired_day_sign_test_two_sided_exploratory": null,
       "statistical_review_ready": false,
-      "unweighted_mean_day_level_pair_fraction_difference": 0.06000000000000001
+      "unweighted_mean_day_level_pair_fraction_difference": 0.05454545454545456
     },
     "quality_top_bottom_5": {
-      "complete_day_units": 10,
+      "complete_day_units": 11,
       "days_bottom_outperformed_top": 0,
-      "days_tied": 9,
+      "days_tied": 10,
       "days_top_outperformed_bottom": 1,
       "not_an_independent_pair_win_rate": true,
       "paired_day_sign_test_two_sided_exploratory": null,
       "statistical_review_ready": false,
-      "unweighted_mean_day_level_pair_fraction_difference": 0.04
+      "unweighted_mean_day_level_pair_fraction_difference": 0.03636363636363637
     },
     "robustness_top_bottom_1": {
-      "complete_day_units": 10,
+      "complete_day_units": 11,
       "days_bottom_outperformed_top": 0,
-      "days_tied": 9,
+      "days_tied": 10,
       "days_top_outperformed_bottom": 1,
       "not_an_independent_pair_win_rate": true,
       "paired_day_sign_test_two_sided_exploratory": null,
       "statistical_review_ready": false,
-      "unweighted_mean_day_level_pair_fraction_difference": 0.1
+      "unweighted_mean_day_level_pair_fraction_difference": 0.09090909090909091
     },
     "robustness_top_bottom_10": {
-      "complete_day_units": 10,
+      "complete_day_units": 11,
       "days_bottom_outperformed_top": 1,
-      "days_tied": 5,
+      "days_tied": 6,
       "days_top_outperformed_bottom": 4,
       "not_an_independent_pair_win_rate": true,
       "paired_day_sign_test_two_sided_exploratory": null,
       "statistical_review_ready": false,
-      "unweighted_mean_day_level_pair_fraction_difference": 0.07
+      "unweighted_mean_day_level_pair_fraction_difference": 0.06363636363636364
     },
     "robustness_top_bottom_5": {
-      "complete_day_units": 10,
+      "complete_day_units": 11,
       "days_bottom_outperformed_top": 0,
-      "days_tied": 8,
+      "days_tied": 9,
       "days_top_outperformed_bottom": 2,
       "not_an_independent_pair_win_rate": true,
       "paired_day_sign_test_two_sided_exploratory": null,
       "statistical_review_ready": false,
-      "unweighted_mean_day_level_pair_fraction_difference": 0.06000000000000001
+      "unweighted_mean_day_level_pair_fraction_difference": 0.05454545454545456
     }
   }
 }
