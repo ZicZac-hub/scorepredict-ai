@@ -1,26 +1,41 @@
 {
-  "at_utc": "2026-12-03T10:40:16.597804+00:00",
-  "attempt_number": 3,
+  "at_utc": "2026-12-03T18:47:19.422051+00:00",
+  "attempt_number": 1,
   "batch_attempts": [
+    {
+      "captured": 1,
+      "historical_xg_team_counts": {
+        "away": 10,
+        "home": 9
+      },
+      "historical_xg_venue_counts": {
+        "away": 5,
+        "home": 4
+      },
+      "reason": "genuine_sportmonks_xg_captured",
+      "requests_this_run": 3,
+      "selected_forecast_fixture_id": "1552844",
+      "venue_qualified_both_teams": true
+    },
     {
       "captured": 0,
       "historical_xg_team_counts": null,
       "historical_xg_venue_counts": null,
       "reason": "no_unique_cross_provider_fixture_match",
-      "requests_this_run": 0,
-      "selected_forecast_fixture_id": "1550218",
+      "requests_this_run": 1,
+      "selected_forecast_fixture_id": "1570473",
       "venue_qualified_both_teams": null
     }
   ],
-  "batch_outcome": "no_capture",
-  "captured": 0,
+  "batch_outcome": "partial_success",
+  "captured": 1,
   "daily_request_limit": 36,
-  "daily_requests_used": 5,
+  "daily_requests_used": 9,
   "eligible_daily_pair_legs": 0,
-  "eligible_frozen_forecasts": 8,
+  "eligible_frozen_forecasts": 41,
   "enabled": true,
   "expiring_xg_refresh_candidates": 0,
-  "fixture_discovery_cached_pages": 2,
+  "fixture_discovery_cached_pages": 1,
   "fixture_discovery_candidates": 0,
   "fixture_discovery_pages": 2,
   "fixture_discovery_response_schema": {
@@ -39,13 +54,13 @@
   "fresh_xg_refresh": false,
   "invalid_request_outcomes": 0,
   "last_provider_observation": {
-    "at_utc": "2026-12-03T04:19:58.745620+00:00",
+    "at_utc": "2026-12-03T18:47:19.422051+00:00",
     "captured": 0,
     "http_status_category": "not_reported",
     "matched_future_fixtures": 0,
     "matched_historical_xg_fixtures": 0,
     "reason": "no_unique_cross_provider_fixture_match",
-    "requests_this_run": 2,
+    "requests_this_run": 1,
     "response_shape": {
       "data_kind": "list",
       "message_class": "absent",
@@ -54,32 +69,32 @@
     }
   },
   "last_successful_xg_capture": {
-    "fixture_id": "1557496",
+    "fixture_id": "1552844",
     "historical_xg_team_counts": {
       "away": 10,
-      "home": 10
+      "home": 9
     },
     "historical_xg_venue_counts": {
       "away": 5,
-      "home": 5
+      "home": 4
     },
-    "reported_at_utc": "2026-12-03T04:19:58.745620+00:00",
+    "reported_at_utc": "2026-12-03T18:47:15.489422+00:00",
     "venue_qualified_both_teams": true
   },
   "legacy_unmatched_recovery": false,
-  "matched_future_fixtures": 0,
-  "matched_historical_xg_fixtures": 0,
+  "matched_future_fixtures": 1,
+  "matched_historical_xg_fixtures": 19,
   "no_production_model_changes": true,
   "provider": "Sportmonks",
   "reason": "no_unique_cross_provider_fixture_match",
   "request_receipts": {
-    "outcome_recorded": 5,
+    "outcome_recorded": 9,
     "outcome_unknown": 0,
-    "reserved": 5
+    "reserved": 9
   },
-  "requests_this_run": 0,
+  "requests_this_run": 4,
   "scope": "independent_historical_xg_shadow_only",
-  "selected_forecast_fixture_id": "1550218",
+  "selected_forecast_fixture_id": "1570473",
   "subscription_competitions": [
     "BL1",
     "FL1",
@@ -87,9 +102,11 @@
     "PL",
     "SA"
   ],
-  "subscription_confirmed": false,
-  "subscription_eligible_forecasts": 5,
+  "subscription_confirmed": true,
+  "subscription_eligible_forecasts": 23,
   "subscription_entitlement_verified": false,
-  "successful_fixture_ids": [],
+  "successful_fixture_ids": [
+    "1552844"
+  ],
   "token_present": true
 }

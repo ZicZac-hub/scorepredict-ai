@@ -1,9 +1,9 @@
 {
-  "already_captured": 221,
+  "already_captured": 219,
   "api_call_limit": 120,
   "budget_skipped": [],
-  "captured_fixtures": 0,
-  "collector_started_at_utc": "2026-12-03T10:39:37.770364+00:00",
+  "captured_fixtures": 2,
+  "collector_started_at_utc": "2026-12-03T18:46:30.786879+00:00",
   "coverage_complete": false,
   "cross_competition_source_refresh": {
     "attempted_fixtures": 0,
@@ -33,20 +33,23 @@
     "source_groups": {},
     "sparse_context_gaps": {}
   },
-  "daily_pick_days_written": [],
-  "daily_research_candidates": 0,
+  "daily_pick_days_written": [
+    "2026-12-04",
+    "2026-12-05"
+  ],
+  "daily_research_candidates": 2,
   "database_records_written": 0,
   "database_recovered_forecasts": 0,
   "database_recovered_settlements": 0,
   "database_status": "not_configured",
   "discovery_budget_skipped": [],
   "discovery_cache_hits": 0,
-  "eligible_horizon_fixtures": 1,
+  "eligible_horizon_fixtures": 3,
   "fixture_limit": 0,
   "history_source_errors": [],
   "league_errors": [],
   "leagues_checked": 13,
-  "ledger_records_written": 0,
+  "ledger_records_written": 8,
   "lookahead_days": 14,
   "news_coverage_complete": true,
   "news_errors": [],
@@ -66,8 +69,8 @@
   },
   "prediction_errors": [],
   "prediction_unavailable": 1,
-  "processed_fixtures": 1,
-  "provider_adapter_calls": 24,
+  "processed_fixtures": 3,
+  "provider_adapter_calls": 35,
   "provider_fixture_counts": {
     "BL1": 18,
     "BSA": 10,
@@ -87,15 +90,16 @@
   "uefa_history_audit_errors": [],
   "uefa_two_season_history_coverage": [],
   "upcoming_fixtures": 222,
-  "v10_market_calls": 3,
-  "v10_market_refresh_checked": 3,
+  "v10_market_calls": 4,
+  "v10_market_refresh_checked": 8,
   "v10_market_refresh_errors": [],
   "v10_market_refresh_reasons": {
-    "verified_market_comparison_saved": 3
+    "research_refreshed": 6,
+    "verified_market_comparison_saved": 2
   },
-  "v10_market_refresh_v10_saved": 3,
-  "v10_market_refresh_v9_saved": 3,
-  "v10_near_research_saved": 0,
+  "v10_market_refresh_v10_saved": 2,
+  "v10_market_refresh_v9_saved": 2,
+  "v10_near_research_saved": 8,
   "v10_research_backfill_checked": 0,
   "v10_research_backfill_errors": [],
   "v10_research_backfill_saved": 0,
@@ -108,12 +112,15 @@
       "team_history_below_five": 1
     }
   },
-  "v10_shadow_v10_saved": 3,
-  "v10_shadow_v12_saved": 0,
-  "v10_shadow_v13_saved": 0,
-  "v10_shadow_v8_saved": 0,
-  "v10_shadow_v8_saved_by_league": {},
-  "v10_shadow_v9_saved": 3,
+  "v10_shadow_v10_saved": 4,
+  "v10_shadow_v12_saved": 2,
+  "v10_shadow_v13_saved": 2,
+  "v10_shadow_v8_saved": 2,
+  "v10_shadow_v8_saved_by_league": {
+    "DED": 1,
+    "PL": 1
+  },
+  "v10_shadow_v9_saved": 4,
   "v37_sparse_shadow_coverage": {
     "CIT": {
       "sparse_evidence_not_eligible": 1
@@ -130,30 +137,36 @@
     }
   },
   "v44_early_history": {
-    "near:written": 3,
-    "original:written": 1
+    "near:written": 8,
+    "original:written": 3
   },
   "v44_pair_refresh_reserved": 0,
   "v44_recovery_reasons": {},
   "v44_recovery_reserved": 0,
   "v45_staged_refresh": {
-    "checked": 0,
+    "checked": 1,
     "deferred_by_limit": 0,
-    "due_by_phase": {},
-    "due_fixtures": 0,
+    "due_by_phase": {
+      "h1": 1
+    },
+    "due_fixtures": 1,
     "enabled": true,
     "evidence_backed_expired_due": 0,
     "evidence_backed_expired_planned": 0,
     "fixture_readiness": {
+      "due": 1,
       "missing_identity_matched_original": 1,
-      "phase_already_refreshed": 1,
       "window_not_open": 220
     },
     "per_run_limit": 2,
-    "planned_fixture_ids": [],
-    "planned_fixtures": 0,
-    "reasons": {},
-    "recorded": 0
+    "planned_fixture_ids": [
+      "1557496"
+    ],
+    "planned_fixtures": 1,
+    "reasons": {
+      "recorded": 1
+    },
+    "recorded": 1
   },
   "v8_min_team_history_bins_by_league": {
     "CIT": {
