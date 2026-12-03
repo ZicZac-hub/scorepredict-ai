@@ -16,7 +16,7 @@ def row(f, model, captured):
             "captured_at_utc":captured.isoformat()}
 
 def test_phases_do_not_overlap_or_include_kickoff():
-    for hours, expected in [(48,None),(24,"h24"),(6,"h6"),(2,"h1"),(.75,None),(0,None),(-1,None)]:
+    for hours, expected in [(49,None),(48,"h48"),(25,"h48"),(24,"h24"),(6,"h6"),(2,"h1"),(.75,None),(0,None),(-1,None)]:
         assert phase_at(NOW+timedelta(hours=hours),NOW) == expected
 
 def test_old_near_record_never_blocks_new_stage_but_same_phase_does():
@@ -146,7 +146,7 @@ def test_staged_planner_readiness_preserves_due_order_and_limits(monkeypatch,tmp
     assert selected==staged.plan(fixtures,now=NOW,root=tmp_path,limit=1)
     assert [item[1]["id"] for item in selected]==[1]
     assert diagnostics["fixture_readiness"]=={
-        "due":2,"window_not_open":1,"missing_identity_matched_original":1,
+        "due":2,"missing_identity_matched_original":2,
         "phase_already_refreshed":1,"waiting_for_original_near_forecast":1}
     assert diagnostics["due_by_phase"]=={"h24":1,"h6":1}
     assert diagnostics["due_fixtures"]==2 and diagnostics["deferred_by_limit"]==1
@@ -186,3 +186,13 @@ def test_bounded_refresh_prioritizes_expired_evidence_backed_fixture(monkeypatch
     records.append(entry(second,"v8_near",NOW-timedelta(hours=10)))
     monkeypatch.setattr(sportmonks,"sportmonks_component",lambda *a,**kw:{"reference":{}})
     assert not staged._evidence_backed_expired_forecast(second,records,NOW,tmp_path)
+
+
+def test_early_48h_phase_can_prepare_first_near_but_not_without_original():
+    f=fixture(36)
+    original=row(f,"v8",NOW-timedelta(days=2))
+    assert _due(f,[original],NOW)=="h48"
+    assert _due(f,[],NOW) is None
+    assert _due(f,[original,row(f,"v8_near",NOW-timedelta(hours=1))],NOW) is None
+    assert _due(dict(f,provider_status="FT"),[original],NOW) is None
+    assert _due(f,[dict(original,home_team_id="wrong")],NOW) is None
