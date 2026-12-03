@@ -40,11 +40,11 @@ _DYNAMIC_SOURCE_ENDPOINTS = frozenset((
     "/fixtures/lineups", "/injuries", "/predictions", "/odds",
 ))
 LEAGUES = {"PL":39, "PD":140, "BL1":78, "SA":135, "FL1":61,
-           "CL":2, "EL":3, "DED":88, "PPL":94, "BSA":71, "ELC":40, "EL1":41, "CIT":137}
+           "CL":2, "EL":3, "DED":88, "PPL":94, "BSA":71, "ELC":40, "EL1":41, "CIT":137, "LMX":262}
 NAMES = {"PL":"Premier League","PD":"La Liga","BL1":"Bundesliga",
          "SA":"Serie A","FL1":"Ligue 1","CL":"Champions League",
          "EL":"Europa League","DED":"Eredivisie","PPL":"Primeira Liga",
-         "BSA":"Brazil Serie A","ELC":"English Championship","EL1":"English League One","CIT":"Coppa Italia"}
+         "BSA":"Brazil Serie A","ELC":"English Championship","EL1":"English League One","CIT":"Coppa Italia","LMX":"Liga MX"}
 
 def cache_ttl(endpoint, params):
     """Cache by data lifecycle instead of retaining lineups/status for six hours."""
