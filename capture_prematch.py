@@ -20,8 +20,13 @@ from uefa_history_coverage import audit_history
 
 CODES = ("PL", "PD", "BL1", "SA", "FL1", "CL", "EL", "DED", "PPL", "BSA", "ELC")
 def configured_capture_codes(environ):
-    """Enable one additional authenticated competition within the existing run budget."""
-    return CODES + ("EL1",) if environ.get("V45_LEAGUE_ONE_CAPTURE_ENABLED") == "true" else CODES
+    """Enable explicitly configured competitions within the existing run budget."""
+    extra = ()
+    if environ.get("V45_LEAGUE_ONE_CAPTURE_ENABLED") == "true":
+        extra += ("EL1",)
+    if environ.get("V45_COPPA_ITALIA_CAPTURE_ENABLED") == "true":
+        extra += ("CIT",)
+    return CODES + extra
 
 
 LOOKAHEAD_DAYS = 14
