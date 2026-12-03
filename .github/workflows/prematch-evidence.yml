@@ -504,7 +504,8 @@ jobs:
           # No additional sports API requests are made by the AI briefing.
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           LLM_RESEARCH_ENABLED: ${{ vars.LLM_RESEARCH_ENABLED }}
-          LLM_RESEARCH_MAX_MATCHES: ${{ vars.LLM_RESEARCH_MAX_MATCHES }}
+          # Owner requested paired research; an explicit variable still overrides.
+          LLM_RESEARCH_MAX_MATCHES: ${{ vars.LLM_RESEARCH_MAX_MATCHES || '2' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

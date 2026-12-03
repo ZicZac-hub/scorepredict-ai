@@ -669,14 +669,43 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             read_file_records(source, "forecasts"), cutoff=clock)
     selected_original_day=None
     preferred=[]
-    if budget==2:
-        from v16_pair_research import frozen_pair_priority
-        preferred,selected_original_day=frozen_pair_priority(
-            source,clock,previously_frozen,eligible)
-    if preferred:
+    v45_priority = False
+    v45_pair_fixture_ids = []
+    if budget == 2:
+        # Recompute readiness at the actual capture cutoff, rather than trusting
+        # a stale status report. The scan is read-only and makes no provider calls.
+        from v45_daily_selection import _scan, rank_pairs, PREVIEW_LEAD
+        data_root = Path(source).parent
+        daily_rows, _, _ = _scan(data_root, clock)
+        ranked_days = []
+        for day, candidates in daily_rows.items():
+            if (data_root / "v45_daily_selection" / "sets" / (day + ".json")).exists():
+                continue
+            ranked = rank_pairs(candidates)
+            if ranked:
+                models = ranked[0][1]
+                earliest = min(utc(m["kickoff_utc"]) for m in models)
+                if earliest - clock <= PREVIEW_LEAD:
+                    ranked_days.append((earliest, day, models))
+        if ranked_days:
+            _, _, models = min(ranked_days, key=lambda item: item[:2])
+            v45_priority = True
+            v45_pair_fixture_ids = [str(m["fixture_id"]) for m in models]
+            preferred = [m for m in models if eligible(m, clock)
+                         and (str(m["provider"]), str(m["fixture_id"])) not in previously_frozen]
+        else:
+            from v16_pair_research import frozen_pair_priority
+            preferred,selected_original_day=frozen_pair_priority(
+                source,clock,previously_frozen,eligible)
+    if v45_priority:
+        # Do not bill an unrelated match if a leg is already archived.
+        rows,paired=preferred,len(preferred)==2
+    elif preferred:
         rows,paired=preferred,True
     else:
         rows,paired=paired_candidates(list(eligible_rows.values()),limit=budget)
+    status["v45_pair_priority"] = v45_priority
+    status["v45_pair_fixture_ids"] = v45_pair_fixture_ids
     status["selected_original_frozen_pair_day"]=selected_original_day
     status["matched_original_forecast_ids"]=[
         row["forecast_id"] for row in rows] if selected_original_day else []
@@ -693,6 +722,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["qualified_sportmonks_briefings"]=0
     status["maximum_prompt_bytes"]=0
     status["prioritization_policy"]=(
+        "qualified_v45_preview_pair_first" if v45_priority else
         "exact_original_frozen_v8_two_match_pair_first_when_eligible"
         if budget==2 else "single_fixture_default_no_extra_paid_calls")
     for row in rows:

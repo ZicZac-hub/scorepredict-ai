@@ -118,3 +118,39 @@ def test_pair_diagnostics_distinguish_overlap_and_low_coverage(monkeypatch):
     reasons=Counter()
     assert rank_pairs(rows,diagnostics=reasons)==[]
     assert reasons=={"overlapping_or_incompatible_fixtures":1,"below_minimum_coverage":2}
+
+
+def test_early_preview_is_separate_and_write_once(tmp_path, monkeypatch):
+    import json
+    from v45_daily_selection import freeze
+    day = "2026-12-01"
+    models = [dict(model(1, "A", "B", lead=480), forecast_id="a", input_digest="a"),
+              dict(model(2, "C", "D", lead=500), forecast_id="b", input_digest="b")]
+    quality = {"score": 60, "statuses": {"history": "ready"}}
+    rows = [(m, quality, {}) for m in models]
+    monkeypatch.setattr("v45_daily_selection._scan",
+                        lambda *args, **kwargs: ({day: rows}, {day: 2}, {}))
+    def forecast(score):
+        return {"estimated_coverage": .06,
+                "five_doubles": [{"score1": score, "score2": "1-1"}]}
+    monkeypatch.setattr("v45_daily_selection.rank_pairs",
+                        lambda *a, **k: [(.036, models, [quality]*2, [{}, {}], forecast("2-1"))])
+    first = freeze(root=tmp_path, now=NOW)["days"][day]
+    assert first["status"] == "waiting_for_daily_decision"
+    assert first["preview"]["official_frozen"] is False
+    preview_path = tmp_path / "v45_daily_selection" / "first_previews" / (day + ".json")
+    official_path = tmp_path / "v45_daily_selection" / "sets" / (day + ".json")
+    assert preview_path.exists() and not official_path.exists()
+    original = preview_path.read_bytes()
+    monkeypatch.setattr("v45_daily_selection.rank_pairs",
+                        lambda *a, **k: [(.036, models, [quality]*2, [{}, {}], forecast("1-1"))])
+    updated = freeze(root=tmp_path, now=NOW+timedelta(minutes=10))["days"][day]
+    assert updated["preview"]["five_doubles"][0]["score1"] == "1-1"
+    assert preview_path.read_bytes() == original
+    assert not official_path.exists()
+    # Once a day is officially frozen the preview must never replace it.
+    official_path.parent.mkdir(parents=True, exist_ok=True)
+    official_path.write_text(json.dumps({"sentinel": True}))
+    frozen = freeze(root=tmp_path, now=NOW+timedelta(minutes=20))["days"][day]
+    assert frozen["status"] == "already_frozen" and "preview" not in frozen
+    assert json.loads(official_path.read_text()) == {"sentinel": True}
