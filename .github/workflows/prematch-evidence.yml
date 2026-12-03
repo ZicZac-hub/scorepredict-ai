@@ -90,7 +90,8 @@ jobs:
           # Cache-only recovery never invokes a provider; explicit false rolls it back.
           V44_CACHE_RECOVERY_ENABLED: ${{ vars.V44_CACHE_RECOVERY_ENABLED != 'false' && 'true' || 'false' }}
           CROSS_COMPETITION_HISTORY_MAX_CALLS: ${{ steps.cadence.outputs.heavy == 'true' && '20' || '0' }}
-          V10_BACKFILL_LIMIT: ${{ steps.cadence.outputs.heavy == 'true' && '12' || '0' }}
+          # Recover missing original V8 history on light runs too; existing global caps still apply.
+          V10_BACKFILL_LIMIT: ${{ steps.cadence.outputs.heavy == 'true' && '12' || (vars.V45_EARLY_BACKFILL_ENABLED != 'false' && '2' || '0') }}
           V10_MARKET_REFRESH_LIMIT: ${{ steps.cadence.outputs.heavy == 'true' && '8' || '0' }}
           V45_STAGED_REFRESH_ENABLED: ${{ vars.V45_STAGED_REFRESH_ENABLED != 'false' && 'true' || 'false' }}
           # Allow both legs to refresh in one pass, still within existing global call/time caps.
