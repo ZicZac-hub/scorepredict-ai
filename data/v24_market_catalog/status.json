@@ -1,37 +1,34 @@
 {
   "all_supported_odds_not_guaranteed": true,
-  "at_utc": "2026-12-03T18:52:55.364194+00:00",
+  "at_utc": "2026-12-03T19:27:06.347712+00:00",
   "attempts": [],
   "binding": {
     "catalog_snapshot_rejections": {
       "market_quotes_stale": 4
     },
-    "fixtures_without_catalog": 231,
-    "missing_catalog": 231,
+    "fixtures_without_catalog": 237,
+    "missing_catalog": 237,
     "new_bindings": [
-      "1557496",
-      "1557496",
-      "1557496",
-      "1557496"
+      "1552250"
     ],
     "out_of_window": 462,
-    "v8_checked": 239,
-    "v8_with_catalog": 8
+    "v8_checked": 246,
+    "v8_with_catalog": 9
   },
   "catalog_rejection_counts": {},
-  "completed_at_utc": "2026-12-03T18:53:00.520451+00:00",
+  "completed_at_utc": "2026-12-03T19:27:09.847344+00:00",
   "coverage_health": {
     "catalog_snapshot_rejections": {
       "market_quotes_stale": 4
     },
     "does_not_establish_accuracy_gain": true,
-    "eligible_frozen_forecasts": 239,
-    "fixtures_without_catalog": 231,
-    "matched_market_forecasts": 8,
-    "new_identity_validated_packets": 4,
+    "eligible_frozen_forecasts": 246,
+    "fixtures_without_catalog": 237,
+    "matched_market_forecasts": 9,
+    "new_identity_validated_packets": 1,
     "provider_request_errors": 0,
     "reason": "market_available_for_some_fixtures",
-    "unmatched_market_forecasts": 231
+    "unmatched_market_forecasts": 237
   },
   "daily_limit": 8,
   "empty_pages": 0,
@@ -51,19 +48,14 @@
     "2026-12-13",
     "2026-12-14"
   ],
-  "new_catalog_fixtures": [
-    "1557496"
-  ],
+  "new_catalog_fixtures": [],
   "new_source_bindings": [
-    "1557496",
-    "1557496",
-    "1557496",
-    "1557496"
+    "1552250"
   ],
   "note": "Date pages capped by quota, market availability, original fixture identity and kickoff",
   "provider_errors": [],
   "provider_fixture_rows": 0,
-  "queries": 1,
+  "queries": 0,
   "quote_diagnostics": {},
   "request_budget_date_utc": "2026-12-03",
   "request_budget_per_run": 2,
@@ -71,15 +63,10 @@
   "skipped_stale": 0,
   "v45_candidate_market": {
     "conflicting_fixture_identities": 0,
-    "fixture_id": "1557496",
-    "history_ready_at_selection": true,
-    "history_ready_missing_market": 1,
+    "history_ready_missing_market": 0,
     "history_ready_missing_market_and_xg": 0,
-    "qualified_xg_already_available": true,
-    "queries": 1,
-    "reason": "captured",
-    "saved": [
-      "1557496"
-    ]
+    "queries": 0,
+    "reason": "no_eligible_candidate",
+    "saved": []
   }
 }

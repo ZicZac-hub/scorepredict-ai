@@ -7,8 +7,8 @@
   "evidence": "genuinely_frozen_pre_kickoff_only",
   "five_doubles": {
     "average_estimated_coverage": 0.07909276570691609,
-    "awaiting_both_results": 0,
-    "frozen_pairs": 16,
+    "awaiting_both_results": 1,
+    "frozen_pairs": 17,
     "hit_rate": 0.0625,
     "rows": [
       {
@@ -245,6 +245,10 @@
         "same_pair_challengers": {},
         "status": "verified",
         "sydney_date": "2026-12-03"
+      },
+      {
+        "status": "awaiting_verified_results",
+        "sydney_date": "2026-12-05"
       }
     ],
     "same_pair_challengers": {
@@ -311,7 +315,6 @@
   "freeze_diagnostics": {
     "abstained": {
       "2026-12-04": "insufficient_two_pre_kickoff_legs",
-      "2026-12-05": "waiting_for_near_matchday_fixture_research",
       "2026-12-06": "waiting_for_near_matchday_fixture_research",
       "2026-12-07": "waiting_for_near_matchday_fixture_research",
       "2026-12-08": "waiting_for_near_matchday_fixture_research",
@@ -325,8 +328,10 @@
       "2026-12-16": "waiting_for_near_matchday_fixture_research"
     },
     "days_evaluated": 13,
-    "days_saved": [],
-    "near_research_available": 16,
+    "days_saved": [
+      "2026-12-05"
+    ],
+    "near_research_available": 19,
     "v14_robust_days_saved": []
   },
   "limitations": "Exact scores remain low probability. Retrospective replay and a market-disabled v8 fallback are not counted as verified v9/v10 results. Pending matches are not losses.",
@@ -334,66 +339,66 @@
     "v10": {
       "exact_score_hits": 29,
       "exact_score_rate": 0.12663755458515283,
-      "frozen_fixtures": 239,
+      "frozen_fixtures": 241,
       "mean_expected_exact_hits": 33.69658758313558,
       "mean_outcome_brier": 0.6102207806099987,
       "mean_score_log_loss": 3.0326509196555165,
-      "pending_fixtures": 10,
+      "pending_fixtures": 12,
       "top3_hit_rate": 0.32751091703056767,
       "verified_fixtures": 229
     },
     "v12": {
       "exact_score_hits": 33,
       "exact_score_rate": 0.14285714285714285,
-      "frozen_fixtures": 452,
+      "frozen_fixtures": 455,
       "mean_expected_exact_hits": 26.313380466154772,
       "mean_outcome_brier": 0.6172153526918364,
       "mean_score_log_loss": 3.0046687778858714,
-      "pending_fixtures": 221,
+      "pending_fixtures": 224,
       "top3_hit_rate": 0.30303030303030304,
       "verified_fixtures": 231
     },
     "v13": {
       "exact_score_hits": 33,
       "exact_score_rate": 0.14285714285714285,
-      "frozen_fixtures": 452,
+      "frozen_fixtures": 455,
       "mean_expected_exact_hits": 25.994865482781282,
       "mean_outcome_brier": 0.6185475671678492,
       "mean_score_log_loss": 3.0156836223139596,
-      "pending_fixtures": 221,
+      "pending_fixtures": 224,
       "top3_hit_rate": 0.31601731601731603,
       "verified_fixtures": 231
     },
     "v8": {
       "exact_score_hits": 31,
       "exact_score_rate": 0.1308016877637131,
-      "frozen_fixtures": 458,
+      "frozen_fixtures": 461,
       "mean_expected_exact_hits": 26.532661652506473,
       "mean_outcome_brier": 0.6206505118573264,
       "mean_score_log_loss": 3.0175867794021385,
-      "pending_fixtures": 221,
+      "pending_fixtures": 224,
       "top3_hit_rate": 0.3080168776371308,
       "verified_fixtures": 237
     },
     "v8_near": {
       "exact_score_hits": 32,
       "exact_score_rate": 0.14222222222222222,
-      "frozen_fixtures": 241,
+      "frozen_fixtures": 244,
       "mean_expected_exact_hits": 25.175002827320814,
       "mean_outcome_brier": 0.6142539571394281,
       "mean_score_log_loss": 2.9978738272458254,
-      "pending_fixtures": 16,
+      "pending_fixtures": 19,
       "top3_hit_rate": 0.30666666666666664,
       "verified_fixtures": 225
     },
     "v9": {
       "exact_score_hits": 35,
       "exact_score_rate": 0.15151515151515152,
-      "frozen_fixtures": 241,
+      "frozen_fixtures": 243,
       "mean_expected_exact_hits": 26.679120550373675,
       "mean_outcome_brier": 0.6099758456401799,
       "mean_score_log_loss": 2.996414626773066,
-      "pending_fixtures": 10,
+      "pending_fixtures": 12,
       "top3_hit_rate": 0.3246753246753247,
       "verified_fixtures": 231
     }
