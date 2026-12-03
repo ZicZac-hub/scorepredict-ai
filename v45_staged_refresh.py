@@ -9,7 +9,8 @@ from v10_prospective import ROOT, _record, utc
 from v44_early_history import ROOT as HISTORY_ROOT, freeze as freeze_history
 
 MAX_FRESHNESS = timedelta(hours=6)
-WINDOWS = (("h24", timedelta(hours=6), timedelta(hours=24)),
+WINDOWS = (("h48", timedelta(hours=24), timedelta(hours=48)),
+           ("h24", timedelta(hours=6), timedelta(hours=24)),
            ("h6", timedelta(hours=2), timedelta(hours=6)),
            ("h1", timedelta(minutes=45), timedelta(hours=2)))
 BAD = (ValueError, KeyError, TypeError, OSError, AttributeError, ArithmeticError)
@@ -38,14 +39,17 @@ def _due_reason(fixture, records, now):
     phase = phase_at(key[2], now)
     if not phase:
         lead = key[2] - utc(now)
-        return None, ("window_not_open" if lead > timedelta(hours=24)
+        return None, ("window_not_open" if lead > timedelta(hours=48)
                       else "window_closed_or_started")
     matching = [r for r in records if record_identity(r) == key
                 and utc(r["captured_at_utc"]) <= now]
     # Keep the original and the historical one-shot near policy intact.
     if not any(r["model_key"] == "v8" for r in matching):
         return None, "missing_identity_matched_original"
-    if not any(r["model_key"] == "v8_near" for r in matching):
+    # Early preparation can create a first near research record before the
+    # official 24-hour selection window. All existing later phases still
+    # require an identity-matched original near forecast.
+    if phase != "h48" and not any(r["model_key"] == "v8_near" for r in matching):
         return None, "waiting_for_original_near_forecast"
     if any(r["model_key"] == "v8_near"
            and phase_at(key[2], utc(r["captured_at_utc"])) == phase for r in matching):
