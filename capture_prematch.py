@@ -26,6 +26,8 @@ def configured_capture_codes(environ):
         extra += ("EL1",)
     if environ.get("V45_COPPA_ITALIA_CAPTURE_ENABLED") == "true":
         extra += ("CIT",)
+    if environ.get("V45_LIGA_MX_CAPTURE_ENABLED") == "true":
+        extra += ("LMX",)
     return CODES + extra
 
 
