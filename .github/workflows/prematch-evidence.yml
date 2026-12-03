@@ -97,6 +97,7 @@ jobs:
           V45_STAGED_REFRESH_LIMIT: '2'
           # Extend the existing bounded collection; explicit false restores original scope.
           V45_LEAGUE_ONE_CAPTURE_ENABLED: ${{ vars.V45_LEAGUE_ONE_CAPTURE_ENABLED != 'false' && 'true' || 'false' }}
+          V45_COPPA_ITALIA_CAPTURE_ENABLED: ${{ vars.V45_COPPA_ITALIA_CAPTURE_ENABLED != 'false' && 'true' || 'false' }}
         run: python capture_prematch.py
       - name: Persist newly captured originals
         id: persist_originals
