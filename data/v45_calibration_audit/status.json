@@ -163,7 +163,7 @@
     "training_fixtures": 44,
     "training_without_verified_final": 6
   },
-  "as_of_utc": "2026-12-02T22:41:17.591524+00:00",
+  "as_of_utc": "2026-12-03T02:48:52.742913+00:00",
   "automatic_promotion": false,
   "calibration_validation": {
     "automatic_promotion": false,
@@ -218,32 +218,75 @@
       ],
       "predicted_at_utc": "2026-11-30T15:31:51.754648+00:00",
       "record_sha256": "ff1153f6325a3fef4b675cc3843743eead29c20a1de845feb366814ba600441e"
+    },
+    {
+      "actual": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "coverage": 0.06385248163391362,
+      "day": "2026-12-03",
+      "hit": false,
+      "legs": [
+        {
+          "actual_probability": 0.06792183144481267,
+          "actual_rank": 7,
+          "draw_observed": true,
+          "draw_probability": 0.25702757204272186,
+          "exact_brier": 0.9296607204789995,
+          "exact_log_loss": 2.689397772607418,
+          "outside_or_zero_support": false,
+          "over_3_5_brier": 0.08610858968878995,
+          "over_3_5_observed": false,
+          "over_3_5_probability": 0.29344265144792764
+        },
+        {
+          "actual_probability": 0.09508566310130717,
+          "actual_rank": 4,
+          "draw_observed": false,
+          "draw_probability": 0.22803940940908565,
+          "exact_brier": 0.8815311254006342,
+          "exact_log_loss": 2.352977076828147,
+          "outside_or_zero_support": false,
+          "over_3_5_brier": 0.08306074209869357,
+          "over_3_5_observed": false,
+          "over_3_5_probability": 0.28820260598872727
+        }
+      ],
+      "predicted_at_utc": "2026-12-02T17:26:40.451013+00:00",
+      "record_sha256": "4b7529fb98d3f116c447790d9ba64bd857b8c312c34bee46bbfbe79517a41dfa"
     }
   ],
   "score_shape": {
     "draw": {
-      "brier": 0.2811844861667288,
-      "fixtures": 2,
-      "mean_probability": 0.27487039898950816,
+      "brier": 0.29159474332045876,
+      "fixtures": 4,
+      "mean_probability": 0.2587019448577059,
       "observed_rate": 0.5
     },
     "over_3_5": {
-      "brier": 0.04078215595881818,
-      "fixtures": 2,
-      "mean_probability": 0.19542132233773832,
+      "brier": 0.06268341092627998,
+      "fixtures": 4,
+      "mean_probability": 0.24312197552803289,
       "observed_rate": 0.0
     }
   },
   "summary": {
     "days_with_outside_or_zero_support": 0,
     "hits": 1,
-    "mean_estimated_joint_coverage": 0.09427767858882763,
-    "mean_exact_log_loss": 2.0136154705482756,
-    "mean_set_brier": 0.820332923502443,
-    "observed_hit_rate": 1.0,
-    "training_days_needed": 29,
-    "training_plus_holdout_days_needed": 49,
-    "verified_independent_days": 1
+    "mean_estimated_joint_coverage": 0.07906508011137062,
+    "mean_exact_log_loss": 2.267401447633029,
+    "mean_set_brier": 0.4122050314566261,
+    "observed_hit_rate": 0.5,
+    "training_days_needed": 28,
+    "training_plus_holdout_days_needed": 48,
+    "verified_independent_days": 2
   },
   "version": "v45-chronological-calibration-audit-v1"
 }
