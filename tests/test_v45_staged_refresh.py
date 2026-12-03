@@ -196,3 +196,25 @@ def test_early_48h_phase_can_prepare_first_near_but_not_without_original():
     assert _due(f,[original,row(f,"v8_near",NOW-timedelta(hours=1))],NOW) is None
     assert _due(dict(f,provider_status="FT"),[original],NOW) is None
     assert _due(f,[dict(original,home_team_id="wrong")],NOW) is None
+
+
+def test_early_slot_reserved_without_displacing_urgent_or_exceeding_budget(monkeypatch,tmp_path):
+    import v45_staged_refresh as staged
+    from pathlib import Path
+    fixtures=[fixture(h) for h in (1,5,36)]
+    records=[]
+    for i,f in enumerate(fixtures,1):
+        f["id"]=i
+        records.extend(dict(row(f,key,NOW-timedelta(days=3)),fixture_id=str(i))
+                       for key in ("v8","v8_near"))
+    monkeypatch.setattr(staged,"read_file_records",lambda *a,**kw:records)
+    targets=[(staged.utc(f["utcDate"]),f,"PL") for f in fixtures]
+    assert [x[1]["id"] for x in staged.plan(targets,now=NOW,root=tmp_path,limit=2)]==[1,3]
+    assert [x[1]["id"] for x in staged.plan(targets,now=NOW,root=tmp_path,limit=1)]==[1]
+    assert staged.plan(targets,now=NOW,root=tmp_path,limit=0)==[]
+    workflow=Path(".github/workflows/prematch-evidence.yml").read_text()
+    assert "vars.V45_EARLY_BACKFILL_ENABLED != 'false' && '2' || '0'" in workflow
+    from v45_daily_selection import MAX_AGE, DECISION_LEAD, MIN_LEAD
+    assert MAX_AGE==timedelta(hours=24)
+    assert DECISION_LEAD==timedelta(hours=2)
+    assert MIN_LEAD==timedelta(minutes=15)
