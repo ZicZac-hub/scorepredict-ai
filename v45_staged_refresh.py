@@ -104,9 +104,20 @@ def plan(fixtures, *, now, root=ROOT, limit=1, diagnostics=None):
         except BAD:
             reason = "invalid_fixture_or_forecast"
         counts[reason] = counts.get(reason, 0) + 1
-    selected = sorted(due, key=lambda item: (
+    ordered = sorted(due, key=lambda item: (
         (item[1]["provider"], str(item[1]["id"])) not in priority_keys,
-        item[0], str(item[1]["id"])))[:max(0, limit)]
+        item[0], str(item[1]["id"])))
+    selected = ordered[:max(0, limit)]
+    # Reserve one existing slot for early preparation when possible.
+    # Never displace an evidence-backed expired forecast or a final h1 refresh.
+    early = next((item for item in ordered
+                  if phase_at(item[0], now) == "h48"), None)
+    if limit >= 2 and early is not None and early not in selected:
+        replace = next((i for i in range(len(selected)-1, -1, -1)
+                        if phase_at(selected[i][0], now) != "h1"
+                        and (selected[i][1]["provider"], str(selected[i][1]["id"])) not in priority_keys), None)
+        if replace is not None:
+            selected[replace] = early
     if diagnostics is not None:
         diagnostics.update({"fixture_readiness": counts, "due_by_phase": phases,
                             "due_fixtures": len(due), "planned_fixtures": len(selected),
