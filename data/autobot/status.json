@@ -4,24 +4,24 @@
   "ai_research_memo_is_non_executable": true,
   "goal_verified": false,
   "integrity": "SOURCE_AUDITS_RECORDED",
-  "last_run_utc": "2026-12-04T09:51:22.447827+00:00",
+  "last_run_utc": "2026-12-04T18:31:20.834254+00:00",
   "next_priority": "Investigate why original score distributions miss one or both final leg scores; prioritize independent high-goal calibration trials.",
   "no_claimed_70_percent_without_independent_evidence": true,
   "original_v8_daily_five_doubles": {
     "hit_rate": 0.0625,
     "hits": 1,
-    "pending_sets": 1,
+    "pending_sets": 2,
     "verified_sets": 16
   },
   "priority": "five_exact_score_doubles",
   "production_model_changed_by_bot": false,
   "runtime_mode": "recurring_GitHub_Actions_not_continuous_host_process",
   "source_capture_health": {
-    "age_minutes": 65.9,
+    "age_minutes": 65.2,
     "collector_freshness": "recent",
-    "collector_started_at_utc": "2026-12-04T08:45:28.463711+00:00",
+    "collector_started_at_utc": "2026-12-04T17:26:10.050889+00:00",
     "not_a_prediction_accuracy_measure": true,
-    "processed_fixtures": 0,
+    "processed_fixtures": 3,
     "producer_api_budget_unchanged": true,
     "uefa_fixtures_one_qualified_match_short": 0,
     "uefa_history_audit_available": true,
@@ -36,34 +36,38 @@
     "v8_away_history_bins_by_league": {},
     "v8_home_history_bins_by_league": {},
     "v8_min_team_history_bins_by_league": {},
-    "v8_saved": 0,
-    "v8_saved_by_league": {},
+    "v8_saved": 3,
+    "v8_saved_by_league": {
+      "BL1": 1,
+      "PD": 1,
+      "PL": 1
+    },
     "v8_source_errors": 0
   },
   "target_five_double_hit_rate": 0.7,
   "v28_upstream_capture": {
     "new_original_decisions_last_run": 0,
     "new_source_capture_required_for_future_v36": true,
-    "original_frozen_decisions": 13,
-    "pending_days": 1,
+    "original_frozen_decisions": 14,
+    "pending_days": 2,
     "source_ineligibility": {
       "invalid_source_time": 466,
-      "not_original_v8_model": 1589,
-      "outside_research_freeze_window": 233
+      "not_original_v8_model": 1610,
+      "outside_research_freeze_window": 184
     },
     "verified_paired_days": 11
   },
   "v30_frozen_candidate_pair_rows": {
     "completed_independent_sydney_days": 11,
     "correlated_verified": 541,
-    "pending": 21
+    "pending": 274
   },
   "v34_diagnosis": {
     "both_actual_leg_scores_missing": 254,
     "unique_verified_fixtures": 97
   },
   "v35_challengers": {
-    "frozen_days": 9,
+    "frozen_days": 10,
     "method_names": [
       "high_goal_tilt_0_15",
       "low_goal_tilt_0_15",
@@ -110,12 +114,12 @@
         "verified_days": 8
       }
     },
-    "pending_days": 1,
+    "pending_days": 2,
     "ready_for_separate_production_review": [],
     "verified_same_pair_days": 8
   },
   "v36_challengers": {
-    "frozen_days": 9,
+    "frozen_days": 10,
     "methods": {
       "baseline": {
         "hits": 1,
@@ -151,7 +155,7 @@
         "verified_days": 8
       }
     },
-    "pending_days": 1,
+    "pending_days": 2,
     "ready_for_separate_production_review": [],
     "research_only_not_live_promoted": true,
     "unique_verified_physical_fixtures": 16,
@@ -218,10 +222,10 @@
   },
   "v38_challengers": {
     "capture_skipped": {
-      "already_frozen": 8,
+      "already_frozen": 9,
       "original_v28_window_expired": 5
     },
-    "frozen_days": 8,
+    "frozen_days": 9,
     "methods": {
       "baseline": {
         "hits": 1,
@@ -248,14 +252,14 @@
         "verified_days": 7
       }
     },
-    "pending_days": 1,
+    "pending_days": 2,
     "report_available": true,
     "research_only_not_live_promoted": true,
     "verified_days": 7
   },
   "v39_challengers": {
-    "frozen_days": 8,
-    "pending_days": 1,
+    "frozen_days": 9,
+    "pending_days": 2,
     "report_available": true,
     "research_only": true,
     "verified_days": 7
@@ -324,7 +328,7 @@
     "verified": 3
   },
   "v8_v25_same_pair": {
-    "pending_pairs": 1,
+    "pending_pairs": 2,
     "v25_wins": 2,
     "v8_wins": 1,
     "verified_same_pair_sets": 15
