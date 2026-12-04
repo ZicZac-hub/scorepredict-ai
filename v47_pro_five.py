@@ -35,7 +35,7 @@ from five_double_accuracy import SYDNEY, _final, _result_index, wilson
 from source_capture_clock import capture_clock
 from v44_early_history import _once, digest
 
-VERSION = "v47-market-calibrated-five-v1"
+VERSION = "v47-market-calibrated-five-v2"
 ROOT = Path("data")
 OUT_NAME = "v47_pro_five"
 MODEL_KEYS = ("v8", "v8_near")
@@ -44,6 +44,10 @@ MODEL_KEYS = ("v8", "v8_near")
 MARKET_WEIGHT = 0.85
 MODEL_DRAW_LIFT = 1.2
 MARKET_DRAW_LIFT = 1.1
+# V47.2: bookmaker correct-score lists are slightly under-confident on their
+# likeliest scorelines (top coverage quintile: 7.3% estimated, 9.4% won).
+# p**1.1 improved hold-out log loss 2.920 -> 2.911 without hurting the tuning half.
+MARKET_SHARPEN = 1.1
 MIN_SCORE_PRICES = 12          # a bookmaker must list at least 12 scorelines
 MAX_QUOTE_AGE = timedelta(hours=48)
 MAX_FORECAST_AGE = timedelta(hours=96)
@@ -57,7 +61,7 @@ MIN_LEAD = timedelta(minutes=10)
 EARLY_CAPTURE_HORIZON = timedelta(hours=30)
 EARLY_RECAPTURE_AFTER = timedelta(hours=8)
 LATE_RECAPTURE_AFTER = timedelta(minutes=25)
-DEFAULT_DAILY_REQUESTS = 30
+DEFAULT_DAILY_REQUESTS = 80
 MAX_DAILY_REQUESTS = 200
 LEAGUE_IDS = {"PL": 39, "PD": 140, "BL1": 78, "SA": 135, "FL1": 61, "CL": 2, "EL": 3,
               "DED": 88, "PPL": 94, "BSA": 71, "ELC": 40, "EL1": 41, "CIT": 137, "LMX": 262}
@@ -175,11 +179,22 @@ def draw_lift(probs, lift):
     return {k: v / total for k, v in out.items()}
 
 
+def sharpen(probs, power=MARKET_SHARPEN):
+    out = {k: v ** power for k, v in probs.items()}
+    total = sum(out.values())
+    return {k: v / total for k, v in out.items()}
+
+
 def calibrated(model_probs, market_probs):
-    model = draw_lift(model_probs, MODEL_DRAW_LIFT)
+    """Market-led blend. ``model_probs`` is None for market-only (worldwide) legs."""
     if market_probs is None:
-        return model
-    market = draw_lift(market_probs, MARKET_DRAW_LIFT)
+        if model_probs is None:
+            raise ValueError("no_probabilities")
+        return draw_lift(model_probs, MODEL_DRAW_LIFT)
+    market = draw_lift(sharpen(market_probs), MARKET_DRAW_LIFT)
+    if model_probs is None:
+        return market
+    model = draw_lift(model_probs, MODEL_DRAW_LIFT)
     keys = set(model) | set(market)
     out = {k: MARKET_WEIGHT * market.get(k, 0.0) + (1 - MARKET_WEIGHT) * model.get(k, 0.0)
            for k in keys}
@@ -266,11 +281,41 @@ def latest_forecasts(root, cutoff, *, horizon=timedelta(hours=30)):
 
 
 def candidate(root, forecast, cutoff):
-    model = grid_probs(forecast["score_matrix"])
+    model = grid_probs(forecast["score_matrix"]) if forecast.get("score_matrix") else None
     market = market_distribution(load_quotes(root, forecast["fixture_id"]), cutoff=cutoff,
                                  kickoff=forecast["kickoff_utc"])
+    if model is None and (market is None or len(market["bookmakers"]) < _world().MIN_BOOKS_WORLD):
+        return None  # a market-only leg needs real, reasonably deep prices
     return {"forecast": forecast, "market": market,
             "probs": calibrated(model, market["probs"] if market else None)}
+
+
+def _world():
+    import v47_worldwide
+    return v47_worldwide
+
+
+def worldwide_enabled(environ=None):
+    env = os.environ if environ is None else environ
+    return str(env.get("V47_WORLDWIDE", "")).lower() != "false"
+
+
+def candidate_rows(root, cutoff, *, horizon=timedelta(hours=30), worldwide=None, rejected=None):
+    """Modelled fixtures (V8 + market) plus, optionally, priced worldwide fixtures."""
+    forecasts = dict(latest_forecasts(root, cutoff, horizon=horizon))
+    if worldwide_enabled() if worldwide is None else worldwide:
+        forecasts.update(_world().world_forecasts(root, cutoff, set(forecasts), horizon=horizon))
+    rows = []
+    for fc in forecasts.values():
+        try:
+            row = candidate(root, fc, cutoff)
+        except BAD:
+            if rejected is not None:
+                rejected["invalid_forecast"] += 1
+            continue
+        if row is not None:
+            rows.append(row)
+    return rows
 
 
 def _distinct(a, b):
@@ -308,7 +353,8 @@ def _leg(row):
             "model_key": f["model_key"], "forecast_captured_at_utc": f["captured_at_utc"],
             "home_team": f["home_team"], "away_team": f["away_team"],
             "home_team_id": str(f["home_team_id"]), "away_team_id": str(f["away_team_id"]),
-            "competition": f.get("competition"), "kickoff_utc": utc(f["kickoff_utc"]).isoformat(),
+            "competition": f.get("competition"), "league_id": f.get("league_id"),
+            "kickoff_utc": utc(f["kickoff_utc"]).isoformat(),
             "bookmakers": m["bookmakers"] if m else [],
             "prices_observed_utc": m["newest_observed_utc"] if m else None,
             "top_scores": [{"score": f"{h}-{a}", "probability": p} for (h, a), p in top],
@@ -382,15 +428,34 @@ def _last_capture(out, fid):
     return max(stamps) if stamps else None
 
 
+def _priced_recently(out, fixture, cutoff):
+    last = _last_capture(out, fixture["fixture_id"])
+    # One capture when first in range, one more within 10h of kickoff.
+    return last is not None and (cutoff - last < EARLY_RECAPTURE_AFTER
+                                 or utc(fixture["kickoff_utc"]) - cutoff > timedelta(hours=10))
+
+
 def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=None):
-    """League/date odds for forecast fixtures, then a post-lineup pair refresh."""
+    """Post-lineup pair refresh, finals for frozen legs, then early odds and research.
+
+    Priority order inside the shared daily request budget:
+    1. late refresh of today's best pair (after lineups),
+    2. finals for frozen worldwide legs,
+    3. worldwide fixture lists (names, team IDs, seasons),
+    4. early league/date odds for modelled fixtures, then for the most
+       predictable worldwide leagues,
+    5. research finals for archived priced fixtures (keeps a live reserve).
+    """
     env = os.environ if environ is None else environ
     key = api_key if api_key is not None else env.get("API_FOOTBALL_KEY")
     root = Path(root)
     out = root / OUT_NAME
+    world = _world()
+    worldwide = worldwide_enabled(env)
     cutoff, observed = capture_clock(now)
     report = {"checked_at_utc": cutoff.isoformat(), "requests": 0, "early_fixtures_priced": 0,
-              "late_fixtures_priced": 0, "errors": []}
+              "late_fixtures_priced": 0, "world_fixture_lists": 0, "results_stored": 0,
+              "worldwide": worldwide, "errors": []}
     if str(env.get("V47_ENABLED", "")).lower() == "false":
         report["status"] = "disabled"
         return report
@@ -400,80 +465,127 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
     if request is None:
         from api_football import _request as request
     budget = _Budget(out, cutoff, _daily_budget(env))
-    forecasts = latest_forecasts(root, cutoff, horizon=EARLY_CAPTURE_HORIZON)
 
-    def fetch(params, phase, targets):
+    def raw_call(endpoint, params):
         if not budget.take():
             report["status"] = "daily_request_budget_used"
-            return False
+            raise StopIteration
         report["requests"] += 1
         try:
-            envelope = request(key, "/odds", params, with_metadata=True, max_cache_age_seconds=600)
-            raw, meta = envelope["data"], envelope["metadata"]
-            when = observed()
-            for fc in targets:
-                if _save_quotes(out, fc, raw, when, meta.get("fetched_at_utc"), phase, params):
-                    report[phase + "_fixtures_priced"] += 1
+            envelope = request(key, endpoint, params, with_metadata=True, max_cache_age_seconds=600)
+            return envelope["data"], envelope["metadata"]
         except Exception as exc:  # provider faults are reported, never fatal
-            report["errors"].append({"params": {k: v for k, v in params.items()},
+            report["errors"].append({"endpoint": endpoint, "params": dict(params),
                                      "type": type(exc).__name__})
-        return True
+            return None, None
 
-    # 1) Late refresh for the currently best pair, after lineups are out.
-    rows = []
-    for fc in forecasts.values():
+    def fetch(params, phase, targets):
+        """Odds call (with up to two extra pages); False once the budget is used."""
         try:
-            rows.append(candidate(root, fc, cutoff))
-        except BAD:
-            continue
-    by_day = defaultdict(list)
-    for row in rows:
-        by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
-    for day, day_rows in sorted(by_day.items()):
-        if (out / "sets" / f"{day}.json").exists():
-            continue
-        live = [r for r in day_rows if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD]
-        ranked = rank_pairs(live)
-        if not ranked:
-            continue
-        _, first, second, _ = ranked[0]
-        lead = utc(first["forecast"]["kickoff_utc"]) - cutoff
-        if not REFRESH_WINDOW[0] <= lead <= REFRESH_WINDOW[1]:
-            continue
-        for leg in (first, second):
-            fc = leg["forecast"]
-            last = _last_capture(out, fc["fixture_id"])
-            if last is not None and cutoff - last < LATE_RECAPTURE_AFTER:
-                continue
-            if not fetch({"fixture": int(fc["fixture_id"])}, "late", [fc]):
-                return report
+            for page in (1, 2, 3):
+                query = dict(params, **({"page": page} if page > 1 else {}))
+                raw, meta = raw_call("/odds", query)
+                if raw is None:
+                    return True
+                when = observed()
+                for fc in targets:
+                    if _save_quotes(out, fc, raw, when, meta.get("fetched_at_utc"), phase, query):
+                        report[phase + "_fixtures_priced"] += 1
+                if "fixture" in params or len(raw) < 10:
+                    return True
+            return True
+        except StopIteration:
+            return False
 
-    # 2) Early league/date pages for every forecast fixture still unpriced.
-    groups = defaultdict(list)
-    for fc in forecasts.values():
-        code = fc.get("competition")
-        code = code.get("code") if isinstance(code, dict) else code
-        if code not in LEAGUE_IDS:
-            continue
-        last = _last_capture(out, fc["fixture_id"])
-        # One capture when first in range, one more within 10h of kickoff.
-        if last is not None and (cutoff - last < EARLY_RECAPTURE_AFTER
-                                 or utc(fc["kickoff_utc"]) - cutoff > timedelta(hours=10)):
-            continue
-        day = utc(fc["kickoff_utc"]).date().isoformat()
-        groups[(code, day)].append(fc)
-    for (code, day), targets in sorted(groups.items(), key=lambda g: min(
-            utc(f["kickoff_utc"]) for f in g[1])):
-        season = _season(code, targets[0]["kickoff_utc"])
-        params = {"league": LEAGUE_IDS[code], "season": season, "date": day}
-        before = report["early_fixtures_priced"]
-        if not fetch(params, "early", targets):
-            return report
-        if report["early_fixtures_priced"] == before and len(targets) <= 2:
-            # Season label mismatch or provider page gap: try the fixtures directly.
-            for fc in targets:
-                if not fetch({"fixture": int(fc["fixture_id"])}, "early", [fc]):
-                    return report
+    try:
+        # 1) Late refresh for the currently best pair, after lineups are out.
+        rows = candidate_rows(root, cutoff, horizon=EARLY_CAPTURE_HORIZON, worldwide=worldwide)
+        by_day = defaultdict(list)
+        for row in rows:
+            by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
+        for day, day_rows in sorted(by_day.items()):
+            if (out / "sets" / f"{day}.json").exists():
+                continue
+            ranked = rank_pairs([r for r in day_rows
+                                 if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])
+            if not ranked:
+                continue
+            _, first, second, _ = ranked[0]
+            lead = utc(first["forecast"]["kickoff_utc"]) - cutoff
+            if not REFRESH_WINDOW[0] <= lead <= REFRESH_WINDOW[1]:
+                continue
+            for leg in (first, second):
+                fc = leg["forecast"]
+                last = _last_capture(out, fc["fixture_id"])
+                if last is not None and cutoff - last < LATE_RECAPTURE_AFTER:
+                    continue
+                if not fetch({"fixture": int(fc["fixture_id"])}, "late", [fc]):
+                    return _finish(report, budget)
+
+        # 2) Finals for frozen legs that no other collector verifies.
+        known = _results(root)
+        live, research = world.due_results(root, cutoff, known)
+        for offset in range(0, len(live), 20):
+            group = dict(live[offset:offset + 20])
+            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)})
+            for item in raw or []:
+                fid = str((item.get("fixture") or {}).get("id"))
+                if fid in group and world.accept_result(root, item, group[fid], observed()):
+                    report["results_stored"] += 1
+
+        if worldwide:
+            # 3) Fixture lists for names, team IDs and seasons.
+            keep = set(world.ranked_leagues(root)) | {str(x) for x in LEAGUE_IDS.values()}
+            report["world_fixture_lists"] = world.refresh_fixture_lists(
+                root, cutoff, lambda params: raw_call("/fixtures", params)[0], keep)
+
+        # 4a) Early league/date pages for modelled fixtures still unpriced.
+        groups = defaultdict(list)
+        for fc in latest_forecasts(root, cutoff, horizon=EARLY_CAPTURE_HORIZON).values():
+            code = fc.get("competition")
+            code = code.get("code") if isinstance(code, dict) else code
+            if code not in LEAGUE_IDS or _priced_recently(out, fc, cutoff):
+                continue
+            groups[(code, utc(fc["kickoff_utc"]).date().isoformat())].append(fc)
+        for (code, day), targets in sorted(groups.items(), key=lambda g: min(
+                utc(f["kickoff_utc"]) for f in g[1])):
+            params = {"league": LEAGUE_IDS[code], "season": _season(code, targets[0]["kickoff_utc"]),
+                      "date": day}
+            before = report["early_fixtures_priced"]
+            if not fetch(params, "early", targets):
+                return _finish(report, budget)
+            if report["early_fixtures_priced"] == before and len(targets) <= 2:
+                for fc in targets:  # season label mismatch or page gap
+                    if not fetch({"fixture": int(fc["fixture_id"])}, "early", [fc]):
+                        return _finish(report, budget)
+
+        # 4b) The most predictable worldwide leagues playing in the next 30h.
+        if worldwide:
+            for (league, season, day), targets in world.odds_targets(
+                    root, cutoff, lambda fid, rec: _priced_recently(out, rec, cutoff)):
+                if season is None:
+                    continue
+                if not fetch({"league": league, "season": season, "date": day}, "early", targets):
+                    return _finish(report, budget)
+
+        # 5) Research finals for archived priced fixtures, keeping a live reserve.
+        calls = 0
+        for offset in range(0, len(research), 20):
+            if calls >= world.RESEARCH_MAX_PER_RUN or budget.limit - budget.used <= world.RESEARCH_RESERVE:
+                break
+            group = dict(research[offset:offset + 20])
+            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)})
+            calls += 1
+            for item in raw or []:
+                fid = str((item.get("fixture") or {}).get("id"))
+                if fid in group and world.accept_result(root, item, group[fid], observed()):
+                    report["results_stored"] += 1
+    except StopIteration:
+        pass
+    return _finish(report, budget)
+
+
+def _finish(report, budget):
     report.setdefault("status", "ok")
     report["requests_used_today"] = budget.used
     report["daily_limit"] = budget.limit
@@ -482,18 +594,13 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
 
 # ------------------------------------------------------------- freeze & grade
 
-def freeze(*, root=ROOT, now=None, publish=True):
+def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
     """Freeze at most one set per Sydney day; ``publish=False`` is read-only."""
     root = Path(root)
     out = root / OUT_NAME
     cutoff, observed = capture_clock(now)
-    forecasts = latest_forecasts(root, cutoff)
-    rows, rejected = [], Counter()
-    for fc in forecasts.values():
-        try:
-            rows.append(candidate(root, fc, cutoff))
-        except BAD:
-            rejected["invalid_forecast"] += 1
+    rejected = Counter()
+    rows = candidate_rows(root, cutoff, worldwide=worldwide, rejected=rejected)
     by_day = defaultdict(list)
     for row in rows:
         by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
@@ -519,6 +626,8 @@ def freeze(*, root=ROOT, now=None, publish=True):
                 "five_doubles": five, "estimated_coverage": coverage,
                 "eligible_pairs": len(ranked), "method": {
                     "market_weight": MARKET_WEIGHT, "model_draw_lift": MODEL_DRAW_LIFT,
+                    "market_sharpen": MARKET_SHARPEN, "worldwide_pool": any(
+                        r["forecast"]["model_key"] == "market_only" for r in (first, second)),
                     "market_draw_lift": MARKET_DRAW_LIFT, "devig": "power", "bookmaker_combine": "median"}}
         if cutoff < decision or not publish:
             preview = {**body, "status": "provisional_preview", "official_frozen": False,
@@ -541,6 +650,9 @@ def freeze(*, root=ROOT, now=None, publish=True):
 
 def _results(root):
     finals, conflicts, _ = _result_index(root / "v10_prospective", root / "prematch")
+    for key, row in _world().result_records(root).items():
+        if key not in finals and key not in conflicts:
+            finals[key] = row
     for path in (root / "prospective_ledger" / "settlements").glob("*.json"):
         try:
             row = json.loads(path.read_text(encoding="utf-8"))

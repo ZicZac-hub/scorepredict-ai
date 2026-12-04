@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# V47 live loop: GitHub throttles this repository's cron schedules (often only
+# a few runs a day), which would miss the 35-minute freeze window. One job
+# therefore stays alive for LOOP_MINUTES, running every LOOP_SLEEP seconds,
+# and the workflow re-dispatches itself when it ends.
+set -u
+end=$(( $(date +%s) + ${LOOP_MINUTES:-290} * 60 ))
+sleep_for=${LOOP_SLEEP:-240}
+last_status_push=0
+last_backtest=0
+git config user.name 'github-actions[bot]'
+git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+publish() {
+  git add data/v47_pro_five/
+  if git diff --cached --quiet; then return 0; fi
+  local now important
+  now=$(date +%s)
+  important=$(git diff --cached --name-only | grep -v '^data/v47_pro_five/status.json$' || true)
+  # Status-only changes are published at most every 30 minutes.
+  if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
+    git reset -q
+    return 0
+  fi
+  git commit -q -m 'data: V47 pro five doubles [skip ci]'
+  for attempt in 1 2 3 4 5; do
+    git fetch -q origin main
+    if git rebase -q origin/main; then
+      if git push -q origin HEAD:main; then
+        last_status_push=$now
+        return 0
+      fi
+    else
+      git rebase --abort
+      echo '::warning::V47 publication conflicted; recomputing next round'
+      git reset -q --hard origin/main
+      return 0
+    fi
+    sleep $(( attempt * 3 ))
+  done
+  echo '::warning::V47 push failed after retries'
+}
+
+while :; do
+  git pull -q --rebase --autostash origin main || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; }
+  if ! python v47_pro_five.py --capture --freeze > /tmp/v47.log 2>&1; then
+    echo '::warning::V47 cycle failed'; tail -30 /tmp/v47.log
+  fi
+  if [ $(( $(date +%s) - last_backtest )) -ge 21600 ]; then
+    python v47_backtest.py > /dev/null 2>&1 || echo '::warning::V47 backtest failed'
+    last_backtest=$(date +%s)
+  fi
+  publish
+  [ "$(date +%s)" -ge "$end" ] && break
+  sleep "$sleep_for"
+done
+last_status_push=0
+publish

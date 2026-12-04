@@ -50,3 +50,49 @@ cannot rank the methods.
 * Claude/Grok 400 and OpenAI 429 errors in the AI panel come from the
   configured model IDs and account quota in repository settings, not from this
   code.
+
+## V47.2 update (5 December 2026, later the same day)
+
+### Research (266 priced, settled fixtures; tuned on the first half of dates, judged on the second)
+
+| Idea tested | Hold-out result | Decision |
+| --- | --- | --- |
+| Shin or proportional margin removal instead of power | Shin same as power (2.923 vs 2.926); proportional worse (2.944) | Keep power |
+| Mean of bookmakers instead of median | Worse (2.952) | Keep median |
+| Betfair/Pinnacle only ("sharp" books) | Worse (2.962 vs 2.933) | Not used |
+| Dixon–Coles grid fitted to 1X2 + over/under + BTTS prices | 2.933, not better than correct-score prices; blending did not help | Not used |
+| Extra 1-1 boost (1-1 happened 14.7% vs 11.0% priced) | Better log loss but fewer simulated five-double wins on the hold-out | Not used (likely sample noise) |
+| **Sharpen correct-score prices (p^1.1)** | Hold-out log loss 2.920 → **2.911**, pair wins 7.56% → **7.62%**, tuning half unchanged | **Adopted** |
+| **Pick from more leagues** | Best pair's estimated coverage: 7.6% (14 modelled leagues) → **10.3%** (any league with ≥3 bookmakers) | **Adopted, validating live** |
+
+Coverage is a reliable selection signal. Among all same-day pairs, the top two
+coverage quintiles won **9.7% and 9.1%**, against 5.0%, 4.7% and 6.5% for the
+lower three. The prices were slightly under-confident at the top, which is
+why sharpening helps.
+
+### Changes
+
+* **Sharper market probabilities** (`MARKET_SHARPEN = 1.1`). Updated backtest:
+  hold-out log loss V8 2.982 → V47.2 **2.917** (131 fixtures). Simulated
+  five-double win rate 5.4% → **7.5%** on the hold-out and 5.9% → **7.3%**
+  overall (233 fixtures, 19 Nov – 5 Dec).
+* **Worldwide pool** (`v47_worldwide.py`). Daily fixture lists give names and
+  team IDs. Leagues are ranked by how concentrated their correct-score prices
+  have been (64 leagues profiled), and the most predictable 12 are priced
+  each run. A market-only leg needs at least 3 complete bookmaker lists.
+  Turn it off with repository variable `V47_WORLDWIDE=false`.
+* **Own result settlement and research back-fill**. Finals for frozen
+  worldwide legs, plus archived priced fixtures, come from `/fixtures?ids`
+  (20 per request, identity-checked, 90-minute score). These results let the
+  worldwide pool be validated on real finals (`worldwide_validation` in
+  `backtest.json`).
+* **Reliable live timing**. GitHub ran this repository's 10-minute schedules
+  only a few times a day (for example, 2 scheduled pre-match collections in
+  24 hours), which would miss the 35-minute freeze window. The V47 job now
+  loops every 4 minutes for about 5 hours, then re-dispatches itself. Cron and
+  collector completions only restart a broken chain.
+* Default odds budget raised to **80 requests per UTC day**
+  (`V47_DAILY_ODDS_REQUESTS`). Live work comes first; research back-fill
+  keeps a 30-request reserve.
+
+Note: some picks may now come from leagues your bookmaker does not offer.

@@ -1,26 +1,38 @@
 name: V47 Pro five doubles (live)
 on:
+  # Cron alone is unreliable here (GitHub throttles this repository's many
+  # schedules), so the job loops for about five hours and re-dispatches
+  # itself. Cron and the collector's completions only restart a broken chain.
   schedule:
-    # Every ten minutes: price forecast fixtures, refresh the chosen pair
-    # after lineups, freeze 35 minutes before kickoff and grade finals.
-    - cron: '1,11,21,31,41,51 * * * *'
+    - cron: '1,31 * * * *'
+  workflow_run:
+    workflows: ["Capture verified pre-match evidence", "Recover stale pre-match collection"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - '.github/workflows/v47-pro-five.yml'
       - 'v47_pro_five.py'
+      - 'v47_worldwide.py'
       - 'v47_backtest.py'
+      - 'scripts/v47_live_loop.sh'
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: v47-pro-five
   cancel-in-progress: false
 jobs:
   live:
-    if: github.ref == 'refs/heads/main' && vars.V47_ENABLED != 'false'
+    if: >-
+      github.ref == 'refs/heads/main' && vars.V47_ENABLED != 'false' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 320
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,29 +41,15 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
-      - name: Refresh main
-        run: git pull --ff-only origin main
-      - name: Price fixtures, refresh the pair after lineups, freeze and grade
+      - name: Price, refresh after lineups, freeze, settle and validate (looping)
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           V47_DAILY_ODDS_REQUESTS: ${{ vars.V47_DAILY_ODDS_REQUESTS }}
-        run: python v47_pro_five.py --capture --freeze
-      - name: Refresh hold-out validation report
-        run: python v47_backtest.py
-      - name: Publish
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/v47_pro_five/
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'data: V47 pro five doubles [skip ci]'
-          for attempt in 1 2 3 4 5; do
-            git fetch origin main
-            if ! git rebase origin/main; then
-              git rebase --abort
-              exit 1
-            fi
-            if git push origin HEAD:main; then exit 0; fi
-            sleep $((attempt * 4))
-          done
-          exit 1
+          V47_WORLDWIDE: ${{ vars.V47_WORLDWIDE }}
+          LOOP_MINUTES: ${{ github.event_name == 'push' && '20' || vars.V47_LOOP_MINUTES || '290' }}
+        run: bash scripts/v47_live_loop.sh
+      - name: Keep the live loop going
+        if: ${{ !cancelled() && vars.V47_ENABLED != 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run v47-pro-five.yml --ref main || echo '::warning::self-dispatch failed; cron will restart'

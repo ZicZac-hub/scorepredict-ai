@@ -9,6 +9,7 @@ import pytest
 import v47_pro_five as v47
 
 NOW = datetime(2032, 7, 3, 6, tzinfo=timezone.utc)
+OFF = {"V47_WORLDWIDE": "false"}
 
 
 def poisson_grid(lh, la, n=8):
@@ -172,17 +173,17 @@ def test_capture_requests_league_date_then_late_refresh_within_budget(tmp_path):
                      for (h, a), o in odds_list(1.2, 1.0).items()]}]}]} for fid in fids]
         return {"data": data, "metadata": {"fetched_at_utc": NOW.isoformat()}}
 
-    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ={}, request=fake)
+    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=OFF, request=fake)
     assert calls[0] == {"league": 39, "season": 2032, "date": ko.date().isoformat()}
     assert report["early_fixtures_priced"] == 2
     # Next run inside the post-lineup window refreshes the chosen pair only.
     later = NOW + timedelta(minutes=30)
-    report = v47.capture_odds(root=tmp_path, now=later, api_key="k", environ={}, request=fake)
+    report = v47.capture_odds(root=tmp_path, now=later, api_key="k", environ=OFF, request=fake)
     assert [c.get("fixture") for c in calls[1:]] == [31, 32]
     assert report["late_fixtures_priced"] == 2
     # Budget is enforced across runs.
     v47.capture_odds(root=tmp_path, now=later, api_key="k",
-                     environ={"V47_DAILY_ODDS_REQUESTS": "3"}, request=fake)
+                     environ={**OFF, "V47_DAILY_ODDS_REQUESTS": "3"}, request=fake)
     assert len(calls) == 3
 
 
@@ -193,3 +194,118 @@ def test_capture_without_key_or_disabled_makes_no_request(tmp_path):
     assert v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ={"V47_ENABLED": "false"},
                             request=fake)["status"] == "disabled"
     assert not called
+
+
+# ------------------------------------------------------------ V47.2 worldwide
+
+import v47_worldwide as world
+
+
+def api_fixture(fid, kickoff, home, away, league=887, season=2032, status="NS", ft=(None, None)):
+    return {"fixture": {"id": fid, "date": kickoff.isoformat(), "status": {"short": status}},
+            "league": {"id": league, "season": season, "name": "Low League", "country": "Testland"},
+            "teams": {"home": {"id": home, "name": f"T{home}"}, "away": {"id": away, "name": f"T{away}"}},
+            "goals": {"home": ft[0], "away": ft[1]},
+            "score": {"fulltime": {"home": ft[0], "away": ft[1]}}}
+
+
+def write_world_list(root, day, items, fetched=NOW):
+    folder = root / v47.OUT_NAME / "fixtures"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{day}.json").write_text(json.dumps(
+        {"date": day, "fetched_at_utc": fetched.isoformat(), "fixtures": [world._compact(i) for i in items]}))
+
+
+def write_profile(root, leagues):
+    folder = root / v47.OUT_NAME
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "league_profile.json").write_text(json.dumps({"leagues": {
+        str(lg): {"fixtures": 10, "mean_top_score_probability": p} for lg, p in leagues.items()}}))
+
+
+def market_for(root, fid, kickoff, lh, la, books=3):
+    folder = root / "v24_market_catalog" / "fixtures" / str(fid)
+    folder.mkdir(parents=True, exist_ok=True)
+    qs = []
+    for b in range(books):
+        qs += quotes(fid, kickoff, NOW - timedelta(hours=2), odds_list(lh, la), book=f"Book {b}")
+    (folder / "q.json").write_text(json.dumps({"correct_score_market_quotes": qs}))
+
+
+def test_sharpening_moves_mass_to_the_likeliest_scores():
+    probs = v47.devig_power({k: 1 / o for k, o in odds_list(1.2, 1.0).items()})
+    top = max(probs, key=probs.get)
+    assert v47.sharpen(probs)[top] > probs[top]
+    assert abs(sum(v47.sharpen(probs).values()) - 1) < 1e-12
+
+
+def test_low_scoring_worldwide_pair_beats_modelled_pair_and_needs_three_books(tmp_path):
+    ko = NOW + timedelta(minutes=30)
+    day = ko.date().isoformat()
+    # modelled pair: open, high-scoring games
+    write_forecast(tmp_path, 11, "Alpha", "Beta", 1, 2, ko, NOW - timedelta(hours=5), 1.9, 1.5)
+    write_forecast(tmp_path, 12, "Gamma", "Delta", 3, 4, ko, NOW - timedelta(hours=5), 1.8, 1.6)
+    write_market(tmp_path, 11, ko, NOW - timedelta(hours=2), odds_list(1.9, 1.5))
+    write_market(tmp_path, 12, ko, NOW - timedelta(hours=2), odds_list(1.8, 1.6))
+    write_world_list(tmp_path, day, [api_fixture(901, ko, 50, 51), api_fixture(902, ko, 52, 53),
+                                     api_fixture(903, ko, 54, 55)])
+    market_for(tmp_path, 901, ko, 0.8, 0.6)
+    market_for(tmp_path, 902, ko, 0.7, 0.7)
+    market_for(tmp_path, 903, ko, 0.5, 0.5, books=2)  # too thin: ignored
+    rec = next(iter(v47.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
+    assert {f["fixture_id"] for f in rec["fixtures"]} == {"901", "902"}
+    assert rec["method"]["worldwide_pool"] is True
+    assert rec["fixtures"][0]["home_team"].startswith("T")
+    # The switch keeps the old modelled-only behaviour.
+    other = tmp_path / "copy"
+    import shutil
+    shutil.copytree(tmp_path, other, ignore=shutil.ignore_patterns("sets"))
+    rec2 = next(iter(v47.freeze(root=other, now=NOW, worldwide=False)["days"].values()))["frozen"]
+    assert {f["fixture_id"] for f in rec2["fixtures"]} == {"11", "12"}
+
+
+def test_accept_result_checks_identity_and_uses_regulation_score(tmp_path):
+    ko = NOW - timedelta(hours=4)
+    expected = {"fixture_id": "901", "kickoff_utc": ko.isoformat(), "home_team_id": "50", "away_team_id": "51"}
+    aet = api_fixture(901, ko, 50, 51, status="AET", ft=(1, 1))
+    aet["goals"] = {"home": 2, "away": 1}
+    assert world.accept_result(tmp_path, api_fixture(901, ko, 50, 99, status="FT", ft=(1, 0)), expected, NOW) is None
+    assert world.accept_result(tmp_path, api_fixture(901, ko, 50, 51, status="1H", ft=(1, 0)), expected, NOW) is None
+    stored = world.accept_result(tmp_path, aet, expected, NOW)
+    assert (stored["home_goals"], stored["away_goals"]) == (1, 1)
+    assert world.accept_result(tmp_path, aet, expected, NOW) is None  # never overwritten
+    assert v47._results(tmp_path)[("API-Football", "901")]["home_goals"] == 1
+
+
+def test_capture_worldwide_order_lists_then_predictable_leagues_then_research(tmp_path):
+    ko = NOW + timedelta(hours=6)
+    write_profile(tmp_path, {887: 0.15, 555: 0.10})
+    calls = []
+    old = tmp_path / "v24_market_catalog" / "fixtures" / "777"
+    old.mkdir(parents=True)
+    (old / "a.json").write_text(json.dumps({"source_fixture_kickoff_utc": (NOW - timedelta(days=2)).isoformat(),
+                                            "source_league_id": 887,
+                                            "correct_score_market_quotes": [{"x": 1}]}))
+
+    def fake(key, endpoint, params, with_metadata=False, **_):
+        calls.append((endpoint, dict(params)))
+        if endpoint == "/fixtures" and "date" in params:
+            data = [api_fixture(901, ko, 50, 51), api_fixture(902, ko, 52, 53, league=555),
+                    api_fixture(903, ko, 54, 55, league=12345)]
+            data = [d for d in data if d["fixture"]["date"][:10] == params["date"]]
+        elif endpoint == "/fixtures":
+            data = [api_fixture(777, NOW - timedelta(days=2), 60, 61, status="FT", ft=(0, 0))]
+        else:
+            data = []
+        return {"data": data, "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ={}, request=fake)
+    endpoints = [c[0] for c in calls]
+    assert endpoints[0] == "/fixtures" and "date" in calls[0][1]
+    odds = [c[1] for c in calls if c[0] == "/odds"]
+    assert odds[0] == {"league": 887, "season": 2032, "date": ko.date().isoformat()}
+    assert odds[1]["league"] == 555
+    index = world.world_fixture_index(tmp_path)
+    assert set(index) == {"901", "902"}  # unprofiled league 12345 not stored
+    assert calls[-1] == ("/fixtures", {"ids": "777"})
+    assert report["results_stored"] == 1
