@@ -13,7 +13,7 @@
       "one_leg_score_outside_selected_options": 6
     }
   },
-  "evaluated_at_utc": "2026-12-04T09:58:52.220519+00:00",
+  "evaluated_at_utc": "2026-12-04T14:11:13.244097+00:00",
   "evidence_policy": "original_archived_v8_source_ids_before_selection_and_both_kickoffs_identity_matched_verified_regulation_results",
   "external_requests_performed": 0,
   "limitations": [
@@ -32,7 +32,7 @@
     "independence_of_repeated_sets_not_established": true,
     "minimum_100_sets_and_lower_interval_at_target": false,
     "misses": 15,
-    "pending_sets": 1,
+    "pending_sets": 2,
     "verified_sets": 16,
     "wilson_95": [
       0.01111934476464252,
@@ -40,7 +40,7 @@
     ]
   },
   "original_forecasts_or_doubles_modified": false,
-  "original_set_files": 17,
+  "original_set_files": 18,
   "prediction_type": "five_exact_score_combinations_on_the_same_two_matches",
   "result_source_rejections": {},
   "schema_version": 1,
@@ -1716,10 +1716,78 @@
       "sydney_date": "2026-12-05",
       "target_model_mass_reached_by_five": false,
       "verified_result_attribution": null
+    },
+    {
+      "captured_at_utc": "2026-12-04T14:07:11.143794+00:00",
+      "full_grid_diagnosis": {
+        "coverage_cells_examined": 103,
+        "full_joint_support_cells": 50625,
+        "minimum_combinations_for_target_model_coverage": 103,
+        "optimal_five": [
+          {
+            "joint_probability": 0.017060819011058014,
+            "score1": "1-1",
+            "score2": "1-0"
+          },
+          {
+            "joint_probability": 0.016506101916423176,
+            "score1": "1-1",
+            "score2": "1-1"
+          },
+          {
+            "joint_probability": 0.01647387852998554,
+            "score1": "0-1",
+            "score2": "1-0"
+          },
+          {
+            "joint_probability": 0.015938245274067533,
+            "score1": "0-1",
+            "score2": "1-1"
+          },
+          {
+            "joint_probability": 0.013681140243048683,
+            "score1": "1-1",
+            "score2": "0-1"
+          }
+        ],
+        "optimal_five_model_coverage": 0.07966018497458294,
+        "target_computation_status": "exact",
+        "target_model_coverage": 0.7
+      },
+      "model_coverage_shortfall_to_target": 0.620339815025417,
+      "selected_five_are_probability_optimal": true,
+      "selected_five_model_coverage": 0.07966018497458294,
+      "source_feature_gaps": [
+        {
+          "fixture_id": "1563303",
+          "market_used": false,
+          "validated_lineup_adjustments_applied": false,
+          "verified_shot_xg_available": false
+        },
+        {
+          "fixture_id": "1575555",
+          "market_used": false,
+          "validated_lineup_adjustments_applied": false,
+          "verified_shot_xg_available": false
+        }
+      ],
+      "source_file": "data/v10_prospective/doubles/2026-12-06.json",
+      "source_forecast_ids": [
+        "cc54f825de929a123cec31d57e9ccbb60ecb7554aef55549dba5bdfeb3c86740",
+        "bd2bdd4e0f383e57786ff9b5eb0c812c7e6aeaf4906dcf92bd1784ba214f65cd"
+      ],
+      "source_model_keys": [
+        "v8_near",
+        "v8"
+      ],
+      "status": "pending",
+      "sydney_date": "2026-12-06",
+      "target_model_mass_reached_by_five": false,
+      "verified_result_attribution": null
     }
   ],
   "source_rejections": {},
-  "source_valid_sets": 17,
+  "source_valid_sets": 18,
   "target": 0.7,
   "target_70_percent_proven": false
 }
