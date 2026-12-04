@@ -1,22 +1,22 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-04T22:51:55.117926+00:00",
+  "evaluated_at_utc": "2026-12-04T23:47:02.537407+00:00",
   "external_requests": 0,
   "incremental_xg_comparison": {
     "poisson_only_wins": 0,
     "poisson_xg_only_wins": 0,
     "positive_advantage_means_lower_poisson_xg_loss": true,
     "proper_same_event_outcome_brier_advantage": {
-      "mean": null,
+      "mean": -0.004240016666786917,
       "normal_95_interval": null,
-      "sample_pairs": 0
+      "sample_pairs": 1
     },
     "proper_same_event_score_log_loss_advantage": {
-      "mean": null,
+      "mean": -0.021251993132613833,
       "normal_95_interval": null,
-      "sample_pairs": 0
+      "sample_pairs": 1
     },
-    "verified_common_pairs": 0
+    "verified_common_pairs": 1
   },
   "invalid_opportunities": 0,
   "limitations": [
@@ -34,78 +34,93 @@
   "methods": {
     "baseline_v8": {
       "abstained": 0,
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 1,
       "opportunities": 1,
-      "outcome_brier": null,
-      "pending": 1,
-      "set_brier_descriptive": null,
-      "single_fixtures_evaluated": 0,
-      "single_score_log_loss": null,
-      "verified": 0,
-      "wilson_95": null
+      "outcome_brier": 0.2027998715132256,
+      "pending": 0,
+      "set_brier_descriptive": 0.0027198049585449207,
+      "single_fixtures_evaluated": 2,
+      "single_score_log_loss": 2.4874767916803444,
+      "verified": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     },
     "conditional_margin_125": {
       "abstained": 0,
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 1,
       "opportunities": 1,
-      "outcome_brier": null,
-      "pending": 1,
-      "set_brier_descriptive": null,
-      "single_fixtures_evaluated": 0,
-      "single_score_log_loss": null,
-      "verified": 0,
-      "wilson_95": null
+      "outcome_brier": 0.19443083053822313,
+      "pending": 0,
+      "set_brier_descriptive": 0.0028406762108474587,
+      "single_fixtures_evaluated": 2,
+      "single_score_log_loss": 2.4874767916803444,
+      "verified": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     },
     "poisson_marginal": {
       "abstained": 0,
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 1,
       "opportunities": 1,
-      "outcome_brier": null,
-      "pending": 1,
-      "set_brier_descriptive": null,
-      "single_fixtures_evaluated": 0,
-      "single_score_log_loss": null,
-      "verified": 0,
-      "wilson_95": null
+      "outcome_brier": 0.19790817120755894,
+      "pending": 0,
+      "set_brier_descriptive": 0.002759652153105386,
+      "single_fixtures_evaluated": 2,
+      "single_score_log_loss": 2.484513053777201,
+      "verified": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     },
     "poisson_xg": {
       "abstained": 0,
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 1,
       "opportunities": 1,
-      "outcome_brier": null,
-      "pending": 1,
-      "set_brier_descriptive": null,
-      "single_fixtures_evaluated": 0,
-      "single_score_log_loss": null,
-      "verified": 0,
-      "wilson_95": null
+      "outcome_brier": 0.20214818787434585,
+      "pending": 0,
+      "set_brier_descriptive": 0.002575493653917773,
+      "single_fixtures_evaluated": 2,
+      "single_score_log_loss": 2.505765046909815,
+      "verified": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     },
     "xg_only": {
       "abstained": 0,
-      "hit_rate": null,
+      "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 1,
       "opportunities": 1,
-      "outcome_brier": null,
-      "pending": 1,
-      "set_brier_descriptive": null,
-      "single_fixtures_evaluated": 0,
-      "single_score_log_loss": null,
-      "verified": 0,
-      "wilson_95": null
+      "outcome_brier": 0.2058868511034456,
+      "pending": 0,
+      "set_brier_descriptive": 0.002546803521170394,
+      "single_fixtures_evaluated": 2,
+      "single_score_log_loss": 2.5080424335267115,
+      "verified": 1,
+      "wilson_95": [
+        0.0,
+        0.7934506856227626
+      ]
     }
   },
   "model_promoted": false,
@@ -116,145 +131,172 @@
       "challenger_only_set_wins": 0,
       "positive_advantage_means_lower_challenger_loss": true,
       "proper_same_event_outcome_brier_advantage": {
-        "mean": null,
+        "mean": 0.008369040975002462,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "proper_same_event_score_log_loss_advantage": {
-        "mean": null,
+        "mean": 0.0,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "same_pair_metrics": {
         "baseline_v8": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.2027998715132256,
+          "single_score_log_loss": 2.4874767916803444,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         },
         "conditional_margin_125": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.19443083053822313,
+          "single_score_log_loss": 2.4874767916803444,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         }
       },
-      "verified_common_pairs": 0
+      "verified_common_pairs": 1
     },
     "poisson_marginal": {
       "baseline_only_set_wins": 0,
       "challenger_only_set_wins": 0,
       "positive_advantage_means_lower_challenger_loss": true,
       "proper_same_event_outcome_brier_advantage": {
-        "mean": null,
+        "mean": 0.0048917003056666575,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "proper_same_event_score_log_loss_advantage": {
-        "mean": null,
+        "mean": 0.002963737903143304,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "same_pair_metrics": {
         "baseline_v8": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.2027998715132256,
+          "single_score_log_loss": 2.4874767916803444,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         },
         "poisson_marginal": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.19790817120755894,
+          "single_score_log_loss": 2.484513053777201,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         }
       },
-      "verified_common_pairs": 0
+      "verified_common_pairs": 1
     },
     "poisson_xg": {
       "baseline_only_set_wins": 0,
       "challenger_only_set_wins": 0,
       "positive_advantage_means_lower_challenger_loss": true,
       "proper_same_event_outcome_brier_advantage": {
-        "mean": null,
+        "mean": 0.0006516836388797409,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "proper_same_event_score_log_loss_advantage": {
-        "mean": null,
+        "mean": -0.01828825522947053,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "same_pair_metrics": {
         "baseline_v8": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.2027998715132256,
+          "single_score_log_loss": 2.4874767916803444,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         },
         "poisson_xg": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.20214818787434585,
+          "single_score_log_loss": 2.505765046909815,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         }
       },
-      "verified_common_pairs": 0
+      "verified_common_pairs": 1
     },
     "xg_only": {
       "baseline_only_set_wins": 0,
       "challenger_only_set_wins": 0,
       "positive_advantage_means_lower_challenger_loss": true,
       "proper_same_event_outcome_brier_advantage": {
-        "mean": null,
+        "mean": -0.0030869795902200015,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "proper_same_event_score_log_loss_advantage": {
-        "mean": null,
+        "mean": -0.02056564184636711,
         "normal_95_interval": null,
-        "sample_pairs": 0
+        "sample_pairs": 1
       },
       "same_pair_metrics": {
         "baseline_v8": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.2027998715132256,
+          "single_score_log_loss": 2.4874767916803444,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         },
         "xg_only": {
-          "hit_rate": null,
+          "hit_rate": 0.0,
           "hits": 0,
-          "outcome_brier": null,
-          "single_score_log_loss": null,
-          "verified_sets": 0,
-          "wilson_95": null
+          "outcome_brier": 0.2058868511034456,
+          "single_score_log_loss": 2.5080424335267115,
+          "verified_sets": 1,
+          "wilson_95": [
+            0.0,
+            0.7934506856227626
+          ]
         }
       },
-      "verified_common_pairs": 0
+      "verified_common_pairs": 1
     }
   },
-  "pending_opportunities": 1,
+  "pending_opportunities": 0,
   "realized_roi": null,
   "result_rejections": {},
   "rows": [
     {
       "actual_scores": [
-        null,
+        [
+          1,
+          0
+        ],
         [
           0,
           2
@@ -278,33 +320,63 @@
       ],
       "methods": {
         "baseline_v8": {
-          "metrics": null,
-          "status": "pending"
+          "metrics": {
+            "estimated_coverage": 0.05215174933350674,
+            "hit": false,
+            "outcome_brier": 0.2027998715132256,
+            "score_log_loss": 2.4874767916803444,
+            "set_brier_descriptive": 0.0027198049585449207
+          },
+          "status": "verified"
         },
         "conditional_margin_125": {
-          "metrics": null,
-          "status": "pending"
+          "metrics": {
+            "estimated_coverage": 0.05329799443550816,
+            "hit": false,
+            "outcome_brier": 0.19443083053822313,
+            "score_log_loss": 2.4874767916803444,
+            "set_brier_descriptive": 0.0028406762108474587
+          },
+          "status": "verified"
         },
         "poisson_marginal": {
-          "metrics": null,
-          "status": "pending"
+          "metrics": {
+            "estimated_coverage": 0.052532391465698436,
+            "hit": false,
+            "outcome_brier": 0.19790817120755894,
+            "score_log_loss": 2.484513053777201,
+            "set_brier_descriptive": 0.002759652153105386
+          },
+          "status": "verified"
         },
         "poisson_xg": {
-          "metrics": null,
-          "status": "pending"
+          "metrics": {
+            "estimated_coverage": 0.0507493217089428,
+            "hit": false,
+            "outcome_brier": 0.20214818787434585,
+            "score_log_loss": 2.505765046909815,
+            "set_brier_descriptive": 0.002575493653917773
+          },
+          "status": "verified"
         },
         "xg_only": {
-          "metrics": null,
-          "status": "pending"
+          "metrics": {
+            "estimated_coverage": 0.050465864910555075,
+            "hit": false,
+            "outcome_brier": 0.2058868511034456,
+            "score_log_loss": 2.5080424335267115,
+            "set_brier_descriptive": 0.002546803521170394
+          },
+          "status": "verified"
         }
       },
-      "status": "pending",
+      "status": "verified",
       "sydney_date": "2026-12-05"
     }
   ],
   "source_rejections": {},
   "target_70_percent_proven": false,
   "valid_opportunities": 1,
-  "verified_opportunities": 0,
+  "verified_opportunities": 1,
   "version": "v40-fixed-pair-poisson-xg-ablation-v2"
 }

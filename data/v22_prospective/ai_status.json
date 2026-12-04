@@ -2,9 +2,9 @@
   "ai_exact_score_probability_weight": 0.0,
   "automatic_promotion": false,
   "configured_keys_not_automatic_success": true,
-  "evaluated_at_utc": "2026-12-04T22:52:04.852815+00:00",
+  "evaluated_at_utc": "2026-12-04T23:47:11.123782+00:00",
   "excluded": {
-    "unmatched_identity_result_or_time": 8
+    "unmatched_identity_result_or_time": 6
   },
   "fixture_reuse_in_provider_denominator_allowed": false,
   "independence_of_distinct_events_not_established": true,
@@ -13,33 +13,33 @@
   "note": "Brier superiority on 1X2 opinions is not proof of exact-score double superiority.",
   "provider_metrics": {
     "cohere": {
-      "conservative_95pct_lower_bound": -0.0002654681404195431,
-      "mean_paired_outcome_brier_advantage": -0.00011116921016807516,
+      "conservative_95pct_lower_bound": -0.0004348322092049549,
+      "mean_paired_outcome_brier_advantage": -0.0001990027660715393,
+      "passes_statistical_shadow_gate": false,
+      "production_weight": 0.0,
+      "source_matched_verified_fixtures": 32
+    },
+    "gemini": {
+      "conservative_95pct_lower_bound": -0.0019100872393424963,
+      "mean_paired_outcome_brier_advantage": 0.003859621850221155,
+      "passes_statistical_shadow_gate": false,
+      "production_weight": 0.0,
+      "source_matched_verified_fixtures": 59
+    },
+    "groqcloud": {
+      "conservative_95pct_lower_bound": -0.0005211483640843794,
+      "mean_paired_outcome_brier_advantage": 0.000553158905214742,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
       "source_matched_verified_fixtures": 28
     },
-    "gemini": {
-      "conservative_95pct_lower_bound": -0.002074103036174102,
-      "mean_paired_outcome_brier_advantage": 0.004113472903126554,
-      "passes_statistical_shadow_gate": false,
-      "production_weight": 0.0,
-      "source_matched_verified_fixtures": 55
-    },
-    "groqcloud": {
-      "conservative_95pct_lower_bound": -0.0006079344686797307,
-      "mean_paired_outcome_brier_advantage": 0.0006453520560838703,
-      "passes_statistical_shadow_gate": false,
-      "production_weight": 0.0,
-      "source_matched_verified_fixtures": 24
-    },
     "openai": {
-      "conservative_95pct_lower_bound": -2.5918513413949733e-05,
-      "mean_paired_outcome_brier_advantage": 2.7363653041449003e-05,
+      "conservative_95pct_lower_bound": -2.332756397932781e-05,
+      "mean_paired_outcome_brier_advantage": 2.4627287737301328e-05,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 36
+      "source_matched_verified_fixtures": 40
     }
   },
-  "saved_provider_panel_count": 65
+  "saved_provider_panel_count": 67
 }
