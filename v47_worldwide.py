@@ -124,7 +124,8 @@ def refresh_fixture_lists(root, now, fetch_raw, keep_leagues):
     """One ``/fixtures?date`` per UTC date in the next 30 hours, every 6 hours."""
     v = _v47()
     out = Path(root) / v.OUT_NAME / "fixtures"
-    dates = sorted({now.date(), (now + timedelta(hours=30)).date()})
+    first, last = now.date(), (now + timedelta(hours=30)).date()
+    dates = [first + timedelta(days=i) for i in range((last - first).days + 1)]
     fetched = 0
     for day in dates:
         path = out / f"{day.isoformat()}.json"
