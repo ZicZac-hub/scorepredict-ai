@@ -1,27 +1,27 @@
 {
   "ai_connection": "daily_research_memo_saved",
-  "ai_memo": "**Recommended Method**: Implement a Latent Variable Model (LVM) that captures hidden factors influencing match outcomes without assuming independence between overlapping candidate pairs. This approach allows for nuanced interactions between variables traditionally treated as separate, improving predictive accuracy and robustness.\n\n**Falsifiable Validation Test**: Conduct a cross-validation study where you train the LVM on a subset of data and test it on an unseen subset. Record the hit rate for predictions made, and compare this against a baseline model. If the LVM does not achieve a statistically significant improvement (e.g., p-value < 0.05) over the baseline, the model\u2019s efficacy is called into question, supporting or disproving the hypothesis that it captures hidden interactions more effectively.",
+  "ai_memo": "**Research Method Recommendation:**  \nDevelop a \"Mixed-Event Scoring Probability Model\" that integrates historical goal distributions with real-time game context, such as player line-ups, recent form, and opponent strength. This model should account for variability in scores for both main event outcomes and potential extra-time or penalty scenarios, enhancing its predictive capacity by not treating overlapping candidate pairs as independent events.\n\n**Falsifiable Validation Test:**  \nConduct a retrospective analysis comparing the predicted outcomes from the Mixed-Event Scoring Probability Model against actual game results over a defined period. Specifically, verify if the model can achieve a hit rate significantly greater than a 50% baseline for sets of matches, using a p-value threshold (e.g., p < 0.05) to determine statistical significance. This will establish whether the model's predictions hold water against live outcomes, ensuring claims about its accuracy are empirically substantiated.",
   "ai_research_memo_is_non_executable": true,
   "goal_verified": false,
   "integrity": "SOURCE_AUDITS_RECORDED",
-  "last_run_utc": "2026-12-03T18:29:37.352338+00:00",
-  "next_priority": "Verify the pre-match source collector's freshness, then diagnose authenticated V8 historical-evidence gaps. Do not issue or backdate V36 scores without fresh originals.",
+  "last_run_utc": "2026-12-04T09:51:22.447827+00:00",
+  "next_priority": "Investigate why original score distributions miss one or both final leg scores; prioritize independent high-goal calibration trials.",
   "no_claimed_70_percent_without_independent_evidence": true,
   "original_v8_daily_five_doubles": {
     "hit_rate": 0.0625,
     "hits": 1,
-    "pending_sets": 0,
+    "pending_sets": 1,
     "verified_sets": 16
   },
   "priority": "five_exact_score_doubles",
   "production_model_changed_by_bot": false,
   "runtime_mode": "recurring_GitHub_Actions_not_continuous_host_process",
   "source_capture_health": {
-    "age_minutes": 470.0,
-    "collector_freshness": "stale",
-    "collector_started_at_utc": "2026-12-03T10:39:37.770364+00:00",
+    "age_minutes": 65.9,
+    "collector_freshness": "recent",
+    "collector_started_at_utc": "2026-12-04T08:45:28.463711+00:00",
     "not_a_prediction_accuracy_measure": true,
-    "processed_fixtures": 1,
+    "processed_fixtures": 0,
     "producer_api_budget_unchanged": true,
     "uefa_fixtures_one_qualified_match_short": 0,
     "uefa_history_audit_available": true,
@@ -29,35 +29,13 @@
     "uefa_history_season_source_states": {},
     "v37_sparse_saved": 0,
     "v37_sparse_saved_by_league": {},
-    "v37_sparse_status_by_league": {
-      "CIT": {
-        "sparse_evidence_not_eligible": 1
-      }
-    },
-    "v8_abstention_reasons": {
-      "team_history_below_five": 1
-    },
-    "v8_abstention_reasons_by_league": {
-      "CIT": {
-        "team_history_below_five": 1
-      }
-    },
-    "v8_abstentions": 1,
-    "v8_away_history_bins_by_league": {
-      "CIT": {
-        "3-4": 1
-      }
-    },
-    "v8_home_history_bins_by_league": {
-      "CIT": {
-        "1-2": 1
-      }
-    },
-    "v8_min_team_history_bins_by_league": {
-      "CIT": {
-        "1-2": 1
-      }
-    },
+    "v37_sparse_status_by_league": {},
+    "v8_abstention_reasons": {},
+    "v8_abstention_reasons_by_league": {},
+    "v8_abstentions": 0,
+    "v8_away_history_bins_by_league": {},
+    "v8_home_history_bins_by_league": {},
+    "v8_min_team_history_bins_by_league": {},
     "v8_saved": 0,
     "v8_saved_by_league": {},
     "v8_source_errors": 0
@@ -66,26 +44,26 @@
   "v28_upstream_capture": {
     "new_original_decisions_last_run": 0,
     "new_source_capture_required_for_future_v36": true,
-    "original_frozen_decisions": 12,
-    "pending_days": 0,
+    "original_frozen_decisions": 13,
+    "pending_days": 1,
     "source_ineligibility": {
-      "invalid_source_time": 462,
-      "not_original_v8_model": 1548,
-      "outside_research_freeze_window": 227
+      "invalid_source_time": 466,
+      "not_original_v8_model": 1589,
+      "outside_research_freeze_window": 233
     },
     "verified_paired_days": 11
   },
   "v30_frozen_candidate_pair_rows": {
     "completed_independent_sydney_days": 11,
     "correlated_verified": 541,
-    "pending": 0
+    "pending": 21
   },
   "v34_diagnosis": {
     "both_actual_leg_scores_missing": 254,
     "unique_verified_fixtures": 97
   },
   "v35_challengers": {
-    "frozen_days": 8,
+    "frozen_days": 9,
     "method_names": [
       "high_goal_tilt_0_15",
       "low_goal_tilt_0_15",
@@ -132,12 +110,12 @@
         "verified_days": 8
       }
     },
-    "pending_days": 0,
+    "pending_days": 1,
     "ready_for_separate_production_review": [],
     "verified_same_pair_days": 8
   },
   "v36_challengers": {
-    "frozen_days": 8,
+    "frozen_days": 9,
     "methods": {
       "baseline": {
         "hits": 1,
@@ -173,7 +151,7 @@
         "verified_days": 8
       }
     },
-    "pending_days": 0,
+    "pending_days": 1,
     "ready_for_separate_production_review": [],
     "research_only_not_live_promoted": true,
     "unique_verified_physical_fixtures": 16,
@@ -240,10 +218,10 @@
   },
   "v38_challengers": {
     "capture_skipped": {
-      "already_frozen": 7,
+      "already_frozen": 8,
       "original_v28_window_expired": 5
     },
-    "frozen_days": 7,
+    "frozen_days": 8,
     "methods": {
       "baseline": {
         "hits": 1,
@@ -270,14 +248,14 @@
         "verified_days": 7
       }
     },
-    "pending_days": 0,
+    "pending_days": 1,
     "report_available": true,
     "research_only_not_live_promoted": true,
     "verified_days": 7
   },
   "v39_challengers": {
-    "frozen_days": 7,
-    "pending_days": 0,
+    "frozen_days": 8,
+    "pending_days": 1,
     "report_available": true,
     "research_only": true,
     "verified_days": 7
@@ -346,7 +324,7 @@
     "verified": 3
   },
   "v8_v25_same_pair": {
-    "pending_pairs": 0,
+    "pending_pairs": 1,
     "v25_wins": 2,
     "v8_wins": 1,
     "verified_same_pair_sets": 15
