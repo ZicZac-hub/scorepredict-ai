@@ -1,0 +1,273 @@
+"""V47.2 worldwide pool: price the most predictable leagues, not just the 14 modelled ones.
+
+Research (5 Dec 2026, 1,303 priced catalogue fixtures, 17 Sydney days): the best
+five-double pair's bookmaker-implied coverage averaged 7.6% when only the 14
+modelled leagues were eligible and 10.3% when any league with at least three
+complete bookmaker correct-score lists was eligible. Low-scoring leagues
+concentrate probability on 0-0, 1-0, 0-1 and 1-1. On settled modelled fixtures,
+pairs in the top coverage quintile won about 9.4% versus 5-6% in the lower ones.
+
+This module (all bounded by the shared V47 request budget):
+* keeps a compact daily fixture list per UTC date (``/fixtures?date=``) for
+  team names, team IDs, league season and kickoff identity;
+* ranks leagues by how concentrated their correct-score prices have been and
+  requests ``/odds?league&season&date`` for the most predictable leagues;
+* settles frozen worldwide legs and back-fills finals for catalogue fixtures
+  with ``/fixtures?ids=`` (20 per request) so the worldwide pool is validated on
+  real results, not only on bookmaker estimates.
+"""
+from collections import defaultdict
+from datetime import timedelta
+import json
+from pathlib import Path
+import statistics
+
+MIN_BOOKS_WORLD = 3
+PROFILE_MIN_FIXTURES = 8
+TARGET_LEAGUES_PER_RUN = 12
+FIXTURE_LIST_REFRESH = timedelta(hours=6)
+RESULT_DELAY = timedelta(hours=2, minutes=30)
+RESEARCH_RESERVE = 30           # keep this many requests for live work
+RESEARCH_MAX_PER_RUN = 4        # 4 x 20 ids per run at most
+FINISHED = ("FT", "AET", "PEN")
+
+
+def _v47():
+    import v47_pro_five
+    return v47_pro_five
+
+
+def _read(path, default=None):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def _write(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n")
+    tmp.replace(path)
+
+
+# ----------------------------------------------------------------- league profile
+
+def league_profile(root):
+    """Mean top-scoreline probability per league from archived pre-kickoff prices."""
+    v = _v47()
+    root = Path(root)
+    tops = defaultdict(list)
+    seen = set()
+    for folder in (root / "v24_market_catalog" / "fixtures").iterdir() if (root / "v24_market_catalog" / "fixtures").exists() else []:
+        files = sorted(folder.glob("*.json"))
+        rec = _read(files[-1], {}) if files else {}
+        league, kickoff = rec.get("source_league_id"), rec.get("source_fixture_kickoff_utc")
+        if league is None or not kickoff:
+            continue
+        try:
+            md = v.market_distribution(v.load_quotes(root, folder.name),
+                                       cutoff=v.utc(kickoff) - v.DECISION_LEAD, kickoff=kickoff)
+        except v.BAD:
+            continue
+        if md and len(md["bookmakers"]) >= MIN_BOOKS_WORLD:
+            tops[str(league)].append(max(md["probs"].values()))
+            seen.add(folder.name)
+    for rec in world_fixture_index(root).values():
+        fid = rec["fixture_id"]
+        if fid in seen:
+            continue
+        try:
+            md = v.market_distribution(v.load_quotes(root, fid),
+                                       cutoff=v.utc(rec["kickoff_utc"]) - v.DECISION_LEAD,
+                                       kickoff=rec["kickoff_utc"])
+        except v.BAD:
+            continue
+        if md and len(md["bookmakers"]) >= MIN_BOOKS_WORLD:
+            tops[str(rec["league_id"])].append(max(md["probs"].values()))
+    return {lg: {"fixtures": len(x), "mean_top_score_probability": statistics.mean(x)}
+            for lg, x in tops.items() if len(x) >= PROFILE_MIN_FIXTURES}
+
+
+def ranked_leagues(root):
+    profile = _read(Path(root) / _v47().OUT_NAME / "league_profile.json", {}) or {}
+    leagues = profile.get("leagues", {})
+    return [lg for lg, _ in sorted(leagues.items(), key=lambda x: -x[1]["mean_top_score_probability"])]
+
+
+# ------------------------------------------------------------------- fixture lists
+
+def _compact(item):
+    from api_football import _convert
+    row = _convert(item, "")
+    comp = row.get("competition") or {}
+    league = item.get("league") or {}
+    return {"fixture_id": str(row["id"]), "kickoff_utc": row["utcDate"],
+            "league_id": comp.get("id"), "league": comp.get("name"),
+            "country": league.get("country"), "season": comp.get("season"),
+            "status": row.get("provider_status"),
+            "home_team": row["homeTeam"]["name"], "home_team_id": str(row["homeTeam"]["id"]),
+            "away_team": row["awayTeam"]["name"], "away_team_id": str(row["awayTeam"]["id"]),
+            "regulation_score": row["score"]["fullTime"]}
+
+
+def world_fixture_index(root):
+    index = {}
+    for path in sorted((Path(root) / _v47().OUT_NAME / "fixtures").glob("*.json")):
+        for rec in (_read(path, {}) or {}).get("fixtures", []):
+            index[rec["fixture_id"]] = rec
+    return index
+
+
+def refresh_fixture_lists(root, now, fetch_raw, keep_leagues):
+    """One ``/fixtures?date`` per UTC date in the next 30 hours, every 6 hours."""
+    v = _v47()
+    out = Path(root) / v.OUT_NAME / "fixtures"
+    dates = sorted({now.date(), (now + timedelta(hours=30)).date()})
+    fetched = 0
+    for day in dates:
+        path = out / f"{day.isoformat()}.json"
+        old = _read(path, {}) or {}
+        try:
+            if old and now - v.utc(old["fetched_at_utc"]) < FIXTURE_LIST_REFRESH:
+                continue
+        except v.BAD:
+            pass
+        raw = fetch_raw({"date": day.isoformat()})
+        if raw is None:
+            return fetched
+        rows = []
+        for item in raw:
+            try:
+                rec = _compact(item)
+                if str(rec["league_id"]) in keep_leagues and rec["home_team_id"] != rec["away_team_id"]:
+                    rows.append(rec)
+            except (KeyError, TypeError, ValueError):
+                continue
+        _write(path, {"date": day.isoformat(), "fetched_at_utc": now.isoformat(),
+                      "fixtures": sorted(rows, key=lambda r: (r["kickoff_utc"], r["fixture_id"]))})
+        fetched += 1
+    return fetched
+
+
+def world_forecasts(root, cutoff, exclude, horizon=timedelta(hours=30)):
+    """Forecast-like rows for listed fixtures not already covered by a V8 forecast."""
+    v = _v47()
+    rows = {}
+    for fid, rec in world_fixture_index(root).items():
+        if fid in exclude or rec.get("status") not in ("NS", "TBD"):
+            continue
+        try:
+            kickoff = v.utc(rec["kickoff_utc"])
+        except v.BAD:
+            continue
+        if not cutoff < kickoff <= cutoff + horizon:
+            continue
+        rows[fid] = {"provider": "API-Football", "fixture_id": fid, "model_key": "market_only",
+                     "forecast_id": None, "input_digest": None,
+                     "captured_at_utc": cutoff.isoformat(), "kickoff_utc": kickoff.isoformat(),
+                     "home_team": rec["home_team"], "away_team": rec["away_team"],
+                     "home_team_id": rec["home_team_id"], "away_team_id": rec["away_team_id"],
+                     "competition": " · ".join(x for x in (rec.get("country"), rec.get("league")) if x),
+                     "league_id": rec["league_id"], "season": rec.get("season")}
+    return rows
+
+
+def odds_targets(root, cutoff, priced_recently):
+    """(league, season, date) queries for the most predictable leagues playing soon."""
+    v = _v47()
+    order = {lg: i for i, lg in enumerate(ranked_leagues(root))}
+    groups = {}
+    for fid, rec in world_fixture_index(root).items():
+        lg = str(rec.get("league_id"))
+        if lg not in order or rec.get("status") not in ("NS", "TBD") or priced_recently(fid, rec):
+            continue
+        try:
+            kickoff = v.utc(rec["kickoff_utc"])
+        except v.BAD:
+            continue
+        if not cutoff + v.MIN_LEAD < kickoff <= cutoff + v.EARLY_CAPTURE_HORIZON:
+            continue
+        key = (int(rec["league_id"]), rec.get("season"), kickoff.date().isoformat())
+        groups.setdefault(key, []).append(rec)
+    ranked = sorted(groups.items(), key=lambda g: (order[str(g[0][0])], g[0][2]))
+    return ranked[:TARGET_LEAGUES_PER_RUN]
+
+
+# --------------------------------------------------------------------- results
+
+def result_records(root):
+    out = {}
+    for path in (Path(root) / _v47().OUT_NAME / "results").glob("*.json"):
+        rec = _read(path)
+        if isinstance(rec, dict) and rec.get("fixture_id"):
+            out[("API-Football", str(rec["fixture_id"]))] = rec
+    return out
+
+
+def accept_result(root, item, expected, now):
+    """Store a 90-minute final when ID, teams and kickoff match. Never overwrite."""
+    v = _v47()
+    rec = _compact(item)
+    if rec["fixture_id"] != str(expected["fixture_id"]) or rec["status"] not in FINISHED:
+        return None
+    if abs((v.utc(rec["kickoff_utc"]) - v.utc(expected["kickoff_utc"])).total_seconds()) > 300:
+        return None
+    for side in ("home_team_id", "away_team_id"):
+        if expected.get(side) and str(expected[side]) != rec[side]:
+            return None
+    score = rec["regulation_score"]
+    if not all(type(score.get(s)) is int and score[s] >= 0 for s in ("home", "away")):
+        return None
+    path = Path(root) / v.OUT_NAME / "results" / f"{rec['fixture_id']}.json"
+    if path.exists():
+        return None
+    result = {"provider": "API-Football", "fixture_id": rec["fixture_id"],
+              "home_team_id": rec["home_team_id"], "away_team_id": rec["away_team_id"],
+              "home_team": rec["home_team"], "away_team": rec["away_team"],
+              "league_id": rec["league_id"], "kickoff_utc": v.utc(rec["kickoff_utc"]).isoformat(),
+              "home_goals": score["home"], "away_goals": score["away"], "status": rec["status"],
+              "score_basis": "regulation", "evidence_version": 2,
+              "verified_at_utc": v.utc(now).isoformat(),
+              "source": "API-Football /fixtures?ids (V47), score.fulltime"}
+    _write(path, result)
+    return result
+
+
+def due_results(root, now, known):
+    """Frozen V47 legs first, then catalogue/world fixtures for research."""
+    v = _v47()
+    root = Path(root)
+    live, research = {}, {}
+    for path in (root / v.OUT_NAME / "sets").glob("*.json"):
+        rec = _read(path, {}) or {}
+        for leg in rec.get("fixtures", []):
+            fid = str(leg.get("fixture_id"))
+            try:
+                if ("API-Football", fid) not in known and v.utc(leg["kickoff_utc"]) + RESULT_DELAY < now:
+                    live[fid] = leg
+            except v.BAD:
+                continue
+    catalog = root / "v24_market_catalog" / "fixtures"
+    for folder in catalog.iterdir() if catalog.exists() else []:
+        fid = folder.name
+        if ("API-Football", fid) in known or fid in live:
+            continue
+        files = sorted(folder.glob("*.json"))
+        rec = _read(files[-1], {}) if files else {}
+        try:
+            kickoff = v.utc(rec["source_fixture_kickoff_utc"])
+        except v.BAD:
+            continue
+        if kickoff + RESULT_DELAY < now and rec.get("correct_score_market_quotes"):
+            research[fid] = {"fixture_id": fid, "kickoff_utc": kickoff.isoformat()}
+    for fid, rec in world_fixture_index(root).items():
+        try:
+            if (("API-Football", fid) not in known and fid not in live and fid not in research
+                    and v.utc(rec["kickoff_utc"]) + RESULT_DELAY < now and v.load_quotes(root, fid)):
+                research[fid] = rec
+        except v.BAD:
+            continue
+    order = lambda d: sorted(d.items(), key=lambda x: x[1]["kickoff_utc"], reverse=True)
+    return order(live), order(research)

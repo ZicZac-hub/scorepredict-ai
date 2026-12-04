@@ -34,8 +34,11 @@ def _set_card(st, record, official):
     st.markdown(f"**{badge}**")
     for leg in legs:
         books = len(leg.get("bookmakers") or [])
+        comp = leg.get("competition")
+        comp = comp.get("name") or comp.get("code") if isinstance(comp, dict) else comp
         st.markdown(f"⚽ **{leg['home_team']} v {leg['away_team']}** · {_time(leg['kickoff_utc'])}  \n"
-                    f"<small>{books} bookmakers · prices checked {_time(leg.get('prices_observed_utc'))}</small>",
+                    f"<small>{comp or ''} · {books} bookmakers · prices checked "
+                    f"{_time(leg.get('prices_observed_utc'))}</small>",
                     unsafe_allow_html=True)
     st.table([{"#": i + 1, legs[0]["home_team"] + " v " + legs[0]["away_team"]: p["score1"],
                legs[1]["home_team"] + " v " + legs[1]["away_team"]: p["score2"],
@@ -49,10 +52,12 @@ def _set_card(st, record, official):
 
 def render(st):
     st.subheader("🎯 Pro Five Doubles · V47")
-    st.info("Uses the bookmakers' own correct-score prices (margin removed, median of all books) "
-            "blended with the V8 model and a draw correction, then picks the two matches whose "
-            "scores are most predictable. Prices are refreshed after lineups and the set locks "
-            "35 minutes before kickoff.")
+    st.info("V47.2 uses the bookmakers' own correct-score prices (margin removed, median of all "
+            "books, slightly sharpened), blended with the V8 model where it exists, plus a draw "
+            "correction. It searches the 14 modelled leagues and the most predictable low-scoring "
+            "leagues worldwide (at least 3 bookmakers), then picks the two matches whose scores "
+            "are most predictable. Prices are refreshed after lineups and the set locks 35 "
+            "minutes before kickoff.")
     st.warning("Honest expectation: five exact-score doubles win about 6–8% of the time "
                "(about 1 day in 13–16). Nobody can reach 70% with five exact-score combinations; "
                "it would need about 140–220 combinations per pair.")
@@ -106,10 +111,18 @@ def render(st):
             {"Model": "Old V8", "Score log loss (lower is better)": hold["single_match"]["v8"]["score_log_loss"],
              "Five-double win rate": f"{allc['five_doubles']['v8']['pair_hit_rate']:.1%}",
              "Hold-out win rate": f"{hold['five_doubles']['v8']['pair_hit_rate']:.1%}"},
-            {"Model": "V47 Pro", "Score log loss (lower is better)": hold["single_match"]["v47"]["score_log_loss"],
+            {"Model": "V47.2 Pro", "Score log loss (lower is better)": hold["single_match"]["v47"]["score_log_loss"],
              "Five-double win rate": f"{allc['five_doubles']['v47']['pair_hit_rate']:.1%}",
              "Hold-out win rate": f"{hold['five_doubles']['v47']['pair_hit_rate']:.1%}"},
         ], use_container_width=True, hide_index=True)
+        wv = bt.get("worldwide_validation") or {}
+        if wv.get("other_league_fixtures"):
+            st.caption(f"Worldwide check: {wv['other_league_fixtures']} settled matches from other leagues so far; "
+                       f"all-league five-double win rate {wv['all_leagues']['five_doubles']['pair_hit_rate']:.1%} "
+                       f"vs modelled leagues {wv['modelled_leagues_only']['five_doubles']['pair_hit_rate']:.1%}.")
+        else:
+            st.caption("Worldwide leagues: final scores are being collected automatically; "
+                       "their real win rate will appear here.")
         st.caption(f"{bt['cohorts']['all']['single_match']['v47']['fixtures']} settled matches "
                    f"{bt['first_day']} to {bt['last_day']}; settings chosen on the first half, "
                    "hold-out is the second half. Win rates average every same-day pair, which share "
