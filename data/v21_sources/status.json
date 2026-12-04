@@ -1,102 +1,105 @@
 {
-  "at_utc": "2026-12-04T17:34:39.828695+00:00",
+  "at_utc": "2026-12-04T19:00:52.792939+00:00",
   "attempt_budget_date_utc": "2026-12-04",
-  "attempted_legs": 0,
-  "calls": 0,
+  "attempted_legs": 2,
+  "calls": 32,
   "capture_window_minutes": [
     8,
     2880
   ],
-  "completed_at_utc": "2026-12-04T17:34:42.465238+00:00",
+  "completed_at_utc": "2026-12-04T19:01:02.855358+00:00",
   "daily_attempts_limit": 6,
-  "daily_attempts_used": 4,
+  "daily_attempts_used": 6,
   "eligible_legs": 72,
   "enabled": true,
+  "frozen_history_inputs": [
+    "data/verified_xg_replay/history/1575239_cd44380d76d96ed5_408909b753034046.json",
+    "data/verified_xg_replay/history/1552844_d2b0065c3f76e676_5016f3a0a25d2113.json"
+  ],
+  "frozen_shadow_ready": 2,
   "maximum_near_refresh_attempts_per_original": 1,
   "near_refresh_window_minutes": [
     8,
     65
   ],
-  "new_packets": [],
-  "provider_blocker": null,
-  "reason": "no_new_source_evidence",
-  "reserved_future_pair_fixture_ids": [
+  "new_packets": [
     "1575239",
     "1552844"
   ],
+  "provider_blocker": null,
+  "reason": "partial_or_complete_source_packets",
+  "reserved_future_pair_fixture_ids": [],
   "skipped": [
-    "1552250:original_preserved",
-    "1575239:original_preserved",
-    "1550218:original_preserved",
-    "1552844:fixed_pair_common_cutoff_budget_reserved",
-    "1563307:original_preserved",
-    "1570473:original_preserved",
+    "1550218:daily_attempt_budget_exhausted",
+    "1563307:daily_attempt_budget_exhausted",
+    "1570473:daily_attempt_budget_exhausted",
     "1575562:original_preserved",
-    "1557500:fixed_pair_common_cutoff_budget_reserved",
-    "1563299:fixed_pair_common_cutoff_budget_reserved",
-    "1563300:fixed_pair_common_cutoff_budget_reserved",
-    "1563304:fixed_pair_common_cutoff_budget_reserved",
-    "1563309:fixed_pair_common_cutoff_budget_reserved",
-    "1570479:fixed_pair_common_cutoff_budget_reserved",
-    "1550224:fixed_pair_common_cutoff_budget_reserved",
-    "1575240:fixed_pair_common_cutoff_budget_reserved",
-    "1575241:fixed_pair_common_cutoff_budget_reserved",
-    "1575242:fixed_pair_common_cutoff_budget_reserved",
-    "1575244:fixed_pair_common_cutoff_budget_reserved",
-    "1575245:fixed_pair_common_cutoff_budget_reserved",
-    "1557497:fixed_pair_common_cutoff_budget_reserved",
-    "1557498:fixed_pair_common_cutoff_budget_reserved",
-    "1557502:fixed_pair_common_cutoff_budget_reserved",
-    "1557503:fixed_pair_common_cutoff_budget_reserved",
-    "1563302:fixed_pair_common_cutoff_budget_reserved",
-    "1563303:fixed_pair_common_cutoff_budget_reserved",
-    "1563305:fixed_pair_common_cutoff_budget_reserved",
-    "1563306:fixed_pair_common_cutoff_budget_reserved",
-    "1563308:fixed_pair_common_cutoff_budget_reserved",
-    "1563310:fixed_pair_common_cutoff_budget_reserved",
-    "1564409:fixed_pair_common_cutoff_budget_reserved",
-    "1570480:fixed_pair_common_cutoff_budget_reserved",
-    "1552251:fixed_pair_common_cutoff_budget_reserved",
-    "1575559:fixed_pair_common_cutoff_budget_reserved",
-    "1552838:fixed_pair_common_cutoff_budget_reserved",
-    "1550220:fixed_pair_common_cutoff_budget_reserved",
-    "1557505:fixed_pair_common_cutoff_budget_reserved",
-    "1570482:fixed_pair_common_cutoff_budget_reserved",
-    "1575243:fixed_pair_common_cutoff_budget_reserved",
-    "1552249:fixed_pair_common_cutoff_budget_reserved",
-    "1575561:fixed_pair_common_cutoff_budget_reserved",
-    "1552244:fixed_pair_common_cutoff_budget_reserved",
-    "1550225:fixed_pair_common_cutoff_budget_reserved",
-    "1552837:fixed_pair_common_cutoff_budget_reserved",
-    "1552840:fixed_pair_common_cutoff_budget_reserved",
-    "1552841:fixed_pair_common_cutoff_budget_reserved",
-    "1552843:fixed_pair_common_cutoff_budget_reserved",
-    "1552248:fixed_pair_common_cutoff_budget_reserved",
-    "1557499:fixed_pair_common_cutoff_budget_reserved",
-    "1570476:fixed_pair_common_cutoff_budget_reserved",
-    "1575555:fixed_pair_common_cutoff_budget_reserved",
-    "1653456:fixed_pair_common_cutoff_budget_reserved",
-    "1653455:fixed_pair_common_cutoff_budget_reserved",
-    "1552247:fixed_pair_common_cutoff_budget_reserved",
-    "1550221:fixed_pair_common_cutoff_budget_reserved",
-    "1563301:fixed_pair_common_cutoff_budget_reserved",
-    "1570478:fixed_pair_common_cutoff_budget_reserved",
-    "1552243:fixed_pair_common_cutoff_budget_reserved",
-    "1552246:fixed_pair_common_cutoff_budget_reserved",
-    "1550223:fixed_pair_common_cutoff_budget_reserved",
-    "1552845:fixed_pair_common_cutoff_budget_reserved",
-    "1557501:fixed_pair_common_cutoff_budget_reserved",
-    "1557504:fixed_pair_common_cutoff_budget_reserved",
-    "1575246:fixed_pair_common_cutoff_budget_reserved",
-    "1570474:fixed_pair_common_cutoff_budget_reserved",
-    "1575557:fixed_pair_common_cutoff_budget_reserved",
-    "1575560:fixed_pair_common_cutoff_budget_reserved",
-    "1552245:fixed_pair_common_cutoff_budget_reserved",
-    "1552842:fixed_pair_common_cutoff_budget_reserved",
-    "1557506:fixed_pair_common_cutoff_budget_reserved",
-    "1575247:fixed_pair_common_cutoff_budget_reserved",
-    "1550222:fixed_pair_common_cutoff_budget_reserved",
-    "1570477:fixed_pair_common_cutoff_budget_reserved"
+    "1557500:daily_attempt_budget_exhausted",
+    "1563299:daily_attempt_budget_exhausted",
+    "1563300:daily_attempt_budget_exhausted",
+    "1563304:daily_attempt_budget_exhausted",
+    "1563309:daily_attempt_budget_exhausted",
+    "1570479:daily_attempt_budget_exhausted",
+    "1550224:daily_attempt_budget_exhausted",
+    "1575240:daily_attempt_budget_exhausted",
+    "1575241:daily_attempt_budget_exhausted",
+    "1575242:daily_attempt_budget_exhausted",
+    "1575244:daily_attempt_budget_exhausted",
+    "1575245:daily_attempt_budget_exhausted",
+    "1557497:daily_attempt_budget_exhausted",
+    "1557498:daily_attempt_budget_exhausted",
+    "1557502:daily_attempt_budget_exhausted",
+    "1557503:daily_attempt_budget_exhausted",
+    "1563302:daily_attempt_budget_exhausted",
+    "1563303:daily_attempt_budget_exhausted",
+    "1563305:daily_attempt_budget_exhausted",
+    "1563306:daily_attempt_budget_exhausted",
+    "1563308:daily_attempt_budget_exhausted",
+    "1563310:daily_attempt_budget_exhausted",
+    "1564409:daily_attempt_budget_exhausted",
+    "1570480:daily_attempt_budget_exhausted",
+    "1552251:daily_attempt_budget_exhausted",
+    "1575559:daily_attempt_budget_exhausted",
+    "1552838:daily_attempt_budget_exhausted",
+    "1550220:daily_attempt_budget_exhausted",
+    "1557505:daily_attempt_budget_exhausted",
+    "1570482:daily_attempt_budget_exhausted",
+    "1575243:daily_attempt_budget_exhausted",
+    "1552249:daily_attempt_budget_exhausted",
+    "1575561:daily_attempt_budget_exhausted",
+    "1552244:daily_attempt_budget_exhausted",
+    "1550225:daily_attempt_budget_exhausted",
+    "1552837:daily_attempt_budget_exhausted",
+    "1552840:daily_attempt_budget_exhausted",
+    "1552841:daily_attempt_budget_exhausted",
+    "1552843:daily_attempt_budget_exhausted",
+    "1552248:daily_attempt_budget_exhausted",
+    "1557499:daily_attempt_budget_exhausted",
+    "1570476:daily_attempt_budget_exhausted",
+    "1575555:daily_attempt_budget_exhausted",
+    "1653456:daily_attempt_budget_exhausted",
+    "1653455:daily_attempt_budget_exhausted",
+    "1552247:daily_attempt_budget_exhausted",
+    "1550221:daily_attempt_budget_exhausted",
+    "1563301:daily_attempt_budget_exhausted",
+    "1570478:daily_attempt_budget_exhausted",
+    "1552243:daily_attempt_budget_exhausted",
+    "1552246:daily_attempt_budget_exhausted",
+    "1550223:daily_attempt_budget_exhausted",
+    "1552845:daily_attempt_budget_exhausted",
+    "1557501:daily_attempt_budget_exhausted",
+    "1557504:daily_attempt_budget_exhausted",
+    "1575246:daily_attempt_budget_exhausted",
+    "1570474:daily_attempt_budget_exhausted",
+    "1575557:daily_attempt_budget_exhausted",
+    "1575560:daily_attempt_budget_exhausted",
+    "1552245:daily_attempt_budget_exhausted",
+    "1552842:daily_attempt_budget_exhausted",
+    "1557506:daily_attempt_budget_exhausted",
+    "1575247:daily_attempt_budget_exhausted",
+    "1550222:daily_attempt_budget_exhausted",
+    "1570477:daily_attempt_budget_exhausted",
+    "1575556:daily_attempt_budget_exhausted"
   ],
   "source_availability": {
     "1550218": {
@@ -350,23 +353,6 @@
         "426": 0
       }
     },
-    "1552250": {
-      "confirmed_xi_team_ids": [],
-      "conflicting_xi_team_ids": [],
-      "fresh_market_types": [],
-      "lineups_have_zero_numerical_weight": true,
-      "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "both_identity_matched_starting_XIs_unavailable",
-        "fresh_1x2_and_goal_total_markets_unavailable"
-      ],
-      "source_captured_at_utc": "2026-12-03T04:26:28.416848+00:00",
-      "source_observed_within_3_hours": false,
-      "xg_fixtures_by_team": {
-        "202": 6,
-        "427": 6
-      }
-    },
     "1552251": {
       "confirmed_xi_team_ids": [],
       "conflicting_xi_team_ids": [],
@@ -503,14 +489,13 @@
       ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
-        "fewer_than_6_genuine_xg_fixtures_for_either_team",
         "both_identity_matched_starting_XIs_unavailable"
       ],
-      "source_captured_at_utc": "2026-12-04T17:34:36.574888+00:00",
+      "source_captured_at_utc": "2026-12-04T19:01:02.642889+00:00",
       "source_observed_within_3_hours": true,
       "xg_fixtures_by_team": {
-        "85": 0,
-        "96": 0
+        "85": 6,
+        "96": 6
       }
     },
     "1552845": {
@@ -647,16 +632,18 @@
     "1557503": {
       "confirmed_xi_team_ids": [],
       "conflicting_xi_team_ids": [],
-      "fresh_market_types": [],
+      "fresh_market_types": [
+        "1x2",
+        "over_2_5",
+        "over_3_5"
+      ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
-        "source_not_observed_within_3_hours",
         "fewer_than_6_genuine_xg_fixtures_for_either_team",
-        "both_identity_matched_starting_XIs_unavailable",
-        "fresh_1x2_and_goal_total_markets_unavailable"
+        "both_identity_matched_starting_XIs_unavailable"
       ],
-      "source_captured_at_utc": null,
-      "source_observed_within_3_hours": false,
+      "source_captured_at_utc": "2026-12-04T19:00:52.427910+00:00",
+      "source_observed_within_3_hours": true,
       "xg_fixtures_by_team": {
         "1346": 0,
         "33": 0
@@ -1093,17 +1080,20 @@
       }
     },
     "1575239": {
-      "confirmed_xi_team_ids": [],
-      "conflicting_xi_team_ids": [],
-      "fresh_market_types": [],
-      "lineups_have_zero_numerical_weight": true,
-      "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "both_identity_matched_starting_XIs_unavailable",
-        "fresh_1x2_and_goal_total_markets_unavailable"
+      "confirmed_xi_team_ids": [
+        "157",
+        "185"
       ],
-      "source_captured_at_utc": "2026-12-03T05:48:31.257217+00:00",
-      "source_observed_within_3_hours": false,
+      "conflicting_xi_team_ids": [],
+      "fresh_market_types": [
+        "1x2",
+        "over_2_5",
+        "over_3_5"
+      ],
+      "lineups_have_zero_numerical_weight": true,
+      "refresh_reasons": [],
+      "source_captured_at_utc": "2026-12-04T19:00:59.365661+00:00",
+      "source_observed_within_3_hours": true,
       "xg_fixtures_by_team": {
         "157": 6,
         "185": 6
@@ -1274,6 +1264,24 @@
         "240": 0
       }
     },
+    "1575556": {
+      "confirmed_xi_team_ids": [],
+      "conflicting_xi_team_ids": [],
+      "fresh_market_types": [],
+      "lineups_have_zero_numerical_weight": true,
+      "refresh_reasons": [
+        "source_not_observed_within_3_hours",
+        "fewer_than_6_genuine_xg_fixtures_for_either_team",
+        "both_identity_matched_starting_XIs_unavailable",
+        "fresh_1x2_and_goal_total_markets_unavailable"
+      ],
+      "source_captured_at_utc": null,
+      "source_observed_within_3_hours": false,
+      "xg_fixtures_by_team": {
+        "224": 0,
+        "230": 0
+      }
+    },
     "1575557": {
       "confirmed_xi_team_ids": [],
       "conflicting_xi_team_ids": [],
@@ -1400,5 +1408,8 @@
       }
     }
   },
-  "targeted_pair_fixture_ids": []
+  "targeted_pair_fixture_ids": [
+    "1575239",
+    "1552844"
+  ]
 }

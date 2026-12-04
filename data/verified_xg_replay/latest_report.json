@@ -2,24 +2,27 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-04T17:34:39.828695+00:00",
+      "at_utc": "2026-12-04T19:00:52.792939+00:00",
       "enabled": true,
-      "reason": "no_new_source_evidence",
+      "reason": "partial_or_complete_source_packets",
       "eligible_legs": 72,
-      "attempted_legs": 0,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 4,
-      "new_packets": []
+      "daily_attempts_used": 6,
+      "new_packets": [
+        "1575239",
+        "1552844"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-04T17:26:55.750822+00:00",
+      "at_utc": "2026-12-04T18:55:42.433430+00:00",
       "enabled": true,
       "reason": "provider_access_or_subscription",
       "eligible_frozen_forecasts": 71,
       "daily_request_limit": 36,
-      "daily_requests_used": 16,
-      "captured": 0,
-      "matched_historical_xg_fixtures": 0
+      "daily_requests_used": 20,
+      "captured": 1,
+      "matched_historical_xg_fixtures": 21
     },
     "sportmonks_last_provider_reason": "provider_access_or_subscription"
   },
@@ -31,18 +34,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 779,
-    "authenticated_packets": 779,
-    "packets_with_3_xg_rows_each_side": 82,
-    "packets_with_6_xg_rows_each_side": 74,
-    "packets_with_both_provider_XIs": 3,
-    "unique_fixtures_with_authenticated_packets": 258
+    "packets_seen": 786,
+    "authenticated_packets": 786,
+    "packets_with_3_xg_rows_each_side": 84,
+    "packets_with_6_xg_rows_each_side": 76,
+    "packets_with_both_provider_XIs": 4,
+    "unique_fixtures_with_authenticated_packets": 260
   },
-  "frozen_history_records": 58,
+  "frozen_history_records": 60,
   "comparison_uses_original_pre_kickoff_probabilities": true,
   "independently_settled_candidate_cases": 44,
   "case_exclusions": {
-    "missing_verified_final": 7
+    "missing_verified_final": 9
   },
   "minimum_evidence": {
     "training_cases": 30,
