@@ -1,8 +1,8 @@
 {
-  "actual_successful_ai_votes": 8,
-  "attempted": 2,
-  "captured": 2,
-  "checked_at_utc": "2026-12-04T03:45:21.185616+00:00",
+  "actual_successful_ai_votes": 0,
+  "attempted": 0,
+  "captured": 0,
+  "checked_at_utc": "2026-12-04T09:53:44.775474+00:00",
   "configured_providers": [
     "openai",
     "claude",
@@ -13,7 +13,7 @@
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 27,
+  "eligible_fixture_count": 43,
   "enabled": true,
   "last_attempt_at_utc": "2026-12-04T03:45:34.165335+00:00",
   "last_attempt_errors": {
@@ -39,7 +39,7 @@
     }
   },
   "matched_original_forecast_ids": [],
-  "maximum_prompt_bytes": 11296,
+  "maximum_prompt_bytes": 0,
   "missing_provider_configuration": {
     "perplexity": [
       "API_KEY",
@@ -51,51 +51,25 @@
     ]
   },
   "model_request_budget": 16,
-  "planned_model_requests": 16,
-  "prioritization_policy": "exact_original_frozen_v8_two_match_pair_first_when_eligible",
-  "provider_error_details": {
-    "claude": {
-      "http_status": 400,
-      "reason": "billing_or_credit_required",
-      "type": "HTTPError"
-    },
-    "deepseek": {
-      "http_status": 401,
-      "reason": "invalid_or_expired_key",
-      "type": "HTTPError"
-    },
-    "grok": {
-      "http_status": 400,
-      "reason": "invalid_request_or_model",
-      "type": "HTTPError"
-    },
-    "mistral": {
-      "http_status": 402,
-      "reason": "billing_required",
-      "type": "HTTPError"
-    }
-  },
-  "provider_error_types": {
-    "claude": "HTTPError",
-    "deepseek": "HTTPError",
-    "grok": "HTTPError",
-    "mistral": "HTTPError"
-  },
+  "planned_model_requests": 0,
+  "prioritization_policy": "qualified_v45_preview_pair_first",
+  "provider_error_details": {},
+  "provider_error_types": {},
   "qualified_sportmonks_briefings": 0,
-  "reason": "frozen_pre_match_ai_research_saved",
+  "reason": "frozen_or_no_eligible_upcoming_fixtures",
   "research_context_counts": {
-    "with_cached_history": 2,
-    "with_provider_packet": 2
+    "with_cached_history": 0,
+    "with_provider_packet": 0
   },
   "research_history_external_requests": 0,
-  "same_day_pair_selected": true,
-  "selected_fixture_ids": [
-    "1563307",
-    "1575562"
-  ],
+  "same_day_pair_selected": false,
+  "selected_fixture_ids": [],
   "selected_original_frozen_pair_day": null,
   "source_quality": "shared_time_checked_research_dossier_missing_inputs_explicit",
   "two_match_research_enabled": true,
-  "v45_pair_fixture_ids": [],
-  "v45_pair_priority": false
+  "v45_pair_fixture_ids": [
+    "1552844",
+    "1570473"
+  ],
+  "v45_pair_priority": true
 }
