@@ -7,8 +7,7 @@
   "invalid_records": 0,
   "pending_pairs": 0,
   "replay_modes": {
-    "v45-dec04-authenticated-tail-roundoff-v1": 1,
-    "v45-grid-only-binary64-2ulp-v1": 2
+    "exact_digest": 3
   },
   "replay_policy": "v45-grid-only-binary64-2ulp-v1",
   "research_only": true,
@@ -124,65 +123,7 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 1,
-            "l1": 8.470329472543003e-22,
-            "max_abs": 8.470329472543003e-22,
-            "shape": [
-              16,
-              16
-            ]
-          },
-          {
-            "different_cells": 1,
-            "l1": 2.6469779601696886e-23,
-            "max_abs": 2.6469779601696886e-23,
-            "shape": [
-              15,
-              15
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -295,65 +236,7 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 11,
-            "l1": 1.9119239265952643e-17,
-            "max_abs": 6.938893903907228e-18,
-            "shape": [
-              16,
-              16
-            ]
-          },
-          {
-            "different_cells": 1,
-            "l1": 4.1359030627651384e-25,
-            "max_abs": 4.1359030627651384e-25,
-            "shape": [
-              17,
-              17
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -467,70 +350,12 @@
           }
         }
       ],
-      "replay_mode": "v45-dec04-authenticated-tail-roundoff-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 1,
-            "l1": 1.3234889800848443e-23,
-            "max_abs": 1.3234889800848443e-23,
-            "shape": [
-              15,
-              15
-            ]
-          },
-          {
-            "different_cells": 6,
-            "l1": 1.432676820941844e-21,
-            "max_abs": 8.470329472543003e-22,
-            "shape": [
-              15,
-              15
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-04T09:50:55.814494+00:00",
+    "checked_at_utc": "2026-12-04T09:59:56.536351+00:00",
     "days": {
       "2026-12-05": {
         "eligible_pairs": 3,
@@ -629,9 +454,9 @@
               "provider": "API-Football"
             }
           ],
-          "observed_at_utc": "2026-12-04T09:50:55.814494+00:00",
+          "observed_at_utc": "2026-12-04T09:59:56.536351+00:00",
           "official_frozen": false,
-          "preview_sha256": "1b0a58ed7d168aeb4bb8d63bdab1b32fd3fde931be99dc06c82a153ef3342f11",
+          "preview_sha256": "932cf54a33d9ed9b94d9bddeaae2b50a4f31462d98b405885e1571ab9a7a56f8",
           "quality": [
             {
               "evidence_captured_utc": {
@@ -678,7 +503,7 @@
           "version": "v45-daily-evidence-pair-v3"
         },
         "qualified_fixtures": 3,
-        "scanned_fixtures": 6,
+        "scanned_fixtures": 7,
         "status": "waiting_for_daily_decision"
       }
     },
@@ -899,15 +724,43 @@
         "provider": "API-Football",
         "qualified": false,
         "sydney_date": "2026-12-05"
+      },
+      {
+        "fixture_id": "1575562",
+        "forecasts": [
+          {
+            "forecast_id": "ac77e8804453556cfa52b6b6c3c38a861c2347b10c2a466bde5cada38d93d036",
+            "history_ready": true,
+            "model_key": "v8_near",
+            "points": {
+              "history": 35,
+              "lineup": 0,
+              "market": 0,
+              "xg": 0
+            },
+            "qualified": false,
+            "score": 35,
+            "statuses": {
+              "history": "ready",
+              "lineup": "window_not_open",
+              "market": "missing_or_stale",
+              "xg": "missing_or_stale"
+            },
+            "xg_captured_at_utc": null,
+            "xg_provider": null
+          }
+        ],
+        "provider": "API-Football",
+        "qualified": false,
+        "sydney_date": "2026-12-05"
       }
     ],
     "rejections": {
-      "insufficient_evidence": 3
+      "insufficient_evidence": 4
     },
     "upcoming_preflight": {
       "counts": {
-        "forecast_refresh_needed": 1,
-        "in_selection_window": 6,
+        "in_selection_window": 7,
         "outside_24h_selection_window": 45
       },
       "fixtures": [
@@ -1183,7 +1036,7 @@
         },
         {
           "fixture_id": "1563308",
-          "forecast_versions": 1,
+          "forecast_versions": 2,
           "kickoff_utc": "2026-12-05T15:00:00+00:00",
           "provider": "API-Football",
           "selection_window_opens_utc": "2026-12-04T15:00:00+00:00",
@@ -1354,11 +1207,11 @@
         },
         {
           "fixture_id": "1575562",
-          "forecast_versions": 2,
+          "forecast_versions": 3,
           "kickoff_utc": "2026-12-04T20:15:00+00:00",
           "provider": "API-Football",
           "selection_window_opens_utc": "2026-12-03T20:15:00+00:00",
-          "status": "forecast_refresh_needed",
+          "status": "in_selection_window",
           "sydney_date": "2026-12-05"
         },
         {
