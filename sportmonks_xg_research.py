@@ -194,6 +194,10 @@ _ALIAS_GROUPS = (
     ("atletico madrid", "atlético de madrid"),
     ("ac milan", "milan", "ac milan fc"),
     ("inter", "inter milan", "internazionale", "fc internazionale milano"),
+    # Archived complete team/date discovery, 2026-12-03: senior fixtures
+    # 19713487 / API-Football 1550218 and 19732602 / 1570473.
+    ("as roma", "roma"),
+    ("alaves", "deportivo alaves"),
 )
 _ALIASES = { _name(variant): _name(group[0])
              for group in _ALIAS_GROUPS for variant in group }
@@ -964,10 +968,21 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
             item.get("forecast_id") == "a61b4ec5d6705741b68c6c78c7a7936885cbbe72fc89625c61b95bab3109aae6" and
             _team_key(item.get("home_team")) == "coventry" and
             _team_key(item.get("away_team")) == "ipswich")
-        if (legacy_recovery or reviewed_alias_recovery or not previous or (not previous.get("terminal") and
+        # Exactly one retry for the archived Bologna/Roma terminal mismatch;
+        # the Alaves original is still on its ordinary bounded retry path.
+        roma_alias_recovery = (
+            previous.get("terminal") is True and
+            count == MAX_ATTEMPTS_PER_FORECAST and ready and
+            previous.get("last_reason") == "no_unique_cross_provider_fixture_match" and
+            previous.get("match_policy") == MATCH_POLICY and
+            str(item.get("fixture_id")) == "1550218" and
+            item.get("forecast_id") == "51853663a6591446854fcd36e43201997e303ff7e330a86acb87eeed5979da7d" and
+            _team_key(item.get("home_team")) == "bologna" and
+            _team_key(item.get("away_team")) == "as roma")
+        if (legacy_recovery or reviewed_alias_recovery or roma_alias_recovery or not previous or (not previous.get("terminal") and
             count<MAX_ATTEMPTS_PER_FORECAST and ready)):
             selected = (item, path, attempt, count)
-            recovery = legacy_recovery or reviewed_alias_recovery
+            recovery = legacy_recovery or reviewed_alias_recovery or roma_alias_recovery
             break
     if selected is None:
         return finish("eligible_forecasts_already_checked")
