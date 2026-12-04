@@ -68,3 +68,37 @@ def test_score_shape_compares_forecast_mass_with_verified_outcomes(tmp_path, mon
     assert shape["over_3_5"] == pytest.approx({
         "fixtures": 2, "mean_probability": .2, "observed_rate": .5, "brier": .34,
     })
+
+
+@pytest.mark.parametrize("actual,reason",[
+    (["0-0","1-0"],"hit"),
+    (["0-0","2-0"],"combination_not_covered"),
+    (["0-0","3-0"],"second_score_not_covered"),
+    (["3-0","1-0"],"first_score_not_covered"),
+    (["3-0","3-0"],"neither_score_covered"),
+])
+def test_miss_attribution_distinguishes_marginal_and_joint_coverage(actual,reason):
+    choices=[{"score1":a,"score2":b} for a,b in [
+        ("0-0","1-0"),("1-0","2-0"),("1-0","1-0"),
+        ("1-1","1-0"),("1-1","2-0")]]
+    result=audit.miss_attribution(choices,actual)
+    assert result["reason"]==reason
+    assert result["joint_score_covered"]==(reason=="hit")
+    assert result["distinct_first_scores"]==3
+    assert result["distinct_second_scores"]==2
+
+def test_low_score_metrics_are_calculated_from_original_grid():
+    grid=np.zeros((3,3))
+    grid[0,0],grid[1,1],grid[2,2]=.2,.3,.5
+    result=audit.leg_metrics(grid,(0,0))
+    assert result["goalless_probability"]==pytest.approx(.2)
+    assert result["under_2_5_probability"]==pytest.approx(.5)
+    assert result["goalless_observed"] is True
+    assert result["under_2_5_observed"] is True
+    result=audit.leg_metrics(grid,(2,2))
+    assert not result["goalless_observed"]
+    assert not result["under_2_5_observed"]
+
+def test_miss_attribution_rejects_duplicate_pairs():
+    with pytest.raises(ValueError):
+        audit.miss_attribution([{"score1":"0-0","score2":"0-0"}]*5,["0-0","0-0"])
