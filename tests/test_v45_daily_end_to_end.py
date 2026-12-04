@@ -246,3 +246,40 @@ def test_bounded_grid_replay_settles_original_and_rejects_material_difference(tm
     monkeypatch.setattr(daily,"combine_grids",bad)
     assert daily.evaluate(root=tmp_path,now=NOW)["invalid_records"]==1
     assert path.read_bytes()==saved
+
+
+def test_dec04_tail_exception_is_exact_archive_only_and_strict():
+    import math
+    from copy import deepcopy
+    from v45_daily_selection import _bounded_grid_replay, DEC04_ARCHIVE_SHA
+    tail = 1e-7
+    grid = [[.25, .25], [.25-tail, tail]]
+    picks = [("0-0","0-0"), ("0-0","0-1"), ("0-1","0-0"),
+             ("0-1","0-1"), ("1-0","1-0")]
+    original = {"full_score_grids": [deepcopy(grid), deepcopy(grid)],
+                "five_doubles": [{"score1": s, "score2": a,
+                                  "first_probability": grid[int(s[0])][int(s[2])],
+                                  "second_probability": grid[int(a[0])][int(a[2])],
+                                  "joint_probability": grid[int(s[0])][int(s[2])] * grid[int(a[0])][int(a[2])]}
+                                 for s,a in picks],
+                "estimated_coverage": .3125, "status": "issued", "lineage": {}}
+    # Correct the grid mass and the independently recorded coverage.
+    for g in original["full_score_grids"]:
+        g[0][0] += .25
+    for p in original["five_doubles"]:
+        h,a=map(int,p["score1"].split("-")); p["first_probability"]=original["full_score_grids"][0][h][a]
+        h,a=map(int,p["score2"].split("-")); p["second_probability"]=original["full_score_grids"][1][h][a]
+        p["joint_probability"]=p["first_probability"]*p["second_probability"]
+    original["estimated_coverage"]=math.fsum(p["joint_probability"] for p in original["five_doubles"])
+    expected=deepcopy(original)
+    expected["full_score_grids"][0][1][1]=tail+8*math.ulp(tail)
+    assert not _bounded_grid_replay(expected, original)
+    assert not _bounded_grid_replay(expected, original, archive_sha="unreviewed")
+    assert _bounded_grid_replay(expected, original, archive_sha=DEC04_ARCHIVE_SHA)
+    for value in (0., tail+1e-18, float("nan")):
+        changed=deepcopy(expected); changed["full_score_grids"][0][1][1]=value
+        assert not _bounded_grid_replay(changed, original, archive_sha=DEC04_ARCHIVE_SHA)
+    changed=deepcopy(expected); changed["full_score_grids"][0][0][0]=math.nextafter(.5,1.)
+    assert not _bounded_grid_replay(changed, original, archive_sha=DEC04_ARCHIVE_SHA)
+    changed=deepcopy(expected); changed["estimated_coverage"]+=1e-8
+    assert not _bounded_grid_replay(changed, original, archive_sha=DEC04_ARCHIVE_SHA)
