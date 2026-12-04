@@ -18,8 +18,8 @@ from v45_lineups import _atomic_status
 from v10_prospective import utc
 from source_capture_clock import capture_clock
 
-VERSION = "v45-v13-selection-ablation-v1"
-TRIAL = "v45_v13_selection_trial"
+VERSION = "v45-v13-selection-ablation-v2"
+TRIAL = "v45_v13_selection_trial_v2"
 METHODS = ("v45_control", "v13_style_diversified", "v13_style_balanced")
 MIN_REVIEW_PAIRS = 100
 PROTOCOL = {"version":VERSION,"methods":list(METHODS),"same_daily_pair":True,
