@@ -19,8 +19,8 @@ from v45_lineups import _atomic_status
 from v10_prospective import utc
 from source_capture_clock import capture_clock
 
-VERSION = "v45-common-pair-model-comparison-v1"
-TRIAL = "v45_common_pair_comparison"
+VERSION = "v45-common-pair-model-comparison-v2"
+TRIAL = "v45_common_pair_comparison_v2"
 METHODS = ("v45_control", "v40_poisson_xg", "v41_unified", "v44_ratings_blend")
 MIN_REVIEW_PAIRS = 100
 PROTOCOL = {"version":VERSION,"methods":list(METHODS),"same_daily_pair":True,
