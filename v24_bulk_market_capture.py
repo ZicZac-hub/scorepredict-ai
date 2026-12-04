@@ -535,15 +535,72 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
     return report
 
 
-def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_time=None,priority_dates=None):
+CALENDAR_YEAR_LEAGUES={"BSA"}
+LEAGUE_REFRESH_HOURS=12
+
+
+def _season(code,kickoff):
+    kickoff=utc(kickoff)
+    if code in CALENDAR_YEAR_LEAGUES:
+        return kickoff.year
+    return kickoff.year if kickoff.month>=7 else kickoff.year-1
+
+
+def _recent_catalog(root,fixture_id,clock):
+    for path in (Path(root)/"fixtures"/str(fixture_id)).glob("*.json"):
+        try:
+            captured=utc(load_json(path,{})["captured_at_utc"])
+            if timedelta(0)<=clock-captured<=timedelta(hours=LEAGUE_REFRESH_HOURS):
+                return True
+        except (KeyError,TypeError,ValueError):
+            continue
+    return False
+
+
+def league_targets(root,clock,originals):
+    """(date, league, season) queries covering the fixtures this app forecasts.
+
+    Worldwide /odds?date pages return about 10 fixtures from every country per
+    page; with a small daily budget they almost never reached the forecast
+    leagues (4 Dec status: 0 of 247 forecasts matched). League-scoped pages
+    return only that competition's fixtures for the date. Soonest first.
+    """
+    from api_football import LEAGUES
+    groups={}
+    for row in originals or []:
+        try:
+            if row.get("provider")!="API-Football" or row.get("model_key") not in ("v8","v8_near"):
+                continue
+            code=str(row.get("competition") or "")
+            if code not in LEAGUES:
+                continue
+            kickoff=utc(row["kickoff_utc"])
+            if not clock+timedelta(minutes=5)<kickoff<=clock+timedelta(hours=72):
+                continue
+            if _recent_catalog(root,row["fixture_id"],clock):
+                continue
+            target=(kickoff.date().isoformat(),LEAGUES[code],_season(code,kickoff))
+            groups[target]=min(groups.get(target,kickoff),kickoff)
+        except (KeyError,TypeError,ValueError):
+            continue
+    return [target for target,_ in sorted(groups.items(),key=lambda item:(item[1],item[0]))]
+
+
+def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_time=None,priority_dates=None,league_queries=None):
     run={"queries":0,"new_catalog_fixtures":[],"empty_pages":0,
          "skipped_stale":0,"provider_errors":[],"attempts":[],
          "provider_fixture_rows":0,"catalog_rejection_counts":{},"quote_diagnostics":{}}
     rotation=_day_priority(clock)
     days=list(dict.fromkeys(list(priority_dates or [])+rotation))
+    # League-scoped pages for forecast fixtures come first; worldwide date
+    # pages only use whatever budget is left.
+    queries=[(f"{date}_L{league}",{"league":league,"season":season,"date":date})
+             for date,league,season in (league_queries or [])]
+    queries+=[(date,{"date":date}) for date in days]
+    run["league_queries_planned"]=len(league_queries or [])
     # Marker ledger bounds cumulative UTC-day spending across all runs.
     remaining=max(0,min(max_requests,daily_budget-_day_count(root,clock)))
-    for date in days:
+    for date,base_params in queries:
         if run["queries"]>=remaining:
             break
         # Allow pagination within the strictly bounded per-run and daily
@@ -592,10 +649,12 @@ def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_
             except FileExistsError:
                 continue
             run["queries"]+=1
-            run["attempts"].append({"date":date,"page":page})
+            run["attempts"].append({"date":base_params["date"],"page":page,
+                                    **({"league":base_params["league"]} if "league" in base_params else {})})
             try:
+                params={**base_params,"page":page}
                 if request is _request:
-                    envelope=request(key,"/odds",{"date":date,"page":page},
+                    envelope=request(key,"/odds",params,
                                      with_metadata=True)
                     meta=envelope.get("metadata") or {}
                     if meta.get("stale") or not meta.get("fetched_at_utc"):
@@ -609,7 +668,7 @@ def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_
                     # Test/provider-adapter callbacks may supply an auditable
                     # response envelope. Never assign the current clock as
                     # a fictitious provider fetch time.
-                    result=request(key,"/odds",{"date":date,"page":page})
+                    result=request(key,"/odds",params)
                     if isinstance(result,dict):
                         meta=result.get("metadata") or {}
                         fetched=(None if meta.get("stale") else
@@ -627,7 +686,7 @@ def _request_dates(root,clock,max_requests,daily_budget,request,key,observation_
                 quotes={}
                 for item in results:
                     saved=_save_fixture_market(item,clock=observed,fetched=fetched,
-                                               root=root,query_date=date,
+                                               root=root,query_date=base_params["date"],
                                                rejection_counts=rejections,
                                                quote_diagnostics=quotes)
                     if saved is not None:
@@ -704,8 +763,11 @@ def capture(*,now=None,enabled=None,api_key=None,root=ROOT,
     if os.environ.get("V45_CANDIDATE_MARKET_ENABLED") == "true":
         used_candidates=len(list((Path(root)/"requests"/clock.date().isoformat()).glob("v45_candidate_*.json")))
         broad_limit=max(0,daily_limit-max(0,min(2,daily_limit)-used_candidates))
+    targets=league_targets(root,clock,originals)
+    status["league_targets"]=[{"date":d,"league":l,"season":y} for d,l,y in targets]
     run=_request_dates(root,clock,0 if candidate.get("stop") else cap-candidate["queries"],
-                       broad_limit,cb,key,observation_time,priority_dates=priority_dates)
+                       broad_limit,cb,key,observation_time,priority_dates=priority_dates,
+                       league_queries=targets)
     run["queries"]+=candidate["queries"]
     run["new_catalog_fixtures"]=candidate["saved"]+run["new_catalog_fixtures"]
     status.update(run)
