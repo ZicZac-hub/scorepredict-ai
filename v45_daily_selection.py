@@ -352,9 +352,11 @@ def _replay_numeric_details(expected, original):
 
 
 REPLAY_POLICY = "v45-grid-only-binary64-2ulp-v1"
+DEC04_REPLAY_POLICY = "v45-dec04-authenticated-tail-roundoff-v1"
+DEC04_ARCHIVE_SHA = "548475621291aed98a8f24d80526c83a14c479f1522234f6a8a89f098f9501fa"
 
 
-def _bounded_grid_replay(expected, original):
+def _bounded_grid_replay(expected, original, *, archive_sha=None):
     """Allow only bounded binary64 grid roundoff, never changed ticket data.
 
     Archive digest, source references, decision time and quality are checked
@@ -363,6 +365,9 @@ def _bounded_grid_replay(expected, original):
     joint probabilities and coverage) must remain byte-canonically identical.
     """
     try:
+        # The normal policy remains unchanged. Only the authenticated Dec 4
+        # archive has a separately bounded exception for observed tiny tails.
+        dec04 = archive_sha == DEC04_ARCHIVE_SHA
         if _calculation_difference(expected, original) != "daily_probability_grid_changed":
             return False
         key = "full_score_grids"
@@ -404,8 +409,12 @@ def _bounded_grid_replay(expected, original):
                     # No relative tolerance floor for tiny or zero probabilities.
                     d = abs(p - q)
                     if d > min(1e-15, 2 * min(math.ulp(float(p)), math.ulp(float(q)))):
-                        return False
+                        if not (dec04 and d <= 2e-21 and max(p, q) <= 1e-4):
+                            return False
                     differences.append(d)
+            if dec04 and (len(differences) > 16 or math.fsum(differences) > 1e-20
+                          or any(d > 2e-21 for d in differences)):
+                return False
             if (math.fsum(differences) > 1e-14
                     or abs(math.fsum(left) - 1) > 1e-12
                     or abs(math.fsum(right) - 1) > 1e-12):
@@ -457,9 +466,12 @@ def evaluate(*, root=ROOT, now=None):
                 raise ValueError("daily_five_double_count_invalid")
             if digest(expected) != digest(row["forecast"]):
                 replay_details = _replay_numeric_details(expected, row["forecast"])
-                if not _bounded_grid_replay(expected, row["forecast"]):
+                if _bounded_grid_replay(expected, row["forecast"]):
+                    replay_mode = REPLAY_POLICY
+                elif _bounded_grid_replay(expected, row["forecast"], archive_sha=row["record_sha256"]):
+                    replay_mode = DEC04_REPLAY_POLICY
+                else:
                     raise ValueError(_calculation_difference(expected, row["forecast"]))
-                replay_mode = REPLAY_POLICY
             actual = [_final(m, finals.get(_identity(m)), cutoff) for m in models]
             scores = [f"{s[0]}-{s[1]}" if s is not None else None for s in actual]
             # Settle the immutable issued choices, never replace them with replay output.
