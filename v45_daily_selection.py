@@ -20,7 +20,7 @@ from v43_prediction import combine_grids
 from v44_early_history import _once, digest
 from v45_data_intelligence import fixture_quality
 from v45_lineups import _atomic_status
-from v45_sportmonks_evidence import fallback
+from v45_sportmonks_evidence import fallback, parent_api_fallback
 
 LEGACY_VERSION = "v45-daily-evidence-pair-v1"
 V2_VERSION = "v45-daily-evidence-pair-v2"
@@ -73,7 +73,12 @@ def _rank(coverage, first_quality, second_quality):
 def _evidence(model, root, cutoff, *, legacy=False, allow_near=True):
     bundle = _components(model, provider_root=root / "v21_sources", cutoff=cutoff)
     quality = fixture_quality(model, cutoff=cutoff, root=root)
-    return (bundle, quality) if legacy else fallback(bundle, quality, model, root=root, cutoff=cutoff, allow_near=allow_near)
+    if legacy:
+        return bundle, quality
+    bundle, quality = fallback(bundle, quality, model, root=root, cutoff=cutoff, allow_near=allow_near)
+    if allow_near:
+        return parent_api_fallback(bundle, quality, model, root=root, cutoff=cutoff)
+    return bundle, quality
 
 
 def _quality_diagnostic(model, quality, bundle):
