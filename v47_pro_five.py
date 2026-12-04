@@ -1,0 +1,615 @@
+"""V47 Pro five exact-score doubles: bookmaker-calibrated, live and self-settling.
+
+What changed versus V8/V45 and why (measured on 233 settled fixtures with
+archived pre-kickoff correct-score prices, see ``V47_PRO_FIVE_DOUBLES.md``):
+
+* The bookmakers' own correct-score prices were collected but never used as
+  probabilities. De-margined with the power method and combined as the median
+  across bookmakers, they beat the V8 grid on score log loss in a
+  chronological hold-out (2.927 vs 2.988) and on simulated five-double hits.
+* V8 under-predicts draws and 1-1 (live Dixon-Coles correction is off).
+  A fixed draw lift is applied before blending.
+* The broad V24 odds catalog stopped matching the fixtures this app forecasts
+  (0 of 247 in the 4 Dec status). V47 requests odds by league and date for
+  exactly the forecast fixtures, then refreshes the chosen pair after
+  lineups are normally published, so the prices already include team news.
+* The pair is chosen purely by calibrated five-cell coverage; no unvalidated
+  evidence-score multiplier.
+
+Frozen sets are write-once and graded only against independently verified
+regulation-time finals. This raises the realistic hit rate; it does NOT make
+70% possible for five exact-score combinations on two matches.
+"""
+import argparse
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
+from itertools import combinations
+import heapq
+import json
+import math
+import os
+from pathlib import Path
+import statistics
+
+from five_double_accuracy import SYDNEY, _final, _result_index, wilson
+from source_capture_clock import capture_clock
+from v44_early_history import _once, digest
+
+VERSION = "v47-market-calibrated-five-v1"
+ROOT = Path("data")
+OUT_NAME = "v47_pro_five"
+MODEL_KEYS = ("v8", "v8_near")
+
+# Fixed before the hold-out check; see the validation report for the grid.
+MARKET_WEIGHT = 0.85
+MODEL_DRAW_LIFT = 1.2
+MARKET_DRAW_LIFT = 1.1
+MIN_SCORE_PRICES = 12          # a bookmaker must list at least 12 scorelines
+MAX_QUOTE_AGE = timedelta(hours=48)
+MAX_FORECAST_AGE = timedelta(hours=96)
+MAX_GOALS = 10
+
+# Lineups are normally published about 60 minutes before kickoff. Refresh the
+# chosen pair's prices after that and freeze shortly afterwards.
+REFRESH_WINDOW = (timedelta(minutes=30), timedelta(minutes=62))
+DECISION_LEAD = timedelta(minutes=35)
+MIN_LEAD = timedelta(minutes=10)
+EARLY_CAPTURE_HORIZON = timedelta(hours=30)
+EARLY_RECAPTURE_AFTER = timedelta(hours=8)
+LATE_RECAPTURE_AFTER = timedelta(minutes=25)
+DEFAULT_DAILY_REQUESTS = 30
+MAX_DAILY_REQUESTS = 200
+LEAGUE_IDS = {"PL": 39, "PD": 140, "BL1": 78, "SA": 135, "FL1": 61, "CL": 2, "EL": 3,
+              "DED": 88, "PPL": 94, "BSA": 71, "ELC": 40, "EL1": 41, "CIT": 137, "LMX": 262}
+CALENDAR_YEAR_LEAGUES = {"BSA"}
+BAD = (ValueError, TypeError, KeyError, OSError, AttributeError, ArithmeticError)
+
+
+def utc(value):
+    parsed = value if isinstance(value, datetime) else datetime.fromisoformat(
+        str(value).replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        raise ValueError("timezone_required")
+    return parsed.astimezone(timezone.utc)
+
+
+def sydney_day(value):
+    return utc(value).astimezone(SYDNEY).date().isoformat()
+
+
+# ----------------------------------------------------------------- probability
+
+def devig_power(implied):
+    """Remove bookmaker margin with the power method (sum p**k == 1).
+
+    Proportional scaling hands too much probability to long-shot scorelines
+    (favourite-longshot bias); the power method keeps more on likely scores.
+    """
+    values = {k: float(v) for k, v in implied.items() if v > 0}
+    if not values or sum(values.values()) < 1:
+        return None
+    lo, hi = 1.0, 4.0
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if sum(v ** mid for v in values.values()) > 1:
+            lo = mid
+        else:
+            hi = mid
+    out = {k: v ** hi for k, v in values.items()}
+    total = sum(out.values())
+    return {k: v / total for k, v in out.items()}
+
+
+def _score_key(score):
+    h, a = (int(x) for x in score)
+    if h < 0 or a < 0:
+        raise ValueError("negative_score")
+    return h, a
+
+
+def market_distribution(quotes, *, cutoff, kickoff=None):
+    """Median de-margined correct-score distribution across bookmakers."""
+    cutoff = utc(cutoff)
+    latest = defaultdict(dict)
+    newest = None
+    for q in quotes or []:
+        try:
+            if q.get("market") != "correct_score_90min":
+                continue
+            observed = utc(q["observed_at_utc"])
+            updated = utc(q.get("updated_at_utc") or q["observed_at_utc"])
+            ko = utc(q["kickoff_utc"])
+            if kickoff is not None and abs((ko - utc(kickoff)).total_seconds()) > 300:
+                continue
+            if not (updated <= cutoff and observed <= cutoff < ko
+                    and cutoff - observed <= MAX_QUOTE_AGE):
+                continue
+            price = float(q["decimal_odds"])
+            if not math.isfinite(price) or price <= 1:
+                continue
+            key = _score_key(q["score"])
+            book = str(q["bookmaker"]).strip()
+            previous = latest[book].get(key)
+            if previous is None or observed > previous[0]:
+                latest[book][key] = (observed, price)
+        except BAD:
+            continue
+    per_book, books = [], []
+    for book, prices in sorted(latest.items()):
+        if len(prices) < MIN_SCORE_PRICES:
+            continue
+        fair = devig_power({k: 1 / p for k, (_, p) in prices.items()})
+        if fair is None:  # incomplete list (no margin) cannot be normalized honestly
+            continue
+        per_book.append(fair)
+        books.append(book)
+        stamp = max(o for o, _ in prices.values())
+        newest = stamp if newest is None or stamp > newest else newest
+    if not per_book:
+        return None
+    keys = set().union(*per_book)
+    med = {k: statistics.median([d.get(k, 0.0) for d in per_book]) for k in keys}
+    total = sum(med.values())
+    return {"probs": {k: v / total for k, v in med.items() if v > 0},
+            "bookmakers": books, "newest_observed_utc": newest.isoformat()}
+
+
+def grid_probs(matrix):
+    probs = {}
+    for h, row in enumerate(matrix):
+        for a, p in enumerate(row):
+            p = float(p)
+            if not math.isfinite(p) or p < 0:
+                raise ValueError("invalid_grid")
+            if p > 0:
+                probs[(h, a)] = p
+    total = sum(probs.values())
+    if not total > 0:
+        raise ValueError("empty_grid")
+    return {k: v / total for k, v in probs.items()}
+
+
+def draw_lift(probs, lift):
+    out = {k: v * (lift if k[0] == k[1] else 1.0) for k, v in probs.items()}
+    total = sum(out.values())
+    return {k: v / total for k, v in out.items()}
+
+
+def calibrated(model_probs, market_probs):
+    model = draw_lift(model_probs, MODEL_DRAW_LIFT)
+    if market_probs is None:
+        return model
+    market = draw_lift(market_probs, MARKET_DRAW_LIFT)
+    keys = set(model) | set(market)
+    out = {k: MARKET_WEIGHT * market.get(k, 0.0) + (1 - MARKET_WEIGHT) * model.get(k, 0.0)
+           for k in keys}
+    total = sum(out.values())
+    return {k: v / total for k, v in out.items() if v > 0}
+
+
+def to_grid(probs, size=MAX_GOALS + 1):
+    grid = [[0.0] * size for _ in range(size)]
+    for (h, a), p in probs.items():
+        grid[min(h, size - 1)][min(a, size - 1)] += p
+    return grid
+
+
+def optimal_five(first, second, k=5):
+    """Exact top-k joint scorelines under independence (top-k of each leg suffices)."""
+    a = heapq.nlargest(k, first.items(), key=lambda x: (x[1], -x[0][0], -x[0][1]))
+    b = heapq.nlargest(k, second.items(), key=lambda x: (x[1], -x[0][0], -x[0][1]))
+    joint = sorted(((pa * pb, sa, sb, pa, pb) for sa, pa in a for sb, pb in b),
+                   key=lambda r: (-r[0], r[1], r[2]))[:k]
+    rows = [{"score1": f"{sa[0]}-{sa[1]}", "score2": f"{sb[0]}-{sb[1]}",
+             "first_probability": pa, "second_probability": pb, "joint_probability": p}
+            for p, sa, sb, pa, pb in joint]
+    return rows, sum(r["joint_probability"] for r in rows)
+
+
+# --------------------------------------------------------------- data access
+
+def _walk_quotes(obj, sink):
+    if isinstance(obj, dict):
+        quotes = obj.get("correct_score_market_quotes")
+        if isinstance(quotes, list):
+            sink.extend(q for q in quotes if isinstance(q, dict))
+        for value in obj.values():
+            if isinstance(value, (dict, list)):
+                _walk_quotes(value, sink)
+    elif isinstance(obj, list):
+        for value in obj:
+            if isinstance(value, (dict, list)):
+                _walk_quotes(value, sink)
+
+
+def load_quotes(root, fixture_id):
+    """All archived correct-score quotes for one API-Football fixture."""
+    root, fid = Path(root), str(fixture_id)
+    paths = list((root / "v24_market_catalog" / "fixtures" / fid).glob("*.json"))
+    paths += list((root / "v21_sources").glob(f"API-Football_{fid}_*.json"))
+    paths += list((root / "v21_sources" / "versions").glob(f"API-Football_{fid}_*.json"))
+    paths += list((root / OUT_NAME / "odds" / fid).glob("*.json"))
+    quotes = []
+    for path in paths:
+        try:
+            _walk_quotes(json.loads(path.read_text(encoding="utf-8")), quotes)
+        except BAD:
+            continue
+    return [q for q in quotes if str(q.get("fixture_id")) == fid]
+
+
+def _team_key(name):
+    return " ".join(str(name).casefold().split())
+
+
+def latest_forecasts(root, cutoff, *, horizon=timedelta(hours=30)):
+    """Newest V8-family forecast per upcoming fixture, created before ``cutoff``."""
+    cutoff = utc(cutoff)
+    best = {}
+    for path in (Path(root) / "v10_prospective" / "forecasts").glob("API-Football/*/*.json"):
+        try:
+            row = json.loads(path.read_text(encoding="utf-8"))
+            if row.get("model_key") not in MODEL_KEYS or row.get("score_basis", "regulation") != "regulation":
+                continue
+            kickoff, captured = utc(row["kickoff_utc"]), utc(row["captured_at_utc"])
+            if not (captured <= cutoff and cutoff - captured <= MAX_FORECAST_AGE
+                    and cutoff < kickoff <= cutoff + horizon):
+                continue
+            fid = str(row["fixture_id"])
+            if path.parent.name != fid:
+                continue
+            if fid not in best or captured > utc(best[fid]["captured_at_utc"]):
+                best[fid] = row
+        except BAD:
+            continue
+    return best
+
+
+def candidate(root, forecast, cutoff):
+    model = grid_probs(forecast["score_matrix"])
+    market = market_distribution(load_quotes(root, forecast["fixture_id"]), cutoff=cutoff,
+                                 kickoff=forecast["kickoff_utc"])
+    return {"forecast": forecast, "market": market,
+            "probs": calibrated(model, market["probs"] if market else None)}
+
+
+def _distinct(a, b):
+    fa, fb = a["forecast"], b["forecast"]
+    ids = {str(fa["home_team_id"]), str(fa["away_team_id"]),
+           str(fb["home_team_id"]), str(fb["away_team_id"])}
+    names = {_team_key(fa["home_team"]), _team_key(fa["away_team"]),
+             _team_key(fb["home_team"]), _team_key(fb["away_team"])}
+    return str(fa["fixture_id"]) != str(fb["fixture_id"]) and len(ids) == 4 and len(names) == 4
+
+
+def rank_pairs(rows):
+    """Both legs must have real bookmaker prices; rank by calibrated coverage."""
+    ranked = []
+    for a, b in combinations(rows, 2):
+        if not (a["market"] and b["market"] and _distinct(a, b)):
+            continue
+        if sydney_day(a["forecast"]["kickoff_utc"]) != sydney_day(b["forecast"]["kickoff_utc"]):
+            continue
+        first, second = sorted((a, b), key=lambda r: (utc(r["forecast"]["kickoff_utc"]),
+                                                      str(r["forecast"]["fixture_id"])))
+        five, coverage = optimal_five(first["probs"], second["probs"])
+        ranked.append((coverage, first, second, five))
+    ranked.sort(key=lambda r: (-r[0], str(r[1]["forecast"]["fixture_id"]),
+                               str(r[2]["forecast"]["fixture_id"])))
+    return ranked
+
+
+def _leg(row):
+    f, m = row["forecast"], row["market"]
+    probs = row["probs"]
+    top = sorted(probs.items(), key=lambda x: -x[1])[:6]
+    return {"provider": "API-Football", "fixture_id": str(f["fixture_id"]),
+            "forecast_id": f.get("forecast_id"), "input_digest": f.get("input_digest"),
+            "model_key": f["model_key"], "forecast_captured_at_utc": f["captured_at_utc"],
+            "home_team": f["home_team"], "away_team": f["away_team"],
+            "home_team_id": str(f["home_team_id"]), "away_team_id": str(f["away_team_id"]),
+            "competition": f.get("competition"), "kickoff_utc": utc(f["kickoff_utc"]).isoformat(),
+            "bookmakers": m["bookmakers"] if m else [],
+            "prices_observed_utc": m["newest_observed_utc"] if m else None,
+            "top_scores": [{"score": f"{h}-{a}", "probability": p} for (h, a), p in top],
+            "calibrated_grid": to_grid(probs)}
+
+
+# ----------------------------------------------------------------- odds capture
+
+def _season(code, kickoff):
+    ko = utc(kickoff)
+    if code in CALENDAR_YEAR_LEAGUES:
+        return ko.year
+    return ko.year if ko.month >= 7 else ko.year - 1
+
+
+def _daily_budget(environ):
+    try:
+        value = int(environ.get("V47_DAILY_ODDS_REQUESTS") or DEFAULT_DAILY_REQUESTS)
+    except (TypeError, ValueError):
+        value = DEFAULT_DAILY_REQUESTS
+    return max(0, min(MAX_DAILY_REQUESTS, value))
+
+
+class _Budget:
+    def __init__(self, out, now, limit):
+        self.path = out / "requests" / (utc(now).date().isoformat() + ".json")
+        try:
+            self.used = int(json.loads(self.path.read_text())["requests"])
+        except BAD:
+            self.used = 0
+        self.limit = limit
+
+    def take(self):
+        if self.used >= self.limit:
+            return False
+        self.used += 1
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.path.write_text(json.dumps({"requests": self.used, "limit": self.limit}) + "\n")
+        return True
+
+
+def _fixture_identity(forecast):
+    return {"id": str(forecast["fixture_id"]), "utcDate": utc(forecast["kickoff_utc"]).isoformat(),
+            "provider": "API-Football",
+            "homeTeam": {"id": str(forecast["home_team_id"])},
+            "awayTeam": {"id": str(forecast["away_team_id"])}}
+
+
+def _save_quotes(out, forecast, raw, observed, fetched_at, phase, query):
+    from correct_score_market import parse_correct_score_quotes
+    parsed = parse_correct_score_quotes(raw, _fixture_identity(forecast), observed_at=observed,
+                                        verified_provider_fetched_at=fetched_at, max_age_hours=48)
+    if not parsed.get("ready"):
+        return 0
+    record = {"version": VERSION, "phase": phase, "query": query,
+              "fixture_id": str(forecast["fixture_id"]), "observed_at_utc": utc(observed).isoformat(),
+              "correct_score_market_quotes": parsed["quotes"]}
+    record["record_sha256"] = digest(record)
+    stamp = utc(observed).strftime("%Y%m%dT%H%M%SZ")
+    _once(out / "odds" / str(forecast["fixture_id"]) / f"{stamp}_{phase}.json", record)
+    return len({q["bookmaker"] for q in parsed["quotes"]})
+
+
+def _last_capture(out, fid):
+    stamps = []
+    for path in (out / "odds" / str(fid)).glob("*.json"):
+        try:
+            stamps.append(utc(json.loads(path.read_text())["observed_at_utc"]))
+        except BAD:
+            continue
+    return max(stamps) if stamps else None
+
+
+def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=None):
+    """League/date odds for forecast fixtures, then a post-lineup pair refresh."""
+    env = os.environ if environ is None else environ
+    key = api_key if api_key is not None else env.get("API_FOOTBALL_KEY")
+    root = Path(root)
+    out = root / OUT_NAME
+    cutoff, observed = capture_clock(now)
+    report = {"checked_at_utc": cutoff.isoformat(), "requests": 0, "early_fixtures_priced": 0,
+              "late_fixtures_priced": 0, "errors": []}
+    if str(env.get("V47_ENABLED", "")).lower() == "false":
+        report["status"] = "disabled"
+        return report
+    if not key:
+        report["status"] = "no_api_key"
+        return report
+    if request is None:
+        from api_football import _request as request
+    budget = _Budget(out, cutoff, _daily_budget(env))
+    forecasts = latest_forecasts(root, cutoff, horizon=EARLY_CAPTURE_HORIZON)
+
+    def fetch(params, phase, targets):
+        if not budget.take():
+            report["status"] = "daily_request_budget_used"
+            return False
+        report["requests"] += 1
+        try:
+            envelope = request(key, "/odds", params, with_metadata=True, max_cache_age_seconds=600)
+            raw, meta = envelope["data"], envelope["metadata"]
+            when = observed()
+            for fc in targets:
+                if _save_quotes(out, fc, raw, when, meta.get("fetched_at_utc"), phase, params):
+                    report[phase + "_fixtures_priced"] += 1
+        except Exception as exc:  # provider faults are reported, never fatal
+            report["errors"].append({"params": {k: v for k, v in params.items()},
+                                     "type": type(exc).__name__})
+        return True
+
+    # 1) Late refresh for the currently best pair, after lineups are out.
+    rows = []
+    for fc in forecasts.values():
+        try:
+            rows.append(candidate(root, fc, cutoff))
+        except BAD:
+            continue
+    by_day = defaultdict(list)
+    for row in rows:
+        by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
+    for day, day_rows in sorted(by_day.items()):
+        if (out / "sets" / f"{day}.json").exists():
+            continue
+        live = [r for r in day_rows if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD]
+        ranked = rank_pairs(live)
+        if not ranked:
+            continue
+        _, first, second, _ = ranked[0]
+        lead = utc(first["forecast"]["kickoff_utc"]) - cutoff
+        if not REFRESH_WINDOW[0] <= lead <= REFRESH_WINDOW[1]:
+            continue
+        for leg in (first, second):
+            fc = leg["forecast"]
+            last = _last_capture(out, fc["fixture_id"])
+            if last is not None and cutoff - last < LATE_RECAPTURE_AFTER:
+                continue
+            if not fetch({"fixture": int(fc["fixture_id"])}, "late", [fc]):
+                return report
+
+    # 2) Early league/date pages for every forecast fixture still unpriced.
+    groups = defaultdict(list)
+    for fc in forecasts.values():
+        code = fc.get("competition")
+        code = code.get("code") if isinstance(code, dict) else code
+        if code not in LEAGUE_IDS:
+            continue
+        last = _last_capture(out, fc["fixture_id"])
+        # One capture when first in range, one more within 10h of kickoff.
+        if last is not None and (cutoff - last < EARLY_RECAPTURE_AFTER
+                                 or utc(fc["kickoff_utc"]) - cutoff > timedelta(hours=10)):
+            continue
+        day = utc(fc["kickoff_utc"]).date().isoformat()
+        groups[(code, day)].append(fc)
+    for (code, day), targets in sorted(groups.items(), key=lambda g: min(
+            utc(f["kickoff_utc"]) for f in g[1])):
+        season = _season(code, targets[0]["kickoff_utc"])
+        params = {"league": LEAGUE_IDS[code], "season": season, "date": day}
+        before = report["early_fixtures_priced"]
+        if not fetch(params, "early", targets):
+            return report
+        if report["early_fixtures_priced"] == before and len(targets) <= 2:
+            # Season label mismatch or provider page gap: try the fixtures directly.
+            for fc in targets:
+                if not fetch({"fixture": int(fc["fixture_id"])}, "early", [fc]):
+                    return report
+    report.setdefault("status", "ok")
+    report["requests_used_today"] = budget.used
+    report["daily_limit"] = budget.limit
+    return report
+
+
+# ------------------------------------------------------------- freeze & grade
+
+def freeze(*, root=ROOT, now=None, publish=True):
+    """Freeze at most one set per Sydney day; ``publish=False`` is read-only."""
+    root = Path(root)
+    out = root / OUT_NAME
+    cutoff, observed = capture_clock(now)
+    forecasts = latest_forecasts(root, cutoff)
+    rows, rejected = [], Counter()
+    for fc in forecasts.values():
+        try:
+            rows.append(candidate(root, fc, cutoff))
+        except BAD:
+            rejected["invalid_forecast"] += 1
+    by_day = defaultdict(list)
+    for row in rows:
+        by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
+    days = {}
+    for day, day_rows in sorted(by_day.items()):
+        summary = {"fixtures": len(day_rows),
+                   "fixtures_with_bookmaker_prices": sum(bool(r["market"]) for r in day_rows)}
+        days[day] = summary
+        path = out / "sets" / f"{day}.json"
+        if path.exists():
+            summary["status"] = "already_frozen"
+            continue
+        live = [r for r in day_rows if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD]
+        ranked = rank_pairs(live)
+        summary["eligible_pairs"] = len(ranked)
+        if not ranked:
+            summary["status"] = ("waiting_for_bookmaker_prices"
+                                 if summary["fixtures_with_bookmaker_prices"] < 2 else "no_valid_pair")
+            continue
+        coverage, first, second, five = ranked[0]
+        decision = utc(first["forecast"]["kickoff_utc"]) - DECISION_LEAD
+        body = {"version": VERSION, "sydney_date": day, "fixtures": [_leg(first), _leg(second)],
+                "five_doubles": five, "estimated_coverage": coverage,
+                "eligible_pairs": len(ranked), "method": {
+                    "market_weight": MARKET_WEIGHT, "model_draw_lift": MODEL_DRAW_LIFT,
+                    "market_draw_lift": MARKET_DRAW_LIFT, "devig": "power", "bookmaker_combine": "median"}}
+        if cutoff < decision or not publish:
+            preview = {**body, "status": "provisional_preview", "official_frozen": False,
+                       "observed_at_utc": cutoff.isoformat(),
+                       "freezes_at_utc": decision.isoformat()}
+            summary["status"] = "preview"
+            summary["preview"] = preview
+            continue
+        predicted = observed()
+        if any(utc(leg["forecast"]["kickoff_utc"]) - predicted <= MIN_LEAD for leg in (first, second)):
+            summary["status"] = "decision_expired_retry"
+            continue
+        record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
+                  "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat()}
+        record["record_sha256"] = digest(record)
+        summary["status"] = "frozen" if _once(path, record) else "already_frozen"
+        summary["frozen"] = record
+    return {"checked_at_utc": cutoff.isoformat(), "days": days, "rejected": dict(rejected)}
+
+
+def _results(root):
+    finals, conflicts, _ = _result_index(root / "v10_prospective", root / "prematch")
+    for path in (root / "prospective_ledger" / "settlements").glob("*.json"):
+        try:
+            row = json.loads(path.read_text(encoding="utf-8"))
+            key = (str(row["provider"]), str(row["fixture_id"]))
+            if key not in finals and key not in conflicts:
+                finals[key] = row
+        except BAD:
+            continue
+    return finals
+
+
+def evaluate(*, root=ROOT, now=None):
+    root = Path(root)
+    cutoff = utc(now or datetime.now(timezone.utc))
+    finals = _results(root)
+    rows, invalid = [], 0
+    for path in sorted((root / OUT_NAME / "sets").glob("*.json")):
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            body = {k: v for k, v in rec.items() if k != "record_sha256"}
+            if digest(body) != rec["record_sha256"] or rec["sydney_date"] != path.stem:
+                raise ValueError("record_integrity")
+            if not utc(rec["predicted_at_utc"]) < min(utc(f["kickoff_utc"]) for f in rec["fixtures"]):
+                raise ValueError("not_pre_kickoff")
+            scores = []
+            for leg in rec["fixtures"]:
+                goals = _final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
+                scores.append(f"{goals[0]}-{goals[1]}" if goals else None)
+            hit = (any([p["score1"], p["score2"]] == scores for p in rec["five_doubles"])
+                   if None not in scores else None)
+            rows.append({"day": path.stem, "fixtures": [{k: f[k] for k in (
+                "fixture_id", "home_team", "away_team", "kickoff_utc", "bookmakers")} for f in rec["fixtures"]],
+                "five_doubles": rec["five_doubles"], "estimated_coverage": rec["estimated_coverage"],
+                "predicted_at_utc": rec["predicted_at_utc"], "actual_scores": scores, "hit": hit,
+                "status": "verified" if hit is not None else "pending"})
+        except BAD:
+            invalid += 1
+    verified = [r for r in rows if r["hit"] is not None]
+    hits = sum(r["hit"] for r in verified)
+    expected = sum(r["estimated_coverage"] for r in verified)
+    return {"version": VERSION, "rows": rows, "verified_sets": len(verified), "hits": hits,
+            "pending_sets": len(rows) - len(verified), "invalid_records": invalid,
+            "hit_rate": hits / len(verified) if verified else None,
+            "expected_hits_from_model": expected, "wilson_95": wilson(hits, len(verified)),
+            "target_70_percent_possible": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--capture", action="store_true", help="request bookmaker odds")
+    parser.add_argument("--freeze", action="store_true", help="freeze today's set when due")
+    args = parser.parse_args()
+    out = ROOT / OUT_NAME
+    status = {"version": VERSION}
+    if args.capture:
+        status["capture"] = capture_odds()
+    if args.freeze:
+        status["scan"] = freeze()
+    status["record"] = evaluate()
+    try:
+        status["backtest"] = json.loads((out / "backtest.json").read_text())["summary"]
+    except BAD:
+        status["backtest"] = None
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = out / "status.json.tmp"
+    tmp.write_text(json.dumps(status, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    os.replace(tmp, out / "status.json")
+    print(json.dumps({k: v for k, v in status.items() if k != "scan"}, indent=1)[:4000])
+
+
+if __name__ == "__main__":
+    main()

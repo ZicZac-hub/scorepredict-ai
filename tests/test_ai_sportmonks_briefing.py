@@ -84,7 +84,7 @@ def test_cohere_uses_schema_and_still_validates_response():
         def json(self):
             return {"message": {"content": [{"type": "text", "text": json.dumps(expected)}]}}
     def post(url, **kwargs):
-        schema = kwargs["json"]["response_format"]["schema"]
+        schema = kwargs["json"]["response_format"]["json_schema"]
         assert set(schema["required"]) == set(expected)
         assert kwargs["allow_redirects"] is False
         return Reply()
