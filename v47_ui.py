@@ -1,0 +1,116 @@
+"""Pro Five Doubles page: today's bookmaker-calibrated pick and its real record."""
+from datetime import datetime, timezone
+from functools import lru_cache
+import json
+from pathlib import Path
+
+from sydney_display import sydney_timestamp
+from v47_pro_five import OUT_NAME, ROOT, evaluate, freeze
+
+STATUS = ROOT / OUT_NAME / "status.json"
+BACKTEST = ROOT / OUT_NAME / "backtest.json"
+
+
+@lru_cache(maxsize=4)
+def _live(bucket):
+    now = datetime.fromtimestamp(bucket * 300, timezone.utc)
+    return freeze(now=now, publish=False), evaluate(now=now)
+
+
+def _read(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _time(value):
+    return sydney_timestamp(value, "%a %d %b, %I:%M %p")
+
+
+def _set_card(st, record, official):
+    legs = record["fixtures"]
+    badge = "✅ OFFICIAL · frozen before kickoff" if official else "🕒 LIVE PREVIEW · can still change"
+    st.markdown(f"**{badge}**")
+    for leg in legs:
+        books = len(leg.get("bookmakers") or [])
+        st.markdown(f"⚽ **{leg['home_team']} v {leg['away_team']}** · {_time(leg['kickoff_utc'])}  \n"
+                    f"<small>{books} bookmakers · prices checked {_time(leg.get('prices_observed_utc'))}</small>",
+                    unsafe_allow_html=True)
+    st.table([{"#": i + 1, legs[0]["home_team"] + " v " + legs[0]["away_team"]: p["score1"],
+               legs[1]["home_team"] + " v " + legs[1]["away_team"]: p["score2"],
+               "Chance": f"{p['joint_probability']:.1%}"}
+              for i, p in enumerate(record["five_doubles"])])
+    cover = record["estimated_coverage"]
+    st.caption(f"Chance that one of these five wins: about {cover:.1%} (roughly 1 in {round(1 / cover)}). "
+               + ("" if official else f"Locks automatically at {_time(record.get('freezes_at_utc'))}, "
+                  "after team lineups are priced in."))
+
+
+def render(st):
+    st.subheader("🎯 Pro Five Doubles · V47")
+    st.info("Uses the bookmakers' own correct-score prices (margin removed, median of all books) "
+            "blended with the V8 model and a draw correction, then picks the two matches whose "
+            "scores are most predictable. Prices are refreshed after lineups and the set locks "
+            "35 minutes before kickoff.")
+    st.warning("Honest expectation: five exact-score doubles win about 6–8% of the time "
+               "(about 1 day in 13–16). Nobody can reach 70% with five exact-score combinations; "
+               "it would need about 140–220 combinations per pair.")
+    bucket = int(datetime.now(timezone.utc).timestamp() // 300)
+    try:
+        scan, record = _live(bucket)
+    except Exception:  # fall back to the scheduled snapshot
+        status = _read(STATUS) or {}
+        scan, record = status.get("scan") or {"days": {}}, status.get("record") or {"rows": []}
+    frozen = {r["day"]: r for r in record.get("rows", [])}
+    shown = False
+    for day, summary in sorted(scan.get("days", {}).items()):
+        st.markdown(f"### {datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)")
+        shown = True
+        if day in frozen:
+            path = ROOT / OUT_NAME / "sets" / f"{day}.json"
+            rec = _read(path)
+            if rec:
+                _set_card(st, rec, True)
+                continue
+        if summary.get("preview"):
+            _set_card(st, summary["preview"], False)
+        else:
+            st.write({"waiting_for_bookmaker_prices": "Waiting for bookmaker correct-score prices on at least two matches.",
+                      "no_valid_pair": "No two matches with prices and four different teams yet.",
+                      "decision_expired_retry": "Retrying with the next available pair."}.get(
+                summary.get("status"), str(summary.get("status", "")).replace("_", " ")))
+    if not shown:
+        st.write("No saved forecasts for the next 30 hours yet. The scheduled collector adds them automatically.")
+
+    st.markdown("### Real record (frozen before kickoff, verified finals)")
+    v, h, p = record.get("verified_sets", 0), record.get("hits", 0), record.get("pending_sets", 0)
+    cols = st.columns(3)
+    cols[0].metric("Settled sets", v)
+    cols[1].metric("Wins", h, f"{h / v:.0%}" if v else None)
+    cols[2].metric("Pending", p)
+    if record.get("rows"):
+        st.dataframe([{"Day": r["day"],
+                       "Matches": " / ".join(f["home_team"] + " v " + f["away_team"] for f in r["fixtures"]),
+                       "Picks": ", ".join(x["score1"] + " & " + x["score2"] for x in r["five_doubles"]),
+                       "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
+                       "Result": {True: "✅ Win", False: "❌ Miss", None: "⏳"}[r["hit"]]}
+                      for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
+
+    bt = _read(BACKTEST)
+    if bt:
+        st.markdown("### Why V47 (tested on past results)")
+        hold = bt["cohorts"]["holdout_half"]
+        allc = bt["cohorts"]["all"]
+        st.dataframe([
+            {"Model": "Old V8", "Score log loss (lower is better)": hold["single_match"]["v8"]["score_log_loss"],
+             "Five-double win rate": f"{allc['five_doubles']['v8']['pair_hit_rate']:.1%}",
+             "Hold-out win rate": f"{hold['five_doubles']['v8']['pair_hit_rate']:.1%}"},
+            {"Model": "V47 Pro", "Score log loss (lower is better)": hold["single_match"]["v47"]["score_log_loss"],
+             "Five-double win rate": f"{allc['five_doubles']['v47']['pair_hit_rate']:.1%}",
+             "Hold-out win rate": f"{hold['five_doubles']['v47']['pair_hit_rate']:.1%}"},
+        ], use_container_width=True, hide_index=True)
+        st.caption(f"{bt['cohorts']['all']['single_match']['v47']['fixtures']} settled matches "
+                   f"{bt['first_day']} to {bt['last_day']}; settings chosen on the first half, "
+                   "hold-out is the second half. Win rates average every same-day pair, which share "
+                   "matches, so they are estimates rather than independent results.")

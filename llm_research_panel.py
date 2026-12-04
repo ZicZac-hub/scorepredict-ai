@@ -390,7 +390,10 @@ def ask(name, key, model, prompt, request=None, endpoint=None):
         headers = {"Authorization": "Bearer " + key}
         body = {"model": model, "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 800,
-                "response_format": {"type": "json_object", "schema": {
+                # Cohere v2 Chat names this field ``json_schema``; v1's
+                # ``schema`` is ignored, which returned free text and failed
+                # local JSON validation (the recorded ValueError).
+                "response_format": {"type": "json_object", "json_schema": {
                     "type": "object",
                     "properties": {
                         "home_win": {"type": "number"},

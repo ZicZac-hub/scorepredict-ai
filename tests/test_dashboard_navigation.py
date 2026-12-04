@@ -317,3 +317,12 @@ def test_v45_data_route_renders_archived_quality_without_network(offline_app):
     app.button(key='v45_audit').click().run()
     assert not app.exception
     assert any(item.label == 'Recovered historical results' for item in app.metric)
+
+
+def test_v47_pro_five_route_renders_without_network(offline_app):
+    app = offline_app.run()
+    assert 'studio_v47' in _buttons(app)
+    app.button(key='zz_route_v47').click().run()
+    _assert_page(app, 'v47', 'Pro Five Doubles')
+    assert any(item.value == '🎯 Pro Five Doubles · V47' for item in app.subheader)
+    assert any(item.label == 'Settled sets' for item in app.metric)

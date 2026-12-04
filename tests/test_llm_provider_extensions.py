@@ -112,7 +112,7 @@ def test_structured_json_requested_for_supported_providers(name):
     fmt = seen["json"]["response_format"]
     if name == "cohere":
         assert fmt["type"] == "json_object"
-        schema = fmt["schema"]
+        schema = fmt["json_schema"]
         assert schema["type"] == "object"
         assert set(schema["required"]) == {
             "home_win", "draw", "away_win", "exact_home", "exact_away",
