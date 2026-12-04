@@ -1159,3 +1159,32 @@ def test_roma_reviewed_recovery_is_one_retry_for_exact_original(tmp_path):
                      request=get, clock=lambda: later, daily_limit=4)
     assert status["reason"] == "eligible_forecasts_already_checked"
     assert len(calls) == 2
+
+
+def test_v45_preview_prioritizes_only_exact_eligible_legs(tmp_path):
+    from sportmonks_xg_research import prioritize_daily_legs
+    from v44_early_history import digest
+    from zoneinfo import ZoneInfo
+    root=tmp_path/"v10_prospective"
+    target=dict(original(),fixture_id="322",competition="PL")
+    other=dict(original(),fixture_id="321",competition="SA")
+    second=dict(target,fixture_id="323",home_team_id="7777",away_team_id="8888")
+    day=KICK.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+    folder=tmp_path/"v45_daily_selection"/"first_previews"
+    folder.mkdir(parents=True)
+    body={"sydney_date":day,"observed_at_utc":NOW.isoformat(),
+          "status":"provisional_preview","official_frozen":False,"research_only":True,
+          "fixtures":[target,second]}
+    path=folder/(day+".json")
+    path.write_text(json.dumps({**body,"preview_sha256":digest(body)}))
+    assert prioritize_daily_legs([other,target],root,NOW)==([target,other],1)
+    wrong=dict(target,away_team_id="9999")
+    assert prioritize_daily_legs([other,wrong],root,NOW)==([other,wrong],0)
+    assert prioritize_daily_legs([other],root,NOW)==([other],0)
+    path.write_text(json.dumps({**body,"preview_sha256":"invalid"}))
+    assert prioritize_daily_legs([other,target],root,NOW)==([other,target],0)
+    path.write_text(json.dumps({**body,"preview_sha256":digest(body)}))
+    sets=folder.parent/"sets"
+    sets.mkdir()
+    (sets/(day+".json")).write_text("{}")
+    assert prioritize_daily_legs([other,target],root,NOW)==([other,target],0)
