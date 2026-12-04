@@ -321,3 +321,50 @@ def test_candidate_prefers_missing_supplement_over_already_xg_ready(monkeypatch,
     assert result["qualified_xg_already_available"] is False
     assert result["reason"]=="captured"
     assert bulk._day_count(tmp_path/"market",NOW)==1
+
+
+def test_candidate_prioritizes_valid_preview_within_existing_quota(monkeypatch,tmp_path):
+    from zoneinfo import ZoneInfo
+    kickoff=NOW+timedelta(hours=2,minutes=40)
+    target=dict(setup_fixture(),kickoff_utc=kickoff.isoformat())
+    other=dict(target,fixture_id="5002",forecast_id="other",home_team_id="201",away_team_id="202")
+    second=dict(target,fixture_id="5003",forecast_id="second",home_team_id="301",away_team_id="302")
+    day=kickoff.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+    folder=tmp_path/"v45_daily_selection"
+    folder.mkdir()
+    body={"sydney_date":day,"status":"provisional_preview","research_only":True,
+          "official_frozen":False,"observed_at_utc":NOW.isoformat(),
+          "decision_window_opens_utc":(kickoff-timedelta(hours=2)).isoformat(),
+          "fixtures":[target,second]}
+    path=folder/"status.json"
+    def save(packet):
+        path.write_text(json.dumps({"scan":{"days":{day:{"preview":packet}}}}))
+    valid={**body,"preview_sha256":bulk._hash(body)}
+    save(valid)
+    keys=bulk._preview_market_keys(tmp_path/"original",NOW)
+    assert ("5001",kickoff,"101","102") in keys
+    assert ("5002",kickoff,"201","202") not in keys
+    assert not bulk._preview_market_keys(tmp_path/"original",kickoff-timedelta(hours=2))
+    save({**valid,"preview_sha256":"wrong"})
+    assert not bulk._preview_market_keys(tmp_path/"original",NOW)
+    save(valid)
+    monkeypatch.setattr("v44_live_evidence_diagnostics.history_status",lambda *a:"ready")
+    monkeypatch.setattr("v42_research_trial._components",lambda *a,**k:{"market":None,"xg":None})
+    monkeypatch.setattr("v45_sportmonks_evidence.sportmonks_component",
+                        lambda row,**k: {"reference":{"provider":"Sportmonks"}} if row is target else None)
+    calls=[]
+    def fake(key,endpoint,params):
+        calls.append(params)
+        response=provider_response([market_item(5001,kickoff)])
+        response["metadata"]["provider"]="API-Football"
+        return response
+    result=bulk._candidate_market(tmp_path/"market",NOW,2,fake,"synthetic",lambda:NOW,
+                                  tmp_path/"original",tmp_path/"sources",[other,target])
+    assert calls==[{"fixture":5001}]
+    assert result["preview_priority"] is True
+    assert result["history_ready_preview_missing_market"]==1
+    assert result["reason"]=="captured"
+    assert bulk._day_count(tmp_path/"market",NOW)==1
+    (folder/"sets").mkdir()
+    (folder/"sets"/(day+".json")).write_text("{}")
+    assert not bulk._preview_market_keys(tmp_path/"original",NOW)

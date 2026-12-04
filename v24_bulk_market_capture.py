@@ -365,6 +365,44 @@ def bind_catalog(*,now,root=ROOT,original_root=ORIGINAL_ROOT,
     return summary
 
 
+def _preview_market_keys(original_root, clock):
+    """Checksum-verified current preview scheduling hints, never approval."""
+    from zoneinfo import ZoneInfo
+    folder = Path(original_root).parent / "v45_daily_selection"
+    keys = set()
+    try:
+        report = json.loads((folder / "status.json").read_text(encoding="utf-8"))
+        days = report["scan"]["days"]
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return keys
+    for day, summary in days.items():
+        try:
+            p = summary.get("preview")
+            if not isinstance(p, dict):
+                continue
+            legs = p["fixtures"]
+            times = [utc(f["kickoff_utc"]) for f in legs]
+            stamp = utc(p["observed_at_utc"])
+            decision = utc(p["decision_window_opens_utc"])
+            if (p["preview_sha256"] != _hash({k:v for k,v in p.items() if k != "preview_sha256"})
+                    or p["sydney_date"] != day or p["status"] != "provisional_preview"
+                    or p["official_frozen"] is not False or p["research_only"] is not True
+                    or len(legs) != 2 or not stamp <= clock < decision
+                    or clock-stamp > timedelta(hours=12)
+                    or not decision <= min(times)-timedelta(hours=2)
+                    or any(t.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat() != day for t in times)
+                    or any(f["provider"] != "API-Football" for f in legs)
+                    or len({str(f["fixture_id"]) for f in legs}) != 2
+                    or len({str(f[k]) for f in legs for k in ("home_team_id","away_team_id")}) != 4
+                    or (folder/"sets"/(day+".json")).exists()):
+                continue
+            keys.update((str(f["fixture_id"]), t, str(f["home_team_id"]), str(f["away_team_id"]))
+                        for f,t in zip(legs,times))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, ArithmeticError):
+            continue
+    return keys
+
+
 def _candidate_market(root, clock, daily_budget, request, key, observed,
                       original_root, source_root, originals):
     """Use at most one existing broad slot for a near-decision missing market."""
@@ -397,6 +435,7 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
             continue
     eligible = []
     conflicts = 0
+    preview_keys = _preview_market_keys(original_root, clock)
     for fid, group in candidates.items():
         if len({identity for identity, _ in group}) != 1:
             conflicts += 1
@@ -429,7 +468,15 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
     report["conflicting_fixture_identities"] = conflicts
     report["history_ready_missing_market"] = sum(not missing for missing, *_ in eligible)
     report["history_ready_missing_market_and_xg"] = sum(not missing and not xg for missing, xg, *_ in eligible)
-    for missing_history, already_xg, kickoff, fid, row in sorted(eligible, key=lambda x:x[:4]):
+    def is_preview(candidate):
+        _, _, kickoff, fid, row = candidate
+        return (str(fid), kickoff, str(row["home_team_id"]), str(row["away_team_id"])) in preview_keys
+
+    report["history_ready_preview_missing_market"] = sum(not item[0] and is_preview(item) for item in eligible)
+    # Prefer ready preview legs during the existing predecision window,
+    # then preserve the ordinary missing-supplement scheduling policy.
+    for missing_history, already_xg, kickoff, fid, row in sorted(
+            eligible, key=lambda x:(x[0], not is_preview(x), *x[1:4])):
         marker = Path(root)/"requests"/clock.date().isoformat()/f"v45_candidate_{fid}.json"
         previous = Path(root)/"requests"/(clock.date()-timedelta(days=1)).isoformat()/marker.name
         if marker.exists() or previous.exists():
@@ -447,7 +494,8 @@ def _candidate_market(root, clock, daily_budget, request, key, observed,
             continue
         report.update(queries=1, fixture_id=str(fid),
                       history_ready_at_selection=not missing_history,
-                      qualified_xg_already_available=already_xg)
+                      qualified_xg_already_available=already_xg,
+                      preview_priority=is_preview((missing_history, already_xg, kickoff, fid, row)))
         try:
             response = (request(key,"/odds",{"fixture":fid},with_metadata=True,
                                 max_cache_age_seconds=300)
