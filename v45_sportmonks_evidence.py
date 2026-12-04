@@ -87,3 +87,52 @@ def fallback(bundle, quality, model, *, root, cutoff, allow_near=False):
                                          "xg": component["reference"]["captured_at_utc"]},
                "xg_provider": "Sportmonks"}
     return {**bundle, "xg": component}, updated
+
+
+# New point-in-time policy; earlier frozen selections must replay under their
+# original evidence rules. A direct or already qualified independent source
+# always takes precedence over this supplemental parent-link fallback.
+PARENT_API_LINK_FROM = "2026-12-04T04:00:00+00:00"
+
+
+def parent_api_fallback(bundle, quality, model, *, root, cutoff):
+    """Fill missing xG/market only from the exact authenticated V8 parent.
+
+    Reuse the normal provider packet, historical xG and market freshness
+    validators at the actual decision cutoff. Do not rebind or rewrite a
+    source packet, substitute an unrelated forecast, or transfer lineup points.
+    """
+    if (utc(cutoff) < utc(PARENT_API_LINK_FROM)
+            or model.get("model_key") != "v8_near"
+            or all(bundle.get(kind) for kind in ("xg", "market"))):
+        return bundle, quality
+    original = _source_original(model, root, cutoff, True)
+    if original is None:
+        return bundle, quality
+    from v42_research_trial import _components
+    parent = _components(original, provider_root=Path(root) / "v21_sources", cutoff=cutoff)
+    updated, points = dict(bundle), dict(quality["points"])
+    statuses = dict(quality["statuses"])
+    captured = dict(quality["evidence_captured_utc"])
+    changed = False
+    for kind, weight in (("xg", 25), ("market", 20)):
+        if updated.get(kind) or not parent.get(kind):
+            continue
+        item = parent[kind]
+        ref = {**item["reference"], "provider": "API-Football",
+               "original_forecast_id": original["forecast_id"],
+               "original_input_digest": original["input_digest"],
+               "applied_to_forecast_id": model["forecast_id"],
+               "applied_to_input_digest": model["input_digest"]}
+        updated[kind] = {"reference": ref, "value": item["value"]}
+        points[kind] = weight
+        statuses[kind] = "qualified"
+        captured[kind] = ref["captured_at_utc"]
+        changed = True
+    if not changed:
+        return bundle, quality
+    result = {**quality, "score": sum(points.values()), "points": points,
+              "statuses": statuses, "evidence_captured_utc": captured}
+    if not bundle.get("xg") and updated.get("xg"):
+        result["xg_provider"] = "API-Football"
+    return updated, result
