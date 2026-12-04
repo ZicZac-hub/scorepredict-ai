@@ -700,6 +700,55 @@ def prioritize_daily_legs(candidates, original_root, now):
                          for leg,kickoff in zip(legs,times))
         except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
             continue
+    # V45's first preview is write-once, while the status preview can
+    # be newer. Both are scheduling hints only, not forecast approval.
+    # Prefer the latest valid preview per Sydney day, and only before
+    # the official decision window. Never expand the configured leagues.
+    previews = {}
+    folder = Path(original_root).parent/"v45_daily_selection"
+    packets = []
+    for path in sorted((folder/"first_previews").glob("*.json")):
+        try:
+            packets.append((path.stem,json.loads(path.read_text(encoding="utf-8"))))
+        except (OSError,ValueError):
+            continue
+    try:
+        report = json.loads((folder/"status.json").read_text(encoding="utf-8"))
+        packets.extend((day,summary.get("preview")) for day,summary in report["scan"]["days"].items())
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        pass
+    for day,packet in packets:
+        try:
+            if not isinstance(packet,dict):
+                continue
+            body={k:v for k,v in packet.items() if k!="preview_sha256"}
+            checksum=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":"),
+                                               allow_nan=False).encode()).hexdigest()
+            legs=packet["fixtures"]
+            stamp=utc(packet["observed_at_utc"])
+            times=[utc(leg["kickoff_utc"]) for leg in legs]
+            if (packet.get("preview_sha256")!=checksum or packet.get("sydney_date")!=day
+                    or packet.get("status")!="provisional_preview"
+                    or packet.get("official_frozen") is not False
+                    or packet.get("research_only") is not True
+                    or len(legs)!=2 or not stamp<=now<min(times)
+                    or now-stamp>timedelta(hours=12)
+                    or any(t.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()!=day for t in times)
+                    or any(leg.get("provider")!="API-Football" for leg in legs)
+                    or len({str(leg["fixture_id"]) for leg in legs})!=2
+                    or len({str(leg[k]) for leg in legs for k in ("home_team_id","away_team_id")})!=4
+                    or (folder/"sets"/(day+".json")).exists()):
+                continue
+            keys={(leg["provider"],str(leg["fixture_id"]),kickoff,
+                   str(leg["home_team_id"]),str(leg["away_team_id"]))
+                  for leg,kickoff in zip(legs,times)}
+            if day not in previews or stamp>previews[day][0]:
+                previews[day]=(stamp,keys)
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError):
+            continue
+    for _,keys in previews.values():
+        daily.update(keys)
+
     def priority(row):
         try:
             key = (row["provider"],str(row["fixture_id"]),utc(row["kickoff_utc"]),
@@ -902,6 +951,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
     candidates = eligible_originals(originals if originals is not None
                                     else read_latest(original_root), started)
     status["eligible_frozen_forecasts"] = len(candidates)
+    from collections import Counter
+    status["eligible_by_competition"] = dict(sorted(Counter(str(r.get("competition") or "unknown").upper() for r in candidates).items()))
     if not candidates:
         return finish("no_frozen_forecasts_within_48_hours")
     # Scope the limited subscription before spending any request budget.
@@ -915,6 +966,8 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
                       if str(row.get("competition", "")).upper() in allowed]
         status["subscription_competitions"] = sorted(allowed)
         status["subscription_eligible_forecasts"] = len(candidates)
+        status["outside_configured_scope_by_competition"] = {code:n for code,n in status["eligible_by_competition"].items() if code not in allowed}
+        status["outside_configured_scope_forecasts"] = sum(status["outside_configured_scope_by_competition"].values())
         if not candidates:
             return finish("no_forecasts_in_configured_sportmonks_competitions")
     candidates, daily_count = prioritize_daily_legs(candidates, original_root, started)
