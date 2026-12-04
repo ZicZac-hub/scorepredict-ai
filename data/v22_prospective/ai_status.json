@@ -2,9 +2,9 @@
   "ai_exact_score_probability_weight": 0.0,
   "automatic_promotion": false,
   "configured_keys_not_automatic_success": true,
-  "evaluated_at_utc": "2026-12-04T22:06:01.816470+00:00",
+  "evaluated_at_utc": "2026-12-04T22:52:04.852815+00:00",
   "excluded": {
-    "unmatched_identity_result_or_time": 10
+    "unmatched_identity_result_or_time": 8
   },
   "fixture_reuse_in_provider_denominator_allowed": false,
   "independence_of_distinct_events_not_established": true,
@@ -13,32 +13,32 @@
   "note": "Brier superiority on 1X2 opinions is not proof of exact-score double superiority.",
   "provider_metrics": {
     "cohere": {
-      "conservative_95pct_lower_bound": -0.00021197507803780714,
-      "mean_paired_outcome_brier_advantage": -7.16132020397997e-05,
+      "conservative_95pct_lower_bound": -0.0002654681404195431,
+      "mean_paired_outcome_brier_advantage": -0.00011116921016807516,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 26
+      "source_matched_verified_fixtures": 28
     },
     "gemini": {
-      "conservative_95pct_lower_bound": -0.002160478918063347,
-      "mean_paired_outcome_brier_advantage": 0.004259451271862807,
+      "conservative_95pct_lower_bound": -0.002074103036174102,
+      "mean_paired_outcome_brier_advantage": 0.004113472903126554,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 53
+      "source_matched_verified_fixtures": 55
     },
     "groqcloud": {
-      "conservative_95pct_lower_bound": -0.0006712244580025032,
-      "mean_paired_outcome_brier_advantage": 0.0006965634880469386,
+      "conservative_95pct_lower_bound": -0.0006079344686797307,
+      "mean_paired_outcome_brier_advantage": 0.0006453520560838703,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 22
+      "source_matched_verified_fixtures": 24
     },
     "openai": {
-      "conservative_95pct_lower_bound": -2.7442504846669683e-05,
-      "mean_paired_outcome_brier_advantage": 2.8973279690948863e-05,
+      "conservative_95pct_lower_bound": -2.5918513413949733e-05,
+      "mean_paired_outcome_brier_advantage": 2.7363653041449003e-05,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 34
+      "source_matched_verified_fixtures": 36
     }
   },
   "saved_provider_panel_count": 65
