@@ -1103,3 +1103,59 @@ def test_expiring_xg_renewal_precedes_discovery_without_crossing_daily_tier(tmp_
     packet["captured_at_utc"]=NOW.isoformat()
     rows,count=collector.prioritize_expiring_xg([earlier,renewal],tmp_path,NOW)
     assert rows==[earlier,renewal] and count==0
+
+
+def test_reviewed_roma_and_alaves_aliases_preserve_senior_identity():
+    for home, away, source_home, source_away in (
+        ("Bologna", "AS Roma", "Bologna", "Roma"),
+        ("Alaves", "Espanyol", "Deportivo Alavés", "Espanyol"),
+    ):
+        row = dict(original(), home_team=home, away_team=away)
+        fixture = next_match()
+        fixture["participants"][0]["name"] = source_home
+        fixture["participants"][1]["name"] = source_away
+        assert _matched_future(row, [fixture]) == {"fixture_id": 54321, "home_team_id": 31, "away_team_id": 32}
+        fixture["participants"][0]["name"] += " U21"
+        assert _matched_future(row, [fixture]) is None
+        fixture["participants"][0]["name"] = source_home
+        fixture["starting_at_timestamp"] += 601
+        assert _matched_future(row, [fixture]) is None
+
+
+def test_roma_reviewed_recovery_is_one_retry_for_exact_original(tmp_path):
+    from sportmonks_xg_research import MATCH_POLICY
+    fid = "51853663a6591446854fcd36e43201997e303ff7e330a86acb87eeed5979da7d"
+    row = dict(original(), fixture_id="1550218", forecast_id=fid,
+               home_team="Bologna", away_team="AS Roma")
+    folder = tmp_path / "attempts"
+    folder.mkdir()
+    marker = folder / ("API-Football_1550218_" + fid + ".json")
+    previous = {"terminal": True, "attempt_count": 3,
+                "last_reason": "no_unique_cross_provider_fixture_match",
+                "match_policy": MATCH_POLICY, "next_retry_at_utc": NOW.isoformat()}
+    marker.write_text(json.dumps(previous))
+    env = {"SPORTMONKS_XG_ENABLED": "true", "SPORTMONKS_API_TOKEN": "synthetic"}
+    calls = []
+    class Reply:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"data": [], "pagination": {"has_more": False}}
+    def get(*args, **kwargs):
+        calls.append(True)
+        return Reply()
+    status = capture(now=NOW, root=tmp_path, originals=[row], environ=env,
+                     request=get, clock=lambda: NOW, daily_limit=4)
+    assert status["attempt_number"] == 4
+    assert status["reason"] == "no_unique_cross_provider_fixture_match"
+    assert len(calls) == 2
+    later = NOW + timedelta(hours=1)
+    status = capture(now=later, root=tmp_path, originals=[row], environ=env,
+                     request=get, clock=lambda: later, daily_limit=4)
+    assert status["reason"] == "eligible_forecasts_already_checked"
+    assert len(calls) == 2
+    other = dict(row, forecast_id="different-original")
+    (folder / "API-Football_1550218_different-original.json").write_text(json.dumps(previous))
+    status = capture(now=later, root=tmp_path, originals=[other], environ=env,
+                     request=get, clock=lambda: later, daily_limit=4)
+    assert status["reason"] == "eligible_forecasts_already_checked"
+    assert len(calls) == 2
