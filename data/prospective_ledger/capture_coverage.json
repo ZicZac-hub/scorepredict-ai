@@ -1,9 +1,9 @@
 {
-  "already_captured": 219,
+  "already_captured": 216,
   "api_call_limit": 120,
   "budget_skipped": [],
-  "captured_fixtures": 3,
-  "collector_started_at_utc": "2026-12-04T17:26:10.050889+00:00",
+  "captured_fixtures": 7,
+  "collector_started_at_utc": "2026-12-04T18:55:21.075066+00:00",
   "coverage_complete": true,
   "cross_competition_source_refresh": {
     "attempted_fixtures": 0,
@@ -19,7 +19,7 @@
     "domestic_retry_entries": 0,
     "eligible_fixtures": 0,
     "extra_adapter_calls": 0,
-    "extra_call_limit": 20,
+    "extra_call_limit": 0,
     "new_league_history_audit": {
       "attempted_groups": 0,
       "candidate_groups": 0,
@@ -34,19 +34,19 @@
     "sparse_context_gaps": {}
   },
   "daily_pick_days_written": [],
-  "daily_research_candidates": 3,
+  "daily_research_candidates": 6,
   "database_records_written": 0,
   "database_recovered_forecasts": 0,
   "database_recovered_settlements": 0,
   "database_status": "not_configured",
   "discovery_budget_skipped": [],
-  "discovery_cache_hits": 0,
-  "eligible_horizon_fixtures": 3,
+  "discovery_cache_hits": 14,
+  "eligible_horizon_fixtures": 7,
   "fixture_limit": 0,
   "history_source_errors": [],
   "league_errors": [],
   "leagues_checked": 14,
-  "ledger_records_written": 12,
+  "ledger_records_written": 28,
   "lookahead_days": 14,
   "news_coverage_complete": true,
   "news_errors": [],
@@ -66,8 +66,8 @@
   },
   "prediction_errors": [],
   "prediction_unavailable": 0,
-  "processed_fixtures": 3,
-  "provider_adapter_calls": 28,
+  "processed_fixtures": 7,
+  "provider_adapter_calls": 33,
   "provider_fixture_counts": {
     "BL1": 19,
     "BSA": 0,
@@ -87,16 +87,12 @@
   "time_limit_seconds": 600,
   "uefa_history_audit_errors": [],
   "uefa_two_season_history_coverage": [],
-  "upcoming_fixtures": 222,
+  "upcoming_fixtures": 223,
   "v10_market_calls": 4,
-  "v10_market_refresh_checked": 8,
+  "v10_market_refresh_checked": 0,
   "v10_market_refresh_errors": [],
-  "v10_market_refresh_reasons": {
-    "near_research_already_frozen": 6,
-    "verified_market_comparison_saved": 1
-  },
-  "v10_market_refresh_v10_saved": 1,
-  "v10_market_refresh_v9_saved": 1,
+  "v10_market_refresh_v10_saved": 0,
+  "v10_market_refresh_v9_saved": 0,
   "v10_near_research_saved": 0,
   "v10_research_backfill_checked": 0,
   "v10_research_backfill_errors": [],
@@ -105,60 +101,55 @@
   "v10_shadow_skipped": {},
   "v10_shadow_skipped_by_league": {},
   "v10_shadow_v10_saved": 4,
-  "v10_shadow_v12_saved": 3,
-  "v10_shadow_v13_saved": 3,
-  "v10_shadow_v8_saved": 3,
+  "v10_shadow_v12_saved": 7,
+  "v10_shadow_v13_saved": 7,
+  "v10_shadow_v8_saved": 7,
   "v10_shadow_v8_saved_by_league": {
     "BL1": 1,
+    "DED": 1,
+    "ELC": 1,
+    "FL1": 1,
     "PD": 1,
-    "PL": 1
+    "SA": 2
   },
   "v10_shadow_v9_saved": 4,
   "v37_sparse_shadow_coverage": {},
   "v37_sparse_shadow_saved": 0,
   "v37_sparse_shadow_saved_by_league": {},
   "v44_cache_only_recovery": {
-    "attempted": 1,
+    "attempted": 0,
     "external_requests": 0,
     "max_attempts": 1,
     "reasons": {
       "already_recovered": 2,
-      "authenticated_targets_in_discovery": 4,
-      "existing_history_usable_or_not_blocked": 1,
-      "recovery_written": 1
+      "authenticated_targets_in_discovery": 2
     }
   },
   "v44_early_history": {
-    "near:written": 7,
-    "original:written": 3
+    "original:written": 7
   },
-  "v44_pair_refresh_reserved": 0,
-  "v44_recovery_reasons": {
-    "recovery_written": 1
-  },
-  "v44_recovery_reserved": 1,
   "v45_staged_refresh": {
     "checked": 2,
-    "deferred_by_limit": 62,
+    "deferred_by_limit": 58,
     "due_by_phase": {
-      "h1": 1,
-      "h24": 22,
-      "h48": 35,
-      "h6": 6
+      "h1": 5,
+      "h24": 23,
+      "h48": 32
     },
-    "due_fixtures": 64,
+    "due_fixtures": 60,
     "enabled": true,
-    "evidence_backed_expired_due": 0,
-    "evidence_backed_expired_planned": 0,
+    "evidence_backed_expired_due": 1,
+    "evidence_backed_expired_planned": 1,
     "fixture_readiness": {
-      "due": 64,
-      "waiting_for_original_near_forecast": 6,
-      "window_not_open": 152
+      "due": 60,
+      "waiting_for_original_near_forecast": 10,
+      "window_closed_or_started": 2,
+      "window_not_open": 151
     },
     "per_run_limit": 2,
     "planned_fixture_ids": [
-      "1552250",
-      "1557505"
+      "1557500",
+      "1550218"
     ],
     "planned_fixtures": 2,
     "reasons": {
