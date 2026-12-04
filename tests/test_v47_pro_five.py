@@ -309,3 +309,10 @@ def test_capture_worldwide_order_lists_then_predictable_leagues_then_research(tm
     assert set(index) == {"901", "902"}  # unprofiled league 12345 not stored
     assert calls[-1] == ("/fixtures", {"ids": "777"})
     assert report["results_stored"] == 1
+
+
+def test_fixture_lists_cover_every_utc_date_in_the_next_30_hours(tmp_path):
+    late = datetime(2032, 7, 3, 23, 30, tzinfo=timezone.utc)
+    asked = []
+    world.refresh_fixture_lists(tmp_path, late, lambda params: asked.append(params["date"]) or [], set())
+    assert asked == ["2032-07-03", "2032-07-04", "2032-07-05"]
