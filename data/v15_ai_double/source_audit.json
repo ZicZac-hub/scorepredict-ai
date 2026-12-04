@@ -12,22 +12,22 @@
     "cohere"
   ],
   "configured_provider_count": 8,
-  "latest_scheduled_attempted": 1,
-  "latest_scheduled_captured": 1,
-  "saved_valid_individual_ai_fixture_records": 61,
+  "latest_scheduled_attempted": 2,
+  "latest_scheduled_captured": 2,
+  "saved_valid_individual_ai_fixture_records": 63,
   "actual_successful_provider_counts_by_name": {
-    "cohere": 32,
-    "groqcloud": 28,
-    "gemini": 59,
-    "openai": 40
+    "groqcloud": 30,
+    "openai": 42,
+    "gemini": 61,
+    "cohere": 34
   },
   "unique_providers_with_valid_saved_votes": 4,
   "frozen_original_double_sets_checked": 17,
-  "original_sets_with_any_individual_ai_evidence": 3,
-  "original_sets_with_at_least_two_ai_votes_on_both_legs": 0,
+  "original_sets_with_any_individual_ai_evidence": 4,
+  "original_sets_with_at_least_two_ai_votes_on_both_legs": 1,
   "source_match_abstention_counts": {
-    "no_source_matched_pre_kickoff_ai_panel": 31,
-    "ready": 3
+    "no_source_matched_pre_kickoff_ai_panel": 29,
+    "ready": 5
   },
   "complete_five_ai_panels_with_verified_results": 0,
   "complete_ten_ai_panels_with_verified_results": 0,
@@ -340,19 +340,34 @@
     {
       "sydney_day": "2026-12-05",
       "actual_provider_votes_per_leg": [
-        0,
-        0
+        4,
+        4
       ],
       "actual_provider_names_per_leg": [
-        [],
-        []
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ],
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ]
       ],
-      "shared_provider_names": [],
+      "shared_provider_names": [
+        "cohere",
+        "gemini",
+        "groqcloud",
+        "openai"
+      ],
       "leg_reasons": [
-        "no_source_matched_pre_kickoff_ai_panel",
-        "no_source_matched_pre_kickoff_ai_panel"
+        "ready",
+        "ready"
       ],
-      "both_legs_have_at_least_two_providers": false,
+      "both_legs_have_at_least_two_providers": true,
       "exact_frozen_source_and_digest_validation_enforced": true
     }
   ]
