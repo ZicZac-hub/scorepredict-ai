@@ -511,7 +511,8 @@ def test_late_refresh_covers_the_two_best_pairs(tmp_path):
 
     v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=OFF, request=fake)
     refreshed = {c for c in calls if c}
-    assert {81, 82} <= refreshed and len(refreshed) == 3  # best pair + the runner-up's new leg
+    # exact-score best pair + runner-up's new leg, plus the result-mode pair (favourite 84)
+    assert {81, 82, 84} <= refreshed and len(refreshed) <= 5
 
 
 def test_postponed_leg_voids_the_set_and_stops_requests(tmp_path):
@@ -543,3 +544,60 @@ def test_postponed_leg_voids_the_set_and_stops_requests(tmp_path):
     before = len(calls)
     v47.capture_odds(root=tmp_path, now=later + timedelta(minutes=10), api_key="k", environ=OFF, request=fake)
     assert len(calls) == before  # neither leg is asked for again within the hour
+
+
+# ------------------------------------------------------ V47-R result five double
+
+import v47_result_five as result_five
+
+
+def test_result_probabilities_and_five_cover_the_likeliest_pairs():
+    probs = v47.grid_probs(poisson_grid(2.2, 0.6))
+    r = result_five.result_probs(probs)
+    assert abs(sum(r.values()) - 1) < 1e-12 and r["H"] > 0.6
+    rows, cover = result_five.optimal_five(r, {"H": 0.7, "D": 0.2, "A": 0.1})
+    assert len(rows) == 5 and rows[0]["result1"] == "H" and rows[0]["result2"] == "H"
+    assert cover == sum(x["joint_probability"] for x in rows) and cover > 0.7
+
+
+def test_result_set_freezes_strong_favourites_and_grades(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    write_forecast(tmp_path, 91, "Fav", "Weak", 1, 2, ko1, NOW - timedelta(hours=3), 2.6, 0.5)
+    write_forecast(tmp_path, 92, "Big", "Small", 3, 4, ko2, NOW - timedelta(hours=3), 2.4, 0.6)
+    write_forecast(tmp_path, 93, "Even", "Same", 5, 6, ko2, NOW - timedelta(hours=3), 1.2, 1.2)
+    for fid, ko, (lh, la) in ((91, ko1, (2.6, 0.5)), (92, ko2, (2.4, 0.6)), (93, ko2, (1.2, 1.2))):
+        write_market(tmp_path, fid, ko, NOW - timedelta(hours=2), odds_list(lh, la))
+    preview = result_five.freeze(root=tmp_path, now=NOW - timedelta(minutes=30))
+    assert next(iter(preview["days"].values()))["status"] == "preview"
+    rec = next(iter(result_five.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
+    assert {f["fixture_id"] for f in rec["fixtures"]} == {"91", "92"}
+    assert ["H", "H"] in [[p["result1"], p["result2"]] for p in rec["five_doubles"]]
+    assert result_five.freeze(root=tmp_path, now=NOW)["days"][rec["sydney_date"]]["status"] == "already_frozen"
+    results = {}
+    for leg, score in zip(rec["fixtures"], ((3, 1), (2, 0))):
+        results[leg["fixture_id"]] = {
+            "provider": "API-Football", "fixture_id": leg["fixture_id"], "home_team_id": leg["home_team_id"],
+            "away_team_id": leg["away_team_id"], "kickoff_utc": leg["kickoff_utc"], "home_goals": score[0],
+            "away_goals": score[1], "status": "FT", "score_basis": "regulation", "evidence_version": 2,
+            "verified_at_utc": (NOW + timedelta(hours=5)).isoformat()}
+    (tmp_path / "v10_prospective" / "verified_results.json").write_text(json.dumps(results))
+    graded = result_five.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert graded["verified_sets"] == 1 and graded["hits"] == 1
+    assert graded["rows"][0]["actual_results"] == ["H", "H"]
+    # The exact-score V47 set is independent and unchanged by the result mode.
+    assert not (tmp_path / v47.OUT_NAME / "sets").exists()
+
+
+def test_result_legs_are_settled_and_re_priced(tmp_path):
+    ko = NOW + timedelta(minutes=50)
+    for fid, lh in ((95, 2.6), (96, 2.5), (97, 1.0), (98, 1.1)):
+        write_forecast(tmp_path, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=2), lh, 0.6)
+        write_market(tmp_path, fid, ko, NOW - timedelta(hours=3), odds_list(lh, 0.6 if fid < 97 else 1.0))
+    calls = []
+
+    def fake(key, endpoint, params, with_metadata=False, **_):
+        calls.append(params.get("fixture"))
+        return {"data": [], "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=OFF, request=fake)
+    assert {95, 96} <= {c for c in calls if c}  # the favourites' result pair is re-priced too

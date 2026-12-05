@@ -182,3 +182,32 @@ Repository audit after the first live day:
   kickoff, the V24 collector now matches 49 of 257 forecasts (was 0), the
   page's live calculation takes about 2.4 s, and no workflow has failed since
   the changes.
+
+## V47-R Result Five Double (6 December 2026)
+
+**Can five exact-score doubles reach 70%? No.** Even with perfect knowledge
+of each team's scoring rate (Poisson goals), the best five exact-score
+combinations on two matches win about 9.2% when both games expect 2.0 goals,
+19.9% at 1.5 goals and 30.8% at 1.2 goals. Real matches almost never go below
+about 2 expected goals. On 709 settled, priced fixtures (24,725 same-day
+pairs), five exact-score doubles won 6.1%. Reaching 70% on the best daily pair
+would need 53–93 exact-score combinations.
+
+**What does reach 70% with five doubles on two matches:**
+
+| Five doubles on… | Won (24,725 pairs) |
+| --- | --- |
+| Exact score | 6.1% |
+| Result + over/under 2.5 | 43.0% |
+| Total goals 0/1/2/3/4+ | 45.6% |
+| **Home/draw/away result** | **78.8%** (77.2% estimated) |
+
+Picking the pair with the highest estimated chance won **15 of 16 days
+(94%; 95% interval 72–99%)**. The top tenth of pairs won 89.4% against 92.8%
+estimated, so the very highest estimates run a little high.
+
+`v47_result_five.py` adds this as a separate live set (`result_sets/`). It
+uses the same inputs, post-lineup re-pricing (its pair is re-priced too), the
+20-minute lock, write-once records, 90-minute grading and void handling. The
+exact-score V47 set is unchanged. Both are shown on the Pro Five Doubles page
+with separate records.
