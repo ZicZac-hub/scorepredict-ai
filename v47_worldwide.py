@@ -23,12 +23,12 @@ from pathlib import Path
 import statistics
 
 MIN_BOOKS_WORLD = 3
-PROFILE_MIN_FIXTURES = 8
-TARGET_LEAGUES_PER_RUN = 20
+PROFILE_MIN_FIXTURES = 5
+TARGET_LEAGUES_PER_RUN = 30
 FIXTURE_LIST_REFRESH = timedelta(hours=6)
 RESULT_DELAY = timedelta(hours=2, minutes=30)
-RESEARCH_RESERVE = 60           # keep this many requests for live work
-RESEARCH_DAILY_MAX = 15         # research back-fill: at most 15 x 20 finals per UTC day
+RESEARCH_RESERVE = 150          # keep this many early requests for pricing
+RESEARCH_DAILY_MAX = 30         # research back-fill: at most 30 x 20 finals per UTC day
 RESEARCH_MAX_PER_RUN = 4        # 4 x 20 ids per run at most
 FINISHED = ("FT", "AET", "PEN")
 VOID = ("PST", "CANC", "ABD", "AWD", "WO")

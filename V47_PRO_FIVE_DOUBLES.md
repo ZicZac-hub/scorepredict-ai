@@ -232,3 +232,44 @@ Result Five Double can meet that.
 * **Math:** at a true 89% daily win rate, P(≤2 losses in 7 days) ≈ 97%. At
   85% it is about 93%. So roughly 3–7 weeks in 100 will break the limit.
   That cannot be pushed to zero.
+
+## Post-mortem and V47.6 (6 December 2026)
+
+**Sunday's exact-score miss** (Zenit 1-1 Baltika, CSKA Sofia 1-0
+Septemvri): the actual pair ranked **17th** of all score pairs in V47's grid
+(1.18%). The top 5 covered 10.9%, the top 10 18.7% and the top 20 31.2%. The
+prices were not wrong: CSKA 1-0 was the 3rd most likely score (9.9%) and Zenit
+1-1 the 3rd (11.8%). This was normal variance; about 89 of 100 sets like it
+miss.
+
+**Is V47 biased anywhere?** On 737 settled matches with at least 3
+bookmakers, predicted and actual frequencies agree closely: 1-0 8.3% vs
+8.5%, 0-0 6.3% vs 6.1%, 1-1 12.3% vs 11.4%, 2-0 6.6% vs 6.4%, 2-1 8.2% vs
+8.0%. Favourites' winning margins match too (strong favourites win by one
+21.7% predicted vs 21.9% actual). There is no narrow-win bias to fix.
+
+**New methods tested** (fitted on the first half of dates, judged on the
+second, 558 hold-out matches):
+
+| Method | Hold-out log loss | Hold-out pair wins |
+| --- | --- | --- |
+| Current V47 | 2.9356 | 6.12% |
+| Per-scoreline recalibration | 2.9379–2.9499 (worse) | 5.78–5.99% |
+| Draw lift by favourite strength | 2.9354–2.9367 | 5.91–6.07% |
+| Sharpening by favourite strength | 2.9361–2.9380 | 6.11–6.14% |
+| Poisson smoothing of market grid | 2.9340–2.9346 | 6.14–6.15% |
+
+None beat the current method by more than noise, so the probabilities are
+unchanged. Changing a well-calibrated model on noise would make it worse
+live.
+
+**What does help: more matches to choose from.** Better pairs come from a
+bigger pool (best-pair coverage 7.6% with 14 leagues vs 10.3% worldwide, and
+top-coverage pairs win more often). V47.6 therefore:
+
+* prices up to 30 predictable leagues per run (was 20);
+* profiles leagues with at least 5 priced matches (90 leagues, was 66);
+* uses up to 600 early requests and 60 live requests per UTC day (was
+  150 + 24). On API-Football's paid plans (7,500+ per day) this is a small
+  share. Lower it with `V47_DAILY_ODDS_REQUESTS` / `V47_LIVE_REQUESTS` if
+  needed.
