@@ -27,14 +27,14 @@
   }
  },
  "capture": {
-  "checked_at_utc": "2026-12-05T04:26:38.772186+00:00",
+  "checked_at_utc": "2026-12-05T04:43:14.505342+00:00",
   "daily_limit": 150,
   "early_fixtures_priced": 0,
   "errors": [],
-  "late_fixtures_priced": 1,
+  "late_fixtures_priced": 0,
   "live_limit": 24,
   "live_requests_used_today": 5,
-  "requests": 1,
+  "requests": 0,
   "requests_used_today": 150,
   "results_stored": 0,
   "skipped_recent_attempts": 9,
@@ -48,8 +48,87 @@
   "hit_rate": null,
   "hits": 0,
   "invalid_records": 0,
-  "pending_sets": 0,
-  "rows": [],
+  "pending_sets": 1,
+  "rows": [
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-05",
+    "estimated_coverage": 0.10413659168772202,
+    "five_doubles": [
+     {
+      "first_probability": 0.16573094965860777,
+      "joint_probability": 0.028728412640418467,
+      "score1": "1-1",
+      "score2": "1-1",
+      "second_probability": 0.17334367961805958
+     },
+     {
+      "first_probability": 0.11545547902482624,
+      "joint_probability": 0.020013477566229076,
+      "score1": "1-0",
+      "score2": "1-1",
+      "second_probability": 0.17334367961805958
+     },
+     {
+      "first_probability": 0.11451783541894237,
+      "joint_probability": 0.01985094297341482,
+      "score1": "0-0",
+      "score2": "1-1",
+      "second_probability": 0.17334367961805958
+     },
+     {
+      "first_probability": 0.1126020257315968,
+      "joint_probability": 0.019518849472762417,
+      "score1": "0-1",
+      "score2": "1-1",
+      "second_probability": 0.17334367961805958
+     },
+     {
+      "first_probability": 0.16573094965860777,
+      "joint_probability": 0.016024909034897235,
+      "score1": "1-1",
+      "score2": "0-1",
+      "second_probability": 0.0966923140663059
+     }
+    ],
+    "fixtures": [
+     {
+      "away_team": "Blaublitz Akita",
+      "bookmakers": [
+       "1xBet",
+       "Bet365",
+       "BetVictor",
+       "Betano",
+       "Betfair",
+       "Marathonbet",
+       "SBO",
+       "William Hill"
+      ],
+      "fixture_id": "1606799",
+      "home_team": "Fujieda MYFC",
+      "kickoff_utc": "2026-12-05T05:00:00+00:00"
+     },
+     {
+      "away_team": "FC Orenburg",
+      "bookmakers": [
+       "1xBet",
+       "Marathonbet",
+       "SBO"
+      ],
+      "fixture_id": "1561460",
+      "home_team": "Akron",
+      "kickoff_utc": "2026-12-05T10:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "predicted_at_utc": "2026-12-05T04:43:21.409525+00:00",
+    "status": "pending",
+    "strong_day": true
+   }
+  ],
   "strong_days": {
    "hit_rate": null,
    "hits": 0,
@@ -63,13 +142,14 @@
   "wilson_95": null
  },
  "scan": {
-  "checked_at_utc": "2026-12-05T04:26:43.516483+00:00",
+  "checked_at_utc": "2026-12-05T04:43:19.098089+00:00",
   "days": {
    "2026-12-05": {
     "eligible_pairs": 666,
     "fixtures": 37,
     "fixtures_with_bookmaker_prices": 37,
-    "preview": {
+    "frozen": {
+     "cutoff_utc": "2026-12-05T04:43:19.098089+00:00",
      "eligible_pairs": 666,
      "estimated_coverage": 0.10413659168772202,
      "five_doubles": [
@@ -270,7 +350,7 @@
        ],
        "competition": "Japan \u00b7 J2 League",
        "fixture_id": "1606799",
-       "forecast_captured_at_utc": "2026-12-05T04:26:43.516483+00:00",
+       "forecast_captured_at_utc": "2026-12-05T04:43:19.098089+00:00",
        "forecast_id": null,
        "home_team": "Fujieda MYFC",
        "home_team_id": "4317",
@@ -462,7 +542,7 @@
        ],
        "competition": "Russia \u00b7 Premier League",
        "fixture_id": "1561460",
-       "forecast_captured_at_utc": "2026-12-05T04:26:43.516483+00:00",
+       "forecast_captured_at_utc": "2026-12-05T04:43:19.098089+00:00",
        "forecast_id": null,
        "home_team": "Akron",
        "home_team_id": "6786",
@@ -500,7 +580,6 @@
        ]
       }
      ],
-     "freezes_at_utc": "2026-12-05T04:40:00+00:00",
      "method": {
       "bookmaker_combine": "median",
       "devig": "power",
@@ -510,15 +589,42 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-05T04:26:43.516483+00:00",
-     "official_frozen": false,
-     "status": "provisional_preview",
+     "official_frozen": true,
+     "predicted_at_utc": "2026-12-05T04:43:21.409525+00:00",
+     "prospective": true,
+     "record_sha256": "a5f73176f25dfa35111694fb06a02b863b2cfc4a276f0952ded53643cdc9c270",
+     "sportmonks_shadow": {
+      "available": {
+       "sportmonks_pred": [
+        false,
+        false
+       ],
+       "v47_pred15": [
+        false,
+        false
+       ],
+       "v47_xg10": [
+        false,
+        false
+       ],
+       "v47_xg20": [
+        false,
+        false
+       ]
+      },
+      "five_doubles": {}
+     },
+     "sportmonks_used": [
+      null,
+      null
+     ],
+     "status": "frozen",
      "strong_day": true,
      "strong_threshold": 0.1,
      "sydney_date": "2026-12-05",
      "version": "v47-market-calibrated-five-v4"
     },
-    "status": "preview"
+    "status": "frozen"
    },
    "2026-12-06": {
     "eligible_pairs": 13530,
@@ -720,7 +826,7 @@
        ],
        "competition": "Russia \u00b7 Premier League",
        "fixture_id": "1561466",
-       "forecast_captured_at_utc": "2026-12-05T04:26:43.516483+00:00",
+       "forecast_captured_at_utc": "2026-12-05T04:43:19.098089+00:00",
        "forecast_id": null,
        "home_team": "Zenit",
        "home_team_id": "596",
@@ -917,7 +1023,7 @@
        ],
        "competition": "Portugal \u00b7 Primeira Liga",
        "fixture_id": "1575561",
-       "forecast_captured_at_utc": "2026-12-05T04:26:43.516483+00:00",
+       "forecast_captured_at_utc": "2026-12-05T04:43:19.098089+00:00",
        "forecast_id": null,
        "home_team": "Santa Clara",
        "home_team_id": "227",
@@ -965,7 +1071,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-05T04:26:43.516483+00:00",
+     "observed_at_utc": "2026-12-05T04:43:19.098089+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": true,
