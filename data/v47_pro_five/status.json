@@ -33,16 +33,16 @@
   }
  },
  "capture": {
-  "checked_at_utc": "2026-12-05T21:57:11.481630+00:00",
+  "checked_at_utc": "2026-12-05T22:30:15.098569+00:00",
   "daily_limit": 600,
   "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
-  "live_requests_used_today": 20,
-  "requests": 2,
+  "live_requests_used_today": 21,
+  "requests": 1,
   "requests_used_today": 236,
-  "results_stored": 39,
+  "results_stored": 1,
   "skipped_recent_attempts": 5,
   "status": "ok",
   "void_legs": 0,
@@ -232,27 +232,32 @@
   ]
  },
  "result_record": {
-  "expected_hits_from_model": 0,
-  "hit_rate": null,
-  "hits": 0,
+  "exact_on_pair": {
+   "hits": 0,
+   "verified": 0
+  },
+  "expected_hits_from_model": 0.9719816484993442,
+  "hit_rate": 1.0,
+  "hits": 1,
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "result_five_double",
-  "pending_sets": 1,
-  "played_hits": 0,
-  "played_sets": 0,
+  "pending_sets": 0,
+  "played_hits": 1,
+  "played_sets": 1,
   "rows": [
    {
     "actual_results": [
      "H",
-     null
+     "H"
     ],
     "actual_scores": [
      "1-0",
-     null
+     "4-1"
     ],
     "day": "2026-12-06",
     "estimated_coverage": 0.9719816484993442,
+    "exact_hit": null,
     "five_doubles": [
      {
       "first_probability": 0.8553361623992743,
@@ -306,19 +311,29 @@
       "kickoff_utc": "2026-12-05T20:00:00+00:00"
      }
     ],
-    "hit": null,
+    "hit": true,
     "play": true,
-    "status": "pending"
+    "status": "verified"
    }
   ],
   "target": 0.7,
-  "verified_sets": 0,
+  "verified_sets": 1,
   "void_sets": 0,
-  "weekly": [],
-  "wilson_95": null
+  "weekly": [
+   {
+    "losses": 0,
+    "week": "2026-W49",
+    "wins": 1,
+    "within_limit": true
+   }
+  ],
+  "wilson_95": [
+   0.20654931437723745,
+   1.0
+  ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-05T21:57:15.825637+00:00",
+  "checked_at_utc": "2026-12-05T22:30:19.023520+00:00",
   "days": {
    "2026-12-06": {
     "fixtures": 45,
@@ -330,6 +345,46 @@
     "preview": {
      "eligible_pairs": 3828,
      "estimated_coverage": 0.9632440613771014,
+     "exact_five_for_pair": {
+      "coverage": 0.06854648010542305,
+      "five_doubles": [
+       {
+        "first_probability": 0.11701431568876441,
+        "joint_probability": 0.014813821106678981,
+        "score1": "2-0",
+        "score2": "2-0",
+        "second_probability": 0.12659836550325088
+       },
+       {
+        "first_probability": 0.11701431568876441,
+        "joint_probability": 0.014813821106678981,
+        "score1": "2-0",
+        "score2": "3-0",
+        "second_probability": 0.12659836550325088
+       },
+       {
+        "first_probability": 0.10769561855685601,
+        "joint_probability": 0.013634089281159546,
+        "score1": "3-0",
+        "score2": "2-0",
+        "second_probability": 0.12659836550325088
+       },
+       {
+        "first_probability": 0.10769561855685601,
+        "joint_probability": 0.013634089281159546,
+        "score1": "3-0",
+        "score2": "3-0",
+        "second_probability": 0.12659836550325088
+       },
+       {
+        "first_probability": 0.09202851303358126,
+        "joint_probability": 0.011650659329746007,
+        "score1": "2-1",
+        "score2": "2-0",
+        "second_probability": 0.12659836550325088
+       }
+      ]
+     },
      "five_doubles": [
       {
        "first_probability": 0.778908670942165,
@@ -383,7 +438,7 @@
        ],
        "competition": "Slovenia \u00b7 1. SNL",
        "fixture_id": "1558056",
-       "forecast_captured_at_utc": "2026-12-05T21:57:15.825637+00:00",
+       "forecast_captured_at_utc": "2026-12-05T22:30:19.023520+00:00",
        "forecast_id": null,
        "home_team": "Maribor",
        "home_team_id": "552",
@@ -440,7 +495,7 @@
        ],
        "competition": "Croatia \u00b7 HNL",
        "fixture_id": "1548572",
-       "forecast_captured_at_utc": "2026-12-05T21:57:15.825637+00:00",
+       "forecast_captured_at_utc": "2026-12-05T22:30:19.023520+00:00",
        "forecast_id": null,
        "home_team": "Dinamo Zagreb",
        "home_team_id": "620",
@@ -485,7 +540,7 @@
      ],
      "freezes_at_utc": "2026-12-06T13:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-05T21:57:15.825637+00:00",
+     "observed_at_utc": "2026-12-05T22:30:19.023520+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -499,7 +554,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-05T21:57:17.089138+00:00",
+  "checked_at_utc": "2026-12-05T22:30:20.287856+00:00",
   "days": {
    "2026-12-06": {
     "fixtures": 45,
@@ -710,7 +765,7 @@
        ],
        "competition": "Bulgaria \u00b7 First League",
        "fixture_id": "1551162",
-       "forecast_captured_at_utc": "2026-12-05T21:57:17.089138+00:00",
+       "forecast_captured_at_utc": "2026-12-05T22:30:20.287856+00:00",
        "forecast_id": null,
        "home_team": "Lokomotiv Plovdiv",
        "home_team_id": "858",
@@ -903,7 +958,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611470",
-       "forecast_captured_at_utc": "2026-12-05T21:57:17.089138+00:00",
+       "forecast_captured_at_utc": "2026-12-05T22:30:20.287856+00:00",
        "forecast_id": null,
        "home_team": "JS Kabylie",
        "home_team_id": "918",
@@ -951,7 +1006,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-05T21:57:17.089138+00:00",
+     "observed_at_utc": "2026-12-05T22:30:20.287856+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": true,
