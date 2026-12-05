@@ -629,3 +629,12 @@ def test_both_sets_lock_together_before_the_first_picked_match(tmp_path):
     result = result_five.freeze(root=tmp_path, now=NOW)["days"][day]
     assert result["status"] == "frozen" and result["frozen"]["locked_by"] == "joint_daily_lock"
     assert v47.utc(result["frozen"]["predicted_at_utc"]) < ko1  # final before the first picked kickoff
+
+
+def test_daily_pair_carries_optional_exact_scores_for_the_same_pair(tmp_path):
+    test_result_set_freezes_strong_favourites_and_grades(tmp_path)
+    rec = json.loads(next((tmp_path / v47.OUT_NAME / result_five.SET_DIR).glob("*.json")).read_text())
+    exact = rec["exact_five_for_pair"]
+    assert len(exact["five_doubles"]) == 5 and 0 < exact["coverage"] < 1
+    graded = result_five.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert graded["exact_on_pair"]["verified"] == 1  # finals 3-1 and 2-0 graded against the exact picks

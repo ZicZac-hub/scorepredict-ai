@@ -273,3 +273,37 @@ top-coverage pairs win more often). V47.6 therefore:
   150 + 24). On API-Football's paid plans (7,500+ per day) this is a small
   share. Lower it with `V47_DAILY_ODDS_REQUESTS` / `V47_LIVE_REQUESTS` if
   needed.
+
+## One pair a day + second research round (6 December 2026, morning)
+
+**Bug hunt:** the live loop logs show no failed cycles, all sets and results
+pass their integrity checks, the request ledger stays within budget
+(236/600 early, 20/60 live) and the finals arrive automatically. No defects
+were found.
+
+**New methods tested (1,207 settled matches, first half to tune, second to
+judge):**
+
+| Idea | Hold-out result | Decision |
+| --- | --- | --- |
+| Weight bookmakers by track record | 2.9275 vs 2.9277 (noise) | Not used |
+| Drop the worst bookmaker | 2.9273 vs 2.9277 (noise) | Not used |
+| Mean instead of median | 2.9462 (worse) | Not used |
+| Only quotes ≤ 12 h old | identical | Not used |
+| Fresher prices on the *same* matches (12 h → 20 min before kickoff, 17 matches) | 2.9300 → 2.9292 | Already done by the post-lineup re-price; no extra refresh needed |
+| Result-probability temperature | best fit t = 1.00 (already calibrated) | Not needed |
+
+The median of bookmakers beats every single bookmaker (best single book
+2.968; the median on the same matches 2.958). 1xBet alone is the weakest
+(3.249), but the median neutralises it.
+
+**The daily result pair, measured on 1,207 matches:** the best pair each
+day won **17 of 17 days**. The top 10 pairs each day won **96.3%**. The top 1%
+of all pairs won **98.8%** (97.0% estimated) and the top 10% won 90.2% (92.3%
+estimated).
+
+**Change: one pair a day.** The page now shows one daily pair, the pair
+with the highest chance, with its five result picks. The exact-score five for
+that same pair is shown as an optional extra and graded too
+(`exact_on_pair`). The separate exact-score-optimised pair is still recorded
+for research, inside a collapsed section.
