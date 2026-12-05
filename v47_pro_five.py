@@ -597,12 +597,17 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         for row in rows:
             by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
         for day, day_rows in sorted(by_day.items()):
-            if (out / "sets" / f"{day}.json").exists():
+            if (out / "sets" / f"{day}.json").exists() and (out / "result_sets" / f"{day}.json").exists():
                 continue
-            ranked = rank_pairs([r for r in day_rows
+            ranked = [] if (out / "sets" / f"{day}.json").exists() else rank_pairs([r for r in day_rows
                                  if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])
             legs = {}
-            for _, first, second, _ in ranked[:2]:
+            pairs = list(ranked[:2])
+            if not (out / "result_sets" / f"{day}.json").exists():
+                from v47_result_five import rank_pairs as rank_result_pairs
+                pairs += rank_result_pairs([r for r in day_rows
+                                            if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])[:1]
+            for _, first, second, _ in pairs:
                 if not REFRESH_WINDOW[0] <= utc(first["forecast"]["kickoff_utc"]) - cutoff <= REFRESH_WINDOW[1]:
                     continue
                 for leg in (first, second):
@@ -823,9 +828,12 @@ def main():
     status = {"version": VERSION}
     if args.capture:
         status["capture"] = capture_odds()
+    import v47_result_five as result_five
     if args.freeze:
         status["scan"] = freeze()
+        status["result_scan"] = result_five.freeze()
     status["record"] = evaluate()
+    status["result_record"] = result_five.evaluate()
     try:
         status["backtest"] = json.loads((out / "backtest.json").read_text())["summary"]
     except BAD:
@@ -834,7 +842,7 @@ def main():
     tmp = out / "status.json.tmp"
     tmp.write_text(json.dumps(status, indent=1, sort_keys=True, allow_nan=False) + "\n")
     os.replace(tmp, out / "status.json")
-    print(json.dumps({k: v for k, v in status.items() if k != "scan"}, indent=1)[:4000])
+    print(json.dumps({k: v for k, v in status.items() if k not in ("scan", "result_scan")}, indent=1)[:4000])
 
 
 if __name__ == "__main__":

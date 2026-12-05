@@ -265,7 +265,9 @@ def due_results(root, now, known):
     v = _v47()
     root = Path(root)
     live, research = {}, {}
-    for path in (root / v.OUT_NAME / "sets").glob("*.json"):
+    paths = list((root / v.OUT_NAME / "sets").glob("*.json"))
+    paths += list((root / v.OUT_NAME / "result_sets").glob("*.json"))
+    for path in paths:
         rec = _read(path, {}) or {}
         for leg in rec.get("fixtures", []):
             fid = str(leg.get("fixture_id"))

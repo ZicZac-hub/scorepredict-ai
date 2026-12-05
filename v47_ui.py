@@ -90,6 +90,65 @@ def _sportmonks(st):
                    "SPORTMONKS_PREDICTIONS_ENABLED=true, it joins this test automatically.")
 
 
+@lru_cache(maxsize=4)
+def _live_results(bucket):
+    import v47_result_five as rf
+    now = datetime.fromtimestamp(bucket * 300, timezone.utc)
+    return rf.freeze(now=now, publish=False), rf.evaluate(now=now)
+
+
+def _result_card(st, rec, official):
+    import v47_result_five as rf
+    legs = rec["fixtures"]
+    st.markdown("**" + ("✅ OFFICIAL · frozen before kickoff" if official else "🕒 LIVE PREVIEW · can still change") + "**")
+    for leg in legs:
+        comp = leg.get("competition")
+        comp = comp.get("name") or comp.get("code") if isinstance(comp, dict) else comp
+        st.markdown(f"⚽ **{leg['home_team']} v {leg['away_team']}** · {_time(leg['kickoff_utc'])}  \n"
+                    f"<small>{comp or ''} · {len(leg.get('bookmakers') or [])} bookmakers</small>",
+                    unsafe_allow_html=True)
+    name = lambda leg, r: {"H": leg["home_team"] + " win", "D": "Draw", "A": leg["away_team"] + " win"}[r]
+    st.table([{"#": i + 1, legs[0]["home_team"] + " v " + legs[0]["away_team"]: name(legs[0], p["result1"]),
+               legs[1]["home_team"] + " v " + legs[1]["away_team"]: name(legs[1], p["result2"]),
+               "Chance": f"{p['joint_probability']:.1%}"} for i, p in enumerate(rec["five_doubles"])])
+    st.caption(f"Chance that one of these five wins: about {rec['estimated_coverage']:.0%}."
+               + ("" if official else f" Locks at {_time(rec.get('freezes_at_utc'))}."))
+
+
+def _result_section(st, bucket):
+    st.markdown("### 🎯 Result Five Double · 70%+ target")
+    st.info("Five home/draw/away combinations on two matches, not exact scores. Five exact-score "
+            "combinations cannot reach 70% (even perfect knowledge caps them near 9–20%). On 709 "
+            "settled matches, choosing the best result pair won 15 of 16 days (94%).")
+    try:
+        scan, record = _live_results(bucket)
+    except Exception:
+        status = _read(STATUS) or {}
+        scan, record = status.get("result_scan") or {"days": {}}, status.get("result_record") or {"rows": []}
+    frozen = {r["day"] for r in record.get("rows", [])}
+    for day, summary in sorted(scan.get("days", {}).items()):
+        st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)**")
+        rec = _read(ROOT / OUT_NAME / "result_sets" / f"{day}.json") if day in frozen else None
+        if rec:
+            _result_card(st, rec, True)
+        elif summary.get("preview"):
+            _result_card(st, summary["preview"], False)
+        else:
+            st.caption("Waiting for bookmaker prices.")
+    v, h = record.get("verified_sets", 0), record.get("hits", 0)
+    cols = st.columns(3)
+    cols[0].metric("Result sets settled", v)
+    cols[1].metric("Wins", h, f"{h / v:.0%}" if v else None)
+    cols[2].metric("Pending", record.get("pending_sets", 0))
+    if record.get("rows"):
+        st.dataframe([{"Day": r["day"],
+                       "Matches": " / ".join(f["home_team"] + " v " + f["away_team"] for f in r["fixtures"]),
+                       "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
+                       "Result": "↩️ Void" if r["status"] == "void"
+                       else {True: "✅ Win", False: "❌ Miss", None: "⏳"}[r["hit"]]}
+                      for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
+
+
 def render(st):
     st.subheader("🎯 Pro Five Doubles · V47")
     st.info("V47.2 uses the bookmakers' own correct-score prices (margin removed, median of all "
@@ -127,6 +186,8 @@ def render(st):
                 summary.get("status"), str(summary.get("status", "")).replace("_", " ")))
     if not shown:
         st.write("No saved forecasts for the next 30 hours yet. The scheduled collector adds them automatically.")
+
+    _result_section(st, bucket)
 
     st.markdown("### Real record (frozen before kickoff, verified finals)")
     v, h, p = record.get("verified_sets", 0), record.get("hits", 0), record.get("pending_sets", 0)

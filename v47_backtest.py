@@ -97,6 +97,9 @@ def _league_of(root, fid, fallback=None):
     return fallback
 
 
+_world_rows_cache = {}
+
+
 def worldwide_validation(root, now, finals):
     """Market-only V47.2 on every settled fixture with >=3 complete bookmaker lists."""
     index = world.world_fixture_index(root)
@@ -131,6 +134,7 @@ def worldwide_validation(root, now, finals):
                                   "home_team_id": str(res.get("home_team_id")),
                                   "away_team_id": str(res.get("away_team_id"))},
                      "v47": calibrated(None, market["probs"])})
+    _world_rows_cache["rows"] = rows
     report = {"fixtures": len(rows), "modelled_league_fixtures": sum(r["modelled_league"] for r in rows),
               "other_league_fixtures": sum(not r["modelled_league"] for r in rows)}
     for name, items in (("modelled_leagues_only", [r for r in rows if r["modelled_league"]]),
@@ -216,6 +220,8 @@ def run(root=ROOT, now=None):
             "observed_draw_rate": round(sum(r["actual"][0] == r["actual"][1] for r in items) / len(items), 4) if items else None,
         }
     report["worldwide_validation"] = worldwide_validation(root, now, finals)
+    import v47_result_five
+    report["result_five_double"] = v47_result_five.backtest(_world_rows_cache.pop("rows", []))
     write_league_profile(root, now)
     hold = report["cohorts"]["holdout_half"]
     report["summary"] = {
@@ -227,6 +233,9 @@ def run(root=ROOT, now=None):
             k: (report["worldwide_validation"][k]["five_doubles"]["best_pair_hits"],
                 report["worldwide_validation"][k]["five_doubles"]["best_pair_days"])
             for k in ("modelled_leagues_only", "all_leagues")} if rows else None,
+        "result_five_double": {k: report["result_five_double"][k] for k in (
+            "pair_hit_rate", "best_pair_hits", "best_pair_days", "best_pair_hit_rate")}
+        if report.get("result_five_double") else None,
         "honest_expectation": "About 6-8% of five-double sets are expected to win (roughly 1 in 13-16). 70% is not reachable with five exact-score combinations on two matches.",
     }
     report["report_sha256"] = digest({k: v for k, v in report.items() if k != "generated_at_utc"})
