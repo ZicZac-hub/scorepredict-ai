@@ -1,14 +1,14 @@
 {
  "backtest": {
   "all_pairs_hit_rate": {
-   "v47": 0.0732,
-   "v8": 0.0585
+   "v47": 0.0721,
+   "v8": 0.0576
   },
-  "fixtures": 237,
+  "fixtures": 238,
   "holdout_fixtures": 135,
   "holdout_log_loss": {
-   "v47": 2.913,
-   "v8": 2.9776
+   "v47": 2.9135,
+   "v8": 2.9777
   },
   "holdout_pairs_hit_rate": {
    "v47": 0.0755,
@@ -17,7 +17,7 @@
   "honest_expectation": "About 6-8% of five-double sets are expected to win (roughly 1 in 13-16). 70% is not reachable with five exact-score combinations on two matches.",
   "worldwide_best_pair_hits": {
    "all_leagues": [
-    1,
+    2,
     16
    ],
    "modelled_leagues_only": [
@@ -27,15 +27,15 @@
   }
  },
  "capture": {
-  "checked_at_utc": "2026-12-05T00:25:31.338427+00:00",
-  "daily_limit": 80,
+  "checked_at_utc": "2026-12-05T00:46:17.529780+00:00",
+  "daily_limit": 150,
   "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
-  "requests": 3,
-  "requests_used_today": 80,
-  "results_stored": 0,
-  "status": "daily_request_budget_used",
+  "requests": 13,
+  "requests_used_today": 93,
+  "results_stored": 45,
+  "status": "ok",
   "world_fixture_lists": 0,
   "worldwide": true
  },
@@ -46,13 +46,19 @@
   "invalid_records": 0,
   "pending_sets": 0,
   "rows": [],
+  "strong_days": {
+   "hit_rate": null,
+   "hits": 0,
+   "verified_sets": 0,
+   "wilson_95": null
+  },
   "target_70_percent_possible": false,
   "verified_sets": 0,
-  "version": "v47-market-calibrated-five-v2",
+  "version": "v47-market-calibrated-five-v3",
   "wilson_95": null
  },
  "scan": {
-  "checked_at_utc": "2026-12-05T00:25:35.608540+00:00",
+  "checked_at_utc": "2026-12-05T00:46:24.319705+00:00",
   "days": {
    "2026-12-05": {
     "eligible_pairs": 703,
@@ -256,7 +262,7 @@
        ],
        "competition": "Ukraine \u00b7 Premier League",
        "fixture_id": "1565548",
-       "forecast_captured_at_utc": "2026-12-05T00:25:35.608540+00:00",
+       "forecast_captured_at_utc": "2026-12-05T00:46:24.319705+00:00",
        "forecast_id": null,
        "home_team": "LNZ Cherkasy",
        "home_team_id": "17161",
@@ -448,7 +454,7 @@
        ],
        "competition": "Bulgaria \u00b7 Second League",
        "fixture_id": "1571652",
-       "forecast_captured_at_utc": "2026-12-05T00:25:35.608540+00:00",
+       "forecast_captured_at_utc": "2026-12-05T00:46:24.319705+00:00",
        "forecast_id": null,
        "home_team": "Sportist Svoge",
        "home_team_id": "8550",
@@ -486,7 +492,7 @@
        ]
       }
      ],
-     "freezes_at_utc": "2026-12-05T10:25:00+00:00",
+     "freezes_at_utc": "2026-12-05T10:40:00+00:00",
      "method": {
       "bookmaker_combine": "median",
       "devig": "power",
@@ -496,11 +502,13 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-05T00:25:35.608540+00:00",
+     "observed_at_utc": "2026-12-05T00:46:24.319705+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
+     "strong_day": true,
+     "strong_threshold": 0.1,
      "sydney_date": "2026-12-05",
-     "version": "v47-market-calibrated-five-v2"
+     "version": "v47-market-calibrated-five-v3"
     },
     "status": "preview"
    },
@@ -704,7 +712,7 @@
        ],
        "competition": "Russia \u00b7 Premier League",
        "fixture_id": "1561466",
-       "forecast_captured_at_utc": "2026-12-05T00:25:35.608540+00:00",
+       "forecast_captured_at_utc": "2026-12-05T00:46:24.319705+00:00",
        "forecast_id": null,
        "home_team": "Zenit",
        "home_team_id": "596",
@@ -901,7 +909,7 @@
        ],
        "competition": "Portugal \u00b7 Primeira Liga",
        "fixture_id": "1575561",
-       "forecast_captured_at_utc": "2026-12-05T00:25:35.608540+00:00",
+       "forecast_captured_at_utc": "2026-12-05T00:46:24.319705+00:00",
        "forecast_id": null,
        "home_team": "Santa Clara",
        "home_team_id": "227",
@@ -939,7 +947,7 @@
        ]
       }
      ],
-     "freezes_at_utc": "2026-12-05T13:55:00+00:00",
+     "freezes_at_utc": "2026-12-05T14:10:00+00:00",
      "method": {
       "bookmaker_combine": "median",
       "devig": "power",
@@ -949,16 +957,18 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-05T00:25:35.608540+00:00",
+     "observed_at_utc": "2026-12-05T00:46:24.319705+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
+     "strong_day": true,
+     "strong_threshold": 0.1,
      "sydney_date": "2026-12-06",
-     "version": "v47-market-calibrated-five-v2"
+     "version": "v47-market-calibrated-five-v3"
     },
     "status": "preview"
    }
   },
   "rejected": {}
  },
- "version": "v47-market-calibrated-five-v2"
+ "version": "v47-market-calibrated-five-v3"
 }
