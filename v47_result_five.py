@@ -84,6 +84,12 @@ def rank_pairs(rows):
     return ranked
 
 
+def _exact_for_pair(first, second):
+    """Optional exact-score five double for the same (daily) pair."""
+    five, coverage = _v().optimal_five(first["probs"], second["probs"])
+    return {"five_doubles": five, "coverage": coverage}
+
+
 def _leg(row):
     leg = _v()._leg(row)
     leg.pop("calibrated_grid", None)
@@ -119,7 +125,8 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         body = {"version": v.VERSION + "-result", "mode": "result_five_double", "sydney_date": day,
                 "fixtures": [_leg(first), _leg(second)], "five_doubles": five,
                 "estimated_coverage": coverage, "target": TARGET, "eligible_pairs": len(ranked),
-                "play": coverage >= play_threshold(), "play_threshold": play_threshold()}
+                "play": coverage >= play_threshold(), "play_threshold": play_threshold(),
+                "exact_five_for_pair": _exact_for_pair(first, second)}
         # Joint daily lock: if today's exact-score set is already locked, lock now too,
         # so both sets are final before the first picked match starts.
         sibling = (root / v.OUT_NAME / "sets" / f"{day}.json").exists()
@@ -164,11 +171,14 @@ def evaluate(*, root=None, now=None):
             void = any(v._world().is_void(root, leg["fixture_id"]) for leg in rec["fixtures"])
             hit = (any([p["result1"], p["result2"]] == results for p in rec["five_doubles"])
                    if None not in results and not void else None)
+            exact = rec.get("exact_five_for_pair") or {}
+            exact_hit = (any([p["score1"], p["score2"]] == scores for p in exact.get("five_doubles", []))
+                         if exact and None not in scores and not void else None)
             rows.append({"day": path.stem, "fixtures": [{k: f[k] for k in (
                 "fixture_id", "home_team", "away_team", "kickoff_utc", "competition")} for f in rec["fixtures"]],
                 "five_doubles": rec["five_doubles"], "estimated_coverage": rec["estimated_coverage"],
                 "actual_scores": scores, "actual_results": results, "hit": hit,
-                "play": rec.get("play", True),
+                "exact_hit": exact_hit, "play": rec.get("play", True),
                 "status": "void" if void else ("verified" if hit is not None else "pending")})
         except v.BAD:
             invalid += 1
@@ -183,6 +193,8 @@ def evaluate(*, root=None, now=None):
               for k, val in sorted(weeks.items())]
     return {"mode": "result_five_double", "rows": rows, "verified_sets": len(verified), "hits": hits,
             "played_sets": len(played), "played_hits": sum(r["hit"] for r in played),
+            "exact_on_pair": {"verified": sum(r["exact_hit"] is not None for r in rows),
+                              "hits": sum(bool(r["exact_hit"]) for r in rows)},
             "weekly": weekly, "max_weekly_losses": MAX_WEEKLY_LOSSES,
             "pending_sets": sum(r["status"] == "pending" for r in rows),
             "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,

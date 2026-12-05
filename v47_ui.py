@@ -115,6 +115,12 @@ def _result_card(st, rec, official):
                legs[1]["home_team"] + " v " + legs[1]["away_team"]: name(legs[1], p["result2"]),
                "Chance": f"{p['joint_probability']:.1%}",
                "Fair odds": f"{1 / p['joint_probability']:.2f}"} for i, p in enumerate(rec["five_doubles"])])
+    exact = rec.get("exact_five_for_pair")
+    if exact:
+        st.markdown(f"**Optional: exact scores for this same pair** (about {exact['coverage']:.0%} chance one wins)")
+        st.table([{"#": i + 1, legs[0]["home_team"] + " v " + legs[0]["away_team"]: p["score1"],
+                   legs[1]["home_team"] + " v " + legs[1]["away_team"]: p["score2"],
+                   "Chance": f"{p['joint_probability']:.1%}"} for i, p in enumerate(exact["five_doubles"])])
     if rec.get("play", rec["estimated_coverage"] >= 0.88):
         st.success(f"✅ PLAY · estimated chance {rec['estimated_coverage']:.0%}")
     else:
@@ -126,11 +132,12 @@ def _result_card(st, rec, official):
 
 
 def _result_section(st, bucket):
-    st.markdown("## ⭐ Pick of the day · Result Five Double")
-    st.info("One set a day: five home/draw/away combinations on the two most predictable matches. "
-            "Tested on 709 settled matches: the daily best pair won 15 of 16 days; the top tenth of "
-            "pairs won 89%. At about 89–90% per day, roughly 97 weeks in 100 have 2 losses or fewer. "
-            "Exact scores cannot reach this (even perfect knowledge caps them near 9–20%).")
+    st.markdown("## ⭐ Pick of the day · one pair, highest chance")
+    st.info("One pair a day: the two matches with the highest chance, five home/draw/away "
+            "combinations. Tested on 1,207 settled matches: the daily best pair won 17 of 17 days, "
+            "the top 10 pairs each day won 96%, and the top 1% of pairs won 98.8% (97.0% "
+            "estimated). Exact scores for the same pair are shown as an optional extra; they win "
+            "far less often.")
     try:
         scan, record = _live_results(bucket)
     except Exception:
@@ -173,7 +180,11 @@ def render(st):
     bucket = int(datetime.now(timezone.utc).timestamp() // 300)
     _result_section(st, bucket)
     st.markdown("---")
-    st.markdown("## 🎲 Bonus: exact-score five double (about 1 win in 10 days)")
+    with st.expander("🔬 Research only: separate exact-score pair (not the daily pick, about 1 win in 10 days)"):
+        _exact_section(st)
+
+
+def _exact_section(st):
     st.info("V47.2 uses the bookmakers' own correct-score prices (margin removed, median of all "
             "books, slightly sharpened), blended with the V8 model where it exists, plus a draw "
             "correction. It searches the 14 modelled leagues and the most predictable low-scoring "
