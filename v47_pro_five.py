@@ -35,7 +35,7 @@ from five_double_accuracy import SYDNEY, _final, _result_index, wilson
 from source_capture_clock import capture_clock
 from v44_early_history import _once, digest
 
-VERSION = "v47-market-calibrated-five-v3"
+VERSION = "v47-market-calibrated-five-v4"
 ROOT = Path("data")
 OUT_NAME = "v47_pro_five"
 MODEL_KEYS = ("v8", "v8_near")
@@ -66,7 +66,9 @@ MIN_LEAD = timedelta(minutes=10)
 EARLY_CAPTURE_HORIZON = timedelta(hours=30)
 EARLY_RECAPTURE_AFTER = timedelta(hours=8)
 LATE_RECAPTURE_AFTER = timedelta(minutes=18)
-DEFAULT_DAILY_REQUESTS = 150
+DEFAULT_DAILY_REQUESTS = 150     # early pricing, fixture lists and research
+DEFAULT_LIVE_REQUESTS = 24       # separate bucket: post-lineup re-pricing and finals
+RESULT_RETRY = timedelta(minutes=60)
 MAX_DAILY_REQUESTS = 200
 LEAGUE_IDS = {"PL": 39, "PD": 140, "BL1": 78, "SA": 135, "FL1": 61, "CL": 2, "EL": 3,
               "DED": 88, "PPL": 94, "BSA": 71, "ELC": 40, "EL1": 41, "CIT": 137, "LMX": 262}
@@ -388,34 +390,89 @@ def _season(code, kickoff):
     return ko.year if ko.month >= 7 else ko.year - 1
 
 
-def _daily_budget(environ):
+def _daily_budget(environ, name="V47_DAILY_ODDS_REQUESTS", default=DEFAULT_DAILY_REQUESTS):
     try:
-        value = int(environ.get("V47_DAILY_ODDS_REQUESTS") or DEFAULT_DAILY_REQUESTS)
+        value = int(environ.get(name) or default)
     except (TypeError, ValueError):
-        value = DEFAULT_DAILY_REQUESTS
+        value = default
     return max(0, min(MAX_DAILY_REQUESTS, value))
 
 
 class _Budget:
-    def __init__(self, out, now, limit):
+    """Per-UTC-day request ledger with a separate bucket for live work.
+
+    The live bucket (re-pricing the chosen pair after lineups and fetching
+    finals) can never be used up by early pricing or research.
+    """
+
+    def __init__(self, out, now, limit, live_limit=DEFAULT_LIVE_REQUESTS):
         self.path = out / "requests" / (utc(now).date().isoformat() + ".json")
         try:
             saved = json.loads(self.path.read_text())
-            self.used = int(saved["requests"])
-            self.research = int(saved.get("research_requests", 0))
         except BAD:
-            self.used, self.research = 0, 0
-        self.limit = limit
+            saved = {}
+        self.used = int(saved.get("requests", 0))
+        self.research = int(saved.get("research_requests", 0))
+        self.live = int(saved.get("live_requests", 0))
+        self.kinds = Counter(saved.get("by_kind") or {})
+        self.limit, self.live_limit = limit, live_limit
 
-    def take(self, research=False):
-        if self.used >= self.limit:
-            return False
-        self.used += 1
-        self.research += bool(research)
+    def take(self, kind="early"):
+        if kind == "live":
+            if self.live >= self.live_limit:
+                return False
+            self.live += 1
+        else:
+            if self.used >= self.limit:
+                return False
+            self.used += 1
+            self.research += kind == "research"
+        self.kinds[kind] += 1
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps({"requests": self.used, "limit": self.limit,
-                                         "research_requests": self.research}) + "\n")
+                                         "research_requests": self.research,
+                                         "live_requests": self.live, "live_limit": self.live_limit,
+                                         "by_kind": dict(self.kinds)}, sort_keys=True) + "\n")
         return True
+
+
+class _Attempts:
+    """Remembers every request target, so empty or failed answers are not
+    re-requested every few minutes (this drained the whole daily budget)."""
+
+    def __init__(self, out, now):
+        self.path = out / "attempts.json"
+        self.now = utc(now)
+        try:
+            raw = json.loads(self.path.read_text())
+        except BAD:
+            raw = {}
+        self.rows = {}
+        for key, row in (raw.items() if isinstance(raw, dict) else []):
+            try:
+                stamp, count = row
+                if self.now - utc(stamp) <= timedelta(days=4):
+                    self.rows[key] = (stamp, int(count))
+            except BAD:
+                continue
+
+    def recent(self, key, within):
+        row = self.rows.get(key)
+        return row is not None and self.now - utc(row[0]) < within
+
+    def count(self, key):
+        return self.rows.get(key, (None, 0))[1]
+
+    def mark(self, key):
+        self.rows[key] = (self.now.isoformat(), self.count(key) + 1)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.rows, sort_keys=True, separators=(",", ":")) + "\n")
+        tmp.replace(self.path)
+
+
+def _query_key(params):
+    return "odds:" + json.dumps(params, sort_keys=True, separators=(",", ":"))
 
 
 def _fixture_identity(forecast):
@@ -458,15 +515,11 @@ def _priced_recently(out, fixture, cutoff):
 
 
 def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=None):
-    """Post-lineup pair refresh, finals for frozen legs, then early odds and research.
+    """Post-lineup re-pricing, finals for frozen legs, then early odds and research.
 
-    Priority order inside the shared daily request budget:
-    1. late refresh of today's best pair (after lineups),
-    2. finals for frozen worldwide legs,
-    3. worldwide fixture lists (names, team IDs, seasons),
-    4. early league/date odds for modelled fixtures, then for the most
-       predictable worldwide leagues,
-    5. research finals for archived priced fixtures (keeps a live reserve).
+    Live work (re-pricing the two best pairs 21-62 min before kickoff and the
+    finals of frozen legs) has its own request bucket. Every request target is
+    remembered, so an empty answer is retried only after a cool-down.
     """
     env = os.environ if environ is None else environ
     key = api_key if api_key is not None else env.get("API_FOOTBALL_KEY")
@@ -477,7 +530,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
     cutoff, observed = capture_clock(now)
     report = {"checked_at_utc": cutoff.isoformat(), "requests": 0, "early_fixtures_priced": 0,
               "late_fixtures_priced": 0, "world_fixture_lists": 0, "results_stored": 0,
-              "worldwide": worldwide, "errors": []}
+              "void_legs": 0, "skipped_recent_attempts": 0, "worldwide": worldwide, "errors": []}
     if str(env.get("V47_ENABLED", "")).lower() == "false":
         report["status"] = "disabled"
         return report
@@ -486,11 +539,13 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         return report
     if request is None:
         from api_football import _request as request
-    budget = _Budget(out, cutoff, _daily_budget(env))
+    budget = _Budget(out, cutoff, _daily_budget(env),
+                     _daily_budget(env, "V47_LIVE_REQUESTS", DEFAULT_LIVE_REQUESTS))
+    attempts = _Attempts(out, cutoff)
 
-    def raw_call(endpoint, params, research=False):
-        if not budget.take(research):
-            report["status"] = "daily_request_budget_used"
+    def raw_call(endpoint, params, kind="early"):
+        if not budget.take(kind):
+            report["status"] = f"{'live' if kind == 'live' else 'daily'}_request_budget_used"
             raise StopIteration
         report["requests"] += 1
         try:
@@ -501,12 +556,17 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                                      "type": type(exc).__name__})
             return None, None
 
-    def fetch(params, phase, targets):
-        """Odds call (with up to two extra pages); False once the budget is used."""
+    def fetch(params, phase, targets, kind="early", cooldown=EARLY_RECAPTURE_AFTER):
+        """Odds call (up to three pages). False once that bucket is used up."""
+        qkey = _query_key(params)
+        if attempts.recent(qkey, cooldown):
+            report["skipped_recent_attempts"] += 1
+            return True
         try:
             for page in (1, 2, 3):
                 query = dict(params, **({"page": page} if page > 1 else {}))
-                raw, meta = raw_call("/odds", query)
+                attempts.mark(qkey)
+                raw, meta = raw_call("/odds", query, kind)
                 if raw is None:
                     return True
                 when = observed()
@@ -519,8 +579,19 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         except StopIteration:
             return False
 
+    def settle(group, kind):
+        raw, _ = raw_call("/fixtures", {"ids": "-".join(group)}, kind)
+        for item in raw or []:
+            fid = str((item.get("fixture") or {}).get("id"))
+            if fid not in group:
+                continue
+            if world.accept_result(root, item, group[fid], observed()):
+                report["results_stored"] += 1
+            elif world.accept_void(root, item, group[fid], observed()):
+                report["void_legs"] += 1
+
     try:
-        # 1) Late refresh for the currently best pair, after lineups are out.
+        # 1) Live: re-price the two best pairs after lineups (own bucket).
         rows = candidate_rows(root, cutoff, horizon=EARLY_CAPTURE_HORIZON, worldwide=worldwide)
         by_day = defaultdict(list)
         for row in rows:
@@ -530,30 +601,29 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 continue
             ranked = rank_pairs([r for r in day_rows
                                  if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])
-            if not ranked:
-                continue
-            _, first, second, _ = ranked[0]
-            lead = utc(first["forecast"]["kickoff_utc"]) - cutoff
-            if not REFRESH_WINDOW[0] <= lead <= REFRESH_WINDOW[1]:
-                continue
-            for leg in (first, second):
-                fc = leg["forecast"]
-                last = _last_capture(out, fc["fixture_id"])
+            legs = {}
+            for _, first, second, _ in ranked[:2]:
+                if not REFRESH_WINDOW[0] <= utc(first["forecast"]["kickoff_utc"]) - cutoff <= REFRESH_WINDOW[1]:
+                    continue
+                for leg in (first, second):
+                    legs.setdefault(str(leg["forecast"]["fixture_id"]), leg["forecast"])
+            for fid, fc in legs.items():
+                last = _last_capture(out, fid)
                 if last is not None and cutoff - last < LATE_RECAPTURE_AFTER:
                     continue
-                if not fetch({"fixture": int(fc["fixture_id"])}, "late", [fc]):
-                    return _finish(report, budget)
+                if not fetch({"fixture": int(fid)}, "late", [fc], "live", LATE_RECAPTURE_AFTER):
+                    break
 
-        # 2) Finals for frozen legs that no other collector verifies.
+        # 2) Live: finals (or postponements) for frozen legs, hourly retries.
         known = _results(root)
         live, research = world.due_results(root, cutoff, known)
+        live = [(fid, leg) for fid, leg in live
+                if not world.is_void(root, fid) and not attempts.recent("result:" + fid, RESULT_RETRY)]
         for offset in range(0, len(live), 20):
             group = dict(live[offset:offset + 20])
-            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)})
-            for item in raw or []:
-                fid = str((item.get("fixture") or {}).get("id"))
-                if fid in group and world.accept_result(root, item, group[fid], observed()):
-                    report["results_stored"] += 1
+            for fid in group:
+                attempts.mark("result:" + fid)
+            settle(group, "live")
 
         if worldwide:
             # 3) Fixture lists for names, team IDs and seasons.
@@ -573,10 +643,11 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 utc(f["kickoff_utc"]) for f in g[1])):
             params = {"league": LEAGUE_IDS[code], "season": _season(code, targets[0]["kickoff_utc"]),
                       "date": day}
+            fresh = not attempts.recent(_query_key(params), EARLY_RECAPTURE_AFTER)
             before = report["early_fixtures_priced"]
             if not fetch(params, "early", targets):
                 return _finish(report, budget)
-            if report["early_fixtures_priced"] == before and len(targets) <= 2:
+            if fresh and report["early_fixtures_priced"] == before and len(targets) <= 2:
                 for fc in targets:  # season label mismatch or page gap
                     if not fetch({"fixture": int(fc["fixture_id"])}, "early", [fc]):
                         return _finish(report, budget)
@@ -590,19 +661,20 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 if not fetch({"league": league, "season": season, "date": day}, "early", targets):
                     return _finish(report, budget)
 
-        # 5) Research finals for archived priced fixtures, keeping a live reserve.
+        # 5) Research finals for archived priced fixtures (daily cap, live reserve).
+        research = [(fid, rec) for fid, rec in research
+                    if attempts.count("research:" + fid) < 3
+                    and not attempts.recent("research:" + fid, timedelta(hours=24))]
         calls = 0
         for offset in range(0, len(research), 20):
             if (calls >= world.RESEARCH_MAX_PER_RUN or budget.research >= world.RESEARCH_DAILY_MAX
                     or budget.limit - budget.used <= world.RESEARCH_RESERVE):
                 break
             group = dict(research[offset:offset + 20])
-            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)}, research=True)
+            for fid in group:
+                attempts.mark("research:" + fid)
             calls += 1
-            for item in raw or []:
-                fid = str((item.get("fixture") or {}).get("id"))
-                if fid in group and world.accept_result(root, item, group[fid], observed()):
-                    report["results_stored"] += 1
+            settle(group, "research")
     except StopIteration:
         pass
     return _finish(report, budget)
@@ -612,6 +684,8 @@ def _finish(report, budget):
     report.setdefault("status", "ok")
     report["requests_used_today"] = budget.used
     report["daily_limit"] = budget.limit
+    report["live_requests_used_today"] = budget.live
+    report["live_limit"] = budget.live_limit
     return report
 
 
@@ -713,14 +787,15 @@ def evaluate(*, root=ROOT, now=None):
             for leg in rec["fixtures"]:
                 goals = _final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
                 scores.append(f"{goals[0]}-{goals[1]}" if goals else None)
+            void = any(_world().is_void(root, leg["fixture_id"]) for leg in rec["fixtures"])
             hit = (any([p["score1"], p["score2"]] == scores for p in rec["five_doubles"])
-                   if None not in scores else None)
+                   if None not in scores and not void else None)
             rows.append({"day": path.stem, "fixtures": [{k: f[k] for k in (
                 "fixture_id", "home_team", "away_team", "kickoff_utc", "bookmakers")} for f in rec["fixtures"]],
                 "five_doubles": rec["five_doubles"], "estimated_coverage": rec["estimated_coverage"],
                 "predicted_at_utc": rec["predicted_at_utc"], "actual_scores": scores, "hit": hit,
                 "strong_day": rec.get("strong_day"),
-                "status": "verified" if hit is not None else "pending"})
+                "status": "void" if void else ("verified" if hit is not None else "pending")})
         except BAD:
             invalid += 1
     verified = [r for r in rows if r["hit"] is not None]
@@ -729,7 +804,8 @@ def evaluate(*, root=ROOT, now=None):
     strong = [r for r in verified if r.get("strong_day")]
     strong_hits = sum(r["hit"] for r in strong)
     return {"version": VERSION, "rows": rows, "verified_sets": len(verified), "hits": hits,
-            "pending_sets": len(rows) - len(verified), "invalid_records": invalid,
+            "pending_sets": sum(r["status"] == "pending" for r in rows),
+            "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,
             "hit_rate": hits / len(verified) if verified else None,
             "expected_hits_from_model": expected, "wilson_95": wilson(hits, len(verified)),
             "strong_days": {"verified_sets": len(strong), "hits": strong_hits,

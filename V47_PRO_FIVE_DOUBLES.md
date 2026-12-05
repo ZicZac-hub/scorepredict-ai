@@ -155,3 +155,30 @@ Still running: pre-match evidence collection (V8 forecasts, Sportmonks xG),
 stale-collection recovery, result verification and back-fill, V45 daily
 selection, V45 data intelligence, evidence index, collection-health
 diagnosis, Sportmonks xG shadow, Streamlit smoke check, tests, and V47.
+
+## V47.4 fixes (5 December 2026, afternoon)
+
+Repository audit after the first live day:
+
+* **Bug: the daily budget was drained in under two hours.** On 5 Dec UTC,
+  150 of 150 requests had gone by 01:44 UTC, yet only 17 queries had
+  returned prices. League/date queries that came back without
+  correct-score prices (and finals not yet available) were not remembered,
+  so the loop re-asked them every 4 minutes. Every request target is now
+  remembered (`attempts.json`): empty odds answers wait 8 hours, finals are
+  retried hourly, and research finals are tried at most 3 times, 24 hours
+  apart.
+* **Bug: no budget was left for the post-lineup re-price and the finals.**
+  Live work now has its own bucket, `V47_LIVE_REQUESTS` (default 24 per UTC
+  day), which early pricing and research can never use.
+* **Bug: postponed or cancelled matches would leave a set pending forever.**
+  Legs reported as PST/CANC/ABD/AWD/WO are recorded under `void/`. The set is
+  shown as ↩️ Void and is not counted as a win or a miss.
+* **Improvement: the two best pairs are re-priced after lineups**, not only
+  the best one. If prices move and the runner-up overtakes, it is locked on
+  fresh prices too.
+* Checked and fine: correct-score parsing accepts only 90-minute markets (no
+  first-half scores), quotes must predate the decision and match the
+  kickoff, the V24 collector now matches 49 of 257 forecasts (was 0), the
+  page's live calculation takes about 2.4 s, and no workflow has failed since
+  the changes.

@@ -134,6 +134,9 @@ def render(st):
     cols[0].metric("Settled sets", v)
     cols[1].metric("Wins", h, f"{h / v:.0%}" if v else None)
     cols[2].metric("Pending", p)
+    if record.get("void_sets"):
+        st.caption(f"{record['void_sets']} set(s) void because a match was postponed or cancelled; "
+                   "they are not counted as wins or misses.")
     strong = record.get("strong_days") or {}
     if strong.get("verified_sets"):
         st.caption(f"Strong days only: {strong['hits']} wins from {strong['verified_sets']} settled sets "
@@ -144,7 +147,8 @@ def render(st):
                        "Picks": ", ".join(x["score1"] + " & " + x["score2"] for x in r["five_doubles"]),
                        "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
                        "Type": "💪 Strong" if r.get("strong_day") else ("⚠️ Weak" if r.get("strong_day") is False else ""),
-                       "Result": {True: "✅ Win", False: "❌ Miss", None: "⏳"}[r["hit"]]}
+                       "Result": "↩️ Void (postponed/cancelled)" if r.get("status") == "void"
+                       else {True: "✅ Win", False: "❌ Miss", None: "⏳"}[r["hit"]]}
                       for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
 
     _sportmonks(st)

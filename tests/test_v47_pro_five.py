@@ -444,3 +444,102 @@ def test_research_backfill_is_capped_per_day(tmp_path, monkeypatch):
         v47.capture_odds(root=tmp_path, now=NOW + timedelta(minutes=minute), api_key="k",
                          environ=OFF, request=fake)
     assert sum("ids" in c for c in calls) == 2
+
+
+# ------------------------------------------------- V47.4 budget and settlement
+
+def _odds_payload(fids_teams, ko):
+    return [{"fixture": {"id": fid, "date": ko.isoformat()},
+             "teams": {"home": {"id": h}, "away": {"id": a}},
+             "update": (NOW - timedelta(minutes=5)).isoformat(),
+             "bookmakers": [{"name": f"Book{b}", "bets": [{"name": "Exact Score", "values": [
+                 {"value": f"{x}:{y}", "odd": str(round(o, 2))} for (x, y), o in odds_list(1.0, 0.9).items()]}]}
+                 for b in range(3)]} for fid, h, a in fids_teams]
+
+
+def test_empty_answers_are_not_requested_again_every_cycle(tmp_path):
+    ko = NOW + timedelta(hours=20)
+    write_forecast(tmp_path, 61, "A", "B", 1, 2, ko, NOW - timedelta(hours=1))
+    write_forecast(tmp_path, 62, "C", "D", 3, 4, ko, NOW - timedelta(hours=1))
+    write_forecast(tmp_path, 63, "E", "F", 5, 6, ko, NOW - timedelta(hours=1))
+    calls = []
+
+    def empty(key, endpoint, params, with_metadata=False, **_):
+        calls.append(params)
+        return {"data": [], "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    for minute in range(0, 60, 4):  # fifteen loop cycles
+        v47.capture_odds(root=tmp_path, now=NOW + timedelta(minutes=minute), api_key="k",
+                         environ=OFF, request=empty)
+    assert len(calls) == 1  # one league/date page; no per-fixture fallback for 3 targets
+    v47.capture_odds(root=tmp_path, now=NOW + timedelta(hours=9), api_key="k", environ=OFF, request=empty)
+    assert len(calls) == 2  # retried after the cool-down
+
+
+def test_live_bucket_survives_an_exhausted_early_budget(tmp_path):
+    ko = NOW + timedelta(minutes=50)
+    write_forecast(tmp_path, 71, "A", "B", 1, 2, ko, NOW - timedelta(hours=2))
+    write_forecast(tmp_path, 72, "C", "D", 3, 4, ko, NOW - timedelta(hours=2))
+    write_market(tmp_path, 71, ko, NOW - timedelta(hours=3), odds_list(1.0, 0.9))
+    write_market(tmp_path, 72, ko, NOW - timedelta(hours=3), odds_list(1.1, 0.8))
+    ledger = tmp_path / v47.OUT_NAME / "requests" / f"{NOW.date().isoformat()}.json"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text(json.dumps({"requests": 150, "limit": 150}))
+    calls = []
+
+    def fake(key, endpoint, params, with_metadata=False, **_):
+        calls.append(params)
+        fid = params["fixture"]
+        teams = {71: (1, 2), 72: (3, 4)}[fid]
+        return {"data": _odds_payload([(fid, *teams)], ko), "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=OFF, request=fake)
+    assert sorted(c["fixture"] for c in calls) == [71, 72]
+    assert report["late_fixtures_priced"] == 2 and report["live_requests_used_today"] == 2
+
+
+def test_late_refresh_covers_the_two_best_pairs(tmp_path):
+    ko = NOW + timedelta(minutes=50)
+    for fid, lh in ((81, 0.8), (82, 0.9), (83, 1.0), (84, 2.5)):
+        write_forecast(tmp_path, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=2))
+        write_market(tmp_path, fid, ko, NOW - timedelta(hours=3), odds_list(lh, 0.8))
+    calls = []
+
+    def fake(key, endpoint, params, with_metadata=False, **_):
+        calls.append(params.get("fixture"))
+        return {"data": [], "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=OFF, request=fake)
+    refreshed = {c for c in calls if c}
+    assert {81, 82} <= refreshed and len(refreshed) == 3  # best pair + the runner-up's new leg
+
+
+def test_postponed_leg_voids_the_set_and_stops_requests(tmp_path):
+    _slate(tmp_path)
+    rec = next(iter(v47.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
+    later = NOW + timedelta(hours=6)
+    calls = []
+    first = rec["fixtures"][0]
+
+    def fake(key, endpoint, params, with_metadata=False, **_):
+        calls.append(params)
+        data = []
+        if endpoint == "/fixtures" and "ids" in params:
+            for leg in rec["fixtures"]:
+                status = "PST" if leg is first else "NS"
+                data.append({"fixture": {"id": int(leg["fixture_id"]), "date": leg["kickoff_utc"],
+                                         "status": {"short": status}},
+                             "league": {"id": 39, "season": 2032, "name": "L"},
+                             "teams": {"home": {"id": int(leg["home_team_id"]), "name": leg["home_team"]},
+                                       "away": {"id": int(leg["away_team_id"]), "name": leg["away_team"]}},
+                             "goals": {"home": None, "away": None},
+                             "score": {"fulltime": {"home": None, "away": None}}})
+        return {"data": data, "metadata": {"fetched_at_utc": later.isoformat()}}
+
+    report = v47.capture_odds(root=tmp_path, now=later, api_key="k", environ=OFF, request=fake)
+    assert report["void_legs"] == 1
+    graded = v47.evaluate(root=tmp_path, now=later)
+    assert graded["void_sets"] == 1 and graded["pending_sets"] == 0 and graded["verified_sets"] == 0
+    before = len(calls)
+    v47.capture_odds(root=tmp_path, now=later + timedelta(minutes=10), api_key="k", environ=OFF, request=fake)
+    assert len(calls) == before  # neither leg is asked for again within the hour
