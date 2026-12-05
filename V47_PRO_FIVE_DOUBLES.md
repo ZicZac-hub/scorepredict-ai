@@ -120,3 +120,38 @@ page.
 First report: 16 settled matches. V47 log loss 2.507; with 10% xG 2.518;
 with 20% xG 2.529. Both are worse so far, so V47 stays unchanged and the test
 keeps collecting evidence.
+
+## V47.3 update (5 December 2026)
+
+* **Strong days.** Each set records `strong_day` when its estimated chance is
+  at least `V47_MIN_COVERAGE` (default 10%). The page shows 💪 STRONG or
+  ⚠️ WEAK, and the record splits strong days from all days. Every day is
+  still frozen and graded, so the comparison stays honest. In the backtest
+  (all leagues, best pair per day, 16 days), 8 days were strong and both
+  wins came on strong days (2/8, against 0/8 on weak days). The sample is
+  tiny, so the threshold will be reviewed as results arrive.
+* **Later lock.** Sets now lock **20 minutes** before the first kickoff
+  (was 35). The chosen pair is re-priced after lineups (about 60 minutes
+  out) and again 20–40 minutes out, because prices closest to kickoff are
+  normally the most accurate. If a GitHub delay misses the window, the next
+  best pair with a later kickoff is used.
+* **More leagues priced.** 20 leagues per run (was 12) and a default budget
+  of **150 API-Football requests per UTC day** (`V47_DAILY_ODDS_REQUESTS`).
+* **Five exact-score doubles stay the only format.**
+* **Old research workflows paused** (see below) so GitHub schedules and API
+  quota go to the live pipeline.
+
+### Paused research workflows (5 December 2026)
+
+These were disabled in GitHub Actions and are not deleted. Re-enable any of them
+from the repository's **Actions** tab → workflow → **Enable workflow**:
+`continuous-five-double-bot`, `v42-research-watchdog`, `v44-fresh-history-research`,
+`v44-joint-pair-transfer`, `v44-recovery-verification`, `v45-calibration-audit`,
+`v45-common-pair-comparison`, `v45-common-pair-weight-audit`,
+`v45-independent-leg-trial`, `v45-v13-selection-trial`, `v45-market-automation`,
+`v46-shared-match-pace`, `verified-xg-evidence`.
+
+Still running: pre-match evidence collection (V8 forecasts, Sportmonks xG),
+stale-collection recovery, result verification and back-fill, V45 daily
+selection, V45 data intelligence, evidence index, collection-health
+diagnosis, Sportmonks xG shadow, Streamlit smoke check, tests, and V47.

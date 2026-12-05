@@ -92,7 +92,7 @@ def test_optimal_five_matches_brute_force():
 
 def _slate(tmp_path, observed=None):
     observed = observed or NOW - timedelta(hours=2)
-    ko1, ko2, ko3 = (NOW + timedelta(minutes=m) for m in (30, 120, 150))
+    ko1, ko2, ko3 = (NOW + timedelta(minutes=m) for m in (15, 120, 150))
     write_forecast(tmp_path, 11, "Alpha", "Beta", 1, 2, ko1, NOW - timedelta(hours=5), 1.0, 0.9)
     write_forecast(tmp_path, 12, "Gamma", "Delta", 3, 4, ko2, NOW - timedelta(hours=5), 2.2, 1.6)
     write_forecast(tmp_path, 13, "Eps", "Zeta", 5, 6, ko3, NOW - timedelta(hours=5), 0.9, 0.8)
@@ -240,7 +240,7 @@ def test_sharpening_moves_mass_to_the_likeliest_scores():
 
 
 def test_low_scoring_worldwide_pair_beats_modelled_pair_and_needs_three_books(tmp_path):
-    ko = NOW + timedelta(minutes=30)
+    ko = NOW + timedelta(minutes=15)
     day = ko.date().isoformat()
     # modelled pair: open, high-scoring games
     write_forecast(tmp_path, 11, "Alpha", "Beta", 1, 2, ko, NOW - timedelta(hours=5), 1.9, 1.5)
@@ -354,7 +354,7 @@ def test_xg_grid_uses_only_data_known_before_decision(tmp_path):
 
 
 def test_challengers_do_not_change_picks_until_promoted(tmp_path):
-    ko = NOW + timedelta(minutes=30)
+    ko = NOW + timedelta(minutes=15)
     _slate(tmp_path)
     write_xg(tmp_path, 11, ko, NOW - timedelta(hours=3), home="1", away="2")
     write_xg(tmp_path, 13, NOW + timedelta(minutes=150), NOW - timedelta(hours=3), home="5", away="6")
@@ -398,3 +398,28 @@ def test_switch_on_rule_promotes_only_a_proven_challenger(tmp_path, monkeypatch)
     else:
         assert report["promoted"] is None
         assert report["status"] == "enough_fixtures_but_not_better_than_v47"
+
+
+# ------------------------------------------------------- V47.3 strong days
+
+def test_strong_day_flag_follows_threshold_and_record_splits(tmp_path, monkeypatch):
+    _slate(tmp_path)
+    monkeypatch.setenv("V47_MIN_COVERAGE", "0.01")
+    rec = next(iter(v47.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
+    assert rec["strong_day"] is True and rec["strong_threshold"] == 0.01
+    other = tmp_path / "weak"
+    _slate(other)
+    monkeypatch.setenv("V47_MIN_COVERAGE", "0.99")
+    weak = next(iter(v47.freeze(root=other, now=NOW)["days"].values()))["frozen"]
+    assert weak["strong_day"] is False
+    report = v47.evaluate(root=tmp_path, now=NOW)
+    assert report["strong_days"]["verified_sets"] == 0 and report["pending_sets"] == 1
+
+
+def test_lock_is_twenty_minutes_before_kickoff(tmp_path):
+    _slate(tmp_path)  # first leg kicks off at NOW + 15 min
+    day = v47.sydney_day(NOW + timedelta(minutes=15))
+    early = v47.freeze(root=tmp_path, now=NOW - timedelta(minutes=20))["days"][day]
+    assert early["status"] == "preview"
+    assert early["preview"]["freezes_at_utc"] == (NOW - timedelta(minutes=5)).isoformat()
+    assert v47.freeze(root=tmp_path, now=NOW - timedelta(minutes=4))["days"][day]["status"] == "frozen"

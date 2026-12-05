@@ -35,7 +35,7 @@ from five_double_accuracy import SYDNEY, _final, _result_index, wilson
 from source_capture_clock import capture_clock
 from v44_early_history import _once, digest
 
-VERSION = "v47-market-calibrated-five-v2"
+VERSION = "v47-market-calibrated-five-v3"
 ROOT = Path("data")
 OUT_NAME = "v47_pro_five"
 MODEL_KEYS = ("v8", "v8_near")
@@ -52,16 +52,21 @@ MIN_SCORE_PRICES = 12          # a bookmaker must list at least 12 scorelines
 MAX_QUOTE_AGE = timedelta(hours=48)
 MAX_FORECAST_AGE = timedelta(hours=96)
 MAX_GOALS = 10
+# Strong day: the estimated chance that one of the five wins is at least this.
+# Estimates are well calibrated (top fifth of pairs: 8.9% estimated, 8.8% won).
+DEFAULT_STRONG_COVERAGE = 0.10
 
 # Lineups are normally published about 60 minutes before kickoff. Refresh the
 # chosen pair's prices after that and freeze shortly afterwards.
-REFRESH_WINDOW = (timedelta(minutes=30), timedelta(minutes=62))
-DECISION_LEAD = timedelta(minutes=35)
+# V47.3: prices are sharpest just before kickoff, so refresh after lineups
+# (about 60 min out) and again about 20-40 min out, then lock 20 min before.
+REFRESH_WINDOW = (timedelta(minutes=21), timedelta(minutes=62))
+DECISION_LEAD = timedelta(minutes=20)
 MIN_LEAD = timedelta(minutes=10)
 EARLY_CAPTURE_HORIZON = timedelta(hours=30)
 EARLY_RECAPTURE_AFTER = timedelta(hours=8)
-LATE_RECAPTURE_AFTER = timedelta(minutes=25)
-DEFAULT_DAILY_REQUESTS = 80
+LATE_RECAPTURE_AFTER = timedelta(minutes=18)
+DEFAULT_DAILY_REQUESTS = 150
 MAX_DAILY_REQUESTS = 200
 LEAGUE_IDS = {"PL": 39, "PD": 140, "BL1": 78, "SA": 135, "FL1": 61, "CL": 2, "EL": 3,
               "DED": 88, "PPL": 94, "BSA": 71, "ELC": 40, "EL1": 41, "CIT": 137, "LMX": 262}
@@ -75,6 +80,15 @@ def utc(value):
     if parsed.tzinfo is None:
         raise ValueError("timezone_required")
     return parsed.astimezone(timezone.utc)
+
+
+def strong_threshold(environ=None):
+    env = os.environ if environ is None else environ
+    try:
+        value = float(env.get("V47_MIN_COVERAGE") or DEFAULT_STRONG_COVERAGE)
+    except (TypeError, ValueError):
+        value = DEFAULT_STRONG_COVERAGE
+    return min(max(value, 0.0), 1.0)
 
 
 def sydney_day(value):
@@ -626,8 +640,10 @@ def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
             continue
         coverage, first, second, five = ranked[0]
         decision = utc(first["forecast"]["kickoff_utc"]) - DECISION_LEAD
+        threshold = strong_threshold()
         body = {"version": VERSION, "sydney_date": day, "fixtures": [_leg(first), _leg(second)],
                 "five_doubles": five, "estimated_coverage": coverage,
+                "strong_day": coverage >= threshold, "strong_threshold": threshold,
                 "eligible_pairs": len(ranked), "method": {
                     "market_weight": MARKET_WEIGHT, "model_draw_lift": MODEL_DRAW_LIFT,
                     "market_sharpen": MARKET_SHARPEN, "worldwide_pool": any(
@@ -698,16 +714,22 @@ def evaluate(*, root=ROOT, now=None):
                 "fixture_id", "home_team", "away_team", "kickoff_utc", "bookmakers")} for f in rec["fixtures"]],
                 "five_doubles": rec["five_doubles"], "estimated_coverage": rec["estimated_coverage"],
                 "predicted_at_utc": rec["predicted_at_utc"], "actual_scores": scores, "hit": hit,
+                "strong_day": rec.get("strong_day"),
                 "status": "verified" if hit is not None else "pending"})
         except BAD:
             invalid += 1
     verified = [r for r in rows if r["hit"] is not None]
     hits = sum(r["hit"] for r in verified)
     expected = sum(r["estimated_coverage"] for r in verified)
+    strong = [r for r in verified if r.get("strong_day")]
+    strong_hits = sum(r["hit"] for r in strong)
     return {"version": VERSION, "rows": rows, "verified_sets": len(verified), "hits": hits,
             "pending_sets": len(rows) - len(verified), "invalid_records": invalid,
             "hit_rate": hits / len(verified) if verified else None,
             "expected_hits_from_model": expected, "wilson_95": wilson(hits, len(verified)),
+            "strong_days": {"verified_sets": len(strong), "hits": strong_hits,
+                            "hit_rate": strong_hits / len(strong) if strong else None,
+                            "wilson_95": wilson(strong_hits, len(strong))},
             "target_70_percent_possible": False}
 
 

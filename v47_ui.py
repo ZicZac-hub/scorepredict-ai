@@ -32,6 +32,13 @@ def _set_card(st, record, official):
     legs = record["fixtures"]
     badge = "✅ OFFICIAL · frozen before kickoff" if official else "🕒 LIVE PREVIEW · can still change"
     st.markdown(f"**{badge}**")
+    threshold = record.get("strong_threshold", 0.10)
+    if record["estimated_coverage"] >= threshold:
+        st.success(f"💪 STRONG DAY · estimated chance {record['estimated_coverage']:.1%} "
+                   f"(at or above {threshold:.0%}) · recommended")
+    else:
+        st.warning(f"⚠️ WEAK DAY · estimated chance {record['estimated_coverage']:.1%} "
+                   f"(below {threshold:.0%}) · consider skipping today")
     for leg in legs:
         books = len(leg.get("bookmakers") or [])
         comp = leg.get("competition")
@@ -46,8 +53,8 @@ def _set_card(st, record, official):
               for i, p in enumerate(record["five_doubles"])])
     cover = record["estimated_coverage"]
     st.caption(f"Chance that one of these five wins: about {cover:.1%} (roughly 1 in {round(1 / cover)}). "
-               + ("" if official else f"Locks automatically at {_time(record.get('freezes_at_utc'))}, "
-                  "after team lineups are priced in."))
+               + ("" if official else f"Locks automatically at {_time(record.get('freezes_at_utc'))} "
+                  "(20 minutes before kickoff), after team lineups are priced in."))
 
 
 SHADOW = ROOT / OUT_NAME / "sportmonks_shadow" / "status.json"
@@ -89,8 +96,8 @@ def render(st):
             "books, slightly sharpened), blended with the V8 model where it exists, plus a draw "
             "correction. It searches the 14 modelled leagues and the most predictable low-scoring "
             "leagues worldwide (at least 3 bookmakers), then picks the two matches whose scores "
-            "are most predictable. Prices are refreshed after lineups and the set locks 35 "
-            "minutes before kickoff.")
+            "are most predictable. Prices are refreshed after lineups and again shortly "
+            "before the set locks, 20 minutes before the first kickoff.")
     st.warning("Honest expectation: five exact-score doubles win about 6–8% of the time "
                "(about 1 day in 13–16). Nobody can reach 70% with five exact-score combinations; "
                "it would need about 140–220 combinations per pair.")
@@ -127,11 +134,16 @@ def render(st):
     cols[0].metric("Settled sets", v)
     cols[1].metric("Wins", h, f"{h / v:.0%}" if v else None)
     cols[2].metric("Pending", p)
+    strong = record.get("strong_days") or {}
+    if strong.get("verified_sets"):
+        st.caption(f"Strong days only: {strong['hits']} wins from {strong['verified_sets']} settled sets "
+                   f"({strong['hit_rate']:.0%}).")
     if record.get("rows"):
         st.dataframe([{"Day": r["day"],
                        "Matches": " / ".join(f["home_team"] + " v " + f["away_team"] for f in r["fixtures"]),
                        "Picks": ", ".join(x["score1"] + " & " + x["score2"] for x in r["five_doubles"]),
                        "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
+                       "Type": "💪 Strong" if r.get("strong_day") else ("⚠️ Weak" if r.get("strong_day") is False else ""),
                        "Result": {True: "✅ Win", False: "❌ Miss", None: "⏳"}[r["hit"]]}
                       for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
 

@@ -24,7 +24,7 @@ import statistics
 
 MIN_BOOKS_WORLD = 3
 PROFILE_MIN_FIXTURES = 8
-TARGET_LEAGUES_PER_RUN = 12
+TARGET_LEAGUES_PER_RUN = 20
 FIXTURE_LIST_REFRESH = timedelta(hours=6)
 RESULT_DELAY = timedelta(hours=2, minutes=30)
 RESEARCH_RESERVE = 30           # keep this many requests for live work

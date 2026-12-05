@@ -1,7 +1,7 @@
 """Side-by-side Sportmonks test for V47 (never changes picks unless it proves itself).
 
 Challengers are built on the same fixtures, using only Sportmonks data archived
-before the V47 decision time (kickoff - 35 min):
+before the V47 decision time (kickoff - 20 min):
 
 * ``v47_xg10`` / ``v47_xg20``: V47 blended 10% / 20% with a Poisson grid from
   Sportmonks historical xG (attack xG of one team averaged with the defence
