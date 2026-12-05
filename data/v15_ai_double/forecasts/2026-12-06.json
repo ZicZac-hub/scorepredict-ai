@@ -1,0 +1,137 @@
+{
+  "ai_provider_names": {
+    "first": [
+      "cohere",
+      "gemini",
+      "groqcloud",
+      "openai"
+    ],
+    "second": [
+      "cohere",
+      "gemini",
+      "groqcloud",
+      "openai"
+    ]
+  },
+  "ai_reweight_max_per_leg": 0.12,
+  "ai_source_capture_utc": {
+    "first": "2026-12-04T23:46:35.559644+00:00",
+    "second": "2026-12-04T23:46:46.892495+00:00"
+  },
+  "ai_votes_are_not_calibrated_probabilities": true,
+  "baseline_coverage": 0.07966018497458295,
+  "baseline_five_doubles": [
+    {
+      "joint_probability": 0.017060819011058014,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.016506101916423176,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.01647387852998554,
+      "score1": "0-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.015938245274067533,
+      "score1": "0-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.013681140243048683,
+      "score1": "1-1",
+      "score2": "0-1"
+    }
+  ],
+  "captured_at_utc": "2026-12-05T09:54:04.030377+00:00",
+  "first": {
+    "away_team": "Birmingham",
+    "away_team_id": "54",
+    "fixture_id": "1563303",
+    "forecast_id": "cc54f825de929a123cec31d57e9ccbb60ecb7554aef55549dba5bdfeb3c86740",
+    "home_team": "Charlton",
+    "home_team_id": "1335",
+    "kickoff_utc": "2026-12-05T15:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "score1": "1-1",
+      "score2": "1-0",
+      "statistical_joint_estimate": 0.017060819011058014,
+      "supporting_ai_votes_match1": 3,
+      "supporting_ai_votes_match2": 4
+    },
+    {
+      "score1": "1-1",
+      "score2": "1-1",
+      "statistical_joint_estimate": 0.016506101916423176,
+      "supporting_ai_votes_match1": 3,
+      "supporting_ai_votes_match2": 0
+    },
+    {
+      "score1": "0-1",
+      "score2": "1-0",
+      "statistical_joint_estimate": 0.01647387852998554,
+      "supporting_ai_votes_match1": 0,
+      "supporting_ai_votes_match2": 4
+    },
+    {
+      "score1": "0-1",
+      "score2": "1-1",
+      "statistical_joint_estimate": 0.015938245274067533,
+      "supporting_ai_votes_match1": 0,
+      "supporting_ai_votes_match2": 0
+    },
+    {
+      "score1": "1-1",
+      "score2": "0-1",
+      "statistical_joint_estimate": 0.013681140243048683,
+      "supporting_ai_votes_match1": 3,
+      "supporting_ai_votes_match2": 0
+    }
+  ],
+  "independent_verification_status": "pending",
+  "minimum_verified_providers_per_leg": 2,
+  "mode": "v15_ai_supported_double_shadow",
+  "model_version": "ziczac-v15-ai-assisted-pair-shadow",
+  "original_predictions_modified": false,
+  "proven_accuracy_improvement": false,
+  "same_input_briefing_makes_votes_correlated": true,
+  "second": {
+    "away_team": "Arouca",
+    "away_team_id": "240",
+    "fixture_id": "1575555",
+    "forecast_id": "bd2bdd4e0f383e57786ff9b5eb0c812c7e6aeaf4906dcf92bd1784ba214f65cd",
+    "home_team": "SC Braga",
+    "home_team_id": "217",
+    "kickoff_utc": "2026-12-05T20:30:00.000000Z",
+    "model_key": "v8",
+    "model_version": "ziczac-evidence-ensemble-v8-experimental",
+    "provider": "API-Football"
+  },
+  "selected_statistical_coverage": 0.07966018497458295,
+  "shared_ai_providers_across_both_legs": [
+    "cohere",
+    "gemini",
+    "groqcloud",
+    "openai"
+  ],
+  "source_forecast_ids": {
+    "first": "cc54f825de929a123cec31d57e9ccbb60ecb7554aef55549dba5bdfeb3c86740",
+    "second": "bd2bdd4e0f383e57786ff9b5eb0c812c7e6aeaf4906dcf92bd1784ba214f65cd"
+  },
+  "source_input_digests": {
+    "first": "04ab60332a980125239d33171f7a28b05d87ecdd684dc18a19b1f576deb30ea8",
+    "second": "4b6bd9a7a6a7661fa8eada62cb19bd09f206889843a8c83d9b8f0b0e48e0fec6"
+  },
+  "source_original_pair_frozen_at_utc": "2026-12-04T14:07:11.143794+00:00",
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-06"
+}
