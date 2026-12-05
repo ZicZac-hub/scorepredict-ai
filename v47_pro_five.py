@@ -400,17 +400,21 @@ class _Budget:
     def __init__(self, out, now, limit):
         self.path = out / "requests" / (utc(now).date().isoformat() + ".json")
         try:
-            self.used = int(json.loads(self.path.read_text())["requests"])
+            saved = json.loads(self.path.read_text())
+            self.used = int(saved["requests"])
+            self.research = int(saved.get("research_requests", 0))
         except BAD:
-            self.used = 0
+            self.used, self.research = 0, 0
         self.limit = limit
 
-    def take(self):
+    def take(self, research=False):
         if self.used >= self.limit:
             return False
         self.used += 1
+        self.research += bool(research)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"requests": self.used, "limit": self.limit}) + "\n")
+        self.path.write_text(json.dumps({"requests": self.used, "limit": self.limit,
+                                         "research_requests": self.research}) + "\n")
         return True
 
 
@@ -484,8 +488,8 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         from api_football import _request as request
     budget = _Budget(out, cutoff, _daily_budget(env))
 
-    def raw_call(endpoint, params):
-        if not budget.take():
+    def raw_call(endpoint, params, research=False):
+        if not budget.take(research):
             report["status"] = "daily_request_budget_used"
             raise StopIteration
         report["requests"] += 1
@@ -589,10 +593,11 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         # 5) Research finals for archived priced fixtures, keeping a live reserve.
         calls = 0
         for offset in range(0, len(research), 20):
-            if calls >= world.RESEARCH_MAX_PER_RUN or budget.limit - budget.used <= world.RESEARCH_RESERVE:
+            if (calls >= world.RESEARCH_MAX_PER_RUN or budget.research >= world.RESEARCH_DAILY_MAX
+                    or budget.limit - budget.used <= world.RESEARCH_RESERVE):
                 break
             group = dict(research[offset:offset + 20])
-            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)})
+            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)}, research=True)
             calls += 1
             for item in raw or []:
                 fid = str((item.get("fixture") or {}).get("id"))

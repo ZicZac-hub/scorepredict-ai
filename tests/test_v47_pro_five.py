@@ -423,3 +423,24 @@ def test_lock_is_twenty_minutes_before_kickoff(tmp_path):
     assert early["status"] == "preview"
     assert early["preview"]["freezes_at_utc"] == (NOW - timedelta(minutes=5)).isoformat()
     assert v47.freeze(root=tmp_path, now=NOW - timedelta(minutes=4))["days"][day]["status"] == "frozen"
+
+
+def test_research_backfill_is_capped_per_day(tmp_path, monkeypatch):
+    monkeypatch.setattr(world, "RESEARCH_DAILY_MAX", 2)
+    monkeypatch.setattr(world, "RESEARCH_MAX_PER_RUN", 10)
+    for i in range(100):
+        folder = tmp_path / "v24_market_catalog" / "fixtures" / str(5000 + i)
+        folder.mkdir(parents=True)
+        (folder / "a.json").write_text(json.dumps({
+            "source_fixture_kickoff_utc": (NOW - timedelta(days=2)).isoformat(),
+            "source_league_id": 1, "correct_score_market_quotes": [{"x": 1}]}))
+    calls = []
+
+    def fake(key, endpoint, params, with_metadata=False, **_):
+        calls.append(params)
+        return {"data": [], "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    for minute in (0, 5, 10):
+        v47.capture_odds(root=tmp_path, now=NOW + timedelta(minutes=minute), api_key="k",
+                         environ=OFF, request=fake)
+    assert sum("ids" in c for c in calls) == 2
