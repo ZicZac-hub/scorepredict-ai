@@ -35,7 +35,7 @@ from five_double_accuracy import SYDNEY, _final, _result_index, wilson
 from source_capture_clock import capture_clock
 from v44_early_history import _once, digest
 
-VERSION = "v47-market-calibrated-five-v4"
+VERSION = "v47-market-calibrated-five-v6"
 ROOT = Path("data")
 OUT_NAME = "v47_pro_five"
 MODEL_KEYS = ("v8", "v8_near")
@@ -66,10 +66,10 @@ MIN_LEAD = timedelta(minutes=10)
 EARLY_CAPTURE_HORIZON = timedelta(hours=30)
 EARLY_RECAPTURE_AFTER = timedelta(hours=8)
 LATE_RECAPTURE_AFTER = timedelta(minutes=18)
-DEFAULT_DAILY_REQUESTS = 150     # early pricing, fixture lists and research
-DEFAULT_LIVE_REQUESTS = 24       # separate bucket: post-lineup re-pricing and finals
+DEFAULT_DAILY_REQUESTS = 600     # early pricing, fixture lists and research (paid plan: 7,500/day)
+DEFAULT_LIVE_REQUESTS = 60       # separate bucket: post-lineup re-pricing and finals
 RESULT_RETRY = timedelta(minutes=60)
-MAX_DAILY_REQUESTS = 200
+MAX_DAILY_REQUESTS = 3000
 LEAGUE_IDS = {"PL": 39, "PD": 140, "BL1": 78, "SA": 135, "FL1": 61, "CL": 2, "EL": 3,
               "DED": 88, "PPL": 94, "BSA": 71, "ELC": 40, "EL1": 41, "CIT": 137, "LMX": 262}
 CALENDAR_YEAR_LEAGUES = {"BSA"}
