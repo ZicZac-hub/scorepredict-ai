@@ -307,3 +307,21 @@ with the highest chance, with its five result picks. The exact-score five for
 that same pair is shown as an optional extra and graded too
 (`exact_on_pair`). The separate exact-score-optimised pair is still recorded
 for research, inside a collapsed section.
+
+## Exact-score research round 3 (6 December 2026)
+
+Data: 1,210 settled matches with at least 3 bookmakers, giving 56,934
+same-day pairs.
+
+* **Where V47 picks (low-scoring, concentrated games):** in matches
+  expecting under 2.3 goals (n = 57), 0-0 and 1-0 came in more often than
+  priced and 1-1 less, but the sample is small (±4%). Overall predicted mean
+  goals were 2.917 against 2.890 actual (SE 0.050), so there is no
+  goals bias.
+* **Tested on a 606-match hold-out:** a goals tilt (−3% per goal) gave
+  2.9300 vs 2.9303, and sharpening the most concentrated games fitted to
+  "no change". Neither is a real gain, so the probabilities are unchanged.
+* **The estimate tells you when to play.** Pairs estimated 10–11% won 7.5%
+  (703 pairs), while pairs estimated **11% or more won 14.8%** (318 pairs;
+  13%+ won 18.4%). The exact-score 💪 STRONG threshold is now **11%** (was
+  10%). Below that, the page says ⚠️ WEAK, consider skipping.

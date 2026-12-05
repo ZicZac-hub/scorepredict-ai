@@ -53,8 +53,9 @@ MAX_QUOTE_AGE = timedelta(hours=48)
 MAX_FORECAST_AGE = timedelta(hours=96)
 MAX_GOALS = 10
 # Strong day: the estimated chance that one of the five wins is at least this.
-# Estimates are well calibrated (top fifth of pairs: 8.9% estimated, 8.8% won).
-DEFAULT_STRONG_COVERAGE = 0.10
+# 6 Dec research (1,210 settled matches, 56,934 same-day pairs): pairs estimated
+# 10-11% won 7.5% (703 pairs), pairs estimated 11%+ won 14.8% (318 pairs).
+DEFAULT_STRONG_COVERAGE = 0.11
 
 # Lineups are normally published about 60 minutes before kickoff. Refresh the
 # chosen pair's prices after that and freeze shortly afterwards.
