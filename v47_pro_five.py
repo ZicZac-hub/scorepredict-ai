@@ -286,8 +286,12 @@ def candidate(root, forecast, cutoff):
                                  kickoff=forecast["kickoff_utc"])
     if model is None and (market is None or len(market["bookmakers"]) < _world().MIN_BOOKS_WORLD):
         return None  # a market-only leg needs real, reasonably deep prices
-    return {"forecast": forecast, "market": market,
-            "probs": calibrated(model, market["probs"] if market else None)}
+    probs = calibrated(model, market["probs"] if market else None)
+    # Sportmonks only changes probabilities after passing the side-by-side test.
+    from v47_sportmonks_shadow import apply_promoted
+    probs, method = apply_promoted(root, str(forecast["fixture_id"]), utc(cutoff),
+                                   utc(forecast["kickoff_utc"]), probs)
+    return {"forecast": forecast, "market": market, "probs": probs, "sportmonks_method": method}
 
 
 def _world():
@@ -640,8 +644,15 @@ def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
         if any(utc(leg["forecast"]["kickoff_utc"]) - predicted <= MIN_LEAD for leg in (first, second)):
             summary["status"] = "decision_expired_retry"
             continue
+        from v47_sportmonks_shadow import frozen_shadow
+        try:
+            shadow = frozen_shadow(root, first, second, cutoff)
+        except BAD:
+            shadow = {"available": {}, "five_doubles": {}, "error": "unavailable"}
         record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
-                  "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat()}
+                  "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
+                  "sportmonks_shadow": shadow,
+                  "sportmonks_used": [r.get("sportmonks_method") for r in (first, second)]}
         record["record_sha256"] = digest(record)
         summary["status"] = "frozen" if _once(path, record) else "already_frozen"
         summary["frozen"] = record

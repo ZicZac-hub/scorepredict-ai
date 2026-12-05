@@ -96,3 +96,27 @@ why sharpening helps.
   keeps a 30-request reserve.
 
 Note: some picks may now come from leagues your bookmaker does not offer.
+
+## Sportmonks side-by-side test (5 December 2026)
+
+`v47_sportmonks_shadow.py` compares V47 with Sportmonks challengers on the
+same fixtures. It only uses Sportmonks data archived before the V47 decision
+time (kickoff − 35 min):
+
+| Challenger | Source |
+| --- | --- |
+| V47 + 10% / 20% Sportmonks xG | Poisson grid from archived Sportmonks historical xG (existing xG collector, no new requests) |
+| V47 + 15% Sportmonks Predictions | Predictions add-on correct-score probabilities, once `SPORTMONKS_PREDICTIONS_ENABLED=true` |
+| Sportmonks Predictions only | Same add-on |
+
+Every official V47 set also stores the challengers' own five picks for the
+same pair, graded alongside V47. **Switch-on rule:** at least 150 settled
+matches, a paired log-loss improvement whose 95% bootstrap lower bound is
+above zero, and a five-double pair hit rate at least equal to V47's. Only then
+does V47 use the winning blend, automatically. It is reported in
+`data/v47_pro_five/sportmonks_shadow/status.json` and on the Pro Five Doubles
+page.
+
+First report: 16 settled matches. V47 log loss 2.507; with 10% xG 2.518;
+with 20% xG 2.529. Both are worse so far, so V47 stays unchanged and the test
+keeps collecting evidence.

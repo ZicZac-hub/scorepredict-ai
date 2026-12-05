@@ -316,3 +316,85 @@ def test_fixture_lists_cover_every_utc_date_in_the_next_30_hours(tmp_path):
     asked = []
     world.refresh_fixture_lists(tmp_path, late, lambda params: asked.append(params["date"]) or [], set())
     assert asked == ["2032-07-03", "2032-07-04", "2032-07-05"]
+
+
+# ------------------------------------------------------ Sportmonks side-by-side
+
+import v47_sportmonks_shadow as shadow
+
+
+def write_xg(root, fid, kickoff, captured, home="H", away="A", strong=1.6, weak=0.6):
+    folder = root / "sportmonks_xg" / "forecasts"
+    folder.mkdir(parents=True, exist_ok=True)
+    history = []
+    for i in range(4):
+        when = (kickoff - timedelta(days=7 * (i + 1))).isoformat()
+        history.append({"available_before_target_kickoff": True, "home_team_id": home, "away_team_id": f"x{i}",
+                        "home_xg": strong, "away_xg": weak, "kickoff_utc": when})
+        history.append({"available_before_target_kickoff": True, "home_team_id": f"y{i}", "away_team_id": away,
+                        "home_xg": strong, "away_xg": weak, "kickoff_utc": when})
+    # a match after kickoff must never be used
+    history.append({"available_before_target_kickoff": True, "home_team_id": home, "away_team_id": "z",
+                    "home_xg": 9.0, "away_xg": 9.0, "kickoff_utc": (kickoff + timedelta(days=1)).isoformat()})
+    (folder / f"API-Football_{fid}_abc.json").write_text(json.dumps({
+        "api_football_fixture_id": str(fid), "captured_at_utc": captured.isoformat(),
+        "kickoff_utc": kickoff.isoformat(), "sportmonks_home_team_id": home,
+        "sportmonks_away_team_id": away, "historical_xg": history}))
+
+
+def test_xg_grid_uses_only_data_known_before_decision(tmp_path):
+    ko = NOW + timedelta(hours=1)
+    write_xg(tmp_path, 41, ko, NOW - timedelta(hours=3))
+    probs = shadow.xg_probs(tmp_path, "41", ko - v47.DECISION_LEAD, ko)
+    home_win = sum(p for (h, a), p in probs.items() if h > a)
+    assert home_win > 0.5 and abs(sum(probs.values()) - 1) < 1e-9
+    late = tmp_path / "late"
+    write_xg(late, 42, ko, ko - timedelta(minutes=10))  # captured after the decision time
+    assert shadow.xg_probs(late, "42", ko - v47.DECISION_LEAD, ko) is None
+
+
+def test_challengers_do_not_change_picks_until_promoted(tmp_path):
+    ko = NOW + timedelta(minutes=30)
+    _slate(tmp_path)
+    write_xg(tmp_path, 11, ko, NOW - timedelta(hours=3), home="1", away="2")
+    write_xg(tmp_path, 13, NOW + timedelta(minutes=150), NOW - timedelta(hours=3), home="5", away="6")
+    rec = next(iter(v47.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
+    assert rec["sportmonks_used"] == [None, None]
+    assert set(rec["sportmonks_shadow"]["five_doubles"]) == {"v47_xg10", "v47_xg20"}
+    assert rec["sportmonks_shadow"]["available"]["v47_pred15"] == [False, False]
+    # Once the rule is met, V47 itself uses the promoted blend.
+    status = tmp_path / v47.OUT_NAME / shadow.SHADOW_DIR / "status.json"
+    status.parent.mkdir(parents=True, exist_ok=True)
+    status.write_text(json.dumps({"promoted": {"method": "v47_xg20", "weight": 0.2}}))
+    row = v47.candidate(tmp_path, v47.latest_forecasts(tmp_path, NOW)["11"], NOW)
+    assert row["sportmonks_method"] == "v47_xg20"
+
+
+def test_side_by_side_report_collects_evidence_and_never_promotes_early(tmp_path):
+    ko = NOW - timedelta(hours=6)
+    write_forecast(tmp_path, 51, "A", "B", 1, 2, ko, ko - timedelta(hours=5))
+    write_market(tmp_path, 51, ko, ko - timedelta(hours=2), odds_list(1.2, 1.0))
+    write_xg(tmp_path, 51, ko, ko - timedelta(hours=3), home="1", away="2")
+    (tmp_path / "v10_prospective" / "verified_results.json").write_text(json.dumps({"51": {
+        "provider": "API-Football", "fixture_id": "51", "home_team_id": "1", "away_team_id": "2",
+        "kickoff_utc": ko.isoformat(), "home_goals": 1, "away_goals": 0, "status": "FT",
+        "score_basis": "regulation", "evidence_version": 2,
+        "verified_at_utc": (ko + timedelta(hours=3)).isoformat()}}))
+    report = shadow.evaluate(tmp_path, NOW)
+    assert report["settled_fixtures_compared"] == 1
+    assert report["methods"]["v47_xg10"]["settled_fixtures"] == 1
+    assert report["status"] == "collecting_evidence" and report["promoted"] is None
+    assert shadow.promoted(tmp_path) is None
+
+
+def test_switch_on_rule_promotes_only_a_proven_challenger(tmp_path, monkeypatch):
+    test_side_by_side_report_collects_evidence_and_never_promotes_early(tmp_path)
+    monkeypatch.setattr(shadow, "PROMOTION_MIN_FIXTURES", 1)
+    report = shadow.evaluate(tmp_path, NOW)
+    improvement = report["methods"]["v47_xg20"]["log_loss_improvement_vs_v47"]
+    if improvement["lower_95"] > 0:
+        assert report["promoted"]["method"] in ("v47_xg10", "v47_xg20")
+        assert report["status"] == "switch_on_rule_met"
+    else:
+        assert report["promoted"] is None
+        assert report["status"] == "enough_fixtures_but_not_better_than_v47"

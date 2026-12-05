@@ -50,6 +50,39 @@ def _set_card(st, record, official):
                   "after team lineups are priced in."))
 
 
+SHADOW = ROOT / OUT_NAME / "sportmonks_shadow" / "status.json"
+LABELS = {"v47_xg10": "V47 + 10% Sportmonks xG", "v47_xg20": "V47 + 20% Sportmonks xG",
+          "v47_pred15": "V47 + 15% Sportmonks Predictions", "sportmonks_pred": "Sportmonks Predictions only"}
+
+
+def _sportmonks(st):
+    report = _read(SHADOW)
+    st.markdown("### Sportmonks side-by-side test")
+    if not report:
+        st.caption("The first comparison report is being prepared.")
+        return
+    rule = report["rule"]["min_settled_fixtures"]
+    if report.get("promoted"):
+        st.success(f"Switched on: {LABELS[report['promoted']['method']]} beat V47 and is now used.")
+    else:
+        st.caption(f"Collecting evidence. Sportmonks is only switched on if it beats V47 on at least "
+                   f"{rule} settled matches. Picks are unchanged until then.")
+    rows = []
+    for name, m in report["methods"].items():
+        if name == "v47" or not m.get("settled_fixtures"):
+            continue
+        imp = m.get("log_loss_improvement_vs_v47") or {}
+        rows.append({"Challenger": LABELS[name], "Settled matches": f"{m['settled_fixtures']}/{rule}",
+                     "Log loss (V47 → challenger)": f"{m['v47_log_loss_same_fixtures']} → {m['score_log_loss']}",
+                     "Better than V47?": "Yes" if imp.get("lower_95", 0) > 0 else
+                     ("No" if imp.get("upper_95", 1) < 0 else "Not clear yet")})
+    if rows:
+        st.dataframe(rows, use_container_width=True, hide_index=True)
+    if not report.get("predictions_add_on_records"):
+        st.caption("Sportmonks Predictions add-on: off. If you buy it and set "
+                   "SPORTMONKS_PREDICTIONS_ENABLED=true, it joins this test automatically.")
+
+
 def render(st):
     st.subheader("🎯 Pro Five Doubles · V47")
     st.info("V47.2 uses the bookmakers' own correct-score prices (margin removed, median of all "
@@ -101,6 +134,8 @@ def render(st):
                        "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
                        "Result": {True: "✅ Win", False: "❌ Miss", None: "⏳"}[r["hit"]]}
                       for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
+
+    _sportmonks(st)
 
     bt = _read(BACKTEST)
     if bt:
