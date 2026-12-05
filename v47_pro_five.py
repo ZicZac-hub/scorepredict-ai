@@ -733,7 +733,10 @@ def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
                     "market_sharpen": MARKET_SHARPEN, "worldwide_pool": any(
                         r["forecast"]["model_key"] == "market_only" for r in (first, second)),
                     "market_draw_lift": MARKET_DRAW_LIFT, "devig": "power", "bookmaker_combine": "median"}}
-        if cutoff < decision or not publish:
+        # Joint daily lock (owner request): both sets are final before the first
+        # picked match of the day starts, so they can be placed together.
+        sibling = (out / "result_sets" / f"{day}.json").exists()
+        if (cutoff < decision and not sibling) or not publish:
             preview = {**body, "status": "provisional_preview", "official_frozen": False,
                        "observed_at_utc": cutoff.isoformat(),
                        "freezes_at_utc": decision.isoformat()}
@@ -751,6 +754,7 @@ def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
             shadow = {"available": {}, "five_doubles": {}, "error": "unavailable"}
         record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
                   "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
+                  "locked_by": "joint_daily_lock" if sibling and cutoff < decision else "own_first_kickoff",
                   "sportmonks_shadow": shadow,
                   "sportmonks_used": [r.get("sportmonks_method") for r in (first, second)]}
         record["record_sha256"] = digest(record)
@@ -832,6 +836,8 @@ def main():
     if args.freeze:
         status["scan"] = freeze()
         status["result_scan"] = result_five.freeze()
+        # If the result set locked first, lock the exact-score set in the same cycle.
+        status["scan"] = freeze()
     status["record"] = evaluate()
     status["result_record"] = result_five.evaluate()
     try:

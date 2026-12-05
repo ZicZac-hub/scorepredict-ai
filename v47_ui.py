@@ -120,8 +120,9 @@ def _result_card(st, rec, official):
     else:
         st.warning(f"⏸️ SKIP TODAY · estimated chance {rec['estimated_coverage']:.0%} is below "
                    f"{rec.get('play_threshold', 0.88):.0%}")
-    st.caption("Estimates at the very top run slightly high; expect roughly 89–94% in practice."
-               + ("" if official else f" Locks at {_time(rec.get('freezes_at_utc'))}."))
+    st.caption("Estimates at the very top run slightly high; expect roughly 89–94% in practice. "
+               "Both of today's sets lock together, 20 minutes before the first picked match starts."
+               + ("" if official else f" Latest lock time: {_time(rec.get('freezes_at_utc'))}."))
 
 
 def _result_section(st, bucket):
