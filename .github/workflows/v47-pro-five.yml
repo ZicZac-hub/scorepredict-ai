@@ -48,6 +48,7 @@ jobs:
           V47_DAILY_ODDS_REQUESTS: ${{ vars.V47_DAILY_ODDS_REQUESTS }}
           V47_LIVE_REQUESTS: ${{ vars.V47_LIVE_REQUESTS }}
           V47_MIN_COVERAGE: ${{ vars.V47_MIN_COVERAGE }}
+          V47R_MIN_COVERAGE: ${{ vars.V47R_MIN_COVERAGE }}
           V47_WORLDWIDE: ${{ vars.V47_WORLDWIDE }}
           LOOP_MINUTES: ${{ github.event_name == 'push' && '20' || vars.V47_LOOP_MINUTES || '290' }}
         run: bash scripts/v47_live_loop.sh

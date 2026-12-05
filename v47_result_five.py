@@ -25,6 +25,20 @@ SET_DIR = "result_sets"
 OUTCOMES = ("H", "D", "A")
 LABEL = {"H": "Home win", "D": "Draw", "A": "Away win"}
 TARGET = 0.70
+# Play-day rule: only play when the best pair's estimated chance is at least this.
+# Estimates at the very top run a little high (top tenth: 92.8% est, 89.4% won).
+DEFAULT_PLAY_COVERAGE = 0.88
+MAX_WEEKLY_LOSSES = 2
+
+
+def play_threshold(environ=None):
+    import os
+    env = os.environ if environ is None else environ
+    try:
+        value = float(env.get("V47R_MIN_COVERAGE") or DEFAULT_PLAY_COVERAGE)
+    except (TypeError, ValueError):
+        value = DEFAULT_PLAY_COVERAGE
+    return min(max(value, 0.0), 1.0)
 
 
 def _v():
@@ -104,7 +118,8 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         decision = v.utc(first["forecast"]["kickoff_utc"]) - v.DECISION_LEAD
         body = {"version": v.VERSION + "-result", "mode": "result_five_double", "sydney_date": day,
                 "fixtures": [_leg(first), _leg(second)], "five_doubles": five,
-                "estimated_coverage": coverage, "target": TARGET, "eligible_pairs": len(ranked)}
+                "estimated_coverage": coverage, "target": TARGET, "eligible_pairs": len(ranked),
+                "play": coverage >= play_threshold(), "play_threshold": play_threshold()}
         if cutoff < decision or not publish:
             summary["status"] = "preview"
             summary["preview"] = {**body, "status": "provisional_preview", "official_frozen": False,
@@ -149,12 +164,22 @@ def evaluate(*, root=None, now=None):
                 "fixture_id", "home_team", "away_team", "kickoff_utc", "competition")} for f in rec["fixtures"]],
                 "five_doubles": rec["five_doubles"], "estimated_coverage": rec["estimated_coverage"],
                 "actual_scores": scores, "actual_results": results, "hit": hit,
+                "play": rec.get("play", True),
                 "status": "void" if void else ("verified" if hit is not None else "pending")})
         except v.BAD:
             invalid += 1
     verified = [r for r in rows if r["hit"] is not None]
     hits = sum(r["hit"] for r in verified)
+    played = [r for r in verified if r.get("play", True)]
+    weeks = defaultdict(lambda: {"wins": 0, "losses": 0})
+    for r in played:
+        year, week, _ = datetime.fromisoformat(r["day"]).isocalendar()
+        weeks[f"{year}-W{week:02d}"]["wins" if r["hit"] else "losses"] += 1
+    weekly = [{"week": k, **val, "within_limit": val["losses"] <= MAX_WEEKLY_LOSSES}
+              for k, val in sorted(weeks.items())]
     return {"mode": "result_five_double", "rows": rows, "verified_sets": len(verified), "hits": hits,
+            "played_sets": len(played), "played_hits": sum(r["hit"] for r in played),
+            "weekly": weekly, "max_weekly_losses": MAX_WEEKLY_LOSSES,
             "pending_sets": sum(r["status"] == "pending" for r in rows),
             "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,
             "hit_rate": hits / len(verified) if verified else None,

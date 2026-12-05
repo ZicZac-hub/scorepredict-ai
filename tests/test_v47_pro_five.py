@@ -601,3 +601,13 @@ def test_result_legs_are_settled_and_re_priced(tmp_path):
 
     v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=OFF, request=fake)
     assert {95, 96} <= {c for c in calls if c}  # the favourites' result pair is re-priced too
+
+
+def test_result_play_flag_and_weekly_loss_tracking(tmp_path, monkeypatch):
+    test_result_set_freezes_strong_favourites_and_grades(tmp_path)
+    rec = json.loads(next((tmp_path / v47.OUT_NAME / result_five.SET_DIR).glob("*.json")).read_text())
+    assert rec["play"] == (rec["estimated_coverage"] >= rec["play_threshold"])
+    graded = result_five.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert graded["weekly"] and graded["weekly"][0]["wins"] == 1 and graded["weekly"][0]["within_limit"]
+    monkeypatch.setenv("V47R_MIN_COVERAGE", "0.999")
+    assert result_five.play_threshold() == 0.999

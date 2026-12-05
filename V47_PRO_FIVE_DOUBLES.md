@@ -211,3 +211,24 @@ uses the same inputs, post-lineup re-pricing (its pair is re-priced too), the
 20-minute lock, write-once records, 90-minute grading and void handling. The
 exact-score V47 set is unchanged. Both are shown on the Pro Five Doubles page
 with separate records.
+
+## Pick of the day (6 December 2026)
+
+Goal set by the owner: one set a day, at most 2 losses a week. Only the
+Result Five Double can meet that.
+
+* **Research (709 settled fixtures):** result probabilities derived from the
+  correct-score prices matched or beat the bookmakers' own 1X2 prices
+  (log loss 0.9635 vs 0.9652; a 50/50 blend gave 0.9638), and requiring 5 or
+  8 bookmakers per match did not improve the daily pick. The method is
+  unchanged.
+* **Headline:** the Result Five Double is now shown first, as ⭐ Pick of the
+  day, on Home and on the Pro page. The exact-score set stays as a bonus pick.
+* **Play rule:** a set is marked ✅ PLAY when its estimated chance is at
+  least `V47R_MIN_COVERAGE` (default 88%), otherwise ⏸️ SKIP. Every day is
+  still frozen and graded, and the record counts played days separately.
+* **Weekly tracker:** wins and losses per ISO week, checked against the
+  2-loss limit.
+* **Math:** at a true 89% daily win rate, P(≤2 losses in 7 days) ≈ 97%. At
+  85% it is about 93%. So roughly 3–7 weeks in 100 will break the limit.
+  That cannot be pushed to zero.

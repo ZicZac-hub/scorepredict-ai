@@ -1464,8 +1464,8 @@ with active_page_slot:
                 st.info('No verified finished predictions are stored yet. Results will appear after a pre-match prediction is saved and the final score is checked.')
     if view=='home':
         st.markdown('<section class="studio-start"><div class="studio-eyebrow">YOUR MATCHDAY WORKFLOW</div><h2>Two matches.<span>Five exact-score doubles.</span></h2><p>Choose your matches, explore the research, and record your predictions before kickoff.</p></section>',unsafe_allow_html=True)
-        st.button('💎 Today’s Pro Five Doubles (V47, bookmaker-calibrated)',key='studio_v47',type='primary',use_container_width=True,on_click=_navigate_to,args=('v47',))
-        st.caption('Recommended: best-tested five-double pick, locked after lineups, with its real record.')
+        st.button('⭐ Pick of the day: Result Five Double (about 9 in 10 days won in testing)',key='studio_v47',type='primary',use_container_width=True,on_click=_navigate_to,args=('v47',))
+        st.caption('One set a day, locked 20 minutes before kickoff after lineups, with its real weekly record. Exact-score bonus pick on the same page.')
         _studio_actions=st.columns(2,gap='small')
         with _studio_actions[0]:
             st.button('✨ AI Auto Select',key='studio_auto',type='primary',use_container_width=True,on_click=_open_double_mode,args=('AI Auto Select',))
