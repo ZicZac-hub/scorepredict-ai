@@ -31,6 +31,7 @@ RESEARCH_RESERVE = 60           # keep this many requests for live work
 RESEARCH_DAILY_MAX = 15         # research back-fill: at most 15 x 20 finals per UTC day
 RESEARCH_MAX_PER_RUN = 4        # 4 x 20 ids per run at most
 FINISHED = ("FT", "AET", "PEN")
+VOID = ("PST", "CANC", "ABD", "AWD", "WO")
 
 
 def _v47():
@@ -235,6 +236,28 @@ def accept_result(root, item, expected, now):
               "source": "API-Football /fixtures?ids (V47), score.fulltime"}
     _write(path, result)
     return result
+
+
+def is_void(root, fixture_id):
+    return (Path(root) / _v47().OUT_NAME / "void" / f"{fixture_id}.json").exists()
+
+
+def accept_void(root, item, expected, now):
+    """Postponed, cancelled, abandoned or awarded: the set can never be graded."""
+    v = _v47()
+    fixture = item.get("fixture") or {}
+    status = str((fixture.get("status") or {}).get("short") or "")
+    if str(fixture.get("id")) != str(expected["fixture_id"]) or status not in VOID:
+        return None
+    path = Path(root) / v.OUT_NAME / "void" / f"{expected['fixture_id']}.json"
+    if path.exists():
+        return None
+    record = {"provider": "API-Football", "fixture_id": str(expected["fixture_id"]),
+              "status": status, "original_kickoff_utc": expected.get("kickoff_utc"),
+              "provider_kickoff_utc": fixture.get("date"), "recorded_at_utc": v.utc(now).isoformat(),
+              "source": "API-Football /fixtures?ids (V47)"}
+    _write(path, record)
+    return record
 
 
 def due_results(root, now, known):
