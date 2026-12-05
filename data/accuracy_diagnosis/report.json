@@ -8,12 +8,12 @@
     ],
     "sets_with_target_model_coverage": 0,
     "verified_miss_attribution": {
-      "both_leg_scores_outside_selected_options": 8,
+      "both_leg_scores_outside_selected_options": 9,
       "leg_scores_present_but_not_in_same_combination": 2,
       "one_leg_score_outside_selected_options": 6
     }
   },
-  "evaluated_at_utc": "2026-12-05T21:00:58.719097+00:00",
+  "evaluated_at_utc": "2026-12-05T22:35:53.215054+00:00",
   "evidence_policy": "original_archived_v8_source_ids_before_selection_and_both_kickoffs_identity_matched_verified_regulation_results",
   "external_requests_performed": 0,
   "limitations": [
@@ -27,16 +27,16 @@
   ],
   "model_updated_or_promoted": false,
   "observed": {
-    "hit_rate": 0.058823529411764705,
+    "hit_rate": 0.05555555555555555,
     "hits": 1,
     "independence_of_repeated_sets_not_established": true,
     "minimum_100_sets_and_lower_interval_at_target": false,
-    "misses": 16,
-    "pending_sets": 2,
-    "verified_sets": 17,
+    "misses": 17,
+    "pending_sets": 1,
+    "verified_sets": 18,
     "wilson_95": [
-      0.010460400984997592,
-      0.26982030637575405
+      0.009875190978303097,
+      0.25757300781872594
     ]
   },
   "original_forecasts_or_doubles_modified": false,
@@ -1812,10 +1812,42 @@
         "v8_near",
         "v8"
       ],
-      "status": "pending",
+      "status": "miss",
       "sydney_date": "2026-12-06",
       "target_model_mass_reached_by_five": false,
-      "verified_result_attribution": null
+      "verified_result_attribution": {
+        "actual_joint_model_probability": 0.001220032331598833,
+        "actual_joint_score_rank_max": 181,
+        "actual_joint_score_rank_min": 181,
+        "classification": "both_leg_scores_outside_selected_options",
+        "legs": [
+          {
+            "actual_leg_score_covered": false,
+            "actual_model_probability": 0.06599541052715667,
+            "actual_score": "2-1",
+            "actual_score_rank_min": 7,
+            "fixture_id": "1563303",
+            "match": "Charlton vs Birmingham",
+            "selected_leg_scores": [
+              "0-1",
+              "1-1"
+            ]
+          },
+          {
+            "actual_leg_score_covered": false,
+            "actual_model_probability": 0.01848662387056139,
+            "actual_score": "3-2",
+            "actual_score_rank_min": 13,
+            "fixture_id": "1575555",
+            "match": "SC Braga vs Arouca",
+            "selected_leg_scores": [
+              "0-1",
+              "1-0",
+              "1-1"
+            ]
+          }
+        ]
+      }
     },
     {
       "captured_at_utc": "2026-12-05T13:37:07.370168+00:00",
