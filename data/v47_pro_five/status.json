@@ -33,14 +33,14 @@
   }
  },
  "capture": {
-  "checked_at_utc": "2026-12-05T14:52:26.428170+00:00",
+  "checked_at_utc": "2026-12-05T14:56:36.219664+00:00",
   "daily_limit": 150,
   "early_fixtures_priced": 0,
   "errors": [],
-  "late_fixtures_priced": 2,
+  "late_fixtures_priced": 0,
   "live_limit": 24,
   "live_requests_used_today": 18,
-  "requests": 2,
+  "requests": 0,
   "requests_used_today": 150,
   "results_stored": 0,
   "skipped_recent_attempts": 0,
@@ -238,10 +238,79 @@
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "result_five_double",
-  "pending_sets": 0,
+  "pending_sets": 1,
   "played_hits": 0,
   "played_sets": 0,
-  "rows": [],
+  "rows": [
+   {
+    "actual_results": [
+     null,
+     null
+    ],
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-06",
+    "estimated_coverage": 0.9719816484993442,
+    "five_doubles": [
+     {
+      "first_probability": 0.8553361623992743,
+      "joint_probability": 0.689675485572292,
+      "result1": "H",
+      "result2": "H",
+      "second_probability": 0.8063209716723618
+     },
+     {
+      "first_probability": 0.8553361623992743,
+      "joint_probability": 0.11291206618978164,
+      "result1": "H",
+      "result2": "D",
+      "second_probability": 0.13200899383589237
+     },
+     {
+      "first_probability": 0.10796733243845262,
+      "joint_probability": 0.08705632440064603,
+      "result1": "D",
+      "result2": "H",
+      "second_probability": 0.8063209716723618
+     },
+     {
+      "first_probability": 0.8553361623992743,
+      "joint_probability": 0.05274861063720069,
+      "result1": "H",
+      "result2": "A",
+      "second_probability": 0.06167003449174575
+     },
+     {
+      "first_probability": 0.03669650516227303,
+      "joint_probability": 0.029589161699423834,
+      "result1": "A",
+      "result2": "H",
+      "second_probability": 0.8063209716723618
+     }
+    ],
+    "fixtures": [
+     {
+      "away_team": "Septemvri Sofia",
+      "competition": "Bulgaria \u00b7 First League",
+      "fixture_id": "1551161",
+      "home_team": "CSKA Sofia",
+      "kickoff_utc": "2026-12-05T15:30:00+00:00"
+     },
+     {
+      "away_team": "Celta Vigo",
+      "competition": "Spain \u00b7 La Liga",
+      "fixture_id": "1570476",
+      "home_team": "Barcelona",
+      "kickoff_utc": "2026-12-05T20:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "play": true,
+    "status": "pending"
+   }
+  ],
   "target": 0.7,
   "verified_sets": 0,
   "void_sets": 0,
@@ -249,12 +318,13 @@
   "wilson_95": null
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-05T14:52:31.224768+00:00",
+  "checked_at_utc": "2026-12-05T14:56:40.712741+00:00",
   "days": {
    "2026-12-06": {
     "eligible_pairs": 2485,
     "fixtures": 134,
-    "preview": {
+    "frozen": {
+     "cutoff_utc": "2026-12-05T14:56:40.712741+00:00",
      "eligible_pairs": 2485,
      "estimated_coverage": 0.9719816484993442,
      "five_doubles": [
@@ -310,7 +380,7 @@
        ],
        "competition": "Bulgaria \u00b7 First League",
        "fixture_id": "1551161",
-       "forecast_captured_at_utc": "2026-12-05T14:52:31.224768+00:00",
+       "forecast_captured_at_utc": "2026-12-05T14:56:40.712741+00:00",
        "forecast_id": null,
        "home_team": "CSKA Sofia",
        "home_team_id": "853",
@@ -368,7 +438,7 @@
        ],
        "competition": "Spain \u00b7 La Liga",
        "fixture_id": "1570476",
-       "forecast_captured_at_utc": "2026-12-05T14:52:31.224768+00:00",
+       "forecast_captured_at_utc": "2026-12-05T14:56:40.712741+00:00",
        "forecast_id": null,
        "home_team": "Barcelona",
        "home_team_id": "529",
@@ -411,18 +481,20 @@
        ]
       }
      ],
-     "freezes_at_utc": "2026-12-05T15:10:00+00:00",
+     "locked_by": "joint_daily_lock",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-05T14:52:31.224768+00:00",
-     "official_frozen": false,
+     "official_frozen": true,
      "play": true,
      "play_threshold": 0.88,
-     "status": "provisional_preview",
+     "predicted_at_utc": "2026-12-05T14:56:42.638644+00:00",
+     "prospective": true,
+     "record_sha256": "9f05e1c74a17a5ac7b1414995cf3dd10a0405dd52c4f578ed7cbec2cfa1713c5",
+     "status": "frozen",
      "sydney_date": "2026-12-06",
      "target": 0.7,
      "version": "v47-market-calibrated-five-v4-result"
     },
-    "status": "preview"
+    "status": "frozen"
    },
    "2026-12-07": {
     "eligible_pairs": 0,
@@ -432,7 +504,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-05T14:52:29.406119+00:00",
+  "checked_at_utc": "2026-12-05T14:56:42.642915+00:00",
   "days": {
    "2026-12-06": {
     "fixtures": 134,
