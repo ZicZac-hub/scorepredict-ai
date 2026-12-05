@@ -2,26 +2,29 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-04T23:46:19.882441+00:00",
+      "at_utc": "2026-12-05T00:29:27.744679+00:00",
       "enabled": true,
-      "reason": "daily_attempt_budget_exhausted",
+      "reason": "partial_or_complete_source_packets",
       "eligible_legs": 70,
-      "attempted_legs": 0,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 6,
-      "new_packets": []
+      "daily_attempts_used": 2,
+      "new_packets": [
+        "1557500",
+        "1563299"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-04T23:39:16.741545+00:00",
+      "at_utc": "2026-12-05T00:24:09.315160+00:00",
       "enabled": true,
-      "reason": "genuine_sportmonks_xg_captured",
+      "reason": "provider_access_or_subscription",
       "eligible_frozen_forecasts": 70,
       "daily_request_limit": 36,
-      "daily_requests_used": 31,
-      "captured": 2,
-      "matched_historical_xg_fixtures": 43
+      "daily_requests_used": 1,
+      "captured": 0,
+      "matched_historical_xg_fixtures": 0
     },
-    "sportmonks_last_provider_reason": "genuine_sportmonks_xg_captured"
+    "sportmonks_last_provider_reason": "provider_access_or_subscription"
   },
   "evidence_shortfall": {
     "training_cases_needed": 0,
@@ -31,17 +34,19 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 792,
-    "authenticated_packets": 792,
-    "packets_with_3_xg_rows_each_side": 84,
-    "packets_with_6_xg_rows_each_side": 76,
+    "packets_seen": 834,
+    "authenticated_packets": 834,
+    "packets_with_3_xg_rows_each_side": 86,
+    "packets_with_6_xg_rows_each_side": 78,
     "packets_with_both_provider_XIs": 4,
-    "unique_fixtures_with_authenticated_packets": 266
+    "unique_fixtures_with_authenticated_packets": 274
   },
-  "frozen_history_records": 60,
+  "frozen_history_records": 62,
   "comparison_uses_original_pre_kickoff_probabilities": true,
   "independently_settled_candidate_cases": 51,
-  "case_exclusions": {},
+  "case_exclusions": {
+    "missing_verified_final": 2
+  },
   "minimum_evidence": {
     "training_cases": 30,
     "holdout_cases": 50,
