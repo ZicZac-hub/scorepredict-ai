@@ -48,6 +48,7 @@ while :; do
   fi
   if [ $(( $(date +%s) - last_backtest )) -ge 21600 ]; then
     python v47_backtest.py > /dev/null 2>&1 || echo '::warning::V47 backtest failed'
+    python v47_sportmonks_shadow.py > /dev/null 2>&1 || echo '::warning::Sportmonks side-by-side report failed'
     last_backtest=$(date +%s)
   fi
   publish
