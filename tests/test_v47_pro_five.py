@@ -611,3 +611,21 @@ def test_result_play_flag_and_weekly_loss_tracking(tmp_path, monkeypatch):
     assert graded["weekly"] and graded["weekly"][0]["wins"] == 1 and graded["weekly"][0]["within_limit"]
     monkeypatch.setenv("V47R_MIN_COVERAGE", "0.999")
     assert result_five.play_threshold() == 0.999
+
+
+def test_both_sets_lock_together_before_the_first_picked_match(tmp_path):
+    # Exact-score pair starts first (NOW+15m); the result pair starts later (NOW+3h).
+    ko1, ko2, ko3 = NOW + timedelta(minutes=15), NOW + timedelta(hours=3), NOW + timedelta(hours=3, minutes=30)
+    write_forecast(tmp_path, 301, "Lo1", "Lo2", 1, 2, ko1, NOW - timedelta(hours=3), 0.6, 0.5)
+    write_forecast(tmp_path, 302, "Lo3", "Lo4", 3, 4, ko1, NOW - timedelta(hours=3), 0.6, 0.6)
+    write_forecast(tmp_path, 303, "Fav", "Weak", 5, 6, ko2, NOW - timedelta(hours=3), 2.8, 0.4)
+    write_forecast(tmp_path, 304, "Big", "Small", 7, 8, ko3, NOW - timedelta(hours=3), 2.7, 0.4)
+    for fid, ko, (lh, la) in ((301, ko1, (0.6, 0.5)), (302, ko1, (0.6, 0.6)),
+                              (303, ko2, (2.8, 0.4)), (304, ko3, (2.7, 0.4))):
+        write_market(tmp_path, fid, ko, NOW - timedelta(hours=2), odds_list(lh, la))
+    day = v47.sydney_day(ko1)
+    exact = v47.freeze(root=tmp_path, now=NOW)["days"][day]
+    assert exact["status"] == "frozen"
+    result = result_five.freeze(root=tmp_path, now=NOW)["days"][day]
+    assert result["status"] == "frozen" and result["frozen"]["locked_by"] == "joint_daily_lock"
+    assert v47.utc(result["frozen"]["predicted_at_utc"]) < ko1  # final before the first picked kickoff

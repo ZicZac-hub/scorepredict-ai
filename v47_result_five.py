@@ -120,7 +120,10 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
                 "fixtures": [_leg(first), _leg(second)], "five_doubles": five,
                 "estimated_coverage": coverage, "target": TARGET, "eligible_pairs": len(ranked),
                 "play": coverage >= play_threshold(), "play_threshold": play_threshold()}
-        if cutoff < decision or not publish:
+        # Joint daily lock: if today's exact-score set is already locked, lock now too,
+        # so both sets are final before the first picked match starts.
+        sibling = (root / v.OUT_NAME / "sets" / f"{day}.json").exists()
+        if (cutoff < decision and not sibling) or not publish:
             summary["status"] = "preview"
             summary["preview"] = {**body, "status": "provisional_preview", "official_frozen": False,
                                   "observed_at_utc": cutoff.isoformat(),
@@ -131,7 +134,8 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
             summary["status"] = "decision_expired_retry"
             continue
         record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
-                  "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat()}
+                  "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
+                  "locked_by": "joint_daily_lock" if sibling and cutoff < decision else "own_first_kickoff"}
         record["record_sha256"] = v.digest(record)
         summary["status"] = "frozen" if v._once(path, record) else "already_frozen"
         summary["frozen"] = record
