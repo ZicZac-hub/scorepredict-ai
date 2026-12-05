@@ -32,7 +32,7 @@ def _set_card(st, record, official):
     legs = record["fixtures"]
     badge = "✅ OFFICIAL · frozen before kickoff" if official else "🕒 LIVE PREVIEW · can still change"
     st.markdown(f"**{badge}**")
-    threshold = record.get("strong_threshold", 0.10)
+    threshold = record.get("strong_threshold", 0.11)
     if record["estimated_coverage"] >= threshold:
         st.success(f"💪 STRONG DAY · estimated chance {record['estimated_coverage']:.1%} "
                    f"(at or above {threshold:.0%}) · recommended")
