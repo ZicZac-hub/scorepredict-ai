@@ -1,18 +1,31 @@
 {
   "forecast_production_model_modified": false,
   "freeze": {
-    "created": [],
+    "created": [
+      {
+        "day": "2026-12-07",
+        "eligible_pairs": 3,
+        "policy": "ABSTAIN"
+      }
+    ],
     "no_live_model_change": true,
     "not_frozen_inspected": [],
-    "skipped": {},
-    "source_ineligibility": {}
+    "skipped": {
+      "already_frozen_day": 1
+    },
+    "source_ineligibility": {
+      "invalid_source_time": 492,
+      "not_original_v8_model": 1662,
+      "outside_research_freeze_window": 180
+    },
+    "version": "v28-independent-paired-pair-policy-v1-research-only"
   },
-  "generated_at_utc": "2026-12-05T13:33:03.080214+00:00",
+  "generated_at_utc": "2026-12-05T13:37:59.164793+00:00",
   "no_additional_provider_or_llm_calls": true,
   "original_v8_v25_v26_v27_forecasts_changed": false,
   "prospective_accuracy_improvement_not_established": true,
   "verified_comparison": {
-    "abstained_days": 1,
+    "abstained_days": 2,
     "both_policies_same_pair_days": 10,
     "caution": "Same-day DIFFERENT-fixture pair-policy selection test, not same-fixture model calibration",
     "control_hit_rate": 0.08333333333333333,
@@ -23,14 +36,14 @@
     "control_only_wins": 0,
     "different_pair_days": 2,
     "do_not_treat_pending_as_losses": true,
-    "evaluated_at_utc": "2026-12-05T13:33:03.080224+00:00",
+    "evaluated_at_utc": "2026-12-05T13:38:02.174471+00:00",
     "exact_paired_test_two_sided_p": null,
     "excluded_invalid_or_tampered_files": {},
     "initial_review_ready": false,
     "initial_verified_day_review_target": 100,
     "invalid_verified_final_evidence": {},
     "no_promotion_to_live_model": true,
-    "original_frozen_decisions": 14,
+    "original_frozen_decisions": 15,
     "pending_days": 1,
     "quality_hit_rate": 0.08333333333333333,
     "quality_hit_wilson_95": [
@@ -572,6 +585,15 @@
         "sydney_day": "2026-12-06",
         "verified_control": false,
         "verified_quality": false
+      },
+      {
+        "all_qualified_four_team_pairs": 3,
+        "eligible_fixtures": 3,
+        "policy": "ABSTAIN",
+        "reason": "best_quality_pair_below_prespecified_mass_gate",
+        "same_pre_match_cutoff_for_both_arms": true,
+        "status": "abstained",
+        "sydney_day": "2026-12-07"
       }
     ],
     "schema_version": 1,
