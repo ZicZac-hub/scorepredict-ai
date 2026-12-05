@@ -49,8 +49,11 @@ def _set_card(st, record, official):
                     unsafe_allow_html=True)
     st.table([{"#": i + 1, legs[0]["home_team"] + " v " + legs[0]["away_team"]: p["score1"],
                legs[1]["home_team"] + " v " + legs[1]["away_team"]: p["score2"],
-               "Chance": f"{p['joint_probability']:.1%}"}
+               "Chance": f"{p['joint_probability']:.1%}",
+               "Fair odds": f"{1 / p['joint_probability']:.1f}"}
               for i, p in enumerate(record["five_doubles"])])
+    st.caption("Fair odds = 1 ÷ chance. A double is only good value if your bookmaker pays MORE than "
+               "its fair odds; compare prices across bookmakers and take the best.")
     cover = record["estimated_coverage"]
     st.caption(f"Chance that one of these five wins: about {cover:.1%} (roughly 1 in {round(1 / cover)}). "
                + ("" if official else f"Locks automatically at {_time(record.get('freezes_at_utc'))} "
@@ -110,16 +113,23 @@ def _result_card(st, rec, official):
     name = lambda leg, r: {"H": leg["home_team"] + " win", "D": "Draw", "A": leg["away_team"] + " win"}[r]
     st.table([{"#": i + 1, legs[0]["home_team"] + " v " + legs[0]["away_team"]: name(legs[0], p["result1"]),
                legs[1]["home_team"] + " v " + legs[1]["away_team"]: name(legs[1], p["result2"]),
-               "Chance": f"{p['joint_probability']:.1%}"} for i, p in enumerate(rec["five_doubles"])])
-    st.caption(f"Chance that one of these five wins: about {rec['estimated_coverage']:.0%}."
+               "Chance": f"{p['joint_probability']:.1%}",
+               "Fair odds": f"{1 / p['joint_probability']:.2f}"} for i, p in enumerate(rec["five_doubles"])])
+    if rec.get("play", rec["estimated_coverage"] >= 0.88):
+        st.success(f"✅ PLAY · estimated chance {rec['estimated_coverage']:.0%}")
+    else:
+        st.warning(f"⏸️ SKIP TODAY · estimated chance {rec['estimated_coverage']:.0%} is below "
+                   f"{rec.get('play_threshold', 0.88):.0%}")
+    st.caption("Estimates at the very top run slightly high; expect roughly 89–94% in practice."
                + ("" if official else f" Locks at {_time(rec.get('freezes_at_utc'))}."))
 
 
 def _result_section(st, bucket):
-    st.markdown("### 🎯 Result Five Double · 70%+ target")
-    st.info("Five home/draw/away combinations on two matches, not exact scores. Five exact-score "
-            "combinations cannot reach 70% (even perfect knowledge caps them near 9–20%). On 709 "
-            "settled matches, choosing the best result pair won 15 of 16 days (94%).")
+    st.markdown("## ⭐ Pick of the day · Result Five Double")
+    st.info("One set a day: five home/draw/away combinations on the two most predictable matches. "
+            "Tested on 709 settled matches: the daily best pair won 15 of 16 days; the top tenth of "
+            "pairs won 89%. At about 89–90% per day, roughly 97 weeks in 100 have 2 losses or fewer. "
+            "Exact scores cannot reach this (even perfect knowledge caps them near 9–20%).")
     try:
         scan, record = _live_results(bucket)
     except Exception:
@@ -135,6 +145,14 @@ def _result_section(st, bucket):
             _result_card(st, summary["preview"], False)
         else:
             st.caption("Waiting for bookmaker prices.")
+    weekly = record.get("weekly") or []
+    if weekly:
+        this = weekly[-1]
+        limit = record.get("max_weekly_losses", 2)
+        msg = f"This week ({this['week']}): {this['wins']} wins, {this['losses']} losses (limit {limit})."
+        (st.success if this["within_limit"] else st.error)(msg)
+        ok = sum(w["within_limit"] for w in weekly)
+        st.caption(f"Weeks within the 2-loss limit: {ok} of {len(weekly)}.")
     v, h = record.get("verified_sets", 0), record.get("hits", 0)
     cols = st.columns(3)
     cols[0].metric("Result sets settled", v)
@@ -151,6 +169,10 @@ def _result_section(st, bucket):
 
 def render(st):
     st.subheader("🎯 Pro Five Doubles · V47")
+    bucket = int(datetime.now(timezone.utc).timestamp() // 300)
+    _result_section(st, bucket)
+    st.markdown("---")
+    st.markdown("## 🎲 Bonus: exact-score five double (about 1 win in 10 days)")
     st.info("V47.2 uses the bookmakers' own correct-score prices (margin removed, median of all "
             "books, slightly sharpened), blended with the V8 model where it exists, plus a draw "
             "correction. It searches the 14 modelled leagues and the most predictable low-scoring "
@@ -186,8 +208,6 @@ def render(st):
                 summary.get("status"), str(summary.get("status", "")).replace("_", " ")))
     if not shown:
         st.write("No saved forecasts for the next 30 hours yet. The scheduled collector adds them automatically.")
-
-    _result_section(st, bucket)
 
     st.markdown("### Real record (frozen before kickoff, verified finals)")
     v, h, p = record.get("verified_sets", 0), record.get("hits", 0), record.get("pending_sets", 0)
