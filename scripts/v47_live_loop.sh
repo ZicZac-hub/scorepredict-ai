@@ -4,6 +4,9 @@
 # therefore stays alive for LOOP_MINUTES, running every LOOP_SLEEP seconds,
 # and the workflow re-dispatches itself when it ends.
 set -u
+# The loop runs `git pull`, which can rewrite this file while bash is still
+# reading it. Everything lives in main(), parsed in full before it runs.
+main() {
 end=$(( $(date +%s) + ${LOOP_MINUTES:-290} * 60 ))
 sleep_for=${LOOP_SLEEP:-240}
 last_status_push=0
@@ -57,3 +60,6 @@ while :; do
 done
 last_status_push=0
 publish
+}
+main "$@"
+exit $?
