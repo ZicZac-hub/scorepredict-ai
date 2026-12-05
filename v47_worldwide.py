@@ -27,7 +27,8 @@ PROFILE_MIN_FIXTURES = 8
 TARGET_LEAGUES_PER_RUN = 20
 FIXTURE_LIST_REFRESH = timedelta(hours=6)
 RESULT_DELAY = timedelta(hours=2, minutes=30)
-RESEARCH_RESERVE = 30           # keep this many requests for live work
+RESEARCH_RESERVE = 60           # keep this many requests for live work
+RESEARCH_DAILY_MAX = 15         # research back-fill: at most 15 x 20 finals per UTC day
 RESEARCH_MAX_PER_RUN = 4        # 4 x 20 ids per run at most
 FINISHED = ("FT", "AET", "PEN")
 
