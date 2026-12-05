@@ -1,7 +1,7 @@
 """Read-only V47 validation on archived pre-kickoff forecasts and prices.
 
 For every independently verified fixture, use the newest V8-family forecast
-and the bookmaker prices that existed 35 minutes before kickoff (the V47
+and the bookmaker prices that existed 20 minutes before kickoff (the V47
 decision time). Compare V8, the bookmaker-only distribution and V47 on the
 same fixtures, then simulate five exact-score doubles on every same-day pair
 and on the single best-coverage pair per Sydney day. The first half of the
@@ -75,10 +75,15 @@ def _doubles(rows, key):
             if day not in best or cov > best[day][0]:
                 best[day] = (cov, hit)
     best_hits = sum(h for _, h in best.values())
+    from v47_pro_five import strong_threshold
+    threshold = strong_threshold()
+    strong = [h for c, h in best.values() if c >= threshold]
     return {"same_day_pairs": pairs, "pair_hit_rate": round(hits / pairs, 4) if pairs else None,
             "model_estimated_rate": round(coverage / pairs, 4) if pairs else None,
             "best_pair_days": len(best), "best_pair_hits": best_hits,
             "best_pair_wilson_95": wilson(best_hits, len(best)),
+            "strong_days": {"threshold": threshold, "days": len(strong), "hits": sum(strong),
+                            "mean_best_coverage": round(sum(c for c, _ in best.values()) / len(best), 4) if best else None},
             "note": "Pairs share fixtures, so pair_hit_rate is an average, not independent trials."}
 
 
