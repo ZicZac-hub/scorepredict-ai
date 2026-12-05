@@ -15,6 +15,12 @@
    "v8": 0.0537
   },
   "honest_expectation": "About 6-8% of five-double sets are expected to win (roughly 1 in 13-16). 70% is not reachable with five exact-score combinations on two matches.",
+  "result_five_double": {
+   "best_pair_days": 16,
+   "best_pair_hit_rate": 0.9375,
+   "best_pair_hits": 15,
+   "pair_hit_rate": 0.788
+  },
   "worldwide_best_pair_hits": {
    "all_leagues": [
     2,
@@ -27,14 +33,14 @@
   }
  },
  "capture": {
-  "checked_at_utc": "2026-12-05T13:07:00.977161+00:00",
+  "checked_at_utc": "2026-12-05T13:31:48.190455+00:00",
   "daily_limit": 150,
   "early_fixtures_priced": 0,
   "errors": [],
-  "late_fixtures_priced": 0,
+  "late_fixtures_priced": 3,
   "live_limit": 24,
-  "live_requests_used_today": 7,
-  "requests": 0,
+  "live_requests_used_today": 10,
+  "requests": 3,
   "requests_used_today": 150,
   "results_stored": 0,
   "skipped_recent_attempts": 0,
@@ -147,51 +153,245 @@
    1.0
   ]
  },
- "scan": {
-  "checked_at_utc": "2026-12-05T13:07:04.587344+00:00",
+ "result_record": {
+  "expected_hits_from_model": 0,
+  "hit_rate": null,
+  "hits": 0,
+  "invalid_records": 0,
+  "mode": "result_five_double",
+  "pending_sets": 0,
+  "rows": [],
+  "target": 0.7,
+  "verified_sets": 0,
+  "void_sets": 0,
+  "wilson_95": null
+ },
+ "result_scan": {
+  "checked_at_utc": "2026-12-05T13:31:55.785843+00:00",
   "days": {
    "2026-12-06": {
-    "eligible_pairs": 12880,
-    "fixtures": 166,
-    "fixtures_with_bookmaker_prices": 161,
+    "eligible_pairs": 12720,
+    "fixtures": 165,
     "preview": {
-     "eligible_pairs": 12880,
-     "estimated_coverage": 0.10904578663399721,
+     "eligible_pairs": 12720,
+     "estimated_coverage": 0.9724197916841006,
      "five_doubles": [
       {
-       "first_probability": 0.169554423993385,
-       "joint_probability": 0.025529037050003294,
-       "score1": "1-0",
-       "score2": "0-1",
-       "second_probability": 0.15056544352389936
+       "first_probability": 0.8371187561198071,
+       "joint_probability": 0.6953718666135288,
+       "result1": "H",
+       "result2": "H",
+       "second_probability": 0.8306729021778222
       },
       {
-       "first_probability": 0.169554423993385,
-       "joint_probability": 0.023682722172485973,
-       "score1": "1-0",
-       "score2": "0-2",
-       "second_probability": 0.139676226751889
+       "first_probability": 0.11947226235324787,
+       "joint_probability": 0.09924237089872258,
+       "result1": "D",
+       "result2": "H",
+       "second_probability": 0.8306729021778222
       },
       {
-       "first_probability": 0.14088242799681622,
-       "joint_probability": 0.02121202525606445,
-       "score1": "2-0",
-       "score2": "0-1",
-       "second_probability": 0.15056544352389936
+       "first_probability": 0.8371187561198071,
+       "joint_probability": 0.09236953207819812,
+       "result1": "H",
+       "result2": "D",
+       "second_probability": 0.11034220820274912
       },
       {
-       "first_probability": 0.14088242799681622,
-       "joint_probability": 0.01967792595823998,
-       "score1": "2-0",
-       "score2": "0-2",
-       "second_probability": 0.139676226751889
+       "first_probability": 0.8371187561198071,
+       "joint_probability": 0.04937735742808031,
+       "result1": "H",
+       "result2": "A",
+       "second_probability": 0.05898488961942874
       },
       {
-       "first_probability": 0.169554423993385,
-       "joint_probability": 0.018944076197203518,
+       "first_probability": 0.04340898152694497,
+       "joint_probability": 0.03605866466557085,
+       "result1": "A",
+       "result2": "H",
+       "second_probability": 0.8306729021778222
+      }
+     ],
+     "fixtures": [
+      {
+       "away_team": "Septemvri Sofia",
+       "away_team_id": "856",
+       "bookmakers": [
+        "1xBet",
+        "Bet365",
+        "BetVictor",
+        "Betano",
+        "Betfair",
+        "Marathonbet",
+        "SBO",
+        "William Hill"
+       ],
+       "competition": "Bulgaria \u00b7 First League",
+       "fixture_id": "1551161",
+       "forecast_captured_at_utc": "2026-12-05T13:31:55.785843+00:00",
+       "forecast_id": null,
+       "home_team": "CSKA Sofia",
+       "home_team_id": "853",
+       "input_digest": null,
+       "kickoff_utc": "2026-12-05T15:30:00+00:00",
+       "league_id": 172,
+       "model_key": "market_only",
+       "prices_observed_utc": "2026-12-04T23:46:41.606971+00:00",
+       "provider": "API-Football",
+       "result_probabilities": {
+        "A": 0.04340898152694497,
+        "D": 0.11947226235324787,
+        "H": 0.8371187561198071
+       },
+       "top_scores": [
+        {
+         "probability": 0.14762146708978258,
+         "score": "2-0"
+        },
+        {
+         "probability": 0.13947165521035926,
+         "score": "3-0"
+        },
+        {
+         "probability": 0.09842025801585998,
+         "score": "1-0"
+        },
+        {
+         "probability": 0.09169117795901967,
+         "score": "4-0"
+        },
+        {
+         "probability": 0.07591180358787948,
+         "score": "2-1"
+        },
+        {
+         "probability": 0.07350103887769584,
+         "score": "3-1"
+        }
+       ]
+      },
+      {
+       "away_team": "Celta Vigo",
+       "away_team_id": "538",
+       "bookmakers": [
+        "1xBet",
+        "Bet365",
+        "BetVictor",
+        "Betano",
+        "Betfair",
+        "Marathonbet",
+        "Pinnacle",
+        "SBO",
+        "William Hill"
+       ],
+       "competition": "Spain \u00b7 La Liga",
+       "fixture_id": "1570476",
+       "forecast_captured_at_utc": "2026-12-05T13:31:55.785843+00:00",
+       "forecast_id": null,
+       "home_team": "Barcelona",
+       "home_team_id": "529",
+       "input_digest": null,
+       "kickoff_utc": "2026-12-05T20:00:00+00:00",
+       "league_id": 140,
+       "model_key": "market_only",
+       "prices_observed_utc": "2026-12-05T01:48:42.037813+00:00",
+       "provider": "API-Football",
+       "result_probabilities": {
+        "A": 0.05898488961942874,
+        "D": 0.11034220820274912,
+        "H": 0.8306729021778222
+       },
+       "top_scores": [
+        {
+         "probability": 0.1015022947269926,
+         "score": "3-0"
+        },
+        {
+         "probability": 0.09516256108626259,
+         "score": "2-0"
+        },
+        {
+         "probability": 0.08445346788674458,
+         "score": "3-1"
+        },
+        {
+         "probability": 0.07989463340479723,
+         "score": "4-0"
+        },
+        {
+         "probability": 0.07989463340479723,
+         "score": "2-1"
+        },
+        {
+         "probability": 0.06742384535828985,
+         "score": "4-1"
+        }
+       ]
+      }
+     ],
+     "freezes_at_utc": "2026-12-05T15:10:00+00:00",
+     "mode": "result_five_double",
+     "observed_at_utc": "2026-12-05T13:31:55.785843+00:00",
+     "official_frozen": false,
+     "status": "provisional_preview",
+     "sydney_date": "2026-12-06",
+     "target": 0.7,
+     "version": "v47-market-calibrated-five-v4-result"
+    },
+    "status": "preview"
+   },
+   "2026-12-07": {
+    "eligible_pairs": 0,
+    "fixtures": 3,
+    "status": "waiting_for_bookmaker_prices"
+   }
+  }
+ },
+ "scan": {
+  "checked_at_utc": "2026-12-05T13:31:52.930734+00:00",
+  "days": {
+   "2026-12-06": {
+    "eligible_pairs": 12720,
+    "fixtures": 165,
+    "fixtures_with_bookmaker_prices": 160,
+    "preview": {
+     "eligible_pairs": 12720,
+     "estimated_coverage": 0.10641705859601507,
+     "five_doubles": [
+      {
+       "first_probability": 0.16339765970396833,
+       "joint_probability": 0.026043484396364617,
        "score1": "1-0",
        "score2": "1-1",
-       "second_probability": 0.11172858691049314
+       "second_probability": 0.15938713224870085
+      },
+      {
+       "first_probability": 0.1436460269034289,
+       "joint_probability": 0.022895328287057263,
+       "score1": "2-0",
+       "score2": "1-1",
+       "second_probability": 0.15938713224870085
+      },
+      {
+       "first_probability": 0.16339765970396833,
+       "joint_probability": 0.020308649934944835,
+       "score1": "1-0",
+       "score2": "0-1",
+       "second_probability": 0.1242897234375237
+      },
+      {
+       "first_probability": 0.11834526725450858,
+       "joint_probability": 0.018862712762902207,
+       "score1": "1-1",
+       "score2": "1-1",
+       "second_probability": 0.15938713224870085
+      },
+      {
+       "first_probability": 0.16339765970396833,
+       "joint_probability": 0.018306883214746147,
+       "score1": "1-0",
+       "score2": "0-0",
+       "second_probability": 0.11203883365228848
       }
      ],
      "fixtures": [
@@ -205,11 +405,11 @@
        ],
        "calibrated_grid": [
         [
-         0.10176281992394232,
-         0.051593590883672116,
-         0.014323691669227076,
-         0.0022950807852888974,
-         0.0018693321835830416,
+         0.09544386635741309,
+         0.04684820706301228,
+         0.012389349544205978,
+         0.0019079897273629018,
+         0.0019079897273629018,
          0.0,
          0.0,
          0.0,
@@ -218,11 +418,11 @@
          0.0
         ],
         [
-         0.169554423993385,
-         0.12315325038437677,
-         0.031365565196948456,
-         0.004713473496754223,
-         0.0018693321835830416,
+         0.16339765970396833,
+         0.11834526725450858,
+         0.028660517890013622,
+         0.004301407182245193,
+         0.0019079897273629018,
          0.0,
          0.0,
          0.0,
@@ -231,11 +431,11 @@
          0.0
         ],
         [
-         0.14088242799681622,
-         0.10009105764226305,
-         0.031049910236930656,
-         0.004454790700416916,
-         0.0018693321835830416,
+         0.1436460269034289,
+         0.10261212460167074,
+         0.030007869159789667,
+         0.004301407182245193,
+         0.0019079897273629018,
          0.0,
          0.0,
          0.0,
@@ -244,11 +444,11 @@
          0.0
         ],
         [
-         0.07258614187066761,
-         0.051593590883672116,
-         0.015196683987433774,
-         0.0026957900132297823,
-         0.0018693321835830416,
+         0.07781452300421947,
+         0.05580683240416749,
+         0.016437746600882652,
+         0.0028455561923690126,
+         0.0019079897273629018,
          0.0,
          0.0,
          0.0,
@@ -257,11 +457,11 @@
          0.0
         ],
         [
-         0.029029556638917337,
-         0.020703417892248284,
-         0.006675024782209906,
-         0.0018693321835830416,
-         0.002056265401941346,
+         0.034531510294554466,
+         0.02283210805745666,
+         0.007096632564487081,
+         0.0019079897273629018,
+         0.0020987887000991925,
          0.0,
          0.0,
          0.0,
@@ -270,8 +470,8 @@
          0.0
         ],
         [
-         0.00862414019038409,
-         0.006252644511358699,
+         0.011523384966953596,
+         0.007611276008131103,
          0.0,
          0.0,
          0.0,
@@ -350,7 +550,7 @@
        ],
        "competition": "Russia \u00b7 Premier League",
        "fixture_id": "1561466",
-       "forecast_captured_at_utc": "2026-12-05T13:07:04.587344+00:00",
+       "forecast_captured_at_utc": "2026-12-05T13:31:52.930734+00:00",
        "forecast_id": null,
        "home_team": "Zenit",
        "home_team_id": "596",
@@ -358,38 +558,38 @@
        "kickoff_utc": "2026-12-05T14:30:00+00:00",
        "league_id": 235,
        "model_key": "market_only",
-       "prices_observed_utc": "2026-12-04T23:46:41.362449+00:00",
+       "prices_observed_utc": "2026-12-05T13:31:51.979419+00:00",
        "provider": "API-Football",
        "top_scores": [
         {
-         "probability": 0.169554423993385,
+         "probability": 0.16339765970396833,
          "score": "1-0"
         },
         {
-         "probability": 0.14088242799681622,
+         "probability": 0.1436460269034289,
          "score": "2-0"
         },
         {
-         "probability": 0.12315325038437677,
+         "probability": 0.11834526725450858,
          "score": "1-1"
         },
         {
-         "probability": 0.10176281992394232,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.10009105764226305,
+         "probability": 0.10261212460167074,
          "score": "2-1"
         },
         {
-         "probability": 0.07258614187066761,
+         "probability": 0.09544386635741309,
+         "score": "0-0"
+        },
+        {
+         "probability": 0.07781452300421947,
          "score": "3-0"
         }
        ]
       },
       {
-       "away_team": "FC Porto",
-       "away_team_id": "212",
+       "away_team": "Arbroath",
+       "away_team_id": "4249",
        "bookmakers": [
         "1xBet",
         "Bet365",
@@ -402,51 +602,38 @@
        ],
        "calibrated_grid": [
         [
-         0.0854710906169448,
-         0.15056544352389936,
-         0.139676226751889,
-         0.08311452298365316,
-         0.03581554728414614,
-         0.012823181354110903,
-         0.003759978968057593,
-         0.0014578653633799514,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.04566333440705152,
-         0.11172858691049314,
-         0.09762796941875244,
-         0.05727791983318136,
-         0.026441991483624114,
-         0.008310553154626553,
-         0.00238176004910695,
-         0.0009699096511889249,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.012985574063749615,
-         0.029017582166895015,
-         0.03387972770967168,
-         0.019004183502617643,
-         0.008012840528834832,
-         0.002581739001877523,
-         0.0013247423609008054,
+         0.11203883365228848,
+         0.1242897234375237,
+         0.06627993808934451,
+         0.023396686424198492,
+         0.006026868225603661,
+         0.0016108768914660171,
+         0.00015441649480073749,
          0.0,
          0.0,
          0.0,
          0.0
         ],
         [
-         0.00238176004910695,
-         0.0060698328799423515,
-         0.006198733941214657,
-         0.004833288081323888,
-         0.0020687725371683055,
-         0.00024016173025722475,
+         0.10844787832455362,
+         0.15938713224870085,
+         0.08101044188767759,
+         0.027857785500748872,
+         0.0071217722327745585,
+         0.001732263664591167,
+         0.00011814412287039067,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.05146031359275313,
+         0.07219135090201671,
+         0.04888872437768818,
+         0.016994762843539898,
+         0.0046241134133673265,
+         0.001399256996357513,
          0.0,
          0.0,
          0.0,
@@ -454,11 +641,11 @@
          0.0
         ],
         [
-         0.0014504416499830336,
-         0.0019311819891041579,
-         0.0019311819891041579,
-         0.001553467044758253,
-         0.0014489070193838315,
+         0.01730685222156252,
+         0.022941626083104055,
+         0.01473244562604352,
+         0.00711787573020211,
+         0.002149099349692419,
          0.0,
          0.0,
          0.0,
@@ -467,9 +654,22 @@
          0.0
         ],
         [
+         0.004689023169511517,
+         0.005672049471586421,
+         0.00376094804102284,
+         0.002149099349692419,
+         0.001243860184691966,
          0.0,
          0.0,
          0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.001399256996357513,
+         0.001521551964021343,
+         0.0002850284896457831,
          0.0,
          0.0,
          0.0,
@@ -545,42 +745,42 @@
          0.0
         ]
        ],
-       "competition": "Portugal \u00b7 Primeira Liga",
-       "fixture_id": "1575561",
-       "forecast_captured_at_utc": "2026-12-05T13:07:04.587344+00:00",
+       "competition": "Scotland \u00b7 Championship",
+       "fixture_id": "1556909",
+       "forecast_captured_at_utc": "2026-12-05T13:31:52.930734+00:00",
        "forecast_id": null,
-       "home_team": "Santa Clara",
-       "home_team_id": "227",
+       "home_team": "Queen's Park",
+       "home_team_id": "6778",
        "input_digest": null,
-       "kickoff_utc": "2026-12-05T18:00:00+00:00",
-       "league_id": 94,
+       "kickoff_utc": "2026-12-05T15:00:00+00:00",
+       "league_id": 180,
        "model_key": "market_only",
-       "prices_observed_utc": "2026-12-04T23:46:19.535476+00:00",
+       "prices_observed_utc": "2026-12-05T13:31:52.255572+00:00",
        "provider": "API-Football",
        "top_scores": [
         {
-         "probability": 0.15056544352389936,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.139676226751889,
-         "score": "0-2"
-        },
-        {
-         "probability": 0.11172858691049314,
+         "probability": 0.15938713224870085,
          "score": "1-1"
         },
         {
-         "probability": 0.09762796941875244,
-         "score": "1-2"
+         "probability": 0.1242897234375237,
+         "score": "0-1"
         },
         {
-         "probability": 0.0854710906169448,
+         "probability": 0.11203883365228848,
          "score": "0-0"
         },
         {
-         "probability": 0.08311452298365316,
-         "score": "0-3"
+         "probability": 0.10844787832455362,
+         "score": "1-0"
+        },
+        {
+         "probability": 0.08101044188767759,
+         "score": "1-2"
+        },
+        {
+         "probability": 0.07219135090201671,
+         "score": "2-1"
         }
        ]
       }
@@ -595,7 +795,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-05T13:07:04.587344+00:00",
+     "observed_at_utc": "2026-12-05T13:31:52.930734+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": true,
