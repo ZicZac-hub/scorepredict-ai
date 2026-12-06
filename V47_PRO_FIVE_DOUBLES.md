@@ -342,3 +342,45 @@ Checked on 1,375 settled matches (802,774 correct-score quotes):
 
 Conclusion: there is no accuracy bug. Exact-score misses are the normal
 ~85–90% miss rate of five exact-score combinations.
+
+## Previous-games archive (6 December 2026, evening)
+
+**What it does.** API-Football keeps pre-match odds for about seven days
+after a match. Every live-loop run now also sweeps whole past dates
+(`/odds?date=`, exact-score market only, ten games per page, oldest date
+first) and fetches their finals with one `/fixtures?date=` request per date.
+This collects every game that had correct-score prices worldwide, not only
+the ~30 leagues V47 prices ahead of kickoff.
+
+**Rules that keep it honest.**
+
+- Research only: stored in `data/v47_pro_five/archive/`, never read by the
+  frozen picks.
+- A bookmaker's list counts only if the bookmaker last updated it at least
+  20 minutes before kickoff, the same moment the live sets lock. Lists
+  without a bookmaker timestamp are not stored.
+- Own cap: 250 requests per UTC day, 25 per run, and it never runs when fewer
+  than 150 of the day's requests are left for pricing upcoming games.
+  `V47_ARCHIVE=false` switches it off.
+
+**What it measures** (`archive_validation` in `backtest.json`, refreshed
+every 6 hours): the one best exact-score pair of each day, coverage buckets
+(predicted vs real), how the best pair's chance changes with pool size, and
+the Result Five Double on the same games.
+
+**Starting point (1,375 settled games, 18 days, before the archive):**
+
+| Check | Result |
+| --- | --- |
+| Best exact-score pair per day | won 2 of 18 days (11%); prices said 12.3% |
+| Pairs with coverage ≥ 11% | 49 of 443 won (11.1%); predicted 12.0% |
+| Pairs with coverage ≥ 13% | 7 of 64 won (10.9%); predicted 13.7% |
+| Best pair's coverage with 25 / 50 / 100 games a day | 11.1% / 11.7% / 11.4% |
+| Bookmaker count (3–4 / 5–6 / 7+ books) | no significant difference in top-score accuracy |
+| Best Result Five Double pair per day | won 18 of 18 days |
+
+A bigger daily pool does not raise the best exact pair's chance much: the
+single most likely score of any game tops out around 18–20%, so five
+exact-score combinations on two games stay near 10–16%. The archive is for
+measuring that precisely and testing selection rules on thousands of games,
+not a route to 70%.

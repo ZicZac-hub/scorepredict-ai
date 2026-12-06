@@ -223,6 +223,8 @@ def run(root=ROOT, now=None):
     import v47_result_five
     report["result_five_double"] = v47_result_five.backtest(_world_rows_cache.pop("rows", []))
     write_league_profile(root, now)
+    import v47_archive
+    report["archive_validation"] = v47_archive.validation(root)
     hold = report["cohorts"]["holdout_half"]
     report["summary"] = {
         "fixtures": len(rows), "holdout_fixtures": hold["single_match"]["v47"]["fixtures"] if rows else 0,
@@ -236,6 +238,13 @@ def run(root=ROOT, now=None):
         "result_five_double": {k: report["result_five_double"][k] for k in (
             "pair_hit_rate", "best_pair_hits", "best_pair_days", "best_pair_hit_rate")}
         if report.get("result_five_double") else None,
+        "previous_games": {
+            "fixtures": report["archive_validation"]["fixtures"],
+            "days": report["archive_validation"]["days"],
+            "exact_best_pair_per_day": {k: (report["archive_validation"].get("exact_best_pair_per_day") or {}).get(k)
+                                        for k in ("days", "hits", "hit_rate", "mean_estimated", "wilson_95")},
+            "result_best_pair_per_day": report["archive_validation"].get("result_best_pair_per_day"),
+        },
         "honest_expectation": "About 6-8% of five-double sets are expected to win (roughly 1 in 13-16). 70% is not reachable with five exact-score combinations on two matches.",
     }
     report["report_sha256"] = digest({k: v for k, v in report.items() if k != "generated_at_utc"})

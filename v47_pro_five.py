@@ -688,6 +688,13 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 attempts.mark("research:" + fid)
             calls += 1
             settle(group, "research")
+
+        # 6) Archive: previous games' exact-score prices and finals, research only
+        #    (own daily cap, always leaves a reserve for pricing upcoming games).
+        if worldwide and str(env.get("V47_ARCHIVE", "")).lower() != "false":
+            import v47_archive
+            v47_archive.collect(root, cutoff, lambda endpoint, params: raw_call(endpoint, params, "archive")[0],
+                                budget, report, attempts)
     except StopIteration:
         pass
     return _finish(report, budget)

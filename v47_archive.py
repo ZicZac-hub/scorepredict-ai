@@ -1,0 +1,447 @@
+"""V47 archive: collect previous games' correct-score prices for research.
+
+API-Football keeps pre-match odds for about seven days after a match. Each
+live-loop run sweeps whole past UTC dates (``/odds?date=``, ten fixtures per
+page, exact-score market only) and fetches their finals with one
+``/fixtures?date=`` request per date. This makes the research sample several
+times larger than the leagues V47 prices ahead of kickoff.
+
+Research data only:
+
+* frozen picks never read it (it lives in ``archive/``, not ``odds/``);
+* a bookmaker's price list counts only if the bookmaker last updated it at
+  least 20 minutes before kickoff, the same moment the live picks lock, so
+  nothing known after the decision time can leak into the validation;
+* the archive has its own daily request cap and always leaves a reserve for
+  pricing upcoming games.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from datetime import timedelta
+import json
+import math
+from pathlib import Path
+import random
+import statistics
+
+ARCHIVE_NAME = "archive"
+DAYS_BACK = 6                    # odds history is kept for ~7 days; stay inside it
+DAILY_MAX = 250                  # archive requests per UTC day
+MAX_PER_RUN = 25                 # archive requests per live-loop run
+RESERVE = 150                    # daily requests always left for pricing upcoming games
+PAGE_SIZE = 10                   # /odds returns ten fixtures per page
+MAX_PAGE_FAILS = 3
+RESULTS_AFTER = timedelta(hours=30)   # finals of UTC date D fetched from D+30h
+RESULTS_REFETCH = timedelta(hours=24)
+MAX_RESULT_FETCHES = 3
+BET_RECHECK = timedelta(days=7)
+
+
+def _v47():
+    import v47_pro_five
+    return v47_pro_five
+
+
+def _world():
+    import v47_worldwide
+    return v47_worldwide
+
+
+def _dir(root):
+    return Path(root) / _v47().OUT_NAME / ARCHIVE_NAME
+
+
+def _read(path, default=None):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def _write(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+# ------------------------------------------------------------------ parsing
+
+def compact_odds(raw):
+    """Exact-score prices per fixture and bookmaker from one ``/odds`` page."""
+    from correct_score_market import _FULL_TIME_NAMES, _SCORE
+    v = _v47()
+    out = {}
+    for item in raw if isinstance(raw, list) else []:
+        try:
+            fixture = item.get("fixture") or {}
+            fid = str(fixture["id"])
+            kickoff = v.utc(fixture["date"]).isoformat()
+        except (AttributeError, *v.BAD):
+            continue
+        if not fid.isdecimal():
+            continue
+        league = item.get("league") or {}
+        books = {}
+        for book in item.get("bookmakers") or []:
+            if not isinstance(book, dict) or not str(book.get("name") or "").strip():
+                continue
+            name = str(book["name"]).strip()[:90]
+            for bet in book.get("bets") or []:
+                if not isinstance(bet, dict):
+                    continue
+                if " ".join(str(bet.get("name") or "").casefold().split()) not in _FULL_TIME_NAMES:
+                    continue
+                update = bet.get("update") or book.get("update") or item.get("update")
+                try:
+                    update = v.utc(update).isoformat()
+                except v.BAD:
+                    continue  # no bookmaker timestamp: cannot prove it was pre-lock
+                prices = {}
+                for value in bet.get("values") or []:
+                    if not isinstance(value, dict):
+                        continue
+                    match = _SCORE.fullmatch(str(value.get("value") or "").strip())
+                    try:
+                        price = float(value["odd"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if match is None or type(value["odd"]) is bool or not math.isfinite(price) or price <= 1:
+                        continue
+                    prices[f"{int(match[1])}-{int(match[2])}"] = price
+                if prices:
+                    books[name] = {"update_utc": update, "prices": prices}
+        if books:
+            out[fid] = {"kickoff_utc": kickoff, "league_id": league.get("id"),
+                        "league": league.get("name"), "country": league.get("country"),
+                        "books": books}
+    return out
+
+
+# ---------------------------------------------------------------- collector
+
+def _dates(now):
+    today = now.date()
+    return [today - timedelta(days=d) for d in range(DAYS_BACK, 0, -1)]  # oldest first
+
+
+def collect(root, now, call, budget, report, attempts=None):
+    """Sweep previous dates' exact-score prices and finals within the archive cap.
+
+    ``call(endpoint, params)`` performs one counted request (kind ``archive``)
+    and returns the response list, or ``None`` on a provider fault. It raises
+    ``StopIteration`` when the daily budget is used up.
+    """
+    v = _v47()
+    now = v.utc(now)
+    base = _dir(root)
+    state = _read(base / "state.json", {}) or {}
+    state.setdefault("dates", {})
+    for key in list(state["dates"]):
+        if key < (now.date() - timedelta(days=DAYS_BACK + 30)).isoformat():
+            state["dates"].pop(key)
+    report.setdefault("archive_requests", 0)
+    report.setdefault("archive_fixtures_stored", 0)
+    report.setdefault("archive_results_stored", 0)
+    used = 0
+
+    def allowed():
+        return (used < MAX_PER_RUN and budget.kinds.get("archive", 0) < DAILY_MAX
+                and budget.limit - budget.used > RESERVE)
+
+    def request(endpoint, params):
+        nonlocal used
+        used += 1
+        report["archive_requests"] += 1
+        return call(endpoint, params)
+
+    try:
+        # 0) Exact-score market id (smaller pages), re-checked weekly.
+        checked = state.get("bet_checked_utc")
+        if allowed() and (not checked or now - v.utc(checked) > BET_RECHECK):
+            bets = request("/odds/bets", {"search": "score"})
+            if bets is not None:
+                from correct_score_market import _FULL_TIME_NAMES
+                ids = [b.get("id") for b in bets if isinstance(b, dict) and
+                       " ".join(str(b.get("name") or "").casefold().split()) in _FULL_TIME_NAMES]
+                state["bet_id"] = ids[0] if ids else None
+                state["bet_checked_utc"] = now.isoformat()
+
+        # 1) Prices: whole past dates, oldest first (they expire first).
+        for day in _dates(now):
+            key = day.isoformat()
+            row = state["dates"].setdefault(key, {"next_page": 1, "done": False, "fails": 0, "fixtures": 0})
+            path = base / "odds" / f"{key}.json"
+            while not row["done"] and allowed():
+                params = {"date": key, "page": row["next_page"]}
+                if state.get("bet_id"):
+                    params["bet"] = state["bet_id"]
+                raw = request("/odds", params)
+                if raw is None:
+                    row["fails"] += 1
+                    if row["fails"] >= MAX_PAGE_FAILS or row["next_page"] > 1:
+                        row["done"] = True  # past the last page, or a date the provider refuses
+                    break
+                found = compact_odds(raw)
+                if found:
+                    stored = _read(path, {"date": key, "fixtures": {}}) or {"date": key, "fixtures": {}}
+                    observed = now.isoformat()
+                    for fid, rec in found.items():
+                        if fid not in stored["fixtures"]:
+                            row["fixtures"] += 1
+                            report["archive_fixtures_stored"] += 1
+                        stored["fixtures"][fid] = dict(rec, observed_at_utc=observed)
+                    _write(path, stored)
+                row["next_page"] += 1
+                if len(raw) < PAGE_SIZE:
+                    row["done"] = True
+
+        # 2) Finals: one /fixtures?date per swept date once it is complete.
+        for key, row in sorted(state["dates"].items()):
+            if not row.get("fixtures") or not allowed():
+                continue
+            day_start = v.utc(key + "T00:00:00+00:00")
+            if now - day_start < RESULTS_AFTER or row.get("result_fetches", 0) >= MAX_RESULT_FETCHES:
+                continue
+            last = row.get("results_at_utc")
+            if last and (row.get("results_complete") or now - v.utc(last) < RESULTS_REFETCH):
+                continue
+            raw = request("/fixtures", {"date": key})
+            row["result_fetches"] = row.get("result_fetches", 0) + 1
+            row["results_at_utc"] = now.isoformat()
+            if raw is None:
+                continue
+            finals = {}
+            for item in raw:
+                try:
+                    rec = _world()._compact(item)
+                except Exception:  # malformed provider row: skip it, never guess
+                    continue
+                finals[rec["fixture_id"]] = rec
+            path = base / "results" / f"{key}.json"
+            stored = _read(path, {"date": key, "fixtures": {}}) or {"date": key, "fixtures": {}}
+            stored["fixtures"].update(finals)
+            stored["fetched_at_utc"] = now.isoformat()
+            _write(path, stored)
+            priced = (_read(base / "odds" / f"{key}.json", {}) or {}).get("fixtures", {})
+            open_ = [fid for fid in priced
+                     if (stored["fixtures"].get(fid) or {}).get("status")
+                     not in _world().FINISHED + _world().VOID]
+            row["results_complete"] = not open_
+            report["archive_results_stored"] += sum(
+                1 for fid in priced if (stored["fixtures"].get(fid) or {}).get("status") in _world().FINISHED)
+    finally:
+        _write(base / "state.json", state)
+    return report
+
+
+# --------------------------------------------------------------- validation
+
+def _archive_quotes(fid, rec):
+    """Archive prices as quotes stamped with the bookmaker's own update time."""
+    quotes = []
+    for book, entry in (rec.get("books") or {}).items():
+        for score, price in (entry.get("prices") or {}).items():
+            h, a = score.split("-")
+            quotes.append({"market": "correct_score_90min", "fixture_id": fid,
+                           "kickoff_utc": rec["kickoff_utc"], "bookmaker": book,
+                           "score": [int(h), int(a)], "decimal_odds": price,
+                           "updated_at_utc": entry["update_utc"],
+                           # As-of time = the bookmaker's update, never the later download.
+                           "observed_at_utc": entry["update_utc"]})
+    return quotes
+
+
+def research_rows(root):
+    """Settled fixtures with a no-look-ahead market distribution.
+
+    Live captures are used where they exist (they are what the frozen picks
+    see); archive prices fill in every other fixture.
+    """
+    v, world = _v47(), _world()
+    base = _dir(root)
+    finals, meta = {}, {}
+    for path in sorted((base / "results").glob("*.json")):
+        for fid, rec in ((_read(path, {}) or {}).get("fixtures") or {}).items():
+            score = rec.get("regulation_score") or {}
+            if rec.get("status") in world.FINISHED and all(
+                    type(score.get(s)) is int and score[s] >= 0 for s in ("home", "away")):
+                finals[fid] = (score["home"], score["away"])
+                meta[fid] = rec
+    live = {str(fid): res for (provider, fid), res in v._results(root).items()
+            if provider == "API-Football"}
+    for fid, res in live.items():
+        try:
+            finals.setdefault(str(fid), (int(res["home_goals"]), int(res["away_goals"])))
+            meta.setdefault(str(fid), {"kickoff_utc": res["kickoff_utc"],
+                                       "home_team_id": str(res.get("home_team_id")),
+                                       "away_team_id": str(res.get("away_team_id")),
+                                       "league_id": res.get("league_id")})
+        except v.BAD:
+            continue
+    live_ids = set(live)
+    archived = {}
+    for path in sorted((base / "odds").glob("*.json")):
+        archived.update(((_read(path, {}) or {}).get("fixtures") or {}))
+    rows, counts = [], defaultdict(int)
+    for fid, goals in finals.items():
+        info = meta[fid]
+        try:
+            kickoff = v.utc(info.get("kickoff_utc") or archived[fid]["kickoff_utc"])
+        except (KeyError, *v.BAD):
+            continue
+        cutoff = kickoff - v.DECISION_LEAD
+        market, source = None, None
+        live_quotes = v.load_quotes(root, fid) if fid in live_ids else []
+        if live_quotes:
+            market = v.market_distribution(live_quotes, cutoff=cutoff, kickoff=kickoff)
+            source = "live"
+        if (market is None or len(market["bookmakers"]) < world.MIN_BOOKS_WORLD) and fid in archived:
+            rec = archived[fid]
+            market = v.market_distribution(_archive_quotes(fid, rec), cutoff=cutoff, kickoff=kickoff)
+            source = "archive"
+            if market is None and rec.get("books"):
+                counts["archive_rejected_late_or_short_lists"] += 1
+        if market is None or len(market["bookmakers"]) < world.MIN_BOOKS_WORLD:
+            continue
+        counts[source] += 1
+        rows.append({"fixture_id": fid, "day": v.sydney_day(kickoff), "actual": goals,
+                     "teams": (str(info.get("home_team_id")), str(info.get("away_team_id"))),
+                     "league": str(info.get("league_id") or (archived.get(fid) or {}).get("league_id")),
+                     "source": source, "probs": v.calibrated(None, market["probs"])})
+    return rows, dict(counts)
+
+
+def _top5(probs):
+    items = sorted(probs.items(), key=lambda kv: (-kv[1], kv[0]))[:5]
+    while len(items) < 5:
+        items.append(((-1, -1), 0.0))
+    return [k for k, _ in items], [p for _, p in items]
+
+
+def _pair_index(rows):
+    import numpy as np
+    n = len(rows)
+    i, j = np.triu_indices(n, 1)
+    teams = [set(r["teams"]) for r in rows]
+    keep = np.fromiter((not (teams[a] & teams[b]) for a, b in zip(i.tolist(), j.tolist())),
+                       dtype=bool, count=len(i))
+    return i[keep], j[keep]
+
+
+def _best_five(p, rank, i, j, k=5):
+    """Top-k joint cells of every pair under independence: coverage and hit."""
+    import numpy as np
+    m = p.shape[1]
+    joint = (p[i][:, :, None] * p[j][:, None, :]).reshape(len(i), m * m)
+    top = np.argpartition(-joint, k - 1, axis=1)[:, :k]
+    coverage = np.take_along_axis(joint, top, axis=1).sum(axis=1)
+    cell = np.where((rank[i] >= 0) & (rank[j] >= 0), rank[i] * m + rank[j], -1)
+    hit = (top == cell[:, None]).any(axis=1)
+    return coverage, hit
+
+
+def _day_pairs(rows, k=5):
+    """All distinct-team pairs of one day: exact-score coverage and hits.
+
+    Same rule as ``optimal_five`` (top five joint cells under independence;
+    the top five of each leg suffice), vectorised so tens of thousands of
+    pairs a day stay fast.
+    """
+    import numpy as np
+    if len(rows) < 2:
+        return np.zeros(0), np.zeros(0, dtype=bool)
+    keys, vals = zip(*(_top5(r["probs"]) for r in rows))
+    p = np.array(vals)
+    rank = np.array([ks.index(tuple(r["actual"])) if tuple(r["actual"]) in ks else -1
+                     for ks, r in zip(keys, rows)])
+    i, j = _pair_index(rows)
+    if not len(i):
+        return np.zeros(0), np.zeros(0, dtype=bool)
+    return _best_five(p, rank, i, j, k)
+
+
+def _result_pairs(rows):
+    """Result Five Double (H/D/A) coverage and hits for every pair of one day."""
+    import numpy as np
+    if len(rows) < 2:
+        return np.zeros(0), np.zeros(0, dtype=bool)
+    p = np.array([[h["H"], h["D"], h["A"]] for h in (_hda(r["probs"]) for r in rows)])
+    rank = np.array([0 if r["actual"][0] > r["actual"][1] else 1 if r["actual"][0] == r["actual"][1] else 2
+                     for r in rows])
+    i, j = _pair_index(rows)
+    if not len(i):
+        return np.zeros(0), np.zeros(0, dtype=bool)
+    return _best_five(p, rank, i, j)
+
+
+def _hda(probs):
+    out = {"H": 0.0, "D": 0.0, "A": 0.0}
+    for (h, a), p in probs.items():
+        out["H" if h > a else "D" if h == a else "A"] += p
+    return out
+
+
+def validation(root, *, pool_samples=10, seed=7):
+    """Bigger-sample checks of the one-pair-a-day rule (research only)."""
+    from five_double_accuracy import wilson
+    rows, counts = research_rows(root)
+    by_day = defaultdict(list)
+    for r in rows:
+        by_day[r["day"]].append(r)
+    report = {"fixtures": len(rows), "sources": counts, "days": len(by_day),
+              "rule": "bookmaker prices last updated >= 20 min before kickoff; market only"}
+    if not rows:
+        return report
+    ll = [-math.log(max(r["probs"].get(tuple(r["actual"]), 1e-6), 1e-6)) for r in rows]
+    top1 = [max(r["probs"], key=r["probs"].get) == tuple(r["actual"]) for r in rows]
+    report["single_match"] = {"score_log_loss": round(statistics.mean(ll), 4),
+                              "top1_rate": round(sum(top1) / len(rows), 4)}
+    best, buckets, result_best = [], defaultdict(lambda: [0, 0, 0.0]), []
+    rng = random.Random(seed)
+    pool = defaultdict(list)
+    for day, items in sorted(by_day.items()):
+        cov, hit = _day_pairs(items)
+        if len(cov):
+            b = int(cov.argmax())
+            best.append({"day": day, "fixtures": len(items), "coverage": round(float(cov[b]), 4),
+                         "hit": bool(hit[b])})
+            for thr in (0.11, 0.13, 0.15):
+                m = cov >= thr
+                buckets[thr][0] += int(m.sum())
+                buckets[thr][1] += int(hit[m].sum())
+                buckets[thr][2] += float(cov[m].sum())
+            for size in (25, 50, 100, 200):
+                if len(items) >= size:
+                    for _ in range(pool_samples):
+                        sub = rng.sample(items, size)
+                        c, _ = _day_pairs(sub)
+                        if len(c):
+                            pool[size].append(float(c.max()))
+        # Result Five Double on the same games (H/D/A from the score prices).
+        rcov, rhit = _result_pairs(items)
+        if len(rcov):
+            b = int(rcov.argmax())
+            result_best.append((float(rcov[b]), bool(rhit[b])))
+    hits = sum(d["hit"] for d in best)
+    report["exact_best_pair_per_day"] = {
+        "days": len(best), "hits": hits,
+        "hit_rate": round(hits / len(best), 4) if best else None,
+        "mean_estimated": round(statistics.mean(d["coverage"] for d in best), 4) if best else None,
+        "wilson_95": [round(x, 4) for x in wilson(hits, len(best))] if best else None,
+        "rows": best[-60:]}
+    report["exact_coverage_buckets"] = [
+        {"min_coverage": thr, "pairs": n, "hits": h,
+         "actual_hit_rate": round(h / n, 4) if n else None,
+         "mean_estimated": round(c / n, 4) if n else None}
+        for thr, (n, h, c) in sorted(buckets.items())]
+    report["pool_size_effect"] = [{"fixtures_per_day": s, "best_pair_mean_coverage": round(statistics.mean(c), 4),
+                                   "samples": len(c)} for s, c in sorted(pool.items())]
+    rh = sum(h for _, h in result_best)
+    report["result_best_pair_per_day"] = {
+        "days": len(result_best), "hits": rh,
+        "hit_rate": round(rh / len(result_best), 4) if result_best else None,
+        "mean_estimated": round(statistics.mean(c for c, _ in result_best), 4) if result_best else None}
+    return report
