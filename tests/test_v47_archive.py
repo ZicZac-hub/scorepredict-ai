@@ -63,8 +63,8 @@ def test_collect_sweeps_oldest_dates_first_then_fetches_finals(tmp_path):
     budget, calls, call = runner(tmp_path, fake)
     report = arc.collect(tmp_path, NOW, call, budget, {})
     odds_calls = [p for e, p in calls if e == "/odds"]
-    assert odds_calls[0] == {"date": oldest, "page": 1, "bet": 10}
-    assert odds_calls[1] == {"date": oldest, "page": 2, "bet": 10}
+    assert odds_calls[0] == {"date": oldest, "page": 1}   # all markets, so 1X2 and over/under come along
+    assert odds_calls[1] == {"date": oldest, "page": 2}
     assert [p["date"] for p in odds_calls[2:]] == ["2032-06-28", "2032-06-29", "2032-06-30",
                                                    "2032-07-01", "2032-07-02"]
     assert ("/fixtures", {"date": oldest}) in calls
@@ -73,6 +73,7 @@ def test_collect_sweeps_oldest_dates_first_then_fetches_finals(tmp_path):
     rec = stored["fixtures"]["1000"]
     assert set(rec["books"]) == {"Book0", "Book1", "Book2"}
     assert rec["books"]["Book0"]["prices"]["1-0"] == 6.5 and "Home" not in rec["books"]["Book0"]["prices"]
+    assert rec["markets"]["Book0"]["1x2"]["prices"] == {"Home": 2.0}
     assert not (tmp_path / v47.OUT_NAME / "odds").exists()  # live picks never read archive prices
     assert budget.kinds["archive"] == len(calls)
 
@@ -164,3 +165,31 @@ def test_capture_runs_the_archive_last_with_its_own_counter(tmp_path):
     v47.capture_odds(root=off, now=NOW, api_key="k", environ={"V47_ARCHIVE": "false"}, request=fake)
     used = json.loads((off / v47.OUT_NAME / "requests" / "2032-07-03.json").read_text())
     assert "archive" not in used["by_kind"]
+
+
+def test_concentration_rule_check_switches_off_only_on_new_evidence(tmp_path):
+    from collections import defaultdict
+    by_day = defaultdict(list)
+    rng = random.Random(5)
+    for d in range(12):
+        day = f"2026-12-{7 + d:02d}"
+        for f in range(14):
+            raw = {(h, a): rng.random() ** 3 for h in range(4) for a in range(4)}
+            t = sum(raw.values())
+            plain = {k: x / t for k, x in raw.items()}
+            temper = dict(sorted(plain.items(), key=lambda kv: kv[1]))  # same numbers, used to fake a worse rule
+            worst = min(plain, key=plain.get)
+            temper = {k: (0.9 if k == worst else x * 0.1) for k, x in plain.items()}
+            row = {"probs": plain, "probs_plain": plain, "probs_temper": temper, "exact_pool": True,
+                   "actual": max(plain, key=plain.get), "teams": (f"{d}-{f}h", f"{d}-{f}a")}
+            by_day[day].append(row)
+    by_day["2026-12-01"] = list(by_day["2026-12-07"])  # before registration: ignored
+    check = arc.temper_check(by_day)
+    assert check["days"] == 12 and check["games"] == 168
+    assert check["hits_without_rule"] > check["hits_with_rule"]
+    assert not check["ready"]  # fewer than 1,500 games
+    check = dict(check, ready=True, verdict="switch_off")
+    assert v47.exact_temper(tmp_path) == v47.EXACT_TEMPER_AT
+    assert arc.decide_temper(tmp_path, {"temper_check": check}, NOW)
+    assert v47.exact_temper(tmp_path) is None
+    assert not arc.decide_temper(tmp_path, {"temper_check": check}, NOW)  # written once

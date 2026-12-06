@@ -279,7 +279,14 @@ def _exact_section(st):
                 t = tops[10]
                 st.caption(f"Real check on a bigger sample: each day's 10 highest-rated exact pairs won "
                            f"{t['hits']} of {t['pairs']} ({t['actual_hit_rate']:.1%}); the prices said "
-                           f"{t['mean_estimated']:.1%}. Treat the chance shown on a pick as a little optimistic.")
+                           f"{t['mean_estimated']:.1%}.")
+        tc = av.get("temper_check") or {}
+        if tc.get("from_day"):
+            st.caption(f"New rule on trial since {tc['from_day']}: very concentrated games are no longer "
+                       f"sharpened. Side-by-side on new games so far: {tc['days']} days, {tc['games']} games; "
+                       f"top {tc['top_pairs_per_day']} pairs a day won {tc['hits_with_rule']} times with the rule, "
+                       f"{tc['hits_without_rule']} without. It switches itself off if it does worse after "
+                       f"10 days and 1,500 games.")
         st.caption(f"{bt['cohorts']['all']['single_match']['v47']['fixtures']} settled matches "
                    f"{bt['first_day']} to {bt['last_day']}; settings chosen on the first half, "
                    "hold-out is the second half. Win rates average every same-day pair, which share "

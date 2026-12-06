@@ -192,7 +192,7 @@ def _base(root, fixture_id, kickoff, cutoff, v8):
         return None
     if market is None:
         return None  # V47 never issues a leg without bookmaker prices
-    return v.calibrated(model, market["probs"], market_draw_lift=v.EXACT_MARKET_DRAW_LIFT)
+    return v.exact_calibrated(model, market["probs"], root)
 
 
 def _v8_forecasts(root, ids):

@@ -170,12 +170,17 @@ def test_capture_requests_league_date_then_late_refresh_within_budget(tmp_path):
                  "update": (NOW - timedelta(minutes=5)).isoformat(),
                  "bookmakers": [{"name": "Book", "bets": [{"name": "Exact Score", "values": [
                      {"value": f"{h}:{a}", "odd": str(round(o, 2))}
-                     for (h, a), o in odds_list(1.2, 1.0).items()]}]}]} for fid in fids]
+                     for (h, a), o in odds_list(1.2, 1.0).items()]},
+                     {"name": "Goals Over/Under", "values": [{"value": "Over 2.5", "odd": "1.9"},
+                                                             {"value": "Under 2.5", "odd": "1.95"}]}]}]}
+                for fid in fids]
         return {"data": data, "metadata": {"fetched_at_utc": NOW.isoformat()}}
 
     report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=OFF, request=fake)
     assert calls[0] == {"league": 39, "season": 2032, "date": ko.date().isoformat()}
     assert report["early_fixtures_priced"] == 2
+    saved = json.loads(next((tmp_path / v47.OUT_NAME / "odds" / "31").glob("*.json")).read_text())
+    assert saved["other_markets"]["Book"]["over_under"]["prices"] == {"Over 2.5": 1.9, "Under 2.5": 1.95}
     # Next run inside the post-lineup window refreshes the chosen pair only.
     later = NOW + timedelta(minutes=30)
     report = v47.capture_odds(root=tmp_path, now=later, api_key="k", environ=OFF, request=fake)
@@ -692,3 +697,17 @@ def test_exact_scores_have_no_market_draw_lift_but_results_keep_it():
     assert v47.EXACT_MARKET_DRAW_LIFT == 1.0
     assert draws(result) > draws(exact)
     assert abs(draws(exact) - draws(v47.sharpen(market))) < 1e-12
+
+
+def test_concentrated_markets_are_not_sharpened_for_exact_scores(tmp_path):
+    tight = v47.grid_probs(poisson_grid(0.7, 0.5))   # top score well above 13%
+    loose = v47.grid_probs(poisson_grid(1.8, 1.5))   # top score below 13%
+    assert max(tight.values()) >= v47.EXACT_TEMPER_AT > max(loose.values())
+    t = v47.exact_calibrated(None, tight, tmp_path)
+    total = sum(tight.values())
+    assert all(abs(t[k] - x / total) < 1e-12 for k, x in tight.items())
+    l = v47.exact_calibrated(None, loose, tmp_path)
+    assert l == v47.sharpen(loose)
+    (tmp_path / v47.OUT_NAME).mkdir(parents=True)
+    (tmp_path / v47.OUT_NAME / v47.EXACT_RULES).write_text('{"temper_off": true}')
+    assert v47.exact_calibrated(None, tight, tmp_path) == v47.sharpen(tight)

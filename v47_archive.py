@@ -35,7 +35,6 @@ MAX_PAGE_FAILS = 3
 RESULTS_AFTER = timedelta(hours=30)   # finals of UTC date D fetched from D+30h
 RESULTS_REFETCH = timedelta(hours=24)
 MAX_RESULT_FETCHES = 3
-BET_RECHECK = timedelta(days=7)
 
 
 def _v47():
@@ -117,6 +116,50 @@ def compact_odds(raw):
             out[fid] = {"kickoff_utc": kickoff, "league_id": league.get("id"),
                         "league": league.get("name"), "country": league.get("country"),
                         "books": books}
+            markets = compact_markets(item)
+            if markets:
+                out[fid]["markets"] = markets
+    return out
+
+
+OTHER_MARKETS = {"match winner": "1x2", "goals over/under": "over_under", "both teams score": "btts"}
+
+
+def compact_markets(item):
+    """Match-winner, over/under and both-teams-to-score prices per bookmaker.
+
+    Research data for combining markets; every list keeps the bookmaker's own
+    update time so a later check can apply the 20-minute lock rule.
+    """
+    v = _v47()
+    out = {}
+    for book in (item.get("bookmakers") if isinstance(item, dict) else None) or []:
+        if not isinstance(book, dict) or not str(book.get("name") or "").strip():
+            continue
+        name = str(book["name"]).strip()[:90]
+        for bet in book.get("bets") or []:
+            if not isinstance(bet, dict):
+                continue
+            kind = OTHER_MARKETS.get(" ".join(str(bet.get("name") or "").casefold().split()))
+            if kind is None:
+                continue
+            try:
+                update = v.utc(bet.get("update") or book.get("update") or item.get("update")).isoformat()
+            except v.BAD:
+                continue
+            prices = {}
+            for value in bet.get("values") or []:
+                if not isinstance(value, dict) or type(value.get("odd")) is bool:
+                    continue
+                try:
+                    price = float(value["odd"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                label = " ".join(str(value.get("value") or "").split())[:20]
+                if label and math.isfinite(price) and price > 1:
+                    prices[label] = price
+            if prices:
+                out.setdefault(name, {})[kind] = {"update_utc": update, "prices": prices}
     return out
 
 
@@ -158,25 +201,17 @@ def collect(root, now, call, budget, report, attempts=None):
         return call(endpoint, params)
 
     try:
-        # 0) Exact-score market id (smaller pages), re-checked weekly.
-        checked = state.get("bet_checked_utc")
-        if allowed() and (not checked or now - v.utc(checked) > BET_RECHECK):
-            bets = request("/odds/bets", {"search": "score"})
-            if bets is not None:
-                from correct_score_market import _FULL_TIME_NAMES
-                ids = [b.get("id") for b in bets if isinstance(b, dict) and
-                       " ".join(str(b.get("name") or "").casefold().split()) in _FULL_TIME_NAMES]
-                state["bet_id"] = ids[0] if ids else None
-                state["bet_checked_utc"] = now.isoformat()
-
-        # 1) Prices: whole past dates, oldest first (they expire first).
+        # 1) Prices: whole past dates, oldest first (they expire first). Dates
+        #    started from 7 Dec 2026 are swept without a market filter, so the
+        #    match-winner, over/under and both-teams-to-score prices come along.
         for day in _dates(now):
             key = day.isoformat()
-            row = state["dates"].setdefault(key, {"next_page": 1, "done": False, "fails": 0, "fixtures": 0})
+            row = state["dates"].setdefault(key, {"next_page": 1, "done": False, "fails": 0,
+                                                  "fixtures": 0, "all_markets": True})
             path = base / "odds" / f"{key}.json"
             while not row["done"] and allowed():
                 params = {"date": key, "page": row["next_page"]}
-                if state.get("bet_id"):
+                if not row.get("all_markets") and state.get("bet_id"):
                     params["bet"] = state["bet_id"]
                 raw = request("/odds", params)
                 if raw is None:
@@ -320,7 +355,9 @@ def research_rows(root):
                      "teams": (str(info.get("home_team_id")), str(info.get("away_team_id"))),
                      "league": str(info.get("league_id") or (archived.get(fid) or {}).get("league_id")),
                      "source": source, "exact_pool": pool,
-                     "probs": v.calibrated(None, market["probs"], market_draw_lift=v.EXACT_MARKET_DRAW_LIFT),
+                     "probs": v.exact_calibrated(None, market["probs"], root),
+                     "probs_plain": v.exact_calibrated(None, market["probs"], temper_at=None),
+                     "probs_temper": v.exact_calibrated(None, market["probs"], temper_at=v.EXACT_TEMPER_AT),
                      "result_basis": v.calibrated(None, market["probs"])})
     return rows, dict(counts)
 
@@ -467,9 +504,58 @@ def validation(root, *, pool_samples=10, seed=7):
          "mean_estimated": round(c / k, 4) if k else None} for n, (k, h, c) in sorted(tops.items())]
     report["pool_size_effect"] = [{"fixtures_per_day": s, "best_pair_mean_coverage": round(statistics.mean(c), 4),
                                    "samples": len(c)} for s, c in sorted(pool.items())]
+    report["temper_check"] = temper_check(by_day)
     rh = sum(h for _, h in result_best)
     report["result_best_pair_per_day"] = {
         "days": len(result_best), "hits": rh,
         "hit_rate": round(rh / len(result_best), 4) if result_best else None,
         "mean_estimated": round(statistics.mean(c for c, _ in result_best), 4) if result_best else None}
     return report
+
+
+# ------------------------------------------------- concentration-rule check
+
+TEMPER_FROM_DAY = "2026-12-07"   # registered before any of these games were played
+TEMPER_MIN_DAYS = 10
+TEMPER_MIN_GAMES = 1500
+TEMPER_TOP = 30
+
+
+def temper_check(by_day):
+    """Top-30 pairs a day, with and without the concentration rule, on new days only."""
+    days, games, with_rule, without = 0, 0, 0, 0
+    better = worse = 0
+    for day, everything in sorted(by_day.items()):
+        if day < TEMPER_FROM_DAY:
+            continue
+        items = [r for r in everything if r.get("exact_pool", True) and "probs_plain" in r]
+        if len(items) < 2:
+            continue
+        hits = []
+        for key in ("probs_temper", "probs_plain"):
+            cov, hit = _day_pairs([dict(r, probs=r[key]) for r in items])
+            hits.append(int(hit[cov.argsort()[::-1][:TEMPER_TOP]].sum()))
+        days += 1
+        games += len(items)
+        with_rule += hits[0]
+        without += hits[1]
+        better += hits[0] > hits[1]
+        worse += hits[0] < hits[1]
+    ready = days >= TEMPER_MIN_DAYS and games >= TEMPER_MIN_GAMES
+    return {"from_day": TEMPER_FROM_DAY, "days": days, "games": games, "top_pairs_per_day": TEMPER_TOP,
+            "hits_with_rule": with_rule, "hits_without_rule": without,
+            "days_better": better, "days_worse": worse, "ready": ready,
+            "verdict": (None if not ready else "keep" if with_rule >= without else "switch_off"),
+            "rule": f"after {TEMPER_MIN_DAYS} days and {TEMPER_MIN_GAMES} games: switch off if the rule's "
+                    f"top-{TEMPER_TOP} pairs won fewer times than without it"}
+
+
+def decide_temper(root, validation_report, now):
+    """Write the switch-off once, when the pre-registered check says so."""
+    v = _v47()
+    check = (validation_report or {}).get("temper_check") or {}
+    path = Path(root) / v.OUT_NAME / v.EXACT_RULES
+    if check.get("verdict") != "switch_off" or path.exists():
+        return False
+    _write(path, {"temper_off": True, "decided_at_utc": v.utc(now).isoformat(), "evidence": check})
+    return True
