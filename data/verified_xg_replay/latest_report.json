@@ -2,25 +2,22 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-06T02:24:00.988714+00:00",
+      "at_utc": "2026-12-06T05:54:53.270786+00:00",
       "enabled": true,
-      "reason": "partial_or_complete_source_packets",
-      "eligible_legs": 31,
-      "attempted_legs": 2,
+      "reason": "no_new_source_evidence",
+      "eligible_legs": 30,
+      "attempted_legs": 0,
       "daily_attempts_limit": 6,
       "daily_attempts_used": 4,
-      "new_packets": [
-        "1653455",
-        "1550221"
-      ]
+      "new_packets": []
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-06T02:18:34.741083+00:00",
+      "at_utc": "2026-12-06T05:48:38.405022+00:00",
       "enabled": true,
       "reason": "provider_access_subscription_or_network_error",
       "eligible_frozen_forecasts": 29,
       "daily_request_limit": 36,
-      "daily_requests_used": 3,
+      "daily_requests_used": 5,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
@@ -34,18 +31,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 922,
-    "authenticated_packets": 922,
+    "packets_seen": 935,
+    "authenticated_packets": 935,
     "packets_with_3_xg_rows_each_side": 94,
     "packets_with_6_xg_rows_each_side": 86,
     "packets_with_both_provider_XIs": 5,
-    "unique_fixtures_with_authenticated_packets": 299
+    "unique_fixtures_with_authenticated_packets": 302
   },
   "frozen_history_records": 70,
   "comparison_uses_original_pre_kickoff_probabilities": true,
-  "independently_settled_candidate_cases": 57,
+  "independently_settled_candidate_cases": 58,
   "case_exclusions": {
-    "missing_verified_final": 4
+    "missing_verified_final": 2
   },
   "minimum_evidence": {
     "training_cases": 30,
@@ -56,14 +53,14 @@
   "status": "insufficient_matched_authenticated_evidence",
   "comparison": {
     "cutoff": "2026-12-15",
-    "received_cases": 57,
-    "verified_cases": 57,
-    "training_cases": 57,
+    "received_cases": 58,
+    "verified_cases": 58,
+    "training_cases": 58,
     "holdout_cases": 0,
     "factors_from_training_only": [
-      1.1082822931627996,
-      1.152254376389194,
-      0.7687165086087668
+      1.1029459768534229,
+      1.1638236440749303,
+      0.7612036154695538
     ],
     "model_metrics": {
       "dynamic_baseline": {
