@@ -49,6 +49,15 @@ MARKET_DRAW_LIFT = 1.1
 # won more often in both halves (top 100 pairs a day: 9.3% vs 8.8%, 10.6% vs 9.2%).
 # The Result Five Double keeps the lift: there it matched reality (76.2% vs 76.1%).
 EXACT_MARKET_DRAW_LIFT = 1.0
+# Exact scores skip the sharpening for games whose most likely score is already
+# priced at 13% or more. Those games were overconfident (top score 16%+: five
+# most likely scores predicted 64.1%, real 53.3%) and won the daily ranking too
+# often. On 1,846 league games, the top 30 pairs a day won 11.8% / 14.0% (first /
+# second half) against 9.7% / 12.0%; better on 7 days, worse on 3. Evidence is
+# promising, not proven, so it is checked side by side on every new day from
+# 7 Dec 2026 and switched off automatically if it does worse (exact_rules.json).
+EXACT_TEMPER_AT = 0.13
+EXACT_RULES = "exact_rules.json"
 # V47.2: bookmaker correct-score lists are slightly under-confident on their
 # likeliest scorelines (top coverage quintile: 7.3% estimated, 9.4% won).
 # p**1.1 improved hold-out log loss 2.920 -> 2.911 without hurting the tuning half.
@@ -214,17 +223,19 @@ def sharpen(probs, power=MARKET_SHARPEN):
     return {k: v / total for k, v in out.items()}
 
 
-def calibrated(model_probs, market_probs, *, market_draw_lift=MARKET_DRAW_LIFT):
+def calibrated(model_probs, market_probs, *, market_draw_lift=MARKET_DRAW_LIFT, temper_at=None):
     """Market-led blend. ``model_probs`` is None for market-only (worldwide) legs.
 
-    Exact-score picks pass ``market_draw_lift=EXACT_MARKET_DRAW_LIFT``; the
-    Result Five Double uses the default.
+    Exact-score picks use ``exact_calibrated``; the Result Five Double uses the
+    defaults. With ``temper_at`` set, a market whose top score is already that
+    likely is not sharpened.
     """
     if market_probs is None:
         if model_probs is None:
             raise ValueError("no_probabilities")
         return draw_lift(model_probs, MODEL_DRAW_LIFT)
-    market = draw_lift(sharpen(market_probs), market_draw_lift)
+    concentrated = temper_at is not None and max(market_probs.values()) >= temper_at
+    market = draw_lift(sharpen(market_probs, 1.0 if concentrated else MARKET_SHARPEN), market_draw_lift)
     if model_probs is None:
         return market
     model = draw_lift(model_probs, MODEL_DRAW_LIFT)
@@ -240,6 +251,21 @@ def to_grid(probs, size=MAX_GOALS + 1):
     for (h, a), p in probs.items():
         grid[min(h, size - 1)][min(a, size - 1)] += p
     return grid
+
+
+def exact_temper(root=ROOT):
+    """The active concentration rule: 13%, unless the daily check switched it off."""
+    try:
+        rules = json.loads((Path(root) / OUT_NAME / EXACT_RULES).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        rules = {}
+    return None if rules.get("temper_off") else EXACT_TEMPER_AT
+
+
+def exact_calibrated(model_probs, market_probs, root=ROOT, *, temper_at="active"):
+    """Exact-score probabilities: no market draw lift, concentration rule applied."""
+    return calibrated(model_probs, market_probs, market_draw_lift=EXACT_MARKET_DRAW_LIFT,
+                      temper_at=exact_temper(root) if temper_at == "active" else temper_at)
 
 
 def optimal_five(first, second, k=5):
@@ -320,7 +346,7 @@ def candidate(root, forecast, cutoff):
     if model is None and (market is None or len(market["bookmakers"]) < _world().MIN_BOOKS_WORLD):
         return None  # a market-only leg needs real, reasonably deep prices
     prices = market["probs"] if market else None
-    probs = calibrated(model, prices, market_draw_lift=EXACT_MARKET_DRAW_LIFT)
+    probs = exact_calibrated(model, prices, root)
     # Sportmonks only changes probabilities after passing the side-by-side test.
     from v47_sportmonks_shadow import apply_promoted
     probs, method = apply_promoted(root, str(forecast["fixture_id"]), utc(cutoff),
@@ -513,6 +539,15 @@ def _save_quotes(out, forecast, raw, observed, fetched_at, phase, query):
     record = {"version": VERSION, "phase": phase, "query": query,
               "fixture_id": str(forecast["fixture_id"]), "observed_at_utc": utc(observed).isoformat(),
               "correct_score_market_quotes": parsed["quotes"]}
+    # Match-winner, over/under and both-teams-to-score prices from the same answer
+    # (no extra request), kept for research on combining markets.
+    from v47_archive import compact_markets
+    for item in raw if isinstance(raw, list) else []:
+        if isinstance(item, dict) and str((item.get("fixture") or {}).get("id")) == str(forecast["fixture_id"]):
+            markets = compact_markets(item)
+            if markets:
+                record["other_markets"] = markets
+            break
     record["record_sha256"] = digest(record)
     stamp = utc(observed).strftime("%Y%m%dT%H%M%SZ")
     _once(out / "odds" / str(forecast["fixture_id"]) / f"{stamp}_{phase}.json", record)

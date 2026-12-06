@@ -419,3 +419,35 @@ with both: 2.882 vs 2.869 for the earlier prices, no gain), sharpening 0.9 /
 Prices still overrate the very top pairs a little (top 100 a day: 10.7%
 predicted, 9.6% real), so the page now shows the measured rate next to the
 model's.
+
+## Concentration rule and market collection (6 December 2026, late)
+
+**Finding.** On 1,846 league games, the games V47 rated most predictable were
+overconfident: when the top score was rated 16%+, the five most likely
+scores were predicted to cover 64.1% but covered 53.3%. Those games win the
+daily ranking, so the pick leaned on overrated legs.
+
+**Rule.** Exact scores skip the ×1.1 sharpening for games whose most likely
+score is already priced at 13% or more.
+
+| Top pairs per day (real win rate) | Without rule | With rule |
+| --- | --- | --- |
+| Top 30, first half (Nov 19 – Dec 1) | 9.7% | 11.8% |
+| Top 30, second half (Dec 2 – 6) | 12.0% | 14.0% |
+| Top 100, first / second half | 9.2% / 10.6% | 9.6% / 11.6% |
+| Day by day (top 30) | | better 7 days, worse 3; +11 wins |
+
+Not adopted: a 14% threshold (no gain), smooth tempering, no sharpening at
+all, mean instead of median of bookmakers.
+
+The evidence is promising, not proven (seven variants were tried on the
+same games), so the rule is **on trial**: from 7 Dec 2026 the archive
+validation compares the top 30 pairs a day with and without it on new games
+only. After 10 days and 1,500 games, if the rule won fewer times, the
+backtest writes `exact_rules.json` once and the live picks switch back.
+
+**Market collection.** Live captures now keep the match-winner, over/under
+and both-teams-to-score prices from the same API answer (no extra
+requests), and archive dates from 7 Dec are swept with all markets. This is
+for the next test: combining these sharper, lower-margin markets with the
+correct-score prices.

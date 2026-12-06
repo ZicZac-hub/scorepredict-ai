@@ -17,7 +17,7 @@ from pathlib import Path
 
 from five_double_accuracy import _final, wilson
 from v44_early_history import digest
-from v47_pro_five import (DECISION_LEAD, EXACT_MARKET_DRAW_LIFT, LEAGUE_IDS, MAX_FORECAST_AGE, MODEL_KEYS, OUT_NAME, ROOT,
+from v47_pro_five import (DECISION_LEAD, LEAGUE_IDS, exact_calibrated, MAX_FORECAST_AGE, MODEL_KEYS, OUT_NAME, ROOT,
                           _distinct, _results, calibrated, draw_lift, grid_probs, load_quotes,
                           market_distribution, optimal_five, sydney_day, utc)
 import v47_worldwide as world
@@ -133,7 +133,7 @@ def worldwide_validation(root, now, finals):
                                   "away_team": str(res.get("away_team_id")),
                                   "home_team_id": str(res.get("home_team_id")),
                                   "away_team_id": str(res.get("away_team_id"))},
-                     "v47": calibrated(None, market["probs"], market_draw_lift=EXACT_MARKET_DRAW_LIFT),
+                     "v47": exact_calibrated(None, market["probs"], root),
                      "v47_result": calibrated(None, market["probs"])})
     _world_rows_cache["rows"] = rows
     report = {"fixtures": len(rows), "modelled_league_fixtures": sum(r["modelled_league"] for r in rows),
@@ -206,7 +206,7 @@ def run(root=ROOT, now=None):
                      "day": sydney_day(fc["kickoff_utc"]),
                      "v8": model, "v8_draw_lift": draw_lift(model, 1.2),
                      "bookmakers": market["probs"],
-                     "v47": calibrated(model, market["probs"], market_draw_lift=EXACT_MARKET_DRAW_LIFT)})
+                     "v47": exact_calibrated(model, market["probs"], root)})
     days = sorted({r["day"] for r in rows})
     split = days[len(days) // 2] if days else None
     cohorts = {"all": rows,
@@ -227,6 +227,7 @@ def run(root=ROOT, now=None):
     write_league_profile(root, now)
     import v47_archive
     report["archive_validation"] = v47_archive.validation(root)
+    v47_archive.decide_temper(root, report["archive_validation"], now)
     hold = report["cohorts"]["holdout_half"]
     report["summary"] = {
         "fixtures": len(rows), "holdout_fixtures": hold["single_match"]["v47"]["fixtures"] if rows else 0,
