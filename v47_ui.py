@@ -287,6 +287,14 @@ def _exact_section(st):
                        f"top {tc['top_pairs_per_day']} pairs a day won {tc['hits_with_rule']} times with the rule, "
                        f"{tc['hits_without_rule']} without. It switches itself off if it does worse after "
                        f"10 days and 1,500 games.")
+        mc = av.get("multi_market_check") or {}
+        if mc.get("from_day"):
+            change = mc.get("log_loss_change")
+            st.caption(f"Other markets on trial since {mc['from_day']}: match-winner, over/under and "
+                       f"both-teams-to-score prices are blended in at 25%. New games so far: {mc['games']} "
+                       f"over {mc['days']} days" + (f"; accuracy change {change:+.4f} (negative is better)"
+                                                     if change is not None else "") +
+                       ". It switches itself off if accuracy gets worse after 10 days and 1,500 games.")
         st.caption(f"{bt['cohorts']['all']['single_match']['v47']['fixtures']} settled matches "
                    f"{bt['first_day']} to {bt['last_day']}; settings chosen on the first half, "
                    "hold-out is the second half. Win rates average every same-day pair, which share "
