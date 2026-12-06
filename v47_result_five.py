@@ -77,7 +77,8 @@ def rank_pairs(rows):
             continue
         first, second = sorted((a, b), key=lambda r: (v.utc(r["forecast"]["kickoff_utc"]),
                                                       str(r["forecast"]["fixture_id"])))
-        five, coverage = optimal_five(result_probs(first["probs"]), result_probs(second["probs"]))
+        five, coverage = optimal_five(result_probs(first.get("result_basis") or first["probs"]),
+                                      result_probs(second.get("result_basis") or second["probs"]))
         ranked.append((coverage, first, second, five))
     ranked.sort(key=lambda r: (-r[0], str(r[1]["forecast"]["fixture_id"]),
                                str(r[2]["forecast"]["fixture_id"])))
@@ -93,7 +94,7 @@ def _exact_for_pair(first, second):
 def _leg(row):
     leg = _v()._leg(row)
     leg.pop("calibrated_grid", None)
-    leg["result_probabilities"] = result_probs(row["probs"])
+    leg["result_probabilities"] = result_probs(row.get("result_basis") or row["probs"])
     return leg
 
 
@@ -214,7 +215,8 @@ def backtest(rows):
         for a, b in combinations(items, 2):
             if not v._distinct(a, b):
                 continue
-            five, cov = optimal_five(result_probs(a["v47"]), result_probs(b["v47"]))
+            five, cov = optimal_five(result_probs(a.get("v47_result") or a["v47"]),
+                                         result_probs(b.get("v47_result") or b["v47"]))
             act = [outcome(a["actual"]), outcome(b["actual"])]
             hit = any([p["result1"], p["result2"]] == act for p in five)
             pairs.append((cov, hit))

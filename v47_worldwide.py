@@ -19,6 +19,7 @@ This module (all bounded by the shared V47 request budget):
 from collections import defaultdict
 from datetime import timedelta
 import json
+import re
 from pathlib import Path
 import statistics
 
@@ -30,6 +31,31 @@ RESULT_DELAY = timedelta(hours=2, minutes=30)
 RESEARCH_RESERVE = 150          # keep this many early requests for pricing
 RESEARCH_DAILY_MAX = 30         # research back-fill: at most 30 x 20 finals per UTC day
 RESEARCH_MAX_PER_RUN = 4        # 4 x 20 ids per run at most
+# Exact-score pool: league games between senior men's first teams. On 2,207 settled
+# games (19 Nov - 6 Dec 2026) cups, youth/reserve and women's games scored log loss
+# 3.18 against 2.95 for league games, and their top score was rated 13% but came
+# in 9%. The Result Five Double keeps them (its best pair still won 11 of 12 days).
+_CUP = re.compile(r"\b(cup|pokal|pokalen|copa|coupe|coppa|kupa|kupası|kupasi|taça|taca|beker|trophy|"
+                  r"shield|cupa|puchar|pohár|bikar|supercopa|supercup|friendl\w*)\b", re.I)
+_YOUTH = re.compile(r"\b(u1[5-9]|u2[0-3]|youth|reserves?|primavera|juniors?|juniores|sub-?1[5-9]|"
+                    r"sub-?2[0-3]|next pro|revelação|revelacao|development|diski)\b", re.I)
+_WOMEN = re.compile(r"\b(women|womens|woman|feminine|feminin|femenil|femenina|frauen|"
+                    r"damallsvenskan|wsl|nwsl|w)\b", re.I)
+_TEAM = re.compile(r"(\s(u1[5-9]|u2[0-3]|ii|iii|b|w|reserves?|youth))$|^jong\s", re.I)
+
+
+def exact_score_pool(forecast):
+    """True for senior league games; False for cups, friendlies, youth/reserve
+    and women's games (their exact-score prices were measured overconfident)."""
+    comp = forecast.get("competition")
+    name = comp.get("name") or comp.get("code") if isinstance(comp, dict) else comp
+    name = str(name or "")
+    if _CUP.search(name) or _YOUTH.search(name) or _WOMEN.search(name):
+        return False
+    return not any(_TEAM.search(str(forecast.get(side) or "").strip())
+                   for side in ("home_team", "away_team"))
+
+
 FINISHED = ("FT", "AET", "PEN")
 VOID = ("PST", "CANC", "ABD", "AWD", "WO")
 

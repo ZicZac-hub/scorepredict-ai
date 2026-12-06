@@ -649,3 +649,46 @@ def test_bookmaker_list_uses_its_newest_capture_only():
     new = quotes(1, ko, NOW - timedelta(hours=1), newer_prices)
     result = v47.market_distribution(old + new, cutoff=NOW, kickoff=ko)
     assert (0, 0) not in result["probs"]  # the stale 0-0 price is not mixed back in
+
+
+def test_exact_score_pool_keeps_senior_league_games_only():
+    pool = world.exact_score_pool
+    assert pool({"competition": "Bulgaria · First League", "home_team": "Levski Sofia", "away_team": "CSKA Sofia"})
+    assert pool({"competition": {"code": "PL", "name": "Premier League"}, "home_team": "Arsenal",
+                 "away_team": "Brentford"})
+    for comp, home, away in (("Spain · Copa del Rey", "Antequera", "Levante"),
+                             ("Germany · DFB Pokal", "Eintracht Frankfurt", "Borussia Dortmund"),
+                             ("Italy · Campionato Primavera - 2", "Renate U19", "Cremonese U19"),
+                             ("World · Friendlies Women", "Germany W", "Peru W"),
+                             ("Spain · Segunda División RFEF - Group 2", "Girona II", "Peña Sport"),
+                             ("Netherlands · Eerste Divisie", "Helmond Sport", "Jong Utrecht"),
+                             ("World · Friendlies Clubs", "A", "B")):
+        assert not pool({"competition": comp, "home_team": home, "away_team": away}), comp
+
+
+def test_exact_pairs_skip_cup_games_but_result_pairs_keep_them():
+    import v47_result_five as r5
+    ko = NOW + timedelta(hours=5)
+    rows = []
+    for fid, comp, lam in ((1, "Testland · Cup", (0.6, 0.5)), (2, "Testland · League", (1.0, 0.8)),
+                           (3, "Testland · League", (1.1, 0.9))):
+        fc = {"fixture_id": fid, "kickoff_utc": ko.isoformat(), "competition": comp,
+              "home_team": f"H{fid}", "away_team": f"A{fid}", "home_team_id": 10 * fid,
+              "away_team_id": 10 * fid + 1}
+        probs = v47.grid_probs(poisson_grid(*lam))
+        rows.append({"forecast": fc, "market": {"probs": probs}, "probs": probs, "result_basis": probs,
+                     "exact_pool": world.exact_score_pool(fc)})
+    exact = v47.rank_pairs(rows)
+    assert [{p[1]["forecast"]["fixture_id"], p[2]["forecast"]["fixture_id"]} for p in exact] == [{2, 3}]
+    result = r5.rank_pairs(rows)
+    assert any(1 in {p[1]["forecast"]["fixture_id"], p[2]["forecast"]["fixture_id"]} for p in result)
+
+
+def test_exact_scores_have_no_market_draw_lift_but_results_keep_it():
+    market = v47.grid_probs(poisson_grid(1.2, 1.0))
+    exact = v47.calibrated(None, market, market_draw_lift=v47.EXACT_MARKET_DRAW_LIFT)
+    result = v47.calibrated(None, market)
+    draws = lambda p: sum(x for (h, a), x in p.items() if h == a)
+    assert v47.EXACT_MARKET_DRAW_LIFT == 1.0
+    assert draws(result) > draws(exact)
+    assert abs(draws(exact) - draws(v47.sharpen(market))) < 1e-12

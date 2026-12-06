@@ -186,9 +186,10 @@ def render(st):
 
 def _exact_section(st):
     st.info("V47.2 uses the bookmakers' own correct-score prices (margin removed, median of all "
-            "books, slightly sharpened), blended with the V8 model where it exists, plus a draw "
-            "correction. It searches the 14 modelled leagues and the most predictable low-scoring "
-            "leagues worldwide (at least 3 bookmakers), then picks the two matches whose scores "
+            "books, slightly sharpened), blended with the V8 model where it exists. It searches "
+            "league games in the 14 modelled leagues and the most predictable low-scoring leagues "
+            "worldwide (at least 3 bookmakers; cups, friendlies, youth/reserve and women's games "
+            "are left out because their score prices proved overconfident), then picks the two matches whose scores "
             "are most predictable. Prices are refreshed after lineups and again shortly "
             "before the set locks, 20 minutes before the first kickoff.")
     st.warning("Honest expectation: five exact-score doubles win about 6–8% of the time "
@@ -273,6 +274,12 @@ def _exact_section(st):
             st.caption(f"Previous games collected: {av['fixtures']} settled matches over {av['days']} days. "
                        f"The one best exact-score pair of each day won {eb['hits']} of {eb['days']} days "
                        f"({eb['hit_rate']:.0%}); the prices said {eb['mean_estimated']:.0%}.")
+            tops = {t["top"]: t for t in av.get("top_pairs_per_day") or [] if t.get("pairs")}
+            if 10 in tops:
+                t = tops[10]
+                st.caption(f"Real check on a bigger sample: each day's 10 highest-rated exact pairs won "
+                           f"{t['hits']} of {t['pairs']} ({t['actual_hit_rate']:.1%}); the prices said "
+                           f"{t['mean_estimated']:.1%}. Treat the chance shown on a pick as a little optimistic.")
         st.caption(f"{bt['cohorts']['all']['single_match']['v47']['fixtures']} settled matches "
                    f"{bt['first_day']} to {bt['last_day']}; settings chosen on the first half, "
                    "hold-out is the second half. Win rates average every same-day pair, which share "
