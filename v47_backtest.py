@@ -223,7 +223,10 @@ def run(root=ROOT, now=None):
         }
     report["worldwide_validation"] = worldwide_validation(root, now, finals)
     import v47_result_five
-    report["result_five_double"] = v47_result_five.backtest(_world_rows_cache.pop("rows", []))
+    import v47_exact70
+    world_rows = _world_rows_cache.pop("rows", [])
+    report["result_five_double"] = v47_result_five.backtest(world_rows)
+    report["exact70_double"] = v47_exact70.backtest(world_rows)
     write_league_profile(root, now)
     import v47_archive
     report["archive_validation"] = v47_archive.validation(root)
@@ -238,6 +241,7 @@ def run(root=ROOT, now=None):
             k: (report["worldwide_validation"][k]["five_doubles"]["best_pair_hits"],
                 report["worldwide_validation"][k]["five_doubles"]["best_pair_days"])
             for k in ("modelled_leagues_only", "all_leagues")} if rows else None,
+        "exact70_double": report.get("exact70_double"),
         "result_five_double": {k: report["result_five_double"][k] for k in (
             "pair_hit_rate", "best_pair_hits", "best_pair_days", "best_pair_hit_rate")}
         if report.get("result_five_double") else None,

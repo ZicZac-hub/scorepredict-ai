@@ -14,6 +14,8 @@ on:
     paths:
       - '.github/workflows/v47-pro-five.yml'
       - 'v47_pro_five.py'
+      - 'v47_exact70.py'
+      - 'v47_result_five.py'
       - 'v47_worldwide.py'
       - 'v47_backtest.py'
       - 'v47_archive.py'
@@ -50,6 +52,8 @@ jobs:
           V47_LIVE_REQUESTS: ${{ vars.V47_LIVE_REQUESTS }}
           V47_MIN_COVERAGE: ${{ vars.V47_MIN_COVERAGE }}
           V47R_MIN_COVERAGE: ${{ vars.V47R_MIN_COVERAGE }}
+          V47X_TARGET: ${{ vars.V47X_TARGET }}
+          V47X_MAX_LINES: ${{ vars.V47X_MAX_LINES }}
           V47_WORLDWIDE: ${{ vars.V47_WORLDWIDE }}
           LOOP_MINUTES: ${{ github.event_name == 'push' && '20' || vars.V47_LOOP_MINUTES || '290' }}
         run: bash scripts/v47_live_loop.sh

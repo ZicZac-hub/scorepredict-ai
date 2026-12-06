@@ -795,7 +795,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         for row in rows:
             by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
         for day, day_rows in sorted(by_day.items()):
-            if (out / "sets" / f"{day}.json").exists() and (out / "result_sets" / f"{day}.json").exists():
+            if all((out / d / f"{day}.json").exists() for d in ("sets", "result_sets", "exact70_sets")):
                 continue
             ranked = [] if (out / "sets" / f"{day}.json").exists() else rank_pairs([r for r in day_rows
                                  if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])
@@ -805,6 +805,10 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 from v47_result_five import rank_pairs as rank_result_pairs
                 pairs += rank_result_pairs([r for r in day_rows
                                             if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])[:1]
+            if not (out / "exact70_sets" / f"{day}.json").exists():
+                from v47_exact70 import rank_pairs as rank_exact70_pairs
+                pairs += [(c, f, s2, None) for c, f, s2, _ in rank_exact70_pairs(
+                    [r for r in day_rows if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])[:1]]
             for _, first, second, _ in pairs:
                 if not REFRESH_WINDOW[0] <= utc(first["forecast"]["kickoff_utc"]) - cutoff <= REFRESH_WINDOW[1]:
                     continue
@@ -940,7 +944,7 @@ def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
                     "market_draw_lift": MARKET_DRAW_LIFT, "devig": "power", "bookmaker_combine": "median"}}
         # Joint daily lock (owner request): both sets are final before the first
         # picked match of the day starts, so they can be placed together.
-        sibling = (out / "result_sets" / f"{day}.json").exists()
+        sibling = any((out / d / f"{day}.json").exists() for d in ("result_sets", "exact70_sets"))
         if (cutoff < decision and not sibling) or not publish:
             preview = {**body, "status": "provisional_preview", "official_frozen": False,
                        "observed_at_utc": cutoff.isoformat(),
@@ -1038,13 +1042,18 @@ def main():
     if args.capture:
         status["capture"] = capture_odds()
     import v47_result_five as result_five
+    import v47_exact70 as exact70
     if args.freeze:
         status["scan"] = freeze()
         status["result_scan"] = result_five.freeze()
-        # If the result set locked first, lock the exact-score set in the same cycle.
+        status["exact70_scan"] = exact70.freeze()
+        # Joint daily lock: whichever set locked first, lock the others in the same cycle.
         status["scan"] = freeze()
+        status["result_scan"] = result_five.freeze()
+        status["exact70_scan"] = exact70.freeze()
     status["record"] = evaluate()
     status["result_record"] = result_five.evaluate()
+    status["exact70_record"] = exact70.evaluate()
     try:
         status["backtest"] = json.loads((out / "backtest.json").read_text())["summary"]
     except BAD:
@@ -1053,7 +1062,8 @@ def main():
     tmp = out / "status.json.tmp"
     tmp.write_text(json.dumps(status, indent=1, sort_keys=True, allow_nan=False) + "\n")
     os.replace(tmp, out / "status.json")
-    print(json.dumps({k: v for k, v in status.items() if k not in ("scan", "result_scan")}, indent=1)[:4000])
+    print(json.dumps({k: v for k, v in status.items() if k not in ("scan", "result_scan", "exact70_scan")},
+                     indent=1)[:4000])
 
 
 if __name__ == "__main__":

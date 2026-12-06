@@ -761,3 +761,83 @@ def test_candidate_blends_other_markets_and_trial_can_switch_it_off(tmp_path):
     assert not v47.multi_market_on(tmp_path) and v47.exact_temper(tmp_path) == v47.EXACT_TEMPER_AT
     assert v47.candidate(tmp_path, dict(fc), cut)["probs"] == plain["probs"]
     assert arc.decide_trials(tmp_path, {"multi_market_check": check}, NOW)["multi_market_off"] is False
+
+
+# ------------------------------------------------- V47-X exact-score double 70
+
+import v47_exact70 as exact70
+
+
+def test_exact70_lines_are_the_fewest_that_reach_the_target():
+    a = v47.grid_probs(poisson_grid(0.9, 0.7))
+    b = v47.grid_probs(poisson_grid(1.0, 0.6))
+    lines, cov = exact70.lines_to_target(a, b, 0.70, 400)
+    assert cov >= 0.70 and cov - lines[-1]["joint_probability"] < 0.70  # one fewer line misses
+    probs = [p["joint_probability"] for p in lines]
+    assert probs == sorted(probs, reverse=True)
+    assert exact70.lines_to_target(a, b, 0.70, 10) == (None, pytest.approx(sum(probs[:10])))
+    groups = exact70.grouped(lines)
+    assert sum(len(g["scores2"]) for g in groups) == len(lines)
+
+
+def test_exact70_prefers_the_pair_needing_fewest_lines_and_grades(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    lam = {401: (0.7, 0.5), 402: (0.8, 0.5), 403: (1.8, 1.6), 404: (1.9, 1.7)}
+    for fid, (lh, la) in lam.items():
+        ko = ko1 if fid == 401 else ko2
+        write_forecast(tmp_path, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=3), lh, la)
+        write_market(tmp_path, fid, ko, NOW - timedelta(hours=2), odds_list(lh, la))
+    preview = exact70.freeze(root=tmp_path, now=NOW - timedelta(minutes=30))
+    day = next(iter(preview["days"]))
+    assert preview["days"][day]["status"] == "preview"
+    rec = exact70.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert {f["fixture_id"] for f in rec["fixtures"]} == {"401", "402"}  # low-scoring pair needs fewest lines
+    assert rec["estimated_coverage"] >= 0.70 and rec["line_count"] == len(rec["lines"]) <= exact70.DEFAULT_MAX_LINES
+    assert exact70.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "already_frozen"
+    first = rec["lines"][0]
+    results = {}
+    for leg, score in zip(rec["fixtures"], (first["score1"], first["score2"])):
+        h, a = map(int, score.split("-"))
+        results[leg["fixture_id"]] = {
+            "provider": "API-Football", "fixture_id": leg["fixture_id"], "home_team_id": leg["home_team_id"],
+            "away_team_id": leg["away_team_id"], "kickoff_utc": leg["kickoff_utc"], "home_goals": h,
+            "away_goals": a, "status": "FT", "score_basis": "regulation", "evidence_version": 2,
+            "verified_at_utc": (NOW + timedelta(hours=5)).isoformat()}
+    (tmp_path / "v10_prospective" / "verified_results.json").write_text(json.dumps(results))
+    graded = exact70.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert graded["verified_sets"] == 1 and graded["hits"] == 1 and graded["weekly"][0]["within_limit"]
+
+
+def test_exact70_miss_is_known_after_the_first_leg(tmp_path):
+    test_exact70_prefers_the_pair_needing_fewest_lines_and_grades(tmp_path)
+    path = next((tmp_path / v47.OUT_NAME / exact70.SET_DIR).glob("*.json"))
+    rec = json.loads(path.read_text())
+    leg = rec["fixtures"][0]
+    results = {leg["fixture_id"]: {
+        "provider": "API-Football", "fixture_id": leg["fixture_id"], "home_team_id": leg["home_team_id"],
+        "away_team_id": leg["away_team_id"], "kickoff_utc": leg["kickoff_utc"], "home_goals": 7,
+        "away_goals": 6, "status": "FT", "score_basis": "regulation", "evidence_version": 2,
+        "verified_at_utc": (NOW + timedelta(hours=5)).isoformat()}}
+    (tmp_path / "v10_prospective" / "verified_results.json").write_text(json.dumps(results))
+    graded = exact70.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert graded["rows"][0]["hit"] is False
+
+
+def test_all_three_sets_lock_together_before_the_first_picked_match(tmp_path):
+    ko1, ko2, ko3 = NOW + timedelta(minutes=15), NOW + timedelta(hours=3), NOW + timedelta(hours=3, minutes=30)
+    write_forecast(tmp_path, 501, "Lo1", "Lo2", 1, 2, ko1, NOW - timedelta(hours=3), 0.6, 0.5)
+    write_forecast(tmp_path, 502, "Lo3", "Lo4", 3, 4, ko1, NOW - timedelta(hours=3), 0.6, 0.6)
+    write_forecast(tmp_path, 503, "Fav", "Weak", 5, 6, ko2, NOW - timedelta(hours=3), 2.8, 0.4)
+    write_forecast(tmp_path, 504, "Big", "Small", 7, 8, ko3, NOW - timedelta(hours=3), 2.7, 0.4)
+    for fid, ko, (lh, la) in ((501, ko1, (0.6, 0.5)), (502, ko1, (0.6, 0.6)),
+                              (503, ko2, (2.8, 0.4)), (504, ko3, (2.7, 0.4))):
+        write_market(tmp_path, fid, ko, NOW - timedelta(hours=2), odds_list(lh, la))
+    day = v47.sydney_day(ko1)
+    # The result pair starts 3 hours later, so on its own it only previews.
+    assert result_five.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "preview"
+    x = exact70.freeze(root=tmp_path, now=NOW)["days"][day]
+    assert x["status"] == "frozen" and x["frozen"]["locked_by"] == "own_first_kickoff"
+    assert v47.utc(x["frozen"]["predicted_at_utc"]) < ko1
+    r = result_five.freeze(root=tmp_path, now=NOW)["days"][day]
+    assert r["status"] == "frozen" and r["frozen"]["locked_by"] == "joint_daily_lock"
+    assert v47.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "frozen"

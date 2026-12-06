@@ -175,9 +175,88 @@ def _result_section(st, bucket):
                       for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
 
 
+def _live_exact70(bucket):
+    import v47_exact70 as x
+    now = datetime.fromtimestamp(bucket * 300, timezone.utc)
+    return x.freeze(now=now, publish=False), x.evaluate(now=now)
+
+
+def _exact70_card(st, rec, official):
+    legs = rec["fixtures"]
+    st.markdown("**" + ("✅ OFFICIAL · frozen before kickoff" if official else "🕒 LIVE PREVIEW · can still change") + "**")
+    for leg in legs:
+        comp = leg.get("competition")
+        comp = comp.get("name") or comp.get("code") if isinstance(comp, dict) else comp
+        st.markdown(f"⚽ **{leg['home_team']} v {leg['away_team']}** · {_time(leg['kickoff_utc'])}  \n"
+                    f"<small>{comp or ''} · {len(leg.get('bookmakers') or [])} bookmakers</small>",
+                    unsafe_allow_html=True)
+    m1 = legs[0]["home_team"] + " v " + legs[0]["away_team"]
+    m2 = legs[1]["home_team"] + " v " + legs[1]["away_team"]
+    st.success(f"🎯 {rec['line_count']} exact-score doubles · estimated chance one wins "
+               f"{rec['estimated_coverage']:.0%} (target {rec['target']:.0%})")
+    st.markdown("**How to place: for each score of the first match, double it with each listed score "
+                "of the second match.**")
+    st.table([{m1: g["score1"], m2 + " (double with each)": ", ".join(g["scores2"]),
+               "Lines": len(g["scores2"]), "Chance": f"{g['chance']:.1%}"} for g in rec["groups"]])
+    with st.expander(f"All {rec['line_count']} lines with fair odds"):
+        st.dataframe([{"#": i + 1, m1: p["score1"], m2: p["score2"], "Chance": f"{p['joint_probability']:.2%}",
+                       "Fair odds": f"{1 / p['joint_probability']:.0f}"} for i, p in enumerate(rec["lines"])],
+                     use_container_width=True, hide_index=True)
+    st.caption("All of today's sets lock together, 20 minutes before the first picked match starts."
+               + ("" if official else f" Latest lock time: {_time(rec.get('freezes_at_utc'))}."))
+
+
+def _exact70_section(st, bucket):
+    st.markdown("## 🎯 Exact-score double · 70% target")
+    st.info("One pair a day, with as many exact-score combinations as it takes to reach a 70% chance "
+            "(the pair needing the fewest is chosen). Tested on 1,451 settled matches over 19 days: "
+            "median 83 lines a day, won 17 of 19 days (89%).")
+    st.warning("High hit rate is not profit: at median bookmaker prices the test returned about 0.88 "
+               "for every 1 staked across all lines (a loss), because of the bookmakers' margin. "
+               "19 days is a small sample. Stake small.")
+    try:
+        scan, record = _live_exact70(bucket)
+    except Exception:
+        status = _read(STATUS) or {}
+        scan, record = status.get("exact70_scan") or {"days": {}}, status.get("exact70_record") or {"rows": []}
+    frozen = {r["day"] for r in record.get("rows", [])}
+    for day, summary in sorted(scan.get("days", {}).items()):
+        st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)**")
+        rec = _read(ROOT / OUT_NAME / "exact70_sets" / f"{day}.json") if day in frozen else None
+        if rec:
+            _exact70_card(st, rec, True)
+        elif summary.get("preview"):
+            _exact70_card(st, summary["preview"], False)
+        else:
+            st.caption({"no_pair_reaches_target": "No pair reaches 70% within the line limit today.",
+                        "decision_expired_retry": "Retrying with the next available pair."}.get(
+                summary.get("status"), "Waiting for bookmaker prices."))
+    weekly = record.get("weekly") or []
+    if weekly:
+        this = weekly[-1]
+        msg = (f"This week ({this['week']}): {this['wins']} wins, {this['losses']} losses "
+               f"(limit {record.get('max_weekly_losses', 2)}).")
+        (st.success if this["within_limit"] else st.error)(msg)
+    v, h = record.get("verified_sets", 0), record.get("hits", 0)
+    cols = st.columns(3)
+    cols[0].metric("Exact doubles settled", v)
+    cols[1].metric("Wins", h, f"{h / v:.0%}" if v else None)
+    cols[2].metric("Pending", record.get("pending_sets", 0))
+    if record.get("rows"):
+        st.dataframe([{"Day": r["day"],
+                       "Matches": " / ".join(f["home_team"] + " v " + f["away_team"] for f in r["fixtures"]),
+                       "Lines": r["line_count"],
+                       "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
+                       "Result": "↩️ Void" if r["status"] == "void"
+                       else {True: "✅ Win", False: "❌ Miss", None: "⏳"}[r["hit"]]}
+                      for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
+
+
 def render(st):
     st.subheader("🎯 Pro Five Doubles · V47")
     bucket = int(datetime.now(timezone.utc).timestamp() // 300)
+    _exact70_section(st, bucket)
+    st.markdown("---")
     _result_section(st, bucket)
     st.markdown("---")
     with st.expander("🔬 Research only: separate exact-score pair (not the daily pick, about 1 win in 10 days)"):
