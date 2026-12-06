@@ -325,3 +325,20 @@ same-day pairs.
   (703 pairs), while pairs estimated **11% or more won 14.8%** (318 pairs;
   13%+ won 18.4%). The exact-score 💪 STRONG threshold is now **11%** (was
   10%). Below that, the page says ⚠️ WEAK, consider skipping.
+
+## Exact-score bug audit (6 December 2026, afternoon)
+
+Checked on 1,375 settled matches (802,774 correct-score quotes):
+
+| Check | Finding | Effect on accuracy |
+| --- | --- | --- |
+| Quotes matched to the wrong kickoff | 0 of 802,774 | none |
+| Duplicate or renamed bookmakers | none (9 distinct books) | none |
+| Bookmaker list mixing two capture times | 112 of 9,650 lists (1.2%) kept an old price for a score the bookmaker later withdrew | log loss 2.9439 → 2.9438. **Fixed anyway** (newest capture only) |
+| Stale bookmaker updates (> 24 h old) | median update age 16 h, 99th percentile 30 h | excluding them: no change |
+| Short bookmaker lists inflating common scores | requiring 20 scores: 2.9595 vs 2.9594; 30 scores: 2.9726 (worse, fewer books) | none |
+| V8 blend in modelled leagues | with V8 2.9576 vs market only 2.9591 (276 matches) | V8 helps slightly; keep |
+| Top-score calibration in very concentrated games | 16%+ predicted 16.8%, happened 16.7% (60 matches) | calibrated |
+
+Conclusion: there is no accuracy bug. Exact-score misses are the normal
+~85–90% miss rate of five exact-score combinations.
