@@ -1,62 +1,68 @@
 {
-  "at_utc": "2026-12-06T17:27:20.204974+00:00",
+  "at_utc": "2026-12-06T19:15:57.129268+00:00",
   "attempt_number": 1,
   "batch_attempts": [
     {
       "captured": 0,
       "historical_xg_team_counts": null,
       "historical_xg_venue_counts": null,
-      "reason": "provider_access_or_subscription",
-      "requests_this_run": 1,
-      "selected_forecast_fixture_id": "1550217",
+      "reason": "provider_access_subscription_or_network_error",
+      "requests_this_run": 2,
+      "selected_forecast_fixture_id": "1550226",
       "venue_qualified_both_teams": null
     }
   ],
   "batch_outcome": "no_capture",
   "captured": 0,
   "daily_request_limit": 36,
-  "daily_requests_used": 11,
+  "daily_requests_used": 13,
   "eligible_by_competition": {
-    "FL1": 1,
-    "PD": 2,
+    "CL": 2,
+    "PD": 1,
     "PPL": 2,
-    "SA": 3
+    "SA": 2
   },
   "eligible_daily_pair_legs": 0,
-  "eligible_frozen_forecasts": 8,
+  "eligible_frozen_forecasts": 7,
   "enabled": true,
+  "error_type": "HTTPError",
   "expiring_xg_refresh_candidates": 0,
   "fixture_discovery_cached_pages": 0,
-  "fixture_discovery_candidates": 0,
-  "fixture_discovery_pages": 0,
+  "fixture_discovery_candidates": 1,
+  "fixture_discovery_pages": 1,
   "fixture_discovery_response_schema": {
     "body_kind": "object",
     "data_kind": "list",
     "error_present": false,
-    "has_more_kind": "NoneType",
-    "message_class": "provider_access_or_subscription",
-    "message_present": true,
+    "has_more_kind": "bool",
+    "message_class": "absent",
+    "message_present": false,
     "next_cursor_present": false,
     "next_page_present": false,
-    "pagination_kind": "NoneType",
-    "row_count": 0
+    "pagination_kind": "dict",
+    "row_count": 1
   },
   "fixture_discovery_scope": "team",
   "fresh_xg_refresh": false,
+  "history_page_status": {},
+  "history_response_shapes": {
+    "home": []
+  },
+  "http_status_category": "authentication_or_permission",
   "invalid_request_outcomes": 0,
   "last_provider_observation": {
-    "at_utc": "2026-12-06T17:27:20.204974+00:00",
+    "at_utc": "2026-12-06T19:15:57.129268+00:00",
     "captured": 0,
-    "http_status_category": "not_reported",
-    "matched_future_fixtures": 0,
+    "http_status_category": "authentication_or_permission",
+    "matched_future_fixtures": 1,
     "matched_historical_xg_fixtures": 0,
-    "reason": "provider_access_or_subscription",
-    "requests_this_run": 1,
+    "reason": "provider_access_subscription_or_network_error",
+    "requests_this_run": 2,
     "response_shape": {
       "data_kind": "list",
-      "message_class": "provider_access_or_subscription",
-      "pagination_kind": "NoneType",
-      "row_count": 0
+      "message_class": "absent",
+      "pagination_kind": "dict",
+      "row_count": 1
     }
   },
   "last_successful_xg_capture": {
@@ -73,23 +79,24 @@
     "venue_qualified_both_teams": true
   },
   "legacy_unmatched_recovery": false,
-  "matched_future_fixtures": 0,
+  "matched_future_fixtures": 1,
   "matched_historical_xg_fixtures": 0,
   "no_production_model_changes": true,
   "outside_configured_scope_by_competition": {
+    "CL": 2,
     "PPL": 2
   },
-  "outside_configured_scope_forecasts": 2,
+  "outside_configured_scope_forecasts": 4,
   "provider": "Sportmonks",
-  "reason": "provider_access_or_subscription",
+  "reason": "provider_access_subscription_or_network_error",
   "request_receipts": {
-    "outcome_recorded": 11,
+    "outcome_recorded": 13,
     "outcome_unknown": 0,
-    "reserved": 11
+    "reserved": 13
   },
-  "requests_this_run": 1,
+  "requests_this_run": 2,
   "scope": "independent_historical_xg_shadow_only",
-  "selected_forecast_fixture_id": "1550217",
+  "selected_forecast_fixture_id": "1550226",
   "subscription_competitions": [
     "BL1",
     "FL1",
@@ -98,7 +105,7 @@
     "SA"
   ],
   "subscription_confirmed": false,
-  "subscription_eligible_forecasts": 6,
+  "subscription_eligible_forecasts": 3,
   "subscription_entitlement_verified": false,
   "successful_fixture_ids": [],
   "token_present": true
