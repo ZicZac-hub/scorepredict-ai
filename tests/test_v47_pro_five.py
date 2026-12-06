@@ -711,3 +711,53 @@ def test_concentrated_markets_are_not_sharpened_for_exact_scores(tmp_path):
     (tmp_path / v47.OUT_NAME).mkdir(parents=True)
     (tmp_path / v47.OUT_NAME / v47.EXACT_RULES).write_text('{"temper_off": true}')
     assert close(v47.exact_calibrated(None, tight, tmp_path), v47.sharpen(tight))
+
+
+def write_other_markets(root, fid, observed, books=3, updated=None, over25=(1.9, 1.95)):
+    folder = root / v47.OUT_NAME / "odds" / str(fid)
+    folder.mkdir(parents=True, exist_ok=True)
+    stamp = (updated or observed).isoformat()
+    markets = {f"Book {b}": {"1x2": {"update_utc": stamp, "prices": {"Home": 2.1, "Draw": 3.3, "Away": 3.6}},
+                             "over_under": {"update_utc": stamp, "prices": {"Over 2.5": over25[0], "Under 2.5": over25[1],
+                                                                             "Over 3.5": 3.4, "Under 3.5": 1.3}},
+                             "btts": {"update_utc": stamp, "prices": {"Yes": 1.85, "No": 1.95}}}
+               for b in range(books)}
+    (folder / "other.json").write_text(json.dumps({"observed_at_utc": observed.isoformat(),
+                                                   "correct_score_market_quotes": [], "other_markets": markets}))
+
+
+def test_other_market_consensus_needs_three_prelock_books_and_both_core_markets(tmp_path):
+    ko = NOW + timedelta(hours=3)
+    cut = ko - v47.DECISION_LEAD
+    write_other_markets(tmp_path, 7, NOW - timedelta(hours=1))
+    cons = v47.other_market_consensus(v47.load_other_markets(tmp_path, 7), cutoff=cut, kickoff=ko)
+    assert set(cons) == set(v47.OTHER_MARKETS)
+    assert abs(sum(cons["1x2"].values()) - 1) < 1e-12 and cons["1x2"]["home"] > cons["1x2"]["away"]
+    assert abs(cons["over_2_5"]["yes"] - (1 / 1.9) / (1 / 1.9 + 1 / 1.95)) < 1e-12
+    write_other_markets(tmp_path, 8, NOW - timedelta(hours=1), books=2)
+    assert v47.other_market_consensus(v47.load_other_markets(tmp_path, 8), cutoff=cut, kickoff=ko) is None
+    # Prices updated after the lock never count.
+    write_other_markets(tmp_path, 9, NOW - timedelta(hours=1), updated=cut + timedelta(minutes=1))
+    assert v47.other_market_consensus(v47.load_other_markets(tmp_path, 9), cutoff=cut, kickoff=ko) is None
+
+
+def test_candidate_blends_other_markets_and_trial_can_switch_it_off(tmp_path):
+    ko = NOW + timedelta(hours=3)
+    fc = write_forecast(tmp_path, 41, "A", "B", 1, 2, ko, NOW - timedelta(hours=2))
+    market_for(tmp_path, 41, ko, 1.3, 1.0)
+    cut = ko - v47.DECISION_LEAD
+    plain = v47.candidate(tmp_path, dict(fc), cut)
+    assert plain["other_markets"] is False
+    write_other_markets(tmp_path, 41, NOW - timedelta(hours=1), over25=(1.45, 2.8))  # market expects goals
+    blended = v47.candidate(tmp_path, dict(fc), cut)
+    assert blended["other_markets"] is True
+    goals = lambda p: sum(x for (h, a), x in p.items() if h + a > 2.5)
+    assert goals(blended["probs"]) > goals(plain["probs"])
+    assert blended["result_basis"] == plain["result_basis"]  # Result Five Double unchanged
+    import v47_archive as arc
+    check = {"verdict": "switch_off"}
+    assert arc.decide_trials(tmp_path, {"multi_market_check": check}, NOW) == {
+        "temper_off": False, "multi_market_off": True}
+    assert not v47.multi_market_on(tmp_path) and v47.exact_temper(tmp_path) == v47.EXACT_TEMPER_AT
+    assert v47.candidate(tmp_path, dict(fc), cut)["probs"] == plain["probs"]
+    assert arc.decide_trials(tmp_path, {"multi_market_check": check}, NOW)["multi_market_off"] is False

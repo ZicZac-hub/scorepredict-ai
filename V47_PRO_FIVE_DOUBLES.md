@@ -451,3 +451,34 @@ and both-teams-to-score prices from the same API answer (no extra
 requests), and archive dates from 7 Dec are swept with all markets. This is
 for the next test: combining these sharper, lower-margin markets with the
 correct-score prices.
+
+## Multi-market blend (6 December 2026, night)
+
+**Idea.** Match-winner, over/under and both-teams-to-score markets are bigger
+and carry smaller margins than the correct-score market. A simple Poisson
+goals model is fitted to their median fair prices (≥ 3 bookmakers each,
+last updated ≥ 20 minutes before kickoff) and blended into the exact-score
+probabilities geometrically.
+
+**Test** (1,041 settled league games, 19 Nov – 6 Dec, both kinds of prices
+from the market catalog):
+
+| Variant | Log loss change (se) | First / second half | Top 10 pairs a day won | Top 30 |
+| --- | --- | --- | --- | --- |
+| current | — | — | 17 of 180 | 53 of 540 |
+| blend 10% | −0.0026 (0.0004) | −0.0030 / −0.0010 | 20 | 55 |
+| blend 20% | −0.0043 (0.0009) | −0.0051 / −0.0009 | 21 | 56 |
+| blend 30% | −0.0054 (0.0013) | −0.0065 / −0.0003 | 24 | 59 |
+| blend 40% | −0.0061 (0.0017) | −0.0076 / +0.0008 | 23 | 56 |
+| rake to market totals (100%) | +0.0069 | worse both halves | 23 | 56 |
+
+Raking the correct-score grid to the other markets' totals helped pairs
+but hurt log loss (mixed), so it was not adopted. **Adopted: blend at 25%**
+(between the two weights that improved both halves). Through the live
+pipeline: log loss −0.0049 (se 0.0011), top 10 pairs a day 22 vs 17
+(better on 6 days, worse on 1). The Result Five Double is unchanged.
+
+**On trial.** From 7 Dec 2026 the archive validation compares log loss
+with and without the blend on new games that have other-market prices.
+After 10 days and 1,500 such games, if the blend is worse, `exact_rules.json`
+gets `multi_market_off` (written once) and live picks stop blending.

@@ -58,6 +58,15 @@ EXACT_MARKET_DRAW_LIFT = 1.0
 # 7 Dec 2026 and switched off automatically if it does worse (exact_rules.json).
 EXACT_TEMPER_AT = 0.13
 EXACT_RULES = "exact_rules.json"
+# Multi-market blend for exact scores. A Poisson goals model is fitted to the
+# match-winner, over/under 2.5 / 3.5 and both-teams-to-score prices (larger,
+# lower-margin markets) and blended in geometrically at 25%. Tested 6 Dec 2026
+# on 1,041 league games with both kinds of prices set >= 20 min before kickoff:
+# log loss 2.9317 -> about 2.927 (w 0.2: -0.0043, se 0.0009; w 0.3: -0.0054,
+# se 0.0013; better in both halves), top 10 pairs a day won 21-24 times vs 17
+# (better on 6 days, worse on 1). On trial like the concentration rule.
+MULTI_MARKET_WEIGHT = 0.25
+OTHER_MARKETS = ("1x2", "over_2_5", "over_3_5", "btts_yes")
 # V47.2: bookmaker correct-score lists are slightly under-confident on their
 # likeliest scorelines (top coverage quintile: 7.3% estimated, 9.4% won).
 # p**1.1 improved hold-out log loss 2.920 -> 2.911 without hurting the tuning half.
@@ -255,11 +264,136 @@ def to_grid(probs, size=MAX_GOALS + 1):
 
 def exact_temper(root=ROOT):
     """The active concentration rule: 13%, unless the daily check switched it off."""
+    return None if _rules(root).get("temper_off") else EXACT_TEMPER_AT
+
+
+def _rules(root):
     try:
-        rules = json.loads((Path(root) / OUT_NAME / EXACT_RULES).read_text(encoding="utf-8"))
+        return json.loads((Path(root) / OUT_NAME / EXACT_RULES).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        rules = {}
-    return None if rules.get("temper_off") else EXACT_TEMPER_AT
+        return {}
+
+
+def multi_market_on(root=ROOT):
+    return not _rules(root).get("multi_market_off")
+
+
+def _fair(prices):
+    inv = {k: 1 / x for k, x in prices.items() if x and x > 1}
+    total = sum(inv.values())
+    return {k: x / total for k, x in inv.items()} if total > 0 else None
+
+
+def other_market_quotes(record_markets, observed):
+    """Turn stored raw prices ({book: {kind: {update_utc, prices}}}) into fair quotes."""
+    out = []
+    for book, kinds in (record_markets or {}).items():
+        for kind, entry in (kinds or {}).items():
+            prices = {str(k).casefold(): x for k, x in (entry.get("prices") or {}).items()}
+            groups = {}
+            if kind == "1x2":
+                groups["1x2"] = {"home": prices.get("home"), "draw": prices.get("draw"), "away": prices.get("away")}
+            elif kind == "over_under":
+                for line in ("2.5", "3.5"):
+                    groups[f"over_{line.replace('.', '_')}"] = {"yes": prices.get(f"over {line}"),
+                                                                "no": prices.get(f"under {line}")}
+            elif kind == "btts":
+                groups["btts_yes"] = {"yes": prices.get("yes"), "no": prices.get("no")}
+            for market, raw in groups.items():
+                if any(x is None for x in raw.values()):
+                    continue
+                fair = _fair(raw)
+                if fair:
+                    out.append({"bookmaker": book, "market": market, "fair": fair,
+                                "observed_at_utc": observed or entry.get("update_utc"),
+                                "updated_at_utc": entry.get("update_utc")})
+    return out
+
+
+def load_other_markets(root, fixture_id):
+    """Match-winner, over/under and both-teams-to-score quotes for one fixture."""
+    fid = str(fixture_id)
+    quotes = []
+    for path in sorted((Path(root) / "v24_market_catalog" / "fixtures" / fid).glob("*.json")):
+        try:
+            snap = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for market in OTHER_MARKETS:
+            for q in ((snap.get("market_types") or {}).get(market) or {}).get("quotes") or []:
+                if isinstance(q, dict) and isinstance(q.get("fair"), dict):
+                    quotes.append(dict(q, market=market))
+    for path in sorted((Path(root) / OUT_NAME / "odds" / fid).glob("*.json")):
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        quotes += other_market_quotes(rec.get("other_markets"), rec.get("observed_at_utc"))
+    return quotes
+
+
+def other_market_consensus(quotes, *, cutoff, kickoff):
+    """Median fair probabilities per market from >= 3 bookmakers, pre-lock only."""
+    cutoff, kickoff = utc(cutoff), utc(kickoff)
+    latest = {m: {} for m in OTHER_MARKETS}
+    for q in quotes:
+        try:
+            observed, updated = utc(q["observed_at_utc"]), utc(q["updated_at_utc"])
+        except (KeyError, *BAD):
+            continue
+        if q.get("market") not in latest or not (observed <= cutoff < kickoff and updated <= cutoff
+                                                  and cutoff - observed <= MAX_QUOTE_AGE):
+            continue
+        prev = latest[q["market"]].get(q["bookmaker"])
+        if prev is None or observed > prev[0]:
+            latest[q["market"]][q["bookmaker"]] = (observed, q["fair"])
+    out = {}
+    for market, books in latest.items():
+        if len(books) < 3:
+            continue
+        keys = set().union(*(fair.keys() for _, fair in books.values()))
+        med = {k: statistics.median(fair.get(k, 0.0) for _, fair in books.values()) for k in keys}
+        total = sum(med.values())
+        if total > 0:
+            out[market] = {k: x / total for k, x in med.items()}
+    return out if "1x2" in out and "over_2_5" in out else None
+
+
+_LAMBDAS = None
+
+
+def poisson_fit(consensus):
+    """Independent Poisson goals fitted to the other markets (least squares)."""
+    import numpy as np
+    global _LAMBDAS
+    if _LAMBDAS is None:
+        lam = np.arange(0.2, 3.6, 0.05)
+        goals = np.arange(11)
+        fact = np.array([math.factorial(int(g)) for g in goals], dtype=float)
+        pmf = np.exp(-lam)[:, None] * lam[:, None] ** goals[None, :] / fact[None, :]
+        h, a = np.meshgrid(goals, goals, indexing="ij")
+        groups = {"1x2": {"home": h > a, "draw": h == a, "away": h < a},
+                  "over_2_5": {"yes": h + a > 2.5, "no": h + a <= 2.5},
+                  "over_3_5": {"yes": h + a > 3.5, "no": h + a <= 3.5},
+                  "btts_yes": {"yes": (h > 0) & (a > 0), "no": (h == 0) | (a == 0)}}
+        sums = {m: {g: np.einsum("xi,yj,ij->xy", pmf, pmf, mask.astype(float)) for g, mask in gs.items()}
+                for m, gs in groups.items()}
+        _LAMBDAS = (pmf, sums)
+    pmf, sums = _LAMBDAS
+    err = 0
+    for market, target in consensus.items():
+        for group, table in sums[market].items():
+            err = err + (table - target.get(group, 0.0)) ** 2
+    x, y = np.unravel_index(int(np.argmin(err)), err.shape)
+    return {(i, j): float(pmf[x, i] * pmf[y, j]) for i in range(11) for j in range(11)}
+
+
+def multi_market(probs, consensus, weight=MULTI_MARKET_WEIGHT):
+    """Geometric blend of the exact-score probabilities with the fitted goals model."""
+    model = poisson_fit(consensus)
+    out = {k: (p ** (1 - weight)) * (max(model.get(k, 1e-9), 1e-9) ** weight) for k, p in probs.items()}
+    total = sum(out.values())
+    return {k: x / total for k, x in out.items()}
 
 
 def exact_calibrated(model_probs, market_probs, root=ROOT, *, temper_at="active"):
@@ -347,13 +481,19 @@ def candidate(root, forecast, cutoff):
         return None  # a market-only leg needs real, reasonably deep prices
     prices = market["probs"] if market else None
     probs = exact_calibrated(model, prices, root)
+    others = None
+    if multi_market_on(root):
+        others = other_market_consensus(load_other_markets(root, forecast["fixture_id"]),
+                                        cutoff=cutoff, kickoff=forecast["kickoff_utc"])
+        if others:
+            probs = multi_market(probs, others)
     # Sportmonks only changes probabilities after passing the side-by-side test.
     from v47_sportmonks_shadow import apply_promoted
     probs, method = apply_promoted(root, str(forecast["fixture_id"]), utc(cutoff),
                                    utc(forecast["kickoff_utc"]), probs)
     return {"forecast": forecast, "market": market, "probs": probs,
             "result_basis": calibrated(model, prices), "sportmonks_method": method,
-            "exact_pool": _world().exact_score_pool(forecast)}
+            "other_markets": bool(others), "exact_pool": _world().exact_score_pool(forecast)}
 
 
 def _world():
@@ -426,6 +566,7 @@ def _leg(row):
             "bookmakers": m["bookmakers"] if m else [],
             "prices_observed_utc": m["newest_observed_utc"] if m else None,
             "top_scores": [{"score": f"{h}-{a}", "probability": p} for (h, a), p in top],
+            "other_markets_blended": bool(row.get("other_markets")),
             "calibrated_grid": to_grid(probs)}
 
 

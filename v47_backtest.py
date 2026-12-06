@@ -227,7 +227,7 @@ def run(root=ROOT, now=None):
     write_league_profile(root, now)
     import v47_archive
     report["archive_validation"] = v47_archive.validation(root)
-    v47_archive.decide_temper(root, report["archive_validation"], now)
+    v47_archive.decide_trials(root, report["archive_validation"], now)
     hold = report["cohorts"]["holdout_half"]
     report["summary"] = {
         "fixtures": len(rows), "holdout_fixtures": hold["single_match"]["v47"]["fixtures"] if rows else 0,

@@ -351,13 +351,27 @@ def research_rows(root):
         pool = world.exact_score_pool({"competition": competition, "home_team": info.get("home_team"),
                                        "away_team": info.get("away_team")})
         counts["exact_pool" if pool else "not_exact_pool"] += 1
+        # Other markets (match winner, over/under, both teams to score), same lock rule.
+        others = None
+        if source == "live":
+            others = v.other_market_consensus(v.load_other_markets(root, fid), cutoff=cutoff, kickoff=kickoff)
+        if others is None and (archived.get(fid) or {}).get("markets"):
+            others = v.other_market_consensus(v.other_market_quotes(archived[fid]["markets"], None),
+                                              cutoff=cutoff, kickoff=kickoff)
+        counts["with_other_markets"] += others is not None
+        mm_on = v.multi_market_on(root)
+        blend = (lambda p: v.multi_market(p, others)) if others else (lambda p: p)
+        plain = v.exact_calibrated(None, market["probs"], temper_at=None)
+        temper = v.exact_calibrated(None, market["probs"], temper_at=v.EXACT_TEMPER_AT)
+        no_mm = temper if v.exact_temper(root) is not None else plain
         rows.append({"fixture_id": fid, "day": v.sydney_day(kickoff), "actual": goals,
                      "teams": (str(info.get("home_team_id")), str(info.get("away_team_id"))),
                      "league": str(info.get("league_id") or (archived.get(fid) or {}).get("league_id")),
-                     "source": source, "exact_pool": pool,
-                     "probs": v.exact_calibrated(None, market["probs"], root),
-                     "probs_plain": v.exact_calibrated(None, market["probs"], temper_at=None),
-                     "probs_temper": v.exact_calibrated(None, market["probs"], temper_at=v.EXACT_TEMPER_AT),
+                     "source": source, "exact_pool": pool, "has_other_markets": others is not None,
+                     "probs": blend(no_mm) if mm_on else no_mm,
+                     "probs_plain": blend(plain) if mm_on else plain,
+                     "probs_temper": blend(temper) if mm_on else temper,
+                     "probs_no_mm": no_mm, "probs_mm": blend(no_mm),
                      "result_basis": v.calibrated(None, market["probs"])})
     return rows, dict(counts)
 
@@ -505,6 +519,7 @@ def validation(root, *, pool_samples=10, seed=7):
     report["pool_size_effect"] = [{"fixtures_per_day": s, "best_pair_mean_coverage": round(statistics.mean(c), 4),
                                    "samples": len(c)} for s, c in sorted(pool.items())]
     report["temper_check"] = temper_check(by_day)
+    report["multi_market_check"] = multi_market_check(by_day)
     rh = sum(h for _, h in result_best)
     report["result_best_pair_per_day"] = {
         "days": len(result_best), "hits": rh,
@@ -550,12 +565,66 @@ def temper_check(by_day):
                     f"top-{TEMPER_TOP} pairs won fewer times than without it"}
 
 
-def decide_temper(root, validation_report, now):
-    """Write the switch-off once, when the pre-registered check says so."""
+def _switch_off(root, key, check, now):
+    """Write one trial's switch-off once, when its pre-registered check says so."""
     v = _v47()
-    check = (validation_report or {}).get("temper_check") or {}
-    path = Path(root) / v.OUT_NAME / v.EXACT_RULES
-    if check.get("verdict") != "switch_off" or path.exists():
+    if (check or {}).get("verdict") != "switch_off":
         return False
-    _write(path, {"temper_off": True, "decided_at_utc": v.utc(now).isoformat(), "evidence": check})
+    path = Path(root) / v.OUT_NAME / v.EXACT_RULES
+    rules = _read(path, {}) or {}
+    if rules.get(key):
+        return False
+    rules[key] = True
+    rules.setdefault("decisions", {})[key] = {"decided_at_utc": v.utc(now).isoformat(), "evidence": check}
+    _write(path, rules)
     return True
+
+
+def decide_temper(root, validation_report, now):
+    return _switch_off(root, "temper_off", (validation_report or {}).get("temper_check"), now)
+
+
+def decide_trials(root, validation_report, now):
+    report = validation_report or {}
+    return {"temper_off": decide_temper(root, report, now),
+            "multi_market_off": _switch_off(root, "multi_market_off", report.get("multi_market_check"), now)}
+
+
+# ----------------------------------------------------- multi-market check
+
+MM_FROM_DAY = "2026-12-07"
+MM_MIN_DAYS = 10
+MM_MIN_GAMES = 1500
+
+
+def multi_market_check(by_day):
+    """Log loss and top-30 pairs a day, with and without the other-market blend, new days only."""
+    days, games, diffs, with_hits, without_hits = 0, 0, [], 0, 0
+    for day, everything in sorted(by_day.items()):
+        if day < MM_FROM_DAY:
+            continue
+        items = [r for r in everything if r.get("exact_pool", True) and r.get("has_other_markets")]
+        if not items:
+            continue
+        days += 1
+        games += len(items)
+        for r in items:
+            a = tuple(r["actual"])
+            diffs.append(math.log(max(r["probs_no_mm"].get(a, 1e-6), 1e-6))
+                         - math.log(max(r["probs_mm"].get(a, 1e-6), 1e-6)))
+        if len(items) >= 2:
+            for key in ("probs_mm", "probs_no_mm"):
+                cov, hit = _day_pairs([dict(r, probs=r[key]) for r in items])
+                n = int(hit[cov.argsort()[::-1][:TEMPER_TOP]].sum())
+                if key == "probs_mm":
+                    with_hits += n
+                else:
+                    without_hits += n
+    ready = days >= MM_MIN_DAYS and games >= MM_MIN_GAMES
+    change = statistics.mean(diffs) if diffs else None
+    return {"from_day": MM_FROM_DAY, "days": days, "games": games,
+            "log_loss_change": round(change, 4) if change is not None else None,
+            "top30_hits_with_blend": with_hits, "top30_hits_without_blend": without_hits,
+            "ready": ready, "verdict": (None if not ready else "keep" if change <= 0 else "switch_off"),
+            "rule": f"after {MM_MIN_DAYS} days and {MM_MIN_GAMES} games with other-market prices: "
+                    "switch off if the blend's log loss is worse"}
