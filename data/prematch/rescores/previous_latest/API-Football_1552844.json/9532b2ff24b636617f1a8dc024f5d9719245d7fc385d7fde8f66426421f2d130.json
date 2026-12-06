@@ -1,0 +1,151 @@
+{
+  "actual_score": [
+    0,
+    2
+  ],
+  "away_team": "Paris Saint Germain",
+  "away_team_id": 85,
+  "changed": false,
+  "comparison_context": null,
+  "competition": "FL1",
+  "excluded_from_original_accuracy": true,
+  "fallback_reason": null,
+  "fixture_id": 1552844,
+  "history_as_of_utc": "2026-11-20T19:58:37.579937+00:00",
+  "history_availability_policy": "shared two-season as-of policy; final-whistle timestamp when supplied, otherwise kickoff plus three hours",
+  "history_count": 397,
+  "history_warnings": [],
+  "history_window_start_utc": "2024-11-20T19:58:37.579937+00:00",
+  "home_team": "Toulouse",
+  "home_team_id": 96,
+  "input_digest": "d2d01209672280842e984602447820a6c65e191f45213d8ead8e24d4b46e0f38",
+  "kickoff_utc": "2026-12-04T19:45:00Z",
+  "label": "Retrospective as-of comparison",
+  "mode": "retrospective",
+  "model_sources": [
+    "Time-decayed fitted opponent attack/defence with fitted Dixon-Coles dependence"
+  ],
+  "original_captured_at_utc": "2026-11-20T19:58:37.579937+00:00",
+  "original_hit": false,
+  "original_kickoff_utc": "2026-12-04T19:45:00Z",
+  "original_model": "reference-informed-v7-v6-retained",
+  "original_provider": "API-Football",
+  "original_score": [
+    1,
+    1
+  ],
+  "original_score_probability": 0.10772112581055525,
+  "original_source": "permanent_snapshot",
+  "policy_version": "two-season-asof-v1",
+  "provenance": {
+    "history_days": 730,
+    "provider": "API-Football",
+    "requested_as_of_utc": "2026-11-20T19:58:37.579937+00:00",
+    "result_availability_policy": "finishedAt, otherwise kickoff plus three hours",
+    "seasons": [
+      2026,
+      2025
+    ],
+    "sources": [
+      {
+        "age_seconds": 33.70628643035889,
+        "cache_status": "fresh_cache",
+        "endpoint": "/fixtures",
+        "fetched_at_utc": "2026-12-06T07:03:10.317887+00:00",
+        "freshness_known": true,
+        "provider": "API-Football",
+        "retrieved_at_utc": "2026-12-06T07:03:44.024174+00:00",
+        "season": 2026,
+        "source_season_mismatches": 0,
+        "stale": false,
+        "ttl_seconds": 900
+      },
+      {
+        "age_seconds": 33.51933002471924,
+        "cache_status": "fresh_cache",
+        "endpoint": "/fixtures",
+        "fetched_at_utc": "2026-12-06T07:03:10.516903+00:00",
+        "freshness_known": true,
+        "provider": "API-Football",
+        "retrieved_at_utc": "2026-12-06T07:03:44.036233+00:00",
+        "season": 2025,
+        "source_season_mismatches": 0,
+        "stale": false,
+        "ttl_seconds": 900
+      }
+    ]
+  },
+  "provider": "API-Football",
+  "rescored_at_utc": "2026-12-06T07:03:42.466744+00:00",
+  "revision_id": "20261206T070342466744Z-eacb0606-d30207b5fbf1",
+  "run_id": "20261206T070342466744Z-eacb0606",
+  "source_ref": null,
+  "updated_expected_goals": {
+    "away": 1.8390157262327647,
+    "home": 1.0681878398573639
+  },
+  "updated_hit": false,
+  "updated_model": "reference-informed-v7",
+  "updated_outcome_probabilities": {
+    "away": 0.5492442091958126,
+    "draw": 0.23733323515824314,
+    "home": 0.21342255564594445
+  },
+  "updated_score": [
+    1,
+    1
+  ],
+  "updated_score_probability": 0.1121416383446015,
+  "updated_top10_scores": [
+    [
+      1,
+      1,
+      0.1121416383446015
+    ],
+    [
+      1,
+      2,
+      0.09867475431007049
+    ],
+    [
+      0,
+      1,
+      0.09563320180002347
+    ],
+    [
+      0,
+      2,
+      0.09237584498550552
+    ],
+    [
+      1,
+      3,
+      0.06048814166065709
+    ],
+    [
+      0,
+      0,
+      0.05945734660123668
+    ],
+    [
+      2,
+      1,
+      0.057314992546120214
+    ],
+    [
+      0,
+      3,
+      0.05662687722482526
+    ],
+    [
+      1,
+      0,
+      0.05352419953444227
+    ],
+    [
+      2,
+      2,
+      0.05270158632746762
+    ]
+  ]
+}

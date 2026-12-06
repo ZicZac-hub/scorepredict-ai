@@ -1,34 +1,32 @@
 {
   "all_supported_odds_not_guaranteed": true,
-  "at_utc": "2026-12-06T10:56:32.633850+00:00",
+  "at_utc": "2026-12-06T17:35:19.011613+00:00",
   "attempts": [],
   "binding": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 12
+      "market_quotes_stale": 4
     },
-    "fixtures_without_catalog": 207,
-    "missing_catalog": 214,
-    "new_bindings": [
-      "1563301"
-    ],
-    "out_of_window": 563,
-    "v8_checked": 245,
-    "v8_with_catalog": 31
+    "fixtures_without_catalog": 234,
+    "missing_catalog": 238,
+    "new_bindings": [],
+    "out_of_window": 594,
+    "v8_checked": 238,
+    "v8_with_catalog": 0
   },
   "catalog_rejection_counts": {},
-  "completed_at_utc": "2026-12-06T10:56:37.366521+00:00",
+  "completed_at_utc": "2026-12-06T17:35:26.777464+00:00",
   "coverage_health": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 12
+      "market_quotes_stale": 4
     },
     "does_not_establish_accuracy_gain": true,
-    "eligible_frozen_forecasts": 245,
-    "fixtures_without_catalog": 207,
-    "matched_market_forecasts": 31,
-    "new_identity_validated_packets": 1,
+    "eligible_frozen_forecasts": 238,
+    "fixtures_without_catalog": 234,
+    "matched_market_forecasts": 0,
+    "new_identity_validated_packets": 0,
     "provider_request_errors": 0,
-    "reason": "market_available_for_some_fixtures",
-    "unmatched_market_forecasts": 214
+    "reason": "market_not_matched_to_frozen_fixtures",
+    "unmatched_market_forecasts": 238
   },
   "daily_limit": 8,
   "empty_pages": 0,
@@ -37,18 +35,24 @@
     "2026-12-06",
     "2026-12-07",
     "2026-12-08",
-    "2026-12-15",
-    "2026-12-18",
-    "2026-12-19",
-    "2026-12-09",
     "2026-12-10",
     "2026-12-11",
     "2026-12-12",
     "2026-12-13",
-    "2026-12-14"
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-09"
   ],
   "league_queries_planned": 9,
   "league_targets": [
+    {
+      "date": "2026-12-06",
+      "league": 94,
+      "season": 2026
+    },
     {
       "date": "2026-12-06",
       "league": 61,
@@ -56,12 +60,7 @@
     },
     {
       "date": "2026-12-06",
-      "league": 78,
-      "season": 2026
-    },
-    {
-      "date": "2026-12-06",
-      "league": 94,
+      "league": 135,
       "season": 2026
     },
     {
@@ -96,9 +95,7 @@
     }
   ],
   "new_catalog_fixtures": [],
-  "new_source_bindings": [
-    "1563301"
-  ],
+  "new_source_bindings": [],
   "note": "Date pages capped by quota, market availability, original fixture identity and kickoff",
   "provider_errors": [],
   "provider_fixture_rows": 0,

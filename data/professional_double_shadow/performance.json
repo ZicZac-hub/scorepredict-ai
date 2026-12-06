@@ -1,11 +1,11 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-06T10:56:22.540765+00:00",
+  "evaluated_at_utc": "2026-12-06T17:35:02.351013+00:00",
   "external_requests": 0,
-  "frozen_set_files": 29,
+  "frozen_set_files": 30,
   "hits": 3,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
-  "observed_hit_rate": 0.17647058823529413,
+  "observed_hit_rate": 0.16666666666666666,
   "pending_sets": 12,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
@@ -285,12 +285,18 @@
     },
     {
       "actual_scores": [
-        null,
-        null
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
       ],
       "estimated_coverage": 0.04879322144852628,
-      "hit": null,
-      "status": "pending",
+      "hit": false,
+      "status": "verified",
       "sydney_date": "2026-12-07"
     },
     {
@@ -402,12 +408,22 @@
       "hit": null,
       "status": "pending",
       "sydney_date": "2026-12-20"
+    },
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "estimated_coverage": 0.0924012617713659,
+      "hit": null,
+      "status": "pending",
+      "sydney_date": "2026-12-21"
     }
   ],
   "schema_version": 1,
   "selection_scope": "auto_max_raw_coverage_same_day_v1",
   "source_rejections": {},
-  "source_valid_sets": 29,
+  "source_valid_sets": 30,
   "target_70_percent_proven": false,
   "trials": [
     {
@@ -1072,11 +1088,50 @@
       "source_record_sha256": "49455217ec5ab11595caf5eec63f1853fd13681ed8ead5cd51efb73e0a72da57",
       "verification_status": "verified",
       "verified_at_utc": "2026-12-05T17:32:18.216434+00:00"
+    },
+    {
+      "estimated_coverage": 0.04879322144852628,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1570478"
+        ],
+        [
+          "API-Football",
+          "1552243"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Osasuna",
+          "Elche"
+        ],
+        [
+          "Ajax",
+          "Utrecht"
+        ]
+      ],
+      "hit": false,
+      "kickoffs_utc": [
+        "2026-12-06T13:00:00.000000Z",
+        "2026-12-06T13:30:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-evidence-ensemble-v8-experimental",
+        "ziczac-evidence-ensemble-v8-experimental"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-11-22T13:36:12.651645+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "0d662cb1dd7499f4c1df50f8492e6e717d15ec8dd99eda30a8e36ad8517d0bf7",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-06T17:26:10.105803+00:00"
     }
   ],
-  "verified_sets": 17,
+  "verified_sets": 18,
   "wilson_95": [
-    0.06191126637620997,
-    0.41029458568834126
+    0.05836576805861446,
+    0.39222038103915724
   ]
 }
