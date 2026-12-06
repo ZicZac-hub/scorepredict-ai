@@ -1,73 +1,84 @@
 {
-  "at_utc": "2026-12-05T23:49:46.785897+00:00",
-  "attempt_budget_date_utc": "2026-12-05",
-  "attempted_legs": 0,
-  "calls": 0,
+  "at_utc": "2026-12-06T00:45:17.267382+00:00",
+  "attempt_budget_date_utc": "2026-12-06",
+  "attempted_legs": 2,
+  "calls": 31,
   "capture_window_minutes": [
     8,
     2880
   ],
-  "completed_at_utc": "2026-12-05T23:49:48.961339+00:00",
+  "completed_at_utc": "2026-12-06T00:45:25.934223+00:00",
   "daily_attempts_limit": 6,
-  "daily_attempts_used": 6,
+  "daily_attempts_used": 2,
   "eligible_legs": 31,
   "enabled": true,
+  "frozen_history_inputs": [
+    "data/verified_xg_replay/history/1653455_e692f432ef8b3f0a_d876babd869f3ad7.json",
+    "data/verified_xg_replay/history/1552247_dfb98bdc06717ca8_2b4c47d8a8d87f3e.json"
+  ],
+  "frozen_shadow_ready": 2,
   "maximum_near_refresh_attempts_per_original": 1,
   "near_refresh_window_minutes": [
     8,
     65
   ],
-  "new_packets": [],
+  "new_packets": [
+    "1653455",
+    "1552247"
+  ],
   "provider_blocker": null,
-  "reason": "daily_attempt_budget_exhausted",
-  "reserved_future_pair_fixture_ids": [],
+  "reason": "partial_or_complete_source_packets",
+  "reserved_future_pair_fixture_ids": [
+    "1570478",
+    "1552243"
+  ],
   "skipped": [
-    "1653455:daily_attempt_budget_exhausted",
-    "1552247:daily_attempt_budget_exhausted",
-    "1550221:daily_attempt_budget_exhausted",
-    "1563301:daily_attempt_budget_exhausted",
-    "1570478:daily_attempt_budget_exhausted",
-    "1552243:daily_attempt_budget_exhausted",
-    "1552246:daily_attempt_budget_exhausted",
-    "1550223:daily_attempt_budget_exhausted",
-    "1552845:daily_attempt_budget_exhausted",
-    "1557501:daily_attempt_budget_exhausted",
-    "1557504:daily_attempt_budget_exhausted",
-    "1575246:daily_attempt_budget_exhausted",
-    "1570474:daily_attempt_budget_exhausted",
-    "1575557:daily_attempt_budget_exhausted",
-    "1575560:daily_attempt_budget_exhausted",
-    "1552245:daily_attempt_budget_exhausted",
-    "1552842:daily_attempt_budget_exhausted",
-    "1557506:daily_attempt_budget_exhausted",
-    "1575247:daily_attempt_budget_exhausted",
-    "1550222:daily_attempt_budget_exhausted",
-    "1570477:daily_attempt_budget_exhausted",
-    "1575556:daily_attempt_budget_exhausted",
-    "1550217:daily_attempt_budget_exhausted",
-    "1552839:daily_attempt_budget_exhausted",
-    "1570475:daily_attempt_budget_exhausted",
-    "1575558:daily_attempt_budget_exhausted",
-    "1653456:daily_attempt_budget_exhausted",
-    "1550226:daily_attempt_budget_exhausted",
-    "1550219:daily_attempt_budget_exhausted",
-    "1570481:daily_attempt_budget_exhausted",
-    "1575554:daily_attempt_budget_exhausted"
+    "1550221:per_run_attempt_budget_exhausted",
+    "1563301:per_run_attempt_budget_exhausted",
+    "1570478:per_run_attempt_budget_exhausted",
+    "1552243:per_run_attempt_budget_exhausted",
+    "1552246:per_run_attempt_budget_exhausted",
+    "1550223:per_run_attempt_budget_exhausted",
+    "1552845:per_run_attempt_budget_exhausted",
+    "1557501:per_run_attempt_budget_exhausted",
+    "1557504:per_run_attempt_budget_exhausted",
+    "1575246:per_run_attempt_budget_exhausted",
+    "1570474:per_run_attempt_budget_exhausted",
+    "1575557:per_run_attempt_budget_exhausted",
+    "1575560:per_run_attempt_budget_exhausted",
+    "1552245:per_run_attempt_budget_exhausted",
+    "1552842:per_run_attempt_budget_exhausted",
+    "1557506:per_run_attempt_budget_exhausted",
+    "1575247:per_run_attempt_budget_exhausted",
+    "1550222:per_run_attempt_budget_exhausted",
+    "1570477:per_run_attempt_budget_exhausted",
+    "1575556:per_run_attempt_budget_exhausted",
+    "1550217:per_run_attempt_budget_exhausted",
+    "1552839:per_run_attempt_budget_exhausted",
+    "1570475:per_run_attempt_budget_exhausted",
+    "1575558:per_run_attempt_budget_exhausted",
+    "1653456:per_run_attempt_budget_exhausted",
+    "1550226:per_run_attempt_budget_exhausted",
+    "1550219:per_run_attempt_budget_exhausted",
+    "1570481:per_run_attempt_budget_exhausted",
+    "1575554:per_run_attempt_budget_exhausted"
   ],
   "source_availability": {
     "1550217": {
       "confirmed_xi_team_ids": [],
       "conflicting_xi_team_ids": [],
-      "fresh_market_types": [],
+      "fresh_market_types": [
+        "1x2",
+        "over_2_5",
+        "over_3_5"
+      ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
-        "source_not_observed_within_3_hours",
         "fewer_than_6_genuine_xg_fixtures_for_either_team",
-        "both_identity_matched_starting_XIs_unavailable",
-        "fresh_1x2_and_goal_total_markets_unavailable"
+        "both_identity_matched_starting_XIs_unavailable"
       ],
-      "source_captured_at_utc": null,
-      "source_observed_within_3_hours": false,
+      "source_captured_at_utc": "2026-12-06T00:45:17.026768+00:00",
+      "source_observed_within_3_hours": true,
       "xg_fixtures_by_team": {
         "489": 0,
         "523": 0
@@ -231,15 +242,13 @@
       ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "fewer_than_6_genuine_xg_fixtures_for_either_team",
         "both_identity_matched_starting_XIs_unavailable"
       ],
-      "source_captured_at_utc": "2026-12-05T14:33:26.763419+00:00",
-      "source_observed_within_3_hours": false,
+      "source_captured_at_utc": "2026-12-06T00:45:25.685509+00:00",
+      "source_observed_within_3_hours": true,
       "xg_fixtures_by_team": {
-        "210": 0,
-        "420": 0
+        "210": 6,
+        "420": 6
       }
     },
     "1552839": {
@@ -381,11 +390,12 @@
       ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
+        "source_not_observed_within_3_hours",
         "fewer_than_6_genuine_xg_fixtures_for_either_team",
         "both_identity_matched_starting_XIs_unavailable"
       ],
       "source_captured_at_utc": "2026-12-05T21:00:08.137507+00:00",
-      "source_observed_within_3_hours": true,
+      "source_observed_within_3_hours": false,
       "xg_fixtures_by_team": {
         "531": 0,
         "541": 0
@@ -547,11 +557,12 @@
       ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
+        "source_not_observed_within_3_hours",
         "fewer_than_6_genuine_xg_fixtures_for_either_team",
         "both_identity_matched_starting_XIs_unavailable"
       ],
       "source_captured_at_utc": "2026-12-05T21:00:08.920010+00:00",
-      "source_observed_within_3_hours": true,
+      "source_observed_within_3_hours": false,
       "xg_fixtures_by_team": {
         "15130": 0,
         "762": 0
@@ -603,15 +614,13 @@
       ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "fewer_than_6_genuine_xg_fixtures_for_either_team",
         "both_identity_matched_starting_XIs_unavailable"
       ],
-      "source_captured_at_utc": "2026-12-05T17:38:24.612566+00:00",
-      "source_observed_within_3_hours": false,
+      "source_captured_at_utc": "2026-12-06T00:45:23.179280+00:00",
+      "source_observed_within_3_hours": true,
       "xg_fixtures_by_team": {
-        "2281": 0,
-        "2295": 0
+        "2281": 6,
+        "2295": 6
       }
     },
     "1653456": {
