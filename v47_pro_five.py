@@ -44,6 +44,11 @@ MODEL_KEYS = ("v8", "v8_near")
 MARKET_WEIGHT = 0.85
 MODEL_DRAW_LIFT = 1.2
 MARKET_DRAW_LIFT = 1.1
+# Exact scores use no market draw lift. On 1,889 league games (19 Nov - 6 Dec 2026)
+# the lift predicted 26.7% draws against 25.0% real, and pairs ranked without it
+# won more often in both halves (top 100 pairs a day: 9.3% vs 8.8%, 10.6% vs 9.2%).
+# The Result Five Double keeps the lift: there it matched reality (76.2% vs 76.1%).
+EXACT_MARKET_DRAW_LIFT = 1.0
 # V47.2: bookmaker correct-score lists are slightly under-confident on their
 # likeliest scorelines (top coverage quintile: 7.3% estimated, 9.4% won).
 # p**1.1 improved hold-out log loss 2.920 -> 2.911 without hurting the tuning half.
@@ -209,13 +214,17 @@ def sharpen(probs, power=MARKET_SHARPEN):
     return {k: v / total for k, v in out.items()}
 
 
-def calibrated(model_probs, market_probs):
-    """Market-led blend. ``model_probs`` is None for market-only (worldwide) legs."""
+def calibrated(model_probs, market_probs, *, market_draw_lift=MARKET_DRAW_LIFT):
+    """Market-led blend. ``model_probs`` is None for market-only (worldwide) legs.
+
+    Exact-score picks pass ``market_draw_lift=EXACT_MARKET_DRAW_LIFT``; the
+    Result Five Double uses the default.
+    """
     if market_probs is None:
         if model_probs is None:
             raise ValueError("no_probabilities")
         return draw_lift(model_probs, MODEL_DRAW_LIFT)
-    market = draw_lift(sharpen(market_probs), MARKET_DRAW_LIFT)
+    market = draw_lift(sharpen(market_probs), market_draw_lift)
     if model_probs is None:
         return market
     model = draw_lift(model_probs, MODEL_DRAW_LIFT)
@@ -310,12 +319,15 @@ def candidate(root, forecast, cutoff):
                                  kickoff=forecast["kickoff_utc"])
     if model is None and (market is None or len(market["bookmakers"]) < _world().MIN_BOOKS_WORLD):
         return None  # a market-only leg needs real, reasonably deep prices
-    probs = calibrated(model, market["probs"] if market else None)
+    prices = market["probs"] if market else None
+    probs = calibrated(model, prices, market_draw_lift=EXACT_MARKET_DRAW_LIFT)
     # Sportmonks only changes probabilities after passing the side-by-side test.
     from v47_sportmonks_shadow import apply_promoted
     probs, method = apply_promoted(root, str(forecast["fixture_id"]), utc(cutoff),
                                    utc(forecast["kickoff_utc"]), probs)
-    return {"forecast": forecast, "market": market, "probs": probs, "sportmonks_method": method}
+    return {"forecast": forecast, "market": market, "probs": probs,
+            "result_basis": calibrated(model, prices), "sportmonks_method": method,
+            "exact_pool": _world().exact_score_pool(forecast)}
 
 
 def _world():
@@ -361,6 +373,8 @@ def rank_pairs(rows):
     for a, b in combinations(rows, 2):
         if not (a["market"] and b["market"] and _distinct(a, b)):
             continue
+        if not (a.get("exact_pool", True) and b.get("exact_pool", True)):
+            continue  # cups, friendlies, youth/reserve and women's games
         if sydney_day(a["forecast"]["kickoff_utc"]) != sydney_day(b["forecast"]["kickoff_utc"]):
             continue
         first, second = sorted((a, b), key=lambda r: (utc(r["forecast"]["kickoff_utc"]),

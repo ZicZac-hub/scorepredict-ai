@@ -384,3 +384,38 @@ single most likely score of any game tops out around 18–20%, so five
 exact-score combinations on two games stay near 10–16%. The archive is for
 measuring that precisely and testing selection rules on thousands of games,
 not a route to 70%.
+
+## Exact-score accuracy update (6 December 2026, night)
+
+The archive more than doubled the sample in its first hour (2,207 settled
+games, 19 Nov – 6 Dec). On it, two exact-score weaknesses showed up that the
+smaller sample had hidden:
+
+1. **Cups, friendlies, youth/reserve and women's games** score badly: log
+   loss 3.17 vs 2.95 for league games, and their most likely score was
+   rated 12–13% but came in 8–11%. Because they looked concentrated, they
+   could win the daily ranking. **Exact-score pairs now come from senior
+   league games only.** The Result Five Double keeps them (its best pair
+   still won 11 of 12 days on those games).
+2. **The market draw lift (×1.1) was tuned on early data with 27.9% draws.**
+   Over 1,889 league games draws were 25.0%; the lift predicted 26.7%,
+   without it 24.6%. Pairs ranked without it won more often in both halves
+   (top 100 pairs a day: 9.3% vs 8.8% and 10.6% vs 9.2%). **Exact scores now
+   use no market draw lift**; the Result Five Double keeps it, because there
+   it matched reality (76.2% predicted vs 76.1%).
+
+Also tested and **not** adopted: fresher prices closer to kickoff (378 games
+with both: 2.882 vs 2.869 for the earlier prices, no gain), sharpening 0.9 /
+1.0 / 1.2, draw lift 1.2.
+
+| Exact-score check (2,207 games) | Before | After |
+| --- | --- | --- |
+| Log loss (lower is better) | 2.9864 | 2.9488 |
+| Top 100 pairs per day, real win rate | 8.7% | 9.6% |
+| Top 10 pairs per day, real win rate | 12.2% | 12.2% |
+| Best pair per day | 2 of 18 | 2 of 18 |
+| Result Five Double best pair per day | 18 of 18 | 18 of 18 |
+
+Prices still overrate the very top pairs a little (top 100 a day: 10.7%
+predicted, 9.6% real), so the page now shows the measured rate next to the
+model's.

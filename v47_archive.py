@@ -272,12 +272,17 @@ def research_rows(root):
                 meta[fid] = rec
     live = {str(fid): res for (provider, fid), res in v._results(root).items()
             if provider == "API-Football"}
+    index = world.world_fixture_index(root)
     for fid, res in live.items():
         try:
+            listed = index.get(fid) or {}
             finals.setdefault(str(fid), (int(res["home_goals"]), int(res["away_goals"])))
             meta.setdefault(str(fid), {"kickoff_utc": res["kickoff_utc"],
                                        "home_team_id": str(res.get("home_team_id")),
                                        "away_team_id": str(res.get("away_team_id")),
+                                       "home_team": res.get("home_team") or listed.get("home_team"),
+                                       "away_team": res.get("away_team") or listed.get("away_team"),
+                                       "league": listed.get("league"), "country": listed.get("country"),
                                        "league_id": res.get("league_id")})
         except v.BAD:
             continue
@@ -307,10 +312,16 @@ def research_rows(root):
         if market is None or len(market["bookmakers"]) < world.MIN_BOOKS_WORLD:
             continue
         counts[source] += 1
+        competition = " · ".join(str(x) for x in (info.get("country"), info.get("league")) if x)
+        pool = world.exact_score_pool({"competition": competition, "home_team": info.get("home_team"),
+                                       "away_team": info.get("away_team")})
+        counts["exact_pool" if pool else "not_exact_pool"] += 1
         rows.append({"fixture_id": fid, "day": v.sydney_day(kickoff), "actual": goals,
                      "teams": (str(info.get("home_team_id")), str(info.get("away_team_id"))),
                      "league": str(info.get("league_id") or (archived.get(fid) or {}).get("league_id")),
-                     "source": source, "probs": v.calibrated(None, market["probs"])})
+                     "source": source, "exact_pool": pool,
+                     "probs": v.calibrated(None, market["probs"], market_draw_lift=v.EXACT_MARKET_DRAW_LIFT),
+                     "result_basis": v.calibrated(None, market["probs"])})
     return rows, dict(counts)
 
 
@@ -368,7 +379,7 @@ def _result_pairs(rows):
     import numpy as np
     if len(rows) < 2:
         return np.zeros(0), np.zeros(0, dtype=bool)
-    p = np.array([[h["H"], h["D"], h["A"]] for h in (_hda(r["probs"]) for r in rows)])
+    p = np.array([[h["H"], h["D"], h["A"]] for h in (_hda(r.get("result_basis") or r["probs"]) for r in rows)])
     rank = np.array([0 if r["actual"][0] > r["actual"][1] else 1 if r["actual"][0] == r["actual"][1] else 2
                      for r in rows])
     i, j = _pair_index(rows)
@@ -392,22 +403,36 @@ def validation(root, *, pool_samples=10, seed=7):
     for r in rows:
         by_day[r["day"]].append(r)
     report = {"fixtures": len(rows), "sources": counts, "days": len(by_day),
-              "rule": "bookmaker prices last updated >= 20 min before kickoff; market only"}
+              "rule": "bookmaker prices last updated >= 20 min before kickoff; market only; "
+                      "exact-score pairs from senior league games only"}
     if not rows:
         return report
-    ll = [-math.log(max(r["probs"].get(tuple(r["actual"]), 1e-6), 1e-6)) for r in rows]
-    top1 = [max(r["probs"], key=r["probs"].get) == tuple(r["actual"]) for r in rows]
-    report["single_match"] = {"score_log_loss": round(statistics.mean(ll), 4),
-                              "top1_rate": round(sum(top1) / len(rows), 4)}
+    for name, items in (("single_match", [r for r in rows if r.get("exact_pool", True)]),
+                        ("single_match_excluded_games", [r for r in rows if not r.get("exact_pool", True)])):
+        if items:
+            ll = [-math.log(max(r["probs"].get(tuple(r["actual"]), 1e-6), 1e-6)) for r in items]
+            top = [max(r["probs"].values()) for r in items]
+            top1 = [max(r["probs"], key=r["probs"].get) == tuple(r["actual"]) for r in items]
+            report[name] = {"fixtures": len(items), "score_log_loss": round(statistics.mean(ll), 4),
+                            "top1_predicted": round(statistics.mean(top), 4),
+                            "top1_rate": round(sum(top1) / len(items), 4)}
     best, buckets, result_best = [], defaultdict(lambda: [0, 0, 0.0]), []
+    tops = defaultdict(lambda: [0, 0, 0.0])
     rng = random.Random(seed)
     pool = defaultdict(list)
-    for day, items in sorted(by_day.items()):
+    for day, everything in sorted(by_day.items()):
+        items = [r for r in everything if r.get("exact_pool", True)]
         cov, hit = _day_pairs(items)
         if len(cov):
             b = int(cov.argmax())
             best.append({"day": day, "fixtures": len(items), "coverage": round(float(cov[b]), 4),
                          "hit": bool(hit[b])})
+            order = cov.argsort()[::-1]
+            for n in (1, 10, 100):
+                sel = order[:n]
+                tops[n][0] += len(sel)
+                tops[n][1] += int(hit[sel].sum())
+                tops[n][2] += float(cov[sel].sum())
             for thr in (0.11, 0.13, 0.15):
                 m = cov >= thr
                 buckets[thr][0] += int(m.sum())
@@ -421,7 +446,7 @@ def validation(root, *, pool_samples=10, seed=7):
                         if len(c):
                             pool[size].append(float(c.max()))
         # Result Five Double on the same games (H/D/A from the score prices).
-        rcov, rhit = _result_pairs(items)
+        rcov, rhit = _result_pairs(everything)
         if len(rcov):
             b = int(rcov.argmax())
             result_best.append((float(rcov[b]), bool(rhit[b])))
@@ -437,6 +462,9 @@ def validation(root, *, pool_samples=10, seed=7):
          "actual_hit_rate": round(h / n, 4) if n else None,
          "mean_estimated": round(c / n, 4) if n else None}
         for thr, (n, h, c) in sorted(buckets.items())]
+    report["top_pairs_per_day"] = [
+        {"top": n, "pairs": k, "hits": h, "actual_hit_rate": round(h / k, 4) if k else None,
+         "mean_estimated": round(c / k, 4) if k else None} for n, (k, h, c) in sorted(tops.items())]
     report["pool_size_effect"] = [{"fixtures_per_day": s, "best_pair_mean_coverage": round(statistics.mean(c), 4),
                                    "samples": len(c)} for s, c in sorted(pool.items())]
     rh = sum(h for _, h in result_best)
