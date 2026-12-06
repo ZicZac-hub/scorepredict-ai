@@ -1,0 +1,166 @@
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from itertools import combinations
+import json
+import random
+
+import v47_archive as arc
+import v47_pro_five as v47
+
+NOW = datetime(2032, 7, 3, 6, tzinfo=timezone.utc)
+
+
+def odds_item(fid, kickoff, update, scores=None, books=3):
+    scores = scores or {"1:0": 6.5, "0:0": 7.5, "1:1": 6.0, "0:1": 9.0, "2:0": 9.5, "2:1": 9.0,
+                        "1:2": 13.0, "0:2": 15.0, "2:2": 15.0, "3:0": 17.0, "3:1": 19.0, "0:3": 34.0,
+                        "1:3": 41.0, "3:2": 34.0, "2:3": 51.0}
+    return {"fixture": {"id": fid, "date": kickoff.isoformat()},
+            "league": {"id": 887, "name": "Low League", "country": "Testland"},
+            "update": update.isoformat() if update else None,
+            "bookmakers": [{"name": f"Book{b}", "bets": [
+                {"name": "Exact Score", "values": [{"value": k, "odd": str(o)} for k, o in scores.items()]},
+                {"name": "Match Winner", "values": [{"value": "Home", "odd": "2.0"}]}]}
+                for b in range(books)]}
+
+
+def final_item(fid, kickoff, home, away, ft, status="FT"):
+    return {"fixture": {"id": fid, "date": kickoff.isoformat(), "status": {"short": status}},
+            "league": {"id": 887, "season": 2032, "name": "Low League", "country": "Testland"},
+            "teams": {"home": {"id": home, "name": f"T{home}"}, "away": {"id": away, "name": f"T{away}"}},
+            "goals": {"home": ft[0], "away": ft[1]},
+            "score": {"fulltime": {"home": ft[0], "away": ft[1]}}}
+
+
+def runner(tmp_path, fake, limit=1000, used=0, archive_used=0):
+    budget = v47._Budget(tmp_path / v47.OUT_NAME, NOW, limit)
+    budget.used = used
+    budget.kinds["archive"] = archive_used
+    calls = []
+
+    def call(endpoint, params):
+        if not budget.take("archive"):
+            raise StopIteration
+        calls.append((endpoint, dict(params)))
+        return fake(endpoint, params)
+    return budget, calls, call
+
+
+def test_collect_sweeps_oldest_dates_first_then_fetches_finals(tmp_path):
+    oldest = "2032-06-27"
+    ko = datetime(2032, 6, 27, 15, tzinfo=timezone.utc)
+
+    def fake(endpoint, params):
+        if endpoint == "/odds/bets":
+            return [{"id": 31, "name": "Correct Score - First Half"}, {"id": 10, "name": "Exact Score"}]
+        if endpoint == "/odds" and params["date"] == oldest:
+            if params["page"] == 1:
+                return [odds_item(1000 + i, ko, ko - timedelta(hours=3)) for i in range(10)]
+            return [odds_item(2000, ko, ko - timedelta(hours=3))]
+        if endpoint == "/fixtures":
+            return [final_item(1000, ko, 1, 2, (1, 0)), final_item(2000, ko, 3, 4, (0, 0))]
+        return []
+
+    budget, calls, call = runner(tmp_path, fake)
+    report = arc.collect(tmp_path, NOW, call, budget, {})
+    odds_calls = [p for e, p in calls if e == "/odds"]
+    assert odds_calls[0] == {"date": oldest, "page": 1, "bet": 10}
+    assert odds_calls[1] == {"date": oldest, "page": 2, "bet": 10}
+    assert [p["date"] for p in odds_calls[2:]] == ["2032-06-28", "2032-06-29", "2032-06-30",
+                                                   "2032-07-01", "2032-07-02"]
+    assert ("/fixtures", {"date": oldest}) in calls
+    assert report["archive_fixtures_stored"] == 11
+    stored = json.loads((tmp_path / v47.OUT_NAME / "archive" / "odds" / f"{oldest}.json").read_text())
+    rec = stored["fixtures"]["1000"]
+    assert set(rec["books"]) == {"Book0", "Book1", "Book2"}
+    assert rec["books"]["Book0"]["prices"]["1-0"] == 6.5 and "Home" not in rec["books"]["Book0"]["prices"]
+    assert not (tmp_path / v47.OUT_NAME / "odds").exists()  # live picks never read archive prices
+    assert budget.kinds["archive"] == len(calls)
+
+    # Second run: every date is done and the finals are complete for the priced games... except
+    # the nine fixtures without a final, which are retried only after 24 hours.
+    budget2, calls2, call2 = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW + timedelta(hours=1), call2, budget2, {})
+    assert calls2 == []
+
+
+def test_archive_respects_its_caps_and_the_pricing_reserve(tmp_path):
+    def endless(endpoint, params):
+        ko = datetime(2032, 6, 30, 15, tzinfo=timezone.utc)
+        return [odds_item(10 * params.get("page", 1) + i, ko, ko - timedelta(hours=2)) for i in range(10)] \
+            if endpoint == "/odds" else []
+
+    budget, calls, call = runner(tmp_path, endless)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    assert len(calls) == arc.MAX_PER_RUN
+
+    budget, calls, call = runner(tmp_path / "b", endless, limit=600, used=600 - arc.RESERVE)
+    arc.collect(tmp_path / "b", NOW, call, budget, {})
+    assert calls == []
+
+    budget, calls, call = runner(tmp_path / "c", endless, archive_used=arc.DAILY_MAX)
+    arc.collect(tmp_path / "c", NOW, call, budget, {})
+    assert calls == []
+
+
+def test_prices_without_a_bookmaker_timestamp_are_not_archived():
+    ko = datetime(2032, 6, 30, 15, tzinfo=timezone.utc)
+    item = odds_item(5, ko, None)
+    assert arc.compact_odds([item]) == {}
+
+
+def write_archive(root, day, fixtures, finals):
+    base = root / v47.OUT_NAME / "archive"
+    (base / "odds").mkdir(parents=True, exist_ok=True)
+    (base / "results").mkdir(parents=True, exist_ok=True)
+    (base / "odds" / f"{day}.json").write_text(json.dumps({"date": day, "fixtures": fixtures}))
+    (base / "results" / f"{day}.json").write_text(json.dumps({"date": day, "fixtures": finals}))
+
+
+def test_validation_only_uses_prices_updated_before_the_lock(tmp_path):
+    ko = datetime(2032, 6, 30, 9, tzinfo=timezone.utc)
+    fixtures, finals = {}, {}
+    for n, fid in enumerate(range(301, 306)):
+        late = fid == 305  # this bookmaker list changed 10 minutes before kickoff
+        update = ko - timedelta(minutes=10) if late else ko - timedelta(hours=4)
+        fixtures.update(arc.compact_odds([odds_item(fid, ko, update)]))
+        finals[str(fid)] = __import__("v47_worldwide")._compact(final_item(fid, ko, 2 * n + 1, 2 * n + 2, (1, 1)))
+    write_archive(tmp_path, "2032-06-30", fixtures, finals)
+    rows, counts = arc.research_rows(tmp_path)
+    assert sorted(r["fixture_id"] for r in rows) == ["301", "302", "303", "304"]
+    assert counts["archive_rejected_late_or_short_lists"] == 1
+    report = arc.validation(tmp_path, pool_samples=1)
+    assert report["fixtures"] == 4 and report["days"] == 1
+    best = report["exact_best_pair_per_day"]
+    assert best["days"] == 1 and best["hits"] == 1  # every game finished 1-1, the top score
+    assert report["result_best_pair_per_day"]["hits"] == 1
+
+
+def test_vectorised_pairs_match_optimal_five():
+    rng = random.Random(3)
+    rows = []
+    for f in range(8):
+        raw = {(h, a): rng.random() ** 3 for h in range(5) for a in range(5)}
+        total = sum(raw.values())
+        probs = {k: x / total for k, x in raw.items()}
+        actual = rng.choice(sorted(probs, key=probs.get)[-6:])
+        rows.append({"probs": probs, "actual": actual, "teams": (str(2 * f), str(2 * f + 1))})
+    cov, hit = arc._day_pairs(rows)
+    expected = []
+    for a, b in combinations(rows, 2):
+        five, c = v47.optimal_five(a["probs"], b["probs"])
+        target = [f"{a['actual'][0]}-{a['actual'][1]}", f"{b['actual'][0]}-{b['actual'][1]}"]
+        expected.append((round(c, 10), any([p["score1"], p["score2"]] == target for p in five)))
+    assert [(round(float(c), 10), bool(h)) for c, h in zip(cov, hit)] == expected
+
+
+def test_capture_runs_the_archive_last_with_its_own_counter(tmp_path):
+    def fake(key, endpoint, params, with_metadata=False, **_):
+        return {"data": [], "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ={}, request=fake)
+    used = json.loads((tmp_path / v47.OUT_NAME / "requests" / "2032-07-03.json").read_text())
+    assert used["by_kind"]["archive"] >= 1
+    off = tmp_path / "off"
+    v47.capture_odds(root=off, now=NOW, api_key="k", environ={"V47_ARCHIVE": "false"}, request=fake)
+    used = json.loads((off / v47.OUT_NAME / "requests" / "2032-07-03.json").read_text())
+    assert "archive" not in used["by_kind"]

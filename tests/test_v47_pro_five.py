@@ -299,7 +299,8 @@ def test_capture_worldwide_order_lists_then_predictable_leagues_then_research(tm
             data = []
         return {"data": data, "metadata": {"fetched_at_utc": NOW.isoformat()}}
 
-    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ={}, request=fake)
+    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ={"V47_ARCHIVE": "false"},
+                              request=fake)
     endpoints = [c[0] for c in calls]
     assert endpoints[0] == "/fixtures" and "date" in calls[0][1]
     odds = [c[1] for c in calls if c[0] == "/odds"]

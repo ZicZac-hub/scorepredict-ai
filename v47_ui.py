@@ -267,6 +267,12 @@ def _exact_section(st):
         else:
             st.caption("Worldwide leagues: final scores are being collected automatically; "
                        "their real win rate will appear here.")
+        av = bt.get("archive_validation") or {}
+        eb = av.get("exact_best_pair_per_day") or {}
+        if eb.get("days"):
+            st.caption(f"Previous games collected: {av['fixtures']} settled matches over {av['days']} days. "
+                       f"The one best exact-score pair of each day won {eb['hits']} of {eb['days']} days "
+                       f"({eb['hit_rate']:.0%}); the prices said {eb['mean_estimated']:.0%}.")
         st.caption(f"{bt['cohorts']['all']['single_match']['v47']['fixtures']} settled matches "
                    f"{bt['first_day']} to {bt['last_day']}; settings chosen on the first half, "
                    "hold-out is the second half. Win rates average every same-day pair, which share "
