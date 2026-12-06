@@ -638,3 +638,13 @@ def test_daily_pair_carries_optional_exact_scores_for_the_same_pair(tmp_path):
     assert len(exact["five_doubles"]) == 5 and 0 < exact["coverage"] < 1
     graded = result_five.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
     assert graded["exact_on_pair"]["verified"] == 1  # finals 3-1 and 2-0 graded against the exact picks
+
+
+def test_bookmaker_list_uses_its_newest_capture_only():
+    ko = NOW + timedelta(hours=3)
+    old = quotes(1, ko, NOW - timedelta(hours=6), odds_list(1.2, 1.0))
+    newer_prices = dict(odds_list(1.2, 1.0))
+    newer_prices.pop((0, 0))  # bookmaker withdrew 0-0 in its newest list
+    new = quotes(1, ko, NOW - timedelta(hours=1), newer_prices)
+    result = v47.market_distribution(old + new, cutoff=NOW, kickoff=ko)
+    assert (0, 0) not in result["probs"]  # the stale 0-0 price is not mixed back in
