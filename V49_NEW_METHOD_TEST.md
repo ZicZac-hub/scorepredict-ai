@@ -145,7 +145,7 @@ smoothing and skip rules; "half-slates" as in section 3):
 | **Top 7 scores** | 14 | 14.4 | **80% / 80% / 80%** | **71% (66%) / 75% (72%)** | 0.82 / 0.71 |
 | Top 8 scores | 18 | 15.3 | 90% / 88% / 92% | 77% (71%) / 80% (77%) | 0.97 / 0.84 |
 
-On average none of these makes money at real prices (about 0.85-0.91 back
+On average none of these makes money at real prices (about 0.85-0.97 back
 per 1 staked across the larger sample), and a loss still comes about 1 day
 in 4.
 
