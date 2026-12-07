@@ -33,41 +33,40 @@ Reproduce with `python v49_research.py` (writes
 | **Dixon-Coles smoothing (50/50 blend)** | Fits a goal model to each match's prices and blends it in | **Better overall probabilities** (log-loss 2.922 → 2.906 on the last 6 days; 2.974 → 2.963 on the first 13). Same top-score hit rate |
 | **Skip 2-0 / 0-2 favourites** | Do not use a match whose most likely score is 2-0 or 0-2 | Their top three scores came in 29.4% of the time against 33.1% predicted (245 games); all other games 33.8% vs 33.0% (2,101) |
 | **Pick the pair by its ten best lines** | V48 ranks pairs by their five best lines | Slightly better for both bets with either probability set |
+| **At least four bookmakers** (added in round 2, section 6) | Skip matches priced by only three bookmakers | Chosen on the first 13 days only; not worse on any of the last 6 |
 
 The first four rows were one-off checks (script not kept); the last three are
 in `v49_research.py`.
 
 ## 3. One pick a day, last 19 days
 
-Days won (prices said, in brackets). Back per 1 = money returned per 1
-staked at the best bookmaker, flat 1 unit a line.
+Days won with one pick a day (prices said, in brackets). "Half-slates" is
+a sturdier measure: on every day, 150 random halves of the fixture list (the
+same draws for every variant), one pick each, Five only.
 
-| Variant | Lines | All 19 days | First 13 | Last 6 | Longest losing run | Back per 1 |
+| Variant | Five: days won | Ten: days won | Longest losing run (Ten) | Five on half-slates (prices said) | First 13 days | Last 6 days |
 | --- | --- | --- | --- | --- | --- | --- |
-| V48 official | 5 | 2 (2.2) | 2 (1.4) | 0 (0.8) | 10 | 0.59 |
-| V48 official | 10 | 3 (4.0) | 3 (2.5) | 0 (1.5) | 10 | 0.53 |
-| V48, pair by its ten | 5 | 3 (2.2) | 3 (1.4) | 0 (0.8) | 8 | 0.85 |
-| V48, pair by its ten | 10 | 4 (4.0) | 4 (2.5) | 0 (1.5) | 8 | 0.67 |
-| V48, skip 2-0 | 5 | 3 (2.2) | 2 (1.4) | 1 (0.8) | 10 | 0.93 |
-| V48, skip 2-0 | 10 | 4 (4.0) | 3 (2.5) | 1 (1.5) | 10 | 0.71 |
-| Smoothing only | 5 | 2 (2.1) | 2 (1.3) | 0 (0.8) | 10 | 0.59 |
-| Smoothing only | 10 | 3 (3.8) | 2 (2.4) | 1 (1.5) | 10 | 0.47 |
-| Smoothing + skip 2-0 | 5 | 3 (2.1) | 2 (1.3) | 1 (0.8) | 10 | 0.93 |
-| Smoothing + skip 2-0 | 10 | 4 (3.8) | 2 (2.4) | 2 (1.4) | 10 | 0.64 |
-| **V49 challenger** (all three) | 5 | **5 (2.1)** | 4 (1.3) | 1 (0.8) | 5 | 1.75 |
-| **V49 challenger** (all three) | 10 | **8 (3.8)** | 6 (2.4) | 2 (1.4) | **3** | 1.51 |
+| V48 official | 2 (2.2) | 3 (4.0) | 10 | 11.5% (10.8%) | 12.2% | 10.1% |
+| V48, pair by its ten | 3 (2.2) | 4 (4.0) | 8 | 12.7% (10.8%) | 14.6% | 8.6% |
+| V48, skip 2-0 | 3 (2.2) | 4 (4.0) | 10 | 12.9% (10.8%) | 13.1% | 12.3% |
+| Smoothing only | 2 (2.1) | 3 (3.8) | 10 | 12.2% (10.4%) | 12.2% | 12.2% |
+| Smoothing + skip 2-0 | 3 (2.1) | 4 (3.8) | 10 | 13.6% (10.3%) | 13.2% | 14.3% |
+| V49 first version (no bookmaker rule) | 5 (2.1) | 8 (3.8) | 3 | 15.1% (10.3%) | 15.2% | 14.9% |
+| **V49 challenger** (all four rules) | **5 (2.1)** | **8 (3.8)** | **3** | **17.5% (10.2%)** | 18.3% | 15.8% |
 
-**Read this carefully.** The challenger is the best of about a dozen
-variant-and-bet combinations tried on these same 19 days, and its own prices
-said it should win about 2 and 4 days, not 5 and 8. Getting 8 or more wins
+**Read this carefully.** The challenger's own prices say it should win about
+10% of the time, the same as V48. It won 17.5% on these days because it
+avoids legs where the bookmakers' top scores came in less often than priced.
+Rules 2 and 4 were found looking at all 19 days, and about a dozen variants
+were tried, so part of the gap is very likely luck. Getting 8 or more Ten wins
 when about 4 are expected happens about 2% of the time for any one variant
-(5 or more when about 2 are expected: about 5%), which is not unusual when a
-dozen are tried. Part of the gap is very likely
-luck. The return above 1 per unit is not a reliable edge.
+(5 or more Five wins when about 2 are expected: about 5%). The returns above
+1 per unit staked on these days (Five 1.87, Ten 1.57 at the best bookmaker)
+are not a reliable edge.
 
 ## 4. What changes in the app
 
-* **`v49_dc_challenger.py`** builds the V49 pick every day from **9 December**
+* **`v49_dc_challenger.py`** (version `v49-dc-smoothed-skip-2-0-v2`) builds the V49 pick every day from **9 December**
   (the first day whose games were all unplayed when it was written). It is
   locked at the same moment as the official pair (or 20 minutes before its own
   first match), write-once and hashed, graded on 90-minute finals, with the
@@ -94,3 +93,31 @@ its chance; the 20 best matches a day for the larger sample):
 
 Fewer legs mean far fewer losing days, but none of these bets makes money on
 average at real prices: bookmaker margins on exact scores are too large.
+
+## 6. Round 2 research (8 Dec, morning): what else was tried
+
+The owner asked for more research to make the Five more accurate. To avoid
+fooling ourselves, every idea was judged on the half-slate measure. Where an
+idea had a setting to choose, it was chosen on the first 13 days and checked
+on the last 6.
+
+| Idea | Result | Kept? |
+| --- | --- | --- |
+| Smoothing strength (share of the bookmakers' probabilities 75/50/25/0%) | 50% best inside V49 (15.1% against 14.3% at 75% and 14.2% at 25%) | 50% kept |
+| Learned reliability of each top score, refit each day on earlier days only (logistic: chance, rank, draw, favourite margin, goals, bookmakers) | Score-by-score accuracy worse than with no model (log-loss 0.2664–0.2668 against 0.2659). The daily pick won 15–20% against V49's 17.2% on the same 12 days, with 95% ranges of about ±10 points: no clear gain | No |
+| Same, plus each league's past record | Worse (11–17%) | No |
+| Price moves in the last 6 hours | For 1,275 of the 1,315 matches with earlier prices, the favourite's chance moved less than 1 point; 40 movers are too few to use | No |
+| Score corrections fitted on the first 13 days (0-0 up, favourite 1-0 up, favourite 2-0 down) | Overall odds slightly more accurate on the last 6 days (log-loss 2.906 → 2.903), but the daily pick got worse on those days (5–13% against V49's 14.9%) | No |
+| Other skip rules: favourite wins by 2+ / favourite ≥65% / ≥60% / 60–75% | Same as the 2-0 rule, or worse (favourite ≥60%: 8.8% on the last 6 days) | No |
+| **Minimum bookmakers per match (3/4/5/6/7)** | **4 best on the first 13 days (18.3% against 15.2%); last 6 days 15.8% against 14.9%, 95% range 0.0 to +2.2 points, not worse on any day.** 5 was about the same as no rule on the first 13 days; 6 and 7 were much worse | **Yes: rule 3** |
+
+Score by score, the bookmakers' prices over all 2,346 games are close to
+right, with two steady patterns in both periods. The favourite winning 2-0
+came in 171 times against 200 priced. 0-0 came in 180 times against 154
+priced. The 2-0 pattern is why rule 2 works. Boosting 0-0 directly did not
+improve the picks.
+
+**Bottom line.** Even the best version is priced at about a 10% chance a day
+for the Five. Expect losing runs: at 15–17% a day, three losses in a row
+still happens about 60% of the time, and the bet loses money at real prices
+on average.

@@ -24,10 +24,14 @@ import v49_dc_challenger as C
 TUNE_END = "2026-12-01"
 LAST_DAY = "2026-12-07"   # the last complete Sydney day when V49 was written
 WIDTH = 10
-# (name, probabilities, skip 2-0 favourites, pair ranked by its best N lines)
-VARIANTS = (("v48_now", "v48", False, 5), ("v48_pair_by_ten", "v48", False, 10),
-            ("v48_skip_2_0", "v48", True, 5), ("v49_smoothing_only", "v49", False, 5),
-            ("v49_smoothed_skip_2_0", "v49", True, 5), ("v49_challenger", "v49", True, 10))
+# (name, probabilities, leg rule, pair ranked by its best N lines)
+# leg rule: None = every league game; "skip" = no 2-0 / 0-2 favourites;
+# "skip+books" = also at least C.MIN_BOOKS bookmakers (the V49 challenger).
+VARIANTS = (("v48_now", "v48", None, 5), ("v48_pair_by_ten", "v48", None, 10),
+            ("v48_skip_2_0", "v48", "skip", 5), ("v49_smoothing_only", "v49", None, 5),
+            ("v49_smoothed_skip_2_0", "v49", "skip", 5), ("v49_v1_no_book_rule", "v49", "skip", 10),
+            ("v49_challenger", "v49", "skip+books", 10))
+REPS = 150                # random half-slates per day for the sturdier check
 OUT = Path("data") / "v47_pro_five" / "v49_research.json"
 
 
@@ -38,7 +42,8 @@ def rows():
     for r in loaded:
         if not r["exact_pool"] or r["day"] > LAST_DAY:
             continue
-        out.append(dict(r, v48=r["probs"], v49=C.smooth(r["probs"]), keep=C.eligible(r["probs"])))
+        out.append(dict(r, v48=r["probs"], v49=C.smooth(r["probs"]), keep=C.eligible(r["probs"]),
+                        books_ok=len(r["books"]) >= C.MIN_BOOKS))
     return out
 
 
@@ -82,8 +87,12 @@ def _price(a, b, sa, sb):
     return (max(prices), statistics.median(prices)) if prices else None
 
 
-def best_pair(day_rows, key, use_rule, k, rank_k):
-    rs = [r for r in day_rows if r["keep"] or not use_rule]
+def _allowed(r, rule):
+    return rule is None or (r["keep"] and (rule == "skip" or r["books_ok"]))
+
+
+def best_pair(day_rows, key, rule, k, rank_k):
+    rs = [r for r in day_rows if _allowed(r, rule)]
     if len(rs) < 2:
         return None
     tops = [_top(r[key], WIDTH) for r in rs]
@@ -115,6 +124,32 @@ def _run(record):
     return longest
 
 
+def resampled(data, reps=REPS, seed=1):
+    """Five-line hit rate over random half-slates of each day (same draws for every variant)."""
+    by_day = defaultdict(list)
+    for r in data:
+        by_day[r["day"]].append(r)
+    rng = np.random.default_rng(seed)
+    draws = {d: rng.random((reps, len(rs))) < 0.5 for d, rs in sorted(by_day.items())}
+    out = {}
+    for name, key, rule, rank_k in VARIANTS:
+        per_day = {}
+        for d, rs in sorted(by_day.items()):
+            hits, est = [], []
+            for mask in draws[d]:
+                got = best_pair([r for r, m in zip(rs, mask) if m], key, rule, 5, rank_k)
+                if got:
+                    hits.append(got["hit"])
+                    est.append(got["estimated"])
+            per_day[d] = (float(np.mean(hits)) if hits else None, float(np.mean(est)) if est else None)
+        days = [d for d, (h, _) in per_day.items() if h is not None]
+        out[name] = {"five_lines_won": round(float(np.mean([per_day[d][0] for d in days])), 4),
+                     "prices_said": round(float(np.mean([per_day[d][1] for d in days])), 4),
+                     "tune": round(float(np.mean([per_day[d][0] for d in days if d <= TUNE_END])), 4),
+                     "later": round(float(np.mean([per_day[d][0] for d in days if d > TUNE_END])), 4)}
+    return out
+
+
 def daily(data):
     by_day = defaultdict(list)
     for r in data:
@@ -144,6 +179,7 @@ def main():
               "last_day": LAST_DAY, "method": C.VERSION,
               "match_level": {"v48_now": match_level(data, "v48"), "v49_smoothed": match_level(data, "v49")},
               "favourite_check": favourite_check(data), "daily_pick": daily(data),
+              "resampled_half_slates": resampled(data),
               "note": ("Rule 2 was found while looking at all days; only the prospective "
                        "record in v49_sets/ is a clean test.")}
     OUT.write_text(json.dumps(report, indent=1))
@@ -153,7 +189,7 @@ def main():
             a = d[f"{name}_{k}"]["all"]
             print(f"{name:22s} {k:2d} lines: won {a['days_won']}/{a['days']} (prices said {a['prices_said']}), "
                   f"longest losing run {a['longest_losing_run']}, back per 1 best {a['back_per_1_best_bookmaker']}")
-    print(json.dumps(report["match_level"], indent=1))
+    print(json.dumps(report["resampled_half_slates"], indent=1))
     print(json.dumps(report["favourite_check"], indent=1))
 
 

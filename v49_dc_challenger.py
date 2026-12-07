@@ -15,7 +15,9 @@ The method (research: ``python v49_research.py``, report: V49_NEW_METHOD_TEST.md
    (a clear favourite) is not used as a leg. On 2,346 settled league games
    the top three scores of these 245 matches came in 29.4% of the time
    against 33.1% predicted; the other 2,101 came in 33.8% against 33.0%.
-3. **Pair chosen by its ten best lines.** Of all same-day senior league games,
+3. **At least four bookmakers.** A match priced by only three bookmakers
+   (about one in nine) is not used: its prices are the thinnest.
+4. **Pair chosen by its ten best lines.** Of all same-day senior league games,
    the pair whose ten most likely joint scorelines have the highest chance
    (V48 ranks by the five). Same two bets on it: Bet 1 = top five doubles,
    Bet 2 = top ten (Bet 1's five + the next five).
@@ -27,8 +29,11 @@ Measured on 2,346 settled league games, 19 Sydney days (19 Nov - 7 Dec 2026):
 | V48 (official) | 2 of 19 (prices said 2.2) | 3 of 19 (prices said 4.0) |
 | V49 challenger | 5 of 19 (prices said 2.1) | 8 of 19 (prices said 3.8) |
 
-About eight variants were tried on these same days before this one was picked,
-so part of that gap is likely luck.
+Over 150 random half-slates of each day (a sturdier measure than one pick a
+day), the Five won 17.5% of the time against 11.5% for V48 (prices said about
+10-11% for both). Rule 3 was chosen on the first 13 days only and was then
+not worse on any of the last 6 days. Rules 2 and 4 were found looking at all
+19 days, so part of the gap is likely luck.
 
 Status: **challenger on prospective test.** The V48 daily pair stays the
 official pick; this set never changes it. Both are locked before the first
@@ -36,7 +41,7 @@ picked kickoff (this one at the same moment as the official pair), graded on
 90-minute finals and recorded side by side, so the owner can see on real,
 unseen days whether it really wins more often.
 
-Why only a challenger: rules 2 and 3 were found while looking at the same
+Why only a challenger: rules 2 and 4 were found while looking at the same
 19 days they were scored on, so the gain may be partly luck. Only new days
 can show whether it is real.
 """
@@ -49,12 +54,13 @@ from pathlib import Path
 
 import v48_daily_pair as v48
 
-VERSION = "v49-dc-smoothed-skip-2-0-v1"
+VERSION = "v49-dc-smoothed-skip-2-0-v2"
 SET_DIR = "v49_sets"
 MODE = "v49_challenger_five_plus_ten"
 REGISTERED_FROM_DAY = "2026-12-09"   # first Sydney day whose games were all unplayed when this was written
 DC_WEIGHT = 0.5                      # share of the bookmaker-led probabilities (rest = fitted model)
 SKIP_TOP = {(2, 0), (0, 2)}
+MIN_BOOKS = 4                        # rule 3: at least four bookmakers price the match
 GOALS = 11                           # scores 0..10, as in the V47 grid
 FIVE, TEN = v48.FIVE, v48.TEN
 BETS = v48.BETS
@@ -180,6 +186,8 @@ def rank_pairs(rows):
     ready = []
     for row in rows:
         if not (row["market"] and row.get("exact_pool", True)) or not eligible(row["probs"]):
+            continue
+        if len(row["market"].get("bookmakers") or []) < MIN_BOOKS:
             continue
         ready.append(dict(row, probs=smooth(row["probs"]), v48_probs=row["probs"]))
     ranked = []

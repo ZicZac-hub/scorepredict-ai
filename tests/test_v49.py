@@ -8,7 +8,19 @@ import v47_pro_five as v47
 import v48_daily_pair as pair
 import v49_dc_challenger as v49
 from test_v47_pro_five import NOW, poisson_grid, write_forecast
-from test_v48 import finals, market, slate
+from test_v48 import finals, market
+
+FOUR = ("Book A", "Book B", "Book C", "Book D")
+
+
+def slate(root, books=FOUR):
+    """test_v48's slate, priced by four bookmakers (V49 needs at least four)."""
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    lam = {601: (0.8, 0.6, ko1), 602: (0.9, 0.6, ko2), 603: (1.9, 1.6, ko2), 604: (2.0, 1.7, ko2)}
+    for fid, (lh, la, ko) in lam.items():
+        write_forecast(root, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=3), lh, la)
+        market(root, fid, ko, lh, la, books=books, boost=("Book B", 1.1))
+    return ko1
 
 
 def test_fit_recovers_dixon_coles_rates():
@@ -43,7 +55,7 @@ def favourite_slate(root):
     games = {801: (0.8, 0.6, ko1), 802: (0.9, 0.6, ko2), 803: (2.1, 0.1, ko2), 804: (2.2, 0.1, ko2)}
     for fid, (lh, la, ko) in games.items():
         write_forecast(root, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=3), lh, la)
-        market(root, fid, ko, lh, la)
+        market(root, fid, ko, lh, la, books=FOUR)
     return v47.sydney_day(ko1)
 
 
@@ -62,6 +74,21 @@ def test_challenger_never_uses_a_two_nil_favourite_and_never_touches_the_officia
         assert json.loads(path.read_text()) == official["frozen"]
     assert (tmp_path / v47.OUT_NAME / v49.SET_DIR / f"{day}.json").exists()
     assert v49.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "already_frozen"
+
+
+def test_a_match_priced_by_only_three_bookmakers_is_not_a_leg(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    games = {901: (0.5, 0.4, ko1, FOUR[:3]), 902: (0.8, 0.6, ko1, FOUR),
+             903: (0.9, 0.6, ko2, FOUR), 904: (1.9, 1.6, ko2, FOUR)}
+    for fid, (lh, la, ko, books) in games.items():
+        write_forecast(tmp_path, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=3), lh, la)
+        market(tmp_path, fid, ko, lh, la, books=books)
+    day = v47.sydney_day(ko1)
+    official = pair.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert "901" in {f["fixture_id"] for f in official["fixtures"]}   # V48 takes the most concentrated game
+    rec = v49.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert "901" not in {f["fixture_id"] for f in rec["fixtures"]}
+    assert all(len(f["bookmakers"]) >= v49.MIN_BOOKS for f in rec["fixtures"])
 
 
 def test_challenger_locks_with_the_official_pair(tmp_path):

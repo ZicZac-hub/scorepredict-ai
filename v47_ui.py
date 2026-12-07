@@ -559,10 +559,12 @@ def _v49_section(st, bucket):
     st.markdown("## 🧪 New method on test · V49 challenger")
     st.info("Same two bets (top 5 and top 10), picked a new way: each match's score chances are smoothed "
             "with a fitted goal model, matches where a clear favourite's most likely score is 2-0 are "
-            "skipped, and the pair is chosen by its ten best lines. On the last 19 days it would have won "
-            "Bet 1 on 5 days and Bet 2 on 8 days (the official pick: 2 and 3). That was measured on days "
-            "already used to build it, so it is **not proven**: it is locked before kickoff every day from "
-            "9 December and scored here against the official pick. Your official pick is still the one above.")
+            "skipped, only matches priced by at least four bookmakers are used, and the pair is chosen by "
+            "its ten best lines. On the last 19 days it would have won Bet 1 on 5 days and Bet 2 on 8 days "
+            "(the official pick: 2 and 3); over many random versions of each day's fixtures, Bet 1 won "
+            "17.5% of the time against 11.5%. That was measured on days already used to build it, so it is "
+            "**not proven**: it is locked before kickoff every day from 9 December and scored here against "
+            "the official pick. Your official pick is still the one above.")
     try:
         scan, record = _live_v49(bucket)
     except Exception:
