@@ -9,7 +9,7 @@ import pytest
 import v47_pro_five as v47
 
 NOW = datetime(2032, 7, 3, 6, tzinfo=timezone.utc)
-OFF = {"V47_WORLDWIDE": "false"}
+OFF = {"V47_WORLDWIDE": "false", "V48_DOSSIER": "false"}  # dossier has its own tests (test_v48.py)
 
 
 def poisson_grid(lh, la, n=8):

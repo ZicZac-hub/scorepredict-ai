@@ -1,0 +1,343 @@
+"""V48 money check: what the daily picks actually pay at real bookmaker prices.
+
+Research only. Reads the same settled, no-look-ahead fixtures as the V47
+archive validation (prices last updated at least 20 minutes before kickoff)
+and asks the question a professional bettor asks first: not "how often does
+it hit?" but "how much comes back for every 1 staked?".
+
+Run: ``python v48_value_research.py`` (writes
+``data/v47_pro_five/value_research.json``; never touches the frozen picks).
+"""
+from collections import defaultdict
+import json
+import math
+from pathlib import Path
+import random
+import statistics
+
+import v47_archive as A
+import v47_pro_five as V
+import v48_money as M
+
+ROOT = Path("data")
+OUT = "value_research.json"
+TOP_SCORES = 6
+
+
+# Same price filters as the live money check (one source of truth).
+book_prices = M.book_prices
+double_prices = M.double_prices
+
+
+# ------------------------------------------------------------------ data
+
+def load(root=ROOT):
+    """Research rows plus each fixture's bookmaker price lists at the lock."""
+    rows, counts = A.research_rows(root)
+    base = A._dir(root)
+    archived = {}
+    for path in sorted((base / "odds").glob("*.json")):
+        archived.update(((A._read(path, {}) or {}).get("fixtures") or {}))
+    kept = []
+    for r in rows:
+        fid = r["fixture_id"]
+        if r["source"] == "live":
+            quotes = V.load_quotes(root, fid)
+        else:
+            quotes = A._archive_quotes(fid, archived[fid])
+        kickoff = None
+        for q in quotes:
+            kickoff = q.get("kickoff_utc")
+            if kickoff:
+                break
+        if not kickoff:
+            continue
+        books = book_prices(quotes, cutoff=V.utc(kickoff) - V.DECISION_LEAD, kickoff=kickoff)
+        if len(books) >= 3:
+            kept.append(dict(r, books=books))
+    return kept, counts
+
+
+# ------------------------------------------------------------------ helpers
+
+def _ci(values, *, reps=2000, seed=11):
+    """Mean and 95% bootstrap interval (resampling the given units)."""
+    if not values:
+        return None
+    rng = random.Random(seed)
+    n = len(values)
+    means = sorted(sum(values[rng.randrange(n)] for _ in range(n)) / n for _ in range(reps))
+    return {"mean": round(sum(values) / n, 4), "low": round(means[int(0.025 * reps)], 4),
+            "high": round(means[int(0.975 * reps) - 1], 4), "n": n}
+
+
+def _pairs_of_day(items, k=5, top=30):
+    """The ``top`` same-day pairs ranked by the chance of their k best lines.
+
+    Ranking is vectorised (as in the archive validation) so days with
+    hundreds of games stay fast; lines are built only for the kept pairs.
+    """
+    import numpy as np
+    if len(items) < 2:
+        return []
+    p = np.array([sorted(r["topk"].values(), reverse=True) + [0.0] * (k - len(r["topk"])) for r in items])
+    rank = np.full(len(items), -1)
+    i, j = A._pair_index(items)
+    if not len(i):
+        return []
+    coverage, _ = A._best_five(p, rank, i, j, k)
+    order = np.argsort(-coverage, kind="stable")[:top]
+    out = []
+    for n in order.tolist():
+        a, b = int(i[n]), int(j[n])
+        lines, cov = V.optimal_five(items[a]["topk"], items[b]["topk"], k=k)
+        out.append((cov, a, b, lines))
+    out.sort(key=lambda x: -x[0])
+    return out
+
+
+def _grade_exact(first, second, lines):
+    """Flat 1 unit per line: stake, return at median / best book, model EV."""
+    actual = (f"{first['actual'][0]}-{first['actual'][1]}", f"{second['actual'][0]}-{second['actual'][1]}")
+    stake = ret_med = ret_best = ev_med = ev_best = 0.0
+    hit = False
+    for line in lines:
+        sa = tuple(int(x) for x in line["score1"].split("-"))
+        sb = tuple(int(x) for x in line["score2"].split("-"))
+        price = double_prices(first["books"], second["books"], sa, sb)
+        if price is None:
+            return None
+        stake += 1
+        ev_med += line["joint_probability"] * price["median"]
+        ev_best += line["joint_probability"] * price["best"]
+        if (line["score1"], line["score2"]) == actual:
+            hit = True
+            ret_med += price["median"]
+            ret_best += price["best"]
+    return {"stake": stake, "hit": hit, "return_median": ret_med, "return_best": ret_best,
+            "model_ev_median": ev_med / stake, "model_ev_best": ev_best / stake}
+
+
+# ------------------------------------------------------------------ studies
+
+def exact_pick_returns(rows, top_per_day=(1, 30), k=5):
+    """Return per unit staked on the daily exact-score lines (flat stakes).
+
+    ``k`` lines per pair; pairs are ranked by their own k-line chance, as the
+    live pick does.
+    """
+    by_day = defaultdict(list)
+    for r in rows:
+        if r.get("exact_pool", True):
+            by_day[r["day"]].append(dict(r, topk=dict(sorted(r["probs"].items(),
+                                                              key=lambda kv: (-kv[1], kv[0]))[:k])))
+    out = {}
+    ranked = {day: _pairs_of_day(items, k, max(top_per_day)) for day, items in by_day.items()}
+    for top in top_per_day:
+        graded, days = [], 0
+        for day, items in sorted(by_day.items()):
+            pairs = ranked[day][:top]
+            if pairs:
+                days += 1
+            for cov, a, b, lines in pairs:
+                g = _grade_exact(items[a], items[b], lines)
+                if g:
+                    graded.append(dict(g, day=day, coverage=cov))
+        if not graded:
+            continue
+        stake = sum(g["stake"] for g in graded)
+        out[f"top_{top}_per_day"] = {
+            "days": days, "sets": len(graded), "hits": sum(g["hit"] for g in graded),
+            "hit_rate": round(sum(g["hit"] for g in graded) / len(graded), 4),
+            "mean_estimated_hit": round(statistics.mean(g["coverage"] for g in graded), 4),
+            "return_per_unit_median_price": round(sum(g["return_median"] for g in graded) / stake, 4),
+            "return_per_unit_best_book": round(sum(g["return_best"] for g in graded) / stake, 4),
+            "model_expected_return_median_price": round(statistics.mean(g["model_ev_median"] for g in graded), 4),
+            "model_expected_return_best_book": round(statistics.mean(g["model_ev_best"] for g in graded), 4),
+            "per_set_return_best_book_ci": _ci([g["return_best"] / g["stake"] for g in graded]),
+        }
+    return out
+
+
+def single_score_value(rows):
+    """Do "value" prices exist? Back each top scoreline at the best bookmaker.
+
+    The model's expected return of a bet is p * price. If the best price
+    across bookmakers is sometimes above the consensus-fair price, bets with
+    p * best > 1 should really return more than 1 per unit. Bootstrapped by
+    fixture, because scorelines of one match are not independent.
+    """
+    buckets = {"<0.80": (0, 0.80), "0.80-0.90": (0.80, 0.90), "0.90-1.00": (0.90, 1.00),
+               "1.00-1.10": (1.00, 1.10), ">=1.10": (1.10, 99)}
+    per_fixture = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
+    flat_all = defaultdict(lambda: [0.0, 0.0])
+    for r in rows:
+        if not r.get("exact_pool", True):
+            continue
+        actual = tuple(r["actual"])
+        top = sorted(r["probs"].items(), key=lambda kv: -kv[1])[:TOP_SCORES]
+        for score, p in top:
+            prices = [b[score] for b in r["books"].values() if score in b]
+            if len(prices) < 3:
+                continue
+            best, med = max(prices), statistics.median(prices)
+            won = score == actual
+            for kind, price in (("best", best), ("median", med)):
+                flat_all[kind][0] += 1
+                flat_all[kind][1] += price if won else 0.0
+            ev = p * best
+            for name, (lo, hi) in buckets.items():
+                if lo <= ev < hi:
+                    cell = per_fixture[name][r["fixture_id"]]
+                    cell[0] += 1
+                    cell[1] += best if won else 0.0
+    report = {"all_top_scores": {k: {"bets": int(n), "return_per_unit": round(ret / n, 4)}
+                                 for k, (n, ret) in flat_all.items() if n}}
+    rng = random.Random(5)
+    table = []
+    for name in buckets:
+        fixtures = list(per_fixture[name].values())
+        if not fixtures:
+            continue
+        n = sum(c[0] for c in fixtures)
+        ret = sum(c[1] for c in fixtures)
+        boots = []
+        for _ in range(1000):
+            sample = [fixtures[rng.randrange(len(fixtures))] for _ in fixtures]
+            bn = sum(c[0] for c in sample)
+            boots.append(sum(c[1] for c in sample) / bn if bn else 0)
+        boots.sort()
+        table.append({"model_ev_at_best_price": name, "bets": int(n), "fixtures": len(fixtures),
+                      "return_per_unit": round(ret / n, 4),
+                      "ci95": [round(boots[25], 4), round(boots[974], 4)]})
+    report["by_model_ev"] = table
+    return report
+
+
+def one_x_two_margin(root=ROOT):
+    """Bookmaker margin on match-winner prices (raw prices kept since 6 Dec)."""
+    margins = []
+    for path in (Path(root) / V.OUT_NAME / "odds").glob("*/*.json"):
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for book, kinds in (rec.get("other_markets") or {}).items():
+            prices = ((kinds or {}).get("1x2") or {}).get("prices") or {}
+            vals = [prices.get(k) for k in ("Home", "Draw", "Away")]
+            if all(isinstance(x, (int, float)) and x > 1 for x in vals):
+                margins.append(sum(1 / x for x in vals) - 1)
+    if not margins:
+        return None
+    return {"quotes": len(margins), "median_margin": round(statistics.median(margins), 4),
+            "p10": round(sorted(margins)[len(margins) // 10], 4),
+            "p90": round(sorted(margins)[9 * len(margins) // 10], 4)}
+
+
+def result_pick_returns(rows, margin):
+    """Result Five Double, best pair per day: what a "win" actually pays.
+
+    Match-winner prices are fair (from the same correct-score consensus the
+    pick uses) divided by (1 + margin) per leg, with the measured median
+    match-winner margin. Two stake plans: 1 unit on each of the five lines,
+    and dutching (stakes split so every line returns the same amount).
+    """
+    from v47_result_five import optimal_five as result_five, result_probs
+    by_day = defaultdict(list)
+    for r in rows:
+        by_day[r["day"]].append(dict(r, hda=result_probs(r["result_basis"])))
+    flat, dutch, lines_out = [], [], []
+    winning_days_that_lost = 0
+    wins = 0
+    for day, items in sorted(by_day.items()):
+        best = None
+        for a in range(len(items)):
+            for b in range(a + 1, len(items)):
+                if set(items[a]["teams"]) & set(items[b]["teams"]):
+                    continue
+                five, cov = result_five(items[a]["hda"], items[b]["hda"])
+                if best is None or cov > best[0]:
+                    best = (cov, a, b, five)
+        if best is None:
+            continue
+        cov, a, b, five = best
+        fair_a = result_probs(items[a]["result_basis"])
+        fair_b = result_probs(items[b]["result_basis"])
+        outcome = lambda s: "H" if s[0] > s[1] else "D" if s[0] == s[1] else "A"
+        actual = (outcome(items[a]["actual"]), outcome(items[b]["actual"]))
+        odds = []
+        for line in five:
+            oa = 1 / (fair_a[line["result1"]] * (1 + margin))
+            ob = 1 / (fair_b[line["result2"]] * (1 + margin))
+            odds.append((line, oa * ob))
+        hit_line = next(((ln, o) for ln, o in odds if (ln["result1"], ln["result2"]) == actual), None)
+        flat_return = hit_line[1] if hit_line else 0.0
+        dutch_return = 5 / sum(1 / o for _, o in odds) if hit_line else 0.0
+        flat.append(flat_return / 5)
+        dutch.append(dutch_return / 5)
+        if hit_line:
+            wins += 1
+            if flat_return < 5:
+                winning_days_that_lost += 1
+        lines_out.append({"day": day, "coverage": round(cov, 4), "hit": bool(hit_line),
+                          "flat_return_per_5": round(flat_return, 3),
+                          "dutched_return_per_5": round(dutch_return, 3),
+                          "most_likely_line_pays": round(odds[0][1], 3)})
+    return {"days": len(flat), "wins": wins,
+            "flat_stakes": {"return_per_unit": _ci(flat),
+                            "winning_days_that_still_lost_money": winning_days_that_lost},
+            "dutched_stakes": {"return_per_unit": _ci(dutch),
+                               "dutched_win_returns_per_5_staked": sorted(
+                                   {round(x["dutched_return_per_5"], 2) for x in lines_out if x["hit"]})},
+            "margin_used": margin, "rows": lines_out}
+
+
+def league_record(rows, min_games=8):
+    """How reliable the prices have been in each league (exact-score pool only)."""
+    by_league = defaultdict(list)
+    for r in rows:
+        if r.get("exact_pool", True) and r.get("league") not in (None, "None"):
+            by_league[r["league"]].append(r)
+    out = {}
+    for league, items in by_league.items():
+        if len(items) < min_games:
+            continue
+        top5 = [sorted(r["probs"].items(), key=lambda kv: -kv[1])[:5] for r in items]
+        out[league] = {
+            "games": len(items),
+            "top5_predicted": round(statistics.mean(sum(p for _, p in t) for t in top5), 4),
+            "top5_actual": round(statistics.mean(tuple(r["actual"]) in {k for k, _ in t}
+                                                 for r, t in zip(items, top5)), 4),
+            "top1_predicted": round(statistics.mean(t[0][1] for t in top5), 4),
+            "top1_actual": round(statistics.mean(tuple(r["actual"]) == t[0][0] for r, t in zip(items, top5)), 4),
+            "mean_goals": round(statistics.mean(sum(r["actual"]) for r in items), 3)}
+    return out
+
+
+def run(root=ROOT):
+    rows, counts = load(root)
+    margin = one_x_two_margin(root)
+    report = {
+        "rule": "prices as they stood 20 minutes before kickoff; doubles priced at one bookmaker; "
+                "flat 1 unit per line unless stated",
+        "fixtures_with_3plus_price_lists": len(rows), "sources": counts,
+        "days": len({r["day"] for r in rows}),
+        "exact_five": exact_pick_returns(rows),
+        "daily_ten": exact_pick_returns(rows, k=10),
+        "league_record": league_record(rows),
+        "single_score_value": single_score_value(rows),
+        "match_winner_margin": margin,
+    }
+    if margin:
+        report["result_five"] = result_pick_returns(rows, margin["median_margin"])
+    path = Path(root) / V.OUT_NAME / OUT
+    path.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return report
+
+
+if __name__ == "__main__":
+    rep = run()
+    printable = {k: v for k, v in rep.items() if k not in ("result_five", "league_record")}
+    if "result_five" in rep:
+        printable["result_five"] = {k: v for k, v in rep["result_five"].items() if k != "rows"}
+    print(json.dumps(printable, indent=1, sort_keys=True))

@@ -20,6 +20,10 @@ on:
       - 'v47_backtest.py'
       - 'v47_archive.py'
       - 'v47_sportmonks_shadow.py'
+      - 'v48_daily_ten.py'
+      - 'v48_money.py'
+      - 'v48_dossier.py'
+      - 'v48_value_research.py'
       - 'scripts/v47_live_loop.sh'
   workflow_dispatch:
 permissions:
@@ -55,6 +59,7 @@ jobs:
           V47X_TARGET: ${{ vars.V47X_TARGET }}
           V47X_MAX_LINES: ${{ vars.V47X_MAX_LINES }}
           V47_WORLDWIDE: ${{ vars.V47_WORLDWIDE }}
+          V48_DOSSIER: ${{ vars.V48_DOSSIER }}
           LOOP_MINUTES: ${{ github.event_name == 'push' && '20' || vars.V47_LOOP_MINUTES || '290' }}
         run: bash scripts/v47_live_loop.sh
       - name: Keep the live loop going

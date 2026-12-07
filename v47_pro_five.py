@@ -794,8 +794,10 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         by_day = defaultdict(list)
         for row in rows:
             by_day[sydney_day(row["forecast"]["kickoff_utc"])].append(row)
+        dossier_pairs = []
         for day, day_rows in sorted(by_day.items()):
-            if all((out / d / f"{day}.json").exists() for d in ("sets", "result_sets", "exact70_sets")):
+            if all((out / d / f"{day}.json").exists() for d in ("sets", "result_sets", "exact70_sets",
+                                                                 "ten_sets")):
                 continue
             ranked = [] if (out / "sets" / f"{day}.json").exists() else rank_pairs([r for r in day_rows
                                  if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])
@@ -809,6 +811,13 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 from v47_exact70 import rank_pairs as rank_exact70_pairs
                 pairs += [(c, f, s2, None) for c, f, s2, _ in rank_exact70_pairs(
                     [r for r in day_rows if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])[:1]]
+            if not (out / "ten_sets" / f"{day}.json").exists():
+                # V48 Daily Ten: the owner's one pair a day (up to ten exact-score doubles).
+                from v48_daily_ten import rank_pairs as rank_ten_pairs
+                ten = rank_ten_pairs([r for r in day_rows
+                                      if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])[:1]
+                pairs += ten
+                dossier_pairs += [[first["forecast"], second["forecast"]] for _, first, second, _ in ten]
             for _, first, second, _ in pairs:
                 if not REFRESH_WINDOW[0] <= utc(first["forecast"]["kickoff_utc"]) - cutoff <= REFRESH_WINDOW[1]:
                     continue
@@ -831,6 +840,18 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
             for fid in group:
                 attempts.mark("result:" + fid)
             settle(group, "live")
+
+        # 2b) Research dossier for the Daily Ten pair: team form, head-to-head and
+        #     injuries (at most 4 requests per leg, within 8 hours of kickoff).
+        if str(env.get("V48_DOSSIER", "")).lower() != "false" and dossier_pairs:
+            import v48_dossier
+            try:
+                v48_dossier.collect(root, cutoff, lambda endpoint, params: raw_call(endpoint, params)[0],
+                                    dossier_pairs, attempts, report)
+            except StopIteration:
+                raise
+            except Exception as exc:  # noqa: BLE001  research must never stop pricing
+                report["errors"].append({"endpoint": "dossier", "type": type(exc).__name__})
 
         if worldwide:
             # 3) Fixture lists for names, team IDs and seasons.
@@ -944,7 +965,7 @@ def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
                     "market_draw_lift": MARKET_DRAW_LIFT, "devig": "power", "bookmaker_combine": "median"}}
         # Joint daily lock (owner request): both sets are final before the first
         # picked match of the day starts, so they can be placed together.
-        sibling = any((out / d / f"{day}.json").exists() for d in ("result_sets", "exact70_sets"))
+        sibling = any((out / d / f"{day}.json").exists() for d in ("result_sets", "exact70_sets", "ten_sets"))
         if (cutoff < decision and not sibling) or not publish:
             preview = {**body, "status": "provisional_preview", "official_frozen": False,
                        "observed_at_utc": cutoff.isoformat(),
@@ -1043,17 +1064,29 @@ def main():
         status["capture"] = capture_odds()
     import v47_result_five as result_five
     import v47_exact70 as exact70
+    import v48_daily_ten as daily_ten
+
+    def ten(fn):
+        # The V48 Daily Ten must never stop the V47 sets from locking or grading.
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001
+            return {"error": type(exc).__name__, "days": {}, "rows": []}
+
     if args.freeze:
+        status["ten_scan"] = ten(daily_ten.freeze)
         status["scan"] = freeze()
         status["result_scan"] = result_five.freeze()
         status["exact70_scan"] = exact70.freeze()
         # Joint daily lock: whichever set locked first, lock the others in the same cycle.
+        status["ten_scan"] = ten(daily_ten.freeze)
         status["scan"] = freeze()
         status["result_scan"] = result_five.freeze()
         status["exact70_scan"] = exact70.freeze()
     status["record"] = evaluate()
     status["result_record"] = result_five.evaluate()
     status["exact70_record"] = exact70.evaluate()
+    status["ten_record"] = ten(daily_ten.evaluate)
     try:
         status["backtest"] = json.loads((out / "backtest.json").read_text())["summary"]
     except BAD:
@@ -1062,7 +1095,8 @@ def main():
     tmp = out / "status.json.tmp"
     tmp.write_text(json.dumps(status, indent=1, sort_keys=True, allow_nan=False) + "\n")
     os.replace(tmp, out / "status.json")
-    print(json.dumps({k: v for k, v in status.items() if k not in ("scan", "result_scan", "exact70_scan")},
+    print(json.dumps({k: v for k, v in status.items() if k not in ("scan", "result_scan", "exact70_scan",
+                                                                   "ten_scan")},
                      indent=1)[:4000])
 
 
