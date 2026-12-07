@@ -121,3 +121,36 @@ improve the picks.
 for the Five. Expect losing runs: at 15–17% a day, three losses in a row
 still happens about 60% of the time, and the bet loses money at real prices
 on average.
+
+## 7. Round 3 (8 Dec, 10 am): can 5 exact-score doubles win 7 days in 10?
+
+**No, not with any method.** Measured on the same 2,346 games:
+
+* The best 5-double pair on any day had a 15.3% chance (median day 11.7%).
+  The highest chance of any single score in any match was 20.9%.
+* Even a perfect model cannot get there. The lowest-scoring match the
+  bookmakers priced was expected to have 1.8 goals (median 2.8). Two matches
+  known exactly, at 2.0 expected goals each: 5 doubles cover 9.2%, 10 cover
+  18.3%, and 70% needs 74 lines. At 1.0 goal each (no senior league is that
+  low), 5 doubles would still only cover 40.6%.
+
+**What does win about 7 days in 10 with exact scores: one match, its 6-8
+most likely scores** (the day's match with the highest chance, with V49's
+smoothing and skip rules; "half-slates" as in section 3):
+
+| Bet | Days won (19) | Prices said | Half-slates: all / first 13 / last 6 | 20 best matches a day: came in (prices said) | Back per 1, best / typical bookmaker |
+| --- | --- | --- | --- | --- | --- |
+| Top 5 scores | 13 | 11.9 | 68% / 67% / 72% | – | 0.86 / 0.75 |
+| Top 6 scores | 16 | 13.3 | 80% / 78% / 86% | 67% (60%) / 72% (66%) | 1.09 / 0.92 |
+| **Top 7 scores** | 14 | 14.4 | **80% / 80% / 80%** | **71% (66%) / 75% (72%)** | 0.82 / 0.71 |
+| Top 8 scores | 18 | 15.3 | 90% / 88% / 92% | 77% (71%) / 80% (77%) | 0.97 / 0.84 |
+
+On average none of these makes money at real prices (about 0.85-0.91 back
+per 1 staked across the larger sample), and a loss still comes about 1 day
+in 4.
+
+**First unseen day (8 Dec, not used in any research).** At the time the
+official pair locked, V48 had Ludogorets + Zaragoza (4-0 and 1-0: lost), V49
+had Alverca v Moreirense + Al-Raed v Al Bukayriyah (Alverca won 4-2: lost),
+and "one match, top 7" had Alverca v Moreirense (1-0, 1-1, 2-0, 2-1, 0-0,
+0-1, 1-2; 67.6% chance; 4-2: lost).
