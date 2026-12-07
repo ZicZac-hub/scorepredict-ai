@@ -121,6 +121,7 @@ def _result_card(st, rec, official):
         st.table([{"#": i + 1, legs[0]["home_team"] + " v " + legs[0]["away_team"]: p["score1"],
                    legs[1]["home_team"] + " v " + legs[1]["away_team"]: p["score2"],
                    "Chance": f"{p['joint_probability']:.1%}"} for i, p in enumerate(exact["five_doubles"])])
+    _result_money(st, rec)
     if rec.get("play", rec["estimated_coverage"] >= 0.88):
         st.success(f"✅ PLAY · estimated chance {rec['estimated_coverage']:.0%}")
     else:
@@ -132,12 +133,11 @@ def _result_card(st, rec, official):
 
 
 def _result_section(st, bucket):
-    st.markdown("## ⭐ Pick of the day · one pair, highest chance")
-    st.info("One pair a day: the two matches with the highest chance, five home/draw/away "
-            "combinations. Tested on 1,207 settled matches: the daily best pair won 17 of 17 days, "
-            "the top 10 pairs each day won 96%, and the top 1% of pairs won 98.8% (97.0% "
-            "estimated). Exact scores for the same pair are shown as an optional extra; they win "
-            "far less often.")
+    st.markdown("#### Result Five Double · highest chance of a 'win'")
+    st.info("Five home/draw/away doubles on the two matches with the highest chance. It 'wins' almost "
+            "every day (19 of 19 days on 2,294 settled matches) because it covers about 96% of outcomes, "
+            "but at real bookmaker prices it returned about 0.70 per 1 staked with equal stakes and 0.87 "
+            "with dutching: on most winning days it paid back less than was staked. Kept for the record.")
     try:
         scan, record = _live_results(bucket)
     except Exception:
@@ -207,7 +207,7 @@ def _exact70_card(st, rec, official):
 
 
 def _exact70_section(st, bucket):
-    st.markdown("## 🎯 Exact-score double · 70% target")
+    st.markdown("#### Exact-score double · 70% target (more than your 10-line limit)")
     st.info("One pair a day, with as many exact-score combinations as it takes to reach a 70% chance "
             "(the pair needing the fewest is chosen). Tested on 1,451 settled matches over 19 days: "
             "median 83 lines a day, won 17 of 19 days (89%).")
@@ -252,14 +252,386 @@ def _exact70_section(st, bucket):
                       for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
 
 
+
+# --------------------------------------------------------------- V48 daily pair (Bet 1 five + Bet 2 ten)
+
+PAIR_DIR = "pair_sets"
+RESEARCH = ROOT / OUT_NAME / "value_research.json"
+
+
+@lru_cache(maxsize=4)
+def _live_pair(bucket):
+    import v48_daily_pair as t
+    now = datetime.fromtimestamp(bucket * 300, timezone.utc)
+    return t.freeze(now=now, publish=False), t.evaluate(now=now)
+
+
+@lru_cache(maxsize=8)
+def _custom_dossier(day, bucket):
+    """Research for the owner's own pair, built from what is stored now."""
+    import v48_dossier
+    rec = _read(ROOT / OUT_NAME / "custom_sets" / f"{day}.json") or {}
+    legs = rec.get("fixtures") or []
+    if len(legs) != 2:
+        return None
+    lines = (rec["five"]["lines"] + rec["ten_next"]["lines"])[:10]   # Bet 2 = the ten most likely
+    cutoff = min(datetime.now(timezone.utc), min(datetime.fromisoformat(x["kickoff_utc"]) for x in legs))
+    return v48_dossier.build(ROOT, legs, cutoff, lines=lines)
+
+
+def _pct(x):
+    return f"{x:.0%}" if x is not None else "–"
+
+
+def _money_box(st, money, lines):
+    if not money:
+        st.caption("💰 Money check: no single bookmaker priced both matches' scores yet.")
+        return
+    lo, hi = money["payout_if_won_best_book"]
+    best, med = money["expected_return_per_unit_best_book"], money["expected_return_per_unit_median"]
+    n = money["priced_lines"]
+    text = (f"💰 **Money check.** Stake 1 on each of the {n} priced lines = {n} staked. If one wins you "
+            f"get back **{lo:.0f} to {hi:.0f}** at the best bookmaker. Average return for every 1 staked: "
+            f"**{best:.2f}** at the best bookmaker, **{med:.2f}** at a typical one")
+    if best < 1:
+        st.warning(text + f". On average this loses about {1 - best:.0%}–{1 - med:.0%} of the stake, "
+                   "because bookmakers build a big margin into exact-score prices. Only stake what you "
+                   "are happy to lose, and always take the best price.")
+    else:
+        st.info(text + ". The best bookmaker is paying above the consensus price today. That has not "
+                "been shown to repeat reliably, so treat it as a small bonus, not an edge.")
+
+
+def _dossier(st, dossier):
+    if not dossier:
+        return
+    with st.expander("🔎 Match research for this pair (for your judgement; it does not change the chances)"):
+        st.caption("The chances come from bookmaker prices, which already move on team news. On 2,294 "
+                   "settled games, none of the extra facts tested (xG, lineups, rest days, bookmaker "
+                   "disagreement, fresher prices) improved them by more than noise.")
+        for leg in dossier.get("legs", []):
+            st.markdown(f"#### {leg['match']}")
+            mv = leg.get("movement") or {}
+            now = mv.get("now") or {}
+            if now:
+                line = (f"Bookmakers now: home {now['home_win']:.0%} · draw {now['draw']:.0%} · "
+                        f"away {now['away_win']:.0%} · over 2.5 goals {now['over_2_5']:.0%} · "
+                        f"top score {mv['top_score_now'][0]} ({mv['top_score_now'][1]:.0%}) · "
+                        f"{mv.get('bookmakers_now')} bookmakers")
+                if mv.get("first"):
+                    big = mv["biggest_move"]
+                    names = {"home_win": "home win", "draw": "draw", "away_win": "away win",
+                             "over_2_5": "over 2.5 goals"}
+                    line += (f"  \nPrice movement since {_time(mv['from_utc'])}: biggest change "
+                             f"{names[big['market']]} {big['change']:+.1%}")
+                    if abs(big["change"]) >= 0.05:
+                        line += " ⚠️ big move, often team news"
+                else:
+                    line += "  \nPrice movement: only one price check so far."
+                st.markdown(line)
+            ag = leg.get("agreement")
+            if ag:
+                st.caption(f"Bookmaker agreement on {ag['score']}: {ag['lowest']:.0%} ({ag['lowest_book']}) "
+                           f"to {ag['highest']:.0%} ({ag['highest_book']}) across {ag['books']} bookmakers.")
+            tr = leg.get("league_track_record")
+            if tr:
+                st.caption(f"League record ({tr['games']} settled games): the five most likely scores came in "
+                           f"{tr['top5_actual']:.0%} of the time (prices said {tr['top5_predicted']:.0%}); "
+                           f"average {tr['mean_goals']:.1f} goals a game.")
+            rows = []
+            for side in ("home", "away"):
+                team = (leg.get("teams") or {}).get(side) or {}
+                sm = team.get("summary")
+                if sm:
+                    long = team.get("long_summary") or {}
+                    rows.append({"Team": team["name"], "Last 10 (newest first)": sm["form"],
+                                 "Scored/game (last 10)": sm["goals_for_per_game"],
+                                 "Conceded/game (last 10)": sm["goals_against_per_game"],
+                                 "Past games checked": team.get("history_games", sm["games"]),
+                                 "Scored/conceded (all)": f"{long['goals_for_per_game']}/"
+                                                          f"{long['goals_against_per_game']}" if long else "",
+                                 "Most common scores (all)": ", ".join(long.get("common_scores") or []),
+                                 "Recent scores": ", ".join(g["score"] for g in team["games"][:6]),
+                                 "Source": team["source"]})
+            if rows:
+                st.dataframe(rows, use_container_width=True, hide_index=True)
+            else:
+                st.caption("No recent finals stored for these teams yet.")
+            if leg.get("head_to_head"):
+                st.caption("Head-to-head (latest): " + "; ".join(
+                    f"{g['date']} {g['home']} {g['home_goals']}-{g['away_goals']} {g['away']}"
+                    for g in leg["head_to_head"][:10]))
+            if leg.get("injuries") is not None:
+                inj = leg["injuries"]
+                st.caption(("Injuries/suspensions: " + "; ".join(
+                    f"{i['player']} ({i['team']}, {i.get('reason') or i.get('type')})" for i in inj[:12]))
+                    if inj else "Injuries/suspensions: none reported.")
+            elif not leg.get("api_research_at_utc"):
+                st.caption("Up to three seasons of each team's games (usually 100+), head-to-head and "
+                           "injuries from API-Football are collected automatically within 8 hours of kickoff.")
+
+
+def _history(st, check):
+    """The 100+ game history model next to the bookmakers' lines."""
+    if not check:
+        return
+    if check.get("status") != "ok":
+        st.caption("📚 Team history check: waiting for at least 15 past games per team (collected "
+                   "automatically within 8 hours of kickoff: up to three seasons, usually 100+ games).")
+        return
+    st.markdown("**📚 Team history check** (each team's past games, newest count most)")
+    for leg in check["legs"]:
+        st.caption(f"{leg['match']}: {leg['games'][0]} + {leg['games'][1]} past games "
+                   f"({leg['venue_games'][0]} home games of the home side, {leg['venue_games'][1]} away games "
+                   f"of the away side) → history expects {leg['expected_goals'][0]:.2f}–{leg['expected_goals'][1]:.2f}. "
+                   "History's top scores: " + ", ".join(f"{s} ({p:.0%})" for s, p in leg["history_top_scores"][:3])
+                   + " · bookmakers' top scores: "
+                   + ", ".join(f"{s} ({p:.0%})" for s, p in leg["bookmaker_top_scores"][:3]))
+    agree = check.get("history_agrees_on_five")
+    five_b, five_h = check.get("five_chance_bookmakers"), check.get("five_chance_history")
+    if five_b is not None and five_h is not None:
+        st.caption(f"Bet 1 chance: bookmakers {five_b:.1%}, team history {five_h:.1%}. History's own top five "
+                   f"lines include {agree} of these five.")
+
+
+def _bet_table(st, legs, bet, start):
+    m1 = legs[0]["home_team"] + " v " + legs[0]["away_team"]
+    m2 = legs[1]["home_team"] + " v " + legs[1]["away_team"]
+    priced = {(x["score1"], x["score2"]): x for x in ((bet.get("money") or {}).get("lines") or [])}
+    rows = []
+    for i, p in enumerate(bet["lines"]):
+        x = priced.get((p["score1"], p["score2"])) or {}
+        rows.append({"#": start + i, m1: p["score1"], m2: p["score2"],
+                     "Chance": f"{p['joint_probability']:.1%}",
+                     "Fair odds": f"{1 / p['joint_probability']:.0f}",
+                     "Best price": f"{x['best_price']:.0f} ({x['best_book']})" if x.get("best_price") else "–",
+                     "Typical price": f"{x['median_price']:.0f}" if x.get("median_price") else "–"})
+    st.table(rows)
+
+
+def _legs(st, legs, scores=None):
+    for i, leg in enumerate(legs):
+        comp = leg.get("competition")
+        comp = comp.get("name") or comp.get("code") if isinstance(comp, dict) else comp
+        final = f" · final **{scores[i]}**" if scores and scores[i] else ""
+        st.markdown(f"⚽ **{leg['home_team']} v {leg['away_team']}** · {_time(leg['kickoff_utc'])}{final}  \n"
+                    f"<small>{comp or ''} · {len(leg.get('bookmakers') or [])} bookmakers</small>",
+                    unsafe_allow_html=True)
+
+
+def _bet_block(st, title, legs, bet, start, result=None):
+    cov = bet["estimated_coverage"]
+    st.markdown(f"### {title}")
+    _bet_table(st, legs, bet, start)
+    msg = f"Chance one of these {bet['line_count']} wins: **{cov:.1%}** (about 1 day in {round(1 / cov)})."
+    if result is not None:
+        (st.success if result else st.error)(("✅ Won. " if result else "❌ Missed. ") + msg)
+    else:
+        st.markdown(msg)
+    _money_box(st, bet.get("money"), bet["lines"])
+
+
+def _pair_card(st, rec, official, scores=None, graded=None):
+    legs = rec["fixtures"]
+    st.markdown("**" + ("✅ OFFICIAL · frozen before kickoff" if official else
+                        "🕒 LIVE PREVIEW · can still change") + "**")
+    _legs(st, legs, scores)
+    _bet_block(st, "Bet 1 · Five exact-score doubles (highest chances)", legs, rec["five"], 1,
+               (graded or {}).get("five", {}).get("hit"))
+    _bet_block(st, "Bet 2 · Ten exact-score doubles (Bet 1's five + the next five)", legs, rec["ten"], 1,
+               (graded or {}).get("ten", {}).get("hit"))
+    _history(st, (rec.get("dossier") or {}).get("history_check"))
+    _dossier(st, rec.get("dossier"))
+    st.caption("Bet 2 contains Bet 1's five lines, so if one of the top five comes in, both bets win. "
+               "All of the day's sets lock together, 20 minutes before the first picked match starts."
+               + ("" if official else f" Latest lock time: {_time(rec.get('freezes_at_utc'))}."))
+
+
+def _custom_card(st, day, rec, bucket):
+    """The owner's own locked set shown as the same two bets (top 5; top 10 = top 5 + next 5)."""
+    from v47_pro_five import _final, _results
+    import v48_daily_pair
+    legs = rec["fixtures"]
+    st.markdown("**✅ YOUR OWN LOCKED SET for this day** (frozen before kickoff)")
+    finals = _results(ROOT)
+    scores = []
+    for leg in legs:
+        goals = _final(leg, finals.get(("API-Football", leg["fixture_id"])), datetime.now(timezone.utc))
+        scores.append(f"{goals[0]}-{goals[1]}" if goals else None)
+    _legs(st, legs, scores)
+    import v48_money
+    locked = rec["five"]["lines"] + rec["ten_next"]["lines"]   # the 15 lines the owner locked, in order
+    for title, bet, start in (("Bet 1 · Five exact-score doubles (highest chances)",
+                               {"lines": locked[:5]}, 1),
+                              ("Bet 2 · Ten exact-score doubles (Bet 1's five + the next five)",
+                               {"lines": locked[:10]}, 1)):
+        try:  # prices as they stood when the owner locked the set
+            money = v48_money.exact_money(ROOT, legs, bet["lines"], rec.get("predicted_at_utc"))
+        except Exception:
+            money = None
+        bet = dict(bet, line_count=len(bet["lines"]), money=money,
+                   estimated_coverage=sum(x["joint_probability"] for x in bet["lines"]))
+        _bet_block(st, title, legs, bet, start, v48_daily_pair.grade(bet["lines"], scores))
+    if len(locked) > 10:
+        st.caption(f"Your original lock for this day had {len(locked)} lines; lines 11–{len(locked)} are not "
+                   "part of either bet in the new format.")
+    try:
+        dossier = _custom_dossier(day, bucket)
+    except Exception:
+        dossier = None
+    if dossier:
+        _history(st, dossier.get("history_check"))
+        _dossier(st, dossier)
+
+
+def _record(st, record, name, label):
+    rec = record.get(name) or {}
+    v, h = rec.get("verified_sets", 0), rec.get("hits", 0)
+    money = rec.get("money") or {}
+    cols = st.columns(3)
+    cols[0].metric(f"{label}: days settled", v)
+    cols[1].metric(f"{label}: wins", h, f"{h / v:.0%}" if v else None, delta_color="off")
+    cols[2].metric(f"{label}: units won/lost", f"{money.get('profit', 0):+.0f}" if money.get("sets") else "–",
+                   f"{money.get('staked', 0)} staked at best prices" if money.get("sets") else None,
+                   delta_color="off")
+    weekly = rec.get("weekly") or []
+    if weekly:
+        this = weekly[-1]
+        (st.success if this["within_limit"] else st.warning)(
+            f"{label} this week ({this['week']}): {this['wins']} wins, {this['losses']} losses "
+            f"(your limit {record.get('max_weekly_losses', 2)}).")
+
+
+def _pair_section(st, bucket):
+    st.markdown("## ⭐ Today's pair · two exact-score bets (top 5 and top 10)")
+    st.info("One pair a day: the two senior league matches whose five most likely score combinations "
+            "carry the highest chance. **Bet 1** is those five doubles; **Bet 2** is the same five plus the "
+            "next five (ten doubles). Tested on 2,294 settled matches over 19 days: Bet 1 won 2 of 19 days "
+            "(prices said 12%), Bet 2 won 3 of 19 days (prices said 21%).")
+    try:
+        scan, record = _live_pair(bucket)
+    except Exception:
+        status = _read(STATUS) or {}
+        scan, record = status.get("pair_scan") or {"days": {}}, status.get("pair_record") or {"rows": []}
+    graded = {r["day"]: r for r in record.get("rows", [])}
+    shown = False
+    for day, summary in sorted(scan.get("days", {}).items()):
+        if summary.get("status") == "owner_custom_set":
+            custom = _read(ROOT / OUT_NAME / "custom_sets" / f"{day}.json")
+            if custom:
+                shown = True
+                st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)**")
+                _custom_card(st, day, custom, bucket)
+            continue
+        rec = _read(ROOT / OUT_NAME / PAIR_DIR / f"{day}.json") if day in graded else None
+        if not rec and not summary.get("preview"):
+            continue
+        shown = True
+        st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)**")
+        row = graded.get(day) or {}
+        _pair_card(st, rec or summary["preview"], bool(rec), row.get("actual_scores"), row)
+    if not shown:
+        st.caption("Waiting for bookmaker prices on at least two senior league matches.")
+    st.markdown("#### Real record (frozen before kickoff, verified finals)")
+    _record(st, record, "five", "Bet 1 (Five)")
+    _record(st, record, "ten", "Bet 2 (Ten)")
+    if record.get("rows"):
+        mark = {True: "✅", False: "❌", None: "⏳"}
+        st.dataframe([{"Day": r["day"],
+                       "Matches": " / ".join(f["home_team"] + " v " + f["away_team"] for f in r["fixtures"]),
+                       "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
+                       "Bet 1 (Five)": "↩️" if r["status"] == "void" else mark[r["five"]["hit"]],
+                       "Bet 2 (Ten)": "↩️" if r["status"] == "void" else mark[r["ten"]["hit"]],
+                       "Units": " / ".join(f"{r[n]['money']['profit']:+.1f}" for n in ("five", "ten")
+                                           if r[n].get("money"))}
+                      for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
+
+
+def _truth_section(st):
+    st.markdown("## 📏 Can it reach 70%? The measured answer")
+    rep = _read(RESEARCH) or {}
+    five = ((rep.get("exact_five") or {}).get("top_1_per_day")) or {}
+    ten = ((rep.get("ten_with_five") or {}).get("top_1_per_day")) or {}
+    res = rep.get("result_five") or {}
+    rows = []
+    if five:
+        rows.append({"Bet each day": "Bet 1: top 5 exact-score doubles", "Days won": f"{five['hits']} of {five['days']}",
+                     "Hit rate": _pct(five["hit_rate"]),
+                     "Back per 1 staked (best bookmaker)": f"{five['return_per_unit_best_book']:.2f}"})
+    if ten:
+        rows.append({"Bet each day": "Bet 2: top 10 exact-score doubles (includes Bet 1)",
+                     "Days won": f"{ten['hits']} of {ten['days']}", "Hit rate": _pct(ten["hit_rate"]),
+                     "Back per 1 staked (best bookmaker)": f"{ten['return_per_unit_best_book']:.2f}"})
+    rows.append({"Bet each day": "80+ exact-score doubles (70% target)", "Days won": "17 of 19",
+                 "Hit rate": "89%", "Back per 1 staked (best bookmaker)": "0.88 (typical bookmaker)"})
+    if res.get("days"):
+        rows.append({"Bet each day": "5 home/draw/away doubles", "Days won": f"{res['wins']} of {res['days']}",
+                     "Hit rate": _pct(res["wins"] / res["days"]),
+                     "Back per 1 staked (best bookmaker)":
+                         f"{res['flat_stakes']['return_per_unit']['mean']:.2f} flat, "
+                         f"{res['dutched_stakes']['return_per_unit']['mean']:.2f} dutched"})
+    st.dataframe(rows, use_container_width=True, hide_index=True)
+    st.markdown(
+        "* **Exact scores have a ceiling.** Even a perfect model that knew each team's true scoring rate "
+        "could not beat football's randomness. In a typical match with 2 expected goals the most likely "
+        "score happens about 15% of the time, ten exact-score doubles on two such matches win about 19%, "
+        "and a 70% chance needs about 73 lines (101 lines at 2.3 goals).\n"
+        "* **Hit rate is not profit.** Every extra line adds the bookmaker's margin. The 70% exact set and "
+        "the Result Five Double win most days but still lose money: on most 'winning' days the "
+        "Result Five Double paid back less than the five units staked.\n"
+        "* **What a professional does instead:** back only prices that are higher than the true chance, "
+        "at the best bookmaker, with small fixed stakes. On these games no rule found such prices "
+        "reliably: scorelines the model rated as value at the best bookmaker returned "
+        + (lambda b: f"{b['return_per_unit']:.2f} per 1 staked (95% range {b['ci95'][0]:.2f}–{b['ci95'][1]:.2f})"
+           if b else "about break-even, within noise")(
+            next((b for b in (rep.get("single_score_value") or {}).get("by_model_ev") or []
+                  if b["model_ev_at_best_price"] == "1.00-1.10"), None))
+        + ". The site keeps measuring it.")
+    if rep.get("fixtures_with_3plus_price_lists"):
+        st.caption(f"Measured on {rep['fixtures_with_3plus_price_lists']:,} settled matches over {rep['days']} "
+                   "days, using only prices published 20 minutes before kickoff. Refreshed every 6 hours "
+                   "(`v48_value_research.py`).")
+
+
+def _result_money(st, rec):
+    import v48_money
+    try:
+        cutoff = rec.get("predicted_at_utc") or rec.get("observed_at_utc")
+        money = v48_money.result_money(ROOT, rec["fixtures"], rec["five_doubles"], cutoff)
+    except Exception:
+        return
+    likely = max(money["lines"], key=lambda r: r["joint_probability"])
+    est = " (estimated from the usual bookmaker margin)" if money["estimated"] else ""
+    st.warning(f"💰 **Money check{est}.** Staking 1 on each of the five (5 in total): the most likely line "
+               f"pays back **{money['flat_most_likely_line_returns']:.2f}**, a loss of "
+               f"{5 - money['flat_most_likely_line_returns']:.2f} even though the set 'wins'. Split the stakes "
+               f"evenly by price (dutching: {', '.join(f'{x:.2f}' for x in money['dutched_stakes'])}) and "
+               f"any win pays back **{money['dutched_win_returns']:.2f}** for 5 staked.")
+
+
 def render(st):
-    st.subheader("🎯 Pro Five Doubles · V47")
+    st.subheader("🎯 Your one pair a day · V48")
     bucket = int(datetime.now(timezone.utc).timestamp() // 300)
-    _exact70_section(st, bucket)
+    try:
+        _pair_section(st, bucket)
+    except Exception:  # keep the rest of the page available
+        st.error("Today's pair could not be shown right now; it is still locked and graded automatically.")
     st.markdown("---")
-    _result_section(st, bucket)
+    try:
+        _truth_section(st)
+    except Exception:
+        pass
     st.markdown("---")
-    with st.expander("🔬 Research only: separate exact-score pair (not the daily pick, about 1 win in 10 days)"):
+    st.markdown("### Other sets (recorded and graded for research; not the daily pick)")
+    st.caption("These use other pairs or more than ten lines, so they are kept for the record only. "
+               "Your daily pick is the one pair above.")
+    tab_result, tab_70, tab_five = st.tabs(["Result Five Double", "Exact 70% (80+ lines)",
+                                            "Exact five (separate pair)"])
+    with tab_result:
+        _result_section(st, bucket)
+    with tab_70:
+        _exact70_section(st, bucket)
+    with tab_five:
         _exact_section(st)
 
 

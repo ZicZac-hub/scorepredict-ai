@@ -130,7 +130,8 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
                 "exact_five_for_pair": _exact_for_pair(first, second)}
         # Joint daily lock: if today's exact-score set is already locked, lock now too,
         # so both sets are final before the first picked match starts.
-        sibling = any((root / v.OUT_NAME / d / f"{day}.json").exists() for d in ("sets", "exact70_sets"))
+        sibling = any((root / v.OUT_NAME / d / f"{day}.json").exists()
+                      for d in ("sets", "exact70_sets", "pair_sets"))
         if (cutoff < decision and not sibling) or not publish:
             summary["status"] = "preview"
             summary["preview"] = {**body, "status": "provisional_preview", "official_frozen": False,

@@ -32,7 +32,7 @@ MODE = "exact_double_70"
 DEFAULT_TARGET = 0.70
 DEFAULT_MAX_LINES = 120
 MAX_WEEKLY_LOSSES = 2
-SIBLING_DIRS = ("sets", "result_sets", SET_DIR)
+SIBLING_DIRS = ("sets", "result_sets", "pair_sets", SET_DIR)
 
 
 def _v():
