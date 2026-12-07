@@ -1,10 +1,13 @@
 {
-  "already_captured": 225,
+  "already_captured": 224,
   "api_call_limit": 120,
   "budget_skipped": [],
-  "captured_fixtures": 0,
-  "collector_started_at_utc": "2026-12-07T04:48:32.213410+00:00",
-  "coverage_complete": true,
+  "captured_fixtures": 1,
+  "collector_started_at_utc": "2026-12-07T10:31:09.999825+00:00",
+  "coverage_complete": false,
+  "cross_competition_capture": {
+    "sparse_control_unavailable": 1
+  },
   "cross_competition_source_refresh": {
     "attempted_fixtures": 0,
     "candidate_limit_skipped": 0,
@@ -19,7 +22,7 @@
     "domestic_retry_entries": 0,
     "eligible_fixtures": 9,
     "extra_adapter_calls": 0,
-    "extra_call_limit": 0,
+    "extra_call_limit": 20,
     "new_league_history_audit": {
       "attempted_groups": 0,
       "candidate_groups": 0,
@@ -29,11 +32,75 @@
     },
     "no_live_model_change": true,
     "outcomes": {
-      "european_cache_or_budget_unavailable": 9
+      "sparse_control_unavailable": 9
     },
     "source_group_states": {},
     "source_groups": {},
-    "sparse_context_gaps": {}
+    "sparse_context_gaps": {
+      "1635608": {
+        "away_matches": 10,
+        "home_matches": 7,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 437
+      },
+      "1635615": {
+        "away_matches": 10,
+        "home_matches": 5,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 439
+      },
+      "1635618": {
+        "away_matches": 10,
+        "home_matches": 5,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 434
+      },
+      "1635626": {
+        "away_matches": 10,
+        "home_matches": 10,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 429
+      },
+      "1635633": {
+        "away_matches": 10,
+        "home_matches": 10,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 429
+      },
+      "1635696": {
+        "away_matches": 5,
+        "home_matches": 5,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 451
+      },
+      "1635699": {
+        "away_matches": 10,
+        "home_matches": 10,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 429
+      },
+      "1635744": {
+        "away_matches": 7,
+        "home_matches": 7,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 447
+      },
+      "1635749": {
+        "away_matches": 10,
+        "home_matches": 10,
+        "league_matches": 461,
+        "reason": "outside_sparse_band_not_a_data_shortage",
+        "unrelated_matches": 435
+      }
+    }
   },
   "daily_pick_days_written": [],
   "daily_research_candidates": 0,
@@ -42,13 +109,13 @@
   "database_recovered_settlements": 0,
   "database_status": "not_configured",
   "discovery_budget_skipped": [],
-  "discovery_cache_hits": 14,
-  "eligible_horizon_fixtures": 0,
+  "discovery_cache_hits": 0,
+  "eligible_horizon_fixtures": 2,
   "fixture_limit": 0,
   "history_source_errors": [],
   "league_errors": [],
   "leagues_checked": 14,
-  "ledger_records_written": 0,
+  "ledger_records_written": 4,
   "lookahead_days": 14,
   "news_coverage_complete": true,
   "news_errors": [],
@@ -65,10 +132,16 @@
     "PPL": "2026-12-07T20:15:00+00:00",
     "SA": "2026-12-07T17:30:00+00:00"
   },
-  "prediction_errors": [],
+  "prediction_errors": [
+    {
+      "error_type": "ValueError",
+      "fixture_id": 1570410,
+      "provider": "API-Football"
+    }
+  ],
   "prediction_unavailable": 0,
-  "processed_fixtures": 0,
-  "provider_adapter_calls": 4,
+  "processed_fixtures": 2,
+  "provider_adapter_calls": 28,
   "provider_fixture_counts": {
     "BL1": 18,
     "BSA": 0,
@@ -80,20 +153,78 @@
     "ELC": 36,
     "FL1": 9,
     "LMX": 1,
-    "PD": 21,
+    "PD": 22,
     "PL": 20,
     "PPL": 19,
     "SA": 22
   },
   "time_limit_seconds": 600,
   "uefa_history_audit_errors": [],
-  "uefa_two_season_history_coverage": [],
-  "upcoming_fixtures": 225,
-  "v10_market_calls": 0,
-  "v10_market_refresh_checked": 0,
+  "uefa_two_season_history_coverage": [
+    {
+      "absence_not_proof_of_nonparticipation": true,
+      "as_of_utc": "2026-12-07T10:31:15.608233+00:00",
+      "competition": "EL",
+      "fixture_id": "1636240",
+      "forecast_policy_unchanged": true,
+      "kickoff_utc": "2026-12-10T17:45:00Z",
+      "minimum_missing_to_five": 0,
+      "no_additional_provider_calls": true,
+      "policy_exclusions": {
+        "target_fixture": 1,
+        "unfinished": 53
+      },
+      "provider": "API-Football",
+      "qualified_team_matches": {
+        "away": 5,
+        "home": 9
+      },
+      "seasons": [
+        {
+          "freshness_known": true,
+          "qualified_population": 170,
+          "qualified_team_matches": {
+            "away": 5,
+            "home": 5
+          },
+          "returned_season_rows": 224,
+          "returned_team_rows": {
+            "away": 8,
+            "home": 8
+          },
+          "season": 2026,
+          "source_season_mismatches": 0,
+          "source_state": "rows_returned"
+        },
+        {
+          "freshness_known": true,
+          "qualified_population": 271,
+          "qualified_team_matches": {
+            "away": 0,
+            "home": 4
+          },
+          "returned_season_rows": 271,
+          "returned_team_rows": {
+            "away": 0,
+            "home": 4
+          },
+          "season": 2025,
+          "source_season_mismatches": 0,
+          "source_state": "rows_returned"
+        }
+      ]
+    }
+  ],
+  "upcoming_fixtures": 226,
+  "v10_market_calls": 4,
+  "v10_market_refresh_checked": 8,
   "v10_market_refresh_errors": [],
-  "v10_market_refresh_v10_saved": 0,
-  "v10_market_refresh_v9_saved": 0,
+  "v10_market_refresh_reasons": {
+    "near_research_already_frozen": 4,
+    "verified_market_comparison_saved": 4
+  },
+  "v10_market_refresh_v10_saved": 4,
+  "v10_market_refresh_v9_saved": 4,
   "v10_near_research_saved": 0,
   "v10_research_backfill_checked": 0,
   "v10_research_backfill_errors": [],
@@ -101,12 +232,15 @@
   "v10_shadow_errors": [],
   "v10_shadow_skipped": {},
   "v10_shadow_skipped_by_league": {},
-  "v10_shadow_v10_saved": 0,
-  "v10_shadow_v12_saved": 0,
-  "v10_shadow_v13_saved": 0,
-  "v10_shadow_v8_saved": 0,
-  "v10_shadow_v8_saved_by_league": {},
-  "v10_shadow_v9_saved": 0,
+  "v10_shadow_v10_saved": 4,
+  "v10_shadow_v12_saved": 2,
+  "v10_shadow_v13_saved": 2,
+  "v10_shadow_v8_saved": 2,
+  "v10_shadow_v8_saved_by_league": {
+    "EL": 1,
+    "PD": 1
+  },
+  "v10_shadow_v9_saved": 4,
   "v37_sparse_shadow_coverage": {},
   "v37_sparse_shadow_saved": 0,
   "v37_sparse_shadow_saved_by_league": {},
@@ -119,27 +253,33 @@
       "authenticated_targets_in_discovery": 2
     }
   },
-  "v44_early_history": {},
+  "v44_early_history": {
+    "near:written": 8,
+    "original:written": 2
+  },
+  "v44_pair_refresh_reserved": 0,
+  "v44_recovery_reasons": {},
+  "v44_recovery_reserved": 0,
   "v45_staged_refresh": {
     "checked": 2,
-    "deferred_by_limit": 10,
+    "deferred_by_limit": 8,
     "due_by_phase": {
-      "h24": 2,
-      "h48": 10
+      "h24": 1,
+      "h48": 9
     },
-    "due_fixtures": 12,
+    "due_fixtures": 10,
     "enabled": true,
     "evidence_backed_expired_due": 0,
     "evidence_backed_expired_planned": 0,
     "fixture_readiness": {
-      "due": 12,
-      "phase_already_refreshed": 9,
-      "window_not_open": 204
+      "due": 10,
+      "phase_already_refreshed": 11,
+      "window_not_open": 205
     },
     "per_run_limit": 2,
     "planned_fixture_ids": [
-      "1570481",
-      "1563318"
+      "1575554",
+      "1563311"
     ],
     "planned_fixtures": 2,
     "reasons": {
