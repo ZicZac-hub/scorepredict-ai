@@ -282,6 +282,66 @@ def test_accept_result_checks_identity_and_uses_regulation_score(tmp_path):
     assert v47._results(tmp_path)[("API-Football", "901")]["home_goals"] == 1
 
 
+def test_capture_prioritizes_headline_pairs_in_live_result_requests(tmp_path):
+    kickoff = NOW - timedelta(hours=5)
+    later = NOW - timedelta(hours=4)
+    main = world._compact(api_fixture(901, kickoff, 50, 51))
+    custom = world._compact(api_fixture(902, kickoff, 52, 53))
+    newer = world._compact(api_fixture(903, later, 54, 55))
+    for directory, fixtures in (("pair_sets", [main]), ("custom_sets", [custom]),
+                                ("sets", [newer, dict(main, home_team_id="999")])):
+        path = tmp_path / v47.OUT_NAME / directory / "frozen.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"fixtures": fixtures}))
+    catalog = tmp_path / "v24_market_catalog" / "fixtures" / "904"
+    catalog.mkdir(parents=True)
+    (catalog / "q.json").write_text(json.dumps({"source_fixture_kickoff_utc": later.isoformat(),
+                                               "correct_score_market_quotes": [{"x": 1}]}))
+    calls = []
+
+    def fake(key, endpoint, params, **_):
+        calls.append((endpoint, params))
+        return {"data": [api_fixture(901, kickoff, 50, 51, status="FT", ft=(1, 1)),
+                         api_fixture(902, kickoff, 52, 53, status="FT", ft=(0, 1)),
+                         api_fixture(903, later, 54, 55, status="FT", ft=(2, 2))],
+                "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", request=fake,
+                              environ={**OFF, "V47_DAILY_ODDS_REQUESTS": "0", "V47_LIVE_REQUESTS": "1"})
+    assert calls == [("/fixtures", {"ids": "901-902-903"})]
+    assert report["results_stored"] == 3
+    assert report["live_requests_used_today"] == 1
+    assert report["requests_used_today"] == 0
+
+
+def test_capture_settles_rescheduled_headline_fixture_after_prior_void(tmp_path):
+    original = NOW - timedelta(days=2)
+    kickoff = NOW - timedelta(hours=4)
+    old_fixture = world._compact(api_fixture(901, original, 50, 51))
+    new_fixture = world._compact(api_fixture(901, kickoff, 50, 51))
+    base = tmp_path / v47.OUT_NAME / "pair_sets"
+    base.mkdir(parents=True)
+    for leg in (old_fixture, new_fixture):
+        day = v47.sydney_day(leg["kickoff_utc"])
+        (base / f"{day}.json").write_text(json.dumps({"fixtures": [leg]}))
+    assert world.accept_void(tmp_path, api_fixture(901, original, 50, 51, status="PST"),
+                             old_fixture, original + timedelta(hours=3))
+    calls = []
+
+    def fake(key, endpoint, params, **_):
+        calls.append((endpoint, params))
+        return {"data": [api_fixture(901, kickoff, 50, 51, status="FT", ft=(1, 1))],
+                "metadata": {"fetched_at_utc": NOW.isoformat()}}
+
+    report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", request=fake, environ=OFF)
+    assert calls == [("/fixtures", {"ids": "901"})]
+    assert report["results_stored"] == 1
+    final = v47._results(tmp_path)[("API-Football", "901")]
+    assert final["kickoff_utc"] == kickoff.isoformat()
+    assert world.is_void(tmp_path, "901", kickoff=original, as_of=NOW)
+    assert not world.is_void(tmp_path, "901", kickoff=kickoff, as_of=NOW)
+
+
 def test_capture_worldwide_order_lists_then_predictable_leagues_then_research(tmp_path):
     ko = NOW + timedelta(hours=6)
     write_profile(tmp_path, {887: 0.15, 555: 0.10})
@@ -545,6 +605,12 @@ def test_postponed_leg_voids_the_set_and_stops_requests(tmp_path):
 
     report = v47.capture_odds(root=tmp_path, now=later, api_key="k", environ=OFF, request=fake)
     assert report["void_legs"] == 1
+    fid, kickoff = first["fixture_id"], first["kickoff_utc"]
+    void = json.loads((tmp_path / v47.OUT_NAME / "void" / f"{fid}.json").read_text())
+    recorded = v47.utc(void["recorded_at_utc"])
+    assert world.is_void(tmp_path, fid, kickoff=kickoff, as_of=recorded)
+    assert not world.is_void(tmp_path, fid, kickoff=kickoff, as_of=recorded - timedelta(seconds=1))
+    assert not world.is_void(tmp_path, fid, kickoff=later, as_of=recorded)
     graded = v47.evaluate(root=tmp_path, now=later)
     assert graded["void_sets"] == 1 and graded["pending_sets"] == 0 and graded["verified_sets"] == 0
     before = len(calls)

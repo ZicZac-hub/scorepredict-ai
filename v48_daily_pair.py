@@ -6,9 +6,9 @@ The owner's format (7 Dec 2026): two bets on the same pair.
 * **Bet 2 · Ten:** the same five plus the next five (the ten most likely
   doubles). If one of the top five comes in, both bets win.
 
-* Pair: of all same-day senior league games with real bookmaker prices, the
-  two matches whose five most likely joint scorelines carry the highest
-  chance (the Five is the main bet).
+* Pair: the two same-day senior league matches with the highest combined
+  probability across their five most likely score pairs. Each match must
+  have pre-match correct-score prices from at least three bookmakers.
 * Money check: each line's real double price at the best single bookmaker and
   the median bookmaker, payouts and expected return, per bet.
 * Research dossier: price movement, bookmaker agreement, league record, both
@@ -16,21 +16,19 @@ The owner's format (7 Dec 2026): two bets on the same pair.
   team's matches (100+ games), a history-only score model checked against the
   bookmakers' lines, head-to-head and injuries. No numerical weight.
 
-Measured on 2,294 settled, priced games (19 Sydney days, prices 20 minutes
-before kickoff, ``python v48_value_research.py``): the best pair of each day
-won the Five on 2 of 19 days (prices said 12%) and the Ten on 3 of 19 (prices
-said 21%); at the best bookmaker they returned 0.59 and 0.53 per unit staked.
-Over the 30 best pairs of each day the Ten won 19.1% (prices said 18.2%).
-Neither can reach 70%.
-
-Same write-once, joint-daily-lock and 90-minute grading rules as the other
-V47 sets. It never changes them.
+The prospective review uses 100 eligible automated sets frozen before
+kickoff and checks whether at least 70 win with the five lines. A set
+contributes to accuracy once both regulation-time results are verified.
+See ``v48_value_research.py`` for the historical replay using a shared cutoff
+for both matches.
 """
 from collections import defaultdict
 from datetime import datetime, timezone
 from itertools import combinations
 import json
+import math
 from pathlib import Path
+import re
 
 from five_double_accuracy import wilson
 
@@ -43,6 +41,9 @@ MAX_WEEKLY_LOSSES = 2
 SIBLING_DIRS = ("sets", "result_sets", "exact70_sets", SET_DIR)
 CUSTOM_DIR = "custom_sets"   # one-off sets the owner asked for (e.g. 7 Dec 2026)
 BETS = ("five", "ten")
+REVIEW_SIZE = 100
+REVIEW_TARGET_HITS = 70
+SCORE_LABEL = re.compile(r"(0|[1-9][0-9]*)-(0|[1-9][0-9]*)")
 
 
 def _v():
@@ -56,9 +57,10 @@ def rank_pairs(rows):
     Returns (five-line chance, first leg, second leg, five most likely lines).
     """
     v = _v()
+    rows = [row for row in rows if _has_bookmaker_depth(row["market"])]
     ranked = []
     for a, b in combinations(rows, 2):
-        if not (a["market"] and b["market"] and v._distinct(a, b)):
+        if not v._distinct(a, b):
             continue
         if not (a.get("exact_pool", True) and b.get("exact_pool", True)):
             continue
@@ -71,6 +73,11 @@ def rank_pairs(rows):
     ranked.sort(key=lambda r: (-r[0], str(r[1]["forecast"]["fixture_id"]),
                                str(r[2]["forecast"]["fixture_id"])))
     return ranked
+
+
+def _has_bookmaker_depth(market):
+    books = (market or {}).get("bookmakers") or ()
+    return len(set(books)) >= _v()._world().MIN_BOOKS_WORLD
 
 
 def split(lines):
@@ -135,7 +142,8 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         ranked = rank_pairs(live)
         summary["eligible_pairs"] = len(ranked)
         if not ranked:
-            summary["status"] = ("no_valid_pair" if sum(bool(r["market"]) for r in live) >= 2
+            priced = sum(_has_bookmaker_depth(r["market"]) for r in live)
+            summary["status"] = ("no_valid_pair" if priced >= 2
                                  else "waiting_for_bookmaker_prices")
             continue
         first = ranked[0][1]
@@ -148,11 +156,11 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
                                   "observed_at_utc": cutoff.isoformat(),
                                   "freezes_at_utc": decision.isoformat()}
             continue
+        body = _body(root, day, ranked, cutoff)
         predicted = observed()
         if any(v.utc(r["forecast"]["kickoff_utc"]) - predicted <= v.MIN_LEAD for r in ranked[0][1:3]):
             summary["status"] = "decision_expired_retry"
             continue
-        body = _body(root, day, ranked, cutoff)
         record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
                   "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
                   "locked_by": "joint_daily_lock" if sibling and cutoff < decision else "own_first_kickoff"}
@@ -183,7 +191,7 @@ def bet_money(bet, scores, hit):
 
 
 def _summary(rows, name):
-    verified = [r for r in rows if r[name]["hit"] is not None]
+    verified = [r for r in rows if r["status"] == "verified"]
     hits = sum(r[name]["hit"] for r in verified)
     weeks = defaultdict(lambda: {"wins": 0, "losses": 0})
     for r in verified:
@@ -201,6 +209,68 @@ def _summary(rows, name):
                       "profit": round(sum(m["profit"] for m in money), 2)}}
 
 
+def _validate_record(rec, day):
+    v = _v()
+    body = {key: value for key, value in rec.items() if key != "record_sha256"}
+    if (v.digest(body) != rec["record_sha256"] or rec["sydney_date"] != day
+            or rec["mode"] != MODE or rec["status"] != "frozen"
+            or rec["official_frozen"] is not True or rec["prospective"] is not True):
+        raise ValueError("record_integrity")
+    legs = rec["fixtures"]
+    if (len(legs) != 2 or len({str(leg["fixture_id"]) for leg in legs}) != 2
+            or any(leg["provider"] != "API-Football" or v.sydney_day(leg["kickoff_utc"]) != day
+                   for leg in legs)):
+        raise ValueError("fixture_identity")
+    cutoff = v.utc(rec["cutoff_utc"])
+    predicted = v.utc(rec["predicted_at_utc"])
+    if not cutoff <= predicted < min(v.utc(leg["kickoff_utc"]) for leg in legs):
+        raise ValueError("not_pre_kickoff")
+    for name, count in (("five", FIVE), ("ten", TEN)):
+        bet = rec[name]
+        picks = {(line["score1"], line["score2"]) for line in bet["lines"]}
+        probabilities = [line["joint_probability"] for line in bet["lines"]]
+        if (len(bet["lines"]) != count or bet["line_count"] != count or len(picks) != count
+                or any(not SCORE_LABEL.fullmatch(score) for pick in picks for score in pick)
+                or not all(type(p) in (int, float) and 0 < p <= 1 for p in probabilities)
+                or not 0 < bet["estimated_coverage"] <= 1
+                or not math.isclose(bet["estimated_coverage"], sum(probabilities))):
+            raise ValueError("invalid_bet")
+    if rec["five"]["lines"] != rec["ten"]["lines"][:FIVE]:
+        raise ValueError("bets_do_not_match")
+    return predicted
+
+
+def _target_review(rows):
+    """Follow the first 100 eligible automatic sets, keeping pending sets in place."""
+    eligible = sorted(
+        (r for r in rows if r["target_eligible"] and r["status"] != "void"),
+        key=lambda r: (r["predicted_at_utc"], r["day"]),
+    )
+    cohort, used_fixtures = [], set()
+    for row in eligible:
+        fixtures = {str(leg["fixture_id"]) for leg in row["fixtures"]}
+        if used_fixtures.intersection(fixtures):
+            continue
+        cohort.append(row)
+        used_fixtures.update(fixtures)
+        if len(cohort) == REVIEW_SIZE:
+            break
+    verified = [r for r in cohort if r["status"] == "verified"]
+    hits = sum(r["five"]["hit"] for r in verified)
+    complete = len(verified) == REVIEW_SIZE
+    met = complete and hits >= REVIEW_TARGET_HITS
+    status = "collecting"
+    if complete:
+        status = "met" if met else "below_target"
+    elif len(cohort) == REVIEW_SIZE:
+        status = "waiting_for_verification"
+    return {"cohort_size": REVIEW_SIZE, "target_hits": REVIEW_TARGET_HITS,
+            "issued": len(cohort), "verified": len(verified), "hits": hits,
+            "hit_rate": hits / len(verified) if verified else None,
+            "wilson_95": wilson(hits, len(verified)),
+            "complete": complete, "met": met, "status": status}
+
+
 def evaluate(*, root=None, now=None):
     v = _v()
     root = Path(root or v.ROOT)
@@ -210,17 +280,18 @@ def evaluate(*, root=None, now=None):
     for path in sorted((root / v.OUT_NAME / SET_DIR).glob("*.json")):
         try:
             rec = json.loads(path.read_text(encoding="utf-8"))
-            body = {k: val for k, val in rec.items() if k != "record_sha256"}
-            if v.digest(body) != rec["record_sha256"] or rec["sydney_date"] != path.stem:
-                raise ValueError("record_integrity")
-            if not v.utc(rec["predicted_at_utc"]) < min(v.utc(f["kickoff_utc"]) for f in rec["fixtures"]):
-                raise ValueError("not_pre_kickoff")
+            predicted = _validate_record(rec, path.stem)
+            if predicted > cutoff:
+                continue
             scores = []
             for leg in rec["fixtures"]:
-                goals = v._final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
+                goals = v._final(leg, finals.get(("API-Football", str(leg["fixture_id"]))), cutoff)
                 scores.append(f"{goals[0]}-{goals[1]}" if goals else None)
-            void = any(v._world().is_void(root, leg["fixture_id"]) for leg in rec["fixtures"])
-            row = {"day": path.stem, "fixtures": [{k: f.get(k) for k in (
+            void = any(v._world().is_void(root, leg["fixture_id"], kickoff=leg["kickoff_utc"], as_of=cutoff)
+                       for leg in rec["fixtures"])
+            row = {"day": path.stem, "predicted_at_utc": predicted.isoformat(),
+                   "target_eligible": all(_has_bookmaker_depth(leg) for leg in rec["fixtures"]),
+                   "fixtures": [{k: f.get(k) for k in (
                 "fixture_id", "home_team", "away_team", "kickoff_utc", "competition")} for f in rec["fixtures"]],
                 "actual_scores": scores}
             for name in BETS:
@@ -229,8 +300,7 @@ def evaluate(*, root=None, now=None):
                 row[name] = {"hit": hit, "estimated_coverage": bet["estimated_coverage"],
                              "lines": [f"{p['score1']} & {p['score2']}" for p in bet["lines"]],
                              "money": bet_money(bet, scores, hit)}
-            row["status"] = "void" if void else (
-                "verified" if all(row[n]["hit"] is not None for n in BETS) else "pending")
+            row["status"] = "void" if void else ("pending" if None in scores else "verified")
             rows.append(row)
         except v.BAD:
             invalid += 1
@@ -238,4 +308,4 @@ def evaluate(*, root=None, now=None):
             "max_weekly_losses": MAX_WEEKLY_LOSSES,
             "pending_sets": sum(r["status"] == "pending" for r in rows),
             "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,
-            "target_70_percent_possible": False}
+            "target_review": _target_review(rows)}

@@ -1,10 +1,50 @@
 # V48: one pair a day, two exact-score bets (top 5 and top 10), money check and deep research
 
+## Five-double accuracy update
+
+The daily five-double review measures the owner's target of **at least 70 wins
+in 100 sets**. One set covers five exact-score combinations across two matches.
+A win requires one of those five lines to match both 90-minute finals.
+
+| Evidence | Five-line wins | Sample |
+| --- | ---: | --- |
+| Retrospective replay using one cutoff for both legs | **3 of 18 (16.7%)** | 19 Sydney matchdays from 19 November through 7 December 2026, with one day yielding no eligible pair |
+| First 100 automated daily sets | **0 of 1 verified** | One set issued and verified at the audit snapshot |
+
+The shared-cutoff replay examined 757 fixtures with captured odds. The
+five-line selections averaged 8.6% estimated coverage. The observed hit rate
+has a 95% Wilson interval of 5.8% to 39.2%. On the same pairs, the ten-line
+selections won 4 of 18 days (22.2%). The results fall short of 70%. See the
+[per-day evidence](data/diagnostics/v48_shared_cutoff_replay.json).
+
+Replaying the same matchdays with correct-score prices alone, without the
+V8 forecast or the additional market blend, yielded 2 of 18 wins for five
+lines and 5 of 18 wins for ten. Those differences of one win do not establish
+an improvement to the five-line model.
+
+The replay ranks eligible senior-league fixtures at scheduled decision times
+20 minutes before kickoffs. Both legs must have prices from at least three
+books captured by the same decision time. The earlier benchmark below used a
+separate cutoff for each fixture, so it could use prices for the later leg
+that were unavailable when a real pair would lock. The shared-cutoff replay
+uses saved captures and current calibration, and approximates polling without
+early sibling locks, custom picks or optional Sportmonks promotion.
+
+The prospective record follows the first 100 eligible automated sets in
+issuance order, excluding verified voids and sets that reuse a fixture.
+An unverified final keeps the set in the cohort and out of the completed
+count. The app reports the target met only after all 100 sets have two
+identity-verified finals and at least 70 sets won. It reports statistical
+uncertainty alongside that count. The live result collector prioritizes the
+headline pair's finals.
+
+## Original 7 December benchmark
+
 **7 December 2026 (Sydney).** The owner asked for one pair a day, accurate,
 with deep research behind it, and a 70% hit rate on exact-score doubles.
 This update is built on 2,294 settled matches (19 Nov – 7 Dec, 19 Sydney
-days). Every number uses only bookmaker prices published 20 minutes before
-kickoff, as the live picks do. Reproduce it with `python v48_value_research.py`
+days). The benchmark uses bookmaker prices published 20 minutes before
+each fixture's kickoff. Recompute the reports with `python v48_value_research.py`
 (writes `data/v47_pro_five/value_research.json`, refreshed every 6 hours by
 the live loop).
 
@@ -30,7 +70,7 @@ Best pair of each day, flat 1 unit per line, one bookmaker per double:
 | 80+ exact-score doubles (V47-X, 70% target) | 17 of 19 (89%) | – | 0.88 |
 | 5 home/draw/away doubles (Result Five) | 19 of 19 | 0.70 flat, 0.87 dutched | – |
 
-* **The ceiling is football, not the model.** If a model knew each team's true
+* **Estimated coverage depends on scoring rates.** If a model knew each team's true
   scoring rate, a typical match with 2 expected goals has its most likely
   score only about 15% of the time. Ten exact-score doubles on two such
   matches then win about 19%, and 70% needs about 73 lines (101 at 2.3
@@ -145,10 +185,7 @@ extra facts tested on these games improved them by more than noise.
 
 
 
-## What this does not do
-
-* It does not reach 70%. No exact-score format with ten or fewer lines can.
-* It does not change the V47 probabilities. The 13% concentration rule and
-  the 25% multi-market blend stay on their own trials.
-* It does not make the bets profitable. At these bookmakers' margins every
-  format tested returned less than was staked.
+The original tests fell short of the 70% target for the five- and ten-line
+sets. The 13% concentration rule and the 25% multi-market blend have their own
+trials. At the prices in the original benchmark, every tested format returned
+less than was staked.

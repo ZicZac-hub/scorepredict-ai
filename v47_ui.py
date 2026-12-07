@@ -257,6 +257,7 @@ def _exact70_section(st, bucket):
 
 PAIR_DIR = "pair_sets"
 RESEARCH = ROOT / OUT_NAME / "value_research.json"
+REPLAY_SNAPSHOT = ROOT / "diagnostics" / "v48_shared_cutoff_replay.json"
 
 
 @lru_cache(maxsize=4)
@@ -489,7 +490,7 @@ def _record(st, record, name, label):
     v, h = rec.get("verified_sets", 0), rec.get("hits", 0)
     money = rec.get("money") or {}
     cols = st.columns(3)
-    cols[0].metric(f"{label}: days settled", v)
+    cols[0].metric(f"{label}: days with both finals", v)
     cols[1].metric(f"{label}: wins", h, f"{h / v:.0%}" if v else None, delta_color="off")
     cols[2].metric(f"{label}: units won/lost", f"{money.get('profit', 0):+.0f}" if money.get("sets") else "–",
                    f"{money.get('staked', 0)} staked at best prices" if money.get("sets") else None,
@@ -502,12 +503,34 @@ def _record(st, record, name, label):
             f"(your limit {record.get('max_weekly_losses', 2)}).")
 
 
+def _five_target(st, review):
+    st.markdown("#### Five exact-score doubles · 70 wins out of 100")
+    cols = st.columns(3)
+    size = review["cohort_size"]
+    cols[0].metric("Daily sets issued", f"{review['issued']} / {size}")
+    cols[1].metric("Both finals verified", f"{review['verified']} / {size}")
+    cols[2].metric("Wins toward target", f"{review['hits']} / {review['target_hits']}")
+    status = review["status"]
+    if status == "met":
+        st.success(f"Target met in this sample. {review['hits']} of {size} sets won.")
+    elif status == "below_target":
+        st.warning(f"Target missed. {review['hits']} of {size} sets won.")
+    elif status == "waiting_for_verification":
+        st.info("The cohort is full. The result will be scored once both finals are verified for every set.")
+    else:
+        st.info("The 100-set review is still collecting daily forecasts.")
+    interval = review.get("wilson_95")
+    if interval:
+        st.caption(f"95% Wilson interval for the verified sample: {interval[0]:.1%}–{interval[1]:.1%}.")
+    st.caption("The review uses the first 100 eligible automated daily sets frozen before kickoff. "
+               "A win requires both regulation-time scores to match one of the five lines.")
+
+
 def _pair_section(st, bucket):
     st.markdown("## ⭐ Today's pair · two exact-score bets (top 5 and top 10)")
     st.info("One pair a day: the two senior league matches whose five most likely score combinations "
             "carry the highest chance. **Bet 1** is those five doubles; **Bet 2** is the same five plus the "
-            "next five (ten doubles). Tested on 2,294 settled matches over 19 days: Bet 1 won 2 of 19 days "
-            "(prices said 12%), Bet 2 won 3 of 19 days (prices said 21%).")
+            "next five (ten doubles).")
     try:
         scan, record = _live_pair(bucket)
     except Exception:
@@ -531,8 +554,13 @@ def _pair_section(st, bucket):
         row = graded.get(day) or {}
         _pair_card(st, rec or summary["preview"], bool(rec), row.get("actual_scores"), row)
     if not shown:
-        st.caption("Waiting for bookmaker prices on at least two senior league matches.")
-    st.markdown("#### Real record (frozen before kickoff, verified finals)")
+        st.caption("Waiting for three or more bookmakers on each of two senior league matches.")
+    review = record.get("target_review")
+    if not review:
+        st.caption("The verified daily record is currently unavailable.")
+        return
+    _five_target(st, review)
+    st.markdown("#### Automated daily record")
     _record(st, record, "five", "Bet 1 (Five)")
     _record(st, record, "ten", "Bet 2 (Ten)")
     if record.get("rows"):
@@ -540,6 +568,7 @@ def _pair_section(st, bucket):
         st.dataframe([{"Day": r["day"],
                        "Matches": " / ".join(f["home_team"] + " v " + f["away_team"] for f in r["fixtures"]),
                        "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
+                       "Status": r["status"],
                        "Bet 1 (Five)": "↩️" if r["status"] == "void" else mark[r["five"]["hit"]],
                        "Bet 2 (Ten)": "↩️" if r["status"] == "void" else mark[r["ten"]["hit"]],
                        "Units": " / ".join(f"{r[n]['money']['profit']:+.1f}" for n in ("five", "ten")
@@ -548,49 +577,46 @@ def _pair_section(st, bucket):
 
 
 def _truth_section(st):
-    st.markdown("## 📏 Can it reach 70%? The measured answer")
+    st.markdown("## Historical replay and pricing")
     rep = _read(RESEARCH) or {}
+    shared = rep.get("shared_cutoff") or _read(REPLAY_SNAPSHOT) or {}
+    st.markdown("#### Replay with one cutoff for both matches")
+    if (shared.get("exact_five") or {}).get("days"):
+        st.dataframe([{"Bet": label, "Days won": f"{result['hits']} of {result['days']}",
+                       "Hit rate": _pct(result["hit_rate"])}
+                      for label, result in (
+                          ("Five exact-score doubles", shared["exact_five"]),
+                          ("Ten exact-score doubles", shared["ten_with_five"]),
+                      )], use_container_width=True, hide_index=True)
+        st.caption(f"The replay examined {shared['fixtures']:,} fixtures across {shared['days']} Sydney "
+                   "matchdays. Both matches use bookmaker prices captured by the same decision time.")
+    else:
+        st.caption("There are no replay results available with both matches priced before one shared cutoff.")
+    st.markdown("#### Earlier benchmark with separate fixture cutoffs")
     five = ((rep.get("exact_five") or {}).get("top_1_per_day")) or {}
     ten = ((rep.get("ten_with_five") or {}).get("top_1_per_day")) or {}
     res = rep.get("result_five") or {}
     rows = []
     if five:
-        rows.append({"Bet each day": "Bet 1: top 5 exact-score doubles", "Days won": f"{five['hits']} of {five['days']}",
+        rows.append({"Bet each day": "Bet 1: top 5 exact-score doubles", "Days won": f"{five['hits']} of {five['sets']}",
                      "Hit rate": _pct(five["hit_rate"]),
                      "Back per 1 staked (best bookmaker)": f"{five['return_per_unit_best_book']:.2f}"})
     if ten:
         rows.append({"Bet each day": "Bet 2: top 10 exact-score doubles (includes Bet 1)",
-                     "Days won": f"{ten['hits']} of {ten['days']}", "Hit rate": _pct(ten["hit_rate"]),
+                     "Days won": f"{ten['hits']} of {ten['sets']}", "Hit rate": _pct(ten["hit_rate"]),
                      "Back per 1 staked (best bookmaker)": f"{ten['return_per_unit_best_book']:.2f}"})
-    rows.append({"Bet each day": "80+ exact-score doubles (70% target)", "Days won": "17 of 19",
-                 "Hit rate": "89%", "Back per 1 staked (best bookmaker)": "0.88 (typical bookmaker)"})
     if res.get("days"):
         rows.append({"Bet each day": "5 home/draw/away doubles", "Days won": f"{res['wins']} of {res['days']}",
                      "Hit rate": _pct(res["wins"] / res["days"]),
                      "Back per 1 staked (best bookmaker)":
                          f"{res['flat_stakes']['return_per_unit']['mean']:.2f} flat, "
                          f"{res['dutched_stakes']['return_per_unit']['mean']:.2f} dutched"})
-    st.dataframe(rows, use_container_width=True, hide_index=True)
-    st.markdown(
-        "* **Exact scores have a ceiling.** Even a perfect model that knew each team's true scoring rate "
-        "could not beat football's randomness. In a typical match with 2 expected goals the most likely "
-        "score happens about 15% of the time, ten exact-score doubles on two such matches win about 19%, "
-        "and a 70% chance needs about 73 lines (101 lines at 2.3 goals).\n"
-        "* **Hit rate is not profit.** Every extra line adds the bookmaker's margin. The 70% exact set and "
-        "the Result Five Double win most days but still lose money: on most 'winning' days the "
-        "Result Five Double paid back less than the five units staked.\n"
-        "* **What a professional does instead:** back only prices that are higher than the true chance, "
-        "at the best bookmaker, with small fixed stakes. On these games no rule found such prices "
-        "reliably: scorelines the model rated as value at the best bookmaker returned "
-        + (lambda b: f"{b['return_per_unit']:.2f} per 1 staked (95% range {b['ci95'][0]:.2f}–{b['ci95'][1]:.2f})"
-           if b else "about break-even, within noise")(
-            next((b for b in (rep.get("single_score_value") or {}).get("by_model_ev") or []
-                  if b["model_ev_at_best_price"] == "1.00-1.10"), None))
-        + ". The site keeps measuring it.")
+    if rows:
+        st.dataframe(rows, use_container_width=True, hide_index=True)
     if rep.get("fixtures_with_3plus_price_lists"):
         st.caption(f"Measured on {rep['fixtures_with_3plus_price_lists']:,} settled matches over {rep['days']} "
-                   "days, using only prices published 20 minutes before kickoff. Refreshed every 6 hours "
-                   "(`v48_value_research.py`).")
+                   "days. Each fixture used prices available at its own 20-minute cutoff, which could "
+                   "give the later match newer prices than the daily forecast could use.")
 
 
 def _result_money(st, rec):
@@ -643,9 +669,8 @@ def _exact_section(st):
             "are left out because their score prices proved overconfident), then picks the two matches whose scores "
             "are most predictable. Prices are refreshed after lineups and again shortly "
             "before the set locks, 20 minutes before the first kickoff.")
-    st.warning("Honest expectation: five exact-score doubles win about 6–8% of the time "
-               "(about 1 day in 13–16). Nobody can reach 70% with five exact-score combinations; "
-               "it would need about 140–220 combinations per pair.")
+    st.caption("This research series uses its own pair selection. The 100-set review above scores "
+               "the automated daily Bet 1.")
     bucket = int(datetime.now(timezone.utc).timestamp() // 300)
     try:
         scan, record = _live(bucket)

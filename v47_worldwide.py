@@ -264,8 +264,19 @@ def accept_result(root, item, expected, now):
     return result
 
 
-def is_void(root, fixture_id):
-    return (Path(root) / _v47().OUT_NAME / "void" / f"{fixture_id}.json").exists()
+def is_void(root, fixture_id, *, kickoff=None, as_of=None):
+    v = _v47()
+    path = Path(root) / v.OUT_NAME / "void" / f"{fixture_id}.json"
+    if kickoff is None and as_of is None:
+        return path.exists()
+    rec = _read(path)
+    try:
+        return (rec["provider"] == "API-Football" and str(rec["fixture_id"]) == str(fixture_id)
+                and rec["status"] in VOID
+                and (kickoff is None or v.utc(rec["original_kickoff_utc"]) == v.utc(kickoff))
+                and (as_of is None or v.utc(rec["recorded_at_utc"]) <= v.utc(as_of)))
+    except v.BAD:
+        return False
 
 
 def accept_void(root, item, expected, now):
@@ -287,25 +298,32 @@ def accept_void(root, item, expected, now):
 
 
 def due_results(root, now, known):
-    """Frozen V47 legs first, then catalogue/world fixtures for research."""
+    """Prioritize the headline daily pair, then other frozen and research fixtures."""
     v = _v47()
     root = Path(root)
     live, research = {}, {}
-    paths = list((root / v.OUT_NAME / "sets").glob("*.json"))
-    paths += list((root / v.OUT_NAME / "result_sets").glob("*.json"))
-    for path in paths:
-        rec = _read(path, {}) or {}
-        for leg in rec.get("fixtures", []):
-            fid = str(leg.get("fixture_id"))
-            try:
-                if ("API-Football", fid) not in known and v.utc(leg["kickoff_utc"]) + RESULT_DELAY < now:
-                    live[fid] = leg
-            except v.BAD:
-                continue
+    pair_dirs = ("pair_sets", "custom_sets")
+    headline, frozen_due = set(), set()
+    for directory in (*pair_dirs, "sets", "result_sets"):
+        for path in sorted((root / v.OUT_NAME / directory).glob("*.json")):
+            rec = _read(path, {}) or {}
+            for leg in rec.get("fixtures", []):
+                try:
+                    fid = str(leg["fixture_id"])
+                    if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + RESULT_DELAY >= now:
+                        continue
+                    frozen_due.add(fid)
+                    if is_void(root, fid, kickoff=leg["kickoff_utc"], as_of=now):
+                        continue
+                    live.setdefault(fid, leg)
+                    if directory in pair_dirs:
+                        headline.add(fid)
+                except v.BAD:
+                    continue
     catalog = root / "v24_market_catalog" / "fixtures"
     for folder in catalog.iterdir() if catalog.exists() else []:
         fid = folder.name
-        if ("API-Football", fid) in known or fid in live:
+        if ("API-Football", fid) in known or fid in frozen_due:
             continue
         files = sorted(folder.glob("*.json"))
         rec = _read(files[-1], {}) if files else {}
@@ -317,10 +335,12 @@ def due_results(root, now, known):
             research[fid] = {"fixture_id": fid, "kickoff_utc": kickoff.isoformat()}
     for fid, rec in world_fixture_index(root).items():
         try:
-            if (("API-Football", fid) not in known and fid not in live and fid not in research
+            if (("API-Football", fid) not in known and fid not in frozen_due and fid not in research
                     and v.utc(rec["kickoff_utc"]) + RESULT_DELAY < now and v.load_quotes(root, fid)):
                 research[fid] = rec
         except v.BAD:
             continue
-    order = lambda d: sorted(d.items(), key=lambda x: x[1]["kickoff_utc"], reverse=True)
-    return order(live), order(research)
+    live_order = sorted(live.items(), key=lambda item: (item[0] in headline, item[1]["kickoff_utc"]),
+                        reverse=True)
+    research_order = sorted(research.items(), key=lambda item: item[1]["kickoff_utc"], reverse=True)
+    return live_order, research_order

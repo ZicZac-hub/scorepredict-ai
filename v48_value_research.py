@@ -9,6 +9,7 @@ Run: ``python v48_value_research.py`` (writes
 ``data/v47_pro_five/value_research.json``; never touches the frozen picks).
 """
 from collections import defaultdict
+from datetime import datetime, timezone
 import json
 import math
 from pathlib import Path
@@ -18,6 +19,7 @@ import statistics
 import v47_archive as A
 import v47_pro_five as V
 import v48_money as M
+from five_double_accuracy import wilson
 
 ROOT = Path("data")
 OUT = "value_research.json"
@@ -163,6 +165,142 @@ def exact_pick_returns(rows, top_per_day=(1, 30), rank_k=5, lines=(0, 5)):
             "per_set_return_best_book_ci": _ci([g["return_best"] / g["stake"] for g in graded]),
         }
     return out
+
+
+def _price_batches(quotes):
+    """Group quotes by when the live collector could use and expire them."""
+    batches = defaultdict(list)
+    for quote in quotes:
+        try:
+            observed = V.utc(quote["observed_at_utc"])
+            updated = V.utc(quote.get("updated_at_utc") or quote["observed_at_utc"])
+        except V.BAD:
+            continue
+        batches[(max(observed, updated), observed + V.MAX_QUOTE_AGE)].append(quote)
+    return tuple((start, end, batch) for (start, end), batch in sorted(batches.items()))
+
+
+def _active_batches(batches, cutoff):
+    return tuple(i for i, (start, end, _) in enumerate(batches) if start <= cutoff <= end)
+
+
+def _active_quotes(batches, indexes):
+    return [quote for i in indexes for quote in batches[i][2]]
+
+
+def _replay_probabilities(item, cutoff, temper_at):
+    """Price one fixture at the shared decision cutoff, caching equal price states."""
+    active = _active_batches(item["prices"], cutoff)
+    if not active:
+        return None
+    other = _active_batches(item["other"], cutoff)
+    model = next((i for i, (at, _) in enumerate(item["history"])
+                  if at <= cutoff <= at + V.MAX_FORECAST_AGE), None)
+    key = (active, other, model)
+    if key != item.get("price_state"):
+        kickoff = item["kickoff"]
+        item["price_state"] = key
+        item["probs"] = None
+        market = V.market_distribution(_active_quotes(item["prices"], active), cutoff=cutoff, kickoff=kickoff)
+        if market and len(market["bookmakers"]) >= A._world().MIN_BOOKS_WORLD:
+            try:
+                grid = V.grid_probs(item["history"][model][1]) if model is not None else None
+            except V.BAD:
+                grid = None
+            probs = V.exact_calibrated(grid, market["probs"], temper_at=temper_at)
+            consensus = V.other_market_consensus(_active_quotes(item["other"], other),
+                                                  cutoff=cutoff, kickoff=kickoff)
+            if consensus:
+                probs = V.multi_market(probs, consensus)
+            item["probs"] = dict(sorted(probs.items(), key=lambda pair: (-pair[1], pair[0]))[:10])
+    return item["probs"]
+
+
+def _lock_day(items, temper_at):
+    """Rank the still-eligible pairs at each scheduled 20-minute lock event."""
+    items = sorted(items, key=lambda item: (item["kickoff"], item["fixture"]["fixture_id"]))
+    for cutoff in sorted({item["kickoff"] - V.DECISION_LEAD for item in items}):
+        eligible = []
+        for item in items:
+            if not V.MIN_LEAD < item["kickoff"] - cutoff <= V.EARLY_CAPTURE_HORIZON:
+                continue
+            probs = _replay_probabilities(item, cutoff, temper_at)
+            if probs:
+                eligible.append(dict(item, topk=probs))
+        ranked = _pairs_of_day(eligible, top=1, lines=10)
+        if not ranked:
+            continue
+        _, a, b, lines = ranked[0]
+        if eligible[a]["kickoff"] - V.DECISION_LEAD <= cutoff:
+            return cutoff, eligible[a]["fixture"], eligible[b]["fixture"], lines
+    return None
+
+
+def shared_cutoff_replay(root=ROOT, *, now=None):
+    """Retrospective V48-style daily replay using only actual pre-lock captures."""
+    now = V.utc(now or datetime.now(timezone.utc))
+    root = Path(root)
+    by_day = defaultdict(list)
+    mix_other = V.multi_market_on(root)
+    temper_at = V.exact_temper(root)
+    for fixture, kickoff, history in A.replay_fixtures(root, before_day=V.sydney_day(now)):
+        fid = fixture["fixture_id"]
+        prices = _price_batches(V.load_quotes(root, fid))
+        if not prices:
+            continue
+        teams = {f"id:{fixture[side + '_team_id']}" for side in ("home", "away")}
+        teams.update(f"name:{V._team_key(fixture[side + '_team'])}" for side in ("home", "away"))
+        if len(teams) < 4:
+            continue
+        other = _price_batches(V.load_other_markets(root, fid)) if mix_other else ()
+        by_day[V.sydney_day(kickoff)].append({"fixture": fixture, "kickoff": kickoff, "history": history,
+                                             "prices": prices, "other": other, "teams": tuple(teams)})
+
+    finals = V._results(root)
+    world = A._world()
+    rows = []
+    for day, items in sorted(by_day.items()):
+        pick = _lock_day(items, temper_at)
+        if pick is None:
+            rows.append({"day": day, "status": "no_pair"})
+            continue
+        cutoff, first, second, lines = pick
+        ids = [fixture["fixture_id"] for fixture in (first, second)]
+        actual = [V._final(fixture, finals.get(("API-Football", fid)), now)
+                  for fixture, fid in zip((first, second), ids)]
+        void = any(world.is_void(root, fid, kickoff=fixture["kickoff_utc"], as_of=now)
+                   for fixture, fid in zip((first, second), ids))
+        status = "void" if void else "pending" if None in actual else "settled"
+        scores = [f"{score[0]}-{score[1]}" if score is not None else None for score in actual]
+        row = {"day": day, "status": status, "cutoff_utc": cutoff.isoformat(), "fixture_ids": ids,
+               "kickoffs_utc": [first["kickoff_utc"], second["kickoff_utc"]], "actual_scores": scores}
+        for name, size in (("exact_five", 5), ("ten_with_five", 10)):
+            selected = lines[:size]
+            pairs = [[line["score1"], line["score2"]] for line in selected]
+            row[name] = {"lines": pairs, "estimated_coverage": sum(line["joint_probability"] for line in selected),
+                         "hit": scores in pairs if status == "settled" else None}
+        rows.append(row)
+
+    settled = [row for row in rows if row["status"] == "settled"]
+    result = {
+        "rule": "One replayed pair per Sydney day, selected from live-captured prices at a common cutoff. "
+                "Rankings use both legs' data as of the same scheduled lock event.",
+        "limits": "Uses saved captures and available historical fixture identities, applies current calibration "
+                  "retrospectively, and approximates poll timing without sibling locks, custom picks or optional "
+                  "Sportmonks promotion. The prospective daily record measures live performance.",
+        "days": len(rows), "fixtures": sum(map(len, by_day.values())), "rows": rows,
+        "no_pair_days": sum(row["status"] == "no_pair" for row in rows),
+        "pending_days": sum(row["status"] == "pending" for row in rows),
+        "void_days": sum(row["status"] == "void" for row in rows),
+    }
+    for name in ("exact_five", "ten_with_five"):
+        hits = sum(row[name]["hit"] for row in settled)
+        n = len(settled)
+        result[name] = {"hits": hits, "days": n, "hit_rate": hits / n if n else None,
+                        "wilson_95": wilson(hits, n),
+                        "mean_estimated_hit": statistics.mean(row[name]["estimated_coverage"] for row in settled)
+                        if n else None}
+    return result
 
 
 def single_score_value(rows):
@@ -334,6 +472,7 @@ def run(root=ROOT):
         "league_record": league_record(rows),
         "single_score_value": single_score_value(rows),
         "match_winner_margin": margin,
+        "shared_cutoff": shared_cutoff_replay(root),
     }
     if margin:
         report["result_five"] = result_pick_returns(rows, margin["median_margin"])

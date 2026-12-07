@@ -15,7 +15,7 @@ from test_v47_pro_five import NOW, odds_list, poisson_grid, quotes, write_foreca
 ON = {"V47_WORLDWIDE": "false"}
 
 
-def market(root, fid, kickoff, lh, la, books=("Book A", "Book B"), observed=None, boost=None):
+def market(root, fid, kickoff, lh, la, books=("Book A", "Book B", "Book C"), observed=None, boost=None):
     """Correct-score prices from several bookmakers (``boost`` raises one book's prices)."""
     folder = root / "v24_market_catalog" / "fixtures" / str(fid)
     folder.mkdir(parents=True, exist_ok=True)
@@ -29,13 +29,13 @@ def market(root, fid, kickoff, lh, la, books=("Book A", "Book B"), observed=None
         json.dumps({"correct_score_market_quotes": qs}))
 
 
-def slate(root, ko1=None, ko2=None):
+def slate(root, ko1=None, ko2=None, books=("Book A", "Book B", "Book C")):
     ko1 = ko1 or NOW + timedelta(minutes=15)
     ko2 = ko2 or NOW + timedelta(hours=2)
     lam = {601: (0.8, 0.6, ko1), 602: (0.9, 0.6, ko2), 603: (1.9, 1.6, ko2), 604: (2.0, 1.7, ko2)}
     for fid, (lh, la, ko) in lam.items():
         write_forecast(root, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=3), lh, la)
-        market(root, fid, ko, lh, la, boost=("Book B", 1.1))
+        market(root, fid, ko, lh, la, books=books, boost=("Book B", 1.1))
     return ko1
 
 
@@ -148,6 +148,16 @@ def test_daily_pair_freezes_two_bets_with_money_and_research(tmp_path):
     assert both["five"]["hits"] == both["ten"]["hits"] == 1
 
 
+def test_daily_pair_requires_three_bookmakers_for_each_leg(tmp_path):
+    first = slate(tmp_path, books=("Book A", "Book B"))
+    market(tmp_path, 601, first, 0.8, 0.6, books=("Book C",))
+    day = v47.sydney_day(first)
+    assert pair.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "waiting_for_bookmaker_prices"
+    market(tmp_path, 602, NOW + timedelta(hours=2), 0.9, 0.6, books=("Book C",))
+    record = pair.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert [len(leg["bookmakers"]) for leg in record["fixtures"]] == [3, 3]
+
+
 def test_daily_pair_miss_is_known_after_the_first_leg_and_tampering_is_rejected(tmp_path):
     slate(tmp_path)
     rec = next(iter(pair.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
@@ -156,11 +166,73 @@ def test_daily_pair_miss_is_known_after_the_first_leg_and_tampering_is_rejected(
     row = graded["rows"][0]
     assert row["five"]["hit"] is False and row["ten"]["hit"] is False
     assert row["five"]["money"]["profit"] == -5 and row["ten"]["money"]["profit"] == -10
+    assert row["status"] == "pending"
+    assert graded["five"]["verified_sets"] == graded["ten"]["verified_sets"] == 0
+    assert graded["five"]["money"]["staked"] == 0
+    assert graded["target_review"]["issued"] == 1 and graded["target_review"]["verified"] == 0
     path = next((tmp_path / v47.OUT_NAME / pair.SET_DIR).glob("*.json"))
     data = json.loads(path.read_text())
     data["five"]["lines"][0]["score1"] = "9-9"
     path.write_text(json.dumps(data))
     assert pair.evaluate(root=tmp_path, now=NOW)["invalid_records"] == 1
+
+
+def test_daily_pair_rejects_duplicate_lines_even_when_the_record_digest_matches(tmp_path):
+    slate(tmp_path)
+    day = next(iter(pair.freeze(root=tmp_path, now=NOW)["days"]))
+    path = tmp_path / v47.OUT_NAME / pair.SET_DIR / f"{day}.json"
+    record = json.loads(path.read_text())
+    record["five"]["lines"][1] = record["five"]["lines"][0]
+    record["ten"]["lines"][1] = record["ten"]["lines"][0]
+    for name in pair.BETS:
+        record[name]["estimated_coverage"] = sum(line["joint_probability"] for line in record[name]["lines"])
+    record.pop("record_sha256")
+    record["record_sha256"] = v47.digest(record)
+    path.write_text(json.dumps(record))
+    graded = pair.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert graded["invalid_records"] == 1
+    assert graded["target_review"]["issued"] == 0
+
+
+def test_daily_pair_void_evidence_does_not_remove_an_earlier_pending_set(tmp_path):
+    slate(tmp_path)
+    record = next(iter(pair.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
+    leg = record["fixtures"][0]
+    recorded = NOW + timedelta(hours=5)
+    path = tmp_path / v47.OUT_NAME / "void" / f"{leg['fixture_id']}.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps({
+        "provider": "API-Football", "fixture_id": leg["fixture_id"], "status": "PST",
+        "original_kickoff_utc": leg["kickoff_utc"], "recorded_at_utc": recorded.isoformat(),
+    }))
+    prior = pair.evaluate(root=tmp_path, now=recorded - timedelta(seconds=1))
+    assert prior["pending_sets"] == 1 and prior["target_review"]["issued"] == 1
+    after = pair.evaluate(root=tmp_path, now=recorded)
+    assert after["void_sets"] == 1 and after["target_review"]["issued"] == 0
+
+
+def test_first_100_review_keeps_pending_sets_and_requires_70_hits():
+    def row(index, status="verified", eligible=True):
+        predicted = NOW + timedelta(days=index)
+        return {"day": v47.sydney_day(predicted), "predicted_at_utc": predicted.isoformat(),
+                "target_eligible": eligible, "status": status,
+                "fixtures": [{"fixture_id": f"{index}/{leg}"} for leg in range(2)],
+                "five": {"hit": index >= 30}}
+
+    rows = [row(-2, "void"), row(-1, eligible=False)] + [row(i) for i in range(101)]
+    rows[2]["status"] = "pending"
+    review = pair._target_review(reversed(rows))
+    assert (review["status"], review["issued"], review["verified"]) == ("waiting_for_verification", 100, 99)
+    assert not review["met"]
+
+    rows[2]["status"] = "verified"
+    review = pair._target_review(rows)
+    assert (review["status"], review["hits"], review["hit_rate"]) == ("met", 70, 0.7)
+    assert review["wilson_95"][0] < 0.7 < review["wilson_95"][1]
+
+    rows[32]["five"]["hit"] = False
+    review = pair._target_review(rows)
+    assert (review["status"], review["hits"], review["met"]) == ("below_target", 69, False)
 
 
 def test_all_four_sets_lock_together_before_the_first_picked_match(tmp_path):

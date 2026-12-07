@@ -840,8 +840,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         # 2) Live: finals (or postponements) for frozen legs, hourly retries.
         known = _results(root)
         live, research = world.due_results(root, cutoff, known)
-        live = [(fid, leg) for fid, leg in live
-                if not world.is_void(root, fid) and not attempts.recent("result:" + fid, RESULT_RETRY)]
+        live = [(fid, leg) for fid, leg in live if not attempts.recent("result:" + fid, RESULT_RETRY)]
         for offset in range(0, len(live), 20):
             group = dict(live[offset:offset + 20])
             for fid in group:

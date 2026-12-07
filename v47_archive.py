@@ -9,9 +9,9 @@ times larger than the leagues V47 prices ahead of kickoff.
 Research data only:
 
 * frozen picks never read it (it lives in ``archive/``, not ``odds/``);
-* a bookmaker's price list counts only if the bookmaker last updated it at
-  least 20 minutes before kickoff, the same moment the live picks lock, so
-  nothing known after the decision time can leak into the validation;
+* the original archive summaries use bookmaker update times relative to each
+  fixture's own kickoff. The later legs can use prices unavailable when a
+  live pair locks. The shared-lock replay uses actual live captures instead;
 * the archive has its own daily request cap and always leaves a reserve for
   pricing upcoming games.
 """
@@ -290,7 +290,7 @@ def _archive_quotes(fid, rec):
 
 
 def research_rows(root):
-    """Settled fixtures with a no-look-ahead market distribution.
+    """Settled fixtures priced at their individual pre-match cutoffs.
 
     Live captures are used where they exist (they are what the frozen picks
     see); archive prices fill in every other fixture.
@@ -374,6 +374,54 @@ def research_rows(root):
                      "probs_no_mm": no_mm, "probs_mm": blend(no_mm),
                      "result_basis": v.calibrated(None, market["probs"])})
     return rows, dict(counts)
+
+
+def replay_fixtures(root, *, before_day):
+    """Fixture identity and saved model snapshots for the shared-lock replay.
+
+    Archive results can recover fixture identity when the original schedule
+    has rolled off. Eligibility still requires separately captured live odds.
+    """
+    v, world = _v47(), _world()
+    identities, forecasts = {}, defaultdict(list)
+    for path in sorted((_dir(root) / "results").glob("*.json")):
+        for fid, rec in ((_read(path, {}) or {}).get("fixtures") or {}).items():
+            identities[str(fid)] = {key: rec.get(key) for key in (
+                "kickoff_utc", "home_team", "away_team", "home_team_id", "away_team_id", "country", "league")}
+    for fid, rec in world.world_fixture_index(root).items():
+        identities[str(fid)] = rec
+    for path in (Path(root) / "v10_prospective" / "forecasts").glob("API-Football/*/*.json"):
+        rec = _read(path, {}) or {}
+        try:
+            kickoff, captured = v.utc(rec["kickoff_utc"]), v.utc(rec["captured_at_utc"])
+            if (rec.get("model_key") not in v.MODEL_KEYS or rec.get("score_basis", "regulation") != "regulation"
+                    or rec["fixture_id"] != path.parent.name or captured >= kickoff):
+                continue
+            fid = rec["fixture_id"]
+            identity = identities.setdefault(fid, rec)
+            if all(str(rec[key]) == str(identity[key]) for key in ("home_team_id", "away_team_id")) and (
+                    kickoff == v.utc(identity["kickoff_utc"])):
+                forecasts[fid].append((captured, rec["score_matrix"]))
+        except v.BAD:
+            continue
+    for fid, rec in sorted(identities.items()):
+        try:
+            kickoff = v.utc(rec["kickoff_utc"])
+        except v.BAD:
+            continue
+        if v.sydney_day(kickoff) >= before_day:
+            continue
+        keys = ("home_team", "away_team", "home_team_id", "away_team_id")
+        if not all(rec.get(key) for key in keys):
+            continue
+        competition = " · ".join(str(rec[key]) for key in ("country", "league") if rec.get(key))
+        fixture = {key: rec[key] for key in keys} | {
+            "provider": "API-Football", "fixture_id": fid, "kickoff_utc": kickoff.isoformat(),
+            "competition": competition or rec.get("competition"),
+        }
+        if world.exact_score_pool(fixture):
+            history = sorted(forecasts.get(fid, []), key=lambda item: item[0], reverse=True)
+            yield fixture, kickoff, history
 
 
 def _top5(probs):
