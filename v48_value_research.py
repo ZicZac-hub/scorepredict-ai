@@ -71,7 +71,7 @@ def _ci(values, *, reps=2000, seed=11):
             "high": round(means[int(0.975 * reps) - 1], 4), "n": n}
 
 
-def _pairs_of_day(items, k=5, top=30):
+def _pairs_of_day(items, k=5, top=30, lines=None):
     """The ``top`` same-day pairs ranked by the chance of their k best lines.
 
     Ranking is vectorised (as in the archive validation) so days with
@@ -80,7 +80,8 @@ def _pairs_of_day(items, k=5, top=30):
     import numpy as np
     if len(items) < 2:
         return []
-    p = np.array([sorted(r["topk"].values(), reverse=True) + [0.0] * (k - len(r["topk"])) for r in items])
+    width = max(len(r["topk"]) for r in items)
+    p = np.array([sorted(r["topk"].values(), reverse=True) + [0.0] * (width - len(r["topk"])) for r in items])
     rank = np.full(len(items), -1)
     i, j = A._pair_index(items)
     if not len(i):
@@ -90,8 +91,9 @@ def _pairs_of_day(items, k=5, top=30):
     out = []
     for n in order.tolist():
         a, b = int(i[n]), int(j[n])
-        lines, cov = V.optimal_five(items[a]["topk"], items[b]["topk"], k=k)
-        out.append((cov, a, b, lines))
+        cov = float(coverage[n])
+        found, _ = V.optimal_five(items[a]["topk"], items[b]["topk"], k=lines or k)
+        out.append((cov, a, b, found))
     out.sort(key=lambda x: -x[0])
     return out
 
@@ -120,29 +122,33 @@ def _grade_exact(first, second, lines):
 
 # ------------------------------------------------------------------ studies
 
-def exact_pick_returns(rows, top_per_day=(1, 30), k=5):
+def exact_pick_returns(rows, top_per_day=(1, 30), rank_k=5, lines=(0, 5)):
     """Return per unit staked on the daily exact-score lines (flat stakes).
 
-    ``k`` lines per pair; pairs are ranked by their own k-line chance, as the
-    live pick does.
+    Pairs are ranked by the chance of their ``rank_k`` most likely joint
+    lines, as the live pick is; the bet is joint lines ``lines[0]+1`` to
+    ``lines[1]`` of that pair (``(5, 15)`` is "the next ten").
     """
+    k = max(rank_k, lines[1])
     by_day = defaultdict(list)
     for r in rows:
         if r.get("exact_pool", True):
             by_day[r["day"]].append(dict(r, topk=dict(sorted(r["probs"].items(),
                                                               key=lambda kv: (-kv[1], kv[0]))[:k])))
     out = {}
-    ranked = {day: _pairs_of_day(items, k, max(top_per_day)) for day, items in by_day.items()}
+    ranked = {day: _pairs_of_day(items, rank_k, max(top_per_day), lines=k)
+              for day, items in by_day.items()}
     for top in top_per_day:
         graded, days = [], 0
         for day, items in sorted(by_day.items()):
             pairs = ranked[day][:top]
             if pairs:
                 days += 1
-            for cov, a, b, lines in pairs:
-                g = _grade_exact(items[a], items[b], lines)
+            for _, a, b, all_lines in pairs:
+                bet = all_lines[lines[0]:lines[1]]
+                g = _grade_exact(items[a], items[b], bet)
                 if g:
-                    graded.append(dict(g, day=day, coverage=cov))
+                    graded.append(dict(g, day=day, coverage=sum(x["joint_probability"] for x in bet)))
         if not graded:
             continue
         stake = sum(g["stake"] for g in graded)
@@ -323,7 +329,8 @@ def run(root=ROOT):
         "fixtures_with_3plus_price_lists": len(rows), "sources": counts,
         "days": len({r["day"] for r in rows}),
         "exact_five": exact_pick_returns(rows),
-        "daily_ten": exact_pick_returns(rows, k=10),
+        "next_ten": exact_pick_returns(rows, lines=(5, 15)),
+        "daily_ten": exact_pick_returns(rows, rank_k=10, lines=(0, 10)),
         "league_record": league_record(rows),
         "single_score_value": single_score_value(rows),
         "match_winner_margin": margin,

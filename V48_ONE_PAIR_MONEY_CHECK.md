@@ -1,4 +1,4 @@
-# V48: one pair a day, up to ten exact-score doubles, money check and match research
+# V48: one pair a day, two exact-score bets (top 5 + next 10), money check and deep research
 
 **7 December 2026 (Sydney).** The owner asked for one pair a day, accurate,
 with deep research behind it, and a 70% hit rate on exact-score doubles.
@@ -12,11 +12,11 @@ the live loop).
 
 | Gap | Evidence | V48 change |
 | --- | --- | --- |
-| The page showed **three different pairs a day** (exact five, Result Five, 70% exact set) | Sets for 7 Dec use three pairs, plus the owner's own 5 + 10 set | **One headline pair a day** (Daily Ten). Other sets are still frozen and graded, but they sit in a "research record" tab |
-| The 70% exact set used **111 lines** on 7 Dec | Owner's limit is 10 doubles | Daily Ten: at most **10 lines** (⭐ core five + next five) |
+| The page showed **three different pairs a day** (exact five, Result Five, 70% exact set) | Sets for 7 Dec use three pairs, plus the owner's own 5 + 10 set | **One headline pair a day**. Other sets are still frozen and graded, but they sit in a "research record" tab |
+| The 70% exact set used **111 lines** on 7 Dec | Owner's limit is 10 doubles per bet | Two separate bets on one pair: **Bet 1 = top 5**, **Bet 2 = next 10** |
 | **No money check anywhere.** The site measured hit rate only | Correct-score prices were stored for every bookmaker but never shown | Each line shows its real double price at the best single bookmaker and the typical one, the payout and the average return per 1 staked. The record counts units won or lost |
 | The Result Five Double ("Pick of the day") won 19 of 19 days but **lost money** | See below | Money warning on every Result Five card; no longer the headline |
-| No team research on the pick | Only probabilities were shown | Match research dossier saved with the pick: price movement, bookmaker agreement, league track record, both teams' recent results and, from API-Football, last 10 matches, head-to-head and injuries |
+| No team research on the pick | Only probabilities were shown | Research dossier saved with the pick: price movement, bookmaker agreement, league record, three seasons of each team's games (100+), a team-history score check, head-to-head and injuries |
 
 ## Can it reach 70%? Measured answer
 
@@ -25,7 +25,8 @@ Best pair of each day, flat 1 unit per line, one bookmaker per double:
 | Bet each day | Days won | Back per 1 staked, best bookmaker | Typical bookmaker |
 | --- | --- | --- | --- |
 | 5 exact-score doubles | 2 of 19 (11%; prices said 12%) | 0.59 | 0.56 |
-| **10 exact-score doubles (Daily Ten)** | **4 of 19 (21%; prices said 21%)** | **0.67** | 0.57 |
+| **Bet 1: top 5 + Bet 2: next 10** | **5 of 19 days one of them won (26%)** | 0.59 / 0.81 | 0.56 / 0.62 |
+| 10 exact-score doubles (top 10) | 4 of 19 (21%; prices said 21%) | 0.67 | 0.57 |
 | 80+ exact-score doubles (V47-X, 70% target) | 17 of 19 (89%) | – | 0.88 |
 | 5 home/draw/away doubles (Result Five) | 19 of 19 | 0.70 flat, 0.87 dutched | – |
 
@@ -50,22 +51,34 @@ Best pair of each day, flat 1 unit per line, one bookmaker per double:
   scores came in 50.7%, 51.0% and 47.2% against 50.1%, 48.8% and 47.6%
   estimated. All three thirds were calibrated.
 
-## The Daily Ten (`v48_daily_ten.py`)
+## The daily pair (`v48_daily_pair.py`)
 
+Owner's format from 7 Dec 2026: one pair a day, split into two separate bets.
+
+* **Bet 1 · Five:** the five most likely exact-score doubles.
+* **Bet 2 · Ten:** the next ten doubles (lines 6 to 15). The two bets never
+  overlap, so at most one of them can win.
 * **Pair.** Of every same-day senior league match with prices from at least
-  three bookmakers, the pair whose ten most likely joint scorelines carry the
-  highest chance. Cups, friendlies, youth and women's games stay out, as for
+  three bookmakers, the pair whose five most likely joint scorelines have the
+  highest chance. Cups, friendlies, youth and women's games stay out, as in
   V47.
-* **Lines.** The core five are identical to the exact five for that pair.
-  The next five follow.
 * **Timing.** The pick is re-priced after lineups and locks with the day's
   other sets, 20 minutes before the first picked kickoff. Records are
   write-once and graded on 90-minute finals. A miss is known as soon as one
   leg ends outside every line.
 * **Owner's own set.** If the owner already locked a set for the day
-  (`custom_sets/`, as on 7 Dec), the Daily Ten does not add a second pair.
-* **Record.** Days, wins (all 10 lines and core 5), weekly wins and losses,
-  and units won or lost at the best bookmaker's prices.
+  (`custom_sets/`, as on 7 Dec), no second pair is added. That set is shown
+  as the same two bets, with its own money check and research.
+* **Record.** Wins, weekly wins and losses, and units won or lost at the best
+  bookmaker's prices, counted separately for each bet.
+
+Measured on the same 19 days (best pair of each day, chosen by its five-line
+chance):
+
+| Bet | Days won | Prices said | Back per 1 staked, best bookmaker | Typical bookmaker |
+| --- | --- | --- | --- | --- |
+| Bet 1 · top 5 | 2 of 19 (11%) | 12% | 0.59 | 0.56 |
+| Bet 2 · next 10 | 3 of 19 (16%) | 17% | 0.81 | 0.62 |
 
 ## Money check (`v48_money.py`)
 
@@ -79,7 +92,7 @@ Best pair of each day, flat 1 unit per line, one bookmaker per double:
 
 ## Match research dossier (`v48_dossier.py`)
 
-The dossier is saved inside each frozen Daily Ten record and shown under
+The dossier is saved inside each frozen daily pair record and shown under
 "🔎 Match research". It carries **zero numerical weight**. The chances come
 from bookmaker prices, which already move on team news, and none of the
 extra facts tested on these games improved them by more than noise.
@@ -90,11 +103,42 @@ extra facts tested on these games improved them by more than noise.
 * League track record: how often the top five scores came in, and average
   goals.
 * Both teams' recent results from stored finals.
-* **New requests:** each team's last 10 matches, head-to-head (last 5) and
-  injuries/suspensions from API-Football. These are collected for the Daily
-  Ten pair only, within 8 hours of kickoff, at most 4 requests per match and
-  once every 6 hours, from the existing daily budget. Switch them off with
-  repository variable `V48_DOSSIER=false`.
+* **New requests:** three seasons of each team's matches (current and the
+  two before, usually 100+ games per team), head-to-head (last 10) and
+  injuries/suspensions from API-Football. These are collected for the daily
+  pair only (and the owner's own pair on custom days), within 8 hours of
+  kickoff. Each match uses at most 8 requests, once every 6 hours, from the
+  existing daily budget. Switch them off with repository variable
+  `V48_DOSSIER=false`.
+* **Team history check:** a history-only score model built from those games.
+  It uses time-weighted home and away scoring (half-life one year) and
+  Poisson, shrunk towards the sample average. It shows, line by line, the
+  history chance next to the bookmakers' chance. It also counts how many of
+  the five picked lines are in history's own top five, and how often each
+  picked score actually happened in those teams' games. It is saved with the
+  pick so it can be checked against results later. It has zero weight in the
+  chances because the version already tested (V8, two seasons of team
+  history with Dixon–Coles and Elo, blended with bookmaker prices) improved
+  log loss only from 2.9591 to 2.9576 on 276 matches.
+
+## Other prediction sites (BetGPT, ScoreGPT and similar)
+
+* BetGPT is an app built on GPT-3. Its listed markets are 1X2, both teams to
+  score and goal totals.
+* ScoreGPT runs several AI models per match and gives one prediction with a
+  confidence score. Its app listing shows no exact-score hit rate.
+* Neither publishes an audited exact-score record or a data feed the site
+  could use.
+* Independent tests show where AI exact-score accuracy really sits:
+  * OLBG backed every Premier League match of 2024/25 with ChatGPT's and
+    Grok's correct score. They hit 9.2% and 10.3% of 380 matches.
+  * The WorldCupArena study (104 World Cup matches, 13 systems) found the
+    best system only slightly ahead of the betting-market baseline on exact
+    scores.
+* Bookmaker consensus is the baseline those studies compare against, and it
+  is what this site already uses.
+
+
 
 ## What this does not do
 

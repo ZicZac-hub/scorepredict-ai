@@ -1,4 +1,4 @@
-"""V48: one pair a day with up to ten exact-score doubles, money check and research dossier."""
+"""V48: one pair a day, Bet 1 (top five) + Bet 2 (next ten), money check and research dossier."""
 from datetime import timedelta
 import json
 
@@ -7,7 +7,7 @@ import pytest
 import v47_exact70 as exact70
 import v47_pro_five as v47
 import v47_result_five as result_five
-import v48_daily_ten as ten
+import v48_daily_pair as pair
 import v48_dossier as dossier
 import v48_money as money
 from test_v47_pro_five import NOW, odds_list, poisson_grid, quotes, write_forecast
@@ -102,51 +102,60 @@ def test_result_money_shows_a_winning_set_can_lose_money(tmp_path):
     assert real["dutched_win_returns"] == pytest.approx(5 / sum(1 / r["price"] for r in real["lines"]), abs=0.01)
 
 
-# ------------------------------------------------------------------ daily ten
+# ------------------------------------------------------------------ daily pair
 
-def test_ten_lines_start_with_the_exact_five():
+def test_bet_two_is_the_next_ten_after_the_top_five():
     a = v47.grid_probs(poisson_grid(0.9, 0.7))
     b = v47.grid_probs(poisson_grid(1.0, 0.6))
-    lines, cov = v47.optimal_five(a, b, k=10)
+    lines, cov = v47.optimal_five(a, b, k=15)
     five, cov5 = v47.optimal_five(a, b)
-    assert len(lines) == 10 and lines[:5] == five and cov > cov5
-    brute = sorted((pa * pb for pa in a.values() for pb in b.values()), reverse=True)[:10]
-    assert cov == pytest.approx(sum(brute))
+    bets = pair.split(lines)
+    assert bets["five"] == five and len(bets["ten"]) == 10
+    assert not {(x["score1"], x["score2"]) for x in bets["five"]} & {(x["score1"], x["score2"]) for x in bets["ten"]}
+    brute = sorted((pa * pb for pa in a.values() for pb in b.values()), reverse=True)
+    assert sum(x["joint_probability"] for x in bets["ten"]) == pytest.approx(sum(brute[5:15]))
+    assert cov == pytest.approx(sum(brute[:15]))
 
 
-def test_daily_ten_freezes_one_pair_with_money_and_research(tmp_path):
+def test_daily_pair_freezes_two_bets_with_money_and_research(tmp_path):
     slate(tmp_path)
-    preview = ten.freeze(root=tmp_path, now=NOW - timedelta(minutes=30))
+    preview = pair.freeze(root=tmp_path, now=NOW - timedelta(minutes=30))
     day = next(iter(preview["days"]))
     assert preview["days"][day]["status"] == "preview"
-    assert not (tmp_path / v47.OUT_NAME / ten.SET_DIR).exists()
-    rec = ten.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert not (tmp_path / v47.OUT_NAME / pair.SET_DIR).exists()
+    rec = pair.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
     assert {f["fixture_id"] for f in rec["fixtures"]} == {"601", "602"}  # the two low-scoring games
-    assert rec["line_count"] == 10 and sum(x["core"] for x in rec["lines"]) == 5
-    assert rec["money"]["priced_lines"] == 10 and rec["money"]["lines"][0]["best_book"] == "Book B"
+    assert rec["five"]["line_count"] == 5 and rec["ten"]["line_count"] == 10
+    assert rec["five"]["estimated_coverage"] > rec["ten"]["lines"][0]["joint_probability"] * 5
+    assert rec["five"]["money"]["priced_lines"] == 5 and rec["ten"]["money"]["priced_lines"] == 10
+    assert rec["five"]["money"]["lines"][0]["best_book"] == "Book B"
     assert rec["dossier"]["numerical_weight"] == 0.0 and len(rec["dossier"]["legs"]) == 2
-    assert ten.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "already_frozen"
-    # Grade: a core line wins; units are counted at the best bookmaker.
-    first = rec["lines"][0]
-    finals(tmp_path, rec, (first["score1"], first["score2"]))
-    graded = ten.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
-    assert graded["verified_sets"] == graded["hits"] == graded["core_hits"] == 1
-    m = graded["rows"][0]["money"]
-    assert m["staked"] == 10 and m["returned"] == rec["money"]["lines"][0]["best_price"]
-    assert graded["money"]["profit"] == pytest.approx(m["returned"] - 10, abs=0.01)
+    assert pair.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "already_frozen"
+    # Bet 2 wins: Bet 1 is a miss, units are counted for each bet separately.
+    line = rec["ten"]["lines"][0]
+    finals(tmp_path, rec, (line["score1"], line["score2"]))
+    graded = pair.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert graded["five"]["verified_sets"] == graded["ten"]["verified_sets"] == 1
+    assert graded["five"]["hits"] == 0 and graded["ten"]["hits"] == 1
+    row = graded["rows"][0]
+    assert row["five"]["money"]["profit"] == -5
+    assert row["ten"]["money"]["returned"] == rec["ten"]["money"]["lines"][0]["best_price"]
+    assert graded["ten"]["money"]["profit"] == pytest.approx(row["ten"]["money"]["returned"] - 10, abs=0.01)
 
 
-def test_daily_ten_miss_is_known_after_the_first_leg_and_tampering_is_rejected(tmp_path):
+def test_daily_pair_miss_is_known_after_the_first_leg_and_tampering_is_rejected(tmp_path):
     slate(tmp_path)
-    rec = next(iter(ten.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
+    rec = next(iter(pair.freeze(root=tmp_path, now=NOW)["days"].values()))["frozen"]
     finals(tmp_path, rec, ("7-6", None))
-    graded = ten.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
-    assert graded["rows"][0]["hit"] is False and graded["rows"][0]["money"]["profit"] == -10
-    path = next((tmp_path / v47.OUT_NAME / ten.SET_DIR).glob("*.json"))
+    graded = pair.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    row = graded["rows"][0]
+    assert row["five"]["hit"] is False and row["ten"]["hit"] is False
+    assert row["five"]["money"]["profit"] == -5 and row["ten"]["money"]["profit"] == -10
+    path = next((tmp_path / v47.OUT_NAME / pair.SET_DIR).glob("*.json"))
     data = json.loads(path.read_text())
-    data["lines"][0]["score1"] = "9-9"
+    data["five"]["lines"][0]["score1"] = "9-9"
     path.write_text(json.dumps(data))
-    assert ten.evaluate(root=tmp_path, now=NOW)["invalid_records"] == 1
+    assert pair.evaluate(root=tmp_path, now=NOW)["invalid_records"] == 1
 
 
 def test_all_four_sets_lock_together_before_the_first_picked_match(tmp_path):
@@ -157,7 +166,7 @@ def test_all_four_sets_lock_together_before_the_first_picked_match(tmp_path):
         write_forecast(tmp_path, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=3), lh, la)
         market(tmp_path, fid, ko, lh, la)
     day = v47.sydney_day(ko1)
-    t = ten.freeze(root=tmp_path, now=NOW)["days"][day]
+    t = pair.freeze(root=tmp_path, now=NOW)["days"][day]
     assert t["status"] == "frozen" and t["frozen"]["locked_by"] == "own_first_kickoff"
     assert result_five.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]["locked_by"] == "joint_daily_lock"
     assert exact70.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "frozen"
@@ -167,11 +176,11 @@ def test_all_four_sets_lock_together_before_the_first_picked_match(tmp_path):
 def test_owner_custom_set_keeps_one_pair_that_day(tmp_path):
     slate(tmp_path)
     day = v47.sydney_day(NOW + timedelta(minutes=15))
-    folder = tmp_path / v47.OUT_NAME / ten.CUSTOM_DIR
+    folder = tmp_path / v47.OUT_NAME / pair.CUSTOM_DIR
     folder.mkdir(parents=True)
     (folder / f"{day}.json").write_text("{}")
-    assert ten.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "owner_custom_set"
-    assert not (tmp_path / v47.OUT_NAME / ten.SET_DIR).exists()
+    assert pair.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "owner_custom_set"
+    assert not (tmp_path / v47.OUT_NAME / pair.SET_DIR).exists()
 
 
 # ------------------------------------------------------------------ dossier
@@ -183,13 +192,17 @@ def api_game(fid, when, home, away, hg, ag, status="FT"):
             "goals": {"home": hg, "away": ag}, "score": {"fulltime": {"home": hg, "away": ag}}}
 
 
-def fake_api(calls, ko):
+def fake_api(calls, ko, per_season=40):
     def call(endpoint, params):
         calls.append((endpoint, dict(params)))
         if endpoint == "/fixtures":
-            t = params["team"]
-            return [api_game(9000 + i, ko - timedelta(days=7 * (i + 1)), t, 99, i % 3, 1) for i in range(10)] + [
-                api_game(8999, ko + timedelta(days=1), t, 99, None, None, "NS")]
+            t, season = params["team"], params["season"]
+            current = ko.year if ko.month >= 7 else ko.year - 1
+            base = ko - timedelta(days=365 * max(0, current - season))
+            games = [api_game(season * 1000 + t * 100 + i, base - timedelta(days=7 * (i + 1)),
+                              t if i % 2 == 0 else 99, 99 if i % 2 == 0 else t, i % 3, 1)
+                     for i in range(per_season)]
+            return games + [api_game(season * 1000 + t * 100 + 99, ko + timedelta(days=1), t, 99, None, None, "NS")]
         if endpoint == "/fixtures/headtohead":
             home, away = map(int, params["h2h"].split("-"))
             return [api_game(7000, ko - timedelta(days=90), home, away, 1, 1)]
@@ -200,21 +213,45 @@ def fake_api(calls, ko):
     return call
 
 
-def test_dossier_collect_is_bounded_and_waits_until_eight_hours(tmp_path):
+def test_dossier_collect_pulls_three_seasons_and_waits_until_eight_hours(tmp_path):
     ko = NOW + timedelta(hours=3)
-    legs = [{"fixture_id": 1, "home_team_id": 1, "away_team_id": 2, "kickoff_utc": ko.isoformat()},
-            {"fixture_id": 2, "home_team_id": 3, "away_team_id": 4, "kickoff_utc": ko.isoformat()}]
+    legs = [{"fixture_id": 1, "home_team_id": 1, "away_team_id": 2, "kickoff_utc": ko.isoformat(), "season": 2026},
+            {"fixture_id": 2, "home_team_id": 3, "away_team_id": 4, "kickoff_utc": ko.isoformat(), "season": 2026}]
     calls = []
     assert dossier.collect(tmp_path, NOW - timedelta(hours=6), fake_api(calls, ko), [legs]) == 0  # too early
     assert dossier.collect(tmp_path, NOW, fake_api(calls, ko), [legs]) == 2
-    assert len(calls) == 8  # 4 per leg: two teams' last 10, head-to-head, injuries
+    assert len(calls) == 16  # per leg: 3 seasons x 2 teams, head-to-head, injuries
+    assert {c[1]["season"] for c in calls if c[0] == "/fixtures"} == {2024, 2025, 2026}
     rec = dossier.api_research(tmp_path, 1, NOW + timedelta(minutes=1))
-    assert len(rec["teams"]["home"]["last_games"]) == 10  # the unplayed game is dropped
+    assert len(rec["teams"]["home"]["games"]) == 120  # unplayed games are dropped
     assert rec["head_to_head"][0]["home_goals"] == 1 and rec["injuries"][0]["player"] == "P One"
     assert dossier.api_research(tmp_path, 1, NOW - timedelta(minutes=1)) is None  # no look-ahead
 
 
-def test_capture_collects_dossier_for_the_daily_ten_pair(tmp_path):
+def test_history_check_compares_team_history_with_bookmaker_lines(tmp_path):
+    ko = NOW + timedelta(hours=3)
+    legs = [{"fixture_id": 1, "home_team_id": 1, "away_team_id": 2, "kickoff_utc": ko.isoformat(),
+             "home_team": "One", "away_team": "Two", "top_scores": [{"score": "1-0", "probability": 0.14}]},
+            {"fixture_id": 2, "home_team_id": 3, "away_team_id": 4, "kickoff_utc": ko.isoformat(),
+             "home_team": "Three", "away_team": "Four", "top_scores": [{"score": "0-0", "probability": 0.12}]}]
+    def games(venue, score, n):
+        return [{"venue": venue, "score": score, "date": (NOW - timedelta(days=7 * i)).date().isoformat()}
+                for i in range(1, n + 1)]
+    home = games("H", "1-0", 30) + games("A", "0-0", 30)
+    away = games("A", "0-1", 30) + games("H", "1-1", 30)
+    lines = [{"score1": "1-0", "score2": "1-0", "joint_probability": 0.02},
+             {"score1": "3-3", "score2": "3-3", "joint_probability": 0.0001}]
+    check = dossier.history_check(legs, [(home, away), (home, away)], lines)
+    assert check["status"] == "ok" and check["numerical_weight"] == 0.0
+    assert check["legs"][0]["history_top_scores"][0][0].endswith("-0")  # the away side never scored
+    assert check["lines"][0]["history"] > 100 * check["lines"][1]["history"]
+    assert check["lines"][0]["seen"][0] == {"times": 30, "games": 30}  # home side won 1-0 at home 30 times
+    assert check["lines"][0]["seen"][1] == {"times": 30, "games": 30}  # away side lost 0-1 away 30 times
+    thin = dossier.history_check(legs, [(home[:5], away), (home, away)], lines)
+    assert thin["status"] == "not_enough_history"
+
+
+def test_capture_collects_dossier_for_the_daily_pair(tmp_path):
     ko = NOW + timedelta(hours=3)
     for fid, (lh, la) in {801: (0.8, 0.6), 802: (0.9, 0.6)}.items():
         write_forecast(tmp_path, fid, f"H{fid}", f"A{fid}", fid * 10, fid * 10 + 1, ko, NOW - timedelta(hours=2), lh, la)
@@ -229,15 +266,18 @@ def test_capture_collects_dossier_for_the_daily_ten_pair(tmp_path):
 
     report = v47.capture_odds(root=tmp_path, now=NOW, api_key="k", environ=ON, request=fake)
     research = [c for c in calls if c[0] != "/odds"]
-    assert len(research) == 8 and report["dossier_fixtures"] == 2
+    assert len(research) == 16 and report["dossier_fixtures"] == 2
     v47.capture_odds(root=tmp_path, now=NOW + timedelta(minutes=5), api_key="k", environ=ON, request=fake)
-    assert len([c for c in calls if c[0] != "/odds"]) == 8  # not repeated within 6 hours
+    assert len([c for c in calls if c[0] != "/odds"]) == 16  # not repeated within 6 hours
     off = v47.capture_odds(root=tmp_path / "x", now=NOW, api_key="k", environ={**ON, "V48_DOSSIER": "false"},
                            request=fake)
     assert "dossier_fixtures" not in off
-    rec = ten.freeze(root=tmp_path, now=ko - timedelta(minutes=20))
-    leg = next(iter(rec["days"].values()))["frozen"]["dossier"]["legs"][0]
-    assert leg["teams"]["home"]["source"] == "API-Football last 10" and leg["injuries"]
+    rec = next(iter(pair.freeze(root=tmp_path, now=ko - timedelta(minutes=20))["days"].values()))["frozen"]
+    leg = rec["dossier"]["legs"][0]
+    assert leg["teams"]["home"]["history_games"] == 120 and leg["injuries"]
+    assert leg["teams"]["home"]["source"].startswith("API-Football, 120 games over 3 seasons")
+    check = rec["dossier"]["history_check"]
+    assert check["status"] == "ok" and len(check["lines"]) == 15
 
 
 def test_form_summary_and_stored_finals_fallback(tmp_path):

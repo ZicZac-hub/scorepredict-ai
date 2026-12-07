@@ -1,25 +1,25 @@
-"""V48 Daily Ten: ONE pair a day, at most ten exact-score doubles, with a money check.
+"""V48 daily pair: ONE pair a day, two separate exact-score bets, money check, deep research.
 
-The owner's format: one two-match exact-score double a day, no more than ten
-doubles, everything final before the first picked match starts.
+The owner's format (7 Dec 2026): split the day into two bets on the same pair.
+
+* **Bet 1 · Five:** the five most likely exact-score doubles.
+* **Bet 2 · Ten:** the next ten most likely doubles (lines 6 to 15, no overlap).
 
 * Pair: of all same-day senior league games with real bookmaker prices, the
-  two matches whose ten most likely joint scorelines carry the highest chance.
-* Lines: the five most likely joint scorelines (the core five, identical to the
-  exact five for that pair) plus the next five.
+  two matches whose five most likely joint scorelines carry the highest
+  chance (the Five is the main bet).
 * Money check: each line's real double price at the best single bookmaker and
-  the median bookmaker, the payout if it wins and the expected return per
-  unit, all from prices published before the lock.
-* Research dossier: price movement, the league's track record, both teams'
-  recent finals and, when collected, form, head-to-head and injuries.
-  The dossier is for the owner's judgement and carries no numerical weight.
+  the median bookmaker, payouts and expected return, per bet.
+* Research dossier: price movement, bookmaker agreement, league record, both
+  teams' recent results, and, when collected, up to three seasons of each
+  team's matches (100+ games), a history-only score model checked against the
+  bookmakers' lines, head-to-head and injuries. No numerical weight.
 
 Measured on 2,294 settled, priced games (19 Sydney days, prices 20 minutes
 before kickoff, ``python v48_value_research.py``): the best pair of each day
-won 4 of 19 days with ten lines (21%; the prices said 20.8%). The 30 best
-pairs of each day won 18.4% (estimated 18.3%). At real bookmaker prices the
-ten lines returned 0.67 per unit staked at the best bookmaker and 0.57 at the
-median bookmaker. Ten exact-score lines cannot reach 70%.
+won the Five on 2 of 19 days (prices said 12%) and the next Ten on 3 of 19
+(prices said 17%); at the best bookmaker they returned 0.59 and 0.81 per unit
+staked. Neither can reach 70%.
 
 Same write-once, joint-daily-lock and 90-minute grading rules as the other
 V47 sets. It never changes them.
@@ -32,13 +32,15 @@ from pathlib import Path
 
 from five_double_accuracy import wilson
 
-SET_DIR = "ten_sets"
-MODE = "daily_ten_exact"
-LINES = 10
-CORE = 5
+SET_DIR = "pair_sets"
+MODE = "daily_five_plus_ten"
+FIVE = 5
+TEN = 10
+LINES = FIVE + TEN
 MAX_WEEKLY_LOSSES = 2
 SIBLING_DIRS = ("sets", "result_sets", "exact70_sets", SET_DIR)
 CUSTOM_DIR = "custom_sets"   # one-off sets the owner asked for (e.g. 7 Dec 2026)
+BETS = ("five", "ten")
 
 
 def _v():
@@ -46,8 +48,11 @@ def _v():
     return v47_pro_five
 
 
-def rank_pairs(rows, k=LINES):
-    """Same-day senior league pairs ranked by the chance of their top-k lines."""
+def rank_pairs(rows):
+    """Same-day senior league pairs ranked by the chance of their five best lines.
+
+    Returns (five-line chance, first leg, second leg, five most likely lines).
+    """
     v = _v()
     ranked = []
     for a, b in combinations(rows, 2):
@@ -59,50 +64,47 @@ def rank_pairs(rows, k=LINES):
             continue
         first, second = sorted((a, b), key=lambda r: (v.utc(r["forecast"]["kickoff_utc"]),
                                                       str(r["forecast"]["fixture_id"])))
-        lines, coverage = v.optimal_five(first["probs"], second["probs"], k=k)
-        ranked.append((coverage, first, second, lines))
+        five, coverage = v.optimal_five(first["probs"], second["probs"])
+        ranked.append((coverage, first, second, five))
     ranked.sort(key=lambda r: (-r[0], str(r[1]["forecast"]["fixture_id"]),
                                str(r[2]["forecast"]["fixture_id"])))
     return ranked
 
 
-def best_pairs(rows, now, n=1):
-    """The day's leading pairs that can still be locked (for re-pricing and research)."""
-    v = _v()
-    by_day = defaultdict(list)
-    for r in rows:
-        if v.utc(r["forecast"]["kickoff_utc"]) - v.utc(now) > v.MIN_LEAD:
-            by_day[v.sydney_day(r["forecast"]["kickoff_utc"])].append(r)
-    return {day: rank_pairs(items)[:n] for day, items in by_day.items()}
+def split(lines):
+    """Bet 1 (top five) and Bet 2 (next ten) from the 15 most likely lines."""
+    return {"five": lines[:FIVE], "ten": lines[FIVE:LINES]}
+
+
+def _bet(root, legs, lines, cutoff):
+    import v48_money
+    try:
+        money = v48_money.exact_money(root, legs, lines, cutoff)
+    except Exception:  # noqa: BLE001  optional extra, never blocks the pick
+        money = None
+    return {"lines": lines, "line_count": len(lines),
+            "estimated_coverage": sum(x["joint_probability"] for x in lines), "money": money}
 
 
 def _body(root, day, ranked, cutoff):
     import v48_dossier
-    import v48_money
     v = _v()
-    coverage, first, second, lines = ranked[0]
+    _, first, second, _ = ranked[0]
+    lines, _ = v.optimal_five(first["probs"], second["probs"], k=LINES)  # top 5 + next 10
     legs = []
     for row in (first, second):
         leg = v._leg(row)
         leg.pop("calibrated_grid", None)
+        leg["season"] = row["forecast"].get("season")
         legs.append(leg)
-    for i, line in enumerate(lines):
-        line["core"] = i < CORE
-    # Optional extras: a failure here must never block the pick itself.
+    bets = {name: _bet(root, legs, group, cutoff) for name, group in split(lines).items()}
     try:
-        money = v48_money.exact_money(root, legs, lines, cutoff)
-    except Exception:  # noqa: BLE001
-        money = None
-    try:
-        dossier = v48_dossier.build(root, legs, cutoff)
+        dossier = v48_dossier.build(root, legs, cutoff, lines=lines)
     except Exception:  # noqa: BLE001
         dossier = None
-    return {"version": v.VERSION + "-daily-ten", "mode": MODE, "sydney_date": day,
-            "fixtures": legs, "lines": lines, "line_count": len(lines),
-            "estimated_coverage": coverage,
-            "core_coverage": sum(x["joint_probability"] for x in lines[:CORE]),
-            "eligible_pairs": len(ranked), "money": money, "dossier": dossier,
-            "dossier_weight": 0.0}
+    return {"version": v.VERSION + "-daily-pair", "mode": MODE, "sydney_date": day,
+            "fixtures": legs, "five": bets["five"], "ten": bets["ten"],
+            "eligible_pairs": len(ranked), "dossier": dossier, "dossier_weight": 0.0}
 
 
 def freeze(*, root=None, now=None, publish=True, worldwide=None):
@@ -156,17 +158,45 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         record["record_sha256"] = v.digest(record)
         summary["status"] = "frozen" if v._once(path, record) else "already_frozen"
         summary["frozen"] = record
-    return {"checked_at_utc": cutoff.isoformat(), "days": days, "lines": LINES}
+    return {"checked_at_utc": cutoff.isoformat(), "days": days, "bets": {"five": FIVE, "ten": TEN}}
 
 
-def _money_result(rec, scores, hit):
+def grade(lines, scores):
+    """True/False/None for one bet; a miss is known once one leg is outside every line."""
+    if None not in scores:
+        return any([p["score1"], p["score2"]] == scores for p in lines)
+    if (scores[0] is not None and scores[0] not in {p["score1"] for p in lines}) or (
+            scores[1] is not None and scores[1] not in {p["score2"] for p in lines}):
+        return False
+    return None
+
+
+def bet_money(bet, scores, hit):
     """Units won or lost staking 1 on every priced line at the best bookmaker."""
-    money = rec.get("money") or {}
-    priced = [x for x in money.get("lines") or [] if "best_price" in x]
+    priced = [x for x in ((bet.get("money") or {}).get("lines") or []) if "best_price" in x]
     if not priced or hit is None:
         return None
     back = sum(x["best_price"] for x in priced if [x["score1"], x["score2"]] == scores) if hit else 0.0
     return {"staked": len(priced), "returned": round(back, 2), "profit": round(back - len(priced), 2)}
+
+
+def _summary(rows, name):
+    verified = [r for r in rows if r[name]["hit"] is not None]
+    hits = sum(r[name]["hit"] for r in verified)
+    weeks = defaultdict(lambda: {"wins": 0, "losses": 0})
+    for r in verified:
+        year, week, _ = datetime.fromisoformat(r["day"]).isocalendar()
+        weeks[f"{year}-W{week:02d}"]["wins" if r[name]["hit"] else "losses"] += 1
+    money = [r[name]["money"] for r in verified if r[name]["money"]]
+    return {"verified_sets": len(verified), "hits": hits,
+            "hit_rate": hits / len(verified) if verified else None,
+            "expected_hits_from_model": sum(r[name]["estimated_coverage"] for r in verified),
+            "wilson_95": wilson(hits, len(verified)),
+            "weekly": [{"week": k, **val, "within_limit": val["losses"] <= MAX_WEEKLY_LOSSES}
+                       for k, val in sorted(weeks.items())],
+            "money": {"sets": len(money), "staked": sum(m["staked"] for m in money),
+                      "returned": round(sum(m["returned"] for m in money), 2),
+                      "profit": round(sum(m["profit"] for m in money), 2)}}
 
 
 def evaluate(*, root=None, now=None):
@@ -188,41 +218,22 @@ def evaluate(*, root=None, now=None):
                 goals = v._final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
                 scores.append(f"{goals[0]}-{goals[1]}" if goals else None)
             void = any(v._world().is_void(root, leg["fixture_id"]) for leg in rec["fixtures"])
-            hit = core_hit = None
-            if not void:
-                if None not in scores:
-                    hit = any([p["score1"], p["score2"]] == scores for p in rec["lines"])
-                    core_hit = any([p["score1"], p["score2"]] == scores for p in rec["lines"][:CORE])
-                elif (scores[0] is not None and scores[0] not in {p["score1"] for p in rec["lines"]}) or (
-                        scores[1] is not None and scores[1] not in {p["score2"] for p in rec["lines"]}):
-                    hit = core_hit = False  # a miss is known as soon as one leg is outside every line
-            rows.append({"day": path.stem, "fixtures": [{k: f.get(k) for k in (
+            row = {"day": path.stem, "fixtures": [{k: f.get(k) for k in (
                 "fixture_id", "home_team", "away_team", "kickoff_utc", "competition")} for f in rec["fixtures"]],
-                "line_count": rec["line_count"], "estimated_coverage": rec["estimated_coverage"],
-                "lines": [f"{p['score1']} & {p['score2']}" for p in rec["lines"]],
-                "actual_scores": scores, "hit": hit, "core_hit": core_hit,
-                "money": _money_result(rec, scores, hit),
-                "status": "void" if void else ("verified" if hit is not None else "pending")})
+                "actual_scores": scores}
+            for name in BETS:
+                bet = rec[name]
+                hit = None if void else grade(bet["lines"], scores)
+                row[name] = {"hit": hit, "estimated_coverage": bet["estimated_coverage"],
+                             "lines": [f"{p['score1']} & {p['score2']}" for p in bet["lines"]],
+                             "money": bet_money(bet, scores, hit)}
+            row["status"] = "void" if void else (
+                "verified" if all(row[n]["hit"] is not None for n in BETS) else "pending")
+            rows.append(row)
         except v.BAD:
             invalid += 1
-    verified = [r for r in rows if r["hit"] is not None]
-    hits = sum(r["hit"] for r in verified)
-    weeks = defaultdict(lambda: {"wins": 0, "losses": 0})
-    for r in verified:
-        year, week, _ = datetime.fromisoformat(r["day"]).isocalendar()
-        weeks[f"{year}-W{week:02d}"]["wins" if r["hit"] else "losses"] += 1
-    weekly = [{"week": k, **val, "within_limit": val["losses"] <= MAX_WEEKLY_LOSSES}
-              for k, val in sorted(weeks.items())]
-    money = [r["money"] for r in verified if r["money"]]
-    return {"mode": MODE, "rows": rows, "verified_sets": len(verified), "hits": hits,
-            "core_hits": sum(bool(r["core_hit"]) for r in verified),
-            "weekly": weekly, "max_weekly_losses": MAX_WEEKLY_LOSSES,
+    return {"mode": MODE, "rows": rows, "five": _summary(rows, "five"), "ten": _summary(rows, "ten"),
+            "max_weekly_losses": MAX_WEEKLY_LOSSES,
             "pending_sets": sum(r["status"] == "pending" for r in rows),
             "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,
-            "hit_rate": hits / len(verified) if verified else None,
-            "expected_hits_from_model": sum(r["estimated_coverage"] for r in verified),
-            "wilson_95": wilson(hits, len(verified)),
-            "money": {"sets": len(money), "staked": sum(m["staked"] for m in money),
-                      "returned": round(sum(m["returned"] for m in money), 2),
-                      "profit": round(sum(m["profit"] for m in money), 2)},
             "target_70_percent_possible": False}

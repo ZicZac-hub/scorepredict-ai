@@ -9,8 +9,12 @@ from information that existed before the pick locked:
 * the league's track record: how often the prices' top scores came in on
   settled games in that league;
 * both teams' recent finals already stored by the site, and, when the live
-  loop has collected them for the chosen pair, each team's last ten matches,
-  the head-to-head record and the injury/suspension list from API-Football.
+  loop has collected them for the chosen pair, up to three seasons of each
+  team's matches from API-Football (typically 100+ games per team), the
+  head-to-head record and the injury/suspension list;
+* a history-only score model built from those games (time-weighted home and
+  away scoring, Poisson), checked line by line against the bookmakers' picks,
+  plus how often each picked score actually happened in those teams' games.
 
 The dossier is shown for the owner's judgement and is saved with the pick,
 but it carries no numerical weight: the chances come from bookmaker prices,
@@ -19,7 +23,7 @@ fact tested so far (xG, lineups, rest, bookmaker disagreement, fresher
 prices) improved them by more than noise.
 """
 from collections import Counter
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import statistics
@@ -29,6 +33,10 @@ import v47_pro_five as V
 DOSSIER_DIR = "dossier"
 COLLECT_WITHIN = timedelta(hours=8)     # collect once the first kickoff is this close
 RECOLLECT_AFTER = timedelta(hours=6)
+HISTORY_SEASONS = 3                     # current season and the two before it
+HALF_LIFE_DAYS = 365                    # older games count less
+PRIOR_GAMES = 6                         # shrink thin samples towards the sample average
+MIN_HISTORY = 15                        # games per team before the history model is shown
 FINISHED = ("FT", "AET", "PEN")
 RESEARCH_FILE = "value_research.json"
 
@@ -191,7 +199,8 @@ def collect(root, now, call, pairs, attempts=None, report=None):
     """Team form, head-to-head and injuries for the day's chosen pair(s).
 
     ``call(endpoint, params)`` returns API-Football ``response`` data or
-    None. At most four requests per leg, once per ``RECOLLECT_AFTER``.
+    None. At most eight requests per leg (three seasons for each team,
+    head-to-head, injuries), once per ``RECOLLECT_AFTER``.
     Stored write-once per capture under ``dossier/<fixture_id>/``.
     """
     now = V.utc(now)
@@ -209,14 +218,23 @@ def collect(root, now, call, pairs, attempts=None, report=None):
                 continue
             if attempts is not None:
                 attempts.mark(key)
-            rec = {"fixture_id": fid, "observed_at_utc": now.isoformat(), "teams": {}}
+            season = _season_of(root, fc)
+            kickoff = V.utc(fc["kickoff_utc"])
+            rec = {"fixture_id": fid, "observed_at_utc": now.isoformat(), "teams": {},
+                   "seasons": [season - n for n in range(HISTORY_SEASONS)]}
             for side in ("home", "away"):
                 team = str(fc[f"{side}_team_id"])
-                data = call("/fixtures", {"team": int(team), "last": 10}) or []
-                games = [g for g in (_compact_fixture(i, team) for i in data) if g]
-                rec["teams"][side] = {"team_id": team, "last_games": games}
+                games = {}
+                for year in rec["seasons"]:
+                    data = call("/fixtures", {"team": int(team), "season": int(year)}) or []
+                    for item in data:
+                        g = _compact_fixture(item, team)
+                        if g and g["date"] < kickoff.date().isoformat():
+                            games[g["fixture_id"]] = g
+                rec["teams"][side] = {"team_id": team, "games": sorted(
+                    games.values(), key=lambda g: (g["date"], g["fixture_id"]), reverse=True)}
             data = call("/fixtures/headtohead",
-                        {"h2h": f"{fc['home_team_id']}-{fc['away_team_id']}", "last": 5}) or []
+                        {"h2h": f"{fc['home_team_id']}-{fc['away_team_id']}", "last": 10}) or []
             rec["head_to_head"] = [g for g in (_compact_fixture(i) for i in data) if g]
             data = call("/injuries", {"fixture": int(fid)}) or []
             rec["injuries"] = [{"team_id": str((i.get("team") or {}).get("id")),
@@ -246,20 +264,139 @@ def api_research(root, fixture_id, cutoff):
     return best
 
 
+def _season_of(root, fc):
+    """API-Football season of a fixture: from the fixture, the world index or the date."""
+    if fc.get("season"):
+        return int(fc["season"])
+    try:
+        import v47_worldwide
+        rec = v47_worldwide.world_fixture_index(root).get(str(fc["fixture_id"])) or {}
+        if rec.get("season"):
+            return int(rec["season"])
+    except Exception:  # noqa: BLE001
+        pass
+    ko = V.utc(fc["kickoff_utc"])
+    return ko.year if ko.month >= 7 else ko.year - 1
+
+
+def _poisson(lam, n=11):
+    import math
+    return [math.exp(-lam) * lam ** k / math.factorial(k) for k in range(n)]
+
+
+def history_rates(home_games, away_games, kickoff):
+    """Expected goals from history: home side at home, away side away.
+
+    Time-weighted (half-life one year) and shrunk towards the average of all
+    collected games, so a thin sample cannot produce an extreme rate.
+    """
+    kickoff = V.utc(kickoff)
+
+    def weights(games, venue):
+        out = []
+        for g in games:
+            if g.get("venue") != venue:
+                continue
+            gf, ga = (int(x) for x in g["score"].split("-"))
+            age = max(0, (kickoff.date() - datetime.fromisoformat(g["date"]).date()).days)
+            out.append((0.5 ** (age / HALF_LIFE_DAYS), gf, ga))
+        return out
+
+    every = [tuple(int(x) for x in g["score"].split("-")) + (g.get("venue"),)
+             for g in home_games + away_games]
+    if not every:
+        return None
+    home_avg = statistics.mean([gf if v == "H" else ga for gf, ga, v in every])   # goals by home sides
+    away_avg = statistics.mean([ga if v == "H" else gf for gf, ga, v in every])   # goals by away sides
+
+    def mean(rows, col, prior):
+        total = sum(w for w, _, _ in rows)
+        value = sum(w * (gf if col == 0 else ga) for w, gf, ga in rows)
+        return (value + PRIOR_GAMES * prior) / (total + PRIOR_GAMES)
+
+    h, a = weights(home_games, "H"), weights(away_games, "A")
+    home_for, home_against = mean(h, 0, home_avg), mean(h, 1, away_avg)
+    away_for, away_against = mean(a, 0, away_avg), mean(a, 1, home_avg)
+    return {"home": round((home_for + away_against) / 2, 3), "away": round((away_for + home_against) / 2, 3),
+            "home_team_home_games": len(h), "away_team_away_games": len(a)}
+
+
+def _grid(rates):
+    ph, pa = _poisson(rates["home"]), _poisson(rates["away"])
+    return {(i, j): ph[i] * pa[j] for i in range(len(ph)) for j in range(len(pa))}
+
+
+def _seen(games, venue, score):
+    """How often a team's games at this venue ended with this score (home-away order)."""
+    rows = [g for g in games if g.get("venue") == venue]
+    if not rows:
+        return None
+    h, a = (int(x) for x in score.split("-"))
+    target = f"{h}-{a}" if venue == "H" else f"{a}-{h}"   # stored from the team's own view
+    return {"times": sum(g["score"] == target for g in rows), "games": len(rows)}
+
+
+def history_check(legs, team_games, lines):
+    """History-only chances for the picked lines, next to the bookmakers'."""
+    grids, info = [], []
+    for leg, (home_games, away_games) in zip(legs, team_games):
+        if min(len(home_games), len(away_games)) < MIN_HISTORY:
+            return {"status": "not_enough_history",
+                    "games": [[len(h), len(a)] for h, a in team_games]}
+        rates = history_rates(home_games, away_games, leg["kickoff_utc"])
+        grid = _grid(rates)
+        grids.append(grid)
+        top = sorted(grid.items(), key=lambda kv: -kv[1])[:5]
+        info.append({"match": f"{leg['home_team']} v {leg['away_team']}",
+                     "games": [len(home_games), len(away_games)],
+                     "expected_goals": [rates["home"], rates["away"]],
+                     "venue_games": [rates["home_team_home_games"], rates["away_team_away_games"]],
+                     "history_top_scores": [[f"{h}-{a}", round(p, 4)] for (h, a), p in top],
+                     "bookmaker_top_scores": [[x["score"], round(x["probability"], 4)]
+                                              for x in (leg.get("top_scores") or [])[:5]]})
+    per_line = []
+    for line in lines or []:
+        s1, s2 = (tuple(int(x) for x in line[k].split("-")) for k in ("score1", "score2"))
+        seen = [_seen(team_games[0][0], "H", line["score1"]), _seen(team_games[0][1], "A", line["score1"]),
+                _seen(team_games[1][0], "H", line["score2"]), _seen(team_games[1][1], "A", line["score2"])]
+        per_line.append({"score1": line["score1"], "score2": line["score2"],
+                         "bookmakers": round(line["joint_probability"], 5),
+                         "history": round(grids[0].get(s1, 0.0) * grids[1].get(s2, 0.0), 5),
+                         "seen": seen})
+    joint = sorted(((p1 * p2, k1, k2) for k1, p1 in sorted(grids[0].items(), key=lambda kv: -kv[1])[:6]
+                    for k2, p2 in sorted(grids[1].items(), key=lambda kv: -kv[1])[:6]), reverse=True)[:5]
+    history_five = {(f"{a[0]}-{a[1]}", f"{b[0]}-{b[1]}") for _, a, b in joint}
+    out = {"status": "ok", "legs": info, "lines": per_line, "numerical_weight": 0.0}
+    for name, (lo, hi) in (("five", (0, 5)), ("ten", (5, 15))):
+        chunk = per_line[lo:hi]
+        if chunk:
+            out[f"{name}_chance_bookmakers"] = round(sum(x["bookmakers"] for x in chunk), 4)
+            out[f"{name}_chance_history"] = round(sum(x["history"] for x in chunk), 4)
+    out["history_agrees_on_five"] = sum((x["score1"], x["score2"]) in history_five for x in per_line[:5])
+    return out
+
+
 # --------------------------------------------------------------- dossier
 
-def build(root, legs, cutoff):
+def build(root, legs, cutoff, lines=None):
     finals = _finals(root)
-    out = []
+    out, team_games = [], []
     for leg in legs:
         api = api_research(root, leg["fixture_id"], cutoff)
-        teams = {}
+        teams, pair_games = {}, []
         for side in ("home", "away"):
-            api_games = ((api or {}).get("teams") or {}).get(side, {}).get("last_games") if api else None
-            games = api_games or recent_finals(finals, leg[f"{side}_team_id"], leg["kickoff_utc"])
-            teams[side] = {"name": leg[f"{side}_team"], "source": "API-Football last 10" if api_games
-                           else "finals stored by the site", "games": games[:10],
-                           "summary": form_summary(games[:10])}
+            api_team = ((api or {}).get("teams") or {}).get(side) or {}
+            api_games = api_team.get("games") or api_team.get("last_games")
+            games = api_games or recent_finals(finals, leg[f"{side}_team_id"], leg["kickoff_utc"], n=200)
+            pair_games.append(games)
+            teams[side] = {"name": leg[f"{side}_team"],
+                           "source": (f"API-Football, {len(games)} games over {len(api.get('seasons') or [])} "
+                                      "seasons" if api_games and api.get("seasons")
+                                      else "API-Football" if api_games else "finals stored by the site"),
+                           "history_games": len(games), "games": games[:10],
+                           "summary": form_summary(games[:10]),
+                           "long_summary": form_summary(games) if len(games) > 10 else None}
+        team_games.append(tuple(pair_games))
         out.append({"fixture_id": leg["fixture_id"], "match": f"{leg['home_team']} v {leg['away_team']}",
                     "movement": price_movement(root, leg, cutoff),
                     "agreement": bookmaker_agreement(root, leg, cutoff),
@@ -267,4 +404,7 @@ def build(root, legs, cutoff):
                     "head_to_head": (api or {}).get("head_to_head"),
                     "injuries": (api or {}).get("injuries"),
                     "api_research_at_utc": (api or {}).get("observed_at_utc")})
-    return {"legs": out, "built_at_utc": V.utc(cutoff).isoformat(), "numerical_weight": 0.0}
+    result = {"legs": out, "built_at_utc": V.utc(cutoff).isoformat(), "numerical_weight": 0.0}
+    if len(legs) == 2:
+        result["history_check"] = history_check(legs, team_games, lines)
+    return result
