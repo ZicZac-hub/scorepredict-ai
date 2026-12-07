@@ -1,18 +1,33 @@
 {
  "backtest": {
   "all_pairs_hit_rate": {
-   "v47": 0.0762,
-   "v8": 0.0664
+   "v47": 0.0752,
+   "v8": 0.0658
   },
-  "fixtures": 288,
-  "holdout_fixtures": 178,
+  "exact70_double": {
+   "days": 19,
+   "hit_rate": 0.8421,
+   "hits": 16,
+   "max_lines": 120,
+   "max_lines_used": 109,
+   "mean_estimated": 0.7015,
+   "median_lines": 83,
+   "min_lines": 68,
+   "target": 0.7,
+   "wilson_95": [
+    0.6243452472967093,
+    0.9447952836146585
+   ]
+  },
+  "fixtures": 294,
+  "holdout_fixtures": 184,
   "holdout_log_loss": {
-   "v47": 2.9108,
-   "v8": 2.9438
+   "v47": 2.9437,
+   "v8": 2.9776
   },
   "holdout_pairs_hit_rate": {
-   "v47": 0.0815,
-   "v8": 0.0693
+   "v47": 0.0798,
+   "v8": 0.0683
   },
   "honest_expectation": "About 6-8% of five-double sets are expected to win (roughly 1 in 13-16). 70% is not reachable with five exact-score combinations on two matches.",
   "previous_games": {
@@ -21,13 +36,13 @@
     "days": 19,
     "hit_rate": 0.1053,
     "hits": 2,
-    "mean_estimated": 0.1148,
+    "mean_estimated": 0.1156,
     "wilson_95": [
      0.0294,
      0.3139
     ]
    },
-   "fixtures": 2284,
+   "fixtures": 2339,
    "result_best_pair_per_day": {
     "days": 19,
     "hit_rate": 1.0,
@@ -39,7 +54,7 @@
    "best_pair_days": 19,
    "best_pair_hit_rate": 1.0,
    "best_pair_hits": 19,
-   "pair_hit_rate": 0.7699
+   "pair_hit_rate": 0.7697
   },
   "worldwide_best_pair_hits": {
    "all_leagues": [
@@ -56,15 +71,15 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-07T00:39:36.603918+00:00",
+  "checked_at_utc": "2026-12-07T01:01:57.941488+00:00",
   "daily_limit": 600,
-  "early_fixtures_priced": 0,
+  "early_fixtures_priced": 5,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
   "live_requests_used_today": 0,
-  "requests": 0,
-  "requests_used_today": 74,
+  "requests": 4,
+  "requests_used_today": 78,
   "results_stored": 0,
   "skipped_recent_attempts": 1,
   "status": "ok",
@@ -116,7 +131,7 @@
   "wilson_95": null
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-07T00:39:43.385252+00:00",
+  "checked_at_utc": "2026-12-07T01:02:06.564731+00:00",
   "days": {
    "2026-12-07": {
     "fixtures": 11,
@@ -139,7 +154,7 @@
        ],
        "competition": "Albania \u00b7 Superliga",
        "fixture_id": "1590113",
-       "forecast_captured_at_utc": "2026-12-07T00:39:43.385252+00:00",
+       "forecast_captured_at_utc": "2026-12-07T01:02:06.564731+00:00",
        "forecast_id": null,
        "home_team": "Skenderbeu Korce",
        "home_team_id": "605",
@@ -187,7 +202,7 @@
        ],
        "competition": "Albania \u00b7 Superliga",
        "fixture_id": "1590110",
-       "forecast_captured_at_utc": "2026-12-07T00:39:43.385252+00:00",
+       "forecast_captured_at_utc": "2026-12-07T01:02:06.564731+00:00",
        "forecast_id": null,
        "home_team": "Dinamo Tirana",
        "home_team_id": "3326",
@@ -1034,7 +1049,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-07T00:39:43.385252+00:00",
+     "observed_at_utc": "2026-12-07T01:02:06.564731+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-08",
@@ -1486,7 +1501,7 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-07T00:39:42.537644+00:00",
+  "checked_at_utc": "2026-12-07T01:02:05.702217+00:00",
   "days": {
    "2026-12-07": {
     "fixtures": 11,
@@ -1590,7 +1605,7 @@
        ],
        "competition": "Bulgaria \u00b7 First League",
        "fixture_id": "1551163",
-       "forecast_captured_at_utc": "2026-12-07T00:39:42.537644+00:00",
+       "forecast_captured_at_utc": "2026-12-07T01:02:05.702217+00:00",
        "forecast_id": null,
        "home_team": "Ludogorets",
        "home_team_id": "566",
@@ -1648,7 +1663,7 @@
        ],
        "competition": "Cyprus \u00b7 1. Division",
        "fixture_id": "1603631",
-       "forecast_captured_at_utc": "2026-12-07T00:39:42.537644+00:00",
+       "forecast_captured_at_utc": "2026-12-07T01:02:05.702217+00:00",
        "forecast_id": null,
        "home_team": "Omonia 29is Maiou",
        "home_team_id": "14126",
@@ -1694,7 +1709,7 @@
      ],
      "freezes_at_utc": "2026-12-07T15:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-07T00:39:42.537644+00:00",
+     "observed_at_utc": "2026-12-07T01:02:05.702217+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -1708,7 +1723,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-07T00:39:41.698295+00:00",
+  "checked_at_utc": "2026-12-07T01:02:04.820666+00:00",
   "days": {
    "2026-12-07": {
     "fixtures": 11,
@@ -1919,7 +1934,7 @@
        ],
        "competition": "Bulgaria \u00b7 First League",
        "fixture_id": "1551163",
-       "forecast_captured_at_utc": "2026-12-07T00:39:41.698295+00:00",
+       "forecast_captured_at_utc": "2026-12-07T01:02:04.820666+00:00",
        "forecast_id": null,
        "home_team": "Ludogorets",
        "home_team_id": "566",
@@ -2112,7 +2127,7 @@
        ],
        "competition": "Albania \u00b7 Superliga",
        "fixture_id": "1590110",
-       "forecast_captured_at_utc": "2026-12-07T00:39:41.698295+00:00",
+       "forecast_captured_at_utc": "2026-12-07T01:02:04.820666+00:00",
        "forecast_id": null,
        "home_team": "Dinamo Tirana",
        "home_team_id": "3326",
@@ -2161,7 +2176,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-07T00:39:41.698295+00:00",
+     "observed_at_utc": "2026-12-07T01:02:04.820666+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
