@@ -324,5 +324,6 @@ def test_v47_pro_five_route_renders_without_network(offline_app):
     assert 'studio_v47' in _buttons(app)
     app.button(key='zz_route_v47').click().run()
     _assert_page(app, 'v47', 'Pro Five Doubles')
-    assert any(item.value == '🎯 Pro Five Doubles · V47' for item in app.subheader)
-    assert any(item.label == 'Settled sets' for item in app.metric)
+    assert any(item.value == '🎯 Your one pair a day · V48' for item in app.subheader)
+    assert any(item.label == 'Days settled' for item in app.metric)  # V48 Daily Ten record
+    assert any(item.label == 'Settled sets' for item in app.metric)  # V47 sets, research tab
