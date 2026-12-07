@@ -329,7 +329,7 @@ def run(root=ROOT):
         "fixtures_with_3plus_price_lists": len(rows), "sources": counts,
         "days": len({r["day"] for r in rows}),
         "exact_five": exact_pick_returns(rows),
-        "next_ten": exact_pick_returns(rows, lines=(5, 15)),
+        "ten_with_five": exact_pick_returns(rows, lines=(0, 10)),
         "daily_ten": exact_pick_returns(rows, rank_k=10, lines=(0, 10)),
         "league_record": league_record(rows),
         "single_score_value": single_score_value(rows),

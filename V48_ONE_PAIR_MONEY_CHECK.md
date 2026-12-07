@@ -1,4 +1,4 @@
-# V48: one pair a day, two exact-score bets (top 5 + next 10), money check and deep research
+# V48: one pair a day, two exact-score bets (top 5 and top 10), money check and deep research
 
 **7 December 2026 (Sydney).** The owner asked for one pair a day, accurate,
 with deep research behind it, and a 70% hit rate on exact-score doubles.
@@ -13,7 +13,7 @@ the live loop).
 | Gap | Evidence | V48 change |
 | --- | --- | --- |
 | The page showed **three different pairs a day** (exact five, Result Five, 70% exact set) | Sets for 7 Dec use three pairs, plus the owner's own 5 + 10 set | **One headline pair a day**. Other sets are still frozen and graded, but they sit in a "research record" tab |
-| The 70% exact set used **111 lines** on 7 Dec | Owner's limit is 10 doubles per bet | Two separate bets on one pair: **Bet 1 = top 5**, **Bet 2 = next 10** |
+| The 70% exact set used **111 lines** on 7 Dec | Owner's limit is 10 doubles per bet | Two bets on one pair: **Bet 1 = top 5**, **Bet 2 = top 10** (Bet 1's five + the next five) |
 | **No money check anywhere.** The site measured hit rate only | Correct-score prices were stored for every bookmaker but never shown | Each line shows its real double price at the best single bookmaker and the typical one, the payout and the average return per 1 staked. The record counts units won or lost |
 | The Result Five Double ("Pick of the day") won 19 of 19 days but **lost money** | See below | Money warning on every Result Five card; no longer the headline |
 | No team research on the pick | Only probabilities were shown | Research dossier saved with the pick: price movement, bookmaker agreement, league record, three seasons of each team's games (100+), a team-history score check, head-to-head and injuries |
@@ -25,8 +25,8 @@ Best pair of each day, flat 1 unit per line, one bookmaker per double:
 | Bet each day | Days won | Back per 1 staked, best bookmaker | Typical bookmaker |
 | --- | --- | --- | --- |
 | 5 exact-score doubles | 2 of 19 (11%; prices said 12%) | 0.59 | 0.56 |
-| **Bet 1: top 5 + Bet 2: next 10** | **5 of 19 days one of them won (26%)** | 0.59 / 0.81 | 0.56 / 0.62 |
-| 10 exact-score doubles (top 10) | 4 of 19 (21%; prices said 21%) | 0.67 | 0.57 |
+| **Bet 2: top 10 on the Bet 1 pair** (includes Bet 1) | **3 of 19 (16%; prices said 21%)** | **0.53** | 0.45 |
+| 10 exact-score doubles, pair picked for its own top 10 | 4 of 19 (21%; prices said 21%) | 0.67 | 0.57 |
 | 80+ exact-score doubles (V47-X, 70% target) | 17 of 19 (89%) | – | 0.88 |
 | 5 home/draw/away doubles (Result Five) | 19 of 19 | 0.70 flat, 0.87 dutched | – |
 
@@ -53,11 +53,11 @@ Best pair of each day, flat 1 unit per line, one bookmaker per double:
 
 ## The daily pair (`v48_daily_pair.py`)
 
-Owner's format from 7 Dec 2026: one pair a day, split into two separate bets.
+Owner's format from 7 Dec 2026: one pair a day, two bets.
 
 * **Bet 1 · Five:** the five most likely exact-score doubles.
-* **Bet 2 · Ten:** the next ten doubles (lines 6 to 15). The two bets never
-  overlap, so at most one of them can win.
+* **Bet 2 · Ten:** the same five plus the next five, so the ten most likely
+  doubles. If one of the top five comes in, both bets win.
 * **Pair.** Of every same-day senior league match with prices from at least
   three bookmakers, the pair whose five most likely joint scorelines have the
   highest chance. Cups, friendlies, youth and women's games stay out, as in
@@ -68,7 +68,8 @@ Owner's format from 7 Dec 2026: one pair a day, split into two separate bets.
   leg ends outside every line.
 * **Owner's own set.** If the owner already locked a set for the day
   (`custom_sets/`, as on 7 Dec), no second pair is added. That set is shown
-  as the same two bets, with its own money check and research.
+  as the same two bets (its first 5 and first 10 lines), with its own money
+  check and research.
 * **Record.** Wins, weekly wins and losses, and units won or lost at the best
   bookmaker's prices, counted separately for each bet.
 
@@ -78,7 +79,11 @@ chance):
 | Bet | Days won | Prices said | Back per 1 staked, best bookmaker | Typical bookmaker |
 | --- | --- | --- | --- | --- |
 | Bet 1 · top 5 | 2 of 19 (11%) | 12% | 0.59 | 0.56 |
-| Bet 2 · next 10 | 3 of 19 (16%) | 17% | 0.81 | 0.62 |
+| Bet 2 · top 10 (includes Bet 1) | 3 of 19 (16%) | 21% | 0.53 | 0.45 |
+
+Over the 30 best pairs of each day (570 overlapping sets), the top 10 came
+in 19.1% of the time against 18.2% estimated, so the chances are calibrated.
+The single best pairs simply had a slightly unlucky 19 days.
 
 ## Money check (`v48_money.py`)
 

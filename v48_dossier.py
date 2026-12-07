@@ -367,7 +367,7 @@ def history_check(legs, team_games, lines):
                     for k2, p2 in sorted(grids[1].items(), key=lambda kv: -kv[1])[:6]), reverse=True)[:5]
     history_five = {(f"{a[0]}-{a[1]}", f"{b[0]}-{b[1]}") for _, a, b in joint}
     out = {"status": "ok", "legs": info, "lines": per_line, "numerical_weight": 0.0}
-    for name, (lo, hi) in (("five", (0, 5)), ("ten", (5, 15))):
+    for name, (lo, hi) in (("five", (0, 5)), ("ten", (0, 10))):
         chunk = per_line[lo:hi]
         if chunk:
             out[f"{name}_chance_bookmakers"] = round(sum(x["bookmakers"] for x in chunk), 4)

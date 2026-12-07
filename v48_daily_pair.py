@@ -1,9 +1,10 @@
-"""V48 daily pair: ONE pair a day, two separate exact-score bets, money check, deep research.
+"""V48 daily pair: ONE pair a day, two exact-score bets, money check, deep research.
 
-The owner's format (7 Dec 2026): split the day into two bets on the same pair.
+The owner's format (7 Dec 2026): two bets on the same pair.
 
 * **Bet 1 · Five:** the five most likely exact-score doubles.
-* **Bet 2 · Ten:** the next ten most likely doubles (lines 6 to 15, no overlap).
+* **Bet 2 · Ten:** the same five plus the next five (the ten most likely
+  doubles). If one of the top five comes in, both bets win.
 
 * Pair: of all same-day senior league games with real bookmaker prices, the
   two matches whose five most likely joint scorelines carry the highest
@@ -17,9 +18,10 @@ The owner's format (7 Dec 2026): split the day into two bets on the same pair.
 
 Measured on 2,294 settled, priced games (19 Sydney days, prices 20 minutes
 before kickoff, ``python v48_value_research.py``): the best pair of each day
-won the Five on 2 of 19 days (prices said 12%) and the next Ten on 3 of 19
-(prices said 17%); at the best bookmaker they returned 0.59 and 0.81 per unit
-staked. Neither can reach 70%.
+won the Five on 2 of 19 days (prices said 12%) and the Ten on 3 of 19 (prices
+said 21%); at the best bookmaker they returned 0.59 and 0.53 per unit staked.
+Over the 30 best pairs of each day the Ten won 19.1% (prices said 18.2%).
+Neither can reach 70%.
 
 Same write-once, joint-daily-lock and 90-minute grading rules as the other
 V47 sets. It never changes them.
@@ -35,8 +37,8 @@ from five_double_accuracy import wilson
 SET_DIR = "pair_sets"
 MODE = "daily_five_plus_ten"
 FIVE = 5
-TEN = 10
-LINES = FIVE + TEN
+TEN = 10            # Bet 2 = Bet 1's five + the next five
+LINES = TEN
 MAX_WEEKLY_LOSSES = 2
 SIBLING_DIRS = ("sets", "result_sets", "exact70_sets", SET_DIR)
 CUSTOM_DIR = "custom_sets"   # one-off sets the owner asked for (e.g. 7 Dec 2026)
@@ -72,8 +74,8 @@ def rank_pairs(rows):
 
 
 def split(lines):
-    """Bet 1 (top five) and Bet 2 (next ten) from the 15 most likely lines."""
-    return {"five": lines[:FIVE], "ten": lines[FIVE:LINES]}
+    """Bet 1 (top five) and Bet 2 (top ten, which includes Bet 1's five)."""
+    return {"five": lines[:FIVE], "ten": lines[:TEN]}
 
 
 def _bet(root, legs, lines, cutoff):
@@ -90,7 +92,7 @@ def _body(root, day, ranked, cutoff):
     import v48_dossier
     v = _v()
     _, first, second, _ = ranked[0]
-    lines, _ = v.optimal_five(first["probs"], second["probs"], k=LINES)  # top 5 + next 10
+    lines, _ = v.optimal_five(first["probs"], second["probs"], k=LINES)  # the ten most likely
     legs = []
     for row in (first, second):
         leg = v._leg(row)

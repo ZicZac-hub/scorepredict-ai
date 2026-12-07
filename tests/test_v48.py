@@ -1,4 +1,4 @@
-"""V48: one pair a day, Bet 1 (top five) + Bet 2 (next ten), money check and research dossier."""
+"""V48: one pair a day, Bet 1 (top five) + Bet 2 (top ten incl. Bet 1), money check and research dossier."""
 from datetime import timedelta
 import json
 
@@ -104,17 +104,16 @@ def test_result_money_shows_a_winning_set_can_lose_money(tmp_path):
 
 # ------------------------------------------------------------------ daily pair
 
-def test_bet_two_is_the_next_ten_after_the_top_five():
+def test_bet_two_is_bet_one_plus_the_next_five():
     a = v47.grid_probs(poisson_grid(0.9, 0.7))
     b = v47.grid_probs(poisson_grid(1.0, 0.6))
-    lines, cov = v47.optimal_five(a, b, k=15)
+    lines, cov = v47.optimal_five(a, b, k=10)
     five, cov5 = v47.optimal_five(a, b)
     bets = pair.split(lines)
-    assert bets["five"] == five and len(bets["ten"]) == 10
-    assert not {(x["score1"], x["score2"]) for x in bets["five"]} & {(x["score1"], x["score2"]) for x in bets["ten"]}
+    assert bets["five"] == five and len(bets["ten"]) == 10 and bets["ten"][:5] == five
     brute = sorted((pa * pb for pa in a.values() for pb in b.values()), reverse=True)
-    assert sum(x["joint_probability"] for x in bets["ten"]) == pytest.approx(sum(brute[5:15]))
-    assert cov == pytest.approx(sum(brute[:15]))
+    assert sum(x["joint_probability"] for x in bets["ten"]) == pytest.approx(sum(brute[:10]))
+    assert cov == pytest.approx(sum(brute[:10])) and cov5 == pytest.approx(sum(brute[:5]))
 
 
 def test_daily_pair_freezes_two_bets_with_money_and_research(tmp_path):
@@ -126,21 +125,27 @@ def test_daily_pair_freezes_two_bets_with_money_and_research(tmp_path):
     rec = pair.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
     assert {f["fixture_id"] for f in rec["fixtures"]} == {"601", "602"}  # the two low-scoring games
     assert rec["five"]["line_count"] == 5 and rec["ten"]["line_count"] == 10
-    assert rec["five"]["estimated_coverage"] > rec["ten"]["lines"][0]["joint_probability"] * 5
+    assert rec["ten"]["lines"][:5] == rec["five"]["lines"]
+    assert rec["ten"]["estimated_coverage"] > rec["five"]["estimated_coverage"]
     assert rec["five"]["money"]["priced_lines"] == 5 and rec["ten"]["money"]["priced_lines"] == 10
     assert rec["five"]["money"]["lines"][0]["best_book"] == "Book B"
     assert rec["dossier"]["numerical_weight"] == 0.0 and len(rec["dossier"]["legs"]) == 2
     assert pair.freeze(root=tmp_path, now=NOW)["days"][day]["status"] == "already_frozen"
-    # Bet 2 wins: Bet 1 is a miss, units are counted for each bet separately.
-    line = rec["ten"]["lines"][0]
+    # Line 6 comes in: only Bet 2 wins; units are counted for each bet separately.
+    line = rec["ten"]["lines"][5]
     finals(tmp_path, rec, (line["score1"], line["score2"]))
     graded = pair.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
     assert graded["five"]["verified_sets"] == graded["ten"]["verified_sets"] == 1
     assert graded["five"]["hits"] == 0 and graded["ten"]["hits"] == 1
     row = graded["rows"][0]
     assert row["five"]["money"]["profit"] == -5
-    assert row["ten"]["money"]["returned"] == rec["ten"]["money"]["lines"][0]["best_price"]
+    assert row["ten"]["money"]["returned"] == rec["ten"]["money"]["lines"][5]["best_price"]
     assert graded["ten"]["money"]["profit"] == pytest.approx(row["ten"]["money"]["returned"] - 10, abs=0.01)
+    # Line 1 comes in: both bets win.
+    top = rec["five"]["lines"][0]
+    finals(tmp_path, rec, (top["score1"], top["score2"]))
+    both = pair.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
+    assert both["five"]["hits"] == both["ten"]["hits"] == 1
 
 
 def test_daily_pair_miss_is_known_after_the_first_leg_and_tampering_is_rejected(tmp_path):
@@ -277,7 +282,7 @@ def test_capture_collects_dossier_for_the_daily_pair(tmp_path):
     assert leg["teams"]["home"]["history_games"] == 120 and leg["injuries"]
     assert leg["teams"]["home"]["source"].startswith("API-Football, 120 games over 3 seasons")
     check = rec["dossier"]["history_check"]
-    assert check["status"] == "ok" and len(check["lines"]) == 15
+    assert check["status"] == "ok" and len(check["lines"]) == 10
 
 
 def test_form_summary_and_stored_finals_fallback(tmp_path):

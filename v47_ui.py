@@ -274,7 +274,7 @@ def _custom_dossier(day, bucket):
     legs = rec.get("fixtures") or []
     if len(legs) != 2:
         return None
-    lines = rec["five"]["lines"] + rec["ten_next"]["lines"]
+    lines = (rec["five"]["lines"] + rec["ten_next"]["lines"])[:10]   # Bet 2 = the ten most likely
     cutoff = min(datetime.now(timezone.utc), min(datetime.fromisoformat(x["kickoff_utc"]) for x in legs))
     return v48_dossier.build(ROOT, legs, cutoff, lines=lines)
 
@@ -438,17 +438,17 @@ def _pair_card(st, rec, official, scores=None, graded=None):
     _legs(st, legs, scores)
     _bet_block(st, "Bet 1 · Five exact-score doubles (highest chances)", legs, rec["five"], 1,
                (graded or {}).get("five", {}).get("hit"))
-    _bet_block(st, "Bet 2 · Ten exact-score doubles (the next ten)", legs, rec["ten"], 6,
+    _bet_block(st, "Bet 2 · Ten exact-score doubles (Bet 1's five + the next five)", legs, rec["ten"], 1,
                (graded or {}).get("ten", {}).get("hit"))
     _history(st, (rec.get("dossier") or {}).get("history_check"))
     _dossier(st, rec.get("dossier"))
-    st.caption("The two bets never overlap, so at most one can win. All of the day's sets lock together, "
-               "20 minutes before the first picked match starts."
+    st.caption("Bet 2 contains Bet 1's five lines, so if one of the top five comes in, both bets win. "
+               "All of the day's sets lock together, 20 minutes before the first picked match starts."
                + ("" if official else f" Latest lock time: {_time(rec.get('freezes_at_utc'))}."))
 
 
 def _custom_card(st, day, rec, bucket):
-    """The owner's own locked set (5 + next 10) shown as the same two bets."""
+    """The owner's own locked set shown as the same two bets (top 5; top 10 = top 5 + next 5)."""
     from v47_pro_five import _final, _results
     import v48_daily_pair
     legs = rec["fixtures"]
@@ -460,14 +460,21 @@ def _custom_card(st, day, rec, bucket):
         scores.append(f"{goals[0]}-{goals[1]}" if goals else None)
     _legs(st, legs, scores)
     import v48_money
-    for title, bet, start in (("Bet 1 · Five exact-score doubles (highest chances)", rec["five"], 1),
-                              ("Bet 2 · Ten exact-score doubles (the next ten)", rec["ten_next"], 6)):
+    locked = rec["five"]["lines"] + rec["ten_next"]["lines"]   # the 15 lines the owner locked, in order
+    for title, bet, start in (("Bet 1 · Five exact-score doubles (highest chances)",
+                               {"lines": locked[:5]}, 1),
+                              ("Bet 2 · Ten exact-score doubles (Bet 1's five + the next five)",
+                               {"lines": locked[:10]}, 1)):
         try:  # prices as they stood when the owner locked the set
             money = v48_money.exact_money(ROOT, legs, bet["lines"], rec.get("predicted_at_utc"))
         except Exception:
             money = None
-        bet = dict(bet, line_count=len(bet["lines"]), money=money)
+        bet = dict(bet, line_count=len(bet["lines"]), money=money,
+                   estimated_coverage=sum(x["joint_probability"] for x in bet["lines"]))
         _bet_block(st, title, legs, bet, start, v48_daily_pair.grade(bet["lines"], scores))
+    if len(locked) > 10:
+        st.caption(f"Your original lock for this day had {len(locked)} lines; lines 11–{len(locked)} are not "
+                   "part of either bet in the new format.")
     try:
         dossier = _custom_dossier(day, bucket)
     except Exception:
@@ -496,11 +503,11 @@ def _record(st, record, name, label):
 
 
 def _pair_section(st, bucket):
-    st.markdown("## ⭐ Today's pair · two separate exact-score bets")
+    st.markdown("## ⭐ Today's pair · two exact-score bets (top 5 and top 10)")
     st.info("One pair a day: the two senior league matches whose five most likely score combinations "
-            "carry the highest chance. **Bet 1** is those five doubles; **Bet 2** is the next ten. "
-            "Tested on 2,294 settled matches over 19 days: Bet 1 won 2 of 19 days (prices said 12%), "
-            "Bet 2 won 3 of 19 days (prices said 17%).")
+            "carry the highest chance. **Bet 1** is those five doubles; **Bet 2** is the same five plus the "
+            "next five (ten doubles). Tested on 2,294 settled matches over 19 days: Bet 1 won 2 of 19 days "
+            "(prices said 12%), Bet 2 won 3 of 19 days (prices said 21%).")
     try:
         scan, record = _live_pair(bucket)
     except Exception:
@@ -544,7 +551,7 @@ def _truth_section(st):
     st.markdown("## 📏 Can it reach 70%? The measured answer")
     rep = _read(RESEARCH) or {}
     five = ((rep.get("exact_five") or {}).get("top_1_per_day")) or {}
-    ten = ((rep.get("next_ten") or {}).get("top_1_per_day")) or {}
+    ten = ((rep.get("ten_with_five") or {}).get("top_1_per_day")) or {}
     res = rep.get("result_five") or {}
     rows = []
     if five:
@@ -552,7 +559,7 @@ def _truth_section(st):
                      "Hit rate": _pct(five["hit_rate"]),
                      "Back per 1 staked (best bookmaker)": f"{five['return_per_unit_best_book']:.2f}"})
     if ten:
-        rows.append({"Bet each day": "Bet 2: next 10 exact-score doubles",
+        rows.append({"Bet each day": "Bet 2: top 10 exact-score doubles (includes Bet 1)",
                      "Days won": f"{ten['hits']} of {ten['days']}", "Hit rate": _pct(ten["hit_rate"]),
                      "Back per 1 staked (best bookmaker)": f"{ten['return_per_unit_best_book']:.2f}"})
     rows.append({"Bet each day": "80+ exact-score doubles (70% target)", "Days won": "17 of 19",
