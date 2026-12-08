@@ -7,10 +7,10 @@
     },
     "live_forecast_changed": false
   },
-  "generated_at_utc": "2026-12-08T00:06:55.526195+00:00",
+  "generated_at_utc": "2026-12-08T03:05:10.759517+00:00",
   "no_new_provider_or_llm_requests": true,
   "research": {
-    "evaluated_at_utc": "2026-12-08T00:06:55.526195+00:00",
+    "evaluated_at_utc": "2026-12-08T03:05:10.759517+00:00",
     "invalid_final_result_sources_excluded": {},
     "live_predictions_unchanged": true,
     "no_source_or_forecast_changes": true,
@@ -493,11 +493,14 @@
               ]
             },
             {
-              "final_status": "awaiting_independently_verified_result",
+              "final_status": "verified_final",
               "fixture_id": "1570481",
               "kickoff_utc": "2026-12-07T20:00:00+00:00",
               "provider": "API-Football",
-              "verified_goals": null
+              "verified_goals": [
+                6,
+                1
+              ]
             },
             {
               "final_status": "verified_final",
@@ -512,12 +515,12 @@
           ],
           "policy": "FROZEN",
           "quality_and_robustness_identical_pair": false,
-          "status": "pending",
+          "status": "verified",
           "sydney_day": "2026-12-08",
           "unique_fixture_count": 3,
           "unique_fixtures_awaiting_kickoff": 0,
-          "unique_fixtures_awaiting_verified_final": 1,
-          "verified_unique_fixtures": 2
+          "unique_fixtures_awaiting_verified_final": 0,
+          "verified_unique_fixtures": 3
         },
         {
           "eligible_pairs": 120,
@@ -551,12 +554,12 @@
       "next_saved_fixture_kickoff_utc": "2026-12-08T19:45:00+00:00",
       "v28_distinct_policy_pair_days": 3,
       "v28_fixtures_before_kickoff": 2,
-      "v28_fixtures_past_kickoff_awaiting_verified_result": 1,
+      "v28_fixtures_past_kickoff_awaiting_verified_result": 0,
       "v28_frozen_active_days": 15,
       "v28_identical_policy_pair_days": 12,
       "v28_total_distinct_fixture_count": 33,
-      "v28_verified_day_count": 13,
-      "v28_verified_distinct_fixture_count": 30,
+      "v28_verified_day_count": 14,
+      "v28_verified_distinct_fixture_count": 31,
       "verified_fixture_count_is_not_five_double_win_rate": true
     },
     "v29_distinct_pair_experiment": {
@@ -564,17 +567,17 @@
       "alternative_five_wins": 1,
       "alternative_only_wins": 0,
       "alternative_wilson95": [
-        0.02241749145005667,
-        0.4708881822128535
+        0.019890887638544907,
+        0.434999705576656
       ],
-      "both_arms_verified_days": 8,
+      "both_arms_verified_days": 9,
       "decisions": 10,
       "frozen_alternatives": 10,
       "initial_review_ready": false,
       "invalid_or_modified_set_exclusions": {},
       "minimum_initial_verified_day_review": 100,
       "paired_exact_p": null,
-      "pending_alternatives": 2,
+      "pending_alternatives": 1,
       "rows": [
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
@@ -970,6 +973,7 @@
         },
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
+          "alternative_five_hit": false,
           "alternative_fixture_keys": [
             [
               "API-Football",
@@ -980,10 +984,20 @@
               "1575554"
             ]
           ],
+          "alternative_scores": [
+            "3-1",
+            "4-2"
+          ],
           "alternative_verified_legs": 2,
+          "control_scores": [
+            "2-1",
+            "4-2"
+          ],
           "control_verified_legs": 2,
           "decision": "DISTINCT_PAIR_FROZEN",
-          "status": "pending",
+          "original_robustness_five_hit": false,
+          "quality_control_five_hit": false,
+          "status": "verified",
           "sydney_day": "2026-12-08",
           "v28_quality_fixture_keys": [
             [
@@ -1048,8 +1062,8 @@
       "v28_quality_control_five_wins": 1,
       "v28_quality_only_wins": 0,
       "v28_quality_wilson95": [
-        0.02241749145005667,
-        0.4708881822128535
+        0.019890887638544907,
+        0.434999705576656
       ]
     },
     "verified_final_evidence_conflicts_excluded": 0,
