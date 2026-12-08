@@ -163,7 +163,7 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
                                  else "waiting_for_bookmaker_prices")
             continue
         first = ranked[0][1]
-        decision = v.utc(first["forecast"]["kickoff_utc"]) - v.DECISION_LEAD
+        decision = v.lock_at(day, first["forecast"]["kickoff_utc"])
         sibling = any((base / d / f"{day}.json").exists() for d in SIBLING_DIRS if d != SET_DIR)
         if (cutoff < decision and not sibling) or not publish:
             body = _body(root, day, ranked, cutoff)
@@ -179,7 +179,8 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
             continue
         record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
                   "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
-                  "locked_by": "joint_daily_lock" if sibling and cutoff < decision else "own_first_kickoff"}
+                  "locked_by": ("joint_daily_lock" if sibling and cutoff < decision
+                                else v.lock_reason(cutoff, first["forecast"]["kickoff_utc"]))}
         record = json.loads(json.dumps(record, allow_nan=False))  # canonical JSON before hashing
         record["record_sha256"] = v.digest(record)
         summary["status"] = "frozen" if v._once(path, record) else "already_frozen"

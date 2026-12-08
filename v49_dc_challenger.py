@@ -251,7 +251,7 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
             summary["status"] = "no_valid_pair"
             continue
         first = ranked[0][1]
-        decision = v.utc(first["forecast"]["kickoff_utc"]) - v.DECISION_LEAD
+        decision = v.lock_at(day, first["forecast"]["kickoff_utc"])
         official = (base / v48.SET_DIR / f"{day}.json").exists() or (
             base / v48.CUSTOM_DIR / f"{day}.json").exists()
         if (cutoff < decision and not official) or not publish:
@@ -267,7 +267,8 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         body = _body(root, day, ranked, cutoff)
         record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
                   "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
-                  "locked_by": "with_official_pair" if official and cutoff < decision else "own_first_kickoff"}
+                  "locked_by": ("with_official_pair" if official and cutoff < decision
+                                else v.lock_reason(cutoff, first["forecast"]["kickoff_utc"]))}
         record = json.loads(json.dumps(record, allow_nan=False))
         record["record_sha256"] = v.digest(record)
         summary["status"] = "frozen" if v._once(path, record) else "already_frozen"

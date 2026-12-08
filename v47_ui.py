@@ -57,7 +57,7 @@ def _set_card(st, record, official):
     cover = record["estimated_coverage"]
     st.caption(f"Chance that one of these five wins: about {cover:.1%} (roughly 1 in {round(1 / cover)}). "
                + ("" if official else f"Locks automatically at {_time(record.get('freezes_at_utc'))} "
-                  "(20 minutes before kickoff), after team lineups are priced in."))
+                  "(12am Sydney, or 20 minutes before kickoff if that is earlier)."))
 
 
 SHADOW = ROOT / OUT_NAME / "sportmonks_shadow" / "status.json"
@@ -128,7 +128,7 @@ def _result_card(st, rec, official):
         st.warning(f"⏸️ SKIP TODAY · estimated chance {rec['estimated_coverage']:.0%} is below "
                    f"{rec.get('play_threshold', 0.88):.0%}")
     st.caption("Estimates at the very top run slightly high; expect roughly 89–94% in practice. "
-               "Both of today's sets lock together, 20 minutes before the first picked match starts."
+               "Both of today's sets lock together at 12am Sydney, or 20 minutes before the first picked match if that is earlier."
                + ("" if official else f" Latest lock time: {_time(rec.get('freezes_at_utc'))}."))
 
 
@@ -202,7 +202,7 @@ def _exact70_card(st, rec, official):
         st.dataframe([{"#": i + 1, m1: p["score1"], m2: p["score2"], "Chance": f"{p['joint_probability']:.2%}",
                        "Fair odds": f"{1 / p['joint_probability']:.0f}"} for i, p in enumerate(rec["lines"])],
                      use_container_width=True, hide_index=True)
-    st.caption("All of today's sets lock together, 20 minutes before the first picked match starts."
+    st.caption("All of today's sets lock together at 12am Sydney, or 20 minutes before the first picked match if that is earlier."
                + ("" if official else f" Latest lock time: {_time(rec.get('freezes_at_utc'))}."))
 
 
@@ -460,7 +460,7 @@ def _pair_card(st, rec, official, scores=None, graded=None):
     _history(st, (rec.get("dossier") or {}).get("history_check"))
     _dossier(st, rec.get("dossier"))
     st.caption("Bet 2 contains Bet 1's five lines, so if one of the top five comes in, both bets win. "
-               "All of the day's sets lock together, 20 minutes before the first picked match starts."
+               "All of the day's sets lock together at 12am Sydney, or 20 minutes before the first picked match if that is earlier."
                + ("" if official else f" Latest lock time: {_time(rec.get('freezes_at_utc'))}."))
 
 

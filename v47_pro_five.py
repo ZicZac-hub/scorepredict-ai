@@ -22,7 +22,7 @@ regulation-time finals. This raises the realistic hit rate; it does NOT make
 """
 import argparse
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, time as dt_time, timedelta, timezone
 from itertools import combinations
 import heapq
 import json
@@ -87,6 +87,10 @@ DEFAULT_STRONG_COVERAGE = 0.11
 REFRESH_WINDOW = (timedelta(minutes=21), timedelta(minutes=62))
 DECISION_LEAD = timedelta(minutes=20)
 MIN_LEAD = timedelta(minutes=10)
+# Owner, 8 Dec 2026: the daily picks (official pair, V49 double, V49 Seven) lock at
+# 12am Sydney on their day, or 20 minutes before their first match if that is earlier.
+# None turns the 12am lock off (lock 20 minutes before the first match only).
+DAILY_LOCK_SYDNEY = dt_time(0, 0)
 EARLY_CAPTURE_HORIZON = timedelta(hours=30)
 EARLY_RECAPTURE_AFTER = timedelta(hours=8)
 LATE_RECAPTURE_AFTER = timedelta(minutes=18)
@@ -119,6 +123,20 @@ def strong_threshold(environ=None):
 
 def sydney_day(value):
     return utc(value).astimezone(SYDNEY).date().isoformat()
+
+
+def lock_at(day, first_kickoff):
+    """When a daily pick for this Sydney day locks (UTC)."""
+    by_kickoff = utc(first_kickoff) - DECISION_LEAD
+    if DAILY_LOCK_SYDNEY is None:
+        return by_kickoff
+    daily = datetime.combine(date.fromisoformat(day), DAILY_LOCK_SYDNEY, tzinfo=SYDNEY)
+    return min(by_kickoff, daily.astimezone(timezone.utc))
+
+
+def lock_reason(cutoff, first_kickoff):
+    """'sydney_daily_lock' when the 12am lock, not the first kickoff, triggered the lock."""
+    return "own_first_kickoff" if utc(cutoff) >= utc(first_kickoff) - DECISION_LEAD else "sydney_daily_lock"
 
 
 # ----------------------------------------------------------------- probability
