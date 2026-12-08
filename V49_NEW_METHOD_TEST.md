@@ -256,3 +256,25 @@ prices, betting one score on every game, 1 unit at a time:
 * A double multiplies the two margins: two typical 2-2 / 1-1 bets give back
   about 0.72 × 0.77 ≈ 0.55 per 1 on average. A single double at 105 odds has
   about a 1% chance, so two in a row is about 1 in 10,000 for one person.
+
+## 11. Round 7 (8 Dec, 2 pm): published score models
+
+Two ideas from the literature were tested on the 87,890 past matches (same
+split as section 8): a goal-count shape with more or less spread than
+Poisson (the idea behind the bivariate Weibull count model of Boshnakov,
+Kharrat and McHale, 2017; here a Conway-Maxwell-Poisson shape) and diagonal
+inflation of draws (Karlis and Ntzoufras, 2003). Each match's score chances
+still come from its 1X2 and over/under odds; settings were chosen on early
+seasons.
+
+| Shape (later seasons, 410 match days) | Log-loss | Top score came in | 5 doubles | 10 doubles |
+| --- | --- | --- | --- | --- |
+| Poisson / Dixon-Coles (now) | **2.8660** | **12.87%** | 7.1% | 15.6% |
+| Draw inflation 3% (best on early seasons) | 2.8673 | 12.80% | 7.6% | 16.3% |
+| Less spread (nu 1.1) + draw inflation 3% | 2.8669 | 12.77% | 7.6% | 15.4% |
+
+Neither shape is more accurate on unseen seasons; the daily-pick
+differences (±0.5 points) are within chance. Published work agrees on the
+money side: a standard model can match or beat exact-score odds on
+accuracy without producing consistent returns, because exact-score margins
+are large (often 15-20% on Premier League lists).
