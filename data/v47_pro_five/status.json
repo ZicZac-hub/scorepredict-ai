@@ -71,18 +71,18 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-08T06:45:46.561965+00:00",
+  "checked_at_utc": "2026-12-08T07:03:06.923281+00:00",
   "daily_limit": 600,
-  "dossier_fixtures": 0,
-  "early_fixtures_priced": 0,
+  "dossier_fixtures": 2,
+  "early_fixtures_priced": 1,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
   "live_requests_used_today": 0,
-  "requests": 0,
-  "requests_used_today": 41,
+  "requests": 17,
+  "requests_used_today": 58,
   "results_stored": 0,
-  "skipped_recent_attempts": 11,
+  "skipped_recent_attempts": 12,
   "status": "ok",
   "void_legs": 0,
   "world_fixture_lists": 0,
@@ -169,7 +169,7 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-08T06:45:59.429892+00:00",
+  "checked_at_utc": "2026-12-08T07:03:23.123424+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 9,
@@ -197,7 +197,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612289",
-       "forecast_captured_at_utc": "2026-12-08T06:45:59.429892+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:23.123424+00:00",
        "forecast_id": null,
        "home_team": "El Geish",
        "home_team_id": "1039",
@@ -249,7 +249,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612291",
-       "forecast_captured_at_utc": "2026-12-08T06:45:59.429892+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:23.123424+00:00",
        "forecast_id": null,
        "home_team": "Al Ittihad",
        "home_team_id": "1572",
@@ -972,7 +972,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-08T06:45:59.429892+00:00",
+     "observed_at_utc": "2026-12-08T07:03:23.123424+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-09",
@@ -1140,7 +1140,7 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-08T06:45:55.948073+00:00",
+  "checked_at_utc": "2026-12-08T07:03:19.745668+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 9,
@@ -1201,19 +1201,377 @@
       "lines_for_70_pct": 77
      },
      "dossier": {
-      "built_at_utc": "2026-12-08T06:45:55.948073+00:00",
+      "built_at_utc": "2026-12-08T07:03:19.745668+00:00",
       "history_check": {
-       "games": [
-        [
-         2,
-         1
-        ],
-        [
-         1,
-         2
-        ]
+       "five_chance_bookmakers": 0.0992,
+       "five_chance_history": 0.0964,
+       "history_agrees_on_five": 1,
+       "legs": [
+        {
+         "bookmaker_top_scores": [
+          [
+           "1-1",
+           0.1448
+          ],
+          [
+           "0-1",
+           0.1394
+          ],
+          [
+           "0-0",
+           0.1352
+          ],
+          [
+           "1-0",
+           0.1178
+          ],
+          [
+           "1-2",
+           0.0765
+          ]
+         ],
+         "expected_goals": [
+          0.866,
+          1.013
+         ],
+         "games": [
+          89,
+          98
+         ],
+         "history_top_scores": [
+          [
+           "0-1",
+           0.1547
+          ],
+          [
+           "0-0",
+           0.1527
+          ],
+          [
+           "1-1",
+           0.134
+          ],
+          [
+           "1-0",
+           0.1323
+          ],
+          [
+           "0-2",
+           0.0784
+          ]
+         ],
+         "match": "El Geish v Wadi Degla",
+         "venue_games": [
+          48,
+          49
+         ]
+        },
+        {
+         "bookmaker_top_scores": [
+          [
+           "1-1",
+           0.1417
+          ],
+          [
+           "1-0",
+           0.1375
+          ],
+          [
+           "0-0",
+           0.1369
+          ],
+          [
+           "0-1",
+           0.1166
+          ],
+          [
+           "2-1",
+           0.0762
+          ]
+         ],
+         "expected_goals": [
+          0.99,
+          0.995
+         ],
+         "games": [
+          82,
+          89
+         ],
+         "history_top_scores": [
+          [
+           "0-0",
+           0.1374
+          ],
+          [
+           "0-1",
+           0.1367
+          ],
+          [
+           "1-0",
+           0.136
+          ],
+          [
+           "1-1",
+           0.1353
+          ],
+          [
+           "0-2",
+           0.068
+          ]
+         ],
+         "match": "Al Ittihad v Enppi",
+         "venue_games": [
+          37,
+          45
+         ]
+        }
        ],
-       "status": "not_enough_history"
+       "lines": [
+        {
+         "bookmakers": 0.02053,
+         "history": 0.01813,
+         "score1": "1-1",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 48,
+           "times": 7
+          },
+          {
+           "games": 49,
+           "times": 7
+          },
+          {
+           "games": 37,
+           "times": 3
+          },
+          {
+           "games": 45,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01992,
+         "history": 0.01822,
+         "score1": "1-1",
+         "score2": "1-0",
+         "seen": [
+          {
+           "games": 48,
+           "times": 7
+          },
+          {
+           "games": 49,
+           "times": 7
+          },
+          {
+           "games": 37,
+           "times": 6
+          },
+          {
+           "games": 45,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01982,
+         "history": 0.01841,
+         "score1": "1-1",
+         "score2": "0-0",
+         "seen": [
+          {
+           "games": 48,
+           "times": 7
+          },
+          {
+           "games": 49,
+           "times": 7
+          },
+          {
+           "games": 37,
+           "times": 6
+          },
+          {
+           "games": 45,
+           "times": 9
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01975,
+         "history": 0.02094,
+         "score1": "0-1",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 48,
+           "times": 9
+          },
+          {
+           "games": 49,
+           "times": 6
+          },
+          {
+           "games": 37,
+           "times": 3
+          },
+          {
+           "games": 45,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01917,
+         "history": 0.02067,
+         "score1": "0-0",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 48,
+           "times": 6
+          },
+          {
+           "games": 49,
+           "times": 8
+          },
+          {
+           "games": 37,
+           "times": 3
+          },
+          {
+           "games": 45,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01917,
+         "history": 0.02104,
+         "score1": "0-1",
+         "score2": "1-0",
+         "seen": [
+          {
+           "games": 48,
+           "times": 9
+          },
+          {
+           "games": 49,
+           "times": 6
+          },
+          {
+           "games": 37,
+           "times": 6
+          },
+          {
+           "games": 45,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01907,
+         "history": 0.02126,
+         "score1": "0-1",
+         "score2": "0-0",
+         "seen": [
+          {
+           "games": 48,
+           "times": 9
+          },
+          {
+           "games": 49,
+           "times": 6
+          },
+          {
+           "games": 37,
+           "times": 6
+          },
+          {
+           "games": 45,
+           "times": 9
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.0186,
+         "history": 0.02077,
+         "score1": "0-0",
+         "score2": "1-0",
+         "seen": [
+          {
+           "games": 48,
+           "times": 6
+          },
+          {
+           "games": 49,
+           "times": 8
+          },
+          {
+           "games": 37,
+           "times": 6
+          },
+          {
+           "games": 45,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01851,
+         "history": 0.02098,
+         "score1": "0-0",
+         "score2": "0-0",
+         "seen": [
+          {
+           "games": 48,
+           "times": 6
+          },
+          {
+           "games": 49,
+           "times": 8
+          },
+          {
+           "games": 37,
+           "times": 6
+          },
+          {
+           "games": 45,
+           "times": 9
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01689,
+         "history": 0.01832,
+         "score1": "1-1",
+         "score2": "0-1",
+         "seen": [
+          {
+           "games": 48,
+           "times": 7
+          },
+          {
+           "games": 49,
+           "times": 7
+          },
+          {
+           "games": 37,
+           "times": 6
+          },
+          {
+           "games": 45,
+           "times": 5
+          }
+         ]
+        }
+       ],
+       "numerical_weight": 0.0,
+       "status": "ok",
+       "ten_chance_bookmakers": 0.1914,
+       "ten_chance_history": 0.1987
       },
       "legs": [
        {
@@ -1225,10 +1583,101 @@
          "lowest_book": "1xBet",
          "score": "1-1"
         },
-        "api_research_at_utc": null,
+        "api_research_at_utc": "2026-12-08T07:03:06.923281+00:00",
         "fixture_id": "1612289",
-        "head_to_head": null,
-        "injuries": null,
+        "head_to_head": [
+         {
+          "away": "Wadi Degla",
+          "away_goals": 2,
+          "date": "2026-05-28",
+          "fixture_id": "1533657",
+          "home": "El Geish",
+          "home_goals": 0,
+          "league": "Premier League"
+         },
+         {
+          "away": "Wadi Degla",
+          "away_goals": 1,
+          "date": "2026-03-29",
+          "fixture_id": "1510519",
+          "home": "El Geish",
+          "home_goals": 2,
+          "league": "League Cup"
+         },
+         {
+          "away": "El Geish",
+          "away_goals": 1,
+          "date": "2026-03-25",
+          "fixture_id": "1510515",
+          "home": "Wadi Degla",
+          "home_goals": 3,
+          "league": "League Cup"
+         },
+         {
+          "away": "El Geish",
+          "away_goals": 0,
+          "date": "2025-09-19",
+          "fixture_id": "1418824",
+          "home": "Wadi Degla",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "El Geish",
+          "away_goals": 1,
+          "date": "2021-05-25",
+          "fixture_id": "701766",
+          "home": "Wadi Degla",
+          "home_goals": 0,
+          "league": "Premier League"
+         },
+         {
+          "away": "Wadi Degla",
+          "away_goals": 0,
+          "date": "2021-01-15",
+          "fixture_id": "650876",
+          "home": "El Geish",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "Wadi Degla",
+          "away_goals": 0,
+          "date": "2020-09-21",
+          "fixture_id": "244804",
+          "home": "El Geish",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "El Geish",
+          "away_goals": 3,
+          "date": "2020-01-03",
+          "fixture_id": "244652",
+          "home": "Wadi Degla",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "El Geish",
+          "away_goals": 0,
+          "date": "2019-03-11",
+          "fixture_id": "75540",
+          "home": "Wadi Degla",
+          "home_goals": 0,
+          "league": "Premier League"
+         },
+         {
+          "away": "Wadi Degla",
+          "away_goals": 2,
+          "date": "2018-10-03",
+          "fixture_id": "55978",
+          "home": "El Geish",
+          "home_goals": 1,
+          "league": "Premier League"
+         }
+        ],
+        "injuries": [],
         "league_track_record": null,
         "match": "El Geish v Wadi Degla",
         "movement": {
@@ -1265,63 +1714,331 @@
          "away": {
           "games": [
            {
+            "away": "Wadi Degla",
+            "away_goals": 1,
             "date": "2026-12-02",
+            "fixture_id": "1640308",
+            "home": "Masr",
+            "home_goals": 1,
+            "league": "League Cup",
             "opponent": "Masr",
             "result": "D",
             "score": "1-1",
             "venue": "A"
-           }
-          ],
-          "history_games": 1,
-          "long_summary": null,
-          "name": "Wadi Degla",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 0,
-           "common_scores": [
-            "1-1"
-           ],
-           "failed_to_score": 0,
-           "form": "D",
-           "games": 1,
-           "goals_against_per_game": 1,
-           "goals_for_per_game": 1,
-           "under_2_5": 1
-          }
-         },
-         "home": {
-          "games": [
+           },
            {
-            "date": "2026-12-03",
+            "away": "Al Ittihad",
+            "away_goals": 1,
+            "date": "2026-11-23",
+            "fixture_id": "1612284",
+            "home": "Wadi Degla",
+            "home_goals": 1,
+            "league": "Premier League",
             "opponent": "Al Ittihad",
             "result": "D",
             "score": "1-1",
             "venue": "H"
            },
            {
+            "away": "Kahraba Ismailia",
+            "away_goals": 0,
+            "date": "2026-11-09",
+            "fixture_id": "1648304",
+            "home": "Wadi Degla",
+            "home_goals": 0,
+            "league": "Cup",
+            "opponent": "Kahraba Ismailia",
+            "result": "D",
+            "score": "0-0",
+            "venue": "H"
+           },
+           {
+            "away": "Zamalek SC",
+            "away_goals": 0,
+            "date": "2026-11-02",
+            "fixture_id": "1640296",
+            "home": "Wadi Degla",
+            "home_goals": 1,
+            "league": "League Cup",
+            "opponent": "Zamalek SC",
+            "result": "W",
+            "score": "1-0",
+            "venue": "H"
+           },
+           {
+            "away": "Wadi Degla",
+            "away_goals": 1,
+            "date": "2026-10-29",
+            "fixture_id": "1612272",
+            "home": "Pyramids FC",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Pyramids FC",
+            "result": "L",
+            "score": "1-2",
+            "venue": "A"
+           },
+           {
+            "away": "National Bank of Egypt",
+            "away_goals": 1,
+            "date": "2026-10-20",
+            "fixture_id": "1612263",
+            "home": "Wadi Degla",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "National Bank of Egypt",
+            "result": "D",
+            "score": "1-1",
+            "venue": "H"
+           },
+           {
+            "away": "Wadi Degla",
+            "away_goals": 2,
+            "date": "2026-10-13",
+            "fixture_id": "1612258",
+            "home": "Petrojet",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Petrojet",
+            "result": "D",
+            "score": "2-2",
+            "venue": "A"
+           },
+           {
+            "away": "Wadi Degla",
+            "away_goals": 1,
+            "date": "2026-10-08",
+            "fixture_id": "1640292",
+            "home": "Al Ittihad",
+            "home_goals": 0,
+            "league": "League Cup",
+            "opponent": "Al Ittihad",
+            "result": "W",
+            "score": "1-0",
+            "venue": "A"
+           },
+           {
+            "away": "El Mokawloon",
+            "away_goals": 2,
+            "date": "2026-09-15",
+            "fixture_id": "1612243",
+            "home": "Wadi Degla",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "El Mokawloon",
+            "result": "L",
+            "score": "0-2",
+            "venue": "H"
+           },
+           {
+            "away": "Wadi Degla",
+            "away_goals": 1,
+            "date": "2026-09-09",
+            "fixture_id": "1612236",
+            "home": "Future FC",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Future FC",
+            "result": "L",
+            "score": "1-2",
+            "venue": "A"
+           }
+          ],
+          "history_games": 98,
+          "long_summary": {
+           "clean_sheets": 46,
+           "common_scores": [
+            "0-0",
+            "1-1",
+            "1-0"
+           ],
+           "failed_to_score": 31,
+           "form": "DDDWLDDWLLDWDWLWDDDWDLWWWDWDLWDDDWDLLWWWDLWLLDWLDDDWWWWLLDDLDWWDLDWWWWWWDDWWLDDWWWWWWDDLDWWLWDWWDW",
+           "games": 98,
+           "goals_against_per_game": 0.68,
+           "goals_for_per_game": 1.19,
+           "under_2_5": 66
+          },
+          "name": "Wadi Degla",
+          "source": "API-Football, 98 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 3,
+           "common_scores": [
+            "1-1",
+            "1-0",
+            "1-2"
+           ],
+           "failed_to_score": 2,
+           "form": "DDDWLDDWLL",
+           "games": 10,
+           "goals_against_per_game": 1.1,
+           "goals_for_per_game": 0.9,
+           "under_2_5": 7
+          }
+         },
+         "home": {
+          "games": [
+           {
+            "away": "Al Ittihad",
+            "away_goals": 1,
+            "date": "2026-12-03",
+            "fixture_id": "1640311",
+            "home": "El Geish",
+            "home_goals": 1,
+            "league": "League Cup",
+            "opponent": "Al Ittihad",
+            "result": "D",
+            "score": "1-1",
+            "venue": "H"
+           },
+           {
+            "away": "Future FC",
+            "away_goals": 0,
             "date": "2026-11-25",
+            "fixture_id": "1612286",
+            "home": "El Geish",
+            "home_goals": 0,
+            "league": "Premier League",
             "opponent": "Future FC",
             "result": "D",
             "score": "0-0",
             "venue": "H"
+           },
+           {
+            "away": "Asyut Petrol",
+            "away_goals": 1,
+            "date": "2026-11-08",
+            "fixture_id": "1648303",
+            "home": "El Geish",
+            "home_goals": 0,
+            "league": "Cup",
+            "opponent": "Asyut Petrol",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
+           },
+           {
+            "away": "El Geish",
+            "away_goals": 0,
+            "date": "2026-11-04",
+            "fixture_id": "1640300",
+            "home": "Masr",
+            "home_goals": 0,
+            "league": "League Cup",
+            "opponent": "Masr",
+            "result": "D",
+            "score": "0-0",
+            "venue": "A"
+           },
+           {
+            "away": "El Geish",
+            "away_goals": 0,
+            "date": "2026-10-30",
+            "fixture_id": "1612274",
+            "home": "Al Ittihad",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Al Ittihad",
+            "result": "D",
+            "score": "0-0",
+            "venue": "A"
+           },
+           {
+            "away": "Pyramids FC",
+            "away_goals": 4,
+            "date": "2026-10-20",
+            "fixture_id": "1612264",
+            "home": "El Geish",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Pyramids FC",
+            "result": "L",
+            "score": "1-4",
+            "venue": "H"
+           },
+           {
+            "away": "El Geish",
+            "away_goals": 0,
+            "date": "2026-10-13",
+            "fixture_id": "1612256",
+            "home": "National Bank of Egypt",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "National Bank of Egypt",
+            "result": "L",
+            "score": "0-3",
+            "venue": "A"
+           },
+           {
+            "away": "Smouha SC",
+            "away_goals": 1,
+            "date": "2026-09-14",
+            "fixture_id": "1612239",
+            "home": "El Geish",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Smouha SC",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
+           },
+           {
+            "away": "El Geish",
+            "away_goals": 1,
+            "date": "2026-09-07",
+            "fixture_id": "1612230",
+            "home": "Olympic El Qanah",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Olympic El Qanah",
+            "result": "D",
+            "score": "1-1",
+            "venue": "A"
+           },
+           {
+            "away": "Masr",
+            "away_goals": 1,
+            "date": "2026-09-01",
+            "fixture_id": "1612222",
+            "home": "El Geish",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Masr",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
            }
           ],
-          "history_games": 2,
-          "long_summary": null,
-          "name": "El Geish",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 1,
+          "history_games": 89,
+          "long_summary": {
+           "clean_sheets": 36,
            "common_scores": [
-            "1-1",
-            "0-0"
+            "0-0",
+            "1-0",
+            "0-1"
            ],
-           "failed_to_score": 1,
-           "form": "DD",
-           "games": 2,
-           "goals_against_per_game": 0.5,
-           "goals_for_per_game": 0.5,
-           "under_2_5": 2
+           "failed_to_score": 41,
+           "form": "DDLDDLLLDLWWLLWLWDDLLWWDWLLDDWWWDLDWWWDDLWWDLDLLLDLWDLWLDDDDDWDDLDWWLLDLWDDWDWLLDLDLDWDWL",
+           "games": 89,
+           "goals_against_per_game": 0.98,
+           "goals_for_per_game": 0.75,
+           "under_2_5": 64
+          },
+          "name": "El Geish",
+          "source": "API-Football, 89 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 3,
+           "common_scores": [
+            "0-0",
+            "0-1",
+            "1-1"
+           ],
+           "failed_to_score": 7,
+           "form": "DDLDDLLLDL",
+           "games": 10,
+           "goals_against_per_game": 1.2,
+           "goals_for_per_game": 0.3,
+           "under_2_5": 8
           }
          }
         }
@@ -1335,10 +2052,101 @@
          "lowest_book": "1xBet",
          "score": "1-1"
         },
-        "api_research_at_utc": null,
+        "api_research_at_utc": "2026-12-08T07:03:06.923281+00:00",
         "fixture_id": "1612291",
-        "head_to_head": null,
-        "injuries": null,
+        "head_to_head": [
+         {
+          "away": "Enppi",
+          "away_goals": 3,
+          "date": "2025-08-29",
+          "fixture_id": "1418801",
+          "home": "Al Ittihad",
+          "home_goals": 0,
+          "league": "Premier League"
+         },
+         {
+          "away": "Enppi",
+          "away_goals": 1,
+          "date": "2025-05-29",
+          "fixture_id": "1360805",
+          "home": "Al Ittihad",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "Al Ittihad",
+          "away_goals": 1,
+          "date": "2025-02-13",
+          "fixture_id": "1312492",
+          "home": "Enppi",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "Enppi",
+          "away_goals": 0,
+          "date": "2024-07-31",
+          "fixture_id": "1215795",
+          "home": "Al Ittihad",
+          "home_goals": 0,
+          "league": "Premier League"
+         },
+         {
+          "away": "Al Ittihad",
+          "away_goals": 2,
+          "date": "2024-03-03",
+          "fixture_id": "1132634",
+          "home": "Enppi",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "Enppi",
+          "away_goals": 0,
+          "date": "2024-01-31",
+          "fixture_id": "1169259",
+          "home": "Al Ittihad",
+          "home_goals": 2,
+          "league": "League Cup"
+         },
+         {
+          "away": "Al Ittihad",
+          "away_goals": 0,
+          "date": "2023-05-15",
+          "fixture_id": "967451",
+          "home": "Enppi",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "Enppi",
+          "away_goals": 2,
+          "date": "2023-04-28",
+          "fixture_id": "1020730",
+          "home": "Al Ittihad",
+          "home_goals": 3,
+          "league": "League Cup"
+         },
+         {
+          "away": "Enppi",
+          "away_goals": 2,
+          "date": "2023-01-02",
+          "fixture_id": "967298",
+          "home": "Al Ittihad",
+          "home_goals": 1,
+          "league": "Premier League"
+         },
+         {
+          "away": "Enppi",
+          "away_goals": 1,
+          "date": "2022-07-26",
+          "fixture_id": "862432",
+          "home": "Al Ittihad",
+          "home_goals": 2,
+          "league": "Premier League"
+         }
+        ],
+        "injuries": [],
         "league_track_record": null,
         "match": "Al Ittihad v Enppi",
         "movement": {
@@ -1359,63 +2167,331 @@
          "away": {
           "games": [
            {
+            "away": "Enppi",
+            "away_goals": 2,
             "date": "2026-12-02",
+            "fixture_id": "1640306",
+            "home": "El Gouna FC",
+            "home_goals": 0,
+            "league": "League Cup",
             "opponent": "El Gouna FC",
             "result": "W",
             "score": "2-0",
             "venue": "A"
            },
            {
+            "away": "Ceramica Cleopatra",
+            "away_goals": 0,
             "date": "2026-11-25",
+            "fixture_id": "1612287",
+            "home": "Enppi",
+            "home_goals": 1,
+            "league": "Premier League",
             "opponent": "Ceramica Cleopatra",
             "result": "W",
             "score": "1-0",
             "venue": "H"
+           },
+           {
+            "away": "Proxy",
+            "away_goals": 2,
+            "date": "2026-11-06",
+            "fixture_id": "1648295",
+            "home": "Enppi",
+            "home_goals": 3,
+            "league": "Cup",
+            "opponent": "Proxy",
+            "result": "W",
+            "score": "3-2",
+            "venue": "H"
+           },
+           {
+            "away": "Asyut Petrol",
+            "away_goals": 0,
+            "date": "2026-11-03",
+            "fixture_id": "1640298",
+            "home": "Enppi",
+            "home_goals": 0,
+            "league": "League Cup",
+            "opponent": "Asyut Petrol",
+            "result": "D",
+            "score": "0-0",
+            "venue": "H"
+           },
+           {
+            "away": "Enppi",
+            "away_goals": 3,
+            "date": "2026-10-30",
+            "fixture_id": "1612275",
+            "home": "Olympic El Qanah",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Olympic El Qanah",
+            "result": "W",
+            "score": "3-1",
+            "venue": "A"
+           },
+           {
+            "away": "El Mokawloon",
+            "away_goals": 3,
+            "date": "2026-10-19",
+            "fixture_id": "1612261",
+            "home": "Enppi",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "El Mokawloon",
+            "result": "L",
+            "score": "0-3",
+            "venue": "H"
+           },
+           {
+            "away": "Enppi",
+            "away_goals": 2,
+            "date": "2026-10-12",
+            "fixture_id": "1612252",
+            "home": "Future FC",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Future FC",
+            "result": "L",
+            "score": "2-3",
+            "venue": "A"
+           },
+           {
+            "away": "Pyramids FC",
+            "away_goals": 2,
+            "date": "2026-09-17",
+            "fixture_id": "1612247",
+            "home": "Enppi",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Pyramids FC",
+            "result": "L",
+            "score": "1-2",
+            "venue": "H"
+           },
+           {
+            "away": "Masr",
+            "away_goals": 1,
+            "date": "2026-09-09",
+            "fixture_id": "1612238",
+            "home": "Enppi",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Masr",
+            "result": "W",
+            "score": "2-1",
+            "venue": "H"
+           },
+           {
+            "away": "Enppi",
+            "away_goals": 0,
+            "date": "2026-09-01",
+            "fixture_id": "1612223",
+            "home": "Ghazl El Mehalla",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Ghazl El Mehalla",
+            "result": "D",
+            "score": "0-0",
+            "venue": "A"
            }
           ],
-          "history_games": 2,
-          "long_summary": null,
-          "name": "Enppi",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 2,
+          "history_games": 89,
+          "long_summary": {
+           "clean_sheets": 39,
            "common_scores": [
+            "1-0",
+            "0-0",
+            "1-2"
+           ],
+           "failed_to_score": 31,
+           "form": "WWWDWLLLWDLLLWDLLDDDWLWLWWWLDDLDLDLWDLWWWDDWDWDDWDLWDWLLDDLDWWLWWLWWWLLLWDDLLLLWDWDDLWLLD",
+           "games": 89,
+           "goals_against_per_game": 1.01,
+           "goals_for_per_game": 0.97,
+           "under_2_5": 56
+          },
+          "name": "Enppi",
+          "source": "API-Football, 89 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 4,
+           "common_scores": [
+            "0-0",
             "2-0",
             "1-0"
            ],
-           "failed_to_score": 0,
-           "form": "WW",
-           "games": 2,
-           "goals_against_per_game": 0,
-           "goals_for_per_game": 1.5,
-           "under_2_5": 2
+           "failed_to_score": 3,
+           "form": "WWWDWLLLWD",
+           "games": 10,
+           "goals_against_per_game": 1.2,
+           "goals_for_per_game": 1.4,
+           "under_2_5": 4
           }
          },
          "home": {
           "games": [
            {
+            "away": "Al Ittihad",
+            "away_goals": 1,
             "date": "2026-12-03",
+            "fixture_id": "1640311",
+            "home": "El Geish",
+            "home_goals": 1,
+            "league": "League Cup",
             "opponent": "El Geish",
             "result": "D",
             "score": "1-1",
             "venue": "A"
+           },
+           {
+            "away": "Al Ittihad",
+            "away_goals": 1,
+            "date": "2026-11-23",
+            "fixture_id": "1612284",
+            "home": "Wadi Degla",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Wadi Degla",
+            "result": "D",
+            "score": "1-1",
+            "venue": "A"
+           },
+           {
+            "away": "Al Ittihad",
+            "away_goals": 0,
+            "date": "2026-11-18",
+            "fixture_id": "1649990",
+            "home": "El Gouna FC",
+            "home_goals": 0,
+            "league": "Cup",
+            "opponent": "El Gouna FC",
+            "result": "D",
+            "score": "0-0",
+            "venue": "A"
+           },
+           {
+            "away": "Al Ittihad",
+            "away_goals": 2,
+            "date": "2026-11-04",
+            "fixture_id": "1648291",
+            "home": "Ghazl El Mehalla",
+            "home_goals": 1,
+            "league": "Cup",
+            "opponent": "Ghazl El Mehalla",
+            "result": "W",
+            "score": "2-1",
+            "venue": "A"
+           },
+           {
+            "away": "El Geish",
+            "away_goals": 0,
+            "date": "2026-10-30",
+            "fixture_id": "1612274",
+            "home": "Al Ittihad",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "El Geish",
+            "result": "D",
+            "score": "0-0",
+            "venue": "H"
+           },
+           {
+            "away": "Al Ittihad",
+            "away_goals": 1,
+            "date": "2026-10-21",
+            "fixture_id": "1612265",
+            "home": "Ghazl El Mehalla",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Ghazl El Mehalla",
+            "result": "L",
+            "score": "1-2",
+            "venue": "A"
+           },
+           {
+            "away": "El Gouna FC",
+            "away_goals": 1,
+            "date": "2026-10-13",
+            "fixture_id": "1612257",
+            "home": "Al Ittihad",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "El Gouna FC",
+            "result": "W",
+            "score": "2-1",
+            "venue": "H"
+           },
+           {
+            "away": "Wadi Degla",
+            "away_goals": 1,
+            "date": "2026-10-08",
+            "fixture_id": "1640292",
+            "home": "Al Ittihad",
+            "home_goals": 0,
+            "league": "League Cup",
+            "opponent": "Wadi Degla",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
+           },
+           {
+            "away": "Al Ittihad",
+            "away_goals": 2,
+            "date": "2026-09-15",
+            "fixture_id": "1612245",
+            "home": "AL Masry",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "AL Masry",
+            "result": "W",
+            "score": "2-0",
+            "venue": "A"
+           },
+           {
+            "away": "Asyut Petrol",
+            "away_goals": 0,
+            "date": "2026-09-07",
+            "fixture_id": "1612229",
+            "home": "Al Ittihad",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Asyut Petrol",
+            "result": "W",
+            "score": "1-0",
+            "venue": "H"
            }
           ],
-          "history_games": 1,
-          "long_summary": null,
-          "name": "Al Ittihad",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 0,
+          "history_games": 82,
+          "long_summary": {
+           "clean_sheets": 34,
            "common_scores": [
+            "0-0",
+            "0-1",
             "1-1"
            ],
-           "failed_to_score": 0,
-           "form": "D",
-           "games": 1,
-           "goals_against_per_game": 1,
+           "failed_to_score": 37,
+           "form": "DDDWDLWLWWWLDDWLWDLLDDWDDDLWLWWWLDDWDDDDLLLLWLLDLDWLLDLDDDWLDLLLLLWDLDWDLLLDDLLDWW",
+           "games": 82,
+           "goals_against_per_game": 0.95,
+           "goals_for_per_game": 0.74,
+           "under_2_5": 59
+          },
+          "name": "Al Ittihad",
+          "source": "API-Football, 82 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 4,
+           "common_scores": [
+            "1-1",
+            "0-0",
+            "2-1"
+           ],
+           "failed_to_score": 3,
+           "form": "DDDWDLWLWW",
+           "games": 10,
+           "goals_against_per_game": 0.7,
            "goals_for_per_game": 1,
-           "under_2_5": 1
+           "under_2_5": 7
           }
          }
         }
@@ -1530,7 +2606,7 @@
         40.25
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-08T06:45:55.948073+00:00",
+       "prices_as_of_utc": "2026-12-08T07:03:19.745668+00:00",
        "stake_per_line": 1
       }
      },
@@ -1550,7 +2626,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612289",
-       "forecast_captured_at_utc": "2026-12-08T06:45:55.948073+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:19.745668+00:00",
        "forecast_id": null,
        "home_team": "El Geish",
        "home_team_id": "1039",
@@ -1603,7 +2679,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612291",
-       "forecast_captured_at_utc": "2026-12-08T06:45:55.948073+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:19.745668+00:00",
        "forecast_id": null,
        "home_team": "Al Ittihad",
        "home_team_id": "1572",
@@ -1645,7 +2721,7 @@
      ],
      "freezes_at_utc": "2026-12-08T14:40:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-08T06:45:55.948073+00:00",
+     "observed_at_utc": "2026-12-08T07:03:19.745668+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-09",
@@ -1834,7 +2910,7 @@
         45.5
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-08T06:45:55.948073+00:00",
+       "prices_as_of_utc": "2026-12-08T07:03:19.745668+00:00",
        "stake_per_line": 1
       }
      },
@@ -2433,7 +3509,7 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-08T06:45:58.282459+00:00",
+  "checked_at_utc": "2026-12-08T07:03:22.014098+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 9,
@@ -2537,7 +3613,7 @@
        ],
        "competition": "England \u00b7 National League - South",
        "fixture_id": "1588502",
-       "forecast_captured_at_utc": "2026-12-08T06:45:58.282459+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:22.014098+00:00",
        "forecast_id": null,
        "home_team": "Ebbsfleet United",
        "home_team_id": "1840",
@@ -2595,7 +3671,7 @@
        ],
        "competition": "World \u00b7 UEFA Champions League",
        "fixture_id": "1635633",
-       "forecast_captured_at_utc": "2026-12-08T06:45:58.282459+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:22.014098+00:00",
        "forecast_id": null,
        "home_team": "Bayern M\u00fcnchen",
        "home_team_id": "157",
@@ -2641,7 +3717,7 @@
      ],
      "freezes_at_utc": "2026-12-08T19:25:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-08T06:45:58.282459+00:00",
+     "observed_at_utc": "2026-12-08T07:03:22.014098+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -2655,7 +3731,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-08T06:45:57.168055+00:00",
+  "checked_at_utc": "2026-12-08T07:03:20.919130+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 9,
@@ -2867,7 +3943,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612289",
-       "forecast_captured_at_utc": "2026-12-08T06:45:57.168055+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:20.919130+00:00",
        "forecast_id": null,
        "home_team": "El Geish",
        "home_team_id": "1039",
@@ -3064,7 +4140,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612291",
-       "forecast_captured_at_utc": "2026-12-08T06:45:57.168055+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:20.919130+00:00",
        "forecast_id": null,
        "home_team": "Al Ittihad",
        "home_team_id": "1572",
@@ -3113,7 +4189,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-08T06:45:57.168055+00:00",
+     "observed_at_utc": "2026-12-08T07:03:20.919130+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
@@ -3177,7 +4253,7 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-08T06:46:02.056941+00:00",
+  "checked_at_utc": "2026-12-08T07:03:25.688475+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 9,
@@ -3294,7 +4370,7 @@
         40.25
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-08T06:46:02.056941+00:00",
+       "prices_as_of_utc": "2026-12-08T07:03:25.688475+00:00",
        "stake_per_line": 1
       }
      },
@@ -3319,7 +4395,7 @@
         "rho": -0.0434
        },
        "fixture_id": "1612289",
-       "forecast_captured_at_utc": "2026-12-08T06:46:02.056941+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:25.688475+00:00",
        "forecast_id": null,
        "home_team": "El Geish",
        "home_team_id": "1039",
@@ -3377,7 +4453,7 @@
         "rho": -0.0462
        },
        "fixture_id": "1612291",
-       "forecast_captured_at_utc": "2026-12-08T06:46:02.056941+00:00",
+       "forecast_captured_at_utc": "2026-12-08T07:03:25.688475+00:00",
        "forecast_id": null,
        "home_team": "Al Ittihad",
        "home_team_id": "1572",
@@ -3419,7 +4495,7 @@
      ],
      "freezes_at_utc": "2026-12-08T14:40:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-08T06:46:02.056941+00:00",
+     "observed_at_utc": "2026-12-08T07:03:25.688475+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -3609,7 +4685,7 @@
         45.5
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-08T06:46:02.056941+00:00",
+       "prices_as_of_utc": "2026-12-08T07:03:25.688475+00:00",
        "stake_per_line": 1
       }
      },
@@ -3645,7 +4721,7 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-08T06:46:03.433893+00:00",
+  "checked_at_utc": "2026-12-08T07:03:27.021022+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 9,
@@ -3676,7 +4752,7 @@
        "rho": -0.0434
       },
       "fixture_id": "1612289",
-      "forecast_captured_at_utc": "2026-12-08T06:46:03.433893+00:00",
+      "forecast_captured_at_utc": "2026-12-08T07:03:27.021022+00:00",
       "forecast_id": null,
       "home_team": "El Geish",
       "home_team_id": "1039",
@@ -3716,7 +4792,7 @@
      },
      "freezes_at_utc": "2026-12-08T14:40:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-08T06:46:03.433893+00:00",
+     "observed_at_utc": "2026-12-08T07:03:27.021022+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -3813,7 +4889,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-08T06:46:03.433893+00:00",
+       "prices_as_of_utc": "2026-12-08T07:03:27.021022+00:00",
        "stake_per_line": 1
       }
      },
