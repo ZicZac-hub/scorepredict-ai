@@ -1072,6 +1072,7 @@ def main():
     import v47_exact70 as exact70
     import v48_daily_pair as daily_pair
     import v49_dc_challenger as v49
+    import v49_single_seven as v49_seven
 
     def pair(fn):
         # The V48 daily pair must never stop the V47 sets from locking or grading.
@@ -1092,11 +1093,14 @@ def main():
         status["exact70_scan"] = exact70.freeze()
         # V49 challenger: locks with the official pair; never changes any official set.
         status["v49_scan"] = pair(v49.freeze)
+        # V49 Seven: one match, its seven most likely scores; tracked, never official.
+        status["v49_seven_scan"] = pair(v49_seven.freeze)
     status["record"] = evaluate()
     status["result_record"] = result_five.evaluate()
     status["exact70_record"] = exact70.evaluate()
     status["pair_record"] = pair(daily_pair.evaluate)
     status["v49_record"] = pair(v49.evaluate)
+    status["v49_seven_record"] = pair(v49_seven.evaluate)
     try:
         status["backtest"] = json.loads((out / "backtest.json").read_text())["summary"]
     except BAD:
