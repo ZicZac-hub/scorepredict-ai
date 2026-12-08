@@ -1,0 +1,433 @@
+"""V50 big games: a Champions League board, a big-game double and a strong-team double.
+
+Owner's request (9 Dec 2026): pick strong teams too, research big games such as
+the Champions League and start predicting them.
+
+What it does (all tracked, never official)
+==========================================
+
+1. **Champions League board.** Every Champions League, Europa League and
+   Conference League game of the Sydney day: its five most likely exact scores
+   with their chances, and the home / draw / away chances. Locked once a day
+   with the other picks, graded on the 90-minute score (top 1 / top 3 / top 5).
+2. **Big-game Seven.** Of the day's big games (the three UEFA club
+   competitions plus the Premier League, La Liga, Serie A, Bundesliga and
+   Ligue 1), the one whose seven most likely scores have the highest chance:
+   seven single bets, like the V49 Seven.
+3. **Big-game double.** V49's rules, but both legs must be big games.
+4. **Strong-team double.** V49's rules, but both legs must have a strong
+   favourite (one side wins at least 60% of the time on V49 probabilities).
+
+Every part uses V49's probabilities (bookmaker-led scores smoothed with a
+fitted goal model) and V49's leg rules (at least four bookmakers, no match
+whose most likely score is a clear favourite's 2-0). Locked write-once and
+hashed at 12am Sydney (or 20 minutes before the first game, if earlier), at
+the same moment as the official pair.
+
+Measured before building it (2,417 settled league games with prices,
+20 Sydney days, 19 Nov - 8 Dec 2026; ``python v50_research.py``)
+------------------------------------------------------------------------
+
+| One double a day | Five: days won | Ten: days won | Prices said (Five) |
+| --- | --- | --- | --- |
+| V49 (all league games) | 5 of 20 | 8 of 20 | 2.2 days |
+| Strong-team double | 1 of 20 | 3 of 20 | 1.7 days |
+| Big-game double | 1 of 15 | 3 of 15 | 1.1 days |
+
+Big-game Seven: won 10 of 18 days (prices said 11.6).
+
+Champions League games are the hardest exact scores in the data: bookmakers
+expect about 3.6 goals a game this season, so the chances spread over more
+scores (the most likely score averages 10% against 12% in other leagues).
+Strong favourites are not easier either: their most likely score came in
+10.1% of the time against 11.7% predicted. These picks are shown because the
+owner asked for them; they are not expected to beat V49.
+"""
+from collections import defaultdict
+from datetime import datetime, timezone
+from itertools import combinations
+import json
+import re
+from pathlib import Path
+
+import v48_daily_pair as v48
+import v49_dc_challenger as v49
+import v49_single_seven as v49_seven
+
+VERSION = "v50-big-games-v1"
+REGISTERED_FROM_DAY = "2026-12-10"   # first Sydney day whose games were all unplayed when this was written
+BOARD_DIR = "v50_board_sets"
+BIG_DIR = "v50_big_sets"
+STRONG_DIR = "v50_strong_sets"
+STRONG_MIN = 0.60                    # favourite's win chance for a "strong team" leg
+BOARD_SCORES = 5
+SEVEN = 7
+BOARD_MIN_BOOKS = 3
+UEFA = {2: "Champions League", 3: "Europa League", 848: "Conference League"}
+TOP5 = {39: "Premier League", 140: "La Liga", 135: "Serie A", 78: "Bundesliga", 61: "Ligue 1"}
+BIG = {**UEFA, **TOP5}
+_CODES = {"CL": 2, "EL": 3, "PL": 39, "PD": 140, "SA": 135, "BL1": 78, "FL1": 61}
+_NAMES = ((re.compile(r"\buefa champions league\b", re.I), 2),
+          (re.compile(r"\buefa europa league\b", re.I), 3),
+          (re.compile(r"\buefa (europa )?conference league\b", re.I), 848))
+BETS = v48.BETS
+DOUBLES = {
+    "big": {"dir": BIG_DIR, "mode": "v50_big_game_double",
+            "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League "
+                    "or the top five European leagues"},
+    "strong": {"dir": STRONG_DIR, "mode": "v50_strong_team_double",
+               "rule": f"V49 rules; both legs have a favourite with at least {STRONG_MIN:.0%} win chance"},
+}
+
+
+def _v():
+    import v47_pro_five
+    return v47_pro_five
+
+
+# ------------------------------------------------------------------ match facts
+
+def league_id(forecast):
+    """API-Football league id of a forecast (from its id, its code, or a UEFA name)."""
+    comp = forecast.get("competition")
+    lid = forecast.get("league_id")
+    if lid is None and isinstance(comp, dict):
+        lid = comp.get("id")
+    try:
+        return int(lid)
+    except (TypeError, ValueError):
+        pass
+    codes = [comp.get("code"), comp.get("name")] if isinstance(comp, dict) else [comp]
+    for code in codes:
+        code = str(code or "").strip()
+        if code in _CODES:
+            return _CODES[code]
+        if re.fullmatch(r"API-\d+", code):
+            return int(code[4:])
+    comp = " ".join(str(c or "") for c in codes)
+    for pattern, ident in _NAMES:
+        if pattern.search(str(comp or "")):
+            return ident
+    return None
+
+
+_SMOOTH = {}
+
+
+def smoothed(row):
+    """V49 probabilities of a row, computed once per run."""
+    raw = row.get("v48_probs") or row["probs"]
+    key = (str(row["forecast"]["fixture_id"]), tuple(sorted(raw.items())))
+    if key not in _SMOOTH:
+        if len(_SMOOTH) > 5000:
+            _SMOOTH.clear()
+        _SMOOTH[key] = v49.smooth(raw)
+    return _SMOOTH[key]
+
+
+def win_chances(probs):
+    home = sum(p for (h, a), p in probs.items() if h > a)
+    away = sum(p for (h, a), p in probs.items() if h < a)
+    return home, max(0.0, 1 - home - away), away
+
+
+def favourite(probs):
+    home, _, away = win_chances(probs)
+    return max(home, away)
+
+
+def _books(row):
+    return len((row["market"] or {}).get("bookmakers") or [])
+
+
+def v49_leg(row):
+    """V49's leg rules: real prices, senior league game, four bookmakers, no 2-0 favourite."""
+    return bool(row["market"] and row.get("exact_pool", True) and v49.eligible(row["probs"])
+                and _books(row) >= v49.MIN_BOOKS)
+
+
+def is_big(row):
+    return v49_leg(row) and league_id(row["forecast"]) in BIG
+
+
+def is_strong(row):
+    return v49_leg(row) and favourite(smoothed(row)) >= STRONG_MIN
+
+
+KEEP = {"big": is_big, "strong": is_strong}
+
+
+def _label(score):
+    return f"{score[0]}-{score[1]}"
+
+
+def _top(probs, n):
+    return sorted(probs.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+
+
+def _leg(row):
+    v = _v()
+    leg = v._leg(row)
+    leg.pop("calibrated_grid", None)
+    probs = smoothed(row)
+    home, draw, away = win_chances(probs)
+    lid = league_id(row["forecast"])
+    leg["league_id"] = lid
+    leg["league_name"] = BIG.get(lid)
+    leg["v50_prediction"] = {
+        "top_scores": [{"score": _label(s), "probability": p} for s, p in _top(probs, BOARD_SCORES)],
+        "home_win": home, "draw": draw, "away_win": away, "favourite_win": max(home, away),
+        "expected_goals": sum((h + a) * p for (h, a), p in probs.items())}
+    return leg
+
+
+# ------------------------------------------------------------------ ranking
+
+def rank_pairs(rows, keep):
+    """Same-day pairs of kept legs, ranked by their ten best lines on V49 probabilities."""
+    v = _v()
+    ready = [dict(row, probs=smoothed(row), v48_probs=row["probs"]) for row in rows if keep(row)]
+    ranked = []
+    for a, b in combinations(ready, 2):
+        if not v._distinct(a, b):
+            continue
+        if v.sydney_day(a["forecast"]["kickoff_utc"]) != v.sydney_day(b["forecast"]["kickoff_utc"]):
+            continue
+        first, second = sorted((a, b), key=lambda r: (v.utc(r["forecast"]["kickoff_utc"]),
+                                                      str(r["forecast"]["fixture_id"])))
+        ten, coverage = v.optimal_five(first["probs"], second["probs"], k=v48.TEN)
+        ranked.append((coverage, first, second, ten))
+    ranked.sort(key=lambda r: (-r[0], str(r[1]["forecast"]["fixture_id"]),
+                               str(r[2]["forecast"]["fixture_id"])))
+    return ranked
+
+
+def board_rows(rows):
+    """The day's UEFA club games with real prices (three or more bookmakers), by kickoff."""
+    v = _v()
+    keep = [r for r in rows if r["market"] and _books(r) >= BOARD_MIN_BOOKS
+            and league_id(r["forecast"]) in UEFA]
+    return sorted(keep, key=lambda r: (v.utc(r["forecast"]["kickoff_utc"]), str(r["forecast"]["fixture_id"])))
+
+
+def rank_seven(rows):
+    """Big games ranked by the chance of their seven most likely scores."""
+    ranked = []
+    for row in rows:
+        if not is_big(row):
+            continue
+        top = _top(smoothed(row), SEVEN)
+        ranked.append((sum(p for _, p in top), row, top))
+    ranked.sort(key=lambda r: (-r[0], str(r[1]["forecast"]["fixture_id"])))
+    return ranked
+
+
+# ------------------------------------------------------------------ record bodies
+
+def _pair_body(root, day, kind, ranked, cutoff):
+    _, first, second, lines = ranked[0]
+    legs = [_leg(first), _leg(second)]
+    bets = {name: v48._bet(root, legs, group, cutoff) for name, group in v48.split(lines).items()}
+    return {"version": VERSION, "mode": DOUBLES[kind]["mode"], "kind": kind, "rule": DOUBLES[kind]["rule"],
+            "sydney_date": day, "fixtures": legs, "five": bets["five"], "ten": bets["ten"],
+            "eligible_pairs": len(ranked), "official": False, "compared_with": v48.SET_DIR}
+
+
+def _board_body(root, day, games, sevens, cutoff):
+    seven = None
+    if sevens:
+        coverage, row, top = sevens[0]
+        leg = _leg(row)
+        lines = [{"score": _label(s), "probability": p} for s, p in top]
+        seven = {"fixture": leg, "lines": lines, "line_count": len(lines), "estimated_coverage": coverage,
+                 "money": v49_seven._money(root, leg, lines, cutoff), "eligible_matches": len(sevens)}
+    return {"version": VERSION, "mode": "v50_champions_league_board", "sydney_date": day,
+            "fixtures": [_leg(r) for r in games], "big_seven": seven, "official": False}
+
+
+# ------------------------------------------------------------------ freeze
+
+def _lock(summary, path, body, cutoff, observed, kickoffs, decision, official, publish):
+    """Preview before the daily lock; write-once hashed record at it."""
+    v = _v()
+    if (cutoff < decision and not official) or not publish:
+        summary["status"] = "preview"
+        summary["preview"] = {**body, "status": "provisional_preview", "official_frozen": False,
+                              "observed_at_utc": cutoff.isoformat(), "freezes_at_utc": decision.isoformat()}
+        return
+    predicted = observed()
+    if any(k - predicted <= v.MIN_LEAD for k in kickoffs):
+        summary["status"] = "decision_expired_retry"
+        return
+    first = min(kickoffs)
+    record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
+              "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
+              "locked_by": ("with_official_pair" if official and cutoff < decision
+                            else v.lock_reason(cutoff, first))}
+    record = json.loads(json.dumps(record, allow_nan=False))
+    record["record_sha256"] = v.digest(record)
+    summary["status"] = "frozen" if v._once(path, record) else "already_frozen"
+    summary["frozen"] = record
+
+
+def freeze(*, root=None, now=None, publish=True, worldwide=None):
+    """Board, big-game double and strong-team double for each Sydney day (one shared scan)."""
+    v = _v()
+    root = Path(root or v.ROOT)
+    base = root / v.OUT_NAME
+    cutoff, observed = v.capture_clock(now)
+    rows = v.candidate_rows(root, cutoff, worldwide=worldwide)
+    by_day = defaultdict(list)
+    for row in rows:
+        by_day[v.sydney_day(row["forecast"]["kickoff_utc"])].append(row)
+    out = {"checked_at_utc": cutoff.isoformat(), "version": VERSION,
+           "board": {"days": {}}, "big": {"days": {}}, "strong": {"days": {}}}
+    for day, day_rows in sorted(by_day.items()):
+        official = (base / v48.SET_DIR / f"{day}.json").exists() or (
+            base / v48.CUSTOM_DIR / f"{day}.json").exists()
+        live = [r for r in day_rows if v.utc(r["forecast"]["kickoff_utc"]) - cutoff > v.MIN_LEAD]
+        for kind in ("big", "strong"):
+            summary = out[kind]["days"][day] = {"fixtures": len(day_rows)}
+            path = base / DOUBLES[kind]["dir"] / f"{day}.json"
+            if path.exists():
+                summary["status"] = "already_frozen"
+                continue
+            if day < REGISTERED_FROM_DAY:
+                summary["status"] = "before_registration"
+                continue
+            ranked = rank_pairs(live, KEEP[kind])
+            summary["eligible_pairs"] = len(ranked)
+            if not ranked:
+                summary["status"] = "no_valid_pair"
+                continue
+            kickoffs = [v.utc(r["forecast"]["kickoff_utc"]) for r in ranked[0][1:3]]
+            decision = v.lock_at(day, ranked[0][1]["forecast"]["kickoff_utc"])
+            _lock(summary, path, _pair_body(root, day, kind, ranked, cutoff), cutoff, observed,
+                  kickoffs, decision, official, publish)
+        summary = out["board"]["days"][day] = {"fixtures": len(day_rows)}
+        path = base / BOARD_DIR / f"{day}.json"
+        if path.exists():
+            summary["status"] = "already_frozen"
+            continue
+        if day < REGISTERED_FROM_DAY:
+            summary["status"] = "before_registration"
+            continue
+        games, sevens = board_rows(live), rank_seven(live)
+        summary["games"] = len(games)
+        if not games and not sevens:
+            summary["status"] = "no_big_games"
+            continue
+        kickoffs = [v.utc(r["forecast"]["kickoff_utc"]) for r in games]
+        if sevens:
+            kickoffs.append(v.utc(sevens[0][1]["forecast"]["kickoff_utc"]))
+        decision = v.lock_at(day, min(kickoffs).isoformat())
+        _lock(summary, path, _board_body(root, day, games, sevens, cutoff), cutoff, observed,
+              kickoffs, decision, official, publish)
+    return out
+
+
+# ------------------------------------------------------------------ grading
+
+def _check(rec, path, kickoffs):
+    v = _v()
+    body = {k: val for k, val in rec.items() if k != "record_sha256"}
+    if v.digest(body) != rec["record_sha256"] or rec["sydney_date"] != path.stem:
+        raise ValueError("record_integrity")
+    if kickoffs and not v.utc(rec["predicted_at_utc"]) < min(v.utc(k) for k in kickoffs):
+        raise ValueError("not_pre_kickoff")
+
+
+def _score(root, leg, finals, cutoff):
+    v = _v()
+    if v._world().is_void(root, leg["fixture_id"]):
+        return "void"
+    goals = v._final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
+    return f"{goals[0]}-{goals[1]}" if goals else None
+
+
+def _grade_boards(root, cutoff, finals):
+    v = _v()
+    rows, invalid = [], 0
+    for path in sorted((root / v.OUT_NAME / BOARD_DIR).glob("*.json")):
+        try:
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            seven = rec.get("big_seven")
+            kickoffs = [f["kickoff_utc"] for f in rec["fixtures"]] + ([seven["fixture"]["kickoff_utc"]]
+                                                                     if seven else [])
+            _check(rec, path, kickoffs)
+            games = []
+            for leg in rec["fixtures"]:
+                score = _score(root, leg, finals, cutoff)
+                picked = [x["score"] for x in leg["v50_prediction"]["top_scores"]]
+                rank = picked.index(score) + 1 if score in picked else None
+                games.append({"fixture_id": leg["fixture_id"], "home_team": leg["home_team"],
+                              "away_team": leg["away_team"], "kickoff_utc": leg["kickoff_utc"],
+                              "league_name": leg.get("league_name"), "actual_score": score,
+                              "top_scores": picked, "rank": rank,
+                              "status": "void" if score == "void" else ("verified" if score else "pending"),
+                              "top1_chance": leg["v50_prediction"]["top_scores"][0]["probability"]})
+            row = {"day": path.stem, "games": games, "seven": None}
+            if seven:
+                score = _score(root, seven["fixture"], finals, cutoff)
+                picked = [x["score"] for x in seven["lines"]]
+                if len(picked) != SEVEN or len(set(picked)) != SEVEN:
+                    raise ValueError("invalid_bet")
+                hit = None if score in (None, "void") else score in picked
+                priced = [x for x in ((seven.get("money") or {}).get("lines") or []) if "best_price" in x]
+                money = None
+                if priced and hit is not None:
+                    back = sum(x["best_price"] for x in priced if x["score"] == score) if hit else 0.0
+                    money = {"staked": len(priced), "returned": round(back, 2),
+                             "profit": round(back - len(priced), 2)}
+                row["seven"] = {"fixture": {k: seven["fixture"].get(k) for k in (
+                                    "fixture_id", "home_team", "away_team", "kickoff_utc", "league_name")},
+                                "actual_score": score, "lines": picked, "hit": hit, "money": money,
+                                "estimated_coverage": seven["estimated_coverage"],
+                                "status": "void" if score == "void" else (
+                                    "verified" if hit is not None else "pending")}
+            rows.append(row)
+        except v.BAD:
+            invalid += 1
+    return rows, invalid
+
+
+def _board_summary(rows):
+    games = [g for r in rows for g in r["games"] if g["status"] == "verified"]
+    sevens = [r["seven"] for r in rows if r["seven"] and r["seven"]["status"] == "verified"]
+    money = [s["money"] for s in sevens if s["money"]]
+    return {"games_graded": len(games),
+            "top1_hits": sum(g["rank"] == 1 for g in games),
+            "top3_hits": sum(bool(g["rank"]) and g["rank"] <= 3 for g in games),
+            "top5_hits": sum(bool(g["rank"]) for g in games),
+            "top1_expected": round(sum(g["top1_chance"] for g in games), 2),
+            "seven": {"verified_sets": len(sevens), "hits": sum(s["hit"] for s in sevens),
+                      "expected_hits_from_model": round(sum(s["estimated_coverage"] for s in sevens), 2),
+                      "money": {"sets": len(money), "staked": sum(m["staked"] for m in money),
+                                "returned": round(sum(m["returned"] for m in money), 2),
+                                "profit": round(sum(m["profit"] for m in money), 2)}}}
+
+
+def evaluate(*, root=None, now=None):
+    """Graded record of the board, the big-game double and the strong-team double."""
+    v = _v()
+    root = Path(root or v.ROOT)
+    cutoff = v.utc(now or datetime.now(timezone.utc))
+    finals = v._results(root)
+    official, _ = v49._grade_dir(root, v48.SET_DIR, cutoff, finals)
+    same = {r["day"]: r for r in official}
+    out = {"version": VERSION, "registered_from_day": REGISTERED_FROM_DAY, "official": False}
+    for kind in ("big", "strong"):
+        rows, invalid = v49._grade_dir(root, DOUBLES[kind]["dir"], cutoff, finals)
+        both = [r for r in rows if r["day"] in same and r["status"] == same[r["day"]]["status"] == "verified"]
+        out[kind] = {"mode": DOUBLES[kind]["mode"], "rule": DOUBLES[kind]["rule"], "rows": rows,
+                     "five": v48._summary(rows, "five"), "ten": v48._summary(rows, "ten"),
+                     "head_to_head": {name: {"days": len(both),
+                                             "v50_wins": sum(bool(r[name]["hit"]) for r in both),
+                                             "v48_wins": sum(bool(same[r["day"]][name]["hit"]) for r in both)}
+                                      for name in BETS},
+                     "pending_sets": sum(r["status"] == "pending" for r in rows),
+                     "invalid_records": invalid}
+    rows, invalid = _grade_boards(root, cutoff, finals)
+    out["board"] = {"mode": "v50_champions_league_board", "rows": rows, "summary": _board_summary(rows),
+                    "invalid_records": invalid}
+    return out

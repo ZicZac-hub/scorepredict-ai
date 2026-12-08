@@ -278,3 +278,48 @@ differences (±0.5 points) are within chance. Published work agrees on the
 money side: a standard model can match or beat exact-score odds on
 accuracy without producing consistent returns, because exact-score margins
 are large (often 15-20% on Premier League lists).
+
+## 12. Round 8 (9 Dec): big games, the Champions League and strong teams
+
+Owner's request: pick strong teams, research big games such as the Champions
+League and start predicting them. Reproduce: `python v50_research.py`
+(writes `data/v47_pro_five/v50_research.json`). Same settled games as above
+up to 8 Dec (2,417 senior league games with prices, V49 probabilities).
+
+| Group | Games | Top score came in (said) | Top 5 came in (said) |
+| --- | --- | --- | --- |
+| Champions League | 17 | 5.9% (10.1%) | 58.8% (41.3%) |
+| All UEFA club games (CL, EL, ECL) | 53 | 3.8% (11.2%) | 49.1% (45.1%) |
+| Top five European leagues | 108 | 11.1% (11.7%) | 46.3% (47.1%) |
+| Other leagues | 2,256 | 12.8% (12.3%) | 50.0% (48.5%) |
+| Strong favourite (wins 60%+) | 579 | 10.2% (11.7%) | 47.0% (48.5%) |
+| No strong favourite | 1,838 | 13.2% (12.4%) | 50.8% (48.3%) |
+
+* Champions League games carry the least concentrated score lists: the
+  bookmakers expect about 3.6 goals a game this season (UEFA counted a
+  record 4.09 goals a game over the first three matchdays of 2026/27), so
+  the most likely score averages only 10%. On 87,890 past matches the
+  pattern is the same: at 3.1-3.5 expected goals the top five scores came
+  in 39.9% of the time, against 52.4% below 2.3.
+* Strong favourites win, but their exact score is harder, not easier: they
+  often win 3-0, 3-1 or 4-1 instead of 2-0 / 2-1.
+* The UEFA samples are tiny (17 and 53 games); their gaps are within chance.
+
+One double a day (V49 rules for every leg; five and ten lines):
+
+| Pick | Days with a pick | Five: days won (said) | Ten: days won (said) |
+| --- | --- | --- | --- |
+| V49 (all league games) | 20 | 5 (2.2) | 8 (4.0) |
+| Strong-team double (both favourites 60%+) | 20 | 1 (1.7) | 3 (3.1) |
+| Big-game double (UEFA + top five leagues) | 15 | 1 (1.1) | 3 (1.9) |
+
+Big-game Seven (one big game, its seven most likely scores): won 10 of 18
+days (prices said 11.6).
+
+Built as `v50_big_games.py` because the owner asked for it: a Champions
+League board (every CL / EL / ECL game of the day, its five most likely
+scores and home / draw / away chances), the big-game Seven, the big-game
+double and the strong-team double. All four lock at 12am Sydney with the
+official pair from 10 December, are write-once and hashed, graded on the
+90-minute score and shown in the app. None is expected to beat V49; the
+locked record will show it.

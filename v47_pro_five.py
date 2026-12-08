@@ -1091,6 +1091,7 @@ def main():
     import v48_daily_pair as daily_pair
     import v49_dc_challenger as v49
     import v49_single_seven as v49_seven
+    import v50_big_games as v50
 
     def pair(fn):
         # The V48 daily pair must never stop the V47 sets from locking or grading.
@@ -1113,12 +1114,15 @@ def main():
         status["v49_scan"] = pair(v49.freeze)
         # V49 Seven: one match, its seven most likely scores; tracked, never official.
         status["v49_seven_scan"] = pair(v49_seven.freeze)
+        # V50: Champions League board, big-game double, strong-team double; tracked, never official.
+        status["v50_scan"] = pair(v50.freeze)
     status["record"] = evaluate()
     status["result_record"] = result_five.evaluate()
     status["exact70_record"] = exact70.evaluate()
     status["pair_record"] = pair(daily_pair.evaluate)
     status["v49_record"] = pair(v49.evaluate)
     status["v49_seven_record"] = pair(v49_seven.evaluate)
+    status["v50_record"] = pair(v50.evaluate)
     try:
         status["backtest"] = json.loads((out / "backtest.json").read_text())["summary"]
     except BAD:
