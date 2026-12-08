@@ -154,3 +154,41 @@ official pair locked, V48 had Ludogorets + Zaragoza (4-0 and 1-0: lost), V49
 had Alverca v Moreirense + Al-Raed v Al Bukayriyah (Alverca won 4-2: lost),
 and "one match, top 7" had Alverca v Moreirense (1-0, 1-1, 2-0, 2-1, 0-0,
 0-1, 1-2; 67.6% chance; 4-2: lost).
+
+## 8. Round 4 (8 Dec, midday): 87,890 past matches
+
+The app's own priced history is only 19 days, so every rule above could be
+partly luck. To test on far more games, this round used a public copy of
+football-data.co.uk files (github.com/jokecamp/FootballData): **87,890
+league matches from Nov 2002 to Jan 2021 in 22 divisions** (England,
+Spain, Italy, Germany, France, Netherlands, Belgium, Portugal, Turkey,
+Greece, Scotland), each with bookmaker 1X2 and over/under 2.5 odds and the
+final score. Those files have no exact-score prices, so each match's score
+chances come from a Dixon-Coles goal model fitted to its 1X2 and
+over/under odds (rho chosen on early seasons). Settings were chosen on
+Nov 2002 to Jun 2015 (74,142 games, 1,930 match days) and checked on Jul
+2015 to Jan 2021 (13,748 games, 410 match days). Median slate: 24 games a
+day, smaller than the app's.
+
+| Test | Early seasons | Later seasons | Verdict |
+| --- | --- | --- | --- |
+| Most likely score came in (predicted) | 13.3% (12.8%) | 12.9% (12.7%) | Odds are accurate |
+| Daily best pair, 5 doubles | 10.2% (prices said 9.1%) | 6.8% (8.5%) | The real ceiling |
+| Daily best pair, 10 doubles | 17.9% (16.2%) | 14.9% (15.3%) | The real ceiling |
+| Pair by its ten (instead of five) | 10.6% / 18.7% | 7.1% / 15.4% | No real difference |
+| Skip 2-0 favourites | 10.5% / 18.8% | 7.6% / 16.3% | No real difference |
+| Other filters (favourite ≥65%, <50%, only 1-1 or 1-0 tops, skip 1-1 tops) | 9.2–10.6% for 5 doubles | 7.3–9.5% for 5 doubles | All within chance |
+| 2-0 favourite matches' top three (came in vs predicted) | 34.7% vs 33.8% | 35.3% vs 33.0% | **Not** over-predicted here |
+| Team ratings from past goals / shots on target, blended with the odds | best blend weight 0 | no change | Past games add nothing beyond the odds |
+| Learned score correction (draws, 0-0, favourite margins, goals) | – | log-loss 2.8660 → 2.8659; top three 33.7% → 33.8% | No real gain (daily pick 8.0% vs 6.8%, within chance) |
+
+What this means for V49:
+
+* The 2-0 favourite pattern behind rule 2 does not appear in 87,890
+  matches when score chances come from 1X2 and over/under odds. If it is
+  real, it is a quirk of bookmakers' exact-score price lists (which the
+  app uses), not of football. The live head-to-head record is the only
+  way to tell.
+* No rule tested here lifts the daily 5 doubles above about 10% or the 10
+  doubles above about 19% for long. A model built from each team's last
+  100-200+ games does not beat the bookmakers' odds.
