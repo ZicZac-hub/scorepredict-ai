@@ -226,3 +226,33 @@ football, not by the model: the bookmakers' odds already hold what past
 games, shots, ratings and machine learning know. The best available model
 gives about 10% a day for 5 doubles and 15-19% for 10. The live V49
 head-to-head record is the remaining test.
+
+## 10. Round 6 (8 Dec, 1 pm): high-scoring draws and other "big odds" scores
+
+The owner shared winning doubles built from scores such as 3-3, 2-2, 1-1
+and an away 2-0. On the app's 2,346 league games with real exact-score
+prices, betting one score on every game, 1 unit at a time:
+
+| Score | Came in | Prices said | Back per 1, best / typical bookmaker |
+| --- | --- | --- | --- |
+| 0-0 | 7.67% | 6.57% | 0.96 / 0.82 |
+| 1-1 | 11.34% | 11.53% | 0.87 / 0.77 |
+| 2-2 | 5.33% | 5.22% | 0.85 / 0.72 |
+| 3-3 | 1.12% | 1.11% | **0.60 / 0.47** |
+| Favourite 1-0 | 10.92% | 10.24% | 0.94 / 0.84 |
+| Favourite 2-0 | 7.29% | 8.51% | 0.72 / 0.66 |
+| Away team 2-0 | 4.60% | 4.77% | 0.73 / 0.65 |
+
+* Bookmakers price these scores accurately. The bigger the odds, the bigger
+  the margin taken: 3-3 paid back only 0.47-0.60 per 1.
+* Picking the 10% of games where 2-2 is most likely: 23 of 234 came in
+  (9.8%, prices said 7.4%), 1.15 back per 1 at the best bookmaker. The 25%
+  slice fell back to 0.86, so this is most likely chance. The same slice for
+  3-3 paid 0.66.
+* In the 87,890 past matches, 2-2 came in a little more often than a simple
+  goal model from 1X2 / over-under odds predicts (5.35% vs 4.82% at 2.4-2.8
+  expected goals). The exact-score price lists already account for that
+  (5.33% vs 5.22% above).
+* A double multiplies the two margins: two typical 2-2 / 1-1 bets give back
+  about 0.72 × 0.77 ≈ 0.55 per 1 on average. A single double at 105 odds has
+  about a 1% chance, so two in a row is about 1 in 10,000 for one person.
