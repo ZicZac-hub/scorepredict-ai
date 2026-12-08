@@ -132,3 +132,64 @@ def test_evaluate_grades_board_seven_and_double(tmp_path):
     data["fixtures"][1]["v50_prediction"]["top_scores"][0]["score"] = "7-7"
     path.write_text(json.dumps(data))
     assert v50.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))["board"]["invalid_records"] == 1
+
+
+def write_research(root, day, fixtures, written=None):
+    path = root / v47.OUT_NAME / v50.ANALYST_DIR / f"{day}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"sydney_date": day, "written_at_utc": (written or NOW - timedelta(hours=1)).isoformat(),
+                                "author": "test", "method": "test", "fixtures": fixtures}))
+
+
+def test_adjusted_is_v49_without_research_and_moves_goals_with_it():
+    import v49_dc_challenger as v49
+    from test_v47_pro_five import poisson_grid
+    raw = v47.grid_probs(poisson_grid(1.6, 1.2))
+    assert v50.adjusted(raw) == v49.smooth(raw)
+    goals = lambda p, side: sum(k[side] * q for k, q in p.items())
+    fewer = v50.adjusted(raw, 0.9, 1.0)
+    assert goals(fewer, 0) < goals(v50.adjusted(raw), 0) and sum(fewer.values()) == pytest.approx(1.0)
+    assert goals(fewer, 1) == pytest.approx(goals(v50.adjusted(raw), 1), abs=0.02)
+
+
+def test_cl_pro_uses_only_champions_league_games_and_locks_the_research(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    slate(tmp_path, {551: (0.5, 0.4, ko1, "PPL"), 552: (0.6, 0.4, ko2, "PPL"),   # most concentrated, not CL
+                     553: (1.3, 1.1, ko1, "CL"), 554: (1.6, 1.2, ko2, "CL"), 555: (1.4, 1.3, ko2, "CL")})
+    day = v47.sydney_day(ko1)
+    write_research(tmp_path, day, {"553": {"home_attack": 0.9, "away_attack": 1.0, "notes": ["striker out"],
+                                           "sources": ["https://example.org"]}})
+    rec = v50.freeze(root=tmp_path, now=NOW)["cl_pro"]["days"][day]["frozen"]
+    assert {f["fixture_id"] for f in rec["fixtures"]} <= {"553", "554", "555"}
+    assert rec["research"]["file_sha256"] and len(rec["all_games"]) == 3
+    research = {g["fixture_id"]: g for g in rec["all_games"]}
+    assert research["553"]["home_attack"] == 0.9 and research["553"]["notes"] == ["striker out"]
+    assert research["554"]["home_attack"] == 1.0 and research["554"]["notes"] == []
+    assert rec["ten"]["lines"][:5] == rec["five"]["lines"]
+    assert all("cl_pro_prediction" in f for f in rec["fixtures"])
+    assert v50.freeze(root=tmp_path, now=NOW)["cl_pro"]["days"][day]["status"] == "already_frozen"
+
+
+def test_research_written_after_the_lock_or_out_of_band_is_ignored(tmp_path):
+    ko = NOW + timedelta(hours=3)
+    slate(tmp_path, {561: (1.3, 1.1, ko, "CL"), 562: (1.2, 1.0, ko, "CL")})
+    day = v47.sydney_day(ko)
+    write_research(tmp_path, day, {"561": {"home_attack": 0.9, "away_attack": 1.0}}, written=NOW + timedelta(minutes=5))
+    assert v50.analyst(tmp_path, day, NOW) is None
+    write_research(tmp_path, day, {"561": {"home_attack": 0.5, "away_attack": 1.0}})
+    assert v50.analyst(tmp_path, day, NOW) is None
+    write_research(tmp_path, day, {"561": {"home_attack": 0.9, "away_attack": 1.0}})
+    assert v50.analyst(tmp_path, day, NOW)["fixtures"]["561"]["home_attack"] == 0.9
+    scan = v50.freeze(root=tmp_path, now=NOW)["cl_pro"]["days"][day]
+    assert scan["status"] == "preview" and scan["research_file"] is True
+
+
+def test_cl_pro_is_graded(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    slate(tmp_path, {571: (1.3, 1.1, ko1, "CL"), 572: (1.4, 1.2, ko2, "CL")})
+    day = v47.sydney_day(ko1)
+    rec = v50.freeze(root=tmp_path, now=NOW)["cl_pro"]["days"][day]["frozen"]
+    top = rec["five"]["lines"][0]
+    write_finals(tmp_path, list(zip(rec["fixtures"], (top["score1"], top["score2"]))))
+    graded = v50.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))["cl_pro"]
+    assert graded["five"]["hits"] == graded["ten"]["hits"] == 1 and graded["rows"][0]["status"] == "verified"

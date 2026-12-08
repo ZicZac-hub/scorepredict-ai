@@ -821,6 +821,54 @@ def _v50_section(st, bucket):
                         f"official pick won {h['v48_wins']}")
 
 
+def _cl_pro_section(st, bucket):
+    """Champions League Pro Five: CL games only, market probabilities nudged by researched team news."""
+    st.markdown("## ⭐ Champions League Pro Five · researched test")
+    st.info("Five (and ten) exact-score doubles from Champions League games only. Start: the bookmakers' score "
+            "chances, smoothed (V49). Then each team's expected goals is nudged a little for researched team "
+            "news: injuries, suspensions, form and how both sides have been scoring. The notes and sources are "
+            "locked with the pick. Honest warning: bookmakers already price most team news, so the nudges are "
+            "small and not proven. The best Champions League five-line double is usually about a 5-6% chance "
+            "(about 1 night in 17). Locked at 12am Sydney; it never changes your official pick.")
+    scan, record = _v50_data(bucket)
+    pro = record.get("cl_pro") or {}
+    graded = {r["day"]: r for r in pro.get("rows", [])}
+    shown = False
+    for day, summary in sorted(((scan.get("cl_pro") or {}).get("days") or {}).items()):
+        rec, locked = _v50_rec("v50_cl_pro_sets", day, summary, graded)
+        if not rec:
+            continue
+        shown = True
+        row = graded.get(day) or {}
+        _day_title(st, day, locked)
+        st.caption("Research: " + ("✅ team news applied" if rec.get("research") else "none yet (pure market)"))
+        _legs(st, _named(rec["fixtures"]), row.get("actual_scores"))
+        for leg in rec["fixtures"]:
+            pred = leg.get("cl_pro_prediction") or {}
+            if pred.get("notes"):
+                st.caption(f"**{leg['home_team']} v {leg['away_team']}** (goal nudges: home "
+                           f"×{pred['home_attack']:.2f}, away ×{pred['away_attack']:.2f}): " + " ".join(pred["notes"]))
+        for name, title in (("five", "Bet 1 · Five"), ("ten", "Bet 2 · Ten")):
+            _bet_block(st, f"Champions League Pro {title}", rec["fixtures"], rec[name], 1,
+                       (row.get(name) or {}).get("hit"))
+        games = rec.get("all_games") or []
+        if games:
+            with st.expander(f"Research notes · all {len(games)} Champions League games"):
+                for g in games:
+                    st.markdown(f"**{g['home_team']} v {g['away_team']}** · {_time(g['kickoff_utc'])} · "
+                                + " · ".join(f"{x['score']} {x['probability']:.1%}" for x in g["top_scores"][:3])
+                                + f"  \n<small>goal nudges: home ×{g['home_attack']:.2f}, away "
+                                  f"×{g['away_attack']:.2f}. " + " ".join(g.get("notes") or []) + "</small>",
+                                unsafe_allow_html=True)
+    if not shown:
+        st.caption("No two Champions League games with four or more bookmakers in the next 30 hours.")
+    for name, label in (("five", "Bet 1 (Five)"), ("ten", "Bet 2 (Ten)")):
+        h = (pro.get("head_to_head") or {}).get(name) or {}
+        if h.get("days"):
+            st.markdown(f"**{label}:** Champions League Pro won {h['v50_wins']} of {h['days']} nights · "
+                        f"official pick won {h['v48_wins']}")
+
+
 def _strong_section(st, bucket):
     """Strong-team double (tracked, never official)."""
     st.markdown("## 💪 Strong-team double · V50 test")
@@ -951,6 +999,12 @@ def render(st):
         _seven_section(st, bucket)
     except Exception:
         st.caption("The one-match pick could not be shown right now; it is still locked and graded automatically.")
+    st.markdown("---")
+    try:
+        _cl_pro_section(st, bucket)
+    except Exception:
+        st.caption("The Champions League Pro pick could not be shown right now; it is still locked and graded "
+                   "automatically.")
     st.markdown("---")
     try:
         _v50_section(st, bucket)
