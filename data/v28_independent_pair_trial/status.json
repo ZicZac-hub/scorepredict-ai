@@ -1,40 +1,36 @@
 {
   "forecast_production_model_modified": false,
   "freeze": {
-    "created": [
-      {
-        "day": "2026-12-10",
-        "eligible_pairs": 91,
-        "policy": "FROZEN"
-      }
-    ],
+    "created": [],
     "no_live_model_change": true,
     "not_frozen_inspected": [],
-    "skipped": {},
+    "skipped": {
+      "already_frozen_day": 1
+    },
     "source_ineligibility": {
       "invalid_source_time": 647,
       "not_original_v8_model": 1897,
-      "outside_research_freeze_window": 195
+      "outside_research_freeze_window": 196
     },
     "version": "v28-independent-paired-pair-policy-v1-research-only"
   },
-  "generated_at_utc": "2026-12-08T20:53:26.632689+00:00",
+  "generated_at_utc": "2026-12-08T22:22:29.744175+00:00",
   "no_additional_provider_or_llm_calls": true,
   "original_v8_v25_v26_v27_forecasts_changed": false,
   "prospective_accuracy_improvement_not_established": true,
   "verified_comparison": {
     "abstained_days": 2,
-    "both_policies_same_pair_days": 11,
+    "both_policies_same_pair_days": 12,
     "caution": "Same-day DIFFERENT-fixture pair-policy selection test, not same-fixture model calibration",
-    "control_hit_rate": 0.07142857142857142,
+    "control_hit_rate": 0.06666666666666667,
     "control_hit_wilson_95": [
-      0.012722215247890939,
-      0.31468704424151117
+      0.011866895493268553,
+      0.2981652987378003
     ],
     "control_only_wins": 0,
     "different_pair_days": 3,
     "do_not_treat_pending_as_losses": true,
-    "evaluated_at_utc": "2026-12-08T20:53:30.835762+00:00",
+    "evaluated_at_utc": "2026-12-08T22:22:32.740260+00:00",
     "exact_paired_test_two_sided_p": null,
     "excluded_invalid_or_tampered_files": {},
     "initial_review_ready": false,
@@ -42,11 +38,11 @@
     "invalid_verified_final_evidence": {},
     "no_promotion_to_live_model": true,
     "original_frozen_decisions": 18,
-    "pending_days": 2,
-    "quality_hit_rate": 0.07142857142857142,
+    "pending_days": 1,
+    "quality_hit_rate": 0.06666666666666667,
     "quality_hit_wilson_95": [
-      0.012722215247890939,
-      0.31468704424151117
+      0.011866895493268553,
+      0.2981652987378003
     ],
     "quality_only_wins": 0,
     "quality_wins": 1,
@@ -646,6 +642,11 @@
       },
       {
         "all_qualified_four_team_pairs": 120,
+        "control_actual_scores": [
+          "3-3",
+          "2-0"
+        ],
+        "control_five_double_hit": false,
         "control_pair": [
           [
             "API-Football",
@@ -658,6 +659,11 @@
         ],
         "eligible_fixtures": 16,
         "policy": "FROZEN",
+        "quality_actual_scores": [
+          "3-3",
+          "2-0"
+        ],
+        "quality_five_double_hit": false,
         "quality_pair": [
           [
             "API-Football",
@@ -670,10 +676,10 @@
         ],
         "same_fixture_pair": true,
         "same_pre_match_cutoff_for_both_arms": true,
-        "status": "pending",
+        "status": "verified",
         "sydney_day": "2026-12-09",
-        "verified_control": false,
-        "verified_quality": false
+        "verified_control": true,
+        "verified_quality": true
       },
       {
         "all_qualified_four_team_pairs": 91,
@@ -711,7 +717,7 @@
     "seventy_percent_accuracy_demonstrated": false,
     "study": "standalone_genuinely_prospective_two_pair_selection_policies_same_slate",
     "verified_final_conflicts_excluded": 0,
-    "verified_paired_days": 14,
+    "verified_paired_days": 15,
     "version": "v28-independent-paired-pair-policy-v1-research-only"
   },
   "version": "v28-independent-paired-pair-policy-v1-research-only"
