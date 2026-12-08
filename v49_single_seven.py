@@ -14,8 +14,8 @@ sections 7-11), but one match with its seven most likely scores can:
 
 The rules are V49's (smoothed probabilities, no 2-0 / 0-2 favourites, at
 least four bookmakers). Of the day's senior league games, the one whose seven
-most likely scores have the highest chance is picked, 20 minutes before its
-kickoff, and locked (write-once, hashed). Graded on the 90-minute score.
+most likely scores have the highest chance is picked and locked (write-once,
+hashed) at 12am Sydney on its day, or 20 minutes before its kickoff if earlier. Graded on the 90-minute score.
 
 Status: **tracked test pick**. It never changes the official V48 pair or the
 V49 double; it is recorded and shown next to them.
@@ -131,7 +131,7 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
             summary["status"] = "no_valid_match"
             continue
         kickoff = v.utc(ranked[0][1]["forecast"]["kickoff_utc"])
-        decision = kickoff - v.DECISION_LEAD
+        decision = v.lock_at(day, kickoff)
         if cutoff < decision or not publish:
             summary["status"] = "preview"
             summary["preview"] = {**_body(root, day, ranked, cutoff), "status": "provisional_preview",
@@ -144,7 +144,7 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
             continue
         record = {**_body(root, day, ranked, cutoff), "status": "frozen", "official_frozen": True,
                   "prospective": True, "cutoff_utc": cutoff.isoformat(),
-                  "predicted_at_utc": predicted.isoformat()}
+                  "predicted_at_utc": predicted.isoformat(), "locked_by": v.lock_reason(cutoff, kickoff)}
         record = json.loads(json.dumps(record, allow_nan=False))
         record["record_sha256"] = v.digest(record)
         summary["status"] = "frozen" if v._once(path, record) else "already_frozen"
