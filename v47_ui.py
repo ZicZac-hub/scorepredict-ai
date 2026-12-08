@@ -610,6 +610,52 @@ def _pair_section(st, bucket):
                       for r in reversed(record["rows"])], use_container_width=True, hide_index=True)
 
 
+@lru_cache(maxsize=4)
+def _live_v49(bucket):
+    import v49_dc_challenger as t
+    now = datetime.fromtimestamp(bucket * 300, timezone.utc)
+    return t.freeze(now=now, publish=False), t.evaluate(now=now)
+
+
+def _v49_section(st, bucket):
+    """The new method on test, side by side with the official pair (never replaces it)."""
+    st.markdown("## 🧪 New method on test · V49 challenger")
+    st.info("Same two bets (top 5 and top 10), picked a new way: each match's score chances are smoothed "
+            "with a fitted goal model, matches where a clear favourite's most likely score is 2-0 are "
+            "skipped, only matches priced by at least four bookmakers are used, and the pair is chosen by "
+            "its ten best lines. On the last 19 days it would have won Bet 1 on 5 days and Bet 2 on 8 days "
+            "(the official pick: 2 and 3); over many random versions of each day's fixtures, Bet 1 won "
+            "17.5% of the time against 11.5%. That was measured on days already used to build it, so it is "
+            "**not proven**: it is locked before kickoff every day from 9 December and scored here against "
+            "the official pick. Your official pick is still the one above.")
+    try:
+        scan, record = _live_v49(bucket)
+    except Exception:
+        status = _read(STATUS) or {}
+        scan, record = status.get("v49_scan") or {"days": {}}, status.get("v49_record") or {"rows": []}
+    graded = {r["day"]: r for r in record.get("rows", [])}
+    for day, summary in sorted(scan.get("days", {}).items()):
+        rec = _read(ROOT / OUT_NAME / "v49_sets" / f"{day}.json") if day in graded else None
+        rec = rec or summary.get("preview")
+        if not rec:
+            continue
+        row = graded.get(day) or {}
+        st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)** · "
+                    + ("✅ locked before kickoff" if day in graded else "🕒 preview, can still change"))
+        _legs(st, rec["fixtures"], row.get("actual_scores"))
+        for name, title in (("five", "Bet 1 · Five"), ("ten", "Bet 2 · Ten")):
+            _bet_block(st, f"V49 {title}", rec["fixtures"], rec[name], 1, (row.get(name) or {}).get("hit"))
+    head = record.get("head_to_head") or {}
+    if any((head.get(n) or {}).get("days") for n in ("five", "ten")):
+        st.markdown("#### Head to head on the same days (real results)")
+        for n, label in (("five", "Bet 1 (Five)"), ("ten", "Bet 2 (Ten)")):
+            h = head.get(n) or {}
+            st.markdown(f"**{label}:** V49 won {h.get('v49_wins', 0)} of {h.get('days', 0)} days · "
+                        f"official pick won {h.get('v48_wins', 0)}")
+    else:
+        st.caption("Head-to-head record starts when the first V49 pick (9 December) is settled.")
+
+
 def _truth_section(st):
     st.markdown("## Historical replay and pricing")
     rep = _read(RESEARCH) or {}
@@ -696,6 +742,11 @@ def render(st):
         _pair_section(st, bucket)
     except Exception:  # keep the rest of the page available
         st.error("Today's pair could not be shown right now; it is still locked and graded automatically.")
+    st.markdown("---")
+    try:
+        _v49_section(st, bucket)
+    except Exception:
+        st.caption("The V49 test pick could not be shown right now; it is still locked and graded automatically.")
     st.markdown("---")
     try:
         _truth_section(st)
