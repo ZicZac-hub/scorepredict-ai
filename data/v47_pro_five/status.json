@@ -68,24 +68,24 @@
   }
  },
  "capture": {
-  "archive_fixtures_stored": 0,
-  "archive_requests": 0,
+  "archive_fixtures_stored": 102,
+  "archive_requests": 11,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-07T23:33:05.282590+00:00",
+  "checked_at_utc": "2026-12-08T00:03:57.380415+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
   "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
-  "live_requests_used_today": 14,
-  "requests": 0,
-  "requests_used_today": 271,
-  "results_stored": 0,
+  "live_requests_used_today": 0,
+  "requests": 14,
+  "requests_used_today": 14,
+  "results_stored": 1,
   "skipped_recent_attempts": 4,
   "status": "ok",
   "void_legs": 0,
-  "world_fixture_lists": 0,
+  "world_fixture_lists": 1,
   "worldwide": true
  },
  "exact70_record": {
@@ -169,7 +169,7 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-07T23:33:24.217903+00:00",
+  "checked_at_utc": "2026-12-08T00:04:22.063059+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 10,
@@ -195,7 +195,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612289",
-       "forecast_captured_at_utc": "2026-12-07T23:33:24.217903+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:22.063059+00:00",
        "forecast_id": null,
        "home_team": "El Geish",
        "home_team_id": "1039",
@@ -247,7 +247,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612291",
-       "forecast_captured_at_utc": "2026-12-07T23:33:24.217903+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:22.063059+00:00",
        "forecast_id": null,
        "home_team": "Al Ittihad",
        "home_team_id": "1572",
@@ -976,7 +976,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-07T23:33:24.217903+00:00",
+     "observed_at_utc": "2026-12-08T00:04:22.063059+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-09",
@@ -990,6 +990,14 @@
   "target": 0.7
  },
  "pair_record": {
+  "bookmaker_challenger": {
+   "baseline_hits": 0,
+   "challenger_hits": 0,
+   "frozen_sets": 0,
+   "gained_hits": 0,
+   "lost_hits": 0,
+   "verified_sets": 0
+  },
   "five": {
    "expected_hits_from_model": 0.09263164190317912,
    "hit_rate": 0.0,
@@ -1041,6 +1049,13 @@
       "staked": 5
      }
     },
+    "five_attribution": {
+     "classification": "one_leg_score_outside_selected_options",
+     "leg_scores_covered": [
+      false,
+      true
+     ]
+    },
     "fixtures": [
      {
       "away_team": "Cherno More Varna",
@@ -1057,7 +1072,9 @@
       "kickoff_utc": "2026-12-07T19:30:00+00:00"
      }
     ],
+    "predicted_at_utc": "2026-12-07T15:42:04.242049+00:00",
     "status": "verified",
+    "target_eligible": true,
     "ten": {
      "estimated_coverage": 0.16020177986462167,
      "hit": false,
@@ -1081,7 +1098,21 @@
     }
    }
   ],
-  "target_70_percent_possible": false,
+  "target_review": {
+   "cohort_size": 100,
+   "complete": false,
+   "hit_rate": 0.0,
+   "hits": 0,
+   "issued": 1,
+   "met": false,
+   "status": "collecting",
+   "target_hits": 70,
+   "verified": 1,
+   "wilson_95": [
+    0.0,
+    0.7934506856227626
+   ]
+  },
   "ten": {
    "expected_hits_from_model": 0.16020177986462167,
    "hit_rate": 0.0,
@@ -1113,7 +1144,7 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-07T23:33:19.162781+00:00",
+  "checked_at_utc": "2026-12-08T00:04:16.996822+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 10,
@@ -1123,8 +1154,58 @@
     "eligible_pairs": 1830,
     "fixtures": 71,
     "preview": {
+     "bookmaker_challenger": {
+      "bookmaker_counts": [
+       6,
+       6
+      ],
+      "estimated_coverage": 0.10072630279576499,
+      "lines": [
+       {
+        "first_probability": 0.1457705434860898,
+        "joint_probability": 0.02255065148683931,
+        "score1": "1-1",
+        "score2": "1-0",
+        "second_probability": 0.15469964608447256
+       },
+       {
+        "first_probability": 0.14063920224094761,
+        "joint_probability": 0.021756834812277158,
+        "score1": "0-1",
+        "score2": "1-0",
+        "second_probability": 0.15469964608447256
+       },
+       {
+        "first_probability": 0.1342487730122001,
+        "joint_probability": 0.020768237672262047,
+        "score1": "0-0",
+        "score2": "1-0",
+        "second_probability": 0.15469964608447256
+       },
+       {
+        "first_probability": 0.1138539245267529,
+        "joint_probability": 0.017613161829616922,
+        "score1": "1-0",
+        "score2": "1-0",
+        "second_probability": 0.15469964608447256
+       },
+       {
+        "first_probability": 0.1457705434860898,
+        "joint_probability": 0.01803741699476956,
+        "score1": "1-1",
+        "score2": "2-0",
+        "second_probability": 0.12373842179226548
+       }
+      ],
+      "method": "bookmaker_lower_quartile"
+     },
+     "coverage_frontier": {
+      "five_line_dependence_bound": 0.5913202858921058,
+      "lines_for_50_pct": 42,
+      "lines_for_70_pct": 83
+     },
      "dossier": {
-      "built_at_utc": "2026-12-07T23:33:19.162781+00:00",
+      "built_at_utc": "2026-12-08T00:04:16.996822+00:00",
       "history_check": {
        "games": [
         [
@@ -1434,7 +1515,7 @@
         41.25
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-07T23:33:19.162781+00:00",
+       "prices_as_of_utc": "2026-12-08T00:04:16.996822+00:00",
        "stake_per_line": 1
       }
      },
@@ -1452,7 +1533,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612289",
-       "forecast_captured_at_utc": "2026-12-07T23:33:19.162781+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:16.996822+00:00",
        "forecast_id": null,
        "home_team": "El Geish",
        "home_team_id": "1039",
@@ -1504,7 +1585,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612290",
-       "forecast_captured_at_utc": "2026-12-07T23:33:19.162781+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:16.996822+00:00",
        "forecast_id": null,
        "home_team": "National Bank of Egypt",
        "home_team_id": "15570",
@@ -1546,7 +1627,7 @@
      ],
      "freezes_at_utc": "2026-12-08T14:40:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-07T23:33:19.162781+00:00",
+     "observed_at_utc": "2026-12-08T00:04:16.996822+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-09",
@@ -1733,7 +1814,7 @@
         42.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-07T23:33:19.162781+00:00",
+       "prices_as_of_utc": "2026-12-08T00:04:16.996822+00:00",
        "stake_per_line": 1
       }
      },
@@ -2332,7 +2413,7 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-07T23:33:22.562661+00:00",
+  "checked_at_utc": "2026-12-08T00:04:20.408196+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 10,
@@ -2436,7 +2517,7 @@
        ],
        "competition": "England \u00b7 National League - South",
        "fixture_id": "1588502",
-       "forecast_captured_at_utc": "2026-12-07T23:33:22.562661+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:20.408196+00:00",
        "forecast_id": null,
        "home_team": "Ebbsfleet United",
        "home_team_id": "1840",
@@ -2494,7 +2575,7 @@
        ],
        "competition": "World \u00b7 UEFA Champions League",
        "fixture_id": "1635633",
-       "forecast_captured_at_utc": "2026-12-07T23:33:22.562661+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:20.408196+00:00",
        "forecast_id": null,
        "home_team": "Bayern M\u00fcnchen",
        "home_team_id": "157",
@@ -2540,7 +2621,7 @@
      ],
      "freezes_at_utc": "2026-12-08T19:25:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-07T23:33:22.562661+00:00",
+     "observed_at_utc": "2026-12-08T00:04:20.408196+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -2554,7 +2635,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-07T23:33:20.906358+00:00",
+  "checked_at_utc": "2026-12-08T00:04:18.762784+00:00",
   "days": {
    "2026-12-08": {
     "fixtures": 10,
@@ -2764,7 +2845,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612289",
-       "forecast_captured_at_utc": "2026-12-07T23:33:20.906358+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:18.762784+00:00",
        "forecast_id": null,
        "home_team": "El Geish",
        "home_team_id": "1039",
@@ -2960,7 +3041,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612290",
-       "forecast_captured_at_utc": "2026-12-07T23:33:20.906358+00:00",
+       "forecast_captured_at_utc": "2026-12-08T00:04:18.762784+00:00",
        "forecast_id": null,
        "home_team": "National Bank of Egypt",
        "home_team_id": "15570",
@@ -3009,7 +3090,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-07T23:33:20.906358+00:00",
+     "observed_at_utc": "2026-12-08T00:04:18.762784+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
