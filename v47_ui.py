@@ -656,6 +656,55 @@ def _v49_section(st, bucket):
         st.caption("Head-to-head record starts when the first V49 pick (9 December) is settled.")
 
 
+@lru_cache(maxsize=4)
+def _live_seven(bucket):
+    import v49_single_seven as s
+    now = datetime.fromtimestamp(bucket * 300, timezone.utc)
+    return s.freeze(now=now, publish=False), s.evaluate(now=now)
+
+
+def _seven_section(st, bucket):
+    """One match a day, its seven most likely exact scores (tracked test pick)."""
+    st.markdown("## 🎯 One match, top 7 exact scores · test")
+    st.info("Seven single bets on one match: the day's league game whose seven most likely scores have "
+            "the highest chance (V49 rules). On the last 19 days it would have won 14; on many random "
+            "versions of each day about 8 in 10. It still pays back less than it costs on average "
+            "(about 0.89 per 1 staked), and a losing day comes about 1 day in 4. Tracked from 9 "
+            "December; it never changes your official pick.")
+    try:
+        scan, record = _live_seven(bucket)
+    except Exception:
+        status = _read(STATUS) or {}
+        scan, record = status.get("v49_seven_scan") or {"days": {}}, status.get("v49_seven_record") or {"rows": []}
+    graded = {r["day"]: r for r in record.get("rows", [])}
+    for day, summary in sorted(scan.get("days", {}).items()):
+        rec = _read(ROOT / OUT_NAME / "v49_seven_sets" / f"{day}.json") if day in graded else None
+        rec = rec or summary.get("preview")
+        if not rec:
+            continue
+        row = graded.get(day) or {}
+        st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)** · "
+                    + ("✅ locked before kickoff" if day in graded else "🕒 preview, can still change"))
+        _legs(st, [rec["fixture"]], [row.get("actual_score")])
+        bet = rec["seven"]
+        st.markdown("  \n".join(f"{i}. **{x['score']}** · {x['probability']:.1%}"
+                                for i, x in enumerate(bet["lines"], 1)))
+        msg = f"Chance one of these 7 comes in: **{bet['estimated_coverage']:.1%}**."
+        hit = (row.get("seven") or {}).get("hit")
+        if hit is not None:
+            (st.success if hit else st.error)(("✅ Won. " if hit else "❌ Missed. ") + msg)
+        else:
+            st.markdown(msg)
+    total = record.get("seven") or {}
+    if total.get("verified_sets"):
+        money = total.get("money") or {}
+        st.markdown(f"**Record:** won {total['hits']} of {total['verified_sets']} days · "
+                    f"staked {money.get('staked', 0)} units, returned {money.get('returned', 0)} "
+                    f"({money.get('profit', 0):+} units)")
+    else:
+        st.caption("Record starts when the first pick (9 December) is settled.")
+
+
 def _truth_section(st):
     st.markdown("## Historical replay and pricing")
     rep = _read(RESEARCH) or {}
@@ -747,6 +796,11 @@ def render(st):
         _v49_section(st, bucket)
     except Exception:
         st.caption("The V49 test pick could not be shown right now; it is still locked and graded automatically.")
+    st.markdown("---")
+    try:
+        _seven_section(st, bucket)
+    except Exception:
+        st.caption("The one-match pick could not be shown right now; it is still locked and graded automatically.")
     st.markdown("---")
     try:
         _truth_section(st)

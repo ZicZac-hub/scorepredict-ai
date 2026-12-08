@@ -150,6 +150,47 @@ def resampled(data, reps=REPS, seed=1):
     return out
 
 
+def single_seven(data, k=7, reps=REPS, seed=1):
+    """One match a day, its k most likely scores (V49 rules), as in v49_single_seven.py."""
+    by_day = defaultdict(list)
+    for r in data:
+        if r["keep"] and r["books_ok"]:
+            by_day[r["day"]].append(r)
+    rng = np.random.default_rng(seed)
+    picks, half, big = [], {}, {"n": 0, "hits": 0, "said": 0.0, "back_best": 0.0}
+
+    def ranked(rs):
+        out = [(sum(p for _, p in _top(r["v49"], k)), r) for r in rs]
+        return sorted(out, key=lambda x: -x[0])
+
+    def hit(r):
+        return tuple(r["actual"]) in [s for s, _ in _top(r["v49"], k)]
+    for d, rs in sorted(by_day.items()):
+        order = ranked(rs)
+        picks.append({"day": d, "hit": hit(order[0][1]), "said": order[0][0]})
+        wins = []
+        for mask in rng.random((reps, len(rs))) < 0.5:
+            sub = [r for r, m in zip(rs, mask) if m]
+            if sub:
+                wins.append(hit(ranked(sub)[0][1]))
+        half[d] = float(np.mean(wins))
+        for c, r in order[:20]:
+            big["n"] += 1
+            big["said"] += c
+            if hit(r):
+                big["hits"] += 1
+                prices = [b[tuple(r["actual"])] for b in r["books"].values() if tuple(r["actual"]) in b]
+                big["back_best"] += max(prices) if prices else 0.0
+    return {"scores": k, "days": len(picks), "days_won": sum(p["hit"] for p in picks),
+            "prices_said": round(sum(p["said"] for p in picks), 2),
+            "half_slates": round(float(np.mean(list(half.values()))), 4),
+            "half_slates_tune": round(float(np.mean([v for d, v in half.items() if d <= TUNE_END])), 4),
+            "half_slates_later": round(float(np.mean([v for d, v in half.items() if d > TUNE_END])), 4),
+            "best_20_a_day": {"games": big["n"], "came_in": round(big["hits"] / big["n"], 4),
+                              "prices_said": round(big["said"] / big["n"], 4),
+                              "back_per_1_best_bookmaker": round(big["back_best"] / (big["n"] * k), 2)}}
+
+
 def daily(data):
     by_day = defaultdict(list)
     for r in data:
@@ -180,6 +221,7 @@ def main():
               "match_level": {"v48_now": match_level(data, "v48"), "v49_smoothed": match_level(data, "v49")},
               "favourite_check": favourite_check(data), "daily_pick": daily(data),
               "resampled_half_slates": resampled(data),
+              "single_match_top_seven": single_seven(data),
               "note": ("Rule 2 was found while looking at all days; only the prospective "
                        "record in v49_sets/ is a clean test.")}
     OUT.write_text(json.dumps(report, indent=1))
@@ -190,6 +232,7 @@ def main():
             print(f"{name:22s} {k:2d} lines: won {a['days_won']}/{a['days']} (prices said {a['prices_said']}), "
                   f"longest losing run {a['longest_losing_run']}, back per 1 best {a['back_per_1_best_bookmaker']}")
     print(json.dumps(report["resampled_half_slates"], indent=1))
+    print(json.dumps(report["single_match_top_seven"], indent=1))
     print(json.dumps(report["favourite_check"], indent=1))
 
 
