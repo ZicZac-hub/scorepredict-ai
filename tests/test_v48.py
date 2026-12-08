@@ -127,6 +127,11 @@ def test_daily_pair_freezes_two_bets_with_money_and_research(tmp_path):
     assert rec["five"]["line_count"] == 5 and rec["ten"]["line_count"] == 10
     assert rec["ten"]["lines"][:5] == rec["five"]["lines"]
     assert rec["ten"]["estimated_coverage"] > rec["five"]["estimated_coverage"]
+    frontier = rec["coverage_frontier"]
+    assert 10 < frontier["lines_for_50_pct"] < frontier["lines_for_70_pct"]
+    trial = rec["bookmaker_challenger"]
+    assert len(trial["lines"]) == 5
+    assert trial["bookmaker_counts"] == [3, 3]
     assert rec["five"]["money"]["priced_lines"] == 5 and rec["ten"]["money"]["priced_lines"] == 10
     assert rec["five"]["money"]["lines"][0]["best_book"] == "Book B"
     assert rec["dossier"]["numerical_weight"] == 0.0 and len(rec["dossier"]["legs"]) == 2
@@ -138,6 +143,14 @@ def test_daily_pair_freezes_two_bets_with_money_and_research(tmp_path):
     assert graded["five"]["verified_sets"] == graded["ten"]["verified_sets"] == 1
     assert graded["five"]["hits"] == 0 and graded["ten"]["hits"] == 1
     row = graded["rows"][0]
+    assert row["five_attribution"]["classification"] in (
+        "one_leg_score_outside_selected_options", "leg_scores_present_but_not_in_same_combination")
+    challenger_hit = any(line["score1"] == pick["score1"] and line["score2"] == pick["score2"]
+                         for pick in trial["lines"])
+    assert graded["bookmaker_challenger"] == {
+        "verified_sets": 1, "baseline_hits": 0, "challenger_hits": int(challenger_hit),
+        "gained_hits": int(challenger_hit), "lost_hits": 0, "frozen_sets": 1,
+    }
     assert row["five"]["money"]["profit"] == -5
     assert row["ten"]["money"]["returned"] == rec["ten"]["money"]["lines"][5]["best_price"]
     assert graded["ten"]["money"]["profit"] == pytest.approx(row["ten"]["money"]["returned"] - 10, abs=0.01)
@@ -146,6 +159,8 @@ def test_daily_pair_freezes_two_bets_with_money_and_research(tmp_path):
     finals(tmp_path, rec, (top["score1"], top["score2"]))
     both = pair.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))
     assert both["five"]["hits"] == both["ten"]["hits"] == 1
+    assert both["rows"][0]["five_attribution"] == {
+        "classification": "hit", "leg_scores_covered": [True, True]}
 
 
 def test_daily_pair_requires_three_bookmakers_for_each_leg(tmp_path):
@@ -167,9 +182,12 @@ def test_daily_pair_miss_is_known_after_the_first_leg_and_tampering_is_rejected(
     assert row["five"]["hit"] is False and row["ten"]["hit"] is False
     assert row["five"]["money"]["profit"] == -5 and row["ten"]["money"]["profit"] == -10
     assert row["status"] == "pending"
+    assert "five_attribution" not in row
     assert graded["five"]["verified_sets"] == graded["ten"]["verified_sets"] == 0
     assert graded["five"]["money"]["staked"] == 0
     assert graded["target_review"]["issued"] == 1 and graded["target_review"]["verified"] == 0
+    assert graded["bookmaker_challenger"]["frozen_sets"] == 1
+    assert graded["bookmaker_challenger"]["verified_sets"] == 0
     path = next((tmp_path / v47.OUT_NAME / pair.SET_DIR).glob("*.json"))
     data = json.loads(path.read_text())
     data["five"]["lines"][0]["score1"] = "9-9"
@@ -209,6 +227,7 @@ def test_daily_pair_void_evidence_does_not_remove_an_earlier_pending_set(tmp_pat
     assert prior["pending_sets"] == 1 and prior["target_review"]["issued"] == 1
     after = pair.evaluate(root=tmp_path, now=recorded)
     assert after["void_sets"] == 1 and after["target_review"]["issued"] == 0
+    assert "five_attribution" not in after["rows"][0]
 
 
 def test_first_100_review_keeps_pending_sets_and_requires_70_hits():

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from sydney_display import sydney_timestamp
-from v47_pro_five import OUT_NAME, ROOT, evaluate, freeze
+from v47_pro_five import OUT_NAME, ROOT, evaluate, freeze, sydney_day
 
 STATUS = ROOT / OUT_NAME / "status.json"
 BACKTEST = ROOT / OUT_NAME / "backtest.json"
@@ -258,6 +258,12 @@ def _exact70_section(st, bucket):
 PAIR_DIR = "pair_sets"
 RESEARCH = ROOT / OUT_NAME / "value_research.json"
 REPLAY_SNAPSHOT = ROOT / "diagnostics" / "v48_shared_cutoff_replay.json"
+FIVE_ATTRIBUTION = {
+    "hit": "Both scores matched the same line",
+    "one_leg_score_outside_selected_options": "One final score was absent",
+    "both_leg_scores_outside_selected_options": "Both final scores were absent",
+    "leg_scores_present_but_not_in_same_combination": "Both scores appeared on different lines",
+}
 
 
 @lru_cache(maxsize=4)
@@ -441,6 +447,16 @@ def _pair_card(st, rec, official, scores=None, graded=None):
                (graded or {}).get("five", {}).get("hit"))
     _bet_block(st, "Bet 2 · Ten exact-score doubles (Bet 1's five + the next five)", legs, rec["ten"], 1,
                (graded or {}).get("ten", {}).get("hit"))
+    frontier = rec.get("coverage_frontier") or {}
+    targets = [f"**{frontier[key]} lines** for {target}%" for key, target in (
+        ("lines_for_50_pct", 50), ("lines_for_70_pct", 70)
+    ) if frontier.get(key) is not None]
+    if targets:
+        st.markdown("Modeled coverage on this pair requires " + " and ".join(targets) + ".")
+        st.caption("The counts come from this pair's pre-kickoff score probabilities and assume independent matches.")
+    classification = ((graded or {}).get("five_attribution") or {}).get("classification")
+    if classification in FIVE_ATTRIBUTION and classification != "hit":
+        st.caption(f"Bet 1 result: {FIVE_ATTRIBUTION[classification]}.")
     _history(st, (rec.get("dossier") or {}).get("history_check"))
     _dossier(st, rec.get("dossier"))
     st.caption("Bet 2 contains Bet 1's five lines, so if one of the top five comes in, both bets win. "
@@ -537,8 +553,12 @@ def _pair_section(st, bucket):
         status = _read(STATUS) or {}
         scan, record = status.get("pair_scan") or {"days": {}}, status.get("pair_record") or {"rows": []}
     graded = {r["day"]: r for r in record.get("rows", [])}
+    days = dict(scan.get("days", {}))
+    today = sydney_day(datetime.fromtimestamp(bucket * 300, timezone.utc))
+    if today in graded:
+        days.setdefault(today, {})
     shown = False
-    for day, summary in sorted(scan.get("days", {}).items()):
+    for day, summary in sorted(days.items()):
         if summary.get("status") == "owner_custom_set":
             custom = _read(ROOT / OUT_NAME / "custom_sets" / f"{day}.json")
             if custom:
@@ -560,6 +580,18 @@ def _pair_section(st, bucket):
         st.caption("The verified daily record is currently unavailable.")
         return
     _five_target(st, review)
+    trial = record.get("bookmaker_challenger")
+    if trial:
+        with st.expander("Bookmaker agreement trial"):
+            st.caption("The trial freezes an alternative set of five lines on the same pair and grades both versions "
+                       "after both finals are verified. The trial gives less weight to scores with weak bookmaker support.")
+            matched = trial["verified_sets"]
+            if matched:
+                st.write(f"Across {matched} verified sets, Bet 1 won {trial['baseline_hits']} and the trial "
+                         f"won {trial['challenger_hits']}. The trial added {trial['gained_hits']} wins "
+                         f"and lost {trial['lost_hits']} baseline wins.")
+            else:
+                st.write("No prospective comparisons have two verified finals yet.")
     st.markdown("#### Automated daily record")
     _record(st, record, "five", "Bet 1 (Five)")
     _record(st, record, "ten", "Bet 2 (Ten)")
@@ -570,6 +602,8 @@ def _pair_section(st, bucket):
                        "Final": " & ".join(s or "pending" for s in r["actual_scores"]),
                        "Status": r["status"],
                        "Bet 1 (Five)": "↩️" if r["status"] == "void" else mark[r["five"]["hit"]],
+                       "Five-line result": FIVE_ATTRIBUTION.get(
+                           (r.get("five_attribution") or {}).get("classification"), ""),
                        "Bet 2 (Ten)": "↩️" if r["status"] == "void" else mark[r["ten"]["hit"]],
                        "Units": " / ".join(f"{r[n]['money']['profit']:+.1f}" for n in ("five", "ten")
                                            if r[n].get("money"))}
@@ -579,7 +613,9 @@ def _pair_section(st, bucket):
 def _truth_section(st):
     st.markdown("## Historical replay and pricing")
     rep = _read(RESEARCH) or {}
-    shared = rep.get("shared_cutoff") or _read(REPLAY_SNAPSHOT) or {}
+    shared = rep.get("shared_cutoff") or {}
+    if "five_diagnostics" not in shared:
+        shared = _read(REPLAY_SNAPSHOT) or shared
     st.markdown("#### Replay with one cutoff for both matches")
     if (shared.get("exact_five") or {}).get("days"):
         st.dataframe([{"Bet": label, "Days won": f"{result['hits']} of {result['days']}",
@@ -590,6 +626,24 @@ def _truth_section(st):
                       )], use_container_width=True, hide_index=True)
         st.caption(f"The replay examined {shared['fixtures']:,} fixtures across {shared['days']} Sydney "
                    "matchdays. Both matches use bookmaker prices captured by the same decision time.")
+        diagnostics = shared.get("five_diagnostics") or {}
+        with st.expander("Why five exact-score lines missed"):
+            if counts := diagnostics.get("classifications"):
+                st.table([{"What happened": description, "Verified days": counts.get(key, 0)}
+                          for key, description in FIVE_ATTRIBUTION.items()])
+            target = diagnostics.get("lines_for_70_pct")
+            if target:
+                st.write(f"The model needed a median of **{target['median']:g} lines** to cover 70% "
+                         f"on the selected pairs, ranging from {target['min']} to {target['max']}.")
+            bound = diagnostics.get("five_line_dependence_bound")
+            if bound:
+                st.caption(f"Using the saved probabilities for each match, even perfect alignment of "
+                           f"the two matches could cover at most {bound['max']:.1%} with five lines on any "
+                           "of these pairs.")
+        replay_trial = shared.get("bookmaker_challenger") or {}
+        if matched := replay_trial.get("verified_sets"):
+            st.caption(f"On the same {matched} fully settled pairs, Bet 1 won {replay_trial['baseline_hits']} "
+                       f"and the bookmaker agreement trial won {replay_trial['challenger_hits']}.")
     else:
         st.caption("There are no replay results available with both matches priced before one shared cutoff.")
     st.markdown("#### Earlier benchmark with separate fixture cutoffs")

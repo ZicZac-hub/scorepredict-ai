@@ -1,5 +1,64 @@
 # V48: one pair a day, two exact-score bets (top 5 and top 10), money check and deep research
 
+## Bookmaker agreement and why five lines missed
+
+An alternative five-line set won **4 of 18** settled days (22.2%) compared
+with **3 of 18** (16.7%) for Bet 1 on the same fixtures at the same decision
+times. The alternative changed the lines on five days. It gained the
+25 November double at 1–1 and 1–1 and retained all three baseline wins.
+The first nine days were 2 of 9 versus 1 of 9. The last nine were 2 of 9
+for both. One additional win is insufficient to establish an accuracy gain.
+The app now freezes this alternative with each eligible official daily pair
+and reports wins gained and lost after both finals are verified. The
+reported 70-in-100 target continues to use Bet 1.
+
+The alternative starts with each match's ten leading scores and the
+correct-score prices captured by the shared decision time. It removes
+bookmaker margin separately for each of at least three books per leg.
+For ranking, it multiplies each score's calibrated probability by the ratio
+of its lower-quartile bookmaker probability to its median bookmaker
+probability. An omitted score counts as zero support from that bookmaker.
+The alternative picks five lines on the original pair and records their
+original calibrated probabilities. Both variants use the same verified
+regulation-time results. The scheduled replay and the live trial reuse the
+same selection code. [Per-day replay evidence](data/diagnostics/v48_shared_cutoff_replay.json)
+
+### Why the five lines missed
+
+On 8 of the 15 misses, one final score was absent from every line for its
+match. On the other 7, both scores were absent. The actual score combination's
+median rank across all 18 settled days was 23.5 in the full joint grid.
+The replay used the latest eligible evidence saved before the same cutoff for
+both matches and computed the line counts from the full score grids.
+
+| Coverage measure on the selected pairs | Median | Range |
+| --- | ---: | ---: |
+| Modeled coverage of the first 5 lines | 8.3% | 7.1%–13.1% |
+| Lines for 50% modeled coverage | 56.5 | 31–70 |
+| Lines for 70% modeled coverage | 115 | 65–137 |
+| Upper bound for any 5 lines allowing dependence between the matches | 52.6% | 47.5%–64.1% |
+
+The line counts use independent match scores. The upper bound allows any
+dependence and assumes the saved probabilities for each match are correct.
+Five lines cover at most five distinct scores on each leg, so their joint
+chance cannot exceed the smaller of the two matches' top-five probability
+sums. Even the highest upper bound among eligible pairs at the 18 replay
+cutoffs was 64.1%. These figures measure modeled coverage on this sample.
+
+### Other rules tested
+
+| Exploratory rule | Wins | What changed |
+| --- | ---: | --- |
+| At least 10% modeled coverage | 1 of 5 | Allowed later scheduled cutoffs. The rule issued five sets across 19 Sydney days. |
+| At least 12% modeled coverage | 1 of 2 | The rule issued two sets across 19 Sydney days. |
+| At least 15% modeled coverage | 0 sets | The rule issued no sets. |
+| At least five bookmakers per leg | 4 of 18 | Changed four daily pairs and gained one win. Six bookmakers yielded 3 of 18. |
+| At most two lines sharing a score on either leg | 4 of 18 | On the original pairs, this gained two wins and lost one. Estimated coverage fell from 8.63% to 8.10%. |
+
+The threshold rules count only issued forecasts in their win rates.
+The results reuse the same historical matchdays.
+No rule demonstrated 70% or a reliable improvement across the sample.
+
 ## Five-double accuracy update
 
 The daily five-double review measures the owner's target of **at least 70 wins

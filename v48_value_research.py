@@ -8,7 +8,7 @@ it hit?" but "how much comes back for every 1 staked?".
 Run: ``python v48_value_research.py`` (writes
 ``data/v47_pro_five/value_research.json``; never touches the frozen picks).
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
 import math
@@ -18,8 +18,10 @@ import statistics
 
 import v47_archive as A
 import v47_pro_five as V
+import v48_bookmaker_challenger as challenger
 import v48_money as M
 from five_double_accuracy import wilson
+from v48_score_diagnostics import coverage_frontier, score_attribution
 
 ROOT = Path("data")
 OUT = "value_research.json"
@@ -201,6 +203,7 @@ def _replay_probabilities(item, cutoff, temper_at):
         kickoff = item["kickoff"]
         item["price_state"] = key
         item["probs"] = None
+        item["full_probs"] = None
         market = V.market_distribution(_active_quotes(item["prices"], active), cutoff=cutoff, kickoff=kickoff)
         if market and len(market["bookmakers"]) >= A._world().MIN_BOOKS_WORLD:
             try:
@@ -212,11 +215,12 @@ def _replay_probabilities(item, cutoff, temper_at):
                                                   cutoff=cutoff, kickoff=kickoff)
             if consensus:
                 probs = V.multi_market(probs, consensus)
+            item["full_probs"] = probs
             item["probs"] = dict(sorted(probs.items(), key=lambda pair: (-pair[1], pair[0]))[:10])
     return item["probs"]
 
 
-def _lock_day(items, temper_at):
+def _lock_day(items, temper_at, *, include_details=False):
     """Rank the still-eligible pairs at each scheduled 20-minute lock event."""
     items = sorted(items, key=lambda item: (item["kickoff"], item["fixture"]["fixture_id"]))
     for cutoff in sorted({item["kickoff"] - V.DECISION_LEAD for item in items}):
@@ -232,8 +236,49 @@ def _lock_day(items, temper_at):
             continue
         _, a, b, lines = ranked[0]
         if eligible[a]["kickoff"] - V.DECISION_LEAD <= cutoff:
-            return cutoff, eligible[a]["fixture"], eligible[b]["fixture"], lines
+            first, second = eligible[a], eligible[b]
+            pick = cutoff, first["fixture"], second["fixture"], lines
+            return (*pick, first, second) if include_details else pick
     return None
+
+
+def _actual_joint_rank(first, second, actual):
+    """Rank range accounts for ties. Scores outside the supported grid have no rank."""
+    probability = first.get(actual[0], 0.0) * second.get(actual[1], 0.0)
+    if probability == 0:
+        return probability, None
+
+    greater = tied = 0
+    for left in first.values():
+        for right in second.values():
+            product = left * right
+            greater += product > probability
+            tied += product == probability
+    return probability, [greater + 1, greater + tied]
+
+
+def _range_summary(values):
+    if not values:
+        return None
+    return {"n": len(values), "min": min(values), "median": statistics.median(values), "max": max(values)}
+
+
+def _summarize_five_diagnostics(rows, settled):
+    diagnostics = [row["five_diagnostics"] for row in rows if "five_diagnostics" in row]
+    graded = [row["five_diagnostics"] for row in settled]
+    result = {
+        "selected_days": len(diagnostics),
+        "settled_days": len(graded),
+        "estimated_five_coverage": _range_summary([d["estimated_five_coverage"] for d in diagnostics]),
+        "classifications": dict(Counter(d["classification"] for d in graded)),
+        "actual_joint_best_rank": _range_summary(
+            [d["actual_joint_rank"][0] for d in graded if d["actual_joint_rank"] is not None]
+        ),
+        "actual_joint_score_unrepresented": sum(d["actual_joint_rank"] is None for d in graded),
+    }
+    for key in ("lines_for_50_pct", "lines_for_70_pct", "five_line_dependence_bound"):
+        result[key] = _range_summary([d[key] for d in diagnostics if d[key] is not None])
+    return result
 
 
 def shared_cutoff_replay(root=ROOT, *, now=None):
@@ -260,11 +305,18 @@ def shared_cutoff_replay(root=ROOT, *, now=None):
     world = A._world()
     rows = []
     for day, items in sorted(by_day.items()):
-        pick = _lock_day(items, temper_at)
+        pick = _lock_day(items, temper_at, include_details=True)
         if pick is None:
             rows.append({"day": day, "status": "no_pair"})
             continue
-        cutoff, first, second, lines = pick
+        cutoff, first, second, lines, first_item, second_item = pick
+        first_probs, second_probs = first_item["full_probs"], second_item["full_probs"]
+        shadow = challenger.select_lines(
+            first_probs, second_probs,
+            first_quotes=_active_quotes(first_item["prices"], _active_batches(first_item["prices"], cutoff)),
+            second_quotes=_active_quotes(second_item["prices"], _active_batches(second_item["prices"], cutoff)),
+            first_kickoff=first_item["kickoff"], second_kickoff=second_item["kickoff"], cutoff=cutoff,
+        )
         ids = [fixture["fixture_id"] for fixture in (first, second)]
         actual = [V._final(fixture, finals.get(("API-Football", fid)), now)
                   for fixture, fid in zip((first, second), ids)]
@@ -279,9 +331,28 @@ def shared_cutoff_replay(root=ROOT, *, now=None):
             pairs = [[line["score1"], line["score2"]] for line in selected]
             row[name] = {"lines": pairs, "estimated_coverage": sum(line["joint_probability"] for line in selected),
                          "hit": scores in pairs if status == "settled" else None}
+        diagnostics = coverage_frontier(first_probs, second_probs)
+        diagnostics["estimated_five_coverage"] = row["exact_five"]["estimated_coverage"]
+        if status == "settled":
+            probability, rank = _actual_joint_rank(first_probs, second_probs, actual)
+            diagnostics.update(score_attribution(lines[:5], scores), actual_joint_probability=probability,
+                               actual_joint_rank=rank)
+        row["five_diagnostics"] = diagnostics
+        if shadow:
+            row["bookmaker_challenger"] = {
+                **shadow,
+                "hit": any([line["score1"], line["score2"]] == scores for line in shadow["lines"])
+                if status == "settled" else None,
+            }
         rows.append(row)
 
     settled = [row for row in rows if row["status"] == "settled"]
+    shadow_rows = [row for row in rows if "bookmaker_challenger" in row]
+    comparison = challenger.summarize([(row["exact_five"]["hit"], row["bookmaker_challenger"]["hit"])
+                                       for row in settled if "bookmaker_challenger" in row])
+    comparison.update(eligible_days=len(shadow_rows),
+                      pending_days=sum(row["status"] == "pending" for row in shadow_rows),
+                      void_days=sum(row["status"] == "void" for row in shadow_rows))
     result = {
         "rule": "One replayed pair per Sydney day, selected from live-captured prices at a common cutoff. "
                 "Rankings use both legs' data as of the same scheduled lock event.",
@@ -292,6 +363,8 @@ def shared_cutoff_replay(root=ROOT, *, now=None):
         "no_pair_days": sum(row["status"] == "no_pair" for row in rows),
         "pending_days": sum(row["status"] == "pending" for row in rows),
         "void_days": sum(row["status"] == "void" for row in rows),
+        "five_diagnostics": _summarize_five_diagnostics(rows, settled),
+        "bookmaker_challenger": comparison,
     }
     for name in ("exact_five", "ten_with_five"):
         hits = sum(row[name]["hit"] for row in settled)

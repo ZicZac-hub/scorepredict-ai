@@ -330,3 +330,5 @@ def test_v47_pro_five_route_renders_without_network(offline_app):
     assert any(item.label == 'Wins toward target' and item.value.endswith(' / 70') for item in app.metric)
     assert any(item.label == 'Both finals verified' and item.value.endswith(' / 100') for item in app.metric)
     assert any(item.label == 'Settled sets' for item in app.metric)  # V47 sets, research tab
+    assert any(item.label == 'Bookmaker agreement trial' for item in app.expander)
+    assert any(item.label == 'Why five exact-score lines missed' for item in app.expander)

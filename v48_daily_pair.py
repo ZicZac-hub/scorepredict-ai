@@ -31,6 +31,8 @@ from pathlib import Path
 import re
 
 from five_double_accuracy import wilson
+import v48_bookmaker_challenger as bookmaker_challenger
+from v48_score_diagnostics import coverage_frontier, score_attribution
 
 SET_DIR = "pair_sets"
 MODE = "daily_five_plus_ten"
@@ -111,9 +113,23 @@ def _body(root, day, ranked, cutoff):
         dossier = v48_dossier.build(root, legs, cutoff, lines=lines)
     except Exception:  # noqa: BLE001
         dossier = None
-    return {"version": v.VERSION + "-daily-pair", "mode": MODE, "sydney_date": day,
+    body = {"version": v.VERSION + "-daily-pair", "mode": MODE, "sydney_date": day,
             "fixtures": legs, "five": bets["five"], "ten": bets["ten"],
+            "coverage_frontier": coverage_frontier(first["probs"], second["probs"]),
             "eligible_pairs": len(ranked), "dossier": dossier, "dossier_weight": 0.0}
+    try:
+        first_leg, second_leg = legs
+        challenger = bookmaker_challenger.select_lines(
+            first["probs"], second["probs"],
+            first_quotes=v.load_quotes(root, first_leg["fixture_id"]),
+            second_quotes=v.load_quotes(root, second_leg["fixture_id"]),
+            first_kickoff=first_leg["kickoff_utc"], second_kickoff=second_leg["kickoff_utc"], cutoff=cutoff,
+        )
+    except v.BAD:
+        challenger = None
+    if challenger:
+        body["bookmaker_challenger"] = challenger
+    return body
 
 
 def freeze(*, root=None, now=None, publish=True, worldwide=None):
@@ -209,6 +225,17 @@ def _summary(rows, name):
                       "profit": round(sum(m["profit"] for m in money), 2)}}
 
 
+def _validate_lines(bet, count):
+    picks = {(line["score1"], line["score2"]) for line in bet["lines"]}
+    probabilities = [line["joint_probability"] for line in bet["lines"]]
+    if (len(bet["lines"]) != count or len(picks) != count
+            or any(not SCORE_LABEL.fullmatch(score) for pick in picks for score in pick)
+            or not all(type(p) in (int, float) and 0 < p <= 1 for p in probabilities)
+            or not 0 < bet["estimated_coverage"] <= 1
+            or not math.isclose(bet["estimated_coverage"], sum(probabilities))):
+        raise ValueError("invalid_bet")
+
+
 def _validate_record(rec, day):
     v = _v()
     body = {key: value for key, value in rec.items() if key != "record_sha256"}
@@ -227,14 +254,9 @@ def _validate_record(rec, day):
         raise ValueError("not_pre_kickoff")
     for name, count in (("five", FIVE), ("ten", TEN)):
         bet = rec[name]
-        picks = {(line["score1"], line["score2"]) for line in bet["lines"]}
-        probabilities = [line["joint_probability"] for line in bet["lines"]]
-        if (len(bet["lines"]) != count or bet["line_count"] != count or len(picks) != count
-                or any(not SCORE_LABEL.fullmatch(score) for pick in picks for score in pick)
-                or not all(type(p) in (int, float) and 0 < p <= 1 for p in probabilities)
-                or not 0 < bet["estimated_coverage"] <= 1
-                or not math.isclose(bet["estimated_coverage"], sum(probabilities))):
+        if bet["line_count"] != count:
             raise ValueError("invalid_bet")
+        _validate_lines(bet, count)
     if rec["five"]["lines"] != rec["ten"]["lines"][:FIVE]:
         raise ValueError("bets_do_not_match")
     return predicted
@@ -271,6 +293,17 @@ def _target_review(rows):
             "complete": complete, "met": met, "status": status}
 
 
+def _challenger_row(rec, scores, verified):
+    challenger = rec.get("bookmaker_challenger")
+    if not isinstance(challenger, dict) or challenger.get("method") != bookmaker_challenger.METHOD:
+        return None
+    try:
+        _validate_lines(challenger, FIVE)
+    except _v().BAD:
+        return None
+    return {"hit": grade(challenger["lines"], scores) if verified else None}
+
+
 def evaluate(*, root=None, now=None):
     v = _v()
     root = Path(root or v.ROOT)
@@ -301,11 +334,22 @@ def evaluate(*, root=None, now=None):
                              "lines": [f"{p['score1']} & {p['score2']}" for p in bet["lines"]],
                              "money": bet_money(bet, scores, hit)}
             row["status"] = "void" if void else ("pending" if None in scores else "verified")
+            if row["status"] == "verified":
+                row["five_attribution"] = score_attribution(rec["five"]["lines"], scores)
+            challenger = _challenger_row(rec, scores, row["status"] == "verified")
+            if challenger is not None:
+                row["bookmaker_challenger"] = challenger
             rows.append(row)
         except v.BAD:
             invalid += 1
+    shadow = [row for row in rows if "bookmaker_challenger" in row and row["status"] != "void"]
+    matched = bookmaker_challenger.summarize(
+        (row["five"]["hit"], row["bookmaker_challenger"]["hit"]) for row in shadow
+        if row["status"] == "verified"
+    )
     return {"mode": MODE, "rows": rows, "five": _summary(rows, "five"), "ten": _summary(rows, "ten"),
             "max_weekly_losses": MAX_WEEKLY_LOSSES,
             "pending_sets": sum(r["status"] == "pending" for r in rows),
             "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,
-            "target_review": _target_review(rows)}
+            "target_review": _target_review(rows),
+            "bookmaker_challenger": {**matched, "frozen_sets": len(shadow)}}
