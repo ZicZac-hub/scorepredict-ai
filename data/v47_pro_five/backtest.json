@@ -1,6 +1,6 @@
 {
  "archive_validation": {
-  "days": 20,
+  "days": 21,
   "exact_best_pair_per_day": {
    "days": 20,
    "hit_rate": 0.1,
@@ -124,7 +124,7 @@
     {
      "coverage": 0.0946,
      "day": "2026-12-08",
-     "fixtures": 55,
+     "fixtures": 59,
      "hit": false
     }
    ],
@@ -156,12 +156,12 @@
     "pairs": 4
    }
   ],
-  "fixtures": 2860,
+  "fixtures": 2871,
   "multi_market_check": {
    "days": 2,
    "from_day": "2026-12-07",
-   "games": 422,
-   "log_loss_change": -0.0145,
+   "games": 426,
+   "log_loss_change": -0.0144,
    "ready": false,
    "rule": "after 10 days and 1500 games with other-market prices: switch off if the blend's log loss is worse",
    "top30_hits_with_blend": 0,
@@ -175,7 +175,7 @@
     "samples": 180
    },
    {
-    "best_pair_mean_coverage": 0.109,
+    "best_pair_mean_coverage": 0.1089,
     "fixtures_per_day": 50,
     "samples": 170
    },
@@ -191,40 +191,40 @@
    }
   ],
   "result_best_pair_per_day": {
-   "days": 20,
+   "days": 21,
    "hit_rate": 1.0,
-   "hits": 20,
-   "mean_estimated": 0.9781
+   "hits": 21,
+   "mean_estimated": 0.9682
   },
   "rule": "bookmaker prices last updated >= 20 min before kickoff; market only; exact-score pairs from senior league games only",
   "single_match": {
-   "fixtures": 2413,
-   "score_log_loss": 2.9433,
+   "fixtures": 2417,
+   "score_log_loss": 2.9429,
    "top1_predicted": 0.126,
-   "top1_rate": 0.1276
+   "top1_rate": 0.1278
   },
   "single_match_excluded_games": {
-   "fixtures": 447,
-   "score_log_loss": 3.1368,
-   "top1_predicted": 0.1202,
-   "top1_rate": 0.1051
+   "fixtures": 454,
+   "score_log_loss": 3.1354,
+   "top1_predicted": 0.1199,
+   "top1_rate": 0.1035
   },
   "sources": {
    "archive": 1297,
    "archive_rejected_late_or_short_lists": 122,
-   "exact_pool": 2413,
-   "live": 1563,
-   "not_exact_pool": 447,
-   "with_other_markets": 1792
+   "exact_pool": 2417,
+   "live": 1574,
+   "not_exact_pool": 454,
+   "with_other_markets": 1803
   },
   "temper_check": {
    "days": 2,
    "days_better": 0,
-   "days_worse": 1,
+   "days_worse": 0,
    "from_day": "2026-12-07",
-   "games": 422,
+   "games": 426,
    "hits_with_rule": 0,
-   "hits_without_rule": 1,
+   "hits_without_rule": 0,
    "ready": false,
    "rule": "after 10 days and 1500 games: switch off if the rule's top-30 pairs won fewer times than without it",
    "top_pairs_per_day": 30,
@@ -248,7 +248,7 @@
    {
     "actual_hit_rate": 0.098,
     "hits": 196,
-    "mean_estimated": 0.0959,
+    "mean_estimated": 0.096,
     "pairs": 2000,
     "top": 100
    }
@@ -552,82 +552,82 @@
   ]
  },
  "first_day": "2026-11-19",
- "generated_at_utc": "2026-12-08T10:51:25.495516+00:00",
+ "generated_at_utc": "2026-12-08T15:42:56.722785+00:00",
  "last_day": "2026-12-08",
- "report_sha256": "f325d3c3c235b7d6fa215a639e73f210e57c0429f147ea513841e8246e8d99b1",
+ "report_sha256": "b03c6d5e44b0a7b64afa116e875f01324e91c00dad5c01818f7975e6fb8c4833",
  "result_five_double": {
-  "best_pair_days": 20,
+  "best_pair_days": 21,
   "best_pair_hit_rate": 1.0,
-  "best_pair_hits": 20,
-  "best_pair_mean_estimated": 0.973,
+  "best_pair_hits": 21,
+  "best_pair_mean_estimated": 0.9643,
   "best_pair_wilson_95": [
-   0.8388748419471806,
+   0.8453609810751531,
    1.0
   ],
   "deciles": [
    {
-    "actual_hit_rate": 0.6405,
+    "actual_hit_rate": 0.6404,
     "decile": 1,
-    "mean_estimated": 0.6284,
-    "pairs": 7894
+    "mean_estimated": 0.6285,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.7117,
+    "actual_hit_rate": 0.7114,
     "decile": 2,
-    "mean_estimated": 0.6692,
-    "pairs": 7894
+    "mean_estimated": 0.6693,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.6996,
+    "actual_hit_rate": 0.6987,
     "decile": 3,
-    "mean_estimated": 0.7,
-    "pairs": 7894
+    "mean_estimated": 0.7002,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.7632,
+    "actual_hit_rate": 0.7645,
     "decile": 4,
-    "mean_estimated": 0.7279,
-    "pairs": 7894
+    "mean_estimated": 0.7282,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.7569,
+    "actual_hit_rate": 0.7573,
     "decile": 5,
-    "mean_estimated": 0.7538,
-    "pairs": 7894
+    "mean_estimated": 0.7541,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.7787,
+    "actual_hit_rate": 0.7762,
     "decile": 6,
-    "mean_estimated": 0.7801,
-    "pairs": 7894
+    "mean_estimated": 0.7804,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.7793,
+    "actual_hit_rate": 0.7806,
     "decile": 7,
-    "mean_estimated": 0.8083,
-    "pairs": 7894
+    "mean_estimated": 0.8086,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.8011,
+    "actual_hit_rate": 0.8032,
     "decile": 8,
-    "mean_estimated": 0.8366,
-    "pairs": 7894
+    "mean_estimated": 0.8369,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.8808,
+    "actual_hit_rate": 0.8814,
     "decile": 9,
-    "mean_estimated": 0.8712,
-    "pairs": 7894
+    "mean_estimated": 0.8713,
+    "pairs": 7936
    },
    {
-    "actual_hit_rate": 0.9081,
+    "actual_hit_rate": 0.9087,
     "decile": 10,
-    "mean_estimated": 0.9232,
-    "pairs": 7898
+    "mean_estimated": 0.9237,
+    "pairs": 7944
    }
   ],
-  "pair_hit_rate": 0.772,
-  "same_day_pairs": 78944
+  "pair_hit_rate": 0.7723,
+  "same_day_pairs": 79368
  },
  "split_sydney_date": "2026-11-29",
  "summary": {
@@ -662,7 +662,7 @@
   },
   "honest_expectation": "About 6-8% of five-double sets are expected to win (roughly 1 in 13-16). 70% is not reachable with five exact-score combinations on two matches.",
   "previous_games": {
-   "days": 20,
+   "days": 21,
    "exact_best_pair_per_day": {
     "days": 20,
     "hit_rate": 0.1,
@@ -673,24 +673,24 @@
      0.301
     ]
    },
-   "fixtures": 2860,
+   "fixtures": 2871,
    "result_best_pair_per_day": {
-    "days": 20,
+    "days": 21,
     "hit_rate": 1.0,
-    "hits": 20,
-    "mean_estimated": 0.9781
+    "hits": 21,
+    "mean_estimated": 0.9682
    }
   },
   "result_five_double": {
-   "best_pair_days": 20,
+   "best_pair_days": 21,
    "best_pair_hit_rate": 1.0,
-   "best_pair_hits": 20,
-   "pair_hit_rate": 0.772
+   "best_pair_hits": 21,
+   "pair_hit_rate": 0.7723
   },
   "worldwide_best_pair_hits": {
    "all_leagues": [
     2,
-    20
+    21
    ],
    "modelled_leagues_only": [
     2,
@@ -702,64 +702,64 @@
   "all_leagues": {
    "coverage_quintiles": [
     {
-     "actual_hit_rate": 0.0602,
+     "actual_hit_rate": 0.0599,
      "mean_estimated": 0.0524,
-     "pairs": 15788,
+     "pairs": 15873,
      "quintile": 1
     },
     {
-     "actual_hit_rate": 0.0643,
+     "actual_hit_rate": 0.0642,
      "mean_estimated": 0.0604,
-     "pairs": 15788,
+     "pairs": 15873,
      "quintile": 2
     },
     {
-     "actual_hit_rate": 0.0682,
+     "actual_hit_rate": 0.068,
      "mean_estimated": 0.0654,
-     "pairs": 15788,
+     "pairs": 15873,
      "quintile": 3
     },
     {
-     "actual_hit_rate": 0.0669,
+     "actual_hit_rate": 0.0672,
      "mean_estimated": 0.0703,
-     "pairs": 15788,
+     "pairs": 15873,
      "quintile": 4
     },
     {
-     "actual_hit_rate": 0.0723,
+     "actual_hit_rate": 0.0722,
      "mean_estimated": 0.0795,
-     "pairs": 15792,
+     "pairs": 15876,
      "quintile": 5
     }
    ],
    "five_doubles": {
-    "best_pair_days": 20,
+    "best_pair_days": 21,
     "best_pair_hits": 2,
     "best_pair_wilson_95": [
-     0.027866481213768224,
-     0.3010336452284873
+     0.02651876743807452,
+     0.2891413907391826
     ],
     "model_estimated_rate": 0.0656,
     "note": "Pairs share fixtures, so pair_hit_rate is an average, not independent trials.",
-    "pair_hit_rate": 0.0664,
-    "same_day_pairs": 78944,
+    "pair_hit_rate": 0.0663,
+    "same_day_pairs": 79368,
     "strong_days": {
      "days": 8,
      "hits": 1,
-     "mean_best_coverage": 0.1061,
+     "mean_best_coverage": 0.1034,
      "threshold": 0.11
     }
    },
    "single_match": {
-    "fixtures": 1563,
-    "mean_draw_probability": 0.2436,
-    "score_log_loss": 2.9484,
-    "top1_hits": 197,
-    "top1_rate": 0.126,
-    "top5_rate": 0.4939
+    "fixtures": 1574,
+    "mean_draw_probability": 0.2434,
+    "score_log_loss": 2.9482,
+    "top1_hits": 198,
+    "top1_rate": 0.1258,
+    "top5_rate": 0.493
    }
   },
-  "fixtures": 1563,
+  "fixtures": 1574,
   "modelled_league_fixtures": 340,
   "modelled_leagues_only": {
    "coverage_quintiles": [
@@ -821,65 +821,65 @@
     "top5_rate": 0.4912
    }
   },
-  "other_league_fixtures": 1223,
+  "other_league_fixtures": 1234,
   "other_leagues_only": {
    "coverage_quintiles": [
     {
-     "actual_hit_rate": 0.0547,
+     "actual_hit_rate": 0.0541,
      "mean_estimated": 0.0528,
-     "pairs": 9793,
+     "pairs": 9870,
      "quintile": 1
     },
     {
-     "actual_hit_rate": 0.0596,
+     "actual_hit_rate": 0.0599,
      "mean_estimated": 0.0607,
-     "pairs": 9793,
+     "pairs": 9870,
      "quintile": 2
     },
     {
-     "actual_hit_rate": 0.0599,
+     "actual_hit_rate": 0.0597,
      "mean_estimated": 0.0656,
-     "pairs": 9793,
+     "pairs": 9870,
      "quintile": 3
     },
     {
-     "actual_hit_rate": 0.063,
+     "actual_hit_rate": 0.0635,
      "mean_estimated": 0.0706,
-     "pairs": 9793,
+     "pairs": 9870,
      "quintile": 4
     },
     {
-     "actual_hit_rate": 0.0735,
+     "actual_hit_rate": 0.0734,
      "mean_estimated": 0.0804,
-     "pairs": 9793,
+     "pairs": 9873,
      "quintile": 5
     }
    ],
    "five_doubles": {
-    "best_pair_days": 20,
+    "best_pair_days": 21,
     "best_pair_hits": 2,
     "best_pair_wilson_95": [
-     0.027866481213768224,
-     0.3010336452284873
+     0.02651876743807452,
+     0.2891413907391826
     ],
     "model_estimated_rate": 0.066,
     "note": "Pairs share fixtures, so pair_hit_rate is an average, not independent trials.",
-    "pair_hit_rate": 0.0622,
-    "same_day_pairs": 48965,
+    "pair_hit_rate": 0.0621,
+    "same_day_pairs": 49353,
     "strong_days": {
      "days": 8,
      "hits": 1,
-     "mean_best_coverage": 0.1055,
+     "mean_best_coverage": 0.1029,
      "threshold": 0.11
     }
    },
    "single_match": {
-    "fixtures": 1223,
-    "mean_draw_probability": 0.2459,
-    "score_log_loss": 2.9416,
-    "top1_hits": 144,
-    "top1_rate": 0.1177,
-    "top5_rate": 0.4947
+    "fixtures": 1234,
+    "mean_draw_probability": 0.2456,
+    "score_log_loss": 2.9415,
+    "top1_hits": 145,
+    "top1_rate": 0.1175,
+    "top5_rate": 0.4935
    }
   }
  }
