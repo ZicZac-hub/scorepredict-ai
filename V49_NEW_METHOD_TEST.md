@@ -192,3 +192,37 @@ What this means for V49:
 * No rule tested here lifts the daily 5 doubles above about 10% or the 10
   doubles above about 19% for long. A model built from each team's last
   100-200+ games does not beat the bookmakers' odds.
+
+## 9. Round 5 (8 Dec, afternoon): machine learning ("AI") on 87,890 matches
+
+Same matches and split as section 8: trained on 2004 to Jun 2015 (64,895
+games), with the last 10% of that period held back to choose settings, and
+judged on Jul 2015 to Jan 2021 (13,748 games). 42 features per match:
+de-margined 1X2 and over/under odds, the odds' goal rates, each team's last
+5/10/38 games (goals and shots on target for and against), ratings from
+past goals and shots, rest days, games played, division and month. The
+target was the exact score (0-0 to 4-4, plus "other"). LightGBM, XGBoost and
+PyTorch could not be installed here; scikit-learn's equivalents were used.
+
+| Model (later seasons) | Log-loss (lower is better) | Top score came in (predicted) | Top 3 came in (predicted) |
+| --- | --- | --- | --- |
+| **Bookmaker odds only (Dixon-Coles)** | **2.8030** | **12.9% (12.7%)** | **33.8% (32.9%)** |
+| Gradient boosting, all features | 2.8813 | 11.4% (15.9%) | 32.1% (38.9%) |
+| Gradient boosting + the odds' score chances | 2.8245 | 12.4% (13.4%) | 33.0% (34.9%) |
+| Same, heavily regularised (60 / 40 rounds) | 2.8132 / 2.8178 | 13.0% / 13.0% | 33.4% / 32.9% |
+| Neural network + the odds' score chances | 2.8409 | 12.6% (15.4%) | 32.8% (38.3%) |
+| Boosted expected goals → Dixon-Coles | 2.8071 | 12.7% (12.8%) | 33.5% (33.4%) |
+| Odds blended with the best AI model (weight chosen on held-back data) | weight chosen: **0** | – | – |
+
+No AI model beat the bookmakers' odds; most were overconfident. This
+matches published work: the choice of features and model makes little
+difference, and exact-score hit rates of around 10-13% are typical.
+Commercial AI tipsters that advertise 80-90% "accuracy" quote match
+results or goal lines, not exact scores, and publish no audited exact-score
+record.
+
+**Bottom line after five rounds.** The exact-score double is limited by
+football, not by the model: the bookmakers' odds already hold what past
+games, shots, ratings and machine learning know. The best available model
+gives about 10% a day for 5 doubles and 15-19% for 10. The live V49
+head-to-head record is the remaining test.
