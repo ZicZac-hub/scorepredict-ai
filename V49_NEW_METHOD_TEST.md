@@ -323,3 +323,28 @@ double and the strong-team double. All four lock at 12am Sydney with the
 official pair from 10 December, are write-once and hashed, graded on the
 90-minute score and shown in the app. None is expected to beat V49; the
 locked record will show it.
+
+## 13. Round 9 (9 Dec): Champions League Pro Five with researched team news
+
+Owner's request: predict the Champions League with real research (H2H,
+home/away form, scorers, injuries) and not only 1-1 / 1-0.
+
+* New tracked pick in `v50_big_games.py` (`v50_cl_pro_sets/`): Champions
+  League games only, V49's leg rules, five and ten exact-score doubles.
+* Team news enters as small goal-rate factors (0.85-1.15) per team, in a
+  dated research file (`data/v47_pro_five/v50_cl_analyst/<day>.json`) with
+  notes and source links. Each file must be written before the pick locks.
+  The fitted goal model is refitted with the scaled rates, and the
+  bookmaker-led probabilities are tilted by the same ratio. The factors,
+  notes and the file's hash are copied into the locked record.
+* Matchday 6 (Sydney 10 Dec): sources were UEFA's predicted line-ups and
+  injury lists (8 Dec) plus match previews. The nudges were between 0.93
+  and 1.04. The pick was Slovan Bratislava v Shakhtar Donetsk with Liverpool
+  v Porto: five lines about 5.7%, ten about 10.9%.
+* Why 1-1 still shows up so often: in an even game with about 3 expected
+  goals, 1-1 is the single most likely score (about 10-11%). Independent
+  models agree. Choosing 3-1 or 2-2 instead lowers the chance unless the
+  evidence points there. The pick uses whatever scores the numbers rank
+  highest; tonight that includes 2-1, 2-0 and 0-1.
+* Not proven: bookmakers already price most team news. Only the locked
+  record will show whether the nudges help.

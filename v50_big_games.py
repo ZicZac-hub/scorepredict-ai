@@ -17,6 +17,14 @@ What it does (all tracked, never official)
 3. **Big-game double.** V49's rules, but both legs must be big games.
 4. **Strong-team double.** V49's rules, but both legs must have a strong
    favourite (one side wins at least 60% of the time on V49 probabilities).
+5. **Champions League Pro Five.** Champions League games only, V49's leg
+   rules, five and ten exact-score doubles. When a dated research file
+   (``data/v47_pro_five/v50_cl_analyst/<day>.json``) exists, each team's
+   expected goals is nudged by a small factor (0.85-1.15) for researched
+   team news (injuries, suspensions, form), and the bookmaker-led
+   probabilities are tilted to match. The factors, notes and sources are
+   copied into the locked record. Without a file the factors are 1 (pure
+   market). The factors are judgement, not a tested model.
 
 Every part uses V49's probabilities (bookmaker-led scores smoothed with a
 fitted goal model) and V49's leg rules (at least four bookmakers, no match
@@ -59,6 +67,9 @@ REGISTERED_FROM_DAY = "2026-12-10"   # first Sydney day whose games were all unp
 BOARD_DIR = "v50_board_sets"
 BIG_DIR = "v50_big_sets"
 STRONG_DIR = "v50_strong_sets"
+CL_PRO_DIR = "v50_cl_pro_sets"
+ANALYST_DIR = "v50_cl_analyst"
+FACTOR_BAND = (0.85, 1.15)           # researched goal-rate nudges stay small
 STRONG_MIN = 0.60                    # favourite's win chance for a "strong team" leg
 BOARD_SCORES = 5
 SEVEN = 7
@@ -77,6 +88,9 @@ DOUBLES = {
                     "or the top five European leagues"},
     "strong": {"dir": STRONG_DIR, "mode": "v50_strong_team_double",
                "rule": f"V49 rules; both legs have a favourite with at least {STRONG_MIN:.0%} win chance"},
+    "cl_pro": {"dir": CL_PRO_DIR, "mode": "v50_champions_league_pro_five",
+               "rule": "Champions League games only; V49 leg rules; bookmaker-led probabilities nudged by "
+                       "researched team news (goal-rate factors 0.85-1.15) when a research file exists"},
 }
 
 
@@ -154,7 +168,58 @@ def is_strong(row):
     return v49_leg(row) and favourite(smoothed(row)) >= STRONG_MIN
 
 
-KEEP = {"big": is_big, "strong": is_strong}
+def is_cl(row):
+    return v49_leg(row) and league_id(row["forecast"]) == 2
+
+
+KEEP = {"big": is_big, "strong": is_strong, "cl_pro": is_cl}
+
+
+# ------------------------------------------------------------------ researched team news
+
+def analyst_file(root, day):
+    return Path(root) / _v().OUT_NAME / ANALYST_DIR / f"{day}.json"
+
+
+def analyst(root, day, cutoff):
+    """The day's research file, if valid and written before ``cutoff`` (else None)."""
+    v = _v()
+    path = analyst_file(root, day)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data["sydney_date"] != day or not v.utc(data["written_at_utc"]) <= v.utc(cutoff):
+            return None
+        for item in data["fixtures"].values():
+            for side in ("home_attack", "away_attack"):
+                if not FACTOR_BAND[0] <= float(item[side]) <= FACTOR_BAND[1]:
+                    return None
+        return dict(data, file_sha256=v.digest(data))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def adjusted(raw, home_factor=1.0, away_factor=1.0):
+    """V49 smoothing with each side's expected goals scaled by a researched factor.
+
+    The fitted goal model is refitted with the scaled rates, and the
+    bookmaker-led probabilities are tilted by the same ratio before the 50/50
+    blend. With both factors 1 this is V49's smoothing.
+    """
+    if home_factor == 1.0 and away_factor == 1.0:
+        return v49.smooth(raw)
+    lh, la, rho = v49.fit_dc(raw)
+    base, moved = v49.dc_grid(lh, la, rho), v49.dc_grid(lh * home_factor, la * away_factor, rho)
+    tilted = {k: p * moved[k] / base[k] for k, p in raw.items() if k in base}
+    total = sum(tilted.values())
+    keys = set(tilted) | set(moved)
+    out = {k: v49.DC_WEIGHT * tilted.get(k, 0.0) / total + (1 - v49.DC_WEIGHT) * moved.get(k, 0.0) for k in keys}
+    norm = sum(out.values())
+    return {k: p / norm for k, p in out.items() if p > 0}
+
+
+def _factors(view, row):
+    item = ((view or {}).get("fixtures") or {}).get(str(row["forecast"]["fixture_id"])) or {}
+    return float(item.get("home_attack", 1.0)), float(item.get("away_attack", 1.0)), item
 
 
 def _label(score):
@@ -183,10 +248,11 @@ def _leg(row):
 
 # ------------------------------------------------------------------ ranking
 
-def rank_pairs(rows, keep):
+def rank_pairs(rows, keep, probs_of=None):
     """Same-day pairs of kept legs, ranked by their ten best lines on V49 probabilities."""
     v = _v()
-    ready = [dict(row, probs=smoothed(row), v48_probs=row["probs"]) for row in rows if keep(row)]
+    probs_of = probs_of or smoothed
+    ready = [dict(row, probs=probs_of(row), v48_probs=row["probs"]) for row in rows if keep(row)]
     ranked = []
     for a, b in combinations(ready, 2):
         if not v._distinct(a, b):
@@ -224,13 +290,39 @@ def rank_seven(rows):
 
 # ------------------------------------------------------------------ record bodies
 
-def _pair_body(root, day, kind, ranked, cutoff):
+def _researched(row, probs, item, fh, fa):
+    return {"home_attack": fh, "away_attack": fa, "notes": item.get("notes") or [],
+            "sources": item.get("sources") or [],
+            "top_scores": [{"score": _label(s), "probability": p} for s, p in _top(probs, BOARD_SCORES)]}
+
+
+def _pair_body(root, day, kind, ranked, cutoff, view=None, games=None):
     _, first, second, lines = ranked[0]
     legs = [_leg(first), _leg(second)]
+    if kind == "cl_pro":
+        for leg, row in zip(legs, (first, second)):
+            fh, fa, item = _factors(view, row)
+            leg["cl_pro_prediction"] = _researched(row, row["probs"], item, fh, fa)
     bets = {name: v48._bet(root, legs, group, cutoff) for name, group in v48.split(lines).items()}
-    return {"version": VERSION, "mode": DOUBLES[kind]["mode"], "kind": kind, "rule": DOUBLES[kind]["rule"],
+    body = {"version": VERSION, "mode": DOUBLES[kind]["mode"], "kind": kind, "rule": DOUBLES[kind]["rule"],
             "sydney_date": day, "fixtures": legs, "five": bets["five"], "ten": bets["ten"],
             "eligible_pairs": len(ranked), "official": False, "compared_with": v48.SET_DIR}
+    if kind == "cl_pro":
+        body["research"] = None if not view else {
+            "file_sha256": view["file_sha256"], "written_at_utc": view["written_at_utc"],
+            "author": view.get("author"), "method": view.get("method")}
+        body["all_games"] = []
+        for row in games or []:
+            fh, fa, item = _factors(view, row)
+            f = row["forecast"]
+            body["all_games"].append({"fixture_id": str(f["fixture_id"]), "home_team": f["home_team"],
+                                      "away_team": f["away_team"], "kickoff_utc": v_utc(f["kickoff_utc"]),
+                                      **_researched(row, adjusted(row["probs"], fh, fa), item, fh, fa)})
+    return body
+
+
+def v_utc(value):
+    return _v().utc(value).isoformat()
 
 
 def _board_body(root, day, games, sevens, cutoff):
@@ -281,12 +373,12 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
     for row in rows:
         by_day[v.sydney_day(row["forecast"]["kickoff_utc"])].append(row)
     out = {"checked_at_utc": cutoff.isoformat(), "version": VERSION,
-           "board": {"days": {}}, "big": {"days": {}}, "strong": {"days": {}}}
+           "board": {"days": {}}, "big": {"days": {}}, "strong": {"days": {}}, "cl_pro": {"days": {}}}
     for day, day_rows in sorted(by_day.items()):
         official = (base / v48.SET_DIR / f"{day}.json").exists() or (
             base / v48.CUSTOM_DIR / f"{day}.json").exists()
         live = [r for r in day_rows if v.utc(r["forecast"]["kickoff_utc"]) - cutoff > v.MIN_LEAD]
-        for kind in ("big", "strong"):
+        for kind in ("cl_pro", "big", "strong"):
             summary = out[kind]["days"][day] = {"fixtures": len(day_rows)}
             path = base / DOUBLES[kind]["dir"] / f"{day}.json"
             if path.exists():
@@ -295,14 +387,21 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
             if day < REGISTERED_FROM_DAY:
                 summary["status"] = "before_registration"
                 continue
-            ranked = rank_pairs(live, KEEP[kind])
+            view, probs_of, games = None, None, None
+            if kind == "cl_pro":
+                view = analyst(root, day, cutoff)
+                probs_of = (lambda row, view=view: adjusted(row.get("v48_probs") or row["probs"],
+                                                            *_factors(view, row)[:2]))
+                games = [r for r in board_rows(live) if league_id(r["forecast"]) == 2]
+                summary["research_file"] = bool(view)
+            ranked = rank_pairs(live, KEEP[kind], probs_of)
             summary["eligible_pairs"] = len(ranked)
             if not ranked:
                 summary["status"] = "no_valid_pair"
                 continue
             kickoffs = [v.utc(r["forecast"]["kickoff_utc"]) for r in ranked[0][1:3]]
             decision = v.lock_at(day, ranked[0][1]["forecast"]["kickoff_utc"])
-            _lock(summary, path, _pair_body(root, day, kind, ranked, cutoff), cutoff, observed,
+            _lock(summary, path, _pair_body(root, day, kind, ranked, cutoff, view, games), cutoff, observed,
                   kickoffs, decision, official, publish)
         summary = out["board"]["days"][day] = {"fixtures": len(day_rows)}
         path = base / BOARD_DIR / f"{day}.json"
@@ -416,7 +515,7 @@ def evaluate(*, root=None, now=None):
     official, _ = v49._grade_dir(root, v48.SET_DIR, cutoff, finals)
     same = {r["day"]: r for r in official}
     out = {"version": VERSION, "registered_from_day": REGISTERED_FROM_DAY, "official": False}
-    for kind in ("big", "strong"):
+    for kind in ("cl_pro", "big", "strong"):
         rows, invalid = v49._grade_dir(root, DOUBLES[kind]["dir"], cutoff, finals)
         both = [r for r in rows if r["day"] in same and r["status"] == same[r["day"]]["status"] == "verified"]
         out[kind] = {"mode": DOUBLES[kind]["mode"], "rule": DOUBLES[kind]["rule"], "rows": rows,
