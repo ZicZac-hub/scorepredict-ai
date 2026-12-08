@@ -1,5 +1,5 @@
 {
-  "evaluated_at_utc": "2026-12-07T22:12:44.030228+00:00",
+  "evaluated_at_utc": "2026-12-08T00:03:35.804517+00:00",
   "no_new_external_requests": true,
   "original_frozen_predictions_modified": false,
   "production_model_promoted": false,
@@ -9,7 +9,7 @@
     "both_policies_verified_same_days": 10,
     "comparability_warning": "The same-day policies may select DIFFERENT match fixtures. Compare day-level selection success, NOT same-match probability calibration or a controlled same-fixture prediction experiment.",
     "different_fixture_pairs_same_day": 2,
-    "evaluated_at_utc": "2026-12-07T22:12:44.030228+00:00",
+    "evaluated_at_utc": "2026-12-08T00:03:35.804517+00:00",
     "frozen_decision_days": 15,
     "invalid_or_tampered_decisions_excluded": {},
     "invalid_verified_results_excluded": {},
@@ -517,7 +517,13 @@
           ]
         ],
         "v27_model_rank_score_not_hit_probability": 0.065661110481,
-        "v27_pair_status": "pending"
+        "v27_pair_status": "verified",
+        "v27_robust_five_hit": false,
+        "v27_v8_five_hit": false,
+        "v27_verified_scores": [
+          "2-1",
+          "4-2"
+        ]
       },
       {
         "candidate_fixtures": 16,
@@ -560,8 +566,8 @@
       0.017876213095072896,
       0.4041500267952385
     ],
-    "v27_pending_pair_results": 2,
-    "v27_verified_pair_results": 10,
+    "v27_pending_pair_results": 1,
+    "v27_verified_pair_results": 11,
     "v27_wilson_95_same_days": [
       0.017876213095072896,
       0.4041500267952385
@@ -576,14 +582,9 @@
   },
   "prospective_freeze": {
     "live_predictions_unchanged": true,
-    "new_decisions": [
-      {
-        "day": "2026-12-09",
-        "decision": "V27_SELECTED"
-      }
-    ],
+    "new_decisions": [],
     "not_created": {
-      "not_a_new_v25_freeze": 19
+      "not_a_new_v25_freeze": 20
     },
     "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
   },

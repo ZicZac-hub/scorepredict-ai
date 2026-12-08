@@ -1,32 +1,73 @@
 {
   "all_supported_odds_not_guaranteed": true,
-  "at_utc": "2026-12-07T22:18:02.191923+00:00",
-  "attempts": [],
+  "at_utc": "2026-12-08T00:09:19.102929+00:00",
+  "attempts": [
+    {
+      "date": "2026-12-08",
+      "league": 2,
+      "page": 1
+    },
+    {
+      "date": "2026-12-08",
+      "league": 40,
+      "page": 1
+    }
+  ],
   "binding": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 28
+      "market_quotes_stale": 29
     },
-    "fixtures_without_catalog": 207,
-    "missing_catalog": 235,
-    "new_bindings": [],
+    "fixtures_without_catalog": 208,
+    "missing_catalog": 208,
+    "new_bindings": [
+      "1563311",
+      "1563311",
+      "1563312",
+      "1563312",
+      "1563313",
+      "1563313",
+      "1563314",
+      "1563314",
+      "1563315",
+      "1563315",
+      "1563316",
+      "1563316",
+      "1563317",
+      "1563317",
+      "1563318",
+      "1563318",
+      "1635608",
+      "1635615",
+      "1635618",
+      "1635626",
+      "1635633",
+      "1635696",
+      "1635699",
+      "1635744",
+      "1635744",
+      "1635749",
+      "1635749",
+      "1635744",
+      "1635749"
+    ],
     "out_of_window": 613,
-    "v8_checked": 235,
-    "v8_with_catalog": 0
+    "v8_checked": 237,
+    "v8_with_catalog": 29
   },
   "catalog_rejection_counts": {},
-  "completed_at_utc": "2026-12-07T22:18:08.256086+00:00",
+  "completed_at_utc": "2026-12-08T00:09:27.652239+00:00",
   "coverage_health": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 28
+      "market_quotes_stale": 29
     },
     "does_not_establish_accuracy_gain": true,
-    "eligible_frozen_forecasts": 235,
-    "fixtures_without_catalog": 207,
-    "matched_market_forecasts": 0,
-    "new_identity_validated_packets": 0,
+    "eligible_frozen_forecasts": 237,
+    "fixtures_without_catalog": 208,
+    "matched_market_forecasts": 29,
+    "new_identity_validated_packets": 29,
     "provider_request_errors": 0,
-    "reason": "market_not_matched_to_frozen_fixtures",
-    "unmatched_market_forecasts": 235
+    "reason": "market_available_for_some_fixtures",
+    "unmatched_market_forecasts": 208
   },
   "daily_limit": 8,
   "empty_pages": 0,
@@ -34,22 +75,27 @@
   "forecast_priority_dates": [
     "2026-12-08",
     "2026-12-09",
-    "2026-12-14",
-    "2026-12-15",
+    "2026-12-10",
     "2026-12-18",
     "2026-12-19",
     "2026-12-20",
     "2026-12-21",
-    "2026-12-10",
     "2026-12-11",
     "2026-12-12",
-    "2026-12-13"
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-15"
   ],
-  "league_queries_planned": 6,
+  "league_queries_planned": 7,
   "league_targets": [
     {
       "date": "2026-12-08",
       "league": 2,
+      "season": 2026
+    },
+    {
+      "date": "2026-12-08",
+      "league": 40,
       "season": 2026
     },
     {
@@ -78,20 +124,76 @@
       "season": 2026
     }
   ],
-  "new_catalog_fixtures": [],
-  "new_source_bindings": [],
+  "new_catalog_fixtures": [
+    "1635608",
+    "1635615",
+    "1635618",
+    "1635626",
+    "1635633",
+    "1635696",
+    "1635699",
+    "1635744",
+    "1635749",
+    "1563311",
+    "1563312",
+    "1563313",
+    "1563314",
+    "1563315",
+    "1563316",
+    "1563317",
+    "1563318"
+  ],
+  "new_source_bindings": [
+    "1563311",
+    "1563311",
+    "1563312",
+    "1563312",
+    "1563313",
+    "1563313",
+    "1563314",
+    "1563314",
+    "1563315",
+    "1563315",
+    "1563316",
+    "1563316",
+    "1563317",
+    "1563317",
+    "1563318",
+    "1563318",
+    "1635608",
+    "1635615",
+    "1635618",
+    "1635626",
+    "1635633",
+    "1635696",
+    "1635699",
+    "1635744",
+    "1635744",
+    "1635749",
+    "1635749",
+    "1635744",
+    "1635749"
+  ],
   "note": "Date pages capped by quota, market availability, original fixture identity and kickoff",
   "provider_errors": [],
-  "provider_fixture_rows": 0,
-  "queries": 0,
-  "quote_diagnostics": {},
-  "request_budget_date_utc": "2026-12-07",
+  "provider_fixture_rows": 17,
+  "queries": 2,
+  "quote_diagnostics": {
+    "accepted_bookmaker_market": 1046,
+    "incomplete_supported_market": 167,
+    "unsupported_market_type": 4882
+  },
+  "request_budget_date_utc": "2026-12-08",
   "request_budget_per_run": 2,
-  "requests_used_today": 8,
+  "requests_used_today": 2,
   "skipped_stale": 0,
   "v45_candidate_market": {
+    "conflicting_fixture_identities": 0,
+    "history_ready_missing_market": 0,
+    "history_ready_missing_market_and_xg": 0,
+    "history_ready_preview_missing_market": 0,
     "queries": 0,
-    "reason": "daily_budget_exhausted",
+    "reason": "no_eligible_candidate",
     "saved": []
   }
 }

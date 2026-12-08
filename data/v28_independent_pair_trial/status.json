@@ -1,25 +1,21 @@
 {
   "forecast_production_model_modified": false,
   "freeze": {
-    "created": [
-      {
-        "day": "2026-12-09",
-        "eligible_pairs": 120,
-        "policy": "FROZEN"
-      }
-    ],
+    "created": [],
     "no_live_model_change": true,
     "not_frozen_inspected": [],
-    "skipped": {},
+    "skipped": {
+      "already_frozen_day": 1
+    },
     "source_ineligibility": {
       "invalid_probability_grid": 1,
       "invalid_source_time": 613,
       "not_original_v8_model": 1881,
-      "outside_research_freeze_window": 207
+      "outside_research_freeze_window": 208
     },
     "version": "v28-independent-paired-pair-policy-v1-research-only"
   },
-  "generated_at_utc": "2026-12-07T22:13:00.004122+00:00",
+  "generated_at_utc": "2026-12-08T00:03:48.401183+00:00",
   "no_additional_provider_or_llm_calls": true,
   "original_v8_v25_v26_v27_forecasts_changed": false,
   "prospective_accuracy_improvement_not_established": true,
@@ -35,7 +31,7 @@
     "control_only_wins": 0,
     "different_pair_days": 2,
     "do_not_treat_pending_as_losses": true,
-    "evaluated_at_utc": "2026-12-07T22:13:04.872245+00:00",
+    "evaluated_at_utc": "2026-12-08T00:03:52.185481+00:00",
     "exact_paired_test_two_sided_p": null,
     "excluded_invalid_or_tampered_files": {},
     "initial_review_ready": false,
@@ -633,7 +629,7 @@
         "status": "pending",
         "sydney_day": "2026-12-08",
         "verified_control": false,
-        "verified_quality": false
+        "verified_quality": true
       },
       {
         "all_qualified_four_team_pairs": 120,
