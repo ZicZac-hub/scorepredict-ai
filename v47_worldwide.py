@@ -304,7 +304,8 @@ def due_results(root, now, known):
     live, research = {}, {}
     pair_dirs = ("pair_sets", "custom_sets")
     headline, frozen_due = set(), set()
-    for directory in (*pair_dirs, "sets", "result_sets"):
+    for directory in (*pair_dirs, "sets", "result_sets", "v49_sets",
+                      "v50_board_sets", "v50_big_sets", "v50_strong_sets"):
         for path in sorted((root / v.OUT_NAME / directory).glob("*.json")):
             rec = _read(path, {}) or {}
             for leg in rec.get("fixtures", []):

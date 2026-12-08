@@ -705,6 +705,156 @@ def _seven_section(st, bucket):
         st.caption("Record starts when the first pick (9 December) is settled.")
 
 
+@lru_cache(maxsize=4)
+def _live_v50(bucket):
+    import v50_big_games as b
+    now = datetime.fromtimestamp(bucket * 300, timezone.utc)
+    return b.freeze(now=now, publish=False), b.evaluate(now=now)
+
+
+def _v50_data(bucket):
+    try:
+        return _live_v50(bucket)
+    except Exception:
+        status = _read(STATUS) or {}
+        return status.get("v50_scan") or {}, status.get("v50_record") or {}
+
+
+def _v50_rec(folder, day, summary, graded):
+    """Locked record if it exists, else the live preview (and whether it is locked)."""
+    rec = _read(ROOT / OUT_NAME / folder / f"{day}.json") if day in graded else None
+    return (rec, True) if rec else ((summary or {}).get("preview"), False)
+
+
+def _day_title(st, day, locked):
+    st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)** · "
+                + ("✅ locked before kickoff" if locked else "🕒 preview, can still change"))
+
+
+def _board_game(st, leg, graded=None):
+    pred = leg["v50_prediction"]
+    final = (graded or {}).get("actual_score")
+    rank = (graded or {}).get("rank")
+    tail = ""
+    if final and final != "void":
+        tail = f" · final **{final}** " + (f"✅ (our #{rank})" if rank else "❌ (not in our top 5)")
+    st.markdown(f"⚽ **{leg['home_team']} v {leg['away_team']}** · {_time(leg['kickoff_utc'])}{tail}  \n"
+                f"<small>{leg.get('league_name') or ''} · {len(leg.get('bookmakers') or [])} bookmakers · "
+                f"home {pred['home_win']:.0%} · draw {pred['draw']:.0%} · away {pred['away_win']:.0%} · "
+                f"about {pred['expected_goals']:.1f} goals expected</small>  \n"
+                + " · ".join(f"**{x['score']}** {x['probability']:.1%}" for x in pred["top_scores"]),
+                unsafe_allow_html=True)
+
+
+def _named(legs):
+    return [dict(leg, competition=leg.get("league_name") or leg.get("competition")) for leg in legs]
+
+
+def _v50_section(st, bucket):
+    """Champions League board, big-game Seven and big-game double (tracked, never official)."""
+    st.markdown("## 🏆 Champions League & big games · V50 test")
+    st.info("Every Champions League, Europa League and Conference League game of the day with its five most "
+            "likely exact scores, plus one big game's top 7 scores and a big-game double (same V49 rules). "
+            "Honest warning from the research: Champions League games are the hardest exact scores in our "
+            "data. Bookmakers expect about 3.6 goals a game this season, so the chances spread out (the most "
+            "likely score averages 10% against 12% in other leagues). On the last 20 days the big-game double "
+            "would have won Bet 1 on 1 of 15 days and Bet 2 on 3; the big-game Seven 10 of 18 days. Locked at "
+            "12am Sydney with the other picks from 10 December; it never changes your official pick.")
+    scan, record = _v50_data(bucket)
+    board = (record.get("board") or {})
+    graded = {r["day"]: r for r in board.get("rows", [])}
+    big = record.get("big") or {}
+    big_graded = {r["day"]: r for r in big.get("rows", [])}
+    days = sorted(set((scan.get("board") or {}).get("days", {})) | set((scan.get("big") or {}).get("days", {})))
+    shown = False
+    for day in days:
+        rec, locked = _v50_rec("v50_board_sets", day, (scan.get("board") or {}).get("days", {}).get(day), graded)
+        pair, pair_locked = _v50_rec("v50_big_sets", day, (scan.get("big") or {}).get("days", {}).get(day),
+                                     big_graded)
+        if not rec and not pair:
+            continue
+        shown = True
+        _day_title(st, day, locked or pair_locked)
+        row = graded.get(day) or {}
+        games = {g["fixture_id"]: g for g in row.get("games", [])}
+        if rec and rec.get("fixtures"):
+            st.markdown("#### Champions League / Europa / Conference · top 5 scores")
+            for leg in rec["fixtures"]:
+                _board_game(st, leg, games.get(leg["fixture_id"]))
+        seven = (rec or {}).get("big_seven")
+        if seven:
+            st.markdown("#### Big-game Seven · one match, its 7 most likely scores")
+            g7 = row.get("seven") or {}
+            _legs(st, _named([seven["fixture"]]),
+                  [g7.get("actual_score") if g7.get("actual_score") != "void" else None])
+            st.markdown("  \n".join(f"{i}. **{x['score']}** · {x['probability']:.1%}"
+                                    for i, x in enumerate(seven["lines"], 1)))
+            msg = f"Chance one of these 7 comes in: **{seven['estimated_coverage']:.1%}**."
+            if g7.get("hit") is not None:
+                (st.success if g7["hit"] else st.error)(("✅ Won. " if g7["hit"] else "❌ Missed. ") + msg)
+            else:
+                st.markdown(msg)
+        if pair:
+            prow = big_graded.get(day) or {}
+            st.markdown("#### Big-game double")
+            _legs(st, _named(pair["fixtures"]), prow.get("actual_scores"))
+            for name, title in (("five", "Bet 1 · Five"), ("ten", "Bet 2 · Ten")):
+                _bet_block(st, f"Big games {title}", pair["fixtures"], pair[name], 1,
+                           (prow.get(name) or {}).get("hit"))
+    if not shown:
+        st.caption("No Champions League, Europa League, Conference League or top-five league games with enough "
+                   "bookmaker prices in the next 30 hours.")
+    total = board.get("summary") or {}
+    if total.get("games_graded"):
+        st.markdown(f"**Board record:** {total['games_graded']} games settled · our #1 score came in "
+                    f"{total['top1_hits']} times (prices said about {total['top1_expected']:.1f}) · in our "
+                    f"top 3: {total['top3_hits']} · in our top 5: {total['top5_hits']}")
+    seven = total.get("seven") or {}
+    if seven.get("verified_sets"):
+        money = seven.get("money") or {}
+        st.markdown(f"**Big-game Seven record:** won {seven['hits']} of {seven['verified_sets']} days · "
+                    f"{money.get('profit', 0):+} units at the best prices")
+    for name, label in (("five", "Bet 1 (Five)"), ("ten", "Bet 2 (Ten)")):
+        h = (big.get("head_to_head") or {}).get(name) or {}
+        if h.get("days"):
+            st.markdown(f"**Big-game double {label}:** won {h['v50_wins']} of {h['days']} days · "
+                        f"official pick won {h['v48_wins']}")
+
+
+def _strong_section(st, bucket):
+    """Strong-team double (tracked, never official)."""
+    st.markdown("## 💪 Strong-team double · V50 test")
+    st.info("Same two bets (top 5 and top 10 doubles) but both matches must have a strong favourite: one "
+            "side wins at least 60% of the time. Honest warning from the research: strong teams win, but "
+            "their exact score is not easier to guess. Their most likely score came in 10.2% of the time "
+            "against 11.7% predicted, because they often win 3-0, 3-1 or 4-1 instead of 2-0. On the last 20 "
+            "days this double would have won Bet 1 on 1 day and Bet 2 on 3 days (V49: 5 and 8). Locked at "
+            "12am Sydney from 10 December; it never changes your official pick.")
+    scan, record = _v50_data(bucket)
+    strong = record.get("strong") or {}
+    graded = {r["day"]: r for r in strong.get("rows", [])}
+    shown = False
+    for day, summary in sorted(((scan.get("strong") or {}).get("days") or {}).items()):
+        rec, locked = _v50_rec("v50_strong_sets", day, summary, graded)
+        if not rec:
+            continue
+        shown = True
+        row = graded.get(day) or {}
+        _day_title(st, day, locked)
+        _legs(st, _named(rec["fixtures"]), row.get("actual_scores"))
+        st.caption(" · ".join(f"{leg['home_team']} v {leg['away_team']}: favourite wins "
+                              f"{leg['v50_prediction']['favourite_win']:.0%}" for leg in rec["fixtures"]))
+        for name, title in (("five", "Bet 1 · Five"), ("ten", "Bet 2 · Ten")):
+            _bet_block(st, f"Strong teams {title}", rec["fixtures"], rec[name], 1, (row.get(name) or {}).get("hit"))
+    if not shown:
+        st.caption("No two matches with a strong favourite and four or more bookmakers in the next 30 hours.")
+    for name, label in (("five", "Bet 1 (Five)"), ("ten", "Bet 2 (Ten)")):
+        h = (strong.get("head_to_head") or {}).get(name) or {}
+        if h.get("days"):
+            st.markdown(f"**{label}:** strong-team double won {h['v50_wins']} of {h['days']} days · "
+                        f"official pick won {h['v48_wins']}")
+
+
 def _truth_section(st):
     st.markdown("## Historical replay and pricing")
     rep = _read(RESEARCH) or {}
@@ -801,6 +951,16 @@ def render(st):
         _seven_section(st, bucket)
     except Exception:
         st.caption("The one-match pick could not be shown right now; it is still locked and graded automatically.")
+    st.markdown("---")
+    try:
+        _v50_section(st, bucket)
+    except Exception:
+        st.caption("The big-games picks could not be shown right now; they are still locked and graded automatically.")
+    st.markdown("---")
+    try:
+        _strong_section(st, bucket)
+    except Exception:
+        st.caption("The strong-team pick could not be shown right now; it is still locked and graded automatically.")
     st.markdown("---")
     try:
         _truth_section(st)
