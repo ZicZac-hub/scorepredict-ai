@@ -1,12 +1,12 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-08T17:14:04.415198+00:00",
+  "evaluated_at_utc": "2026-12-08T20:58:35.797813+00:00",
   "external_requests": 0,
   "frozen_set_files": 30,
   "hits": 3,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
-  "observed_hit_rate": 0.15789473684210525,
-  "pending_sets": 11,
+  "observed_hit_rate": 0.15,
+  "pending_sets": 10,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
   "result_rejections": {},
@@ -317,12 +317,18 @@
     },
     {
       "actual_scores": [
-        null,
-        null
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ]
       ],
       "estimated_coverage": 0.03218530454774083,
-      "hit": null,
-      "status": "pending",
+      "hit": false,
+      "status": "verified",
       "sydney_date": "2026-12-09"
     },
     {
@@ -1172,11 +1178,50 @@
       "source_record_sha256": "ecef612574a1aaee5f743114f83e895b36f0359ec2ccfde371c9cab7410543b1",
       "verification_status": "verified",
       "verified_at_utc": "2026-12-08T03:00:16.240576+00:00"
+    },
+    {
+      "estimated_coverage": 0.03218530454774083,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1635744"
+        ],
+        [
+          "API-Football",
+          "1635749"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Viking",
+          "Feyenoord"
+        ],
+        [
+          "Villarreal",
+          "Sabah FA"
+        ]
+      ],
+      "hit": false,
+      "kickoffs_utc": [
+        "2026-12-08T17:45:00.000000Z",
+        "2026-12-08T17:45:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-evidence-ensemble-v8-experimental",
+        "ziczac-evidence-ensemble-v8-experimental"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-11-24T17:55:42.892638+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "dcd27fe6b9bd905e0764228914efce011f5ffb19659fe639a8f2ae6bd7798599",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-08T20:52:10.583777+00:00"
     }
   ],
-  "verified_sets": 19,
+  "verified_sets": 20,
   "wilson_95": [
-    0.05520471638534141,
-    0.37565475270329074
+    0.052368745896216595,
+    0.36041886474075696
   ]
 }

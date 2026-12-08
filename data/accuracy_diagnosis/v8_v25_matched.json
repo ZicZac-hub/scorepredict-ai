@@ -1,7 +1,7 @@
 {
   "archived_picks_modified": false,
-  "archived_sets_found": 20,
-  "evaluated_at_utc": "2026-12-08T03:07:28.467400+00:00",
+  "archived_sets_found": 21,
+  "evaluated_at_utc": "2026-12-08T20:58:32.332916+00:00",
   "limitations": [
     "All saved policies are graded on the original V25 fixture pairs.",
     "V25 lower-envelope scores are not probabilities and cannot be used for log-loss or Brier.",
@@ -13,10 +13,10 @@
     "Sensitivity replays are post-hoc transformations of archived V8 matrices, not frozen V25 predictions."
   ],
   "matched_mixture_five": {
-    "pending_pairs": 1,
+    "pending_pairs": 2,
     "policy": "v25-mixture-optimal-five-v1",
     "selection_coverage_by_pair": {
-      "frozen": 15,
+      "frozen": 16,
       "unavailable": 5
     },
     "v25_mixture": {
@@ -46,9 +46,9 @@
     "verified_pairs": 14
   },
   "matched_probability_calibration": {
-    "pending_pairs": 1,
+    "pending_pairs": 2,
     "v25_grid_coverage_by_pair": {
-      "frozen": 15,
+      "frozen": 16,
       "unavailable": 5
     },
     "v8_on_same_legs": {
@@ -62,7 +62,7 @@
     "verified_pairs": 14
   },
   "no_provider_calls": true,
-  "pending_matched_pairs": 1,
+  "pending_matched_pairs": 2,
   "production_model_promoted": false,
   "repeated_verified_fixture_ids": 0,
   "result_conflicts_excluded": 0,
@@ -1311,6 +1311,26 @@
       "v25_robust_five_mass_under_mixture": 0.06690783606496717,
       "v25_selected_five_mass_under_v8_model": 0.06689389514002882,
       "v8_five_model_mass": 0.0691101624751935
+    },
+    {
+      "fixture_ids": [
+        "1563321",
+        "1635732"
+      ],
+      "selection_time_utc": "2026-12-08T20:52:52.600333+00:00",
+      "source_forecast_ids": [
+        "2b71223af2e152498e1a7f84fc05f4c5d9f14080818638eaaf1f0e0840157ffc",
+        "68bf72b8d62e14272268801881213afe69856386868a6900d474203a1ab4619e"
+      ],
+      "status": "pending",
+      "sydney_date": "2026-12-10",
+      "v25_lower_envelope_is_not_calibrated_probability": true,
+      "v25_mixture_five_model_mass": 0.08429164303597611,
+      "v25_mixture_five_status": "frozen",
+      "v25_probability_status": "frozen",
+      "v25_robust_five_mass_under_mixture": 0.08081843375660444,
+      "v25_selected_five_mass_under_v8_model": 0.07714924885531266,
+      "v8_five_model_mass": 0.08532403067989734
     }
   ],
   "same_pair_discordance": {
@@ -1321,7 +1341,7 @@
   "schema_version": 3,
   "seventy_percent_accuracy_proven": false,
   "source_exclusions": {},
-  "source_valid_sets": 20,
+  "source_valid_sets": 21,
   "study": "original_v25_robust_selection_vs_original_v8_baseline_same_pairs",
   "v25": {
     "five_double_hit_rate": 0.10526315789473684,

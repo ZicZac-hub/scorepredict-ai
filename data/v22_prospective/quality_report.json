@@ -182,7 +182,7 @@
       "verified_evaluated": 0
     }
   },
-  "checked_at_utc": "2026-12-08T17:15:45.705415+00:00",
+  "checked_at_utc": "2026-12-08T20:59:44.077480+00:00",
   "frozen_v22_vs_v8": {
     "baseline_v8": {
       "hit_rate": 0.2,
@@ -207,32 +207,32 @@
   },
   "matched_ai_provider_results": {
     "cohere": {
-      "conservative_95pct_lower_bound": -0.00030387021558438924,
-      "mean_paired_outcome_brier_advantage": -0.00013843670683237578,
+      "conservative_95pct_lower_bound": -0.00029133284367226665,
+      "mean_paired_outcome_brier_advantage": -0.00013266851071436127,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 46
+      "source_matched_verified_fixtures": 48
     },
     "gemini": {
-      "conservative_95pct_lower_bound": -0.0002586795360119019,
-      "mean_paired_outcome_brier_advantage": 0.0056253226370332424,
+      "conservative_95pct_lower_bound": -0.00014241519568617984,
+      "mean_paired_outcome_brier_advantage": 0.005587193509565236,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 73
+      "source_matched_verified_fixtures": 75
     },
     "groqcloud": {
-      "conservative_95pct_lower_bound": -0.00034751296707396964,
-      "mean_paired_outcome_brier_advantage": 0.000368772603476494,
+      "conservative_95pct_lower_bound": -0.00033172383460754266,
+      "mean_paired_outcome_brier_advantage": 0.00035201021240937935,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 42
+      "source_matched_verified_fixtures": 44
     },
     "openai": {
-      "conservative_95pct_lower_bound": -3.843123763030072e-05,
-      "mean_paired_outcome_brier_advantage": 3.775133718272666e-06,
+      "conservative_95pct_lower_bound": -3.704540905479537e-05,
+      "mean_paired_outcome_brier_advantage": 3.640307514047651e-06,
       "passes_statistical_shadow_gate": false,
       "production_weight": 0.0,
-      "source_matched_verified_fixtures": 54
+      "source_matched_verified_fixtures": 56
     }
   },
   "missing_records_are_not_wins_or_losses": true,
@@ -247,30 +247,15 @@
     "source_availability_and_bias_review": true
   },
   "schema": 1,
-  "source_capture_attempted_legs": 2,
+  "source_capture_attempted_legs": 0,
   "source_capture_daily_attempts_limit": 6,
   "source_capture_daily_attempts_used": 6,
-  "source_capture_eligible_legs": 31,
+  "source_capture_eligible_legs": 33,
   "source_capture_enabled": true,
-  "source_capture_last_run": "2026-12-08T17:14:23.407960+00:00",
-  "source_capture_reason": "partial_or_complete_source_packets",
-  "source_capture_saved_packets": 2,
+  "source_capture_last_run": "2026-12-08T20:58:59.347108+00:00",
+  "source_capture_reason": "daily_attempt_budget_exhausted",
+  "source_capture_saved_packets": 0,
   "source_capture_skipped_reasons": [
-    "1563312:daily_attempt_budget_exhausted",
-    "1563313:original_preserved",
-    "1563314:daily_attempt_budget_exhausted",
-    "1563315:daily_attempt_budget_exhausted",
-    "1563316:daily_attempt_budget_exhausted",
-    "1563318:daily_attempt_budget_exhausted",
-    "1563311:daily_attempt_budget_exhausted",
-    "1563317:daily_attempt_budget_exhausted",
-    "1635608:daily_attempt_budget_exhausted",
-    "1635615:daily_attempt_budget_exhausted",
-    "1635618:daily_attempt_budget_exhausted",
-    "1635626:daily_attempt_budget_exhausted",
-    "1635633:daily_attempt_budget_exhausted",
-    "1635696:daily_attempt_budget_exhausted",
-    "1635699:daily_attempt_budget_exhausted",
     "1635637:daily_attempt_budget_exhausted",
     "1635732:daily_attempt_budget_exhausted",
     "1570410:daily_attempt_budget_exhausted",
@@ -284,12 +269,31 @@
     "1635680:daily_attempt_budget_exhausted",
     "1635687:daily_attempt_budget_exhausted",
     "1635706:daily_attempt_budget_exhausted",
-    "1635740:daily_attempt_budget_exhausted"
+    "1635740:daily_attempt_budget_exhausted",
+    "1636214:daily_attempt_budget_exhausted",
+    "1636216:daily_attempt_budget_exhausted",
+    "1636221:daily_attempt_budget_exhausted",
+    "1636263:daily_attempt_budget_exhausted",
+    "1636271:daily_attempt_budget_exhausted",
+    "1636297:daily_attempt_budget_exhausted",
+    "1636313:daily_attempt_budget_exhausted",
+    "1636323:daily_attempt_budget_exhausted",
+    "1564455:daily_attempt_budget_exhausted",
+    "1636209:daily_attempt_budget_exhausted",
+    "1636226:daily_attempt_budget_exhausted",
+    "1636230:daily_attempt_budget_exhausted",
+    "1636237:daily_attempt_budget_exhausted",
+    "1636240:daily_attempt_budget_exhausted",
+    "1636281:daily_attempt_budget_exhausted",
+    "1636284:daily_attempt_budget_exhausted",
+    "1636292:daily_attempt_budget_exhausted",
+    "1636322:daily_attempt_budget_exhausted",
+    "1636331:daily_attempt_budget_exhausted"
   ],
-  "source_capture_source_queries": 32,
+  "source_capture_source_queries": 0,
   "source_completeness": {
-    "packets_checked": 1094,
-    "with_2_market_types": 1091,
+    "packets_checked": 1095,
+    "with_2_market_types": 1092,
     "with_6_per_team": 94,
     "with_both_starting_XIs": 7,
     "with_historical_xg": 106,
@@ -323,7 +327,7 @@
         "row_count": 0
       }
     },
-    "last_run_utc": "2026-12-08T17:06:47.912426+00:00",
+    "last_run_utc": "2026-12-08T20:52:25.363282+00:00",
     "matched_future_fixtures_last_run": 0,
     "matched_historical_xg_last_run": 0,
     "provider_error_type": null,
@@ -339,8 +343,8 @@
     "unverified_source_packet_reasons": {}
   },
   "v23_early_market_capture_enabled": true,
-  "v23_early_market_last_run": "2026-12-08T17:14:20.231970+00:00",
-  "v23_early_market_new_packets": 2,
+  "v23_early_market_last_run": "2026-12-08T20:58:55.817601+00:00",
+  "v23_early_market_new_packets": 1,
   "v23_market_form_vs_v8": {
     "baseline_v8": {
       "hit_rate": 0.1,
@@ -364,15 +368,15 @@
     }
   },
   "v23_not_observed_success_without_verified_pairs": false,
-  "v23_source_qualified_pairs": 0,
+  "v23_source_qualified_pairs": 1,
   "v24_broad_market_collection": {
     "enabled": true,
-    "last_run_utc": "2026-12-08T17:14:14.279959+00:00",
+    "last_run_utc": "2026-12-08T20:58:49.140843+00:00",
     "max_requests_per_day": 8,
-    "new_fixture_markets_last_run": 1,
-    "new_v8_source_bindings_last_run": 3,
+    "new_fixture_markets_last_run": 0,
+    "new_v8_source_bindings_last_run": 0,
     "not_all_external_web_sources": true,
-    "queries_last_run": 1,
+    "queries_last_run": 0,
     "requests_used_today": 7
   }
 }

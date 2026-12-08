@@ -1,47 +1,41 @@
 {
   "all_supported_odds_not_guaranteed": true,
-  "at_utc": "2026-12-08T17:14:14.279959+00:00",
+  "at_utc": "2026-12-08T20:58:49.140843+00:00",
   "attempts": [],
   "binding": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 107,
+      "market_quotes_stale": 29,
       "source_kickoff_mismatch": 1
     },
     "fixtures_without_catalog": 186,
-    "missing_catalog": 251,
-    "new_bindings": [
-      "1635749",
-      "1635749",
-      "1635749"
-    ],
-    "out_of_window": 613,
-    "v8_checked": 254,
-    "v8_with_catalog": 3
+    "missing_catalog": 216,
+    "new_bindings": [],
+    "out_of_window": 647,
+    "v8_checked": 216,
+    "v8_with_catalog": 0
   },
   "catalog_rejection_counts": {},
-  "completed_at_utc": "2026-12-08T17:14:19.820920+00:00",
+  "completed_at_utc": "2026-12-08T20:58:55.463178+00:00",
   "coverage_health": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 107,
+      "market_quotes_stale": 29,
       "source_kickoff_mismatch": 1
     },
     "does_not_establish_accuracy_gain": true,
-    "eligible_frozen_forecasts": 254,
+    "eligible_frozen_forecasts": 216,
     "fixtures_without_catalog": 186,
-    "matched_market_forecasts": 3,
-    "new_identity_validated_packets": 3,
+    "matched_market_forecasts": 0,
+    "new_identity_validated_packets": 0,
     "provider_request_errors": 0,
-    "reason": "market_available_for_some_fixtures",
-    "unmatched_market_forecasts": 251
+    "reason": "market_not_matched_to_frozen_fixtures",
+    "unmatched_market_forecasts": 216
   },
   "daily_limit": 8,
   "empty_pages": 0,
   "enabled": true,
   "forecast_priority_dates": [
-    "2026-12-08",
     "2026-12-09",
     "2026-12-10",
-    "2026-12-12",
     "2026-12-13",
     "2026-12-14",
     "2026-12-15",
@@ -49,20 +43,11 @@
     "2026-12-19",
     "2026-12-20",
     "2026-12-21",
-    "2026-12-11"
+    "2026-12-11",
+    "2026-12-12"
   ],
-  "league_queries_planned": 7,
+  "league_queries_planned": 11,
   "league_targets": [
-    {
-      "date": "2026-12-08",
-      "league": 2,
-      "season": 2026
-    },
-    {
-      "date": "2026-12-08",
-      "league": 40,
-      "season": 2026
-    },
     {
       "date": "2026-12-09",
       "league": 2,
@@ -71,6 +56,11 @@
     {
       "date": "2026-12-09",
       "league": 140,
+      "season": 2026
+    },
+    {
+      "date": "2026-12-09",
+      "league": 40,
       "season": 2026
     },
     {
@@ -87,20 +77,39 @@
       "date": "2026-12-11",
       "league": 262,
       "season": 2026
+    },
+    {
+      "date": "2026-12-11",
+      "league": 78,
+      "season": 2026
+    },
+    {
+      "date": "2026-12-11",
+      "league": 61,
+      "season": 2026
+    },
+    {
+      "date": "2026-12-11",
+      "league": 135,
+      "season": 2026
+    },
+    {
+      "date": "2026-12-11",
+      "league": 40,
+      "season": 2026
+    },
+    {
+      "date": "2026-12-11",
+      "league": 94,
+      "season": 2026
     }
   ],
-  "new_catalog_fixtures": [
-    "1635749"
-  ],
-  "new_source_bindings": [
-    "1635749",
-    "1635749",
-    "1635749"
-  ],
+  "new_catalog_fixtures": [],
+  "new_source_bindings": [],
   "note": "Date pages capped by quota, market availability, original fixture identity and kickoff",
   "provider_errors": [],
   "provider_fixture_rows": 0,
-  "queries": 1,
+  "queries": 0,
   "quote_diagnostics": {},
   "request_budget_date_utc": "2026-12-08",
   "request_budget_per_run": 2,
@@ -108,17 +117,11 @@
   "skipped_stale": 0,
   "v45_candidate_market": {
     "conflicting_fixture_identities": 0,
-    "fixture_id": "1635749",
-    "history_ready_at_selection": true,
-    "history_ready_missing_market": 7,
-    "history_ready_missing_market_and_xg": 7,
+    "history_ready_missing_market": 0,
+    "history_ready_missing_market_and_xg": 0,
     "history_ready_preview_missing_market": 0,
-    "preview_priority": false,
-    "qualified_xg_already_available": false,
-    "queries": 1,
-    "reason": "captured",
-    "saved": [
-      "1635749"
-    ]
+    "queries": 0,
+    "reason": "no_eligible_candidate",
+    "saved": []
   }
 }

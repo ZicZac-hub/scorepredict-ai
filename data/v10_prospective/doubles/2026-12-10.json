@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-08T20:52:42.541852+00:00",
+  "challenger_exclusions": {
+    "v10": "missing_one_or_both_challenger_forecasts",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "missing_one_or_both_challenger_forecasts"
+  },
+  "estimated_coverage": 0.08532403067989734,
+  "first": {
+    "away_team": "Portsmouth",
+    "away_team_id": "1355",
+    "fixture_id": "1563321",
+    "forecast_id": "2b71223af2e152498e1a7f84fc05f4c5d9f14080818638eaaf1f0e0840157ffc",
+    "home_team": "Preston",
+    "home_team_id": "59",
+    "kickoff_utc": "2026-12-09T19:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.018821842811381106,
+      "score1": "1-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.017315601949953567,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.01695096107427341,
+      "score1": "0-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.016214433621731236,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.01602119122255802,
+      "score1": "1-1",
+      "score2": "0-0"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Shakhtar Donetsk",
+    "away_team_id": "550",
+    "fixture_id": "1635732",
+    "forecast_id": "68bf72b8d62e14272268801881213afe69856386868a6900d474203a1ab4619e",
+    "home_team": "Slovan Bratislava",
+    "home_team_id": "656",
+    "kickoff_utc": "2026-12-09T17:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-08T17:06:43.779118Z",
+      "input_digest": "31f428f106dcd71fa66f2a69d37a59972ff8e494f196706b6c4430ee934d0ebd",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-08T00:02:37.574774Z",
+      "input_digest": "9a29543650f31f442bc8e7a8a08bf54bdb5993f971e13d6ab99131672e7377a7",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-10"
+}
