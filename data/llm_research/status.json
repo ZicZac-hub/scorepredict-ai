@@ -1,8 +1,8 @@
 {
-  "actual_successful_ai_votes": 8,
+  "actual_successful_ai_votes": 7,
   "attempted": 2,
   "captured": 2,
-  "checked_at_utc": "2026-12-08T05:31:09.279026+00:00",
+  "checked_at_utc": "2026-12-08T17:14:34.228142+00:00",
   "configured_providers": [
     "openai",
     "claude",
@@ -13,9 +13,9 @@
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 15,
+  "eligible_fixture_count": 27,
   "enabled": true,
-  "last_attempt_at_utc": "2026-12-08T05:31:21.888023+00:00",
+  "last_attempt_at_utc": "2026-12-08T17:15:05.605860+00:00",
   "last_attempt_errors": {
     "claude": {
       "http_status": 400,
@@ -25,6 +25,11 @@
     "deepseek": {
       "http_status": 401,
       "reason": "invalid_or_expired_key",
+      "type": "HTTPError"
+    },
+    "gemini": {
+      "http_status": 503,
+      "reason": "provider_server_error",
       "type": "HTTPError"
     },
     "grok": {
@@ -39,7 +44,7 @@
     }
   },
   "matched_original_forecast_ids": [],
-  "maximum_prompt_bytes": 11283,
+  "maximum_prompt_bytes": 11536,
   "missing_provider_configuration": {
     "perplexity": [
       "API_KEY",
@@ -64,6 +69,11 @@
       "reason": "invalid_or_expired_key",
       "type": "HTTPError"
     },
+    "gemini": {
+      "http_status": 503,
+      "reason": "provider_server_error",
+      "type": "HTTPError"
+    },
     "grok": {
       "http_status": 400,
       "reason": "invalid_request_or_model",
@@ -78,6 +88,7 @@
   "provider_error_types": {
     "claude": "HTTPError",
     "deepseek": "HTTPError",
+    "gemini": "HTTPError",
     "grok": "HTTPError",
     "mistral": "HTTPError"
   },
@@ -90,8 +101,8 @@
   "research_history_external_requests": 0,
   "same_day_pair_selected": true,
   "selected_fixture_ids": [
-    "1635744",
-    "1635749"
+    "1563312",
+    "1563313"
   ],
   "selected_original_frozen_pair_day": null,
   "source_quality": "shared_time_checked_research_dossier_missing_inputs_explicit",
