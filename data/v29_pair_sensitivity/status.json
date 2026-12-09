@@ -1,16 +1,13 @@
 {
   "freeze": {
     "created": [],
-    "excluded": {
-      "original_v28_older_than_20_minute_window": 7,
-      "write_once_v29_already_exists": 11
-    },
+    "excluded": {},
     "live_forecast_changed": false
   },
-  "generated_at_utc": "2026-12-08T22:25:26.269676+00:00",
+  "generated_at_utc": "2026-12-09T01:59:32.133619+00:00",
   "no_new_provider_or_llm_requests": true,
   "research": {
-    "evaluated_at_utc": "2026-12-08T22:25:26.269676+00:00",
+    "evaluated_at_utc": "2026-12-09T01:59:32.133619+00:00",
     "invalid_final_result_sources_excluded": {},
     "live_predictions_unchanged": true,
     "no_source_or_forecast_changes": true,
@@ -597,20 +594,20 @@
     },
     "v29_distinct_pair_experiment": {
       "abstentions": 0,
-      "alternative_five_wins": 1,
-      "alternative_only_wins": 0,
+      "alternative_five_wins": 2,
+      "alternative_only_wins": 1,
       "alternative_wilson95": [
-        0.019890887638544907,
-        0.434999705576656
+        0.05668215145437519,
+        0.5098375284633583
       ],
-      "both_arms_verified_days": 9,
+      "both_arms_verified_days": 10,
       "decisions": 11,
       "frozen_alternatives": 11,
       "initial_review_ready": false,
       "invalid_or_modified_set_exclusions": {},
       "minimum_initial_verified_day_review": 100,
-      "paired_exact_p": null,
-      "pending_alternatives": 2,
+      "paired_exact_p": 1.0,
+      "pending_alternatives": 1,
       "rows": [
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
@@ -1055,6 +1052,7 @@
         },
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
+          "alternative_five_hit": true,
           "alternative_fixture_keys": [
             [
               "API-Football",
@@ -1065,10 +1063,20 @@
               "1563318"
             ]
           ],
-          "alternative_verified_legs": 1,
+          "alternative_scores": [
+            "0-1",
+            "2-0"
+          ],
+          "alternative_verified_legs": 2,
+          "control_scores": [
+            "3-3",
+            "2-0"
+          ],
           "control_verified_legs": 2,
           "decision": "DISTINCT_PAIR_FROZEN",
-          "status": "pending",
+          "original_robustness_five_hit": false,
+          "quality_control_five_hit": false,
+          "status": "verified",
           "sydney_day": "2026-12-09",
           "v28_quality_fixture_keys": [
             [
@@ -1133,8 +1141,8 @@
       "v28_quality_control_five_wins": 1,
       "v28_quality_only_wins": 0,
       "v28_quality_wilson95": [
-        0.019890887638544907,
-        0.434999705576656
+        0.017876213095072896,
+        0.4041500267952385
       ]
     },
     "verified_final_evidence_conflicts_excluded": 0,
