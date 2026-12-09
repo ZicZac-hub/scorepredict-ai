@@ -378,3 +378,47 @@ the prices were refreshed in between. Script:
 On the 341 refreshed games the later prices were not better: per game, the
 log score changed by -0.004 (95% range -0.012 to +0.003). Locking early
 costs no measurable accuracy.
+
+## 15. Which bookmakers, and do price moves help? (9 Dec)
+
+Script: `research/bookmakers_and_moves.py`. Each bookmaker's own prices are
+taken 20 minutes and 12 hours before kick-off, on 1,519 settled league games
+that have per-bookmaker quotes.
+
+**Single bookmakers against the median of all bookmakers** (the median is
+V49's input; a negative log score means worse than the median):
+
+| Bookmaker | Games | Log score vs median |
+| --- | --- | --- |
+| Betano | 1,063 | -0.001 |
+| Bet365 | 1,476 | -0.015 |
+| William Hill | 1,409 | -0.044 |
+| Betfair | 1,346 | -0.051 |
+| BetVictor | 1,302 | -0.068 |
+| Marathonbet | 1,355 | -0.127 |
+| 1xBet | 1,515 | -0.250 |
+| SBO | 1,044 | -0.348 |
+
+Pinnacle has only 105 games, too few to judge.
+
+**Re-weighting:** no option beats the median.
+- Weighting by 1 / margin: +0.011 (95% range -0.006 to +0.029), not significant.
+- Using only the three best books (chosen on the first half of the days): -0.005 on the second half.
+
+So the median of all bookmakers stays.
+
+**Price moves** (380 games whose prices changed between 12 hours and 20
+minutes before kick-off; top-10 scores):
+
+| How the price moved | Came in | Late price expected |
+| --- | --- | --- |
+| Shortened by more than 15% | 4 | 6.4 |
+| Shortened 5-15% | 28 | 31.1 |
+| About the same | 222 | 210.9 |
+| Drifted 5-15% | 24 | 24.5 |
+| Drifted by more than 15% | 7 | 4.2 |
+
+- Following the moves made the probabilities worse in both halves of the days.
+- Partly fading them helped the log score very slightly (+0.002 / +0.005 per game).
+- On the daily picks, fading changed nothing: the Five half-slate rate stayed
+  at 16.7% and full-day wins stayed at 5 and 8 of 20. Not adopted.
