@@ -99,5 +99,212 @@
    "daily_bench": "V49 half-slate Five 16.7% -> 16.7%, Ten 27.7% -> 27.8%; full-day wins unchanged (5 and 8 of 20)"
   },
   "verdict": "Big late moves slightly over-react, but fading them changes nothing in the daily picks. Not adopted."
+ },
+ "smoothing_weight": {
+  "tested_on": "2026-12-09",
+  "bench": "research/auto/bench.py (150 half-slates per day, same draws for every method)",
+  "unseen_days": 1,
+  "build_days": 19,
+  "question": "Does a different share of bookmaker vs fitted-model probability (V49 uses 50/50) pick better pairs?",
+  "v49_baseline": {
+   "UNSEEN": {
+    "days": 1,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0,
+    "half_slate_ten": 0.0,
+    "prices_said_half_five": 0.086,
+    "prices_said_half_ten": 0.1545
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.166,
+    "half_slate_ten": 0.2895,
+    "prices_said_half_five": 0.1056,
+    "prices_said_half_ten": 0.1917
+   }
+  },
+  "weight_0.3": {
+   "UNSEEN": {
+    "days": 1,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0,
+    "half_slate_ten": 0.0,
+    "prices_said_half_five": 0.0852,
+    "prices_said_half_ten": 0.1538
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.1688,
+    "half_slate_ten": 0.2947,
+    "prices_said_half_five": 0.1053,
+    "prices_said_half_ten": 0.1912
+   }
+  },
+  "weight_0.7": {
+   "UNSEEN": {
+    "days": 1,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0,
+    "half_slate_ten": 0.0,
+    "prices_said_half_five": 0.0859,
+    "prices_said_half_ten": 0.1547
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.1702,
+    "half_slate_ten": 0.2821,
+    "prices_said_half_five": 0.1057,
+    "prices_said_half_ten": 0.1919
+   }
+  },
+  "promotion": {
+   "weight_0.3": {
+    "unseen_days": 1,
+    "half_slate_five_gap": 0.0,
+    "checks": {
+     "unseen_days_at_least_10": false,
+     "half_slate_five_beats_v49_by_3_points": false,
+     "full_day_five_wins_not_worse": true
+    },
+    "promote": false
+   },
+   "weight_0.7": {
+    "unseen_days": 1,
+    "half_slate_five_gap": 0.0,
+    "checks": {
+     "unseen_days_at_least_10": false,
+     "half_slate_five_beats_v49_by_3_points": false,
+     "full_day_five_wins_not_worse": true
+    },
+    "promote": false
+   }
+  },
+  "verdict": "No real difference from V49 on BUILD days (Five within 0.5 points, same full-day wins); only 1 UNSEEN day, all lost. Not promoted; kept in the bench to re-check as UNSEEN days add up."
+ },
+ "min_books_5": {
+  "tested_on": "2026-12-09",
+  "bench": "research/auto/bench.py (150 half-slates per day, same draws for every method)",
+  "unseen_days": 1,
+  "build_days": 19,
+  "question": "Does requiring at least 5 bookmakers per leg (V49 needs 4) help?",
+  "v49_baseline": {
+   "UNSEEN": {
+    "days": 1,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0,
+    "half_slate_ten": 0.0,
+    "prices_said_half_five": 0.086,
+    "prices_said_half_ten": 0.1545
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.166,
+    "half_slate_ten": 0.2895,
+    "prices_said_half_five": 0.1056,
+    "prices_said_half_ten": 0.1917
+   }
+  },
+  "min_books_5": {
+   "UNSEEN": {
+    "days": 1,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0067,
+    "half_slate_ten": 0.0067,
+    "prices_said_half_five": 0.0845,
+    "prices_said_half_ten": 0.153
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 7,
+    "half_slate_five": 0.1465,
+    "half_slate_ten": 0.2394,
+    "prices_said_half_five": 0.1,
+    "prices_said_half_ten": 0.1811
+   }
+  },
+  "promotion": {
+   "unseen_days": 1,
+   "half_slate_five_gap": 0.0067,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "verdict": "Worse on BUILD days (half-slate Five 14.7% vs 16.6%, Ten 23.9% vs 29.0%, one fewer Ten day). 1 UNSEEN day: no difference. Not promoted."
+ },
+ "bookmaker_dispersion": {
+  "tested_on": "2026-12-09",
+  "bench": "research/auto/bench.py (150 half-slates per day, same draws for every method)",
+  "unseen_days": 1,
+  "build_days": 19,
+  "question": "Should a leg be skipped when bookmakers disagree most on its top three scores (spread above the 80th percentile of BUILD legs)?",
+  "cut": "V49, legs dropped when bookmakers' top-3 spread > 0.116 (80th percentile of BUILD legs)",
+  "v49_baseline": {
+   "UNSEEN": {
+    "days": 1,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0,
+    "half_slate_ten": 0.0,
+    "prices_said_half_five": 0.086,
+    "prices_said_half_ten": 0.1545
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.166,
+    "half_slate_ten": 0.2895,
+    "prices_said_half_five": 0.1056,
+    "prices_said_half_ten": 0.1917
+   }
+  },
+  "low_dispersion": {
+   "UNSEEN": {
+    "days": 1,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0,
+    "half_slate_ten": 0.0,
+    "prices_said_half_five": 0.086,
+    "prices_said_half_ten": 0.1545
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.1495,
+    "half_slate_ten": 0.2642,
+    "prices_said_half_five": 0.104,
+    "prices_said_half_ten": 0.1892
+   }
+  },
+  "promotion": {
+   "unseen_days": 1,
+   "half_slate_five_gap": 0.0,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "verdict": "Worse on BUILD days (half-slate Five 15.0% vs 16.6%, Ten 26.4% vs 29.0%). 1 UNSEEN day: no difference. Not promoted."
  }
 }
