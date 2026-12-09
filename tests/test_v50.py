@@ -221,3 +221,62 @@ def test_cl_pro_pair_feeds_the_api_dossier(tmp_path):
     rows = v47.candidate_rows(tmp_path, NOW)
     pairs = v50.cl_pro_pair(tmp_path, rows, day, NOW)
     assert len(pairs) == 1 and {f["fixture_id"] for f in pairs[0]} == {"591", "592"}
+
+
+def test_official_pick_uses_researched_big_games_from_the_registration_day(tmp_path, monkeypatch):
+    import v48_daily_pair as v48
+    monkeypatch.setattr(v50, "BIG_OFFICIAL_FROM_DAY", "2000-01-01")
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    slate(tmp_path, {601: (0.5, 0.4, ko1, "PPL"), 602: (0.6, 0.4, ko2, "PPL"),   # most concentrated, not big
+                     603: (1.3, 1.1, ko1, "CL"), 604: (1.4, 1.2, ko2, "EL")})
+    day = v47.sydney_day(ko1)
+    write_research(tmp_path, day, {"603": {"home_attack": 0.95, "away_attack": 1.0, "notes": ["striker out"]}})
+    rec = v48.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert {f["fixture_id"] for f in rec["fixtures"]} == {"603", "604"}
+    policy = rec["policy"]
+    assert policy["name"] == "big_games_researched" and policy["v49_approval"]["approved_by"] == "V49"
+    assert policy["research"]["file_sha256"] and policy["big_candidates"]
+    research = {f["fixture_id"]: f["research"] for f in rec["fixtures"]}
+    goals = research["603"]["expected_goals"]
+    assert goals["researched"][0] == pytest.approx(goals["market"][0] * 0.95, abs=0.002)
+    assert research["603"]["notes"] == ["striker out"]
+    assert rec["ten"]["lines"][:5] == rec["five"]["lines"]
+    v48._validate_record(rec, day)  # still a valid official record
+
+
+def test_official_pick_falls_back_to_all_leagues_without_big_games(tmp_path, monkeypatch):
+    import v48_daily_pair as v48
+    monkeypatch.setattr(v50, "BIG_OFFICIAL_FROM_DAY", "2000-01-01")
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    slate(tmp_path, {611: (0.5, 0.4, ko1, "PPL"), 612: (0.6, 0.4, ko2, "PPL")})
+    day = v47.sydney_day(ko1)
+    rec = v48.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert rec["policy"]["name"] == "fallback_all_leagues_v49"
+    assert {f["fixture_id"] for f in rec["fixtures"]} == {"611", "612"}
+
+
+def test_official_pick_is_unchanged_before_the_registration_day(tmp_path):
+    import v48_daily_pair as v48
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    slate(tmp_path, {621: (0.5, 0.4, ko1, "PPL"), 622: (0.6, 0.4, ko2, "PPL"),
+                     623: (1.3, 1.1, ko1, "CL"), 624: (1.4, 1.2, ko2, "EL")})
+    day = v47.sydney_day(ko1)
+    rec = v48.freeze(root=tmp_path, now=NOW)["days"][day]["frozen"]
+    assert "policy" not in rec and {f["fixture_id"] for f in rec["fixtures"]} == {"621", "622"}
+
+
+def test_scoring_profile_reads_the_api_dossier(tmp_path):
+    folder = tmp_path / v47.OUT_NAME / "dossier" / "631"
+    folder.mkdir(parents=True)
+    games = [{"venue": "H", "home_goals": 2, "away_goals": 1, "result": "W", "score": "2-1"},
+             {"venue": "A", "home_goals": 0, "away_goals": 0, "result": "D", "score": "0-0"},
+             {"venue": "H", "home_goals": 1, "away_goals": 3, "result": "L", "score": "1-3"}]
+    (folder / "x.json").write_text(json.dumps({"observed_at_utc": (NOW - timedelta(hours=1)).isoformat(),
+                                               "teams": {"home": {"games": games}, "away": {"games": games}},
+                                               "head_to_head": [{"home": "A", "away": "B", "home_goals": 1,
+                                                                 "away_goals": 1}], "injuries": []}))
+    prof = v50.scoring_profile(tmp_path, "631", NOW)
+    assert prof["home_team_at_home"] == {"games": 2, "scored_per_game": 1.5, "conceded_per_game": 2.0,
+                                         "record": "WL", "scores": ["2-1", "1-3"]}
+    assert prof["away_team_away"]["games"] == 1 and prof["head_to_head"][0]["score"] == "1-1"
+    assert v50.scoring_profile(tmp_path, "631", NOW - timedelta(hours=2)) is None  # nothing seen yet

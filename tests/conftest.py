@@ -11,3 +11,11 @@ def _first_kickoff_lock_only(monkeypatch):
     """
     import v47_pro_five
     monkeypatch.setattr(v47_pro_five, "DAILY_LOCK_SYDNEY", None)
+
+
+@pytest.fixture(autouse=True)
+def _classic_official_pick(monkeypatch):
+    """Older tests describe the original official rule; the big-games rule has its own tests."""
+    import v50_big_games
+    monkeypatch.setattr(v50_big_games, "BIG_OFFICIAL_FROM_DAY", "2999-01-01")
+

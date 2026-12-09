@@ -77,6 +77,25 @@ def rank_pairs(rows):
     return ranked
 
 
+def official_ranking(root, rows, day, cutoff):
+    """The official ranking for a Sydney day and the policy that produced it.
+
+    From v50_big_games.BIG_OFFICIAL_FROM_DAY the owner's official pair comes
+    from researched big games (v50_big_games.official_ranking). Before that day,
+    or if that method fails or finds no pair, the original V48 rule is used.
+    """
+    try:
+        import v50_big_games as big
+        if day >= big.BIG_OFFICIAL_FROM_DAY:
+            ranked, policy = big.official_ranking(root, rows, day, cutoff)
+            if ranked:
+                return ranked, policy
+            return rank_pairs(rows), {"name": "classic_v48", "reason": "no_big_or_v49_pair"}
+    except Exception as exc:  # noqa: BLE001  the day's official pick must never be lost
+        return rank_pairs(rows), {"name": "classic_v48", "reason": f"big_games_error: {type(exc).__name__}"}
+    return rank_pairs(rows), None
+
+
 def _has_bookmaker_depth(market):
     books = (market or {}).get("bookmakers") or ()
     return len(set(books)) >= _v()._world().MIN_BOOKS_WORLD
@@ -97,7 +116,7 @@ def _bet(root, legs, lines, cutoff):
             "estimated_coverage": sum(x["joint_probability"] for x in lines), "money": money}
 
 
-def _body(root, day, ranked, cutoff):
+def _body(root, day, ranked, cutoff, policy=None):
     import v48_dossier
     v = _v()
     _, first, second, _ = ranked[0]
@@ -129,6 +148,16 @@ def _body(root, day, ranked, cutoff):
         challenger = None
     if challenger:
         body["bookmaker_challenger"] = challenger
+    if policy:
+        body["policy"] = policy
+        if policy.get("name") in ("big_games_researched", "fallback_all_leagues_v49"):
+            try:
+                import v50_big_games as big
+                view = big.analyst(root, day, cutoff)
+                for leg, row in zip(legs, (first, second)):
+                    leg["research"] = big.leg_research(root, row, view, cutoff)
+            except Exception:  # noqa: BLE001  extra information only
+                pass
     return body
 
 
@@ -155,8 +184,10 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
             summary["status"] = "owner_custom_set"
             continue
         live = [r for r in day_rows if v.utc(r["forecast"]["kickoff_utc"]) - cutoff > v.MIN_LEAD]
-        ranked = rank_pairs(live)
+        ranked, policy = official_ranking(root, live, day, cutoff)
         summary["eligible_pairs"] = len(ranked)
+        if policy:
+            summary["policy"] = policy.get("name")
         if not ranked:
             priced = sum(_has_bookmaker_depth(r["market"]) for r in live)
             summary["status"] = ("no_valid_pair" if priced >= 2
@@ -166,13 +197,13 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         decision = v.lock_at(day, first["forecast"]["kickoff_utc"])
         sibling = any((base / d / f"{day}.json").exists() for d in SIBLING_DIRS if d != SET_DIR)
         if (cutoff < decision and not sibling) or not publish:
-            body = _body(root, day, ranked, cutoff)
+            body = _body(root, day, ranked, cutoff, policy)
             summary["status"] = "preview"
             summary["preview"] = {**body, "status": "provisional_preview", "official_frozen": False,
                                   "observed_at_utc": cutoff.isoformat(),
                                   "freezes_at_utc": decision.isoformat()}
             continue
-        body = _body(root, day, ranked, cutoff)
+        body = _body(root, day, ranked, cutoff, policy)
         predicted = observed()
         if any(v.utc(r["forecast"]["kickoff_utc"]) - predicted <= v.MIN_LEAD for r in ranked[0][1:3]):
             summary["status"] = "decision_expired_retry"
