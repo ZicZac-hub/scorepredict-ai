@@ -843,6 +843,15 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                                           if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])[:1]
                 pairs += daily
                 dossier_pairs += [[first["forecast"], second["forecast"]] for _, first, second, _ in daily]
+            if not (out / "v50_cl_pro_sets" / f"{day}.json").exists():
+                # V50 Champions League Pro pair: API form, head-to-head and injuries before it locks.
+                try:
+                    import v50_big_games
+                    dossier_pairs += v50_big_games.cl_pro_pair(
+                        root, [r for r in day_rows if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD],
+                        day, cutoff)
+                except Exception:  # noqa: BLE001  research must never stop pricing
+                    pass
             for _, first, second, _ in pairs:
                 if not REFRESH_WINDOW[0] <= utc(first["forecast"]["kickoff_utc"]) - cutoff <= REFRESH_WINDOW[1]:
                     continue

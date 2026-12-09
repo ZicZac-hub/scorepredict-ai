@@ -842,6 +842,14 @@ def _cl_pro_section(st, bucket):
         row = graded.get(day) or {}
         _day_title(st, day, locked)
         st.caption("Research: " + ("✅ team news applied" if rec.get("research") else "none yet (pure market)"))
+        approval = rec.get("v49_approval") or {}
+        checks = approval.get("checks") or {}
+        if approval.get("decision") == "research_pick_approved":
+            st.success(f"✅ Verified and approved by V49: V49 ranks this pair #{checks.get('pair_rank_for_v49')}, "
+                       f"{checks.get('lines_in_v49_top_ten')} of 5 lines are in V49's own top ten, and V49 rates "
+                       f"the five at {checks.get('share_of_v49_best', 0):.0%} of its own best five.")
+        elif approval.get("decision") == "v49_pick_used":
+            st.warning("⚠️ The researched pick failed a V49 check, so V49's own Champions League pick is used.")
         _legs(st, _named(rec["fixtures"]), row.get("actual_scores"))
         for leg in rec["fixtures"]:
             pred = leg.get("cl_pro_prediction") or {}
@@ -851,6 +859,18 @@ def _cl_pro_section(st, bucket):
         for name, title in (("five", "Bet 1 · Five"), ("ten", "Bet 2 · Ten")):
             _bet_block(st, f"Champions League Pro {title}", rec["fixtures"], rec[name], 1,
                        (row.get(name) or {}).get("hit"))
+        dossier = rec.get("dossier") or {}
+        if any(leg.get("api_research_at_utc") for leg in dossier.get("legs") or []):
+            with st.expander("API research (API-Football): injuries, head-to-head, form"):
+                for leg in dossier["legs"]:
+                    hurt = ", ".join(f"{i.get('player')} ({i.get('team')}, {i.get('reason') or i.get('type')})"
+                                     for i in (leg.get("injuries") or [])[:12]) or "none listed"
+                    h2h = leg.get("head_to_head") or []
+                    st.markdown(f"**{leg['match']}**  \nInjuries / suspensions: {hurt}  \n"
+                                f"Head-to-head games on record: {len(h2h)}"
+                                + (" · last: " + ", ".join(f"{g.get('home')} {g.get('home_goals')}-"
+                                                            f"{g.get('away_goals')} {g.get('away')}" for g in h2h[:3])
+                                   if h2h else ""))
         games = rec.get("all_games") or []
         if games:
             with st.expander(f"Research notes · all {len(games)} Champions League games"):

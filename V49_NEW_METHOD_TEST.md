@@ -348,3 +348,14 @@ home/away form, scorers, injuries) and not only 1-1 / 1-0.
   highest; tonight that includes 2-1, 2-0 and 0-1.
 * Not proven: bookmakers already price most team news. Only the locked
   record will show whether the nudges help.
+
+**V49 approval (added 9 Dec).** The Champions League Pro Five only locks if
+V49 approves it on its own market-only probabilities:
+- the pair is one of V49's three best Champions League pairs;
+- all five lines are in V49's own top ten for that pair;
+- V49 rates the five lines at least 90% as likely as its own best five.
+
+If any check fails, V49's own pick locks instead. The record also carries
+the API-Football dossier (team form, head-to-head, injuries) that the live
+job collects within 8 hours of kick-off. The dossier is information only
+and has no weight in the pick.

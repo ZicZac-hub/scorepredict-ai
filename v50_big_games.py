@@ -26,6 +26,15 @@ What it does (all tracked, never official)
    copied into the locked record. Without a file the factors are 1 (pure
    market). The factors are judgement, not a tested model.
 
+   **V49 approval.** Before the Pro Five locks, V49 checks it on its own
+   (market-only) probabilities: the pair must be one of V49's three best
+   Champions League pairs, all five lines must be in V49's own top ten for
+   that pair, and V49 must rate the five at least 90% as likely as its own
+   best five. If any check fails, V49's own pick is locked instead. The
+   record says which happened (``v49_approval``). It also carries the
+   API-Football research dossier (team form, head-to-head, injuries) when the
+   live job collected it (``dossier``, information only, weight 0).
+
 Every part uses V49's probabilities (bookmaker-led scores smoothed with a
 fitted goal model) and V49's leg rules (at least four bookmakers, no match
 whose most likely score is a clear favourite's 2-0). Locked write-once and
@@ -70,6 +79,8 @@ STRONG_DIR = "v50_strong_sets"
 CL_PRO_DIR = "v50_cl_pro_sets"
 ANALYST_DIR = "v50_cl_analyst"
 FACTOR_BAND = (0.85, 1.15)           # researched goal-rate nudges stay small
+APPROVAL_TOP_PAIRS = 3               # V49 approval: the pair is one of V49's three best
+APPROVAL_LINE_SHARE = 0.9            # ... and V49 rates the five lines >= 90% of its own best five
 STRONG_MIN = 0.60                    # favourite's win chance for a "strong team" leg
 BOARD_SCORES = 5
 SEVEN = 7
@@ -156,8 +167,8 @@ def _books(row):
 
 def v49_leg(row):
     """V49's leg rules: real prices, senior league game, four bookmakers, no 2-0 favourite."""
-    return bool(row["market"] and row.get("exact_pool", True) and v49.eligible(row["probs"])
-                and _books(row) >= v49.MIN_BOOKS)
+    return bool(row["market"] and row.get("exact_pool", True)
+                and v49.eligible(row.get("v48_probs") or row["probs"]) and _books(row) >= v49.MIN_BOOKS)
 
 
 def is_big(row):
@@ -290,13 +301,55 @@ def rank_seven(rows):
 
 # ------------------------------------------------------------------ record bodies
 
+def _pair_key(entry):
+    return str(entry[1]["forecast"]["fixture_id"]), str(entry[2]["forecast"]["fixture_id"])
+
+
+def _parse_score(label):
+    h, a = label.split("-")
+    return int(h), int(a)
+
+
+def v49_approval(ranked, v49_ranked):
+    """V49 checks the researched pick on its own probabilities.
+
+    Returns (the ranking to lock, the approval record). When a check fails,
+    V49's own ranking is locked instead, so the locked pick is always one V49
+    approves.
+    """
+    if not ranked:
+        return ranked, None
+    key = _pair_key(ranked[0])
+    picked = [(line["score1"], line["score2"]) for line in ranked[0][3][:v48.FIVE]]
+    own = next((r for r in v49_ranked if _pair_key(r) == key), None)
+    checks = {"legs_pass_v49_rules": all(v49_leg(row) for row in ranked[0][1:3]),
+              "pair_rank_for_v49": next((i + 1 for i, r in enumerate(v49_ranked) if _pair_key(r) == key), None)}
+    approved = False
+    if own:
+        ten = {(line["score1"], line["score2"]) for line in own[3][:v48.TEN]}
+        a, b = own[1]["probs"], own[2]["probs"]
+        chance = sum(a.get(_parse_score(s1), 0.0) * b.get(_parse_score(s2), 0.0) for s1, s2 in picked)
+        best = sum(line["joint_probability"] for line in own[3][:v48.FIVE])
+        checks.update(lines_in_v49_top_ten=sum(p in ten for p in picked), v49_chance_of_five=chance,
+                      v49_best_five=best, share_of_v49_best=chance / best if best else 0.0)
+        approved = (checks["legs_pass_v49_rules"] and checks["pair_rank_for_v49"] <= APPROVAL_TOP_PAIRS
+                    and checks["lines_in_v49_top_ten"] == len(picked)
+                    and chance >= APPROVAL_LINE_SHARE * best)
+    rule = (f"pair in V49's top {APPROVAL_TOP_PAIRS}; all five lines in V49's top ten; V49 rates the five "
+            f"at least {APPROVAL_LINE_SHARE:.0%} of its own best five")
+    if approved:
+        return ranked, {"approved_by": "V49", "decision": "research_pick_approved", "rule": rule, "checks": checks}
+    return v49_ranked, {"approved_by": "V49", "decision": "v49_pick_used", "rule": rule, "checks": checks,
+                        "reason": "the researched pick failed a V49 check, so V49's own pick was used"}
+
+
 def _researched(row, probs, item, fh, fa):
     return {"home_attack": fh, "away_attack": fa, "notes": item.get("notes") or [],
             "sources": item.get("sources") or [],
             "top_scores": [{"score": _label(s), "probability": p} for s, p in _top(probs, BOARD_SCORES)]}
 
 
-def _pair_body(root, day, kind, ranked, cutoff, view=None, games=None):
+def _pair_body(root, day, kind, ranked, cutoff, view=None, games=None, approval=None):
     _, first, second, lines = ranked[0]
     legs = [_leg(first), _leg(second)]
     if kind == "cl_pro":
@@ -308,6 +361,13 @@ def _pair_body(root, day, kind, ranked, cutoff, view=None, games=None):
             "sydney_date": day, "fixtures": legs, "five": bets["five"], "ten": bets["ten"],
             "eligible_pairs": len(ranked), "official": False, "compared_with": v48.SET_DIR}
     if kind == "cl_pro":
+        body["v49_approval"] = approval
+        try:
+            import v48_dossier
+            body["dossier"] = v48_dossier.build(root, legs, cutoff, lines=lines)
+        except Exception:  # noqa: BLE001  research must never stop the pick
+            body["dossier"] = None
+        body["dossier_weight"] = 0.0
         body["research"] = None if not view else {
             "file_sha256": view["file_sha256"], "written_at_utc": view["written_at_utc"],
             "author": view.get("author"), "method": view.get("method")}
@@ -395,14 +455,18 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
                 games = [r for r in board_rows(live) if league_id(r["forecast"]) == 2]
                 summary["research_file"] = bool(view)
             ranked = rank_pairs(live, KEEP[kind], probs_of)
+            approval = None
+            if kind == "cl_pro":
+                ranked, approval = v49_approval(ranked, rank_pairs(live, KEEP[kind]))
+                summary["v49_decision"] = (approval or {}).get("decision")
             summary["eligible_pairs"] = len(ranked)
             if not ranked:
                 summary["status"] = "no_valid_pair"
                 continue
             kickoffs = [v.utc(r["forecast"]["kickoff_utc"]) for r in ranked[0][1:3]]
             decision = v.lock_at(day, ranked[0][1]["forecast"]["kickoff_utc"])
-            _lock(summary, path, _pair_body(root, day, kind, ranked, cutoff, view, games), cutoff, observed,
-                  kickoffs, decision, official, publish)
+            _lock(summary, path, _pair_body(root, day, kind, ranked, cutoff, view, games, approval), cutoff,
+                  observed, kickoffs, decision, official, publish)
         summary = out["board"]["days"][day] = {"fixtures": len(day_rows)}
         path = base / BOARD_DIR / f"{day}.json"
         if path.exists():
@@ -423,6 +487,14 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         _lock(summary, path, _board_body(root, day, games, sevens, cutoff), cutoff, observed,
               kickoffs, decision, official, publish)
     return out
+
+
+def cl_pro_pair(root, rows, day, cutoff):
+    """Forecasts of the day's Champions League Pro pair (after V49 approval), for the API dossier."""
+    view = analyst(root, day, cutoff)
+    ranked = rank_pairs(rows, is_cl, lambda row: adjusted(row["probs"], *_factors(view, row)[:2]))
+    ranked, _ = v49_approval(ranked, rank_pairs(rows, is_cl))
+    return [[ranked[0][1]["forecast"], ranked[0][2]["forecast"]]] if ranked else []
 
 
 # ------------------------------------------------------------------ grading
