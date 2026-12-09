@@ -193,3 +193,31 @@ def test_cl_pro_is_graded(tmp_path):
     write_finals(tmp_path, list(zip(rec["fixtures"], (top["score1"], top["score2"]))))
     graded = v50.evaluate(root=tmp_path, now=NOW + timedelta(hours=6))["cl_pro"]
     assert graded["five"]["hits"] == graded["ten"]["hits"] == 1 and graded["rows"][0]["status"] == "verified"
+
+
+def test_v49_approves_the_researched_pick_or_replaces_it(tmp_path, monkeypatch):
+    ko1, ko2 = NOW + timedelta(minutes=15), NOW + timedelta(hours=2)
+    slate(tmp_path, {581: (1.3, 1.1, ko1, "CL"), 582: (1.6, 1.2, ko2, "CL"), 583: (1.4, 1.3, ko2, "CL")})
+    day = v47.sydney_day(ko1)
+    write_research(tmp_path, day, {"581": {"home_attack": 0.97, "away_attack": 1.0}})
+    scan = v50.freeze(root=tmp_path, now=NOW, publish=False)["cl_pro"]["days"][day]
+    approval = scan["preview"]["v49_approval"]
+    assert approval["approved_by"] == "V49" and approval["decision"] == "research_pick_approved"
+    assert approval["checks"]["lines_in_v49_top_ten"] == 5 and approval["checks"]["pair_rank_for_v49"] <= 3
+    # A pick V49 does not approve is replaced by V49's own pick.
+    monkeypatch.setattr(v50, "APPROVAL_TOP_PAIRS", 0)
+    rec = v50.freeze(root=tmp_path, now=NOW)["cl_pro"]["days"][day]["frozen"]
+    assert rec["v49_approval"]["decision"] == "v49_pick_used"
+    own = v50.rank_pairs([r for r in v47.candidate_rows(tmp_path, NOW) if v50.is_cl(r)], v50.is_cl)[0]
+    assert [(x["score1"], x["score2"]) for x in rec["five"]["lines"]] == \
+        [(x["score1"], x["score2"]) for x in own[3][:5]]
+    assert "dossier" in rec and rec["dossier_weight"] == 0.0
+
+
+def test_cl_pro_pair_feeds_the_api_dossier(tmp_path):
+    ko = NOW + timedelta(hours=3)
+    slate(tmp_path, {591: (1.3, 1.1, ko, "CL"), 592: (1.2, 1.0, ko, "CL"), 593: (0.5, 0.4, ko, "PPL")})
+    day = v47.sydney_day(ko)
+    rows = v47.candidate_rows(tmp_path, NOW)
+    pairs = v50.cl_pro_pair(tmp_path, rows, day, NOW)
+    assert len(pairs) == 1 and {f["fixture_id"] for f in pairs[0]} == {"591", "592"}
