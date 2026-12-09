@@ -49,28 +49,28 @@
       "verified": 298
     },
     "frozen_v12": {
-      "hit": 43,
-      "hit_rate": 0.13109756097560976,
-      "miss": 285,
-      "pending": 211,
+      "hit": 44,
+      "hit_rate": 0.13333333333333333,
+      "miss": 286,
+      "pending": 209,
       "recorded": 539,
-      "verified": 328
+      "verified": 330
     },
     "frozen_v13": {
-      "hit": 46,
-      "hit_rate": 0.1402439024390244,
-      "miss": 282,
-      "pending": 211,
+      "hit": 47,
+      "hit_rate": 0.14242424242424243,
+      "miss": 283,
+      "pending": 209,
       "recorded": 539,
-      "verified": 328
+      "verified": 330
     },
     "frozen_v8": {
-      "hit": 42,
-      "hit_rate": 0.12574850299401197,
-      "miss": 292,
-      "pending": 211,
+      "hit": 43,
+      "hit_rate": 0.12797619047619047,
+      "miss": 293,
+      "pending": 209,
       "recorded": 545,
-      "verified": 334
+      "verified": 336
     },
     "frozen_v8_control": {
       "hit": 27,
@@ -84,8 +84,8 @@
       "hit": 41,
       "hit_rate": 0.1331168831168831,
       "miss": 267,
-      "pending": 21,
-      "recorded": 329,
+      "pending": 22,
+      "recorded": 330,
       "verified": 308
     },
     "frozen_v9": {
@@ -105,7 +105,7 @@
       "verified": 286
     }
   },
-  "checked_at_utc": "2026-12-09T22:39:56.279026+00:00",
+  "checked_at_utc": "2026-12-09T23:54:21.090544+00:00",
   "five_doubles": {
     "hit": 1,
     "hit_rate": 0.047619047619047616,
@@ -20103,6 +20103,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-09T23:44:38.409125+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1575253', 'v8_near')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "FC Schalke 04",
+          "away_team_id": "174",
+          "fixture_id": "1575253",
+          "home_team": "Hamburger SV",
+          "home_team_id": "175",
+          "kickoff_utc": "2026-12-11T19:30:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_near",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-11T19:30:00.000000Z",
+      "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-11-27T19:45:23.269692+00:00",
       "choices": [
         [
@@ -21872,35 +21901,6 @@
     },
     {
       "actual_scores": [],
-      "captured_at_utc": "2026-11-26T23:39:50.588620+00:00",
-      "choices": [
-        [
-          "1-2"
-        ]
-      ],
-      "detail": "",
-      "id": "('API-Football', '1636216', 'v12')",
-      "kind": "single",
-      "legs": [
-        {
-          "away_team": "NEC Nijmegen",
-          "away_team_id": "413",
-          "fixture_id": "1636216",
-          "home_team": "Ararat-Armenia",
-          "home_team_id": "3683",
-          "kickoff_utc": "2026-12-10T17:45:00.000000Z",
-          "provider": "API-Football"
-        }
-      ],
-      "model": "v12",
-      "option_hits": [],
-      "private": false,
-      "scheduled_kickoff_utc": "2026-12-10T17:45:00.000000Z",
-      "source": "frozen_v12",
-      "status": "pending"
-    },
-    {
-      "actual_scores": [],
       "captured_at_utc": "2026-12-08T22:21:27.119691+00:00",
       "choices": [
         [
@@ -21926,6 +21926,35 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-12-10T17:45:00.000000Z",
       "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-11-26T23:39:50.588620+00:00",
+      "choices": [
+        [
+          "1-2"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1636216', 'v12')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "NEC Nijmegen",
+          "away_team_id": "413",
+          "fixture_id": "1636216",
+          "home_team": "Ararat-Armenia",
+          "home_team_id": "3683",
+          "kickoff_utc": "2026-12-10T17:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v12",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-10T17:45:00.000000Z",
+      "source": "frozen_v12",
       "status": "pending"
     },
     {
@@ -23492,7 +23521,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-25T20:26:33.539348+00:00",
       "choices": [
         [
@@ -23514,14 +23545,18 @@
         }
       ],
       "model": "v13",
-      "option_hits": [],
+      "option_hits": [
+        true
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-09T20:00:00.000000Z",
       "source": "frozen_v13",
-      "status": "pending"
+      "status": "hit"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-25T20:26:33.526091+00:00",
       "choices": [
         [
@@ -23543,14 +23578,18 @@
         }
       ],
       "model": "v12",
-      "option_hits": [],
+      "option_hits": [
+        true
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-09T20:00:00.000000Z",
       "source": "frozen_v12",
-      "status": "pending"
+      "status": "hit"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-11-25T20:26:33.520769+00:00",
       "choices": [
         [
@@ -23572,14 +23611,18 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        true
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-09T20:00:00.000000Z",
       "source": "frozen_v8",
-      "status": "pending"
+      "status": "hit"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-1"
+      ],
       "captured_at_utc": "2026-11-25T23:27:02.555278+00:00",
       "choices": [
         [
@@ -23601,14 +23644,18 @@
         }
       ],
       "model": "v12",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-09T20:00:00.000000Z",
       "source": "frozen_v12",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-1"
+      ],
       "captured_at_utc": "2026-11-25T23:27:02.571619+00:00",
       "choices": [
         [
@@ -23630,14 +23677,18 @@
         }
       ],
       "model": "v13",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-09T20:00:00.000000Z",
       "source": "frozen_v13",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-1"
+      ],
       "captured_at_utc": "2026-11-25T23:27:02.549277+00:00",
       "choices": [
         [
@@ -23659,11 +23710,13 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-09T20:00:00.000000Z",
       "source": "frozen_v8",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [],
@@ -114936,12 +114989,12 @@
   "schema_version": 1,
   "single_record_counts_include_multiple_models": true,
   "singles": {
-    "hit": 344,
-    "hit_rate": 0.1293233082706767,
-    "miss": 2316,
-    "pending": 882,
-    "recorded": 3542,
-    "verified": 2660
+    "hit": 347,
+    "hit_rate": 0.1301575393848462,
+    "miss": 2319,
+    "pending": 877,
+    "recorded": 3543,
+    "verified": 2666
   },
-  "unique_verified_single_fixtures": 334
+  "unique_verified_single_fixtures": 336
 }
