@@ -422,3 +422,33 @@ minutes before kick-off; top-10 scores):
 - Partly fading them helped the log score very slightly (+0.002 / +0.005 per game).
 - On the daily picks, fading changed nothing: the Five half-slate rate stayed
   at 16.7% and full-day wins stayed at 5 and 8 of 20. Not adopted.
+
+## 16. Official pick from big games (owner's decision, 10 Dec)
+
+From Sydney day 2026-12-11 the owner's official pair (`pair_sets/`) is chosen
+as follows:
+
+- **Games:** both legs come from big games, meaning the Champions League,
+  Europa League, Conference League and the top five European leagues.
+- **Legs:** V49's leg rules (4+ bookmakers, no 2-0 favourite).
+- **Probabilities:** V49's, nudged by the day's research file
+  (`v50_cl_analyst/<day>.json`, goal factors 0.85-1.15 per team).
+- **Ranking:** the pair is ranked by its ten lines and must pass the V49
+  approval gate.
+- **Fallback:** if fewer than two big games qualify, the same method runs on
+  every senior league (`fallback_all_leagues_v49`). If that also finds
+  nothing, or the code fails, the original V48 rule is used.
+
+Each official record now carries `policy` (rule, research revision, V49
+approval, the day's best big-game candidates). Each leg carries `research`:
+
+- goals expected, from the bookmakers and after research;
+- win, draw and loss chances;
+- notes and sources;
+- an API scoring profile: home side's home form, away side's away form,
+  head-to-head and injuries.
+
+The owner was told before deciding that big games are harder to call
+exactly. Section 12 measured the big-game double at 1 of 15 days, against 5
+of 20 for V49. V49 keeps tracking all leagues, so the two can be compared on
+the locked records. Days up to 2026-12-10 are unchanged.

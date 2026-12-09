@@ -79,6 +79,7 @@ STRONG_DIR = "v50_strong_sets"
 CL_PRO_DIR = "v50_cl_pro_sets"
 ANALYST_DIR = "v50_cl_analyst"
 FACTOR_BAND = (0.85, 1.15)           # researched goal-rate nudges stay small
+BIG_OFFICIAL_FROM_DAY = "2026-12-11"  # owner, 10 Dec: the official pick comes from researched big games
 APPROVAL_TOP_PAIRS = 3               # V49 approval: the pair is one of V49's three best
 APPROVAL_LINE_SHARE = 0.9            # ... and V49 rates the five lines >= 90% of its own best five
 STRONG_MIN = 0.60                    # favourite's win chance for a "strong team" leg
@@ -495,6 +496,118 @@ def cl_pro_pair(root, rows, day, cutoff):
     ranked = rank_pairs(rows, is_cl, lambda row: adjusted(row["probs"], *_factors(view, row)[:2]))
     ranked, _ = v49_approval(ranked, rank_pairs(rows, is_cl))
     return [[ranked[0][1]["forecast"], ranked[0][2]["forecast"]]] if ranked else []
+
+
+# ------------------------------------------------------------------ official pick (from 11 Dec)
+
+def _latest_dossier(root, fixture_id, cutoff):
+    folder = Path(root) / _v().OUT_NAME / "dossier" / str(fixture_id)
+    best = None
+    for path in sorted(folder.glob("*.json")) if folder.exists() else []:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if _v().utc(data["observed_at_utc"]) <= _v().utc(cutoff):
+                best = data
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return best
+
+
+def _form(games, venue=None, n=5):
+    picked = [g for g in games if venue is None or g.get("venue") == venue][:n]
+    if not picked:
+        return None
+    scored = [g["home_goals"] if g["venue"] == "H" else g["away_goals"] for g in picked]
+    conceded = [g["away_goals"] if g["venue"] == "H" else g["home_goals"] for g in picked]
+    return {"games": len(picked), "scored_per_game": round(sum(scored) / len(picked), 2),
+            "conceded_per_game": round(sum(conceded) / len(picked), 2),
+            "record": "".join(g.get("result", "?") for g in picked),
+            "scores": [g.get("score") for g in picked]}
+
+
+def scoring_profile(root, fixture_id, cutoff):
+    """Home side's home form, away side's away form and head-to-head, from the API dossier (information only)."""
+    data = _latest_dossier(root, fixture_id, cutoff)
+    if not data:
+        return None
+    try:
+        home = (data.get("teams") or {}).get("home", {}).get("games") or []
+        away = (data.get("teams") or {}).get("away", {}).get("games") or []
+        h2h = [{"date": g.get("date"), "home": g.get("home"), "away": g.get("away"),
+                "score": f"{g.get('home_goals')}-{g.get('away_goals')}"} for g in (data.get("head_to_head") or [])[:5]]
+        return {"observed_at_utc": data["observed_at_utc"], "home_team_at_home": _form(home, "H"),
+                "away_team_away": _form(away, "A"), "home_team_last5": _form(home), "away_team_last5": _form(away),
+                "head_to_head": h2h,
+                "injuries": [{"team": i.get("team"), "player": i.get("player"), "reason": i.get("reason"),
+                              "type": i.get("type")} for i in (data.get("injuries") or [])][:30]}
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def leg_research(root, row, view, cutoff):
+    """What the official record shows for one leg: goal outlook, win chances, research and API form."""
+    raw = row.get("v48_probs") or row["probs"]
+    fh, fa, item = _factors(view, row)
+    lh, la, _ = v49.fit_dc(raw)
+    probs = adjusted(raw, fh, fa)
+    home, draw, away = win_chances(probs)
+    return {"league_id": league_id(row["forecast"]), "league_name": BIG.get(league_id(row["forecast"])),
+            "expected_goals": {"market": [round(lh, 3), round(la, 3)],
+                               "researched": [round(lh * fh, 3), round(la * fa, 3)]},
+            "home_win": home, "draw": draw, "away_win": away, "home_attack": fh, "away_attack": fa,
+            "notes": item.get("notes") or [], "sources": item.get("sources") or [],
+            "scoring_profile": scoring_profile(root, row["forecast"]["fixture_id"], cutoff)}
+
+
+def big_candidates(rows, view, limit=8):
+    """The day's big games most likely to become legs (for the research passes)."""
+    out = []
+    for row in rows:
+        if not is_big(row):
+            continue
+        raw = row["probs"]
+        fh, fa, _ = _factors(view, row)
+        probs = adjusted(raw, fh, fa)
+        lh, la, _ = v49.fit_dc(raw)
+        f = row["forecast"]
+        out.append({"fixture_id": str(f["fixture_id"]), "match": f"{f['home_team']} v {f['away_team']}",
+                    "league": BIG.get(league_id(f)), "kickoff_utc": v_utc(f["kickoff_utc"]),
+                    "market_expected_goals": [round(lh, 2), round(la, 2)],
+                    "top_five_chance": round(sum(p for _, p in _top(probs, 5)), 4),
+                    "top_scores": [_label(s) for s, _ in _top(probs, 3)]})
+    out.sort(key=lambda x: (-x["top_five_chance"], x["fixture_id"]))
+    return out[:limit]
+
+
+def official_ranking(root, rows, day, cutoff):
+    """The official pair from 11 Dec: researched big games, approved by V49.
+
+    Legs come from the Champions League, Europa League, Conference League and
+    the top five European leagues, under V49's leg rules, on V49 probabilities
+    nudged by the day's research file. If fewer than two big games qualify, the
+    same method runs on every senior league. Returns (ranking, policy record).
+    """
+    view = analyst(root, day, cutoff)
+
+    def probs_of(row):
+        return adjusted(row.get("v48_probs") or row["probs"], *_factors(view, row)[:2])
+
+    name, keep = "big_games_researched", is_big
+    ranked = rank_pairs(rows, keep, probs_of)
+    if not ranked:
+        name, keep = "fallback_all_leagues_v49", v49_leg
+        ranked = rank_pairs(rows, keep, probs_of)
+    ranked, approval = v49_approval(ranked, rank_pairs(rows, keep))
+    policy = {"name": name, "from_day": BIG_OFFICIAL_FROM_DAY, "leagues": [BIG[k] for k in sorted(BIG)],
+              "rule": ("both legs from the Champions League, Europa League, Conference League or the top five "
+                       "European leagues; V49 leg rules (4+ bookmakers, no 2-0 favourite); V49 probabilities "
+                       "nudged by researched team news (0.85-1.15); pair ranked by its ten lines; V49 approval"),
+              "v49_approval": approval,
+              "research": None if not view else {"file_sha256": view["file_sha256"],
+                                                 "written_at_utc": view["written_at_utc"],
+                                                 "revision": view.get("revision"), "author": view.get("author")},
+              "big_candidates": big_candidates(rows, view)}
+    return ranked, policy
 
 
 # ------------------------------------------------------------------ grading

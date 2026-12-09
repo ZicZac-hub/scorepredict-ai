@@ -838,9 +838,10 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 dossier_pairs.append(custom["fixtures"])
             elif not (out / "pair_sets" / f"{day}.json").exists():
                 # V48 daily pair: the owner's one pair a day (Five + next Ten).
-                from v48_daily_pair import rank_pairs as rank_daily_pairs
-                daily = rank_daily_pairs([r for r in day_rows
-                                          if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD])[:1]
+                from v48_daily_pair import official_ranking
+                daily = official_ranking(root, [r for r in day_rows
+                                                if utc(r["forecast"]["kickoff_utc"]) - cutoff > MIN_LEAD],
+                                         day, cutoff)[0][:1]
                 pairs += daily
                 dossier_pairs += [[first["forecast"], second["forecast"]] for _, first, second, _ in daily]
             if not (out / "v50_cl_pro_sets" / f"{day}.json").exists():

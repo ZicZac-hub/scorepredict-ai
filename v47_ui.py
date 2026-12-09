@@ -542,11 +542,60 @@ def _five_target(st, review):
                "A win requires both regulation-time scores to match one of the five lines.")
 
 
+def _policy_lines(st, rec):
+    """How the official pair was chosen (from 11 Dec): big games, research and V49 approval."""
+    policy = rec.get("policy") or {}
+    if not policy:
+        return
+    names = {"big_games_researched": "🏆 Big games, researched",
+             "fallback_all_leagues_v49": "No two big games qualified today, so all leagues were used (V49 rules)",
+             "classic_v48": "Original rule used (no big-games pair available)"}
+    approval = policy.get("v49_approval") or {}
+    checks = approval.get("checks") or {}
+    tick = ("✅ approved by V49" if approval.get("decision") == "research_pick_approved"
+            else "⚠️ V49 replaced the researched pick with its own" if approval.get("decision") == "v49_pick_used"
+            else "")
+    research = policy.get("research") or {}
+    st.caption(f"{names.get(policy.get('name'), policy.get('name'))} · {tick}"
+               + (f" (V49 ranks this pair #{checks.get('pair_rank_for_v49')}, "
+                  f"{checks.get('lines_in_v49_top_ten')} of 5 lines in its own top ten)" if checks else "")
+               + (f" · research revision {research.get('revision')}" if research
+                  else " · no team-news research file yet (pure market)"))
+    legs = [leg for leg in rec.get("fixtures") or [] if leg.get("research")]
+    if not legs:
+        return
+    with st.expander("Research: goals expected, win chances, home/away form, head-to-head"):
+        for leg in legs:
+            r = leg["research"]
+            goals = r.get("expected_goals") or {}
+            market, mine = goals.get("market") or [0, 0], goals.get("researched") or [0, 0]
+            text = (f"**{leg['home_team']} v {leg['away_team']}** · {r.get('league_name') or leg.get('competition')}  \n"
+                    f"Goals expected: home **{mine[0]:.2f}**, away **{mine[1]:.2f}** (bookmakers {market[0]:.2f} / "
+                    f"{market[1]:.2f}) · home {r['home_win']:.0%}, draw {r['draw']:.0%}, away {r['away_win']:.0%}")
+            prof = r.get("scoring_profile") or {}
+            home, away = prof.get("home_team_at_home"), prof.get("away_team_away")
+            if home:
+                text += (f"  \n{leg['home_team']} at home (last {home['games']}): {home['record']}, scored "
+                         f"{home['scored_per_game']:.1f} and conceded {home['conceded_per_game']:.1f} a game")
+            if away:
+                text += (f"  \n{leg['away_team']} away (last {away['games']}): {away['record']}, scored "
+                         f"{away['scored_per_game']:.1f} and conceded {away['conceded_per_game']:.1f} a game")
+            if prof.get("head_to_head"):
+                text += "  \nHead-to-head: " + ", ".join(f"{g['home']} {g['score']} {g['away']}"
+                                                         for g in prof["head_to_head"][:3])
+            if r.get("notes"):
+                text += "  \n" + " ".join(r["notes"])
+            st.markdown(text)
+
+
 def _pair_section(st, bucket):
     st.markdown("## ⭐ Today's pair · two exact-score bets (top 5 and top 10)")
-    st.info("One pair a day: the two senior league matches whose five most likely score combinations "
-            "carry the highest chance. **Bet 1** is those five doubles; **Bet 2** is the same five plus the "
-            "next five (ten doubles).")
+    st.info("One pair a day. **From 11 December** (your request) the pair comes from **big games**: the "
+            "Champions League, Europa League, Conference League and the top five European leagues. Each game's "
+            "goals are checked against researched team news, home and away form, head-to-head and injuries, and "
+            "V49 must approve the pick. **Bet 1** is the five most likely doubles; **Bet 2** is the same five "
+            "plus the next five (ten doubles). Big games are harder to call exactly, so the chance per night is "
+            "lower than before; the record below will show the real result.")
     try:
         scan, record = _live_pair(bucket)
     except Exception:
@@ -572,6 +621,7 @@ def _pair_section(st, bucket):
         shown = True
         st.markdown(f"**{datetime.fromisoformat(day).strftime('%A %d %B')} (Sydney)**")
         row = graded.get(day) or {}
+        _policy_lines(st, rec or summary["preview"])
         _pair_card(st, rec or summary["preview"], bool(rec), row.get("actual_scores"), row)
     if not shown:
         st.caption("Waiting for three or more bookmakers on each of two senior league matches.")
