@@ -1,20 +1,24 @@
 {
   "forecast_production_model_modified": false,
   "freeze": {
-    "created": [],
+    "created": [
+      {
+        "day": "2026-12-11",
+        "eligible_pairs": 171,
+        "policy": "FROZEN"
+      }
+    ],
     "no_live_model_change": true,
     "not_frozen_inspected": [],
-    "skipped": {
-      "already_frozen_day": 1
-    },
+    "skipped": {},
     "source_ineligibility": {
-      "invalid_source_time": 647,
-      "not_original_v8_model": 1911,
-      "outside_research_freeze_window": 200
+      "invalid_source_time": 671,
+      "not_original_v8_model": 1923,
+      "outside_research_freeze_window": 176
     },
     "version": "v28-independent-paired-pair-policy-v1-research-only"
   },
-  "generated_at_utc": "2026-12-09T15:36:51.267258+00:00",
+  "generated_at_utc": "2026-12-09T22:30:52.618545+00:00",
   "no_additional_provider_or_llm_calls": true,
   "original_v8_v25_v26_v27_forecasts_changed": false,
   "prospective_accuracy_improvement_not_established": true,
@@ -30,15 +34,15 @@
     "control_only_wins": 0,
     "different_pair_days": 3,
     "do_not_treat_pending_as_losses": true,
-    "evaluated_at_utc": "2026-12-09T15:36:53.944215+00:00",
+    "evaluated_at_utc": "2026-12-09T22:30:59.767608+00:00",
     "exact_paired_test_two_sided_p": null,
     "excluded_invalid_or_tampered_files": {},
     "initial_review_ready": false,
     "initial_verified_day_review_target": 100,
     "invalid_verified_final_evidence": {},
     "no_promotion_to_live_model": true,
-    "original_frozen_decisions": 18,
-    "pending_days": 1,
+    "original_frozen_decisions": 19,
+    "pending_days": 2,
     "quality_hit_rate": 0.06666666666666667,
     "quality_hit_wilson_95": [
       0.011866895493268553,
@@ -709,6 +713,37 @@
         "same_pre_match_cutoff_for_both_arms": true,
         "status": "pending",
         "sydney_day": "2026-12-10",
+        "verified_control": false,
+        "verified_quality": false
+      },
+      {
+        "all_qualified_four_team_pairs": 171,
+        "control_pair": [
+          [
+            "API-Football",
+            "1636284"
+          ],
+          [
+            "API-Football",
+            "1636297"
+          ]
+        ],
+        "eligible_fixtures": 19,
+        "policy": "FROZEN",
+        "quality_pair": [
+          [
+            "API-Football",
+            "1636263"
+          ],
+          [
+            "API-Football",
+            "1636284"
+          ]
+        ],
+        "same_fixture_pair": false,
+        "same_pre_match_cutoff_for_both_arms": true,
+        "status": "pending",
+        "sydney_day": "2026-12-11",
         "verified_control": false,
         "verified_quality": false
       }

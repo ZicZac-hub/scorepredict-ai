@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-09T22:29:49.543215+00:00",
+  "challenger_exclusions": {
+    "v10": "missing_one_or_both_challenger_forecasts",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "missing_one_or_both_challenger_forecasts"
+  },
+  "estimated_coverage": 0.15117577588996275,
+  "first": {
+    "away_team": "Lillestrom",
+    "away_team_id": "321",
+    "fixture_id": "1636284",
+    "forecast_id": "6164a582ca38acc46df025c5071b2feb7f69fd22c22e856ad5e3cb4e7c5e5918",
+    "home_team": "Levski Sofia",
+    "home_team_id": "646",
+    "kickoff_utc": "2026-12-10T20:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.03096626729030721,
+      "score1": "0-0",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.030783380200430487,
+      "score1": "1-0",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.029920843300449897,
+      "score1": "0-0",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.029761154603474674,
+      "score1": "0-0",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.02974413049530048,
+      "score1": "1-0",
+      "score2": "1-0"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Celta Vigo",
+    "away_team_id": "538",
+    "fixture_id": "1636297",
+    "forecast_id": "350aa985135a458fcd39c4d94c4733fc398d2158bf3dfe658ad4bdd66d2cfee7",
+    "home_team": "Marseille",
+    "home_team_id": "81",
+    "kickoff_utc": "2026-12-10T17:45:00.000000Z",
+    "model_key": "v8",
+    "model_version": "ziczac-evidence-ensemble-v8-experimental",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-09T22:25:31.314993Z",
+      "input_digest": "d303c81c6eef75be7febb816fd73fb6fbf2d87967aa5eb4c097d9ae33f6c7bc3",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-11-26T21:38:02.481726Z",
+      "input_digest": "20c22b087d847937245006ec3aa3267e6cc365e1aa2b8a08839dd80e010e3778",
+      "source": "v8"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-11"
+}

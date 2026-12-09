@@ -14,26 +14,26 @@
   "configured_provider_count": 8,
   "latest_scheduled_attempted": 2,
   "latest_scheduled_captured": 2,
-  "saved_valid_individual_ai_fixture_records": 91,
+  "saved_valid_individual_ai_fixture_records": 93,
   "actual_successful_provider_counts_by_name": {
-    "gemini": 87,
-    "openai": 70,
-    "cohere": 62,
-    "groqcloud": 58
+    "cohere": 64,
+    "openai": 72,
+    "groqcloud": 60,
+    "gemini": 89
   },
   "unique_providers_with_valid_saved_votes": 4,
-  "frozen_original_double_sets_checked": 22,
-  "original_sets_with_any_individual_ai_evidence": 9,
-  "original_sets_with_at_least_two_ai_votes_on_both_legs": 6,
+  "frozen_original_double_sets_checked": 23,
+  "original_sets_with_any_individual_ai_evidence": 10,
+  "original_sets_with_at_least_two_ai_votes_on_both_legs": 7,
   "source_match_abstention_counts": {
     "no_source_matched_pre_kickoff_ai_panel": 29,
-    "ready": 15
+    "ready": 17
   },
   "complete_five_ai_panels_with_verified_results": 0,
   "complete_ten_ai_panels_with_verified_results": 0,
   "actually_verified_original_five_doubles": 21,
   "actually_verified_original_five_double_wins": 1,
-  "original_five_doubles_pending": 1,
+  "original_five_doubles_pending": 2,
   "v15_real_ai_double_accuracy": null,
   "v15_approval_for_production": false,
   "explanation": "Counts demand matching original forecast IDs, source digests, timestamps and both-leg valid votes. The independent V15 settlement report supplies future real win rates.",
@@ -504,6 +504,39 @@
     },
     {
       "sydney_day": "2026-12-10",
+      "actual_provider_votes_per_leg": [
+        4,
+        4
+      ],
+      "actual_provider_names_per_leg": [
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ],
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ]
+      ],
+      "shared_provider_names": [
+        "cohere",
+        "gemini",
+        "groqcloud",
+        "openai"
+      ],
+      "leg_reasons": [
+        "ready",
+        "ready"
+      ],
+      "both_legs_have_at_least_two_providers": true,
+      "exact_frozen_source_and_digest_validation_enforced": true
+    },
+    {
+      "sydney_day": "2026-12-11",
       "actual_provider_votes_per_leg": [
         4,
         4
