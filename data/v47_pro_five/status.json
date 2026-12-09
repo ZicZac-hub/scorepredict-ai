@@ -71,16 +71,16 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-09T05:42:54.389679+00:00",
+  "checked_at_utc": "2026-12-09T05:47:13.058068+00:00",
   "daily_limit": 600,
-  "dossier_fixtures": 0,
+  "dossier_fixtures": 2,
   "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
   "live_requests_used_today": 0,
-  "requests": 0,
-  "requests_used_today": 34,
+  "requests": 16,
+  "requests_used_today": 50,
   "results_stored": 0,
   "skipped_recent_attempts": 7,
   "status": "ok",
@@ -196,7 +196,7 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-09T05:43:04.363174+00:00",
+  "checked_at_utc": "2026-12-09T05:47:26.209126+00:00",
   "days": {
    "2026-12-09": {
     "fixtures": 10,
@@ -222,7 +222,7 @@
        ],
        "competition": "World \u00b7 AFC Champions League Two",
        "fixture_id": "1630430",
-       "forecast_captured_at_utc": "2026-12-09T05:43:04.363174+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:26.209126+00:00",
        "forecast_id": null,
        "home_team": "Gol Gohar",
        "home_team_id": "2714",
@@ -274,7 +274,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612294",
-       "forecast_captured_at_utc": "2026-12-09T05:43:04.363174+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:26.209126+00:00",
        "forecast_id": null,
        "home_team": "Future FC",
        "home_team_id": "16431",
@@ -1129,7 +1129,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-09T05:43:04.363174+00:00",
+     "observed_at_utc": "2026-12-09T05:47:26.209126+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-10",
@@ -1370,7 +1370,7 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-09T05:43:01.309096+00:00",
+  "checked_at_utc": "2026-12-09T05:47:23.145634+00:00",
   "days": {
    "2026-12-09": {
     "fixtures": 10,
@@ -1431,19 +1431,377 @@
       "lines_for_70_pct": 92
      },
      "dossier": {
-      "built_at_utc": "2026-12-09T05:43:01.309096+00:00",
+      "built_at_utc": "2026-12-09T05:47:23.145634+00:00",
       "history_check": {
-       "games": [
-        [
-         3,
-         1
-        ],
-        [
-         2,
-         2
-        ]
+       "five_chance_bookmakers": 0.0904,
+       "five_chance_history": 0.0829,
+       "history_agrees_on_five": 1,
+       "legs": [
+        {
+         "bookmaker_top_scores": [
+          [
+           "1-1",
+           0.1382
+          ],
+          [
+           "1-0",
+           0.1245
+          ],
+          [
+           "0-1",
+           0.1107
+          ],
+          [
+           "0-0",
+           0.1061
+          ],
+          [
+           "2-1",
+           0.081
+          ]
+         ],
+         "expected_goals": [
+          1.027,
+          1.088
+         ],
+         "games": [
+          80,
+          74
+         ],
+         "history_top_scores": [
+          [
+           "1-1",
+           0.1348
+          ],
+          [
+           "0-1",
+           0.1312
+          ],
+          [
+           "1-0",
+           0.1239
+          ],
+          [
+           "0-0",
+           0.1206
+          ],
+          [
+           "1-2",
+           0.0733
+          ]
+         ],
+         "match": "Gol Gohar v Muharraq",
+         "venue_games": [
+          39,
+          35
+         ]
+        },
+        {
+         "bookmaker_top_scores": [
+          [
+           "1-0",
+           0.1451
+          ],
+          [
+           "1-1",
+           0.1377
+          ],
+          [
+           "0-0",
+           0.1114
+          ],
+          [
+           "0-1",
+           0.0963
+          ],
+          [
+           "2-0",
+           0.0891
+          ]
+         ],
+         "expected_goals": [
+          0.958,
+          1.092
+         ],
+         "games": [
+          89,
+          88
+         ],
+         "history_top_scores": [
+          [
+           "0-1",
+           0.1406
+          ],
+          [
+           "1-1",
+           0.1347
+          ],
+          [
+           "0-0",
+           0.1287
+          ],
+          [
+           "1-0",
+           0.1233
+          ],
+          [
+           "0-2",
+           0.0768
+          ]
+         ],
+         "match": "Future FC v Olympic El Qanah",
+         "venue_games": [
+          43,
+          46
+         ]
+        }
        ],
-       "status": "not_enough_history"
+       "lines": [
+        {
+         "bookmakers": 0.02005,
+         "history": 0.01662,
+         "score1": "1-1",
+         "score2": "1-0",
+         "seen": [
+          {
+           "games": 39,
+           "times": 4
+          },
+          {
+           "games": 35,
+           "times": 4
+          },
+          {
+           "games": 43,
+           "times": 4
+          },
+          {
+           "games": 46,
+           "times": 2
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01903,
+         "history": 0.01815,
+         "score1": "1-1",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 39,
+           "times": 4
+          },
+          {
+           "games": 35,
+           "times": 4
+          },
+          {
+           "games": 43,
+           "times": 3
+          },
+          {
+           "games": 46,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01807,
+         "history": 0.01528,
+         "score1": "1-0",
+         "score2": "1-0",
+         "seen": [
+          {
+           "games": 39,
+           "times": 6
+          },
+          {
+           "games": 35,
+           "times": 2
+          },
+          {
+           "games": 43,
+           "times": 4
+          },
+          {
+           "games": 46,
+           "times": 2
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01715,
+         "history": 0.01668,
+         "score1": "1-0",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 39,
+           "times": 6
+          },
+          {
+           "games": 35,
+           "times": 2
+          },
+          {
+           "games": 43,
+           "times": 3
+          },
+          {
+           "games": 46,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01606,
+         "history": 0.01619,
+         "score1": "0-1",
+         "score2": "1-0",
+         "seen": [
+          {
+           "games": 39,
+           "times": 5
+          },
+          {
+           "games": 35,
+           "times": 6
+          },
+          {
+           "games": 43,
+           "times": 4
+          },
+          {
+           "games": 46,
+           "times": 2
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.0154,
+         "history": 0.01735,
+         "score1": "1-1",
+         "score2": "0-0",
+         "seen": [
+          {
+           "games": 39,
+           "times": 4
+          },
+          {
+           "games": 35,
+           "times": 4
+          },
+          {
+           "games": 43,
+           "times": 11
+          },
+          {
+           "games": 46,
+           "times": 7
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01539,
+         "history": 0.01488,
+         "score1": "0-0",
+         "score2": "1-0",
+         "seen": [
+          {
+           "games": 39,
+           "times": 9
+          },
+          {
+           "games": 35,
+           "times": 1
+          },
+          {
+           "games": 43,
+           "times": 4
+          },
+          {
+           "games": 46,
+           "times": 2
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01524,
+         "history": 0.01768,
+         "score1": "0-1",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 39,
+           "times": 5
+          },
+          {
+           "games": 35,
+           "times": 6
+          },
+          {
+           "games": 43,
+           "times": 3
+          },
+          {
+           "games": 46,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.0146,
+         "history": 0.01625,
+         "score1": "0-0",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 39,
+           "times": 9
+          },
+          {
+           "games": 35,
+           "times": 1
+          },
+          {
+           "games": 43,
+           "times": 3
+          },
+          {
+           "games": 46,
+           "times": 5
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01388,
+         "history": 0.01595,
+         "score1": "1-0",
+         "score2": "0-0",
+         "seen": [
+          {
+           "games": 39,
+           "times": 6
+          },
+          {
+           "games": 35,
+           "times": 2
+          },
+          {
+           "games": 43,
+           "times": 11
+          },
+          {
+           "games": 46,
+           "times": 7
+          }
+         ]
+        }
+       ],
+       "numerical_weight": 0.0,
+       "status": "ok",
+       "ten_chance_bookmakers": 0.1649,
+       "ten_chance_history": 0.165
       },
       "legs": [
        {
@@ -1455,10 +1813,20 @@
          "lowest_book": "1xBet",
          "score": "1-1"
         },
-        "api_research_at_utc": null,
+        "api_research_at_utc": "2026-12-09T05:47:13.058068+00:00",
         "fixture_id": "1630430",
-        "head_to_head": null,
-        "injuries": null,
+        "head_to_head": [
+         {
+          "away": "Gol Gohar",
+          "away_goals": 0,
+          "date": "2026-10-14",
+          "fixture_id": "1630365",
+          "home": "Muharraq",
+          "home_goals": 2,
+          "league": "AFC Champions League Two"
+         }
+        ],
+        "injuries": [],
         "league_track_record": {
          "games": 14,
          "mean_goals": 2.786,
@@ -1502,70 +1870,331 @@
          "away": {
           "games": [
            {
+            "away": "A'Ali",
+            "away_goals": 0,
             "date": "2026-12-05",
+            "fixture_id": "1651265",
+            "home": "Muharraq",
+            "home_goals": 5,
+            "league": "Premier League",
             "opponent": "A'Ali",
             "result": "W",
             "score": "5-0",
             "venue": "H"
+           },
+           {
+            "away": "Muharraq",
+            "away_goals": 3,
+            "date": "2026-11-29",
+            "fixture_id": "1647324",
+            "home": "Al Najma",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Al Najma",
+            "result": "W",
+            "score": "3-1",
+            "venue": "A"
+           },
+           {
+            "away": "Arkadag",
+            "away_goals": 4,
+            "date": "2026-11-25",
+            "fixture_id": "1630411",
+            "home": "Muharraq",
+            "home_goals": 2,
+            "league": "AFC Champions League Two",
+            "opponent": "Arkadag",
+            "result": "L",
+            "score": "2-4",
+            "venue": "H"
+           },
+           {
+            "away": "Al-Jazira",
+            "away_goals": 3,
+            "date": "2026-11-04",
+            "fixture_id": "1630397",
+            "home": "Muharraq",
+            "home_goals": 0,
+            "league": "AFC Champions League Two",
+            "opponent": "Al-Jazira",
+            "result": "L",
+            "score": "0-3",
+            "venue": "H"
+           },
+           {
+            "away": "Sitra",
+            "away_goals": 0,
+            "date": "2026-11-01",
+            "fixture_id": "1647318",
+            "home": "Muharraq",
+            "home_goals": 4,
+            "league": "Premier League",
+            "opponent": "Sitra",
+            "result": "W",
+            "score": "4-0",
+            "venue": "H"
+           },
+           {
+            "away": "Muharraq",
+            "away_goals": 2,
+            "date": "2026-10-28",
+            "fixture_id": "1630380",
+            "home": "Al-Jazira",
+            "home_goals": 4,
+            "league": "AFC Champions League Two",
+            "opponent": "Al-Jazira",
+            "result": "L",
+            "score": "2-4",
+            "venue": "A"
+           },
+           {
+            "away": "Muharraq",
+            "away_goals": 1,
+            "date": "2026-10-23",
+            "fixture_id": "1643409",
+            "home": "East Riffa",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "East Riffa",
+            "result": "W",
+            "score": "1-0",
+            "venue": "A"
+           },
+           {
+            "away": "Malkiya",
+            "away_goals": 0,
+            "date": "2026-10-18",
+            "fixture_id": "1643405",
+            "home": "Muharraq",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Malkiya",
+            "result": "W",
+            "score": "3-0",
+            "venue": "H"
+           },
+           {
+            "away": "Gol Gohar",
+            "away_goals": 0,
+            "date": "2026-10-14",
+            "fixture_id": "1630365",
+            "home": "Muharraq",
+            "home_goals": 2,
+            "league": "AFC Champions League Two",
+            "opponent": "Gol Gohar",
+            "result": "W",
+            "score": "2-0",
+            "venue": "H"
+           },
+           {
+            "away": "Muharraq",
+            "away_goals": 2,
+            "date": "2026-10-09",
+            "fixture_id": "1643394",
+            "home": "Khalidiya",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Khalidiya",
+            "result": "D",
+            "score": "2-2",
+            "venue": "A"
            }
           ],
-          "history_games": 1,
-          "long_summary": null,
-          "name": "Muharraq",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 1,
+          "history_games": 74,
+          "long_summary": {
+           "clean_sheets": 34,
            "common_scores": [
-            "5-0"
+            "3-0",
+            "1-0",
+            "1-1"
            ],
-           "failed_to_score": 0,
-           "form": "W",
-           "games": 1,
-           "goals_against_per_game": 0,
-           "goals_for_per_game": 5,
-           "under_2_5": 0
+           "failed_to_score": 10,
+           "form": "WWLLWLWWWDLWLDWWWWWWWWLDWWWWWWDWLWLWWDLLDWWDWWWWDLLWWWWWLWWWWWWWLWWWDWDWLD",
+           "games": 74,
+           "goals_against_per_game": 0.86,
+           "goals_for_per_game": 2.12,
+           "under_2_5": 30
+          },
+          "name": "Muharraq",
+          "source": "API-Football, 74 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 5,
+           "common_scores": [
+            "2-4",
+            "5-0",
+            "3-1"
+           ],
+           "failed_to_score": 1,
+           "form": "WWLLWLWWWD",
+           "games": 10,
+           "goals_against_per_game": 1.4,
+           "goals_for_per_game": 2.4,
+           "under_2_5": 2
           }
          },
          "home": {
           "games": [
            {
+            "away": "Gol Gohar",
+            "away_goals": 1,
             "date": "2026-12-04",
+            "fixture_id": "1649605",
+            "home": "Mes Shahr-e Babak",
+            "home_goals": 1,
+            "league": "Persian Gulf Pro League",
             "opponent": "Mes Shahr-e Babak",
             "result": "D",
             "score": "1-1",
             "venue": "A"
            },
            {
+            "away": "Fajr Sepasi",
+            "away_goals": 1,
             "date": "2026-11-30",
+            "fixture_id": "1649601",
+            "home": "Gol Gohar",
+            "home_goals": 1,
+            "league": "Persian Gulf Pro League",
             "opponent": "Fajr Sepasi",
             "result": "D",
             "score": "1-1",
             "venue": "H"
            },
            {
+            "away": "Gol Gohar",
+            "away_goals": 0,
+            "date": "2026-11-25",
+            "fixture_id": "1630410",
+            "home": "Al-Jazira",
+            "home_goals": 1,
+            "league": "AFC Champions League Two",
+            "opponent": "Al-Jazira",
+            "result": "L",
+            "score": "0-1",
+            "venue": "A"
+           },
+           {
+            "away": "Gol Gohar",
+            "away_goals": 2,
             "date": "2026-11-19",
+            "fixture_id": "1649585",
+            "home": "Malavan",
+            "home_goals": 1,
+            "league": "Persian Gulf Pro League",
             "opponent": "Malavan",
             "result": "W",
             "score": "2-1",
             "venue": "A"
+           },
+           {
+            "away": "ZOB Ahan",
+            "away_goals": 0,
+            "date": "2026-11-08",
+            "fixture_id": "1639688",
+            "home": "Gol Gohar",
+            "home_goals": 0,
+            "league": "Persian Gulf Pro League",
+            "opponent": "ZOB Ahan",
+            "result": "D",
+            "score": "0-0",
+            "venue": "H"
+           },
+           {
+            "away": "Gol Gohar",
+            "away_goals": 0,
+            "date": "2026-11-04",
+            "fixture_id": "1630393",
+            "home": "Arkadag",
+            "home_goals": 1,
+            "league": "AFC Champions League Two",
+            "opponent": "Arkadag",
+            "result": "L",
+            "score": "0-1",
+            "venue": "A"
+           },
+           {
+            "away": "Arkadag",
+            "away_goals": 0,
+            "date": "2026-10-28",
+            "fixture_id": "1630378",
+            "home": "Gol Gohar",
+            "home_goals": 0,
+            "league": "AFC Champions League Two",
+            "opponent": "Arkadag",
+            "result": "D",
+            "score": "0-0",
+            "venue": "H"
+           },
+           {
+            "away": "Kheybar Khorramabad",
+            "away_goals": 1,
+            "date": "2026-10-23",
+            "fixture_id": "1639665",
+            "home": "Gol Gohar",
+            "home_goals": 0,
+            "league": "Persian Gulf Pro League",
+            "opponent": "Kheybar Khorramabad",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
+           },
+           {
+            "away": "Gol Gohar",
+            "away_goals": 0,
+            "date": "2026-10-19",
+            "fixture_id": "1639656",
+            "home": "Esteghlal FC",
+            "home_goals": 1,
+            "league": "Persian Gulf Pro League",
+            "opponent": "Esteghlal FC",
+            "result": "L",
+            "score": "0-1",
+            "venue": "A"
+           },
+           {
+            "away": "Gol Gohar",
+            "away_goals": 0,
+            "date": "2026-10-14",
+            "fixture_id": "1630365",
+            "home": "Muharraq",
+            "home_goals": 2,
+            "league": "AFC Champions League Two",
+            "opponent": "Muharraq",
+            "result": "L",
+            "score": "0-2",
+            "venue": "A"
            }
           ],
-          "history_games": 3,
-          "long_summary": null,
-          "name": "Gol Gohar",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 0,
+          "history_games": 80,
+          "long_summary": {
+           "clean_sheets": 38,
            "common_scores": [
-            "1-1",
-            "2-1"
+            "0-0",
+            "0-1",
+            "1-0"
            ],
-           "failed_to_score": 0,
-           "form": "DDW",
-           "games": 3,
-           "goals_against_per_game": 1,
-           "goals_for_per_game": 1.33,
-           "under_2_5": 2
+           "failed_to_score": 36,
+           "form": "DDLWDLDLLLWDWLLLWDWDLLWLWDWWWDWDLWWLDLWDDWDLWLWWWWDDDLLWWDDLWDWWWDDLDWLLWDDDWWLL",
+           "games": 80,
+           "goals_against_per_game": 0.76,
+           "goals_for_per_game": 0.84,
+           "under_2_5": 65
+          },
+          "name": "Gol Gohar",
+          "source": "API-Football, 80 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 2,
+           "common_scores": [
+            "0-1",
+            "1-1",
+            "0-0"
+           ],
+           "failed_to_score": 7,
+           "form": "DDLWDLDLLL",
+           "games": 10,
+           "goals_against_per_game": 0.9,
+           "goals_for_per_game": 0.4,
+           "under_2_5": 9
           }
          }
         }
@@ -1579,10 +2208,38 @@
          "lowest_book": "1xBet",
          "score": "1-0"
         },
-        "api_research_at_utc": null,
+        "api_research_at_utc": "2026-12-09T05:47:13.058068+00:00",
         "fixture_id": "1612294",
-        "head_to_head": null,
-        "injuries": null,
+        "head_to_head": [
+         {
+          "away": "Olympic El Qanah",
+          "away_goals": 1,
+          "date": "2026-11-08",
+          "fixture_id": "1648302",
+          "home": "Future FC",
+          "home_goals": 0,
+          "league": "Cup"
+         },
+         {
+          "away": "Future FC",
+          "away_goals": 0,
+          "date": "2026-11-03",
+          "fixture_id": "1640301",
+          "home": "Olympic El Qanah",
+          "home_goals": 1,
+          "league": "League Cup"
+         },
+         {
+          "away": "Olympic El Qanah",
+          "away_goals": 0,
+          "date": "2025-12-27",
+          "fixture_id": "1491334",
+          "home": "Future FC",
+          "home_goals": 0,
+          "league": "Cup"
+         }
+        ],
+        "injuries": [],
         "league_track_record": {
          "games": 11,
          "mean_goals": 1.727,
@@ -1610,71 +2267,331 @@
          "away": {
           "games": [
            {
+            "away": "Olympic El Qanah",
+            "away_goals": 1,
             "date": "2026-11-24",
+            "fixture_id": "1612285",
+            "home": "El Mokawloon",
+            "home_goals": 2,
+            "league": "Premier League",
             "opponent": "El Mokawloon",
             "result": "L",
             "score": "1-2",
             "venue": "A"
            },
            {
+            "away": "Olympic El Qanah",
+            "away_goals": 1,
             "date": "2026-11-19",
+            "fixture_id": "1649989",
+            "home": "El Mokawloon",
+            "home_goals": 1,
+            "league": "Cup",
             "opponent": "El Mokawloon",
             "result": "D",
             "score": "1-1",
             "venue": "A"
+           },
+           {
+            "away": "Olympic El Qanah",
+            "away_goals": 1,
+            "date": "2026-11-08",
+            "fixture_id": "1648302",
+            "home": "Future FC",
+            "home_goals": 0,
+            "league": "Cup",
+            "opponent": "Future FC",
+            "result": "W",
+            "score": "1-0",
+            "venue": "A"
+           },
+           {
+            "away": "Future FC",
+            "away_goals": 0,
+            "date": "2026-11-03",
+            "fixture_id": "1640301",
+            "home": "Olympic El Qanah",
+            "home_goals": 1,
+            "league": "League Cup",
+            "opponent": "Future FC",
+            "result": "W",
+            "score": "1-0",
+            "venue": "H"
+           },
+           {
+            "away": "Enppi",
+            "away_goals": 3,
+            "date": "2026-10-30",
+            "fixture_id": "1612275",
+            "home": "Olympic El Qanah",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Enppi",
+            "result": "L",
+            "score": "1-3",
+            "venue": "H"
+           },
+           {
+            "away": "Olympic El Qanah",
+            "away_goals": 3,
+            "date": "2026-10-21",
+            "fixture_id": "1612267",
+            "home": "Al Ahly",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Al Ahly",
+            "result": "D",
+            "score": "3-3",
+            "venue": "A"
+           },
+           {
+            "away": "AL Masry",
+            "away_goals": 1,
+            "date": "2026-10-11",
+            "fixture_id": "1612249",
+            "home": "Olympic El Qanah",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "AL Masry",
+            "result": "D",
+            "score": "1-1",
+            "venue": "H"
+           },
+           {
+            "away": "Olympic El Qanah",
+            "away_goals": 2,
+            "date": "2026-10-07",
+            "fixture_id": "1640289",
+            "home": "Pyramids FC",
+            "home_goals": 3,
+            "league": "League Cup",
+            "opponent": "Pyramids FC",
+            "result": "L",
+            "score": "2-3",
+            "venue": "A"
+           },
+           {
+            "away": "Olympic El Qanah",
+            "away_goals": 1,
+            "date": "2026-09-17",
+            "fixture_id": "1612241",
+            "home": "Masr",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Masr",
+            "result": "L",
+            "score": "1-2",
+            "venue": "A"
+           },
+           {
+            "away": "El Geish",
+            "away_goals": 1,
+            "date": "2026-09-07",
+            "fixture_id": "1612230",
+            "home": "Olympic El Qanah",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "El Geish",
+            "result": "D",
+            "score": "1-1",
+            "venue": "H"
            }
           ],
-          "history_games": 2,
-          "long_summary": null,
-          "name": "Olympic El Qanah",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 0,
+          "history_games": 88,
+          "long_summary": {
+           "clean_sheets": 38,
            "common_scores": [
+            "1-0",
+            "1-1",
+            "0-0"
+           ],
+           "failed_to_score": 15,
+           "form": "LDWWLDDLLDDDWWLWDLWWWDWWWDWWWWWDWWWWDDWWLDWDWDWDWLWDDWWLLDWLLDWDDWWLWLWLDWDLLDWDDWLDDWWL",
+           "games": 88,
+           "goals_against_per_game": 0.92,
+           "goals_for_per_game": 1.39,
+           "under_2_5": 52
+          },
+          "name": "Olympic El Qanah",
+          "source": "API-Football, 88 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 2,
+           "common_scores": [
+            "1-1",
             "1-2",
-            "1-1"
+            "1-0"
            ],
            "failed_to_score": 0,
-           "form": "LD",
-           "games": 2,
-           "goals_against_per_game": 1.5,
-           "goals_for_per_game": 1,
-           "under_2_5": 1
+           "form": "LDWWLDDLLD",
+           "games": 10,
+           "goals_against_per_game": 1.6,
+           "goals_for_per_game": 1.3,
+           "under_2_5": 5
           }
          },
          "home": {
           "games": [
            {
+            "away": "Future FC",
+            "away_goals": 2,
             "date": "2026-12-01",
+            "fixture_id": "1640305",
+            "home": "Pyramids FC",
+            "home_goals": 4,
+            "league": "League Cup",
             "opponent": "Pyramids FC",
             "result": "L",
             "score": "2-4",
             "venue": "A"
            },
            {
+            "away": "Future FC",
+            "away_goals": 0,
             "date": "2026-11-25",
+            "fixture_id": "1612286",
+            "home": "El Geish",
+            "home_goals": 0,
+            "league": "Premier League",
             "opponent": "El Geish",
             "result": "D",
             "score": "0-0",
             "venue": "A"
+           },
+           {
+            "away": "Olympic El Qanah",
+            "away_goals": 1,
+            "date": "2026-11-08",
+            "fixture_id": "1648302",
+            "home": "Future FC",
+            "home_goals": 0,
+            "league": "Cup",
+            "opponent": "Olympic El Qanah",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
+           },
+           {
+            "away": "Future FC",
+            "away_goals": 0,
+            "date": "2026-11-03",
+            "fixture_id": "1640301",
+            "home": "Olympic El Qanah",
+            "home_goals": 1,
+            "league": "League Cup",
+            "opponent": "Olympic El Qanah",
+            "result": "L",
+            "score": "0-1",
+            "venue": "A"
+           },
+           {
+            "away": "Al Ahly",
+            "away_goals": 1,
+            "date": "2026-10-29",
+            "fixture_id": "1612271",
+            "home": "Future FC",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Al Ahly",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
+           },
+           {
+            "away": "Future FC",
+            "away_goals": 2,
+            "date": "2026-10-20",
+            "fixture_id": "1612266",
+            "home": "Masr",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Masr",
+            "result": "L",
+            "score": "2-3",
+            "venue": "A"
+           },
+           {
+            "away": "Enppi",
+            "away_goals": 2,
+            "date": "2026-10-12",
+            "fixture_id": "1612252",
+            "home": "Future FC",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Enppi",
+            "result": "W",
+            "score": "3-2",
+            "venue": "H"
+           },
+           {
+            "away": "National Bank of Egypt",
+            "away_goals": 0,
+            "date": "2026-10-08",
+            "fixture_id": "1640295",
+            "home": "Future FC",
+            "home_goals": 2,
+            "league": "League Cup",
+            "opponent": "National Bank of Egypt",
+            "result": "W",
+            "score": "2-0",
+            "venue": "H"
+           },
+           {
+            "away": "Future FC",
+            "away_goals": 2,
+            "date": "2026-09-15",
+            "fixture_id": "1612242",
+            "home": "Asyut Petrol",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Asyut Petrol",
+            "result": "W",
+            "score": "2-0",
+            "venue": "A"
+           },
+           {
+            "away": "Wadi Degla",
+            "away_goals": 1,
+            "date": "2026-09-09",
+            "fixture_id": "1612236",
+            "home": "Future FC",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Wadi Degla",
+            "result": "W",
+            "score": "2-1",
+            "venue": "H"
            }
           ],
-          "history_games": 2,
-          "long_summary": null,
-          "name": "Future FC",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 1,
+          "history_games": 89,
+          "long_summary": {
+           "clean_sheets": 32,
            "common_scores": [
-            "2-4",
-            "0-0"
+            "0-0",
+            "0-1",
+            "1-1"
            ],
-           "failed_to_score": 1,
-           "form": "LD",
-           "games": 2,
-           "goals_against_per_game": 2,
-           "goals_for_per_game": 1,
-           "under_2_5": 1
+           "failed_to_score": 39,
+           "form": "LDLLLLWWWWLWDLDDWDLDWLDDDDLLDLDDWDLWLDDLDDDLWDLDLWWLWDDWLWDWWLDLDWWLLLDLDLLLWLWLDLLLDDDDD",
+           "games": 89,
+           "goals_against_per_game": 1.11,
+           "goals_for_per_game": 0.87,
+           "under_2_5": 60
+          },
+          "name": "Future FC",
+          "source": "API-Football, 89 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 3,
+           "common_scores": [
+            "0-1",
+            "2-0",
+            "2-4"
+           ],
+           "failed_to_score": 4,
+           "form": "LDLLLLWWWW",
+           "games": 10,
+           "goals_against_per_game": 1.3,
+           "goals_for_per_game": 1.3,
+           "under_2_5": 6
           }
          }
         }
@@ -1788,7 +2705,7 @@
         45.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-09T05:43:01.309096+00:00",
+       "prices_as_of_utc": "2026-12-09T05:47:23.145634+00:00",
        "stake_per_line": 1
       }
      },
@@ -1806,7 +2723,7 @@
        ],
        "competition": "World \u00b7 AFC Champions League Two",
        "fixture_id": "1630430",
-       "forecast_captured_at_utc": "2026-12-09T05:43:01.309096+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:23.145634+00:00",
        "forecast_id": null,
        "home_team": "Gol Gohar",
        "home_team_id": "2714",
@@ -1859,7 +2776,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612294",
-       "forecast_captured_at_utc": "2026-12-09T05:43:01.309096+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:23.145634+00:00",
        "forecast_id": null,
        "home_team": "Future FC",
        "home_team_id": "16431",
@@ -1901,7 +2818,7 @@
      ],
      "freezes_at_utc": "2026-12-09T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-09T05:43:01.309096+00:00",
+     "observed_at_utc": "2026-12-09T05:47:23.145634+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-10",
@@ -2089,7 +3006,7 @@
         45.5
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-09T05:43:01.309096+00:00",
+       "prices_as_of_utc": "2026-12-09T05:47:23.145634+00:00",
        "stake_per_line": 1
       }
      },
@@ -2840,7 +3757,7 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-09T05:43:03.364857+00:00",
+  "checked_at_utc": "2026-12-09T05:47:25.205525+00:00",
   "days": {
    "2026-12-09": {
     "fixtures": 10,
@@ -2942,7 +3859,7 @@
        ],
        "competition": "World \u00b7 UEFA Youth League",
        "fixture_id": "1637410",
-       "forecast_captured_at_utc": "2026-12-09T05:43:03.364857+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:25.205525+00:00",
        "forecast_id": null,
        "home_team": "Lens U19",
        "home_team_id": "22372",
@@ -2998,7 +3915,7 @@
        ],
        "competition": "World \u00b7 UEFA Youth League",
        "fixture_id": "1649079",
-       "forecast_captured_at_utc": "2026-12-09T05:43:03.364857+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:25.205525+00:00",
        "forecast_id": null,
        "home_team": "Maccabi Tel Aviv U19",
        "home_team_id": "7959",
@@ -3044,7 +3961,7 @@
      ],
      "freezes_at_utc": "2026-12-09T12:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-09T05:43:03.364857+00:00",
+     "observed_at_utc": "2026-12-09T05:47:25.205525+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -3058,7 +3975,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-09T05:43:02.382285+00:00",
+  "checked_at_utc": "2026-12-09T05:47:24.223664+00:00",
   "days": {
    "2026-12-09": {
     "fixtures": 10,
@@ -3268,7 +4185,7 @@
        ],
        "competition": "World \u00b7 AFC Champions League Two",
        "fixture_id": "1630430",
-       "forecast_captured_at_utc": "2026-12-09T05:43:02.382285+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:24.223664+00:00",
        "forecast_id": null,
        "home_team": "Gol Gohar",
        "home_team_id": "2714",
@@ -3465,7 +4382,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612294",
-       "forecast_captured_at_utc": "2026-12-09T05:43:02.382285+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:24.223664+00:00",
        "forecast_id": null,
        "home_team": "Future FC",
        "home_team_id": "16431",
@@ -3514,7 +4431,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-09T05:43:02.382285+00:00",
+     "observed_at_utc": "2026-12-09T05:47:24.223664+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
@@ -3660,7 +4577,7 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-09T05:43:05.806552+00:00",
+  "checked_at_utc": "2026-12-09T05:47:27.655482+00:00",
   "days": {
    "2026-12-09": {
     "fixtures": 10,
@@ -3776,7 +4693,7 @@
         45.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-09T05:43:05.806552+00:00",
+       "prices_as_of_utc": "2026-12-09T05:47:27.655482+00:00",
        "stake_per_line": 1
       }
      },
@@ -3799,7 +4716,7 @@
         "rho": -0.0135
        },
        "fixture_id": "1630430",
-       "forecast_captured_at_utc": "2026-12-09T05:43:05.806552+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:27.655482+00:00",
        "forecast_id": null,
        "home_team": "Gol Gohar",
        "home_team_id": "2714",
@@ -3857,7 +4774,7 @@
         "rho": -0.0215
        },
        "fixture_id": "1612294",
-       "forecast_captured_at_utc": "2026-12-09T05:43:05.806552+00:00",
+       "forecast_captured_at_utc": "2026-12-09T05:47:27.655482+00:00",
        "forecast_id": null,
        "home_team": "Future FC",
        "home_team_id": "16431",
@@ -3899,7 +4816,7 @@
      ],
      "freezes_at_utc": "2026-12-09T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-09T05:43:05.806552+00:00",
+     "observed_at_utc": "2026-12-09T05:47:27.655482+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -4088,7 +5005,7 @@
         45.5
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-09T05:43:05.806552+00:00",
+       "prices_as_of_utc": "2026-12-09T05:47:27.655482+00:00",
        "stake_per_line": 1
       }
      },
@@ -4165,7 +5082,7 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-09T05:43:06.939309+00:00",
+  "checked_at_utc": "2026-12-09T05:47:28.793139+00:00",
   "days": {
    "2026-12-09": {
     "fixtures": 10,
@@ -4195,7 +5112,7 @@
        "rho": -0.0215
       },
       "fixture_id": "1612294",
-      "forecast_captured_at_utc": "2026-12-09T05:43:06.939309+00:00",
+      "forecast_captured_at_utc": "2026-12-09T05:47:28.793139+00:00",
       "forecast_id": null,
       "home_team": "Future FC",
       "home_team_id": "16431",
@@ -4235,7 +5152,7 @@
      },
      "freezes_at_utc": "2026-12-09T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-09T05:43:06.939309+00:00",
+     "observed_at_utc": "2026-12-09T05:47:28.793139+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -4332,7 +5249,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-09T05:43:06.939309+00:00",
+       "prices_as_of_utc": "2026-12-09T05:47:28.793139+00:00",
        "stake_per_line": 1
       }
      },
@@ -4633,7 +5550,7 @@
          81.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-09T05:43:08.011289+00:00",
+        "prices_as_of_utc": "2026-12-09T05:47:29.872876+00:00",
         "stake_per_line": 1
        }
       },
@@ -4738,7 +5655,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635687",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Liverpool",
         "home_team_id": "40",
@@ -4810,7 +5727,7 @@
       "freezes_at_utc": "2026-12-09T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-09T05:43:08.011289+00:00",
+      "observed_at_utc": "2026-12-09T05:47:29.872876+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
@@ -5002,7 +5919,7 @@
          82.88
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-09T05:43:08.011289+00:00",
+        "prices_as_of_utc": "2026-12-09T05:47:29.872876+00:00",
         "stake_per_line": 1
        }
       },
@@ -5201,7 +6118,7 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-09T05:43:08.011289+00:00",
+        "prices_as_of_utc": "2026-12-09T05:47:29.872876+00:00",
         "stake_per_line": 1
        }
       },
@@ -5474,7 +6391,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635650",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Borussia Dortmund",
         "home_team_id": "165",
@@ -5557,7 +6474,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635676",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Lask Linz",
         "home_team_id": "1026",
@@ -5640,7 +6557,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635680",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Lens",
         "home_team_id": "116",
@@ -5724,7 +6641,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635687",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Liverpool",
         "home_team_id": "40",
@@ -5808,7 +6725,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635706",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "PSV Eindhoven",
         "home_team_id": "197",
@@ -5892,7 +6809,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635740",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "VfB Stuttgart",
         "home_team_id": "172",
@@ -5963,7 +6880,7 @@
       ],
       "freezes_at_utc": "2026-12-09T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-09T05:43:08.011289+00:00",
+      "observed_at_utc": "2026-12-09T05:47:29.872876+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -5974,7 +6891,7 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-09T05:43:08.011289+00:00",
+  "checked_at_utc": "2026-12-09T05:47:29.872876+00:00",
   "cl_pro": {
    "days": {
     "2026-12-09": {
@@ -6358,7 +7275,7 @@
       ],
       "compared_with": "pair_sets",
       "dossier": {
-       "built_at_utc": "2026-12-09T05:43:08.011289+00:00",
+       "built_at_utc": "2026-12-09T05:47:29.872876+00:00",
        "history_check": {
         "games": [
          [
@@ -6787,7 +7704,7 @@
          81.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-09T05:43:08.011289+00:00",
+        "prices_as_of_utc": "2026-12-09T05:47:29.872876+00:00",
         "stake_per_line": 1
        }
       },
@@ -6971,7 +7888,7 @@
         },
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635687",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Liverpool",
         "home_team_id": "40",
@@ -7043,7 +7960,7 @@
       "freezes_at_utc": "2026-12-09T13:00:00+00:00",
       "kind": "cl_pro",
       "mode": "v50_champions_league_pro_five",
-      "observed_at_utc": "2026-12-09T05:43:08.011289+00:00",
+      "observed_at_utc": "2026-12-09T05:47:29.872876+00:00",
       "official": false,
       "official_frozen": false,
       "research": {
@@ -7241,7 +8158,7 @@
          90.0
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-09T05:43:08.011289+00:00",
+        "prices_as_of_utc": "2026-12-09T05:47:29.872876+00:00",
         "stake_per_line": 1
        }
       },
@@ -7384,7 +8301,7 @@
          90.19
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-09T05:43:08.011289+00:00",
+        "prices_as_of_utc": "2026-12-09T05:47:29.872876+00:00",
         "stake_per_line": 1
        }
       },
@@ -7400,7 +8317,7 @@
         ],
         "competition": "Wales \u00b7 Premier League",
         "fixture_id": "1576027",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Holywell",
         "home_team_id": "6459",
@@ -7484,7 +8401,7 @@
         ],
         "competition": "World \u00b7 UEFA Champions League",
         "fixture_id": "1635687",
-        "forecast_captured_at_utc": "2026-12-09T05:43:08.011289+00:00",
+        "forecast_captured_at_utc": "2026-12-09T05:47:29.872876+00:00",
         "forecast_id": null,
         "home_team": "Liverpool",
         "home_team_id": "40",
@@ -7556,7 +8473,7 @@
       "freezes_at_utc": "2026-12-09T13:00:00+00:00",
       "kind": "strong",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-09T05:43:08.011289+00:00",
+      "observed_at_utc": "2026-12-09T05:47:29.872876+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
@@ -7748,7 +8665,7 @@
          90.19
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-09T05:43:08.011289+00:00",
+        "prices_as_of_utc": "2026-12-09T05:47:29.872876+00:00",
         "stake_per_line": 1
        }
       },
