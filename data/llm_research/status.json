@@ -1,8 +1,8 @@
 {
-  "actual_successful_ai_votes": 7,
+  "actual_successful_ai_votes": 8,
   "attempted": 2,
   "captured": 2,
-  "checked_at_utc": "2026-12-08T17:14:34.228142+00:00",
+  "checked_at_utc": "2026-12-09T02:53:21.897766+00:00",
   "configured_providers": [
     "openai",
     "claude",
@@ -13,9 +13,9 @@
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 27,
+  "eligible_fixture_count": 14,
   "enabled": true,
-  "last_attempt_at_utc": "2026-12-08T17:15:05.605860+00:00",
+  "last_attempt_at_utc": "2026-12-09T02:53:34.279623+00:00",
   "last_attempt_errors": {
     "claude": {
       "http_status": 400,
@@ -25,11 +25,6 @@
     "deepseek": {
       "http_status": 401,
       "reason": "invalid_or_expired_key",
-      "type": "HTTPError"
-    },
-    "gemini": {
-      "http_status": 503,
-      "reason": "provider_server_error",
       "type": "HTTPError"
     },
     "grok": {
@@ -43,8 +38,11 @@
       "type": "HTTPError"
     }
   },
-  "matched_original_forecast_ids": [],
-  "maximum_prompt_bytes": 11536,
+  "matched_original_forecast_ids": [
+    "2b71223af2e152498e1a7f84fc05f4c5d9f14080818638eaaf1f0e0840157ffc",
+    "68bf72b8d62e14272268801881213afe69856386868a6900d474203a1ab4619e"
+  ],
+  "maximum_prompt_bytes": 11459,
   "missing_provider_configuration": {
     "perplexity": [
       "API_KEY",
@@ -69,11 +67,6 @@
       "reason": "invalid_or_expired_key",
       "type": "HTTPError"
     },
-    "gemini": {
-      "http_status": 503,
-      "reason": "provider_server_error",
-      "type": "HTTPError"
-    },
     "grok": {
       "http_status": 400,
       "reason": "invalid_request_or_model",
@@ -88,7 +81,6 @@
   "provider_error_types": {
     "claude": "HTTPError",
     "deepseek": "HTTPError",
-    "gemini": "HTTPError",
     "grok": "HTTPError",
     "mistral": "HTTPError"
   },
@@ -101,10 +93,10 @@
   "research_history_external_requests": 0,
   "same_day_pair_selected": true,
   "selected_fixture_ids": [
-    "1563312",
-    "1563313"
+    "1563321",
+    "1635732"
   ],
-  "selected_original_frozen_pair_day": null,
+  "selected_original_frozen_pair_day": "2026-12-10",
   "source_quality": "shared_time_checked_research_dossier_missing_inputs_explicit",
   "two_match_research_enabled": true,
   "v45_pair_fixture_ids": [],

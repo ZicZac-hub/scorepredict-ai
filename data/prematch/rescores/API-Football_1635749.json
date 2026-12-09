@@ -1,5 +1,8 @@
 {
-  "actual_score": null,
+  "actual_score": [
+    4,
+    2
+  ],
   "away_team": "Sabah FA",
   "away_team_id": 13976,
   "changed": false,
@@ -8,21 +11,22 @@
   "excluded_from_original_accuracy": true,
   "fallback_reason": null,
   "fixture_id": 1635749,
-  "history_as_of_utc": "2026-12-08T17:07:00.049923+00:00",
+  "history_as_of_utc": "2026-12-08T17:06:09.760186+00:00",
   "history_availability_policy": "shared two-season as-of policy; final-whistle timestamp when supplied, otherwise kickoff plus three hours",
   "history_count": 461,
   "history_warnings": [],
-  "history_window_start_utc": "2024-12-08T17:07:00.049923+00:00",
+  "history_window_start_utc": "2024-12-08T17:06:09.760186+00:00",
   "home_team": "Villarreal",
   "home_team_id": 533,
-  "input_digest": "eba44d5917e441f3d14068f15d0c8b78839cf6259977676384e730dd74f2f190",
+  "input_digest": "c4069bacb5f3ca955e9fa40154bcbd8509103ad260f49c5f9c127b2d58339f7c",
   "kickoff_utc": "2026-12-08T17:45:00Z",
-  "label": "Upcoming forecast revision",
-  "mode": "upcoming",
+  "label": "Retrospective as-of comparison",
+  "mode": "retrospective",
   "model_sources": [
     "Time-decayed fitted opponent attack/defence with fitted Dixon-Coles dependence"
   ],
   "original_captured_at_utc": "2026-12-08T17:06:09.760186+00:00",
+  "original_hit": false,
   "original_kickoff_utc": "2026-12-08T17:45:00Z",
   "original_model": "reference-informed-v7-v6-retained",
   "original_provider": "API-Football",
@@ -36,7 +40,7 @@
   "provenance": {
     "history_days": 730,
     "provider": "API-Football",
-    "requested_as_of_utc": "2026-12-08T17:07:00.049923+00:00",
+    "requested_as_of_utc": "2026-12-08T17:06:09.760186+00:00",
     "result_availability_policy": "finishedAt, otherwise kickoff plus three hours",
     "seasons": [
       2026,
@@ -44,26 +48,26 @@
     ],
     "sources": [
       {
-        "age_seconds": 79.96166944503784,
+        "age_seconds": 85.06369423866272,
         "cache_status": "fresh_cache",
         "endpoint": "/fixtures",
-        "fetched_at_utc": "2026-12-08T17:06:07.501471+00:00",
+        "fetched_at_utc": "2026-12-09T02:43:09.855734+00:00",
         "freshness_known": true,
         "provider": "API-Football",
-        "retrieved_at_utc": "2026-12-08T17:07:27.463141+00:00",
+        "retrieved_at_utc": "2026-12-09T02:44:34.919428+00:00",
         "season": 2026,
         "source_season_mismatches": 0,
         "stale": false,
         "ttl_seconds": 900
       },
       {
-        "age_seconds": 79.73073148727417,
+        "age_seconds": 84.85759949684143,
         "cache_status": "fresh_cache",
         "endpoint": "/fixtures",
-        "fetched_at_utc": "2026-12-08T17:06:07.735391+00:00",
+        "fetched_at_utc": "2026-12-09T02:43:10.065447+00:00",
         "freshness_known": true,
         "provider": "API-Football",
-        "retrieved_at_utc": "2026-12-08T17:07:27.466122+00:00",
+        "retrieved_at_utc": "2026-12-09T02:44:34.923046+00:00",
         "season": 2025,
         "source_season_mismatches": 0,
         "stale": false,
@@ -72,14 +76,15 @@
     ]
   },
   "provider": "API-Football",
-  "rescored_at_utc": "2026-12-08T17:07:00.049923+00:00",
-  "revision_id": "20261208T170700049923Z-9fab6990-7fad9b701fd6",
-  "run_id": "20261208T170700049923Z-9fab6990",
+  "rescored_at_utc": "2026-12-09T02:44:09.834571+00:00",
+  "revision_id": "20261209T024409834571Z-b1cdaae8-367b1053b01c",
+  "run_id": "20261209T024409834571Z-b1cdaae8",
   "source_ref": null,
   "updated_expected_goals": {
     "away": 1.662099690436112,
     "home": 1.8192523124830224
   },
+  "updated_hit": false,
   "updated_model": "reference-informed-v7",
   "updated_outcome_probabilities": {
     "away": 0.36154423507540573,

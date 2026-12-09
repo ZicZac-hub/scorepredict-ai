@@ -1,0 +1,151 @@
+{
+  "actual_score": [
+    2,
+    0
+  ],
+  "away_team": "Toluca",
+  "away_team_id": 2281,
+  "changed": false,
+  "comparison_context": null,
+  "competition": "LMX",
+  "excluded_from_original_accuracy": true,
+  "fallback_reason": null,
+  "fixture_id": 1653455,
+  "history_as_of_utc": "2026-12-03T19:21:41.617074+00:00",
+  "history_availability_policy": "shared two-season as-of policy; final-whistle timestamp when supplied, otherwise kickoff plus three hours",
+  "history_count": 499,
+  "history_warnings": [],
+  "history_window_start_utc": "2024-12-03T19:21:41.617074+00:00",
+  "home_team": "Cruz Azul",
+  "home_team_id": 2295,
+  "input_digest": "545bbeed85a2db8769ebce060ef21595d01a60e61300f1fdf4c83a00de25fb70",
+  "kickoff_utc": "2026-12-06T03:00:00Z",
+  "label": "Retrospective as-of comparison",
+  "mode": "retrospective",
+  "model_sources": [
+    "Time-decayed fitted opponent attack/defence with fitted Dixon-Coles dependence"
+  ],
+  "original_captured_at_utc": "2026-12-03T19:21:41.617074+00:00",
+  "original_hit": false,
+  "original_kickoff_utc": "2026-12-06T03:00:00Z",
+  "original_model": "reference-informed-v7-v6-retained",
+  "original_provider": "API-Football",
+  "original_score": [
+    1,
+    1
+  ],
+  "original_score_probability": 0.09814160985194084,
+  "original_source": "permanent_snapshot",
+  "policy_version": "two-season-asof-v1",
+  "provenance": {
+    "history_days": 730,
+    "provider": "API-Football",
+    "requested_as_of_utc": "2026-12-03T19:21:41.617074+00:00",
+    "result_availability_policy": "finishedAt, otherwise kickoff plus three hours",
+    "seasons": [
+      2026,
+      2025
+    ],
+    "sources": [
+      {
+        "age_seconds": 0.002783536911010742,
+        "cache_status": "network",
+        "endpoint": "/fixtures",
+        "fetched_at_utc": "2026-12-08T17:08:49.174316+00:00",
+        "freshness_known": true,
+        "provider": "API-Football",
+        "retrieved_at_utc": "2026-12-08T17:08:49.177099+00:00",
+        "season": 2026,
+        "source_season_mismatches": 0,
+        "stale": false,
+        "ttl_seconds": 900
+      },
+      {
+        "age_seconds": 0.003171682357788086,
+        "cache_status": "network",
+        "endpoint": "/fixtures",
+        "fetched_at_utc": "2026-12-08T17:08:49.412767+00:00",
+        "freshness_known": true,
+        "provider": "API-Football",
+        "retrieved_at_utc": "2026-12-08T17:08:49.415939+00:00",
+        "season": 2025,
+        "source_season_mismatches": 0,
+        "stale": false,
+        "ttl_seconds": 900
+      }
+    ]
+  },
+  "provider": "API-Football",
+  "rescored_at_utc": "2026-12-08T17:07:00.049923+00:00",
+  "revision_id": "20261208T170700049923Z-9fab6990-c46f4c416be5",
+  "run_id": "20261208T170700049923Z-9fab6990",
+  "source_ref": null,
+  "updated_expected_goals": {
+    "away": 1.4965098333271607,
+    "home": 1.8425251939696263
+  },
+  "updated_hit": false,
+  "updated_model": "reference-informed-v7",
+  "updated_outcome_probabilities": {
+    "away": 0.3122033888469816,
+    "draw": 0.23120877554175656,
+    "home": 0.4565878356112617
+  },
+  "updated_score": [
+    1,
+    1
+  ],
+  "updated_score_probability": 0.10074088162663404,
+  "updated_top10_scores": [
+    [
+      1,
+      1,
+      0.10074088162663404
+    ],
+    [
+      2,
+      1,
+      0.09010563712843833
+    ],
+    [
+      1,
+      2,
+      0.073184330084139
+    ],
+    [
+      2,
+      2,
+      0.06742198600091505
+    ],
+    [
+      1,
+      0,
+      0.06242232379959493
+    ],
+    [
+      2,
+      0,
+      0.060210521254977695
+    ],
+    [
+      3,
+      1,
+      0.05534063551667089
+    ],
+    [
+      0,
+      1,
+      0.050148754140932145
+    ],
+    [
+      3,
+      2,
+      0.04140890261691659
+    ],
+    [
+      0,
+      2,
+      0.039719581753283856
+    ]
+  ]
+}
