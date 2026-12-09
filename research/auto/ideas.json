@@ -1,0 +1,12 @@
+{
+ "prices_nearer_kickoff": {
+  "tested_on": "2026-12-09",
+  "question": "Do bookmaker prices 20 minutes before kick-off (after line-ups) predict exact scores better than prices 12 hours before?",
+  "games": 1044,
+  "games_with_prices_refreshed_in_between": 341,
+  "result_refreshed_games": {"12h": {"log_loss": 2.9949, "top1": 0.141, "top5": 0.460},
+                             "20min": {"log_loss": 2.9992, "top1": 0.138, "top5": 0.452}},
+  "log_score_gain_late_per_game": {"mean": -0.0043, "ci95": [-0.0119, 0.0029]},
+  "verdict": "No gain from later prices; the 12am Sydney lock costs no measurable accuracy. Script: research/late_prices_check.py"
+ }
+}

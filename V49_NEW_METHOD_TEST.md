@@ -359,3 +359,22 @@ If any check fails, V49's own pick locks instead. The record also carries
 the API-Football dossier (team form, head-to-head, injuries) that the live
 job collects within 8 hours of kick-off. The dossier is information only
 and has no weight in the pick.
+
+## 14. Do later prices help? (9 Dec)
+
+Question: do prices taken 20 minutes before kick-off, after line-ups, predict
+exact scores better than prices taken 12 hours before? This checks whether
+the 12am Sydney lock costs accuracy.
+
+Data: 1,044 settled league games with prices at both times; in 341 of them
+the prices were refreshed in between. Script:
+`research/late_prices_check.py`.
+
+| Prices taken | Log loss | Top score came in | Top 5 came in |
+| --- | --- | --- | --- |
+| 12 hours before | 2.995 | 14.1% | 46.0% |
+| 20 minutes before | 2.999 | 13.8% | 45.2% |
+
+On the 341 refreshed games the later prices were not better: per game, the
+log score changed by -0.004 (95% range -0.012 to +0.003). Locking early
+costs no measurable accuracy.
