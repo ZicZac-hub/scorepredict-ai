@@ -71,17 +71,17 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-10T21:49:35.908532+00:00",
+  "checked_at_utc": "2026-12-10T21:58:13.007745+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
-  "early_fixtures_priced": 9,
+  "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
-  "live_requests_used_today": 19,
-  "requests": 6,
+  "live_requests_used_today": 20,
+  "requests": 1,
   "requests_used_today": 148,
-  "results_stored": 0,
+  "results_stored": 16,
   "skipped_recent_attempts": 8,
   "status": "ok",
   "void_legs": 0,
@@ -250,7 +250,7 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-10T21:49:47.593880+00:00",
+  "checked_at_utc": "2026-12-10T21:58:23.620413+00:00",
   "days": {
    "2026-12-11": {
     "fixtures": 6,
@@ -274,7 +274,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611450",
-       "forecast_captured_at_utc": "2026-12-10T21:49:47.593880+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:23.620413+00:00",
        "forecast_id": null,
        "home_team": "USM Alger",
        "home_team_id": "910",
@@ -327,7 +327,7 @@
        ],
        "competition": "Scotland \u00b7 Championship",
        "fixture_id": "1556911",
-       "forecast_captured_at_utc": "2026-12-10T21:49:47.593880+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:23.620413+00:00",
        "forecast_id": null,
        "home_team": "Arbroath",
        "home_team_id": "4249",
@@ -1200,7 +1200,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-10T21:49:47.593880+00:00",
+     "observed_at_utc": "2026-12-10T21:58:23.620413+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-12",
@@ -1220,36 +1220,36 @@
    "frozen_sets": 3,
    "gained_hits": 0,
    "lost_hits": 0,
-   "verified_sets": 2
+   "verified_sets": 3
   },
   "five": {
-   "expected_hits_from_model": 0.32286838079547675,
+   "expected_hits_from_model": 0.40014826562971956,
    "hit_rate": 0.0,
    "hits": 0,
    "money": {
-    "profit": -15.0,
+    "profit": -20.0,
     "returned": 0.0,
-    "sets": 3,
-    "staked": 15
+    "sets": 4,
+    "staked": 20
    },
-   "verified_sets": 3,
+   "verified_sets": 4,
    "weekly": [
     {
-     "losses": 3,
+     "losses": 4,
      "week": "2026-W50",
      "wins": 0,
      "within_limit": false
     }
    ],
    "wilson_95": [
-    5.551115123125783e-17,
-    0.5614970317550454
+    0.0,
+    0.4898908364545973
    ]
   },
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "daily_five_plus_ten",
-  "pending_sets": 1,
+  "pending_sets": 0,
   "rows": [
    {
     "actual_scores": [
@@ -1469,16 +1469,16 @@
    },
    {
     "actual_scores": [
-     null,
-     null
+     "3-0",
+     "3-3"
     ],
     "bookmaker_challenger": {
-     "hit": null
+     "hit": false
     },
     "day": "2026-12-11",
     "five": {
      "estimated_coverage": 0.07727988483424282,
-     "hit": null,
+     "hit": false,
      "lines": [
       "1-0 & 1-0",
       "1-1 & 1-0",
@@ -1486,7 +1486,18 @@
       "1-1 & 1-1",
       "2-0 & 1-0"
      ],
-     "money": null
+     "money": {
+      "profit": -5.0,
+      "returned": 0.0,
+      "staked": 5
+     }
+    },
+    "five_attribution": {
+     "classification": "both_leg_scores_outside_selected_options",
+     "leg_scores_covered": [
+      false,
+      false
+     ]
     },
     "fixtures": [
      {
@@ -1505,11 +1516,11 @@
      }
     ],
     "predicted_at_utc": "2026-12-10T13:02:53.123073+00:00",
-    "status": "pending",
+    "status": "verified",
     "target_eligible": true,
     "ten": {
      "estimated_coverage": 0.1418477222159202,
-     "hit": null,
+     "hit": false,
      "lines": [
       "1-0 & 1-0",
       "1-1 & 1-0",
@@ -1522,7 +1533,11 @@
       "2-0 & 1-1",
       "1-0 & 2-1"
      ],
-     "money": null
+     "money": {
+      "profit": -10.0,
+      "returned": 0.0,
+      "staked": 10
+     }
     }
    }
   ],
@@ -1535,34 +1550,34 @@
    "met": false,
    "status": "collecting",
    "target_hits": 70,
-   "verified": 3,
+   "verified": 4,
    "wilson_95": [
-    5.551115123125783e-17,
-    0.5614970317550454
+    0.0,
+    0.4898908364545973
    ]
   },
   "ten": {
-   "expected_hits_from_model": 0.581591980199307,
-   "hit_rate": 0.3333333333333333,
+   "expected_hits_from_model": 0.7234397024152273,
+   "hit_rate": 0.25,
    "hits": 1,
    "money": {
-    "profit": 12.5,
+    "profit": 2.5,
     "returned": 42.5,
-    "sets": 3,
-    "staked": 30
+    "sets": 4,
+    "staked": 40
    },
-   "verified_sets": 3,
+   "verified_sets": 4,
    "weekly": [
     {
-     "losses": 2,
+     "losses": 3,
      "week": "2026-W50",
      "wins": 1,
-     "within_limit": true
+     "within_limit": false
     }
    ],
    "wilson_95": [
-    0.06149194472039621,
-    0.7923403991979522
+    0.04558726080970055,
+    0.6993581574175981
    ]
   },
   "void_sets": 0
@@ -1572,7 +1587,7 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-10T21:49:44.312376+00:00",
+  "checked_at_utc": "2026-12-10T21:58:20.465145+00:00",
   "days": {
    "2026-12-11": {
     "fixtures": 6,
@@ -1634,7 +1649,7 @@
       "lines_for_70_pct": 135
      },
      "dossier": {
-      "built_at_utc": "2026-12-10T21:49:44.312376+00:00",
+      "built_at_utc": "2026-12-10T21:58:20.465145+00:00",
       "history_check": {
        "games": [
         [
@@ -2024,7 +2039,7 @@
         60.38
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-10T21:49:44.312376+00:00",
+       "prices_as_of_utc": "2026-12-10T21:58:20.465145+00:00",
        "stake_per_line": 1
       }
      },
@@ -2184,7 +2199,7 @@
      ],
      "freezes_at_utc": "2026-12-11T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-10T21:49:44.312376+00:00",
+     "observed_at_utc": "2026-12-10T21:58:20.465145+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
@@ -2468,7 +2483,7 @@
         71.25
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-10T21:49:44.312376+00:00",
+       "prices_as_of_utc": "2026-12-10T21:58:20.465145+00:00",
        "stake_per_line": 1
       }
      },
@@ -3060,17 +3075,17 @@
  "result_record": {
   "exact_on_pair": {
    "hits": 0,
-   "verified": 4
+   "verified": 5
   },
-  "expected_hits_from_model": 4.845875014025997,
+  "expected_hits_from_model": 5.814435072273945,
   "hit_rate": 1.0,
-  "hits": 5,
+  "hits": 6,
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "result_five_double",
-  "pending_sets": 1,
-  "played_hits": 5,
-  "played_sets": 5,
+  "pending_sets": 0,
+  "played_hits": 6,
+  "played_sets": 6,
   "rows": [
    {
     "actual_results": [
@@ -3419,16 +3434,16 @@
    },
    {
     "actual_results": [
-     null,
-     null
+     "H",
+     "H"
     ],
     "actual_scores": [
-     null,
-     null
+     "6-1",
+     "3-2"
     ],
     "day": "2026-12-11",
     "estimated_coverage": 0.9685600582479481,
-    "exact_hit": null,
+    "exact_hit": false,
     "five_doubles": [
      {
       "first_probability": 0.8068043173274644,
@@ -3482,13 +3497,13 @@
       "kickoff_utc": "2026-12-10T20:00:00+00:00"
      }
     ],
-    "hit": null,
+    "hit": true,
     "play": true,
-    "status": "pending"
+    "status": "verified"
    }
   ],
   "target": 0.7,
-  "verified_sets": 5,
+  "verified_sets": 6,
   "void_sets": 0,
   "weekly": [
    {
@@ -3500,17 +3515,17 @@
    {
     "losses": 0,
     "week": "2026-W50",
-    "wins": 4,
+    "wins": 5,
     "within_limit": true
    }
   ],
   "wilson_95": [
-   0.5655175352168251,
+   0.6096657120978346,
    1.0
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-10T21:49:46.602722+00:00",
+  "checked_at_utc": "2026-12-10T21:58:22.658501+00:00",
   "days": {
    "2026-12-11": {
     "fixtures": 6,
@@ -3614,7 +3629,7 @@
        ],
        "competition": "Saudi-Arabia \u00b7 Pro League",
        "fixture_id": "1603103",
-       "forecast_captured_at_utc": "2026-12-10T21:49:46.602722+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:22.658501+00:00",
        "forecast_id": null,
        "home_team": "Al Kholood",
        "home_team_id": "10509",
@@ -3672,7 +3687,7 @@
        ],
        "competition": "Netherlands \u00b7 Eerste Divisie",
        "fixture_id": "1551920",
-       "forecast_captured_at_utc": "2026-12-10T21:49:46.602722+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:22.658501+00:00",
        "forecast_id": null,
        "home_team": "Heracles",
        "home_team_id": "206",
@@ -3718,7 +3733,7 @@
      ],
      "freezes_at_utc": "2026-12-11T14:30:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-10T21:49:46.602722+00:00",
+     "observed_at_utc": "2026-12-10T21:58:22.658501+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -3732,7 +3747,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-10T21:49:45.583872+00:00",
+  "checked_at_utc": "2026-12-10T21:58:21.708597+00:00",
   "days": {
    "2026-12-11": {
     "fixtures": 6,
@@ -3940,7 +3955,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611450",
-       "forecast_captured_at_utc": "2026-12-10T21:49:45.583872+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:21.708597+00:00",
        "forecast_id": null,
        "home_team": "USM Alger",
        "home_team_id": "910",
@@ -4136,7 +4151,7 @@
        ],
        "competition": "Northern-Ireland \u00b7 Premiership",
        "fixture_id": "1562141",
-       "forecast_captured_at_utc": "2026-12-10T21:49:45.583872+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:21.708597+00:00",
        "forecast_id": null,
        "home_team": "Bangor",
        "home_team_id": "11112",
@@ -4185,7 +4200,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-10T21:49:45.583872+00:00",
+     "observed_at_utc": "2026-12-10T21:58:21.708597+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
@@ -4225,12 +4240,12 @@
   },
   "head_to_head": {
    "five": {
-    "days": 2,
+    "days": 3,
     "v48_wins": 0,
     "v49_wins": 0
    },
    "ten": {
-    "days": 2,
+    "days": 3,
     "v48_wins": 1,
     "v49_wins": 0
    }
@@ -4453,7 +4468,7 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-10T21:49:49.136737+00:00",
+  "checked_at_utc": "2026-12-10T21:58:25.106697+00:00",
   "days": {
    "2026-12-11": {
     "fixtures": 6,
@@ -4570,7 +4585,7 @@
         45.5
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-10T21:49:49.136737+00:00",
+       "prices_as_of_utc": "2026-12-10T21:58:25.106697+00:00",
        "stake_per_line": 1
       }
      },
@@ -4591,7 +4606,7 @@
         "rho": -0.0353
        },
        "fixture_id": "1611450",
-       "forecast_captured_at_utc": "2026-12-10T21:49:49.136737+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:25.106697+00:00",
        "forecast_id": null,
        "home_team": "USM Alger",
        "home_team_id": "910",
@@ -4650,7 +4665,7 @@
         "rho": -0.0281
        },
        "fixture_id": "1556911",
-       "forecast_captured_at_utc": "2026-12-10T21:49:49.136737+00:00",
+       "forecast_captured_at_utc": "2026-12-10T21:58:25.106697+00:00",
        "forecast_id": null,
        "home_team": "Arbroath",
        "home_team_id": "4249",
@@ -4692,7 +4707,7 @@
      ],
      "freezes_at_utc": "2026-12-11T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-10T21:49:49.136737+00:00",
+     "observed_at_utc": "2026-12-10T21:58:25.106697+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -4882,7 +4897,7 @@
         48.75
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-10T21:49:49.136737+00:00",
+       "prices_as_of_utc": "2026-12-10T21:58:25.106697+00:00",
        "stake_per_line": 1
       }
      },
@@ -5019,7 +5034,7 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-10T21:49:50.356589+00:00",
+  "checked_at_utc": "2026-12-10T21:58:26.262736+00:00",
   "days": {
    "2026-12-11": {
     "fixtures": 6,
@@ -5046,7 +5061,7 @@
        "rho": -0.0353
       },
       "fixture_id": "1611450",
-      "forecast_captured_at_utc": "2026-12-10T21:49:50.356589+00:00",
+      "forecast_captured_at_utc": "2026-12-10T21:58:26.262736+00:00",
       "forecast_id": null,
       "home_team": "USM Alger",
       "home_team_id": "910",
@@ -5086,7 +5101,7 @@
      },
      "freezes_at_utc": "2026-12-11T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-10T21:49:50.356589+00:00",
+     "observed_at_utc": "2026-12-10T21:58:26.262736+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -5183,7 +5198,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-10T21:49:50.356589+00:00",
+       "prices_as_of_utc": "2026-12-10T21:58:26.262736+00:00",
        "stake_per_line": 1
       }
      },
@@ -5199,19 +5214,19 @@
  "v50_record": {
   "big": {
    "five": {
-    "expected_hits_from_model": 0.0549838481992731,
+    "expected_hits_from_model": 0.12955049285154294,
     "hit_rate": 0.0,
     "hits": 0,
     "money": {
-     "profit": -5.0,
+     "profit": -10.0,
      "returned": 0.0,
-     "sets": 1,
-     "staked": 5
+     "sets": 2,
+     "staked": 10
     },
-    "verified_sets": 1,
+    "verified_sets": 2,
     "weekly": [
      {
-      "losses": 1,
+      "losses": 2,
       "week": "2026-W50",
       "wins": 0,
       "within_limit": true
@@ -5219,24 +5234,24 @@
     ],
     "wilson_95": [
      0.0,
-     0.7934506856227626
+     0.6576197724933469
     ]
    },
    "head_to_head": {
     "five": {
-     "days": 1,
+     "days": 2,
      "v48_wins": 0,
      "v50_wins": 0
     },
     "ten": {
-     "days": 1,
+     "days": 2,
      "v48_wins": 1,
      "v50_wins": 0
     }
    },
    "invalid_records": 0,
    "mode": "v50_big_game_double",
-   "pending_sets": 1,
+   "pending_sets": 0,
    "rows": [
     {
      "actual_scores": [
@@ -5301,13 +5316,13 @@
     },
     {
      "actual_scores": [
-      null,
-      null
+      "3-0",
+      "3-3"
      ],
      "day": "2026-12-11",
      "five": {
       "estimated_coverage": 0.07456664465226984,
-      "hit": null,
+      "hit": false,
       "lines": [
        "1-0 & 1-0",
        "1-1 & 1-0",
@@ -5315,7 +5330,11 @@
        "1-1 & 1-1",
        "2-0 & 1-0"
       ],
-      "money": null
+      "money": {
+       "profit": -5.0,
+       "returned": 0.0,
+       "staked": 5
+      }
      },
      "fixtures": [
       {
@@ -5333,10 +5352,10 @@
        "kickoff_utc": "2026-12-10T20:00:00+00:00"
       }
      ],
-     "status": "pending",
+     "status": "verified",
      "ten": {
       "estimated_coverage": 0.13742667128514005,
-      "hit": null,
+      "hit": false,
       "lines": [
        "1-0 & 1-0",
        "1-1 & 1-0",
@@ -5349,25 +5368,29 @@
        "2-0 & 1-1",
        "2-1 & 1-1"
       ],
-      "money": null
+      "money": {
+       "profit": -10.0,
+       "returned": 0.0,
+       "staked": 10
+      }
      }
     }
    ],
    "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
    "ten": {
-    "expected_hits_from_model": 0.1045257502176808,
+    "expected_hits_from_model": 0.24195242150282087,
     "hit_rate": 0.0,
     "hits": 0,
     "money": {
-     "profit": -10.0,
+     "profit": -20.0,
      "returned": 0.0,
-     "sets": 1,
-     "staked": 10
+     "sets": 2,
+     "staked": 20
     },
-    "verified_sets": 1,
+    "verified_sets": 2,
     "weekly": [
      {
-      "losses": 1,
+      "losses": 2,
       "week": "2026-W50",
       "wins": 0,
       "within_limit": true
@@ -5375,7 +5398,7 @@
     ],
     "wilson_95": [
      0.0,
-     0.7934506856227626
+     0.6576197724933469
     ]
    }
   },
@@ -5923,14 +5946,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "3-0",
        "away_team": "Sunderland",
        "fixture_id": "1636209",
        "home_team": "AC Milan",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.1225096025551309,
        "top_scores": [
         "1-0",
@@ -5959,14 +5982,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "6-1",
        "away_team": "OFI",
        "fixture_id": "1636230",
        "home_team": "Benfica",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.10651038388525369,
        "top_scores": [
         "3-0",
@@ -5995,14 +6018,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "2-1",
        "away_team": "Ferencvarosi TC",
        "fixture_id": "1636281",
        "home_team": "Lech Poznan",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League",
-       "rank": null,
-       "status": "pending",
+       "rank": 3,
+       "status": "verified",
        "top1_chance": 0.12795596664637277,
        "top_scores": [
         "1-1",
@@ -6013,14 +6036,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "3-3",
        "away_team": "Lillestrom",
        "fixture_id": "1636284",
        "home_team": "Levski Sofia",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.13100591846531248,
        "top_scores": [
         "1-0",
@@ -6031,14 +6054,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "2-2",
        "away_team": "Union St. Gilloise",
        "fixture_id": "1636292",
        "home_team": "Lyon",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.13219395367772568,
        "top_scores": [
         "1-1",
@@ -6049,14 +6072,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "3-2",
        "away_team": "Torreense",
        "fixture_id": "1636322",
        "home_team": "Real Sociedad",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.11594657718744819,
        "top_scores": [
         "3-0",
@@ -6067,14 +6090,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "1-0",
        "away_team": "Sparta Praha",
        "fixture_id": "1636331",
        "home_team": "Red Bull Salzburg",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League",
-       "rank": null,
-       "status": "pending",
+       "rank": 3,
+       "status": "verified",
        "top1_chance": 0.10941380315889747,
        "top_scores": [
         "1-1",
@@ -6085,14 +6108,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "1-0",
        "away_team": "Twente",
        "fixture_id": "1636377",
        "home_team": "Aarhus",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.12093517983144009,
        "top_scores": [
         "1-1",
@@ -6103,14 +6126,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "2-2",
        "away_team": "Monaco",
        "fixture_id": "1636394",
        "home_team": "Brighton",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.10726509303701164,
        "top_scores": [
         "2-0",
@@ -6121,14 +6144,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "3-1",
        "away_team": "Kauno \u017dalgiris",
        "fixture_id": "1636403",
        "home_team": "Egnatia Rrogozhin\u00eb",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.12203726230695053,
        "top_scores": [
         "1-1",
@@ -6139,14 +6162,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "0-4",
        "away_team": "FC Nordsjaelland",
        "fixture_id": "1636418",
        "home_team": "HNK Hajduk Split",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.12742994865188617,
        "top_scores": [
         "1-1",
@@ -6157,14 +6180,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "1-0",
        "away_team": "Borac Banja Luka",
        "fixture_id": "1636422",
        "home_team": "Heart Of Midlothian",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
-       "rank": null,
-       "status": "pending",
+       "rank": 4,
+       "status": "verified",
        "top1_chance": 0.1026295653067764,
        "top_scores": [
         "2-0",
@@ -6175,14 +6198,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "0-1",
        "away_team": "Pafos",
        "fixture_id": "1636451",
        "home_team": "Mjallby AIF",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
-       "rank": null,
-       "status": "pending",
+       "rank": 3,
+       "status": "verified",
        "top1_chance": 0.12897674731154066,
        "top_scores": [
         "1-1",
@@ -6193,14 +6216,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "2-0",
        "away_team": "Ajax",
        "fixture_id": "1636470",
        "home_team": "St. Truiden",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.11145703481831062,
        "top_scores": [
         "1-1",
@@ -6211,14 +6234,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "2-3",
        "away_team": "Gent",
        "fixture_id": "1636472",
        "home_team": "FC Thun",
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.1208365763528709,
        "top_scores": [
         "1-1",
@@ -6230,7 +6253,7 @@
       }
      ],
      "seven": {
-      "actual_score": null,
+      "actual_score": "3-3",
       "estimated_coverage": 0.6659758300872797,
       "fixture": {
        "away_team": "Lillestrom",
@@ -6239,7 +6262,7 @@
        "kickoff_utc": "2026-12-10T20:00:00+00:00",
        "league_name": "Europa League"
       },
-      "hit": null,
+      "hit": false,
       "lines": [
        "1-0",
        "1-1",
@@ -6249,28 +6272,32 @@
        "0-1",
        "3-0"
       ],
-      "money": null,
-      "status": "pending"
+      "money": {
+       "profit": -7.0,
+       "returned": 0.0,
+       "staked": 7
+      },
+      "status": "verified"
      }
     }
    ],
    "summary": {
-    "games_graded": 28,
+    "games_graded": 43,
     "seven": {
-     "expected_hits_from_model": 0.6,
+     "expected_hits_from_model": 1.27,
      "hits": 0,
      "money": {
-      "profit": -7.0,
+      "profit": -14.0,
       "returned": 0.0,
-      "sets": 1,
-      "staked": 7
+      "sets": 2,
+      "staked": 14
      },
-     "verified_sets": 1
+     "verified_sets": 2
     },
-    "top1_expected": 3.16,
+    "top1_expected": 4.95,
     "top1_hits": 4,
-    "top3_hits": 11,
-    "top5_hits": 12
+    "top3_hits": 14,
+    "top5_hits": 16
    }
   },
   "cl_pro": {
@@ -6431,12 +6458,12 @@
    },
    "head_to_head": {
     "five": {
-     "days": 1,
+     "days": 2,
      "v48_wins": 0,
      "v50_wins": 1
     },
     "ten": {
-     "days": 1,
+     "days": 2,
      "v48_wins": 1,
      "v50_wins": 1
     }
@@ -6714,7 +6741,7 @@
          60.38
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-10T21:49:51.487457+00:00",
+        "prices_as_of_utc": "2026-12-10T21:58:27.335294+00:00",
         "stake_per_line": 1
        }
       },
@@ -6889,7 +6916,7 @@
       "freezes_at_utc": "2026-12-11T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-10T21:49:51.487457+00:00",
+      "observed_at_utc": "2026-12-10T21:58:27.335294+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
@@ -7080,7 +7107,7 @@
          71.25
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-10T21:49:51.487457+00:00",
+        "prices_as_of_utc": "2026-12-10T21:58:27.335294+00:00",
         "stake_per_line": 1
        }
       },
@@ -7278,14 +7305,14 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-10T21:49:51.487457+00:00",
+        "prices_as_of_utc": "2026-12-10T21:58:27.335294+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-11T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-10T21:49:51.487457+00:00",
+      "observed_at_utc": "2026-12-10T21:58:27.335294+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -7296,7 +7323,7 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-10T21:49:51.487457+00:00",
+  "checked_at_utc": "2026-12-10T21:58:27.335294+00:00",
   "cl_pro": {
    "days": {
     "2026-12-11": {
@@ -7315,7 +7342,7 @@
     }
    }
   },
-  "match_coverage": 4,
+  "match_coverage": 0,
   "strong": {
    "days": {
     "2026-12-11": {
@@ -7433,7 +7460,7 @@
          57.72
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-10T21:49:51.487457+00:00",
+        "prices_as_of_utc": "2026-12-10T21:58:27.335294+00:00",
         "stake_per_line": 1
        }
       },
@@ -7453,7 +7480,7 @@
         ],
         "competition": "France \u00b7 Ligue 2",
         "fixture_id": "1552553",
-        "forecast_captured_at_utc": "2026-12-10T21:49:51.487457+00:00",
+        "forecast_captured_at_utc": "2026-12-10T21:58:27.335294+00:00",
         "forecast_id": null,
         "home_team": "Nancy",
         "home_team_id": "102",
@@ -7536,7 +7563,7 @@
         ],
         "competition": "Scotland \u00b7 Championship",
         "fixture_id": "1556911",
-        "forecast_captured_at_utc": "2026-12-10T21:49:51.487457+00:00",
+        "forecast_captured_at_utc": "2026-12-10T21:58:27.335294+00:00",
         "forecast_id": null,
         "home_team": "Arbroath",
         "home_team_id": "4249",
@@ -7608,7 +7635,7 @@
       "freezes_at_utc": "2026-12-11T13:00:00+00:00",
       "kind": "strong",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-10T21:49:51.487457+00:00",
+      "observed_at_utc": "2026-12-10T21:58:27.335294+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
@@ -7799,7 +7826,7 @@
          62.4
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-10T21:49:51.487457+00:00",
+        "prices_as_of_utc": "2026-12-10T21:58:27.335294+00:00",
         "stake_per_line": 1
        }
       },
