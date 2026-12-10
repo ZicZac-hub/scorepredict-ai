@@ -147,6 +147,10 @@ def _open_selected_section():
     _navigate_to(st.session_state['zz_section_picker'])
 if st.session_state.get('zz_section_picker') != st.session_state['ziczac_active_page']:
     st.session_state['zz_section_picker']=st.session_state['ziczac_active_page']
+# Separate, always-visible navigation for the Top Score page (owner's request, 10 Dec 2026).
+st.button('🥇 Top Score · one most likely score for every game',key='zz_top_score_nav',
+          type='primary',use_container_width=True,
+          on_click=_navigate_to,args=('topscore',))
 st.selectbox('📍 Open a section',list(_nav_titles),
              format_func=lambda route:_nav_titles[route],
              key='zz_section_picker',on_change=_open_selected_section)
