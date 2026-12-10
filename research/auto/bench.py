@@ -20,6 +20,11 @@ Days on or before ``BUILD_END`` were used to make V49 (BUILD). Only later,
 complete Sydney days are evidence (UNSEEN). Today's still-running day is shown
 as PARTIAL and never counted.
 
+Every method is also compared with V49 on exactly the same days and the same
+half-slates (``vs_v49``). This matters for methods that cannot pick every day,
+such as big games only: they must beat V49 on the days they can pick, not V49
+on other days. The promotion check uses this matched comparison.
+
 Run: ``python research/auto/bench.py [--cache PATH] [--out PATH]``
 """
 from collections import defaultdict
@@ -39,6 +44,7 @@ sys.path.insert(0, str(ROOT))
 
 import v47_pro_five as V  # noqa: E402
 import v49_dc_challenger as C  # noqa: E402
+import v50_big_games as B  # noqa: E402
 
 BUILD_END = "2026-12-07"   # last Sydney day looked at when V49 was made
 REPS = 150                 # random half-slates per day
@@ -74,10 +80,20 @@ def _top3_dispersion(row):
     return statistics.pstdev(masses) / statistics.mean(masses)
 
 
+def _league_id(r):
+    """API-Football league number: the stored catalogue first, then the archive's own."""
+    import v50_research
+    lid = v50_research._catalog_league(r["fixture_id"]) or r.get("league")
+    try:
+        return int(lid)
+    except (TypeError, ValueError):
+        return None
+
+
 def _prepare(r):
     fitted = C.dc_grid(*C.fit_dc(r["probs"]))
     return {"fixture_id": r["fixture_id"], "day": r["day"], "actual": tuple(r["actual"]),
-            "teams": tuple(str(t) for t in r["teams"]), "league": r.get("league"),
+            "teams": tuple(str(t) for t in r["teams"]), "league": r.get("league"), "league_id": _league_id(r),
             "n_books": len(r["books"]), "raw": r["probs"], "fitted": fitted,
             "v49": C.smooth(r["probs"]), "keep": C.eligible(r["probs"]),
             "dispersion": _top3_dispersion(r)}
@@ -110,10 +126,30 @@ def v49_legs(r, min_books=C.MIN_BOOKS):
     return r["keep"] and r["n_books"] >= min_books
 
 
+def tempered(probs, t):
+    """Sharpen (t < 1) or flatten (t > 1) a score distribution."""
+    out = {k: p ** (1 / t) for k, p in probs.items() if p > 0}
+    total = sum(out.values())
+    return {k: v / total for k, v in out.items()}
+
+
+def log_loss(rows, probs_of):
+    return -sum(math.log(max(probs_of(r).get(r["actual"], 0.0), 1e-6)) for r in rows) / len(rows) if rows else None
+
+
+def fit_temperature(data, grid=tuple(round(0.80 + 0.02 * i, 2) for i in range(26))):
+    """Temperature with the best log loss on BUILD games only."""
+    build = [r for r in data if r["day"] <= BUILD_END]
+    if not build:
+        return 1.0
+    return min(grid, key=lambda t: log_loss(build, lambda r: tempered(r["v49"], t)))
+
+
 def method_table(data):
     build = [r["dispersion"] for r in data if r["day"] <= BUILD_END and v49_legs(r)
              and r["dispersion"] is not None]
     disp_cut = float(np.quantile(build, 0.8)) if build else math.inf   # chosen on BUILD days only
+    temp = fit_temperature(data)
     return {
         "v48_like": {"probs": lambda r: r["raw"], "legs": lambda r: True, "rank_k": 5,
                      "note": "bookmaker-led probabilities, every game, pair by its 5 lines"},
@@ -136,6 +172,22 @@ def method_table(data):
                            "rank_k": 10, "idea": "bookmaker_dispersion",
                            "note": f"V49, legs dropped when bookmakers' top-3 spread > {disp_cut:.3f} "
                                    "(80th percentile of BUILD legs)"},
+        # Idea 2026-12-10 #1: the official rule from 11 Dec (without the researched nudges)
+        "big_games": {"probs": lambda r: r["v49"],
+                      "legs": lambda r: v49_legs(r) and r["league_id"] in B.BIG,
+                      "rank_k": 10, "idea": "big_games_only",
+                      "note": "V49 rules, both legs from the UEFA club cups or the top five leagues"},
+        # Idea 2026-12-10 #2: how many lines rank the pairs (V49 uses ten)
+        "rank_5": {"probs": lambda r: r["v49"], "legs": v49_legs, "rank_k": 5, "idea": "pair_rank_lines",
+                   "note": "V49 with the pair chosen by its five best lines"},
+        "rank_7": {"probs": lambda r: r["v49"], "legs": v49_legs, "rank_k": 7, "idea": "pair_rank_lines",
+                   "note": "V49 with the pair chosen by its seven best lines"},
+        # Idea 2026-12-10 #3: temperature. Inside one pair a single temperature never
+        # changes which lines are chosen; it can only change which pair is picked.
+        "temperature": {"probs": lambda r: tempered(r["v49"], temp), "legs": v49_legs, "rank_k": 10,
+                        "idea": "temperature", "temperature": temp,
+                        "note": f"V49 with its probabilities re-scaled by temperature {temp} "
+                                "(best log loss on BUILD games)"},
     }
 
 
@@ -154,7 +206,8 @@ def _lines(ta, tb, k):
 def _day_method(rows, masks, spec):
     """Full-day and half-slate results of one method on one day."""
     idx = [n for n, r in enumerate(rows) if spec["legs"](r)]
-    empty = {"full": None, "half": {"five": None, "ten": None, "said5": None, "said10": None, "n": 0}}
+    empty = {"full": None, "masks": {},
+             "half": {"five": None, "ten": None, "said5": None, "said10": None, "n": 0}}
     if len(idx) < 2:
         return empty
     tops = [_top(spec["probs"](rows[n])) for n in idx]
@@ -187,17 +240,51 @@ def _day_method(rows, masks, spec):
         return cache[n]
 
     full = grade(int(np.argmax(score)))
-    res = defaultdict(list)
-    for mask in masks:
+    res, kept = defaultdict(list), {}
+    for m, mask in enumerate(masks):
         valid = mask[gi] & mask[gj]
         if not valid.any():
             continue
         g = grade(int(np.argmax(np.where(valid, score, -np.inf))))
+        kept[m] = (float(g["five"]), float(g["ten"]))
         for key in ("five", "ten", "said5", "said10"):
             res[key].append(float(g[key]))
     half = {key: (float(np.mean(v)) if v else None) for key, v in res.items()}
     half["n"] = len(res["five"])
-    return {"full": full, "half": half}
+    return {"full": full, "half": half, "masks": kept}
+
+
+def matched(per_day, days, name, base="v49", reps=4000):
+    """``name`` against ``base`` on the same days and the same half-slates only."""
+    full = [(per_day[d][name]["full"], per_day[d][base]["full"]) for d in days
+            if per_day[d][name]["full"] and per_day[d][base]["full"]]
+    gaps = {"five": [], "ten": []}
+    mine, theirs = [], []
+    for d in days:
+        a, b = per_day[d][name]["masks"], per_day[d][base]["masks"]
+        both = sorted(set(a) & set(b))
+        if not both:
+            continue
+        x, y = np.array([a[m] for m in both]), np.array([b[m] for m in both])
+        mine.append(x.mean(0))
+        theirs.append(y.mean(0))
+        for n, key in enumerate(("five", "ten")):
+            gaps[key].append(float((x[:, n] - y[:, n]).mean()))
+    out = {"full_days": len(full), "half_slate_days": len(mine),
+           "five_wins": sum(a["five"] for a, _ in full), "v49_five_wins": sum(b["five"] for _, b in full),
+           "ten_wins": sum(a["ten"] for a, _ in full), "v49_ten_wins": sum(b["ten"] for _, b in full)}
+    rng = np.random.default_rng(SEED)
+    for n, key in enumerate(("five", "ten")):
+        g = np.array(gaps[key])
+        if not len(g):
+            out[f"half_{key}"] = out[f"v49_half_{key}"] = out[f"gap_{key}"] = out[f"gap_{key}_ci95"] = None
+            continue
+        out[f"half_{key}"] = round(float(np.mean([m[n] for m in mine])), 4)
+        out[f"v49_half_{key}"] = round(float(np.mean([m[n] for m in theirs])), 4)
+        out[f"gap_{key}"] = round(float(g.mean()), 4)
+        boot = g[rng.integers(0, len(g), (reps, len(g)))].mean(1)     # resample whole days
+        out[f"gap_{key}_ci95"] = [round(float(q), 4) for q in np.quantile(boot, (0.025, 0.975))]
+    return out
 
 
 def part_of(day, today):
@@ -220,7 +307,8 @@ def run(data, methods=None, reps=REPS, today=None):
         per_day[day] = {name: _day_method(rows, masks, spec) for name, spec in methods.items()}
     report = {"run_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "sydney_today": today, "build_end": BUILD_END, "reps": reps, "games": len(data),
-              "methods": {n: {"note": s["note"], "idea": s.get("idea"), "rank_k": s["rank_k"]}
+              "methods": {n: {"note": s["note"], "idea": s.get("idea"), "rank_k": s["rank_k"],
+                              **({"temperature": s["temperature"]} if "temperature" in s else {})}
                           for n, s in methods.items()},
               "parts": {}, "days": {}}
     for part in ("BUILD", "UNSEEN", "PARTIAL"):
@@ -240,6 +328,9 @@ def run(data, methods=None, reps=REPS, today=None):
                                 "ten": round(float(np.mean([h["ten"] for h in half])), 4) if half else None,
                                 "prices_said_five": round(float(np.mean([h["said5"] for h in half])), 4) if half else None,
                                 "prices_said_ten": round(float(np.mean([h["said10"] for h in half])), 4) if half else None}}
+            block[name]["vs_v49"] = matched(per_day, days, name) if "v49" in methods and name != "v49" else None
+            loss = log_loss([r for d in days for r in by_day[d]], methods[name]["probs"])
+            block[name]["log_loss_per_game"] = None if loss is None else round(loss, 4)
         report["parts"][part] = block
     for d, res in per_day.items():
         report["days"][d] = {"part": part_of(d, today), "games": len(by_day[d]),
@@ -252,17 +343,19 @@ def run(data, methods=None, reps=REPS, today=None):
     return report
 
 
-def promotion(report, name, base="v49"):
-    """The owner's rule for a new TRACKED challenger (UNSEEN days only)."""
+def promotion(report, name):
+    """The owner's rule for a new TRACKED challenger (UNSEEN days only).
+
+    Judged on the same days and half-slates as V49, so a method that cannot
+    pick every day is compared fairly and only its own days count.
+    """
     u = report["parts"]["UNSEEN"]
-    m, b = u[name], u[base]
-    gap = None
-    if m["half_slates"]["five"] is not None and b["half_slates"]["five"] is not None:
-        gap = round(m["half_slates"]["five"] - b["half_slates"]["five"], 4)
-    checks = {"unseen_days_at_least_10": u["days"] >= 10,
+    m = u[name]["vs_v49"]
+    gap = m["gap_five"]
+    checks = {"unseen_days_at_least_10": m["full_days"] >= 10,
               "half_slate_five_beats_v49_by_3_points": gap is not None and gap >= 0.03,
-              "full_day_five_wins_not_worse": m["full_day"]["five_wins"] >= b["full_day"]["five_wins"]}
-    return {"unseen_days": u["days"], "half_slate_five_gap": gap, "checks": checks,
+              "full_day_five_wins_not_worse": m["five_wins"] >= m["v49_five_wins"]}
+    return {"unseen_days": m["full_days"], "half_slate_five_gap": gap, "checks": checks,
             "promote": all(checks.values())}
 
 
@@ -285,6 +378,13 @@ def main():
             print(f"  {name:15s} full-day Five {f['five_wins']}/{f['days']} Ten {f['ten_wins']}/{f['days']} "
                   f"(prices said {f['prices_said_five']}/{f['prices_said_ten']}) | half-slates Five {h['five']} "
                   f"Ten {h['ten']} (prices said {h['prices_said_five']}/{h['prices_said_ten']})")
+        for name in report["methods"]:
+            c = blk[name]["vs_v49"]
+            if c:
+                print(f"    vs v49, same days: {name:15s} {c['full_days']} days | Five {c['five_wins']} v {c['v49_five_wins']}"
+                      f" Ten {c['ten_wins']} v {c['v49_ten_wins']} | half Five {c['half_five']} v {c['v49_half_five']}"
+                      f" {c['gap_five_ci95']} Ten {c['half_ten']} v {c['v49_half_ten']} {c['gap_ten_ci95']}"
+                      f" | log loss {blk[name]['log_loss_per_game']}")
     print("\npromotion:", json.dumps(report["promotion"], indent=1))
 
 
