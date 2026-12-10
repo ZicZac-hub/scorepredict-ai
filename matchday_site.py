@@ -83,16 +83,16 @@ def _game(row, probs, big, v):
             "top": _top(probs), "hda": _split(probs), "state": "next", "final": None, "won": None}
 
 
-def _played(record, graded, cutoff, big, v):
+def _played(record, graded, cutoff, big, v, *, include_all=False):
     """Big games of a locked day that have kicked off, with their final score if known."""
     finals = {g["fixture_id"]: g for g in (graded or {}).get("games") or []}
     out = []
     for leg in record.get("fixtures") or []:
-        if v.utc(leg["kickoff_utc"]) > cutoff:
+        if not include_all and v.utc(leg["kickoff_utc"]) > cutoff:
             continue
         game = finals.get(str(leg["fixture_id"])) or {}
         final = game.get("actual_score")
-        if final == "void":
+        if final == "void" and not include_all:
             continue
         pred = leg["v50_prediction"]
         top = [[x["score"], _pct(x["probability"])] for x in pred["top_scores"]]
@@ -100,8 +100,10 @@ def _played(record, graded, cutoff, big, v):
                     "ko": v.utc(leg["kickoff_utc"]).isoformat(), "home": leg["home_team"],
                     "away": leg["away_team"], "league": _league(leg, big), "big": True, "top": top,
                     "hda": _whole([pred["home_win"], pred["draw"], pred["away_win"]]),
-                    "state": "done" if final else "live", "final": final,
-                    "won": (final == top[0][0]) if final else None})
+                    "state": ("void" if final == "void" else "done" if final else
+                              "next" if v.utc(leg["kickoff_utc"]) > cutoff else "live"),
+                    "final": final, "locked": True,
+                    "won": (final == top[0][0]) if final not in (None, "void") else None})
     return out
 
 
@@ -110,7 +112,8 @@ def _pick(day, leg, lines, locked, v, result=None):
     final = result.get("final")
     return {"day": day, "id": str(leg["fixture_id"]), "home": leg["home_team"], "away": leg["away_team"],
             "ko": v.utc(leg["kickoff_utc"]).isoformat(), "top": [[s, _pct(p)] for s, p in lines],
-            "chance": _pct(sum(p for _, p in lines)), "locked": locked, "final": final, "won": result.get("won")}
+            "chance": _pct(sum(p for _, p in lines)), "locked": locked, "final": final, "won": result.get("won"),
+            "status": result.get("status") or ("preview" if not locked else "pending")}
 
 
 def _picks(base, by_day, boards, sevens, v, big, seven):
@@ -121,24 +124,23 @@ def _picks(base, by_day, boards, sevens, v, big, seven):
         chosen = (board or {}).get("big_seven")
         if chosen:
             graded = boards[day].get("seven") or {}
-            result = {"final": graded.get("actual_score"), "won": graded.get("hit")}
+            result = {"final": graded.get("actual_score"), "won": graded.get("hit"), "status": graded.get("status")}
             lines = [(x["score"], x["probability"]) for x in chosen["lines"]]
             item = _pick(day, chosen["fixture"], lines, True, v, result)
-        elif board is None and day in by_day and (ranked := big.rank_seven(by_day[day])):
-            _, row, top = ranked[0]
-            item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
         elif day in sevens and (record := _read(base / seven.SET_DIR / f"{day}.json")):
             row = sevens[day]
             lines = [(x["score"], x["probability"]) for x in record[seven.NAME]["lines"]]
             item = _pick(day, record["fixture"], lines, True, v,
-                         {"final": row.get("actual_score"), "won": row[seven.NAME]["hit"]})
+                         {"final": row.get("actual_score"), "won": row[seven.NAME]["hit"], "status": row["status"]})
+        elif board is None and day in by_day and (ranked := big.rank_seven(by_day[day])):
+            _, row, top = ranked[0]
+            item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
         elif day in by_day and (ranked := seven.rank_matches(by_day[day])):
             _, row, top = ranked[0]
             item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
         else:
             continue
-        if item["final"] != "void":
-            out.append(item)
+        out.append(item)
     return out
 
 
@@ -153,19 +155,18 @@ def _double(day, legs, lines, locked, v, big, graded=None):
             "lines": [[x["score1"], _pct(x["first_probability"]), x["score2"], _pct(x["second_probability"]),
                        _pct(x["joint_probability"])] for x in lines],
             "five": _pct(sum(chance[:5])), "ten": _pct(sum(chance[:10])),
-            "finals": finals, "won5": hit["five"], "won10": hit["ten"]}
+            "finals": finals, "won5": hit["five"], "won10": hit["ten"],
+            "status": graded.get("status") or ("pending" if locked else "preview")}
 
 
 def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
     out = []
     for day in sorted(set(by_day) | set(graded)):
-        if day < today:
-            continue
         record = _read(base / pair.SET_DIR / f"{day}.json") if day in graded else None
         if record:
             out.append(_double(day, record["fixtures"], record["ten"]["lines"], True, v, big, graded[day]))
             continue
-        if day not in by_day or (base / pair.CUSTOM_DIR / f"{day}.json").exists():
+        if day < today or day not in by_day or (base / pair.CUSTOM_DIR / f"{day}.json").exists():
             continue
         ranked, _ = pair.official_ranking(root, by_day[day], day, cutoff)
         if not ranked:
@@ -174,6 +175,19 @@ def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
         lines, _ = v.optimal_five(first["probs"], second["probs"], k=pair.LINES)
         out.append(_double(day, [first["forecast"], second["forecast"]], lines, False, v, big))
     return out
+
+
+def _performance(items, field):
+    """Observed hit rate: one trial per locked, verified prediction, never previews."""
+    locked = [x for x in items if x.get("locked")]
+    settled = [x[field] for x in locked
+               if x.get("status") != "void" and x.get("state") != "void"
+               and isinstance(x.get(field), bool)]
+    wins = sum(settled)
+    void = sum(x.get("status") == "void" or x.get("state") == "void" for x in locked)
+    return {"wins": wins, "losses": len(settled) - wins, "settled": len(settled),
+            "pending": len(locked) - len(settled) - void, "void": void,
+            "rate": round(100 * wins / len(settled), 1) if settled else None}
 
 
 def build(root=None, now=None):
@@ -214,14 +228,30 @@ def build(root=None, now=None):
     games.sort(key=lambda g: (g["day"], order[g["state"]], not g["big"], g["ko"], g["home"]))
 
     picks = _picks(base, by_day, boards, sevens, v, big, seven)
-    upcoming = next((p for p in picks if v.utc(p["ko"]) > cutoff), None)
+    upcoming = next((p for p in picks if p["status"] != "void" and v.utc(p["ko"]) > cutoff), None)
     focus = (upcoming or next((g for g in games if g["state"] == "next"), None) or {"day": today})["day"]
     first = date.fromisoformat(yesterday if any(g["day"] == yesterday for g in games) else today)
+    # Keep the short match calendar unchanged, but expose every saved board
+    # forecast in the archive. Locked records take precedence over previews.
+    archived = {}
+    for day, graded in sorted(boards.items()):
+        record = _read(base / big.BOARD_DIR / f"{day}.json")
+        if record:
+            for game in _played(record, graded, cutoff, big, v, include_all=True):
+                archived[game["id"]] = game
+    highlights = {g["id"]: g for g in games}
+    highlights.update(archived)
+    all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
+    doubles = _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
-            "results": [p for p in reversed(picks) if p["won"] is not None][:4],
-            "doubles": _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)}
+            "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
+            "picks": picks, "highlight_games": all_games, "doubles": doubles,
+            "performance": {"single": _performance(picks, "won"),
+                            "exact": _performance(all_games, "won"),
+                            "five": _performance(doubles, "won5"),
+                            "ten": _performance(doubles, "won10")}}
 
 
 # ------------------------------------------------------------------ cache
