@@ -7,10 +7,10 @@
     },
     "live_forecast_changed": false
   },
-  "generated_at_utc": "2026-12-10T03:22:36.336776+00:00",
+  "generated_at_utc": "2026-12-10T05:40:43.040864+00:00",
   "no_new_provider_or_llm_requests": true,
   "research": {
-    "evaluated_at_utc": "2026-12-10T03:22:36.336776+00:00",
+    "evaluated_at_utc": "2026-12-10T05:40:43.040864+00:00",
     "invalid_final_result_sources_excluded": {},
     "live_predictions_unchanged": true,
     "no_source_or_forecast_changes": true,
@@ -640,17 +640,17 @@
       "alternative_five_wins": 2,
       "alternative_only_wins": 1,
       "alternative_wilson95": [
-        0.05668215145437519,
-        0.5098375284633583
+        0.05136768974608513,
+        0.4769805619608442
       ],
-      "both_arms_verified_days": 10,
+      "both_arms_verified_days": 11,
       "decisions": 12,
       "frozen_alternatives": 12,
       "initial_review_ready": false,
       "invalid_or_modified_set_exclusions": {},
       "minimum_initial_verified_day_review": 100,
       "paired_exact_p": 1.0,
-      "pending_alternatives": 2,
+      "pending_alternatives": 1,
       "rows": [
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
@@ -1144,6 +1144,7 @@
         },
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
+          "alternative_five_hit": false,
           "alternative_fixture_keys": [
             [
               "API-Football",
@@ -1154,10 +1155,20 @@
               "1635732"
             ]
           ],
-          "alternative_verified_legs": 1,
+          "alternative_scores": [
+            "2-0",
+            "0-3"
+          ],
+          "alternative_verified_legs": 2,
+          "control_scores": [
+            "0-1",
+            "0-3"
+          ],
           "control_verified_legs": 2,
           "decision": "DISTINCT_PAIR_FROZEN",
-          "status": "pending",
+          "original_robustness_five_hit": false,
+          "quality_control_five_hit": false,
+          "status": "verified",
           "sydney_day": "2026-12-10",
           "v28_quality_fixture_keys": [
             [
@@ -1222,8 +1233,8 @@
       "v28_quality_control_five_wins": 1,
       "v28_quality_only_wins": 0,
       "v28_quality_wilson95": [
-        0.017876213095072896,
-        0.4041500267952385
+        0.016232172885884855,
+        0.37735843645159567
       ]
     },
     "verified_final_evidence_conflicts_excluded": 0,
