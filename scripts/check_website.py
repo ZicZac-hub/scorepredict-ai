@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 PORT = 8599
 OUT = Path(os.environ.get("SHOTS", "website-shots"))
 HIDDEN = re.compile(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|Upgrade|Traceback|Error", re.I)
-SCREENS = (("home", None, "Pick your"), ("matches", "#nav button:nth-child(2)", "Matches"),
+SCREENS = (("home", None, "Pick your"), ("highlights", "#main .nextup", "Prediction highlights"), ("matches", "#nav button:nth-child(2)", "Matches"),
            ("one-game", "#nav button:nth-child(3)", "1 game"), ("five-doubles", ".modes button:nth-child(2)", "Exact 5 doubles"),
            ("ten-doubles", ".modes button:nth-child(3)", "Exact 10 doubles"),
            ("win-draw-lose", ".modes button:nth-child(4)", "Win, draw or lose"))
