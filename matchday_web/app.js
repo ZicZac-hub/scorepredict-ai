@@ -84,7 +84,7 @@
   function tour() {
     const pick = data.pick;
     const day = pick ? pick.day : data.focus;
-    const rest = gamesOn(day).filter(g => g.state === 'next' && !(pick && g.id === pick.id));
+    const rest = data.games.filter(g => g.state === 'next' && !(pick && g.id === pick.id));
     return pick ? [{ ...gameOf(pick), pick: true }, ...rest] : rest;
   }
 
@@ -213,7 +213,7 @@
       const list = filtered().filter(g => g.hda), size = fits(400, 116, 3), at = Math.min(state.list, Math.max(0, Math.ceil(list.length / size) - 1));
       return [
         modes('wdl'), el('h1', { style: 'margin-top:14px' }, 'Win, draw or lose'), el('div', { cls: 'sub' }, `${shortDay(state.day)}, yellow is the pick`),
-        chips(),
+        dayStrip(), chips(),
         list.length ? el('div', { cls: 'card list' }, list.slice(at * size, (at + 1) * size).map(winRow)) : noGames(),
         pager(list.length, size),
       ];
