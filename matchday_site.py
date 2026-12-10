@@ -98,7 +98,7 @@ def _played(record, graded, cutoff, big, v, *, include_all=False):
         top = [[x["score"], _pct(x["probability"])] for x in pred["top_scores"]]
         out.append({"id": str(leg["fixture_id"]), "day": record["sydney_date"],
                     "ko": v.utc(leg["kickoff_utc"]).isoformat(), "home": leg["home_team"],
-                    "away": leg["away_team"], "league": _league(leg, big), "big": True, "top": top,
+                    "away": leg["away_team"], "league": _league(leg, big), "big": big.league_id(leg) in big.BIG, "top": top,
                     "hda": _whole([pred["home_win"], pred["draw"], pred["away_win"]]),
                     "state": ("void" if final == "void" else "done" if final else
                               "next" if v.utc(leg["kickoff_utc"]) > cutoff else "live"),
@@ -165,6 +165,8 @@ def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
     for day in sorted(set(by_day) | set(graded)):
         record = _read(base / pair.SET_DIR / f"{day}.json") if day in graded else None
         if record:
+            if day >= big.BIG_OFFICIAL_FROM_DAY and not (record.get("policy") or {}).get("v49_approval"):
+                continue  # Do not advertise an unapproved fallback as the latest pick.
             out.append(_double(day, record["fixtures"], record["ten"]["lines"], True, v, big, graded[day]))
             continue
         if day < today or day not in by_day or (base / pair.CUSTOM_DIR / f"{day}.json").exists():
