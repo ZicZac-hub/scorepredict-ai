@@ -128,3 +128,33 @@ def test_saved_picks_of_every_version_are_unchanged(path):
     if "record_sha256" not in record:
         pytest.skip("saved without a fingerprint")
     assert v.digest({k: x for k, x in record.items() if k != "record_sha256"}) == record["record_sha256"]
+
+
+def test_win_rate_uses_only_locked_verified_predictions():
+    entries = [
+        {"locked": True, "won": True, "status": "verified"},
+        {"locked": True, "won": False, "status": "verified"},
+        {"locked": True, "won": None, "status": "pending"},
+        {"locked": True, "won": None, "status": "void"},
+        {"locked": False, "won": True, "status": "preview"},
+    ]
+    assert matchday_site._performance(entries, "won") == {
+        "wins": 1, "losses": 1, "settled": 2, "pending": 1, "void": 1, "rate": 50.0}
+    assert matchday_site._performance(entries[2:], "won")["rate"] is None
+
+
+def test_all_highlights_and_rates_match_the_website_archive(tmp_path):
+    data = matchday_site.build(_slate(tmp_path), NOW)
+    assert {g["id"] for g in data["highlight_games"]} == {g["id"] for g in data["games"]}
+    assert data["pick"] in data["picks"]
+    assert all(m["settled"] == 0 and m["rate"] is None for m in data["performance"].values())
+
+
+def test_all_completed_daily_picks_are_exposed():
+    data = matchday_site.build()
+    completed = [p for p in data["picks"] if isinstance(p["won"], bool)]
+    assert data["results"] == list(reversed(completed))
+    assert data["performance"]["single"] == matchday_site._performance(data["picks"], "won")
+    assert data["performance"]["five"] == matchday_site._performance(data["doubles"], "won5")
+    assert data["performance"]["ten"] == matchday_site._performance(data["doubles"], "won10")
+    assert len({g["id"] for g in data["highlight_games"]}) == len(data["highlight_games"])
