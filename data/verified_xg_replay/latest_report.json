@@ -2,22 +2,25 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-09T23:53:17.958863+00:00",
+      "at_utc": "2026-12-10T03:25:31.335083+00:00",
       "enabled": true,
-      "reason": "no_new_source_evidence",
+      "reason": "partial_or_complete_source_packets",
       "eligible_legs": 25,
-      "attempted_legs": 0,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 4,
-      "new_packets": []
+      "daily_attempts_used": 2,
+      "new_packets": [
+        "1636214",
+        "1636216"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-09T23:44:43.789018+00:00",
+      "at_utc": "2026-12-10T03:17:59.616252+00:00",
       "enabled": true,
       "reason": "provider_access_subscription_or_network_error",
       "eligible_frozen_forecasts": 25,
       "daily_request_limit": 36,
-      "daily_requests_used": 3,
+      "daily_requests_used": 2,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
@@ -31,18 +34,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 1160,
-    "authenticated_packets": 1160,
-    "packets_with_3_xg_rows_each_side": 110,
+    "packets_seen": 1191,
+    "authenticated_packets": 1191,
+    "packets_with_3_xg_rows_each_side": 112,
     "packets_with_6_xg_rows_each_side": 96,
     "packets_with_both_provider_XIs": 8,
-    "unique_fixtures_with_authenticated_packets": 361
+    "unique_fixtures_with_authenticated_packets": 362
   },
-  "frozen_history_records": 86,
+  "frozen_history_records": 88,
   "comparison_uses_original_pre_kickoff_probabilities": true,
-  "independently_settled_candidate_cases": 69,
+  "independently_settled_candidate_cases": 70,
   "case_exclusions": {
-    "missing_verified_final": 5
+    "missing_verified_final": 6
   },
   "minimum_evidence": {
     "training_cases": 30,
@@ -53,14 +56,14 @@
   "status": "insufficient_matched_authenticated_evidence",
   "comparison": {
     "cutoff": "2026-12-15",
-    "received_cases": 69,
-    "verified_cases": 69,
-    "training_cases": 69,
+    "received_cases": 70,
+    "verified_cases": 70,
+    "training_cases": 70,
     "holdout_cases": 0,
     "factors_from_training_only": [
-      1.0936459615550456,
-      1.090214390400124,
-      0.842667778303387
+      1.0843935385541061,
+      1.0994324170447856,
+      0.8388299767794825
     ],
     "model_metrics": {
       "dynamic_baseline": {
