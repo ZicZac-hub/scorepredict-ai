@@ -315,11 +315,14 @@
     const cls = kind === 'win' || kind === 'lose' ? kind : 'next';
     const first = n ? item.games[0] : item;
     const second = n ? item.games[1] : null;
-    const label = n ? (n === 5 ? '5 doubles' : '10 doubles') : category;
-    return el('button', { cls: 'res ' + cls, on: () => openHighlight(entry) },
+    const label = n ? n + ' doubles' : category;
+    const score = n ? dash(item.lines[0][0]) + ' + ' + dash(item.lines[0][2]) : dash(item.top[0][0]);
+    const result = n ? item.finals.filter(Boolean).map(dash).join(' / ') : item.final ? dash(item.final) : '';
+    const scoreText = result ? 'Pick ' + score + ' · Final ' + result : 'Pick ' + score;
+    return el('button', { cls: 'res ' + cls, on: () => openHighlight(entry), 'aria-label': label + ': ' + kindLabel(kind) + ', ' + scoreText },
       el('span', { cls: 'kits' }, kit(first.home, 30), num('v'), kit(first.away, 30)),
       el('span', { cls: 'txt' }, el('b', {}, first.home + ' v ' + first.away),
-        el('b', {}, second ? second.home + ' v ' + second.away : label)),
+        el('b', {}, (second ? second.home + ' v ' + second.away + ' · ' : '') + scoreText)),
       el('span', { cls: 'badge num' }, kindLabel(kind)));
   }
   function strip() {
