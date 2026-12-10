@@ -58,7 +58,7 @@
 
   function go(page, extra) {
     Object.assign(state, { page }, extra || {});
-    if (extra && Object.hasOwn(extra, 'game') && !Object.hasOwn(extra, 'scope')) state.scope = null;
+    if (extra && Object.prototype.hasOwnProperty.call(extra, 'game') && !Object.prototype.hasOwnProperty.call(extra, 'scope')) state.scope = null;
     try { sessionStorage.setItem('zz', JSON.stringify(state)); } catch (e) { /* storage off */ }
     draw(true);
   }
@@ -250,7 +250,7 @@
   }
   function doubleOf() {
     const list = data.doubles;
-    return list.find(d => d.day === state.dday) || list.find(d => d.day === data.focus) || list.find(d => !started(d.ko)) || list[0] || null;
+    return list.find(d => d.day === state.dday) || list.find(d => d.day === data.focus) || list.find(d => !started(d.ko)) || list[list.length - 1] || null;
   }
   function doublesPage(n) {
     const d = doubleOf(), page = n === 5 ? 'five' : 'ten';
