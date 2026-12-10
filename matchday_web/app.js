@@ -90,7 +90,7 @@
 
   /* ---------- shared pieces */
   function modes(active) {
-    return el('div', { cls: 'modes' }, [['score', '1 game'], ['five', '5 doubles'], ['ten', '10 doubles'], ['wdl', 'Win/draw']]
+    return el('div', { cls: 'modes' }, [['score', '1 game'], ['five', '5 doubles'], ['wdl', 'Win/draw']]
       .map(([page, name]) => el('button', { 'aria-current': active === page && 'page', on: () => go(page) }, name)));
   }
   function dayStrip() {
@@ -117,15 +117,11 @@
   const outcomeColor = key => ({win:'#087a3b', draw:'#906500', loss:'#b3141f'}[key]);
   const rateText = value => value == null ? '—' : value.toFixed(1) + '%';
   function ratePanel() {
-    const p = data.outcome_summary || {}, counts = p.counts || {}, rates = p.rates || {};
+    const p = data.outcome_summary || {};
     return el('section', { cls: 'card panel outcome-panel', style: 'margin-top:12px' },
-      el('h2', {}, 'Win / Loss / Draw'),
-      el('div', { cls: 'outcome-grid' },
-        ['win','loss','draw'].map(key => el('div', { cls:'outcome-tile' },
-          el('b', { style:'color:' + outcomeColor(key) }, outcomeLabel(key)),
-          num(rateText(rates[key])), el('small', {}, plural(counts[key] || 0, 'match'))))),
-      el('div', { cls:'outcome-accuracy' }, el('b', {}, 'Prediction accuracy'), num(rateText(p.accuracy))),
-      el('small', {}, `${p.correct || 0} correct of ${p.total || 0} verified finished matches. Win/loss is from the home team’s perspective.`));
+      el('h2', {}, 'Win rate'),
+      el('div', { cls: 'num', style: 'font-size:38px;color:#087a3b' }, rateText(p.accuracy)),
+      el('small', {}, `${p.correct || 0} correct of ${p.total || 0} verified Win / Loss / Draw predictions.`));
   }
 
   /* ---------- pages */
@@ -144,7 +140,6 @@
         el('div', { cls: 'tiles' },
           tile('score', '1 game', 'Correct score', pick ? [box(dash(pick.top[0][0])), num(pct(pick.top[0][1]), 'name')] : [box('–')], true),
           tile('five', '5 doubles', dbl ? `Total chance ${dbl.five}%` : 'Coming soon', pair),
-          tile('ten', '10 doubles', dbl ? `Total chance ${dbl.ten}%` : 'Coming soon', [box('5'), '+', box('5')]),
           tile('wdl', 'Win / Loss / Draw', 'Match result', [box('W', 'y'), box('D', 'l'), box('L', 'l')])),
         ratePanel(),
         el('button', { cls: 'card nextup tap', on: () => go('highlights', { hpage: 0 }) },
