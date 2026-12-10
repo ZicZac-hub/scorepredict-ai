@@ -240,12 +240,13 @@ def build(root=None, now=None):
     import v48_daily_pair as pair
     import v49_single_seven as seven
     import v50_big_games as big
+    import v50_match_coverage as coverage
     root = Path(root or v.ROOT)
     base = root / v.OUT_NAME
     cutoff = v.utc(now or datetime.now(timezone.utc))
     today = v.sydney_day(cutoff)
 
-    rows = [r for r in v.candidate_rows(root, cutoff) if r.get("market") and r.get("probs")
+    rows = [r for r in v.candidate_rows(root, cutoff) if r.get("probs")
             and v.utc(r["forecast"]["kickoff_utc"]) > cutoff]
     by_day, games, views = {}, [], {}
     for row in rows:
@@ -254,9 +255,9 @@ def build(root=None, now=None):
             by_day.setdefault(day, []).append(row)
         if day not in views:
             views[day] = big.analyst(root, day, cutoff)
-        home, away, _ = big._factors(views[day], row)
-        probs = big.smoothed(row) if (home, away) == (1.0, 1.0) else big.adjusted(row["probs"], home, away)
-        games.append(_game(row, probs, big, v))
+        probs = coverage.approved_grid(row, views[day], big)
+        if probs is not None:
+            games.append(_game(row, probs, big, v))
 
     boards = {r["day"]: r for r in big.evaluate(root=root, now=cutoff)["board"]["rows"]}
     sevens = {r["day"]: r for r in seven.evaluate(root=root, now=cutoff)["rows"]}
@@ -283,6 +284,13 @@ def build(root=None, now=None):
         if record:
             for game in _played(record, graded, cutoff, big, v, include_all=True):
                 archived[game["id"]] = game
+    for record, graded in coverage.records(root, cutoff, v, big):
+        for game in _played(record, graded, cutoff, big, v, include_all=True):
+            archived.setdefault(game["id"], game)
+    # Use immutable predictions on the match screens, including recently settled games.
+    visible = {g["id"]: g for g in games}
+    visible.update({fid: g for fid, g in archived.items() if g["day"] >= yesterday and g["state"] != "void"})
+    games = sorted(visible.values(), key=lambda g: (g["day"], order[g["state"]], not g["big"], g["ko"], g["home"]))
     highlights = {g["id"]: g for g in games}
     highlights.update(archived)
     all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
