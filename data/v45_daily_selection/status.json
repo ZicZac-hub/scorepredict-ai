@@ -7,7 +7,9 @@
   "invalid_records": 0,
   "pending_pairs": 0,
   "replay_modes": {
-    "exact_digest": 5
+    "exact_digest": 2,
+    "v45-dec04-authenticated-tail-roundoff-v1": 1,
+    "v45-grid-only-binary64-2ulp-v1": 2
   },
   "replay_policy": "v45-grid-only-binary64-2ulp-v1",
   "research_only": true,
@@ -123,7 +125,65 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "exact_digest",
+      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 1,
+            "l1": 8.470329472543003e-22,
+            "max_abs": 8.470329472543003e-22,
+            "shape": [
+              16,
+              16
+            ]
+          },
+          {
+            "different_cells": 1,
+            "l1": 2.6469779601696886e-23,
+            "max_abs": 2.6469779601696886e-23,
+            "shape": [
+              15,
+              15
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      },
       "status": "verified"
     },
     {
@@ -236,7 +296,65 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "exact_digest",
+      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 11,
+            "l1": 1.9119239265952643e-17,
+            "max_abs": 6.938893903907228e-18,
+            "shape": [
+              16,
+              16
+            ]
+          },
+          {
+            "different_cells": 1,
+            "l1": 4.1359030627651384e-25,
+            "max_abs": 4.1359030627651384e-25,
+            "shape": [
+              17,
+              17
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      },
       "status": "verified"
     },
     {
@@ -350,7 +468,65 @@
           }
         }
       ],
-      "replay_mode": "exact_digest",
+      "replay_mode": "v45-dec04-authenticated-tail-roundoff-v1",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 1,
+            "l1": 1.3234889800848443e-23,
+            "max_abs": 1.3234889800848443e-23,
+            "shape": [
+              15,
+              15
+            ]
+          },
+          {
+            "different_cells": 6,
+            "l1": 1.432676820941844e-21,
+            "max_abs": 8.470329472543003e-22,
+            "shape": [
+              15,
+              15
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      },
       "status": "verified"
     },
     {
@@ -582,7 +758,7 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-10T05:57:11.092673+00:00",
+    "checked_at_utc": "2026-12-10T05:58:30.990257+00:00",
     "days": {
       "2026-12-11": {
         "eligible_pairs": 3,
@@ -609,42 +785,42 @@
             }
           ],
           "decision_window_opens_utc": "2026-12-10T15:45:00+00:00",
-          "estimated_coverage": 0.06540030938175385,
+          "estimated_coverage": 0.06540030938175383,
           "five_doubles": [
             {
-              "first_probability": 0.11283618892170033,
+              "first_probability": 0.11283618892170036,
               "joint_probability": 0.016164723941734606,
               "score1": "2-1",
               "score2": "1-1",
-              "second_probability": 0.1432583295856588
+              "second_probability": 0.14325832958565873
             },
             {
               "first_probability": 0.09221107275089423,
-              "joint_probability": 0.013210004251594765,
+              "joint_probability": 0.01321000425159476,
               "score1": "1-0",
               "score2": "1-1",
-              "second_probability": 0.1432583295856588
+              "second_probability": 0.14325832958565873
             },
             {
-              "first_probability": 0.09183853391504562,
-              "joint_probability": 0.013156634960265309,
+              "first_probability": 0.09183853391504558,
+              "joint_probability": 0.013156634960265296,
               "score1": "1-1",
               "score2": "1-1",
-              "second_probability": 0.1432583295856588
+              "second_probability": 0.14325832958565873
             },
             {
-              "first_probability": 0.11283618892170033,
-              "joint_probability": 0.012139223416451265,
+              "first_probability": 0.11283618892170036,
+              "joint_probability": 0.01213922341645126,
               "score1": "2-1",
               "score2": "1-0",
-              "second_probability": 0.10758271377700425
+              "second_probability": 0.10758271377700418
             },
             {
-              "first_probability": 0.07489772387226015,
-              "joint_probability": 0.01072972281170791,
+              "first_probability": 0.07489772387226012,
+              "joint_probability": 0.010729722811707901,
               "score1": "3-1",
               "score2": "1-1",
-              "second_probability": 0.1432583295856588
+              "second_probability": 0.14325832958565873
             }
           ],
           "fixtures": [
@@ -671,9 +847,9 @@
               "provider": "API-Football"
             }
           ],
-          "observed_at_utc": "2026-12-10T05:57:11.092673+00:00",
+          "observed_at_utc": "2026-12-10T05:58:30.990257+00:00",
           "official_frozen": false,
-          "preview_sha256": "8d0999541a7d7d39b393e1e39d73172a842d95111bc60f32dc713f479d112ee6",
+          "preview_sha256": "3bf24fcf2ad4928d595c5f76eab86ea410aaaf3ac2205f6c5ec2162b0cfdff89",
           "quality": [
             {
               "evidence_captured_utc": {
