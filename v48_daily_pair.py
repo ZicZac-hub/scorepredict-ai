@@ -90,8 +90,10 @@ def official_ranking(root, rows, day, cutoff):
             ranked, policy = big.official_ranking(root, rows, day, cutoff)
             if ranked:
                 return ranked, policy
-            return rank_pairs(rows), {"name": "classic_v48", "reason": "no_big_or_v49_pair"}
+            return [], {"name": "latest_approval_pending", "reason": "no_big_or_v49_pair"}
     except Exception as exc:  # noqa: BLE001  the day's official pick must never be lost
+        if day >= "2026-12-11":
+            return [], {"name": "latest_approval_pending", "reason": f"big_games_error: {type(exc).__name__}"}
         return rank_pairs(rows), {"name": "classic_v48", "reason": f"big_games_error: {type(exc).__name__}"}
     return rank_pairs(rows), None
 
