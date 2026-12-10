@@ -119,9 +119,9 @@
   function ratePanel() {
     const p = data.outcome_summary || {};
     return el('section', { cls: 'card panel outcome-panel', style: 'margin-top:12px' },
-      el('h2', {}, 'Win rate'),
+      el('h2', {}, 'Win rate · Win / Loss / Draw'),
       el('div', { cls: 'num', style: 'font-size:38px;color:#087a3b' }, rateText(p.accuracy)),
-      el('small', {}, `${p.correct || 0} correct of ${p.total || 0} verified Win / Loss / Draw predictions.`));
+      el('small', {}, p.total ? `${p.correct} correct of ${p.total} verified predictions` : 'Awaiting verified final results'));
   }
 
   /* ---------- pages */
@@ -134,6 +134,7 @@
       const pair = dbl ? [box(dash(dbl.lines[0][0])), '+', box(dash(dbl.lines[0][2]))] : [box('–'), '+', box('–')];
       return [
         el('div', { cls: 'num brand' }, 'ZicZac Predict AI'),
+        ratePanel(),
         el('div', { cls: 'hero' },
           el('div', { cls: 'ballshadow' }), el('div', { cls: 'ballbox', 'aria-hidden': 'true' }, el('div', { cls: 'ball' })),
           el('h1', {}, 'Pick your', el('br'), 'prediction'), el('div', { cls: 'sub' }, `${longDay(data.focus)}, ${plural(count, 'game')}`)),
@@ -141,7 +142,6 @@
           tile('score', '1 game', 'Correct score', pick ? [box(dash(pick.top[0][0])), num(pct(pick.top[0][1]), 'name')] : [box('–')], true),
           tile('five', '5 doubles', dbl ? `Total chance ${dbl.five}%` : 'Coming soon', pair),
           tile('wdl', 'Win / Loss / Draw', 'Match result', [box('W', 'y'), box('D', 'l'), box('L', 'l')])),
-        ratePanel(),
         el('button', { cls: 'card nextup tap', on: () => go('highlights', { hpage: 0 }) },
           el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'All prediction highlights'), el('small', {}, plural(bars().length, 'finished match') + ' · Win / Loss / Draw')), icon('right', 24, 2.400)),
         next && el('button', { cls: 'card nextup tap', on: () => go('score', { game: next.id }) }, kit(next.home, 44), kit(next.away, 44),
