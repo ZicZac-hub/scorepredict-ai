@@ -225,6 +225,16 @@
     ];
   }
 
+  /* Responsible gambling note, at the foot of every page. */
+  function care() {
+    const call = el('a', { href: 'tel:1800858858' }, '1800 858 858');
+    const site = (href, name) => el('a', { href, target: '_blank', rel: 'noopener' }, name);
+    return el('footer', { cls: 'care' }, el('b', {}, '18+ only. Gamble responsibly. '),
+      state.page === 'home'
+        ? ['These scores are estimates and most exact-score bets lose. Only bet what you can afford to lose. Free help, 24 hours a day: ', call, ' or ', site('https://www.gamblinghelponline.org.au', 'gamblinghelponline.org.au'), '. To block yourself from betting sites: ', site('https://www.betstop.gov.au', 'betstop.gov.au'), '.']
+        : ['Most exact-score bets lose. Free help, 24 hours a day: ', call, '.']);
+  }
+
   /* ---------- result bar */
   let turn = 0, timer = null;
   function bars() {
@@ -265,7 +275,7 @@
     if (!pages[state.page]) state.page = 'home';
     nav();
     const body = !data ? [none("Loading today's scores")] : data.error ? [none('The scores are being refreshed. Please look again in a few minutes.')] : pages[state.page]();
-    $('main').replaceChildren(el('div', { cls: 'page' }, body));
+    $('main').replaceChildren(el('div', { cls: 'page' }, body, care()));
     if (top) $('main').scrollTop = 0;
   }
   let signature = '';

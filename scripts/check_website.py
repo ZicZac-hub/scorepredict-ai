@@ -58,6 +58,8 @@ def main():
                     wide = frame.evaluate("document.documentElement.scrollWidth - innerWidth")
                     if words not in text:
                         problems.append(f"{device} {name}: '{words}' is missing")
+                    if "Gamble responsibly" not in text or "1800 858 858" not in text:
+                        problems.append(f"{device} {name}: the responsible gambling note is missing")
                     if HIDDEN.search(text):
                         problems.append(f"{device} {name}: shows '{HIDDEN.search(text).group()}'")
                     if wide > 1:
