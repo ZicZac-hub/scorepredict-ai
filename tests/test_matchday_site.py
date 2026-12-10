@@ -158,3 +158,34 @@ def test_all_completed_daily_picks_are_exposed():
     assert data["performance"]["five"] == matchday_site._performance(data["doubles"], "won5")
     assert data["performance"]["ten"] == matchday_site._performance(data["doubles"], "won10")
     assert len({g["id"] for g in data["highlight_games"]}) == len(data["highlight_games"])
+
+
+def test_outcome_highlights_are_only_verified_finished_matches():
+    base = {"ko": "2026-12-10T12:00:00+00:00", "locked": True,
+            "state": "done", "outcome_pick": "win"}
+    games = [
+        dict(base, id="1", final="2-0"),
+        dict(base, id="2", final="0-2"),
+        dict(base, id="3", final="1-1", outcome_pick="draw"),
+        dict(base, id="4", final=None, state="live"),
+        dict(base, id="5", final="void", state="void"),
+        dict(base, id="6", final="2-0", locked=False),
+        dict(base, id="1", final="2-0"),
+    ]
+    results = matchday_site._outcome_results(games)
+    assert {row["id"]: row["outcome"] for row in results} == {
+        "1": "win", "2": "loss", "3": "draw"}
+    summary = matchday_site._outcome_summary(results)
+    assert summary["total"] == 3 and summary["correct"] == 2
+    assert summary["accuracy"] == 66.7
+    assert summary["counts"] == {"win": 1, "draw": 1, "loss": 1}
+    assert matchday_site._outcome_summary([])["accuracy"] is None
+    assert matchday_site._outcome_pick([0.38, 0.40, 0.22]) == "draw"
+
+
+def test_outcome_highlights_match_saved_archive():
+    data = matchday_site.build()
+    expected = matchday_site._outcome_results(data["highlight_games"])
+    assert data["outcome_results"] == expected
+    assert data["outcome_summary"] == matchday_site._outcome_summary(expected)
+    assert matchday_site.REFRESH_SECONDS == 60
