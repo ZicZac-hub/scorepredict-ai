@@ -311,7 +311,8 @@ def due_results(root, now, known):
             for leg in rec.get("fixtures", []):
                 try:
                     fid = str(leg["fixture_id"])
-                    if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + RESULT_DELAY >= now:
+                    delay = timedelta(minutes=100) if directory == "v50_match_sets" else RESULT_DELAY
+                    if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + delay >= now:
                         continue
                     frozen_due.add(fid)
                     if is_void(root, fid, kickoff=leg["kickoff_utc"], as_of=now):
