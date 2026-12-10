@@ -1,0 +1,53 @@
+name: One-time Claude and Grok model access diagnostic
+on:
+  pull_request:
+    types: [opened]
+    paths:
+      - '.github/workflows/claude-grok-model-access.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'ZicZac-hub/scorepredict-ai' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'diagnostic/claude-grok-model-access-20261130' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check configured models without generation
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          XAI_MODEL: ${{ vars.XAI_MODEL }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, re, urllib.request, urllib.error, urllib.parse
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          report = {}
+          for name, prefix, base in (
+              ("claude", "ANTHROPIC", "https://api.anthropic.com/v1/models/"),
+              ("grok", "XAI", "https://api.x.ai/v1/language-models/")):
+              key = os.getenv(prefix+"_API_KEY","")
+              model = os.getenv(prefix+"_MODEL","")
+              if not key or not model:
+                  report[name] = {"status":"missing_configuration","key_present":bool(key),"model_present":bool(model)}
+                  continue
+              if not re.fullmatch(r"[A-Za-z0-9._/-]{1,120}",model) or ".." in model or "//" in model:
+                  report[name] = {"status":"invalid_model_identifier"}
+                  continue
+              headers = ({"x-api-key":key,"anthropic-version":"2023-06-01"}
+                         if name=="claude" else {"Authorization":"Bearer "+key})
+              try:
+                  req = urllib.request.Request(base+urllib.parse.quote(model,safe=""),headers=headers,method="GET")
+                  with opener.open(req,timeout=20) as response:
+                      body = json.loads(response.read(100000))
+                      report[name] = {"status":"model_accessible" if isinstance(body,dict) and body.get("id") else "unexpected_response","http_status":response.status}
+              except urllib.error.HTTPError as exc:
+                  report[name] = {"status":{401:"authentication_failed",403:"access_denied",404:"model_unavailable",402:"billing_required",400:"request_rejected",429:"rate_limited"}.get(exc.code,"provider_error"),"http_status":exc.code}
+              except Exception:
+                  report[name] = {"status":"transport_or_response_error"}
+          print("MODEL_ACCESS="+json.dumps(report,sort_keys=True))
+          PY
