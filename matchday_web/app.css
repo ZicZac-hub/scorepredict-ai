@@ -150,3 +150,15 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;strok
 @keyframes bx{to{background-position-x:100%}}
 @keyframes by{to{background-position-y:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Verified match outcomes, not exact-score or double settlement. */
+.res.draw{background:#846100}
+.draw .badge{color:#785600;background:#fff3bf}
+.res .txt{min-width:0}
+.outcome-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.outcome-tile{padding:8px 4px;border:1px solid #dce6dc;border-radius:12px;text-align:center;min-width:0}
+.outcome-tile b,.outcome-tile small,.outcome-tile .num{display:block}
+.outcome-tile .num{font-size:clamp(20px,5vw,27px);margin:3px 0}
+.outcome-accuracy{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #dce6dc}
+.outcome-accuracy .num{font-size:25px}
+.outcome-history{display:flex;flex-direction:column;gap:5px}
