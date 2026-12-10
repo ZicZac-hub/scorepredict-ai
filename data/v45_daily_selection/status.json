@@ -7,9 +7,7 @@
   "invalid_records": 0,
   "pending_pairs": 0,
   "replay_modes": {
-    "exact_digest": 2,
-    "v45-dec04-authenticated-tail-roundoff-v1": 1,
-    "v45-grid-only-binary64-2ulp-v1": 2
+    "exact_digest": 5
   },
   "replay_policy": "v45-grid-only-binary64-2ulp-v1",
   "research_only": true,
@@ -125,65 +123,7 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 1,
-            "l1": 8.470329472543003e-22,
-            "max_abs": 8.470329472543003e-22,
-            "shape": [
-              16,
-              16
-            ]
-          },
-          {
-            "different_cells": 1,
-            "l1": 2.6469779601696886e-23,
-            "max_abs": 2.6469779601696886e-23,
-            "shape": [
-              15,
-              15
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -296,65 +236,7 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 11,
-            "l1": 1.9119239265952643e-17,
-            "max_abs": 6.938893903907228e-18,
-            "shape": [
-              16,
-              16
-            ]
-          },
-          {
-            "different_cells": 1,
-            "l1": 4.1359030627651384e-25,
-            "max_abs": 4.1359030627651384e-25,
-            "shape": [
-              17,
-              17
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -468,65 +350,7 @@
           }
         }
       ],
-      "replay_mode": "v45-dec04-authenticated-tail-roundoff-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 1,
-            "l1": 1.3234889800848443e-23,
-            "max_abs": 1.3234889800848443e-23,
-            "shape": [
-              15,
-              15
-            ]
-          },
-          {
-            "different_cells": 6,
-            "l1": 1.432676820941844e-21,
-            "max_abs": 8.470329472543003e-22,
-            "shape": [
-              15,
-              15
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -758,144 +582,15 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-10T05:58:30.990257+00:00",
+    "checked_at_utc": "2026-12-10T11:15:21.970890+00:00",
     "days": {
       "2026-12-11": {
-        "eligible_pairs": 3,
+        "blocker": "fewer_than_two_qualified_fixtures",
+        "eligible_pairs": 0,
         "pair_rejections": {},
-        "preview": {
-          "component_sources": [
-            {
-              "lineup": null,
-              "market": {
-                "captured_at_utc": "2026-12-10T05:43:00.919343+00:00",
-                "path": "versions/API-Football_1564455_1e97610baf8ca312de1619985c6f6058434814652f1a7210f0abb5a7496c154b_20a5ae1215bdbf2c.json",
-                "snapshot_sha256": "20a5ae1215bdbf2c543734280d85d56ede820509ff9a3f99346f08d8e2897dca"
-              },
-              "xg": null
-            },
-            {
-              "lineup": null,
-              "market": {
-                "captured_at_utc": "2026-12-10T05:43:01.073046+00:00",
-                "path": "versions/API-Football_1654580_6c176581b160c39ded24c3457500b2d53cff02928c9a8b49df3aef6db6cab168_46409fcc627f053c.json",
-                "snapshot_sha256": "46409fcc627f053ce5a66aaf06b32a10e0515a82c196deb2e6e627b2847b2bce"
-              },
-              "xg": null
-            }
-          ],
-          "decision_window_opens_utc": "2026-12-10T15:45:00+00:00",
-          "estimated_coverage": 0.06540030938175383,
-          "five_doubles": [
-            {
-              "first_probability": 0.11283618892170036,
-              "joint_probability": 0.016164723941734606,
-              "score1": "2-1",
-              "score2": "1-1",
-              "second_probability": 0.14325832958565873
-            },
-            {
-              "first_probability": 0.09221107275089423,
-              "joint_probability": 0.01321000425159476,
-              "score1": "1-0",
-              "score2": "1-1",
-              "second_probability": 0.14325832958565873
-            },
-            {
-              "first_probability": 0.09183853391504558,
-              "joint_probability": 0.013156634960265296,
-              "score1": "1-1",
-              "score2": "1-1",
-              "second_probability": 0.14325832958565873
-            },
-            {
-              "first_probability": 0.11283618892170036,
-              "joint_probability": 0.01213922341645126,
-              "score1": "2-1",
-              "score2": "1-0",
-              "second_probability": 0.10758271377700418
-            },
-            {
-              "first_probability": 0.07489772387226012,
-              "joint_probability": 0.010729722811707901,
-              "score1": "3-1",
-              "score2": "1-1",
-              "second_probability": 0.14325832958565873
-            }
-          ],
-          "fixtures": [
-            {
-              "away_team": "Sheffield Wednesday",
-              "away_team_id": "74",
-              "fixture_id": "1564455",
-              "forecast_id": "1e97610baf8ca312de1619985c6f6058434814652f1a7210f0abb5a7496c154b",
-              "home_team": "Leicester",
-              "home_team_id": "46",
-              "input_digest": "2bc5f35d7be5551d67171cb32297f7731d0fbebb1ee25178a1223157db99dd1d",
-              "kickoff_utc": "2026-12-10T20:00:00.000000Z",
-              "provider": "API-Football"
-            },
-            {
-              "away_team": "Guadalajara Chivas",
-              "away_team_id": "2278",
-              "fixture_id": "1654580",
-              "forecast_id": "6c176581b160c39ded24c3457500b2d53cff02928c9a8b49df3aef6db6cab168",
-              "home_team": "Cruz Azul",
-              "home_team_id": "2295",
-              "input_digest": "ee82e7dad797fd89be373a47e58b1c07fdbc2f14f12f8b34cb1c0f7ec138ec11",
-              "kickoff_utc": "2026-12-11T02:00:00.000000Z",
-              "provider": "API-Football"
-            }
-          ],
-          "observed_at_utc": "2026-12-10T05:58:30.990257+00:00",
-          "official_frozen": false,
-          "preview_sha256": "3bf24fcf2ad4928d595c5f76eab86ea410aaaf3ac2205f6c5ec2162b0cfdff89",
-          "quality": [
-            {
-              "evidence_captured_utc": {
-                "market": "2026-12-10T05:43:00.919343+00:00"
-              },
-              "points": {
-                "history": 35,
-                "lineup": 0,
-                "market": 20,
-                "xg": 0
-              },
-              "score": 55,
-              "statuses": {
-                "history": "ready",
-                "lineup": "window_not_open",
-                "market": "qualified",
-                "xg": "missing_or_stale"
-              }
-            },
-            {
-              "evidence_captured_utc": {
-                "market": "2026-12-10T05:43:01.073046+00:00"
-              },
-              "points": {
-                "history": 35,
-                "lineup": 0,
-                "market": 20,
-                "xg": 0
-              },
-              "score": 55,
-              "statuses": {
-                "history": "ready",
-                "lineup": "window_not_open",
-                "market": "qualified",
-                "xg": "missing_or_stale"
-              }
-            }
-          ],
-          "research_only": true,
-          "status": "provisional_preview",
-          "sydney_date": "2026-12-11",
-          "version": "v45-daily-evidence-pair-v3"
-        },
-        "qualified_fixtures": 3,
+        "qualified_fixtures": 0,
         "scanned_fixtures": 13,
-        "status": "waiting_for_daily_decision"
+        "status": "insufficient_evidence"
       }
     },
     "external_requests": 0,
@@ -910,15 +605,15 @@
             "points": {
               "history": 35,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
-            "qualified": true,
-            "score": 55,
+            "qualified": false,
+            "score": 35,
             "statuses": {
               "history": "ready",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -926,7 +621,7 @@
           }
         ],
         "provider": "API-Football",
-        "qualified": true,
+        "qualified": false,
         "sydney_date": "2026-12-11"
       },
       {
@@ -939,15 +634,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -968,15 +663,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -997,15 +692,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1026,15 +721,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1055,36 +750,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
-              "xg": "missing_or_stale"
-            },
-            "xg_captured_at_utc": null,
-            "xg_provider": null
-          },
-          {
-            "forecast_id": "45d1e10498e593f5824ec89243fd9c49823b52f486a25f40340198d60cdfa7bc",
-            "history_ready": false,
-            "model_key": "v8_near",
-            "points": {
-              "history": 0,
-              "lineup": 0,
-              "market": 20,
-              "xg": 0
-            },
-            "qualified": false,
-            "score": 20,
-            "statuses": {
-              "history": "insufficient_team_or_league_history",
-              "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1099,21 +773,42 @@
         "fixture_id": "1636263",
         "forecasts": [
           {
+            "forecast_id": "443f9bb89b2ca4375fe62f113fc6a6c94b3015390c3445ef9db62b3befb2a714",
+            "history_ready": false,
+            "model_key": "v8_near",
+            "points": {
+              "history": 0,
+              "lineup": 0,
+              "market": 0,
+              "xg": 0
+            },
+            "qualified": false,
+            "score": 0,
+            "statuses": {
+              "history": "insufficient_team_or_league_history",
+              "lineup": "window_not_open",
+              "market": "missing_or_stale",
+              "xg": "missing_or_stale"
+            },
+            "xg_captured_at_utc": null,
+            "xg_provider": null
+          },
+          {
             "forecast_id": "fea7541156703025b75865e87c3892abed46a0bd8e9ce896261dddef11bd7c91",
             "history_ready": false,
             "model_key": "v8_near",
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1134,15 +829,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1163,15 +858,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1192,15 +887,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1221,15 +916,15 @@
             "points": {
               "history": 35,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
-            "qualified": true,
-            "score": 55,
+            "qualified": false,
+            "score": 35,
             "statuses": {
               "history": "ready",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1237,7 +932,7 @@
           }
         ],
         "provider": "API-Football",
-        "qualified": true,
+        "qualified": false,
         "sydney_date": "2026-12-11"
       },
       {
@@ -1250,15 +945,15 @@
             "points": {
               "history": 0,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
             "qualified": false,
-            "score": 20,
+            "score": 0,
             "statuses": {
               "history": "insufficient_team_or_league_history",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1279,15 +974,15 @@
             "points": {
               "history": 35,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
-            "qualified": true,
-            "score": 55,
+            "qualified": false,
+            "score": 35,
             "statuses": {
               "history": "ready",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1295,12 +990,12 @@
           }
         ],
         "provider": "API-Football",
-        "qualified": true,
+        "qualified": false,
         "sydney_date": "2026-12-11"
       }
     ],
     "rejections": {
-      "insufficient_evidence": 10
+      "insufficient_evidence": 13
     },
     "upcoming_preflight": {
       "counts": {
@@ -1330,7 +1025,7 @@
         },
         {
           "fixture_id": "1563324",
-          "forecast_versions": 1,
+          "forecast_versions": 2,
           "kickoff_utc": "2026-12-11T20:00:00+00:00",
           "provider": "API-Football",
           "selection_window_opens_utc": "2026-12-10T20:00:00+00:00",
@@ -1447,7 +1142,7 @@
         },
         {
           "fixture_id": "1636263",
-          "forecast_versions": 2,
+          "forecast_versions": 3,
           "kickoff_utc": "2026-12-10T17:45:00+00:00",
           "provider": "API-Football",
           "selection_window_opens_utc": "2026-12-09T17:45:00+00:00",
