@@ -102,7 +102,7 @@ def _played(record, graded, cutoff, big, v, *, include_all=False):
                     "hda": _whole([pred["home_win"], pred["draw"], pred["away_win"]]),
                     "state": ("void" if final == "void" else "done" if final else
                               "next" if v.utc(leg["kickoff_utc"]) > cutoff else "live"),
-                    "final": final, "locked": True,
+                    "final": final, "locked": True, "issued": record.get("predicted_at_utc"),
                     "outcome_pick": _outcome_pick([pred["home_win"], pred["draw"], pred["away_win"]]),
                     "won": (final == top[0][0]) if final not in (None, "void") else None})
     return out
@@ -288,7 +288,9 @@ def build(root=None, now=None):
                 archived[game["id"]] = game
     for record, graded in coverage.records(root, cutoff, v, big):
         for game in _played(record, graded, cutoff, big, v, include_all=True):
-            archived.setdefault(game["id"], game)
+            previous = archived.get(game["id"])
+            if not previous or (game.get("issued") or "") < (previous.get("issued") or ""):
+                archived[game["id"]] = game
     # Use immutable predictions on the match screens, including recently settled games.
     visible = {g["id"]: g for g in games}
     visible.update({fid: g for fid, g in archived.items() if g["day"] >= yesterday and g["state"] != "void"})
