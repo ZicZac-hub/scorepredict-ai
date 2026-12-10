@@ -188,7 +188,56 @@
     "promote": false
    }
   },
-  "verdict": "No real difference from V49 on BUILD days (Five within 0.5 points, same full-day wins); only 1 UNSEEN day, all lost. Not promoted; kept in the bench to re-check as UNSEEN days add up."
+  "verdict": "No real difference from V49 on BUILD days (Five within 0.5 points, same full-day wins); only 1 UNSEEN day, all lost. Not promoted; kept in the bench to re-check as UNSEEN days add up.",
+  "recheck": {
+   "on": "2026-12-10",
+   "unseen_days": 2,
+   "smooth_w0.3": {
+    "full_days": 2,
+    "half_slate_days": 2,
+    "five_wins": 1,
+    "v49_five_wins": 1,
+    "ten_wins": 1,
+    "v49_ten_wins": 1,
+    "half_five": 0.1167,
+    "v49_half_five": 0.1133,
+    "gap_five": 0.0033,
+    "gap_five_ci95": [
+     0.0,
+     0.0067
+    ],
+    "half_ten": 0.1367,
+    "v49_half_ten": 0.1333,
+    "gap_ten": 0.0033,
+    "gap_ten_ci95": [
+     0.0,
+     0.0067
+    ]
+   },
+   "smooth_w0.7": {
+    "full_days": 2,
+    "half_slate_days": 2,
+    "five_wins": 1,
+    "v49_five_wins": 1,
+    "ten_wins": 1,
+    "v49_ten_wins": 1,
+    "half_five": 0.1133,
+    "v49_half_five": 0.1133,
+    "gap_five": 0.0,
+    "gap_five_ci95": [
+     0.0,
+     0.0
+    ],
+    "half_ten": 0.1333,
+    "v49_half_ten": 0.1333,
+    "gap_ten": 0.0,
+    "gap_ten_ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "promote": false
+  }
  },
  "min_books_5": {
   "tested_on": "2026-12-09",
@@ -246,7 +295,34 @@
    },
    "promote": false
   },
-  "verdict": "Worse on BUILD days (half-slate Five 14.7% vs 16.6%, Ten 23.9% vs 29.0%, one fewer Ten day). 1 UNSEEN day: no difference. Not promoted."
+  "verdict": "Worse on BUILD days (half-slate Five 14.7% vs 16.6%, Ten 23.9% vs 29.0%, one fewer Ten day). 1 UNSEEN day: no difference. Not promoted.",
+  "recheck": {
+   "on": "2026-12-10",
+   "unseen_days": 2,
+   "min_books_5": {
+    "full_days": 2,
+    "half_slate_days": 2,
+    "five_wins": 1,
+    "v49_five_wins": 1,
+    "ten_wins": 1,
+    "v49_ten_wins": 1,
+    "half_five": 0.1167,
+    "v49_half_five": 0.1133,
+    "gap_five": 0.0033,
+    "gap_five_ci95": [
+     0.0,
+     0.0067
+    ],
+    "half_ten": 0.1367,
+    "v49_half_ten": 0.1333,
+    "gap_ten": 0.0033,
+    "gap_ten_ci95": [
+     0.0,
+     0.0067
+    ]
+   },
+   "promote": false
+  }
  },
  "bookmaker_dispersion": {
   "tested_on": "2026-12-09",
@@ -305,6 +381,428 @@
    },
    "promote": false
   },
-  "verdict": "Worse on BUILD days (half-slate Five 15.0% vs 16.6%, Ten 26.4% vs 29.0%). 1 UNSEEN day: no difference. Not promoted."
+  "verdict": "Worse on BUILD days (half-slate Five 15.0% vs 16.6%, Ten 26.4% vs 29.0%). 1 UNSEEN day: no difference. Not promoted.",
+  "recheck": {
+   "on": "2026-12-10",
+   "unseen_days": 2,
+   "low_dispersion": {
+    "full_days": 2,
+    "half_slate_days": 2,
+    "five_wins": 1,
+    "v49_five_wins": 1,
+    "ten_wins": 1,
+    "v49_ten_wins": 1,
+    "half_five": 0.11,
+    "v49_half_five": 0.1133,
+    "gap_five": -0.0033,
+    "gap_five_ci95": [
+     -0.0067,
+     0.0
+    ],
+    "half_ten": 0.13,
+    "v49_half_ten": 0.1333,
+    "gap_ten": -0.0033,
+    "gap_ten_ci95": [
+     -0.0067,
+     0.0
+    ]
+   },
+   "promote": false
+  }
+ },
+ "big_games_only": {
+  "tested_on": "2026-12-10",
+  "bench": "research/auto/bench.py (150 half-slates per day, same draws for every method)",
+  "unseen_days": 2,
+  "build_days": 19,
+  "question": "Is the big-games rule (official from 11 Dec; here without the researched team-news nudges) better than V49 picking from every league?",
+  "v49_baseline": {
+   "UNSEEN": {
+    "days": 2,
+    "full_day_five_wins": 1,
+    "full_day_ten_wins": 1,
+    "half_slate_five": 0.1133,
+    "half_slate_ten": 0.1333,
+    "prices_said_half_five": 0.1009,
+    "prices_said_half_ten": 0.1829
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.166,
+    "half_slate_ten": 0.2895,
+    "prices_said_half_five": 0.1056,
+    "prices_said_half_ten": 0.1917
+   }
+  },
+  "big_games": {
+   "UNSEEN": {
+    "days": 2,
+    "full_day_five_wins": 0,
+    "full_day_ten_wins": 0,
+    "half_slate_five": 0.0207,
+    "half_slate_ten": 0.0207,
+    "prices_said_half_five": 0.0619,
+    "prices_said_half_ten": 0.112,
+    "vs_v49_same_days": {
+     "full_days": 2,
+     "half_slate_days": 2,
+     "five_wins": 0,
+     "v49_five_wins": 1,
+     "ten_wins": 0,
+     "v49_ten_wins": 1,
+     "half_five": 0.0207,
+     "v49_half_five": 0.1138,
+     "gap_five": -0.0931,
+     "gap_five_ci95": [
+      -0.1862,
+      0.0
+     ],
+     "half_ten": 0.0207,
+     "v49_half_ten": 0.1345,
+     "gap_ten": -0.1138,
+     "gap_ten_ci95": [
+      -0.2276,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0188
+   },
+   "BUILD": {
+    "days": 14,
+    "full_day_five_wins": 1,
+    "full_day_ten_wins": 3,
+    "half_slate_five": 0.0738,
+    "half_slate_ten": 0.1557,
+    "prices_said_half_five": 0.0676,
+    "prices_said_half_ten": 0.1216,
+    "vs_v49_same_days": {
+     "full_days": 14,
+     "half_slate_days": 14,
+     "five_wins": 1,
+     "v49_five_wins": 3,
+     "ten_wins": 3,
+     "v49_ten_wins": 6,
+     "half_five": 0.0738,
+     "v49_half_five": 0.1684,
+     "gap_five": -0.0946,
+     "gap_five_ci95": [
+      -0.1861,
+      0.0211
+     ],
+     "half_ten": 0.1557,
+     "v49_half_ten": 0.3276,
+     "gap_ten": -0.1719,
+     "gap_ten_ci95": [
+      -0.3685,
+      0.0199
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   }
+  },
+  "promotion": {
+   "big_games": {
+    "unseen_days": 2,
+    "half_slate_five_gap": -0.0931,
+    "checks": {
+     "unseen_days_at_least_10": false,
+     "half_slate_five_beats_v49_by_3_points": false,
+     "full_day_five_wins_not_worse": false
+    },
+    "promote": false
+   }
+  },
+  "verdict": "Worse so far. UNSEEN (2 days): Five 0 v 1, Ten 0 v 1; half-slate Five 2.1% v 11.4%. BUILD (the 14 days with a big-game pair): Five 1 v 3, Ten 3 v 6; half-slate Five 7.4% v 16.8%, Ten 15.6% v 32.8% (95% range of both gaps still includes zero). The prices say the same thing: they give big-game Fives about 6-7% against about 10% for V49's, because big games are higher scoring and harder to pin down. The official rule stays the owner's decision; nothing was changed."
+ },
+ "pair_rank_lines": {
+  "tested_on": "2026-12-10",
+  "bench": "research/auto/bench.py (150 half-slates per day, same draws for every method)",
+  "unseen_days": 2,
+  "build_days": 19,
+  "question": "Should the pair be chosen by its 5 or 7 best lines instead of V49's 10?",
+  "v49_baseline": {
+   "UNSEEN": {
+    "days": 2,
+    "full_day_five_wins": 1,
+    "full_day_ten_wins": 1,
+    "half_slate_five": 0.1133,
+    "half_slate_ten": 0.1333,
+    "prices_said_half_five": 0.1009,
+    "prices_said_half_ten": 0.1829
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.166,
+    "half_slate_ten": 0.2895,
+    "prices_said_half_five": 0.1056,
+    "prices_said_half_ten": 0.1917
+   }
+  },
+  "rank_5": {
+   "UNSEEN": {
+    "days": 2,
+    "full_day_five_wins": 1,
+    "full_day_ten_wins": 1,
+    "half_slate_five": 0.1167,
+    "half_slate_ten": 0.13,
+    "prices_said_half_five": 0.1014,
+    "prices_said_half_ten": 0.1821,
+    "vs_v49_same_days": {
+     "full_days": 2,
+     "half_slate_days": 2,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1167,
+     "v49_half_five": 0.1133,
+     "gap_five": 0.0033,
+     "gap_five_ci95": [
+      0.0,
+      0.0067
+     ],
+     "half_ten": 0.13,
+     "v49_half_ten": 0.1333,
+     "gap_ten": -0.0033,
+     "gap_ten_ci95": [
+      -0.0067,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0188
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 3,
+    "full_day_ten_wins": 6,
+    "half_slate_five": 0.1656,
+    "half_slate_ten": 0.2846,
+    "prices_said_half_five": 0.1058,
+    "prices_said_half_ten": 0.1907,
+    "vs_v49_same_days": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 3,
+     "v49_five_wins": 5,
+     "ten_wins": 6,
+     "v49_ten_wins": 8,
+     "half_five": 0.1656,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0004,
+     "gap_five_ci95": [
+      -0.0442,
+      0.0516
+     ],
+     "half_ten": 0.2846,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0049,
+     "gap_ten_ci95": [
+      -0.0393,
+      0.0281
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   }
+  },
+  "rank_7": {
+   "UNSEEN": {
+    "days": 2,
+    "full_day_five_wins": 1,
+    "full_day_ten_wins": 1,
+    "half_slate_five": 0.1167,
+    "half_slate_ten": 0.13,
+    "prices_said_half_five": 0.101,
+    "prices_said_half_ten": 0.1827,
+    "vs_v49_same_days": {
+     "full_days": 2,
+     "half_slate_days": 2,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1167,
+     "v49_half_five": 0.1133,
+     "gap_five": 0.0033,
+     "gap_five_ci95": [
+      0.0,
+      0.0067
+     ],
+     "half_ten": 0.13,
+     "v49_half_ten": 0.1333,
+     "gap_ten": -0.0033,
+     "gap_ten_ci95": [
+      -0.0067,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0188
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 4,
+    "full_day_ten_wins": 6,
+    "half_slate_five": 0.1814,
+    "half_slate_ten": 0.2909,
+    "prices_said_half_five": 0.1057,
+    "prices_said_half_ten": 0.1912,
+    "vs_v49_same_days": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 4,
+     "v49_five_wins": 5,
+     "ten_wins": 6,
+     "v49_ten_wins": 8,
+     "half_five": 0.1814,
+     "v49_half_five": 0.166,
+     "gap_five": 0.0154,
+     "gap_five_ci95": [
+      -0.0186,
+      0.0593
+     ],
+     "half_ten": 0.2909,
+     "v49_half_ten": 0.2895,
+     "gap_ten": 0.0014,
+     "gap_ten_ci95": [
+      -0.0235,
+      0.0281
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   }
+  },
+  "promotion": {
+   "rank_5": {
+    "unseen_days": 2,
+    "half_slate_five_gap": 0.0033,
+    "checks": {
+     "unseen_days_at_least_10": false,
+     "half_slate_five_beats_v49_by_3_points": false,
+     "full_day_five_wins_not_worse": true
+    },
+    "promote": false
+   },
+   "rank_7": {
+    "unseen_days": 2,
+    "half_slate_five_gap": 0.0033,
+    "checks": {
+     "unseen_days_at_least_10": false,
+     "half_slate_five_beats_v49_by_3_points": false,
+     "full_day_five_wins_not_worse": true
+    },
+    "promote": false
+   }
+  },
+  "verdict": "No clear gain. UNSEEN (2 days): the same full-day wins as V49 and half-slate Five within 0.4 points. BUILD: full-day wins worse for both (Five 3 and 4 v 5, Ten 6 and 6 v 8); rank_7's half-slate Five is 1.5 points higher (18.1% v 16.6%) with a 95% range that includes zero. Not promoted; kept in the bench to re-check."
+ },
+ "temperature": {
+  "tested_on": "2026-12-10",
+  "bench": "research/auto/bench.py (150 half-slates per day, same draws for every method)",
+  "unseen_days": 2,
+  "build_days": 19,
+  "question": "Are V49's probabilities over- or under-confident, and does re-scaling them pick better pairs?",
+  "temperature_value": 0.96,
+  "v49_baseline": {
+   "UNSEEN": {
+    "days": 2,
+    "full_day_five_wins": 1,
+    "full_day_ten_wins": 1,
+    "half_slate_five": 0.1133,
+    "half_slate_ten": 0.1333,
+    "prices_said_half_five": 0.1009,
+    "prices_said_half_ten": 0.1829
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.166,
+    "half_slate_ten": 0.2895,
+    "prices_said_half_five": 0.1056,
+    "prices_said_half_ten": 0.1917
+   }
+  },
+  "temperature": {
+   "UNSEEN": {
+    "days": 2,
+    "full_day_five_wins": 1,
+    "full_day_ten_wins": 1,
+    "half_slate_five": 0.1133,
+    "half_slate_ten": 0.1333,
+    "prices_said_half_five": 0.1009,
+    "prices_said_half_ten": 0.1829,
+    "vs_v49_same_days": {
+     "full_days": 2,
+     "half_slate_days": 2,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1133,
+     "v49_half_five": 0.1133,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.1333,
+     "v49_half_ten": 0.1333,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0221
+   },
+   "BUILD": {
+    "days": 19,
+    "full_day_five_wins": 5,
+    "full_day_ten_wins": 8,
+    "half_slate_five": 0.1642,
+    "half_slate_ten": 0.287,
+    "prices_said_half_five": 0.1056,
+    "prices_said_half_ten": 0.1917,
+    "vs_v49_same_days": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 5,
+     "v49_five_wins": 5,
+     "ten_wins": 8,
+     "v49_ten_wins": 8,
+     "half_five": 0.1642,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0018,
+     "gap_five_ci95": [
+      -0.0056,
+      0.0007
+     ],
+     "half_ten": 0.287,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0025,
+     "gap_ten_ci95": [
+      -0.0077,
+      0.0011
+     ]
+    },
+    "log_loss_per_game": 2.9265
+   }
+  },
+  "promotion": {
+   "temperature": {
+    "unseen_days": 2,
+    "half_slate_five_gap": 0.0,
+    "checks": {
+     "unseen_days_at_least_10": false,
+     "half_slate_five_beats_v49_by_3_points": false,
+     "full_day_five_wins_not_worse": true
+    },
+    "promote": false
+   }
+  },
+  "verdict": "No gain. The best temperature on BUILD is 0.96 (almost no change) and it is slightly worse on UNSEEN games (log loss 3.0221 v 3.0188). Inside a pair a single temperature can never change which lines are chosen, only which pair is picked, so this idea has little room to help. Not promoted."
  }
 }
