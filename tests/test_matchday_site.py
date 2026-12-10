@@ -189,3 +189,18 @@ def test_outcome_highlights_match_saved_archive():
     assert data["outcome_results"] == expected
     assert data["outcome_summary"] == matchday_site._outcome_summary(expected)
     assert matchday_site.REFRESH_SECONDS == 60
+
+
+def test_latest_fixture_forecasts_are_write_once_and_cover_eligible_matches(tmp_path):
+    import v50_match_coverage as coverage
+    root = _slate(tmp_path)
+    rows = v.candidate_rows(root, NOW)
+    assert coverage.freeze(root, rows, NOW, lambda: NOW, v, big) == len(rows)
+    paths = list((root / v.OUT_NAME / coverage.DIR).glob("*.json"))
+    assert len(paths) == len(rows)
+    original = _files(root)
+    assert coverage.freeze(root, rows, NOW, lambda: NOW, v, big) == 0
+    assert _files(root) == original
+    data = matchday_site.build(root, NOW)
+    assert {g["id"] for g in data["highlight_games"] if g.get("locked")} == {str(row["forecast"]["fixture_id"]) for row in rows}
+    assert not data["outcome_results"] and data["outcome_summary"]["accuracy"] is None
