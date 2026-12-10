@@ -1,0 +1,297 @@
+"""The website: one clean set of screens fed only by the newest prediction method.
+
+Everything a visitor sees is built here as one small dictionary (``payload``)
+and drawn by the static page in ``matchday_web``. It only reads the saved
+records; it never writes, changes or grades them. The older research pages stay
+in ``app.py`` for the automatic GitHub checks and open only when the
+``ZICZAC_STUDIO`` environment variable is set to 1.
+
+No method names, version labels or checking reports are sent to the browser.
+"""
+from datetime import date, datetime, timedelta, timezone
+import json
+import logging
+import os
+from pathlib import Path
+import threading
+
+WEB = Path(__file__).with_name("matchday_web")
+REFRESH_SECONDS = 300
+SCORES = 7
+LOG = logging.getLogger(__name__)
+LEAGUE_NAMES = {"DED": "Eredivisie", "PPL": "Primeira Liga", "BSA": "Brazil Serie A", "ELC": "Championship",
+                "EL1": "League One", "CIT": "Coppa Italia", "LMX": "Liga MX"}
+
+
+def studio_enabled(environ=None):
+    """True only where the owner's research pages are switched on (GitHub checks)."""
+    env = os.environ if environ is None else environ
+    return str(env.get("ZICZAC_STUDIO", "")).strip() == "1"
+
+
+# ------------------------------------------------------------------ data
+
+def _read(path):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _pct(value):
+    return round(100 * float(value), 1)
+
+
+def _league(forecast, big):
+    """Plain league name of a fixture ("Egypt · Premier League", "Europa League")."""
+    name = big.BIG.get(big.league_id(forecast))
+    if name:
+        return name
+    comp = forecast.get("competition")
+    if isinstance(comp, dict):
+        comp = comp.get("name") or comp.get("code")
+    comp = str(comp or "Other").replace("World · ", "")
+    return LEAGUE_NAMES.get(comp, comp).replace(" · ", ", ")
+
+
+def _split(probs):
+    """Win / draw / lose whole percentages that add up to 100."""
+    home = sum(p for (h, a), p in probs.items() if h > a)
+    away = sum(p for (h, a), p in probs.items() if h < a)
+    return _whole([home, max(0.0, 1 - home - away), away])
+
+
+def _whole(shares):
+    total = sum(shares) or 1
+    exact = [100 * s / total for s in shares]
+    out = [int(x) for x in exact]
+    for i in sorted(range(len(out)), key=lambda i: out[i] - exact[i])[:100 - sum(out)]:
+        out[i] += 1
+    return out
+
+
+def _top(probs, n=SCORES):
+    ranked = sorted(probs.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+    return [[f"{h}-{a}", _pct(p)] for (h, a), p in ranked]
+
+
+def _game(row, probs, big, v):
+    f = row["forecast"]
+    return {"id": str(f["fixture_id"]), "day": v.sydney_day(f["kickoff_utc"]),
+            "ko": v.utc(f["kickoff_utc"]).isoformat(), "home": f["home_team"], "away": f["away_team"],
+            "league": _league(f, big), "big": big.league_id(f) in big.BIG,
+            "top": _top(probs), "hda": _split(probs), "state": "next", "final": None, "won": None}
+
+
+def _played(record, graded, cutoff, big, v):
+    """Big games of a locked day that have kicked off, with their final score if known."""
+    finals = {g["fixture_id"]: g for g in (graded or {}).get("games") or []}
+    out = []
+    for leg in record.get("fixtures") or []:
+        if v.utc(leg["kickoff_utc"]) > cutoff:
+            continue
+        game = finals.get(str(leg["fixture_id"])) or {}
+        final = game.get("actual_score")
+        if final == "void":
+            continue
+        pred = leg["v50_prediction"]
+        top = [[x["score"], _pct(x["probability"])] for x in pred["top_scores"]]
+        out.append({"id": str(leg["fixture_id"]), "day": record["sydney_date"],
+                    "ko": v.utc(leg["kickoff_utc"]).isoformat(), "home": leg["home_team"],
+                    "away": leg["away_team"], "league": _league(leg, big), "big": True, "top": top,
+                    "hda": _whole([pred["home_win"], pred["draw"], pred["away_win"]]),
+                    "state": "done" if final else "live", "final": final,
+                    "won": (final == top[0][0]) if final else None})
+    return out
+
+
+def _pick(day, leg, lines, locked, v, result=None):
+    result = result or {}
+    final = result.get("final")
+    return {"day": day, "id": str(leg["fixture_id"]), "home": leg["home_team"], "away": leg["away_team"],
+            "ko": v.utc(leg["kickoff_utc"]).isoformat(), "top": [[s, _pct(p)] for s, p in lines],
+            "chance": _pct(sum(p for _, p in lines)), "locked": locked, "final": final, "won": result.get("won")}
+
+
+def _picks(base, by_day, boards, sevens, v, big, seven):
+    """The one-game pick of each day: the newest method's, else the one it replaced."""
+    out = []
+    for day in sorted(set(by_day) | set(boards) | set(sevens)):
+        board = _read(base / big.BOARD_DIR / f"{day}.json") if day in boards else None
+        chosen = (board or {}).get("big_seven")
+        if chosen:
+            graded = boards[day].get("seven") or {}
+            result = {"final": graded.get("actual_score"), "won": graded.get("hit")}
+            lines = [(x["score"], x["probability"]) for x in chosen["lines"]]
+            item = _pick(day, chosen["fixture"], lines, True, v, result)
+        elif board is None and day in by_day and (ranked := big.rank_seven(by_day[day])):
+            _, row, top = ranked[0]
+            item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
+        elif day in sevens and (record := _read(base / seven.SET_DIR / f"{day}.json")):
+            row = sevens[day]
+            lines = [(x["score"], x["probability"]) for x in record[seven.NAME]["lines"]]
+            item = _pick(day, record["fixture"], lines, True, v,
+                         {"final": row.get("actual_score"), "won": row[seven.NAME]["hit"]})
+        elif day in by_day and (ranked := seven.rank_matches(by_day[day])):
+            _, row, top = ranked[0]
+            item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
+        else:
+            continue
+        if item["final"] != "void":
+            out.append(item)
+    return out
+
+
+def _double(day, legs, lines, locked, v, big, graded=None):
+    graded = graded or {}
+    hit = {name: (graded.get(name) or {}).get("hit") for name in ("five", "ten")}
+    finals = graded.get("actual_scores") or [None, None]
+    chance = [x["joint_probability"] for x in lines]
+    return {"day": day, "locked": locked, "ko": min(v.utc(x["kickoff_utc"]) for x in legs).isoformat(),
+            "games": [{"id": str(x["fixture_id"]), "home": x["home_team"], "away": x["away_team"],
+                       "ko": v.utc(x["kickoff_utc"]).isoformat(), "league": _league(x, big)} for x in legs],
+            "lines": [[x["score1"], _pct(x["first_probability"]), x["score2"], _pct(x["second_probability"]),
+                       _pct(x["joint_probability"])] for x in lines],
+            "five": _pct(sum(chance[:5])), "ten": _pct(sum(chance[:10])),
+            "finals": finals, "won5": hit["five"], "won10": hit["ten"]}
+
+
+def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
+    out = []
+    for day in sorted(set(by_day) | set(graded)):
+        if day < today:
+            continue
+        record = _read(base / pair.SET_DIR / f"{day}.json") if day in graded else None
+        if record:
+            out.append(_double(day, record["fixtures"], record["ten"]["lines"], True, v, big, graded[day]))
+            continue
+        if day not in by_day or (base / pair.CUSTOM_DIR / f"{day}.json").exists():
+            continue
+        ranked, _ = pair.official_ranking(root, by_day[day], day, cutoff)
+        if not ranked:
+            continue
+        _, first, second, _ = ranked[0]
+        lines, _ = v.optimal_five(first["probs"], second["probs"], k=pair.LINES)
+        out.append(_double(day, [first["forecast"], second["forecast"]], lines, False, v, big))
+    return out
+
+
+def build(root=None, now=None):
+    """Everything the website shows, from the saved records at ``now``."""
+    import v47_pro_five as v
+    import v48_daily_pair as pair
+    import v49_single_seven as seven
+    import v50_big_games as big
+    root = Path(root or v.ROOT)
+    base = root / v.OUT_NAME
+    cutoff = v.utc(now or datetime.now(timezone.utc))
+    today = v.sydney_day(cutoff)
+
+    rows = [r for r in v.candidate_rows(root, cutoff) if r.get("market") and r.get("probs")
+            and v.utc(r["forecast"]["kickoff_utc"]) > cutoff]
+    by_day, games, views = {}, [], {}
+    for row in rows:
+        day = v.sydney_day(row["forecast"]["kickoff_utc"])
+        if v.utc(row["forecast"]["kickoff_utc"]) - cutoff > v.MIN_LEAD:
+            by_day.setdefault(day, []).append(row)
+        if day not in views:
+            views[day] = big.analyst(root, day, cutoff)
+        home, away, _ = big._factors(views[day], row)
+        probs = big.smoothed(row) if (home, away) == (1.0, 1.0) else big.adjusted(row["probs"], home, away)
+        games.append(_game(row, probs, big, v))
+
+    boards = {r["day"]: r for r in big.evaluate(root=root, now=cutoff)["board"]["rows"]}
+    sevens = {r["day"]: r for r in seven.evaluate(root=root, now=cutoff)["rows"]}
+    pairs = {r["day"]: r for r in pair.evaluate(root=root, now=cutoff)["rows"]}
+    yesterday = (date.fromisoformat(today) - timedelta(days=1)).isoformat()
+    for day in (yesterday, today):
+        record = _read(base / big.BOARD_DIR / f"{day}.json") if day in boards else None
+        if record:
+            games += _played(record, boards[day], cutoff, big, v)
+    seen = set()
+    games = [g for g in games if not (g["id"] in seen or seen.add(g["id"]))]
+    order = {"next": 0, "live": 1, "done": 2}
+    games.sort(key=lambda g: (g["day"], order[g["state"]], not g["big"], g["ko"], g["home"]))
+
+    picks = _picks(base, by_day, boards, sevens, v, big, seven)
+    upcoming = next((p for p in picks if v.utc(p["ko"]) > cutoff), None)
+    focus = (upcoming or next((g for g in games if g["state"] == "next"), None) or {"day": today})["day"]
+    first = date.fromisoformat(yesterday if any(g["day"] == yesterday for g in games) else today)
+    return {"now": cutoff.isoformat(), "today": today, "focus": focus,
+            "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
+            "games": games, "pick": upcoming,
+            "results": [p for p in reversed(picks) if p["won"] is not None][:4],
+            "doubles": _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)}
+
+
+# ------------------------------------------------------------------ cache
+
+_LOCK = threading.Lock()
+_STATE = {"payload": None, "built": 0.0, "busy": False}
+
+
+def _refresh():
+    try:
+        fresh = build()
+        with _LOCK:
+            _STATE.update(payload=fresh, built=datetime.now(timezone.utc).timestamp())
+    except Exception:  # noqa: BLE001  keep showing the last good scores, and try again in a minute
+        LOG.exception("The website data could not be rebuilt")
+        with _LOCK:
+            _STATE["built"] = datetime.now(timezone.utc).timestamp() - REFRESH_SECONDS + 60
+    finally:
+        with _LOCK:
+            _STATE["busy"] = False
+
+
+def payload():
+    """The newest data. After the first visit, rebuilds happen in the background."""
+    now = datetime.now(timezone.utc).timestamp()
+    with _LOCK:
+        current, stale = _STATE["payload"], now - _STATE["built"] > REFRESH_SECONDS
+        start = stale and not _STATE["busy"]
+        if start:
+            _STATE["busy"] = True
+    if current is None:
+        if start:
+            _refresh()
+        with _LOCK:
+            return _STATE["payload"] or {"error": True}
+    if start:
+        threading.Thread(target=_refresh, daemon=True).start()
+    return dict(current, refreshing=start)
+
+
+# ------------------------------------------------------------------ page
+
+PAGE_CSS = """<style>
+[data-testid="stHeader"],[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stStatusWidget"],
+[data-testid="stSidebar"],[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],
+#MainMenu,footer{display:none!important}
+html,body,.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"]{background:#07190e!important;overflow:hidden!important}
+[data-testid="stMainBlockContainer"],.block-container{padding:0!important;max-width:none!important}
+[data-stale="true"]{opacity:1!important}
+iframe[data-testid="stCustomComponentV1"],iframe[title*="ziczac_matchday"]{position:fixed!important;top:0;left:0;
+width:100vw!important;height:100vh!important;height:100dvh!important;border:0!important;z-index:100000;display:block!important}
+.zz-loading{position:fixed;inset:0;display:grid;place-items:center;background:#07190e;color:#fff;
+font:700 18px/1.4 "DM Sans",system-ui,sans-serif;text-align:center}
+</style>"""
+_COMPONENT = None
+
+
+def _component():
+    global _COMPONENT
+    if _COMPONENT is None:
+        import streamlit.components.v1 as components
+        _COMPONENT = components.declare_component("ziczac_matchday", path=str(WEB))
+    return _COMPONENT
+
+
+def render(st):
+    st.markdown(PAGE_CSS, unsafe_allow_html=True)
+    waiting = st.empty()
+    if _STATE["payload"] is None:
+        waiting.markdown('<div class="zz-loading">Loading today\'s scores</div>', unsafe_allow_html=True)
+    data = payload()
+    waiting.empty()
+    _component()(data=data, view=str(st.query_params.get("view", "")), key="ziczac_matchday", default=None)

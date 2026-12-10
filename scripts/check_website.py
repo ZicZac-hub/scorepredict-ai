@@ -1,0 +1,79 @@
+"""Open the real website in a phone-sized browser and check every screen.
+
+Used by .github/workflows/website-check.yml. Starts Streamlit, taps through the
+screens, saves a picture of each and fails if a screen is broken, empty, shows
+a version label, or shows the old research pages.
+"""
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright
+
+PORT = 8599
+OUT = Path(os.environ.get("SHOTS", "website-shots"))
+HIDDEN = re.compile(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|Upgrade|Traceback|Error", re.I)
+SCREENS = (("home", None, "Pick your"), ("matches", "#nav button:nth-child(2)", "Matches"),
+           ("one-game", "#nav button:nth-child(3)", "1 game"), ("five-doubles", ".modes button:nth-child(2)", "Exact 5 doubles"),
+           ("ten-doubles", ".modes button:nth-child(3)", "Exact 10 doubles"),
+           ("win-draw-lose", ".modes button:nth-child(4)", "Win, draw or lose"))
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    env = {k: val for k, val in os.environ.items() if k not in ("ZICZAC_STUDIO", "ZICZAC_ACCESS_PASSWORD")}
+    server = subprocess.Popen([sys.executable, "-m", "streamlit", "run", "app.py", "--server.headless=true",
+                               f"--server.port={PORT}", "--browser.gatherUsageStats=false"], env=env)
+    problems = []
+    try:
+        for _ in range(60):
+            try:
+                urlopen(f"http://localhost:{PORT}/_stcore/health", timeout=2)
+                break
+            except OSError:
+                time.sleep(1)
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
+                page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2 if width < 500 else 1)
+                page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
+                page.goto(f"http://localhost:{PORT}/", wait_until="domcontentloaded")
+                handle = page.wait_for_selector('iframe[title*="ziczac_matchday"]', timeout=90000)
+                frame = handle.content_frame()
+                frame.wait_for_selector("#main .tiles, #main .empty", timeout=60000)
+                box = handle.bounding_box()
+                print(device, "site area", box)
+                if not box or box["x"] or box["y"] or abs(box["width"] - width) > 1 or abs(box["height"] - height) > 1:
+                    problems.append(f"{device}: the site does not fill the screen: {box}")
+                for name, tap, words in SCREENS:
+                    if tap:
+                        frame.click(tap, timeout=15000)
+                    page.wait_for_timeout(1500)
+                    text = frame.inner_text("#app")
+                    page.screenshot(path=OUT / f"{device}-{name}.png")
+                    wide = frame.evaluate("document.documentElement.scrollWidth - innerWidth")
+                    if words not in text:
+                        problems.append(f"{device} {name}: '{words}' is missing")
+                    if "Gamble responsibly" not in text or "1800 858 858" not in text:
+                        problems.append(f"{device} {name}: the responsible gambling note is missing")
+                    if HIDDEN.search(text):
+                        problems.append(f"{device} {name}: shows '{HIDDEN.search(text).group()}'")
+                    if wide > 1:
+                        problems.append(f"{device} {name}: {wide}px too wide")
+                outside = page.inner_text("body")
+                if HIDDEN.search(outside):
+                    problems.append(f"{device}: page around the site shows '{HIDDEN.search(outside).group()}'")
+                page.close()
+            browser.close()
+    finally:
+        server.terminate()
+    print("\n".join(problems) or "Website check passed")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

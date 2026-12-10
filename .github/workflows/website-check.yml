@@ -1,0 +1,37 @@
+name: Website check
+
+# Opens the real website in a browser and checks every screen. Results stay
+# here in GitHub; nothing about checks or versions is shown on the website.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['app.py', 'matchday_site.py', 'matchday_web/**', 'private_access.py', 'requirements.txt', 'scripts/check_website.py', '.github/workflows/website-check.yml']
+  push:
+    branches: [main]
+    paths: ['app.py', 'matchday_site.py', 'matchday_web/**', 'private_access.py', 'requirements.txt', 'scripts/check_website.py', '.github/workflows/website-check.yml']
+  schedule:
+    - cron: '40 14 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt 'pytest>=8,<10' playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Check the scores, saved picks and page files
+        run: python -m pytest -q tests/test_matchday_site.py
+      - name: Open every screen in a browser
+        run: python scripts/check_website.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-pictures
+          path: website-shots

@@ -1,4 +1,18 @@
 """ZicZac Predict AI Worldwide: free Streamlit UI, live API, walk-forward validation."""
+import streamlit as st
+import matchday_site
+from private_access import require_access
+
+# Visitors get the website in matchday_site.py. The research pages below run
+# only where ZICZAC_STUDIO=1 is set, which is how the GitHub checks use them.
+_studio = matchday_site.studio_enabled()
+st.set_page_config(page_title='ZicZac Predict AI', page_icon='app/static/icon.svg', layout='wide',
+                   initial_sidebar_state='auto' if _studio else 'collapsed')
+_access_gate_enabled = require_access(st)  # Optional secret-backed password, before any data or private UI
+if not _studio:
+    matchday_site.render(st)
+    st.stop()
+
 from sydney_display import sydney_timestamp
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
@@ -6,7 +20,6 @@ import os
 import json
 import pandas as pd
 import pycountry
-import streamlit as st
 from data import competitions, fixtures, history, get_json
 from api_football import get_fixtures as secondary_fixtures, get_history as secondary_history, supported_codes
 from worldwide import worldwide, SYDNEY
@@ -40,10 +53,7 @@ from double_score_selection import select_diversified, score_coverage
 from smart_double_ai import rank_pairs, five_doubles, pair_issue
 from dashboard_ui import (header_html, studio_css, sync_location, navigate,
                           open_double_mode, sync_double_mode, fallback_competitions)
-from private_access import require_access
 
-st.set_page_config(page_title='ZicZac Predict AI · Matchday Studio 2.0',page_icon='app/static/icon.svg',layout='wide',initial_sidebar_state='auto')
-_access_gate_enabled = require_access(st)  # Optional secret-backed password, before any data or private UI
 st.markdown("""<style>
 :root{color-scheme:dark}
 .block-container{max-width:1200px;padding-top:1rem;padding-bottom:5rem}

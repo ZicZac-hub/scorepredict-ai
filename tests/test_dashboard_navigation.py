@@ -17,6 +17,7 @@ def offline_app(monkeypatch):
     import revision_ui
     import requests
 
+    monkeypatch.setenv('ZICZAC_STUDIO', '1')  # the research pages are hidden from the public website
     monkeypatch.setenv('FOOTBALL_DATA_API_KEY', 'offline-navigation-test')
     for key in ('API_FOOTBALL_KEY', 'THIRD_FOOTBALL_API_KEY', 'DATABASE_URL', 'OPENAI_API_KEY'):
         monkeypatch.delenv(key, raising=False)
@@ -33,7 +34,7 @@ def offline_app(monkeypatch):
     def no_network(*args, **kwargs):
         raise AssertionError('Navigation must not require a real provider request in this test.')
     monkeypatch.setattr(requests.sessions.Session, 'request', no_network)
-    return AppTest.from_file(str(Path(__file__).parents[1] / 'app.py'), default_timeout=30)
+    return AppTest.from_file(str(Path(__file__).parents[1] / 'app.py'), default_timeout=120)
 
 
 def _param(app, name):

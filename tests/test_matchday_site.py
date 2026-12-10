@@ -1,0 +1,130 @@
+"""The public website: newest scores only, nothing about versions or checks, and no changes to saved records."""
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+from pathlib import Path
+import re
+
+import pytest
+
+import matchday_site
+import v47_pro_five as v
+import v48_daily_pair as pair
+import v50_big_games as big
+from test_v47_pro_five import NOW
+from test_v50 import slate
+
+REPO = Path(__file__).parents[1]
+HIDDEN = re.compile(r"\bv\d{1,2}\b|version|model|challenger|bookmaker|sha256|unlock|free left|premium", re.I)
+
+
+@pytest.fixture(autouse=True)
+def _fresh():
+    big._SMOOTH.clear()
+
+
+def _files(root):
+    return {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path(root).rglob("*")) if p.is_file()}
+
+
+def _slate(tmp_path):
+    ko = NOW + timedelta(hours=3)
+    slate(tmp_path, {701: (1.6, 0.9, ko, "PL"), 702: (1.1, 1.2, ko + timedelta(hours=1), "EL"),
+                     703: (1.4, 1.1, ko + timedelta(hours=2), "PD"), 704: (0.7, 1.4, ko, "PPL")})
+    return tmp_path
+
+
+def test_site_shows_the_newest_scores_and_changes_no_files(tmp_path):
+    root = _slate(tmp_path)
+    before = _files(root)
+    data = matchday_site.build(root, NOW)
+    assert _files(root) == before
+    assert {g["id"] for g in data["games"]} == {"701", "702", "703", "704"}
+    for game in data["games"]:
+        assert len(game["top"]) == 7 and sum(game["hda"]) == 100
+        chances = [p for _, p in game["top"]]
+        assert chances == sorted(chances, reverse=True)
+    rows = {str(r["forecast"]["fixture_id"]): r for r in v.candidate_rows(root, NOW)}
+    for game in data["games"]:
+        (h, a), p = max(big.smoothed(rows[game["id"]]).items(), key=lambda kv: kv[1])
+        assert game["top"][0] == [f"{h}-{a}", round(100 * p, 1)]
+
+
+def test_daily_picks_match_the_recorded_method(tmp_path):
+    root = _slate(tmp_path)
+    data = matchday_site.build(root, NOW)
+    rows = v.candidate_rows(root, NOW)
+    day = v.sydney_day(rows[0]["forecast"]["kickoff_utc"])
+    same_day = [r for r in rows if v.sydney_day(r["forecast"]["kickoff_utc"]) == day]
+    coverage, row, top = big.rank_seven(same_day)[0]
+    assert data["pick"]["id"] == str(row["forecast"]["fixture_id"])
+    assert [s for s, _ in data["pick"]["top"]] == [f"{h}-{a}" for (h, a), _ in top]
+    preview = pair.freeze(root=root, now=NOW, publish=False)["days"][day]["preview"]
+    shown = next(d for d in data["doubles"] if d["day"] == day)
+    assert [[x[0], x[2]] for x in shown["lines"]] == [[x["score1"], x["score2"]] for x in preview["ten"]["lines"]]
+    assert shown["five"] == round(100 * preview["five"]["estimated_coverage"], 1)
+    assert shown["ten"] == round(100 * preview["ten"]["estimated_coverage"], 1)
+
+
+def test_real_archive_builds_without_version_labels(monkeypatch):
+    monkeypatch.chdir(REPO)
+    data = matchday_site.build()
+    text = json.dumps({k: x for k, x in data.items()}, allow_nan=False)
+    assert not HIDDEN.search(re.sub(r'"(home|away|league)": "[^"]*"', "", text))
+    for result in data["results"]:
+        assert result["won"] is (result["final"] in [s for s, _ in result["top"]])
+    for double in data["doubles"]:
+        assert len(double["lines"]) == 10 and 0 < double["five"] < double["ten"] < 100
+
+
+def test_page_files_carry_no_version_or_sales_wording():
+    for name in ("index.html", "app.js", "app.css", "teams.js"):
+        text = (REPO / "matchday_web" / name).read_text(encoding="utf-8")
+        assert not re.search(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|free left|Upgrade", text), name
+
+
+def test_one_failed_rebuild_keeps_the_last_good_scores(monkeypatch):
+    good = {"games": [], "results": []}
+    monkeypatch.setattr(matchday_site, "_STATE", {"payload": good, "built": 0.0, "busy": False})
+    def broken():
+        raise RuntimeError("feed offline")
+    monkeypatch.setattr(matchday_site, "build", broken)
+    matchday_site._refresh()
+    assert matchday_site._STATE["payload"] is good and matchday_site._STATE["busy"] is False
+
+
+def test_visitors_get_the_website_and_never_the_research_pages(monkeypatch):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    shown = []
+    monkeypatch.delenv("ZICZAC_STUDIO", raising=False)
+    monkeypatch.delenv("ZICZAC_ACCESS_PASSWORD", raising=False)
+    monkeypatch.setattr(matchday_site, "payload", lambda: {"games": [], "marker": 1})
+    monkeypatch.setattr(matchday_site, "_component", lambda: lambda **kw: shown.append(kw))
+    app = AppTest.from_file(str(REPO / "app.py"), default_timeout=60)
+    app.query_params["view"] = ["v43"]
+    app.run()
+    assert not app.exception
+    assert shown and shown[0]["data"]["marker"] == 1
+    assert not app.button and not app.selectbox and not app.radio and not app.metric
+
+
+def test_password_still_protects_the_website(monkeypatch):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    shown = []
+    monkeypatch.delenv("ZICZAC_STUDIO", raising=False)
+    monkeypatch.setenv("ZICZAC_ACCESS_PASSWORD", "a-test-password")
+    monkeypatch.setattr(matchday_site, "payload", lambda: {"games": []})
+    monkeypatch.setattr(matchday_site, "_component", lambda: lambda **kw: shown.append(kw))
+    app = AppTest.from_file(str(REPO / "app.py"), default_timeout=60).run()
+    assert not app.exception and not shown
+
+
+@pytest.mark.parametrize("path", sorted((REPO / "data" / "v47_pro_five").glob("*_sets/*.json")), ids=lambda p: f"{p.parent.name}-{p.stem}")
+def test_saved_picks_of_every_version_are_unchanged(path):
+    """Every locked pick still matches the fingerprint written when it was locked."""
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if "record_sha256" not in record:
+        pytest.skip("saved without a fingerprint")
+    assert v.digest({k: x for k, x in record.items() if k != "record_sha256"}) == record["record_sha256"]
