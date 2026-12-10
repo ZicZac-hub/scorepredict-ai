@@ -16,7 +16,7 @@ from pathlib import Path
 import threading
 
 WEB = Path(__file__).with_name("matchday_web")
-REFRESH_SECONDS = 300
+REFRESH_SECONDS = 60
 SCORES = 7
 LOG = logging.getLogger(__name__)
 LEAGUE_NAMES = {"DED": "Eredivisie", "PPL": "Primeira Liga", "BSA": "Brazil Serie A", "ELC": "Championship",
@@ -85,7 +85,7 @@ def _game(row, probs, big, v):
 
 def _played(record, graded, cutoff, big, v, *, include_all=False):
     """Big games of a locked day that have kicked off, with their final score if known."""
-    finals = {g["fixture_id"]: g for g in (graded or {}).get("games") or []}
+    finals = {str(g["fixture_id"]): g for g in (graded or {}).get("games") or []}
     out = []
     for leg in record.get("fixtures") or []:
         if not include_all and v.utc(leg["kickoff_utc"]) > cutoff:
@@ -103,6 +103,7 @@ def _played(record, graded, cutoff, big, v, *, include_all=False):
                     "state": ("void" if final == "void" else "done" if final else
                               "next" if v.utc(leg["kickoff_utc"]) > cutoff else "live"),
                     "final": final, "locked": True,
+                    "outcome_pick": _outcome_pick([pred["home_win"], pred["draw"], pred["away_win"]]),
                     "won": (final == top[0][0]) if final not in (None, "void") else None})
     return out
 
@@ -177,6 +178,49 @@ def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
     return out
 
 
+OUTCOMES = ("win", "draw", "loss")
+
+
+def _outcome_pick(probabilities):
+    return OUTCOMES[max(range(3), key=lambda i: probabilities[i])]
+
+
+def _match_outcome(score):
+    try:
+        home, away = map(int, score.split("-"))
+        if min(home, away) < 0:
+            return None
+        return "win" if home > away else "loss" if home < away else "draw"
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def _outcome_results(games):
+    """Only verified finished fixtures with a frozen pre-match 1X2 prediction."""
+    rows = []
+    seen = set()
+    for game in games:
+        actual = _match_outcome(game.get("final"))
+        pick = game.get("outcome_pick")
+        if (not game.get("locked") or game.get("state") != "done" or
+                actual is None or pick not in OUTCOMES or game["id"] in seen):
+            continue
+        seen.add(game["id"])
+        rows.append({**game, "outcome": actual, "correct": actual == pick})
+    return sorted(rows, key=lambda g: (g["ko"], g["id"]), reverse=True)
+
+
+def _outcome_summary(rows):
+    total = len(rows)
+    correct = sum(row["correct"] for row in rows)
+    counts = {key: sum(row["outcome"] == key for row in rows) for key in OUTCOMES}
+    return {"total": total, "correct": correct,
+            "accuracy": round(100 * correct / total, 1) if total else None,
+            "counts": counts,
+            "rates": {key: round(100 * count / total, 1) if total else None
+                      for key, count in counts.items()}}
+
+
 def _performance(items, field):
     """Observed hit rate: one trial per locked, verified prediction, never previews."""
     locked = [x for x in items if x.get("locked")]
@@ -243,11 +287,13 @@ def build(root=None, now=None):
     highlights.update(archived)
     all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
     doubles = _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
+    outcome_results = _outcome_results(all_games)
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles,
+            "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "performance": {"single": _performance(picks, "won"),
                             "exact": _performance(all_games, "won"),
                             "five": _performance(doubles, "won5"),
@@ -268,7 +314,7 @@ def _refresh():
     except Exception:  # noqa: BLE001  keep showing the last good scores, and try again in a minute
         LOG.exception("The website data could not be rebuilt")
         with _LOCK:
-            _STATE["built"] = datetime.now(timezone.utc).timestamp() - REFRESH_SECONDS + 60
+            _STATE["built"] = datetime.now(timezone.utc).timestamp() - REFRESH_SECONDS + 15
     finally:
         with _LOCK:
             _STATE["busy"] = False
@@ -289,7 +335,7 @@ def payload():
             return _STATE["payload"] or {"error": True}
     if start:
         threading.Thread(target=_refresh, daemon=True).start()
-    return dict(current, refreshing=start)
+    return dict(current, refreshing=start or _STATE["busy"])
 
 
 # ------------------------------------------------------------------ page
