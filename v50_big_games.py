@@ -435,6 +435,9 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         by_day[v.sydney_day(row["forecast"]["kickoff_utc"])].append(row)
     out = {"checked_at_utc": cutoff.isoformat(), "version": VERSION,
            "board": {"days": {}}, "big": {"days": {}}, "strong": {"days": {}}, "cl_pro": {"days": {}}}
+    if publish:
+        from v50_match_coverage import freeze as freeze_matches
+        out["match_coverage"] = freeze_matches(root, rows, cutoff, observed, v, __import__(__name__))
     for day, day_rows in sorted(by_day.items()):
         official = (base / v48.SET_DIR / f"{day}.json").exists() or (
             base / v48.CUSTOM_DIR / f"{day}.json").exists()
@@ -597,11 +600,14 @@ def official_ranking(root, rows, day, cutoff):
     if not ranked:
         name, keep = "fallback_all_leagues_v49", v49_leg
         ranked = rank_pairs(rows, keep, probs_of)
-    ranked, approval = v49_approval(ranked, rank_pairs(rows, keep))
+    def five_rank(entries):
+        return sorted(entries, key=lambda x: -sum(line["joint_probability"] for line in x[3][:v48.FIVE]))
+
+    ranked, approval = v49_approval(five_rank(ranked), five_rank(rank_pairs(rows, keep)))
     policy = {"name": name, "from_day": BIG_OFFICIAL_FROM_DAY, "leagues": [BIG[k] for k in sorted(BIG)],
               "rule": ("both legs from the Champions League, Europa League, Conference League or the top five "
                        "European leagues; V49 leg rules (4+ bookmakers, no 2-0 favourite); V49 probabilities "
-                       "nudged by researched team news (0.85-1.15); pair ranked by its ten lines; V49 approval"),
+                       "nudged by researched team news (0.85-1.15); pair ranked by its five lines; V49 approval"),
               "v49_approval": approval,
               "research": None if not view else {"file_sha256": view["file_sha256"],
                                                  "written_at_utc": view["written_at_utc"],

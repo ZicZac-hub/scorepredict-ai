@@ -305,13 +305,14 @@ def due_results(root, now, known):
     pair_dirs = ("pair_sets", "custom_sets")
     headline, frozen_due = set(), set()
     for directory in (*pair_dirs, "sets", "result_sets", "v49_sets",
-                      "v50_board_sets", "v50_big_sets", "v50_strong_sets", "v50_cl_pro_sets"):
+                      "v50_match_sets", "v50_board_sets", "v50_big_sets", "v50_strong_sets", "v50_cl_pro_sets"):
         for path in sorted((root / v.OUT_NAME / directory).glob("*.json")):
             rec = _read(path, {}) or {}
             for leg in rec.get("fixtures", []):
                 try:
                     fid = str(leg["fixture_id"])
-                    if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + RESULT_DELAY >= now:
+                    delay = timedelta(minutes=100) if directory == "v50_match_sets" else RESULT_DELAY
+                    if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + delay >= now:
                         continue
                     frozen_due.add(fid)
                     if is_void(root, fid, kickoff=leg["kickoff_utc"], as_of=now):

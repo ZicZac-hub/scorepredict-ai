@@ -128,3 +128,79 @@ def test_saved_picks_of_every_version_are_unchanged(path):
     if "record_sha256" not in record:
         pytest.skip("saved without a fingerprint")
     assert v.digest({k: x for k, x in record.items() if k != "record_sha256"}) == record["record_sha256"]
+
+
+def test_win_rate_uses_only_locked_verified_predictions():
+    entries = [
+        {"locked": True, "won": True, "status": "verified"},
+        {"locked": True, "won": False, "status": "verified"},
+        {"locked": True, "won": None, "status": "pending"},
+        {"locked": True, "won": None, "status": "void"},
+        {"locked": False, "won": True, "status": "preview"},
+    ]
+    assert matchday_site._performance(entries, "won") == {
+        "wins": 1, "losses": 1, "settled": 2, "pending": 1, "void": 1, "rate": 50.0}
+    assert matchday_site._performance(entries[2:], "won")["rate"] is None
+
+
+def test_all_highlights_and_rates_match_the_website_archive(tmp_path):
+    data = matchday_site.build(_slate(tmp_path), NOW)
+    assert {g["id"] for g in data["highlight_games"]} == {g["id"] for g in data["games"]}
+    assert data["pick"] in data["picks"]
+    assert all(m["settled"] == 0 and m["rate"] is None for m in data["performance"].values())
+
+
+def test_all_completed_daily_picks_are_exposed():
+    data = matchday_site.build()
+    completed = [p for p in data["picks"] if isinstance(p["won"], bool)]
+    assert data["results"] == list(reversed(completed))
+    assert data["performance"]["single"] == matchday_site._performance(data["picks"], "won")
+    assert data["performance"]["five"] == matchday_site._performance(data["doubles"], "won5")
+    assert data["performance"]["ten"] == matchday_site._performance(data["doubles"], "won10")
+    assert len({g["id"] for g in data["highlight_games"]}) == len(data["highlight_games"])
+
+
+def test_outcome_highlights_are_only_verified_finished_matches():
+    base = {"ko": "2026-12-10T12:00:00+00:00", "locked": True,
+            "state": "done", "outcome_pick": "win"}
+    games = [
+        dict(base, id="1", final="2-0"),
+        dict(base, id="2", final="0-2"),
+        dict(base, id="3", final="1-1", outcome_pick="draw"),
+        dict(base, id="4", final=None, state="live"),
+        dict(base, id="5", final="void", state="void"),
+        dict(base, id="6", final="2-0", locked=False),
+        dict(base, id="1", final="2-0"),
+    ]
+    results = matchday_site._outcome_results(games)
+    assert {row["id"]: row["outcome"] for row in results} == {
+        "1": "win", "2": "loss", "3": "draw"}
+    summary = matchday_site._outcome_summary(results)
+    assert summary["total"] == 3 and summary["correct"] == 2
+    assert summary["accuracy"] == 66.7
+    assert summary["counts"] == {"win": 1, "draw": 1, "loss": 1}
+    assert matchday_site._outcome_summary([])["accuracy"] is None
+    assert matchday_site._outcome_pick([0.38, 0.40, 0.22]) == "draw"
+
+
+def test_outcome_highlights_match_saved_archive():
+    data = matchday_site.build()
+    expected = matchday_site._outcome_results(data["highlight_games"])
+    assert data["outcome_results"] == expected
+    assert data["outcome_summary"] == matchday_site._outcome_summary(expected)
+    assert matchday_site.REFRESH_SECONDS == 60
+
+
+def test_latest_fixture_forecasts_are_write_once_and_cover_eligible_matches(tmp_path):
+    import v50_match_coverage as coverage
+    root = _slate(tmp_path)
+    rows = v.candidate_rows(root, NOW)
+    assert coverage.freeze(root, rows, NOW, lambda: NOW, v, big) == len(rows)
+    paths = list((root / v.OUT_NAME / coverage.DIR).glob("*.json"))
+    assert len(paths) == len(rows)
+    original = _files(root)
+    assert coverage.freeze(root, rows, NOW, lambda: NOW, v, big) == 0
+    assert _files(root) == original
+    data = matchday_site.build(root, NOW)
+    assert {g["id"] for g in data["highlight_games"] if g.get("locked")} == {str(row["forecast"]["fixture_id"]) for row in rows}
+    assert not data["outcome_results"] and data["outcome_summary"]["accuracy"] is None

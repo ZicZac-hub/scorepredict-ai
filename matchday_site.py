@@ -16,7 +16,7 @@ from pathlib import Path
 import threading
 
 WEB = Path(__file__).with_name("matchday_web")
-REFRESH_SECONDS = 300
+REFRESH_SECONDS = 60
 SCORES = 7
 LOG = logging.getLogger(__name__)
 LEAGUE_NAMES = {"DED": "Eredivisie", "PPL": "Primeira Liga", "BSA": "Brazil Serie A", "ELC": "Championship",
@@ -83,25 +83,28 @@ def _game(row, probs, big, v):
             "top": _top(probs), "hda": _split(probs), "state": "next", "final": None, "won": None}
 
 
-def _played(record, graded, cutoff, big, v):
+def _played(record, graded, cutoff, big, v, *, include_all=False):
     """Big games of a locked day that have kicked off, with their final score if known."""
-    finals = {g["fixture_id"]: g for g in (graded or {}).get("games") or []}
+    finals = {str(g["fixture_id"]): g for g in (graded or {}).get("games") or []}
     out = []
     for leg in record.get("fixtures") or []:
-        if v.utc(leg["kickoff_utc"]) > cutoff:
+        if not include_all and v.utc(leg["kickoff_utc"]) > cutoff:
             continue
         game = finals.get(str(leg["fixture_id"])) or {}
         final = game.get("actual_score")
-        if final == "void":
+        if final == "void" and not include_all:
             continue
         pred = leg["v50_prediction"]
         top = [[x["score"], _pct(x["probability"])] for x in pred["top_scores"]]
         out.append({"id": str(leg["fixture_id"]), "day": record["sydney_date"],
                     "ko": v.utc(leg["kickoff_utc"]).isoformat(), "home": leg["home_team"],
-                    "away": leg["away_team"], "league": _league(leg, big), "big": True, "top": top,
+                    "away": leg["away_team"], "league": _league(leg, big), "big": big.league_id(leg) in big.BIG, "top": top,
                     "hda": _whole([pred["home_win"], pred["draw"], pred["away_win"]]),
-                    "state": "done" if final else "live", "final": final,
-                    "won": (final == top[0][0]) if final else None})
+                    "state": ("void" if final == "void" else "done" if final else
+                              "next" if v.utc(leg["kickoff_utc"]) > cutoff else "live"),
+                    "final": final, "locked": True, "issued": record.get("predicted_at_utc"),
+                    "outcome_pick": _outcome_pick([pred["home_win"], pred["draw"], pred["away_win"]]),
+                    "won": (final == top[0][0]) if final not in (None, "void") else None})
     return out
 
 
@@ -110,7 +113,8 @@ def _pick(day, leg, lines, locked, v, result=None):
     final = result.get("final")
     return {"day": day, "id": str(leg["fixture_id"]), "home": leg["home_team"], "away": leg["away_team"],
             "ko": v.utc(leg["kickoff_utc"]).isoformat(), "top": [[s, _pct(p)] for s, p in lines],
-            "chance": _pct(sum(p for _, p in lines)), "locked": locked, "final": final, "won": result.get("won")}
+            "chance": _pct(sum(p for _, p in lines)), "locked": locked, "final": final, "won": result.get("won"),
+            "status": result.get("status") or ("preview" if not locked else "pending")}
 
 
 def _picks(base, by_day, boards, sevens, v, big, seven):
@@ -121,24 +125,23 @@ def _picks(base, by_day, boards, sevens, v, big, seven):
         chosen = (board or {}).get("big_seven")
         if chosen:
             graded = boards[day].get("seven") or {}
-            result = {"final": graded.get("actual_score"), "won": graded.get("hit")}
+            result = {"final": graded.get("actual_score"), "won": graded.get("hit"), "status": graded.get("status")}
             lines = [(x["score"], x["probability"]) for x in chosen["lines"]]
             item = _pick(day, chosen["fixture"], lines, True, v, result)
-        elif board is None and day in by_day and (ranked := big.rank_seven(by_day[day])):
-            _, row, top = ranked[0]
-            item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
         elif day in sevens and (record := _read(base / seven.SET_DIR / f"{day}.json")):
             row = sevens[day]
             lines = [(x["score"], x["probability"]) for x in record[seven.NAME]["lines"]]
             item = _pick(day, record["fixture"], lines, True, v,
-                         {"final": row.get("actual_score"), "won": row[seven.NAME]["hit"]})
+                         {"final": row.get("actual_score"), "won": row[seven.NAME]["hit"], "status": row["status"]})
+        elif board is None and day in by_day and (ranked := big.rank_seven(by_day[day])):
+            _, row, top = ranked[0]
+            item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
         elif day in by_day and (ranked := seven.rank_matches(by_day[day])):
             _, row, top = ranked[0]
             item = _pick(day, row["forecast"], [(f"{h}-{a}", p) for (h, a), p in top], False, v)
         else:
             continue
-        if item["final"] != "void":
-            out.append(item)
+        out.append(item)
     return out
 
 
@@ -153,19 +156,20 @@ def _double(day, legs, lines, locked, v, big, graded=None):
             "lines": [[x["score1"], _pct(x["first_probability"]), x["score2"], _pct(x["second_probability"]),
                        _pct(x["joint_probability"])] for x in lines],
             "five": _pct(sum(chance[:5])), "ten": _pct(sum(chance[:10])),
-            "finals": finals, "won5": hit["five"], "won10": hit["ten"]}
+            "finals": finals, "won5": hit["five"], "won10": hit["ten"],
+            "status": graded.get("status") or ("pending" if locked else "preview")}
 
 
 def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
     out = []
     for day in sorted(set(by_day) | set(graded)):
-        if day < today:
-            continue
         record = _read(base / pair.SET_DIR / f"{day}.json") if day in graded else None
         if record:
+            if day >= big.BIG_OFFICIAL_FROM_DAY and not (record.get("policy") or {}).get("v49_approval"):
+                continue  # Do not advertise an unapproved fallback as the latest pick.
             out.append(_double(day, record["fixtures"], record["ten"]["lines"], True, v, big, graded[day]))
             continue
-        if day not in by_day or (base / pair.CUSTOM_DIR / f"{day}.json").exists():
+        if day < today or day not in by_day or (base / pair.CUSTOM_DIR / f"{day}.json").exists():
             continue
         ranked, _ = pair.official_ranking(root, by_day[day], day, cutoff)
         if not ranked:
@@ -176,18 +180,75 @@ def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
     return out
 
 
+OUTCOMES = ("win", "draw", "loss")
+
+
+def _outcome_pick(probabilities):
+    return OUTCOMES[max(range(3), key=lambda i: probabilities[i])]
+
+
+def _match_outcome(score):
+    try:
+        home, away = map(int, score.split("-"))
+        if min(home, away) < 0:
+            return None
+        return "win" if home > away else "loss" if home < away else "draw"
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
+def _outcome_results(games):
+    """Only verified finished fixtures with a frozen pre-match 1X2 prediction."""
+    rows = []
+    seen = set()
+    for game in games:
+        actual = _match_outcome(game.get("final"))
+        pick = game.get("outcome_pick")
+        if (not game.get("locked") or game.get("state") != "done" or
+                actual is None or pick not in OUTCOMES or game["id"] in seen):
+            continue
+        seen.add(game["id"])
+        rows.append({**game, "outcome": actual, "correct": actual == pick})
+    return sorted(rows, key=lambda g: (g["ko"], g["id"]), reverse=True)
+
+
+def _outcome_summary(rows):
+    total = len(rows)
+    correct = sum(row["correct"] for row in rows)
+    counts = {key: sum(row["outcome"] == key for row in rows) for key in OUTCOMES}
+    return {"total": total, "correct": correct,
+            "accuracy": round(100 * correct / total, 1) if total else None,
+            "counts": counts,
+            "rates": {key: round(100 * count / total, 1) if total else None
+                      for key, count in counts.items()}}
+
+
+def _performance(items, field):
+    """Observed hit rate: one trial per locked, verified prediction, never previews."""
+    locked = [x for x in items if x.get("locked")]
+    settled = [x[field] for x in locked
+               if x.get("status") != "void" and x.get("state") != "void"
+               and isinstance(x.get(field), bool)]
+    wins = sum(settled)
+    void = sum(x.get("status") == "void" or x.get("state") == "void" for x in locked)
+    return {"wins": wins, "losses": len(settled) - wins, "settled": len(settled),
+            "pending": len(locked) - len(settled) - void, "void": void,
+            "rate": round(100 * wins / len(settled), 1) if settled else None}
+
+
 def build(root=None, now=None):
     """Everything the website shows, from the saved records at ``now``."""
     import v47_pro_five as v
     import v48_daily_pair as pair
     import v49_single_seven as seven
     import v50_big_games as big
+    import v50_match_coverage as coverage
     root = Path(root or v.ROOT)
     base = root / v.OUT_NAME
     cutoff = v.utc(now or datetime.now(timezone.utc))
     today = v.sydney_day(cutoff)
 
-    rows = [r for r in v.candidate_rows(root, cutoff) if r.get("market") and r.get("probs")
+    rows = [r for r in v.candidate_rows(root, cutoff) if r.get("probs")
             and v.utc(r["forecast"]["kickoff_utc"]) > cutoff]
     by_day, games, views = {}, [], {}
     for row in rows:
@@ -196,9 +257,9 @@ def build(root=None, now=None):
             by_day.setdefault(day, []).append(row)
         if day not in views:
             views[day] = big.analyst(root, day, cutoff)
-        home, away, _ = big._factors(views[day], row)
-        probs = big.smoothed(row) if (home, away) == (1.0, 1.0) else big.adjusted(row["probs"], home, away)
-        games.append(_game(row, probs, big, v))
+        probs = coverage.approved_grid(row, views[day], big)
+        if probs is not None:
+            games.append(_game(row, probs, big, v))
 
     boards = {r["day"]: r for r in big.evaluate(root=root, now=cutoff)["board"]["rows"]}
     sevens = {r["day"]: r for r in seven.evaluate(root=root, now=cutoff)["rows"]}
@@ -214,14 +275,41 @@ def build(root=None, now=None):
     games.sort(key=lambda g: (g["day"], order[g["state"]], not g["big"], g["ko"], g["home"]))
 
     picks = _picks(base, by_day, boards, sevens, v, big, seven)
-    upcoming = next((p for p in picks if v.utc(p["ko"]) > cutoff), None)
+    upcoming = next((p for p in picks if p["status"] != "void" and v.utc(p["ko"]) > cutoff), None)
     focus = (upcoming or next((g for g in games if g["state"] == "next"), None) or {"day": today})["day"]
     first = date.fromisoformat(yesterday if any(g["day"] == yesterday for g in games) else today)
+    # Keep the short match calendar unchanged, but expose every saved board
+    # forecast in the archive. Locked records take precedence over previews.
+    archived = {}
+    for day, graded in sorted(boards.items()):
+        record = _read(base / big.BOARD_DIR / f"{day}.json")
+        if record:
+            for game in _played(record, graded, cutoff, big, v, include_all=True):
+                archived[game["id"]] = game
+    for record, graded in coverage.records(root, cutoff, v, big):
+        for game in _played(record, graded, cutoff, big, v, include_all=True):
+            previous = archived.get(game["id"])
+            if not previous or (game.get("issued") or "") < (previous.get("issued") or ""):
+                archived[game["id"]] = game
+    # Use immutable predictions on the match screens, including recently settled games.
+    visible = {g["id"]: g for g in games}
+    visible.update({fid: g for fid, g in archived.items() if g["day"] >= yesterday and g["state"] != "void"})
+    games = sorted(visible.values(), key=lambda g: (g["day"], order[g["state"]], not g["big"], g["ko"], g["home"]))
+    highlights = {g["id"]: g for g in games}
+    highlights.update(archived)
+    all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
+    doubles = _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
+    outcome_results = _outcome_results(all_games)
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
-            "results": [p for p in reversed(picks) if p["won"] is not None][:4],
-            "doubles": _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)}
+            "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
+            "picks": picks, "highlight_games": all_games, "doubles": doubles,
+            "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
+            "performance": {"single": _performance(picks, "won"),
+                            "exact": _performance(all_games, "won"),
+                            "five": _performance(doubles, "won5"),
+                            "ten": _performance(doubles, "won10")}}
 
 
 # ------------------------------------------------------------------ cache
@@ -238,7 +326,7 @@ def _refresh():
     except Exception:  # noqa: BLE001  keep showing the last good scores, and try again in a minute
         LOG.exception("The website data could not be rebuilt")
         with _LOCK:
-            _STATE["built"] = datetime.now(timezone.utc).timestamp() - REFRESH_SECONDS + 60
+            _STATE["built"] = datetime.now(timezone.utc).timestamp() - REFRESH_SECONDS + 15
     finally:
         with _LOCK:
             _STATE["busy"] = False
@@ -259,7 +347,7 @@ def payload():
             return _STATE["payload"] or {"error": True}
     if start:
         threading.Thread(target=_refresh, daemon=True).start()
-    return dict(current, refreshing=start)
+    return dict(current, refreshing=start or _STATE["busy"])
 
 
 # ------------------------------------------------------------------ page
