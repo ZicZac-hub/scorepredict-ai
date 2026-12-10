@@ -435,6 +435,9 @@ def freeze(*, root=None, now=None, publish=True, worldwide=None):
         by_day[v.sydney_day(row["forecast"]["kickoff_utc"])].append(row)
     out = {"checked_at_utc": cutoff.isoformat(), "version": VERSION,
            "board": {"days": {}}, "big": {"days": {}}, "strong": {"days": {}}, "cl_pro": {"days": {}}}
+    if publish:
+        from v50_match_coverage import freeze as freeze_matches
+        out["match_coverage"] = freeze_matches(root, rows, cutoff, observed, v, __import__(__name__))
     for day, day_rows in sorted(by_day.items()):
         official = (base / v48.SET_DIR / f"{day}.json").exists() or (
             base / v48.CUSTOM_DIR / f"{day}.json").exists()
