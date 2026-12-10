@@ -1,16 +1,16 @@
 {
-  "evaluated_at_utc": "2026-12-10T14:41:52.712346+00:00",
+  "evaluated_at_utc": "2026-12-10T22:30:42.594533+00:00",
   "no_new_external_requests": true,
   "original_frozen_predictions_modified": false,
   "production_model_promoted": false,
   "prospective_comparison": {
     "70_percent_five_double_accuracy_proven": false,
     "abstained_days": 3,
-    "both_policies_verified_same_days": 13,
+    "both_policies_verified_same_days": 14,
     "comparability_warning": "The same-day policies may select DIFFERENT match fixtures. Compare day-level selection success, NOT same-match probability calibration or a controlled same-fixture prediction experiment.",
-    "different_fixture_pairs_same_day": 3,
-    "evaluated_at_utc": "2026-12-10T14:41:52.712346+00:00",
-    "frozen_decision_days": 17,
+    "different_fixture_pairs_same_day": 4,
+    "evaluated_at_utc": "2026-12-10T22:30:42.594533+00:00",
+    "frozen_decision_days": 18,
     "invalid_or_tampered_decisions_excluded": {},
     "invalid_verified_results_excluded": {},
     "no_live_model_promotion": true,
@@ -625,7 +625,7 @@
         "evaluated_pairs": 171,
         "model_mass_is_not_measured_accuracy": true,
         "same_two_fixtures_as_v25": false,
-        "status": "pending",
+        "status": "verified_day_comparison",
         "sydney_date": "2026-12-11",
         "v25_frozen_pair_ids": [
           [
@@ -637,7 +637,12 @@
             "1636297"
           ]
         ],
-        "v25_pair_status": "pending",
+        "v25_original_robust_five_hit": false,
+        "v25_pair_status": "verified",
+        "v25_verified_scores": [
+          "3-3",
+          "1-1"
+        ],
         "v27_frozen_pair_ids": [
           [
             "API-Football",
@@ -649,6 +654,45 @@
           ]
         ],
         "v27_model_rank_score_not_hit_probability": 0.135252042577,
+        "v27_pair_status": "verified",
+        "v27_robust_five_hit": false,
+        "v27_v8_five_hit": false,
+        "v27_verified_scores": [
+          "1-5",
+          "3-3"
+        ]
+      },
+      {
+        "candidate_fixtures": 6,
+        "decision": "V27_SELECTED",
+        "eligible_pairs": 15,
+        "evaluated_pairs": 15,
+        "model_mass_is_not_measured_accuracy": true,
+        "same_two_fixtures_as_v25": true,
+        "status": "pending",
+        "sydney_date": "2026-12-12",
+        "v25_frozen_pair_ids": [
+          [
+            "API-Football",
+            "1575253"
+          ],
+          [
+            "API-Football",
+            "1575563"
+          ]
+        ],
+        "v25_pair_status": "pending",
+        "v27_frozen_pair_ids": [
+          [
+            "API-Football",
+            "1575253"
+          ],
+          [
+            "API-Football",
+            "1575563"
+          ]
+        ],
+        "v27_model_rank_score_not_hit_probability": 0.070536428446,
         "v27_pair_status": "pending"
       }
     ],
@@ -656,14 +700,14 @@
     "schema_version": 1,
     "study": "prospective_same_day_pair_selection_policy_vs_original_v25",
     "v25_wilson_95_same_days": [
-      0.013710421242556586,
-      0.3331395092109959
+      0.012722215247890939,
+      0.31468704424151117
     ],
     "v27_pending_pair_results": 1,
-    "v27_verified_pair_results": 13,
+    "v27_verified_pair_results": 14,
     "v27_wilson_95_same_days": [
-      0.013710421242556586,
-      0.3331395092109959
+      0.012722215247890939,
+      0.31468704424151117
     ],
     "verified_score_conflicts_excluded": 0,
     "version": "v27-frozen-full-slate-pair-quality-v1-research-only",
@@ -675,7 +719,12 @@
   },
   "prospective_freeze": {
     "live_predictions_unchanged": true,
-    "new_decisions": [],
+    "new_decisions": [
+      {
+        "day": "2026-12-12",
+        "decision": "V27_SELECTED"
+      }
+    ],
     "not_created": {
       "not_a_new_v25_freeze": 22
     },

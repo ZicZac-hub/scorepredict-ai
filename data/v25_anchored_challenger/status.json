@@ -2,70 +2,72 @@
   "all_score_calibration_models_frozen_pre_kickoff": true,
   "anchored_only_wins_over_robust": 1,
   "anchored_v25_wilson95": [
-    0.016232172885884855,
-    0.37735843645159567
+    0.014865094404917095,
+    0.35387991114111694
   ],
   "capture": {
-    "created": [],
+    "created": [
+      "2026-12-12"
+    ],
     "skipped": {
       "already_frozen": 12,
       "not_new_original_v28_decision": 7
     }
   },
   "estimated_model_mass_is_not_observed_accuracy": true,
-  "evaluated_at_utc": "2026-12-10T14:45:30.721082+00:00",
-  "frozen_prospective_same_pair_days": 12,
+  "evaluated_at_utc": "2026-12-10T22:32:55.425503+00:00",
+  "frozen_prospective_same_pair_days": 13,
   "independent_original_frozen_score_calibration": {
     "anchored_minus_v8": {
-      "exact_score_log_loss": -0.002363289131234847,
-      "goal_mae": -7.779062816126725e-08,
-      "multiclass_score_brier": -0.0002345887616496123,
-      "over_3_5_brier": 2.4035892318419183e-05,
-      "under_1_5_brier": 0.00016998884522492763
+      "exact_score_log_loss": -0.007164810287606738,
+      "goal_mae": -5.21209224668695e-08,
+      "multiclass_score_brier": -0.0002523863105338142,
+      "over_3_5_brier": -0.00018374946503033063,
+      "under_1_5_brier": 0.0003758467424639367
     },
     "equal_v25_sensitivity_minus_v8": {
-      "exact_score_log_loss": -0.005383471028225895,
-      "goal_mae": -3.11162512645069e-07,
-      "multiclass_score_brier": -0.0005150986999029605,
-      "over_3_5_brier": 0.00012519489559581487,
-      "under_1_5_brier": 0.0010828055419373483
+      "exact_score_log_loss": -0.02235531732920526,
+      "goal_mae": -2.084836896454334e-07,
+      "multiclass_score_brier": -0.0005751954055301933,
+      "over_3_5_brier": -0.0007047862522641668,
+      "under_1_5_brier": 0.0018982395685618325
     },
     "model_score_metrics_are_not_five_double_win_rates": true,
     "models": {
       "anchored_v25": {
-        "mean_exact_score_log_loss": 2.9955962221831682,
-        "mean_goal_mae": 0.9673308540912354,
-        "mean_multiclass_score_brier": 0.9321201019257915,
-        "mean_over_3_5_brier": 0.1887378061248839,
-        "mean_under_1_5_brier": 0.19611421670367024,
+        "mean_exact_score_log_loss": 3.2076847108070687,
+        "mean_goal_mae": 1.0451437080940127,
+        "mean_multiclass_score_brier": 0.9454387812477973,
+        "mean_over_3_5_brier": 0.2277884433048326,
+        "mean_under_1_5_brier": 0.1952166645114695,
         "single_match_top_five_hits": 12,
         "single_match_top_one_hits": 2,
-        "unique_physical_fixtures": 22
+        "unique_physical_fixtures": 24
       },
       "original_v25_sensitivity": {
-        "mean_exact_score_log_loss": 2.992576040286177,
-        "mean_goal_mae": 0.9673306207193509,
-        "mean_multiclass_score_brier": 0.9318395919875382,
-        "mean_over_3_5_brier": 0.18883896512816128,
-        "mean_under_1_5_brier": 0.19702703340038266,
+        "mean_exact_score_log_loss": 3.19249420376547,
+        "mean_goal_mae": 1.0451435517312455,
+        "mean_multiclass_score_brier": 0.945115972152801,
+        "mean_over_3_5_brier": 0.22726740651759877,
+        "mean_under_1_5_brier": 0.19673905733756739,
         "single_match_top_five_hits": 12,
         "single_match_top_one_hits": 3,
-        "unique_physical_fixtures": 22
+        "unique_physical_fixtures": 24
       },
       "original_v8": {
-        "mean_exact_score_log_loss": 2.997959511314403,
-        "mean_goal_mae": 0.9673309318818636,
-        "mean_multiclass_score_brier": 0.9323546906874411,
-        "mean_over_3_5_brier": 0.18871377023256547,
-        "mean_under_1_5_brier": 0.1959442278584453,
+        "mean_exact_score_log_loss": 3.2148495210946755,
+        "mean_goal_mae": 1.0451437602149352,
+        "mean_multiclass_score_brier": 0.9456911675583312,
+        "mean_over_3_5_brier": 0.22797219276986294,
+        "mean_under_1_5_brier": 0.19484081776900555,
         "single_match_top_five_hits": 12,
         "single_match_top_one_hits": 1,
-        "unique_physical_fixtures": 22
+        "unique_physical_fixtures": 24
       }
     },
     "negative_log_loss_or_brier_delta_is_better": true,
     "repeated_fixture_slots_excluded": 0,
-    "unique_independently_verified_physical_fixtures": 22
+    "unique_independently_verified_physical_fixtures": 24
   },
   "initial_review_verified_pairs_target": 100,
   "invalid_or_tampered_challengers_excluded": {},
@@ -1528,6 +1530,12 @@
       "v8_optimal_hit": false
     },
     {
+      "actual_scores": [
+        "1-5",
+        "3-3"
+      ],
+      "anchored_v25_hit": false,
+      "frozen_anchored_actual_joint_probability": 1.5397334139720357e-05,
       "frozen_at_utc": "2026-12-09T22:34:29.060033+00:00",
       "original_candidate_catalog_sha256": "990ab826fcaa64cb0649b0580c9b0a40d6015697cc5d0e6a8845b8994aff4cc3",
       "original_selected_fixture_keys": [
@@ -1540,17 +1548,143 @@
           "1636284"
         ]
       ],
+      "proper_score_comparison": {
+        "anchored_v25": {
+          "leg_scores": [
+            {
+              "actual_score": "1-5",
+              "exact_score_log_loss": 4.105199890270625,
+              "exact_score_probability": 0.016486722973450465,
+              "goal_mae": 1.544532248680747,
+              "multiclass_score_brier": 1.039911293332092,
+              "over_3_5_brier": 0.44514228827709434,
+              "over_3_5_probability": 0.33281015574493766,
+              "top_five_hit": 0,
+              "top_one_hit": 0,
+              "under_1_5_brier": 0.04908240993712189,
+              "under_1_5_probability": 0.22154550308485588
+            },
+            {
+              "actual_score": "3-3",
+              "exact_score_log_loss": 6.976116281069318,
+              "exact_score_probability": 0.0009339232644665399,
+              "goal_mae": 2.257637955568378,
+              "multiclass_score_brier": 1.1439772142476314,
+              "over_3_5_brier": 0.8695486162914426,
+              "over_3_5_probability": 0.06750409315030093,
+              "top_five_hit": 0,
+              "top_one_hit": 0,
+              "under_1_5_brier": 0.3216047708574004,
+              "under_1_5_probability": 0.5671020815139021
+            }
+          ],
+          "pair_mean_exact_score_log_loss": 5.540658085669971,
+          "pair_mean_goal_mae": 1.9010851021245625,
+          "pair_mean_multiclass_score_brier": 1.0919442537898618,
+          "pair_mean_over_3_5_brier": 0.6573454522842685,
+          "pair_mean_under_1_5_brier": 0.18534359039726114
+        },
+        "original_v25_sensitivity": {
+          "leg_scores": [
+            {
+              "actual_score": "1-5",
+              "exact_score_log_loss": 4.086300747622526,
+              "exact_score_probability": 0.01680127088323403,
+              "goal_mae": 1.5445335916759089,
+              "multiclass_score_brier": 1.0371775434273491,
+              "over_3_5_brier": 0.4453191193846115,
+              "over_3_5_probability": 0.332677649569107,
+              "top_five_hit": 0,
+              "top_one_hit": 0,
+              "under_1_5_brier": 0.05862511165222492,
+              "under_1_5_probability": 0.24212623082232318
+            },
+            {
+              "actual_score": "3-3",
+              "exact_score_log_loss": 6.696887256452868,
+              "exact_score_probability": 0.0012347493852066106,
+              "goal_mae": 2.2576379940482654,
+              "multiclass_score_brier": 1.1451347645140346,
+              "over_3_5_brier": 0.8546414042182103,
+              "over_3_5_probability": 0.0755318262816127,
+              "top_five_hit": 0,
+              "top_one_hit": 0,
+              "under_1_5_brier": 0.32851752964097397,
+              "under_1_5_probability": 0.5731644874213457
+            }
+          ],
+          "pair_mean_exact_score_log_loss": 5.391594002037698,
+          "pair_mean_goal_mae": 1.9010857928620872,
+          "pair_mean_multiclass_score_brier": 1.091156153970692,
+          "pair_mean_over_3_5_brier": 0.6499802618014109,
+          "pair_mean_under_1_5_brier": 0.19357132064659943
+        },
+        "original_v8": {
+          "leg_scores": [
+            {
+              "actual_score": "1-5",
+              "exact_score_log_loss": 4.111579819419543,
+              "exact_score_probability": 0.01638187367018927,
+              "goal_mae": 1.5445318010156934,
+              "multiclass_score_brier": 1.040993809411586,
+              "over_3_5_brier": 0.44508335237809377,
+              "over_3_5_probability": 0.33285432447021457,
+              "top_five_hit": 0,
+              "top_one_hit": 0,
+              "under_1_5_brier": 0.04608976107840031,
+              "under_1_5_probability": 0.21468526050570008
+            },
+            {
+              "actual_score": "3-3",
+              "exact_score_log_loss": 7.0896994379357965,
+              "exact_score_probability": 0.0008336478908865163,
+              "goal_mae": 2.2576379427417486,
+              "multiclass_score_brier": 1.1437910168646588,
+              "over_3_5_brier": 0.8745463289821769,
+              "over_3_5_probability": 0.06482818210653032,
+              "top_five_hit": 0,
+              "top_one_hit": 0,
+              "under_1_5_brier": 0.31931685249193675,
+              "under_1_5_probability": 0.5650812795447543
+            }
+          ],
+          "pair_mean_exact_score_log_loss": 5.600639628677669,
+          "pair_mean_goal_mae": 1.901084871878721,
+          "pair_mean_multiclass_score_brier": 1.0923924131381224,
+          "pair_mean_over_3_5_brier": 0.6598148406801353,
+          "pair_mean_under_1_5_brier": 0.18270330678516852
+        }
+      },
+      "same_pair_comparison": true,
+      "status": "verified",
+      "sydney_day": "2026-12-11",
+      "v25_robust_hit": false,
+      "v8_optimal_hit": false
+    },
+    {
+      "frozen_at_utc": "2026-12-10T22:32:55.423425+00:00",
+      "original_candidate_catalog_sha256": "ce9c71767d69e34e1be86f796e8f413e44916da43601ffc47013970c0dc85cb7",
+      "original_selected_fixture_keys": [
+        [
+          "API-Football",
+          "1575253"
+        ],
+        [
+          "API-Football",
+          "1575563"
+        ]
+      ],
       "same_pair_comparison": true,
       "status": "pending",
-      "sydney_day": "2026-12-11"
+      "sydney_day": "2026-12-12"
     }
   ],
   "review_ready": false,
   "same_fixture_pairs_are_required_for_every_comparison": true,
   "same_original_pair_matched_policy_hit_rates": {
-    "anchored_v25": 0.09090909090909091,
-    "v25_robust": 0.09090909090909091,
-    "v8_optimal": 0.09090909090909091
+    "anchored_v25": 0.08333333333333333,
+    "v25_robust": 0.08333333333333333,
+    "v8_optimal": 0.08333333333333333
   },
   "same_original_pair_matched_policy_wins": {
     "anchored_v25": 1,
@@ -1560,6 +1694,6 @@
   "seventy_percent_five_double_hit_rate_unproven": true,
   "v30_invalid_verified_finals": {},
   "v30_original_invalid_days_excluded": {},
-  "verified_matched_pair_days": 11,
+  "verified_matched_pair_days": 12,
   "version": "v25-anchored-probability-75-25-future-only-shadow-v1"
 }

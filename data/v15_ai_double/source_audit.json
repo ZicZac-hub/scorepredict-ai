@@ -14,24 +14,24 @@
   "configured_provider_count": 8,
   "latest_scheduled_attempted": 2,
   "latest_scheduled_captured": 2,
-  "saved_valid_individual_ai_fixture_records": 97,
+  "saved_valid_individual_ai_fixture_records": 99,
   "actual_successful_provider_counts_by_name": {
-    "gemini": 93,
-    "openai": 76,
-    "cohere": 68,
-    "groqcloud": 64
+    "openai": 78,
+    "groqcloud": 66,
+    "gemini": 95,
+    "cohere": 70
   },
   "unique_providers_with_valid_saved_votes": 4,
-  "frozen_original_double_sets_checked": 23,
-  "original_sets_with_any_individual_ai_evidence": 10,
+  "frozen_original_double_sets_checked": 24,
+  "original_sets_with_any_individual_ai_evidence": 11,
   "original_sets_with_at_least_two_ai_votes_on_both_legs": 7,
   "source_match_abstention_counts": {
-    "no_source_matched_pre_kickoff_ai_panel": 29,
-    "ready": 17
+    "no_source_matched_pre_kickoff_ai_panel": 30,
+    "ready": 18
   },
   "complete_five_ai_panels_with_verified_results": 0,
   "complete_ten_ai_panels_with_verified_results": 0,
-  "actually_verified_original_five_doubles": 22,
+  "actually_verified_original_five_doubles": 23,
   "actually_verified_original_five_double_wins": 1,
   "original_five_doubles_pending": 1,
   "v15_real_ai_double_accuracy": null,
@@ -566,6 +566,29 @@
         "ready"
       ],
       "both_legs_have_at_least_two_providers": true,
+      "exact_frozen_source_and_digest_validation_enforced": true
+    },
+    {
+      "sydney_day": "2026-12-12",
+      "actual_provider_votes_per_leg": [
+        0,
+        4
+      ],
+      "actual_provider_names_per_leg": [
+        [],
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ]
+      ],
+      "shared_provider_names": [],
+      "leg_reasons": [
+        "no_source_matched_pre_kickoff_ai_panel",
+        "ready"
+      ],
+      "both_legs_have_at_least_two_providers": false,
       "exact_frozen_source_and_digest_validation_enforced": true
     }
   ]
