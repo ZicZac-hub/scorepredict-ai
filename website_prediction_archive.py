@@ -26,6 +26,99 @@ def score_lines(lines):
     return out
 
 
+def older_summaries(root):
+    """Published prospective research cohorts only; keep overlapping cohorts separate."""
+    root = Path(root)
+    out = []
+
+    def get(path):
+        return read(root / path)
+
+    def add(label, report, wins, settled, pending=None):
+        if not isinstance(wins, int) or not isinstance(settled, int) or not 0 <= wins <= settled:
+            return
+        out.append({"model": label, "kind": "Exact five", "wins": wins,
+                    "losses": settled - wins, "pending": pending,
+                    "rate": round(100 * wins / settled, 1) if settled else None,
+                    "checked_at": report.get("evaluated_at_utc") or report.get("generated_at_utc"),
+                    "summary_only": True})
+
+    r = get("prematch/prospective_double_comparison.json")
+    for key, label in (("original", "Original archive"), ("balanced", "Balanced archive"),
+                       ("diversified", "Diversified archive")):
+        add(label, r, (r.get("methods", {}).get(key) or {}).get("wins"), r.get("pairs_verified"))
+    r = get("v10_prospective/performance.json")
+    a = r.get("five_doubles", {})
+    add("V8 prospective", r, a.get("wins"), a.get("verified_pairs"))
+    for key, label in (("v7_diversified_same_pair", "V7 diversified"),
+                       ("v14_robust_same_pair", "V14 same pair")):
+        m = a.get("same_pair_challengers", {}).get(key, {})
+        add(label, r, m.get("challenger_wins"), m.get("same_pair_verified_days"))
+    a = r.get("v14_independently_selected_five_doubles", {})
+    add("V14 independent", r, a.get("wins"), a.get("verified_pairs"))
+    r = get("v15_ai_double/evaluation.json")
+    add("V15 Multi-AI", r, r.get("ai_assisted_hits"), r.get("verified_pairs"), r.get("pending_pairs"))
+    for directory, method, label, hit_key in (
+        ("v21_prospective", "poisson_marginal", "V21 Poisson", "wins"),
+        ("v22_prospective", "v22_research", "V22", "hits"),
+        ("v23_prospective", "v23_market_form", "V23", "hits"),
+    ):
+        r = get(directory + "/performance.json")
+        m = r.get("methods", {}).get(method, {})
+        add(label, r, m.get(hit_key), m.get("verified"), m.get("pending"))
+    r = get("accuracy_diagnosis/v8_v25_matched.json")
+    add("V25 matched", r, r.get("v25", {}).get("five_double_hits"),
+        r.get("verified_matched_pairs"), r.get("pending_matched_pairs"))
+    r = get("v25_anchored_challenger/status.json")
+    add("V25 anchored", r, r.get("same_original_pair_matched_policy_wins", {}).get("anchored_v25"),
+        r.get("verified_matched_pair_days"), r.get("pending_pair_days"))
+    r = get("v26_temporal_calibration/status.json")
+    a = r.get("prospective_verified", {})
+    add("V26", r, a.get("same_pair_five_hits", {}).get("v26_calibrated"), a.get("verified_pairs"), a.get("pending_pairs"))
+    r = get("v27_pair_selection/status.json")
+    a = r.get("prospective_comparison", {})
+    add("V27", r, a.get("wins_on_same_completed_days", {}).get("v27_selected_robust"),
+        a.get("both_policies_verified_same_days"), a.get("v27_pending_pair_results"))
+    r = get("v28_independent_pair_trial/status.json")
+    a = r.get("verified_comparison", {})
+    add("V28", r, a.get("quality_wins"), a.get("verified_paired_days"), a.get("pending_days"))
+    r = get("v29_pair_sensitivity/status.json")
+    a = r.get("research", {}).get("v29_distinct_pair_experiment", {})
+    add("V29", r, a.get("alternative_five_wins"), a.get("both_arms_verified_days"), a.get("pending_alternatives"))
+    for directory, method, label, count in (
+        ("v35_continuous_challengers", "high_goal_tilt_0_15", "V35 high-goal", "verified_same_pair_days"),
+        ("v36_prospective_challengers", "tail_shift_0_10", "V36 tail shift", "verified_independent_sydney_days"),
+        ("v38_prospective_challengers", "conditional_margin_125", "V38", "verified_independent_sydney_days"),
+        ("v39_prospective_challengers", "poisson_marginal", "V39", "verified_independent_sydney_days"),
+    ):
+        r = get(directory + "/status.json")
+        m = r.get("methods", {}).get(method, {})
+        add(label, r, m.get("hits"), m.get(count), r.get("pending_days", r.get("pending_same_pair_days")))
+    for directory, method, label in (
+        ("v40_poisson_xg_ablation", "poisson_xg", "V40 xG protocol 1"),
+        ("v40_poisson_xg_ablation_v2", "poisson_xg", "V40 xG protocol 2"),
+        ("v41_unified_ensemble", "unified_final", "V41 protocol 1"),
+        ("v41_unified_ensemble_v2", "unified_final", "V41 protocol 2"),
+        ("v42_research", "unified_final", "V42 protocol 1"),
+        ("v42_research_v2", "unified_final", "V42 protocol 2"),
+        ("v42_late_research", "unified_final", "V42 late protocol 1"),
+        ("v42_late_research_v2", "unified_final", "V42 late protocol 2"),
+    ):
+        r = get(directory + "/performance.json")
+        m = r.get("methods", {}).get(method, {})
+        add(label, r, m.get("hits"), m.get("verified"), m.get("pending"))
+    for directory, method, label in (
+        ("v44_ratings_prospective", "ratings_blend", "V44 ratings"),
+        ("v44_fresh_history_study_v2", "fresh_blend", "V44 fresh history"),
+    ):
+        r = get(directory + "/performance.json")
+        m = r.get("comparisons", {}).get(method, {})
+        add(label, r, m.get("hits"), m.get("pairs"), r.get("counts", {}).get("pending"))
+    r = get("professional_double_shadow/performance.json")
+    add("Professional Optimizer", r, r.get("hits"), r.get("verified_sets"), r.get("pending_sets"))
+    return out
+
+
 def archive(root):
     root = Path(root)
     base = root / "v47_pro_five"
@@ -110,4 +203,5 @@ def archive(root):
         n = summary["wins"] + summary["losses"]
         summary["rate"] = round(100 * summary["wins"] / n, 1) if n else None
     return {"rows": rows, "summaries": list(summaries.values()),
+            "older_summaries": older_summaries(root),
             "checked_at": (status.get("capture") or {}).get("checked_at_utc")}

@@ -25,3 +25,12 @@ def test_archive_separates_strong_team_from_official(tmp_path):
     assert next(x for x in result["rows"] if x["model"] == "V50 Strong Teams"
                 and x["day"] == "2026-12-10")["official"] is False
     assert archive(tmp_path / "missing")["rows"] == []
+
+
+def test_older_summary_uses_published_counts(tmp_path):
+    directory = tmp_path / "v23_prospective"
+    directory.mkdir()
+    (directory / "performance.json").write_text(json.dumps({"methods": {"v23_market_form": {"hits": 3, "verified": 23, "pending": 1}}}))
+    row = archive(tmp_path)["older_summaries"][0]
+    assert row["model"] == "V23"
+    assert (row["wins"], row["losses"], row["pending"], row["rate"]) == (3, 20, 1, 13.0)

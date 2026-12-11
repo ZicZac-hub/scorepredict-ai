@@ -249,11 +249,11 @@
   function archivePage() {
     const a = data.prediction_archive || {rows:[], summaries:[]};
     const kinds = ['All', ...new Set(a.rows.map(r => r.kind))];
-    const models = ['All', ...new Set(a.rows.map(r => r.model))].sort((x,y) => x === 'All' ? -1 : y === 'All' ? 1 : x.localeCompare(y));
+    const models = ['All', ...new Set([...a.rows, ...(a.older_summaries || [])].map(r => r.model))].sort((x,y) => x === 'All' ? -1 : y === 'All' ? 1 : x.localeCompare(y));
     const kind = kinds.includes(state.akind) ? state.akind : 'All';
     const model = models.includes(state.amodel) ? state.amodel : 'All';
     const records = a.rows.filter(r => (kind === 'All' || r.kind === kind) && (model === 'All' || r.model === model));
-    const summaries = a.summaries.filter(r => (kind === 'All' || r.kind === kind) && (model === 'All' || r.model === model));
+    const summaries = [...a.summaries, ...(a.older_summaries || [])].filter(r => (kind === 'All' || r.kind === kind) && (model === 'All' || r.model === model));
     const size = 10, at = Math.min(state.apage || 0, Math.max(0, Math.ceil(records.length / size)-1));
     const filter = (label, options, selected, key) => {
       const select = el('select', {style:'width:100%;padding:8px;border-radius:8px;color:#151515;background:white','aria-label':label},
@@ -268,8 +268,9 @@
         el('small',{},'Only verified settled results count toward each separate hit rate.')),
       ...summaries.map(s=>el('div',{cls:'card panel',style:'margin-top:6px'},
         el('b',{},s.model+' · '+s.kind),el('div',{},rateText(s.rate)+' · '+s.wins+' wins / '+s.losses+' losses'),
-        el('small',{},s.pending+' pending · '+s.void+' void'))),
-      !records.length && none('No recorded results for this filter.'),
+        el('small',{},(s.pending==null?'Pending count not reported':s.pending+' pending')+(s.void==null?'':' · '+s.void+' void')),
+        s.summary_only&&el('small',{},'Published research summary'+(s.checked_at?' · report '+s.checked_at.slice(0,10):'')+' · separate cohort'))),
+      !records.length && none(summaries.length?'Individual score rows are not available for this summary.':'No recorded results for this filter.'),
       ...records.slice(at*size,(at+1)*size).map(r=>{
         const status = r.hit===true?'Win':r.hit===false?'Loss':r.status==='void'?'Void':'Awaiting verified result';
         const final = r.finals.join(' & ');
@@ -355,7 +356,7 @@
 
   /* ---------- draw */
   function nav() {
-    const active = { home: 'home', highlights: 'home', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
+    const active = { home: 'home', highlights: 'home', archive: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
     $('nav').replaceChildren(...[['home', 'Home'], ['matches', 'Matches'], ['score', 'Score'], ['five', 'Doubles']]
       .map(([page, name]) => el('button', { 'aria-current': active === page && 'page', on: () => go(page, page === 'score' ? { game: null } : null) }, icon(page, 25), name)));
   }
@@ -375,7 +376,7 @@
     if (!data.error) {
       if (!data.days.includes(state.day) || !gamesOn(state.day).length) Object.assign(state, { day: data.focus, league: 'All', list: 0 });
       if (firstTime) {
-        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', v47: 'five', single50: 'score' }[view];
+        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', v47: 'five', single50: 'score' }[view];
         if (wanted) state.page = wanted;
       }
     }
