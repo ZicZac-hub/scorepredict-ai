@@ -514,14 +514,52 @@ def rates_from_outcome(p_home, p_draw, p_away, total):
 
 
 def percent(value):
-    """'45%' / 45 / 0.45 -> 0.45 (None if unreadable)."""
+    """'45%' / 45 / 0.45 -> 0.45 (None if unreadable).
+
+    A string with a percent sign is always a percentage ('0.5%' is 0.005). A bare
+    number above 1 is a percentage; at or below 1 it is a fraction. Use
+    ``percent_triplet`` for home/draw/away sets: it decides the unit once for
+    the whole set and rejects mixed or impossible units.
+    """
+    text = str(value).strip() if value is not None else ""
     try:
-        x = float(str(value).strip().rstrip("%"))
+        x = float(text.rstrip("%"))
     except (TypeError, ValueError):
         return None
     if not math.isfinite(x) or x < 0:
         return None
+    if text.endswith("%"):
+        return x / 100.0 if x <= 100.0 else None
     return x / 100.0 if x > 1.0 else x
+
+
+def percent_triplet(values, tolerance=0.03):
+    """Home/draw/away chances with one unit for the whole set, normalised; None if unclear.
+
+    Accepted: three percent strings summing to about 100, three numbers summing
+    to about 100 (percentages) or three numbers summing to about 1 (fractions).
+    Anything else (mixed units, sums far from 1 or 100, negatives) is rejected.
+    """
+    vals = list(values)
+    if len(vals) != 3:
+        return None
+    texts = [str(v).strip() if v is not None else "" for v in vals]
+    try:
+        nums = [float(t.rstrip("%")) for t in texts]
+    except ValueError:
+        return None
+    if any(not math.isfinite(x) or x < 0 for x in nums):
+        return None
+    signs = [t.endswith("%") for t in texts]
+    total = sum(nums)
+    if all(signs) or (not any(signs) and abs(total - 100.0) <= 100.0 * tolerance):
+        if abs(total - 100.0) > 100.0 * tolerance:
+            return None
+    elif not any(signs) and abs(total - 1.0) <= tolerance:
+        pass
+    else:
+        return None
+    return [x / total for x in nums] if total > 0 else None
 
 
 # --------------------------------------------------------------- availability

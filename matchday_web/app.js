@@ -146,7 +146,7 @@
       const count = gamesOn(data.focus).length;
       const tile = (page, name, note, pic, hot) => el('button', { cls: 'tile tap' + (hot ? ' hot' : ''), on: () => go(page) }, el('span', { cls: 'pic' }, pic), el('span', {}, el('span', { cls: 'num name', style: 'display:block' }, name), el('small', {}, note)));
       const box = (text, cls) => num(text, 'sb ' + (cls || ''));
-      const pair = dbl ? [box(dash(dbl.lines[0][0])), '+', box(dash(dbl.lines[0][2]))] : [box('–'), '+', box('–')];
+      const pair = dbl && dbl.lines.length ? [box(dash(dbl.lines[0][0])), '+', box(dash(dbl.lines[0][2]))] : [box('–'), '+', box('–')];
       return [
         el('div', { cls: 'num brand' }, 'ZicZac Predict AI'),
         ratePanel(),
@@ -156,7 +156,7 @@
           el('h1', {}, 'Pick your', el('br'), 'prediction'), el('div', { cls: 'sub' }, `${longDay(data.focus)}, ${plural(count, 'game')}`)),
         el('div', { cls: 'tiles' },
           tile('score', '1 game', 'Correct score', pick ? [box(dash(pick.top[0][0])), num(pct(pick.top[0][1]), 'name')] : [box('–')], true),
-          tile('five', '5 doubles', dbl ? `Total chance ${dbl.five}%` : 'Coming soon', pair),
+          tile('five', '5 doubles', dbl ? (dbl.lines.length ? `Total chance ${dbl.five}%` : dbl.note) : 'Coming soon', pair),
           tile('wdl', 'Win / Loss / Draw', 'Match result', [box('W', 'y'), box('D', 'l'), box('L', 'l')])),
         el('button', { cls: 'card nextup tap', on: () => go('highlights', { hpage: 0 }) },
           el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'All prediction highlights'), el('small', {}, plural(bars().length, 'finished match') + ' · Win / Loss / Draw')), icon('right', 24, 2.400)),
@@ -311,10 +311,13 @@
   function doublesPage(n) {
     const d = doubleOf(), page = n === 5 ? 'five' : 'ten';
     if (!d) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`), none('The next doubles come out about a day before kick-off.')];
+    if (!d.lines.length) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
+      data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
+      none(`${shortDay(d.day)}. ${d.note}`)];
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const size = ten ? 28 : 46;
     const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`);
-    const lock = d.status === 'void' ? 'Void' : d.locked ? 'Locked' : 'Preview';
+    const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Settled' : d.status === 'pending' ? 'Locked, waiting for results' : d.locked ? 'Locked' : d.locks_at ? `Preview, locks ${time(d.locks_at)}` : 'Preview';
     return [
       modes(page),
       el('h1', { style: 'margin-top:12px' + (ten ? ';font-size:32px' : '') }, `Exact ${n} doubles`),

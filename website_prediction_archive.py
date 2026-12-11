@@ -211,8 +211,18 @@ def archive(root):
                        ("cl_pro", "V50 Champions League Pro")):
         both(label, v50.get(key, {}))
     v51 = read(base / "v51" / "status.json").get("record", {})
-    both("V51 Full Evidence", v51)
-    both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {})
+    # V51 doubles: graded here from the frozen records with the same grader the website
+    # uses (v51_settle), so the two can never disagree about one record.
+    try:
+        from datetime import datetime, timezone
+        import v51_full_evidence as F
+        import v51_settle
+        now = datetime.now(timezone.utc)
+        for folder, label in ((F.SET_DIR, "V51 Full Evidence"), (F.WORLD_DIR, "V51 Full Evidence worldwide")):
+            both(label, {"rows": v51_settle.grade_pair_dir(root, folder, now)[0]})
+    except Exception:  # noqa: BLE001  fall back to the live loop's snapshot
+        both("V51 Full Evidence", v51)
+        both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {})
     for row in ((v51.get("single") or {}) if isinstance(v51, dict) else {}).get("rows", []):
         if isinstance(row, dict) and isinstance(row.get("seven"), dict):
             add("V51 Full Evidence single", "Single match seven scores", row, row["seven"])

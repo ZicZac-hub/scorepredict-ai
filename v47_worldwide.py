@@ -28,6 +28,7 @@ PROFILE_MIN_FIXTURES = 5
 TARGET_LEAGUES_PER_RUN = 30
 FIXTURE_LIST_REFRESH = timedelta(hours=6)
 RESULT_DELAY = timedelta(hours=2, minutes=30)
+V51_GAMES_DUE = 60          # newest V51 every-game locks considered per run (bounded result lookups)
 RESEARCH_RESERVE = 150          # keep this many early requests for pricing
 RESEARCH_DAILY_MAX = 30         # research back-fill: at most 30 x 20 finals per UTC day
 RESEARCH_MAX_PER_RUN = 4        # 4 x 20 ids per run at most
@@ -241,7 +242,8 @@ def accept_result(root, item, expected, now):
     rec = _compact(item)
     if rec["fixture_id"] != str(expected["fixture_id"]) or rec["status"] not in FINISHED:
         return None
-    if abs((v.utc(rec["kickoff_utc"]) - v.utc(expected["kickoff_utc"])).total_seconds()) > 300:
+    moved = abs((v.utc(rec["kickoff_utc"]) - v.utc(expected["kickoff_utc"])).total_seconds())
+    if moved > 300 and not expected.get("store_moved_kickoff"):
         return None
     for side in ("home_team_id", "away_team_id"):
         if expected.get(side) and str(expected[side]) != rec[side]:
@@ -260,6 +262,11 @@ def accept_result(root, item, expected, now):
               "score_basis": "regulation", "evidence_version": 2,
               "verified_at_utc": v.utc(now).isoformat(),
               "source": "API-Football /fixtures?ids (V47), score.fulltime"}
+    if moved > 300:
+        # Stored with the provider's own kickoff; graders that need the frozen kickoff
+        # (every pre-V51 grader) keep treating it as unsettled, V51's policy voids or
+        # accepts it by v51_settle.KICKOFF_CORRECTION.
+        result["frozen_kickoff_utc"] = v.utc(expected["kickoff_utc"]).isoformat()
     _write(path, result)
     return result
 
@@ -302,25 +309,35 @@ def due_results(root, now, known):
     v = _v47()
     root = Path(root)
     live, research = {}, {}
-    pair_dirs = ("pair_sets", "custom_sets")
+    pair_dirs = ("pair_sets", "custom_sets", "v51_sets", "v51_world_sets")
     headline, frozen_due = set(), set()
-    for directory in (*pair_dirs, "sets", "result_sets", "v49_sets",
-                      "v50_match_sets", "v50_board_sets", "v50_big_sets", "v50_strong_sets", "v50_cl_pro_sets"):
-        for path in sorted((root / v.OUT_NAME / directory).glob("*.json")):
+    # V51's every-game locks are many: only the newest V51_GAMES_DUE of them per run.
+    v51_games = sorted((root / v.OUT_NAME / "v51_game_sets").glob("*/*.json"), reverse=True)[:V51_GAMES_DUE]
+    sources = [(d, sorted((root / v.OUT_NAME / d).glob("*.json")))
+               for d in (*pair_dirs, "v51_single_sets", "sets", "result_sets", "v49_sets", "v50_match_sets",
+                         "v50_board_sets", "v50_big_sets", "v50_strong_sets", "v50_cl_pro_sets")]
+    sources.append(("v51_game_sets", v51_games))
+    for directory, paths in sources:
+        for path in paths:
             rec = _read(path, {}) or {}
-            for leg in rec.get("fixtures", []):
+            legs = rec.get("fixtures") or ([rec["fixture"]] if isinstance(rec.get("fixture"), dict) else [])
+            for leg in legs:
                 try:
                     fid = str(leg["fixture_id"])
-                    delay = timedelta(minutes=100) if directory == "v50_match_sets" else RESULT_DELAY
+                    delay = (timedelta(minutes=100) if directory in ("v50_match_sets", "v51_game_sets")
+                             else RESULT_DELAY)
                     if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + delay >= now:
                         continue
                     frozen_due.add(fid)
                     if is_void(root, fid, kickoff=leg["kickoff_utc"], as_of=now):
                         continue
                     live.setdefault(fid, leg)
+                    if directory.startswith("v51_"):
+                        # V51 settles moved kickoffs itself (v51_settle): store them, never retry forever.
+                        live[fid] = {**live[fid], "store_moved_kickoff": True}
                     if directory in pair_dirs:
                         headline.add(fid)
-                except v.BAD:
+                except (v.BAD, KeyError):
                     continue
     catalog = root / "v24_market_catalog" / "fixtures"
     for folder in catalog.iterdir() if catalog.exists() else []:

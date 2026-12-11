@@ -37,18 +37,48 @@ def test_older_summary_uses_published_counts(tmp_path):
 
 
 
-def test_v51_rows_are_listed_separately(tmp_path):
+def test_v51_rows_come_from_the_frozen_record_like_the_website(tmp_path, monkeypatch):
+    """The archive and the website grade the same V51 frozen record with the same rules."""
     import json
-    base = tmp_path / "v47_pro_five" / "v51"
-    base.mkdir(parents=True)
-    row = {"day": "2026-12-12", "status": "verified", "actual_scores": ["1-1", "0-1"],
-           "fixtures": [{"home_team": "A", "away_team": "B"}, {"home_team": "C", "away_team": "D"}],
-           "five": {"hit": True, "lines": ["1-1 & 0-1"]}, "ten": {"hit": True, "lines": ["1-1 & 0-1"]}}
-    (base / "status.json").write_text(json.dumps({"record": {"rows": [row], "worldwide": {"rows": []}}}))
+    from datetime import datetime, timedelta, timezone
+    import matchday_site
+    import v47_pro_five as v
+    import v50_big_games as big
+    import v51_full_evidence as F
+    ko = datetime(2026, 12, 12, 19, 45, tzinfo=timezone.utc) - timedelta(days=2)   # settled before today
+    monkeypatch.setattr(F, "WEBSITE_FROM_DAY", "2026-12-01")
+
+    def leg(fid, home, away):
+        return {"provider": "API-Football", "fixture_id": fid, "home_team": home, "away_team": away,
+                "home_team_id": fid + "1", "away_team_id": fid + "2", "kickoff_utc": ko.isoformat(),
+                "competition": "PL", "league_id": 39}
+    lines = [{"score1": a, "score2": b, "first_probability": 0.1, "second_probability": 0.1,
+              "joint_probability": 0.01} for a, b in (("1-1", "0-1"), ("1-0", "1-1"), ("0-0", "1-1"), ("2-1", "1-1"),
+                                                     ("1-1", "1-1"), ("0-1", "1-1"), ("1-2", "1-1"), ("1-1", "0-0"),
+                                                     ("1-1", "1-0"), ("0-0", "0-0"))]
+    rec = {"version": F.VERSION, "sydney_date": "2026-12-11", "fixtures": [leg("91", "A", "B"), leg("92", "C", "D")],
+           "five": {"lines": lines[:5], "estimated_coverage": 0.05}, "ten": {"lines": lines, "estimated_coverage": 0.1},
+           "predicted_at_utc": (ko - timedelta(minutes=55)).isoformat(),
+           "decision_cutoff_utc": (ko - timedelta(minutes=60)).isoformat()}
+    rec["record_sha256"] = v.digest(rec)
+    folder = tmp_path / v.OUT_NAME / F.SET_DIR
+    folder.mkdir(parents=True)
+    (folder / "2026-12-11.json").write_text(json.dumps(rec))
+    results = tmp_path / v.OUT_NAME / "results"
+    results.mkdir(parents=True)
+    for l, (h, a) in zip(rec["fixtures"], ((1, 1), (0, 1))):
+        (results / f"{l['fixture_id']}.json").write_text(json.dumps({
+            **{k: l[k] for k in ("provider", "fixture_id", "home_team_id", "away_team_id", "kickoff_utc")},
+            "home_goals": h, "away_goals": a, "status": "FT", "score_basis": "regulation", "evidence_version": 2,
+            "verified_at_utc": (ko + timedelta(hours=3)).isoformat()}))
     out = archive(tmp_path)
-    rows = out["rows"] if isinstance(out, dict) else out
-    labels = {r["model"] for r in rows}
-    assert "V51 Full Evidence" in labels
+    rows = [r for r in out["rows"] if r["model"] == "V51 Full Evidence"]
+    assert {(r["kind"], r["hit"], r["status"]) for r in rows} == {("Exact five", True, "verified"),
+                                                                     ("Exact ten", True, "verified")}
+    site = matchday_site._v51_doubles(tmp_path, tmp_path / v.OUT_NAME, F, datetime.now(timezone.utc),
+                                      v._results(tmp_path), v, big)["2026-12-11"]
+    assert site["won5"] is True and site["won10"] is True and site["status"] == "verified"
+    assert site["finals"] == rows[0]["finals"] == ["1-1", "0-1"]
 
 
 def test_recheck_rows_are_labelled_and_kept_apart(tmp_path):

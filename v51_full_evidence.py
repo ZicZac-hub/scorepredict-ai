@@ -58,7 +58,9 @@ import v50_big_games as v50
 import v51_model as M
 import v51_sources as S
 
-VERSION = "v51-full-evidence-v3"   # v3 (11 Dec): form, Elo, player impact, rest, calibration, evidence gate
+VERSION = "v51-full-evidence-v4"   # v4: shared decision cutoff, as-of evidence, missed locks (bug fixes only)
+# v4 changes no model maths and no weights procedure: it fixes when and with what a pick is
+# made. Records made by v3 stay as they were.
 SET_DIR = "v51_sets"
 WORLD_DIR = "v51_world_sets"            # same model, every league (tracked separately)
 WORLD_LEGS = 12                         # most concentrated priced games per day researched for it
@@ -72,6 +74,14 @@ SINGLE_DIR = "v51_single_sets"       # the day's one big game and its seven most
 PREVIEW_FILE = "games_preview.json"  # upcoming games' V51 scores (rewritten only when a chance moves)
 SEVEN = 7
 DEFAULT_LOCK_MINUTES = 60
+# Publication grace: a pick decided at its scheduled cutoff may still be written this long
+# after it, using only inputs received by the cutoff. Later than that it is a missed lock.
+DEFAULT_GRACE_MINUTES = 10
+OUTCOME_DIR = "v51_outcomes"         # write-once <universe>/<day>.json: missed lock or no pick
+GAME_MISSED_DIR = "v51_game_missed"  # write-once <day>/<fixture>.json: a game lock not published in time
+SINGLE_UNIVERSE = "single"
+DECISIONS = "decisions"              # v51/decisions/<universe>_<day>.json: instants already examined
+SCAN_STEP = timedelta(minutes=15)    # how finely a long gap is re-scanned for lock instants
 ODDS_REFRESH_BEFORE = timedelta(minutes=75)
 COLLECT_HORIZON = timedelta(hours=30)
 MIN_TEAM_GAMES = 10                  # per team, before the history model is used
@@ -79,6 +89,9 @@ MIN_H2H_GAMES = 1                    # every meeting counts (shrunk towards hist
 FORM_GAMES = 10                      # home side's last home games / away side's last away games shown
 H2H_SHOWN = 10                       # last meetings shown (all of them if fewer)
 CALLS_PER_CYCLE = 60                 # API-Football requests per live cycle (the loop runs every ~4 minutes)
+DAILY_RESERVE = 80                   # of V51's daily API-Football requests, kept for the pairs' late refreshes
+CYCLE_RESERVE = 16                   # of each cycle's requests, kept for them
+LATE_WINDOW = timedelta(hours=2)     # before a candidate pair's first kickoff: its legs come first
 LIVE_ACCOUNT_SHARE = 0.85            # V51 stops collecting once the API-Football account used this share
 RULE = ("Big games only (UEFA club competitions and the top five European leagues), V49 leg rules; "
         "V49 market probabilities pooled with team history, head-to-head, xG and outside predictions, "
@@ -95,14 +108,40 @@ def lock_minutes(environ=None):
     return max(25, min(240, value))
 
 
-def load_weights(root):
-    rec = S._read(S.base(root) / "weights.json", {}) or {}
+def grace_minutes(environ=None):
+    env = os.environ if environ is None else environ
+    try:
+        value = int(env.get("V51_LOCK_GRACE_MINUTES") or DEFAULT_GRACE_MINUTES)
+    except (TypeError, ValueError):
+        value = DEFAULT_GRACE_MINUTES
+    return max(0, min(20, value))
+
+
+def _weights_candidates(root):
+    base = S.base(root)
+    out = [S._read(path) for path in sorted((base / "weights_history").glob("*.json"))]
+    out.append(S._read(base / "weights.json"))
+    return [r for r in out if isinstance(r, dict) and r.get("params") is not None]
+
+
+def load_weights(root, as_of=None):
+    """Weights in force at ``as_of``: the newest fitted at or before it.
+
+    Without ``as_of`` the current file. With it and nothing fitted by then,
+    every weight is 0 (the market alone), flagged ``measured`` False.
+    """
+    if as_of is None:
+        rec = S._read(S.base(root) / "weights.json", {}) or {}
+    else:
+        at = V.utc(as_of)
+        dated = [r for r in _weights_candidates(root) if r.get("fitted_at_utc") and V.utc(r["fitted_at_utc"]) <= at]
+        rec = max(dated, key=lambda r: r["fitted_at_utc"]) if dated else {}
     params = {p: 0.0 for p in M.PARAMS}
     params.update({k: float(v) for k, v in (rec.get("params") or {}).items() if k in params})
     return {"params": params, "half_life": int(rec.get("half_life") or M.DEFAULT_HALF_LIFE),
             "fitted_through_day": rec.get("fitted_through_day"), "n": rec.get("n", 0),
             "active": rec.get("active") or [], "file_sha256": V.digest(rec) if rec else None,
-            "measured": bool(rec)}
+            "fitted_at_utc": rec.get("fitted_at_utc"), "measured": bool(rec)}
 
 
 # --------------------------------------------------------------- per-match model
@@ -315,11 +354,64 @@ def rank_pairs(models, *, require_core=True):
     return ranked
 
 
+def odds_reference(root, fixture, cutoff):
+    """The bookmaker quotes eligible at ``cutoff`` for this leg (the same rule as the market):
+    counts, receipt and provider-update times, and a hash of the exact quote list."""
+    cutoff, kickoff = V.utc(cutoff), V.utc(fixture["kickoff_utc"])
+    rows = []
+    for q in V.load_quotes(root, fixture["fixture_id"]):
+        try:
+            if q.get("market") != "correct_score_90min":
+                continue
+            observed = V.utc(q["observed_at_utc"])
+            updated = V.utc(q.get("updated_at_utc") or q["observed_at_utc"])
+            if abs((V.utc(q["kickoff_utc"]) - kickoff).total_seconds()) > 300:
+                continue
+            if not (updated <= cutoff and observed <= cutoff < kickoff and cutoff - observed <= V.MAX_QUOTE_AGE):
+                continue
+            h, a = V._score_key(q["score"])
+            rows.append([str(q["bookmaker"]).strip(), f"{h}-{a}", float(q["decimal_odds"]),
+                         observed.isoformat(), updated.isoformat()])
+        except (*V.BAD, TypeError):
+            continue
+    rows.sort()
+    return {"quotes_eligible": len(rows), "bookmakers": len({r[0] for r in rows}),
+            "oldest_receipt_utc": min((r[3] for r in rows), default=None),
+            "newest_receipt_utc": max((r[3] for r in rows), default=None),
+            "newest_provider_update_utc": max((r[4] for r in rows), default=None),
+            "quotes_sha256": V.digest(rows) if rows else None}
+
+
+def leg_inputs(root, model, cutoff):
+    """Immutable references to every input of one leg at the decision cutoff, with ages."""
+    f, ev = model["row"]["forecast"], model["evidence"]
+    cutoff = V.utc(cutoff)
+    inputs = ev.get("inputs") or {}
+    odds = odds_reference(root, f, cutoff)
+
+    def age(t):
+        return None if not t else round((cutoff - V.utc(t)).total_seconds() / 60.0, 1)
+
+    parts = {k: ({**v, "age_minutes": age(v["received_at_utc"])} if v else None)
+             for k, v in (inputs.get("parts") or {}).items()}
+    lists = inputs.get("history_lists") or []
+    return {"cutoff_utc": cutoff.isoformat(),
+            "forecast": {"forecast_id": f.get("forecast_id"), "input_digest": f.get("input_digest"),
+                         "captured_at_utc": f.get("captured_at_utc"), "age_minutes": age(f.get("captured_at_utc"))},
+            "odds": {**odds, "newest_age_minutes": age(odds["newest_receipt_utc"])},
+            "parts": parts, "history_lists": lists,
+            "history_newest_receipt_age_minutes": age(max((r["newest_receipt_utc"] for r in lists
+                                                            if r.get("newest_receipt_utc")), default=None)),
+            "rejected_received_after_cutoff": inputs.get("rejected_received_after_cutoff", 0),
+            "reconstructed": bool(inputs.get("reconstructed"))}
+
+
 def _body(root, day, ranked, cutoff, weights, minutes):
     _, first, second, lines = ranked[0]
     legs = []
     for model in (first, second):
         leg = v50._leg(model["row"])
+        leg["v51_inputs"] = leg_inputs(root, model, cutoff)
         leg["v51_prediction"] = _prediction(model)
         leg["v51_evidence"] = _evidence_summary(model)
         # Full 11x11 grids (rounded), so every score's original chance stays on record.
@@ -331,7 +423,7 @@ def _body(root, day, ranked, cutoff, weights, minutes):
             "five": bets["five"], "ten": bets["ten"], "eligible_pairs": len(ranked), "official": False,
             "compared_with": v48.SET_DIR, "lock_minutes_before_first_kickoff": minutes,
             "weights": {k: weights[k] for k in ("params", "half_life", "fitted_through_day", "n", "active",
-                                                "file_sha256", "measured")},
+                                                "file_sha256", "fitted_at_utc", "measured")},
             "lineups_confirmed_legs": sum(bool(l["v51_evidence"]["lineups"]["found"]) for l in legs)}
 
 
@@ -340,7 +432,8 @@ def _body(root, day, ranked, cutoff, weights, minutes):
 def _api_clients(root, now, environ):
     env = os.environ if environ is None else environ
     ledger = S.Ledger(root, now, "live", S.limits("live", env))
-    api = (S.ApiFootball(env.get("API_FOOTBALL_KEY"), ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25)
+    api = (S.ApiFootball(env.get("API_FOOTBALL_KEY"), ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25,
+                         reserve=DAILY_RESERVE, cycle_reserve=CYCLE_RESERVE)
            if env.get("API_FOOTBALL_KEY") else None)
     goal = None
     if str(env.get("GOAL_API_ENABLED", "")).lower() == "true" and env.get("GOAL_API_KEY"):
@@ -374,9 +467,18 @@ def _candidates(root, cutoff, worldwide=None):
 
 
 def collect(root, now, universes, weights, api, goal, report):
-    """Evidence for the legs that matter most first: today's best pairs, then by kickoff."""
+    """Evidence, most urgent first, within the request budget.
+
+    1. Late refreshes (prices, injuries, line-ups) for both legs of each day's
+       leading pairs whose lock is still ahead and within LATE_WINDOW: these may
+       use the reserved requests.
+    2. Background: histories and early parts of every other candidate leg,
+       which may not touch the reserve.
+    3. Post-match events of finished V51 legs, last.
+    """
     now = V.utc(now)
-    order, seen = [], set()
+    lead = timedelta(minutes=lock_minutes())
+    urgent, order, seen = [], [], set()
     todo = [(name, day, rows) for name in ("big", "world") for day, rows in sorted(universes[name].items())]
     for name, day, rows in todo:
         if (Path(root) / V.OUT_NAME / UNIVERSES[name] / f"{day}.json").exists():
@@ -385,6 +487,9 @@ def collect(root, now, universes, weights, api, goal, report):
         ranked = rank_pairs(models, require_core=False)
         top = []
         for _, a, b, _ in ranked[:3]:
+            first = min(V.utc(m["row"]["forecast"]["kickoff_utc"]) for m in (a, b))
+            if first - now <= LATE_WINDOW and now < first - lead:
+                urgent.append((first, a, b))
             top += [a["row"], b["row"]]
         rest = sorted(rows, key=lambda r: V.utc(r["forecast"]["kickoff_utc"]))
         for r in top + rest:
@@ -392,32 +497,50 @@ def collect(root, now, universes, weights, api, goal, report):
             if fid not in seen and V.utc(r["forecast"]["kickoff_utc"]) - now <= COLLECT_HORIZON:
                 seen.add(fid)
                 order.append(r)
-        if ranked:
-            _, a, b, _ = ranked[0]
-            first = min(V.utc(m["row"]["forecast"]["kickoff_utc"]) for m in (a, b))
-            if first - now <= ODDS_REFRESH_BEFORE and api is not None:
-                for m in (a, b):
+    report.setdefault("priority_legs", 0)
+    done = set()
+    if api is not None:
+        api.priority = True
+    try:
+        for first, a, b in sorted(urgent, key=lambda x: x[0]):
+            for m in (a, b):
+                fid = str(m["row"]["forecast"]["fixture_id"])
+                if fid in done:
+                    continue
+                done.add(fid)
+                if first - now <= ODDS_REFRESH_BEFORE and api is not None:
                     report["odds_refreshed"] += bool(S.refresh_odds(root, api, m["row"]["forecast"], now))
-    # Goals, cards and substitutions of finished V51 legs, for the failure investigation.
+                _collect_one(root, m["row"], now, api, goal, report)
+                report["priority_legs"] += 1
+    finally:
+        if api is not None:
+            api.priority = False
+    for row in order:
+        if str(row["forecast"]["fixture_id"]) in done:
+            continue
+        if (api is None or not api.ready) and (goal is None or not goal.ready):
+            report["stopped"] = "budget_or_provider_pause"
+            break
+        _collect_one(root, row, now, api, goal, report)
+    # Goals, cards and substitutions of finished V51 legs, for the failure investigation (last).
     for path in sorted([*(Path(root) / V.OUT_NAME / SET_DIR).glob("*.json"),
                         *(Path(root) / V.OUT_NAME / WORLD_DIR).glob("*.json")])[-28:]:
         rec = S._read(path) or {}
         for leg in rec.get("fixtures") or []:
-            if V.utc(leg["kickoff_utc"]) + timedelta(hours=2, minutes=30) < now and api is not None:
+            if V.utc(leg["kickoff_utc"]) + timedelta(hours=2, minutes=30) < now and api is not None and api.ready:
                 report["events"] = report.get("events", 0) + bool(S.match_events(root, api, leg["fixture_id"], now))
-    for row in order:
-        if (api is None or not api.ready) and (goal is None or not goal.ready):
-            report["stopped"] = "budget_or_provider_pause"
-            break
-        try:
-            res = S.collect_leg(root, row["forecast"], now, api=api, goal=goal, job="live",
-                                league_id=v50.league_id(row["forecast"]))
-            report["legs"] += 1
-            report["new_lists"] += res["new_lists"]
-            for part in res["new_parts"]:
-                report["new_parts"][part] = report["new_parts"].get(part, 0) + 1
-        except Exception as exc:  # noqa: BLE001  one bad leg never stops the rest
-            report["errors"].append({"fixture_id": str(row["forecast"]["fixture_id"]), "type": type(exc).__name__})
+
+
+def _collect_one(root, row, now, api, goal, report):
+    try:
+        res = S.collect_leg(root, row["forecast"], now, api=api, goal=goal, job="live",
+                            league_id=v50.league_id(row["forecast"]))
+        report["legs"] += 1
+        report["new_lists"] += res["new_lists"]
+        for part in res["new_parts"]:
+            report["new_parts"][part] = report["new_parts"].get(part, 0) + 1
+    except Exception as exc:  # noqa: BLE001  one bad leg never stops the rest
+        report["errors"].append({"fixture_id": str(row["forecast"]["fixture_id"]), "type": type(exc).__name__})
 
 
 # --------------------------------------------------------------- freeze
@@ -445,66 +568,340 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         ledger.save()
         out["collection"] = report
         out["requests"] = ledger.summary()
+        out["collection_health"] = {
+            "api_football_account": account, "v51_headroom": out["requests"]["headroom"],
+            "endpoint_errors": out["requests"]["endpoint_errors"], "paused_until": out["requests"]["paused_until"],
+            "priority_legs_refreshed": report.get("priority_legs", 0), "stopped": report.get("stopped")}
         if report["odds_refreshed"]:
             universes = _candidates(root, cutoff, worldwide)
     base = root / v.OUT_NAME
+    out["world_days"] = {}
+    slates = Slates(root, worldwide)
+    grace = timedelta(minutes=grace_minutes(environ))
+    out["grace_minutes"] = int(grace.total_seconds() // 60)
     try:
-        out["games"] = board(root, cutoff, observed, weights, minutes, publish=publish, worldwide=worldwide)
+        out["games"] = board(root, cutoff, observed, weights, minutes, publish=publish, worldwide=worldwide,
+                             grace=grace, slates=slates)
     except Exception as exc:  # noqa: BLE001  the game board never blocks the double
         out["games"] = {"error": type(exc).__name__, "detail": str(exc)[:300]}
-    out["world_days"] = {}
-    for universe, day, rows in [(u, d, r) for u in ("big", "world") for d, r in sorted(universes[u].items())]:
-        summary = (out["days"] if universe == "big" else out["world_days"])[day] = {"games": len(rows)}
-        path = base / UNIVERSES[universe] / f"{day}.json"
-        if path.exists():
-            summary["status"] = "already_frozen"
-            continue
-        if day < REGISTERED_FROM_DAY:
-            summary["status"] = "before_registration"
-            continue
-        models = [leg_model(root, r, cutoff, weights) for r in rows]
-        ranked = rank_pairs(models)
-        summary["eligible_pairs"] = len(ranked)
-        summary["games_with_core_evidence"] = sum(bool(m["core_evidence"]) for m in models)
-        if not ranked:
-            summary["status"] = ("no_pick_insufficient_evidence" if len(rank_pairs(models, require_core=False))
-                                 else "no_valid_pair")
-            continue
-        kickoffs = [v.utc(m["row"]["forecast"]["kickoff_utc"]) for m in ranked[0][1:3]]
-        lock = min(kickoffs) - timedelta(minutes=minutes)
-        body = _body(root, day, ranked, cutoff, weights, minutes)
-        body["universe"] = universe
-        if universe == "world":
-            body["mode"] = MODE + "_worldwide"
-            body["rule"] = RULE.replace("Big games only (UEFA club competitions and the top five European leagues)",
-                                        f"Every priced senior league game (the {WORLD_LEGS} most concentrated a day)")
-        if cutoff < lock or not publish:
-            summary["status"] = "preview"
-            summary["locks_at_utc"] = lock.isoformat()
-            summary["preview"] = {"fixtures": [{"home_team": f["home_team"], "away_team": f["away_team"],
-                                                "kickoff_utc": f["kickoff_utc"], "fixture_id": f["fixture_id"],
-                                                "competition": f.get("competition"),
-                                                "league_id": f.get("league_id"),
-                                                "top_scores": f["v51_prediction"]["top_scores"][:5],
-                                                "evidence": f["v51_evidence"]} for f in body["fixtures"]],
-                                  "five": body["five"], "ten_extra_lines": body["ten"]["lines"][5:],
-                                  "eligible_pairs": body["eligible_pairs"]}
-            continue
-        predicted = observed()
-        if any(k - predicted <= v.MIN_LEAD for k in kickoffs):
-            summary["status"] = "decision_expired_retry"
-            continue
-        record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
-                  "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
-                  "predicted_at_sydney": predicted.astimezone(V.SYDNEY).strftime("%Y-%m-%d %H:%M"),
-                  "locked_by": "v51_before_first_kickoff", "locks_at_utc": lock.isoformat()}
-        record = json.loads(json.dumps(record, allow_nan=False))
-        record["record_sha256"] = v.digest(record)
-        summary["status"] = "frozen" if v._once(path, record) else "already_frozen"
-        summary["frozen"] = {"fixtures": [f"{f['home_team']} v {f['away_team']}" for f in record["fixtures"]],
-                             "five": [f"{x['score1']} & {x['score2']}" for x in record["five"]["lines"]],
-                             "estimated_coverage": record["five"]["estimated_coverage"]}
+    days_seen = {(u, d) for u in ("big", "world") for d in universes[u]}
+    days_seen |= {(u, d) for u in ("big", "world") for d in _open_days(base, u)}
+    for universe, day in sorted(days_seen):
+        target = out["days"] if universe == "big" else out["world_days"]
+        target[day] = decide_day(root, slates, universe, day, cutoff, observed, minutes, grace,
+                                 publish=publish)
     return out
+
+
+# --------------------------------------------------------------- shared decision cutoff
+
+class Slates:
+    """As-of candidate slates, weights and leg models, memoised for one run.
+
+    Everything is read as of the instant asked for: forecasts and bookmaker
+    quotes received by then (``V.candidate_rows``), evidence received by then
+    (``S.evidence``) and the weights fitted by then (``load_weights``).
+    """
+
+    def __init__(self, root, worldwide=None):
+        self.root, self.worldwide = Path(root), worldwide
+        self._rows, self._all, self._models, self._weights = {}, {}, {}, {}
+
+    def rows_at(self, at):
+        if at not in self._rows:
+            self._rows[at] = _candidates(self.root, at, self.worldwide)
+        return self._rows[at]
+
+    def all_rows_at(self, at):
+        if at not in self._all:
+            self._all[at] = V.candidate_rows(self.root, at, worldwide=self.worldwide)
+        return self._all[at]
+
+    def weights(self, at):
+        if at not in self._weights:
+            self._weights[at] = load_weights(self.root, as_of=at)
+        return self._weights[at]
+
+    def model(self, row, at):
+        key = (str(row["forecast"]["fixture_id"]), at)
+        if key not in self._models:
+            self._models[key] = leg_model(self.root, row, at, self.weights(at))
+        return self._models[key]
+
+
+def day_window(day, minutes):
+    """(earliest, latest) possible lock instant for a Sydney day's games."""
+    start = datetime.fromisoformat(day).replace(tzinfo=V.SYDNEY).astimezone(timezone.utc)
+    lead = timedelta(minutes=minutes)
+    return start - lead, start + timedelta(days=1) - lead
+
+
+def _kickoff(model):
+    return V.utc(model["row"]["forecast"]["kickoff_utc"])
+
+
+def rank_single(models):
+    """The one-game pick: big games with core evidence, by the chance of their seven
+    most likely scores (ties by fixture id)."""
+    out = []
+    for m in models:
+        if not m.get("core_evidence") or not v50.is_big(m["row"]):
+            continue
+        top = _top_list([[float(x) for x in r] for r in m["matrix"]])
+        out.append((sum(x["probability"] for x in top), m, top))
+    out.sort(key=lambda r: (-r[0], str(r[1]["row"]["forecast"]["fixture_id"])))
+    return out
+
+
+def evaluate_instant(slates, universe, day, at, minutes):
+    """The live selection policy at one scheduled cutoff ``at``.
+
+    Candidates: the day's games whose own lock (kickoff - ``minutes``) is not
+    before ``at``, priced and modelled with inputs received by ``at``. The pick
+    is decided at ``at`` when the top-ranked choice locks exactly then.
+    """
+    lead = timedelta(minutes=minutes)
+    pool = "big" if universe == SINGLE_UNIVERSE else universe
+    rows = [r for r in slates.rows_at(at)[pool].get(day, []) if V.utc(r["forecast"]["kickoff_utc"]) - lead >= at]
+    models = [slates.model(r, at) for r in rows]
+    if universe == SINGLE_UNIVERSE:
+        ranked = rank_single(models)
+        members = [ranked[0][1]] if ranked else []
+        loose = bool(models)
+    else:
+        ranked = rank_pairs(models)
+        members = list(ranked[0][1:3]) if ranked else []
+        loose = bool(rank_pairs(models, require_core=False)) if not ranked else True
+    top_lock = min(_kickoff(m) for m in members) - lead if members else None
+    return {"at": at, "decided": top_lock == at, "ranked": ranked, "models": models,
+            "top_lock": top_lock, "candidates": len(models), "pairs_without_core": loose and not ranked}
+
+
+def lock_instants(slates, universe, day, after, until, minutes):
+    """Every scheduled lock instant in (after, until] of the day's candidate games,
+    found from slates as of ``after``, every SCAN_STEP and ``until``."""
+    pool = "big" if universe == SINGLE_UNIVERSE else universe
+    lead = timedelta(minutes=minutes)
+    times, t = [], after
+    while t < until:
+        times.append(t)
+        t += SCAN_STEP
+    times.append(until)
+    found = set()
+    for t in times:
+        for r in slates.rows_at(t)[pool].get(day, []):
+            lock = V.utc(r["forecast"]["kickoff_utc"]) - lead
+            if after < lock <= until:
+                found.add(lock)
+    return sorted(found)
+
+
+def _log_path(root, universe, day):
+    return S.base(root) / DECISIONS / f"{universe}_{day}.json"
+
+
+def walk_day(slates, universe, day, now, minutes, log, instants=None):
+    """Examine the day's lock instants up to ``now`` in order; stop at the decision.
+
+    ``log`` (examined instants) only saves work: the walk gives the same answer
+    without it because every instant is evaluated as of itself. ``instants``
+    (research replays) may list extra candidate instants: evaluating an
+    instant at which nothing locks changes nothing, so a superset of the live
+    instants gives the live decision.
+    """
+    first, last = day_window(day, minutes)
+    if now < first:
+        return {"state": "waiting"}
+    after = V.utc(log["examined_through_utc"]) if log.get("examined_through_utc") else first - timedelta(microseconds=1)
+    until = min(now, last)
+    if instants is not None:
+        todo = sorted(t for t in set(instants) if after < t <= until)
+    else:
+        todo = lock_instants(slates, universe, day, after, until, minutes) if now > after else []
+    for at in todo:
+        res = evaluate_instant(slates, universe, day, at, minutes)
+        log.setdefault("instants", []).append({"at_utc": at.isoformat(), "decided": res["decided"],
+                                               "candidates": res["candidates"],
+                                               "top_lock_utc": res["top_lock"].isoformat() if res["top_lock"] else None,
+                                               "pairs_without_core": res["pairs_without_core"]})
+        if res["decided"]:
+            return {"state": "decided", "at": at, "result": res}
+        log["examined_through_utc"] = at.isoformat()
+    log["examined_through_utc"] = max(after, min(now, last)).isoformat()
+    return {"state": "closed" if now >= last else "waiting"}
+
+
+def _outcome_path(base, universe, day):
+    return base / OUTCOME_DIR / universe / f"{day}.json"
+
+
+def _record_dir(universe):
+    return {"big": SET_DIR, "world": WORLD_DIR, SINGLE_UNIVERSE: SINGLE_DIR}[universe]
+
+
+def _open_days(base, universe):
+    """Days with a decision log still open (so a day is finished even once its games left the slate)."""
+    out = set()
+    for path in (base / "v51" / DECISIONS).glob(f"{universe}_*.json"):
+        day = path.stem.split("_", 1)[1]
+        if not (base / _record_dir(universe) / f"{day}.json").exists() and not _outcome_path(base, universe, day).exists():
+            out.add(day)
+    return out
+
+
+def _write_outcome(base, universe, day, body, cutoff):
+    rec = {"version": VERSION, "universe": universe, "sydney_date": day, "official": False,
+           "written_at_utc": V.utc(cutoff).isoformat(), **body}
+    rec = json.loads(json.dumps(rec, allow_nan=False))
+    rec["record_sha256"] = V.digest(rec)
+    return V._once(_outcome_path(base, universe, day), rec)
+
+
+def _preview(slates, universe, day, now, minutes):
+    lead = timedelta(minutes=minutes)
+    pool = "big" if universe == SINGLE_UNIVERSE else universe
+    rows = [r for r in slates.rows_at(now)[pool].get(day, []) if V.utc(r["forecast"]["kickoff_utc"]) - lead > now]
+    models = [slates.model(r, now) for r in rows]
+    return models, (rank_single(models) if universe == SINGLE_UNIVERSE else rank_pairs(models))
+
+
+def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, publish=True):
+    """One universe's pick for one Sydney day under the shared-cutoff rule.
+
+    * Before the decision: a preview, with the instant it will lock.
+    * At the decision instant C (the top pair's first kickoff minus ``minutes``),
+      the record is written with inputs received by C only, if publication
+      happens by C + ``grace``; otherwise a missed lock is recorded instead.
+    * A day whose lock window closes without a decision records no pick.
+    Records already written (v3's included) are never touched.
+    """
+    root = Path(root)
+    base = root / V.OUT_NAME
+    path = base / _record_dir(universe) / f"{day}.json"
+    if path.exists():
+        return {"status": "already_frozen"}
+    outcome = _outcome_path(base, universe, day)
+    if outcome.exists():
+        return {"status": (S._read(outcome) or {}).get("status", "outcome_recorded")}
+    if day < REGISTERED_FROM_DAY:
+        return {"status": "before_registration"}
+    log_path = _log_path(root, universe, day)
+    log = S._read(log_path) or {}
+    before = json.dumps(log, sort_keys=True)
+    walk = walk_day(slates, universe, day, now, minutes, log)
+    if publish and json.dumps(log, sort_keys=True) != before:
+        S._write(log_path, log)
+    summary = {"games": len(slates.rows_at(now)[("big" if universe == SINGLE_UNIVERSE else universe)].get(day, []))}
+    if walk["state"] == "decided":
+        at, res = walk["at"], walk["result"]
+        summary.update({"decision_cutoff_utc": at.isoformat(), "eligible": len(res["ranked"])})
+        if now > at + grace:
+            summary["status"] = "missed_lock"
+            members = [res["ranked"][0][1]] if universe == SINGLE_UNIVERSE else list(res["ranked"][0][1:3])
+            if publish:
+                _write_outcome(base, universe, day, {
+                    "status": "missed_lock", "decision_cutoff_utc": at.isoformat(),
+                    "grace_minutes": int(grace.total_seconds() // 60), "first_run_after_cutoff_utc": now.isoformat(),
+                    "fixture_ids": [str(m["row"]["forecast"]["fixture_id"]) for m in members],
+                    "note": "Not published within the grace period; never graded or counted as a pick."}, now)
+            return summary
+        if not publish:
+            summary["status"] = "decided_not_published"
+            return summary
+        predicted = observed()
+        if universe == SINGLE_UNIVERSE:
+            body = _single_body(root, day, res, at, slates.weights(at), minutes)
+        else:
+            body = _body(root, day, res["ranked"], at, slates.weights(at), minutes)
+            body["universe"] = universe
+            if universe == "world":
+                body["mode"] = MODE + "_worldwide"
+                body["rule"] = RULE.replace("Big games only (UEFA club competitions and the top five European leagues)",
+                                            f"Every priced senior league game (the {WORLD_LEGS} most concentrated a day)")
+        kickoffs = [V.utc(f["kickoff_utc"]) for f in (body.get("fixtures") or [body["fixture"]])]
+        if predicted > at + grace:
+            # The run started inside the grace period but finished after it: a missed lock.
+            summary["status"] = "missed_lock"
+            members = [res["ranked"][0][1]] if universe == SINGLE_UNIVERSE else list(res["ranked"][0][1:3])
+            _write_outcome(base, universe, day, {
+                "status": "missed_lock", "decision_cutoff_utc": at.isoformat(),
+                "grace_minutes": int(grace.total_seconds() // 60), "first_run_after_cutoff_utc": now.isoformat(),
+                "publication_attempt_utc": predicted.isoformat(),
+                "fixture_ids": [str(m["row"]["forecast"]["fixture_id"]) for m in members],
+                "note": "Publication finished after the grace period; never graded or counted as a pick."}, now)
+            return summary
+        if any(k - predicted <= V.MIN_LEAD for k in kickoffs):
+            summary["status"] = "decision_expired"
+            return summary
+        record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
+                  "cutoff_utc": at.isoformat(), "decision_cutoff_utc": at.isoformat(),
+                  "predicted_at_utc": predicted.isoformat(),
+                  "predicted_at_sydney": predicted.astimezone(V.SYDNEY).strftime("%Y-%m-%d %H:%M"),
+                  "published_minutes_after_cutoff": round((predicted - at).total_seconds() / 60.0, 2),
+                  "grace_minutes": int(grace.total_seconds() // 60),
+                  "locked_by": "v51_shared_decision_cutoff", "locks_at_utc": at.isoformat()}
+        record = json.loads(json.dumps(record, allow_nan=False))
+        record["record_sha256"] = V.digest(record)
+        summary["status"] = "frozen" if V._once(path, record) else "already_frozen"
+        if universe != SINGLE_UNIVERSE:
+            summary["frozen"] = {"fixtures": [f"{f['home_team']} v {f['away_team']}" for f in record["fixtures"]],
+                                 "five": [f"{x['score1']} & {x['score2']}" for x in record["five"]["lines"]],
+                                 "estimated_coverage": record["five"]["estimated_coverage"]}
+        return summary
+    if walk["state"] == "closed":
+        loose = any(x.get("pairs_without_core") for x in log.get("instants") or [])
+        status = "no_pick_insufficient_evidence" if loose else "no_eligible_pair"
+        summary["status"] = status
+        if publish:
+            _write_outcome(base, universe, day, {"status": status, "instants_examined": len(log.get("instants") or []),
+                                                 "note": "No eligible choice locked in the day's lock window."}, now)
+        return summary
+    models, ranked = _preview(slates, universe, day, now, minutes)
+    summary["eligible_now"] = len(ranked)
+    summary["games_with_core_evidence"] = sum(bool(m["core_evidence"]) for m in models)
+    if not ranked:
+        summary["status"] = ("no_pick_insufficient_evidence_yet" if models and universe != SINGLE_UNIVERSE
+                             and rank_pairs(models, require_core=False) else "no_eligible_pair_yet")
+        return summary
+    lead = timedelta(minutes=minutes)
+    if universe == SINGLE_UNIVERSE:
+        chance, m, top = ranked[0]
+        f = m["row"]["forecast"]
+        summary.update({"status": "preview", "locks_at_utc": (_kickoff(m) - lead).isoformat(),
+                        "preview": {"fixture_id": str(f["fixture_id"]), "home_team": f["home_team"],
+                                    "away_team": f["away_team"], "kickoff_utc": _kickoff(m).isoformat(),
+                                    "competition": f.get("competition"), "league_id": v50.league_id(f),
+                                    "top": [[x["score"], round(x["probability"], 4)] for x in top],
+                                    "chance": round(chance, 4)}})
+        return summary
+    body = _body(root, day, ranked, now, slates.weights(now), minutes)
+    lock = min(V.utc(f["kickoff_utc"]) for f in body["fixtures"]) - lead
+    summary.update({"status": "preview", "locks_at_utc": lock.isoformat(), "eligible_pairs": len(ranked),
+                    "preview": {"fixtures": [{"home_team": f["home_team"], "away_team": f["away_team"],
+                                              "kickoff_utc": f["kickoff_utc"], "fixture_id": f["fixture_id"],
+                                              "competition": f.get("competition"),
+                                              "league_id": f.get("league_id"),
+                                              "top_scores": f["v51_prediction"]["top_scores"][:5],
+                                              "evidence": f["v51_evidence"]} for f in body["fixtures"]],
+                                "five": body["five"], "ten_extra_lines": body["ten"]["lines"][5:],
+                                "eligible_pairs": body["eligible_pairs"], "locks_at_utc": lock.isoformat()}})
+    return summary
+
+
+def _single_body(root, day, res, at, weights, minutes):
+    chance, m, top = res["ranked"][0]
+    leg = V._leg(m["row"])
+    leg.pop("calibrated_grid", None)
+    leg.pop("top_scores", None)
+    leg["league_id"] = v50.league_id(m["row"]["forecast"])
+    game = S._read(Path(root) / V.OUT_NAME / GAME_DIR / day / f"{leg['fixture_id']}.json") or {}
+    return {"version": VERSION, "mode": "v51_one_game_seven", "sydney_date": day, "fixture": leg,
+            "game_record_sha256": game.get("record_sha256") if game.get("cutoff_utc") == at.isoformat() else None,
+            "seven": {"lines": top, "estimated_coverage": round(chance, 6)},
+            "v51_grid": [[round(float(x), 6) for x in r] for r in m["matrix"]],
+            "v51_inputs": leg_inputs(root, m, at), "candidates": len(res["ranked"]),
+            "lock_minutes_before_kickoff": minutes,
+            "weights": {k: weights[k] for k in ("file_sha256", "fitted_at_utc", "measured")}}
 
 
 # --------------------------------------------------------------- every game and the one-game pick
@@ -560,77 +957,78 @@ def _preview_entry(model):
             "league_id": v50.league_id(f), "big": bool(v50.is_big(model["row"])),
             "top": [[x["score"], round(x["probability"], 4)] for x in pred["top_scores"]],
             "hda": [round(pred["home_win"], 4), round(pred["draw"], 4), round(pred["away_win"], 4)],
-            "core": model["core_evidence"], "quality": model["quality"]["label"]}
+            "core": model["core_evidence"], "quality": model["quality"]["label"],
+            "locks_at_utc": (V.utc(f["kickoff_utc"]) - timedelta(minutes=lock_minutes())).isoformat()}
 
 
-def board(root, cutoff, observed, weights, minutes, *, publish=True, worldwide=None):
-    """V51 scores for every priced game: a preview until ``minutes`` before kickoff, then
-    write-once. And each day's one-game pick (a big game, its seven most likely scores)."""
+def board(root, cutoff, observed, weights, minutes, *, publish=True, worldwide=None, grace=None, slates=None):
+    """V51 scores for every priced game, and each day's one-game pick.
+
+    Every game: a preview until its own lock (kickoff - ``minutes``); at the lock
+    it is written once from inputs received by the lock, if that happens within
+    the grace period, else a missed game lock is recorded. The one-game pick
+    follows the same shared-cutoff rule as the double (``decide_day``).
+    ``weights`` is kept for callers; each lock uses the weights in force at it.
+    """
     root = Path(root)
     base = root / V.OUT_NAME
-    report = {"games": 0, "locked_now": 0, "already_locked": 0, "previews": 0, "single": {}}
-    preview, singles = [], defaultdict(list)
-    for row in V.candidate_rows(root, cutoff, worldwide=worldwide):
+    grace = timedelta(minutes=DEFAULT_GRACE_MINUTES) if grace is None else grace
+    slates = slates or Slates(root, worldwide)
+    lead = timedelta(minutes=minutes)
+    report = {"games": 0, "locked_now": 0, "already_locked": 0, "previews": 0, "missed_now": 0, "single": {}}
+    preview, single_preview = [], {}
+    for row in slates.all_rows_at(cutoff):
         f = row["forecast"]
         kickoff = V.utc(f["kickoff_utc"])
         if not row.get("probs") or kickoff - cutoff <= V.MIN_LEAD:
             continue
         report["games"] += 1
         day = V.sydney_day(kickoff)
-        path = base / GAME_DIR / day / f"{f['fixture_id']}.json"
-        lock = kickoff - timedelta(minutes=minutes)
-        record = S._read(path) if path.exists() else None
-        model = None
-        if record is None:
-            model = leg_model(root, row, cutoff, weights)
-            if cutoff >= lock and publish:
-                predicted = observed()
-                if kickoff - predicted > V.MIN_LEAD:
-                    record = _locked({**_game_body(model, minutes), "locks_at_utc": lock.isoformat()},
-                                     cutoff, predicted)
-                    report["locked_now"] += bool(V._once(path, record))
-                    record = S._read(path)
-            else:
-                preview.append(_preview_entry(model))
-                report["previews"] += 1
-        else:
+        fid = str(f["fixture_id"])
+        path = base / GAME_DIR / day / f"{fid}.json"
+        missed = base / GAME_MISSED_DIR / day / f"{fid}.json"
+        lock = kickoff - lead
+        if path.exists() or missed.exists():
             report["already_locked"] += 1
-        if day >= WEBSITE_FROM_DAY and v50.is_big(row):
-            grid = record["v51_grid"] if record else [[float(x) for x in r] for r in model["matrix"]]
-            core = (record["evidence"]["core_evidence"] if record else model["core_evidence"])
-            top = _top_list(grid)
-            singles[day].append({"chance": sum(x["probability"] for x in top), "row": row, "top": top,
-                                 "core": core, "lock": lock, "record": record, "fixture_id": str(f["fixture_id"])})
-    single_preview = {}
-    for day, items in sorted(singles.items()):
-        path = base / SINGLE_DIR / f"{day}.json"
-        if path.exists():
-            report["single"][day] = "already_locked"
             continue
-        items = [x for x in items if x["core"]]
-        if not items:
-            report["single"][day] = "no_pick_insufficient_evidence"
+        if cutoff < lock:
+            preview.append(_preview_entry(slates.model(row, cutoff)))
+            report["previews"] += 1
             continue
-        items.sort(key=lambda x: (-x["chance"], x["fixture_id"]))
-        best = items[0]
-        if best["record"] is not None and publish:
-            rec = best["record"]
-            body = {"version": VERSION, "mode": "v51_one_game_seven", "sydney_date": day,
-                    "fixture": rec["fixture"], "seven": {"lines": best["top"],
-                                                         "estimated_coverage": round(best["chance"], 6)},
-                    "game_record_sha256": rec["record_sha256"], "candidates": len(items),
-                    "locks_at_utc": best["lock"].isoformat()}
-            predicted = observed()
-            if V.utc(rec["fixture"]["kickoff_utc"]) - predicted > V.MIN_LEAD:
-                report["single"][day] = "frozen" if V._once(path, _locked(body, cutoff, predicted)) else "already_locked"
+        if not publish:
             continue
-        f = best["row"]["forecast"]
-        single_preview[day] = {"fixture_id": best["fixture_id"], "home_team": f["home_team"],
-                               "away_team": f["away_team"], "kickoff_utc": V.utc(f["kickoff_utc"]).isoformat(),
-                               "competition": f.get("competition"), "league_id": v50.league_id(f),
-                               "top": [[x["score"], round(x["probability"], 4)] for x in best["top"]],
-                               "chance": round(best["chance"], 4), "locks_at_utc": best["lock"].isoformat()}
-        report["single"][day] = "preview"
+        if cutoff > lock + grace:
+            rec = {"version": VERSION, "status": "missed_lock", "fixture_id": fid, "sydney_date": day,
+                   "decision_cutoff_utc": lock.isoformat(), "first_run_after_cutoff_utc": cutoff.isoformat(),
+                   "grace_minutes": int(grace.total_seconds() // 60)}
+            rec["record_sha256"] = V.digest(rec)
+            report["missed_now"] += bool(V._once(missed, rec))
+            continue
+        at_lock = next((r for r in slates.all_rows_at(lock) if str(r["forecast"]["fixture_id"]) == fid
+                        and r.get("probs")), None)
+        if at_lock is None:      # not priced or not modelled by the lock: nothing honest to publish
+            rec = {"version": VERSION, "status": "not_priced_at_lock", "fixture_id": fid, "sydney_date": day,
+                   "decision_cutoff_utc": lock.isoformat()}
+            rec["record_sha256"] = V.digest(rec)
+            report["missed_now"] += bool(V._once(missed, rec))
+            continue
+        model = slates.model(at_lock, lock)
+        predicted = observed()
+        if kickoff - predicted <= V.MIN_LEAD or predicted > lock + grace:
+            continue
+        body = {**_game_body(model, minutes), "locks_at_utc": lock.isoformat(),
+                "v51_inputs": leg_inputs(root, model, lock),
+                "weights": {k: slates.weights(lock)[k] for k in ("file_sha256", "fitted_at_utc", "measured")}}
+        record = _locked(body, lock, predicted)
+        report["locked_now"] += bool(V._once(path, record))
+    days = sorted(set(slates.rows_at(cutoff)["big"]) | _open_days(base, SINGLE_UNIVERSE))
+    for day in days:
+        if day < WEBSITE_FROM_DAY:
+            continue
+        summary = decide_day(root, slates, SINGLE_UNIVERSE, day, cutoff, observed, minutes, grace, publish=publish)
+        report["single"][day] = summary["status"]
+        if summary.get("status") == "preview":
+            single_preview[day] = {**summary["preview"], "locks_at_utc": summary["locks_at_utc"]}
     preview.sort(key=lambda g: (g["kickoff_utc"], g["fixture_id"]))
     content = {"version": VERSION, "games": preview, "single": single_preview}
     path = S.base(root) / PREVIEW_FILE
@@ -657,10 +1055,10 @@ def grade_games(root, cutoff, finals=None, *, from_day=WEBSITE_FROM_DAY):
                 continue
         except (TypeError, KeyError, ValueError):
             continue
-        goals = V._final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
-        void = V._world().is_void(root, leg["fixture_id"])
-        final = "void" if void else (f"{goals[0]}-{goals[1]}" if goals else None)
-        out.append({"record": rec, "final": final})
+        import v51_settle
+        state = v51_settle.leg_state(root, leg, rec["predicted_at_utc"], finals, cutoff)
+        final = "void" if state["state"] == "void" else state["score"]
+        out.append({"record": rec, "final": final, "leg_state": state})
     return out
 
 
@@ -678,9 +1076,10 @@ def grade_singles(root, cutoff, finals=None):
                 continue
         except (TypeError, KeyError, ValueError):
             continue
-        goals = V._final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
-        void = V._world().is_void(root, leg["fixture_id"])
-        final = f"{goals[0]}-{goals[1]}" if goals else None
+        import v51_settle
+        state = v51_settle.leg_state(root, leg, rec["predicted_at_utc"], finals, cutoff)
+        void = state["state"] == "void"
+        final = state["score"]
         lines = [x["score"] for x in rec["seven"]["lines"]]
         hit = None if void or final is None else final in lines
         rows.append({"day": path.stem, "fixture": {k: leg.get(k) for k in ("fixture_id", "home_team", "away_team",
@@ -799,7 +1198,8 @@ def evaluate(*, root=None, now=None):
     out = _evaluate_dir(root, cutoff, finals, SET_DIR)
     world = _evaluate_dir(root, cutoff, finals, WORLD_DIR)
     out["worldwide"] = {k: world[k] for k in ("rows", "five", "ten", "head_to_head", "pending_sets",
-                                               "invalid_records", "failure_investigation")}
+                                               "void_sets", "invalid_records", "failure_investigation",
+                                               "outcomes", "slates")}
     singles = grade_singles(root, cutoff, finals)
     out["single"] = {**{k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
                      "rows": [{k: v for k, v in r.items() if k != "record"} for r in singles["rows"]]}
@@ -808,7 +1208,10 @@ def evaluate(*, root=None, now=None):
 
 
 def _evaluate_dir(root, cutoff, finals, folder):
-    rows, invalid = v49._grade_dir(root, folder, cutoff, finals)
+    import v51_settle
+    rows, invalid = v51_settle.grade_pair_dir(root, folder, cutoff, finals)
+    universe = "big" if folder == SET_DIR else "world"
+    missed = v51_settle.outcomes(root, universe)
     official, _ = v49._grade_dir(root, v48.SET_DIR, cutoff, finals)
     same = {r["day"]: r for r in official}
     both = [r for r in rows if r["day"] in same and r["status"] == same[r["day"]]["status"] == "verified"]
@@ -820,7 +1223,10 @@ def _evaluate_dir(root, cutoff, finals, folder):
             "evidence_coverage": _coverage(root, folder),
             "failure_investigation": investigate(root, rows, cutoff, folder),
             "pending_sets": sum(r["status"] == "pending" for r in rows),
-            "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid}
+            "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,
+            "outcomes": {day: {k: rec.get(k) for k in ("status", "decision_cutoff_utc", "fixture_ids")}
+                         for day, rec in missed.items()},
+            "slates": v51_settle.slate_table(rows, missed)}
 
 
 def main():

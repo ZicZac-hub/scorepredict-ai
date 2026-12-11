@@ -214,29 +214,70 @@ def _v51_picks(base, F, singles, cutoff, v):
                                 {"final": row["actual_score"], "won": row["seven"]["hit"], "status": row["status"]})
     preview = _read(base / "v51" / F.PREVIEW_FILE) or {}
     for day, item in (preview.get("single") or {}).items():
-        if day not in out and day >= F.WEBSITE_FROM_DAY and v.utc(item["kickoff_utc"]) > cutoff:
+        lock = v.utc(item.get("locks_at_utc") or (v.utc(item["kickoff_utc"]) - timedelta(minutes=60)).isoformat())
+        if day not in out and day >= F.WEBSITE_FROM_DAY and cutoff < lock:   # previews expire at their lock
             out[day] = _pick(day, item, [(s, p) for s, p in item["top"]], False, v)
     return out
 
 
+STATE_NOTES = {
+    "locking": "Locking now",
+    "missed_lock": "No pick: the lock was missed",
+    "no_eligible_pair": "No pick: no eligible pair",
+    "no_pick_insufficient_evidence": "No pick: not enough evidence",
+    "no_eligible_pair_yet": "No eligible pair yet",
+    "no_pick_insufficient_evidence_yet": "No pair with enough evidence yet",
+}
+
+
+def _no_double(day, status, ko):
+    """A day without lines to show: missed lock, no eligible pair, or locking right now."""
+    return {"day": day, "locked": False, "ko": ko, "games": [], "lines": [], "five": None, "ten": None,
+            "finals": [], "won5": None, "won10": None, "status": status, "note": STATE_NOTES.get(status, status)}
+
+
 def _v51_doubles(root, base, F, cutoff, finals, v, big):
-    """The exact five / ten double from 12 Dec: locked V51 big-game record, else its preview."""
-    import v49_dc_challenger as v49
+    """The exact five / ten double from 12 Dec, from the same frozen record as the archive.
+
+    States: preview (until its declared lock, never after), locking (the lock
+    instant passed, still inside the grace period), locked (frozen, not started),
+    pending, verified, void (v51_settle rules), missed_lock, no_eligible_pair and
+    no_pick_insufficient_evidence (recorded outcomes).
+    """
+    import v51_settle
     out = {}
-    graded, _ = v49._grade_dir(Path(root), F.SET_DIR, cutoff, finals)
+    graded, _ = v51_settle.grade_pair_dir(Path(root), F.SET_DIR, cutoff, finals)
     for row in graded:
         rec = _read(base / F.SET_DIR / f"{row['day']}.json")
         if rec and row["day"] >= F.WEBSITE_FROM_DAY:
-            out[row["day"]] = _double(row["day"], rec["fixtures"], rec["ten"]["lines"], True, v, big, row)
-    days = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("days") or {}
-    for day, summary in days.items():
-        prev = summary.get("preview") if isinstance(summary, dict) else None
-        if day in out or day < F.WEBSITE_FROM_DAY or not prev or not all(f.get("fixture_id") for f in prev["fixtures"]):
+            item = _double(row["day"], rec["fixtures"], rec["ten"]["lines"], True, v, big, row)
+            if row["status"] == "pending" and min(v.utc(x["kickoff_utc"]) for x in rec["fixtures"]) > cutoff:
+                item["status"] = "locked"
+            out[row["day"]] = item
+    for day, rec in v51_settle.outcomes(root, "big").items():
+        if day not in out and day >= F.WEBSITE_FROM_DAY:
+            out[day] = _no_double(day, rec["status"], rec.get("decision_cutoff_utc") or rec["written_at_utc"])
+    scan = (_read(base / "v51" / "status.json") or {}).get("scan") or {}
+    grace = timedelta(minutes=int(scan.get("grace_minutes") or F.DEFAULT_GRACE_MINUTES))
+    for day, summary in (scan.get("days") or {}).items():
+        if day in out or day < F.WEBSITE_FROM_DAY or not isinstance(summary, dict):
+            continue
+        prev, status = summary.get("preview"), summary.get("status")
+        if status in STATE_NOTES:
+            out[day] = _no_double(day, status, summary.get("decision_cutoff_utc") or scan.get("checked_at_utc"))
+            continue
+        if not prev or not all(f.get("fixture_id") for f in prev["fixtures"]):
+            continue
+        lock = v.utc(summary.get("locks_at_utc") or prev.get("locks_at_utc")
+                     or (min(v.utc(x["kickoff_utc"]) for x in prev["fixtures"]) - timedelta(minutes=60)).isoformat())
+        if cutoff >= lock:
+            # A preview expires at its declared lock: never show its lines as the pick.
+            out[day] = _no_double(day, "locking" if cutoff <= lock + grace else "missed_lock", lock.isoformat())
             continue
         legs = prev["fixtures"]
-        if min(v.utc(x["kickoff_utc"]) for x in legs) <= cutoff:
-            continue
-        out[day] = _double(day, legs, prev["five"]["lines"] + prev["ten_extra_lines"], False, v, big)
+        item = _double(day, legs, prev["five"]["lines"] + prev["ten_extra_lines"], False, v, big)
+        item["locks_at"] = lock.isoformat()
+        out[day] = item
     return out
 
 
@@ -332,8 +373,8 @@ def build(root=None, now=None):
         v51_locked[game["id"]] = game
     preview = _read(base / "v51" / F.PREVIEW_FILE) or {}
     for g in preview.get("games") or []:
-        if (g["day"] >= newest and g["fixture_id"] not in v51_locked
-                and v.utc(g["kickoff_utc"]) > cutoff):
+        lock = v.utc(g.get("locks_at_utc") or (v.utc(g["kickoff_utc"]) - timedelta(minutes=60)).isoformat())
+        if g["day"] >= newest and g["fixture_id"] not in v51_locked and cutoff < lock:
             games.append(_v51_preview_game(g, big, v))
 
     boards = {r["day"]: r for r in big.evaluate(root=root, now=cutoff)["board"]["rows"] if r["day"] < newest}

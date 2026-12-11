@@ -104,6 +104,9 @@ def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(
     for result in data["results"]:
         assert result["won"] is (result["final"] in [s for s, _ in result["top"]])
     for double in data["doubles"]:
+        if not double["lines"]:    # missed lock, no eligible pair or locking: a note, never lines
+            assert double["status"] in matchday_site.STATE_NOTES and double["five"] is None
+            continue
         assert len(double["lines"]) == 10 and 0 < double["five"] < double["ten"] < 100
 
 
@@ -304,3 +307,35 @@ def test_v51_one_game_pick_locks_with_its_game_and_never_changes(tmp_path, monke
     before = path.read_bytes()
     F.board(tmp_path, when, lambda: when, weights, 60)
     assert path.read_bytes() == before
+
+
+@pytest.mark.v51_site
+def test_v51_double_states_and_previews_expire_at_their_lock(tmp_path):
+    import v51_full_evidence as F
+    import v51_sources as S
+    ko = NOW + timedelta(hours=3)
+    lock = ko - timedelta(minutes=60)
+    legs = [{"fixture_id": "1", "home_team": "A", "away_team": "B", "kickoff_utc": ko.isoformat(), "competition": "PL",
+             "league_id": 39},
+            {"fixture_id": "2", "home_team": "C", "away_team": "D", "kickoff_utc": ko.isoformat(), "competition": "PL",
+             "league_id": 39}]
+    line = {"score1": "1-1", "score2": "1-1", "first_probability": 0.1, "second_probability": 0.1,
+            "joint_probability": 0.01}
+    day = v.sydney_day(ko)
+    other = v.sydney_day(ko + timedelta(days=1))
+    S._write(S.base(tmp_path) / "status.json", {"scan": {"grace_minutes": 10, "checked_at_utc": NOW.isoformat(), "days": {
+        day: {"status": "preview", "locks_at_utc": lock.isoformat(),
+              "preview": {"fixtures": legs, "five": {"lines": [line] * 5}, "ten_extra_lines": [line] * 5}},
+        other: {"status": "no_eligible_pair_yet"}}}})
+    base = tmp_path / v.OUT_NAME
+
+    def at(t):
+        return matchday_site._v51_doubles(tmp_path, base, F, t, {}, v, big)
+    assert at(lock - timedelta(minutes=1))[day]["status"] == "preview"
+    assert at(lock - timedelta(minutes=1))[day]["locks_at"] == lock.isoformat()
+    assert at(lock)[day]["status"] == "locking" and at(lock)[day]["lines"] == []
+    assert at(lock + timedelta(minutes=11))[day]["status"] == "missed_lock"
+    assert at(NOW)[other]["status"] == "no_eligible_pair_yet" and at(NOW)[other]["note"]
+    # A recorded outcome is shown as such.
+    F._write_outcome(base, "big", day, {"status": "missed_lock", "decision_cutoff_utc": lock.isoformat()}, NOW)
+    assert at(NOW)[day]["status"] == "missed_lock"

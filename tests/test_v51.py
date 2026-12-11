@@ -323,8 +323,14 @@ def test_measured_weights_change_the_pick_inputs(tmp_path):
         _games_for(tmp_path, fid, str(fid * 10), str(fid * 10 + 1), ko1)
     day = v47.sydney_day(ko1)
     plain = F.freeze(root=tmp_path, now=NOW, collect_evidence=False)["days"][day]["preview"]
-    S._write(S.base(tmp_path) / "weights.json", {"params": {"w_history": 0.4}, "half_life": 180,
-                                                 "fitted_through_day": "2000-01-01", "n": 500})
+    weights = {"params": {"w_history": 0.4}, "half_life": 180, "fitted_through_day": "2000-01-01", "n": 500}
+    # Weights fitted after the decision time are not in force yet (as-of rule) ...
+    S._write(S.base(tmp_path) / "weights.json", {**weights, "fitted_at_utc": (NOW + timedelta(minutes=5)).isoformat()})
+    v50._SMOOTH.clear()
+    early = F.freeze(root=tmp_path, now=NOW, collect_evidence=False)["days"][day]["preview"]
+    assert early["fixtures"][0]["top_scores"] == plain["fixtures"][0]["top_scores"]
+    # ... weights fitted before it are.
+    S._write(S.base(tmp_path) / "weights.json", {**weights, "fitted_at_utc": (NOW - timedelta(hours=1)).isoformat()})
     v50._SMOOTH.clear()
     mixed = F.freeze(root=tmp_path, now=NOW, collect_evidence=False)["days"][day]["preview"]
     a = mixed["fixtures"][0]["top_scores"]
@@ -532,9 +538,16 @@ def test_no_pick_without_core_evidence(tmp_path):
     ko1, ko2 = NOW + timedelta(minutes=95), NOW + timedelta(hours=3)
     slate(tmp_path, {741: (1.3, 1.1, ko1, "CL"), 742: (1.4, 1.2, ko2, "CL")})   # no team history cached
     day = v47.sydney_day(ko1)
-    scan = F.freeze(root=tmp_path, now=NOW + timedelta(minutes=36), collect_evidence=False)
+    assert F.freeze(root=tmp_path, now=NOW, collect_evidence=False)["days"][day]["status"] == \
+        "no_pick_insufficient_evidence_yet"
+    F.freeze(root=tmp_path, now=NOW + timedelta(minutes=36), collect_evidence=False)
+    # Once the day's lock window has closed the no-pick is recorded once.
+    _, last = F.day_window(day, 60)
+    scan = F.freeze(root=tmp_path, now=last + timedelta(minutes=1), collect_evidence=False)
     assert scan["days"][day]["status"] == "no_pick_insufficient_evidence"
     assert not (tmp_path / v47.OUT_NAME / F.SET_DIR).exists()
+    rec = json.loads((tmp_path / v47.OUT_NAME / F.OUTCOME_DIR / "big" / f"{day}.json").read_text())
+    assert rec["status"] == "no_pick_insufficient_evidence" and rec["instants_examined"] >= 1
 
 
 def test_failure_investigation_explains_a_miss(tmp_path):

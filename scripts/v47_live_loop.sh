@@ -20,7 +20,7 @@ publish() {
   local now important
   now=$(date +%s)
   important=$(git diff --cached --name-only | grep -v -e '^data/v47_pro_five/status.json$' \
-    -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' || true)
+    -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' -e '^data/v47_pro_five/v51/decisions/' || true)
   # Status-only changes are published at most every 30 minutes.
   if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
     git reset -q
