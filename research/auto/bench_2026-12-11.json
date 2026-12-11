@@ -1,0 +1,6232 @@
+{
+ "run_at_utc": "2026-12-11T09:55:57+00:00",
+ "sydney_today": "2026-12-11",
+ "build_end": "2026-12-07",
+ "reps": 150,
+ "games": 2649,
+ "methods": {
+  "v48_like": {
+   "note": "bookmaker-led probabilities, every game, pair by its 5 lines",
+   "idea": null,
+   "rank_k": 5
+  },
+  "v49": {
+   "note": "V49 challenger rules (baseline)",
+   "idea": null,
+   "rank_k": 10
+  },
+  "smooth_w0.3": {
+   "note": "V49 with 30% bookmaker / 70% fitted model",
+   "idea": "smoothing_weight",
+   "rank_k": 10
+  },
+  "smooth_w0.7": {
+   "note": "V49 with 70% bookmaker / 30% fitted model",
+   "idea": "smoothing_weight",
+   "rank_k": 10
+  },
+  "min_books_5": {
+   "note": "V49 with at least 5 bookmakers per leg",
+   "idea": "min_books_5",
+   "rank_k": 10
+  },
+  "low_dispersion": {
+   "note": "V49, legs dropped when bookmakers' top-3 spread > 0.116 (80th percentile of BUILD legs)",
+   "idea": "bookmaker_dispersion",
+   "rank_k": 10
+  },
+  "big_games": {
+   "note": "V49 rules, both legs from the UEFA club cups or the top five leagues",
+   "idea": "big_games_only",
+   "rank_k": 10
+  },
+  "rank_5": {
+   "note": "V49 with the pair chosen by its five best lines",
+   "idea": "pair_rank_lines",
+   "rank_k": 5
+  },
+  "rank_7": {
+   "note": "V49 with the pair chosen by its seven best lines",
+   "idea": "pair_rank_lines",
+   "rank_k": 7
+  },
+  "temperature": {
+   "note": "V49 with its probabilities re-scaled by temperature 0.96 (best log loss on BUILD games)",
+   "idea": "temperature",
+   "rank_k": 10,
+   "temperature": 0.96
+  },
+  "league_temp": {
+   "note": "V49 with one temperature per league fitted on BUILD games and shrunk towards 1.0 (47 leagues with 15+ BUILD games; others unchanged)",
+   "idea": "competition_calibration",
+   "rank_k": 10,
+   "league_temperatures": {
+    "2": 0.924,
+    "3": 1.026,
+    "39": 0.973,
+    "40": 0.973,
+    "41": 0.917,
+    "42": 0.949,
+    "43": 1.018,
+    "50": 0.897,
+    "51": 1.022,
+    "58": 0.954,
+    "60": 1.009,
+    "61": 1.014,
+    "62": 1.065,
+    "71": 0.949,
+    "88": 0.975,
+    "98": 0.914,
+    "99": 0.956,
+    "100": 0.911,
+    "103": 1.098,
+    "106": 0.968,
+    "107": 0.926,
+    "110": 0.943,
+    "111": 0.971,
+    "113": 0.972,
+    "119": 1.024,
+    "120": 0.931,
+    "135": 1.036,
+    "136": 0.97,
+    "179": 1.158,
+    "205": 1.117,
+    "207": 0.927,
+    "208": 0.977,
+    "235": 1.116,
+    "265": 0.937,
+    "287": 1.048,
+    "293": 0.934,
+    "297": 0.939,
+    "308": 0.917,
+    "332": 0.927,
+    "333": 1.032,
+    "345": 1.058,
+    "369": 0.993,
+    "371": 1.0,
+    "383": 0.956,
+    "848": 0.989,
+    "887": 0.94,
+    "931": 1.079
+   }
+  },
+  "v51_all": {
+   "note": "V49 plus V51's team-history evidence (all sources), weights fitted walk-forward on earlier days only",
+   "idea": "team_history_model",
+   "rank_k": 10
+  },
+  "v51_venue": {
+   "note": "V49 plus V51's home/away split form only, weight fitted walk-forward on earlier days only",
+   "idea": "home_away_split_form",
+   "rank_k": 10
+  }
+ },
+ "parts": {
+  "BUILD": {
+   "days": 19,
+   "first": "2026-11-19",
+   "last": "2026-12-07",
+   "games": 2358,
+   "v48_like": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 2,
+     "ten_wins": 3,
+     "prices_said_five": 2.22,
+     "prices_said_ten": 3.98
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1175,
+     "ten": 0.1923,
+     "prices_said_five": 0.1082,
+     "prices_said_ten": 0.1943
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 2,
+     "v49_five_wins": 5,
+     "ten_wins": 3,
+     "v49_ten_wins": 8,
+     "half_five": 0.1175,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0484,
+     "gap_five_ci95": [
+      -0.0968,
+      0.0046
+     ],
+     "half_ten": 0.1923,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0972,
+     "gap_ten_ci95": [
+      -0.1891,
+      -0.0182
+     ]
+    },
+    "log_loss_per_game": 2.9412
+   },
+   "v49": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 5,
+     "ten_wins": 8,
+     "prices_said_five": 2.18,
+     "prices_said_ten": 3.96
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.166,
+     "ten": 0.2895,
+     "prices_said_five": 0.1056,
+     "prices_said_ten": 0.1917
+    },
+    "vs_v49": null,
+    "log_loss_per_game": 2.9271
+   },
+   "smooth_w0.3": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 5,
+     "ten_wins": 8,
+     "prices_said_five": 2.18,
+     "prices_said_ten": 3.94
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1688,
+     "ten": 0.2947,
+     "prices_said_five": 0.1053,
+     "prices_said_ten": 0.1912
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 5,
+     "v49_five_wins": 5,
+     "ten_wins": 8,
+     "v49_ten_wins": 8,
+     "half_five": 0.1688,
+     "v49_half_five": 0.166,
+     "gap_five": 0.0028,
+     "gap_five_ci95": [
+      -0.0025,
+      0.0095
+     ],
+     "half_ten": 0.2947,
+     "v49_half_ten": 0.2895,
+     "gap_ten": 0.0053,
+     "gap_ten_ci95": [
+      -0.0018,
+      0.0144
+     ]
+    },
+    "log_loss_per_game": 2.9255
+   },
+   "smooth_w0.7": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 5,
+     "ten_wins": 8,
+     "prices_said_five": 2.18,
+     "prices_said_ten": 3.96
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1702,
+     "ten": 0.2821,
+     "prices_said_five": 0.1057,
+     "prices_said_ten": 0.1919
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 5,
+     "v49_five_wins": 5,
+     "ten_wins": 8,
+     "v49_ten_wins": 8,
+     "half_five": 0.1702,
+     "v49_half_five": 0.166,
+     "gap_five": 0.0042,
+     "gap_five_ci95": [
+      -0.0018,
+      0.0112
+     ],
+     "half_ten": 0.2821,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0074,
+     "gap_ten_ci95": [
+      -0.0193,
+      0.0018
+     ]
+    },
+    "log_loss_per_game": 2.9299
+   },
+   "min_books_5": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 5,
+     "ten_wins": 7,
+     "prices_said_five": 2.08,
+     "prices_said_ten": 3.77
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1465,
+     "ten": 0.2394,
+     "prices_said_five": 0.1,
+     "prices_said_ten": 0.1811
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 5,
+     "v49_five_wins": 5,
+     "ten_wins": 7,
+     "v49_ten_wins": 8,
+     "half_five": 0.1465,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0195,
+     "gap_five_ci95": [
+      -0.0627,
+      0.01
+     ],
+     "half_ten": 0.2394,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0501,
+     "gap_ten_ci95": [
+      -0.1032,
+      -0.0038
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   },
+   "low_dispersion": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 5,
+     "ten_wins": 8,
+     "prices_said_five": 2.14,
+     "prices_said_ten": 3.89
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1495,
+     "ten": 0.2642,
+     "prices_said_five": 0.104,
+     "prices_said_ten": 0.1892
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 5,
+     "v49_five_wins": 5,
+     "ten_wins": 8,
+     "v49_ten_wins": 8,
+     "half_five": 0.1495,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0165,
+     "gap_five_ci95": [
+      -0.0523,
+      0.0098
+     ],
+     "half_ten": 0.2642,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0253,
+     "gap_ten_ci95": [
+      -0.0765,
+      0.0144
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   },
+   "big_games": {
+    "full_day": {
+     "days": 14,
+     "five_wins": 1,
+     "ten_wins": 3,
+     "prices_said_five": 1.03,
+     "prices_said_ten": 1.87
+    },
+    "half_slates": {
+     "days": 14,
+     "five": 0.0738,
+     "ten": 0.1557,
+     "prices_said_five": 0.0676,
+     "prices_said_ten": 0.1216
+    },
+    "vs_v49": {
+     "full_days": 14,
+     "half_slate_days": 14,
+     "five_wins": 1,
+     "v49_five_wins": 3,
+     "ten_wins": 3,
+     "v49_ten_wins": 6,
+     "half_five": 0.0738,
+     "v49_half_five": 0.1684,
+     "gap_five": -0.0946,
+     "gap_five_ci95": [
+      -0.1861,
+      0.0211
+     ],
+     "half_ten": 0.1557,
+     "v49_half_ten": 0.3276,
+     "gap_ten": -0.1719,
+     "gap_ten_ci95": [
+      -0.3685,
+      0.0199
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   },
+   "rank_5": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 3,
+     "ten_wins": 6,
+     "prices_said_five": 2.19,
+     "prices_said_ten": 3.92
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1656,
+     "ten": 0.2846,
+     "prices_said_five": 0.1058,
+     "prices_said_ten": 0.1907
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 3,
+     "v49_five_wins": 5,
+     "ten_wins": 6,
+     "v49_ten_wins": 8,
+     "half_five": 0.1656,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0004,
+     "gap_five_ci95": [
+      -0.0442,
+      0.0516
+     ],
+     "half_ten": 0.2846,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0049,
+     "gap_ten_ci95": [
+      -0.0393,
+      0.0281
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   },
+   "rank_7": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 4,
+     "ten_wins": 6,
+     "prices_said_five": 2.18,
+     "prices_said_ten": 3.94
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1814,
+     "ten": 0.2909,
+     "prices_said_five": 0.1057,
+     "prices_said_ten": 0.1912
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 4,
+     "v49_five_wins": 5,
+     "ten_wins": 6,
+     "v49_ten_wins": 8,
+     "half_five": 0.1814,
+     "v49_half_five": 0.166,
+     "gap_five": 0.0154,
+     "gap_five_ci95": [
+      -0.0186,
+      0.0593
+     ],
+     "half_ten": 0.2909,
+     "v49_half_ten": 0.2895,
+     "gap_ten": 0.0014,
+     "gap_ten_ci95": [
+      -0.0235,
+      0.0281
+     ]
+    },
+    "log_loss_per_game": 2.9271
+   },
+   "temperature": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 5,
+     "ten_wins": 8,
+     "prices_said_five": 2.18,
+     "prices_said_ten": 3.96
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1642,
+     "ten": 0.287,
+     "prices_said_five": 0.1056,
+     "prices_said_ten": 0.1917
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 5,
+     "v49_five_wins": 5,
+     "ten_wins": 8,
+     "v49_ten_wins": 8,
+     "half_five": 0.1642,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0018,
+     "gap_five_ci95": [
+      -0.0056,
+      0.0007
+     ],
+     "half_ten": 0.287,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0025,
+     "gap_ten_ci95": [
+      -0.0077,
+      0.0011
+     ]
+    },
+    "log_loss_per_game": 2.9265
+   },
+   "league_temp": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 5,
+     "ten_wins": 7,
+     "prices_said_five": 2.17,
+     "prices_said_ten": 3.92
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1737,
+     "ten": 0.2768,
+     "prices_said_five": 0.105,
+     "prices_said_ten": 0.1907
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 5,
+     "v49_five_wins": 5,
+     "ten_wins": 7,
+     "v49_ten_wins": 8,
+     "half_five": 0.1737,
+     "v49_half_five": 0.166,
+     "gap_five": 0.0077,
+     "gap_five_ci95": [
+      -0.0298,
+      0.0597
+     ],
+     "half_ten": 0.2768,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0126,
+     "gap_ten_ci95": [
+      -0.046,
+      0.0168
+     ]
+    },
+    "log_loss_per_game": 2.9221
+   },
+   "v51_all": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 1,
+     "ten_wins": 4,
+     "prices_said_five": 2.06,
+     "prices_said_ten": 3.75
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1239,
+     "ten": 0.2716,
+     "prices_said_five": 0.1006,
+     "prices_said_ten": 0.184
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 1,
+     "v49_five_wins": 5,
+     "ten_wins": 4,
+     "v49_ten_wins": 8,
+     "half_five": 0.1239,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0421,
+     "gap_five_ci95": [
+      -0.0972,
+      0.0109
+     ],
+     "half_ten": 0.2716,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0179,
+     "gap_ten_ci95": [
+      -0.0933,
+      0.0582
+     ]
+    },
+    "log_loss_per_game": 2.9279
+   },
+   "v51_venue": {
+    "full_day": {
+     "days": 19,
+     "five_wins": 4,
+     "ten_wins": 8,
+     "prices_said_five": 2.14,
+     "prices_said_ten": 3.9
+    },
+    "half_slates": {
+     "days": 19,
+     "five": 0.1467,
+     "ten": 0.2828,
+     "prices_said_five": 0.1043,
+     "prices_said_ten": 0.1898
+    },
+    "vs_v49": {
+     "full_days": 19,
+     "half_slate_days": 19,
+     "five_wins": 4,
+     "v49_five_wins": 5,
+     "ten_wins": 8,
+     "v49_ten_wins": 8,
+     "half_five": 0.1467,
+     "v49_half_five": 0.166,
+     "gap_five": -0.0193,
+     "gap_five_ci95": [
+      -0.053,
+      0.0126
+     ],
+     "half_ten": 0.2828,
+     "v49_half_ten": 0.2895,
+     "gap_ten": -0.0067,
+     "gap_ten_ci95": [
+      -0.0488,
+      0.0361
+     ]
+    },
+    "log_loss_per_game": 2.9248
+   }
+  },
+  "UNSEEN": {
+   "days": 3,
+   "first": "2026-12-08",
+   "last": "2026-12-10",
+   "games": 226,
+   "v48_like": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.37,
+     "prices_said_ten": 0.65
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.0956,
+     "ten": 0.1867,
+     "prices_said_five": 0.1111,
+     "prices_said_ten": 0.1958
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 0,
+     "v49_five_wins": 1,
+     "ten_wins": 0,
+     "v49_ten_wins": 1,
+     "half_five": 0.0956,
+     "v49_half_five": 0.1356,
+     "gap_five": -0.04,
+     "gap_five_ci95": [
+      -0.18,
+      0.0333
+     ],
+     "half_ten": 0.1867,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.0067,
+     "gap_ten_ci95": [
+      -0.0133,
+      0.0267
+     ]
+    },
+    "log_loss_per_game": 2.987
+   },
+   "v49": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.1356,
+     "ten": 0.18,
+     "prices_said_five": 0.107,
+     "prices_said_ten": 0.1931
+    },
+    "vs_v49": null,
+    "log_loss_per_game": 2.9667
+   },
+   "smooth_w0.3": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 2,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.14,
+     "ten": 0.3267,
+     "prices_said_five": 0.1067,
+     "prices_said_ten": 0.1925
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 2,
+     "v49_ten_wins": 1,
+     "half_five": 0.14,
+     "v49_half_five": 0.1356,
+     "gap_five": 0.0044,
+     "gap_five_ci95": [
+      0.0,
+      0.0067
+     ],
+     "half_ten": 0.3267,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.1467,
+     "gap_ten_ci95": [
+      0.0,
+      0.4333
+     ]
+    },
+    "log_loss_per_game": 2.9661
+   },
+   "smooth_w0.7": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.1289,
+     "ten": 0.18,
+     "prices_said_five": 0.1071,
+     "prices_said_ten": 0.1932
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1289,
+     "v49_half_five": 0.1356,
+     "gap_five": -0.0067,
+     "gap_five_ci95": [
+      -0.02,
+      0.0
+     ],
+     "half_ten": 0.18,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 2.9685
+   },
+   "min_books_5": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.14,
+     "ten": 0.1822,
+     "prices_said_five": 0.1064,
+     "prices_said_ten": 0.1925
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.14,
+     "v49_half_five": 0.1356,
+     "gap_five": 0.0044,
+     "gap_five_ci95": [
+      0.0,
+      0.0067
+     ],
+     "half_ten": 0.1822,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.0022,
+     "gap_ten_ci95": [
+      0.0,
+      0.0067
+     ]
+    },
+    "log_loss_per_game": 2.9667
+   },
+   "low_dispersion": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.1333,
+     "ten": 0.1778,
+     "prices_said_five": 0.107,
+     "prices_said_ten": 0.193
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1333,
+     "v49_half_five": 0.1356,
+     "gap_five": -0.0022,
+     "gap_five_ci95": [
+      -0.0067,
+      0.0
+     ],
+     "half_ten": 0.1778,
+     "v49_half_ten": 0.18,
+     "gap_ten": -0.0022,
+     "gap_ten_ci95": [
+      -0.0067,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 2.9667
+   },
+   "big_games": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.19,
+     "prices_said_ten": 0.35
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.0138,
+     "ten": 0.0138,
+     "prices_said_five": 0.0605,
+     "prices_said_ten": 0.1092
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 0,
+     "v49_five_wins": 1,
+     "ten_wins": 0,
+     "v49_ten_wins": 1,
+     "half_five": 0.0138,
+     "v49_half_five": 0.1367,
+     "gap_five": -0.1229,
+     "gap_five_ci95": [
+      -0.1862,
+      0.0
+     ],
+     "half_ten": 0.0138,
+     "v49_half_ten": 0.182,
+     "gap_ten": -0.1682,
+     "gap_ten_ci95": [
+      -0.277,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 2.9667
+   },
+   "rank_5": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.1333,
+     "ten": 0.18,
+     "prices_said_five": 0.1075,
+     "prices_said_ten": 0.1926
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1333,
+     "v49_half_five": 0.1356,
+     "gap_five": -0.0022,
+     "gap_five_ci95": [
+      -0.0133,
+      0.0067
+     ],
+     "half_ten": 0.18,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      -0.0067,
+      0.0067
+     ]
+    },
+    "log_loss_per_game": 2.9667
+   },
+   "rank_7": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.1289,
+     "ten": 0.1756,
+     "prices_said_five": 0.1072,
+     "prices_said_ten": 0.193
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1289,
+     "v49_half_five": 0.1356,
+     "gap_five": -0.0067,
+     "gap_five_ci95": [
+      -0.0267,
+      0.0067
+     ],
+     "half_ten": 0.1756,
+     "v49_half_ten": 0.18,
+     "gap_ten": -0.0044,
+     "gap_ten_ci95": [
+      -0.0067,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 2.9667
+   },
+   "temperature": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.36,
+     "prices_said_ten": 0.64
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.1356,
+     "ten": 0.18,
+     "prices_said_five": 0.107,
+     "prices_said_ten": 0.1931
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.1356,
+     "v49_half_five": 0.1356,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.18,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 2.9683
+   },
+   "league_temp": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 1,
+     "prices_said_five": 0.35,
+     "prices_said_ten": 0.63
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.14,
+     "ten": 0.1689,
+     "prices_said_five": 0.106,
+     "prices_said_ten": 0.1922
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 1,
+     "v49_ten_wins": 1,
+     "half_five": 0.14,
+     "v49_half_five": 0.1356,
+     "gap_five": 0.0044,
+     "gap_five_ci95": [
+      0.0,
+      0.0133
+     ],
+     "half_ten": 0.1689,
+     "v49_half_ten": 0.18,
+     "gap_ten": -0.0111,
+     "gap_ten_ci95": [
+      -0.0333,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 2.9682
+   },
+   "v51_all": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 2,
+     "ten_wins": 2,
+     "prices_said_five": 0.34,
+     "prices_said_ten": 0.62
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.2022,
+     "ten": 0.3533,
+     "prices_said_five": 0.1036,
+     "prices_said_ten": 0.187
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 2,
+     "v49_five_wins": 1,
+     "ten_wins": 2,
+     "v49_ten_wins": 1,
+     "half_five": 0.2022,
+     "v49_half_five": 0.1356,
+     "gap_five": 0.0667,
+     "gap_five_ci95": [
+      0.0,
+      0.1933
+     ],
+     "half_ten": 0.3533,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.1733,
+     "gap_ten_ci95": [
+      0.04,
+      0.3733
+     ]
+    },
+    "log_loss_per_game": 2.9592
+   },
+   "v51_venue": {
+    "full_day": {
+     "days": 3,
+     "five_wins": 1,
+     "ten_wins": 2,
+     "prices_said_five": 0.34,
+     "prices_said_ten": 0.61
+    },
+    "half_slates": {
+     "days": 3,
+     "five": 0.1333,
+     "ten": 0.4044,
+     "prices_said_five": 0.1032,
+     "prices_said_ten": 0.1873
+    },
+    "vs_v49": {
+     "full_days": 3,
+     "half_slate_days": 3,
+     "five_wins": 1,
+     "v49_five_wins": 1,
+     "ten_wins": 2,
+     "v49_ten_wins": 1,
+     "half_five": 0.1333,
+     "v49_half_five": 0.1356,
+     "gap_five": -0.0022,
+     "gap_five_ci95": [
+      -0.2267,
+      0.2
+     ],
+     "half_ten": 0.4044,
+     "v49_half_ten": 0.18,
+     "gap_ten": 0.2244,
+     "gap_ten_ci95": [
+      0.0533,
+      0.5067
+     ]
+    },
+    "log_loss_per_game": 2.9617
+   }
+  },
+  "PARTIAL": {
+   "days": 1,
+   "first": "2026-12-11",
+   "last": "2026-12-11",
+   "games": 65,
+   "v48_like": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0,
+     "ten": 0.0067,
+     "prices_said_five": 0.123,
+     "prices_said_ten": 0.216
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0,
+     "v49_half_five": 0.0067,
+     "gap_five": -0.0067,
+     "gap_five_ci95": [
+      -0.0067,
+      -0.0067
+     ],
+     "half_ten": 0.0067,
+     "v49_half_ten": 0.0133,
+     "gap_ten": -0.0067,
+     "gap_ten_ci95": [
+      -0.0067,
+      -0.0067
+     ]
+    },
+    "log_loss_per_game": 3.1025
+   },
+   "v49": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.121,
+     "prices_said_ten": 0.2133
+    },
+    "vs_v49": null,
+    "log_loss_per_game": 3.0204
+   },
+   "smooth_w0.3": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.121,
+     "prices_said_ten": 0.2132
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0158
+   },
+   "smooth_w0.7": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.1211,
+     "prices_said_ten": 0.2133
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0278
+   },
+   "min_books_5": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0,
+     "ten": 0.0,
+     "prices_said_five": 0.1206,
+     "prices_said_ten": 0.2126
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0,
+     "v49_half_five": 0.0067,
+     "gap_five": -0.0067,
+     "gap_five_ci95": [
+      -0.0067,
+      -0.0067
+     ],
+     "half_ten": 0.0,
+     "v49_half_ten": 0.0133,
+     "gap_ten": -0.0133,
+     "gap_ten_ci95": [
+      -0.0133,
+      -0.0133
+     ]
+    },
+    "log_loss_per_game": 3.0204
+   },
+   "low_dispersion": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.121,
+     "prices_said_ten": 0.2133
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0204
+   },
+   "big_games": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.07,
+     "prices_said_ten": 0.14
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0,
+     "ten": 0.0133,
+     "prices_said_five": 0.0725,
+     "prices_said_ten": 0.1331
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0,
+     "v49_half_five": 0.0067,
+     "gap_five": -0.0067,
+     "gap_five_ci95": [
+      -0.0067,
+      -0.0067
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0204
+   },
+   "rank_5": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.1211,
+     "prices_said_ten": 0.2132
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0204
+   },
+   "rank_7": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.1211,
+     "prices_said_ten": 0.2132
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0204
+   },
+   "temperature": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.121,
+     "prices_said_ten": 0.2133
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0241
+   },
+   "league_temp": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.1211,
+     "prices_said_ten": 0.2132
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0187
+   },
+   "v51_all": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.121,
+     "prices_said_ten": 0.2133
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0204
+   },
+   "v51_venue": {
+    "full_day": {
+     "days": 1,
+     "five_wins": 0,
+     "ten_wins": 0,
+     "prices_said_five": 0.14,
+     "prices_said_ten": 0.24
+    },
+    "half_slates": {
+     "days": 1,
+     "five": 0.0067,
+     "ten": 0.0133,
+     "prices_said_five": 0.121,
+     "prices_said_ten": 0.2133
+    },
+    "vs_v49": {
+     "full_days": 1,
+     "half_slate_days": 1,
+     "five_wins": 0,
+     "v49_five_wins": 0,
+     "ten_wins": 0,
+     "v49_ten_wins": 0,
+     "half_five": 0.0067,
+     "v49_half_five": 0.0067,
+     "gap_five": 0.0,
+     "gap_five_ci95": [
+      0.0,
+      0.0
+     ],
+     "half_ten": 0.0133,
+     "v49_half_ten": 0.0133,
+     "gap_ten": 0.0,
+     "gap_ten_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "log_loss_per_game": 3.0204
+   }
+  }
+ },
+ "days": {
+  "2026-11-19": {
+   "part": "BUILD",
+   "games": 16,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1492450",
+     "1639691"
+    ],
+    "scores": [
+     "4-0",
+     "6-0"
+    ],
+    "half_five": 0.0294,
+    "half_ten": 0.0294
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0068
+   },
+   "big_games": null,
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594906",
+     "1594908"
+    ],
+    "scores": [
+     "2-2",
+     "1-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   }
+  },
+  "2026-11-20": {
+   "part": "BUILD",
+   "games": 36,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1630643"
+    ],
+    "scores": [
+     "0-1",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "big_games": null,
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611455",
+     "1611457"
+    ],
+    "scores": [
+     "0-1",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.02
+   }
+  },
+  "2026-11-21": {
+   "part": "BUILD",
+   "games": 99,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1516188",
+     "1565534"
+    ],
+    "scores": [
+     "2-0",
+     "1-1"
+    ],
+    "half_five": 0.16,
+    "half_ten": 0.1667
+   },
+   "v49": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1551149"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.82
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1551149"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.8467
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1551149"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.8267
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1551149",
+     "1571223"
+    ],
+    "scores": [
+     "0-0",
+     "0-1"
+    ],
+    "half_five": 0.22,
+    "half_ten": 0.66
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1551149"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.82
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1552827",
+     "1570454"
+    ],
+    "scores": [
+     "3-1",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1571223"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.6867,
+    "half_ten": 0.88
+   },
+   "rank_7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1576019"
+    ],
+    "scores": [
+     "2-0",
+     "3-0"
+    ],
+    "half_five": 0.66,
+    "half_ten": 0.8533
+   },
+   "temperature": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1551149"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.8267
+   },
+   "league_temp": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1576019"
+    ],
+    "scores": [
+     "2-0",
+     "3-0"
+    ],
+    "half_five": 0.74,
+    "half_ten": 0.94
+   },
+   "v51_all": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1551149"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.82
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516188",
+     "1551149"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.82
+   }
+  },
+  "2026-11-22": {
+   "part": "BUILD",
+   "games": 108,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570453",
+     "1570460"
+    ],
+    "scores": [
+     "3-1",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0133
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570460"
+    ],
+    "scores": [
+     "4-0",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570460"
+    ],
+    "scores": [
+     "4-0",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570460"
+    ],
+    "scores": [
+     "4-0",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570460"
+    ],
+    "scores": [
+     "4-0",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570453"
+    ],
+    "scores": [
+     "4-0",
+     "3-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "big_games": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1552819",
+     "1552820"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.5052
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570453",
+     "1570460"
+    ],
+    "scores": [
+     "3-1",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570453",
+     "1570460"
+    ],
+    "scores": [
+     "3-1",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570460"
+    ],
+    "scores": [
+     "4-0",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555818",
+     "1570460"
+    ],
+    "scores": [
+     "3-0",
+     "0-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0067
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570460"
+    ],
+    "scores": [
+     "4-0",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1563269",
+     "1570460"
+    ],
+    "scores": [
+     "4-0",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   }
+  },
+  "2026-11-23": {
+   "part": "BUILD",
+   "games": 76,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.18
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.2533,
+    "half_ten": 0.2533
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.24,
+    "half_ten": 0.24
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.2533,
+    "half_ten": 0.2533
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.24,
+    "half_ten": 0.24
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.2533,
+    "half_ten": 0.2533
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1550199",
+     "1557472"
+    ],
+    "scores": [
+     "1-1",
+     "2-0"
+    ],
+    "half_five": 0.0694,
+    "half_ten": 0.0694
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.16,
+    "half_ten": 0.16
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.2333,
+    "half_ten": 0.2333
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.2533,
+    "half_ten": 0.2533
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1570456",
+     "1570458"
+    ],
+    "scores": [
+     "0-3",
+     "1-0"
+    ],
+    "half_five": 0.1733,
+    "half_ten": 0.1733
+   },
+   "v51_all": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1554327",
+     "1570456"
+    ],
+    "scores": [
+     "1-0",
+     "0-3"
+    ],
+    "half_five": 0.0333,
+    "half_ten": 0.5267
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1554327",
+     "1570456"
+    ],
+    "scores": [
+     "1-0",
+     "0-3"
+    ],
+    "half_five": 0.2467,
+    "half_ten": 0.2533
+   }
+  },
+  "2026-11-24": {
+   "part": "BUILD",
+   "games": 19,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1551727",
+     "1602745"
+    ],
+    "scores": [
+     "1-2",
+     "2-0"
+    ],
+    "half_five": 0.04,
+    "half_ten": 0.0533
+   },
+   "v49": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1602745",
+     "1629983"
+    ],
+    "scores": [
+     "2-0",
+     "1-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.34
+   },
+   "smooth_w0.3": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1602745",
+     "1629983"
+    ],
+    "scores": [
+     "2-0",
+     "1-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.3133
+   },
+   "smooth_w0.7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1602745",
+     "1629983"
+    ],
+    "scores": [
+     "2-0",
+     "1-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.2467
+   },
+   "min_books_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1602745",
+     "1629983"
+    ],
+    "scores": [
+     "2-0",
+     "1-0"
+    ],
+    "half_five": 0.2467,
+    "half_ten": 0.3267
+   },
+   "low_dispersion": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1602745",
+     "1629983"
+    ],
+    "scores": [
+     "2-0",
+     "1-0"
+    ],
+    "half_five": 0.2467,
+    "half_ten": 0.3267
+   },
+   "big_games": null,
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1551727",
+     "1602745"
+    ],
+    "scores": [
+     "1-2",
+     "2-0"
+    ],
+    "half_five": 0.0667,
+    "half_ten": 0.1533
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1551727",
+     "1629983"
+    ],
+    "scores": [
+     "1-2",
+     "1-0"
+    ],
+    "half_five": 0.1333,
+    "half_ten": 0.2467
+   },
+   "temperature": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1602745",
+     "1629983"
+    ],
+    "scores": [
+     "2-0",
+     "1-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.34
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1602745",
+     "1604066"
+    ],
+    "scores": [
+     "2-0",
+     "2-1"
+    ],
+    "half_five": 0.0667,
+    "half_ten": 0.1333
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1604066",
+     "1629983"
+    ],
+    "scores": [
+     "2-1",
+     "1-0"
+    ],
+    "half_five": 0.1067,
+    "half_ten": 0.16
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1604066",
+     "1629983"
+    ],
+    "scores": [
+     "2-1",
+     "1-0"
+    ],
+    "half_five": 0.1067,
+    "half_ten": 0.3867
+   }
+  },
+  "2026-11-25": {
+   "part": "BUILD",
+   "games": 128,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.1333,
+    "half_ten": 0.3333
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.1133
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.0667,
+    "half_ten": 0.1333
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.1133
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.1133
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.0533,
+    "half_ten": 0.12
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1635663",
+     "1635713"
+    ],
+    "scores": [
+     "0-1",
+     "3-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612283"
+    ],
+    "scores": [
+     "3-1",
+     "2-0"
+    ],
+    "half_five": 0.0933,
+    "half_ten": 0.2533
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.2867
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.0533,
+    "half_ten": 0.1133
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1556154",
+     "1600377"
+    ],
+    "scores": [
+     "1-0",
+     "3-1"
+    ],
+    "half_five": 0.0133,
+    "half_ten": 0.2
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.2,
+    "half_ten": 0.2533
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1600377",
+     "1612281"
+    ],
+    "scores": [
+     "3-1",
+     "1-1"
+    ],
+    "half_five": 0.0133,
+    "half_ten": 0.0533
+   }
+  },
+  "2026-11-26": {
+   "part": "BUILD",
+   "games": 54,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1635339"
+    ],
+    "scores": [
+     "1-3",
+     "0-3"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.08
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.02,
+    "half_ten": 0.12
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.12
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.1333
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1612286",
+     "1612288"
+    ],
+    "scores": [
+     "0-0",
+     "2-0"
+    ],
+    "half_five": 0.0333,
+    "half_ten": 0.0333
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.1067
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1635625",
+     "1635682"
+    ],
+    "scores": [
+     "2-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.1088
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.02,
+    "half_ten": 0.12
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.12
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.02,
+    "half_ten": 0.1267
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1595151"
+    ],
+    "scores": [
+     "1-3",
+     "1-2"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.1333
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0133
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594915",
+     "1612286"
+    ],
+    "scores": [
+     "1-3",
+     "0-0"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.06
+   }
+  },
+  "2026-11-27": {
+   "part": "BUILD",
+   "games": 72,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594919",
+     "1594921"
+    ],
+    "scores": [
+     "1-0",
+     "1-2"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.18
+   },
+   "v49": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594918",
+     "1594919"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.34,
+    "half_ten": 0.3467
+   },
+   "smooth_w0.3": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594918",
+     "1594919"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.34,
+    "half_ten": 0.3467
+   },
+   "smooth_w0.7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594918",
+     "1594919"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.34,
+    "half_ten": 0.3467
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594921",
+     "1636426"
+    ],
+    "scores": [
+     "1-2",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "low_dispersion": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594918",
+     "1594919"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3467,
+    "half_ten": 0.3533
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1636395",
+     "1636426"
+    ],
+    "scores": [
+     "4-0",
+     "1-0"
+    ],
+    "half_five": 0.02,
+    "half_ten": 0.0667
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594919",
+     "1594921"
+    ],
+    "scores": [
+     "1-0",
+     "1-2"
+    ],
+    "half_five": 0.2,
+    "half_ten": 0.2067
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594919",
+     "1594921"
+    ],
+    "scores": [
+     "1-0",
+     "1-2"
+    ],
+    "half_five": 0.22,
+    "half_ten": 0.2267
+   },
+   "temperature": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594918",
+     "1594919"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.34,
+    "half_ten": 0.3467
+   },
+   "league_temp": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594918",
+     "1594919"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.34,
+    "half_ten": 0.3467
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594917",
+     "1594921"
+    ],
+    "scores": [
+     "0-2",
+     "1-2"
+    ],
+    "half_five": 0.1,
+    "half_ten": 0.14
+   },
+   "v51_venue": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594918",
+     "1594919"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3667,
+    "half_ten": 0.3733
+   }
+  },
+  "2026-11-28": {
+   "part": "BUILD",
+   "games": 101,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1590100",
+     "1600378"
+    ],
+    "scores": [
+     "1-4",
+     "1-0"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.4467
+   },
+   "v49": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3467,
+    "half_ten": 0.6067
+   },
+   "smooth_w0.3": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3467,
+    "half_ten": 0.6067
+   },
+   "smooth_w0.7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3533,
+    "half_ten": 0.6133
+   },
+   "min_books_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3467,
+    "half_ten": 0.6067
+   },
+   "low_dispersion": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.34,
+    "half_ten": 0.58
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1550216",
+     "1552830"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1516198",
+     "1600378"
+    ],
+    "scores": [
+     "1-2",
+     "1-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.6467
+   },
+   "rank_7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3467,
+    "half_ten": 0.6133
+   },
+   "temperature": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3467,
+    "half_ten": 0.6067
+   },
+   "league_temp": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3467,
+    "half_ten": 0.5933
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1553921",
+     "1576542"
+    ],
+    "scores": [
+     "2-1",
+     "1-2"
+    ],
+    "half_five": 0.1267,
+    "half_ten": 0.34
+   },
+   "v51_venue": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570043",
+     "1600378"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.36,
+    "half_ten": 0.4667
+   }
+  },
+  "2026-11-29": {
+   "part": "BUILD",
+   "games": 111,
+   "v48_like": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1559717",
+     "1561451"
+    ],
+    "scores": [
+     "2-0",
+     "1-0"
+    ],
+    "half_five": 0.3267,
+    "half_ten": 0.3533
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.0733,
+    "half_ten": 0.16
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.06,
+    "half_ten": 0.16
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.1067,
+    "half_ten": 0.1467
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.1067,
+    "half_ten": 0.1067
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.0733,
+    "half_ten": 0.16
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1552832",
+     "1557483"
+    ],
+    "scores": [
+     "2-1",
+     "3-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.12,
+    "half_ten": 0.2067
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.0933,
+    "half_ten": 0.16
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.0733,
+    "half_ten": 0.16
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.08,
+    "half_ten": 0.1867
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1559718"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.04
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1559717",
+     "1575552"
+    ],
+    "scores": [
+     "2-0",
+     "0-2"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.1133
+   }
+  },
+  "2026-11-30": {
+   "part": "BUILD",
+   "games": 85,
+   "v48_like": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.3067
+   },
+   "v49": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.24,
+    "half_ten": 0.6
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2867,
+    "half_ten": 0.6067
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.24,
+    "half_ten": 0.6
+   },
+   "min_books_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1570472",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2467,
+    "half_ten": 0.2733
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.22
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1550209",
+     "1552833"
+    ],
+    "scores": [
+     "3-0",
+     "1-3"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2867,
+    "half_ten": 0.6133
+   },
+   "rank_7": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2867,
+    "half_ten": 0.6
+   },
+   "temperature": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.24,
+    "half_ten": 0.6
+   },
+   "league_temp": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.4533
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1641365",
+     "1650510"
+    ],
+    "scores": [
+     "0-1",
+     "3-0"
+    ],
+    "half_five": 0.0133,
+    "half_ten": 0.2
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558567",
+     "1641365"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.0333,
+    "half_ten": 0.36
+   }
+  },
+  "2026-12-01": {
+   "part": "BUILD",
+   "games": 62,
+   "v48_like": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.34,
+    "half_ten": 0.48
+   },
+   "v49": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3667,
+    "half_ten": 0.5933
+   },
+   "smooth_w0.3": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.36,
+    "half_ten": 0.6
+   },
+   "smooth_w0.7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3933,
+    "half_ten": 0.5933
+   },
+   "min_books_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.4133,
+    "half_ten": 0.7
+   },
+   "low_dispersion": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.44,
+    "half_ten": 0.76
+   },
+   "big_games": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1550208",
+     "1570467"
+    ],
+    "scores": [
+     "0-1",
+     "0-0"
+    ],
+    "half_five": 0.2195,
+    "half_ten": 0.6585
+   },
+   "rank_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.2933,
+    "half_ten": 0.54
+   },
+   "rank_7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3267,
+    "half_ten": 0.56
+   },
+   "temperature": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.5533
+   },
+   "league_temp": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3667,
+    "half_ten": 0.5867
+   },
+   "v51_all": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.4867,
+    "half_ten": 0.82
+   },
+   "v51_venue": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611460",
+     "1641363"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.5,
+    "half_ten": 0.8133
+   }
+  },
+  "2026-12-02": {
+   "part": "BUILD",
+   "games": 85,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611465",
+     "1635341"
+    ],
+    "scores": [
+     "1-0",
+     "3-2"
+    ],
+    "half_five": 0.1067,
+    "half_ten": 0.1067
+   },
+   "v49": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.3,
+    "half_ten": 0.32
+   },
+   "smooth_w0.3": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.2933,
+    "half_ten": 0.3133
+   },
+   "smooth_w0.7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.3,
+    "half_ten": 0.3133
+   },
+   "min_books_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.3067,
+    "half_ten": 0.32
+   },
+   "low_dispersion": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.2933,
+    "half_ten": 0.3067
+   },
+   "big_games": null,
+   "rank_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.26,
+    "half_ten": 0.28
+   },
+   "rank_7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.3,
+    "half_ten": 0.32
+   },
+   "temperature": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.3,
+    "half_ten": 0.32
+   },
+   "league_temp": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.32,
+    "half_ten": 0.3333
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611465",
+     "1643937"
+    ],
+    "scores": [
+     "1-0",
+     "2-0"
+    ],
+    "half_five": 0.14,
+    "half_ten": 0.3
+   },
+   "v51_venue": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1611465",
+     "1635347"
+    ],
+    "scores": [
+     "1-0",
+     "0-1"
+    ],
+    "half_five": 0.2733,
+    "half_ten": 0.3067
+   }
+  },
+  "2026-12-03": {
+   "part": "BUILD",
+   "games": 73,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.2,
+    "half_ten": 0.2267
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.2467
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.2467
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.2067
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.12,
+    "half_ten": 0.1667
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594923",
+     "1594924"
+    ],
+    "scores": [
+     "2-0",
+     "2-0"
+    ],
+    "half_five": 0.0133,
+    "half_ten": 0.0333
+   },
+   "big_games": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1557489",
+     "1557492"
+    ],
+    "scores": [
+     "1-1",
+     "1-1"
+    ],
+    "half_five": 0.6779,
+    "half_ten": 0.7114
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.2467
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.2467
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.2467
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.2
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.2133,
+    "half_ten": 0.2733
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653366",
+     "1653367"
+    ],
+    "scores": [
+     "1-0",
+     "2-1"
+    ],
+    "half_five": 0.0533,
+    "half_ten": 0.2533
+   }
+  },
+  "2026-12-04": {
+   "part": "BUILD",
+   "games": 65,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.2133
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.2067
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.22
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.2067
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.2067
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.2067
+   },
+   "big_games": null,
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.2067
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.2067
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.2067
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594927",
+     "1594928"
+    ],
+    "scores": [
+     "2-2",
+     "2-0"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.2067
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594928",
+     "1641368"
+    ],
+    "scores": [
+     "2-0",
+     "0-1"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.2533
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594927",
+     "1641368"
+    ],
+    "scores": [
+     "2-2",
+     "0-1"
+    ],
+    "half_five": 0.1,
+    "half_ten": 0.1733
+   }
+  },
+  "2026-12-05": {
+   "part": "BUILD",
+   "games": 249,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1629155"
+    ],
+    "scores": [
+     "0-0",
+     "4-0"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.0733
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.04,
+    "half_ten": 0.0933
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.04,
+    "half_ten": 0.0933
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.0133,
+    "half_ten": 0.0667
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.06,
+    "half_ten": 0.1667
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.04,
+    "half_ten": 0.0933
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1550218",
+     "1570473"
+    ],
+    "scores": [
+     "1-0",
+     "2-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.0933
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.0933
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.04,
+    "half_ten": 0.0933
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.04,
+    "half_ten": 0.0933
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.0867,
+    "half_ten": 0.1
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1611468",
+     "1611473"
+    ],
+    "scores": [
+     "0-0",
+     "0-2"
+    ],
+    "half_five": 0.06,
+    "half_ten": 0.06
+   }
+  },
+  "2026-12-06": {
+   "part": "BUILD",
+   "games": 552,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1629152",
+     "1654243"
+    ],
+    "scores": [
+     "0-1",
+     "2-1"
+    ],
+    "half_five": 0.1267,
+    "half_ten": 0.3733
+   },
+   "v49": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2,
+    "half_ten": 0.6267
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.22,
+    "half_ten": 0.6933
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.24,
+    "half_ten": 0.6467
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1641372"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.1867,
+    "half_ten": 0.52
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2067,
+    "half_ten": 0.6267
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1550221",
+     "1552838"
+    ],
+    "scores": [
+     "2-2",
+     "1-1"
+    ],
+    "half_five": 0.0333,
+    "half_ten": 0.0333
+   },
+   "rank_5": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.3133,
+    "half_ten": 0.7533
+   },
+   "rank_7": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2333,
+    "half_ten": 0.7133
+   },
+   "temperature": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.6067
+   },
+   "league_temp": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1629152"
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ],
+    "half_five": 0.2,
+    "half_ten": 0.6267
+   },
+   "v51_all": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1632556"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.3333,
+    "half_ten": 0.88
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1607490",
+     "1632556"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.28,
+    "half_ten": 0.8267
+   }
+  },
+  "2026-12-07": {
+   "part": "BUILD",
+   "games": 367,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653369",
+     "1654249"
+    ],
+    "scores": [
+     "1-1",
+     "2-1"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.0667
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653369",
+     "1654249"
+    ],
+    "scores": [
+     "1-1",
+     "2-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.02
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607487",
+     "1653369"
+    ],
+    "scores": [
+     "2-2",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0267
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653369",
+     "1654249"
+    ],
+    "scores": [
+     "1-1",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0133
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607487",
+     "1653369"
+    ],
+    "scores": [
+     "2-2",
+     "1-1"
+    ],
+    "half_five": 0.0133,
+    "half_ten": 0.0467
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653369",
+     "1654249"
+    ],
+    "scores": [
+     "1-1",
+     "2-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.02
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1550222",
+     "1570477"
+    ],
+    "scores": [
+     "4-0",
+     "0-3"
+    ],
+    "half_five": 0.0134,
+    "half_ten": 0.0268
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1551162",
+     "1653369"
+    ],
+    "scores": [
+     "1-1",
+     "1-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0133
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607487",
+     "1653369"
+    ],
+    "scores": [
+     "2-2",
+     "1-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0133
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653369",
+     "1654249"
+    ],
+    "scores": [
+     "1-1",
+     "2-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.02
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653369",
+     "1654249"
+    ],
+    "scores": [
+     "1-1",
+     "2-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.02
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1551162",
+     "1653369"
+    ],
+    "scores": [
+     "1-1",
+     "1-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1653369",
+     "1654249"
+    ],
+    "scores": [
+     "1-1",
+     "2-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.02
+   }
+  },
+  "2026-12-08": {
+   "part": "UNSEEN",
+   "games": 75,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1551163",
+     "1593378"
+    ],
+    "scores": [
+     "4-0",
+     "2-1"
+    ],
+    "half_five": 0.0267,
+    "half_ten": 0.0267
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0067
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1550219",
+     "1570481"
+    ],
+    "scores": [
+     "3-1",
+     "6-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1593378"
+    ],
+    "scores": [
+     "0-0",
+     "2-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1604086"
+    ],
+    "scores": [
+     "0-0",
+     "3-2"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1615281"
+    ],
+    "scores": [
+     "0-0",
+     "4-0"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.04
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1555569",
+     "1615281"
+    ],
+    "scores": [
+     "0-0",
+     "4-0"
+    ],
+    "half_five": 0.02,
+    "half_ten": 0.0533
+   }
+  },
+  "2026-12-09": {
+   "part": "UNSEEN",
+   "games": 92,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1632563",
+     "1653697"
+    ],
+    "scores": [
+     "3-2",
+     "0-0"
+    ],
+    "half_five": 0.0467,
+    "half_ten": 0.2533
+   },
+   "v49": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.2667
+   },
+   "smooth_w0.3": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2333,
+    "half_ten": 0.2733
+   },
+   "smooth_w0.7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.2667
+   },
+   "min_books_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.2667
+   },
+   "low_dispersion": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.22,
+    "half_ten": 0.26
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1635608",
+     "1635633"
+    ],
+    "scores": [
+     "3-3",
+     "3-5"
+    ],
+    "half_five": 0.0414,
+    "half_ten": 0.0414
+   },
+   "rank_5": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2333,
+    "half_ten": 0.26
+   },
+   "rank_7": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2333,
+    "half_ten": 0.26
+   },
+   "temperature": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.2667
+   },
+   "league_temp": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.2667
+   },
+   "v51_all": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1612289",
+     "1653697"
+    ],
+    "scores": [
+     "1-1",
+     "0-0"
+    ],
+    "half_five": 0.2267,
+    "half_ten": 0.3733
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1558579",
+     "1653697"
+    ],
+    "scores": [
+     "2-0",
+     "0-0"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.38
+   }
+  },
+  "2026-12-10": {
+   "part": "UNSEEN",
+   "games": 59,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.2133,
+    "half_ten": 0.28
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.2733
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": true,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.1867,
+    "half_ten": 0.7067
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.16,
+    "half_ten": 0.2733
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.1867,
+    "half_ten": 0.2733
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.2733
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1635610",
+     "1635732"
+    ],
+    "scores": [
+     "2-4",
+     "0-3"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.1667,
+    "half_ten": 0.28
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.1533,
+    "half_ten": 0.2667
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.18,
+    "half_ten": 0.2733
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1594931",
+     "1594932"
+    ],
+    "scores": [
+     "0-0",
+     "1-1"
+    ],
+    "half_five": 0.1933,
+    "half_ten": 0.24
+   },
+   "v51_all": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594931",
+     "1594934"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.3733,
+    "half_ten": 0.6467
+   },
+   "v51_venue": {
+    "five": true,
+    "ten": true,
+    "pair": [
+     "1594931",
+     "1594934"
+    ],
+    "scores": [
+     "0-0",
+     "1-0"
+    ],
+    "half_five": 0.38,
+    "half_ten": 0.78
+   }
+  },
+  "2026-12-11": {
+   "part": "PARTIAL",
+   "games": 65,
+   "v48_like": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0067
+   },
+   "v49": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "smooth_w0.3": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "smooth_w0.7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "min_books_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0
+   },
+   "low_dispersion": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "big_games": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1636209",
+     "1636284"
+    ],
+    "scores": [
+     "3-0",
+     "3-3"
+    ],
+    "half_five": 0.0,
+    "half_ten": 0.0133
+   },
+   "rank_5": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "rank_7": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "temperature": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "league_temp": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "v51_all": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   },
+   "v51_venue": {
+    "five": false,
+    "ten": false,
+    "pair": [
+     "1607475",
+     "1611423"
+    ],
+    "scores": [
+     "0-1",
+     "1-1"
+    ],
+    "half_five": 0.0067,
+    "half_ten": 0.0133
+   }
+  }
+ },
+ "promotion": {
+  "smooth_w0.3": {
+   "unseen_days": 3,
+   "half_slate_five_gap": 0.0044,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "smooth_w0.7": {
+   "unseen_days": 3,
+   "half_slate_five_gap": -0.0067,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "min_books_5": {
+   "unseen_days": 3,
+   "half_slate_five_gap": 0.0044,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "low_dispersion": {
+   "unseen_days": 3,
+   "half_slate_five_gap": -0.0022,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "big_games": {
+   "unseen_days": 3,
+   "half_slate_five_gap": -0.1229,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": false
+   },
+   "promote": false
+  },
+  "rank_5": {
+   "unseen_days": 3,
+   "half_slate_five_gap": -0.0022,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "rank_7": {
+   "unseen_days": 3,
+   "half_slate_five_gap": -0.0067,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "temperature": {
+   "unseen_days": 3,
+   "half_slate_five_gap": 0.0,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "league_temp": {
+   "unseen_days": 3,
+   "half_slate_five_gap": 0.0044,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "v51_all": {
+   "unseen_days": 3,
+   "half_slate_five_gap": 0.0667,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": true,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  },
+  "v51_venue": {
+   "unseen_days": 3,
+   "half_slate_five_gap": -0.0022,
+   "checks": {
+    "unseen_days_at_least_10": false,
+    "half_slate_five_beats_v49_by_3_points": false,
+    "full_day_five_wins_not_worse": true
+   },
+   "promote": false
+  }
+ },
+ "v51": {
+  "games_with_v51_evidence": 1540,
+  "weights_by_day": {
+   "2026-11-19": {
+    "v51_all": null,
+    "v51_venue": null
+   },
+   "2026-11-20": {
+    "v51_all": null,
+    "v51_venue": null
+   },
+   "2026-11-21": {
+    "v51_all": null,
+    "v51_venue": null
+   },
+   "2026-11-22": {
+    "v51_all": null,
+    "v51_venue": null
+   },
+   "2026-11-23": {
+    "v51_all": {
+     "w_venue": 0.168511,
+     "w_form": 0.197564,
+     "w_elo": 0.00095,
+     "c_rest": -0.048444,
+     "c_cong": 0.217061,
+     "c_draw": -0.143484,
+     "c_temp": 0.067218
+    },
+    "v51_venue": {
+     "w_venue": 0.23291
+    }
+   },
+   "2026-11-24": {
+    "v51_all": {
+     "w_venue": 0.079466,
+     "w_form": 0.281284,
+     "c_rest": -0.129514,
+     "c_cong": 0.009365,
+     "c_draw": -0.128623,
+     "c_temp": -0.020115
+    },
+    "v51_venue": {
+     "w_venue": 0.200781
+    }
+   },
+   "2026-11-25": {
+    "v51_all": {
+     "w_history": 1.7e-05,
+     "w_venue": 0.084805,
+     "w_form": 0.254821,
+     "w_elo": 9e-05,
+     "c_rest": -0.194382,
+     "c_cong": 0.006472,
+     "c_draw": -0.140168,
+     "c_temp": -0.015976
+    },
+    "v51_venue": {
+     "w_venue": 0.205469
+    }
+   },
+   "2026-11-26": {
+    "v51_all": {
+     "w_history": 7e-06,
+     "w_venue": 2e-06,
+     "w_form": 0.238253,
+     "w_elo": 0.016902,
+     "c_rest": -0.171753,
+     "c_cong": 0.000723,
+     "c_draw": -0.153779,
+     "c_temp": 0.043759
+    },
+    "v51_venue": {
+     "w_venue": 0.112891
+    }
+   },
+   "2026-11-27": {
+    "v51_all": {
+     "w_form": 0.22915,
+     "c_rest": -0.12423,
+     "c_cong": 0.012873,
+     "c_draw": -0.166656,
+     "c_temp": 0.07447
+    },
+    "v51_venue": {
+     "w_venue": 0.105273
+    }
+   },
+   "2026-11-28": {
+    "v51_all": {
+     "w_venue": 0.05902,
+     "w_form": 0.196209,
+     "c_rest": 0.108428,
+     "c_cong": 0.015523,
+     "c_draw": -0.185237,
+     "c_temp": 0.07795
+    },
+    "v51_venue": {
+     "w_venue": 0.142188
+    }
+   },
+   "2026-11-29": {
+    "v51_all": {
+     "w_venue": 0.037372,
+     "w_form": 0.152114,
+     "c_rest": -0.062202,
+     "c_cong": -0.010977,
+     "c_draw": -0.189539,
+     "c_temp": 0.065224
+    },
+    "v51_venue": {
+     "w_venue": 0.130859
+    }
+   },
+   "2026-11-30": {
+    "v51_all": {
+     "w_history": 0.027195,
+     "w_venue": 0.087717,
+     "w_form": 0.118329,
+     "w_elo": 0.000323,
+     "c_rest": -0.03045,
+     "c_cong": -0.04819,
+     "c_draw": -0.218011,
+     "c_temp": 0.019454
+    },
+    "v51_venue": {
+     "w_venue": 0.160742
+    }
+   },
+   "2026-12-01": {
+    "v51_all": {
+     "w_venue": 0.089351,
+     "w_form": 0.109615,
+     "c_rest": -0.000788,
+     "c_cong": -0.062173,
+     "c_draw": -0.197855,
+     "c_temp": 0.016344
+    },
+    "v51_venue": {
+     "w_venue": 0.141113
+    }
+   },
+   "2026-12-02": {
+    "v51_all": {
+     "w_venue": 0.045896,
+     "w_form": 0.157161,
+     "w_elo": 0.000114,
+     "c_rest": 0.04281,
+     "c_cong": -0.005724,
+     "c_draw": -0.161034,
+     "c_temp": 0.016696
+    },
+    "v51_venue": {
+     "w_venue": 0.134766
+    }
+   },
+   "2026-12-03": {
+    "v51_all": {
+     "w_venue": 0.071445,
+     "w_form": 0.143512,
+     "c_rest": 0.056338,
+     "c_cong": -0.044595,
+     "c_draw": -0.134763,
+     "c_temp": 0.032177
+    },
+    "v51_venue": {
+     "w_venue": 0.156055
+    }
+   },
+   "2026-12-04": {
+    "v51_all": {
+     "w_history": 2e-06,
+     "w_venue": 0.046395,
+     "w_form": 0.14756,
+     "w_elo": 0.000298,
+     "c_rest": 0.062672,
+     "c_cong": -0.014219,
+     "c_draw": -0.106838,
+     "c_temp": 0.051471
+    },
+    "v51_venue": {
+     "w_venue": 0.153809
+    }
+   },
+   "2026-12-05": {
+    "v51_all": {
+     "w_history": 7e-06,
+     "w_venue": 0.068132,
+     "w_form": 0.145719,
+     "w_elo": 6e-06,
+     "c_rest": 0.041482,
+     "c_cong": -0.047322,
+     "c_draw": -0.09254,
+     "c_temp": 0.04212
+    },
+    "v51_venue": {
+     "w_venue": 0.157715
+    }
+   },
+   "2026-12-06": {
+    "v51_all": {
+     "w_venue": 0.121414,
+     "w_form": 0.130695,
+     "c_rest": 0.026841,
+     "c_cong": -0.08506,
+     "c_draw": -0.093708,
+     "c_temp": 0.034354
+    },
+    "v51_venue": {
+     "w_venue": 0.202637
+    }
+   },
+   "2026-12-07": {
+    "v51_all": {
+     "w_venue": 0.151371,
+     "w_form": 0.126102,
+     "c_rest": 0.099587,
+     "c_cong": -0.027771,
+     "c_draw": 0.039855,
+     "c_temp": 0.026569
+    },
+    "v51_venue": {
+     "w_venue": 0.250977
+    }
+   },
+   "2026-12-08": {
+    "v51_all": {
+     "w_history": 3.5e-05,
+     "w_venue": 0.166088,
+     "w_form": 0.093242,
+     "w_elo": 7e-06,
+     "a_miss": -0.04879,
+     "d_miss": -0.27266,
+     "a_chg": -0.017891,
+     "d_chg": 0.39597,
+     "c_rest": 0.036144,
+     "c_cong": -0.006842,
+     "c_draw": 0.056121,
+     "c_temp": 0.012221
+    },
+    "v51_venue": {
+     "w_venue": 0.236914
+    }
+   },
+   "2026-12-09": {
+    "v51_all": {
+     "w_history": 0.019613,
+     "w_venue": 0.117112,
+     "w_form": 0.133768,
+     "w_elo": 1.3e-05,
+     "a_miss": -0.053667,
+     "d_miss": -0.268996,
+     "a_chg": 0.043824,
+     "d_chg": 0.320961,
+     "c_rest": 0.108723,
+     "c_cong": 0.057654,
+     "c_draw": 0.037599,
+     "c_temp": 0.003907
+    },
+    "v51_venue": {
+     "w_venue": 0.228711
+    }
+   },
+   "2026-12-10": {
+    "v51_all": {
+     "w_history": 0.004417,
+     "w_venue": 0.18598,
+     "w_form": 0.080686,
+     "w_elo": 1e-06,
+     "a_miss": 0.006267,
+     "d_miss": -0.240572,
+     "a_chg": 0.119294,
+     "d_chg": 0.185446,
+     "c_rest": 0.083517,
+     "c_cong": 0.0359,
+     "c_draw": 0.064218,
+     "c_temp": 0.01431
+    },
+    "v51_venue": {
+     "w_venue": 0.2375
+    }
+   },
+   "2026-12-11": {
+    "v51_all": {
+     "w_history": 8.1e-05,
+     "w_venue": 0.196277,
+     "w_form": 0.04944,
+     "w_elo": 1e-06,
+     "a_miss": -0.034938,
+     "d_miss": -0.306606,
+     "a_chg": 0.123071,
+     "d_chg": 0.285074,
+     "c_rest": 0.067208,
+     "c_cong": 0.023603,
+     "c_draw": 0.095462,
+     "c_temp": -0.001575
+    },
+    "v51_venue": {
+     "w_venue": 0.240625
+    }
+   }
+  }
+ }
+}

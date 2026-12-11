@@ -25,7 +25,11 @@ half-slates (``vs_v49``). This matters for methods that cannot pick every day,
 such as big games only: they must beat V49 on the days they can pick, not V49
 on other days. The promotion check uses this matched comparison.
 
-Run: ``python research/auto/bench.py [--cache PATH] [--out PATH]``
+Run: ``python research/auto/bench.py [--cache PATH] [--out PATH] [--v51 build|PATH]``
+
+``--v51`` adds the V51 team-history methods (walk-forward weights, earlier days
+only). Building V51's evidence rows reads the local caches and takes about a
+minute.
 """
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -145,11 +149,101 @@ def fit_temperature(data, grid=tuple(round(0.80 + 0.02 * i, 2) for i in range(26
     return min(grid, key=lambda t: log_loss(build, lambda r: tempered(r["v49"], t)))
 
 
+def league_temperatures(data, min_games=15, prior_games=50,
+                        grid=tuple(round(0.70 + 0.02 * i, 2) for i in range(41))):
+    """Idea 2026-12-11 #1, competition calibration: one temperature per league.
+
+    Fitted on BUILD games only. No league has more than about 30 BUILD games,
+    so each league's best temperature is shrunk towards 1.0 (V49 unchanged)
+    with weight n / (n + ``prior_games``); leagues with fewer than
+    ``min_games`` BUILD games keep 1.0. Unlike one global temperature, a
+    per-league one changes how games from different leagues rank against
+    each other, so it can change the pair.
+    """
+    by_league = defaultdict(list)
+    for r in data:
+        if r["day"] <= BUILD_END and r["league_id"] is not None:
+            by_league[r["league_id"]].append(r)
+    out = {}
+    for lid, rows in by_league.items():
+        if len(rows) < min_games:
+            continue
+        best = min(grid, key=lambda t: log_loss(rows, lambda r: tempered(r["v49"], t)))
+        w = len(rows) / (len(rows) + prior_games)
+        out[lid] = round(1.0 + w * (best - 1.0), 3)
+    return out
+
+
+V51_VARIANTS = {
+    # Idea 2026-12-11 #2: team-history model (V51's evidence: team history, home/away
+    # form, recent form, Elo, head-to-head, injuries/line-ups, rest), every source
+    # with enough games, weights fitted walk-forward (earlier days only).
+    "v51_all": None,
+    # Idea 2026-12-11 #3: home/away split form only (V51's venue source).
+    "v51_venue": ("w_venue",),
+}
+
+
+def attach_v51(data, v51_rows):
+    """Walk-forward V51 probabilities for bench games, on top of the bench's own V49 probabilities.
+
+    For every Sydney day, V51's weights are fitted only on V51 rows from
+    earlier days (at least ``M.MIN_ROWS`` games, otherwise no change), then
+    applied to that day's games through ``M.combine`` with the bench's V49
+    grid as the market. Games with no V51 evidence keep V49's probabilities.
+    Never touches V51's live weights or any locked record.
+    """
+    import v51_model as M
+    by_fid = {str(r["fixture_id"]): r for r in v51_rows}
+    fits = {}
+    for day in sorted({r["day"] for r in data}):
+        train = [r for r in v51_rows if r["day"] < day]
+        fits[day] = {}
+        for name, names in V51_VARIANTS.items():
+            if len(train) < M.MIN_ROWS:
+                fits[day][name] = None
+                continue
+            act = [p for p in M.active_params(train) if names is None or p in names]
+            fits[day][name] = M.fit(train, active=act)["params"] if act else None
+    covered = 0
+    for r in data:
+        ev = by_fid.get(str(r["fixture_id"]))
+        covered += ev is not None
+        for name in V51_VARIANTS:
+            params = fits[r["day"]][name]
+            if ev is None or params is None:
+                r[name] = r["v49"]
+                continue
+            grid = M.combine(M.to_matrix(r["v49"]), ev["comps"], params, ev["feats"], params)
+            r[name] = M.to_probs(grid)
+    return {"games_with_v51_evidence": covered,
+            "weights_by_day": {d: {n: ({k: v for k, v in p.items() if v} if p else None) for n, p in f.items()}
+                               for d, f in fits.items()}}
+
+
 def method_table(data):
     build = [r["dispersion"] for r in data if r["day"] <= BUILD_END and v49_legs(r)
              and r["dispersion"] is not None]
     disp_cut = float(np.quantile(build, 0.8)) if build else math.inf   # chosen on BUILD days only
     temp = fit_temperature(data)
+    league_t = league_temperatures(data)
+    extra = {
+        # Idea 2026-12-11 #1: competition calibration (one temperature per league, BUILD only)
+        "league_temp": {"probs": lambda r: tempered(r["v49"], league_t.get(r["league_id"], 1.0)),
+                        "legs": v49_legs, "rank_k": 10, "idea": "competition_calibration",
+                        "league_temperatures": league_t,
+                        "note": f"V49 with one temperature per league fitted on BUILD games and shrunk "
+                                f"towards 1.0 ({len(league_t)} leagues with 15+ BUILD games; others unchanged)"},
+    }
+    if data and "v51_all" in data[0]:
+        extra["v51_all"] = {"probs": lambda r: r["v51_all"], "legs": v49_legs, "rank_k": 10,
+                            "idea": "team_history_model",
+                            "note": "V49 plus V51's team-history evidence (all sources), weights fitted "
+                                    "walk-forward on earlier days only"}
+        extra["v51_venue"] = {"probs": lambda r: r["v51_venue"], "legs": v49_legs, "rank_k": 10,
+                              "idea": "home_away_split_form",
+                              "note": "V49 plus V51's home/away split form only, weight fitted "
+                                      "walk-forward on earlier days only"}
     return {
         "v48_like": {"probs": lambda r: r["raw"], "legs": lambda r: True, "rank_k": 5,
                      "note": "bookmaker-led probabilities, every game, pair by its 5 lines"},
@@ -188,6 +282,7 @@ def method_table(data):
                         "idea": "temperature", "temperature": temp,
                         "note": f"V49 with its probabilities re-scaled by temperature {temp} "
                                 "(best log loss on BUILD games)"},
+        **extra,
     }
 
 
@@ -308,7 +403,9 @@ def run(data, methods=None, reps=REPS, today=None):
     report = {"run_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "sydney_today": today, "build_end": BUILD_END, "reps": reps, "games": len(data),
               "methods": {n: {"note": s["note"], "idea": s.get("idea"), "rank_k": s["rank_k"],
-                              **({"temperature": s["temperature"]} if "temperature" in s else {})}
+                              **({"temperature": s["temperature"]} if "temperature" in s else {}),
+                              **({"league_temperatures": {str(k): v for k, v in sorted(s["league_temperatures"].items())}}
+                                 if "league_temperatures" in s else {})}
                           for n, s in methods.items()},
               "parts": {}, "days": {}}
     for part in ("BUILD", "UNSEEN", "PARTIAL"):
@@ -364,9 +461,21 @@ def main():
     ap.add_argument("--cache")
     ap.add_argument("--out")
     ap.add_argument("--reps", type=int, default=REPS)
+    ap.add_argument("--v51", help="pickle of V51 rows (v51_research.build), or 'build' to build them now")
     args = ap.parse_args()
     data = load(args.cache)
+    v51_info = None
+    if args.v51:
+        if args.v51 == "build":
+            import v51_research as R51
+            v51_rows = R51.build(V.ROOT, R51.settled(V.ROOT), 365)
+        else:
+            with open(args.v51, "rb") as fh:
+                v51_rows = pickle.load(fh)
+        v51_info = attach_v51(data, v51_rows)
     report = run(data, reps=args.reps)
+    if v51_info:
+        report["v51"] = v51_info
     text = json.dumps(report, indent=1, default=str)
     if args.out:
         Path(args.out).write_text(text)

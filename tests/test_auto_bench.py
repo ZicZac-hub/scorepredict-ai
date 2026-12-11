@@ -90,3 +90,42 @@ def test_method_without_a_pair_is_never_promoted():
     assert report["days"]["2026-12-08"]["big_games"] is None
     assert report["promotion"]["big_games"]["unseen_days"] == 0
     assert report["promotion"]["big_games"]["promote"] is False
+
+
+def test_league_temperatures_use_build_days_only_and_shrink():
+    build = [_game(f"b{n}", "2026-12-01", (str(2 * n), str(2 * n + 1)), (1, 1), 0.5, (1, 1), league_id=7)
+             for n in range(20)]
+    later = [_game(f"u{n}", "2026-12-09", (str(2 * n), str(2 * n + 1)), (1, 1), 0.5, (3, 3), league_id=7)
+             for n in range(20)]
+    small = [_game("s0", "2026-12-01", ("x", "y"), (1, 1), 0.5, (1, 1), league_id=8)]
+    temps = bench.league_temperatures(build + later + small)
+    assert 8 not in temps                       # too few BUILD games: unchanged
+    assert 0.7 <= temps[7] < 1.0                # sharpened (top score always came in), but shrunk
+    assert temps[7] > 0.7 + 1e-9
+    assert temps == bench.league_temperatures(build + small)   # later days never used
+
+
+def test_v51_walk_forward_uses_earlier_days_only(monkeypatch):
+    import v51_model as M
+    seen = []
+
+    def fake_fit(rows, active=None, **_):
+        seen.append(max(r["day"] for r in rows))
+        return {"params": {p: 0.0 for p in M.PARAMS}}
+
+    monkeypatch.setattr(M, "fit", fake_fit)
+    monkeypatch.setattr(M, "active_params", lambda rows, *a, **k: ["w_venue"])
+    monkeypatch.setattr(M, "MIN_ROWS", 1)
+    monkeypatch.setattr(M, "combine", lambda market, *a, **k: market)
+    data = _slate("2026-12-08") + _slate("2026-12-09")
+    v51_rows = [{"fixture_id": f, "day": d, "comps": {}, "feats": {}}
+                for f, d in (("old", "2026-12-07"), ("2026-12-08-a", "2026-12-08"), ("2026-12-09-a", "2026-12-09"))]
+    info = bench.attach_v51(data, v51_rows)
+    assert seen and all(d < "2026-12-09" for d in seen)
+    assert max(seen) == "2026-12-08"            # the 9 Dec fit saw 8 Dec but not 9 Dec
+    # games without V51 evidence keep V49's probabilities exactly
+    other = next(r for r in data if r["fixture_id"] == "2026-12-08-b")
+    assert other["v51_all"] is other["v49"] and other["v51_venue"] is other["v49"]
+    assert info["games_with_v51_evidence"] == 2
+    hit = next(r for r in data if r["fixture_id"] == "2026-12-09-a")
+    assert abs(hit["v51_all"][(1, 1)] - hit["v49"][(1, 1)]) < 1e-9   # zero weights: V49 unchanged
