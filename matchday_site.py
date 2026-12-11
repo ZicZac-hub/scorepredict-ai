@@ -299,12 +299,15 @@ def build(root=None, now=None):
     highlights.update(archived)
     all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
     doubles = _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
+    from website_prediction_archive import archive
+    prediction_archive = archive(root)
     outcome_results = _outcome_results(all_games)
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles,
+            "prediction_archive": prediction_archive,
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "performance": {"single": _performance(picks, "won"),
                             "exact": _performance(all_games, "won"),

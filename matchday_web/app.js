@@ -135,6 +135,7 @@
       return [
         el('div', { cls: 'num brand' }, 'ZicZac Predict AI'),
         ratePanel(),
+        archiveButton(),
         el('div', { cls: 'hero' },
           el('div', { cls: 'ballshadow' }), el('div', { cls: 'ballbox', 'aria-hidden': 'true' }, el('div', { cls: 'ball' })),
           el('h1', {}, 'Pick your', el('br'), 'prediction'), el('div', { cls: 'sub' }, `${longDay(data.focus)}, ${plural(count, 'game')}`)),
@@ -206,8 +207,9 @@
       ];
     },
 
-    five: () => doublesPage(5),
-    ten: () => doublesPage(10),
+    archive: () => archivePage(),
+    five: () => [archiveButton(), ...doublesPage(5)],
+    ten: () => [archiveButton(), ...doublesPage(10)],
 
     wdl() {
       const list = filtered().filter(g => g.hda), size = fits(400, 116, 3), at = Math.min(state.list, Math.max(0, Math.ceil(list.length / size) - 1));
@@ -238,6 +240,51 @@
   function split(g) {
     const best = g.hda.indexOf(Math.max(...g.hda));
     return el('div', { cls: 'split' }, ['Home', 'Draw', 'Away'].map((name, i) => el('span', { cls: i === best && 'y', style: `flex:${g.hda[i]} 1 0` }, `${name} ${g.hda[i]}%`)));
+  }
+  function archiveButton() {
+    return el('button', {cls:'card nextup tap', on: () => go('archive')},
+      el('span', {style:'flex:1;text-align:left'}, el('b', {}, 'All prediction records'),
+        el('small', {}, 'Official and research results · every recorded model')), icon('right', 24, 2.4));
+  }
+  function archivePage() {
+    const a = data.prediction_archive || {rows:[], summaries:[]};
+    const kinds = ['All', ...new Set(a.rows.map(r => r.kind))];
+    const models = ['All', ...new Set(a.rows.map(r => r.model))].sort((x,y) => x === 'All' ? -1 : y === 'All' ? 1 : x.localeCompare(y));
+    const kind = kinds.includes(state.akind) ? state.akind : 'All';
+    const model = models.includes(state.amodel) ? state.amodel : 'All';
+    const records = a.rows.filter(r => (kind === 'All' || r.kind === kind) && (model === 'All' || r.model === model));
+    const summaries = a.summaries.filter(r => (kind === 'All' || r.kind === kind) && (model === 'All' || r.model === model));
+    const size = 10, at = Math.min(state.apage || 0, Math.max(0, Math.ceil(records.length / size)-1));
+    const filter = (label, options, selected, key) => {
+      const select = el('select', {style:'width:100%;padding:8px;border-radius:8px;color:#151515;background:white','aria-label':label},
+        options.map(x=>el('option',{value:x,selected:x===selected?'selected':null},x)));
+      select.addEventListener('change',()=>set({[key]:select.value,apage:0}));
+      return el('label',{style:'display:block;margin:6px 0'},label,select);
+    };
+    return [el('h1',{style:'font-size:30px'},'All prediction records'),
+      el('div',{cls:'sub'},'Saved results · Sydney dates · research is not the official daily pick'),
+      el('button',{cls:'tile tap',on:()=>go('five')},'Back to daily doubles'),
+      el('div',{cls:'card panel'},filter('Prediction type',kinds,kind,'akind'),filter('Model',models,model,'amodel'),
+        el('small',{},'Only verified settled results count toward each separate hit rate.')),
+      ...summaries.map(s=>el('div',{cls:'card panel',style:'margin-top:6px'},
+        el('b',{},s.model+' · '+s.kind),el('div',{},rateText(s.rate)+' · '+s.wins+' wins / '+s.losses+' losses'),
+        el('small',{},s.pending+' pending · '+s.void+' void'))),
+      !records.length && none('No recorded results for this filter.'),
+      ...records.slice(at*size,(at+1)*size).map(r=>{
+        const status = r.hit===true?'Win':r.hit===false?'Loss':r.status==='void'?'Void':'Awaiting verified result';
+        const final = r.finals.join(' & ');
+        const lines = el('details',{},el('summary',{},'Original recorded combinations ('+r.line_count+')'),
+          ...r.lines.map((line,i)=>el('div',{style:'padding:5px 0;'+(r.hit===true && line===final?'color:#087a3b;font-weight:800':'')},
+            (i+1)+'. '+line+(r.hit===true&&line===final?' ✓':''))));
+        return el('section',{cls:'card panel',style:'margin-top:8px'},
+          el('b',{},r.model+' · '+r.kind),el('small',{},r.day+' · '+(r.official?'Daily-pair record':'Research record')),
+          ...r.teams.map((t,i)=>el('div',{},t+(r.finals[i]?' — '+r.finals[i]:''))),
+          el('b',{style:'color:'+(r.hit===true?'#087a3b':r.hit===false?'#b3141f':'#666')},status),
+          r.lines.length?lines:el('small',{},'Original combinations not available in this report.'));
+      }),
+      records.length>size&&el('div',{cls:'pager'},el('button',{cls:'round tap',disabled:at===0&&'disabled',on:()=>set({apage:at-1})},icon('left',22)),
+        el('span',{},(at*size+1)+' to '+Math.min(records.length,(at+1)*size)+' of '+records.length),
+        el('button',{cls:'round tap',disabled:(at+1)*size>=records.length&&'disabled',on:()=>set({apage:at+1})},icon('right',22)))];
   }
   function doubleOf() {
     const list = data.doubles;
