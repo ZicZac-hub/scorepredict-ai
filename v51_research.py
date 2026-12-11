@@ -93,6 +93,10 @@ def _fixture(r):
             "away_team_id": r["teams"][1], "home_team": None, "away_team": None}
 
 
+STATS_PER_RUN = 250            # /fixtures/statistics requests per research run (4 runs a day)
+STATS_GAMES_PER_TEAM = 10
+
+
 def backfill(root, rows, now, api, report):
     """Big games first (newest first), then league lists for the rest, until the budget ends."""
     order = sorted(rows, key=lambda r: (not r["big"], -V.utc(r["kickoff_utc"]).timestamp()))
@@ -155,6 +159,28 @@ def backfill(root, rows, now, api, report):
             report["new_parts"] += len(res["new_parts"])
         except Exception as exc:  # noqa: BLE001
             report["errors"].append({"fixture_id": r["fixture_id"], "type": type(exc).__name__})
+    # Last: match statistics (shots, shots on target, xG, saves) of the big-game teams'
+    # recent games, a bounded number per run, so attacking and defensive statistics can
+    # be tested once enough are verified (they carry no weight until then).
+    report.setdefault("match_statistics", 0)
+    for r in order:
+        if not r["big"]:
+            continue
+        if api is None or not api.ready or report["match_statistics"] >= STATS_PER_RUN:
+            break
+        kickoff = V.utc(r["kickoff_utc"])
+        for team in r["teams"]:
+            for season in S.seasons_for(kickoff)[:1]:
+                rec = S.cached(root, f"team_{team}_{season}") or {}
+                recent = sorted((g for g in rec.get("games") or () if g[1] < kickoff.isoformat()),
+                                key=lambda g: g[1], reverse=True)[:STATS_GAMES_PER_TEAM]
+                for g in recent:
+                    if report["match_statistics"] >= STATS_PER_RUN or api is None or not api.ready:
+                        break
+                    try:
+                        report["match_statistics"] += S.match_statistics(root, api, g[0], g[2], g[3], now)
+                    except Exception as exc:  # noqa: BLE001
+                        report["errors"].append({"fixture_id": g[0], "type": type(exc).__name__})
 
 
 def build(root, rows, half_life):
@@ -701,6 +727,23 @@ def main():
             rec["recheck"] = {k: full[k] for k in ("note", "summary")}
         except Exception as exc:  # noqa: BLE001  a report section never stops the weights
             rec["recheck"] = {"error": type(exc).__name__, "detail": str(exc)[:300]}
+    try:
+        import v51_score_research as SR
+        cal = SR.calibration_report(rows, lambda r: M.to_matrix(C.smooth(r["probs"])))
+        S._write(S.base(root) / "score_calibration.json", json.loads(json.dumps(
+            {"written_at_utc": now.isoformat(), "grid": "V51 market base (V49-smoothed)", **cal}, default=str)))
+        rec["score_calibration"] = {k: cal[k] for k in ("games", "rank")}
+    except Exception as exc:  # noqa: BLE001
+        rec["score_calibration"] = {"error": type(exc).__name__, "detail": str(exc)[:200]}
+    if str(os.environ.get("V51_SCORE_RESEARCH", "true")).lower() != "false":
+        try:
+            import v51_score_research as SR
+            score = SR.run_all(root)
+            S._write(S.base(root) / "score_research.json", json.loads(json.dumps(score, default=str)))
+            (S.base(root) / "SCORE_RESEARCH.md").write_text(SR.report_md(score), encoding="utf-8")
+            rec["score_research"] = "written"
+        except Exception as exc:  # noqa: BLE001  a report section never stops the weights
+            rec["score_research"] = {"error": type(exc).__name__, "detail": str(exc)[:200]}
     for key, fn in (("lead_time", lambda: lead_time_study(root, rows)), ("version_audit", lambda: version_audit(root))):
         try:
             rec[key] = fn()

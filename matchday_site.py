@@ -236,6 +236,40 @@ def _no_double(day, status, ko):
             "finals": [], "won5": None, "won10": None, "status": status, "note": STATE_NOTES.get(status, status)}
 
 
+def _reason_text(reason):
+    """A failure-report reason in plain words for the page."""
+    kind, _, rest = reason.partition(": ")
+    words = {"unlikely_score": "A score under 3% came in",
+             "score_ranking": "A real score was outside its game's top five",
+             "combination_ranking": "Both scores were in their games' top five, but the pair of them was not in the five lines",
+             "home_attack_underestimated": "Home goals above expectation",
+             "away_attack_underestimated": "Away goals above expectation",
+             "goals_overestimated": "Fewer goals than expected",
+             "scoreline_under_predicted_historically": "This score has come in more often than predicted before",
+             "match_events": "Red card, penalty or own goal",
+             "evidence_missing": "Evidence missing at the lock"}
+    return words.get(kind, kind.replace("_", " ")) + (f" ({rest})" if rest else "")
+
+
+def _enrich(item, rec, row, report):
+    """Evidence completeness per game, the winning line's number, and why a loss lost."""
+    for game, leg in zip(item["games"], rec["fixtures"]):
+        q = ((leg.get("v51_evidence") or {}).get("evidence_quality") or {})
+        game["evidence"] = q.get("label")
+        game["evidence_score"] = q.get("score")
+    item["winning_line"] = None
+    if row.get("status") == "verified":
+        actual = tuple(row["actual_scores"])
+        for i, line in enumerate(rec["ten"]["lines"], 1):
+            if (line["score1"], line["score2"]) == actual:
+                item["winning_line"] = i
+                break
+    if report:
+        item["reasons"] = [_reason_text(r) for r in report.get("reasons") or []][:4]
+        comb = report.get("combination") or {}
+        item["combination_rank"] = comb.get("rank")
+
+
 def _v51_doubles(root, base, F, cutoff, finals, v, big):
     """The exact five / ten double from 12 Dec, from the same frozen record as the archive.
 
@@ -247,12 +281,15 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big):
     import v51_settle
     out = {}
     graded, _ = v51_settle.grade_pair_dir(Path(root), F.SET_DIR, cutoff, finals)
+    import v51_failures
+    reports = v51_failures.reports(root, "big")
     for row in graded:
         rec = _read(base / F.SET_DIR / f"{row['day']}.json")
         if rec and row["day"] >= F.WEBSITE_FROM_DAY:
             item = _double(row["day"], rec["fixtures"], rec["ten"]["lines"], True, v, big, row)
             if row["status"] == "pending" and min(v.utc(x["kickoff_utc"]) for x in rec["fixtures"]) > cutoff:
                 item["status"] = "locked"
+            _enrich(item, rec, row, reports.get(row["day"]))
             out[row["day"]] = item
     for day, rec in v51_settle.outcomes(root, "big").items():
         if day not in out and day >= F.WEBSITE_FROM_DAY:

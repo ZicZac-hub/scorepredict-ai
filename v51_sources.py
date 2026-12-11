@@ -306,6 +306,16 @@ def compact_fixture(item):
         return None
 
 
+def halftime_of(item):
+    """[home, away] half-time score of a finished fixture, or None."""
+    try:
+        ht = (item.get("score") or {}).get("halftime") or {}
+        h, a = ht.get("home"), ht.get("away")
+        return [h, a] if type(h) is int and type(a) is int and h >= 0 and a >= 0 else None
+    except AttributeError:
+        return None
+
+
 def game_dict(row):
     fid, ko, hid, aid, hg, ag, lid = row
     return {"fixture_id": fid, "kickoff_utc": ko, "home_id": hid, "away_id": aid, "hg": hg, "ag": ag,
@@ -371,7 +381,10 @@ def fixture_list(root, api, job, key, params, *, now, kickoff, finished=False, r
     games = [g for g in (compact_fixture(i) for i in data) if g]
     out = {"key": key, "params": params, "fetched_at_utc": V.utc(now).isoformat(), "games": games,
            "names": _names(data), "answer_rows": len(data),
-           "seen": merge_seen(rec, games, now)}
+           "seen": merge_seen(rec, games, now),
+           # Half-time scores (first/second-half scoring patterns); kept apart from the rows.
+           "halftime": {str((i.get("fixture") or {}).get("id")): halftime_of(i) for i in data
+                        if isinstance(i, dict) and halftime_of(i) is not None}}
     _write(_cache_dirs(root)[0 if job == "live" else 1] / f"{key}.json", out)
     return out, True
 
@@ -1133,3 +1146,124 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
                        ("players", squad))},
                    "rejected_received_after_cutoff": sum(r["rejected_received_after_cutoff"] for r in refs)},
     }
+
+
+# --------------------------------------------------------------- match statistics (shadow evidence)
+
+STAT_NAMES = {"Shots on Goal": "shots_on_target", "Total Shots": "shots", "expected_goals": "xg",
+              "Goalkeeper Saves": "saves", "Corner Kicks": "corners", "Ball Possession": "possession",
+              "goals_prevented": "goals_prevented"}
+
+
+def parse_statistics(data, home_id, away_id):
+    """API-Football /fixtures/statistics -> {"home": {...}, "away": {...}} (numbers or None)."""
+    out = {}
+    for item in data or []:
+        team = str(((item or {}).get("team") or {}).get("id"))
+        side = "home" if team == str(home_id) else "away" if team == str(away_id) else None
+        if side is None:
+            continue
+        row = {}
+        for st in item.get("statistics") or []:
+            name = STAT_NAMES.get(st.get("type"))
+            if not name:
+                continue
+            val = st.get("value")
+            try:
+                if isinstance(val, str) and val.endswith("%"):
+                    val = float(val[:-1]) / 100.0
+                elif val is not None:
+                    val = float(val)
+            except ValueError:
+                val = None
+            row[name] = val
+        out[side] = row
+    return out if len(out) == 2 else {}
+
+
+def match_statistics(root, api, fixture_id, home_id, away_id, now, job="research"):
+    """Shots, shots on target, xG and saves of one finished match, fetched once and cached."""
+    key = f"stats_{fixture_id}"
+    if cached(root, key) is not None or api is None or not api.ready:
+        return False
+    data = api.get("/fixtures/statistics", {"fixture": int(fixture_id)}, max_age=86400)
+    if data is None:
+        return False
+    teams = parse_statistics(data, home_id, away_id)
+    _write(_cache_dir(root, job) / f"{key}.json", {"key": key, "fetched_at_utc": V.utc(now).isoformat(),
+                                                   "teams": teams, "empty": not teams})
+    return True
+
+
+def team_profile(games, team, before, *, stats=None, halftime=None, strength=None,
+                 windows=(5, 10, 20, 50, 100)):
+    """Attacking and defensive profile of ``team`` from its finished games before ``before``.
+
+    Per window (last 5, 10, 20, 50, 100 games): goals for / against per game,
+    the share of games with 0, 1, 2, 3, 4+ goals scored and conceded, clean
+    sheets, conceding two or more, home and away splits, goals against what an
+    opponent-adjusted model expected (``strength`` from ``v51_model.fit_strength``),
+    and, where match statistics or half-time scores were collected, xG, shots on
+    target, conversion and first-half share. Descriptive: no model weight.
+    """
+    before = V.utc(before).isoformat()
+    team = str(team)
+    own = sorted((g for g in games if g[1] < before and team in (str(g[2]), str(g[3]))), key=lambda g: g[1],
+                 reverse=True)
+    out = {"games_available": len(own)}
+    for w in windows:
+        sub = own[:w]
+        if not sub:
+            continue
+        gf, ga, venue, adj_f, adj_a = [], [], [], [], []
+        xg_f, xg_a, sot_f, sot_a, first_half = [], [], [], [], []
+        for g in sub:
+            home = str(g[2]) == team
+            f, a = (g[4], g[5]) if home else (g[5], g[4])
+            gf.append(f)
+            ga.append(a)
+            venue.append("home" if home else "away")
+            if strength is not None:
+                try:
+                    import v51_model as _M
+                    lh, la = _M.match_rates(strength, str(g[2]), str(g[3]))
+                    ef, ea = (lh, la) if home else (la, lh)
+                    adj_f.append(f - ef)
+                    adj_a.append(a - ea)
+                except Exception:  # noqa: BLE001  teams outside the fit
+                    pass
+            st = ((stats or {}).get(str(g[0])) or {}).get("teams") or {}
+            mine, theirs = (st.get("home"), st.get("away")) if home else (st.get("away"), st.get("home"))
+            if mine and theirs:
+                if mine.get("xg") is not None and theirs.get("xg") is not None:
+                    xg_f.append(mine["xg"])
+                    xg_a.append(theirs["xg"])
+                if mine.get("shots_on_target") is not None and theirs.get("shots_on_target") is not None:
+                    sot_f.append(mine["shots_on_target"])
+                    sot_a.append(theirs["shots_on_target"])
+            ht = (halftime or {}).get(str(g[0]))
+            if ht and f:
+                first_half.append((ht[0] if home else ht[1]) / f)
+        n = len(sub)
+
+        def share(vals, k):
+            return round(sum(1 for x in vals if (x >= 4 if k == 4 else x == k)) / n, 3)
+
+        def mean(vals):
+            return round(sum(vals) / len(vals), 3) if vals else None
+        out[f"last_{w}"] = {
+            "games": n, "goals_for": mean(gf), "goals_against": mean(ga),
+            "scored_share": {str(k) + ("+" if k == 4 else ""): share(gf, k) for k in range(5)},
+            "conceded_share": {str(k) + ("+" if k == 4 else ""): share(ga, k) for k in range(5)},
+            "clean_sheets": round(sum(1 for x in ga if x == 0) / n, 3),
+            "conceded_two_plus": round(sum(1 for x in ga if x >= 2) / n, 3),
+            "home": {"games": venue.count("home"), "goals_for": mean([x for x, v in zip(gf, venue) if v == "home"]),
+                     "goals_against": mean([x for x, v in zip(ga, venue) if v == "home"])},
+            "away": {"games": venue.count("away"), "goals_for": mean([x for x, v in zip(gf, venue) if v == "away"]),
+                     "goals_against": mean([x for x, v in zip(ga, venue) if v == "away"])},
+            "goals_for_above_expected": mean(adj_f), "goals_against_above_expected": mean(adj_a),
+            "xg_for": mean(xg_f), "xg_against": mean(xg_a), "games_with_xg": len(xg_f),
+            "shots_on_target_for": mean(sot_f), "shots_on_target_against": mean(sot_a),
+            "conversion_per_shot_on_target": round(sum(gf) / sum(sot_f), 3) if sot_f and sum(sot_f) else None,
+            "first_half_goal_share": mean(first_half), "games_with_half_time": len(first_half)}
+    return out

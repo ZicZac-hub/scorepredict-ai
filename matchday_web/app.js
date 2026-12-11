@@ -316,7 +316,15 @@
       none(`${shortDay(d.day)}. ${d.note}`)];
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const size = ten ? 28 : 46;
-    const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`);
+    const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,
+      g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`));
+    const perf = (data.performance || {})[page] || {};
+    const record = el('div', { cls: 'sub' }, perf.settled
+      ? `Live record, exact ${n} doubles: ${perf.wins} won, ${perf.losses} lost${perf.rate !== null && perf.rate !== undefined ? ` (${perf.rate}%)` : ''}, ${perf.pending} pending`
+      : `Live record, exact ${n} doubles: no settled pick yet${perf.pending ? `, ${perf.pending} pending` : ''}`);
+    const why = won === false && (d.reasons || []).length ? el('div', { cls: 'card why' }, el('b', {}, 'Why it lost'),
+      d.reasons.map(r => el('div', {}, r)), d.combination_rank ? el('small', {}, `The real pair ranked ${d.combination_rank} among all score pairs.`) : null) : null;
+    // Results of earlier methods stay on the separate records page (owner: no method names here).
     const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Settled' : d.status === 'pending' ? 'Locked, waiting for results' : d.locked ? 'Locked' : d.locks_at ? `Preview, locks ${time(d.locks_at)}` : 'Preview';
     return [
       modes(page),
@@ -330,7 +338,9 @@
           el('i', {}, String(i + 1)), el('span', { cls: 'cell' }, num(dash(a)), pct(pa)), el('b', {}, '+'), el('span', { cls: 'cell' }, num(dash(b)), pct(pb)), num(p.toFixed(1) + '%', 'ch'))),
         d.status === 'void' ? el('div', { cls: 'total' }, 'Void · excluded from win rate') :
         won === null ? el('div', { cls: 'total' }, d.locked ? 'Awaiting verified result' : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
-          : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? 'Win' : 'Lose'))),
+          : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
+      why, record,
+      n === 5 && el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result, and how earlier methods did'),
     ];
   }
 
