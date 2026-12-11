@@ -18,15 +18,19 @@ Tests: `tests/test_v51.py`.
 | Bookmaker exact-score odds (V49 probabilities) | API-Football, 4+ bookmakers | refreshed 75 min before kickoff |
 | Team history: three seasons, all competitions, plus the full league tables around both teams | API-Football | cached; current season refreshed every 12 h |
 | Form | inside the history model (recent games count more; half-life 90/180/365 days chosen by test) | |
-| Head-to-head | API-Football (last 20 meetings) | weekly |
+| Home side at home, away side away (v2) | the same history, home games only for the home side and away games only for the away side, against what opponents' strength predicted; at least 5 of each, shrunk by 6 games | |
+| Head-to-head (v2: every meeting) | API-Football, all meetings it has; time-weighted, other-ground meetings 60%, shrunk towards history by 5 games; last 10 shown | weekly |
+| Draw correction (v2) | one fitted factor on draw scores, kept only if it helps on later days | |
 | Injuries and suspensions | API-Football | every 3 h, every 30 min in the last 3 h |
 | Confirmed line-ups and changes against each team's previous XI | API-Football, GOAL API as back-up | from 90 min before kickoff until found |
 | Outside predictions | API-Football `/predictions`, GOAL API `/fixtures/{id}/predictions` | every 6 h |
 | Expected goals | Sportmonks (stored, top five leagues) | |
 
 Every locked pick records, per match, what it actually had: games per team,
-meetings, injury lists, whether line-ups were out, each prediction, and which
-sources carried weight.
+the home side's last 10 home games and the away side's last 10 away games
+(won/drawn/lost, goals, scores), the last 10 meetings (all if fewer), injury
+lists, whether line-ups were out, home win / draw / away win from every
+source next to V51's own, and which sources carried weight.
 
 ## How much each source counts
 

@@ -394,7 +394,8 @@ def domestic_league(games, team_id):
 
 def head_to_head(root, api, job, home_id, away_id, kickoff, now):
     a, b = sorted((str(home_id), str(away_id)))
-    rec, new = fixture_list(root, api, job, f"h2h_{a}_{b}", {"h2h": f"{a}-{b}", "last": 20}, now=now,
+    # Every meeting the provider has (no "last" limit): at least the last five where they exist.
+    rec, new = fixture_list(root, api, job, f"h2h_{a}_{b}", {"h2h": f"{a}-{b}"}, now=now,
                             kickoff=kickoff, refresh=H2H_REFRESH)
     return (rec or {}).get("games") or [], new
 

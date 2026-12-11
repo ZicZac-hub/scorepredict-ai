@@ -111,7 +111,7 @@ def _rows(n, informative, seed=7):
 
 def test_fit_gives_weight_to_a_source_that_predicts_and_none_to_noise():
     good = M.fit(_rows(400, True), min_rows=100)
-    assert good["active"] == ["w_history"]
+    assert good["active"] == ["w_history", "c_draw"]
     assert good["params"]["w_history"] > 0.3
     assert good["mean_log_prob"] > good["market_mean_log_prob"]
     noise = M.fit(_rows(400, False), min_rows=100)
@@ -390,3 +390,81 @@ def test_only_sources_that_help_on_later_days_keep_weight():
     assert steps["injuries"]["status"] == "too_few_training_games"
     groups, steps = M.validated_groups(noise[:200], noise[200:], min_rows=100)
     assert groups == [] and steps["history"]["status"] == "did_not_help_on_test_days"
+
+
+
+def _venue_league(seed=5):
+    """Everyone average except T1: very strong at home, weak away."""
+    rng = random.Random(seed)
+    games, n = [], 0
+    names = [f"T{i}" for i in range(8)]
+    for r in range(6):
+        for i in names:
+            for j in names:
+                if i == j:
+                    continue
+                lh = 1.4 * (2.0 if i == "T1" else 1.0) * (1.6 if j == "T1" else 1.0)
+                la = 1.1 * (0.6 if j == "T1" else 1.0) * (0.6 if i == "T1" else 1.0)
+                games.append({"fixture_id": str(n), "kickoff_utc": (NOW - timedelta(days=300) + timedelta(hours=8 * n)).isoformat(),
+                              "home_id": i, "away_id": j, "hg": _pois(rng, lh), "ag": _pois(rng, la)})
+                n += 1
+    return games
+
+
+def test_venue_form_uses_home_games_at_home_and_away_games_away():
+    games = _venue_league()
+    s = M.fit_strength(games, NOW)
+    base = M.match_rates(s, "T1", "T3")
+    venue = M.venue_rates(games, s, "T1", "T3", NOW)
+    assert venue["home_games_at_home"] >= M.MIN_VENUE_GAMES and venue["away_games_away"] >= M.MIN_VENUE_GAMES
+    assert venue["rates"][0] > base[0]                      # T1 is better at home than overall
+    away = M.venue_rates(games, s, "T3", "T1", NOW)
+    assert away["rates"][1] < M.match_rates(s, "T3", "T1")[1]  # ... and worse away
+    rec = M.venue_record(games, "T1", "H", NOW, 10)
+    assert rec["games"] == 10 and rec["won"] + rec["drawn"] + rec["lost"] == 10
+    assert M.venue_rates(games[:20], M.fit_strength(games[:20], NOW), "T1", "T3", NOW)["rates"] is None
+
+
+def test_head_to_head_uses_every_meeting_and_counts_the_other_ground_less():
+    ko = NOW
+    meet = [{"fixture_id": str(i), "kickoff_utc": (ko - timedelta(days=60 * (i + 1))).isoformat(),
+             "home_id": "A" if i % 2 == 0 else "B", "away_id": "B" if i % 2 == 0 else "A", "hg": 2, "ag": 0}
+            for i in range(7)]
+    summary = M.h2h_summary(meet, "A", "B", ko, 10)
+    assert summary["meetings_found"] == 7 and summary["used"] == 7
+    assert summary["home_side_won"] == 4 and summary["away_side_won"] == 3    # home team won every time
+    assert summary["meetings"][0]["venue"] == "H"
+    rates, n = M.h2h_rates(meet, "A", "B", ko, (1.3, 1.1))
+    assert n == 7 and rates[0] > 1.3                          # A scored more at home in these meetings
+    assert M.h2h_summary([], "A", "B", ko)["meetings_found"] == 0
+
+
+def test_draw_correction_is_fitted_when_draws_are_underpriced():
+    rng = np.random.default_rng(4)
+    rows = []
+    for _ in range(600):
+        truth = M.dc_matrix(1.3, 1.1)
+        truth = truth * np.where(np.eye(M.G, dtype=bool), 1.5, 1.0)
+        truth /= truth.sum()
+        idx = rng.choice(M.G * M.G, p=truth.ravel())
+        rows.append({"market": M.dc_matrix(1.3, 1.1), "comps": {c: None for c in M.COMPONENTS}, "feats": {},
+                     "actual": (idx // M.G, idx % M.G)})
+    fitted = M.fit(rows, min_rows=100)
+    assert fitted["active"] == ["c_draw"] and fitted["params"]["c_draw"] > 0.2
+    out = M.combine(M.dc_matrix(1.3, 1.1), {c: None for c in M.COMPONENTS}, {}, None, {"c_draw": 0.4})
+    assert np.trace(out) > np.trace(M.dc_matrix(1.3, 1.1))
+
+
+def test_v51_pick_records_home_away_form_head_to_head_and_win_chances(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=95), NOW + timedelta(hours=3)
+    slate(tmp_path, {721: (1.3, 1.1, ko1, "CL"), 722: (1.4, 1.2, ko2, "CL")})
+    for fid in (721, 722):
+        _games_for(tmp_path, fid, str(fid * 10), str(fid * 10 + 1), ko1)
+    day = v47.sydney_day(ko1)
+    leg = F.freeze(root=tmp_path, now=NOW, collect_evidence=False)["days"][day]["preview"]["fixtures"][0]["evidence"]
+    assert leg["home_side_at_home"]["games"] >= 5 and leg["away_side_away"]["games"] >= 5
+    assert leg["venue"]["home_games_at_home"] >= 5
+    assert leg["head_to_head"] == {"meetings_found": 0}
+    wdw = leg["win_draw_win"]
+    assert {"market", "history", "venue", "v51_final"} <= set(wdw)
+    assert sum(wdw["v51_final"].values()) == pytest.approx(1.0, abs=1e-3)

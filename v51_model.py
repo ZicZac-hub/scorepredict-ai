@@ -16,8 +16,16 @@ Pieces
   game known before kickoff: both teams' last three seasons in all
   competitions plus the full fixture lists of the match's league(s). Recent
   games count more (half-life in days), so current form is inside it.
-* **Head-to-head.** The two teams' past meetings, shrunk towards the history
-  rates (five games' worth of prior), so one old 4-0 cannot dominate.
+* **Home and away form (venue).** The home side's games AT HOME and the away
+  side's games AWAY only, each compared with what the fitted strengths
+  expected against those opponents, time-weighted and shrunk by six games
+  towards "as expected" (``venue_rates``). Needs five or more of each.
+* **Head-to-head.** Every past meeting the provider has (at least the last
+  five where they exist): time-weighted, a meeting at the other team's ground
+  counted 60%, shrunk towards the history rates (five games' worth of
+  prior), so one old 4-0 cannot dominate.
+* **Draw correction.** One fitted factor on every draw score (``c_draw``),
+  in case all sources together give draws too little or too much.
 * **Expected goals.** Sportmonks historical xG (top five leagues), when stored.
 * **Predictions.** API-Football's and GOAL API's own win/draw/win chances,
   turned into goal rates with the market's total goals.
@@ -39,12 +47,13 @@ import math
 import numpy as np
 
 G = 11                                 # goals 0..10 per side, as in V47/V49
-COMPONENTS = ("history", "h2h", "xg", "prediction", "goal_api")
+COMPONENTS = ("history", "venue", "h2h", "xg", "prediction", "goal_api")
 FEATURES = ("miss", "chg")             # players missing; starting-XI changes
-COEFS = ("a_miss", "d_miss", "a_chg", "d_chg")
+COEFS = ("a_miss", "d_miss", "a_chg", "d_chg", "c_draw")
 PARAMS = tuple("w_" + c for c in COMPONENTS) + COEFS
-GROUPS = {"history": ("w_history",), "h2h": ("w_h2h",), "xg": ("w_xg",), "prediction": ("w_prediction",),
-          "goal_api": ("w_goal_api",), "injuries": ("a_miss", "d_miss"), "lineups": ("a_chg", "d_chg")}
+GROUPS = {"history": ("w_history",), "venue": ("w_venue",), "h2h": ("w_h2h",), "xg": ("w_xg",),
+          "prediction": ("w_prediction",), "goal_api": ("w_goal_api",), "injuries": ("a_miss", "d_miss"),
+          "lineups": ("a_chg", "d_chg"), "draw": ("c_draw",)}
 MIN_ROWS = 150                         # settled games before a source may get any weight
 WEIGHT_PRIOR_SD = 0.3                  # prior pulling each weight to 0
 COEF_PRIOR_SD = 1.0                    # prior pulling each availability coefficient to 0
@@ -54,6 +63,10 @@ HALF_LIVES = (90, 180, 365)            # days; chosen on the training days only
 DEFAULT_HALF_LIFE = 180
 H2H_PRIOR_GAMES = 5.0
 H2H_HALF_LIFE = 730
+H2H_OTHER_VENUE = 0.6                  # a meeting at the other team's ground counts 60%
+VENUE_PRIOR_GAMES = 6.0                # home-only / away-only form shrunk towards overall strength
+MIN_VENUE_GAMES = 5                    # at least five home games (home side) and five away games (away side)
+DRAW_PRIOR_SD = 0.3
 STRENGTH_RIDGE = 3.0                   # weighted games' worth of pull to league average
 DEFAULT_RHO = -0.05
 
@@ -204,7 +217,7 @@ def h2h_rates(games, home_id, away_id, before, prior, *, k=H2H_PRIOR_GAMES, half
             continue
         if t >= cutoff or {hid, aid} != {home_id, away_id}:
             continue
-        w = 0.5 ** ((cutoff - t) / 86400.0 / half_life)
+        w = 0.5 ** ((cutoff - t) / 86400.0 / half_life) * (1.0 if hid == home_id else H2H_OTHER_VENUE)
         ours, theirs = (hg, ag) if hid == home_id else (ag, hg)
         sw, gh, ga, n = sw + w, gh + w * ours, ga + w * theirs, n + 1
     if n == 0:
@@ -212,6 +225,118 @@ def h2h_rates(games, home_id, away_id, before, prior, *, k=H2H_PRIOR_GAMES, half
     lh = (k * prior[0] + gh) / (k + sw)
     la = (k * prior[1] + ga) / (k + sw)
     return (max(lh, 0.05), max(la, 0.05)), n
+
+
+def venue_rates(games, strength, home_id, away_id, before, *, half_life=DEFAULT_HALF_LIFE,
+                k=VENUE_PRIOR_GAMES):
+    """Goal rates from the home side's HOME games and the away side's AWAY games only.
+
+    For each of those games the fitted strengths say how many goals were
+    expected (opponent quality included); the team's real goals for and
+    against are compared with that, time-weighted and shrunk by ``k`` games
+    towards "as expected". The match rates are the overall history rates
+    scaled by: home attack at home x away defence away (home goals), and
+    away attack away x home defence at home (away goals).
+    """
+    if not strength:
+        return None
+    cutoff = _ts(before)
+    home_id, away_id = str(home_id), str(away_id)
+    att, dfn, mu, home = strength["att"], strength["def"], strength["mu"], strength["home"]
+    sums = {"h_for": [0.0, 0.0, 0], "h_against": [0.0, 0.0, 0], "a_for": [0.0, 0.0, 0],
+            "a_against": [0.0, 0.0, 0]}
+    seen = set()
+    for g in games or ():
+        try:
+            fid = str(g.get("fixture_id"))
+            t = _ts(g["kickoff_utc"])
+            hid, aid, hg, ag = str(g["home_id"]), str(g["away_id"]), int(g["hg"]), int(g["ag"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t >= cutoff or fid in seen:
+            continue
+        seen.add(fid)
+        w = 0.5 ** ((cutoff - t) / 86400.0 / half_life)
+        exp_h = math.exp(mu + home + att.get(hid, 0.0) - dfn.get(aid, 0.0))
+        exp_a = math.exp(mu + att.get(aid, 0.0) - dfn.get(hid, 0.0))
+        if hid == home_id:                      # home side playing at home
+            for key, real, exp in (("h_for", hg, exp_h), ("h_against", ag, exp_a)):
+                sums[key][0] += w * real
+                sums[key][1] += w * exp
+                sums[key][2] += 1
+        if aid == away_id:                      # away side playing away
+            for key, real, exp in (("a_for", ag, exp_a), ("a_against", hg, exp_h)):
+                sums[key][0] += w * real
+                sums[key][1] += w * exp
+                sums[key][2] += 1
+    n_home, n_away = sums["h_for"][2], sums["a_for"][2]
+    if n_home < MIN_VENUE_GAMES or n_away < MIN_VENUE_GAMES:
+        return {"rates": None, "home_games_at_home": n_home, "away_games_away": n_away}
+
+    def ratio(key):
+        real, exp, n = sums[key]
+        per_game = exp / max(n, 1)
+        return (real + k * per_game) / (exp + k * per_game)
+
+    base = match_rates(strength, home_id, away_id)
+    r = {key: ratio(key) for key in sums}
+    lh = base[0] * r["h_for"] * r["a_against"]
+    la = base[1] * r["a_for"] * r["h_against"]
+    return {"rates": (min(max(lh, 0.05), 6.0), min(max(la, 0.05), 6.0)),
+            "home_games_at_home": n_home, "away_games_away": n_away,
+            "ratios": {key: round(v, 3) for key, v in r.items()}}
+
+
+def venue_record(games, team_id, venue, before, n=10):
+    """Last ``n`` games of a team at one venue ('H' or 'A'): W/D/L, goals and scores."""
+    cutoff = _ts(before)
+    team_id = str(team_id)
+    rows = []
+    for g in games or ():
+        try:
+            t = _ts(g["kickoff_utc"])
+            hid, aid, hg, ag = str(g["home_id"]), str(g["away_id"]), int(g["hg"]), int(g["ag"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t >= cutoff or (venue == "H" and hid != team_id) or (venue == "A" and aid != team_id):
+            continue
+        gf, ga = (hg, ag) if venue == "H" else (ag, hg)
+        rows.append((t, gf, ga, str(g.get("fixture_id"))))
+    rows = sorted({r[3]: r for r in rows}.values(), reverse=True)[:n]
+    if not rows:
+        return None
+    return {"games": len(rows), "won": sum(gf > ga for _, gf, ga, _ in rows),
+            "drawn": sum(gf == ga for _, gf, ga, _ in rows), "lost": sum(gf < ga for _, gf, ga, _ in rows),
+            "goals_for_per_game": round(sum(gf for _, gf, _, _ in rows) / len(rows), 2),
+            "goals_against_per_game": round(sum(ga for _, _, ga, _ in rows) / len(rows), 2),
+            "scores": [f"{gf}-{ga}" for _, gf, ga, _ in rows]}
+
+
+def h2h_summary(games, home_id, away_id, before, n=10):
+    """The last ``n`` meetings (all that exist if fewer), from the home side's point of view."""
+    cutoff = _ts(before)
+    home_id, away_id = str(home_id), str(away_id)
+    rows = {}
+    for g in games or ():
+        try:
+            t = _ts(g["kickoff_utc"])
+            hid, aid, hg, ag = str(g["home_id"]), str(g["away_id"]), int(g["hg"]), int(g["ag"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t >= cutoff or {hid, aid} != {home_id, away_id}:
+            continue
+        ours, theirs = (hg, ag) if hid == home_id else (ag, hg)
+        rows[str(g.get("fixture_id"))] = (t, ours, theirs, "H" if hid == home_id else "A",
+                                          str(g["kickoff_utc"])[:10])
+    rows = sorted(rows.values(), reverse=True)
+    last = rows[:n]
+    if not last:
+        return {"meetings_found": 0}
+    return {"meetings_found": len(rows), "used": len(last),
+            "home_side_won": sum(o > t for _, o, t, _, _ in last), "drawn": sum(o == t for _, o, t, _, _ in last),
+            "away_side_won": sum(o < t for _, o, t, _, _ in last),
+            "avg_goals": round(sum(o + t for _, o, t, _, _ in last) / len(last), 2),
+            "meetings": [{"date": d, "score": f"{o}-{t}", "venue": v} for _, o, t, v, d in last]}
 
 
 def rates_from_outcome(p_home, p_draw, p_away, total):
@@ -289,7 +414,12 @@ def combine(market, comps, weights, feats=None, coefs=None):
             logq += w * np.log(np.maximum(m, 1e-15))
     q = np.exp(logq - logq.max())
     q /= q.sum()
-    return tilt(q, *multipliers(feats, coefs))
+    q = tilt(q, *multipliers(feats, coefs))
+    c = (coefs or {}).get("c_draw", 0.0)
+    if c:
+        q = q * np.where(np.eye(G, dtype=bool), math.exp(c), 1.0)
+        q /= q.sum()
+    return q
 
 
 # --------------------------------------------------------------- fitting
@@ -312,8 +442,9 @@ def _stack(rows):
     actual = np.array([min(r["actual"][0], G - 1) * G + min(r["actual"][1], G - 1) for r in rows])
     hk = np.repeat(_K, G)[None, :]
     ak = np.tile(_K, G)[None, :]
+    diag = (hk == ak).astype(float)
     return {"n": n, "logm": logm, "comps": comps, "feats": feats, "has": has, "actual": actual,
-            "hk": hk, "ak": ak}
+            "hk": hk, "ak": ak, "diag": diag}
 
 
 def active_params(rows, min_rows=MIN_ROWS):
@@ -326,6 +457,8 @@ def active_params(rows, min_rows=MIN_ROWS):
         key = "has_injuries" if f == "miss" else "has_lineups"
         if sum(bool((r.get("feats") or {}).get(key)) for r in rows) >= min_rows:
             out += ["a_" + f, "d_" + f]
+    if len(rows) >= min_rows:
+        out.append("c_draw")
     return out
 
 
@@ -350,6 +483,8 @@ def loglik(stack, params):
     lma = (params.get("a_miss", 0.0) * f["miss_a"] + params.get("a_chg", 0.0) * f["chg_a"]
            + params.get("d_miss", 0.0) * f["miss_h"] + params.get("d_chg", 0.0) * f["chg_h"])
     logq = logq + lmh[:, None] * stack["hk"] + lma[:, None] * stack["ak"]
+    if params.get("c_draw", 0.0):
+        logq = logq + params["c_draw"] * stack["diag"]
     top = logq.max(axis=1, keepdims=True)
     logz = top[:, 0] + np.log(np.exp(logq - top).sum(axis=1))
     return logq[np.arange(n), stack["actual"]] - logz
@@ -358,7 +493,7 @@ def loglik(stack, params):
 def _penalty(params, n):
     pen = 0.0
     for k, v in params.items():
-        sd = WEIGHT_PRIOR_SD if k.startswith("w_") else COEF_PRIOR_SD
+        sd = WEIGHT_PRIOR_SD if k.startswith("w_") else DRAW_PRIOR_SD if k == "c_draw" else COEF_PRIOR_SD
         pen += v * v / (2 * sd * sd * n)
     return pen
 

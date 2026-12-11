@@ -277,6 +277,8 @@ def report_md(rec):
               f"{params['a_miss']:.3f} / {params['d_miss']:.3f} | {(steps.get('injuries') or {}).get('status', '')} |",
               f"| line-up changes (attack / conceding) | {t['source_counts']['lineups']} | "
               f"{params['a_chg']:.3f} / {params['d_chg']:.3f} | {(steps.get('lineups') or {}).get('status', '')} |",
+              f"| draw correction | {t['games_with_extra_sources']} | {params['c_draw']:.3f} | "
+              f"{(steps.get('draw') or {}).get('status', '')} |",
               "", f"Test gain on big games only: {t.get('test_gain_big_games')}.", "",
               f"Test-day gain in log probability of the real score over the market alone: "
               f"{gain.get('mean')} (95% range {gain.get('low_95')} to {gain.get('high_95')}, {gain.get('n')} games). "

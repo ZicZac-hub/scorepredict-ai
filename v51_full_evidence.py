@@ -19,7 +19,8 @@ How a V51 pick is made
    Sportmonks xG, confirmed line-ups from 90 minutes before kickoff, and fresh
    odds 75 minutes before kickoff.
 3. **Probabilities** (``v51_model.py``): V49's market probabilities pooled
-   with a team-history model, head-to-head, xG and the outside predictions,
+   with a team-history model, the home side's home form and the away side's
+   away form (v2), every head-to-head meeting, xG and the outside predictions,
    then tilted for missing players and line-up changes. The weight of every
    source comes from ``v51_research.py`` (fitted on settled games, earlier
    days only, every weight pulled towards zero), recorded in
@@ -50,7 +51,7 @@ import v50_big_games as v50
 import v51_model as M
 import v51_sources as S
 
-VERSION = "v51-full-evidence-v1"
+VERSION = "v51-full-evidence-v2"   # v2 (11 Dec): home/away venue form, full head-to-head, draw correction
 SET_DIR = "v51_sets"
 MODE = "v51_full_evidence_five_plus_ten"
 REGISTERED_FROM_DAY = "2026-12-12"   # first Sydney day whose games were all unplayed when this was written
@@ -58,7 +59,9 @@ DEFAULT_LOCK_MINUTES = 60
 ODDS_REFRESH_BEFORE = timedelta(minutes=75)
 COLLECT_HORIZON = timedelta(hours=30)
 MIN_TEAM_GAMES = 10                  # per team, before the history model is used
-MIN_H2H_GAMES = 2
+MIN_H2H_GAMES = 1                    # every meeting counts (shrunk towards history: five games' worth)
+FORM_GAMES = 10                      # home side's last home games / away side's last away games shown
+H2H_SHOWN = 10                       # last meetings shown (all of them if fewer)
 CALLS_PER_CYCLE = 60                 # API-Football requests per live cycle (the loop runs every ~4 minutes)
 LIVE_ACCOUNT_SHARE = 0.85            # V51 stops collecting once the API-Football account used this share
 RULE = ("Big games only (UEFA club competitions and the top five European leagues), V49 leg rules; "
@@ -93,16 +96,28 @@ def components(root, market, ev, fixture, cutoff, half_life):
     kickoff = V.utc(fixture["kickoff_utc"])
     hid, aid = str(fixture["home_team_id"]), str(fixture["away_team_id"])
     comps = {c: None for c in M.COMPONENTS}
-    info = {"history": None, "h2h": None, "xg": False, "prediction": None, "goal_api": None}
+    info = {"history": None, "venue": None, "h2h": None, "xg": False, "prediction": None, "goal_api": None}
     total = sum(M.expected_goals(market))
     strength = M.fit_strength(ev["games"], kickoff, half_life=half_life)
     rates = M.match_rates(strength, hid, aid) if strength else None
     hn, an = M.team_games(strength, hid), M.team_games(strength, aid)
+    # Research the owner can read: home side at home, away side away, and the meetings.
+    info["home_side_at_home"] = M.venue_record(ev["games"], hid, "H", kickoff, FORM_GAMES)
+    info["away_side_away"] = M.venue_record(ev["games"], aid, "A", kickoff, FORM_GAMES)
+    info["head_to_head"] = M.h2h_summary(ev["h2h"], hid, aid, kickoff, H2H_SHOWN)
     if rates and hn >= MIN_TEAM_GAMES and an >= MIN_TEAM_GAMES:
         comps["history"] = M.dc_matrix(*rates)
         info["history"] = {"home_games": hn, "away_games": an, "games_in_model": strength["games"],
                            "expected_goals": [round(rates[0], 3), round(rates[1], 3)],
                            "half_life_days": half_life}
+        venue = M.venue_rates(ev["games"], strength, hid, aid, kickoff, half_life=half_life)
+        if venue and venue.get("rates"):
+            comps["venue"] = M.dc_matrix(*venue["rates"])
+            info["venue"] = {"home_games_at_home": venue["home_games_at_home"],
+                             "away_games_away": venue["away_games_away"], "ratios": venue["ratios"],
+                             "expected_goals": [round(venue["rates"][0], 3), round(venue["rates"][1], 3)]}
+        elif venue:
+            info["venue_short"] = {k: venue[k] for k in ("home_games_at_home", "away_games_away")}
         h2h, n = M.h2h_rates(ev["h2h"], hid, aid, kickoff, rates)
         if h2h and n >= MIN_H2H_GAMES:
             comps["h2h"] = M.dc_matrix(*h2h)
@@ -123,7 +138,15 @@ def components(root, market, ev, fixture, cutoff, half_life):
             if r:
                 comps[name] = M.dc_matrix(*r)
                 info[name] = {k: round(float(v), 4) for k, v in outcome.items()}
+    # Home win / draw / away win from every source, side by side.
+    info["win_draw_win"] = {"market": _wdw(market)}
+    info["win_draw_win"].update({c: _wdw(m) for c, m in comps.items() if m is not None})
     return comps, info
+
+
+def _wdw(m):
+    h, d, a = M.outcome(m)
+    return {"home": round(h, 4), "draw": round(d, 4), "away": round(a, 4)}
 
 
 def feats_of(ev):
@@ -152,7 +175,7 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         feats = feats_of(ev)
     except Exception as exc:  # noqa: BLE001  bad evidence never blocks the pick: market only, recorded
         ev = _empty_evidence()
-        comps, info = {c: None for c in M.COMPONENTS}, {"history": None, "h2h": None, "xg": False,
+        comps, info = {c: None for c in M.COMPONENTS}, {"history": None, "venue": None, "h2h": None, "xg": False,
                                                          "prediction": None, "goal_api": None,
                                                          "evidence_error": type(exc).__name__}
         feats = feats_of(ev)
@@ -162,6 +185,8 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         used.append("injuries")
     if feats["has_lineups"] and (weights["params"].get("a_chg") or weights["params"].get("d_chg")):
         used.append("lineups")
+    if weights["params"].get("c_draw"):
+        used.append("draw_correction")
     return {"row": row, "matrix": q, "probs": M.to_probs(q), "market": market, "comps": comps,
             "info": info, "feats": feats, "evidence": ev, "used": used}
 
@@ -177,8 +202,13 @@ def _prediction(model):
 
 def _evidence_summary(model):
     ev, info, feats = model["evidence"], model["info"], model["feats"]
+    wdw = dict(info.get("win_draw_win") or {})
+    wdw["v51_final"] = _wdw(model["matrix"])
     return {"team_games": ev["team_games"], "league_games": ev["league_games"], "leagues": ev["leagues"],
             "head_to_head_meetings": len(ev["h2h"]), "history": info["history"],
+            "home_side_at_home": info.get("home_side_at_home"), "away_side_away": info.get("away_side_away"),
+            "head_to_head": info.get("head_to_head"), "venue": info.get("venue"),
+            "venue_short": info.get("venue_short"), "win_draw_win": wdw,
             "history_short": info.get("history_short"), "h2h": info["h2h"], "xg": info["xg"],
             "evidence_error": info.get("evidence_error"),
             "api_football_prediction": info["prediction"], "goal_api_prediction": info["goal_api"],
