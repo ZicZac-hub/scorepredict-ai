@@ -305,7 +305,63 @@ def _prediction(model, n=6):
     home, draw, away = M.outcome(q)
     eh, ea = M.expected_goals(q)
     return {"top_scores": [{"score": f"{h}-{a}", "probability": p} for p, (h, a) in top],
-            "home_win": home, "draw": draw, "away_win": away, "expected_goals": [round(eh, 3), round(ea, 3)]}
+            "home_win": home, "draw": draw, "away_win": away, "expected_goals": [round(eh, 3), round(ea, 3)],
+            "margins": margins(q)}
+
+
+def margins(q):
+    """Winning-margin view of a score grid: draws, wins by 1, 2, 3, 4+, both teams scoring,
+    clean-sheet wins, high-scoring draws and an upset (the less likely winner winning)."""
+    out = {"draw": 0.0, "high_scoring_draw": 0.0, "both_score": 0.0, "home_clean_sheet_win": 0.0,
+           "away_clean_sheet_win": 0.0}
+    for k in ("1", "2", "3", "4+"):
+        out[f"home_by_{k}"] = 0.0
+        out[f"away_by_{k}"] = 0.0
+    for h in range(M.G):
+        for a in range(M.G):
+            p = float(q[h, a])
+            d = h - a
+            if d == 0:
+                out["draw"] += p
+                if h >= 2:
+                    out["high_scoring_draw"] += p
+            else:
+                side = "home" if d > 0 else "away"
+                out[f"{side}_by_{min(abs(d), 4)}{'+' if abs(d) >= 4 else ''}"] += p
+            if h and a:
+                out["both_score"] += p
+            if d > 0 and a == 0:
+                out["home_clean_sheet_win"] += p
+            if d < 0 and h == 0:
+                out["away_clean_sheet_win"] += p
+    home, _, away = M.outcome(q)
+    out["upset"] = min(home, away)
+    out["win_by_two_or_more"] = sum(out[f"{s}_by_{k}"] for s in ("home", "away") for k in ("2", "3", "4+"))
+    return {k: round(v, 5) for k, v in out.items()}
+
+
+def leg_profiles(root, model, cutoff, half_life):
+    """Attacking and defensive profiles of both teams (descriptive, no weight), from the
+    games already received by the cutoff, plus match statistics received by then."""
+    ev, f = model["evidence"], model["row"]["forecast"]
+    games = ev.get("games") or []
+    rows = [[g["fixture_id"], g["kickoff_utc"], g["home_id"], g["away_id"], g["hg"], g["ag"]] for g in games]
+    kickoff = V.utc(f["kickoff_utc"])
+    try:
+        strength = M.fit_strength(games, kickoff, half_life=half_life) if len(games) >= 20 else None
+    except Exception:  # noqa: BLE001
+        strength = None
+    stats, half = {}, {}
+    for g in rows:
+        rec = S.cached(root, f"stats_{g[0]}")
+        if rec and rec.get("teams") and V.utc(rec["fetched_at_utc"]) <= V.utc(cutoff):
+            stats[str(g[0])] = rec
+    for team in (f["home_team_id"], f["away_team_id"]):
+        for season in S.seasons_for(kickoff):
+            for rec in S._cache_records(root, f"team_{team}_{season}"):
+                half.update(rec.get("halftime") or {})
+    return {side: S.team_profile(rows, team, cutoff, stats=stats, halftime=half, strength=strength)
+            for side, team in (("home", f["home_team_id"]), ("away", f["away_team_id"]))}
 
 
 def _evidence_summary(model):
@@ -412,6 +468,10 @@ def _body(root, day, ranked, cutoff, weights, minutes):
     for model in (first, second):
         leg = v50._leg(model["row"])
         leg["v51_inputs"] = leg_inputs(root, model, cutoff)
+        try:
+            leg["v51_team_profiles"] = leg_profiles(root, model, cutoff, weights["half_life"])
+        except Exception as exc:  # noqa: BLE001  descriptive only
+            leg["v51_team_profiles"] = {"error": type(exc).__name__}
         leg["v51_prediction"] = _prediction(model)
         leg["v51_evidence"] = _evidence_summary(model)
         # Full 11x11 grids (rounded), so every score's original chance stays on record.
@@ -424,7 +484,47 @@ def _body(root, day, ranked, cutoff, weights, minutes):
             "compared_with": v48.SET_DIR, "lock_minutes_before_first_kickoff": minutes,
             "weights": {k: weights[k] for k in ("params", "half_life", "fitted_through_day", "n", "active",
                                                 "file_sha256", "fitted_at_utc", "measured")},
-            "lineups_confirmed_legs": sum(bool(l["v51_evidence"]["lineups"]["found"]) for l in legs)}
+            "lineups_confirmed_legs": sum(bool(l["v51_evidence"]["lineups"]["found"]) for l in legs),
+            "shadow_challengers": shadow_lines(first, second)}
+
+
+def shadow_lines(first, second):
+    """Shadow only (never shown, never graded as the pick): the five and ten lines that
+    challengers would give on the same pair at the same cutoff. Tracked so a challenger
+    can show a prospective record before anyone considers it.
+
+    calibrated_ranking: the same pair ranked on the V47-calibrated grid (no V49 smoothing,
+    whose top five are the best calibrated). On settled days: +0.14 points over all
+    211,991 same-day pairs (95% range +0.01 to +0.28) but +0.10 (-0.05 to +0.21) on the
+    final days and -0.04 on a 45,962-pair sample, so it stays in shadow until live
+    pairs show otherwise.
+    """
+    out = {}
+    try:
+        a, b = first["row"].get("probs"), second["row"].get("probs")
+        if a and b:
+            lines, _ = V.optimal_five(a, b, k=10)
+            out["calibrated_ranking"] = {"five": [[x["score1"], x["score2"]] for x in lines[:5]],
+                                         "ten": [[x["score1"], x["score2"]] for x in lines[:10]]}
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def shadow_record(rows, folder, root):
+    """Prospective record of each shadow challenger on verified V51 pairs (Bet 1 and Bet 2)."""
+    out = {}
+    for row in rows:
+        if row.get("status") != "verified":
+            continue
+        rec = S._read(Path(root) / V.OUT_NAME / folder / f"{row['day']}.json") or {}
+        actual = list(row["actual_scores"])
+        for name, ch in (rec.get("shadow_challengers") or {}).items():
+            o = out.setdefault(name, {"verified": 0, "bet1_wins": 0, "bet2_wins": 0})
+            o["verified"] += 1
+            o["bet1_wins"] += actual in ch["five"]
+            o["bet2_wins"] += actual in ch["ten"]
+    return out
 
 
 # --------------------------------------------------------------- collection
@@ -1191,7 +1291,7 @@ def investigate(root, rows, cutoff, folder=SET_DIR):
                 "market": round(sum(_m.log(q) for _, q in probs) / len(probs), 4)}}
 
 
-def evaluate(*, root=None, now=None):
+def evaluate(*, root=None, now=None, publish_reports=True):
     root = Path(root or V.ROOT)
     cutoff = V.utc(now or datetime.now(timezone.utc))
     finals = V._results(root)
@@ -1199,7 +1299,13 @@ def evaluate(*, root=None, now=None):
     world = _evaluate_dir(root, cutoff, finals, WORLD_DIR)
     out["worldwide"] = {k: world[k] for k in ("rows", "five", "ten", "head_to_head", "pending_sets",
                                                "void_sets", "invalid_records", "failure_investigation",
-                                               "outcomes", "slates")}
+                                               "outcomes", "slates", "shadow_challengers")}
+    try:
+        import v51_failures
+        out["failure_reports_written"] = v51_failures.write_reports(
+            root, cutoff, {"big": out["rows"], "world": world["rows"]}, publish=publish_reports)
+    except Exception as exc:  # noqa: BLE001  an investigation never blocks grading
+        out["failure_reports_written"] = {"error": type(exc).__name__, "detail": str(exc)[:200]}
     singles = grade_singles(root, cutoff, finals)
     out["single"] = {**{k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
                      "rows": [{k: v for k, v in r.items() if k != "record"} for r in singles["rows"]]}
@@ -1226,6 +1332,7 @@ def _evaluate_dir(root, cutoff, finals, folder):
             "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid,
             "outcomes": {day: {k: rec.get(k) for k in ("status", "decision_cutoff_utc", "fixture_ids")}
                          for day, rec in missed.items()},
+            "shadow_challengers": shadow_record(rows, folder, root),
             "slates": v51_settle.slate_table(rows, missed)}
 
 
