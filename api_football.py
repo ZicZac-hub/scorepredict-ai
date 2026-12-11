@@ -85,6 +85,11 @@ def _expose(data, fetched_at, ttl, cache_status, with_metadata):
         'freshness_known': True}}
 
 
+def _with_fields(exc, fields):
+    exc.error_keys = list(fields)
+    return exc
+
+
 def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_seconds=None):
     signature=json.dumps([endpoint,params,hashlib.sha256(key.encode()).hexdigest()],sort_keys=True)
     path=CACHE/(hashlib.sha256(signature.encode()).hexdigest()+".json")
@@ -115,11 +120,13 @@ def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_second
             # bodies, credentials, request headers or token values.
             error_body=payload["errors"]
             hint=str(error_body).casefold()[:3000]
+            # Field names only (e.g. "plan", "rateLimit", "requests"), never the vendor's text.
+            fields=sorted(str(k)[:40] for k in error_body)[:5] if isinstance(error_body,dict) else []
             if any(word in hint for word in ("rate limit","request limit","quota","too many","reached the limit")):
-                raise ProviderQuotaError("API-Football request quota or rate limit")
+                raise _with_fields(ProviderQuotaError("API-Football request quota or rate limit"),fields)
             if any(word in hint for word in ("api key","token","subscription","plan access","not authorized","not authorised")):
-                raise ProviderAccessError("API-Football credentials or plan access unavailable")
-            raise ProviderRejectedError("API-Football endpoint or league rejected")
+                raise _with_fields(ProviderAccessError("API-Football credentials or plan access unavailable"),fields)
+            raise _with_fields(ProviderRejectedError("API-Football endpoint or league rejected"),fields)
         data=payload.get("response",[])
         fetched_at=time.time()
         temporary = path.with_name(path.name+'.'+uuid4().hex+'.tmp')
