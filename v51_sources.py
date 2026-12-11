@@ -129,6 +129,9 @@ class Ledger:
         if pause:
             self.paused[provider] = (self.now + QUOTA_PAUSE).isoformat()
 
+    def resume(self, provider):
+        self.paused.pop(provider, None)
+
     def used(self, provider):
         return self.counts.get(provider, 0)
 
@@ -146,13 +149,15 @@ class ApiFootball:
 
     PROVIDER = "api_football"
 
-    def __init__(self, key, ledger, request=None, max_calls=None):
+    def __init__(self, key, ledger, request=None, max_calls=None, min_interval=0.0):
         self.key, self.ledger = key, ledger
         if request is None:
             from api_football import _request as request
         self.request = request
         self.calls = 0
         self.max_calls = max_calls          # per run, so one cycle never holds up the live loop
+        self.min_interval = min_interval    # seconds between requests (per-minute rate limit)
+        self._last = 0.0
 
     @property
     def ready(self):
@@ -163,6 +168,12 @@ class ApiFootball:
         if not self.ready or not self.ledger.take(self.PROVIDER):
             return None
         self.calls += 1
+        if self.min_interval:
+            import time
+            wait = self._last + self.min_interval - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            self._last = time.monotonic()
         try:
             envelope = self.request(self.key, endpoint, params, with_metadata=True,
                                     max_cache_age_seconds=max_age)

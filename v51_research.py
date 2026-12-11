@@ -44,6 +44,8 @@ import v51_sources as S
 
 TRAIN_SHARE = 0.6
 ACCOUNT_SHARE = 0.6                  # back-fill only while the whole account has used less than this
+REQUEST_GAP = 0.4                    # seconds between back-fill requests (stays under the per-minute limit)
+RATE_LIMIT_WAITS = 3                 # a per-minute rate-limit answer: wait a minute and go on, at most this often
 LOOKBACK_DAYS = 45
 LOCK_BEFORE = timedelta(minutes=F.DEFAULT_LOCK_MINUTES)
 
@@ -97,7 +99,17 @@ def backfill(root, rows, now, api, report):
             last_kickoff[r["league_id"]] = max(last_kickoff.get(r["league_id"], ""), r["kickoff_utc"])
     done_leagues = set()
     checked_at = -1
+    waits = 0
     for r in order:
+        if api is not None and api.ledger.blocked(api.PROVIDER) and waits < RATE_LIMIT_WAITS \
+                and api.ledger.used(api.PROVIDER) < api.ledger.limit.get(api.PROVIDER, 0):
+            import time
+            import api_football
+            waits += 1
+            report["rate_limit_waits"] = waits
+            time.sleep(65)
+            api.ledger.resume(api.PROVIDER)
+            api_football._QUOTA_BLOCK_UNTIL.clear()
         if api is None or not api.ready:
             report["stopped"] = "budget_or_provider_pause"
             break
@@ -258,7 +270,7 @@ def main():
     report = {"big_games": 0, "leagues": 0, "new_lists": 0, "new_parts": 0, "errors": []}
     if env.get("API_FOOTBALL_KEY") and str(env.get("V51_BACKFILL", "")).lower() != "false":
         ledger = S.Ledger(root, now, "research", S.limits("research", env))
-        api = S.ApiFootball(env.get("API_FOOTBALL_KEY"), ledger)
+        api = S.ApiFootball(env.get("API_FOOTBALL_KEY"), ledger, min_interval=REQUEST_GAP)
         backfill(root, rows, now, api, report)
         ledger.save()
         report["requests"] = ledger.summary()

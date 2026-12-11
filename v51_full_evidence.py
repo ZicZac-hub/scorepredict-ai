@@ -230,7 +230,7 @@ def _body(root, day, ranked, cutoff, weights, minutes):
 def _api_clients(root, now, environ):
     env = os.environ if environ is None else environ
     ledger = S.Ledger(root, now, "live", S.limits("live", env))
-    api = (S.ApiFootball(env.get("API_FOOTBALL_KEY"), ledger, max_calls=CALLS_PER_CYCLE)
+    api = (S.ApiFootball(env.get("API_FOOTBALL_KEY"), ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25)
            if env.get("API_FOOTBALL_KEY") else None)
     goal = None
     if str(env.get("GOAL_API_ENABLED", "")).lower() == "true" and env.get("GOAL_API_KEY"):
