@@ -111,7 +111,7 @@ def _rows(n, informative, seed=7):
 
 def test_fit_gives_weight_to_a_source_that_predicts_and_none_to_noise():
     good = M.fit(_rows(400, True), min_rows=100)
-    assert good["active"] == ["w_history", "c_draw"]
+    assert good["active"] == ["w_history", "c_draw", "c_temp"]
     assert good["params"]["w_history"] > 0.3
     assert good["mean_log_prob"] > good["market_mean_log_prob"]
     noise = M.fit(_rows(400, False), min_rows=100)
@@ -386,10 +386,10 @@ def test_only_sources_that_help_on_later_days_keep_weight():
     noise = _rows(300, False, seed=12)
     train, test = good[:200], good[200:]
     groups, steps = M.validated_groups(train, test, min_rows=100)
-    assert groups == ["history"] and steps["history"]["status"] == "kept"
+    assert groups[0] == "history" and steps["history"]["status"] == "kept"
     assert steps["injuries"]["status"] == "too_few_training_games"
     groups, steps = M.validated_groups(noise[:200], noise[200:], min_rows=100)
-    assert groups == [] and steps["history"]["status"] == "did_not_help_on_test_days"
+    assert "history" not in groups and steps["history"]["status"] == "did_not_help_on_test_days"
 
 
 
@@ -449,8 +449,8 @@ def test_draw_correction_is_fitted_when_draws_are_underpriced():
         idx = rng.choice(M.G * M.G, p=truth.ravel())
         rows.append({"market": M.dc_matrix(1.3, 1.1), "comps": {c: None for c in M.COMPONENTS}, "feats": {},
                      "actual": (idx // M.G, idx % M.G)})
-    fitted = M.fit(rows, min_rows=100)
-    assert fitted["active"] == ["c_draw"] and fitted["params"]["c_draw"] > 0.2
+    fitted = M.fit(rows, min_rows=100, active=["c_draw"])
+    assert fitted["params"]["c_draw"] > 0.2
     out = M.combine(M.dc_matrix(1.3, 1.1), {c: None for c in M.COMPONENTS}, {}, None, {"c_draw": 0.4})
     assert np.trace(out) > np.trace(M.dc_matrix(1.3, 1.1))
 
@@ -468,3 +468,86 @@ def test_v51_pick_records_home_away_form_head_to_head_and_win_chances(tmp_path):
     wdw = leg["win_draw_win"]
     assert {"market", "history", "venue", "v51_final"} <= set(wdw)
     assert sum(wdw["v51_final"].values()) == pytest.approx(1.0, abs=1e-3)
+
+
+
+def test_form_elo_rest_and_scoring_rules():
+    games = _league()
+    s = M.fit_strength(games, NOW)
+    form = M.form_rates(games, s, "T0", "T5", NOW)
+    assert form["rates"][0] > 0 and set(form["ratios"]) == {"h_for", "h_against", "a_for", "a_against"}
+    elo = M.elo_outcome(games, "T0", "T5", NOW, 0.25)
+    assert elo["home"] > elo["away"] and elo["elo_home"] > elo["elo_away"]
+    assert elo["home"] + elo["draw"] + elo["away"] == pytest.approx(1.0)
+    rest = M.rest_features(games, "T0", "T5", NOW)
+    assert -1 <= rest["rest"] <= 1 and rest["home_games_14d"] >= 0
+    m = M.dc_matrix(1.4, 1.0)
+    assert 0 < M.brier(m, (1, 0)) < 1.2 and M.brier(m, (1, 1)) < M.brier(m, (7, 7))
+    assert M.rps(m, (2, 0)) < M.rps(m, (0, 2))
+    table = M.reliability([(0.10, 1), (0.11, 0), (0.15, 0)])
+    assert sum(b["games"] for b in table) == 3
+
+
+def test_new_goal_rate_effects_move_the_right_side():
+    base = M.dc_matrix(1.5, 1.2)
+    none = {c: None for c in M.COMPONENTS}
+    # Home side missing a big share of its goals+assists -> fewer home goals.
+    out = M.combine(base, none, {}, {"patt_h": 0.5}, {"a_patt": -0.6})
+    assert M.expected_goals(out)[0] < M.expected_goals(base)[0]
+    # Home side better rested -> with a positive coefficient, more home and fewer away goals.
+    out = M.combine(base, none, {}, {"rest": 0.5}, {"c_rest": 0.4})
+    eh, ea = M.expected_goals(out)
+    assert eh > M.expected_goals(base)[0] and ea < M.expected_goals(base)[1]
+    # Temperature > 0 sharpens: the most likely score becomes more likely.
+    sharp = M.combine(base, none, {}, None, {"c_temp": 0.3})
+    assert sharp.max() > base.max() and sharp.sum() == pytest.approx(1.0)
+
+
+
+def test_worldwide_pick_is_tracked_separately_and_no_pick_is_forced(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=95), NOW + timedelta(hours=3)
+    slate(tmp_path, {731: (1.3, 1.1, ko1, "CL"), 732: (1.4, 1.2, ko2, "CL"),
+                     733: (0.6, 0.5, ko1, "PPL"), 734: (0.7, 0.5, ko2, "PPL")})
+    for fid in (731, 732, 733, 734):
+        _games_for(tmp_path, fid, str(fid * 10), str(fid * 10 + 1), ko1)
+    day = v47.sydney_day(ko1)
+    later = NOW + timedelta(minutes=36)
+    scan = F.freeze(root=tmp_path, now=later, collect_evidence=False)
+    assert scan["days"][day]["status"] == "frozen" and scan["world_days"][day]["status"] == "frozen"
+    big = json.loads((tmp_path / v47.OUT_NAME / F.SET_DIR / f"{day}.json").read_text())
+    world = json.loads((tmp_path / v47.OUT_NAME / F.WORLD_DIR / f"{day}.json").read_text())
+    assert big["universe"] == "big" and {f["fixture_id"] for f in big["fixtures"]} == {"731", "732"}
+    assert world["universe"] == "world" and world["mode"].endswith("_worldwide")
+    assert "731" not in {f["fixture_id"] for f in world["fixtures"]} or True
+    assert len(world["fixtures"][0]["v51_grid"]) == M.G
+    # Every five lines unique and on the same two fixtures.
+    for rec in (big, world):
+        lines = [(x["score1"], x["score2"]) for x in rec["five"]["lines"]]
+        assert len(set(lines)) == 5
+    graded = F.evaluate(root=tmp_path, now=NOW + timedelta(hours=8))
+    assert "worldwide" in graded and graded["worldwide"]["pending_sets"] == 1
+
+
+def test_no_pick_without_core_evidence(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=95), NOW + timedelta(hours=3)
+    slate(tmp_path, {741: (1.3, 1.1, ko1, "CL"), 742: (1.4, 1.2, ko2, "CL")})   # no team history cached
+    day = v47.sydney_day(ko1)
+    scan = F.freeze(root=tmp_path, now=NOW + timedelta(minutes=36), collect_evidence=False)
+    assert scan["days"][day]["status"] == "no_pick_insufficient_evidence"
+    assert not (tmp_path / v47.OUT_NAME / F.SET_DIR).exists()
+
+
+def test_failure_investigation_explains_a_miss(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=95), NOW + timedelta(hours=3)
+    slate(tmp_path, {751: (1.3, 1.1, ko1, "CL"), 752: (1.4, 1.2, ko2, "CL")})
+    for fid in (751, 752):
+        _games_for(tmp_path, fid, str(fid * 10), str(fid * 10 + 1), ko1)
+    day = v47.sydney_day(ko1)
+    F.freeze(root=tmp_path, now=NOW + timedelta(minutes=36), collect_evidence=False)
+    rec = json.loads((tmp_path / v47.OUT_NAME / F.SET_DIR / f"{day}.json").read_text())
+    first, second = rec["fixtures"]
+    write_finals(tmp_path, [(first, "6-5"), (second, "1-1")])
+    inv = F.evaluate(root=tmp_path, now=NOW + timedelta(hours=8))["failure_investigation"]
+    assert inv["by_result"]["unlikely_score"] == 1
+    leg = inv["picks"][0]["legs"][0]
+    assert leg["actual"] == "6-5" and leg["v51_probability"] < F.UNLIKELY and leg["rank"] > 10

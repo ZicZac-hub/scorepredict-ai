@@ -168,6 +168,9 @@ def archive(root):
     for key, label in (("big", "V50 Big Games"), ("strong", "V50 Strong Teams"),
                        ("cl_pro", "V50 Champions League Pro")):
         both(label, v50.get(key, {}))
+    v51 = read(base / "v51" / "status.json").get("record", {})
+    both("V51 Full Evidence", v51)
+    both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {})
     for row in read(root / "v45_daily_selection" / "status.json").get("rows", []):
         add("V45 daily selection", "Exact five", row)
     for row in status.get("result_record", {}).get("rows", []):

@@ -21,6 +21,11 @@ Tests: `tests/test_v51.py`.
 | Home side at home, away side away (v2) | the same history, home games only for the home side and away games only for the away side, against what opponents' strength predicted; at least 5 of each, shrunk by 6 games | |
 | Head-to-head (v2: every meeting) | API-Football, all meetings it has; time-weighted, other-ground meetings 60%, shrunk towards history by 5 games; last 10 shown | weekly |
 | Draw correction (v2) | one fitted factor on draw scores, kept only if it helps on later days | |
+| Recent form (v3) | last 10 games, goals for/against versus what opponents' strength predicted, shrunk by 5 games | |
+| Elo (v3) | chronological Elo with goal-difference multiplier over the same games | |
+| Player impact (v3) | API-Football season player statistics: share of goals+assists and of defenders'/goalkeeper's minutes missing (injury list, or regulars not in the confirmed XI); frozen into the match record before the lock | daily |
+| Rest and congestion (v3) | rest days (cap 7) and games in the last 14 days, home minus away | |
+| Calibration temperature (v3) | one fitted power on the whole score grid (over/under-confidence) | |
 | Injuries and suspensions | API-Football | every 3 h, every 30 min in the last 3 h |
 | Confirmed line-ups and changes against each team's previous XI | API-Football, GOAL API as back-up | from 90 min before kickoff until found |
 | Outside predictions | API-Football `/predictions`, GOAL API `/fixtures/{id}/predictions` | every 6 h |
@@ -31,6 +36,51 @@ the home side's last 10 home games and the away side's last 10 away games
 (won/drawn/lost, goals, scores), the last 10 meetings (all if fewer), injury
 lists, whether line-ups were out, home win / draw / away win from every
 source next to V51's own, and which sources carried weight.
+
+## v3 (11 Dec 2026): what else changed
+
+* **Evidence gate:** a game is only used when it has the core evidence (team
+  history and home/away form); with no such pair the day gets no pick
+  (`no_pick_insufficient_evidence`) instead of a forced one.
+* **Evidence quality per game** (0-1 with the list of what is missing) and
+  the spread between sources' home-win chances. Labelled as evidence
+  completeness, never as the chance of winning.
+* **Worldwide pick, tracked separately** (`v51_world_sets`): the same model on
+  the 12 most concentrated priced games of the day in every league. On the
+  test days the worldwide pick had about twice the model-expected wins of the
+  big-game pick; it is graded side by side.
+* **Full score grids** (V51 and market) are stored in every locked pick, so
+  every score's original chance stays on record.
+* **Failure investigation after every settled pick:** each real score's rank
+  and chance (V51 and market), goal errors, red cards, penalties and own goals
+  (API-Football events), line-ups at the lock, evidence quality; each miss is
+  classed as pair-combination miss, unlikely score (under 3%: mostly
+  randomness) or outside the top lines (a candidate modelling error).
+* **Research report** (`data/v47_pro_five/v51/REPORT.md`): every version's genuine
+  pre-kickoff record with 95% ranges; per-source later-days test; log loss,
+  Brier and RPS against the market; top-score calibration table;
+  walk-forward (fit on earlier days, score the next); gain by competition;
+  odds 24h / 12h / 6h / 2h / 60m / 40m before kickoff on the same games;
+  big-game versus worldwide pick on the same days.
+* **Website:** V51 and V51 worldwide picks appear in the prediction history
+  as their own rows, exact five and exact ten kept separate.
+
+## Not done, and why
+
+* **Tactics, playing style, pressing, set pieces, referees, weather, travel,
+  manager tenure, first/second-half splits:** no source the app already pays
+  for provides them in a form that can be stored before kickoff and tested;
+  nothing was invented.
+* **Player xG/xA, shots on target, passing:** API-Football's season player
+  statistics give minutes, goals and assists; only those are used.
+* **Multi-AI research:** the configured AI adapters were failing (HTTP errors
+  in the capture logs) and AI agreement is not evidence; final chances stay
+  with the tested statistical models.
+* **Gradient boosting, bivariate Poisson, negative binomial:** not added; the
+  data has about 1,400 games with extra sources, too few to fit them without
+  overfitting, and the pooled market model already carries the shape.
+* **70%:** five exact-score lines on two games cover about 6-12% of outcomes;
+  no version has come close on genuine picks.
 
 ## How much each source counts
 

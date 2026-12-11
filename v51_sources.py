@@ -540,6 +540,88 @@ def changes(xi, previous):
     return len([n for n in names if not any(same_team(n, p) for p in prev)])
 
 
+# --------------------------------------------------------------- players
+
+PLAYER_REFRESH = timedelta(hours=24)
+DEFENSIVE = ("Defender", "Goalkeeper")
+
+
+def _player_row(item, team_id):
+    """Season totals of one player for one team (all its competitions)."""
+    player = item.get("player") or {}
+    out = {"id": str(player.get("id")), "name": player.get("name"), "pos": None, "minutes": 0, "goals": 0,
+           "assists": 0, "apps": 0}
+    for st in item.get("statistics") or ():
+        if str((st.get("team") or {}).get("id")) != str(team_id):
+            continue
+        games, goals = st.get("games") or {}, st.get("goals") or {}
+        out["pos"] = out["pos"] or games.get("position")
+        out["minutes"] += int(games.get("minutes") or 0)
+        out["apps"] += int(games.get("appearences") or 0)
+        out["goals"] += int(goals.get("total") or 0)
+        out["assists"] += int(goals.get("assists") or 0)
+    return out
+
+
+def team_players(root, api, team_id, kickoff, now):
+    """API-Football season statistics of a team's players (cached a day; pages of 20)."""
+    for season in (V.utc(kickoff).year, V.utc(kickoff).year - 1):
+        key = f"players_{team_id}_{season}"
+        rec = cached(root, key)
+        if rec and V.utc(now) - V.utc(rec["fetched_at_utc"]) < PLAYER_REFRESH:
+            if rec.get("players"):
+                return rec
+            continue
+        if api is None or not api.ready:
+            if rec and rec.get("players"):
+                return rec
+            continue
+        players = []
+        for page in (1, 2, 3, 4):
+            data = api.get("/players", {"team": int(team_id), "season": int(season), "page": page}, max_age=3600)
+            if data is None:
+                break
+            players += [_player_row(i, team_id) for i in data if isinstance(i, dict)]
+            if len(data) < 20:
+                break
+        rec = {"key": key, "fetched_at_utc": V.utc(now).isoformat(), "season": season,
+               "players": [p for p in players if p["minutes"] > 0]}
+        _write(_cache_dirs(root)[0] / f"{key}.json", rec)
+        if rec["players"]:
+            return rec
+    return None
+
+
+def player_impact(players, missing_ids):
+    """Share of a side's goals+assists and of its defenders'/goalkeeper's minutes that is missing."""
+    if not players:
+        return None
+    contrib = sum(p["goals"] + p["assists"] for p in players)
+    dmin = sum(p["minutes"] for p in players if p.get("pos") in DEFENSIVE)
+    gone = [p for p in players if p["id"] in set(missing_ids)]
+    return {"attack_share_missing": round(sum(p["goals"] + p["assists"] for p in gone) / contrib, 4) if contrib else 0.0,
+            "defence_share_missing": round(sum(p["minutes"] for p in gone if p.get("pos") in DEFENSIVE) / dmin, 4)
+            if dmin else 0.0,
+            "missing_players": [{"name": p["name"], "pos": p.get("pos"), "minutes": p["minutes"],
+                                 "goals": p["goals"], "assists": p["assists"]}
+                                for p in sorted(gone, key=lambda p: -p["minutes"])][:12]}
+
+
+def regulars(players, n=14):
+    return [p["id"] for p in sorted(players or [], key=lambda p: -p["minutes"])[:n]]
+
+
+def compact_events(data):
+    out = []
+    for e in data or ():
+        try:
+            out.append({"minute": (e.get("time") or {}).get("elapsed"), "team": str((e.get("team") or {}).get("id")),
+                        "type": e.get("type"), "detail": e.get("detail")})
+        except AttributeError:
+            continue
+    return out
+
+
 # --------------------------------------------------------------- GOAL API
 
 def _walk(obj, depth=0):
@@ -710,6 +792,19 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
         if data is not None:
             save_part(root, job, fid, "injuries", {"teams": parse_injuries(data, hid, aid), "rows": len(data)}, now)
             report["new_parts"].append("injuries")
+    # 3b) Player season statistics, frozen into the match evidence (so research never
+    #     sees totals from after the match).
+    if latest_part(root, fid, "players", now) is None or (
+            _part_age(root, fid, "players", now) or timedelta(0)) >= PLAYER_REFRESH:
+        snap = {}
+        for side, team in (("home", hid), ("away", aid)):
+            rec = team_players(root, api, team, kickoff, now)
+            if rec:
+                snap[side] = {"season": rec["season"], "fetched_at_utc": rec["fetched_at_utc"],
+                              "players": rec["players"]}
+        if len(snap) == 2:
+            save_part(root, job, fid, "players", {"teams": snap}, now)
+            report["new_parts"].append("players")
     # 4) API-Football's own prediction.
     if with_prediction:
         age = _part_age(root, fid, "prediction", now)
@@ -753,6 +848,17 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
             save_part(root, job, fid, "goal_api", payload, now)
             report["new_parts"].append("goal_api")
     return report
+
+
+def match_events(root, api, fixture_id, now):
+    """Goals, cards and substitutions of a finished match (for the failure investigation)."""
+    if latest_part(root, fixture_id, "events", now) is not None or api is None or not api.ready:
+        return False
+    data = api.get("/fixtures/events", {"fixture": int(fixture_id)}, max_age=3600)
+    if not data:
+        return False
+    save_part(root, "live", fixture_id, "events", {"events": compact_events(data)}, now)
+    return True
 
 
 def refresh_odds(root, api, fixture, now):
@@ -816,6 +922,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False):
     lu = latest_part(root, fid, "lineups", cutoff, backfilled=backfilled)
     pred = latest_part(root, fid, "prediction", cutoff)
     goal = latest_part(root, fid, "goal_api", cutoff)
+    squad = latest_part(root, fid, "players", cutoff)
     xi = (lu or {}).get("teams") or {}
     source = "api_football" if xi else None
     if not xi and goal and (goal.get("lineups") or {}):
@@ -823,6 +930,21 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False):
     def missing(side):
         rows = ((inj or {}).get("teams") or {}).get(side) or []
         return len([r for r in rows if str(r.get("type") or "").lower().startswith("missing")])
+
+    def missing_ids(side):
+        out = {str(r.get("id")) for r in ((inj or {}).get("teams") or {}).get(side) or []
+               if str(r.get("type") or "").lower().startswith("missing")}
+        lineup = xi.get(side) or {}
+        team_players_ = (((squad or {}).get("teams") or {}).get(side) or {}).get("players") or []
+        if lineup.get("ids"):   # regulars not in the confirmed XI count as missing too
+            out |= {i for i in regulars(team_players_) if i not in set(lineup["ids"])}
+        return out
+
+    impact = {}
+    if squad and (inj is not None or xi):
+        for side in ("home", "away"):
+            impact[side] = player_impact((((squad.get("teams") or {}).get(side)) or {}).get("players"),
+                                         missing_ids(side))
     return {
         "games": [game_dict(g) for g in all_games],
         "team_games": {"home": team_counts[hid], "away": team_counts[aid]},
@@ -837,6 +959,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False):
                     "home_changes": changes(xi.get("home"), prev.get("home")) if xi else None,
                     "away_changes": changes(xi.get("away"), prev.get("away")) if xi else None,
                     "seen_at_utc": (lu or goal or {}).get("seen_at_utc") if xi else None},
+        "players": {"found": bool(impact.get("home") and impact.get("away")), **impact},
         "prediction": ((pred or {}).get("prediction") or {}).get("outcome") if pred else None,
         "prediction_detail": (pred or {}).get("prediction"),
         "goal_api": {"checked": goal is not None, "matched": bool((goal or {}).get("matched")),

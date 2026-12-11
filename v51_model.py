@@ -26,6 +26,21 @@ Pieces
   prior), so one old 4-0 cannot dominate.
 * **Draw correction.** One fitted factor on every draw score (``c_draw``),
   in case all sources together give draws too little or too much.
+* **Recent form (v3).** Each side's last ten games, goals for and against
+  against what the strengths expected, shrunk by five games (``form_rates``).
+* **Elo (v3).** Chronological Elo with a goal-difference multiplier over the
+  same games, turned into goal rates with the market's draw chance and total.
+* **Player impact (v3).** The share of a side's goals+assists and of its
+  defenders' and goalkeeper's minutes that is missing (injury list, or not in
+  the confirmed XI), from API-Football season player statistics seen before
+  the lock; one fitted coefficient each.
+* **Rest and congestion (v3).** Rest days (capped at seven) and games in the
+  last 14 days, home minus away.
+* **Calibration temperature (v3).** One fitted power on the whole grid
+  (``c_temp``): corrects over- or under-confidence, kept only if it helps.
+
+Scoring rules for research: log loss, Brier score over all scorelines, ranked
+probability score of home/draw/away, and calibration tables (``reliability``).
 * **Expected goals.** Sportmonks historical xG (top five leagues), when stored.
 * **Predictions.** API-Football's and GOAL API's own win/draw/win chances,
   turned into goal rates with the market's total goals.
@@ -47,13 +62,29 @@ import math
 import numpy as np
 
 G = 11                                 # goals 0..10 per side, as in V47/V49
-COMPONENTS = ("history", "venue", "h2h", "xg", "prediction", "goal_api")
+COMPONENTS = ("history", "venue", "form", "elo", "h2h", "xg", "prediction", "goal_api")
 FEATURES = ("miss", "chg")             # players missing; starting-XI changes
-COEFS = ("a_miss", "d_miss", "a_chg", "d_chg", "c_draw")
+# Goal-rate effects: coefficient -> (feature moving home goals, feature moving away goals);
+# a leading "-" means the negative of that feature.
+EFFECTS = {
+    "a_miss": ("miss_h", "miss_a"),    # own players missing -> own goals
+    "d_miss": ("miss_a", "miss_h"),    # opponent's players missing -> own goals
+    "a_chg": ("chg_h", "chg_a"),       # own starting-XI changes -> own goals
+    "d_chg": ("chg_a", "chg_h"),       # opponent's XI changes -> own goals
+    "a_patt": ("patt_h", "patt_a"),    # share of own goals+assists missing -> own goals
+    "d_pdef": ("pdef_a", "pdef_h"),    # share of opponent's defensive minutes missing -> own goals
+    "c_rest": ("rest", "-rest"),       # rest-day advantage of the home side (home minus away, /7)
+    "c_cong": ("cong", "-cong"),       # games in the last 14 days, home minus away (/3)
+}
+FEATURE_NAMES = ("miss_h", "miss_a", "chg_h", "chg_a", "patt_h", "patt_a", "pdef_h", "pdef_a", "rest", "cong")
+COEFS = tuple(EFFECTS) + ("c_draw", "c_temp")
 PARAMS = tuple("w_" + c for c in COMPONENTS) + COEFS
-GROUPS = {"history": ("w_history",), "venue": ("w_venue",), "h2h": ("w_h2h",), "xg": ("w_xg",),
-          "prediction": ("w_prediction",), "goal_api": ("w_goal_api",), "injuries": ("a_miss", "d_miss"),
-          "lineups": ("a_chg", "d_chg"), "draw": ("c_draw",)}
+GROUPS = {"history": ("w_history",), "venue": ("w_venue",), "form": ("w_form",), "elo": ("w_elo",),
+          "h2h": ("w_h2h",), "xg": ("w_xg",), "prediction": ("w_prediction",), "goal_api": ("w_goal_api",),
+          "injuries": ("a_miss", "d_miss"), "lineups": ("a_chg", "d_chg"), "players": ("a_patt", "d_pdef"),
+          "rest": ("c_rest", "c_cong"), "draw": ("c_draw",), "temperature": ("c_temp",)}
+GROUP_FLAGS = {"injuries": "has_injuries", "lineups": "has_lineups", "players": "has_players",
+               "rest": "has_rest"}
 MIN_ROWS = 150                         # settled games before a source may get any weight
 WEIGHT_PRIOR_SD = 0.3                  # prior pulling each weight to 0
 COEF_PRIOR_SD = 1.0                    # prior pulling each availability coefficient to 0
@@ -65,6 +96,11 @@ H2H_PRIOR_GAMES = 5.0
 H2H_HALF_LIFE = 730
 H2H_OTHER_VENUE = 0.6                  # a meeting at the other team's ground counts 60%
 VENUE_PRIOR_GAMES = 6.0                # home-only / away-only form shrunk towards overall strength
+FORM_WINDOW = 10                       # recent-form residual: last ten games in any competition
+FORM_PRIOR_GAMES = 5.0
+ELO_K = 20.0
+ELO_HOME = 60.0
+MIN_ELO_GAMES = 10
 MIN_VENUE_GAMES = 5                    # at least five home games (home side) and five away games (away side)
 DRAW_PRIOR_SD = 0.3
 STRENGTH_RIDGE = 3.0                   # weighted games' worth of pull to league average
@@ -339,6 +375,126 @@ def h2h_summary(games, home_id, away_id, before, n=10):
             "meetings": [{"date": d, "score": f"{o}-{t}", "venue": v} for _, o, t, v, d in last]}
 
 
+def _clean(games, before):
+    cutoff = _ts(before)
+    out = {}
+    for g in games or ():
+        try:
+            t = _ts(g["kickoff_utc"])
+            if t >= cutoff:
+                continue
+            out[str(g.get("fixture_id") or (g["kickoff_utc"], g["home_id"], g["away_id"]))] = (
+                t, str(g["home_id"]), str(g["away_id"]), int(g["hg"]), int(g["ag"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return sorted(out.values())
+
+
+def form_rates(games, strength, home_id, away_id, before, *, n=FORM_WINDOW, k=FORM_PRIOR_GAMES):
+    """Recent form: each side's last ``n`` games (any venue), goals for and against
+    compared with what the strengths expected against those opponents, shrunk by ``k``."""
+    if not strength:
+        return None
+    att, dfn, mu, home = strength["att"], strength["def"], strength["mu"], strength["home"]
+    rows = _clean(games, before)
+    out = {}
+    for side, team in (("h", str(home_id)), ("a", str(away_id))):
+        mine = [r for r in rows if team in (r[1], r[2])][-n:]
+        if len(mine) < 5:
+            return {"rates": None, "games": len(mine)}
+        sf = ef = sa = ea = 0.0
+        for _, hid, aid, hg, ag in mine:
+            eh = math.exp(mu + home + att.get(hid, 0.0) - dfn.get(aid, 0.0))
+            eaw = math.exp(mu + att.get(aid, 0.0) - dfn.get(hid, 0.0))
+            if hid == team:
+                sf, ef, sa, ea = sf + hg, ef + eh, sa + ag, ea + eaw
+            else:
+                sf, ef, sa, ea = sf + ag, ef + eaw, sa + hg, ea + eh
+        pf, pa = ef / len(mine), ea / len(mine)
+        out[side + "_for"] = (sf + k * pf) / (ef + k * pf)
+        out[side + "_against"] = (sa + k * pa) / (ea + k * pa)
+    base = match_rates(strength, home_id, away_id)
+    lh = base[0] * out["h_for"] * out["a_against"]
+    la = base[1] * out["a_for"] * out["h_against"]
+    return {"rates": (min(max(lh, 0.05), 6.0), min(max(la, 0.05), 6.0)), "games": n,
+            "ratios": {key: round(v, 3) for key, v in out.items()}}
+
+
+def elo_ratings(games, before, *, k=ELO_K, home=ELO_HOME):
+    """Chronological Elo with a goal-difference multiplier (World Football Elo style)."""
+    rating, played = {}, {}
+    for _, hid, aid, hg, ag in _clean(games, before):
+        rh, ra = rating.get(hid, 1500.0), rating.get(aid, 1500.0)
+        expected = 1.0 / (1.0 + 10 ** (-(rh + home - ra) / 400.0))
+        result = 1.0 if hg > ag else 0.5 if hg == ag else 0.0
+        gd = abs(hg - ag)
+        mult = 1.0 if gd <= 1 else 1.5 if gd == 2 else (11.0 + gd) / 8.0
+        delta = k * mult * (result - expected)
+        rating[hid], rating[aid] = rh + delta, ra - delta
+        played[hid], played[aid] = played.get(hid, 0) + 1, played.get(aid, 0) + 1
+    return rating, played
+
+
+def elo_outcome(games, home_id, away_id, before, p_draw):
+    """Home win / draw / away win from Elo, with the draw chance taken from the market."""
+    rating, played = elo_ratings(games, before)
+    home_id, away_id = str(home_id), str(away_id)
+    if played.get(home_id, 0) < MIN_ELO_GAMES or played.get(away_id, 0) < MIN_ELO_GAMES:
+        return None
+    diff = rating[home_id] + ELO_HOME - rating[away_id]
+    expected = 1.0 / (1.0 + 10 ** (-diff / 400.0))
+    p_draw = min(max(float(p_draw), 0.05), 0.6)
+    ph = min(max(expected - 0.5 * p_draw, 0.02), 1.0 - p_draw - 0.02)
+    pa = 1.0 - ph - p_draw
+    return {"home": ph, "draw": p_draw, "away": pa, "elo_home": round(rating[home_id], 1),
+            "elo_away": round(rating[away_id], 1)}
+
+
+def rest_features(games, home_id, away_id, kickoff):
+    """Rest days (capped at 7) and games in the last 14 days, home side minus away side."""
+    rows = _clean(games, kickoff)
+    t0 = _ts(kickoff)
+    out = {}
+    for side, team in (("h", str(home_id)), ("a", str(away_id))):
+        times = [r[0] for r in rows if team in (r[1], r[2])]
+        if not times:
+            return None
+        out[side + "_rest"] = min((t0 - max(times)) / 86400.0, 7.0)
+        out[side + "_14"] = sum(1 for t in times if t0 - t <= 14 * 86400)
+    return {"rest": max(-1.0, min(1.0, (out["h_rest"] - out["a_rest"]) / 7.0)),
+            "cong": max(-1.0, min(1.0, (out["h_14"] - out["a_14"]) / 3.0)),
+            "home_rest_days": round(out["h_rest"], 1), "away_rest_days": round(out["a_rest"], 1),
+            "home_games_14d": out["h_14"], "away_games_14d": out["a_14"]}
+
+
+# --------------------------------------------------------------- scoring rules
+
+def brier(m, actual):
+    """Brier score over every scoreline (lower is better)."""
+    y = np.zeros((G, G))
+    y[min(actual[0], G - 1), min(actual[1], G - 1)] = 1.0
+    return float(((m - y) ** 2).sum())
+
+
+def rps(m, actual):
+    """Ranked probability score of home win / draw / away win (lower is better)."""
+    h, d, _ = outcome(m)
+    o = (1.0, 0.0) if actual[0] > actual[1] else (0.0, 1.0) if actual[0] == actual[1] else (0.0, 0.0)
+    return ((h - o[0]) ** 2 + (h + d - o[0] - o[1]) ** 2) / 2.0
+
+
+def reliability(pairs, edges=(0.0, 0.06, 0.08, 0.10, 0.12, 0.14, 0.17, 1.0)):
+    """Calibration table: predicted chance of the most likely score against how often it happened."""
+    out = []
+    for lo, hi in zip(edges, edges[1:]):
+        sel = [(p, hit) for p, hit in pairs if lo <= p < hi]
+        if sel:
+            out.append({"bin": f"{lo:.0%}-{hi:.0%}", "games": len(sel),
+                        "predicted": round(sum(p for p, _ in sel) / len(sel), 4),
+                        "happened": round(sum(h for _, h in sel) / len(sel), 4)})
+    return out
+
+
 def rates_from_outcome(p_home, p_draw, p_away, total):
     """Goal rates with this total whose home-minus-away win chance matches the given one."""
     s = p_home + p_draw + p_away
@@ -380,14 +536,16 @@ def features(home_missing, away_missing, home_changes, away_changes):
             "chg_h": chg(home_changes), "chg_a": chg(away_changes)}
 
 
+def _feat(f, name):
+    return -f.get(name[1:], 0.0) if name.startswith("-") else f.get(name, 0.0)
+
+
 def multipliers(feats, coefs):
     f = feats or {}
     c = coefs or {}
-    mh = math.exp(c.get("a_miss", 0.0) * f.get("miss_h", 0.0) + c.get("a_chg", 0.0) * f.get("chg_h", 0.0)
-                  + c.get("d_miss", 0.0) * f.get("miss_a", 0.0) + c.get("d_chg", 0.0) * f.get("chg_a", 0.0))
-    ma = math.exp(c.get("a_miss", 0.0) * f.get("miss_a", 0.0) + c.get("a_chg", 0.0) * f.get("chg_a", 0.0)
-                  + c.get("d_miss", 0.0) * f.get("miss_h", 0.0) + c.get("d_chg", 0.0) * f.get("chg_h", 0.0))
-    return mh, ma
+    lh = sum(c.get(k, 0.0) * _feat(f, home) for k, (home, _) in EFFECTS.items())
+    la = sum(c.get(k, 0.0) * _feat(f, away) for k, (_, away) in EFFECTS.items())
+    return math.exp(lh), math.exp(la)
 
 
 _K = np.arange(G)
@@ -419,6 +577,10 @@ def combine(market, comps, weights, feats=None, coefs=None):
     if c:
         q = q * np.where(np.eye(G, dtype=bool), math.exp(c), 1.0)
         q /= q.sum()
+    t = (coefs or {}).get("c_temp", 0.0)
+    if t:   # calibration: >0 sharpens (more confident), <0 flattens
+        q = np.exp((1.0 + t) * np.log(np.maximum(q, 1e-15)))
+        q /= q.sum()
     return q
 
 
@@ -435,10 +597,8 @@ def _stack(rows):
             if mask[i]:
                 arr[i] = np.log(np.maximum(r["comps"][c], 1e-15)).ravel()
         comps[c] = (mask, arr)
-    feats = {k: np.array([(r.get("feats") or {}).get(k, 0.0) for r in rows]) for k in
-             ("miss_h", "miss_a", "chg_h", "chg_a")}
-    has = {"miss": np.array([bool((r.get("feats") or {}).get("has_injuries")) for r in rows]),
-           "chg": np.array([bool((r.get("feats") or {}).get("has_lineups")) for r in rows])}
+    feats = {k: np.array([float((r.get("feats") or {}).get(k, 0.0) or 0.0) for r in rows]) for k in FEATURE_NAMES}
+    has = {flag: np.array([bool((r.get("feats") or {}).get(flag)) for r in rows]) for flag in GROUP_FLAGS.values()}
     actual = np.array([min(r["actual"][0], G - 1) * G + min(r["actual"][1], G - 1) for r in rows])
     hk = np.repeat(_K, G)[None, :]
     ak = np.tile(_K, G)[None, :]
@@ -453,12 +613,11 @@ def active_params(rows, min_rows=MIN_ROWS):
     for c in COMPONENTS:
         if sum(r["comps"].get(c) is not None for r in rows) >= min_rows:
             out.append("w_" + c)
-    for f in FEATURES:
-        key = "has_injuries" if f == "miss" else "has_lineups"
-        if sum(bool((r.get("feats") or {}).get(key)) for r in rows) >= min_rows:
-            out += ["a_" + f, "d_" + f]
+    for group, flag in GROUP_FLAGS.items():
+        if sum(bool((r.get("feats") or {}).get(flag)) for r in rows) >= min_rows:
+            out += list(GROUPS[group])
     if len(rows) >= min_rows:
-        out.append("c_draw")
+        out += ["c_draw", "c_temp"]
     return out
 
 
@@ -478,13 +637,18 @@ def loglik(stack, params):
             mask, arr = stack["comps"][c]
             logq += (w * mask)[:, None] * arr
     f = stack["feats"]
-    lmh = (params.get("a_miss", 0.0) * f["miss_h"] + params.get("a_chg", 0.0) * f["chg_h"]
-           + params.get("d_miss", 0.0) * f["miss_a"] + params.get("d_chg", 0.0) * f["chg_a"])
-    lma = (params.get("a_miss", 0.0) * f["miss_a"] + params.get("a_chg", 0.0) * f["chg_a"]
-           + params.get("d_miss", 0.0) * f["miss_h"] + params.get("d_chg", 0.0) * f["chg_h"])
+    lmh, lma = np.zeros(n), np.zeros(n)
+    for k, (home, away) in EFFECTS.items():
+        c = params.get(k, 0.0)
+        if c:
+            lmh += c * (-f[home[1:]] if home.startswith("-") else f[home])
+            lma += c * (-f[away[1:]] if away.startswith("-") else f[away])
     logq = logq + lmh[:, None] * stack["hk"] + lma[:, None] * stack["ak"]
     if params.get("c_draw", 0.0):
         logq = logq + params["c_draw"] * stack["diag"]
+    if params.get("c_temp", 0.0):
+        top = logq.max(axis=1, keepdims=True)
+        logq = (logq - top - np.log(np.exp(logq - top).sum(axis=1, keepdims=True))) * (1.0 + params["c_temp"])
     top = logq.max(axis=1, keepdims=True)
     logz = top[:, 0] + np.log(np.exp(logq - top).sum(axis=1))
     return logq[np.arange(n), stack["actual"]] - logz
@@ -493,7 +657,7 @@ def loglik(stack, params):
 def _penalty(params, n):
     pen = 0.0
     for k, v in params.items():
-        sd = WEIGHT_PRIOR_SD if k.startswith("w_") else DRAW_PRIOR_SD if k == "c_draw" else COEF_PRIOR_SD
+        sd = WEIGHT_PRIOR_SD if k.startswith("w_") else DRAW_PRIOR_SD if k in ("c_draw", "c_temp") else COEF_PRIOR_SD
         pen += v * v / (2 * sd * sd * n)
     return pen
 
@@ -520,6 +684,8 @@ def fit(rows, *, min_rows=MIN_ROWS, active=None):
         for k, v in p.items():
             if k.startswith("w_"):
                 bad += max(0.0, -v) + max(0.0, v - MAX_WEIGHT)
+            elif k == "c_temp":
+                bad += max(0.0, abs(v) - 0.5)
             else:
                 bad += max(0.0, abs(v) - 3.0)
         if sum(v for k, v in p.items() if k.startswith("w_")) > 0.95:

@@ -34,3 +34,18 @@ def test_older_summary_uses_published_counts(tmp_path):
     row = archive(tmp_path)["older_summaries"][0]
     assert row["model"] == "V23"
     assert (row["wins"], row["losses"], row["pending"], row["rate"]) == (3, 20, 1, 13.0)
+
+
+
+def test_v51_rows_are_listed_separately(tmp_path):
+    import json
+    base = tmp_path / "v47_pro_five" / "v51"
+    base.mkdir(parents=True)
+    row = {"day": "2026-12-12", "status": "verified", "actual_scores": ["1-1", "0-1"],
+           "fixtures": [{"home_team": "A", "away_team": "B"}, {"home_team": "C", "away_team": "D"}],
+           "five": {"hit": True, "lines": ["1-1 & 0-1"]}, "ten": {"hit": True, "lines": ["1-1 & 0-1"]}}
+    (base / "status.json").write_text(json.dumps({"record": {"rows": [row], "worldwide": {"rows": []}}}))
+    out = archive(tmp_path)
+    rows = out["rows"] if isinstance(out, dict) else out
+    labels = {r["model"] for r in rows}
+    assert "V51 Full Evidence" in labels

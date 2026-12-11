@@ -30,8 +30,11 @@ games; nothing here changes any locked pick.
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 import json
+import math
 import os
 from pathlib import Path
+
+import numpy as np
 
 import v47_archive as A
 import v47_pro_five as V
@@ -167,10 +170,12 @@ def build(root, rows, half_life):
             comps, info = F.components(root, market, ev, fixture, kickoff - LOCK_BEFORE, half_life)
         except V.BAD:
             continue
-        feats = F.feats_of(ev)
+        feats = F.feats_of(ev, fixture)
         if not any(m is not None for m in comps.values()) and not (feats["has_injuries"] or feats["has_lineups"]):
             continue
         out.append({"fixture_id": r["fixture_id"], "day": r["day"], "big": r["big"], "market": market,
+                    "league_id": r["league_id"], "core": comps.get("history") is not None
+                    and comps.get("venue") is not None,
                     "comps": comps, "feats": feats, "actual": tuple(r["actual"]), "probs": r["probs"],
                     "teams": r["teams"], "kickoff_utc": r["kickoff_utc"], "n_books": r["n_books"],
                     "history_games": (info.get("history") or {}).get("games_in_model")})
@@ -181,11 +186,17 @@ def _grid(row, params):
     return M.combine(row["market"], row["comps"], params, row["feats"], params)
 
 
-def daily_pick(rows, params):
-    """One big-game double a day (five and ten): V51 grids against the market alone."""
+def daily_pick(rows, params, universe="big"):
+    """One double a day (five and ten): V51 grids against the market alone.
+
+    ``universe``: "big" (UEFA + top five leagues, the official rule) or "all"
+    (every priced senior league game). Same days, same V49 leg rules; V51 legs
+    need the core evidence (team history and home/away form) as live.
+    """
     by_day = defaultdict(list)
     for r in rows:
-        if r["big"] and r["n_books"] >= C.MIN_BOOKS and C.eligible(r["probs"]):
+        if (universe == "all" or r["big"]) and r["n_books"] >= C.MIN_BOOKS and C.eligible(r["probs"]) \
+                and r.get("core", True):
             by_day[r["day"]].append(r)
     out = {"days": 0, "v51": {"five": 0, "ten": 0, "expected_five": 0.0},
            "market": {"five": 0, "ten": 0, "expected_five": 0.0}}
@@ -215,6 +226,127 @@ def daily_pick(rows, params):
     return out
 
 
+def scoring(rows, params):
+    """Log loss, Brier score (all scorelines) and RPS (home/draw/away): market alone against V51."""
+    if not rows:
+        return None
+    out = {}
+    for name, grid in (("market", lambda r: r["market"]), ("v51", lambda r: _grid(r, params))):
+        ll = br = rp = 0.0
+        top = []
+        for r in rows:
+            g = grid(r)
+            a = (min(r["actual"][0], M.G - 1), min(r["actual"][1], M.G - 1))
+            ll -= math.log(max(float(g[a]), 1e-12))
+            br += M.brier(g, r["actual"])
+            rp += M.rps(g, r["actual"])
+            i, j = divmod(int(np.argmax(g)), M.G)
+            top.append((float(g[i, j]), int((i, j) == a)))
+        n = len(rows)
+        out[name] = {"log_loss": round(ll / n, 4), "brier": round(br / n, 5), "rps_1x2": round(rp / n, 5),
+                     "top_score_calibration": M.reliability(top)}
+    out["games"] = len(rows)
+    return out
+
+
+def by_competition(rows, params, min_games=40):
+    """Gain over the market by competition (big games, other leagues, and each league with enough games)."""
+    groups = defaultdict(list)
+    for r in rows:
+        groups["big games" if r["big"] else "other leagues"].append(r)
+        groups[f"league {r['league_id']}"].append(r)
+    return {k: M.paired_gain(v, params, reps=500) for k, v in sorted(groups.items()) if len(v) >= min_games}
+
+
+def walk_forward(rows, names, test_days):
+    """Expanding window: for every test day, fit on all earlier days only, score that day."""
+    per_day, diffs = [], []
+    for day in test_days:
+        train = [r for r in rows if r["day"] < day]
+        today = [r for r in rows if r["day"] == day]
+        if not today or len(train) < M.MIN_ROWS:
+            continue
+        fitted = M.fit(train, active=[n for n in names if n in set(M.active_params(train))])
+        gain = M.mean_loglik(today, fitted["params"]) - M.mean_loglik(today, {})
+        per_day.append({"day": day, "games": len(today), "gain": round(gain, 5)})
+        diffs.append(gain)
+    if not diffs:
+        return {"days": 0}
+    rng = np.random.default_rng(7)
+    boots = sorted(float(np.mean(rng.choice(diffs, len(diffs)))) for _ in range(2000))
+    return {"days": len(diffs), "mean_daily_gain": round(float(np.mean(diffs)), 5),
+            "low_95": round(boots[50], 5), "high_95": round(boots[1949], 5),
+            "days_better": sum(d > 0 for d in diffs), "per_day": per_day}
+
+
+LEADS = (("24h", 24 * 60), ("12h", 12 * 60), ("6h", 6 * 60), ("2h", 120), ("60m", 60), ("40m", 40))
+
+
+def lead_time_study(root, rows_raw):
+    """Does a later lock help? Market-only accuracy with the odds known 24h ... 40m before kickoff,
+    on the very same games (only games priced at every one of those times)."""
+    by_lead = {k: [] for k, _ in LEADS}
+    games = 0
+    for r in rows_raw:
+        if r["source"] != "live":
+            continue
+        quotes = V.load_quotes(root, r["fixture_id"])
+        kickoff = V.utc(r["kickoff_utc"])
+        vals = {}
+        for name, minutes in LEADS:
+            dist = V.market_distribution(quotes, cutoff=kickoff - timedelta(minutes=minutes), kickoff=kickoff)
+            if dist is None or len(dist["bookmakers"]) < C.MIN_BOOKS:
+                break
+            g = M.to_matrix(dist["probs"])
+            a = (min(r["actual"][0], M.G - 1), min(r["actual"][1], M.G - 1))
+            vals[name] = (math.log(max(float(g[a]), 1e-12)), dist["newest_observed_utc"])
+        if len(vals) == len(LEADS) and len({v[1] for v in vals.values()}) > 1:
+            games += 1
+            for k, (lp, _) in vals.items():
+                by_lead[k].append(lp)
+    if not games:
+        return {"games": 0, "note": "no game had fresh prices at every lead time"}
+    base = by_lead["24h"]
+    return {"games": games, "note": "games whose prices changed between 24h and 40m before kickoff",
+            "mean_log_prob": {k: round(float(np.mean(v)), 5) for k, v in by_lead.items()},
+            "gain_vs_24h": {k: round(float(np.mean(np.array(v) - np.array(base))), 5) for k, v in by_lead.items()}}
+
+
+def version_audit(root):
+    """Every version's genuine pre-kickoff exact five-double record (locked before kickoff, verified)."""
+    from five_double_accuracy import wilson
+    base = Path(root)
+    status = S._read(base / V.OUT_NAME / "status.json", {}) or {}
+    rows = []
+
+    def add(name, rec, note=""):
+        if isinstance(rec, dict) and rec.get("verified_sets") is not None:
+            n, h = int(rec["verified_sets"]), int(rec.get("hits") or 0)
+            rows.append({"version": name, "verified": n, "hits": h,
+                         "hit_rate": round(h / n, 3) if n else None, "wilson_95": wilson(h, n),
+                         "model_expected_hits": round(rec.get("expected_hits_from_model") or 0, 2) or None,
+                         "note": note})
+    add("V47 pro five (sets)", status.get("record"))
+    add("Official daily pair (V48, big games from 11 Dec)", (status.get("pair_record") or {}).get("five"))
+    add("V49 challenger", (status.get("v49_record") or {}).get("five"))
+    for k, label in (("big", "V50 big-game double"), ("strong", "V50 strong-team double"),
+                     ("cl_pro", "V50 Champions League Pro")):
+        add(label, ((status.get("v50_record") or {}).get(k) or {}).get("five"))
+    v51 = (S._read(S.base(root) / "status.json", {}) or {}).get("record") or {}
+    add("V51 full evidence", v51.get("five"))
+    matched = S._read(base / "accuracy_diagnosis" / "v8_v25_matched.json", {}) or {}
+    for k, label in (("v8", "V8 (original)"), ("v25", "V25")):
+        if isinstance(matched.get(k), dict) and matched.get("verified_matched_pairs"):
+            add(label, {"verified_sets": matched["verified_matched_pairs"],
+                        "hits": matched[k].get("five_double_hits", 0)}, "matched pairs")
+    v45 = S._read(base / "v45_daily_selection" / "status.json", {}) or {}
+    if v45.get("verified_pairs") is not None:
+        add("V45 daily selection", {"verified_sets": v45["verified_pairs"], "hits": v45.get("hits", 0)})
+    ex = status.get("exact70_record") or {}
+    add("V47 Exact70 (many lines, a different bet)", ex, "not comparable: covers far more scorelines")
+    return rows
+
+
 def fit_and_test(root, rows_raw):
     days = sorted({r["day"] for r in rows_raw})
     if len(days) < 4:
@@ -237,8 +369,9 @@ def fit_and_test(root, rows_raw):
     fitted = M.fit(train, active=names)
     final = M.fit(rows, active=names)
     counts = {c: sum(r["comps"][c] is not None for r in rows) for c in M.COMPONENTS}
-    counts["injuries"] = sum(bool(r["feats"]["has_injuries"]) for r in rows)
-    counts["lineups"] = sum(bool(r["feats"]["has_lineups"]) for r in rows)
+    for group, flag in M.GROUP_FLAGS.items():
+        counts[group] = sum(bool(r["feats"].get(flag)) for r in rows)
+    test_days = sorted({r["day"] for r in test})
     return {"status": "ok", "games_with_extra_sources": len(rows), "big_games": sum(r["big"] for r in rows),
             "days": len(days), "train_days": f"{days[0]} to {days[days.index(split) - 1]}",
             "test_days": f"{split} to {days[-1]}", "source_counts": counts,
@@ -249,44 +382,87 @@ def fit_and_test(root, rows_raw):
             "train_fit": fitted, "test_gain_vs_market": M.paired_gain(test, fitted["params"]),
             "test_gain_big_games": M.paired_gain([r for r in test if r["big"]], fitted["params"]),
             "test_daily_pick": daily_pick(test, fitted["params"]),
+            "test_daily_pick_worldwide": daily_pick(test, fitted["params"], universe="all"),
+            "test_scoring": scoring(test, fitted["params"]),
+            "test_by_competition": by_competition(test, fitted["params"]),
+            "walk_forward": walk_forward(rows, names, test_days),
             "final_fit": final, "fitted_through_day": days[-1]}
 
 
 def report_md(rec):
     t = rec.get("test") or {}
-    lines = ["# V51 full-evidence research (generated)", "",
-             f"Written {rec['written_at_utc']}. Settled games looked at: {rec['settled_games']} "
-             f"({rec['settled_big_games']} big games).", ""]
+    L = ["# V51 full-evidence research (generated)", "",
+         f"Written {rec['written_at_utc']}. Settled games looked at: {rec['settled_games']} "
+         f"({rec['settled_big_games']} big games). Historical research and held-out tests below are NOT "
+         "genuine predictions; only picks locked before kickoff (section 1) are.", ""]
+    L += ["## 1. Genuine pre-kickoff exact five-double records, every version", "",
+          "| Version | Verified | Hits | Hit rate | 95% range | Model expected hits | Note |",
+          "| --- | --- | --- | --- | --- | --- | --- |"]
+    for v in rec.get("version_audit") or []:
+        lo, hi = (v.get("wilson_95") or [None, None])[:2]
+        rng = f"{lo:.0%}-{hi:.0%}" if lo is not None else ""
+        rate = f"{v['hit_rate']:.0%}" if v.get("hit_rate") is not None else ""
+        L.append(f"| {v['version']} | {v['verified']} | {v['hits']} | {rate} | {rng} | "
+                 f"{v.get('model_expected_hits') or ''} | {v.get('note', '')} |")
+    L.append("")
     if t.get("status") != "ok":
-        lines += [f"Not enough data yet: {t.get('status')} ({t.get('days')} days).", ""]
-        return "\n".join(lines) + "\n"
-    gain = t.get("test_gain_vs_market") or {}
-    pick = t.get("test_daily_pick") or {}
-    lines += [f"Games with at least one extra source: {t['games_with_extra_sources']} "
-              f"(big games {t['big_games']}).",
-              f"Training days {t['train_days']}, test days {t['test_days']}; history half-life {t['half_life_days']} days.",
-              "", "| Source | Settled games with it | Weight now |", "| --- | --- | --- |"]
-    params = t["final_fit"]["params"]
-    steps = t.get("validation_steps") or {}
-    lines[-2] = "| Source | Settled games with it | Weight now | Test on later days |"
-    lines[-1] = "| --- | --- | --- | --- |"
-    for c in M.COMPONENTS:
-        lines.append(f"| {c} | {t['source_counts'][c]} | {params['w_' + c]:.3f} | "
-                     f"{(steps.get(c) or {}).get('status', '')} |")
-    lines += [f"| injuries (attack / conceding) | {t['source_counts']['injuries']} | "
-              f"{params['a_miss']:.3f} / {params['d_miss']:.3f} | {(steps.get('injuries') or {}).get('status', '')} |",
-              f"| line-up changes (attack / conceding) | {t['source_counts']['lineups']} | "
-              f"{params['a_chg']:.3f} / {params['d_chg']:.3f} | {(steps.get('lineups') or {}).get('status', '')} |",
-              f"| draw correction | {t['games_with_extra_sources']} | {params['c_draw']:.3f} | "
-              f"{(steps.get('draw') or {}).get('status', '')} |",
-              "", f"Test gain on big games only: {t.get('test_gain_big_games')}.", "",
-              f"Test-day gain in log probability of the real score over the market alone: "
-              f"{gain.get('mean')} (95% range {gain.get('low_95')} to {gain.get('high_95')}, {gain.get('n')} games). "
-              "Above zero means V51's chances were closer to the real scores than the odds alone.", "",
-              f"One big-game double a day on the {pick.get('days', 0)} test days: V51 five won "
-              f"{pick.get('v51', {}).get('five')} (ten {pick.get('v51', {}).get('ten')}), market alone five won "
-              f"{pick.get('market', {}).get('five')} (ten {pick.get('market', {}).get('ten')}).", ""]
-    return "\n".join(lines) + "\n"
+        return "\n".join(L + [f"Not enough data yet: {t.get('status')} ({t.get('days')} days).", ""]) + "\n"
+    params, steps = t["final_fit"]["params"], t.get("validation_steps") or {}
+    L += ["## 2. Sources, weights and the later-days test", "",
+          f"Games with at least one extra source: {t['games_with_extra_sources']} (big games {t['big_games']}). "
+          f"Training days {t['train_days']}, test days {t['test_days']}; history half-life {t['half_life_days']} days. "
+          "A source keeps weight only if it was fitted on the training days and made the test days' real "
+          "scores more likely.", "", "| Source | Settled games with it | Weight / coefficients now | Later-days test |",
+          "| --- | --- | --- | --- |"]
+    for group, names in M.GROUPS.items():
+        n = t["source_counts"].get(group, t["games_with_extra_sources"])
+        L.append(f"| {group} | {n} | {' / '.join(f'{params[x]:.3f}' for x in names)} | "
+                 f"{(steps.get(group) or {}).get('status', '')} |")
+    gain, big = t.get("test_gain_vs_market") or {}, t.get("test_gain_big_games") or {}
+    L += ["", f"Test-day gain in log probability of the real score over the market alone: {gain.get('mean')} "
+          f"(95% range {gain.get('low_95')} to {gain.get('high_95')}, {gain.get('n')} games); big games only: "
+          f"{big.get('mean')} ({big.get('low_95')} to {big.get('high_95')}, {big.get('n')} games).", ""]
+    sc = t.get("test_scoring") or {}
+    if sc:
+        L += ["## 3. Scoring rules on the test days (lower is better)", "",
+              "| | Log loss | Brier (all scores) | RPS home/draw/away |", "| --- | --- | --- | --- |"]
+        for k in ("market", "v51"):
+            L.append(f"| {k} | {sc[k]['log_loss']} | {sc[k]['brier']} | {sc[k]['rps_1x2']} |")
+        L += ["", "Most likely score: predicted chance against how often it happened (V51).", "",
+              "| Predicted | Games | Predicted avg | Happened |", "| --- | --- | --- | --- |"]
+        for b in sc["v51"]["top_score_calibration"]:
+            L.append(f"| {b['bin']} | {b['games']} | {b['predicted']:.1%} | {b['happened']:.1%} |")
+        L.append("")
+    wf = t.get("walk_forward") or {}
+    if wf.get("days"):
+        L += ["## 4. Walk-forward (fit on all earlier days, score the next day)", "",
+              f"{wf['days']} days: mean daily gain {wf['mean_daily_gain']} (95% range {wf['low_95']} to "
+              f"{wf['high_95']}); better than the market on {wf['days_better']} of {wf['days']} days.", ""]
+    comp = t.get("test_by_competition") or {}
+    if comp:
+        L += ["## 5. By competition (test days, gain over the market)", "", "| Group | Games | Gain | 95% range |",
+              "| --- | --- | --- | --- |"]
+        for k, g in comp.items():
+            L.append(f"| {k} | {g['n']} | {g['mean']} | {g['low_95']} to {g['high_95']} |")
+        L.append("")
+    lt = rec.get("lead_time") or {}
+    L += ["## 6. Does a later lock help? (market odds only, same games)", ""]
+    if lt.get("games"):
+        L += [f"{lt['games']} games ({lt['note']}).", "", "| Odds known | Mean log prob of real score | vs 24h |",
+              "| --- | --- | --- |"]
+        for k, _ in LEADS:
+            L.append(f"| {k} before | {lt['mean_log_prob'][k]} | {lt['gain_vs_24h'][k]:+} |")
+    else:
+        L.append(str(lt.get("note") or lt.get("error") or "not available"))
+    L.append("")
+    for key, label in (("test_daily_pick", "big games (official rule)"), ("test_daily_pick_worldwide", "every league")):
+        pick = t.get(key) or {}
+        L.append(f"One double a day, {label}, test days ({pick.get('days', 0)}): V51 five won "
+                 f"{pick.get('v51', {}).get('five')} (ten {pick.get('v51', {}).get('ten')}), market alone five "
+                 f"{pick.get('market', {}).get('five')} (ten {pick.get('market', {}).get('ten')}); expected five "
+                 f"wins by the model {pick.get('v51', {}).get('expected_five')}.")
+    L += ["", "Overlapping pairs are never counted twice: one pick per day.", ""]
+    return "\n".join(L) + "\n"
 
 
 def main():
@@ -304,6 +480,11 @@ def main():
     test = fit_and_test(root, rows)
     rec = {"version": F.VERSION, "written_at_utc": now.isoformat(), "settled_games": len(rows),
            "settled_big_games": sum(r["big"] for r in rows), "backfill": report, "test": test}
+    for key, fn in (("lead_time", lambda: lead_time_study(root, rows)), ("version_audit", lambda: version_audit(root))):
+        try:
+            rec[key] = fn()
+        except Exception as exc:  # noqa: BLE001  a report section never stops the weights
+            rec[key] = {"error": type(exc).__name__}
     out = S.base(root)
     S._write(out / "research.json", json.loads(json.dumps(rec, default=str)))
     (out / "REPORT.md").write_text(report_md(rec), encoding="utf-8")

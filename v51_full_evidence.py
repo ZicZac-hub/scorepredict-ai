@@ -51,8 +51,10 @@ import v50_big_games as v50
 import v51_model as M
 import v51_sources as S
 
-VERSION = "v51-full-evidence-v2"   # v2 (11 Dec): home/away venue form, full head-to-head, draw correction
+VERSION = "v51-full-evidence-v3"   # v3 (11 Dec): form, Elo, player impact, rest, calibration, evidence gate
 SET_DIR = "v51_sets"
+WORLD_DIR = "v51_world_sets"            # same model, every league (tracked separately)
+WORLD_LEGS = 12                         # most concentrated priced games per day researched for it
 MODE = "v51_full_evidence_five_plus_ten"
 REGISTERED_FROM_DAY = "2026-12-12"   # first Sydney day whose games were all unplayed when this was written
 DEFAULT_LOCK_MINUTES = 60
@@ -96,7 +98,8 @@ def components(root, market, ev, fixture, cutoff, half_life):
     kickoff = V.utc(fixture["kickoff_utc"])
     hid, aid = str(fixture["home_team_id"]), str(fixture["away_team_id"])
     comps = {c: None for c in M.COMPONENTS}
-    info = {"history": None, "venue": None, "h2h": None, "xg": False, "prediction": None, "goal_api": None}
+    info = {"history": None, "venue": None, "form": None, "elo": None, "h2h": None, "xg": False,
+            "prediction": None, "goal_api": None}
     total = sum(M.expected_goals(market))
     strength = M.fit_strength(ev["games"], kickoff, half_life=half_life)
     rates = M.match_rates(strength, hid, aid) if strength else None
@@ -118,6 +121,16 @@ def components(root, market, ev, fixture, cutoff, half_life):
                              "expected_goals": [round(venue["rates"][0], 3), round(venue["rates"][1], 3)]}
         elif venue:
             info["venue_short"] = {k: venue[k] for k in ("home_games_at_home", "away_games_away")}
+        form = M.form_rates(ev["games"], strength, hid, aid, kickoff)
+        if form and form.get("rates"):
+            comps["form"] = M.dc_matrix(*form["rates"])
+            info["form"] = {"ratios": form["ratios"], "expected_goals": [round(x, 3) for x in form["rates"]]}
+        elo = M.elo_outcome(ev["games"], hid, aid, kickoff, M.outcome(market)[1])
+        if elo:
+            r = M.rates_from_outcome(elo["home"], elo["draw"], elo["away"], total)
+            if r:
+                comps["elo"] = M.dc_matrix(*r)
+                info["elo"] = {k: round(v, 4) if isinstance(v, float) else v for k, v in elo.items()}
         h2h, n = M.h2h_rates(ev["h2h"], hid, aid, kickoff, rates)
         if h2h and n >= MIN_H2H_GAMES:
             comps["h2h"] = M.dc_matrix(*h2h)
@@ -149,17 +162,51 @@ def _wdw(m):
     return {"home": round(h, 4), "draw": round(d, 4), "away": round(a, 4)}
 
 
-def feats_of(ev):
+def feats_of(ev, fixture=None):
     inj, lu = ev["injuries"], ev["lineups"]
     f = M.features(inj["home_missing"] if inj["found"] else 0, inj["away_missing"] if inj["found"] else 0,
                    lu.get("home_changes"), lu.get("away_changes"))
     f["has_injuries"] = bool(inj["found"])
     f["has_lineups"] = lu.get("home_changes") is not None and lu.get("away_changes") is not None
+    pl = ev.get("players") or {}
+    f["has_players"] = bool(pl.get("found"))
+    for side, key in (("home", "h"), ("away", "a")):
+        f["patt_" + key] = float((pl.get(side) or {}).get("attack_share_missing") or 0.0)
+        f["pdef_" + key] = float((pl.get(side) or {}).get("defence_share_missing") or 0.0)
+    rest = None
+    if fixture is not None and ev.get("games"):
+        rest = M.rest_features(ev["games"], fixture["home_team_id"], fixture["away_team_id"], fixture["kickoff_utc"])
+    f["has_rest"] = rest is not None
+    f["rest"], f["cong"] = (rest["rest"], rest["cong"]) if rest else (0.0, 0.0)
+    f["rest_detail"] = {k: v for k, v in (rest or {}).items() if k not in ("rest", "cong")} or None
     return f
+
+
+def evidence_quality(ev, info):
+    """How complete the evidence is (0-1) and how much the sources disagree. Not a chance of winning."""
+    tg = ev["team_games"]
+    checks = {
+        "history_50_plus_games_each": min(tg.values() or [0]) >= 50,
+        "home_and_away_form": bool(info.get("venue")),
+        "head_to_head_5_plus": (info.get("head_to_head") or {}).get("meetings_found", 0) >= 5,
+        "injury_list": bool(ev["injuries"]["found"]),
+        "confirmed_lineups": bool(ev["lineups"]["found"]),
+        "player_statistics": bool((ev.get("players") or {}).get("found")),
+        "outside_prediction": bool(ev.get("prediction") or (ev.get("goal_api") or {}).get("prediction")),
+    }
+    score = round(sum(checks.values()) / len(checks), 3)
+    wdw = info.get("win_draw_win") or {}
+    market = (wdw.get("market") or {}).get("home")
+    spread = max([abs(v["home"] - market) for k, v in wdw.items() if k != "market"] or [0.0]) if market else None
+    return {"score": score, "label": "high" if score >= 0.7 else "medium" if score >= 0.45 else "low",
+            "checks": checks, "missing": [k for k, v in checks.items() if not v],
+            "model_spread_home_win": round(spread, 4) if spread is not None else None,
+            "note": "evidence completeness only; it is not the chance of the pick winning"}
 
 
 def _empty_evidence():
     return {"games": [], "team_games": {"home": 0, "away": 0}, "league_games": 0, "leagues": [], "h2h": [],
+            "players": {"found": False},
             "injuries": {"found": False, "home_missing": 0, "away_missing": 0},
             "lineups": {"found": False, "home_changes": None, "away_changes": None},
             "prediction": None, "goal_api": {"checked": False, "matched": False, "prediction": None}}
@@ -172,12 +219,12 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
     try:
         ev = S.evidence(root, f, cutoff, league_id=lid, backfilled=backfilled)
         comps, info = components(root, market, ev, f, cutoff, weights["half_life"])
-        feats = feats_of(ev)
+        feats = feats_of(ev, f)
     except Exception as exc:  # noqa: BLE001  bad evidence never blocks the pick: market only, recorded
         ev = _empty_evidence()
-        comps, info = {c: None for c in M.COMPONENTS}, {"history": None, "venue": None, "h2h": None, "xg": False,
-                                                         "prediction": None, "goal_api": None,
-                                                         "evidence_error": type(exc).__name__}
+        comps, info = {c: None for c in M.COMPONENTS}, {"history": None, "venue": None, "form": None, "elo": None,
+                                                         "h2h": None, "xg": False, "prediction": None,
+                                                         "goal_api": None, "evidence_error": type(exc).__name__}
         feats = feats_of(ev)
     q = M.combine(market, comps, weights["params"], feats, weights["params"])
     used = [c for c in M.COMPONENTS if comps[c] is not None and weights["params"].get("w_" + c, 0.0) > 0]
@@ -187,8 +234,16 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         used.append("lineups")
     if weights["params"].get("c_draw"):
         used.append("draw_correction")
+    if feats.get("has_players") and (weights["params"].get("a_patt") or weights["params"].get("d_pdef")):
+        used.append("player_impact")
+    if feats.get("has_rest") and (weights["params"].get("c_rest") or weights["params"].get("c_cong")):
+        used.append("rest")
+    if weights["params"].get("c_temp"):
+        used.append("calibration_temperature")
+    core = comps.get("history") is not None and comps.get("venue") is not None
     return {"row": row, "matrix": q, "probs": M.to_probs(q), "market": market, "comps": comps,
-            "info": info, "feats": feats, "evidence": ev, "used": used}
+            "info": info, "feats": feats, "evidence": ev, "used": used, "core_evidence": core,
+            "quality": evidence_quality(ev, info)}
 
 
 def _prediction(model):
@@ -209,19 +264,27 @@ def _evidence_summary(model):
             "home_side_at_home": info.get("home_side_at_home"), "away_side_away": info.get("away_side_away"),
             "head_to_head": info.get("head_to_head"), "venue": info.get("venue"),
             "venue_short": info.get("venue_short"), "win_draw_win": wdw,
+            "recent_form": info.get("form"), "elo": info.get("elo"),
+            "players": model["evidence"].get("players"), "rest": feats.get("rest_detail"),
+            "evidence_quality": model["quality"], "core_evidence": model["core_evidence"],
             "history_short": info.get("history_short"), "h2h": info["h2h"], "xg": info["xg"],
             "evidence_error": info.get("evidence_error"),
             "api_football_prediction": info["prediction"], "goal_api_prediction": info["goal_api"],
             "goal_api": {k: ev["goal_api"][k] for k in ("checked", "matched")},
             "injuries": ev["injuries"], "lineups": ev["lineups"],
-            "features": {k: round(float(v), 4) if not isinstance(v, bool) else v for k, v in feats.items()},
+            "features": {k: round(float(v), 4) if not isinstance(v, bool) else v for k, v in feats.items()
+                         if k != "rest_detail"},
             "sources_with_weight": model["used"]}
 
 
 # --------------------------------------------------------------- ranking
 
-def rank_pairs(models):
+def rank_pairs(models, *, require_core=True):
+    """Pairs ranked by their five lines. With ``require_core`` both games need the
+    team-history and home/away-form evidence; no pick is forced without it."""
     ranked = []
+    if require_core:
+        models = [m for m in models if m.get("core_evidence")]
     for a, b in combinations(models, 2):
         ra, rb = a["row"], b["row"]
         if not V._distinct(ra, rb):
@@ -245,6 +308,9 @@ def _body(root, day, ranked, cutoff, weights, minutes):
         leg = v50._leg(model["row"])
         leg["v51_prediction"] = _prediction(model)
         leg["v51_evidence"] = _evidence_summary(model)
+        # Full 11x11 grids (rounded), so every score's original chance stays on record.
+        leg["v51_grid"] = [[round(float(x), 6) for x in row] for row in model["matrix"]]
+        leg["market_grid"] = [[round(float(x), 6) for x in row] for row in model["market"]]
         legs.append(leg)
     bets = {name: v48._bet(root, legs, group, cutoff) for name, group in v48.split(lines).items()}
     return {"version": VERSION, "mode": MODE, "rule": RULE, "sydney_date": day, "fixtures": legs,
@@ -268,26 +334,41 @@ def _api_clients(root, now, environ):
     return ledger, api, goal
 
 
+UNIVERSES = {"big": SET_DIR, "world": WORLD_DIR}
+
+
+def _concentration(row):
+    return sum(sorted(v50.smoothed(row).values(), reverse=True)[:5])
+
+
 def _candidates(root, cutoff, worldwide=None):
+    """{universe: {sydney day: rows}}. "big": the official rule (UEFA + top five leagues).
+    "world": every priced senior league game, the WORLD_LEGS most concentrated per day
+    (research showed these give more expected wins; tracked separately)."""
     rows = V.candidate_rows(root, cutoff, worldwide=worldwide)
-    out = defaultdict(list)
+    out = {"big": defaultdict(list), "world": defaultdict(list)}
     for row in rows:
-        if V.utc(row["forecast"]["kickoff_utc"]) - cutoff <= V.MIN_LEAD:
+        if V.utc(row["forecast"]["kickoff_utc"]) - cutoff <= V.MIN_LEAD or not v50.v49_leg(row):
             continue
-        if v50.is_big(row) and v50.v49_leg(row):
-            out[V.sydney_day(row["forecast"]["kickoff_utc"])].append(row)
+        day = V.sydney_day(row["forecast"]["kickoff_utc"])
+        out["world"][day].append(row)
+        if v50.is_big(row):
+            out["big"][day].append(row)
+    for day, items in out["world"].items():
+        out["world"][day] = sorted(items, key=_concentration, reverse=True)[:WORLD_LEGS]
     return out
 
 
-def collect(root, now, rows_by_day, weights, api, goal, report):
+def collect(root, now, universes, weights, api, goal, report):
     """Evidence for the legs that matter most first: today's best pairs, then by kickoff."""
     now = V.utc(now)
     order, seen = [], set()
-    for day, rows in sorted(rows_by_day.items()):
-        if (Path(root) / V.OUT_NAME / SET_DIR / f"{day}.json").exists():
+    todo = [(name, day, rows) for name in ("big", "world") for day, rows in sorted(universes[name].items())]
+    for name, day, rows in todo:
+        if (Path(root) / V.OUT_NAME / UNIVERSES[name] / f"{day}.json").exists():
             continue
         models = [leg_model(root, r, now, weights) for r in rows]
-        ranked = rank_pairs(models)
+        ranked = rank_pairs(models, require_core=False)
         top = []
         for _, a, b, _ in ranked[:3]:
             top += [a["row"], b["row"]]
@@ -303,6 +384,13 @@ def collect(root, now, rows_by_day, weights, api, goal, report):
             if first - now <= ODDS_REFRESH_BEFORE and api is not None:
                 for m in (a, b):
                     report["odds_refreshed"] += bool(S.refresh_odds(root, api, m["row"]["forecast"], now))
+    # Goals, cards and substitutions of finished V51 legs, for the failure investigation.
+    for path in sorted([*(Path(root) / V.OUT_NAME / SET_DIR).glob("*.json"),
+                        *(Path(root) / V.OUT_NAME / WORLD_DIR).glob("*.json")])[-28:]:
+        rec = S._read(path) or {}
+        for leg in rec.get("fixtures") or []:
+            if V.utc(leg["kickoff_utc"]) + timedelta(hours=2, minutes=30) < now and api is not None:
+                report["events"] = report.get("events", 0) + bool(S.match_events(root, api, leg["fixture_id"], now))
     for row in order:
         if (api is None or not api.ready) and (goal is None or not goal.ready):
             report["stopped"] = "budget_or_provider_pause"
@@ -328,7 +416,7 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
     weights = load_weights(root)
     out = {"checked_at_utc": cutoff.isoformat(), "version": VERSION, "lock_minutes": minutes, "days": {},
            "weights": {k: weights[k] for k in ("params", "half_life", "fitted_through_day", "n", "measured")}}
-    rows_by_day = _candidates(root, cutoff, worldwide)
+    universes = _candidates(root, cutoff, worldwide)
     ledger = None
     if collect_evidence:
         ledger, api, goal = _api_clients(root, cutoff, environ)
@@ -339,16 +427,17 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             out["api_football_paused"] = f"account used {LIVE_ACCOUNT_SHARE:.0%} of its daily requests"
         report = {"legs": 0, "new_lists": 0, "new_parts": {}, "odds_refreshed": 0, "errors": [],
                   "api_football": api is not None, "goal_api": goal is not None}
-        collect(root, cutoff, rows_by_day, weights, api, goal, report)
+        collect(root, cutoff, universes, weights, api, goal, report)
         ledger.save()
         out["collection"] = report
         out["requests"] = ledger.summary()
         if report["odds_refreshed"]:
-            rows_by_day = _candidates(root, cutoff, worldwide)
+            universes = _candidates(root, cutoff, worldwide)
     base = root / v.OUT_NAME
-    for day, rows in sorted(rows_by_day.items()):
-        summary = out["days"][day] = {"big_games": len(rows)}
-        path = base / SET_DIR / f"{day}.json"
+    out["world_days"] = {}
+    for universe, day, rows in [(u, d, r) for u in ("big", "world") for d, r in sorted(universes[u].items())]:
+        summary = (out["days"] if universe == "big" else out["world_days"])[day] = {"games": len(rows)}
+        path = base / UNIVERSES[universe] / f"{day}.json"
         if path.exists():
             summary["status"] = "already_frozen"
             continue
@@ -358,12 +447,19 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         models = [leg_model(root, r, cutoff, weights) for r in rows]
         ranked = rank_pairs(models)
         summary["eligible_pairs"] = len(ranked)
+        summary["games_with_core_evidence"] = sum(bool(m["core_evidence"]) for m in models)
         if not ranked:
-            summary["status"] = "no_valid_pair"
+            summary["status"] = ("no_pick_insufficient_evidence" if len(rank_pairs(models, require_core=False))
+                                 else "no_valid_pair")
             continue
         kickoffs = [v.utc(m["row"]["forecast"]["kickoff_utc"]) for m in ranked[0][1:3]]
         lock = min(kickoffs) - timedelta(minutes=minutes)
         body = _body(root, day, ranked, cutoff, weights, minutes)
+        body["universe"] = universe
+        if universe == "world":
+            body["mode"] = MODE + "_worldwide"
+            body["rule"] = RULE.replace("Big games only (UEFA club competitions and the top five European leagues)",
+                                        f"Every priced senior league game (the {WORLD_LEGS} most concentrated a day)")
         if cutoff < lock or not publish:
             summary["status"] = "preview"
             summary["locks_at_utc"] = lock.isoformat()
@@ -380,6 +476,7 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             continue
         record = {**body, "status": "frozen", "official_frozen": True, "prospective": True,
                   "cutoff_utc": cutoff.isoformat(), "predicted_at_utc": predicted.isoformat(),
+                  "predicted_at_sydney": predicted.astimezone(V.SYDNEY).strftime("%Y-%m-%d %H:%M"),
                   "locked_by": "v51_before_first_kickoff", "locks_at_utc": lock.isoformat()}
         record = json.loads(json.dumps(record, allow_nan=False))
         record["record_sha256"] = v.digest(record)
@@ -392,9 +489,9 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
 
 # --------------------------------------------------------------- grading
 
-def _coverage(root):
+def _coverage(root, folder=SET_DIR):
     legs = []
-    for path in sorted((Path(root) / V.OUT_NAME / SET_DIR).glob("*.json")):
+    for path in sorted((Path(root) / V.OUT_NAME / folder).glob("*.json")):
         rec = S._read(path) or {}
         legs += [f.get("v51_evidence") or {} for f in rec.get("fixtures") or []]
     if not legs:
@@ -411,11 +508,78 @@ def _coverage(root):
             "xg": share(lambda e: e.get("xg"))}
 
 
+UNLIKELY = 0.03     # a real score the model gave under 3%: mostly the randomness of exact scores
+
+
+def investigate(root, rows, cutoff, folder=SET_DIR):
+    """After every settled V51 pick: what was predicted, what happened, and why it missed."""
+    out, legs_seen = [], []
+    for row in rows:
+        if row["status"] != "verified":
+            continue
+        rec = S._read(Path(root) / V.OUT_NAME / folder / f"{row['day']}.json") or {}
+        legs = []
+        for leg, score in zip(rec.get("fixtures") or [], row["actual_scores"]):
+            h, a = map(int, score.split("-"))
+            grid, market = leg.get("v51_grid"), leg.get("market_grid")
+            entry = {"match": f"{leg['home_team']} v {leg['away_team']}", "actual": score}
+            if grid:
+                cells = sorted(((grid[i][j], (i, j)) for i in range(M.G) for j in range(M.G)), reverse=True)
+                cap = (min(h, M.G - 1), min(a, M.G - 1))
+                prob = grid[cap[0]][cap[1]]
+                entry.update({"v51_probability": round(prob, 6),
+                              "rank": 1 + [c for _, c in cells].index(cap),
+                              "market_probability": round(market[cap[0]][cap[1]], 6) if market else None})
+                eg = (leg.get("v51_prediction") or {}).get("expected_goals") or [None, None]
+                entry["goal_error"] = [round(h - eg[0], 2), round(a - eg[1], 2)] if None not in eg else None
+            ev = leg.get("v51_evidence") or {}
+            entry["lineups_at_lock"] = (ev.get("lineups") or {}).get("found")
+            entry["evidence_quality"] = (ev.get("evidence_quality") or {}).get("label")
+            events = (S.latest_part(root, leg["fixture_id"], "events", cutoff) or {}).get("events") or []
+            entry["red_cards"] = sum(1 for e in events if e.get("type") == "Card" and "Red" in str(e.get("detail")))
+            entry["penalties"] = sum(1 for e in events if e.get("type") == "Goal" and "Penalty" in str(e.get("detail")))
+            entry["own_goals"] = sum(1 for e in events if e.get("type") == "Goal" and "Own" in str(e.get("detail")))
+            legs.append(entry)
+            legs_seen.append(entry)
+        if not legs:
+            continue
+        if row["five"]["hit"]:
+            why = "hit"
+        elif all(e.get("rank") and e["rank"] <= 5 for e in legs):
+            why = "pair_combination_miss"        # each real score was in its game's top five
+        elif any(e.get("v51_probability") is not None and e["v51_probability"] < UNLIKELY for e in legs):
+            why = "unlikely_score"               # mostly the randomness of exact scores
+        else:
+            why = "outside_top_lines"            # a candidate modelling error
+        flags = [f for f, test in (("red_card", lambda e: e.get("red_cards")), ("penalty", lambda e: e.get("penalties")),
+                                   ("own_goal", lambda e: e.get("own_goals")),
+                                   ("no_lineups_at_lock", lambda e: e.get("lineups_at_lock") is False),
+                                   ("low_evidence", lambda e: e.get("evidence_quality") == "low"))
+                 if any(test(e) for e in legs)]
+        out.append({"day": row["day"], "result": why, "flags": flags, "legs": legs})
+    probs = [(max(e["v51_probability"], 1e-9), max(e["market_probability"], 1e-9)) for e in legs_seen
+             if e.get("v51_probability") is not None and e.get("market_probability") is not None]
+    import math as _m
+    return {"picks": out, "by_result": {k: sum(1 for x in out if x["result"] == k)
+                                       for k in ("hit", "pair_combination_miss", "unlikely_score", "outside_top_lines")},
+            "real_scores_log_probability": None if not probs else {
+                "games": len(probs), "v51": round(sum(_m.log(p) for p, _ in probs) / len(probs), 4),
+                "market": round(sum(_m.log(q) for _, q in probs) / len(probs), 4)}}
+
+
 def evaluate(*, root=None, now=None):
     root = Path(root or V.ROOT)
     cutoff = V.utc(now or datetime.now(timezone.utc))
     finals = V._results(root)
-    rows, invalid = v49._grade_dir(root, SET_DIR, cutoff, finals)
+    out = _evaluate_dir(root, cutoff, finals, SET_DIR)
+    world = _evaluate_dir(root, cutoff, finals, WORLD_DIR)
+    out["worldwide"] = {k: world[k] for k in ("rows", "five", "ten", "head_to_head", "pending_sets",
+                                               "invalid_records", "failure_investigation")}
+    return out
+
+
+def _evaluate_dir(root, cutoff, finals, folder):
+    rows, invalid = v49._grade_dir(root, folder, cutoff, finals)
     official, _ = v49._grade_dir(root, v48.SET_DIR, cutoff, finals)
     same = {r["day"]: r for r in official}
     both = [r for r in rows if r["day"] in same and r["status"] == same[r["day"]]["status"] == "verified"]
@@ -424,7 +588,8 @@ def evaluate(*, root=None, now=None):
             "head_to_head": {name: {"days": len(both), "v51_wins": sum(bool(r[name]["hit"]) for r in both),
                                     "official_wins": sum(bool(same[r["day"]][name]["hit"]) for r in both)}
                              for name in v48.BETS},
-            "evidence_coverage": _coverage(root),
+            "evidence_coverage": _coverage(root, folder),
+            "failure_investigation": investigate(root, rows, cutoff, folder),
             "pending_sets": sum(r["status"] == "pending" for r in rows),
             "void_sets": sum(r["status"] == "void" for r in rows), "invalid_records": invalid}
 
