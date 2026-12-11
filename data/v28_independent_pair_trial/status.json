@@ -1,13 +1,26 @@
 {
   "forecast_production_model_modified": false,
   "freeze": {
-    "created": [],
+    "created": [
+      {
+        "day": "2026-12-13",
+        "eligible_pairs": 780,
+        "policy": "FROZEN"
+      }
+    ],
     "no_live_model_change": true,
     "not_frozen_inspected": [],
-    "skipped": {},
-    "source_ineligibility": {}
+    "skipped": {
+      "already_frozen_day": 1
+    },
+    "source_ineligibility": {
+      "invalid_source_time": 719,
+      "not_original_v8_model": 1995,
+      "outside_research_freeze_window": 126
+    },
+    "version": "v28-independent-paired-pair-policy-v1-research-only"
   },
-  "generated_at_utc": "2026-12-11T12:10:46.897075+00:00",
+  "generated_at_utc": "2026-12-11T21:30:50.240682+00:00",
   "no_additional_provider_or_llm_calls": true,
   "original_v8_v25_v26_v27_forecasts_changed": false,
   "prospective_accuracy_improvement_not_established": true,
@@ -23,15 +36,15 @@
     "control_only_wins": 0,
     "different_pair_days": 4,
     "do_not_treat_pending_as_losses": true,
-    "evaluated_at_utc": "2026-12-11T12:10:46.897087+00:00",
+    "evaluated_at_utc": "2026-12-11T21:31:06.594464+00:00",
     "exact_paired_test_two_sided_p": null,
     "excluded_invalid_or_tampered_files": {},
     "initial_review_ready": false,
     "initial_verified_day_review_target": 100,
     "invalid_verified_final_evidence": {},
     "no_promotion_to_live_model": true,
-    "original_frozen_decisions": 20,
-    "pending_days": 1,
+    "original_frozen_decisions": 21,
+    "pending_days": 2,
     "quality_hit_rate": 0.058823529411764705,
     "quality_hit_wilson_95": [
       0.010460400984997592,
@@ -784,6 +797,37 @@
         "same_pre_match_cutoff_for_both_arms": true,
         "status": "pending",
         "sydney_day": "2026-12-12",
+        "verified_control": false,
+        "verified_quality": false
+      },
+      {
+        "all_qualified_four_team_pairs": 780,
+        "control_pair": [
+          [
+            "API-Football",
+            "1550228"
+          ],
+          [
+            "API-Football",
+            "1564451"
+          ]
+        ],
+        "eligible_fixtures": 40,
+        "policy": "FROZEN",
+        "quality_pair": [
+          [
+            "API-Football",
+            "1550228"
+          ],
+          [
+            "API-Football",
+            "1557514"
+          ]
+        ],
+        "same_fixture_pair": false,
+        "same_pre_match_cutoff_for_both_arms": true,
+        "status": "pending",
+        "sydney_day": "2026-12-13",
         "verified_control": false,
         "verified_quality": false
       }
