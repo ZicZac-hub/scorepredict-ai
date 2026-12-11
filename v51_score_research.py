@@ -242,6 +242,33 @@ def fit_bivariate(market):
     return best[1]
 
 
+def _minimize(f, x0, iters=3000, tol=1e-10):
+    """Gradient descent with backtracking (Armijo) for the convex fits here; numpy only.
+
+    ``f(x) -> (value, gradient)``. The objectives (multinomial log-likelihood with a
+    ridge penalty) are convex, so this reaches the same optimum as L-BFGS.
+    """
+    x = np.array(x0, dtype=float)
+    val, grad = f(x)
+    step = 1.0 / max(1.0, float(np.abs(grad).max()))
+    for _ in range(iters):
+        gnorm = float(grad @ grad)
+        if gnorm < tol:
+            break
+        while True:
+            nx = x - step * grad
+            nval, ngrad = f(nx)
+            if nval <= val - 0.5 * step * gnorm or step < 1e-12:
+                break
+            step *= 0.5
+        if abs(val - nval) < tol * max(1.0, abs(val)):
+            x, val, grad = nx, nval, ngrad
+            break
+        x, val, grad = nx, nval, ngrad
+        step *= 1.5
+    return x
+
+
 class Learned:
     """Models with parameters learned from earlier days only (``fit`` then ``grid``)."""
 
@@ -257,7 +284,6 @@ class Learned:
     CLS = None
 
     def fit(self, rows, base):
-        from scipy.optimize import minimize
         mats = np.array([base(r) for r in rows])
         actual = [r["actual"] for r in rows]
         if self.kind in ("cells", "cells_by_total"):
@@ -291,8 +317,8 @@ class Learned:
                 nll += 0.5 * lam * float((beta ** 2).sum())
                 grad += lam * beta
                 return nll, grad.ravel()
-            res = minimize(f, np.zeros(ng * 17), jac=True, method="L-BFGS-B")
-            self.params = {"beta": res.x.reshape(ng, 17), "groups": ng}
+            x = _minimize(f, np.zeros(ng * 17))
+            self.params = {"beta": x.reshape(ng, 17), "groups": ng}
         elif self.kind == "league_total":
             # Tilt on total goals per league, partially pooled toward one shared tilt.
             leagues = sorted({r["league_id"] for r in rows}, key=str)
@@ -313,8 +339,8 @@ class Learned:
                 gi = et - act_t
                 grad_d = np.bincount(li, weights=gi, minlength=len(leagues)) + lam * d
                 return nll, np.concatenate([[gi.sum()], grad_d])
-            res = minimize(f, np.zeros(1 + len(leagues)), jac=True, method="L-BFGS-B")
-            self.params = {"g0": res.x[0], "d": dict(zip(leagues, res.x[1:]))}
+            x = _minimize(f, np.zeros(1 + len(leagues)))
+            self.params = {"g0": x[0], "d": dict(zip(leagues, x[1:]))}
         elif self.kind == "nb_size":
             best = None
             for size in (3.0, 5.0, 8.0, 12.0, 20.0, 40.0, 1e9):
