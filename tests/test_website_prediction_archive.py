@@ -49,3 +49,23 @@ def test_v51_rows_are_listed_separately(tmp_path):
     rows = out["rows"] if isinstance(out, dict) else out
     labels = {r["model"] for r in rows}
     assert "V51 Full Evidence" in labels
+
+
+def test_recheck_rows_are_labelled_and_kept_apart(tmp_path):
+    import json
+    from website_prediction_archive import archive, RECHECK
+    base = tmp_path / "v47_pro_five" / "v51"
+    base.mkdir(parents=True)
+    (base / "recheck.json").write_text(json.dumps({
+        "own_double": [{"day": "2026-12-03", "teams": ["A v B", "C v D"], "actual": ["1-1", "1-1"],
+                        "v51_five": ["1-1 & 1-1"], "v51_ten": ["1-1 & 1-1"], "five_hit": True, "ten_hit": True}],
+        "games": [{"day": "2026-12-05", "home_team": "A", "away_team": "B", "actual": "1-0", "v51_top": "1-1",
+                   "v51_hit": False, "original_top": "1-0"}]}))
+    out = archive(tmp_path)
+    rows = [r for r in out["rows"] if r.get("recheck")]
+    assert {r["kind"] for r in rows} == {"Exact five", "Exact ten", "Single exact score"}
+    assert all(r["model"].startswith("Newest model re-check") and not r["official"] for r in rows)
+    summary = next(s for s in out["summaries"] if s["model"] == RECHECK and s["kind"] == "Exact five")
+    assert summary["recheck"] and summary["wins"] == 1
+    # A re-check never shows up in a locked-prediction group.
+    assert not [s for s in out["summaries"] if not s.get("recheck") and s["wins"]]

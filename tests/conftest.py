@@ -19,3 +19,7 @@ def _classic_official_pick(monkeypatch):
     import v50_big_games
     monkeypatch.setattr(v50_big_games, "BIG_OFFICIAL_FROM_DAY", "2999-01-01")
 
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "v51_site: website test with V51 in charge of every day")

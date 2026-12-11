@@ -65,6 +65,38 @@ source next to V51's own, and which sources carried weight.
 * **Website:** V51 and V51 worldwide picks appear in the prediction history
   as their own rows, exact five and exact ten kept separate.
 
+## On the website from 12 Dec 2026
+
+The owner asked (11 Dec 2026, 6:40pm Sydney) for V51 to make every prediction
+the website shows, from tomorrow:
+
+* **Every game:** V51's scores (seven most likely, win / draw / lose) for every
+  priced game, a preview until 60 minutes before its kickoff, then locked
+  write-once in `data/v47_pro_five/v51_game_sets/<day>/<fixture id>.json` with
+  the full V51 and market score grids. Upcoming previews:
+  `data/v47_pro_five/v51/games_preview.json`.
+* **One-game pick:** the big game of the day whose seven most likely V51 scores
+  have the highest chance (core evidence required), locked together with its
+  game in `v51_single_sets/<day>.json`.
+* **Exact five / ten double:** the V51 big-game double (`v51_sets`), locked 60
+  minutes before the pair's first kickoff.
+* Days before 12 Dec keep exactly what was shown and locked then. Every older
+  version's records stay untouched in GitHub. The official folders
+  (`pair_sets` and the others) keep being written as before.
+* Website hit rates count only locked, verified predictions, one per game, pick
+  or double.
+
+## Re-check of earlier predictions
+
+`v51_research.py` re-runs the newest model on every settled game and double
+that was already predicted (every version's pairs, the website's locked games)
+and on its own daily big-game double and one-game pick for every past day:
+odds and team history only from before each kickoff, weights fitted only on
+earlier days. Written to `data/v47_pro_five/v51/recheck.json`, section 7 of
+`REPORT.md`, and the website's records page under "Newest model re-check"
+(labelled, never mixed into any win rate). It is research made after the
+matches, not a prediction.
+
 ## Not done, and why
 
 * **Tactics, playing style, pressing, set pieces, referees, weather, travel,

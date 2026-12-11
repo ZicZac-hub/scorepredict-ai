@@ -12,15 +12,19 @@ import v47_pro_five as v
 import v48_daily_pair as pair
 import v50_big_games as big
 from test_v47_pro_five import NOW
-from test_v50 import slate
+from test_v50 import slate, write_finals
 
 REPO = Path(__file__).parents[1]
 HIDDEN = re.compile(r"\bv\d{1,2}\b|version|model|challenger|bookmaker|sha256|unlock|free left|premium", re.I)
 
 
 @pytest.fixture(autouse=True)
-def _fresh():
+def _fresh(monkeypatch, request):
     big._SMOOTH.clear()
+    # These tests cover the website before V51 took over (the days before 12 Dec 2026);
+    # tests marked v51_site run with V51 in charge of every day.
+    import v51_full_evidence as F
+    monkeypatch.setattr(F, "WEBSITE_FROM_DAY", "0000" if "v51_site" in request.keywords else "9999-12-31")
 
 
 def _files(root):
@@ -75,11 +79,21 @@ def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(
     archive = data["prediction_archive"]
     json.dumps(archive, allow_nan=False)
     assert set(archive) == {"rows", "summaries", "older_summaries", "checked_at"}
+    keys = {"model", "kind", "day", "teams", "finals", "lines", "hit", "status", "official", "line_count"}
     for row in archive["rows"]:
-        assert set(row) == {"model", "kind", "day", "teams", "finals", "lines", "hit", "status", "official", "line_count"}
+        if row.get("recheck"):
+            # Re-run after the match: labelled, never official, never a verified locked result.
+            assert set(row) == keys | {"recheck", "note"}
+            assert row["status"] == "rechecked" and row["official"] is False
+            assert row["model"].startswith("Newest model re-check")
+            continue
+        assert set(row) == keys
         assert row["hit"] is None or row["status"] == "verified"
     for summary in archive["summaries"] + archive["older_summaries"]:
-        assert set(summary) <= {"model", "kind", "wins", "losses", "pending", "void", "rate", "checked_at", "summary_only"}
+        assert set(summary) <= {"model", "kind", "wins", "losses", "pending", "void", "rate", "checked_at",
+                                "summary_only", "recheck"}
+        if summary.get("recheck"):
+            assert summary["model"].startswith("Newest model re-check")
         n = summary["wins"] + summary["losses"]
         assert summary["rate"] == (round(100 * summary["wins"] / n, 1) if n else None)
     assert any(row["model"] == "V50 Strong Teams" and row["kind"] == "Exact five"
@@ -220,3 +234,73 @@ def test_latest_fixture_forecasts_are_write_once_and_cover_eligible_matches(tmp_
     data = matchday_site.build(root, NOW)
     assert {g["id"] for g in data["highlight_games"] if g.get("locked")} == {str(row["forecast"]["fixture_id"]) for row in rows}
     assert not data["outcome_results"] and data["outcome_summary"]["accuracy"] is None
+
+
+@pytest.mark.v51_site
+def test_v51_runs_every_score_on_the_site_and_locks_before_kickoff(tmp_path):
+    """From WEBSITE_FROM_DAY the games, the one-game pick and the double are V51's:
+    previews until 60 minutes before kickoff, then write-once records that never change."""
+    import v51_full_evidence as F
+    import v51_sources as S
+    ko = NOW + timedelta(hours=3)
+    slate(tmp_path, {801: (1.6, 0.9, ko, "PL"), 802: (1.1, 1.2, ko + timedelta(hours=1), "EL"),
+                     803: (1.4, 1.1, ko + timedelta(hours=2), "PD"), 804: (0.7, 1.4, ko, "PPL")})
+    weights = F.load_weights(tmp_path)
+    rep = F.board(tmp_path, NOW, lambda: NOW, weights, 60)
+    assert rep["previews"] == 4 and rep["locked_now"] == 0 and rep["preview_written"]
+    data = matchday_site.build(tmp_path, NOW)
+    assert {g["id"] for g in data["games"]} == {"801", "802", "803", "804"}
+    assert not any(g.get("locked") for g in data["games"])
+    preview = S._read(S.base(tmp_path) / F.PREVIEW_FILE)
+    top = {g["fixture_id"]: g["top"][0][0] for g in preview["games"]}
+    assert {g["id"]: g["top"][0][0] for g in data["games"]} == top
+    # 55 minutes before the first kickoff: those games lock, once.
+    later = ko - timedelta(minutes=55)
+    rep = F.board(tmp_path, later, lambda: later, weights, 60)
+    assert rep["locked_now"] == 2
+    files = _files(tmp_path / v.OUT_NAME / F.GAME_DIR)
+    assert F.board(tmp_path, later, lambda: later, weights, 60)["locked_now"] == 0
+    assert _files(tmp_path / v.OUT_NAME / F.GAME_DIR) == files
+    data = matchday_site.build(tmp_path, later)
+    locked = {g["id"] for g in data["games"] if g.get("locked")}
+    assert locked == {"801", "804"}
+    # The verified score grades the locked V51 prediction, not a preview.
+    rec = S._read(next((tmp_path / v.OUT_NAME / F.GAME_DIR).glob("*/801.json")))
+    write_finals(tmp_path, [(rec["fixture"], rec["v51_prediction"]["top_scores"][0]["score"])])
+    done = matchday_site.build(tmp_path, NOW + timedelta(hours=6))
+    game = next(g for g in done["highlight_games"] if g["id"] == "801")
+    assert game["locked"] and game["final"] == rec["v51_prediction"]["top_scores"][0]["score"] and game["won"] is True
+    assert done["performance"]["exact"]["wins"] == 1
+    assert not HIDDEN.search(json.dumps({k: done[k] for k in ("games", "pick", "doubles")}))
+
+
+@pytest.mark.v51_site
+def test_v51_one_game_pick_locks_with_its_game_and_never_changes(tmp_path, monkeypatch):
+    import v51_full_evidence as F
+    import v51_sources as S
+    ko = NOW + timedelta(hours=3)
+    slate(tmp_path, {811: (1.6, 0.9, ko, "PL"), 812: (1.1, 1.2, ko + timedelta(hours=1), "EL"),
+                     813: (1.4, 1.1, ko + timedelta(hours=2), "PD")})
+    real = F.leg_model
+    monkeypatch.setattr(F, "leg_model", lambda *a, **k: {**real(*a, **k), "core_evidence": True})
+    weights = F.load_weights(tmp_path)
+    rep = F.board(tmp_path, NOW, lambda: NOW, weights, 60)
+    day = v.sydney_day(ko)
+    assert rep["single"][day] == "preview"
+    chosen = S._read(S.base(tmp_path) / F.PREVIEW_FILE)["single"][day]
+    data = matchday_site.build(tmp_path, NOW)
+    assert data["pick"]["id"] == chosen["fixture_id"] and data["pick"]["locked"] is False
+    # Step through the day: the pick locks once, when its own game locks.
+    when = NOW
+    while when < ko + timedelta(hours=2):
+        when += timedelta(minutes=10)
+        F.board(tmp_path, when, lambda: when, weights, 60)
+    path = tmp_path / v.OUT_NAME / F.SINGLE_DIR / f"{day}.json"
+    rec = S._read(path)
+    game = S._read(tmp_path / v.OUT_NAME / F.GAME_DIR / day / f"{rec['fixture']['fixture_id']}.json")
+    assert rec["game_record_sha256"] == game["record_sha256"]
+    assert v.utc(rec["predicted_at_utc"]) < v.utc(rec["fixture"]["kickoff_utc"])
+    assert [x["score"] for x in rec["seven"]["lines"]] == [x["score"] for x in game["v51_prediction"]["top_scores"]]
+    before = path.read_bytes()
+    F.board(tmp_path, when, lambda: when, weights, 60)
+    assert path.read_bytes() == before

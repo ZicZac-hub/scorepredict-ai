@@ -284,16 +284,18 @@
       ...summaries.map(s=>el('div',{cls:'card panel',style:'margin-top:6px'},
         el('b',{},s.model+' · '+s.kind),el('div',{},rateText(s.rate)+' · '+s.wins+' wins / '+s.losses+' losses'),
         el('small',{},(s.pending==null?'Pending count not reported':s.pending+' pending')+(s.void==null?'':' · '+s.void+' void')),
+        s.recheck&&el('small',{},'Re-checked after the matches · not locked before kick-off · kept apart from real results'),
         s.summary_only&&el('small',{},'Published research summary'+(s.checked_at?' · report '+s.checked_at.slice(0,10):'')+' · separate cohort'))),
       !records.length && none(summaries.length?'Individual score rows are not available for this summary.':'No recorded results for this filter.'),
       ...records.slice(at*size,(at+1)*size).map(r=>{
-        const status = r.hit===true?'Win':r.hit===false?'Loss':r.status==='void'?'Void':'Awaiting verified result';
+        const status = r.recheck?(r.hit?'Would have won':'Would have lost'):r.hit===true?'Win':r.hit===false?'Loss':r.status==='void'?'Void':'Awaiting verified result';
         const final = r.finals.join(' & ');
-        const lines = el('details',{},el('summary',{},'Original recorded combinations ('+r.line_count+')'),
+        const lines = el('details',{},el('summary',{},(r.recheck?'Re-check combinations (':'Original recorded combinations (')+r.line_count+')'),
           ...r.lines.map((line,i)=>el('div',{style:'padding:5px 0;'+(r.hit===true && line===final?'color:#087a3b;font-weight:800':'')},
             (i+1)+'. '+line+(r.hit===true&&line===final?' ✓':''))));
         return el('section',{cls:'card panel',style:'margin-top:8px'},
-          el('b',{},r.model+' · '+r.kind),el('small',{},r.day+' · '+(r.official?'Daily-pair record':'Research record')),
+          el('b',{},r.model+' · '+r.kind),el('small',{},r.day+' · '+(r.recheck?'Re-checked after the match · not a locked prediction · not in any win rate':r.official?'Daily-pair record':'Research record')),
+          r.note&&el('small',{},r.note),
           ...r.teams.map((t,i)=>el('div',{},t+(r.finals[i]?' — '+r.finals[i]:''))),
           el('b',{style:'color:'+(r.hit===true?'#087a3b':r.hit===false?'#b3141f':'#666')},status),
           r.lines.length?lines:el('small',{},'Original combinations not available in this report.'));

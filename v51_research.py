@@ -386,7 +386,198 @@ def fit_and_test(root, rows_raw):
             "test_scoring": scoring(test, fitted["params"]),
             "test_by_competition": by_competition(test, fitted["params"]),
             "walk_forward": walk_forward(rows, names, test_days),
-            "final_fit": final, "fitted_through_day": days[-1]}
+            "final_fit": final, "fitted_through_day": days[-1],
+            "_rows": rows, "_names": names}
+
+
+# --------------------------------------------------------------- re-check of earlier predictions
+
+PAIR_FOLDERS = (("sets", "V47 pro five"), ("pair_sets", "Official daily pair"), ("custom_sets", "Owner's own pair"),
+                ("v49_sets", "V49 challenger"), ("v50_big_sets", "V50 big games"),
+                ("v50_strong_sets", "V50 strong teams"), ("v50_cl_pro_sets", "V50 Champions League Pro"))
+RECHECK_NOTE = ("Re-run after the matches with the newest model: odds and team history only from before "
+                "each kickoff, weights fitted only on earlier days. Not a locked prediction; never counted "
+                "in the live hit rates.")
+
+
+def _label(cell):
+    return f"{cell[0]}-{cell[1]}"
+
+
+def _earlier_predictions(root):
+    """Every saved pre-kickoff prediction: pairs per folder, single games with their top score."""
+    base = Path(root) / V.OUT_NAME
+    pairs, games = [], {}
+    for folder, name in PAIR_FOLDERS:
+        for path in sorted((base / folder).glob("*.json")):
+            rec = S._read(path) or {}
+            legs = rec.get("fixtures") or []
+            five = (rec.get("five") or {}).get("lines") or rec.get("five_doubles") or []
+            if len(legs) == 2:
+                pairs.append({"source": name, "folder": folder, "day": path.stem, "legs": legs,
+                              "five": [(x["score1"], x["score2"]) for x in five if "score1" in x][:5],
+                              "ten": [(x["score1"], x["score2"]) for x in (rec.get("ten") or {}).get("lines") or []
+                                      if "score1" in x][:10]})
+    for folder in ("v50_match_sets", "v50_board_sets", "v50_big_sets", "v50_strong_sets", "pair_sets", "sets"):
+        for path in sorted((base / folder).glob("*.json")):
+            rec = S._read(path) or {}
+            for leg in rec.get("fixtures") or []:
+                pred = leg.get("v50_prediction") or {}
+                top = (pred.get("top_scores") or leg.get("top_scores") or [{}])[0].get("score")
+                fid = str(leg.get("fixture_id"))
+                if top and (fid not in games or folder == "v50_match_sets"):
+                    games[fid] = {"original_top": top, "original_from": folder, "home_team": leg.get("home_team"),
+                                  "away_team": leg.get("away_team")}
+    return pairs, games
+
+
+def _day_params(train_rows, names, days):
+    """Weights as they could have been known on each day: fitted on earlier days only."""
+    out = {}
+    for day in days:
+        train = [r for r in train_rows if r["day"] < day]
+        if len(train) < M.MIN_ROWS:
+            out[day] = ({}, "market_only_not_enough_earlier_games")
+        else:
+            out[day] = (M.fit(train, active=[n for n in names if n in set(M.active_params(train))])["params"],
+                        "fitted_on_earlier_days")
+    return out
+
+
+def recheck(root, rows_raw, train_rows, half_life, names):
+    pairs, games = _earlier_predictions(root)
+    targets = {g for g in games} | {str(l["fixture_id"]) for p in pairs for l in p["legs"]}
+    weights = {"params": {q: 0.0 for q in M.PARAMS}, "half_life": half_life}
+    rows = {}
+    for r in rows_raw:
+        if str(r["fixture_id"]) not in targets and not r["big"]:
+            continue
+        kickoff = V.utc(r["kickoff_utc"])
+        fixture = _fixture(r)
+        try:
+            market = M.to_matrix(C.smooth(r["probs"]))
+            ev = S.evidence(root, fixture, kickoff - LOCK_BEFORE, league_id=r["league_id"], backfilled=True)
+            comps, info = F.components(root, market, ev, fixture, kickoff - LOCK_BEFORE, weights["half_life"])
+        except V.BAD:
+            continue
+        rows[str(r["fixture_id"])] = {**r, "market": market, "comps": comps, "feats": F.feats_of(ev, fixture),
+                                      "core": comps.get("history") is not None and comps.get("venue") is not None}
+    params = _day_params(train_rows, names, sorted({r["day"] for r in rows.values()}))
+    grids = {fid: _grid(r, params[r["day"]][0]) for fid, r in rows.items()}
+
+    def top(fid, n):
+        g = grids[fid]
+        return [_label(c) for _, c in sorted(((float(g[h, a]), (h, a)) for h in range(M.G) for a in range(M.G)),
+                                             reverse=True)[:n]]
+
+    def real(fid):
+        return _label(rows[fid]["actual"])
+
+    game_rows = []
+    for fid, g in sorted(games.items()):
+        if fid not in rows:
+            continue
+        r, mk = rows[fid], rows[fid]["market"]
+        market_top = _label(max(((h, a) for h in range(M.G) for a in range(M.G)), key=lambda c: float(mk[c])))
+        h, d, a = M.outcome(grids[fid])
+        game_rows.append({"fixture_id": fid, "day": r["day"], "home_team": g["home_team"], "away_team": g["away_team"],
+                          "actual": real(fid), "original_top": g["original_top"], "original_from": g["original_from"],
+                          "v51_top": top(fid, 1)[0], "v51_seven": top(fid, 7), "market_top": market_top,
+                          "v51_home_draw_away": [round(h, 4), round(d, 4), round(a, 4)],
+                          "weights": params[r["day"]][1]})
+    for g in game_rows:
+        g["original_hit"], g["v51_hit"] = g["original_top"] == g["actual"], g["v51_top"] == g["actual"]
+        g["v51_seven_hit"] = g["actual"] in g["v51_seven"]
+
+    def lines_for(a, b):
+        first, second = sorted((a, b), key=lambda f: (rows[f]["kickoff_utc"], f))
+        lines, _ = V.optimal_five(M.to_probs(grids[first]), M.to_probs(grids[second]), k=10)
+        return first, second, lines
+
+    pair_rows = []
+    for p in pairs:
+        fa, fb = (str(l["fixture_id"]) for l in p["legs"])
+        if fa not in rows or fb not in rows:
+            continue
+        first, second, lines = lines_for(fa, fb)
+        actual = (real(first), real(second))
+        joint = [(x["score1"], x["score2"]) for x in lines]
+        orig_actual = tuple(real(str(l["fixture_id"])) for l in p["legs"])
+        names_of = {str(l["fixture_id"]): f"{l.get('home_team')} v {l.get('away_team')}" for l in p["legs"]}
+        pair_rows.append({"source": p["source"], "day": p["day"], "teams": [names_of[first], names_of[second]],
+                          "actual": list(actual), "original_five_hit": orig_actual in p["five"] if p["five"] else None,
+                          "original_ten_hit": orig_actual in p["ten"] if p["ten"] else None,
+                          "v51_five": [f"{x} & {y}" for x, y in joint[:5]],
+                          "v51_ten": [f"{x} & {y}" for x, y in joint[:10]],
+                          "v51_five_hit": actual in joint[:5], "v51_ten_hit": actual in joint[:10],
+                          "v51_five_chance": round(sum(x["joint_probability"] for x in lines[:5]), 4),
+                          "weights": params[rows[first]["day"]][1]})
+
+    # V51's own picks on every past day (big games, the live rules): the double and the one-game seven.
+    names_by_fid = {fid: (g["home_team"], g["away_team"]) for fid, g in games.items()}
+    archived = {}
+    for path in sorted((Path(root) / V.OUT_NAME / "archive" / "results").glob("*.json")):
+        archived.update((S._read(path) or {}).get("fixtures") or {})
+    finals = V._results(Path(root))
+    for fid in rows:
+        if fid not in names_by_fid:
+            res = (S._read(Path(root) / V.OUT_NAME / "results" / f"{fid}.json") or archived.get(fid)
+                   or finals.get(("API-Football", fid)) or {})
+            if res.get("home_team") and res.get("away_team"):
+                names_by_fid[fid] = (res["home_team"], res["away_team"])
+    own_double, own_single = [], []
+    by_day = defaultdict(list)
+    for fid, r in rows.items():
+        if r["big"] and r["core"] and r["n_books"] >= C.MIN_BOOKS and C.eligible(r["probs"]):
+            by_day[r["day"]].append(fid)
+    for day, fids in sorted(by_day.items()):
+        best = None
+        for i in range(len(fids)):
+            for j in range(i + 1, len(fids)):
+                if len(set(rows[fids[i]]["teams"]) | set(rows[fids[j]]["teams"])) < 4:
+                    continue
+                first, second, lines = lines_for(fids[i], fids[j])
+                cov = sum(x["joint_probability"] for x in lines[:5])
+                if best is None or cov > best[0]:
+                    best = (cov, first, second, lines)
+        if best:
+            cov, first, second, lines = best
+            joint = [(x["score1"], x["score2"]) for x in lines]
+            actual = (real(first), real(second))
+            own_double.append({"day": day, "fixture_ids": [first, second],
+                               "teams": [" v ".join(names_by_fid.get(f) or ("?", "?")) for f in (first, second)],
+                               "actual": list(actual), "v51_five": [f"{x} & {y}" for x, y in joint[:5]],
+                               "v51_ten": [f"{x} & {y}" for x, y in joint[:10]],
+                               "five_hit": actual in joint[:5], "ten_hit": actual in joint[:10],
+                               "five_chance": round(cov, 4), "weights": params[day][1]})
+        ranked = sorted(fids, key=lambda f: (-sum(sorted(M.to_probs(grids[f]).values(), reverse=True)[:7]), f))
+        if ranked:
+            f = ranked[0]
+            seven = top(f, 7)
+            own_single.append({"day": day, "fixture_id": f, "teams": " v ".join(names_by_fid.get(f) or ("?", "?")),
+                               "actual": real(f), "v51_seven": seven, "hit": real(f) in seven,
+                               "chance": round(sum(sorted(M.to_probs(grids[f]).values(), reverse=True)[:7]), 4),
+                               "weights": params[day][1]})
+
+    def rate(items, key):
+        done = [x[key] for x in items if isinstance(x.get(key), bool)]
+        return {"n": len(done), "hits": sum(done)}
+
+    return {"note": RECHECK_NOTE, "half_life": half_life, "sources_with_weight": names,
+            "games": game_rows, "pairs": pair_rows, "own_double": own_double, "own_single": own_single,
+            "summary": {
+                "games": {"original_top": rate(game_rows, "original_hit"), "v51_top": rate(game_rows, "v51_hit"),
+                          "v51_seven": rate(game_rows, "v51_seven_hit"),
+                          "market_top": {"n": len(game_rows),
+                                         "hits": sum(g["market_top"] == g["actual"] for g in game_rows)}},
+                "same_pairs": {"original_five": rate(pair_rows, "original_five_hit"),
+                               "v51_five": rate(pair_rows, "v51_five_hit"),
+                               "original_ten": rate(pair_rows, "original_ten_hit"),
+                               "v51_ten": rate(pair_rows, "v51_ten_hit")},
+                "own_double": {"five": rate(own_double, "five_hit"), "ten": rate(own_double, "ten_hit"),
+                               "expected_five": round(sum(x["five_chance"] for x in own_double), 2)},
+                "own_single": {**rate(own_single, "hit"),
+                               "expected": round(sum(x["chance"] for x in own_single), 2)}}}
 
 
 def report_md(rec):
@@ -462,6 +653,27 @@ def report_md(rec):
                  f"{pick.get('market', {}).get('five')} (ten {pick.get('market', {}).get('ten')}); expected five "
                  f"wins by the model {pick.get('v51', {}).get('expected_five')}.")
     L += ["", "Overlapping pairs are never counted twice: one pick per day.", ""]
+    rc = rec.get("recheck") or {}
+    L += ["## 7. Re-check: the newest model on games and doubles already predicted", ""]
+    if rc.get("summary"):
+        sm = rc["summary"]
+        g, sp, od, os_ = sm["games"], sm["same_pairs"], sm["own_double"], sm["own_single"]
+        L += [rc["note"], "",
+              "| What | Settled | Earlier prediction won | Newest model won |", "| --- | --- | --- | --- |",
+              f"| Exact score, most likely score of each game | {g['v51_top']['n']} | {g['original_top']['hits']} "
+              f"| {g['v51_top']['hits']} (market alone {g['market_top']['hits']}) |",
+              f"| Exact score, game in its seven most likely scores | {g['v51_seven']['n']} | | {g['v51_seven']['hits']} |",
+              f"| Exact five, the very same pairs | {sp['v51_five']['n']} | {sp['original_five']['hits']} "
+              f"| {sp['v51_five']['hits']} |",
+              f"| Exact ten, the very same pairs | {sp['v51_ten']['n']} | {sp['original_ten']['hits']} "
+              f"| {sp['v51_ten']['hits']} |",
+              f"| Its own big-game double each day, five | {od['five']['n']} | | {od['five']['hits']} "
+              f"(model expected {od['expected_five']}) |",
+              f"| Its own big-game double each day, ten | {od['ten']['n']} | | {od['ten']['hits']} |",
+              f"| Its own one-game seven scores each day | {os_['n']} | | {os_['hits']} (model expected {os_['expected']}) |",
+              ""]
+    else:
+        L += [str(rc.get("error") or "not available"), ""]
     return "\n".join(L) + "\n"
 
 
@@ -480,6 +692,15 @@ def main():
     test = fit_and_test(root, rows)
     rec = {"version": F.VERSION, "written_at_utc": now.isoformat(), "settled_games": len(rows),
            "settled_big_games": sum(r["big"] for r in rows), "backfill": report, "test": test}
+    train_rows, names = test.pop("_rows", []), test.pop("_names", [])
+    if test.get("status") == "ok":
+        try:
+            full = recheck(root, rows, train_rows, test["half_life_days"], names)
+            full["written_at_utc"] = now.isoformat()
+            S._write(S.base(root) / "recheck.json", json.loads(json.dumps(full, default=str)))
+            rec["recheck"] = {k: full[k] for k in ("note", "summary")}
+        except Exception as exc:  # noqa: BLE001  a report section never stops the weights
+            rec["recheck"] = {"error": type(exc).__name__, "detail": str(exc)[:300]}
     for key, fn in (("lead_time", lambda: lead_time_study(root, rows)), ("version_audit", lambda: version_audit(root))):
         try:
             rec[key] = fn()

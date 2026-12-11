@@ -551,3 +551,21 @@ def test_failure_investigation_explains_a_miss(tmp_path):
     assert inv["by_result"]["unlikely_score"] == 1
     leg = inv["picks"][0]["legs"][0]
     assert leg["actual"] == "6-5" and leg["v51_probability"] < F.UNLIKELY and leg["rank"] > 10
+
+
+def test_recheck_weights_use_earlier_days_only(monkeypatch):
+    """The re-check of an earlier day may only use weights fitted on days before it."""
+    import v51_research as R
+    seen = []
+
+    def fake_fit(rows, active=None):
+        seen.append(max(r["day"] for r in rows))
+        return {"params": {}}
+
+    monkeypatch.setattr(R.M, "fit", fake_fit)
+    monkeypatch.setattr(R.M, "active_params", lambda rows: [])
+    rows = [{"day": f"2026-11-{d:02d}"} for d in range(1, 30) for _ in range(10)]
+    out = R._day_params(rows, [], ["2026-11-05", "2026-11-20", "2026-11-29"])
+    assert out["2026-11-05"][1] == "market_only_not_enough_earlier_games"
+    assert out["2026-11-20"][1] == out["2026-11-29"][1] == "fitted_on_earlier_days"
+    assert seen == ["2026-11-19", "2026-11-28"]

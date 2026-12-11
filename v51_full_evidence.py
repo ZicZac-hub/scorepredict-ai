@@ -33,8 +33,15 @@ How a V51 pick is made
    kickoff, write-once and hashed, so confirmed line-ups are used when they
    are published by then. Each leg records what evidence it actually had.
 
-Never official: nothing here writes to the official folders. Graded on the
-90-minute score next to the official pick on the same days.
+Nothing here writes to the official folders. Graded on the 90-minute score
+next to the official pick on the same days.
+
+On the website from 12 Dec 2026 (owner, 11 Dec 2026): every game's scores, the
+one-game pick and the exact five / ten double shown on the website are V51's.
+Every game is predicted until 60 minutes before its kickoff and then locked
+write-once (``v51_game_sets``); the one-game pick is the big game whose seven
+most likely scores have the highest chance, locked with its game
+(``v51_single_sets``). Older locked picks of every version stay untouched.
 """
 import argparse
 from collections import defaultdict
@@ -57,6 +64,13 @@ WORLD_DIR = "v51_world_sets"            # same model, every league (tracked sepa
 WORLD_LEGS = 12                         # most concentrated priced games per day researched for it
 MODE = "v51_full_evidence_five_plus_ten"
 REGISTERED_FROM_DAY = "2026-12-12"   # first Sydney day whose games were all unplayed when this was written
+# Owner, 11 Dec 2026 (6:40pm Sydney): V51 predicts every game, the one-game pick and the
+# exact five/ten double on the website from 12 Dec. Older locked picks stay as they were.
+WEBSITE_FROM_DAY = "2026-12-12"
+GAME_DIR = "v51_game_sets"           # every game: write-once <day>/<fixture id>.json at its lock
+SINGLE_DIR = "v51_single_sets"       # the day's one big game and its seven most likely scores
+PREVIEW_FILE = "games_preview.json"  # upcoming games' V51 scores (rewritten only when a chance moves)
+SEVEN = 7
 DEFAULT_LOCK_MINUTES = 60
 ODDS_REFRESH_BEFORE = timedelta(minutes=75)
 COLLECT_HORIZON = timedelta(hours=30)
@@ -246,9 +260,9 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
             "quality": evidence_quality(ev, info)}
 
 
-def _prediction(model):
+def _prediction(model, n=6):
     q = model["matrix"]
-    top = sorted(((float(q[h, a]), (h, a)) for h in range(M.G) for a in range(M.G)), reverse=True)[:6]
+    top = sorted(((float(q[h, a]), (h, a)) for h in range(M.G) for a in range(M.G)), reverse=True)[:n]
     home, draw, away = M.outcome(q)
     eh, ea = M.expected_goals(q)
     return {"top_scores": [{"score": f"{h}-{a}", "probability": p} for p, (h, a) in top],
@@ -434,6 +448,10 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         if report["odds_refreshed"]:
             universes = _candidates(root, cutoff, worldwide)
     base = root / v.OUT_NAME
+    try:
+        out["games"] = board(root, cutoff, observed, weights, minutes, publish=publish, worldwide=worldwide)
+    except Exception as exc:  # noqa: BLE001  the game board never blocks the double
+        out["games"] = {"error": type(exc).__name__, "detail": str(exc)[:300]}
     out["world_days"] = {}
     for universe, day, rows in [(u, d, r) for u in ("big", "world") for d, r in sorted(universes[u].items())]:
         summary = (out["days"] if universe == "big" else out["world_days"])[day] = {"games": len(rows)}
@@ -464,7 +482,9 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             summary["status"] = "preview"
             summary["locks_at_utc"] = lock.isoformat()
             summary["preview"] = {"fixtures": [{"home_team": f["home_team"], "away_team": f["away_team"],
-                                                "kickoff_utc": f["kickoff_utc"],
+                                                "kickoff_utc": f["kickoff_utc"], "fixture_id": f["fixture_id"],
+                                                "competition": f.get("competition"),
+                                                "league_id": f.get("league_id"),
                                                 "top_scores": f["v51_prediction"]["top_scores"][:5],
                                                 "evidence": f["v51_evidence"]} for f in body["fixtures"]],
                                   "five": body["five"], "ten_extra_lines": body["ten"]["lines"][5:],
@@ -485,6 +505,211 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                              "five": [f"{x['score1']} & {x['score2']}" for x in record["five"]["lines"]],
                              "estimated_coverage": record["five"]["estimated_coverage"]}
     return out
+
+
+# --------------------------------------------------------------- every game and the one-game pick
+
+def _compact_evidence(model):
+    info, ev = model["info"], model["evidence"]
+    return {"evidence_quality": {k: model["quality"][k] for k in ("score", "label", "missing")},
+            "core_evidence": model["core_evidence"], "sources_with_weight": model["used"],
+            "win_draw_win": {**(info.get("win_draw_win") or {}), "v51_final": _wdw(model["matrix"])},
+            "history_expected_goals": (info.get("history") or {}).get("expected_goals"),
+            "venue_expected_goals": (info.get("venue") or {}).get("expected_goals"),
+            "head_to_head_meetings": (info.get("head_to_head") or {}).get("meetings_found", 0),
+            "team_games": ev["team_games"],
+            "injuries_missing": [ev["injuries"].get("home_missing", 0), ev["injuries"].get("away_missing", 0)]
+            if ev["injuries"].get("found") else None,
+            "lineups_confirmed": bool(ev["lineups"].get("found"))}
+
+
+def _top_list(grid, n=SEVEN):
+    cells = sorted(((float(grid[h][a]), (h, a)) for h in range(len(grid)) for a in range(len(grid[h]))),
+                   reverse=True)[:n]
+    return [{"score": f"{h}-{a}", "probability": round(p, 6)} for p, (h, a) in cells]
+
+
+def _game_body(model, minutes):
+    leg = V._leg(model["row"])
+    leg.pop("calibrated_grid", None)
+    leg.pop("top_scores", None)
+    leg["league_id"] = v50.league_id(model["row"]["forecast"])
+    leg["big"] = bool(v50.is_big(model["row"]))
+    return {"version": VERSION, "mode": "v51_every_game", "sydney_date": V.sydney_day(leg["kickoff_utc"]),
+            "fixture": leg, "v51_prediction": _prediction(model, SEVEN),
+            "v51_grid": [[round(float(x), 6) for x in row] for row in model["matrix"]],
+            "market_grid": [[round(float(x), 6) for x in row] for row in model["market"]],
+            "evidence": _compact_evidence(model), "lock_minutes_before_kickoff": minutes}
+
+
+def _locked(record, cutoff, predicted):
+    record = {**record, "status": "frozen", "prospective": True, "cutoff_utc": cutoff.isoformat(),
+              "predicted_at_utc": predicted.isoformat(),
+              "predicted_at_sydney": predicted.astimezone(V.SYDNEY).strftime("%Y-%m-%d %H:%M")}
+    record = json.loads(json.dumps(record, allow_nan=False))
+    record["record_sha256"] = V.digest(record)
+    return record
+
+
+def _preview_entry(model):
+    f = model["row"]["forecast"]
+    pred = _prediction(model, SEVEN)
+    return {"fixture_id": str(f["fixture_id"]), "day": V.sydney_day(f["kickoff_utc"]),
+            "kickoff_utc": V.utc(f["kickoff_utc"]).isoformat(), "home_team": f["home_team"],
+            "away_team": f["away_team"], "competition": f.get("competition"),
+            "league_id": v50.league_id(f), "big": bool(v50.is_big(model["row"])),
+            "top": [[x["score"], round(x["probability"], 4)] for x in pred["top_scores"]],
+            "hda": [round(pred["home_win"], 4), round(pred["draw"], 4), round(pred["away_win"], 4)],
+            "core": model["core_evidence"], "quality": model["quality"]["label"]}
+
+
+def board(root, cutoff, observed, weights, minutes, *, publish=True, worldwide=None):
+    """V51 scores for every priced game: a preview until ``minutes`` before kickoff, then
+    write-once. And each day's one-game pick (a big game, its seven most likely scores)."""
+    root = Path(root)
+    base = root / V.OUT_NAME
+    report = {"games": 0, "locked_now": 0, "already_locked": 0, "previews": 0, "single": {}}
+    preview, singles = [], defaultdict(list)
+    for row in V.candidate_rows(root, cutoff, worldwide=worldwide):
+        f = row["forecast"]
+        kickoff = V.utc(f["kickoff_utc"])
+        if not row.get("probs") or kickoff - cutoff <= V.MIN_LEAD:
+            continue
+        report["games"] += 1
+        day = V.sydney_day(kickoff)
+        path = base / GAME_DIR / day / f"{f['fixture_id']}.json"
+        lock = kickoff - timedelta(minutes=minutes)
+        record = S._read(path) if path.exists() else None
+        model = None
+        if record is None:
+            model = leg_model(root, row, cutoff, weights)
+            if cutoff >= lock and publish:
+                predicted = observed()
+                if kickoff - predicted > V.MIN_LEAD:
+                    record = _locked({**_game_body(model, minutes), "locks_at_utc": lock.isoformat()},
+                                     cutoff, predicted)
+                    report["locked_now"] += bool(V._once(path, record))
+                    record = S._read(path)
+            else:
+                preview.append(_preview_entry(model))
+                report["previews"] += 1
+        else:
+            report["already_locked"] += 1
+        if day >= WEBSITE_FROM_DAY and v50.is_big(row):
+            grid = record["v51_grid"] if record else [[float(x) for x in r] for r in model["matrix"]]
+            core = (record["evidence"]["core_evidence"] if record else model["core_evidence"])
+            top = _top_list(grid)
+            singles[day].append({"chance": sum(x["probability"] for x in top), "row": row, "top": top,
+                                 "core": core, "lock": lock, "record": record, "fixture_id": str(f["fixture_id"])})
+    single_preview = {}
+    for day, items in sorted(singles.items()):
+        path = base / SINGLE_DIR / f"{day}.json"
+        if path.exists():
+            report["single"][day] = "already_locked"
+            continue
+        items = [x for x in items if x["core"]]
+        if not items:
+            report["single"][day] = "no_pick_insufficient_evidence"
+            continue
+        items.sort(key=lambda x: (-x["chance"], x["fixture_id"]))
+        best = items[0]
+        if best["record"] is not None and publish:
+            rec = best["record"]
+            body = {"version": VERSION, "mode": "v51_one_game_seven", "sydney_date": day,
+                    "fixture": rec["fixture"], "seven": {"lines": best["top"],
+                                                         "estimated_coverage": round(best["chance"], 6)},
+                    "game_record_sha256": rec["record_sha256"], "candidates": len(items),
+                    "locks_at_utc": best["lock"].isoformat()}
+            predicted = observed()
+            if V.utc(rec["fixture"]["kickoff_utc"]) - predicted > V.MIN_LEAD:
+                report["single"][day] = "frozen" if V._once(path, _locked(body, cutoff, predicted)) else "already_locked"
+            continue
+        f = best["row"]["forecast"]
+        single_preview[day] = {"fixture_id": best["fixture_id"], "home_team": f["home_team"],
+                               "away_team": f["away_team"], "kickoff_utc": V.utc(f["kickoff_utc"]).isoformat(),
+                               "competition": f.get("competition"), "league_id": v50.league_id(f),
+                               "top": [[x["score"], round(x["probability"], 4)] for x in best["top"]],
+                               "chance": round(best["chance"], 4), "locks_at_utc": best["lock"].isoformat()}
+        report["single"][day] = "preview"
+    preview.sort(key=lambda g: (g["kickoff_utc"], g["fixture_id"]))
+    content = {"version": VERSION, "games": preview, "single": single_preview}
+    path = S.base(root) / PREVIEW_FILE
+    old = S._read(path) or {}
+    if publish and {k: old.get(k) for k in content} != content:
+        S._write(path, {**content, "updated_at_utc": cutoff.isoformat()})
+        report["preview_written"] = True
+    return report
+
+
+def grade_games(root, cutoff, finals=None, *, from_day=WEBSITE_FROM_DAY):
+    """Locked V51 game predictions with the verified 90-minute score (None until known)."""
+    root = Path(root)
+    finals = V._results(root) if finals is None else finals
+    out = []
+    for path in sorted((root / V.OUT_NAME / GAME_DIR).glob("*/*.json")):
+        if path.parent.name < from_day:
+            continue
+        rec = S._read(path)
+        try:
+            body = {k: v for k, v in rec.items() if k != "record_sha256"}
+            leg = rec["fixture"]
+            if V.digest(body) != rec["record_sha256"] or not V.utc(rec["predicted_at_utc"]) < V.utc(leg["kickoff_utc"]):
+                continue
+        except (TypeError, KeyError, ValueError):
+            continue
+        goals = V._final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
+        void = V._world().is_void(root, leg["fixture_id"])
+        final = "void" if void else (f"{goals[0]}-{goals[1]}" if goals else None)
+        out.append({"record": rec, "final": final})
+    return out
+
+
+def grade_singles(root, cutoff, finals=None):
+    root = Path(root)
+    finals = V._results(root) if finals is None else finals
+    rows = []
+    for path in sorted((root / V.OUT_NAME / SINGLE_DIR).glob("*.json")):
+        rec = S._read(path)
+        try:
+            body = {k: v for k, v in rec.items() if k != "record_sha256"}
+            leg = rec["fixture"]
+            if (V.digest(body) != rec["record_sha256"] or rec["sydney_date"] != path.stem
+                    or not V.utc(rec["predicted_at_utc"]) < V.utc(leg["kickoff_utc"])):
+                continue
+        except (TypeError, KeyError, ValueError):
+            continue
+        goals = V._final(leg, finals.get(("API-Football", leg["fixture_id"])), cutoff)
+        void = V._world().is_void(root, leg["fixture_id"])
+        final = f"{goals[0]}-{goals[1]}" if goals else None
+        lines = [x["score"] for x in rec["seven"]["lines"]]
+        hit = None if void or final is None else final in lines
+        rows.append({"day": path.stem, "fixture": {k: leg.get(k) for k in ("fixture_id", "home_team", "away_team",
+                                                                             "kickoff_utc", "competition")},
+                     "actual_score": final, "status": "void" if void else "verified" if hit is not None else "pending",
+                     "seven": {"hit": hit, "lines": lines, "estimated_coverage": rec["seven"]["estimated_coverage"]},
+                     "record": rec})
+    settled = [r for r in rows if r["status"] == "verified"]
+    return {"rows": rows, "verified": len(settled), "hits": sum(r["seven"]["hit"] for r in settled),
+            "expected_hits_from_model": round(sum(r["seven"]["estimated_coverage"] for r in settled), 3)}
+
+
+def game_summary(graded):
+    """Exact score (top pick), seven scores and win/draw/loss on locked, verified V51 games."""
+    done = [g for g in graded if g["final"] not in (None, "void")]
+    if not done:
+        return {"verified": 0}
+    top1 = sum(g["record"]["v51_prediction"]["top_scores"][0]["score"] == g["final"] for g in done)
+    seven = sum(g["final"] in [x["score"] for x in g["record"]["v51_prediction"]["top_scores"]] for g in done)
+    def pick(p):
+        return max(("home", p["home_win"]), ("draw", p["draw"]), ("away", p["away_win"]), key=lambda x: x[1])[0]
+    def real(s):
+        h, a = map(int, s.split("-"))
+        return "home" if h > a else "away" if h < a else "draw"
+    wdl = sum(pick(g["record"]["v51_prediction"]) == real(g["final"]) for g in done)
+    return {"verified": len(done), "exact_top_score_hits": top1, "seven_score_hits": seven,
+            "win_draw_win_correct": wdl,
+            "expected_top_score_hits": round(sum(g["record"]["v51_prediction"]["top_scores"][0]["probability"]
+                                                 for g in done), 2)}
 
 
 # --------------------------------------------------------------- grading
@@ -575,6 +800,10 @@ def evaluate(*, root=None, now=None):
     world = _evaluate_dir(root, cutoff, finals, WORLD_DIR)
     out["worldwide"] = {k: world[k] for k in ("rows", "five", "ten", "head_to_head", "pending_sets",
                                                "invalid_records", "failure_investigation")}
+    singles = grade_singles(root, cutoff, finals)
+    out["single"] = {**{k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
+                     "rows": [{k: v for k, v in r.items() if k != "record"} for r in singles["rows"]]}
+    out["games"] = game_summary(grade_games(root, cutoff, finals, from_day="0000"))
     return out
 
 

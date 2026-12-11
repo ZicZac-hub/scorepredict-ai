@@ -181,6 +181,65 @@ def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
     return out
 
 
+# ------------------------------------------------------------------ newest method (V51, from 12 Dec 2026)
+
+def _v51_locked_game(rec, final, cutoff, big, v):
+    leg, pred = rec["fixture"], rec["v51_prediction"]
+    top = [[x["score"], _pct(x["probability"])] for x in pred["top_scores"]]
+    hda = [pred["home_win"], pred["draw"], pred["away_win"]]
+    ko = v.utc(leg["kickoff_utc"])
+    return {"id": str(leg["fixture_id"]), "day": rec["sydney_date"], "ko": ko.isoformat(),
+            "home": leg["home_team"], "away": leg["away_team"], "league": _league(leg, big),
+            "big": big.league_id(leg) in big.BIG, "top": top, "hda": _whole(hda),
+            "state": ("void" if final == "void" else "done" if final else "next" if ko > cutoff else "live"),
+            "final": final, "locked": True, "issued": rec.get("predicted_at_utc"),
+            "outcome_pick": _outcome_pick(hda),
+            "won": (final == top[0][0]) if final not in (None, "void") else None}
+
+
+def _v51_preview_game(g, big, v):
+    return {"id": g["fixture_id"], "day": g["day"], "ko": v.utc(g["kickoff_utc"]).isoformat(),
+            "home": g["home_team"], "away": g["away_team"], "league": _league(g, big),
+            "big": big.league_id(g) in big.BIG, "top": [[s, _pct(p)] for s, p in g["top"]],
+            "hda": _whole(g["hda"]), "state": "next", "final": None, "won": None}
+
+
+def _v51_picks(base, F, singles, cutoff, v):
+    """The one-game pick from 12 Dec: locked V51 record, else V51's preview."""
+    out = {}
+    for row in singles["rows"]:
+        rec = row["record"]
+        lines = [(x["score"], x["probability"]) for x in rec["seven"]["lines"]]
+        out[row["day"]] = _pick(row["day"], rec["fixture"], lines, True, v,
+                                {"final": row["actual_score"], "won": row["seven"]["hit"], "status": row["status"]})
+    preview = _read(base / "v51" / F.PREVIEW_FILE) or {}
+    for day, item in (preview.get("single") or {}).items():
+        if day not in out and day >= F.WEBSITE_FROM_DAY and v.utc(item["kickoff_utc"]) > cutoff:
+            out[day] = _pick(day, item, [(s, p) for s, p in item["top"]], False, v)
+    return out
+
+
+def _v51_doubles(root, base, F, cutoff, finals, v, big):
+    """The exact five / ten double from 12 Dec: locked V51 big-game record, else its preview."""
+    import v49_dc_challenger as v49
+    out = {}
+    graded, _ = v49._grade_dir(Path(root), F.SET_DIR, cutoff, finals)
+    for row in graded:
+        rec = _read(base / F.SET_DIR / f"{row['day']}.json")
+        if rec and row["day"] >= F.WEBSITE_FROM_DAY:
+            out[row["day"]] = _double(row["day"], rec["fixtures"], rec["ten"]["lines"], True, v, big, row)
+    days = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("days") or {}
+    for day, summary in days.items():
+        prev = summary.get("preview") if isinstance(summary, dict) else None
+        if day in out or day < F.WEBSITE_FROM_DAY or not prev or not all(f.get("fixture_id") for f in prev["fixtures"]):
+            continue
+        legs = prev["fixtures"]
+        if min(v.utc(x["kickoff_utc"]) for x in legs) <= cutoff:
+            continue
+        out[day] = _double(day, legs, prev["five"]["lines"] + prev["ten_extra_lines"], False, v, big)
+    return out
+
+
 OUTCOMES = ("win", "draw", "loss")
 
 
@@ -244,16 +303,21 @@ def build(root=None, now=None):
     import v49_single_seven as seven
     import v50_big_games as big
     import v50_match_coverage as coverage
+    import v51_full_evidence as F
     root = Path(root or v.ROOT)
     base = root / v.OUT_NAME
     cutoff = v.utc(now or datetime.now(timezone.utc))
     today = v.sydney_day(cutoff)
+    newest = F.WEBSITE_FROM_DAY      # from this Sydney day every score shown is V51's
+    finals = v._results(root)
 
     rows = [r for r in v.candidate_rows(root, cutoff) if r.get("probs")
             and v.utc(r["forecast"]["kickoff_utc"]) > cutoff]
     by_day, games, views = {}, [], {}
     for row in rows:
         day = v.sydney_day(row["forecast"]["kickoff_utc"])
+        if day >= newest:
+            continue
         if v.utc(row["forecast"]["kickoff_utc"]) - cutoff > v.MIN_LEAD:
             by_day.setdefault(day, []).append(row)
         if day not in views:
@@ -262,9 +326,19 @@ def build(root=None, now=None):
         if probs is not None:
             games.append(_game(row, probs, big, v))
 
-    boards = {r["day"]: r for r in big.evaluate(root=root, now=cutoff)["board"]["rows"]}
-    sevens = {r["day"]: r for r in seven.evaluate(root=root, now=cutoff)["rows"]}
-    pairs = {r["day"]: r for r in pair.evaluate(root=root, now=cutoff)["rows"]}
+    v51_locked = {}
+    for item in F.grade_games(root, cutoff, finals):
+        game = _v51_locked_game(item["record"], item["final"], cutoff, big, v)
+        v51_locked[game["id"]] = game
+    preview = _read(base / "v51" / F.PREVIEW_FILE) or {}
+    for g in preview.get("games") or []:
+        if (g["day"] >= newest and g["fixture_id"] not in v51_locked
+                and v.utc(g["kickoff_utc"]) > cutoff):
+            games.append(_v51_preview_game(g, big, v))
+
+    boards = {r["day"]: r for r in big.evaluate(root=root, now=cutoff)["board"]["rows"] if r["day"] < newest}
+    sevens = {r["day"]: r for r in seven.evaluate(root=root, now=cutoff)["rows"] if r["day"] < newest}
+    pairs = {r["day"]: r for r in pair.evaluate(root=root, now=cutoff)["rows"] if r["day"] < newest}
     yesterday = (date.fromisoformat(today) - timedelta(days=1)).isoformat()
     for day in (yesterday, today):
         record = _read(base / big.BOARD_DIR / f"{day}.json") if day in boards else None
@@ -276,6 +350,9 @@ def build(root=None, now=None):
     games.sort(key=lambda g: (g["day"], order[g["state"]], not g["big"], g["ko"], g["home"]))
 
     picks = _picks(base, by_day, boards, sevens, v, big, seven)
+    picks = [p for p in picks if p["day"] < newest]
+    picks += sorted(_v51_picks(base, F, F.grade_singles(root, cutoff, finals), cutoff, v).values(),
+                    key=lambda p: p["day"])
     upcoming = next((p for p in picks if p["status"] != "void" and v.utc(p["ko"]) > cutoff), None)
     focus = (upcoming or next((g for g in games if g["state"] == "next"), None) or {"day": today})["day"]
     first = date.fromisoformat(yesterday if any(g["day"] == yesterday for g in games) else today)
@@ -288,10 +365,14 @@ def build(root=None, now=None):
             for game in _played(record, graded, cutoff, big, v, include_all=True):
                 archived[game["id"]] = game
     for record, graded in coverage.records(root, cutoff, v, big):
+        if record.get("sydney_date", "") >= newest:
+            continue
         for game in _played(record, graded, cutoff, big, v, include_all=True):
             previous = archived.get(game["id"])
             if not previous or (game.get("issued") or "") < (previous.get("issued") or ""):
                 archived[game["id"]] = game
+    archived = {fid: g for fid, g in archived.items() if g["day"] < newest}
+    archived.update(v51_locked)
     # Use immutable predictions on the match screens, including recently settled games.
     visible = {g["id"]: g for g in games}
     visible.update({fid: g for fid, g in archived.items() if g["day"] >= yesterday and g["state"] != "void"})
@@ -299,7 +380,8 @@ def build(root=None, now=None):
     highlights = {g["id"]: g for g in games}
     highlights.update(archived)
     all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
-    doubles = _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
+    doubles = [d for d in _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair) if d["day"] < newest]
+    doubles += [d for _, d in sorted(_v51_doubles(root, base, F, cutoff, finals, v, big).items())]
     from website_prediction_archive import archive
     prediction_archive = archive(root)
     outcome_results = _outcome_results(all_games)

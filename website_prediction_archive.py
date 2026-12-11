@@ -119,6 +119,48 @@ def older_summaries(root):
     return out
 
 
+RECHECK = "Newest model re-check (after the match)"
+RECHECK_PAIRS = "Newest model re-check of earlier pairs"
+
+
+def recheck_rows(base):
+    """The newest model re-run on games and doubles that were already settled.
+
+    Shown apart and labelled: it was made after the matches (with pre-kickoff
+    odds and earlier-days weights), so it is never a locked prediction and never
+    counts toward any live hit rate.
+    """
+    rc = read(Path(base) / "v51" / "recheck.json")
+    out = []
+
+    def add(model, kind, day, teams, finals, lines, hit, note=""):
+        if not isinstance(day, str) or not isinstance(hit, bool):
+            return
+        out.append({"model": model, "kind": kind, "day": day, "teams": teams, "finals": finals,
+                    "lines": lines, "hit": hit, "status": "rechecked", "official": False, "recheck": True,
+                    "note": note, "line_count": len(lines)})
+
+    for row in rc.get("own_double", []):
+        add(RECHECK, "Exact five", row.get("day"), row.get("teams", []), row.get("actual", []),
+            row.get("v51_five", []), row.get("five_hit"))
+        add(RECHECK, "Exact ten", row.get("day"), row.get("teams", []), row.get("actual", []),
+            row.get("v51_ten", []), row.get("ten_hit"))
+    for row in rc.get("pairs", []):
+        note = "Same pair as " + str(row.get("source"))
+        add(RECHECK_PAIRS, "Exact five", row.get("day"), row.get("teams", []), row.get("actual", []),
+            row.get("v51_five", []), row.get("v51_five_hit"), note)
+        add(RECHECK_PAIRS, "Exact ten", row.get("day"), row.get("teams", []), row.get("actual", []),
+            row.get("v51_ten", []), row.get("v51_ten_hit"), note)
+    for row in rc.get("own_single", []):
+        add(RECHECK, "Single match seven scores", row.get("day"), [row.get("teams", "?")], [row.get("actual")],
+            row.get("v51_seven", []), row.get("hit"))
+    for row in rc.get("games", []):
+        add(RECHECK, "Single exact score", row.get("day"), [f"{row.get('home_team')} v {row.get('away_team')}"],
+            [row.get("actual")], [row.get("v51_top")] if row.get("v51_top") else [], row.get("v51_hit"),
+            "Earlier locked score " + str(row.get("original_top")))
+    return out
+
+
 def archive(root):
     root = Path(root)
     base = root / "v47_pro_five"
@@ -171,6 +213,9 @@ def archive(root):
     v51 = read(base / "v51" / "status.json").get("record", {})
     both("V51 Full Evidence", v51)
     both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {})
+    for row in ((v51.get("single") or {}) if isinstance(v51, dict) else {}).get("rows", []):
+        if isinstance(row, dict) and isinstance(row.get("seven"), dict):
+            add("V51 Full Evidence single", "Single match seven scores", row, row["seven"])
     for row in read(root / "v45_daily_selection" / "status.json").get("rows", []):
         add("V45 daily selection", "Exact five", row)
     for row in status.get("result_record", {}).get("rows", []):
@@ -188,12 +233,14 @@ def archive(root):
             add("V50 Big Game single", "Single match seven scores",
                 {**seven, "day": row.get("day")})
 
+    rows += recheck_rows(base)
     rows.sort(key=lambda row: (row["day"], row["model"], row["kind"]), reverse=True)
     summaries = {}
     for row in rows:
         key = (row["model"], row["kind"])
         summary = summaries.setdefault(key, {"model": key[0], "kind": key[1],
-                                             "wins": 0, "losses": 0, "pending": 0, "void": 0})
+                                             "wins": 0, "losses": 0, "pending": 0, "void": 0,
+                                             "recheck": bool(row.get("recheck"))})
         if row["hit"] is True:
             summary["wins"] += 1
         elif row["hit"] is False:
