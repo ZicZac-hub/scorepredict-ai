@@ -51,6 +51,10 @@ LINEUP_FROM = timedelta(minutes=90)
 LINEUP_RETRY = timedelta(minutes=8)
 GOAL_REFRESH = timedelta(hours=6)
 QUOTA_PAUSE = timedelta(minutes=20)
+# A finished match's regulation score is treated as public this long after its
+# kickoff when a list's receipt time cannot prove it (research reconstructions only).
+RESULT_PUBLIC_AFTER = timedelta(hours=2, minutes=15)
+STARTERS = 11
 DEFAULT_LIMITS = {"live": {"api_football": 800, "goal_api": 100},
                   "research": {"api_football": 1500, "goal_api": 0}}
 MAX_LIMIT = 4000
@@ -110,22 +114,28 @@ class Ledger:
         self.counts = dict(saved.get("counts") or {})
         self.errors = dict(saved.get("errors") or {})
         self.paused = dict(saved.get("paused_until") or {})
+        self.endpoint_errors = dict(saved.get("endpoint_errors") or {})
         self.limit = dict(limit)
 
     def blocked(self, provider):
         until = self.paused.get(provider)
         return bool(until) and V.utc(until) > self.now
 
-    def take(self, provider):
-        if self.blocked(provider) or self.counts.get(provider, 0) >= self.limit.get(provider, 0):
+    def take(self, provider, reserve=0):
+        """Count one request. ``reserve`` keeps that many of the day's requests for
+        priority work (both legs' late refreshes): background work passes it."""
+        if self.blocked(provider) or self.counts.get(provider, 0) >= self.limit.get(provider, 0) - reserve:
             return False
         self.counts[provider] = self.counts.get(provider, 0) + 1
         return True
 
-    def error(self, provider, kind, keys=None, pause=False):
+    def error(self, provider, kind, keys=None, pause=False, endpoint=None):
         bucket = self.errors.setdefault(provider, {})
         label = kind + (":" + ",".join(sorted(keys)) if keys else "")
         bucket[label] = bucket.get(label, 0) + 1
+        if endpoint:
+            per = self.endpoint_errors.setdefault(provider, {}).setdefault(str(endpoint), {})
+            per[label] = per.get(label, 0) + 1
         if pause:
             self.paused[provider] = (self.now + QUOTA_PAUSE).isoformat()
 
@@ -137,11 +147,12 @@ class Ledger:
 
     def save(self):
         _write(self.path, {"counts": self.counts, "limits": self.limit, "errors": self.errors,
-                           "paused_until": self.paused})
+                           "endpoint_errors": self.endpoint_errors, "paused_until": self.paused})
 
     def summary(self):
         return {"counts": dict(self.counts), "limits": dict(self.limit), "errors": dict(self.errors),
-                "paused_until": dict(self.paused)}
+                "endpoint_errors": dict(self.endpoint_errors), "paused_until": dict(self.paused),
+                "headroom": {p: self.limit.get(p, 0) - self.counts.get(p, 0) for p in self.limit}}
 
 
 class ApiFootball:
@@ -149,7 +160,7 @@ class ApiFootball:
 
     PROVIDER = "api_football"
 
-    def __init__(self, key, ledger, request=None, max_calls=None, min_interval=0.0):
+    def __init__(self, key, ledger, request=None, max_calls=None, min_interval=0.0, reserve=0, cycle_reserve=0):
         self.key, self.ledger = key, ledger
         if request is None:
             from api_football import _request as request
@@ -158,14 +169,19 @@ class ApiFootball:
         self.max_calls = max_calls          # per run, so one cycle never holds up the live loop
         self.min_interval = min_interval    # seconds between requests (per-minute rate limit)
         self._last = 0.0
+        # Requests kept back from background work for the pair's late refreshes:
+        # ``reserve`` of the day's allowance and ``cycle_reserve`` of this run's.
+        self.reserve, self.cycle_reserve = int(reserve), int(cycle_reserve)
+        self.priority = False               # set by ``priority_calls`` for late refreshes
 
     @property
     def ready(self):
+        cap = self.max_calls if self.priority or self.max_calls is None else self.max_calls - self.cycle_reserve
         return (bool(self.key) and not self.ledger.blocked(self.PROVIDER)
-                and (self.max_calls is None or self.calls < self.max_calls))
+                and (cap is None or self.calls < cap))
 
     def get(self, endpoint, params, max_age=600):
-        if not self.ready or not self.ledger.take(self.PROVIDER):
+        if not self.ready or not self.ledger.take(self.PROVIDER, 0 if self.priority else self.reserve):
             return None
         self.calls += 1
         if self.min_interval:
@@ -182,7 +198,7 @@ class ApiFootball:
         except Exception as exc:  # noqa: BLE001  provider faults are recorded, never fatal
             name = type(exc).__name__
             self.ledger.error(self.PROVIDER, name, getattr(exc, "error_keys", None),
-                              pause=name == "ProviderQuotaError")
+                              pause=name == "ProviderQuotaError", endpoint=endpoint)
             return None
 
 
@@ -243,7 +259,7 @@ class GoalApi:
                 self.ledger.error(self.PROVIDER, "rate_limited", pause=True)
                 return None
             if status in (401, 403):
-                self.ledger.error(self.PROVIDER, f"http_{status}", pause=True)
+                self.ledger.error(self.PROVIDER, f"http_{status}", pause=True, endpoint=path.split("/")[1])
                 return None
             if status == 402:
                 self.ledger.error(self.PROVIDER, "plan_upgrade_required:" + path.split("/")[1])
@@ -251,7 +267,7 @@ class GoalApi:
             if status == 404:
                 return {}
             if status != 200:
-                self.ledger.error(self.PROVIDER, f"http_{status}")
+                self.ledger.error(self.PROVIDER, f"http_{status}", endpoint=path.split("/")[1])
                 return None
             body = resp.json()
             if not isinstance(body, dict) or body.get("success") is False:
@@ -271,11 +287,18 @@ def compact_fixture(item):
         fx, teams = item.get("fixture") or {}, item.get("teams") or {}
         if (fx.get("status") or {}).get("short") not in FINISHED:
             return None
+        status = (fx.get("status") or {}).get("short")
         full = (item.get("score") or {}).get("fulltime") or {}
         goals = item.get("goals") or {}
-        hg = full.get("home") if full.get("home") is not None else goals.get("home")
-        ag = full.get("away") if full.get("away") is not None else goals.get("away")
-        if type(hg) is not int or type(ag) is not int:
+        hg, ag = full.get("home"), full.get("away")
+        if status == "FT":
+            # 90 minutes only: the total must agree with the regulation score when both exist.
+            if type(hg) is not int or type(ag) is not int:
+                hg, ag = goals.get("home"), goals.get("away")
+            elif all(type(goals.get(k)) is int for k in ("home", "away")) and (goals["home"], goals["away"]) != (hg, ag):
+                return None
+        # AET / PEN: only score.fulltime is the regulation score (``goals`` adds extra time).
+        if type(hg) is not int or type(ag) is not int or hg < 0 or ag < 0:
             return None
         return [str(fx["id"]), V.utc(fx["date"]).isoformat(), str(teams["home"]["id"]),
                 str(teams["away"]["id"]), hg, ag, (item.get("league") or {}).get("id")]
@@ -347,9 +370,50 @@ def fixture_list(root, api, job, key, params, *, now, kickoff, finished=False, r
         return rec, False
     games = [g for g in (compact_fixture(i) for i in data) if g]
     out = {"key": key, "params": params, "fetched_at_utc": V.utc(now).isoformat(), "games": games,
-           "names": _names(data), "answer_rows": len(data)}
+           "names": _names(data), "answer_rows": len(data),
+           "seen": merge_seen(rec, games, now)}
     _write(_cache_dirs(root)[0 if job == "live" else 1] / f"{key}.json", out)
     return out, True
+
+
+def merge_seen(previous, games, now):
+    """First time each finished game's regulation score was received.
+
+    A game already in the previous list keeps its earlier time (the previous
+    file's ``fetched_at_utc`` proves it was received by then), so refreshing a
+    list after a lock never makes older evidence look newer, and a result first
+    received after a lock is never treated as known at the lock. A changed score
+    counts as received again.
+    """
+    prev = previous or {}
+    old_seen = dict(prev.get("seen") or {})
+    old_rows = {g[0]: g for g in prev.get("games") or ()}
+    out = {}
+    for g in games:
+        old = old_rows.get(g[0])
+        if old is not None and list(old[4:6]) == list(g[4:6]):
+            out[g[0]] = old_seen.get(g[0]) or prev.get("fetched_at_utc") or V.utc(now).isoformat()
+        else:
+            out[g[0]] = V.utc(now).isoformat()
+    return out
+
+
+def received_at(rec, game, *, reconstructed=False):
+    """When ``game`` (a cached list row) was received: (time, how). None if unknown.
+
+    Live: the per-game receipt time, or the list's fetch time for lists saved
+    before receipt times were kept. Research reconstruction (``reconstructed``):
+    kickoff plus RESULT_PUBLIC_AFTER when the list was fetched later than that.
+    """
+    seen = (rec.get("seen") or {}).get(game[0]) if rec else None
+    if seen:
+        return V.utc(seen), "received"
+    if rec and rec.get("fetched_at_utc"):
+        fetched = V.utc(rec["fetched_at_utc"])
+        if not reconstructed:
+            return fetched, "list_fetched"
+        return min(fetched, V.utc(game[1]) + RESULT_PUBLIC_AFTER), "reconstructed"
+    return None, None
 
 
 def seasons_for(kickoff, n=3):
@@ -415,8 +479,13 @@ def save_part(root, job, fixture_id, part, payload, seen_at):
 
 
 def latest_part(root, fixture_id, part, cutoff, *, backfilled=False):
-    """Newest stored ``part`` seen before ``cutoff`` (research may also use back-filled parts)."""
-    best = None
+    """Newest stored ``part`` received at or before ``cutoff``.
+
+    Research may also use back-filled parts (``backfilled``); those were
+    received after the match and carry ``_reference["reconstructed"] = True``.
+    Every returned part carries ``_reference``: path, hash and receipt time.
+    """
+    best, best_path, best_job = None, None, None
     jobs = ("live", "research") if backfilled else ("live",)
     for job in jobs:
         for path in sorted(_evidence_dir(root, fixture_id, job).glob(f"{part}_*.json")):
@@ -427,7 +496,15 @@ def latest_part(root, fixture_id, part, cutoff, *, backfilled=False):
             if job == "live" and seen > V.utc(cutoff):
                 continue
             if best is None or seen > V.utc(best["seen_at_utc"]):
-                best = rec
+                best, best_path, best_job = rec, path, job
+    if best is not None:
+        try:
+            rel = str(best_path.relative_to(Path(root)))
+        except ValueError:
+            rel = str(best_path)
+        best = {**best, "_reference": {"part": part, "path": rel, "record_sha256": best.get("record_sha256"),
+                                       "received_at_utc": best["seen_at_utc"],
+                                       "reconstructed": best_job != "live" or bool(best.get("backfilled"))}}
     return best
 
 
@@ -460,8 +537,11 @@ def parse_lineups(data, home_id, away_id):
         except AttributeError:
             continue
         side = "home" if team == str(home_id) else "away" if team == str(away_id) else None
-        if side and len(xi) >= 10:
-            out[side] = {"ids": [str(p.get("id")) for p in xi], "names": [p.get("name") for p in xi],
+        ids = [p.get("id") for p in xi]
+        # Complete only: exactly eleven starters, every one with a player id, no repeats.
+        if (side and len(xi) == STARTERS and all(i not in (None, "", "None") for i in ids)
+                and len({str(i) for i in ids}) == STARTERS):
+            out[side] = {"ids": [str(i) for i in ids], "names": [p.get("name") for p in xi],
                          "formation": item.get("formation")}
     return out if len(out) == 2 else {}
 
@@ -470,9 +550,10 @@ def parse_prediction(data):
     try:
         pred = (data[0] or {}).get("predictions") or {}
         pct = pred.get("percent") or {}
-        out = {k: M.percent(pct.get(k)) for k in ("home", "draw", "away")}
-        if None in out.values() or not sum(out.values()) > 0:
+        trip = M.percent_triplet([pct.get(k) for k in ("home", "draw", "away")])
+        if trip is None:
             return None
+        out = dict(zip(("home", "draw", "away"), trip))
         cmp_ = (data[0] or {}).get("comparison") or {}
         return {"outcome": out, "advice": pred.get("advice"), "under_over": pred.get("under_over"),
                 "goals": pred.get("goals"), "comparison": {k: (v or {}) for k, v in cmp_.items()}}
@@ -686,15 +767,31 @@ def goal_fixtures(root, goal, day, now):
     return items
 
 
-def goal_match(items, fixture):
+GOAL_KICKOFF_TOLERANCE = timedelta(minutes=30)
+
+
+def goal_match(items, fixture, *, explain=False):
+    """The one GOAL API fixture that is this match, or None.
+
+    Both team names must match on the right sides, the GOAL kickoff must be
+    known and within GOAL_KICKOFF_TOLERANCE, and exactly one fixture may
+    qualify (two candidates, e.g. a reserve side with a similar name, is
+    ambiguous and rejected).
+    """
     ko = V.utc(fixture["kickoff_utc"])
+    found = []
     for it in items:
         if not (same_team(it["home"], fixture["home_team"]) and same_team(it["away"], fixture["away_team"])):
             continue
-        if it.get("kickoff_utc") and abs(V.utc(it["kickoff_utc"]) - ko) > timedelta(hours=3):
+        if not it.get("kickoff_utc") or abs(V.utc(it["kickoff_utc"]) - ko) > GOAL_KICKOFF_TOLERANCE:
             continue
-        return it
-    return None
+        if it.get("id") in (None, "None", ""):
+            continue
+        found.append(it)
+    match = found[0] if len(found) == 1 else None
+    if explain:
+        return match, ("matched" if match else "ambiguous" if found else "not_found")
+    return match
 
 
 def goal_outcome(body):
@@ -705,10 +802,9 @@ def goal_outcome(body):
                      ("homewinprobability", "drawprobability", "awaywinprobability"),
                      ("home_win", "draw", "away_win"), ("homepercent", "drawpercent", "awaypercent")):
             if all(k in low for k in keys):
-                vals = [M.percent(low[k]) for k in keys]
-                if None not in vals and 0.8 <= sum(vals) <= 1.2:
-                    s = sum(vals)
-                    return {"home": vals[0] / s, "draw": vals[1] / s, "away": vals[2] / s}
+                vals = M.percent_triplet([low[k] for k in keys])
+                if vals is not None:
+                    return {"home": vals[0], "draw": vals[1], "away": vals[2]}
     return None
 
 
@@ -719,15 +815,16 @@ def goal_lineups(body):
         for side in ("home", "away"):
             for key in (f"{side}StartXI", f"{side}Lineup", f"{side}_lineup", f"{side}Starting"):
                 v = d.get(key)
-                if isinstance(v, list) and len(v) >= 10:
+                if isinstance(v, list) and len(v) == STARTERS:
                     names = []
                     for p in v:
                         if isinstance(p, dict):
                             names.append(p.get("name") or p.get("playerName") or (p.get("player") or {}).get("name"))
                         elif isinstance(p, str):
                             names.append(p)
-                    if len([n for n in names if n]) >= 10:
-                        sides.setdefault(side, {"names": [n for n in names if n][:11]})
+                    names = [n for n in names if n]
+                    if len(names) == STARTERS and len(set(names)) == STARTERS:
+                        sides.setdefault(side, {"names": names})
     return sides if len(sides) == 2 else {}
 
 
@@ -832,8 +929,9 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
             lead <= LINEUP_FROM and not found and not (rec.get("lineups") or {})
             and now - V.utc(rec["seen_at_utc"]) >= LINEUP_RETRY)
         if due:
-            match = goal_match(goal_fixtures(root, goal, kickoff.date().isoformat(), now), fixture)
-            payload = {"matched": bool(match), "goal_fixture": match}
+            match, why = goal_match(goal_fixtures(root, goal, kickoff.date().isoformat(), now), fixture,
+                                    explain=True)
+            payload = {"matched": bool(match), "goal_fixture": match, "match_status": why}
             if match and match.get("id") not in (None, "None"):
                 pred = goal.get(f"/fixtures/{match['id']}/predictions")
                 payload["prediction_raw"] = _trim(pred) if pred else None
@@ -878,22 +976,70 @@ def refresh_odds(root, api, fixture, now):
 
 # --------------------------------------------------------------- reading evidence
 
-def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False):
-    """Everything known about a match before ``cutoff`` (no requests)."""
+def _cache_records(root, key):
+    return [r for r in (_read(folder / f"{key}.json") for folder in _cache_dirs(root)) if r]
+
+
+def received_games(root, key, cutoff, kickoff, *, reconstructed=False):
+    """Finished games of a cached list played before ``kickoff`` and received by ``cutoff``.
+
+    Returns (games, reference). A game counts from the earliest copy that holds
+    it with the same score; games received after the cutoff are rejected and
+    counted, never used.
+    """
+    cutoff, ko = V.utc(cutoff), V.utc(kickoff).isoformat()
+    best, fetched = {}, []
+    for rec in _cache_records(root, key):
+        fetched.append(rec.get("fetched_at_utc"))
+        for g in rec.get("games") or ():
+            if g[1] >= ko:
+                continue
+            t, how = received_at(rec, g, reconstructed=reconstructed)
+            if t is None:
+                continue
+            prev = best.get(g[0])
+            if prev is None or t < prev[1]:
+                best[g[0]] = (g, t, how)
+    used = [g for g, t, _ in best.values() if t <= cutoff]
+    late = sum(1 for _, t, _ in best.values() if t > cutoff)
+    hows = sorted({how for _, t, how in best.values() if t <= cutoff})
+    ref = {"key": key, "fetched_at_utc": sorted(f for f in fetched if f), "games_used": len(used),
+           "rejected_received_after_cutoff": late, "receipt": hows,
+           "newest_receipt_utc": max((t for _, t, _ in best.values() if t <= cutoff), default=None),
+           "games_sha256": V.digest(sorted(used)) if used else None}
+    if ref["newest_receipt_utc"] is not None:
+        ref["newest_receipt_utc"] = ref["newest_receipt_utc"].isoformat()
+    return used, ref
+
+
+def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfilled_lineups=False):
+    """Everything received about a match by ``cutoff`` (no requests).
+
+    Live (``backfilled`` False) is strict: a history result, line-up, injury
+    list or prediction received after the cutoff is never used. Research
+    reconstructions (``backfilled``) may use lists fetched later, treating a
+    result as public RESULT_PUBLIC_AFTER after its kickoff, and back-filled
+    parts; ``inputs["reconstructed"]`` says so. Back-filled line-ups are left
+    out unless ``backfilled_lineups`` (confirmed line-ups are often published
+    after a 60-minute cutoff).
+    """
     kickoff = V.utc(fixture["kickoff_utc"])
+    cutoff = V.utc(cutoff)
     fid = str(fixture["fixture_id"])
     hid, aid = str(fixture["home_team_id"]), str(fixture["away_team_id"])
     games, names = {}, {}
     team_counts = {}
+    refs = []
     for team in (hid, aid):
         n = 0
         for season in seasons_for(kickoff):
-            rec = cached(root, f"team_{team}_{season}")
-            for g in (rec or {}).get("games") or ():
-                if g[1] < kickoff.isoformat():
-                    games[g[0]] = g
-                    n += 1
-            names.update((rec or {}).get("names") or {})
+            used, ref = received_games(root, f"team_{team}_{season}", cutoff, kickoff, reconstructed=backfilled)
+            for g in used:
+                games[g[0]] = g
+                n += 1
+            refs.append(ref)
+            for rec in _cache_records(root, f"team_{team}_{season}"):
+                names.update(rec.get("names") or {})
         team_counts[team] = n
     leagues = set()
     if league_id is not None:
@@ -905,28 +1051,38 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False):
     league_games = 0
     for lid in sorted(leagues):
         for season in seasons_for(kickoff, 2):
-            rec = cached(root, f"league_{lid}_{season}")
-            for g in (rec or {}).get("games") or ():
-                if g[1] < kickoff.isoformat():
-                    if g[0] not in games:
-                        league_games += 1
-                    games[g[0]] = g
+            used, ref = received_games(root, f"league_{lid}_{season}", cutoff, kickoff, reconstructed=backfilled)
+            refs.append(ref)
+            for g in used:
+                if g[0] not in games:
+                    league_games += 1
+                games[g[0]] = g
     a, b = sorted((hid, aid))
-    h2h = [g for g in ((cached(root, f"h2h_{a}_{b}") or {}).get("games") or ()) if g[1] < kickoff.isoformat()]
+    h2h, ref = received_games(root, f"h2h_{a}_{b}", cutoff, kickoff, reconstructed=backfilled)
+    refs.append(ref)
     all_games = list(games.values())
     prev = {}
     for team, side in ((hid, "home"), (aid, "away")):
-        prev[side] = (cached(root, f"lineup_{previous_fixture(all_games, team, kickoff)}") or {}).get(
-            "teams", {}).get(team)
+        rec = cached(root, f"lineup_{previous_fixture(all_games, team, kickoff)}") or {}
+        fetched = rec.get("fetched_at_utc")
+        # The previous starting XI only counts if it was received by the cutoff.
+        if fetched and (backfilled or V.utc(fetched) <= cutoff):
+            prev[side] = (rec.get("teams") or {}).get(team)
+        else:
+            prev[side] = None
     inj = latest_part(root, fid, "injuries", cutoff, backfilled=backfilled)
-    lu = latest_part(root, fid, "lineups", cutoff, backfilled=backfilled)
+    lu = latest_part(root, fid, "lineups", cutoff, backfilled=backfilled and backfilled_lineups)
     pred = latest_part(root, fid, "prediction", cutoff)
     goal = latest_part(root, fid, "goal_api", cutoff)
     squad = latest_part(root, fid, "players", cutoff)
     xi = (lu or {}).get("teams") or {}
+    if xi and not all(len((xi.get(side) or {}).get("ids") or ()) == STARTERS for side in ("home", "away")):
+        xi = {}                     # parts saved before the completeness rule: incomplete XI unused
     source = "api_football" if xi else None
-    if not xi and goal and (goal.get("lineups") or {}):
-        xi, source = goal["lineups"], "goal_api"
+    goal_xi = (goal or {}).get("lineups") or {}
+    if (not xi and goal_xi and (goal or {}).get("match_status") == "matched"
+            and all(len((goal_xi.get(side) or {}).get("names") or ()) == STARTERS for side in ("home", "away"))):
+        xi, source = goal_xi, "goal_api"
     def missing(side):
         rows = ((inj or {}).get("teams") or {}).get(side) or []
         return len([r for r in rows if str(r.get("type") or "").lower().startswith("missing")])
@@ -962,7 +1118,18 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False):
         "players": {"found": bool(impact.get("home") and impact.get("away")), **impact},
         "prediction": ((pred or {}).get("prediction") or {}).get("outcome") if pred else None,
         "prediction_detail": (pred or {}).get("prediction"),
-        "goal_api": {"checked": goal is not None, "matched": bool((goal or {}).get("matched")),
-                     "prediction": (goal or {}).get("prediction")},
+        # Only an unambiguous match (one GOAL fixture, both names, kickoff within 30 minutes)
+        # counts; parts saved under the older first-name-match rule are left unused.
+        "goal_api": {"checked": goal is not None,
+                     "matched": bool((goal or {}).get("matched")) and (goal or {}).get("match_status") == "matched",
+                     "match_status": (goal or {}).get("match_status") or ("legacy_unverified" if goal else None),
+                     "prediction": (goal or {}).get("prediction")
+                     if (goal or {}).get("match_status") == "matched" else None},
         "names": {k: names.get(k) for k in (hid, aid)},
+        "inputs": {"cutoff_utc": cutoff.isoformat(), "reconstructed": bool(backfilled),
+                   "history_lists": refs,
+                   "parts": {name: (rec or {}).get("_reference") for name, rec in (
+                       ("injuries", inj), ("lineups", lu), ("prediction", pred), ("goal_api", goal),
+                       ("players", squad))},
+                   "rejected_received_after_cutoff": sum(r["rejected_received_after_cutoff"] for r in refs)},
     }
