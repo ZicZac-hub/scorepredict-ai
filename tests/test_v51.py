@@ -379,3 +379,14 @@ def test_account_status_guards_the_shared_daily_allowance():
     assert status["plan"] == "Pro" and status["used_today"] == 6500
     assert not S.headroom(status, 0.85) and S.headroom(status, 0.9)
     assert S.headroom({"error": "X"}, 0.5) and S.headroom(None, 0.5)
+
+
+def test_only_sources_that_help_on_later_days_keep_weight():
+    good = _rows(300, True, seed=11)
+    noise = _rows(300, False, seed=12)
+    train, test = good[:200], good[200:]
+    groups, steps = M.validated_groups(train, test, min_rows=100)
+    assert groups == ["history"] and steps["history"]["status"] == "kept"
+    assert steps["injuries"]["status"] == "too_few_training_games"
+    groups, steps = M.validated_groups(noise[:200], noise[200:], min_rows=100)
+    assert groups == [] and steps["history"]["status"] == "did_not_help_on_test_days"

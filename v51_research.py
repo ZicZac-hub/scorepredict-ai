@@ -136,6 +136,22 @@ def backfill(root, rows, now, api, report):
                 report["leagues"] += 1
         except Exception as exc:  # noqa: BLE001
             report["errors"].append({"fixture_id": r["fixture_id"], "type": type(exc).__name__})
+    # Then injuries and line-ups for the other games too (newest first), so those
+    # sources can be tested on enough games; league lists stand in for team histories.
+    report.setdefault("other_games", 0)
+    for r in order:
+        if r["big"] or r["league_id"] is None:
+            continue
+        if api is None or not api.ready:
+            report["stopped"] = "budget_or_provider_pause"
+            break
+        try:
+            res = S.collect_leg(root, _fixture(r), now, api=api, job="research", league_id=r["league_id"],
+                                team_histories=False)
+            report["other_games"] += bool(res["new_parts"])
+            report["new_parts"] += len(res["new_parts"])
+        except Exception as exc:  # noqa: BLE001
+            report["errors"].append({"fixture_id": r["fixture_id"], "type": type(exc).__name__})
 
 
 def build(root, rows, half_life):
@@ -214,15 +230,19 @@ def fit_and_test(root, rows_raw):
     rows = built[best_hl]
     train = [r for r in rows if r["day"] < split]
     test = [r for r in rows if r["day"] >= split]
-    fitted = results[best_hl]
-    final = M.fit(rows)
+    # Live weights only for sources fitted on the training days that also helped on
+    # the later test days (a source seen mostly on recent days waits for more data).
+    groups, steps = M.validated_groups(train, test)
+    names = [n for g in groups for n in M.GROUPS[g]]
+    fitted = M.fit(train, active=names)
+    final = M.fit(rows, active=names)
     counts = {c: sum(r["comps"][c] is not None for r in rows) for c in M.COMPONENTS}
     counts["injuries"] = sum(bool(r["feats"]["has_injuries"]) for r in rows)
     counts["lineups"] = sum(bool(r["feats"]["has_lineups"]) for r in rows)
     return {"status": "ok", "games_with_extra_sources": len(rows), "big_games": sum(r["big"] for r in rows),
             "days": len(days), "train_days": f"{days[0]} to {days[days.index(split) - 1]}",
             "test_days": f"{split} to {days[-1]}", "source_counts": counts,
-            "half_life_days": best_hl,
+            "half_life_days": best_hl, "validated_sources": groups, "validation_steps": steps,
             "half_life_check": {hl: round((results[hl].get("mean_log_prob") or 0)
                                           - (results[hl].get("market_mean_log_prob") or 0), 5)
                                 for hl in M.HALF_LIVES},
@@ -247,12 +267,17 @@ def report_md(rec):
               f"Training days {t['train_days']}, test days {t['test_days']}; history half-life {t['half_life_days']} days.",
               "", "| Source | Settled games with it | Weight now |", "| --- | --- | --- |"]
     params = t["final_fit"]["params"]
+    steps = t.get("validation_steps") or {}
+    lines[-2] = "| Source | Settled games with it | Weight now | Test on later days |"
+    lines[-1] = "| --- | --- | --- | --- |"
     for c in M.COMPONENTS:
-        lines.append(f"| {c} | {t['source_counts'][c]} | {params['w_' + c]:.3f} |")
+        lines.append(f"| {c} | {t['source_counts'][c]} | {params['w_' + c]:.3f} | "
+                     f"{(steps.get(c) or {}).get('status', '')} |")
     lines += [f"| injuries (attack / conceding) | {t['source_counts']['injuries']} | "
-              f"{params['a_miss']:.3f} / {params['d_miss']:.3f} |",
+              f"{params['a_miss']:.3f} / {params['d_miss']:.3f} | {(steps.get('injuries') or {}).get('status', '')} |",
               f"| line-up changes (attack / conceding) | {t['source_counts']['lineups']} | "
-              f"{params['a_chg']:.3f} / {params['d_chg']:.3f} |", "",
+              f"{params['a_chg']:.3f} / {params['d_chg']:.3f} | {(steps.get('lineups') or {}).get('status', '')} |",
+              "", f"Test gain on big games only: {t.get('test_gain_big_games')}.", "",
               f"Test-day gain in log probability of the real score over the market alone: "
               f"{gain.get('mean')} (95% range {gain.get('low_95')} to {gain.get('high_95')}, {gain.get('n')} games). "
               "Above zero means V51's chances were closer to the real scores than the odds alone.", "",
@@ -280,11 +305,12 @@ def main():
     out = S.base(root)
     S._write(out / "research.json", json.loads(json.dumps(rec, default=str)))
     (out / "REPORT.md").write_text(report_md(rec), encoding="utf-8")
-    if test.get("status") == "ok" and test["final_fit"].get("active"):
+    if test.get("status") == "ok":
         final = test["final_fit"]
         S._write(out / "weights.json", {"version": F.VERSION, "fitted_at_utc": now.isoformat(),
                                         "fitted_through_day": test["fitted_through_day"],
                                         "params": final["params"], "active": final["active"], "n": final["n"],
+                                        "validated_sources": test["validated_sources"],
                                         "half_life": test["half_life_days"],
                                         "test_gain_vs_market": test["test_gain_vs_market"]})
     print(json.dumps({"settled": len(rows), "backfill": {k: v for k, v in report.items() if k != "errors"},

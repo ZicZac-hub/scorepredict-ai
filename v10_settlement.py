@@ -257,7 +257,15 @@ def collect(key, *, now=None, limit=20, root=ROOT, request=None,
         known=merged.get(str(fixture_id))
         if known is not None:
             if not verified_result(reference,known,fixture_id):
-                raise ValueError("Previously verified result conflicts with frozen fixture "+fixture_id)
+                # e.g. the match was rescheduled after the forecast froze (10 Dec 2026:
+                # 1653456 and 1636240), so its kickoff no longer matches. Exclude this
+                # fixture, never count it, and keep settling every other one; raising
+                # here stopped all result verification for a day.
+                status["rejected_or_unavailable"]+=1
+                rejection_counts["previous_result_identity_conflict"]+=1
+                rejection_details.append({"fixture_id":fixture_id,
+                                          "reason":"previous_result_identity_conflict"})
+                continue
             status["already_verified"]+=1
             # Reuse existing authoritative historical score when present.
             if fixture_id not in own:

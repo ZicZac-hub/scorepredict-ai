@@ -291,3 +291,23 @@ def test_robust_and_authenticated_daily_pairs_get_priority(tmp_path):
     path.write_text(json.dumps(packet))
     assert list(settlement._priority_pairs(root))==[
         (a["captured_at_utc"],[leg(a),leg(b)])]
+
+
+def test_rescheduled_fixture_conflict_is_excluded_and_others_still_settle(tmp_path,monkeypatch):
+    """10 Dec 2026: one rescheduled match made every settlement run crash."""
+    moved=one_frozen(tmp_path,97390)
+    other=one_frozen(tmp_path,97391)
+    later=(datetime.fromisoformat(moved["kickoff_utc"].replace("Z","+00:00"))-timedelta(hours=2)).isoformat()
+    legacy={str(moved["fixture_id"]):{"fixture_id":int(moved["fixture_id"]),"provider":"API-Football",
+            "kickoff_utc":later,"home_team_id":int(moved["home_team_id"]),
+            "away_team_id":int(moved["away_team_id"]),"home_team":moved["home_team"],
+            "away_team":moved["away_team"],"status":"FT","score_basis":"regulation",
+            "evidence_version":2,"verified_at_utc":later,"home_goals":1,"away_goals":1}}
+    def fetch(url,params,headers,timeout):
+        return Response({"response":[fulltime_result(other)],"errors":[]})
+    monkeypatch.setattr(evaluator,"RESULTS",tmp_path/"legacy_results.json")
+    report=settlement.collect("sample-key",root=tmp_path,legacy_results=legacy,request=fetch,limit=3)
+    assert report["rejection_reasons"]["previous_result_identity_conflict"]==1
+    assert report["newly_verified"]==1
+    recorded=json.loads((tmp_path/"verified_results.json").read_text())
+    assert str(other["fixture_id"]) in recorded and str(moved["fixture_id"]) not in recorded

@@ -656,7 +656,7 @@ def _trim(obj, limit=20000):
 # --------------------------------------------------------------- collection
 
 def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lineups=True,
-                with_prediction=True, league_id=None):
+                with_prediction=True, league_id=None, team_histories=True):
     """Fetch what is missing or stale for one match. Returns a short report."""
     now = V.utc(now)
     kickoff = V.utc(fixture["kickoff_utc"])
@@ -665,8 +665,12 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
     lead = kickoff - now
     report = {"fixture_id": fid, "new_lists": 0, "new_parts": []}
     # 1) Histories: both teams (three seasons, all competitions) and the leagues around them.
-    hg, _, n1 = team_history(root, api, job, hid, kickoff, now)
-    ag, _, n2 = team_history(root, api, job, aid, kickoff, now)
+    if team_histories:
+        hg, _, n1 = team_history(root, api, job, hid, kickoff, now)
+        ag, _, n2 = team_history(root, api, job, aid, kickoff, now)
+    else:   # research on smaller leagues: the league's own fixture lists stand in (fewer requests)
+        hg, n1 = league_history(root, api, job, league_id, kickoff, now) if league_id is not None else ([], 0)
+        ag, n2 = hg, 0
     report["new_lists"] += n1 + n2
     leagues = set()
     if league_id is not None:
@@ -762,7 +766,7 @@ def refresh_odds(root, api, fixture, now):
     if not data:
         return False
     query = {"fixture": int(fixture["fixture_id"])}
-    return bool(V._save_quotes(out, fixture, data, V.utc(now), None, "late", query))
+    return bool(V._save_quotes(out, fixture, data, V.utc(now), V.utc(now).isoformat(), "late", query))
 
 
 # --------------------------------------------------------------- reading evidence

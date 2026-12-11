@@ -43,6 +43,8 @@ COMPONENTS = ("history", "h2h", "xg", "prediction", "goal_api")
 FEATURES = ("miss", "chg")             # players missing; starting-XI changes
 COEFS = ("a_miss", "d_miss", "a_chg", "d_chg")
 PARAMS = tuple("w_" + c for c in COMPONENTS) + COEFS
+GROUPS = {"history": ("w_history",), "h2h": ("w_h2h",), "xg": ("w_xg",), "prediction": ("w_prediction",),
+          "goal_api": ("w_goal_api",), "injuries": ("a_miss", "d_miss"), "lineups": ("a_chg", "d_chg")}
 MIN_ROWS = 150                         # settled games before a source may get any weight
 WEIGHT_PRIOR_SD = 0.3                  # prior pulling each weight to 0
 COEF_PRIOR_SD = 1.0                    # prior pulling each availability coefficient to 0
@@ -402,6 +404,38 @@ def fit(rows, *, min_rows=MIN_ROWS, active=None):
     params.update({k: round(float(v), 6) for k, v in zip(active, x)})
     return {"params": params, "active": active, "n": stack["n"],
             "mean_log_prob": float(loglik(stack, params).mean()), "market_mean_log_prob": base}
+
+
+def mean_loglik(rows, params):
+    return float(loglik(_stack(rows), params).mean()) if rows else None
+
+
+def validated_groups(train, test, *, min_rows=MIN_ROWS):
+    """Sources (in GROUPS order) that were fitted on the training days AND made the
+    test days' real scores more likely than the sources accepted before them.
+
+    A source that cannot be fitted on the training days (too few games there)
+    or does not help on later days gets no live weight, however it fits overall.
+    """
+    trainable = set(active_params(train, min_rows))
+    selected, steps = [], {}
+    best = mean_loglik(test, {}) if test else None
+    for group, names in GROUPS.items():
+        if not all(n in trainable for n in names):
+            steps[group] = {"status": "too_few_training_games"}
+            continue
+        if not test:
+            steps[group] = {"status": "no_test_games"}
+            continue
+        trial = fit(train, active=[n for g in selected + [group] for n in GROUPS[g]])
+        score = mean_loglik(test, trial["params"])
+        keep = score > best
+        steps[group] = {"status": "kept" if keep else "did_not_help_on_test_days",
+                        "test_mean_log_prob": round(score, 5), "before": round(best, 5)}
+        if keep:
+            selected.append(group)
+            best = score
+    return selected, steps
 
 
 def paired_gain(rows, params, *, reps=2000, seed=51):
