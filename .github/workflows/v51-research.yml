@@ -1,0 +1,57 @@
+name: V51 full-evidence research (back-fill and weights)
+on:
+  # Back-fills evidence for settled games within its own API budget, refits
+  # every source's weight on settled games and writes the report. Separate from
+  # the live loop so a long back-fill never delays a lock; it writes only its
+  # own folders (cache_research, evidence_research, requests_research, weights).
+  schedule:
+    - cron: '17 1,7,13,19 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v51-research.yml'
+      - 'v51_research.py'
+      - 'v51_model.py'
+      - 'v51_sources.py'
+      - 'v51_full_evidence.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: v51-research
+  cancel-in-progress: false
+jobs:
+  research:
+    if: github.ref == 'refs/heads/main' && vars.V51_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Back-fill, fit and test
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          V51_RESEARCH_REQUESTS: ${{ vars.V51_RESEARCH_REQUESTS }}
+          V51_BACKFILL: ${{ vars.V51_BACKFILL }}
+        run: timeout 80m python v51_research.py
+      - name: Publish
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Only this job's own files change here (the live loop writes other v51 folders).
+          git add data/v47_pro_five/v51/
+          if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
+          git commit -q -m 'data: V51 research back-fill and weights [skip ci]'
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            if git rebase -q origin/main && git push -q origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $(( attempt * 5 ))
+          done
+          echo '::error::V51 research publication failed'; exit 1

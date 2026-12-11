@@ -33,6 +33,7 @@ import v47_pro_five as V
 DOSSIER_DIR = "dossier"
 COLLECT_WITHIN = timedelta(hours=8)     # collect once the first kickoff is this close
 RECOLLECT_AFTER = timedelta(hours=6)
+EMPTY_RETRY = timedelta(minutes=20)       # an all-empty answer (provider outage) is retried soon
 HISTORY_SEASONS = 3                     # current season and the two before it
 HALF_LIFE_DAYS = 365                    # older games count less
 PRIOR_GAMES = 6                         # shrink thin samples towards the sample average
@@ -195,6 +196,14 @@ def _compact_fixture(item, team_id=None):
     return row
 
 
+def _has_games(root, fixture_id):
+    for path in (Path(root) / V.OUT_NAME / DOSSIER_DIR / str(fixture_id)).glob("*.json"):
+        rec = _read(path, {}) or {}
+        if any(((rec.get("teams") or {}).get(s) or {}).get("games") for s in ("home", "away")):
+            return True
+    return False
+
+
 def collect(root, now, call, pairs, attempts=None, report=None):
     """Team form, head-to-head and injuries for the day's chosen pair(s).
 
@@ -213,7 +222,8 @@ def collect(root, now, call, pairs, attempts=None, report=None):
             fid = str(fc["fixture_id"])
             key = "dossier:" + fid
             if attempts is not None and attempts.recent(key, RECOLLECT_AFTER):
-                continue
+                if _has_games(root, fid) or attempts.recent(key, EMPTY_RETRY):
+                    continue
             if V.utc(fc["kickoff_utc"]) <= now:
                 continue
             if attempts is not None:
@@ -243,6 +253,11 @@ def collect(root, now, call, pairs, attempts=None, report=None):
                                 "type": (i.get("player") or {}).get("type"),
                                 "reason": (i.get("player") or {}).get("reason")}
                                for i in data if isinstance(i, dict)]
+            if not any(rec["teams"][s]["games"] for s in ("home", "away")) and not rec["head_to_head"] \
+                    and not rec["injuries"]:
+                if report is not None:
+                    report["dossier_empty_answers"] = report.get("dossier_empty_answers", 0) + 1
+                continue   # nothing came back (e.g. quota outage): keep no empty record, retry soon
             rec["record_sha256"] = V.digest(rec)
             V._once(out / fid / (now.strftime("%Y%m%dT%H%M%SZ") + ".json"), rec)
             done += 1

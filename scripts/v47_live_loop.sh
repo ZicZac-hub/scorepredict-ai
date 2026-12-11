@@ -19,7 +19,8 @@ publish() {
   if git diff --cached --quiet; then return 0; fi
   local now important
   now=$(date +%s)
-  important=$(git diff --cached --name-only | grep -v '^data/v47_pro_five/status.json$' || true)
+  important=$(git diff --cached --name-only | grep -v -e '^data/v47_pro_five/status.json$' \
+    -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' || true)
   # Status-only changes are published at most every 30 minutes.
   if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
     git reset -q
@@ -48,6 +49,12 @@ while :; do
   git pull -q --rebase --autostash origin main || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; }
   if ! python v47_pro_five.py --capture --freeze > /tmp/v47.log 2>&1; then
     echo '::warning::V47 cycle failed'; tail -30 /tmp/v47.log
+  fi
+  # V51 full evidence (tracked, never official): own request budget, locks 1 hour before kickoff.
+  if [ "${V51_ENABLED:-true}" != "false" ]; then
+    if ! timeout 300 python v51_full_evidence.py > /tmp/v51.log 2>&1; then
+      echo '::warning::V51 cycle failed'; tail -20 /tmp/v51.log
+    fi
   fi
   if [ $(( $(date +%s) - last_backtest )) -ge 21600 ]; then
     python v47_backtest.py > /dev/null 2>&1 || echo '::warning::V47 backtest failed'

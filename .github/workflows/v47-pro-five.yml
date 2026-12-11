@@ -28,6 +28,9 @@ on:
       - 'v49_single_seven.py'
       - 'v50_big_games.py'
       - 'v50_match_coverage.py'
+      - 'v51_full_evidence.py'
+      - 'v51_model.py'
+      - 'v51_sources.py'
       - 'scripts/v47_live_loop.sh'
   workflow_dispatch:
 permissions:
@@ -64,6 +67,12 @@ jobs:
           V47X_MAX_LINES: ${{ vars.V47X_MAX_LINES }}
           V47_WORLDWIDE: ${{ vars.V47_WORLDWIDE }}
           V48_DOSSIER: ${{ vars.V48_DOSSIER }}
+          V51_ENABLED: ${{ vars.V51_ENABLED }}
+          V51_DAILY_REQUESTS: ${{ vars.V51_DAILY_REQUESTS }}
+          V51_LOCK_MINUTES: ${{ vars.V51_LOCK_MINUTES }}
+          GOAL_API_KEY: ${{ secrets.GOAL_API_KEY }}
+          GOAL_API_ENABLED: ${{ vars.GOAL_API_ENABLED }}
+          GOAL_API_DAILY_REQUEST_LIMIT: ${{ vars.GOAL_API_DAILY_REQUEST_LIMIT }}
           LOOP_MINUTES: ${{ github.event_name == 'push' && '20' || vars.V47_LOOP_MINUTES || '290' }}
         run: bash scripts/v47_live_loop.sh
       - name: Keep the live loop going

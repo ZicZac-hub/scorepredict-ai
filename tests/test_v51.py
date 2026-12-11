@@ -1,0 +1,381 @@
+"""V51 full evidence: model maths, source collection, measured weights and the 1-hour lock."""
+from datetime import datetime, timedelta, timezone
+import json
+import math
+import random
+
+import numpy as np
+import pytest
+
+import v47_pro_five as v47
+import v48_dossier
+import v50_big_games as v50
+import v51_full_evidence as F
+import v51_model as M
+import v51_sources as S
+from test_v47_pro_five import NOW
+from test_v50 import slate, write_finals
+
+
+@pytest.fixture(autouse=True)
+def _registered(monkeypatch):
+    monkeypatch.setattr(F, "REGISTERED_FROM_DAY", "2000-01-01")
+    v50._SMOOTH.clear()
+
+
+# --------------------------------------------------------------- model
+
+def _league(seed=3, teams=8, rounds=4, strong="T0", start=None):
+    rng = random.Random(seed)
+    start = start or NOW - timedelta(days=200)
+    games, n = [], 0
+    names = [f"T{i}" for i in range(teams)]
+    for r in range(rounds):
+        for i in names:
+            for j in names:
+                if i == j:
+                    continue
+                lh = 1.4 * (2.2 if i == strong else 1.0) / (2.2 if j == strong else 1.0)
+                la = 1.1 * (2.2 if j == strong else 1.0) / (2.2 if i == strong else 1.0)
+                games.append({"fixture_id": str(n), "kickoff_utc": (start + timedelta(hours=n)).isoformat(),
+                              "home_id": i, "away_id": j, "hg": _pois(rng, lh), "ag": _pois(rng, la)})
+                n += 1
+    return games
+
+
+def _pois(rng, lam):
+    k, p, s, u = 0, math.exp(-lam), math.exp(-lam), rng.random()
+    while u > s:
+        k += 1
+        p *= lam / k
+        s += p
+    return k
+
+
+def test_team_strength_finds_the_strong_team_and_ignores_future_games():
+    games = _league()
+    s = M.fit_strength(games, NOW)
+    assert s["games"] == len(games)
+    assert max(s["att"], key=s["att"].get) == "T0"
+    lh, la = M.match_rates(s, "T0", "T5")
+    assert lh > 2 * la
+    future = games + [{"fixture_id": "x", "kickoff_utc": (NOW + timedelta(days=1)).isoformat(),
+                       "home_id": "T5", "away_id": "T0", "hg": 9, "ag": 0}]
+    assert M.fit_strength(future, NOW)["games"] == len(games)
+    assert M.fit_strength(games[:5], NOW) is None
+
+
+def test_combine_is_the_market_with_zero_weights_and_moves_with_weight():
+    market = M.dc_matrix(1.2, 1.0)
+    other = M.dc_matrix(2.5, 0.5)
+    comps = {c: None for c in M.COMPONENTS}
+    comps["history"] = other
+    same = M.combine(market, comps, {}, None, None)
+    assert np.allclose(same, market)
+    moved = M.combine(market, comps, {"w_history": 0.5})
+    assert moved.sum() == pytest.approx(1.0)
+    assert M.expected_goals(market)[0] < M.expected_goals(moved)[0] < M.expected_goals(other)[0]
+
+
+def test_availability_tilt_lowers_a_side_missing_players():
+    market = M.dc_matrix(1.5, 1.2)
+    feats = M.features(6, 0, None, None)
+    out = M.combine(market, {c: None for c in M.COMPONENTS}, {}, feats, {"a_miss": -0.8, "d_miss": 0.5})
+    eh, ea = M.expected_goals(out)
+    assert eh < M.expected_goals(market)[0] and ea > M.expected_goals(market)[1]
+
+
+def test_rates_from_outcome_match_the_given_chances():
+    lh, la = M.rates_from_outcome(0.55, 0.25, 0.20, 2.6)
+    home, _, away = M.outcome(M.dc_matrix(lh, la))
+    assert lh + la == pytest.approx(2.6)
+    assert home - away == pytest.approx((0.55 - 0.20), abs=0.02)
+    assert M.percent("45%") == 0.45 and M.percent(0.3) == 0.3 and M.percent("x") is None
+
+
+def _rows(n, informative, seed=7):
+    rng = np.random.default_rng(seed)
+    rows = []
+    for _ in range(n):
+        lh, la = rng.uniform(0.6, 2.4), rng.uniform(0.5, 2.0)
+        truth = M.dc_matrix(lh, la)
+        market = M.dc_matrix(1.4, 1.15)            # knows nothing about the match
+        noise = M.dc_matrix(rng.uniform(0.6, 2.4), rng.uniform(0.5, 2.0))
+        flat = truth.ravel() / truth.sum()
+        idx = rng.choice(M.G * M.G, p=flat)
+        comps = {c: None for c in M.COMPONENTS}
+        comps["history"] = truth if informative else noise
+        rows.append({"market": market, "comps": comps, "feats": {}, "actual": (idx // M.G, idx % M.G)})
+    return rows
+
+
+def test_fit_gives_weight_to_a_source_that_predicts_and_none_to_noise():
+    good = M.fit(_rows(400, True), min_rows=100)
+    assert good["active"] == ["w_history"]
+    assert good["params"]["w_history"] > 0.3
+    assert good["mean_log_prob"] > good["market_mean_log_prob"]
+    noise = M.fit(_rows(400, False), min_rows=100)
+    assert noise["params"]["w_history"] < 0.15
+    few = M.fit(_rows(50, True))                   # below MIN_ROWS: not fitted at all
+    assert few["active"] == [] and few["params"]["w_history"] == 0.0
+    gain = M.paired_gain(_rows(200, True, seed=9), good["params"], reps=200)
+    assert gain["mean"] > 0 and gain["low_95"] > 0
+
+
+# --------------------------------------------------------------- sources
+
+class FakeApi:
+    """API-Football stand-in: canned answers per endpoint, counts calls."""
+
+    def __init__(self, answers, fail=None):
+        self.answers, self.fail, self.calls = answers, fail or {}, []
+
+    def __call__(self, key, endpoint, params, with_metadata=False, max_cache_age_seconds=None):
+        self.calls.append((endpoint, dict(params)))
+        if endpoint in self.fail:
+            raise self.fail[endpoint]
+        data = self.answers(endpoint, params)
+        return {"data": data, "metadata": {}} if with_metadata else data
+
+
+def _fx(fid, ko, hid, aid, hg, ag, league=39, hname=None, aname=None):
+    return {"fixture": {"id": fid, "date": ko.isoformat(), "status": {"short": "FT"}},
+            "league": {"id": league}, "teams": {"home": {"id": hid, "name": hname or f"Team {hid}"},
+                                                "away": {"id": aid, "name": aname or f"Team {aid}"}},
+            "goals": {"home": hg, "away": ag}, "score": {"fulltime": {"home": hg, "away": ag}}}
+
+
+def _answers(kickoff):
+    def team_games(team):
+        out = []
+        for i in range(40):
+            opp = 900 + i % 7
+            ko = kickoff - timedelta(days=3 + 4 * i)
+            out.append(_fx(team * 1000 + i, ko, team if i % 2 else opp, opp if i % 2 else team, 2, 1))
+        return out
+
+    def answer(endpoint, params):
+        if endpoint == "/fixtures" and "team" in params:
+            return team_games(params["team"]) if params["season"] == kickoff.year else []
+        if endpoint == "/fixtures" and "league" in params:
+            return []
+        if endpoint == "/fixtures/headtohead":
+            return [_fx(77, kickoff - timedelta(days=400), 10, 11, 3, 0)]
+        if endpoint == "/injuries":
+            return [{"team": {"id": 10}, "player": {"id": 1, "name": "A", "type": "Missing Fixture"}},
+                    {"team": {"id": 10}, "player": {"id": 2, "name": "B", "type": "Questionable"}},
+                    {"team": {"id": 11}, "player": {"id": 3, "name": "C", "type": "Missing Fixture"}}]
+        if endpoint == "/predictions":
+            return [{"predictions": {"percent": {"home": "50%", "draw": "30%", "away": "20%"}}}]
+        if endpoint == "/fixtures/lineups":
+            fid = params["fixture"]
+            if fid in (10000 + 0, 11000 + 0):  # previous games: ids 1..11
+                return [{"team": {"id": t}, "startXI": [{"player": {"id": k, "name": f"P{k}"}} for k in range(1, 12)]}
+                        for t in (10, 11)]
+            return [{"team": {"id": 10}, "startXI": [{"player": {"id": k, "name": f"P{k}"}} for k in range(4, 15)]},
+                    {"team": {"id": 11}, "startXI": [{"player": {"id": k, "name": f"P{k}"}} for k in range(1, 12)]}]
+        return []
+    return answer
+
+
+def _fixture(kickoff):
+    return {"fixture_id": "5001", "kickoff_utc": kickoff.isoformat(), "home_team_id": "10",
+            "away_team_id": "11", "home_team": "Team 10", "away_team": "Team 11"}
+
+
+def test_collect_leg_stores_history_injuries_prediction_and_lineups(tmp_path):
+    kickoff = NOW + timedelta(minutes=80)
+    fake = FakeApi(_answers(kickoff))
+    ledger = S.Ledger(tmp_path, NOW, "live", {"api_football": 100, "goal_api": 0})
+    api = S.ApiFootball("key", ledger, request=fake)
+    report = S.collect_leg(tmp_path, _fixture(kickoff), NOW, api=api, job="live", league_id=39)
+    assert set(report["new_parts"]) == {"injuries", "prediction", "lineups"}
+    ev = S.evidence(tmp_path, _fixture(kickoff), NOW + timedelta(minutes=1), league_id=39)
+    assert ev["team_games"] == {"home": 40, "away": 40}
+    assert len(ev["h2h"]) == 1
+    assert ev["injuries"]["home_missing"] == 1 and ev["injuries"]["away_missing"] == 1
+    assert ev["prediction"] == pytest.approx({"home": 0.5, "draw": 0.3, "away": 0.2})
+    assert ev["lineups"]["found"] and ev["lineups"]["home_changes"] == 3 and ev["lineups"]["away_changes"] == 0
+    # Nothing seen after the cutoff is used.
+    early = S.evidence(tmp_path, _fixture(kickoff), NOW - timedelta(minutes=1), league_id=39)
+    assert not early["injuries"]["found"] and not early["lineups"]["found"] and early["prediction"] is None
+    # A second pass soon after re-uses the cache: only nothing or line-up retries are requested.
+    before = len(fake.calls)
+    S.collect_leg(tmp_path, _fixture(kickoff), NOW + timedelta(minutes=2), api=api, job="live", league_id=39)
+    assert len(fake.calls) == before
+
+
+def test_quota_answer_pauses_the_provider_and_is_recorded(tmp_path):
+    from api_football import ProviderQuotaError
+    kickoff = NOW + timedelta(hours=5)
+    err = ProviderQuotaError("quota")
+    err.error_keys = ["requests"]
+    fake = FakeApi(_answers(kickoff), fail={"/fixtures": err})
+    ledger = S.Ledger(tmp_path, NOW, "live", {"api_football": 100, "goal_api": 0})
+    api = S.ApiFootball("key", ledger, request=fake)
+    S.collect_leg(tmp_path, _fixture(kickoff), NOW, api=api, job="live", league_id=39)
+    assert len(fake.calls) == 1                     # no burst of doomed requests
+    assert ledger.blocked("api_football") and not api.ready
+    assert ledger.errors["api_football"] == {"ProviderQuotaError:requests": 1}
+    ledger.save()
+    again = S.Ledger(tmp_path, NOW + timedelta(minutes=5), "live", {"api_football": 100})
+    assert again.blocked("api_football")
+    assert not S.Ledger(tmp_path, NOW + timedelta(minutes=25), "live", {"api_football": 100}).blocked("api_football")
+
+
+def test_daily_limit_and_research_cache_rules(tmp_path):
+    ledger = S.Ledger(tmp_path, NOW, "research", {"api_football": 2})
+    assert ledger.take("api_football") and ledger.take("api_football") and not ledger.take("api_football")
+    rec = {"fetched_at_utc": (NOW - timedelta(days=1)).isoformat()}
+    # Research needs a list fetched after the kickoff it studies; live refreshes every 12 hours.
+    assert not S._fresh(rec, NOW, NOW - timedelta(hours=2), False)
+    assert S._fresh(rec, NOW, NOW - timedelta(days=2), False)
+    assert not S._fresh(rec, NOW, NOW + timedelta(hours=5), False)
+    assert S._fresh(rec, NOW, NOW + timedelta(hours=5), True)
+    assert S.finished_season(2024, datetime(2026, 12, 11, tzinfo=timezone.utc))
+    assert S.finished_season(2025, datetime(2026, 12, 11, tzinfo=timezone.utc))
+    assert not S.finished_season(2026, datetime(2027, 2, 1, tzinfo=timezone.utc))
+
+
+def test_goal_api_matching_and_parsing():
+    items = [{"id": "g1", "home": "Hamburger SV", "away": "FC Schalke 04", "kickoff_utc": "2026-12-11T19:30:00+00:00"},
+             {"id": "g2", "home": "Elche CF", "away": "Sevilla FC", "kickoff_utc": "2026-12-11T20:00:00+00:00"}]
+    fx = {"home_team": "Elche", "away_team": "Sevilla", "kickoff_utc": "2026-12-11T20:00:00+00:00"}
+    assert S.goal_match(items, fx)["id"] == "g2"
+    assert S.goal_match(items, dict(fx, kickoff_utc="2026-12-12T20:00:00+00:00")) is None
+    body = {"success": True, "data": [{"matchId": 1, "percent": {"home": "40%", "draw": "30%", "away": "30%"}}]}
+    assert S.goal_outcome(body) == pytest.approx({"home": 0.4, "draw": 0.3, "away": 0.3})
+    assert S.goal_outcome({"data": {"advice": "Home"}}) is None
+    lu = {"data": {"homeStartXI": [{"name": f"H{i}"} for i in range(11)], "awayStartXI": [f"A{i}" for i in range(11)]}}
+    assert len(S.goal_lineups(lu)["away"]["names"]) == 11
+
+
+class FakeHttp:
+    def __init__(self, status, body):
+        self.status, self.body, self.calls = status, body, []
+
+    def get(self, url, params=None, timeout=None, headers=None):
+        self.calls.append((url, headers))
+        status, body = self.status, self.body
+        return type("R", (), {"status_code": status, "json": lambda self: body})()
+
+
+def test_goal_api_uses_bearer_and_stops_on_rate_limit(tmp_path):
+    ledger = S.Ledger(tmp_path, NOW, "live", {"goal_api": 5})
+    http = FakeHttp(200, {"success": True, "data": []})
+    goal = S.GoalApi("k", ledger, session=http)
+    assert goal.get("/leagues") == {"success": True, "data": []}
+    assert http.calls[0][1]["Authorization"] == "Bearer k"
+    goal.http = FakeHttp(429, {})
+    assert goal.get("/leagues") is None and not goal.ready
+    assert S.GoalApi("", ledger).ready is False
+
+
+# --------------------------------------------------------------- live pick
+
+def _games_for(root, fid, hid, aid, kickoff):
+    """Cache 30 past games for each team so the history model is used."""
+    for team in (hid, aid):
+        games = [[f"{team}{i}", (kickoff - timedelta(days=4 * i + 3)).isoformat(), team if i % 2 else "999",
+                  "999" if i % 2 else team, 2 if team == hid else 0, 1, 39] for i in range(30)]
+        S._write(S.base(root) / "cache_live" / f"team_{team}_{kickoff.year}.json",
+                 {"fetched_at_utc": NOW.isoformat(), "games": games, "names": {}})
+
+
+def test_v51_previews_then_locks_one_hour_before_the_first_kickoff(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=95), NOW + timedelta(hours=3)
+    slate(tmp_path, {701: (1.3, 1.1, ko1, "CL"), 702: (1.4, 1.2, ko2, "CL"), 703: (1.2, 1.0, ko2, "PL")})
+    for fid in (701, 702, 703):
+        _games_for(tmp_path, fid, str(fid * 10), str(fid * 10 + 1), ko1)
+    day = v47.sydney_day(ko1)
+    scan = F.freeze(root=tmp_path, now=NOW, collect_evidence=False)
+    summary = scan["days"][day]
+    assert summary["status"] == "preview"
+    assert summary["locks_at_utc"] == (ko1 - timedelta(minutes=60)).isoformat()
+    legs = summary["preview"]["fixtures"]
+    assert all(f["evidence"]["team_games"]["home"] == 30 for f in legs)
+    assert all(f["evidence"]["history"]["home_games"] >= F.MIN_TEAM_GAMES for f in legs)
+    assert not (tmp_path / v47.OUT_NAME / F.SET_DIR).exists()
+    later = NOW + timedelta(minutes=36)
+    scan = F.freeze(root=tmp_path, now=later, collect_evidence=False)
+    assert scan["days"][day]["status"] == "frozen"
+    rec = json.loads((tmp_path / v47.OUT_NAME / F.SET_DIR / f"{day}.json").read_text())
+    assert rec["official"] is False and rec["lock_minutes_before_first_kickoff"] == 60
+    assert rec["ten"]["lines"][:5] == rec["five"]["lines"] and len(rec["ten"]["lines"]) == 10
+    assert all(f["league_id"] in v50.BIG for f in rec["fixtures"])
+    assert all("v51_prediction" in f and "v51_evidence" in f for f in rec["fixtures"])
+    assert rec["weights"]["measured"] is False
+    assert F.freeze(root=tmp_path, now=later, collect_evidence=False)["days"][day]["status"] == "already_frozen"
+    # Never written into any official folder.
+    assert not (tmp_path / v47.OUT_NAME / "pair_sets").exists()
+    # Graded on the 90-minute score.
+    first, second = rec["fixtures"]
+    write_finals(tmp_path, [(first, rec["five"]["lines"][0]["score1"]), (second, rec["five"]["lines"][0]["score2"])])
+    graded = F.evaluate(root=tmp_path, now=NOW + timedelta(hours=8))
+    assert graded["five"]["hits"] == 1 and graded["ten"]["hits"] == 1
+    assert graded["evidence_coverage"]["legs"] == 2
+
+
+def test_measured_weights_change_the_pick_inputs(tmp_path):
+    ko1, ko2 = NOW + timedelta(minutes=95), NOW + timedelta(hours=3)
+    slate(tmp_path, {711: (1.3, 1.1, ko1, "CL"), 712: (1.4, 1.2, ko2, "CL")})
+    for fid in (711, 712):
+        _games_for(tmp_path, fid, str(fid * 10), str(fid * 10 + 1), ko1)
+    day = v47.sydney_day(ko1)
+    plain = F.freeze(root=tmp_path, now=NOW, collect_evidence=False)["days"][day]["preview"]
+    S._write(S.base(tmp_path) / "weights.json", {"params": {"w_history": 0.4}, "half_life": 180,
+                                                 "fitted_through_day": "2000-01-01", "n": 500})
+    v50._SMOOTH.clear()
+    mixed = F.freeze(root=tmp_path, now=NOW, collect_evidence=False)["days"][day]["preview"]
+    a = mixed["fixtures"][0]["top_scores"]
+    b = plain["fixtures"][0]["top_scores"]
+    assert a != b
+    assert "history" in mixed["fixtures"][0]["evidence"]["sources_with_weight"]
+
+
+def test_lock_minutes_setting_is_bounded():
+    assert F.lock_minutes({}) == 60
+    assert F.lock_minutes({"V51_LOCK_MINUTES": "45"}) == 45
+    assert F.lock_minutes({"V51_LOCK_MINUTES": "5"}) == 25
+    assert F.lock_minutes({"V51_LOCK_MINUTES": "x"}) == 60
+
+
+# --------------------------------------------------------------- official dossier fix
+
+def test_official_dossier_keeps_no_empty_record_and_retries_soon(tmp_path):
+    from v47_pro_five import _Attempts
+    leg = {"fixture_id": "900", "home_team_id": "1", "away_team_id": "2",
+           "kickoff_utc": (NOW + timedelta(hours=2)).isoformat(), "home_team": "A", "away_team": "B"}
+    calls = []
+
+    def outage(endpoint, params):
+        calls.append(endpoint)
+        return None
+
+    attempts = _Attempts(tmp_path / v47.OUT_NAME, NOW)
+    report = {}
+    assert v48_dossier.collect(tmp_path, NOW, outage, [[leg, dict(leg, fixture_id="901", home_team_id="3",
+                                                                    away_team_id="4")]], attempts, report) == 0
+    assert report["dossier_empty_answers"] == 2
+    assert not (tmp_path / v47.OUT_NAME / "dossier").exists()
+    n = len(calls)
+    attempts = _Attempts(tmp_path / v47.OUT_NAME, NOW + timedelta(minutes=5))
+    v48_dossier.collect(tmp_path, NOW + timedelta(minutes=5), outage, [[leg]], attempts, {})
+    assert len(calls) == n                          # not hammered every few minutes
+    attempts = _Attempts(tmp_path / v47.OUT_NAME, NOW + timedelta(minutes=25))
+    v48_dossier.collect(tmp_path, NOW + timedelta(minutes=25), outage, [[leg]], attempts, {})
+    assert len(calls) > n                           # retried well before six hours
+
+
+def test_account_status_guards_the_shared_daily_allowance():
+    class Api:
+        key = "k"
+
+        def request(self, key, endpoint, params, with_metadata=False, max_cache_age_seconds=None):
+            assert endpoint == "/status"
+            return {"data": {"subscription": {"plan": "Pro", "active": True},
+                             "requests": {"current": 6500, "limit_day": 7500}}, "metadata": {}}
+    status = S.account_status(Api())
+    assert status["plan"] == "Pro" and status["used_today"] == 6500
+    assert not S.headroom(status, 0.85) and S.headroom(status, 0.9)
+    assert S.headroom({"error": "X"}, 0.5) and S.headroom(None, 0.5)
