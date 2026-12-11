@@ -2,7 +2,7 @@
 
 Used by .github/workflows/website-check.yml. Starts Streamlit, taps through the
 screens, saves a picture of each and fails if a screen is broken, empty, shows
-a version label, or shows the old research pages.
+an unexpected version label outside the archive, or shows the old research pages.
 """
 import os
 from pathlib import Path
@@ -17,9 +17,11 @@ from playwright.sync_api import sync_playwright
 PORT = 8599
 OUT = Path(os.environ.get("SHOTS", "website-shots"))
 HIDDEN = re.compile(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|Upgrade|Traceback|Error", re.I)
-SCREENS = (("home", None, "Pick your"), ("highlights", "#main .nextup", "Prediction highlights"), ("matches", "#nav button:nth-child(2)", "Matches"),
+SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("All prediction highlights")', "Prediction highlights"), ("matches", "#nav button:nth-child(2)", "Matches"),
            ("one-game", "#nav button:nth-child(3)", "1 game"), ("five-doubles", ".modes button:nth-child(2)", "Exact 5 doubles"),
-           ("win-draw-lose", ".modes button:nth-child(3)", "Win, draw or lose"))
+           ("win-draw-lose", ".modes button:nth-child(3)", "Win, draw or lose"),
+           ("archive-home", "#nav button:nth-child(1)", "Pick your"),
+           ("archive", '#main button:has-text("All prediction records")', "All prediction records"))
 
 
 def main():
@@ -59,12 +61,22 @@ def main():
                         problems.append(f"{device} {name}: '{words}' is missing")
                     if "Gamble responsibly" not in text or "1800 858 858" not in text:
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
-                    if HIDDEN.search(text):
+                    if name == "archive":
+                        frame.locator('select[aria-label="Prediction type"]').select_option("Exact five")
+                        frame.locator('select[aria-label="Model"]').select_option("V50 Strong Teams")
+                        archive_text = frame.inner_text("#main")
+                        if not all(term in archive_text for term in ("Gateshead", "Halifax", "Southampton", "Burnley", "1-1")):
+                            problems.append(f"{device}: archived strong-team result missing")
+                        winning = frame.locator("section.card").filter(has_text="Gateshead")
+                        winning.locator("summary").click()
+                        if "1-1 & 1-1" not in frame.inner_text("#main"):
+                            problems.append(f"{device}: archived winning line missing")
+                    if name != "archive" and HIDDEN.search(text):
                         problems.append(f"{device} {name}: shows '{HIDDEN.search(text).group()}'")
                     if wide > 1:
                         problems.append(f"{device} {name}: {wide}px too wide")
                 outside = page.inner_text("body")
-                if HIDDEN.search(outside):
+                if re.search(r"Studio|Unlock|Upgrade|Traceback|Error", outside, re.I):
                     problems.append(f"{device}: page around the site shows '{HIDDEN.search(outside).group()}'")
                 page.close()
             browser.close()

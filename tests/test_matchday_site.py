@@ -66,10 +66,26 @@ def test_daily_picks_match_the_recorded_method(tmp_path):
     assert shown["ten"] == round(100 * preview["ten"]["estimated_coverage"], 1)
 
 
-def test_real_archive_builds_without_version_labels(monkeypatch):
+def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(monkeypatch):
     monkeypatch.chdir(REPO)
     data = matchday_site.build()
-    text = json.dumps({k: x for k, x in data.items()}, allow_nan=False)
+    # The owner explicitly requested labelled research results in the separate archive.
+    # Keep the original no-internal-label rule on all ordinary screens.
+    text = json.dumps({k: x for k, x in data.items() if k != "prediction_archive"}, allow_nan=False)
+    archive = data["prediction_archive"]
+    json.dumps(archive, allow_nan=False)
+    assert set(archive) == {"rows", "summaries", "older_summaries", "checked_at"}
+    for row in archive["rows"]:
+        assert set(row) == {"model", "kind", "day", "teams", "finals", "lines", "hit", "status", "official", "line_count"}
+        assert row["hit"] is None or row["status"] == "verified"
+    for summary in archive["summaries"] + archive["older_summaries"]:
+        assert set(summary) <= {"model", "kind", "wins", "losses", "pending", "void", "rate", "checked_at", "summary_only"}
+        n = summary["wins"] + summary["losses"]
+        assert summary["rate"] == (round(100 * summary["wins"] / n, 1) if n else None)
+    assert any(row["model"] == "V50 Strong Teams" and row["kind"] == "Exact five"
+               and row["day"] == "2026-12-10" and row["hit"] is True
+               and "1-1 & 1-1" in row["lines"] and row["official"] is False
+               for row in archive["rows"])
     assert not HIDDEN.search(re.sub(r'"(home|away|league)": "[^"]*"', "", text))
     for result in data["results"]:
         assert result["won"] is (result["final"] in [s for s, _ in result["top"]])

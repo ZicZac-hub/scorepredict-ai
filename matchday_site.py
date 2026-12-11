@@ -6,7 +6,8 @@ records; it never writes, changes or grades them. The older research pages stay
 in ``app.py`` for the automatic GitHub checks and open only when the
 ``ZICZAC_STUDIO`` environment variable is set to 1.
 
-No method names, version labels or checking reports are sent to the browser.
+Ordinary prediction screens hide internal model labels. A separate read-only
+archive exposes selected model names and published results, not raw diagnostics.
 """
 from datetime import date, datetime, timedelta, timezone
 import json
@@ -299,12 +300,15 @@ def build(root=None, now=None):
     highlights.update(archived)
     all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
     doubles = _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
+    from website_prediction_archive import archive
+    prediction_archive = archive(root)
     outcome_results = _outcome_results(all_games)
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles,
+            "prediction_archive": prediction_archive,
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "performance": {"single": _performance(picks, "won"),
                             "exact": _performance(all_games, "won"),
