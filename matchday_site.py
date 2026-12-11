@@ -6,7 +6,8 @@ records; it never writes, changes or grades them. The older research pages stay
 in ``app.py`` for the automatic GitHub checks and open only when the
 ``ZICZAC_STUDIO`` environment variable is set to 1.
 
-No method names, version labels or checking reports are sent to the browser.
+Ordinary prediction screens hide internal model labels. A separate read-only
+archive exposes selected model names and published results, not raw diagnostics.
 """
 from datetime import date, datetime, timedelta, timezone
 import json

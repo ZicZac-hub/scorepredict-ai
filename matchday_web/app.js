@@ -244,7 +244,7 @@
   function archiveButton() {
     return el('button', {cls:'card nextup tap', on: () => go('archive')},
       el('span', {style:'flex:1;text-align:left'}, el('b', {}, 'All prediction records'),
-        el('small', {}, 'Official and research results · every recorded model')), icon('right', 24, 2.4));
+        el('small', {}, 'Official and research results · available records')), icon('right', 24, 2.4));
   }
   function archivePage() {
     const a = data.prediction_archive || {rows:[], summaries:[]};
