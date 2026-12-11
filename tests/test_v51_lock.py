@@ -148,3 +148,22 @@ def test_replaying_the_walk_gives_the_same_decision_without_the_log(tmp_path):
     b = F.walk_day(F.Slates(tmp_path), "big", day, lock + timedelta(minutes=2), 60,
                    {"examined_through_utc": (lock - timedelta(minutes=30)).isoformat()})
     assert a["state"] == b["state"] == "decided" and a["at"] == b["at"] == lock
+
+
+def test_a_publication_that_finishes_after_the_grace_is_a_missed_lock(tmp_path):
+    ko1, _, day = _pair(tmp_path)
+    lock = ko1 - timedelta(minutes=60)
+    start = lock + timedelta(minutes=9)
+    clock = iter([start, lock + timedelta(minutes=10, seconds=30)] + [lock + timedelta(minutes=11)] * 50)
+    import source_capture_clock
+    real = source_capture_clock.capture_clock
+
+    def slow(now=None, clock_=None):
+        return real(now, clock=lambda: next(clock))
+    v47.capture_clock = slow
+    try:
+        status = F.freeze(root=tmp_path, now=start, collect_evidence=False)["days"][day]["status"]
+    finally:
+        v47.capture_clock = real
+    assert status == "missed_lock"
+    assert _record(tmp_path, F.SET_DIR, day) is None

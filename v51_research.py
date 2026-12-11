@@ -711,12 +711,16 @@ def main():
     (out / "REPORT.md").write_text(report_md(rec), encoding="utf-8")
     if test.get("status") == "ok":
         final = test["final_fit"]
-        S._write(out / "weights.json", {"version": F.VERSION, "fitted_at_utc": now.isoformat(),
-                                        "fitted_through_day": test["fitted_through_day"],
-                                        "params": final["params"], "active": final["active"], "n": final["n"],
-                                        "validated_sources": test["validated_sources"],
-                                        "half_life": test["half_life_days"],
-                                        "test_gain_vs_market": test["test_gain_vs_market"]})
+        weights = {"version": F.VERSION, "fitted_at_utc": now.isoformat(),
+                   "fitted_through_day": test["fitted_through_day"],
+                   "params": final["params"], "active": final["active"], "n": final["n"],
+                   "validated_sources": test["validated_sources"],
+                   "half_life": test["half_life_days"],
+                   "test_gain_vs_market": test["test_gain_vs_market"]}
+        S._write(out / "weights.json", weights)
+        # Write-once history, so a pick uses the weights in force at its decision cutoff
+        # (v51_full_evidence.load_weights(as_of=...)), never ones fitted after it.
+        V._once(out / "weights_history" / f"{S._stamp(now)}.json", weights)
     print(json.dumps({"settled": len(rows), "backfill": {k: v for k, v in report.items() if k != "errors"},
                       "test": {k: test.get(k) for k in ("status", "games_with_extra_sources", "half_life_days",
                                                         "test_gain_vs_market", "test_daily_pick")}},

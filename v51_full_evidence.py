@@ -700,17 +700,25 @@ def _log_path(root, universe, day):
     return S.base(root) / DECISIONS / f"{universe}_{day}.json"
 
 
-def walk_day(slates, universe, day, now, minutes, log):
+def walk_day(slates, universe, day, now, minutes, log, instants=None):
     """Examine the day's lock instants up to ``now`` in order; stop at the decision.
 
     ``log`` (examined instants) only saves work: the walk gives the same answer
-    without it because every instant is evaluated as of itself.
+    without it because every instant is evaluated as of itself. ``instants``
+    (research replays) may list extra candidate instants: evaluating an
+    instant at which nothing locks changes nothing, so a superset of the live
+    instants gives the live decision.
     """
     first, last = day_window(day, minutes)
     if now < first:
         return {"state": "waiting"}
     after = V.utc(log["examined_through_utc"]) if log.get("examined_through_utc") else first - timedelta(microseconds=1)
-    for at in lock_instants(slates, universe, day, after, min(now, last), minutes) if now > after else []:
+    until = min(now, last)
+    if instants is not None:
+        todo = sorted(t for t in set(instants) if after < t <= until)
+    else:
+        todo = lock_instants(slates, universe, day, after, until, minutes) if now > after else []
+    for at in todo:
         res = evaluate_instant(slates, universe, day, at, minutes)
         log.setdefault("instants", []).append({"at_utc": at.isoformat(), "decided": res["decided"],
                                                "candidates": res["candidates"],
@@ -811,6 +819,17 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
                 body["rule"] = RULE.replace("Big games only (UEFA club competitions and the top five European leagues)",
                                             f"Every priced senior league game (the {WORLD_LEGS} most concentrated a day)")
         kickoffs = [V.utc(f["kickoff_utc"]) for f in (body.get("fixtures") or [body["fixture"]])]
+        if predicted > at + grace:
+            # The run started inside the grace period but finished after it: a missed lock.
+            summary["status"] = "missed_lock"
+            members = [res["ranked"][0][1]] if universe == SINGLE_UNIVERSE else list(res["ranked"][0][1:3])
+            _write_outcome(base, universe, day, {
+                "status": "missed_lock", "decision_cutoff_utc": at.isoformat(),
+                "grace_minutes": int(grace.total_seconds() // 60), "first_run_after_cutoff_utc": now.isoformat(),
+                "publication_attempt_utc": predicted.isoformat(),
+                "fixture_ids": [str(m["row"]["forecast"]["fixture_id"]) for m in members],
+                "note": "Publication finished after the grace period; never graded or counted as a pick."}, now)
+            return summary
         if any(k - predicted <= V.MIN_LEAD for k in kickoffs):
             summary["status"] = "decision_expired"
             return summary
@@ -995,7 +1014,7 @@ def board(root, cutoff, observed, weights, minutes, *, publish=True, worldwide=N
             continue
         model = slates.model(at_lock, lock)
         predicted = observed()
-        if kickoff - predicted <= V.MIN_LEAD:
+        if kickoff - predicted <= V.MIN_LEAD or predicted > lock + grace:
             continue
         body = {**_game_body(model, minutes), "locks_at_utc": lock.isoformat(),
                 "v51_inputs": leg_inputs(root, model, lock),

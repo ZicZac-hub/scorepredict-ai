@@ -97,6 +97,67 @@ earlier days. Written to `data/v47_pro_five/v51/recheck.json`, section 7 of
 (labelled, never mixed into any win rate). It is research made after the
 matches, not a prediction.
 
+## v4 (12 Dec 2026): lock timing, settlement and data fixes (no model change)
+
+Found in an audit of main at `3991f8e` (v3): a run 15 minutes before the first
+kickoff froze the "60-minute" pick with inputs seen 15 minutes before kickoff
+(reproduced on the 12 Dec pair: declared lock 18:45 UTC, cutoff 19:30 UTC).
+
+**Decision cutoff.** One cutoff per pair: its first kickoff minus
+`V51_LOCK_MINUTES` (60). The day's lock instants are examined in order, each
+as of itself: forecasts, bookmaker quotes, evidence and weights received by
+then (`walk_day`, `evaluate_instant`). The pick is decided at the instant its
+top-ranked pair locks.
+
+**Grace and missed locks.** A run up to `V51_LOCK_GRACE_MINUTES` (default 10,
+max 20) after the cutoff publishes the decided pick from cutoff inputs only.
+Later, or if publication finishes after the grace, a write-once missed lock is
+recorded in `v51_outcomes/<universe>/<day>.json` and nothing is graded. A day
+whose lock window closes without a decision records `no_eligible_pair` or
+`no_pick_insufficient_evidence` there. Every game (`v51_game_missed`) and the
+one-game pick follow the same rule. `v51/decisions/` keeps the examined
+instants (a cache: the walk gives the same answer without it).
+
+**Evidence as of the cutoff.** History lists keep each game's first receipt
+time across refreshes (`merge_seen`); results, previous XIs, injuries,
+line-ups, predictions and GOAL parts received after the cutoff are rejected
+and counted (`rejected_received_after_cutoff`). Research reconstructions are
+labelled (`inputs.reconstructed`) and leave back-filled line-ups out. Weights
+are those fitted by the cutoff (`weights_history/`).
+
+**Input references.** Each frozen leg has `v51_inputs`: the hash of the exact
+quote list eligible at the cutoff with receipt and provider-update times, each
+evidence part's path, hash and age, each history list's receipt times and
+games hash, the forecast id, and the weights file hash.
+
+**Settlement** (`v51_settle.py`, used by the website and the archive): same
+fixture id and team ids; kickoff corrections up to 30 minutes accepted, larger
+moves void (rescheduled); the prediction must precede the real kickoff;
+regulation score only (AET/PEN use `score.fulltime`); a double settles only
+when both legs are verified. V51 doubles and worldwide doubles are looked up
+first in the result queue; one-game picks and the newest 60 every-game locks
+are queued too.
+
+**Website states** for the double: preview (expires at its declared lock),
+locking, locked, pending, verified, void, missed lock, no eligible pair, no
+pick (insufficient evidence).
+
+**Data collection.** The leading pairs' late refreshes run first and may use a
+reserve (80 of V51's daily and 16 of each cycle's API-Football requests) that
+background history and post-match events cannot touch; headroom, endpoint
+failures and pauses are reported in `status.json` (`collection_health`). GOAL
+fixtures must match unambiguously (both names, kickoff within 30 minutes, one
+candidate). Percentages are read with one unit per home/draw/away set. Line-ups
+need eleven identified starters per side. History keeps only verified
+regulation scores.
+
+**Replay** (`v51_replay.py`, research only): the live policy replayed on as-of
+slates for every settled day, end-to-end and on a fixed pair, for the market
+alone, the deployed weights (in-sample), the bug-fix build (weights from
+earlier days only, sources chosen on an inner split of those days) and the
+venue-only and rest-only challengers. Bet 1 hits per verified slate is the
+primary metric; Bet 2 is reported separately. See `V51_AUDIT.md`.
+
 ## Not done, and why
 
 * **Tactics, playing style, pressing, set pieces, referees, weather, travel,
