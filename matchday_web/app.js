@@ -5,7 +5,7 @@
   const ZONE = 'Australia/Sydney';
   const $ = id => document.getElementById(id);
   let data = null;
-  const state = { page: 'home', day: null, league: 'All', list: 0, game: null, dday: null };
+  const state = { page: 'home', day: null, league: 'All', list: 0, game: null, dday: null, dwin: null };
   try { Object.assign(state, JSON.parse(sessionStorage.getItem('zz') || '{}')); } catch (e) { /* storage off */ }
 
   /* ---------- small helpers */
@@ -97,10 +97,25 @@
     return el('div', { cls: 'days' }, data.days.map(day => el('button', { 'aria-pressed': String(day === state.day), on: () => set({ day, league: 'All', list: 0 }) },
       el('span', {}, onDay(day, { weekday: 'short' })), num(onDay(day, { day: 'numeric' })))));
   }
+  /* Days to pick from, newest first on screen, so tomorrow is always one tap away. */
+  function dayPicker(days, chosen, pick) {
+    const span = days.length > 5 ? 4 : days.length, last = days.length - 1;
+    let end = state.dwin === null ? last : Math.max(span - 1, Math.min(last, state.dwin));
+    const here = days.indexOf(chosen);
+    if (here >= 0 && (here > end || here <= end - span)) end = Math.max(span - 1, here);
+    const step = (by, name, label) => el('button', { cls: 'nudge', 'aria-label': label, disabled: (by < 0 ? end - span < 0 : end >= last) && 'disabled', on: () => set({ dwin: end + by }) }, icon(name, 20, 2.600));
+    return el('div', { cls: 'days' }, days.length > span && step(-1, 'left', 'Earlier days'),
+      days.slice(end - span + 1, end + 1).map(day => el('button', { 'aria-pressed': String(day === chosen), on: () => pick(day) },
+        el('span', {}, onDay(day, { weekday: 'short' })), num(onDay(day, { day: 'numeric' })))),
+      days.length > span && step(1, 'right', 'Later days'));
+  }
   function chips() {
     const names = leagues(gamesOn(state.day));
     if (names.length < 3) return null;
-    return el('div', { cls: 'chips' }, names.map(name => el('button', { 'aria-pressed': String(name === state.league), on: () => set({ league: name, list: 0 }) }, name === 'All' ? 'All games' : name)));
+    const row = el('div', { cls: 'chips' }, names.map(name => el('button', { 'aria-pressed': String(name === state.league), on: () => set({ league: name, list: 0 }) }, name === 'All' ? 'All games' : name)));
+    /* Arrows for people using a mouse, who cannot swipe the row sideways. */
+    const slide = (by, name, label) => el('button', { cls: 'nudge', 'aria-label': label, on: () => row.scrollBy({ left: by * Math.round(row.clientWidth * 0.800), behavior: 'smooth' }) }, icon(name, 20, 2.600));
+    return el('div', { cls: 'chiprow' }, slide(-1, 'left', 'Previous leagues'), row, slide(1, 'right', 'More leagues'));
   }
   function pager(total, size) {
     const pages = Math.ceil(total / size);
@@ -301,8 +316,8 @@
     return [
       modes(page),
       el('h1', { style: 'margin-top:12px' + (ten ? ';font-size:32px' : '') }, `Exact ${n} doubles`),
-      el('div', { cls: 'dbar' }, data.doubles.length > 1 ? el('div', { cls: 'chips' }, data.doubles.map(x => el('button', { 'aria-pressed': String(x === d), on: () => set({ dday: x.day }) }, shortDay(x.day)))) : `${shortDay(d.day)},`,
-        el('span', {}, `${time(d.ko)}. ${lock}`)),
+      el('div', { cls: 'sub' }, `${shortDay(d.day)}, ${time(d.ko)}. ${lock}`),
+      data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
       el('div', { cls: 'grow' }),
       el('div', { cls: 'card dbl' + (ten ? ' ten' : '') },
         el('div', { cls: 'dhead' }, head(d.games[0]), el('span', { cls: 'sp' }), head(d.games[1]), el('span', { cls: 'ch' }, 'Chance')),
@@ -365,6 +380,7 @@
     nav();
     const body = !data ? [none("Loading today's scores")] : data.error ? [none('The scores are being refreshed. Please look again in a few minutes.')] : pages[state.page]();
     $('main').replaceChildren(el('div', { cls: 'page' }, body, care()));
+    for (const row of document.querySelectorAll('.chiprow')) row.classList.toggle('fits', row.lastChild.previousSibling.scrollWidth <= row.lastChild.previousSibling.clientWidth + 1);
     if (top) $('main').scrollTop = 0;
   }
   let signature = '';
@@ -395,6 +411,14 @@
   });
   setInterval(() => { if (!document.hidden && Date.now() - asked > 59000) ask(); }, 10000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 59000) ask(); });
+  addEventListener('wheel', event => {
+    const row = event.target.closest && event.target.closest('.chips');
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    const by = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!by) return;
+    row.scrollLeft += by;
+    event.preventDefault();
+  }, { passive: false });
   let wide = innerHeight;
   addEventListener('resize', () => { if (Math.abs(innerHeight - wide) > 60) { wide = innerHeight; draw(); } });
   asked = Date.now();
