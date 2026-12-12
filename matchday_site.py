@@ -354,8 +354,9 @@ def _outcome_summary(rows):
     total = len(rows)
     correct = sum(row["correct"] for row in rows)
     counts = {key: sum(row["outcome"] == key for row in rows) for key in OUTCOMES}
-    return {"total": total, "correct": correct,
+    return {"total": total, "correct": correct, "incorrect": total - correct,
             "accuracy": round(100 * correct / total, 1) if total else None,
+            "loss_rate": round(100 * (total - correct) / total, 1) if total else None,
             "counts": counts,
             "rates": {key: round(100 * count / total, 1) if total else None
                       for key, count in counts.items()}}
@@ -424,7 +425,7 @@ def build(root=None, now=None):
             games += _played(record, boards[day], cutoff, big, v)
     seen = set()
     games = [g for g in games if not (g["id"] in seen or seen.add(g["id"]))]
-    order = {"next": 0, "live": 1, "done": 2}
+    order = {"next": 0, "live": 1, "done": 2, "void": 3}
     games.sort(key=lambda g: (g["day"], order[g["state"]], not g["big"], g["ko"], g["home"]))
 
     picks = _picks(base, by_day, boards, sevens, v, big, seven)

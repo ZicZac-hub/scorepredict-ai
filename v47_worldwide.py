@@ -28,7 +28,7 @@ PROFILE_MIN_FIXTURES = 5
 TARGET_LEAGUES_PER_RUN = 30
 FIXTURE_LIST_REFRESH = timedelta(hours=6)
 RESULT_DELAY = timedelta(hours=2, minutes=30)
-V51_GAMES_DUE = 60          # newest V51 every-game locks considered per run (bounded result lookups)
+V51_GAMES_DUE = 60          # retained for compatibility; API request budgets bound polling, not archive size
 RESEARCH_RESERVE = 150          # keep this many early requests for pricing
 RESEARCH_DAILY_MAX = 30         # research back-fill: at most 30 x 20 finals per UTC day
 RESEARCH_MAX_PER_RUN = 4        # 4 x 20 ids per run at most
@@ -311,8 +311,10 @@ def due_results(root, now, known):
     live, research = {}, {}
     pair_dirs = ("pair_sets", "custom_sets", "v51_sets", "v51_world_sets")
     headline, frozen_due = set(), set()
-    # V51's every-game locks are many: only the newest V51_GAMES_DUE of them per run.
-    v51_games = sorted((root / v.OUT_NAME / "v51_game_sets").glob("*/*.json"), reverse=True)[:V51_GAMES_DUE]
+    # Inspect every frozen game before filtering known and not-yet-due fixtures.
+    # A newest-file slice could permanently exclude older unfinished predictions.
+    # capture_odds still enforces its existing API request budget and batch size.
+    v51_games = sorted((root / v.OUT_NAME / "v51_game_sets").glob("*/*.json"), reverse=True)
     sources = [(d, sorted((root / v.OUT_NAME / d).glob("*.json")))
                for d in (*pair_dirs, "v51_single_sets", "sets", "result_sets", "v49_sets", "v50_match_sets",
                          "v50_board_sets", "v50_big_sets", "v50_strong_sets", "v50_cl_pro_sets")]
@@ -324,8 +326,7 @@ def due_results(root, now, known):
             for leg in legs:
                 try:
                     fid = str(leg["fixture_id"])
-                    delay = (timedelta(minutes=100) if directory in ("v50_match_sets", "v51_game_sets")
-                             else RESULT_DELAY)
+                    delay = timedelta(minutes=100)  # provider final status, not the clock, decides settlement
                     if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + delay >= now:
                         continue
                     frozen_due.add(fid)
@@ -337,7 +338,7 @@ def due_results(root, now, known):
                         live[fid] = {**live[fid], "store_moved_kickoff": True}
                     if directory in pair_dirs:
                         headline.add(fid)
-                except (v.BAD, KeyError):
+                except (*v.BAD, KeyError):
                     continue
     catalog = root / "v24_market_catalog" / "fixtures"
     for folder in catalog.iterdir() if catalog.exists() else []:
