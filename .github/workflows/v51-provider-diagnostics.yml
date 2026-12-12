@@ -1,0 +1,29 @@
+name: V51 provider diagnostics (GOAL 403, API-Football xG)
+on:
+  # Read-only, bounded probes (at most 6 GOAL API and 2 API-Football requests).
+  # Prints status codes and response shapes only, never keys or vendor text.
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/v51_provider_diagnostics.py'
+      - '.github/workflows/v51-provider-diagnostics.yml'
+permissions:
+  contents: read
+concurrency:
+  group: v51-provider-diagnostics
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - name: Probe providers
+        env:
+          GOAL_API_KEY: ${{ secrets.GOAL_API_KEY }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: python scripts/v51_provider_diagnostics.py
