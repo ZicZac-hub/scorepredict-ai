@@ -164,7 +164,9 @@
         el('button', { cls: 'card nextup tap', on: () => go('highlights', { hpage: 0 }) },
           el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'All prediction highlights'), el('small', {}, plural(bars().length, 'finished match') + ' · Win / Loss / Draw')), icon('right', 24, 2.400)),
         next && el('button', { cls: 'card nextup tap', on: () => go('score', { game: next.id }) }, kit(next.home, 44), kit(next.away, 44),
-          el('span', { style: 'flex:1' }, el('b', {}, `${next.home} v ${next.away}`), el('small', {}, `1 game pick, ${onDay(next.day, { weekday: 'short' })} ${time(next.ko)}`)), icon('right', 24, 2.400)),
+          el('span', { style: 'flex:1' }, el('b', {}, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
+            ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${next.live.finished ? 'FT' : 'Live'} ${dash(next.live.score)} · ${next.live.label}`)
+            : el('small', {}, `1 game pick, ${onDay(next.day, { weekday: 'short' })} ${time(next.ko)}`)), icon('right', 24, 2.400)),
       ];
     },
 
@@ -211,10 +213,11 @@
       const at = Math.max(0, all.findIndex(g => g.id === state.game)), g = all[at];
       const step = (by, name, label) => el('button', { cls: 'round tap', 'aria-label': label, on: () => set({ game: all[(at + by + all.length) % all.length].id }) }, icon(name, 22, 2.600));
       const top = g.top.slice(0, 7), rest = 100 - top.reduce((sum, x) => sum + x[1], 0);
-      const label = g.state === 'void' ? 'Void' : g.state === 'done' ? 'Finished' : g.state === 'live' ? 'Awaiting verified result' : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
+      const label = g.state === 'void' ? 'Void' : g.state === 'done' ? 'Finished' : g.live ? (g.live.finished ? 'Full time · awaiting verified result' : `Live · ${g.live.label}`) : g.state === 'live' ? 'Awaiting verified result' : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
       return [
         modes('score'),
-        el('div', { cls: 'when' }, el('span', { cls: 'pill' + (g.pick ? ' y' : '') }, label), el('span', {}, `${shortDay(g.day)}, ${time(g.ko)}`)),
+        el('div', { cls: 'when' }, el('span', { cls: 'pill' + (g.live ? ' live' : g.pick ? ' y' : '') }, g.live && !g.live.finished && el('i', { cls: 'dot' }), label), el('span', {}, `${shortDay(g.day)}, ${time(g.ko)}`)),
+        g.live && g.state !== 'done' && livePanel(g, top),
         el('div', { cls: 'duel' }, el('div', { cls: 'side' }, kit(g.home, 112, 'big'), g.home),
           el('div', { cls: 'mid' }, el('h1', { cls: 'num', 'aria-label': `Most likely score ${top[0][0]}` }, dash(top[0][0])), el('span', { cls: 'chance' }, `${pct(top[0][1])} chance`)),
           el('div', { cls: 'side' }, kit(g.away, 112, 'big b'), g.away)),
@@ -252,16 +255,30 @@
     const clock = time(g.ko).split(' ');
     const line = team => el('span', {}, kit(team, 36), el('em', {}, team));
     return el('button', { cls: 'row', on: () => go('score', { game: g.id }) },
-      el('span', { cls: 't' }, num(clock[0]), el('small', {}, live ? 'live' : clock[1])),
+      g.live ? el('span', { cls: 't livetag' }, el('i', { cls: 'dot' }), el('small', {}, g.live.finished ? 'FT' : g.live.label))
+        : el('span', { cls: 't' }, num(clock[0]), el('small', {}, live ? 'live' : clock[1])),
       el('span', { cls: 'teams' }, line(g.home), line(g.away)),
       over ? el('span', { cls: 'pickbox ' + (g.won ? 'won' : 'lost') }, num(dash(g.final)), el('b', {}, g.won ? 'HIT' : `LOSS · Pick ${dash(g.top[0][0])}`))
+        : g.live ? el('span', { cls: 'pickbox live' }, num(dash(g.live.score)), el('b', {}, `Pick ${dash(g.top[0][0])}`))
         : el('span', { cls: 'pickbox' + (live ? ' wait' : '') }, num(dash(g.top[0][0])), el('b', {}, pct(g.top[0][1]))));
   }
   function winRow(g) {
     const best = ['win','draw','loss'].includes(g.outcome_pick) ? ['win','draw','loss'].indexOf(g.outcome_pick) : g.hda.indexOf(Math.max(...g.hda));
-    return el('div', { cls: 'wrow' }, el('div', { cls: 'wtop' }, kit(g.home, 32), kit(g.away, 32), el('span', {}, `${g.home} v ${g.away}`), el('small', {}, g.state === 'done' ? dash(g.final) : time(g.ko))),
+    return el('div', { cls: 'wrow' }, el('div', { cls: 'wtop' }, kit(g.home, 32), kit(g.away, 32), el('span', {}, `${g.home} v ${g.away}`), g.live && g.state !== 'done' ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${dash(g.live.score)} · ${g.live.label}`) : el('small', {}, g.state === 'done' ? dash(g.final) : time(g.ko))),
       el('div', { cls: 'three' }, [g.home, 'Draw', g.away].map((name, i) => el('div', { cls: i === best && 'y' }, el('em', {}, name), el('b', {}, g.hda[i] + '%')))),
       g.state === 'done' && el('div', {}, 'Full time: ', dash(g.final), ' · Predicted ', outcomeLabel(g.outcome_pick), ' · ', resultTag(correctOutcome(g))));
+  }
+  /* Live, unofficial score of a game being played; the pick counts only when the result is verified. */
+  function livePanel(g, top) {
+    const L = g.live, picks = g.pick ? top.map(x => x[0]) : [top[0][0]];
+    const possible = picks.filter(s => { const [ph, pa] = s.split('-').map(Number), [lh, la] = L.score.split('-').map(Number); return ph >= lh && pa >= la; });
+    const verdict = g.pick ? (possible.length ? `${possible.length} of ${picks.length} picked scores still possible` : 'None of the picked scores can happen now')
+      : (possible.length ? `Pick ${dash(top[0][0])} still possible` : `Pick ${dash(top[0][0])} can no longer happen`);
+    return el('div', { cls: 'card panel livepanel', style: 'margin-top:8px' },
+      el('h2', {}, el('i', { cls: 'dot' }), L.finished ? 'Full time (unofficial)' : `Live · ${L.label}`),
+      el('div', { cls: 'num livescore' }, dash(L.score)),
+      el('div', {}, verdict),
+      el('small', {}, 'Live score from API-Football, updated about every minute. The prediction is graded only on the verified final.'));
   }
   function split(g) {
     const best = g.hda.indexOf(Math.max(...g.hda));
@@ -489,6 +506,7 @@
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const size = ten ? 28 : 46;
     const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,
+      g.live && el('small', { cls: 'livetag', style: 'display:block' }, el('i', { cls: 'dot' }), `${g.live.finished ? 'FT' : 'Live'} ${dash(g.live.score)} · ${g.live.label}`),
       g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`),
       (g.warnings || []).length > 0 && el('small', { cls: 'ev', style: 'display:block;color:#906500' }, g.warnings.join(' · ')));
     const perf = (data.performance || {})[page] || {};
@@ -503,6 +521,8 @@
       modes(page),
       el('h1', { style: 'margin-top:12px' + (ten ? ';font-size:32px' : '') }, `Exact ${n} doubles`),
       el('div', { cls: 'sub' }, `${shortDay(d.day)}, ${time(d.ko)}. ${lock}`),
+      d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),
+        `Live: ${d.live_lines_possible[ten ? 'ten' : 'five']} of ${n} lines still possible (unofficial)`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
       el('div', { cls: 'grow' }),
       el('div', { cls: 'card dbl' + (ten ? ' ten' : '') },

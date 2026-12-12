@@ -306,7 +306,7 @@ def test_website_shows_plain_warnings_never_a_chance():
     q = {"warnings": [{"kind": "lineups_unconfirmed"}, {"kind": "outside_advice_differs", "home_win_spread": 0.4},
                       {"kind": "model_disagreement"}, {"kind": "unknown"}]}
     out = matchday_site._warnings(q)
-    assert out == ["Line-ups not confirmed at the lock", "Outside tips differ (not used)"]
+    assert out == ["Line-ups not confirmed", "Outside tips differ (not used)"]
     assert not any("%" in w for w in out) and matchday_site._warnings({}) == []
 
 
