@@ -62,7 +62,8 @@ import math
 import numpy as np
 
 G = 11                                 # goals 0..10 per side, as in V47/V49
-COMPONENTS = ("history", "venue", "form", "elo", "h2h", "xg", "prediction", "goal_api", "xg_provider")
+COMPONENTS = ("history", "venue", "form", "elo", "h2h", "xg", "prediction", "goal_api", "xg_provider",
+              "common", "similar")   # v6 (12 Dec): common opponents, similar-strength opponents
 FEATURES = ("miss", "chg")             # players missing; starting-XI changes
 # Goal-rate effects: coefficient -> (feature moving home goals, feature moving away goals);
 # a leading "-" means the negative of that feature.
@@ -81,7 +82,7 @@ COEFS = tuple(EFFECTS) + ("c_draw", "c_temp")
 PARAMS = tuple("w_" + c for c in COMPONENTS) + COEFS
 GROUPS = {"history": ("w_history",), "venue": ("w_venue",), "form": ("w_form",), "elo": ("w_elo",),
           "h2h": ("w_h2h",), "xg": ("w_xg",), "prediction": ("w_prediction",), "goal_api": ("w_goal_api",),
-          "xg_provider": ("w_xg_provider",),
+          "xg_provider": ("w_xg_provider",), "common": ("w_common",), "similar": ("w_similar",),
           "injuries": ("a_miss", "d_miss"), "lineups": ("a_chg", "d_chg"), "players": ("a_patt", "d_pdef"),
           "rest": ("c_rest", "c_cong"), "draw": ("c_draw",), "temperature": ("c_temp",)}
 GROUP_FLAGS = {"injuries": "has_injuries", "lineups": "has_lineups", "players": "has_players",
@@ -109,6 +110,16 @@ DEFAULT_RHO = -0.05
 XG_WINDOW = 20                         # each side's last 20 games with provider xG
 XG_PRIOR_GAMES = 6.0                   # xG ratios shrunk by six games towards "as expected"
 MIN_XG_GAMES = 5                       # at least five games with provider xG per side
+# v6 (owner's upgrade brief, 12 Dec 2026). Both new sources start at weight 0 and only
+# get live weight through ``validated_groups`` (fitted on 150+ settled games and better
+# on unseen days), like every other source.
+COMMON_PRIOR_GAMES = 6.0               # common-opponent strength ratio shrunk towards the history ratio
+MIN_COMMON_OPPONENTS = 3               # at least three opponents both sides have played
+COMMON_HALF_LIFE = 365                 # days; a common-opponent result from last season counts half
+SIMILAR_ELO = 75.0                     # "similar strength": opponent's Elo at the time within this of the target
+SIMILAR_PRIOR_GAMES = 6.0              # similar-opponent rates shrunk towards the history rates
+MIN_SIMILAR_GAMES = 5                  # at least five games against similar opponents per side
+SIMILAR_HALF_LIFE = 365
 
 
 # --------------------------------------------------------------- grids
@@ -560,6 +571,145 @@ def rest_features(games, home_id, away_id, kickoff):
             "cong": max(-1.0, min(1.0, (out["h_14"] - out["a_14"]) / 3.0)),
             "home_rest_days": round(out["h_rest"], 1), "away_rest_days": round(out["a_rest"], 1),
             "home_games_14d": out["h_14"], "away_games_14d": out["a_14"]}
+
+
+# --------------------------------------------------------------- v6: opponent-aware sources
+
+def _neutral(team, home_id, away_id, hg, ag, home_factor):
+    """``team``'s goals for and against in one game, with the home side's advantage taken out."""
+    if home_id == team:
+        return hg / home_factor, float(ag)
+    return float(ag), hg / home_factor
+
+
+def _clamp_rates(lh, la):
+    return min(max(lh, 0.05), 6.0), min(max(la, 0.05), 6.0)
+
+
+def common_rates(games, strength, home_id, away_id, before, total, *, k=COMMON_PRIOR_GAMES,
+                 half_life=COMMON_HALF_LIFE, min_opponents=MIN_COMMON_OPPONENTS):
+    """Common opponents: how each side did against the SAME opponents, home advantage removed.
+
+    In the multiplicative goal model a side's goals against a shared opponent depend
+    only on its own attack/defence and that opponent's, so over the common opponents
+    goals_for(home)/goals_for(away) measures the home side's attack against the away
+    side's, and goals_against(away)/goals_against(home) its defence. Their product,
+    times the home factor, is the ratio of the two sides' expected goals in this match.
+    That ratio is shrunk by ``k`` games towards the history model's ratio (results are
+    not assumed to be transitive) and spread over the market's total goals: this source
+    says who is stronger, not how many goals there will be. Meetings of the two sides
+    are left to the head-to-head source.
+    """
+    if not strength or not total or total <= 0:
+        return None
+    hid, aid = str(home_id), str(away_id)
+    hf = math.exp(strength["home"])
+    t0 = _ts(before)
+    per = {hid: defaultdict(lambda: [0.0, 0.0, 0.0, 0]), aid: defaultdict(lambda: [0.0, 0.0, 0.0, 0])}
+    for t, h, a, hg, ag in _clean(games, before):
+        if {h, a} == {hid, aid}:
+            continue
+        w = 0.5 ** ((t0 - t) / 86400.0 / half_life)
+        for team in (hid, aid):
+            if team in (h, a):
+                gf, ga = _neutral(team, h, a, hg, ag, hf)
+                cell = per[team][a if h == team else h]
+                cell[0] += w * gf
+                cell[1] += w * ga
+                cell[2] += w
+                cell[3] += 1
+    common = sorted((set(per[hid]) & set(per[aid])) - {hid, aid})
+    if len(common) < min_opponents:
+        return {"rates": None, "opponents": len(common)}
+    gf_h = ga_h = gf_a = ga_a = wsum = 0.0
+    games_used = 0
+    for c in common:
+        ch, ca = per[hid][c], per[aid][c]
+        wc = min(ch[2], ca[2])     # an opponent counts as much as the side that met it least (time-weighted)
+        gf_h += wc * ch[0] / ch[2]
+        ga_h += wc * ch[1] / ch[2]
+        gf_a += wc * ca[0] / ca[2]
+        ga_a += wc * ca[1] / ca[2]
+        wsum += wc
+        games_used += min(ch[3], ca[3])
+    eps = 0.1 * wsum               # 0.1 goal per weighted game keeps a ratio finite when a side never scored
+    ratio = hf * ((gf_h + eps) / (gf_a + eps)) * ((ga_a + eps) / (ga_h + eps))
+    base = match_rates(strength, hid, aid)
+    prior = base[0] / base[1]
+    log_r = (games_used * math.log(ratio) + k * math.log(prior)) / (games_used + k)
+    r = math.exp(log_r)
+    lh, la = _clamp_rates(total * r / (1.0 + r), total / (1.0 + r))
+    return {"rates": (lh, la), "opponents": len(common), "games": games_used,
+            "ratio_common": round(ratio, 3), "ratio_history": round(prior, 3), "ratio_used": round(r, 3),
+            "per_opponent_goals": {"home_for": round(gf_h / wsum, 3), "home_against": round(ga_h / wsum, 3),
+                                   "away_for": round(gf_a / wsum, 3), "away_against": round(ga_a / wsum, 3)}}
+
+
+def elo_history(games, before, *, k=ELO_K, home=ELO_HOME):
+    """``elo_ratings`` plus every game with both sides' ratings BEFORE it was played."""
+    rating, played, rows = {}, {}, []
+    for t, hid, aid, hg, ag in _clean(games, before):
+        rh, ra = rating.get(hid, 1500.0), rating.get(aid, 1500.0)
+        rows.append((t, hid, aid, hg, ag, rh, ra))
+        expected = 1.0 / (1.0 + 10 ** (-(rh + home - ra) / 400.0))
+        result = 1.0 if hg > ag else 0.5 if hg == ag else 0.0
+        gd = abs(hg - ag)
+        mult = 1.0 if gd <= 1 else 1.5 if gd == 2 else (11.0 + gd) / 8.0
+        delta = k * mult * (result - expected)
+        rating[hid], rating[aid] = rh + delta, ra - delta
+        played[hid], played[aid] = played.get(hid, 0) + 1, played.get(aid, 0) + 1
+    return rating, played, rows
+
+
+def similar_rates(games, strength, home_id, away_id, before, *, band=SIMILAR_ELO, k=SIMILAR_PRIOR_GAMES,
+                  half_life=SIMILAR_HALF_LIFE, min_games=MIN_SIMILAR_GAMES):
+    """Similar-strength opponents: the home side against opponents rated like the away side
+    (Elo at the time of that game within ``band`` of the away side's Elo now), and the
+    away side against opponents rated like the home side. Home advantage removed; each
+    side's goals for and against shrunk by ``k`` games towards the history model, then
+
+        home goals = home factor * sqrt(home scored v away-like * away conceded v home-like)
+        away goals = sqrt(away scored v home-like * home conceded v away-like)
+    """
+    if not strength:
+        return None
+    hid, aid = str(home_id), str(away_id)
+    rating, played, rows = elo_history(games, before)
+    if played.get(hid, 0) < MIN_ELO_GAMES or played.get(aid, 0) < MIN_ELO_GAMES:
+        return None
+    hf = math.exp(strength["home"])
+    t0 = _ts(before)
+
+    def side(team, target):
+        sf = sa = w = 0.0
+        n = 0
+        for t, h, a, hg, ag, rh, ra in rows:
+            if team not in (h, a):
+                continue
+            opp, opp_rating = (a, ra) if h == team else (h, rh)
+            if opp in (hid, aid) or abs(opp_rating - rating[target]) > band:
+                continue
+            wt = 0.5 ** ((t0 - t) / 86400.0 / half_life)
+            gf, ga = _neutral(team, h, a, hg, ag, hf)
+            sf, sa, w, n = sf + wt * gf, sa + wt * ga, w + wt, n + 1
+        return sf, sa, w, n
+
+    sf_h, sa_h, w_h, n_h = side(hid, aid)
+    sf_a, sa_a, w_a, n_a = side(aid, hid)
+    if n_h < min_games or n_a < min_games:
+        return {"rates": None, "games": [n_h, n_a]}
+    base = match_rates(strength, hid, aid)
+    lh_n, la_n = base[0] / hf, base[1]          # neutral-ground expectations from the history model
+    gf_h = (sf_h + k * lh_n) / (w_h + k)
+    ga_a = (sa_a + k * lh_n) / (w_a + k)
+    gf_a = (sf_a + k * la_n) / (w_a + k)
+    ga_h = (sa_h + k * la_n) / (w_h + k)
+    lh, la = _clamp_rates(hf * math.sqrt(gf_h * ga_a), math.sqrt(gf_a * ga_h))
+    return {"rates": (lh, la), "games": [n_h, n_a], "elo": [round(rating[hid], 1), round(rating[aid], 1)],
+            "band": band, "per_game": {"home_for_v_away_like": round(gf_h, 3),
+                                       "home_against_v_away_like": round(ga_h, 3),
+                                       "away_for_v_home_like": round(gf_a, 3),
+                                       "away_against_v_home_like": round(ga_a, 3)}}
 
 
 def grid_check(m, tol=1e-9):
