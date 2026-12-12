@@ -50,27 +50,27 @@
     },
     "frozen_v12": {
       "hit": 50,
-      "hit_rate": 0.12406947890818859,
-      "miss": 353,
-      "pending": 167,
+      "hit_rate": 0.12376237623762376,
+      "miss": 354,
+      "pending": 166,
       "recorded": 570,
-      "verified": 403
+      "verified": 404
     },
     "frozen_v13": {
       "hit": 52,
-      "hit_rate": 0.12903225806451613,
-      "miss": 351,
-      "pending": 167,
+      "hit_rate": 0.12871287128712872,
+      "miss": 352,
+      "pending": 166,
       "recorded": 570,
-      "verified": 403
+      "verified": 404
     },
     "frozen_v8": {
       "hit": 48,
-      "hit_rate": 0.11735941320293398,
-      "miss": 361,
-      "pending": 167,
+      "hit_rate": 0.11707317073170732,
+      "miss": 362,
+      "pending": 166,
       "recorded": 576,
-      "verified": 409
+      "verified": 410
     },
     "frozen_v8_control": {
       "hit": 30,
@@ -84,8 +84,8 @@
       "hit": 45,
       "hit_rate": 0.125,
       "miss": 315,
-      "pending": 16,
-      "recorded": 376,
+      "pending": 17,
+      "recorded": 377,
       "verified": 360
     },
     "frozen_v9": {
@@ -98,14 +98,14 @@
     },
     "website_original": {
       "hit": 40,
-      "hit_rate": 0.12307692307692308,
-      "miss": 285,
-      "pending": 166,
+      "hit_rate": 0.12269938650306748,
+      "miss": 286,
+      "pending": 165,
       "recorded": 491,
-      "verified": 325
+      "verified": 326
     }
   },
-  "checked_at_utc": "2026-12-12T20:30:27.856601+00:00",
+  "checked_at_utc": "2026-12-12T22:31:17.768088+00:00",
   "five_doubles": {
     "hit": 1,
     "hit_rate": 0.04,
@@ -14042,6 +14042,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-12T22:17:18.393122+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1654581', 'v8_near')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Cruz Azul",
+          "away_team_id": "2295",
+          "fixture_id": "1654581",
+          "home_team": "Guadalajara Chivas",
+          "home_team_id": "2278",
+          "kickoff_utc": "2026-12-14T02:07:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_near",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-14T02:07:00.000000Z",
+      "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-11-29T21:24:44.160357+00:00",
       "choices": [
         [
@@ -19345,7 +19374,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-2"
+      ],
       "captured_at_utc": "2026-11-28T20:48:04.225269+00:00",
       "choices": [
         [
@@ -19367,14 +19398,18 @@
         }
       ],
       "model": "reference-informed-v7-v6-retained",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T20:00:00Z",
       "source": "website_original",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-2"
+      ],
       "captured_at_utc": "2026-11-28T20:48:04.165764+00:00",
       "choices": [
         [
@@ -19396,14 +19431,18 @@
         }
       ],
       "model": "v13",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T20:00:00.000000Z",
       "source": "frozen_v13",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-2"
+      ],
       "captured_at_utc": "2026-11-28T20:48:04.151032+00:00",
       "choices": [
         [
@@ -19425,14 +19464,18 @@
         }
       ],
       "model": "v12",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T20:00:00.000000Z",
       "source": "frozen_v12",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-2"
+      ],
       "captured_at_utc": "2026-11-28T20:48:04.130268+00:00",
       "choices": [
         [
@@ -19454,11 +19497,13 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T20:00:00.000000Z",
       "source": "frozen_v8",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [],
@@ -126812,11 +126857,11 @@
   "single_record_counts_include_multiple_models": true,
   "singles": {
     "hit": 394,
-    "hit_rate": 0.12480202724105163,
-    "miss": 2763,
-    "pending": 719,
-    "recorded": 3876,
-    "verified": 3157
+    "hit_rate": 0.12464409996836444,
+    "miss": 2767,
+    "pending": 716,
+    "recorded": 3877,
+    "verified": 3161
   },
-  "unique_verified_single_fixtures": 410
+  "unique_verified_single_fixtures": 411
 }

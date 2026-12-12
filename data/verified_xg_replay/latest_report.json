@@ -2,7 +2,7 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-12T20:29:14.735588+00:00",
+      "at_utc": "2026-12-12T22:30:09.756015+00:00",
       "enabled": true,
       "reason": "daily_attempt_budget_exhausted",
       "eligible_legs": 41,
@@ -12,10 +12,10 @@
       "new_packets": []
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-12T20:14:39.936269+00:00",
+      "at_utc": "2026-12-12T22:17:23.656609+00:00",
       "enabled": true,
-      "reason": "provider_access_or_subscription",
-      "eligible_frozen_forecasts": 40,
+      "reason": "no_unique_cross_provider_fixture_match",
+      "eligible_frozen_forecasts": 41,
       "daily_request_limit": 36,
       "daily_requests_used": 15,
       "captured": 0,
@@ -31,18 +31,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 1337,
-    "authenticated_packets": 1337,
+    "packets_seen": 1339,
+    "authenticated_packets": 1339,
     "packets_with_3_xg_rows_each_side": 124,
     "packets_with_6_xg_rows_each_side": 106,
     "packets_with_both_provider_XIs": 10,
-    "unique_fixtures_with_authenticated_packets": 411
+    "unique_fixtures_with_authenticated_packets": 413
   },
   "frozen_history_records": 100,
   "comparison_uses_original_pre_kickoff_probabilities": true,
-  "independently_settled_candidate_cases": 83,
+  "independently_settled_candidate_cases": 86,
   "case_exclusions": {
-    "missing_verified_final": 5
+    "missing_verified_final": 2
   },
   "minimum_evidence": {
     "training_cases": 30,
@@ -53,14 +53,14 @@
   "status": "insufficient_matched_authenticated_evidence",
   "comparison": {
     "cutoff": "2026-12-15",
-    "received_cases": 83,
-    "verified_cases": 83,
-    "training_cases": 83,
+    "received_cases": 86,
+    "verified_cases": 86,
+    "training_cases": 86,
     "holdout_cases": 0,
     "factors_from_training_only": [
-      1.1169781070712934,
-      1.0648065000283928,
-      0.8535805541253838
+      1.096338589896419,
+      1.0378751590914272,
+      0.8949961772146825
     ],
     "model_metrics": {
       "dynamic_baseline": {
