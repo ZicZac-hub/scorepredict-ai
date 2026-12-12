@@ -253,12 +253,31 @@ def _reason_text(reason):
     return words.get(kind, kind.replace("_", " ")) + (f" ({rest})" if rest else "")
 
 
+WARNING_TEXT = {
+    "lineups_unconfirmed": "Line-ups not confirmed at the lock",
+    "model_disagreement": "Team models and prices disagree on the home win",
+    "outside_advice_differs": "Outside tips differ (not used)",
+    "fixture_identity": "Fixture identity not confirmed",
+}
+
+
+def _warnings(quality):
+    """Plain-word evidence warnings (v5 records), at most two; never a win chance."""
+    out = []
+    for w in (quality or {}).get("warnings") or []:
+        text = WARNING_TEXT.get((w or {}).get("kind"))
+        if text and text not in out:
+            out.append(text)
+    return out[:2]
+
+
 def _enrich(item, rec, row, report):
     """Evidence completeness per game, the winning line's number, and why a loss lost."""
     for game, leg in zip(item["games"], rec["fixtures"]):
         q = ((leg.get("v51_evidence") or {}).get("evidence_quality") or {})
         game["evidence"] = q.get("label")
         game["evidence_score"] = q.get("score")
+        game["warnings"] = _warnings(q)
     item["winning_line"] = None
     if row.get("status") == "verified":
         actual = tuple(row["actual_scores"])
@@ -316,6 +335,10 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big):
         legs = prev["fixtures"]
         item = _double(day, legs, prev["five"]["lines"] + prev["ten_extra_lines"], False, v, big)
         item["locks_at"] = lock.isoformat()
+        for game, leg in zip(item["games"], legs):
+            q = (leg.get("evidence") or {}).get("evidence_quality") or {}
+            game["evidence"] = q.get("label")
+            game["warnings"] = _warnings(q)
         out[day] = item
     return out
 

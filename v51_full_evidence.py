@@ -55,12 +55,19 @@ import v47_pro_five as V
 import v48_daily_pair as v48
 import v49_dc_challenger as v49
 import v50_big_games as v50
+import model_identity as MI
 import v51_model as M
 import v51_sources as S
 
-VERSION = "v51-full-evidence-v4"   # v4: shared decision cutoff, as-of evidence, missed locks (bug fixes only)
+VERSION = "v51-full-evidence-v5"   # v5: evidence repairs (12 Dec 2026), see V51_V5_REPAIR.md
 # v4 changes no model maths and no weights procedure: it fixes when and with what a pick is
 # made. Records made by v3 stay as they were.
+# v5 repairs evidence extraction and collection, not the weights procedure: head-to-head
+# from every stored list (137 -> 1,202 research games), provider xG (API-Football
+# expected_goals) as a new source with weight 0 until it is fitted and validated, GOAL API
+# predictions recognised as outside the free plan (no more provider-wide pauses), GOAL day
+# lists read to the end, outside advice kept out of the disagreement measure, and an explicit
+# model_identity in every record. Records made by v4 stay as they were.
 SET_DIR = "v51_sets"
 WORLD_DIR = "v51_world_sets"            # same model, every league (tracked separately)
 WORLD_LEGS = 12                         # most concentrated priced games per day researched for it
@@ -93,6 +100,7 @@ DAILY_RESERVE = 80                   # of V51's daily API-Football requests, kep
 CYCLE_RESERVE = 16                   # of each cycle's requests, kept for them
 LATE_WINDOW = timedelta(hours=2)     # before a candidate pair's first kickoff: its legs come first
 LIVE_ACCOUNT_SHARE = 0.85            # V51 stops collecting once the API-Football account used this share
+LIVE_STATS_REQUESTS = 3              # v5: batched match-statistics requests per live cycle (60 games)
 RULE = ("Big games only (UEFA club competitions and the top five European leagues), V49 leg rules; "
         "V49 market probabilities pooled with team history, head-to-head, xG and outside predictions, "
         "tilted for injuries and line-up changes, with weights fitted on settled games; "
@@ -152,7 +160,7 @@ def components(root, market, ev, fixture, cutoff, half_life):
     hid, aid = str(fixture["home_team_id"]), str(fixture["away_team_id"])
     comps = {c: None for c in M.COMPONENTS}
     info = {"history": None, "venue": None, "form": None, "elo": None, "h2h": None, "xg": False,
-            "prediction": None, "goal_api": None}
+            "prediction": None, "goal_api": None, "xg_provider": None}
     total = sum(M.expected_goals(market))
     strength = M.fit_strength(ev["games"], kickoff, half_life=half_life)
     rates = M.match_rates(strength, hid, aid) if strength else None
@@ -160,7 +168,8 @@ def components(root, market, ev, fixture, cutoff, half_life):
     # Research the owner can read: home side at home, away side away, and the meetings.
     info["home_side_at_home"] = M.venue_record(ev["games"], hid, "H", kickoff, FORM_GAMES)
     info["away_side_away"] = M.venue_record(ev["games"], aid, "A", kickoff, FORM_GAMES)
-    info["head_to_head"] = M.h2h_summary(ev["h2h"], hid, aid, kickoff, H2H_SHOWN)
+    meetings = M.meetings(hid, aid, ev["h2h"], ev["games"])   # v5: every stored list, not only the H2H one
+    info["head_to_head"] = M.h2h_summary(meetings, hid, aid, kickoff, H2H_SHOWN)
     if rates and hn >= MIN_TEAM_GAMES and an >= MIN_TEAM_GAMES:
         comps["history"] = M.dc_matrix(*rates)
         info["history"] = {"home_games": hn, "away_games": an, "games_in_model": strength["games"],
@@ -184,10 +193,19 @@ def components(root, market, ev, fixture, cutoff, half_life):
             if r:
                 comps["elo"] = M.dc_matrix(*r)
                 info["elo"] = {k: round(v, 4) if isinstance(v, float) else v for k, v in elo.items()}
-        h2h, n = M.h2h_rates(ev["h2h"], hid, aid, kickoff, rates)
+        h2h, n = M.h2h_rates(meetings, hid, aid, kickoff, rates)
         if h2h and n >= MIN_H2H_GAMES:
             comps["h2h"] = M.dc_matrix(*h2h)
             info["h2h"] = {"meetings": n, "expected_goals": [round(h2h[0], 3), round(h2h[1], 3)]}
+        # v5: provider-measured xG (API-Football expected_goals) of both sides' recent games.
+        xgr = M.xg_rates(ev["games"], ev.get("stats") or {}, strength, hid, aid, kickoff, half_life=half_life)
+        if xgr and xgr.get("rates"):
+            comps["xg_provider"] = M.dc_matrix(*xgr["rates"])
+            info["xg_provider"] = {"source": "API-Football expected_goals (provider-measured, not estimated)",
+                                   "games": xgr["games"], "basis": xgr["basis"], "ratios": xgr["ratios"],
+                                   "expected_goals": [round(x, 3) for x in xgr["rates"]]}
+        elif xgr:
+            info["xg_provider_short"] = {"games": xgr["games"], "basis": xgr["basis"]}
     else:
         info["history_short"] = {"home_games": hn, "away_games": an}
     try:
@@ -198,6 +216,9 @@ def components(root, market, ev, fixture, cutoff, half_life):
     if xg:
         comps["xg"] = M.to_matrix(xg)
         info["xg"] = True
+    ids = ((ev.get("prediction_detail") or {}).get("team_ids") or [])
+    if ids:   # the outside prediction is fetched by fixture id; its team ids must be this match's
+        info["fixture_identity"] = "confirmed" if [str(i) for i in ids] == [hid, aid] else "team_ids_differ"
     for name, outcome in (("prediction", ev.get("prediction")), ("goal_api", (ev.get("goal_api") or {}).get("prediction"))):
         if outcome:
             r = M.rates_from_outcome(outcome["home"], outcome["draw"], outcome["away"], total)
@@ -235,8 +256,20 @@ def feats_of(ev, fixture=None):
     return f
 
 
+UNCALIBRATED = ("prediction", "goal_api")   # outside "predictions": advice splits, not probabilities
+DISAGREEMENT_WARN = 0.15                   # home-win spread between model sources and the market
+ADVICE_WARN = 0.25
+
+
 def evidence_quality(ev, info):
-    """How complete the evidence is (0-1) and how much the sources disagree. Not a chance of winning."""
+    """How complete the evidence is (0-1) and how much the sources disagree. Not a chance of winning.
+
+    v5: the disagreement spread is measured over the MODEL sources only (team history,
+    home/away, form, Elo, head-to-head, xG). Outside "predictions" are reported apart:
+    API-Football's percent field is an advice split (Como v Bologna, 13 Dec 2026: advice
+    "double chance: draw or Bologna" gave 10% / 45% / 45%, while the same answer's own
+    Poisson comparison gave Como 83%), so it is not read as a calibrated win chance.
+    """
     tg = ev["team_games"]
     checks = {
         "history_50_plus_games_each": min(tg.values() or [0]) >= 50,
@@ -246,20 +279,43 @@ def evidence_quality(ev, info):
         "confirmed_lineups": bool(ev["lineups"]["found"]),
         "player_statistics": bool((ev.get("players") or {}).get("found")),
         "outside_prediction": bool(ev.get("prediction") or (ev.get("goal_api") or {}).get("prediction")),
+        "provider_xg": bool(info.get("xg_provider")),
     }
     score = round(sum(checks.values()) / len(checks), 3)
     wdw = info.get("win_draw_win") or {}
     market = (wdw.get("market") or {}).get("home")
-    spread = max([abs(v["home"] - market) for k, v in wdw.items() if k != "market"] or [0.0]) if market else None
+    spread = advice = None
+    warnings = []
+    if market is not None:
+        model = {k: abs(v["home"] - market) for k, v in wdw.items() if k != "market" and k not in UNCALIBRATED}
+        outside = {k: abs(v["home"] - market) for k, v in wdw.items() if k in UNCALIBRATED}
+        spread = max(model.values() or [0.0])
+        advice = max(outside.values() or [0.0]) if outside else None
+        if spread >= DISAGREEMENT_WARN:
+            far = sorted((k for k, d in model.items() if d >= DISAGREEMENT_WARN), key=lambda k: -model[k])
+            warnings.append({"kind": "model_disagreement", "home_win_spread": round(spread, 4), "sources": far,
+                             "note": "model sources differ from the market on the home win by this much"})
+        if advice is not None and advice >= ADVICE_WARN:
+            warnings.append({"kind": "outside_advice_differs", "home_win_spread": round(advice, 4),
+                             "sources": sorted(outside, key=lambda k: -outside[k]),
+                             "note": "outside advice split, not a calibrated chance; carries no weight "
+                                     "until it improves settled games"})
+    if not ev["lineups"]["found"]:
+        warnings.append({"kind": "lineups_unconfirmed", "note": "no confirmed starting XI by the cutoff"})
+    identity = info.get("fixture_identity")
+    if identity and identity != "confirmed":
+        warnings.append({"kind": "fixture_identity", "state": identity})
     return {"score": score, "label": "high" if score >= 0.7 else "medium" if score >= 0.45 else "low",
             "checks": checks, "missing": [k for k, v in checks.items() if not v],
             "model_spread_home_win": round(spread, 4) if spread is not None else None,
+            "outside_advice_spread_home_win": round(advice, 4) if advice is not None else None,
+            "warnings": warnings,
             "note": "evidence completeness only; it is not the chance of the pick winning"}
 
 
 def _empty_evidence():
     return {"games": [], "team_games": {"home": 0, "away": 0}, "league_games": 0, "leagues": [], "h2h": [],
-            "players": {"found": False},
+            "players": {"found": False}, "stats": {}, "formations": None,
             "injuries": {"found": False, "home_missing": 0, "away_missing": 0},
             "lineups": {"found": False, "home_changes": None, "away_changes": None},
             "prediction": None, "goal_api": {"checked": False, "matched": False, "prediction": None}}
@@ -277,9 +333,14 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         ev = _empty_evidence()
         comps, info = {c: None for c in M.COMPONENTS}, {"history": None, "venue": None, "form": None, "elo": None,
                                                          "h2h": None, "xg": False, "prediction": None,
-                                                         "goal_api": None, "evidence_error": type(exc).__name__}
+                                                         "goal_api": None, "xg_provider": None,
+                                                         "evidence_error": type(exc).__name__}
         feats = feats_of(ev)
     q = M.combine(market, comps, weights["params"], feats, weights["params"])
+    check = M.grid_check(q, tol=1e-6)
+    if not check["valid"]:   # v5: an invalid pooled grid is never published; the market grid stands in
+        info["grid_check_failed"] = check["problems"]
+        q = market
     used = [c for c in M.COMPONENTS if comps[c] is not None and weights["params"].get("w_" + c, 0.0) > 0]
     if feats["has_injuries"] and (weights["params"].get("a_miss") or weights["params"].get("d_miss")):
         used.append("injuries")
@@ -369,7 +430,8 @@ def _evidence_summary(model):
     wdw = dict(info.get("win_draw_win") or {})
     wdw["v51_final"] = _wdw(model["matrix"])
     return {"team_games": ev["team_games"], "league_games": ev["league_games"], "leagues": ev["leagues"],
-            "head_to_head_meetings": len(ev["h2h"]), "history": info["history"],
+            "head_to_head_meetings": (info.get("head_to_head") or {}).get("meetings_found", 0),
+            "head_to_head_list_meetings": len(ev["h2h"]), "history": info["history"],
             "home_side_at_home": info.get("home_side_at_home"), "away_side_away": info.get("away_side_away"),
             "head_to_head": info.get("head_to_head"), "venue": info.get("venue"),
             "venue_short": info.get("venue_short"), "win_draw_win": wdw,
@@ -377,6 +439,8 @@ def _evidence_summary(model):
             "players": model["evidence"].get("players"), "rest": feats.get("rest_detail"),
             "evidence_quality": model["quality"], "core_evidence": model["core_evidence"],
             "history_short": info.get("history_short"), "h2h": info["h2h"], "xg": info["xg"],
+            "xg_provider": info.get("xg_provider"), "xg_provider_short": info.get("xg_provider_short"),
+            "formations": ev.get("formations"),
             "evidence_error": info.get("evidence_error"),
             "api_football_prediction": info["prediction"], "goal_api_prediction": info["goal_api"],
             "goal_api": {k: ev["goal_api"][k] for k in ("checked", "matched")},
@@ -622,6 +686,21 @@ def collect(root, now, universes, weights, api, goal, report):
             report["stopped"] = "budget_or_provider_pause"
             break
         _collect_one(root, row, now, api, goal, report)
+    # v5: provider statistics (xG, shots, formations) of the candidate legs' teams' recent
+    # games, 20 games per request, bounded per cycle and outside the late-refresh reserve.
+    if api is not None and api.ready and order:
+        ids = []
+        for row in order:
+            f = row["forecast"]
+            lid = v50.league_id(f)
+            for team in (f["home_team_id"], f["away_team_id"]):
+                ids += S.recent_game_ids(root, team, V.utc(f["kickoff_utc"]), S.STATS_LOOKUP // 2,
+                                         [lid] if lid is not None else [])
+        try:
+            res = S.fixture_details(root, api, ids, now, job="live", max_requests=LIVE_STATS_REQUESTS)
+            report["match_statistics"] = res
+        except Exception as exc:  # noqa: BLE001
+            report["errors"].append({"step": "match_statistics", "type": type(exc).__name__})
     # Goals, cards and substitutions of finished V51 legs, for the failure investigation (last).
     for path in sorted([*(Path(root) / V.OUT_NAME / SET_DIR).glob("*.json"),
                         *(Path(root) / V.OUT_NAME / WORLD_DIR).glob("*.json")])[-28:]:
@@ -629,6 +708,30 @@ def collect(root, now, universes, weights, api, goal, report):
         for leg in rec.get("fixtures") or []:
             if V.utc(leg["kickoff_utc"]) + timedelta(hours=2, minutes=30) < now and api is not None and api.ready:
                 report["events"] = report.get("events", 0) + bool(S.match_events(root, api, leg["fixture_id"], now))
+
+
+def provider_health(ledger, report=None):
+    """One honest line per provider: client configured, endpoints answering, endpoints
+    outside the plan, endpoints failing; and what V51 actually received this cycle."""
+    out = {}
+    configured = {"api_football": bool((report or {}).get("api_football")),
+                  "goal_api": bool((report or {}).get("goal_api"))}
+    for provider in ("api_football", "goal_api"):
+        caps = ledger.capabilities(provider) if ledger is not None else {}
+        states = {ep: c["state"] for ep, c in caps.items()}
+        if not configured[provider]:
+            overall = "not_configured"
+        elif not caps:
+            overall = "no_requests_today"
+        elif all(v == "working" for v in states.values()):
+            overall = "working"
+        elif any(v == "working" for v in states.values()):
+            overall = "partial"
+        else:
+            overall = "not_delivering_data"
+        out[provider] = {"configured": configured[provider], "overall": overall, "endpoints": caps,
+                         "paused_until": (ledger.paused if ledger is not None else {}).get(provider)}
+    return out
 
 
 def _collect_one(root, row, now, api, goal, report):
@@ -671,7 +774,10 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         out["collection_health"] = {
             "api_football_account": account, "v51_headroom": out["requests"]["headroom"],
             "endpoint_errors": out["requests"]["endpoint_errors"], "paused_until": out["requests"]["paused_until"],
-            "priority_legs_refreshed": report.get("priority_legs", 0), "stopped": report.get("stopped")}
+            "priority_legs_refreshed": report.get("priority_legs", 0), "stopped": report.get("stopped"),
+            # v5: each provider judged per endpoint. A provider whose key works and whose
+            # fixtures match is NOT reported as delivering data unless its data endpoints answer.
+            "providers": provider_health(ledger, report)}
         if report["odds_refreshed"]:
             universes = _candidates(root, cutoff, worldwide)
     base = root / v.OUT_NAME
@@ -914,6 +1020,10 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
         else:
             body = _body(root, day, res["ranked"], at, slates.weights(at), minutes)
             body["universe"] = universe
+            # v5: one source of truth for what this record is (model_identity). The website's
+            # daily double since 12 Dec 2026 is V51 big; v4 records still say official=false.
+            body["official"] = MI.is_production(universe, day)
+            body["model_identity"] = MI.record_identity(universe, day, VERSION)
             if universe == "world":
                 body["mode"] = MODE + "_worldwide"
                 body["rule"] = RULE.replace("Big games only (UEFA club competitions and the top five European leagues)",
@@ -1321,7 +1431,11 @@ def _evaluate_dir(root, cutoff, finals, folder):
     official, _ = v49._grade_dir(root, v48.SET_DIR, cutoff, finals)
     same = {r["day"]: r for r in official}
     both = [r for r in rows if r["day"] in same and r["status"] == same[r["day"]]["status"] == "verified"]
-    return {"mode": MODE, "version": VERSION, "registered_from_day": REGISTERED_FROM_DAY, "official": False,
+    today = V.sydney_day(cutoff)
+    return {"mode": MODE, "version": VERSION, "registered_from_day": REGISTERED_FROM_DAY,
+            "official": MI.is_production(universe, today),
+            "model_identity": MI.identity(root, today, VERSION) if universe == "big" else
+            {"role": "comparison", "production": False},
             "rows": rows, "five": v48._summary(rows, "five"), "ten": v48._summary(rows, "ten"),
             "head_to_head": {name: {"days": len(both), "v51_wins": sum(bool(r[name]["hit"]) for r in both),
                                     "official_wins": sum(bool(same[r["day"]][name]["hit"]) for r in both)}

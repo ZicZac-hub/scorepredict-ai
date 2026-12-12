@@ -93,32 +93,44 @@ def _fixture(r):
             "away_team_id": r["teams"][1], "home_team": None, "away_team": None}
 
 
-STATS_PER_RUN = 250            # /fixtures/statistics requests per research run (4 runs a day)
-STATS_FIRST_PER_RUN = 60       # of those, taken first each run (about 240 a day of the 1,500)
-STATS_GAMES_PER_TEAM = 10
+STATS_PER_RUN = 120            # /fixtures?ids= requests (20 games each) per research run, last
+STATS_FIRST_PER_RUN = 60       # of those budgets, taken first each run (up to 1,200 games)
+STATS_GAMES_PER_TEAM = 20      # each team's most recent games needing statistics
 
 
 def _match_statistics(root, order, now, api, report, cap):
-    """Shots, xG and saves of the big-game teams' recent games, up to ``cap`` requests this run."""
+    """Statistics (provider xG, shots) of both teams' recent games, 20 games per request.
+
+    v5: one batched request per 20 games (``S.fixture_details``) instead of one per game,
+    for every settled game's teams (big games first, newest first), so provider xG can be
+    tested once enough settled games have it. ``cap`` = requests this call."""
     report.setdefault("match_statistics", 0)
+    report.setdefault("match_statistics_requests", 0)
+    report.setdefault("match_statistics_with_xg", 0)
+    if api is None or not api.ready or cap <= 0:
+        return
+    ids, checked = {}, set()
     for r in order:
-        if not r["big"]:
-            continue
-        if api is None or not api.ready or report["match_statistics"] >= cap:
-            break
         kickoff = V.utc(r["kickoff_utc"])
+        leagues = [r["league_id"]] if r.get("league_id") is not None else []
         for team in r["teams"]:
-            for season in S.seasons_for(kickoff)[:1]:
-                rec = S.cached(root, f"team_{team}_{season}") or {}
-                recent = sorted((g for g in rec.get("games") or () if g[1] < kickoff.isoformat()),
-                                key=lambda g: g[1], reverse=True)[:STATS_GAMES_PER_TEAM]
-                for g in recent:
-                    if report["match_statistics"] >= cap or api is None or not api.ready:
-                        break
-                    try:
-                        report["match_statistics"] += S.match_statistics(root, api, g[0], g[2], g[3], now)
-                    except Exception as exc:  # noqa: BLE001
-                        report["errors"].append({"fixture_id": g[0], "type": type(exc).__name__})
+            for fid in S.recent_game_ids(root, team, kickoff, STATS_GAMES_PER_TEAM, leagues):
+                if fid not in checked:
+                    checked.add(fid)
+                    if S.cached(root, f"stats_{fid}") is None:     # only games still missing
+                        ids[fid] = True
+        if len(ids) >= cap * S.BATCH_IDS:
+            break
+    if not ids:
+        return
+    try:
+        res = S.fixture_details(root, api, list(ids), now, job="research", max_requests=cap)
+    except Exception as exc:  # noqa: BLE001
+        report["errors"].append({"step": "match_statistics", "type": type(exc).__name__})
+        return
+    report["match_statistics"] += res["games"]
+    report["match_statistics_requests"] += res["requests"]
+    report["match_statistics_with_xg"] += res["with_xg"]
 
 
 def backfill(root, rows, now, api, report):
@@ -422,8 +434,16 @@ def fit_and_test(root, rows_raw):
             "test_scoring": scoring(test, fitted["params"]),
             "test_by_competition": by_competition(test, fitted["params"]),
             "walk_forward": walk_forward(rows, names, test_days),
+            "ablation": _ablation(train, test, groups),
             "final_fit": final, "fitted_through_day": days[-1],
             "_rows": rows, "_names": names}
+
+
+def _ablation(train, test, groups):
+    try:
+        return M.ablation(train, test, groups)
+    except Exception as exc:  # noqa: BLE001  a report section never stops the weights
+        return {"error": type(exc).__name__, "detail": str(exc)[:200]}
 
 
 # --------------------------------------------------------------- re-check of earlier predictions
@@ -665,6 +685,24 @@ def report_md(rec):
         L += ["## 4. Walk-forward (fit on all earlier days, score the next day)", "",
               f"{wf['days']} days: mean daily gain {wf['mean_daily_gain']} (95% range {wf['low_95']} to "
               f"{wf['high_95']}); better than the market on {wf['days_better']} of {wf['days']} days.", ""]
+    ab = t.get("ablation") or {}
+    if ab.get("alone_vs_market"):
+        L += ["## 4b. Each source on its own and inside the selected set (v5 ablation)", "",
+              "Fitted on the training days, scored on the unseen test days; 95% ranges resample whole days; "
+              "p-values Holm-corrected over every source tested. 'Meaningful' = range above zero and corrected "
+              "p below 0.05.", "",
+              "| Source | Alone vs market: gain | 95% range | Holm p | Meaningful | Contribution in selected set |",
+              "| --- | --- | --- | --- | --- | --- |"]
+        drop = ab.get("contribution_in_selected_set") or {}
+        for g, v in ab["alone_vs_market"].items():
+            d = drop.get(g)
+            dtext = f"{d['mean']} ({d['low_95']} to {d['high_95']})" if d else ""
+            if v.get("status") != "tested":
+                L.append(f"| {g} | too few training games ({v.get('training_games')}) | | | | {dtext} |")
+            else:
+                L.append(f"| {g} | {v['mean']} | {v['low_95']} to {v['high_95']} | {v.get('p_holm')} | "
+                         f"{'yes' if v.get('meaningful') else 'no'} | {dtext} |")
+        L.append("")
     comp = t.get("test_by_competition") or {}
     if comp:
         L += ["## 5. By competition (test days, gain over the market)", "", "| Group | Games | Gain | 95% range |",

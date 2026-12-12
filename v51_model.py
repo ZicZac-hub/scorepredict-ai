@@ -62,7 +62,7 @@ import math
 import numpy as np
 
 G = 11                                 # goals 0..10 per side, as in V47/V49
-COMPONENTS = ("history", "venue", "form", "elo", "h2h", "xg", "prediction", "goal_api")
+COMPONENTS = ("history", "venue", "form", "elo", "h2h", "xg", "prediction", "goal_api", "xg_provider")
 FEATURES = ("miss", "chg")             # players missing; starting-XI changes
 # Goal-rate effects: coefficient -> (feature moving home goals, feature moving away goals);
 # a leading "-" means the negative of that feature.
@@ -81,6 +81,7 @@ COEFS = tuple(EFFECTS) + ("c_draw", "c_temp")
 PARAMS = tuple("w_" + c for c in COMPONENTS) + COEFS
 GROUPS = {"history": ("w_history",), "venue": ("w_venue",), "form": ("w_form",), "elo": ("w_elo",),
           "h2h": ("w_h2h",), "xg": ("w_xg",), "prediction": ("w_prediction",), "goal_api": ("w_goal_api",),
+          "xg_provider": ("w_xg_provider",),
           "injuries": ("a_miss", "d_miss"), "lineups": ("a_chg", "d_chg"), "players": ("a_patt", "d_pdef"),
           "rest": ("c_rest", "c_cong"), "draw": ("c_draw",), "temperature": ("c_temp",)}
 GROUP_FLAGS = {"injuries": "has_injuries", "lineups": "has_lineups", "players": "has_players",
@@ -105,6 +106,9 @@ MIN_VENUE_GAMES = 5                    # at least five home games (home side) an
 DRAW_PRIOR_SD = 0.3
 STRENGTH_RIDGE = 3.0                   # weighted games' worth of pull to league average
 DEFAULT_RHO = -0.05
+XG_WINDOW = 20                         # each side's last 20 games with provider xG
+XG_PRIOR_GAMES = 6.0                   # xG ratios shrunk by six games towards "as expected"
+MIN_XG_GAMES = 5                       # at least five games with provider xG per side
 
 
 # --------------------------------------------------------------- grids
@@ -238,6 +242,30 @@ def team_games(strength, team_id):
     return int(((strength or {}).get("team_games") or {}).get(str(team_id), 0))
 
 
+def meetings(home_id, away_id, *lists):
+    """Every past meeting of the two teams found in any of ``lists`` (game dicts), one per fixture.
+
+    v5 (12 Dec 2026): head-to-head used to read only the dedicated head-to-head
+    list, which is fetched for big games only, so 137 of 1,604 research games
+    had a meeting and the source could never be fitted (150 needed). The team
+    and league histories already hold most past meetings; they are used too.
+    A game without a fixture id is keyed by kickoff and team ids. No time
+    filter here: ``h2h_rates`` and ``h2h_summary`` drop games at or after the cutoff.
+    """
+    pair = {str(home_id), str(away_id)}
+    out = {}
+    for games in lists:
+        for g in games or ():
+            try:
+                hid, aid = str(g["home_id"]), str(g["away_id"])
+                key = str(g.get("fixture_id") or (g["kickoff_utc"], hid, aid))
+            except (KeyError, TypeError):
+                continue
+            if {hid, aid} == pair and key not in out:
+                out[key] = g
+    return list(out.values())
+
+
 def h2h_rates(games, home_id, away_id, before, prior, *, k=H2H_PRIOR_GAMES, half_life=H2H_HALF_LIFE):
     """Shrink the history rates towards what the two teams scored against each other."""
     if not prior:
@@ -321,6 +349,73 @@ def venue_rates(games, strength, home_id, away_id, before, *, half_life=DEFAULT_
     return {"rates": (min(max(lh, 0.05), 6.0), min(max(la, 0.05), 6.0)),
             "home_games_at_home": n_home, "away_games_away": n_away,
             "ratios": {key: round(v, 3) for key, v in r.items()}}
+
+
+def xg_rates(games, stats, strength, home_id, away_id, before, *, n=XG_WINDOW, k=XG_PRIOR_GAMES,
+             half_life=DEFAULT_HALF_LIFE, min_games=MIN_XG_GAMES):
+    """Goal rates from PROVIDER-MEASURED expected goals (API-Football ``expected_goals``).
+
+    For each side, its last ``n`` finished games before ``before`` that have provider
+    xG for both teams: the side's xG for and against are compared with the goals the
+    fitted strengths expected in that game (opponent quality and home advantage
+    included), time-weighted and shrunk by ``k`` games towards "as expected". The home
+    side's HOME games are used when it has ``min_games`` of them with xG, otherwise all
+    its games; the same for the away side's AWAY games. Match rates = history rates x
+    (home xG-for ratio x away xG-against ratio) for home goals, and the mirror for away.
+
+    ``stats``: {fixture_id: {"home": {"xg": ...}, "away": {"xg": ...}}}, only records
+    received by the decision cutoff (``v51_sources.evidence``). Only real provider xG is
+    used: a game without it is skipped, never filled with a goal-based estimate.
+    """
+    if not strength or not stats:
+        return None
+    cutoff = _ts(before)
+    att, dfn, mu, home = strength["att"], strength["def"], strength["mu"], strength["home"]
+    per_team = {}
+    for g in games or ():
+        try:
+            fid = str(g.get("fixture_id"))
+            t = _ts(g["kickoff_utc"])
+            hid, aid = str(g["home_id"]), str(g["away_id"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        st = stats.get(fid) or {}
+        xh, xa = (st.get("home") or {}).get("xg"), (st.get("away") or {}).get("xg")
+        if t >= cutoff or xh is None or xa is None:
+            continue
+        try:
+            xh, xa = float(xh), float(xa)
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(xh) and math.isfinite(xa)) or xh < 0 or xa < 0:
+            continue
+        eh = math.exp(mu + home + att.get(hid, 0.0) - dfn.get(aid, 0.0))
+        ea = math.exp(mu + att.get(aid, 0.0) - dfn.get(hid, 0.0))
+        for team, venue, xf, xag, ef, eag in ((hid, "H", xh, xa, eh, ea), (aid, "A", xa, xh, ea, eh)):
+            per_team.setdefault(team, {})[fid] = (t, venue, xf, xag, ef, eag)
+    out = {"basis": {}, "games": {}}
+    ratios = {}
+    for side, team, venue in (("h", str(home_id), "H"), ("a", str(away_id), "A")):
+        mine = sorted((per_team.get(team) or {}).values(), reverse=True)
+        at_venue = [r for r in mine if r[1] == venue][:n]
+        use, basis = (at_venue, "home_games" if venue == "H" else "away_games") \
+            if len(at_venue) >= min_games else (mine[:n], "all_games")
+        out["basis"][side] = basis
+        out["games"][side] = len(use)
+        if len(use) < min_games:
+            return {"rates": None, **out}
+        sf = ef = sa = ea = 0.0
+        for t, _, xf, xag, e_f, e_a in use:
+            w = 0.5 ** ((cutoff - t) / 86400.0 / half_life)
+            sf, ef, sa, ea = sf + w * xf, ef + w * e_f, sa + w * xag, ea + w * e_a
+        pf, pa = ef / len(use), ea / len(use)
+        ratios[side + "_xg_for"] = (sf + k * pf) / (ef + k * pf)
+        ratios[side + "_xg_against"] = (sa + k * pa) / (ea + k * pa)
+    base = match_rates(strength, home_id, away_id)
+    lh = base[0] * ratios["h_xg_for"] * ratios["a_xg_against"]
+    la = base[1] * ratios["a_xg_for"] * ratios["h_xg_against"]
+    return {"rates": (min(max(lh, 0.05), 6.0), min(max(la, 0.05), 6.0)), **out,
+            "ratios": {key: round(v, 3) for key, v in ratios.items()}}
 
 
 def venue_record(games, team_id, venue, before, n=10):
@@ -465,6 +560,33 @@ def rest_features(games, home_id, away_id, kickoff):
             "cong": max(-1.0, min(1.0, (out["h_14"] - out["a_14"]) / 3.0)),
             "home_rest_days": round(out["h_rest"], 1), "away_rest_days": round(out["a_rest"], 1),
             "home_games_14d": out["h_14"], "away_games_14d": out["a_14"]}
+
+
+def grid_check(m, tol=1e-9):
+    """Integrity of a score grid: finite, non-negative, sums to one, shape GxG.
+
+    Scores above G-1 goals are folded into the last row/column by ``to_matrix``, so the
+    high-score tail is inside the grid, never dropped. Returns the problems found (empty
+    list = valid) and the derived home/draw/away, which add up to one by construction.
+    """
+    problems = []
+    a = np.asarray(m, dtype=float)
+    if a.shape != (G, G):
+        problems.append(f"shape {a.shape}")
+        return {"valid": False, "problems": problems}
+    if not np.all(np.isfinite(a)):
+        problems.append("non_finite")
+    if np.any(a < 0):
+        problems.append("negative")
+    total = float(a.sum()) if np.all(np.isfinite(a)) else float("nan")
+    if not abs(total - 1.0) <= tol:
+        problems.append(f"sum {total}")
+    out = {"valid": not problems, "problems": problems}
+    if not problems:
+        h, d, w = outcome(a)
+        out.update({"home": h, "draw": d, "away": w,
+                    "tail_mass_last_row_col": float(a[G - 1, :].sum() + a[:, G - 1].sum() - a[G - 1, G - 1])})
+    return out
 
 
 # --------------------------------------------------------------- scoring rules
@@ -788,6 +910,75 @@ def paired_gain(rows, params, *, reps=2000, seed=51):
     return {"n": int(len(diff)), "mean": round(float(diff.mean()), 5),
             "low_95": round(float(means[int(0.025 * reps)]), 5),
             "high_95": round(float(means[int(0.975 * reps) - 1]), 5)}
+
+
+def day_block_gain(rows, params, base=None, *, reps=2000, seed=51):
+    """Mean log-probability gain of ``params`` over ``base`` (default: market alone) on these
+    games, with a 95% range from resampling whole Sydney days (games on one day share
+    conditions, so they are not independent) and the one-sided share of resamples <= 0."""
+    if not rows:
+        return None
+    stack = _stack(rows)
+    diff = loglik(stack, params) - loglik(stack, base or {})
+    days = sorted({r["day"] for r in rows})
+    index = {d: i for i, d in enumerate(days)}
+    di = np.array([index[r["day"]] for r in rows])
+    sums = np.bincount(di, weights=diff, minlength=len(days))
+    counts = np.bincount(di, minlength=len(days)).astype(float)
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(0, len(days), (reps, len(days)))
+    means = sums[pick].sum(axis=1) / np.maximum(counts[pick].sum(axis=1), 1.0)
+    means.sort()
+    return {"games": int(len(diff)), "days": len(days), "mean": round(float(diff.mean()), 5),
+            "low_95": round(float(means[int(0.025 * reps)]), 5),
+            "high_95": round(float(means[int(0.975 * reps) - 1]), 5),
+            "p_not_better": round(float((means <= 0).mean()), 4)}
+
+
+def holm(pvalues):
+    """Holm-Bonferroni adjusted p-values (dict name -> p), for many sources tested at once."""
+    items = sorted(pvalues.items(), key=lambda kv: kv[1])
+    m, out, running = len(items), {}, 0.0
+    for i, (name, p) in enumerate(items):
+        running = max(running, min(1.0, (m - i) * p))
+        out[name] = round(running, 4)
+    return out
+
+
+def ablation(train, test, selected, *, min_rows=MIN_ROWS):
+    """Each evidence group on unseen days: alone against the market, and removed from the
+    selected set (its own contribution), with day-block ranges and Holm-adjusted p-values.
+    Report only: the live weights come from ``validated_groups``."""
+    trainable = set(active_params(train, min_rows))
+    names = [n for g in selected for n in GROUPS[g]]
+    full = fit(train, active=names)["params"] if names else {}
+    alone, dropped = {}, {}
+    for group, params in GROUPS.items():
+        if not all(n in trainable for n in params):
+            alone[group] = {"status": "too_few_training_games",
+                            "training_games": sum(1 for r in train if _has(r, group))}
+            continue
+        one = fit(train, active=list(params))["params"]
+        alone[group] = {"status": "tested", "params": {k: one[k] for k in params},
+                        **(day_block_gain(test, one) or {})}
+        if group in selected:
+            rest = [n for g in selected if g != group for n in GROUPS[g]]
+            without = fit(train, active=rest)["params"] if rest else {}
+            dropped[group] = day_block_gain(test, full, without)
+    tested = {g: v["p_not_better"] for g, v in alone.items() if v.get("status") == "tested"}
+    adjusted = holm(tested)
+    for g, p in adjusted.items():
+        alone[g]["p_holm"] = p
+        alone[g]["meaningful"] = bool(alone[g]["low_95"] > 0 and p < 0.05)
+    return {"alone_vs_market": alone, "contribution_in_selected_set": dropped,
+            "note": "unseen test days only; day-block bootstrap; Holm correction over the sources tested"}
+
+
+def _has(row, group):
+    if group in COMPONENTS:
+        return row["comps"].get(group) is not None
+    flag = GROUP_FLAGS.get(group)
+    return bool((row.get("feats") or {}).get(flag)) if flag else True
 
 
 def five_lines(first, second, k=10):

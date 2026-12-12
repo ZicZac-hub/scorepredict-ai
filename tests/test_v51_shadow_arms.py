@@ -213,8 +213,9 @@ def test_xg_grid_uses_only_earlier_games_and_shrinks(tmp_path):
 
 
 def test_research_backfill_takes_xg_statistics_first(monkeypatch):
+    """v5: statistics come first and in batches of 20 games per request (``/fixtures?ids=``)."""
     import v51_research as R
-    order = []
+    order, batches = [], []
 
     class Api:
         PROVIDER = "api_football"
@@ -226,25 +227,36 @@ def test_research_backfill_takes_xg_statistics_first(monkeypatch):
             return self.calls < 70
 
     api = Api()
+    stored = set()
 
-    def stats(root, api_, fid, h, a, now):
-        api_.calls += 1
-        order.append("stats")
-        return True
+    def details(root, api_, ids, now, job="research", max_requests=None):
+        ids = list(ids)
+        stored.update(ids)
+        n = min(-(-len(ids) // R.S.BATCH_IDS), max_requests)
+        api_.calls += n
+        order.extend(["stats"] * n)
+        batches.append(ids)
+        return {"requests": n, "games": len(ids), "with_xg": len(ids)}
 
     def leg(root, fixture, now, **kw):
         api.calls += 50
         order.append("leg")
         return {"new_lists": 0, "new_parts": []}
-    monkeypatch.setattr(R.S, "match_statistics", stats)
+    monkeypatch.setattr(R.S, "fixture_details", details)
     monkeypatch.setattr(R.S, "collect_leg", leg)
     monkeypatch.setattr(R.S, "account_status", lambda api_: {})
     monkeypatch.setattr(R.S, "headroom", lambda status, share: True)
-    monkeypatch.setattr(R.S, "cached", lambda root, key: {"games": [[f"g{i}", "2026-12-01T00:00:00+00:00", "1", "2", 1, 0, 39]
-                                                                     for i in range(40)]})
+    games = [[f"g{t}{i}", f"2026-12-0{1 + i % 9}T00:00:00+00:00", t, "9", 1, 0, 39] for t in ("1", "2") for i in range(40)]
+    monkeypatch.setattr(R.S, "cached", lambda root, key: ({"teams": {}} if key[6:] in stored else None)
+                        if key.startswith("stats_") else {"games": games})
+    monkeypatch.setattr(R.S, "_cache_records", lambda root, key: [{"games": games}])
     rows = [{"big": True, "kickoff_utc": "2026-12-10T19:00:00+00:00", "teams": ["1", "2"], "league_id": 39,
              "fixture_id": "5"}]
     report = {"big_games": 0, "leagues": 0, "new_lists": 0, "new_parts": 0, "errors": []}
     R.backfill("unused", rows, datetime(2026, 12, 12, tzinfo=timezone.utc), api, report)
-    # One big game: its two teams' last ten games (20 requests) come before any history request.
-    assert order[:21] == ["stats"] * 20 + ["leg"] and report["match_statistics"] == 20
+    # One big game: its two teams' last 20 games each (40 games = 2 batched requests) come
+    # before any history request, instead of 40 single-game requests.
+    assert order[:3] == ["stats", "stats", "leg"]
+    assert len(set(batches[0])) == 2 * R.STATS_GAMES_PER_TEAM
+    # Games already stored are never asked for again (the closing statistics step finds none left).
+    assert report["match_statistics"] == 40 and report["match_statistics_requests"] == 2 and len(batches) == 1

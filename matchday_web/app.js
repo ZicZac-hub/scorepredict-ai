@@ -489,7 +489,8 @@
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const size = ten ? 28 : 46;
     const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,
-      g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`));
+      g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`),
+      (g.warnings || []).length > 0 && el('small', { cls: 'ev', style: 'display:block;color:#906500' }, g.warnings.join(' · ')));
     const perf = (data.performance || {})[page] || {};
     const record = el('div', { cls: 'sub' }, perf.settled
       ? `Live record, exact ${n} doubles: ${perf.wins} won, ${perf.losses} lost${perf.rate !== null && perf.rate !== undefined ? ` (${perf.rate}%)` : ''}, ${perf.pending} pending`
