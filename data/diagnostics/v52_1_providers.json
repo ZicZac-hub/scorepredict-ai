@@ -1,0 +1,323 @@
+{
+ "ai_providers": {
+  "claude": {
+   "configured_model": "claude-haiku-4-5-20251001",
+   "configured_model_listed": true,
+   "fix": "add credit or billing at the provider (account has no usable balance)",
+   "key_present": true,
+   "last_live_call_error": {
+    "http_status": 400,
+    "reason": "billing_or_credit_required",
+    "type": "HTTPError"
+   },
+   "list_models": "ok",
+   "model_present": true,
+   "models_listed": 14,
+   "similar_models": [
+    "claude-fable-5",
+    "claude-fable-5-1",
+    "claude-fable-5-2",
+    "claude-haiku-4-5-20251001",
+    "claude-haiku-5-5",
+    "claude-opus-4-5-20251101",
+    "claude-opus-4-6",
+    "claude-opus-4-7",
+    "claude-opus-4-8",
+    "claude-opus-5",
+    "claude-opus-5-5",
+    "claude-sonnet-4-6"
+   ],
+   "state": "key_ok_billing_or_credit_required"
+  },
+  "cohere": {
+   "configured_model": "command-r7b-12-2024",
+   "configured_model_listed": true,
+   "fix": "none needed if live calls succeed",
+   "key_present": true,
+   "last_live_call_error": null,
+   "list_models": "ok",
+   "model_present": true,
+   "models_listed": 39,
+   "similar_models": [
+    "command-a-03-2025",
+    "command-a-plus-05-2026",
+    "command-a-reasoning-08-2025",
+    "command-a-translate-08-2025",
+    "command-a-vision-07-2025",
+    "command-r-08-2024",
+    "command-r-plus-08-2024",
+    "command-r7b-12-2024",
+    "command-r7b-arabic-02-2025"
+   ],
+   "state": "working_or_untested"
+  },
+  "deepseek": {
+   "balance_endpoint": "invalid_or_expired_key",
+   "configured_model": "deepseek-flash",
+   "fix": "replace the API key secret (the provider refuses it)",
+   "key_present": true,
+   "last_live_call_error": {
+    "http_status": 401,
+    "reason": "invalid_or_expired_key",
+    "type": "HTTPError"
+   },
+   "list_models": "invalid_or_expired_key",
+   "model_present": true,
+   "state": "key_rejected"
+  },
+  "gemini": {
+   "configured_model": "gemini-3.5-flash-lite",
+   "configured_model_listed": true,
+   "fix": "none needed if live calls succeed",
+   "key_present": true,
+   "last_live_call_error": null,
+   "list_models": "ok",
+   "model_present": true,
+   "models_listed": 70,
+   "similar_models": [
+    "gemini-2.5-computer-use-preview-10-2025",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-image",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash-native-audio-latest",
+    "gemini-2.5-flash-native-audio-preview-09-2025",
+    "gemini-2.5-flash-native-audio-preview-12-2025",
+    "gemini-2.5-flash-preview-tts",
+    "gemini-2.5-pro",
+    "gemini-2.5-pro-preview-tts",
+    "gemini-3-flash-preview",
+    "gemini-3-pro-image"
+   ],
+   "state": "working_or_untested"
+  },
+  "grok": {
+   "configured_model": "grok-4.3",
+   "fix": "set the model variable to a model the key can use (see listed models)",
+   "key_present": true,
+   "last_live_call_error": {
+    "http_status": 400,
+    "reason": "invalid_request_or_model",
+    "type": "HTTPError"
+   },
+   "list_models": "bad_request",
+   "model_present": true,
+   "state": "invalid_request_or_model"
+  },
+  "groqcloud": {
+   "configured_model": "openai/gpt-oss-20b",
+   "configured_model_listed": true,
+   "fix": "none needed if live calls succeed",
+   "key_present": true,
+   "last_live_call_error": null,
+   "list_models": "ok",
+   "model_present": true,
+   "models_listed": 11,
+   "similar_models": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-safeguard-20b"
+   ],
+   "state": "working_or_untested"
+  },
+  "mistral": {
+   "configured_model": "mistral-small-latest",
+   "configured_model_listed": true,
+   "fix": "add billing at the provider (402 Payment Required)",
+   "key_present": true,
+   "last_live_call_error": {
+    "http_status": 402,
+    "reason": "billing_required",
+    "type": "HTTPError"
+   },
+   "list_models": "ok",
+   "model_present": true,
+   "models_listed": 51,
+   "similar_models": [
+    "mistral-code-fim-latest",
+    "mistral-code-latest",
+    "mistral-embed",
+    "mistral-embed-2312",
+    "mistral-medium",
+    "mistral-medium-2604",
+    "mistral-medium-3",
+    "mistral-medium-3-5",
+    "mistral-medium-3.5",
+    "mistral-medium-latest",
+    "mistral-moderation-2603",
+    "mistral-ocr-2512"
+   ],
+   "state": "key_ok_billing_required"
+  },
+  "openai": {
+   "configured_model": "gpt-4o-mini",
+   "configured_model_listed": true,
+   "fix": "none needed if live calls succeed",
+   "key_present": true,
+   "last_live_call_error": null,
+   "list_models": "ok",
+   "model_present": true,
+   "models_listed": 94,
+   "similar_models": [
+    "gpt-4.1",
+    "gpt-4.1-2025-04-14",
+    "gpt-4.1-mini",
+    "gpt-4.1-mini-2025-04-14",
+    "gpt-4o",
+    "gpt-4o-2024-08-06",
+    "gpt-4o-2024-11-20",
+    "gpt-4o-mini",
+    "gpt-4o-mini-2024-07-18",
+    "gpt-4o-mini-transcribe",
+    "gpt-4o-mini-transcribe-2025-03-20",
+    "gpt-4o-mini-transcribe-2025-12-15"
+   ],
+   "state": "working_or_untested"
+  },
+  "perplexity": {
+   "configured_model": null,
+   "fix": "add both the key secret and the model variable, or leave the provider off",
+   "key_present": false,
+   "last_live_call_error": null,
+   "model_present": false,
+   "state": "not_configured"
+  },
+  "qwen": {
+   "configured_model": null,
+   "fix": "add both the key secret and the model variable, or leave the provider off",
+   "key_present": false,
+   "last_live_call_error": null,
+   "model_present": false,
+   "state": "not_configured"
+  }
+ },
+ "checked_at_utc": "2026-12-12T23:39:13.894622+00:00",
+ "keys_or_messages_written": false,
+ "paid_model_calls": 0,
+ "sportmonks": {
+  "enrichments": {
+   "count": 50,
+   "mentions_expected_goals": false,
+   "names": [
+    "Access Aggregates",
+    "Access Ball Coordinates",
+    "Access Detailed Periods",
+    "Access Formations",
+    "Access Groups",
+    "Access Match Facts",
+    "Access Predicted Lineup",
+    "Access Predicted Lineups",
+    "Access Rankings",
+    "Access Social Channels",
+    "Access Socials",
+    "Access Standing Details",
+    "Access Standing Form",
+    "Access Standing Rules",
+    "Access States",
+    "Access Sub-Types",
+    "Access Types",
+    "Access Venues",
+    "Access Weather",
+    "Access cities",
+    "Access coaches",
+    "Access comments",
+    "Access continent",
+    "Access countries",
+    "Access enrichments (data-features)",
+    "Access events",
+    "Access events",
+    "Access fixtures",
+    "Access leagues",
+    "Access lineups",
+    "Access metadata",
+    "Access participants",
+    "Access periods",
+    "Access players",
+    "Access referees",
+    "Access region",
+    "Access rounds",
+    "Access scores",
+    "Access seasons",
+    "Access sports",
+    "Access stages",
+    "Access statistics",
+    "Access teams",
+    "Access timelines",
+    "Access today fixtures",
+    "Access topscorers",
+    "Access transfers",
+    "Access trends",
+    "Access trophies",
+    "Access tv Stations"
+   ],
+   "status": "ok"
+  },
+  "leagues": {
+   "count": 5,
+   "mentions_expected_goals": false,
+   "names": [
+    "La Liga",
+    "Ligue 1",
+    "Ligue 1 Play-offs",
+    "Premier League",
+    "Serie A"
+   ],
+   "status": "ok"
+  },
+  "reading": "subscription lists no expected-goals enrichment: xG requests are refused by plan, not by code",
+  "resources": {
+   "count": 118,
+   "mentions_expected_goals": false,
+   "names": [],
+   "status": "ok"
+  },
+  "token_present": true,
+  "usage": {
+   "count": 25,
+   "mentions_expected_goals": false,
+   "names": [
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture",
+    "fixture"
+   ],
+   "status": "ok"
+  }
+ },
+ "summary": {
+  "ai_needing_owner_action": {
+   "claude": "add credit or billing at the provider (account has no usable balance)",
+   "deepseek": "replace the API key secret (the provider refuses it)",
+   "grok": "set the model variable to a model the key can use (see listed models)",
+   "mistral": "add billing at the provider (402 Payment Required)",
+   "perplexity": "add both the key secret and the model variable, or leave the provider off",
+   "qwen": "add both the key secret and the model variable, or leave the provider off"
+  },
+  "ai_working_or_untested": [
+   "openai",
+   "gemini",
+   "groqcloud",
+   "cohere"
+  ]
+ }
+}
