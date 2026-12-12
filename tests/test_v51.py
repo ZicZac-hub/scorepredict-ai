@@ -300,7 +300,12 @@ def test_v51_previews_then_locks_one_hour_before_the_first_kickoff(tmp_path):
     scan = F.freeze(root=tmp_path, now=later, collect_evidence=False)
     assert scan["days"][day]["status"] == "frozen"
     rec = json.loads((tmp_path / v47.OUT_NAME / F.SET_DIR / f"{day}.json").read_text())
-    assert rec["official"] is False and rec["lock_minutes_before_first_kickoff"] == 60
+    # v5: the record's flag agrees with the website (V51 big is the daily double from 12 Dec 2026;
+    # v4 records said official=false because V51 started as a challenger).
+    assert rec["official"] is True and rec["lock_minutes_before_first_kickoff"] == 60
+    ident = rec["model_identity"]
+    assert ident["production"] is True and ident["role"] == "website_daily" and ident["series"] == "v51_big"
+    assert ident["prediction_version"] == F.VERSION and ident["official_frozen"] is True
     assert rec["ten"]["lines"][:5] == rec["five"]["lines"] and len(rec["ten"]["lines"]) == 10
     assert all(f["league_id"] in v50.BIG for f in rec["fixtures"])
     assert all("v51_prediction" in f and "v51_evidence" in f for f in rec["fixtures"])
