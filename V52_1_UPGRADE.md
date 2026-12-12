@@ -75,9 +75,11 @@ were also below V52 for every component. **V52.1 is not demonstrably more accura
 
 **AI (recorded by the live panel, `data/llm_research/status.json`; checked daily by the new
 free diagnostic):** 4 of 8 configured providers work (OpenAI, Gemini, Cohere, Groq). The other
-four need owner action, not code: Claude — HTTP 400 "credit balance" (add credit at
-Anthropic); DeepSeek — 401 (replace the key); Mistral — 402 (add billing); Grok — 400 invalid
-request or model (the diagnostic lists the models the key can use; set `XAI_MODEL` to one).
+four need owner action, not code. First diagnostic run: Claude — key accepted, model listed,
+calls refused for credit balance (add credit at Anthropic); Mistral — key accepted, model
+listed, 402 (add billing); DeepSeek — 401 even on the free model list (replace the key);
+Grok — 400 even on the free model list, which is how xAI answers a key it does not accept
+(replace `XAI_API_KEY`; the model name was never reached).
 Perplexity and Qwen are not configured. AI votes keep numeric weight 0: they are not
 independent evidence and never improved validated probabilities.
 
@@ -95,9 +97,12 @@ more goals than V52 expected (269 games, significant after Holm over 6 groups). 
 looking, so it is registered as a prospective hypothesis, not used. Referee names were not
 stored anywhere; from now on the referee and venue already present in API-Football's final
 answers are kept with each result (no extra request), so referee tendencies can be tested once
-enough games accumulate. Weather is not provided by API-Football, GOAL API or Sportmonks on
-the existing plans; adding it needs an outside source and venue coordinates, which were not
-added without the owner's approval.
+enough games accumulate. Weather is not provided by API-Football or GOAL API. **Correction (first diagnostic run,
+13 Dec 2026, `data/diagnostics/v52_1_providers.json`):** the existing Sportmonks plan does include
+weather, referees, predicted line-ups, formations and venues, for five leagues only (Premier
+League, La Liga, Serie A, Ligue 1 and its play-offs; not the Bundesliga). It does not include
+expected goals. With API-Football as the main source, Sportmonks could serve as a secondary
+source for weather and predicted line-ups in those leagues; nothing was built for it yet.
 
 ## 5. Settlement and website display (item 15, `research/v52/SETTLEMENT.md`)
 
