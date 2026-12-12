@@ -12,28 +12,28 @@
     "cohere"
   ],
   "configured_provider_count": 8,
-  "latest_scheduled_attempted": 0,
-  "latest_scheduled_captured": 0,
-  "saved_valid_individual_ai_fixture_records": 107,
+  "latest_scheduled_attempted": 2,
+  "latest_scheduled_captured": 2,
+  "saved_valid_individual_ai_fixture_records": 109,
   "actual_successful_provider_counts_by_name": {
-    "groqcloud": 74,
-    "gemini": 103,
-    "cohere": 78,
-    "openai": 86
+    "cohere": 80,
+    "openai": 88,
+    "gemini": 105,
+    "groqcloud": 76
   },
   "unique_providers_with_valid_saved_votes": 4,
   "frozen_original_double_sets_checked": 26,
-  "original_sets_with_any_individual_ai_evidence": 12,
-  "original_sets_with_at_least_two_ai_votes_on_both_legs": 8,
+  "original_sets_with_any_individual_ai_evidence": 13,
+  "original_sets_with_at_least_two_ai_votes_on_both_legs": 9,
   "source_match_abstention_counts": {
-    "no_source_matched_pre_kickoff_ai_panel": 32,
-    "ready": 20
+    "no_source_matched_pre_kickoff_ai_panel": 30,
+    "ready": 22
   },
   "complete_five_ai_panels_with_verified_results": 0,
   "complete_ten_ai_panels_with_verified_results": 0,
-  "actually_verified_original_five_doubles": 24,
+  "actually_verified_original_five_doubles": 25,
   "actually_verified_original_five_double_wins": 1,
-  "original_five_doubles_pending": 2,
+  "original_five_doubles_pending": 1,
   "v15_real_ai_double_accuracy": null,
   "v15_approval_for_production": false,
   "explanation": "Counts demand matching original forecast IDs, source digests, timestamps and both-leg valid votes. The independent V15 settlement report supplies future real win rates.",
@@ -627,19 +627,34 @@
     {
       "sydney_day": "2026-12-14",
       "actual_provider_votes_per_leg": [
-        0,
-        0
+        4,
+        4
       ],
       "actual_provider_names_per_leg": [
-        [],
-        []
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ],
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ]
       ],
-      "shared_provider_names": [],
+      "shared_provider_names": [
+        "cohere",
+        "gemini",
+        "groqcloud",
+        "openai"
+      ],
       "leg_reasons": [
-        "no_source_matched_pre_kickoff_ai_panel",
-        "no_source_matched_pre_kickoff_ai_panel"
+        "ready",
+        "ready"
       ],
-      "both_legs_have_at_least_two_providers": false,
+      "both_legs_have_at_least_two_providers": true,
       "exact_frozen_source_and_digest_validation_enforced": true
     }
   ]
