@@ -1155,5 +1155,338 @@
    }
   },
   "verdict": "No clear gain on the Five. UNSEEN (3 days): full-day Five 1 v 1, Ten 2 v 1; half-slate Five 13.3% v 13.6%, Ten 40.4% v 18.0%; log loss better (2.9617 v 2.9667). BUILD: full-day Five 4 v 5, Ten 8 v 8, half-slate Five 14.7% v 16.6%. Not promoted; kept in the bench."
+ },
+ "v51_common_opp": {
+  "tested_on": "2026-12-12",
+  "bench": "research/auto/v51_bench.py (V51's own data, split and fit: v51_research.settled/build, TRAIN_SHARE 0.6, v51_model.fit, day_block_gain)",
+  "baseline": "current V51 (live sources ['history', 'venue', 'rest'], half-life 90 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-01",
+  "unseen_days": "2026-12-02 to 2026-12-11",
+  "n_unseen_days": 10,
+  "build_games": 659,
+  "unseen_games": 921,
+  "v51_vs_market_unseen": {
+   "games": 921,
+   "days": 10,
+   "mean": 0.00161,
+   "low_95": -0.00722,
+   "high_95": 0.00776,
+   "p_not_better": 0.3645,
+   "game_low_95": -0.00224,
+   "game_high_95": 0.0054
+  },
+  "question": "Owner's brief 'common opponents': both teams' venue-adjusted results against the same opponents give home-minus-away strength directly (the opponent cancels); one-year half-life, at least 3 common opponents, shrunk towards the history model by 5 opponents' worth; total goals from the market. Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "w_common_opp": 0.0
+  },
+  "fit_build": {
+   "w_history": 0.114418,
+   "w_venue": 0.021483,
+   "c_rest": 0.107211,
+   "c_cong": 0.043274
+  },
+  "games_with_it": {
+   "build": 644,
+   "unseen": 843
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 921,
+   "days": 10,
+   "mean": 0.0,
+   "low_95": -0.0,
+   "high_95": 0.0,
+   "p_not_better": 0.036,
+   "game_low_95": -0.0,
+   "game_high_95": 0.0
+  },
+  "gain_vs_v51_unseen_with_it": {
+   "games": 843,
+   "days": 10,
+   "mean": 0.0,
+   "low_95": -0.0,
+   "high_95": 0.0,
+   "p_not_better": 0.0455,
+   "game_low_95": -0.0,
+   "game_high_95": 0.0
+  },
+  "gain_vs_v51_build": {
+   "games": 659,
+   "days": 13,
+   "mean": -0.0,
+   "low_95": -0.0,
+   "high_95": 0.0,
+   "p_not_better": 0.58,
+   "game_low_95": -0.0,
+   "game_high_95": 0.0
+  },
+  "walk_forward_vs_v51": {
+   "days": 10,
+   "mean_daily_gain": -8e-05,
+   "low_95": -0.00016,
+   "high_95": -1e-05,
+   "days_better": 0
+  },
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 8,
+    "five": 1,
+    "ten": 1,
+    "expected_five": 0.567,
+    "expected_ten": 1.03
+   },
+   "common_opp": {
+    "days": 8,
+    "five": 1,
+    "ten": 1,
+    "expected_five": 0.567,
+    "expected_ten": 1.03
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 10,
+    "five": 1,
+    "ten": 2,
+    "expected_five": 1.158,
+    "expected_ten": 2.094
+   },
+   "common_opp": {
+    "days": 10,
+    "five": 1,
+    "ten": 2,
+    "expected_five": 1.158,
+    "expected_ten": 2.094
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 644,
+   "unseen_gain_low_95": -0.0,
+   "promoted": false
+  },
+  "verdict": "no gain: its BUILD-day weight is exactly 0, so it equals V51; walk-forward slightly worse (-0.00008 a day). Stays shadow, weight 0."
+ },
+ "v51_similar_opp": {
+  "tested_on": "2026-12-12",
+  "bench": "research/auto/v51_bench.py (V51's own data, split and fit: v51_research.settled/build, TRAIN_SHARE 0.6, v51_model.fit, day_block_gain)",
+  "baseline": "current V51 (live sources ['history', 'venue', 'rest'], half-life 90 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-01",
+  "unseen_days": "2026-12-02 to 2026-12-11",
+  "n_unseen_days": 10,
+  "build_games": 659,
+  "unseen_games": 921,
+  "v51_vs_market_unseen": {
+   "games": 921,
+   "days": 10,
+   "mean": 0.00161,
+   "low_95": -0.00722,
+   "high_95": 0.00776,
+   "p_not_better": 0.3645,
+   "game_low_95": -0.00224,
+   "game_high_95": 0.0054
+  },
+  "question": "Owner's brief 'similar-strength opponents': each side's goals for/against versus the history model's expectation in games against opponents rated like today's opponent (Gaussian kernel width 0.3 on att+def), shrunk by 6 games, at least 3 games' worth per side. Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "w_similar_opp": 0.196854
+  },
+  "fit_build": {
+   "w_similar_opp": 0.196854,
+   "c_rest": 0.1246,
+   "c_cong": 0.040684
+  },
+  "games_with_it": {
+   "build": 634,
+   "unseen": 821
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 921,
+   "days": 10,
+   "mean": -0.00058,
+   "low_95": -0.00479,
+   "high_95": 0.00341,
+   "p_not_better": 0.6425,
+   "game_low_95": -0.00442,
+   "game_high_95": 0.00315
+  },
+  "gain_vs_v51_unseen_with_it": {
+   "games": 821,
+   "days": 10,
+   "mean": -0.0005,
+   "low_95": -0.00574,
+   "high_95": 0.00404,
+   "p_not_better": 0.602,
+   "game_low_95": -0.00454,
+   "game_high_95": 0.00343
+  },
+  "gain_vs_v51_build": {
+   "games": 659,
+   "days": 13,
+   "mean": 0.0034,
+   "low_95": -0.00168,
+   "high_95": 0.00885,
+   "p_not_better": 0.111,
+   "game_low_95": -0.00131,
+   "game_high_95": 0.00782
+  },
+  "walk_forward_vs_v51": {
+   "days": 10,
+   "mean_daily_gain": -0.00168,
+   "low_95": -0.00612,
+   "high_95": 0.00263,
+   "days_better": 2
+  },
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 8,
+    "five": 1,
+    "ten": 1,
+    "expected_five": 0.567,
+    "expected_ten": 1.03
+   },
+   "similar_opp": {
+    "days": 8,
+    "five": 1,
+    "ten": 1,
+    "expected_five": 0.586,
+    "expected_ten": 1.056
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 10,
+    "five": 1,
+    "ten": 2,
+    "expected_five": 1.158,
+    "expected_ten": 2.094
+   },
+   "similar_opp": {
+    "days": 10,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.238,
+    "expected_ten": 2.213
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 634,
+   "unseen_gain_low_95": -0.00479,
+   "promoted": false
+  },
+  "verdict": "no gain on UNSEEN days (-0.00058 per game, 95% range -0.00479 to +0.00341) although BUILD days looked better (+0.0034); it took weight from team history and home/away form. Walk-forward -0.00168 a day (2 of 10 days better). Big-game doubles same as V51 (Five 1/8, Ten 1/8). Stays shadow, weight 0."
+ },
+ "v51_matchup": {
+  "tested_on": "2026-12-12",
+  "bench": "research/auto/v51_bench.py (V51's own data, split and fit: v51_research.settled/build, TRAIN_SHARE 0.6, v51_model.fit, day_block_gain)",
+  "baseline": "current V51 (live sources ['history', 'venue', 'rest'], half-life 90 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-01",
+  "unseen_days": "2026-12-02 to 2026-12-11",
+  "n_unseen_days": 10,
+  "build_games": 659,
+  "unseen_games": 921,
+  "v51_vs_market_unseen": {
+   "games": 921,
+   "days": 10,
+   "mean": 0.00161,
+   "low_95": -0.00722,
+   "high_95": 0.00776,
+   "p_not_better": 0.3645,
+   "game_low_95": -0.00224,
+   "game_high_95": 0.0054
+  },
+  "question": "Owner's brief 'attack v defence match-ups': one fitted coefficient c_avd on attack x opponent's defensive weakness (history-model ratings) tilting each side's goals on top of V51. Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "c_avd": -0.377182
+  },
+  "fit_build": {
+   "w_history": 0.120738,
+   "w_venue": 0.025646,
+   "c_rest": 0.105196,
+   "c_cong": 0.045387,
+   "c_avd": -0.377182
+  },
+  "games_with_it": {
+   "build": 659,
+   "unseen": 855
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 921,
+   "days": 10,
+   "mean": -0.00037,
+   "low_95": -0.00292,
+   "high_95": 0.00185,
+   "p_not_better": 0.6295,
+   "game_low_95": -0.00282,
+   "game_high_95": 0.00219
+  },
+  "gain_vs_v51_unseen_with_it": {
+   "games": 855,
+   "days": 10,
+   "mean": -0.0004,
+   "low_95": -0.00311,
+   "high_95": 0.00208,
+   "p_not_better": 0.6305,
+   "game_low_95": -0.00285,
+   "game_high_95": 0.00219
+  },
+  "gain_vs_v51_build": {
+   "games": 659,
+   "days": 13,
+   "mean": 0.00086,
+   "low_95": -0.00136,
+   "high_95": 0.00331,
+   "p_not_better": 0.2305,
+   "game_low_95": -0.0016,
+   "game_high_95": 0.00332
+  },
+  "walk_forward_vs_v51": {
+   "days": 10,
+   "mean_daily_gain": -0.00124,
+   "low_95": -0.00445,
+   "high_95": 0.00184,
+   "days_better": 5
+  },
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 8,
+    "five": 1,
+    "ten": 1,
+    "expected_five": 0.567,
+    "expected_ten": 1.03
+   },
+   "matchup": {
+    "days": 8,
+    "five": 1,
+    "ten": 1,
+    "expected_five": 0.56,
+    "expected_ten": 1.02
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 10,
+    "five": 1,
+    "ten": 2,
+    "expected_five": 1.158,
+    "expected_ten": 2.094
+   },
+   "matchup": {
+    "days": 10,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.176,
+    "expected_ten": 2.105
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 659,
+   "unseen_gain_low_95": -0.00292,
+   "promoted": false
+  },
+  "verdict": "no gain on UNSEEN days (-0.00037 per game, 95% range -0.00292 to +0.00185); fitted coefficient -0.38 (strong attack v leaky defence scored a little less than the market said on BUILD days). Walk-forward -0.00124 a day. Big-game doubles same as V51. Stays shadow, weight 0."
  }
 }
