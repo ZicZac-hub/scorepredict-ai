@@ -62,6 +62,21 @@ The protocol is `research/adaptive_shadow_protocol.json`, registered 2026-12-12 
 * **Sealing:** the report shows only counts until the review day. Records are written once. A missed lock becomes a skip, and no earlier day is ever created.
 * **How to turn it on:** set `ADAPTIVE_SHADOW_ENABLED=true` in the repository variables. The live loop step is in `scripts/v47_live_loop.sh`.
 
+## V51 shadow arms (pre-registered 12 Dec 2026, `v51_shadow_arms.py`)
+
+The protocol is `research/v51_shadow_arms_protocol.json` (review day 2027-03-13). None of the arms is official, none is shown as the site's pick, and none is promoted automatically.
+
+| Arm | What it tests | Where it is frozen |
+|---|---|---|
+| A. All-league pair | V51's own worldwide pick (12 most concentrated games of the day, every league) against the big-game pick, one decision per day | `v51_world_sets` (written by V51 itself) |
+| B. Evidence capture | Line-ups of big games **after** V51 has locked them; injuries and API-Football predictions for big games V51 has not covered; fresh odds of the pair's legs in the 15 minutes before the 40-minute lock; xG match statistics get the first 60 requests of each research run; `xg_research` tests an xG component on settled big games once 150 have xG histories | `v51/evidence/…` parts marked `captured_by`, `v51/cache_research/stats_*` |
+| C. 40-minute lock | The same V51 Big pair re-priced 40 minutes before its first kickoff (odds, evidence and weights as of then) | `v51_late_sets/<day>.json`; missed locks in `v51_shadow_outcomes/late_lock_40/` |
+| D. Calibrated line order | The same pair's lines ranked on the V47-calibrated grid | inside each V51 v4 pick (`shadow_challengers`) |
+
+* **Requests:** arm B has its own ledger (`v51/requests_shadow/`), at most 12 requests a cycle and 150 a day (`V51_SHADOW_REQUESTS`, 0–600), and it stops whenever V51's live ledger is paused. Line-ups are only fetched after V51 locked the game, so no locked pick changes. Injuries and predictions fetched before a game's lock are evidence V51 may use at that lock; their weights stay with V51's existing measured-weight process.
+* **Report:** `python v51_shadow_arms.py --report [--xg]` shows evidence coverage at once. The arm comparisons stay sealed until the review day.
+* **Switch off:** set the repository variable `V51_SHADOWS_ENABLED=false`.
+
 ## Tests
 
 * `tests/test_exact_five_history.py` covers:
@@ -73,6 +88,7 @@ The protocol is `research/adaptive_shadow_protocol.json`, registered 2026-12-12 
   * the 8–12 Dec website series and agreement with the main screen.
 * `tests/test_adaptive_shadow.py` covers the protocol matching the code, receipt-time filtering, writing once, skips, no records before registration, and the sealed report.
 * `tests/test_method_registry.py` covers source files existing, labels, and branch classification.
+* `tests/test_v51_shadow_arms.py` covers line-ups fetched only after V51's lock, the per-cycle cap, the 40-minute record written once inside its window (skips after the grace, nothing before registration), re-pricing the same pair as of the cutoff, the sealed report, xG rows using only earlier games, and the back-fill taking xG statistics first.
 * `tests/test_matchday_site.py` has an updated archive shape.
 
 ## Rollback
@@ -80,3 +96,4 @@ The protocol is `research/adaptive_shadow_protocol.json`, registered 2026-12-12 
 * Revert the branch merge (`git revert -m 1 <merge>`), or delete the new files and restore `matchday_site.py`, `website_prediction_archive.py`, `matchday_web/app.js`, `matchday_web/index.html`, `scripts/v47_live_loop.sh`, `.github/workflows/v47-pro-five.yml` and `tests/test_matchday_site.py` from `295aa9c32`.
 * No data file is changed by this update. A rollback needs no data repair.
 * If the shadow was switched on, set `ADAPTIVE_SHADOW_ENABLED` to `false`. Its records in `data/v47_pro_five/adaptive_shadow/` are separate and can stay.
+* To stop the V51 shadow arms without a revert, set `V51_SHADOWS_ENABLED=false`. Their records (`v51_late_sets`, `v51_shadow_outcomes`, evidence parts marked `captured_by`) can stay.

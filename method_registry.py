@@ -233,6 +233,23 @@ METHODS = [
     _m("Independent evidence", S5, ("forecast",), "Opponent-adjusted verified xG, historical Sportmonks xG and "
        "outside probabilities.", ("verified_xg_challenger.py", "sportmonks_xg_shadow.py",
                                    "sportmonks_probability_research.py")),
+    _m("V51 shadow: all-league pair", S4, ("selection",), "V51's own worldwide pick (the 12 most concentrated "
+       "priced games of the day in every league) compared day by day with the big-game pick.",
+       ("v51_full_evidence.py", "v51_shadow_arms.py", "research/v51_shadow_arms_protocol.json"), five=True,
+       series=("v51_world",), notes="Pre-registered comparison; the verdict stays sealed until the review day."),
+    _m("V51 shadow: 40-minute lock", S4, ("forecast", "selection"), "The same V51 Big pair re-priced 40 minutes "
+       "before its first kickoff with odds, evidence (line-ups included) and weights as of that instant.",
+       ("v51_shadow_arms.py", "research/v51_shadow_arms_protocol.json"), five=True, series=("v51_late40",),
+       notes="Write-once in v51_late_sets; results sealed until the review day; never official."),
+    _m("V51 shadow: calibrated line order", S4, ("ranking",), "The same pair's lines ranked on the V47-calibrated "
+       "grid instead of the smoothed one, stored inside each V51 v4 pick.",
+       ("v51_full_evidence.py", "v51_shadow_arms.py"), five=True,
+       notes="Stored by V51 v4 (shadow_challengers); results sealed until the review day."),
+    _m("V51 evidence capture", S4, ("collection",), "Line-ups of big games after V51 has locked them, missing "
+       "injuries and predictions for big games, fresh odds before the 40-minute lock, and a first share of "
+       "research requests for xG match statistics, with an xG research test on settled games.",
+       ("v51_shadow_arms.py", "v51_research.py"),
+       notes="Own request ledger (150 a day by default); stops whenever V51 is paused."),
     _m("Adaptive strengths (shadow)", S5, ("forecast",), "Pre-registered shadow challenger: team attack and "
        "defence that adapt at different rates, league shrinkage, blended with V51 on earlier date folds.",
        ("adaptive_shadow.py", "research/adaptive_shadow_protocol.json"), five=True,
