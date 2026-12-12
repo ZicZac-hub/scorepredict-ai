@@ -1,6 +1,6 @@
 {
-  "candidate_pair_rows_awaiting_verified_finals": 816,
-  "candidate_pair_rows_independently_verified": 1182,
+  "candidate_pair_rows_awaiting_verified_finals": 811,
+  "candidate_pair_rows_independently_verified": 1187,
   "complete_day_unweighted_mean_candidate_hit_fraction": 0.05189777327935222,
   "days": [
     {
@@ -31007,9 +31007,129 @@
     {
       "candidate_count": 15,
       "candidate_hit_rows_are_correlated_not_independent_trials": true,
-      "candidate_pairs_pending": 14,
-      "candidate_pairs_verified": 1,
+      "candidate_pairs_pending": 9,
+      "candidate_pairs_verified": 6,
       "candidate_rows": [
+        {
+          "actual_scores": [
+            "2-3",
+            "1-1"
+          ],
+          "fixture_keys": [
+            [
+              "API-Football",
+              "1550236"
+            ],
+            [
+              "API-Football",
+              "1552847"
+            ]
+          ],
+          "quality_rank": 13,
+          "quality_rank_score_uncalibrated": 0.043421137348,
+          "reference_robust_five_mass_under_v8": 0.04090821537,
+          "reference_v8_optimal_five_mass": 0.045096418667,
+          "robust_five_hit": false,
+          "robustness_rank": 13,
+          "robustness_rank_score_uncalibrated": 0.034685080711,
+          "v8_baseline_five_hit": false
+        },
+        {
+          "actual_scores": [
+            "2-3",
+            "1-0"
+          ],
+          "fixture_keys": [
+            [
+              "API-Football",
+              "1550236"
+            ],
+            [
+              "API-Football",
+              "1563324"
+            ]
+          ],
+          "quality_rank": 14,
+          "quality_rank_score_uncalibrated": 0.042024440692,
+          "reference_robust_five_mass_under_v8": 0.039275148596,
+          "reference_v8_optimal_five_mass": 0.043857302089,
+          "robust_five_hit": false,
+          "robustness_rank": 14,
+          "robustness_rank_score_uncalibrated": 0.033644071141,
+          "v8_baseline_five_hit": false
+        },
+        {
+          "actual_scores": [
+            "2-3",
+            "1-1"
+          ],
+          "fixture_keys": [
+            [
+              "API-Football",
+              "1550236"
+            ],
+            [
+              "API-Football",
+              "1575563"
+            ]
+          ],
+          "quality_rank": 11,
+          "quality_rank_score_uncalibrated": 0.048839813603,
+          "reference_robust_five_mass_under_v8": 0.045203219869,
+          "reference_v8_optimal_five_mass": 0.051264209425,
+          "robust_five_hit": false,
+          "robustness_rank": 10,
+          "robustness_rank_score_uncalibrated": 0.038958459428,
+          "v8_baseline_five_hit": false
+        },
+        {
+          "actual_scores": [
+            "1-1",
+            "1-0"
+          ],
+          "fixture_keys": [
+            [
+              "API-Football",
+              "1552847"
+            ],
+            [
+              "API-Football",
+              "1563324"
+            ]
+          ],
+          "quality_rank": 8,
+          "quality_rank_score_uncalibrated": 0.054303130786,
+          "reference_robust_five_mass_under_v8": 0.053074821654,
+          "reference_v8_optimal_five_mass": 0.05512200354,
+          "robust_five_hit": true,
+          "robustness_rank": 8,
+          "robustness_rank_score_uncalibrated": 0.042507698384,
+          "v8_baseline_five_hit": false
+        },
+        {
+          "actual_scores": [
+            "1-1",
+            "1-1"
+          ],
+          "fixture_keys": [
+            [
+              "API-Football",
+              "1552847"
+            ],
+            [
+              "API-Football",
+              "1575563"
+            ]
+          ],
+          "quality_rank": 3,
+          "quality_rank_score_uncalibrated": 0.060591818482,
+          "reference_robust_five_mass_under_v8": 0.056689979601,
+          "reference_v8_optimal_five_mass": 0.063193044402,
+          "robust_five_hit": false,
+          "robustness_rank": 4,
+          "robustness_rank_score_uncalibrated": 0.04961125524,
+          "v8_baseline_five_hit": true
+        },
         {
           "actual_scores": [
             "1-0",
@@ -31037,27 +31157,15 @@
       ],
       "complete_slate": false,
       "exploratory_verified_candidate_rows": {
-        "mean_v8_reference_mass_for_robust_five": 0.054388209049,
-        "model_expected_robust_hits_sum_correlated": 0.054388209049,
-        "observed_robust_five_fraction": 0.0,
-        "observed_robust_five_hits": 0,
-        "observed_v8_optimal_five_hits": 0,
-        "verified_pair_rows": 1
+        "mean_v8_reference_mass_for_robust_five": 0.04825659902316667,
+        "model_expected_robust_hits_sum_correlated": 0.289539594139,
+        "observed_robust_five_fraction": 0.16666666666666666,
+        "observed_robust_five_hits": 1,
+        "observed_v8_optimal_five_hits": 1,
+        "verified_pair_rows": 6
       },
       "frozen_source_count": 6,
       "missing_fixture_evidence": [
-        {
-          "fixture_id": "1550236",
-          "kickoff_utc": "2026-12-11T19:45:00+00:00",
-          "provider": "API-Football",
-          "status": "verified_regulation_final_unavailable"
-        },
-        {
-          "fixture_id": "1552847",
-          "kickoff_utc": "2026-12-11T19:45:00+00:00",
-          "provider": "API-Football",
-          "status": "verified_regulation_final_unavailable"
-        },
         {
           "fixture_id": "1570486",
           "kickoff_utc": "2026-12-11T20:00:00+00:00",
@@ -31078,8 +31186,8 @@
       "original_policy": "FROZEN",
       "status": "partially_verified_catalog",
       "sydney_day": "2026-12-12",
-      "unique_fixtures_missing_verified_final": 4,
-      "unique_fixtures_verified": 2
+      "unique_fixtures_missing_verified_final": 2,
+      "unique_fixtures_verified": 4
     },
     {
       "candidate_count": 780,
@@ -31352,7 +31460,7 @@
   ],
   "days_still_missing_results": 3,
   "days_with_some_verified_pairs": 18,
-  "evaluated_at_utc": "2026-12-11T23:39:50.407942+00:00",
+  "evaluated_at_utc": "2026-12-12T02:05:18.337008+00:00",
   "frozen_candidate_pair_rows": 1998,
   "fully_verified_slate_days": 16,
   "initial_full_slate_day_review_target": 30,
