@@ -877,6 +877,19 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 attempts.mark("result:" + fid)
             settle(group, "live")
 
+        # 2a) Re-check recently verified finals; a different score confirmed twice replaces
+        #     the stored one everywhere results are read (result_recheck, at most 3 requests).
+        try:
+            import result_recheck
+            left = result_recheck.DAILY_REQUESTS - budget.kinds.get("recheck", 0)
+            if left > 0:   # daily bucket, own kind and cap: never the live bucket that fetches finals
+                result_recheck.run(root, known, cutoff, lambda params: raw_call("/fixtures", params, "recheck")[0],
+                                   report, max_groups=min(result_recheck.MAX_GROUPS, left))
+        except StopIteration:
+            raise
+        except Exception as exc:  # noqa: BLE001  a re-check must never stop pricing
+            report["errors"].append({"endpoint": "result_recheck", "type": type(exc).__name__})
+
         # 2b) Research dossier for the Daily Ten pair: team form, head-to-head and
         #     injuries (at most 4 requests per leg, within 8 hours of kickoff).
         if str(env.get("V48_DOSSIER", "")).lower() != "false" and dossier_pairs:
@@ -1042,7 +1055,10 @@ def _results(root):
                 finals[key] = row
         except BAD:
             continue
-    return finals
+    # Provider corrections confirmed by a re-check replace the stored score everywhere
+    # results are read (the stored files stay as history; result_recheck).
+    import result_recheck
+    return result_recheck.apply(root, finals)
 
 
 def evaluate(*, root=ROOT, now=None):

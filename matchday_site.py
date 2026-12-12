@@ -529,6 +529,7 @@ def build(root=None, now=None):
     doubles = [d for d in _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
                if website_routing.shows(website_routing.V48_DAILY, d["day"])]
     doubles += [d for _, d in sorted(_v51_doubles(root, base, F, cutoff, finals, v, big).items())]
+    _attach_corrections(finals, games, all_games, picks, doubles)
     try:   # live, unofficial scores of games being played (never stored, never graded)
         _attach_live(games, all_games, picks, doubles, cutoff)
     except Exception:  # noqa: BLE001  the page never fails because of live scores
@@ -548,6 +549,28 @@ def build(root=None, now=None):
                             "exact": _performance(all_games, "won"),
                             "five": _performance(doubles, "won5"),
                             "ten": _performance(doubles, "won10")}}
+
+
+# ------------------------------------------------------------------ result corrections
+
+def _attach_corrections(finals, games, all_games, picks, doubles):
+    """Say where a shown final was corrected by the provider after it was first verified
+    (``result_recheck``); the corrected score is already the one graded."""
+    fixed = {fid: row for (provider, fid), row in finals.items()
+             if provider == "API-Football" and row.get("corrected_from")}
+    if not fixed:
+        return
+    for g in [*games, *all_games, *picks]:
+        row = fixed.get(str(g.get("id")))
+        if row and g.get("final") not in (None, "void"):
+            g["corrected_from"] = row["corrected_from"]
+            g["corrected_at"] = row.get("corrected_at_utc")
+    for d in doubles:
+        for g, final in zip(d.get("games") or [], d.get("finals") or []):
+            row = fixed.get(str(g.get("id")))
+            if row and final not in (None, "void"):
+                g["corrected_from"] = row["corrected_from"]
+                g["corrected_at"] = row.get("corrected_at_utc")
 
 
 # ------------------------------------------------------------------ live scores
