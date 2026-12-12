@@ -15,15 +15,16 @@ Categories: score_present_low_probability, combination_outside_selected_lines, s
 
 Retrospective V52 reconstruction (research only, not a prediction): no registered arm would have contained the real pair.
 
-## 2026-12-13 (v51-full-evidence-v6, pending)
+## 2026-12-13 (v51-full-evidence-v6, verified)
 
 Five lines (joint chance): 1-1 & 1-0 (1.65%), 1-1 & 1-1 (1.57%), 1-1 & 2-0 (1.50%), 1-1 & 2-1 (1.40%), 1-0 & 1-0 (1.28%); total 7.39%.
 
 * **Cagliari v Venezia**: 0-0. V51 top seven: 1-1 13.7%, 1-0 10.7%, 0-1 10.5%, 0-0 9.7%, 2-1 7.8%, 1-2 7.7%, 2-0 6.5%.
   Real score ranked 4 in V51 (9.7%) and 4 in the market base (8.8%). Expected goals 1.21-1.18. Line-ups at the lock: no.
-* **Como v Bologna**: awaiting verified result (awaiting_result). V51 top seven: 1-0 12.0%, 1-1 11.4%, 2-0 11.0%, 2-1 10.2%, 0-0 7.0%, 3-0 6.6%, 3-1 6.0%.
+* **Como v Bologna**: 2-1. V51 top seven: 1-0 12.0%, 1-1 11.4%, 2-0 11.0%, 2-1 10.2%, 0-0 7.0%, 3-0 6.6%, 3-1 6.0%.
+  Real score ranked 4 in V51 (10.2%) and 4 in the market base (10.3%). Expected goals 1.81-0.88. Line-ups at the lock: no.
 
-Five-double lost — second match awaiting final settlement.
+Categories: combination_outside_selected_lines, both_scores_predicted_joint_omitted, excessive_score_concentration, defence_underestimated, lineups_missing_at_lock. Real pair ranked 16 among all joint scores.
 
 Retrospective V52 reconstruction (research only, not a prediction): no registered arm would have contained the real pair.
 

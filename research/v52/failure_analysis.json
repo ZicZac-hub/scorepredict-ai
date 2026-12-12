@@ -1,13 +1,15 @@
 {
- "settled_lost_frozen_doubles": 1102,
+ "settled_lost_frozen_doubles": 1110,
  "category_counts": {
   "attack_overestimated": 1,
-  "both_scores_predicted_joint_omitted": 1,
-  "combination_outside_selected_lines": 1102,
-  "defence_underestimated": 1,
-  "excessive_score_concentration": 259,
-  "lineups_missing_at_lock": 2,
-  "score_present_low_probability": 1,
+  "both_scores_predicted_joint_omitted": 2,
+  "combination_outside_selected_lines": 1110,
+  "defence_underestimated": 2,
+  "excessive_score_concentration": 263,
+  "high_scoring_underestimated": 1,
+  "lineups_missing_at_lock": 4,
+  "provider_xg_missing": 1,
+  "score_present_low_probability": 2,
   "scoring_rate_error": 1
  },
  "rows": [
@@ -237,6 +239,36 @@
    "legs": []
   },
   {
+   "series": "v48_daily",
+   "day": "2026-12-13",
+   "path": "v47_pro_five/pair_sets/2026-12-13.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "excessive_score_concentration"
+   ],
+   "actual": [
+    "0-0",
+    "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v48_bookmaker",
+   "day": "2026-12-13",
+   "path": "v47_pro_five/pair_sets/2026-12-13.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "excessive_score_concentration"
+   ],
+   "actual": [
+    "0-0",
+    "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v49",
    "day": "2026-12-09",
    "path": "v47_pro_five/v49_sets/2026-12-09.json",
@@ -330,6 +362,21 @@
    "actual": [
     "1-1",
     "0-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v50_big",
+   "day": "2026-12-13",
+   "path": "v47_pro_five/v50_big_sets/2026-12-13.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "excessive_score_concentration"
+   ],
+   "actual": [
+    "0-0",
+    "2-1"
    ],
    "combination": null,
    "legs": []
@@ -460,6 +507,89 @@
    ]
   },
   {
+   "series": "v51_big",
+   "day": "2026-12-13",
+   "path": "v47_pro_five/v51_sets/2026-12-13.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "both_scores_predicted_joint_omitted",
+    "excessive_score_concentration",
+    "defence_underestimated",
+    "lineups_missing_at_lock"
+   ],
+   "actual": [
+    "0-0",
+    "2-1"
+   ],
+   "combination": {
+    "rank": 16,
+    "probability": 0.009843
+   },
+   "legs": [
+    {
+     "match": "Cagliari v Venezia",
+     "actual": "0-0",
+     "grid": "v51_grid",
+     "rank": 4,
+     "probability": 0.096726,
+     "expected_goals": [
+      1.21,
+      1.18
+     ],
+     "goal_error": [
+      -1.21,
+      -1.18
+     ],
+     "draw_chance": 0.2908,
+     "four_plus_chance": 0.2213,
+     "top_five": [
+      "1-1",
+      "1-0",
+      "0-1",
+      "0-0",
+      "2-1"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Como v Bologna",
+     "actual": "2-1",
+     "grid": "v51_grid",
+     "rank": 4,
+     "probability": 0.101763,
+     "expected_goals": [
+      1.81,
+      0.88
+     ],
+     "goal_error": [
+      0.19,
+      0.12
+     ],
+     "draw_chance": 0.238,
+     "four_plus_chance": 0.2848,
+     "top_five": [
+      "1-0",
+      "1-1",
+      "2-0",
+      "2-1",
+      "0-0"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "head_to_head_5_plus",
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
    "series": "v51_world",
    "day": "2026-12-12",
    "path": "v47_pro_five/v51_world_sets/2026-12-12.json",
@@ -537,6 +667,93 @@
       "head_to_head_5_plus",
       "confirmed_lineups",
       "player_statistics"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
+   "series": "v51_world",
+   "day": "2026-12-13",
+   "path": "v47_pro_five/v51_world_sets/2026-12-13.json",
+   "categories": [
+    "score_present_low_probability",
+    "combination_outside_selected_lines",
+    "high_scoring_underestimated",
+    "lineups_missing_at_lock",
+    "provider_xg_missing"
+   ],
+   "actual": [
+    "2-2",
+    "1-0"
+   ],
+   "combination": {
+    "rank": 58,
+    "probability": 0.005015
+   },
+   "legs": [
+    {
+     "match": "Algeciras v Teruel",
+     "actual": "2-2",
+     "grid": "v51_grid",
+     "rank": 10,
+     "probability": 0.034389,
+     "expected_goals": [
+      1.44,
+      0.79
+     ],
+     "goal_error": [
+      0.56,
+      1.21
+     ],
+     "draw_chance": 0.2794,
+     "four_plus_chance": 0.1849,
+     "top_five": [
+      "1-0",
+      "1-1",
+      "2-0",
+      "0-0",
+      "2-1"
+     ],
+     "evidence_label": "medium",
+     "evidence_missing": [
+      "head_to_head_5_plus",
+      "confirmed_lineups",
+      "player_statistics",
+      "provider_xg"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Teuta Durr\u00ebs v Dinamo Tirana",
+     "actual": "1-0",
+     "grid": "v51_grid",
+     "rank": 1,
+     "probability": 0.145819,
+     "expected_goals": [
+      1.51,
+      0.82
+     ],
+     "goal_error": [
+      -0.51,
+      -0.82
+     ],
+     "draw_chance": 0.2753,
+     "four_plus_chance": 0.2069,
+     "top_five": [
+      "1-0",
+      "1-1",
+      "2-0",
+      "0-0",
+      "2-1"
+     ],
+     "evidence_label": "medium",
+     "evidence_missing": [
+      "confirmed_lineups",
+      "player_statistics",
+      "provider_xg"
      ],
      "lineups_at_lock": false,
      "injuries_at_lock": true
@@ -15064,6 +15281,48 @@
    "actual": [
     "0-0",
     "3-3"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_original",
+   "day": "2026-12-13",
+   "path": "prematch/double_pairs/PD_1570489_1570492.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "0-6"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_balanced",
+   "day": "2026-12-13",
+   "path": "prematch/double_pairs/PD_1570489_1570492.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "0-6"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_diversified",
+   "day": "2026-12-13",
+   "path": "prematch/double_pairs/PD_1570489_1570492.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "0-6"
    ],
    "combination": null,
    "legs": []

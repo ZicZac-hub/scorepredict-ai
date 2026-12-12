@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-12T23:09:50.309761+00:00",
+ "checked_at_utc": "2026-12-12T23:50:08.407272+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
@@ -18,11 +18,13 @@
    },
    "v52_single": {},
    "v51_every_game": {
-    "verified": 259,
+    "verified": 267,
     "void": 1,
-    "pending": 9
+    "pending": 2
    },
-   "v52_every_game": {}
+   "v52_every_game": {
+    "pending": 1
+   }
   },
   "latency": {
    "v48_daily": {
@@ -54,11 +56,11 @@
     "over_4_hours": 2
    },
    "v51_every_game": {
-    "verified_legs": 259,
+    "verified_legs": 267,
     "median_minutes_after_full_time": 7.0,
-    "p90_minutes": 198.5,
+    "p90_minutes": 199.9,
     "within_60_minutes": 203,
-    "over_4_hours": 14
+    "over_4_hours": 20
    }
   },
   "overdue_pending": [
@@ -71,101 +73,13 @@
     "match": "Al Saqer v Al Zulfi",
     "kickoff_utc": "2026-12-12T14:50:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 8.3
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1551618.json",
-    "fixture_id": "1551618",
-    "match": "Podbrezov\u00e1 v \u017dilina",
-    "kickoff_utc": "2026-12-12T17:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 6.2
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1555099.json",
-    "fixture_id": "1555099",
-    "match": "FC Winterthur v SC Kriens",
-    "kickoff_utc": "2026-12-12T17:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 6.2
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1555446.json",
-    "fixture_id": "1555446",
-    "match": "FC ST. Gallen v FC Vaduz",
-    "kickoff_utc": "2026-12-12T17:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 6.2
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1555448.json",
-    "fixture_id": "1555448",
-    "match": "FC Zurich v Grasshoppers",
-    "kickoff_utc": "2026-12-12T17:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 6.2
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1555575.json",
-    "fixture_id": "1555575",
-    "match": "Maccabi Tel Aviv v Hapoel Katamon",
-    "kickoff_utc": "2026-12-12T17:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 6.2
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1603635.json",
-    "fixture_id": "1603635",
-    "match": "Apoel Nicosia v AEK Larnaca",
-    "kickoff_utc": "2026-12-12T17:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 6.2
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1562144.json",
-    "fixture_id": "1562144",
-    "match": "Glentoran v Portadown",
-    "kickoff_utc": "2026-12-12T18:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 5.2
-   },
-   {
-    "provider_status_at_last_check": null,
-    "last_check_utc": null,
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1565331.json",
-    "fixture_id": "1565331",
-    "match": "FCSB v Sepsi OSK Sfantu Gheorghe",
-    "kickoff_utc": "2026-12-12T18:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 5.2
+    "hours_since_kickoff": 9.0
    }
   ]
  },
  "display": {
   "doubles_checked": 2,
-  "games_checked": 259,
+  "games_checked": 261,
   "problems": [],
   "performance_shown": {
    "single": {
@@ -177,12 +91,12 @@
     "rate": 60.0
    },
    "exact": {
-    "wins": 37,
-    "losses": 278,
-    "settled": 315,
-    "pending": 9,
+    "wins": 38,
+    "losses": 285,
+    "settled": 323,
+    "pending": 2,
     "void": 1,
-    "rate": 11.7
+    "rate": 11.8
    },
    "five": {
     "wins": 0,
@@ -202,20 +116,20 @@
    }
   },
   "outcome_summary": {
-   "total": 315,
-   "correct": 158,
-   "incorrect": 157,
-   "accuracy": 50.2,
-   "loss_rate": 49.8,
+   "total": 323,
+   "correct": 163,
+   "incorrect": 160,
+   "accuracy": 50.5,
+   "loss_rate": 49.5,
    "counts": {
-    "win": 138,
-    "draw": 81,
-    "loss": 96
+    "win": 142,
+    "draw": 83,
+    "loss": 98
    },
    "rates": {
-    "win": 43.8,
+    "win": 44.0,
     "draw": 25.7,
-    "loss": 30.5
+    "loss": 30.3
    }
   }
  },

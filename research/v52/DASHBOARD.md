@@ -1,6 +1,6 @@
 # V52 research dashboard
 
-Updated 2026-12-12T22:05:22.113737+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
+Updated 2026-12-12T23:42:41.251009+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
 
 ## Status
 
@@ -20,7 +20,7 @@ Updated 2026-12-12T22:05:22.113737+00:00. Checking happens here in GitHub; the w
 
 See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Every-game records:
 
-* v51_every_game: 227 verified, exact top score 28 (expected 26.95), win/draw/loss 112 (0.4934).
+* v51_every_game: 267 verified, exact top score 32 (expected 31.66), win/draw/loss 131 (0.4906).
 * v52_every_game: 0 verified, exact top score 0 (expected 0.0), win/draw/loss 0 (None).
 
 ## Calibration (walk-forward, V52 against its base)
@@ -37,10 +37,10 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 
 ## Provider health (V51 collector, last cycle)
 
-* API-Football Pro: 5845 of 7500 requests used today (whole account).
+* API-Football Pro: 5889 of 7500 requests used today (whole account).
 * api_football: working
 * goal_api: partial; not working: {'fixtures': 'failing', 'fixtures/predictions': 'not_in_plan'}
-* V47 live loop: live bucket 60/60, daily 335/600, status live_request_budget_used; finals from the daily bucket today: 0.
+* V47 live loop: live bucket 60/60, daily 355/600, status ok; finals from the daily bucket today: 0.
 
 ## Missing evidence at V51/V52 locks (share of locked legs)
 
@@ -56,12 +56,14 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 ## Failure explanations (settled, lost frozen doubles)
 
 * attack_overestimated: 1
-* both_scores_predicted_joint_omitted: 1
-* combination_outside_selected_lines: 1102
-* defence_underestimated: 1
-* excessive_score_concentration: 259
-* lineups_missing_at_lock: 2
-* score_present_low_probability: 1
+* both_scores_predicted_joint_omitted: 2
+* combination_outside_selected_lines: 1110
+* defence_underestimated: 2
+* excessive_score_concentration: 263
+* high_scoring_underestimated: 1
+* lineups_missing_at_lock: 4
+* provider_xg_missing: 1
+* score_present_low_probability: 2
 * scoring_rate_error: 1
 
 Regression investigations: `regressions_2026_12_12_13.md`. Bugs: `bug_registry.json`.

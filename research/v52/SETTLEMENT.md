@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-12T23:09:50.309761+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-12T23:50:08.407272+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,8 +13,8 @@ Checked 2026-12-12T23:09:50.309761+00:00. A leg is overdue when it is still pend
 | v52_world | 0 | 0 | 0 |
 | v51_single | 2 | 0 | 0 |
 | v52_single | 0 | 0 | 0 |
-| v51_every_game | 259 | 9 | 1 |
-| v52_every_game | 0 | 0 | 0 |
+| v51_every_game | 267 | 2 | 1 |
+| v52_every_game | 0 | 1 | 0 |
 
 ## Time from full time to the verified result
 
@@ -24,28 +24,20 @@ Checked 2026-12-12T23:09:50.309761+00:00. A leg is overdue when it is still pend
 | v51_big | 4 | 255.6 | 255.6 | 2 | 2 |
 | v51_world | 4 | 25.1 | 25.1 | 3 | 0 |
 | v51_single | 2 | 258.5 | 255.6 | 0 | 2 |
-| v51_every_game | 259 | 7.0 | 198.5 | 203 | 14 |
+| v51_every_game | 267 | 7.0 | 199.9 | 203 | 20 |
 
-## Overdue legs (9)
+## Overdue legs (1)
 
-* v51_every_game Al Saqer v Al Zulfi (2026-12-12T14:50:00+00:00, 8.3 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game Podbrezová v Žilina (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game FC Winterthur v SC Kriens (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game FC ST. Gallen v FC Vaduz (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game FC Zurich v Grasshoppers (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game Maccabi Tel Aviv v Hapoel Katamon (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game Apoel Nicosia v AEK Larnaca (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game Glentoran v Portadown (2026-12-12T18:00:00+00:00, 5.2 h): awaiting_result; provider status at last check: not recorded yet
-* v51_every_game FCSB v Sepsi OSK Sfantu Gheorghe (2026-12-12T18:00:00+00:00, 5.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game Al Saqer v Al Zulfi (2026-12-12T14:50:00+00:00, 9.0 h): awaiting_result; provider status at last check: not recorded yet
 
 ## Website against the grader
 
-Doubles checked: 2; locked games checked: 259; problems: 0.
+Doubles checked: 2; locked games checked: 261; problems: 0.
 
 
 ## Registry validation
 
-4 versions differ from a fresh recount (new settlements since the registry was written are the usual cause).
+Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 3, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 24, "smart_double": 22}.
 Identical line sets frozen by more than one series on the same pair and day: 700 (these rows are not independent trials).
