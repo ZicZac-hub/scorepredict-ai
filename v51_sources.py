@@ -57,7 +57,10 @@ MAX_PAUSE = timedelta(hours=6)          # longest exponential backoff of one pro
 RESULT_PUBLIC_AFTER = timedelta(hours=2, minutes=15)
 STARTERS = 11
 DEFAULT_LIMITS = {"live": {"api_football": 800, "goal_api": 100},
-                  "research": {"api_football": 1500, "goal_api": 0}}
+                  "research": {"api_football": 1500, "goal_api": 0},
+                  # v5: match statistics (provider xG) of settled games' teams, 20 games per request,
+                  # own budget so the history back-fill cannot starve it.
+                  "stats": {"api_football": 600, "goal_api": 0}}
 MAX_LIMIT = 4000
 GOAL_BASE = "https://api.goal-api.com/v1"
 
@@ -96,7 +99,8 @@ def limits(job, environ=None):
     env = os.environ if environ is None else environ
     out = dict(DEFAULT_LIMITS[job])
     names = {"live": {"api_football": "V51_DAILY_REQUESTS", "goal_api": "GOAL_API_DAILY_REQUEST_LIMIT"},
-             "research": {"api_football": "V51_RESEARCH_REQUESTS", "goal_api": "V51_RESEARCH_GOAL_REQUESTS"}}
+             "research": {"api_football": "V51_RESEARCH_REQUESTS", "goal_api": "V51_RESEARCH_GOAL_REQUESTS"},
+             "stats": {"api_football": "V51_STATS_REQUESTS", "goal_api": "V51_STATS_GOAL_REQUESTS"}}
     for provider, name in names[job].items():
         try:
             out[provider] = max(0, min(MAX_LIMIT, int(env.get(name) or out[provider])))
