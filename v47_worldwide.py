@@ -262,6 +262,14 @@ def accept_result(root, item, expected, now):
               "score_basis": "regulation", "evidence_version": 2,
               "verified_at_utc": v.utc(now).isoformat(),
               "source": "API-Football /fixtures?ids (V47), score.fulltime"}
+    # V52.1: the referee and venue the provider already sent with this answer (no extra request),
+    # kept for referee/venue research; never used by any grader.
+    fx = (item.get("fixture") or {}) if isinstance(item, dict) else {}
+    if isinstance(fx.get("referee"), str) and fx["referee"].strip():
+        result["referee"] = fx["referee"].strip()[:80]
+    venue = fx.get("venue") if isinstance(fx.get("venue"), dict) else {}
+    if venue.get("id") or venue.get("city"):
+        result["venue"] = {"id": venue.get("id"), "name": venue.get("name"), "city": venue.get("city")}
     if moved > 300:
         # Stored with the provider's own kickoff; graders that need the frozen kickoff
         # (every pre-V51 grader) keep treating it as unsettled, V51's policy voids or
@@ -269,6 +277,25 @@ def accept_result(root, item, expected, now):
         result["frozen_kickoff_utc"] = v.utc(expected["kickoff_utc"]).isoformat()
     _write(path, result)
     return result
+
+
+def note_wait(root, item, now):
+    """V52.1: why a due final was not stored - the provider's own status for the fixture at the
+    last check (e.g. NS, 2H, PST, FT without a full-time score). Overwritten each check; read
+    by the settlement audit. No extra request: this is the answer already fetched."""
+    v = _v47()
+    try:
+        fx = item.get("fixture") or {}
+        fid = str(fx.get("id"))
+        status = (fx.get("status") or {}).get("short")
+        score = (item.get("score") or {}).get("fulltime") or {}
+        rec = {"fixture_id": fid, "provider_status": status, "checked_at_utc": v.utc(now).isoformat(),
+               "provider_kickoff_utc": fx.get("date"),
+               "fulltime_score_present": score.get("home") is not None and score.get("away") is not None}
+    except (AttributeError, TypeError, *v.BAD):
+        return None
+    _write(Path(root) / v.OUT_NAME / "result_waits" / f"{fid}.json", rec)
+    return rec
 
 
 def is_void(root, fixture_id, *, kickoff=None, as_of=None):

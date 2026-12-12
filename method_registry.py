@@ -217,6 +217,10 @@ METHODS = [
        "13-14 Dec 2026 (owner's decision; not research-approved).",
        ("v52_model.py", "v52_live.py", "v52_research.py", "V52_UPGRADE.md"), five=True,
        series=("v52_big", "v52_world")),
+    _m("V52.1 challengers", S4, ("forecast",), "Research only: hierarchical Bayesian, Kalman state-space, "
+       "venue-split, change-point, conditional low/high-goal calibration, player impact, line-up scenarios and "
+       "stacking, each tested alone against V52 on unseen days; none passed the activation rule (13 Dec 2026).",
+       ("v52_1_models.py", "v52_1_research.py", "V52_1_UPGRADE.md")),
     _m("Five-model consensus", S5, ("forecast", "selection"), "Equal weights across five football models; an "
        "outcome-aware selector also uses win/draw/loss confidence.",
        ("five_model_consensus.py", "outcome_double_challenger.py")),

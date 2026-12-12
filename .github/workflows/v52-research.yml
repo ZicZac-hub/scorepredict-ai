@@ -13,6 +13,10 @@ on:
       - 'v52_model.py'
       - 'v52_audit.py'
       - 'v52_failures.py'
+      - 'v52_1_research.py'
+      - 'v52_1_models.py'
+      - 'v52_1_data.py'
+      - 'v52_1_audit.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,7 +27,7 @@ jobs:
   research:
     if: github.ref == 'refs/heads/main' && vars.V52_ENABLED != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,13 +41,20 @@ jobs:
       - name: Historical audit, failure analysis and registries
         if: ${{ !cancelled() }}
         run: timeout 20m python v52_audit.py
+      - name: V52.1 challengers (each tested separately on unseen days)
+        if: ${{ !cancelled() }}
+        run: timeout 25m python v52_1_research.py
+      - name: V52.1 settlement, display and registry audit
+        if: ${{ !cancelled() }}
+        run: timeout 10m python v52_1_audit.py
       - name: Publish
         if: ${{ !cancelled() }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/v47_pro_five/v52/weights.json data/v47_pro_five/v52/weights_history/ \
-                  data/v47_pro_five/v52/research.json data/v47_pro_five/v52/REPORT.md research/v52/
+                  data/v47_pro_five/v52/research.json data/v47_pro_five/v52/REPORT.md research/v52/ \
+                  data/v47_pro_five/v52_1/
           if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
           git commit -q -m 'data: V52 research refit and audit [skip ci]'
           for attempt in 1 2 3 4 5; do

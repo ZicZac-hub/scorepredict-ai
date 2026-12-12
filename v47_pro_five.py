@@ -822,6 +822,8 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 report["results_stored"] += 1
             elif world.accept_void(root, item, group[fid], observed()):
                 report["void_legs"] += 1
+            else:
+                world.note_wait(root, item, observed())
 
     try:
         # 1) Live: re-price the two best pairs after lineups (own bucket).
