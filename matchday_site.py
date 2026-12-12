@@ -16,6 +16,8 @@ import os
 from pathlib import Path
 import threading
 
+import website_routing
+
 WEB = Path(__file__).with_name("matchday_web")
 REFRESH_SECONDS = 60
 SCORES = 7
@@ -285,19 +287,19 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big):
     reports = v51_failures.reports(root, "big")
     for row in graded:
         rec = _read(base / F.SET_DIR / f"{row['day']}.json")
-        if rec and row["day"] >= F.WEBSITE_FROM_DAY:
+        if rec and website_routing.shows(website_routing.V51_BIG, row["day"]):
             item = _double(row["day"], rec["fixtures"], rec["ten"]["lines"], True, v, big, row)
             if row["status"] == "pending" and min(v.utc(x["kickoff_utc"]) for x in rec["fixtures"]) > cutoff:
                 item["status"] = "locked"
             _enrich(item, rec, row, reports.get(row["day"]))
             out[row["day"]] = item
     for day, rec in v51_settle.outcomes(root, "big").items():
-        if day not in out and day >= F.WEBSITE_FROM_DAY:
+        if day not in out and website_routing.shows(website_routing.V51_BIG, day):
             out[day] = _no_double(day, rec["status"], rec.get("decision_cutoff_utc") or rec["written_at_utc"])
     scan = (_read(base / "v51" / "status.json") or {}).get("scan") or {}
     grace = timedelta(minutes=int(scan.get("grace_minutes") or F.DEFAULT_GRACE_MINUTES))
     for day, summary in (scan.get("days") or {}).items():
-        if day in out or day < F.WEBSITE_FROM_DAY or not isinstance(summary, dict):
+        if day in out or not website_routing.shows(website_routing.V51_BIG, day) or not isinstance(summary, dict):
             continue
         prev, status = summary.get("preview"), summary.get("status")
         if status in STATE_NOTES:
@@ -373,6 +375,46 @@ def _performance(items, field):
     return {"wins": wins, "losses": len(settled) - wins, "settled": len(settled),
             "pending": len(locked) - len(settled) - void, "void": void,
             "rate": round(100 * wins / len(settled), 1) if settled else None}
+
+
+_HISTORY = {"view": None, "busy": False}
+
+
+def _history_job(root, now):
+    import exact_five_history
+    try:
+        view = exact_five_history.build(root, now)
+        with _LOCK:
+            _HISTORY["view"] = view
+    except Exception:  # noqa: BLE001  keep the last good history
+        LOG.exception("The Exact Five history could not be built")
+    finally:
+        with _LOCK:
+            _HISTORY["busy"] = False
+
+
+def _history(root, now, *, wait):
+    """Exact Five history and the method catalogue for the records pages (read-only).
+
+    Built apart from the match screens so they never wait for it or fail with it:
+    the live site rebuilds it in the background and shows the last good copy
+    meanwhile (``wait`` is for direct calls and tests)."""
+    try:
+        import method_registry
+        registry = method_registry.registry(Path(__file__).parent)
+    except Exception:  # noqa: BLE001
+        LOG.exception("The method list could not be built")
+        registry = None
+    if wait:
+        _history_job(root, now)
+    else:
+        with _LOCK:
+            start = not _HISTORY["busy"]
+            _HISTORY["busy"] = True
+        if start:
+            threading.Thread(target=_history_job, args=(root, now), daemon=True).start()
+    with _LOCK:
+        return {"exact_five": _HISTORY["view"], "registry": registry}
 
 
 def build(root=None, now=None):
@@ -459,10 +501,14 @@ def build(root=None, now=None):
     highlights = {g["id"]: g for g in games}
     highlights.update(archived)
     all_games = sorted(highlights.values(), key=lambda g: (g["ko"], g["id"]), reverse=True)
-    doubles = [d for d in _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair) if d["day"] < newest]
+    # One date-based mapping (website_routing) decides which series is each day's double,
+    # here and in the records archive.
+    doubles = [d for d in _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
+               if website_routing.shows(website_routing.V48_DAILY, d["day"])]
     doubles += [d for _, d in sorted(_v51_doubles(root, base, F, cutoff, finals, v, big).items())]
     from website_prediction_archive import archive
     prediction_archive = archive(root)
+    prediction_archive.update(_history(root, cutoff, wait=now is not None))
     outcome_results = _outcome_results(all_games)
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],

@@ -20,7 +20,8 @@ publish() {
   local now important
   now=$(date +%s)
   important=$(git diff --cached --name-only | grep -v -e '^data/v47_pro_five/status.json$' \
-    -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' -e '^data/v47_pro_five/v51/decisions/' || true)
+    -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' -e '^data/v47_pro_five/v51/decisions/' \
+    -e '^data/v47_pro_five/v51/requests_shadow/' || true)
   # Status-only changes are published at most every 30 minutes.
   if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
     git reset -q
@@ -54,6 +55,21 @@ while :; do
   if [ "${V51_ENABLED:-true}" != "false" ]; then
     if ! timeout 300 python v51_full_evidence.py > /tmp/v51.log 2>&1; then
       echo '::warning::V51 cycle failed'; tail -20 /tmp/v51.log
+    fi
+  fi
+  # V51 shadow arms (pre-registered, never official): line-ups after V51's locks, missing
+  # injuries / predictions for big games, and the 40-minute lock on the same pair.
+  # Own small request ledger; V51_SHADOWS_ENABLED=false switches it off.
+  if [ "${V51_SHADOWS_ENABLED:-true}" != "false" ]; then
+    if ! timeout 240 python v51_shadow_arms.py --cycle > /tmp/v51shadow.log 2>&1; then
+      echo '::warning::V51 shadow arms failed'; tail -20 /tmp/v51shadow.log
+    fi
+  fi
+  # Adaptive-strength shadow (pre-registered, never official): off unless the repository
+  # variable ADAPTIVE_SHADOW_ENABLED is set to true. Reads saved files only; no API calls.
+  if [ "${ADAPTIVE_SHADOW_ENABLED:-false}" = "true" ]; then
+    if ! timeout 300 python adaptive_shadow.py --freeze > /tmp/adaptive.log 2>&1; then
+      echo '::warning::Adaptive shadow failed'; tail -20 /tmp/adaptive.log
     fi
   fi
   if [ $(( $(date +%s) - last_backtest )) -ge 21600 ]; then

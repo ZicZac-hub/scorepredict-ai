@@ -78,8 +78,9 @@ def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(
     text = json.dumps({k: x for k, x in data.items() if k != "prediction_archive"}, allow_nan=False)
     archive = data["prediction_archive"]
     json.dumps(archive, allow_nan=False)
-    assert set(archive) == {"rows", "summaries", "older_summaries", "checked_at"}
-    keys = {"model", "kind", "day", "teams", "finals", "lines", "hit", "status", "official", "line_count"}
+    assert set(archive) == {"rows", "summaries", "older_summaries", "checked_at", "exact_five", "registry"}
+    keys = {"model", "kind", "day", "teams", "finals", "lines", "hit", "status", "official", "line_count",
+            "role", "role_text", "original_official"}
     for row in archive["rows"]:
         if row.get("recheck"):
             # Re-run after the match: labelled, never official, never a verified locked result.

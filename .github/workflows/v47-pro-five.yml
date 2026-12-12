@@ -71,6 +71,9 @@ jobs:
           V51_ENABLED: ${{ vars.V51_ENABLED }}
           V51_DAILY_REQUESTS: ${{ vars.V51_DAILY_REQUESTS }}
           V51_LOCK_MINUTES: ${{ vars.V51_LOCK_MINUTES }}
+          ADAPTIVE_SHADOW_ENABLED: ${{ vars.ADAPTIVE_SHADOW_ENABLED }}
+          V51_SHADOWS_ENABLED: ${{ vars.V51_SHADOWS_ENABLED }}
+          V51_SHADOW_REQUESTS: ${{ vars.V51_SHADOW_REQUESTS }}
           GOAL_API_KEY: ${{ secrets.GOAL_API_KEY }}
           GOAL_API_ENABLED: ${{ vars.GOAL_API_ENABLED }}
           GOAL_API_DAILY_REQUEST_LIMIT: ${{ vars.GOAL_API_DAILY_REQUEST_LIMIT }}

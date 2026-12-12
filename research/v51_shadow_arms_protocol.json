@@ -1,0 +1,48 @@
+{
+ "name": "V51 shadow arms: all-league pair, evidence capture, 40-minute lock, calibrated line order",
+ "registered_at_utc": "2026-12-12T01:45:00+00:00",
+ "code": "v51_shadow_arms.py",
+ "version": "v51-shadow-arms-v1",
+ "status": "shadow only; never official; never shown as the website's pick; never promoted automatically",
+ "population": "Every V51 Big daily pair whose decision cutoff is after registered_at_utc, one decision per Sydney day. Days are added going forward only; no earlier day is ever created.",
+ "arms": {
+  "A_all_league_pair": {
+   "what": "V51's own worldwide pick (v51_world_sets): the same model on the 12 most concentrated priced games of the day in every league, frozen by v51_full_evidence at its own lock.",
+   "primary": "Per-day five-line hit difference (worldwide minus big) on days both are verified, with model-expected wins beside it.",
+   "note": "Choosing all leagues is the owner's decision; this arm only measures it."
+  },
+  "B_evidence_capture": {
+   "what": "Confirmed line-ups of every big game after V51 has locked it; injuries and API-Football predictions for big games V51 has not covered; a fresh odds snapshot of the pair's legs in the 15 minutes before the 40-minute lock; xG match statistics get 60 of each research run's requests first.",
+   "limits": "Own ledger requests_shadow, at most 12 requests a cycle and 150 a day (V51_SHADOW_REQUESTS, 0-600); stops whenever V51's live ledger is paused. Line-ups are fetched only after V51 locked the game, so no locked pick changes.",
+   "measured": "Share of legs with line-ups at the 60- and 40-minute locks; xG component tested on settled big games once 150 have xG histories (weight chosen on the earlier 60% of days, tested on the later 40%)."
+  },
+  "C_late_lock_40": {
+   "what": "The same V51 Big pair re-priced 40 minutes before its first kickoff with odds, evidence (line-ups included) and weights as of that instant.",
+   "primary": "Mean per-day difference in joint log loss of the two actual regulation scores (40-minute minus 60-minute V51 grid). Lower is better.",
+   "secondary": [
+    "Five-line and ten-line hits on the same pair",
+    "Share of legs with confirmed line-ups"
+   ],
+   "timing": "Written once inside a 10-minute grace after the 40-minute instant; later runs write a missed-lock skip."
+  },
+  "D_calibrated_order": {
+   "what": "The same pair's five and ten lines ranked on the V47-calibrated grid, stored by V51 v4 in each pick (shadow_challengers.calibrated_ranking).",
+   "primary": "Five-line hits against V51's own lines on the same days; ten-line hits secondary."
+  }
+ },
+ "uncertainty": "Day-block bootstrap (2,000 resamples of whole days, fixed seed).",
+ "review_day": "2027-03-13",
+ "promotion_rule": {
+  "min_settled_days": 40,
+  "requires": [
+   "at least 40 settled paired days",
+   "for C: day-block 95% interval of the log-loss difference entirely below zero and no fewer five-line hits than the 60-minute pick",
+   "for A and D: more five-line hits than V51 Big with the 95% interval of the daily difference above zero",
+   "protocol file unchanged since registration"
+  ],
+  "outcome_if_met": "eligible for the owner's review; the owner decides; nothing changes automatically",
+  "outcome_otherwise": "keep V51 Big unchanged"
+ },
+ "sealed_until_review": "Before the review day the report shows evidence coverage and counts of frozen and skipped days only.",
+ "no_guaranteed_percentages": true
+}

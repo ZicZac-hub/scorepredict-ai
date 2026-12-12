@@ -94,12 +94,41 @@ def _fixture(r):
 
 
 STATS_PER_RUN = 250            # /fixtures/statistics requests per research run (4 runs a day)
+STATS_FIRST_PER_RUN = 60       # of those, taken first each run (about 240 a day of the 1,500)
 STATS_GAMES_PER_TEAM = 10
 
 
+def _match_statistics(root, order, now, api, report, cap):
+    """Shots, xG and saves of the big-game teams' recent games, up to ``cap`` requests this run."""
+    report.setdefault("match_statistics", 0)
+    for r in order:
+        if not r["big"]:
+            continue
+        if api is None or not api.ready or report["match_statistics"] >= cap:
+            break
+        kickoff = V.utc(r["kickoff_utc"])
+        for team in r["teams"]:
+            for season in S.seasons_for(kickoff)[:1]:
+                rec = S.cached(root, f"team_{team}_{season}") or {}
+                recent = sorted((g for g in rec.get("games") or () if g[1] < kickoff.isoformat()),
+                                key=lambda g: g[1], reverse=True)[:STATS_GAMES_PER_TEAM]
+                for g in recent:
+                    if report["match_statistics"] >= cap or api is None or not api.ready:
+                        break
+                    try:
+                        report["match_statistics"] += S.match_statistics(root, api, g[0], g[2], g[3], now)
+                    except Exception as exc:  # noqa: BLE001
+                        report["errors"].append({"fixture_id": g[0], "type": type(exc).__name__})
+
+
 def backfill(root, rows, now, api, report):
-    """Big games first (newest first), then league lists for the rest, until the budget ends."""
+    """Big games first (newest first), then league lists for the rest, until the budget ends.
+
+    xG match statistics get a first share (STATS_FIRST_PER_RUN) before anything else:
+    they came last and never received a request while the histories used the whole
+    budget, so no xG history existed to test (12 Dec 2026)."""
     order = sorted(rows, key=lambda r: (not r["big"], -V.utc(r["kickoff_utc"]).timestamp()))
+    _match_statistics(root, order, now, api, report, STATS_FIRST_PER_RUN)
     last_kickoff = {}
     for r in rows:
         if r["league_id"] is not None:
@@ -162,26 +191,7 @@ def backfill(root, rows, now, api, report):
     # Last: match statistics (shots, shots on target, xG, saves) of the big-game teams'
     # recent games, a bounded number per run, so attacking and defensive statistics can
     # be tested once enough are verified (they carry no weight until then).
-    report.setdefault("match_statistics", 0)
-    for r in order:
-        if not r["big"]:
-            continue
-        if api is None or not api.ready or report["match_statistics"] >= STATS_PER_RUN:
-            break
-        kickoff = V.utc(r["kickoff_utc"])
-        for team in r["teams"]:
-            for season in S.seasons_for(kickoff)[:1]:
-                rec = S.cached(root, f"team_{team}_{season}") or {}
-                recent = sorted((g for g in rec.get("games") or () if g[1] < kickoff.isoformat()),
-                                key=lambda g: g[1], reverse=True)[:STATS_GAMES_PER_TEAM]
-                for g in recent:
-                    if report["match_statistics"] >= STATS_PER_RUN or api is None or not api.ready:
-                        break
-                    try:
-                        report["match_statistics"] += S.match_statistics(root, api, g[0], g[2], g[3], now)
-                    except Exception as exc:  # noqa: BLE001
-                        report["errors"].append({"fixture_id": g[0], "type": type(exc).__name__})
-
+    _match_statistics(root, order, now, api, report, STATS_PER_RUN)
 
 def build(root, rows, half_life):
     """Per-game pieces as the live pick would have seen them one hour before kickoff."""
