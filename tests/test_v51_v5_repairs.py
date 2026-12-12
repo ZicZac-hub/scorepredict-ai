@@ -308,3 +308,32 @@ def test_website_shows_plain_warnings_never_a_chance():
     out = matchday_site._warnings(q)
     assert out == ["Line-ups not confirmed at the lock", "Outside tips differ (not used)"]
     assert not any("%" in w for w in out) and matchday_site._warnings({}) == []
+
+
+def test_statistics_backfill_has_its_own_budget_and_reaches_every_day(tmp_path, monkeypatch):
+    import v51_research as R
+    rows = [{"day": d, "big": b, "kickoff_utc": f"{d}T19:00:00+00:00", "teams": [f"{d}{b}h", f"{d}{b}a"],
+             "league_id": 39, "fixture_id": f"{d}{b}"} for d in ("2026-11-20", "2026-11-21", "2026-12-05")
+            for b in (True, False)]
+    spread = R.spread_by_day(rows)
+    assert [r["day"] for r in spread[:3]] == ["2026-11-20", "2026-11-21", "2026-12-05"]   # each day before any repeats
+    assert all(r["big"] for r in spread[:3])
+    assert S.limits("stats", {})["api_football"] == 600 and S.limits("stats", {"V51_STATS_REQUESTS": "50"})["api_football"] == 50
+    seen = []
+
+    def details(root, api, ids, now, job="research", max_requests=None):
+        seen.append((len(list(ids)), max_requests))
+        return {"requests": 1, "games": 20, "with_xg": 15}
+    monkeypatch.setattr(R.S, "fixture_details", details)
+    monkeypatch.setattr(R.S, "account_status", lambda api: {"used_today": 100, "limit_day": 7500})
+    monkeypatch.setattr(R.S, "recent_game_ids", lambda root, team, before, n, leagues: [f"{team}{i}" for i in range(n)])
+    ledger = S.Ledger(tmp_path, KO, "stats", S.limits("stats", {"V51_STATS_REQUESTS": "40"}))
+    api = S.ApiFootball("k", ledger, request=lambda *a, **k: [])
+    report = {"errors": []}
+    R.statistics_backfill(tmp_path, rows, KO, api, report)
+    assert seen and seen[0][1] == 40 and report["statistics_backfill"]["with_xg"] == 15
+    # A busy account (60% of its day used) stops the back-fill before any request.
+    monkeypatch.setattr(R.S, "account_status", lambda api: {"used_today": 5000, "limit_day": 7500})
+    report2 = {"errors": []}
+    R.statistics_backfill(tmp_path, rows, KO, api, report2)
+    assert report2["statistics_backfill"]["stopped"] == "account_daily_allowance_share_reached"

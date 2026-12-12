@@ -98,7 +98,7 @@ STATS_FIRST_PER_RUN = 60       # of those budgets, taken first each run (up to 1
 STATS_GAMES_PER_TEAM = 20      # each team's most recent games needing statistics
 
 
-def _match_statistics(root, order, now, api, report, cap):
+def _match_statistics(root, order, now, api, report, cap, per_team=None):
     """Statistics (provider xG, shots) of both teams' recent games, 20 games per request.
 
     v5: one batched request per 20 games (``S.fixture_details``) instead of one per game,
@@ -114,7 +114,7 @@ def _match_statistics(root, order, now, api, report, cap):
         kickoff = V.utc(r["kickoff_utc"])
         leagues = [r["league_id"]] if r.get("league_id") is not None else []
         for team in r["teams"]:
-            for fid in S.recent_game_ids(root, team, kickoff, STATS_GAMES_PER_TEAM, leagues):
+            for fid in S.recent_game_ids(root, team, kickoff, per_team or STATS_GAMES_PER_TEAM, leagues):
                 if fid not in checked:
                     checked.add(fid)
                     if S.cached(root, f"stats_{fid}") is None:     # only games still missing
@@ -131,6 +131,49 @@ def _match_statistics(root, order, now, api, report, cap):
     report["match_statistics"] += res["games"]
     report["match_statistics_requests"] += res["requests"]
     report["match_statistics_with_xg"] += res["with_xg"]
+
+
+STATS_BACKFILL_GAMES_PER_TEAM = 10   # the xG source needs five per side; ten leaves room
+
+
+def spread_by_day(rows):
+    """Rows interleaved across Sydney days (big games first, newest first within a day), so a
+    limited statistics budget reaches the training days and the test days alike."""
+    days = {}
+    for r in sorted(rows, key=lambda r: (not r["big"], -V.utc(r["kickoff_utc"]).timestamp())):
+        days.setdefault(r["day"], []).append(r)
+    queues = [days[d] for d in sorted(days)]
+    out, i = [], 0
+    while any(queues):
+        for q in queues:
+            if len(q) > i:
+                out.append(q[i])
+        i += 1
+        if all(len(q) <= i for q in queues):
+            break
+    return out
+
+
+def statistics_backfill(root, rows, now, api, report, *, per_team=STATS_BACKFILL_GAMES_PER_TEAM):
+    """Provider xG of the settled games' teams with the statistics budget (``requests_stats``),
+    every day reached in turn; stops when the account has used ACCOUNT_SHARE of its day."""
+    report.setdefault("statistics_backfill", {"requests": 0, "games": 0, "with_xg": 0})
+    if api is None or not api.ready:
+        return
+    account = S.account_status(api)
+    report["statistics_backfill"]["account"] = account
+    if not S.headroom(account, ACCOUNT_SHARE):
+        report["statistics_backfill"]["stopped"] = "account_daily_allowance_share_reached"
+        return
+    cap = max(0, api.ledger.limit.get(api.PROVIDER, 0) - api.ledger.used(api.PROVIDER))
+    sub = {"errors": [], "match_statistics": 0, "match_statistics_requests": 0, "match_statistics_with_xg": 0}
+    _match_statistics(root, spread_by_day(rows), now, api, sub, cap, per_team=per_team)
+    out = report["statistics_backfill"]
+    out["requests"] += sub["match_statistics_requests"]
+    out["games"] += sub["match_statistics"]
+    out["with_xg"] += sub["match_statistics_with_xg"]
+    if sub["errors"]:
+        out["errors"] = sub["errors"][:5]
 
 
 def backfill(root, rows, now, api, report):
@@ -763,6 +806,15 @@ def main():
         backfill(root, rows, now, api, report)
         ledger.save()
         report["requests"] = ledger.summary()
+        # v5: provider xG for the settled games, on its own budget (V51_STATS_REQUESTS).
+        stats_ledger = S.Ledger(root, now, "stats", S.limits("stats", env))
+        stats_api = S.ApiFootball(env.get("API_FOOTBALL_KEY"), stats_ledger, min_interval=REQUEST_GAP)
+        try:
+            statistics_backfill(root, rows, now, stats_api, report)
+        except Exception as exc:  # noqa: BLE001  a back-fill fault never stops the weights
+            report["errors"].append({"step": "statistics_backfill", "type": type(exc).__name__})
+        stats_ledger.save()
+        report["statistics_backfill"]["requests_ledger"] = stats_ledger.summary()
     test = fit_and_test(root, rows)
     rec = {"version": F.VERSION, "written_at_utc": now.isoformat(), "settled_games": len(rows),
            "settled_big_games": sum(r["big"] for r in rows), "backfill": report, "test": test}
