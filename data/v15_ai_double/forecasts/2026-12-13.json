@@ -1,0 +1,137 @@
+{
+  "ai_provider_names": {
+    "first": [
+      "cohere",
+      "gemini",
+      "groqcloud",
+      "openai"
+    ],
+    "second": [
+      "cohere",
+      "gemini",
+      "groqcloud",
+      "openai"
+    ]
+  },
+  "ai_reweight_max_per_leg": 0.12,
+  "ai_source_capture_utc": {
+    "first": "2026-12-11T21:43:23.116243+00:00",
+    "second": "2026-12-11T21:43:29.920239+00:00"
+  },
+  "ai_votes_are_not_calibrated_probabilities": true,
+  "baseline_coverage": 0.090836524722395,
+  "baseline_five_doubles": [
+    {
+      "joint_probability": 0.0220936476763413,
+      "score1": "1-0",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.018293694946784945,
+      "score1": "1-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.017692594663552347,
+      "score1": "1-0",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.016461829257399488,
+      "score1": "1-0",
+      "score2": "0-2"
+    },
+    {
+      "joint_probability": 0.01629475817831693,
+      "score1": "0-0",
+      "score2": "0-1"
+    }
+  ],
+  "captured_at_utc": "2026-12-12T04:10:27.163953+00:00",
+  "first": {
+    "away_team": "Venezia",
+    "away_team_id": "517",
+    "fixture_id": "1550228",
+    "forecast_id": "7d6cc806bd587c19e640ce919224eaff75769f303feb37148dfe9c2b5032ec72",
+    "home_team": "Cagliari",
+    "home_team_id": "490",
+    "kickoff_utc": "2026-12-12T14:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "score1": "1-0",
+      "score2": "0-1",
+      "statistical_joint_estimate": 0.0220936476763413,
+      "supporting_ai_votes_match1": 4,
+      "supporting_ai_votes_match2": 3
+    },
+    {
+      "score1": "1-1",
+      "score2": "0-1",
+      "statistical_joint_estimate": 0.018293694946784945,
+      "supporting_ai_votes_match1": 0,
+      "supporting_ai_votes_match2": 3
+    },
+    {
+      "score1": "1-0",
+      "score2": "1-1",
+      "statistical_joint_estimate": 0.017692594663552347,
+      "supporting_ai_votes_match1": 4,
+      "supporting_ai_votes_match2": 0
+    },
+    {
+      "score1": "1-0",
+      "score2": "0-2",
+      "statistical_joint_estimate": 0.016461829257399488,
+      "supporting_ai_votes_match1": 4,
+      "supporting_ai_votes_match2": 0
+    },
+    {
+      "score1": "0-0",
+      "score2": "0-1",
+      "statistical_joint_estimate": 0.01629475817831693,
+      "supporting_ai_votes_match1": 0,
+      "supporting_ai_votes_match2": 3
+    }
+  ],
+  "independent_verification_status": "pending",
+  "minimum_verified_providers_per_leg": 2,
+  "mode": "v15_ai_supported_double_shadow",
+  "model_version": "ziczac-v15-ai-assisted-pair-shadow",
+  "original_predictions_modified": false,
+  "proven_accuracy_improvement": false,
+  "same_input_briefing_makes_votes_correlated": true,
+  "second": {
+    "away_team": "Santa Clara",
+    "away_team_id": "227",
+    "fixture_id": "1575566",
+    "forecast_id": "da940ec9194780875615997465b19a5ccd3b68e75438e23959b094d6e25ed48c",
+    "home_team": "Estoril",
+    "home_team_id": "230",
+    "kickoff_utc": "2026-12-12T15:30:00.000000Z",
+    "model_key": "v8",
+    "model_version": "ziczac-evidence-ensemble-v8-experimental",
+    "provider": "API-Football"
+  },
+  "selected_statistical_coverage": 0.090836524722395,
+  "shared_ai_providers_across_both_legs": [
+    "cohere",
+    "gemini",
+    "groqcloud",
+    "openai"
+  ],
+  "source_forecast_ids": {
+    "first": "7d6cc806bd587c19e640ce919224eaff75769f303feb37148dfe9c2b5032ec72",
+    "second": "da940ec9194780875615997465b19a5ccd3b68e75438e23959b094d6e25ed48c"
+  },
+  "source_input_digests": {
+    "first": "e90bc10abfd0462660f3abe3b26dbdd53c8d102ebfd3f0da31ee5a555e2defbb",
+    "second": "e12af6aabc737abaf161f08cd6860595bbc097f997356b7107ffbb7007083825"
+  },
+  "source_original_pair_frozen_at_utc": "2026-12-11T21:29:11.606571+00:00",
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-13"
+}
