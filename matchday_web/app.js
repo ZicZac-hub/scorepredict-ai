@@ -218,6 +218,8 @@
         modes('score'),
         el('div', { cls: 'when' }, el('span', { cls: 'pill' + (g.live ? ' live' : g.pick ? ' y' : '') }, g.live && !g.live.finished && el('i', { cls: 'dot' }), label), el('span', {}, `${shortDay(g.day)}, ${time(g.ko)}`)),
         g.live && g.state !== 'done' && livePanel(g, top),
+        g.corrected_from && g.state === 'done' && el('div', { cls: 'sub', style: 'margin-top:6px' },
+          `Result corrected by the provider: now ${dash(g.final)} (first shown as ${dash(g.corrected_from)}). Graded on ${dash(g.final)}.`),
         el('div', { cls: 'duel' }, el('div', { cls: 'side' }, kit(g.home, 112, 'big'), g.home),
           el('div', { cls: 'mid' }, el('h1', { cls: 'num', 'aria-label': `Most likely score ${top[0][0]}` }, dash(top[0][0])), el('span', { cls: 'chance' }, `${pct(top[0][1])} chance`)),
           el('div', { cls: 'side' }, kit(g.away, 112, 'big b'), g.away)),
@@ -507,6 +509,7 @@
     const size = ten ? 28 : 46;
     const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,
       g.live && el('small', { cls: 'livetag', style: 'display:block' }, el('i', { cls: 'dot' }), `${g.live.finished ? 'FT' : 'Live'} ${dash(g.live.score)} · ${g.live.label}`),
+      g.corrected_from && el('small', { style: 'display:block' }, `Result corrected (was ${dash(g.corrected_from)})`),
       g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`),
       (g.warnings || []).length > 0 && el('small', { cls: 'ev', style: 'display:block;color:#906500' }, g.warnings.join(' · ')));
     const perf = (data.performance || {})[page] || {};
