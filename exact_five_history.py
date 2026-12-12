@@ -298,6 +298,8 @@ V47_SERIES = (
     ("v50_cl_pro_sets", "v50_cl_pro", "V50 Champions League Pro", RESEARCH, True),
     ("v51_sets", website_routing.V51_BIG, "V51 Big", DAILY, True),
     ("v51_world_sets", "v51_world", "V51 Worldwide", RESEARCH, True),
+    ("v52_sets", website_routing.V52_BIG, "V52 Big", DAILY, True),
+    ("v52_world_sets", "v52_world", "V52 Worldwide", RESEARCH, True),
 )
 
 
@@ -329,7 +331,7 @@ def _v47_family(root):
             five, tenb = rec.get("five") or {}, rec.get("ten") or {}
             lines = lines_of(tenb.get("lines")) if ten and tenb.get("lines") else lines_of(five.get("lines"))
             extra = {}
-            if series in (website_routing.V51_BIG, "v51_world"):
+            if series in (website_routing.V51_BIG, "v51_world", website_routing.V52_BIG, "v52_world"):
                 extra["weights"] = {k: (rec.get("weights") or {}).get(k)
                                     for k in ("file_sha256", "fitted_through_day", "params", "active", "n")}
             rows.append(_row(root, path, series=series, method=method, version=rec.get("version"),
@@ -665,7 +667,9 @@ def _fill_identity(leg, row):
 
 
 def _v51_v4(row):
-    """V51 v4 and later apply the shared decision cutoff strictly."""
+    """V51 v4 and later (and every V52 record) apply the shared decision cutoff strictly."""
+    if str(row.get("version") or "").startswith("v52-"):
+        return True
     found = re.search(r"v51-full-evidence-v(\d+)", str(row.get("version") or ""))
     return bool(found) and int(found.group(1)) >= 4
 
@@ -705,7 +709,8 @@ def validate(row):
             for key in ("prices_observed_utc", "forecast_captured_at_utc"):
                 seen = _utc(prov.get(key))
                 if seen is not None and seen > cutoff:
-                    if row.get("series") in (website_routing.V51_BIG, "v51_world") and _v51_v4(row):
+                    if row.get("series") in (website_routing.V51_BIG, "v51_world", website_routing.V52_BIG,
+                                             "v52_world") and _v51_v4(row):
                         errors.append("late_evidence")
                     else:
                         warnings.append("legacy_exception:late_evidence")
@@ -814,7 +819,7 @@ def _role(row, switch):
         return "replay"
     if row["category"] == PRIVATE:
         return "private"
-    if series in (website_routing.V48_DAILY, website_routing.V51_BIG):
+    if series in (website_routing.V48_DAILY, website_routing.V51_BIG, website_routing.V52_BIG):
         return "website_daily" if website_routing.shows(series, day, switch) else "earlier_daily_series"
     if series == "v50_strong":
         return "comparison"
@@ -830,7 +835,8 @@ _CACHE = {}
 
 def _fingerprint(root):
     parts = []
-    for folder in ("v47_pro_five", "v47_pro_five/results", "v47_pro_five/v51_sets", "v47_pro_five/pair_sets",
+    for folder in ("v47_pro_five", "v47_pro_five/results", "v47_pro_five/v51_sets", "v47_pro_five/v52_sets",
+                   "v47_pro_five/pair_sets",
                    "v47_pro_five/void", "v10_prospective", "prematch", "prospective_ledger/settlements"):
         try:
             parts.append((folder, (Path(root) / folder).stat().st_mtime_ns))
@@ -903,13 +909,14 @@ def website_daily(root, rows, now=None, switch=None):
         if row["role"] == "website_daily":
             by_day[row["day"]] = row
     days = []
-    try:
-        outcomes = v51_settle.outcomes(root, "big")
-    except Exception:  # noqa: BLE001  the outcome folder is optional
-        outcomes = {}
-    for day, rec in outcomes.items():
-        if day >= switch and day not in by_day:
-            days.append({"day": day, "series": website_routing.V51_BIG, "status": rec.get("status"), "row": None})
+    for series, folder in ((website_routing.V51_BIG, None), (website_routing.V52_BIG, "v52_outcomes")):
+        try:
+            outcomes = v51_settle.outcomes(root, "big", folder=folder)
+        except Exception:  # noqa: BLE001  the outcome folder is optional
+            outcomes = {}
+        for day, rec in outcomes.items():
+            if day >= switch and day not in by_day and website_routing.shows(series, day, switch):
+                days.append({"day": day, "series": series, "status": rec.get("status"), "row": None})
     for day, row in by_day.items():
         days.append({"day": day, "series": row["series"], "status": row["settlement"]["status"], "row": row})
     return sorted(days, key=lambda d: d["day"])

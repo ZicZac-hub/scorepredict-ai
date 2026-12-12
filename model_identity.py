@@ -31,9 +31,17 @@ import json
 import website_routing
 
 PRODUCTION_DECISION = "owner, 11 Dec 2026: V51 for every prediction on the website from 12 Dec 2026"
-SERIES_MODEL = {website_routing.V51_BIG: "V51 full evidence (big games)",
+PRODUCTION_DECISION_V52 = ("owner, 13 Dec 2026 (Sydney): merge V52 and make it live; V52 predicts every game "
+                           "locking from the deployment on, and the double and one-game pick from 14 Dec 2026")
+SERIES_MODEL = {website_routing.V52_BIG: "V52 calibrated ensemble (big games)",
+                website_routing.V51_BIG: "V51 full evidence (big games)",
                 website_routing.V48_DAILY: "V48 daily pair"}
+SERIES_DECISION = {website_routing.V52_BIG: PRODUCTION_DECISION_V52, website_routing.V51_BIG: PRODUCTION_DECISION}
 CHALLENGERS = (
+    {"id": "v51_big_shadow", "folder": "v51_sets", "role": "shadow_from_2026-12-14",
+     "note": "V51 keeps locking its own double every day beside V52 for the side-by-side record"},
+    {"id": "v52_world", "folder": "v52_world_sets", "role": "comparison",
+     "note": "same V52 model on every priced league; tracked, never the website's double"},
     {"id": "v51_world", "folder": "v51_world_sets", "role": "comparison",
      "note": "same V51 model on every priced league; tracked, never the website's double"},
     {"id": "v51_shadow_arms", "folder": "v51_late_sets, v51_shadow_outcomes", "role": "registered_shadow",
@@ -77,11 +85,17 @@ def record_identity(universe, day, version):
 
 
 def identity(root, day, version):
-    """Status block: the production model on ``day`` and what supports it."""
+    """Status block: the production model on ``day`` and what supports it (``version`` is
+    V51's: from V52_FROM_DAY the production version is V52's, and V51 is a shadow)."""
     series = website_routing.daily_series(day)
+    since = website_routing.V52_FROM_DAY if series == website_routing.V52_BIG else website_routing.switch_day()
+    prod_version = version if series == website_routing.V51_BIG else None
+    if series == website_routing.V52_BIG:
+        import v52_live
+        prod_version = v52_live.VERSION
     return {"sydney_day": day, "production_series": series, "production_model": SERIES_MODEL.get(series, series),
-            "production_version": version if series == website_routing.V51_BIG else None,
-            "production_since": website_routing.switch_day(), "production_decision": PRODUCTION_DECISION,
+            "production_version": prod_version,
+            "production_since": since, "production_decision": SERIES_DECISION.get(series, PRODUCTION_DECISION),
             "research_approval": research_approval(root), "challengers": list(CHALLENGERS),
             "stored_flag_note": "V51 records before v5 say official=false: written when V51 was a challenger; "
                                 "the website (website_routing) has shown V51 since 12 Dec 2026. Records are "

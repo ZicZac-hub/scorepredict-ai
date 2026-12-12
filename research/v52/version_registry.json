@@ -1,0 +1,3780 @@
+[
+ {
+  "version": 1,
+  "methodology": null,
+  "documents": [],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "unrecoverable",
+  "evidence_class": "none found"
+ },
+ {
+  "version": 2,
+  "methodology": null,
+  "documents": [],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "unrecoverable",
+  "evidence_class": "none found"
+ },
+ {
+  "version": 3,
+  "methodology": null,
+  "documents": [],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "unrecoverable",
+  "evidence_class": "none found"
+ },
+ {
+  "version": 4,
+  "methodology": null,
+  "documents": [],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "unrecoverable",
+  "evidence_class": "none found"
+ },
+ {
+  "version": 5,
+  "methodology": null,
+  "documents": [],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "unrecoverable",
+  "evidence_class": "none found"
+ },
+ {
+  "version": 6,
+  "methodology": "Reference upgrade: original, balanced and diversified five-double selections (legacy_v6 archive).",
+  "documents": [],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [
+   {
+    "series": "legacy_v6_balanced",
+    "category": "frozen_research",
+    "frozen": 125,
+    "verified": 80,
+    "five_hits": 2,
+    "ten_hits": 0,
+    "pending": 42,
+    "quarantined": 0,
+    "expected_five_hits": 4.36
+   },
+   {
+    "series": "legacy_v6_diversified",
+    "category": "frozen_research",
+    "frozen": 125,
+    "verified": 80,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 42,
+    "quarantined": 0,
+    "expected_five_hits": 3.342
+   },
+   {
+    "series": "legacy_v6_original",
+    "category": "frozen_research",
+    "frozen": 125,
+    "verified": 80,
+    "five_hits": 2,
+    "ten_hits": 0,
+    "pending": 42,
+    "quarantined": 0,
+    "expected_five_hits": 4.418
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 240,
+   "hits": 5,
+   "model_expected_hits": 12.12
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 7,
+  "methodology": "Shared evidence ledger and daily double revisions (v7_revision rows).",
+  "documents": [],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [
+   {
+    "series": "v7_revision",
+    "category": "revision",
+    "frozen": 148,
+    "verified": 106,
+    "five_hits": 4,
+    "ten_hits": 0,
+    "pending": 38,
+    "quarantined": 0,
+    "expected_five_hits": 7.192
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "recoverable",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 8,
+  "methodology": "V8 ensemble (market + statistical model keys v8 / v8_near): the long-running baseline five double.",
+  "documents": [
+   "RESEARCH_V8.md",
+   "V8_V25_INDEPENDENT_MATCHED_AUDIT.md"
+  ],
+  "code": [
+   "research_ensemble_v8.py",
+   "smart_double_v8.py",
+   "v8_challenger_backtest.py",
+   "v8_doubles_ui.py",
+   "v8_v25_matched_audit.py"
+  ],
+  "code_files": 5,
+  "data_folders": [
+   "research_v8"
+  ],
+  "pull_requests": [
+   {
+    "number": 55,
+    "title": "Research: independently grade original V8 and V25 on the same verified fixture pairs",
+    "merged": true
+   },
+   {
+    "number": 56,
+    "title": "Freeze prospective V25 probabilities for matched V8 calibration",
+    "merged": true
+   },
+   {
+    "number": 59,
+    "title": "Expose prospective matched V8/V25 calibration deltas and equal-cohort hit rates",
+    "merged": false
+   },
+   {
+    "number": 87,
+    "title": "Research: diagnose source-verified V8 forecast abstentions by true evidence shortfall",
+    "merged": true
+   },
+   {
+    "number": 88,
+    "title": "Audit genuine V8 source-capture freshness and league-level evidence gaps",
+    "merged": true
+   },
+   {
+    "number": 91,
+    "title": "Measure exactly how far European competition teams are from V8's verified history minimum",
+    "merged": true
+   },
+   {
+    "number": 110,
+    "title": "V39: prospective Poisson marginal versus original V8 and V38",
+    "merged": true
+   },
+   {
+    "number": 179,
+    "title": "V45: link fresh V8-near grids to authenticated original Sportmonks xG",
+    "merged": true
+   },
+   {
+    "number": 268,
+    "title": "V45: authenticate missing API-Football evidence through exact V8 parent",
+    "merged": false
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v8_auto",
+    "category": "frozen_research",
+    "frozen": 26,
+    "verified": 25,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 2.089
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 25,
+   "hits": 1,
+   "model_expected_hits": 2.089
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 9,
+  "methodology": "Market-implied exact-score model (MARKET_MODEL_V9.md).",
+  "documents": [
+   "MARKET_MODEL_V9.md"
+  ],
+  "code": [
+   "market_double_v9_ui.py",
+   "market_score_v9.py"
+  ],
+  "code_files": 2,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 10,
+  "methodology": "Multi-market blend and verified-feature prospective ledger (V10_UPGRADE.md).",
+  "documents": [
+   "V10_UPGRADE.md"
+  ],
+  "code": [
+   "multi_market_v10.py",
+   "v10_evaluate.py",
+   "v10_prospective.py",
+   "v10_settlement.py",
+   "v10_source_readiness.py",
+   "v10_status_ui.py",
+   "verified_features_v10.py"
+  ],
+  "code_files": 7,
+  "data_folders": [
+   "v10_prospective"
+  ],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 11,
+  "methodology": "Fresh scores and doubles (V11_FRESH_SCORES_AND_DOUBLES.md).",
+  "documents": [
+   "V11_FRESH_SCORES_AND_DOUBLES.md"
+  ],
+  "code": [],
+  "code_files": 0,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 12,
+  "methodology": "Exact-score calibration (V12_SCORE_CALIBRATION.md).",
+  "documents": [
+   "V12_SCORE_CALIBRATION.md"
+  ],
+  "code": [
+   "score_calibration_v12.py",
+   "v12_calibration_benchmark.py"
+  ],
+  "code_files": 2,
+  "data_folders": [],
+  "pull_requests": [
+   {
+    "number": 57,
+    "title": "Fix five-double accuracy tracking and add matched V25 and V12 trials",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 13,
+  "methodology": "Hybrid five doubles: diversified line selection (V13_HYBRID_FIVE_DOUBLES.md).",
+  "documents": [
+   "V13_HYBRID_FIVE_DOUBLES.md"
+  ],
+  "code": [
+   "hybrid_five_v13.py",
+   "hybrid_v13_ui.py"
+  ],
+  "code_files": 2,
+  "data_folders": [],
+  "pull_requests": [
+   {
+    "number": 253,
+    "title": "Test V13 diversified and balanced selection on unchanged V45 grids",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 14,
+  "methodology": "Robust five-double selection and accuracy research (V14_*).",
+  "documents": [
+   "V14_FIVE_DOUBLE_ACCURACY_RESEARCH.md"
+  ],
+  "code": [
+   "robust_double_v14.py",
+   "v14_robust_backtest.py"
+  ],
+  "code_files": 2,
+  "data_folders": [],
+  "pull_requests": [
+   {
+    "number": 249,
+    "title": "Prioritize V14/V45 result settlement and diagnose missing finals",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v14_robust",
+    "category": "frozen_research",
+    "frozen": 11,
+    "verified": 10,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 10,
+   "hits": 1,
+   "model_expected_hits": 0.0
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 15,
+  "methodology": "Six-AI double accuracy audit, AI-assisted challenger (V15_*).",
+  "documents": [
+   "V15_SIX_AI_DOUBLE_ACCURACY_AUDIT.md"
+  ],
+  "code": [
+   "research_double_v15.py",
+   "v15_real_source_audit.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v15_ai_double"
+  ],
+  "pull_requests": [],
+  "frozen_series": [
+   {
+    "series": "v15_AI_assisted",
+    "category": "frozen_research",
+    "frozen": 8,
+    "verified": 8,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v15_baseline_V8",
+    "category": "frozen_research",
+    "frozen": 8,
+    "verified": 8,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.74
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 16,
+   "hits": 0,
+   "model_expected_hits": 0.74
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 16,
+  "methodology": "Original-pair research upgrade and paired AI evidence (V16_*).",
+  "documents": [
+   "V16_ORIGINAL_PAIR_RESEARCH_UPGRADE.md",
+   "V16_PAIRED_AI_EVIDENCE.md"
+  ],
+  "code": [
+   "v16_pair_research.py"
+  ],
+  "code_files": 1,
+  "data_folders": [],
+  "pull_requests": [
+   {
+    "number": 4,
+    "title": "V16: source-verified AI five-double research and real uncertainty reporting",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 17,
+  "methodology": "Evidence-confidence research (V17_*).",
+  "documents": [
+   "V17_EVIDENCE_CONFIDENCE_RESEARCH.md"
+  ],
+  "code": [
+   "v17_confidence.py",
+   "v17_confidence_ui.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v17_confidence"
+  ],
+  "pull_requests": [
+   {
+    "number": 5,
+    "title": "V17: evidence-gated high-confidence outcomes, immutable verified results, and 70% reporting gate",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 18,
+  "methodology": "Real-accuracy evidence audit (V18_*).",
+  "documents": [
+   "V18_REAL_ACCURACY_EVIDENCE.md"
+  ],
+  "code": [
+   "v18_accuracy_audit.py",
+   "v18_accuracy_ui.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v18_accuracy"
+  ],
+  "pull_requests": [
+   {
+    "number": 6,
+    "title": "V18: verify real probability accuracy, historical evidence and leakage-free calibration",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 19,
+  "methodology": "Verified match intelligence (V19_*).",
+  "documents": [
+   "V19_VERIFIED_MATCH_INTELLIGENCE.md"
+  ],
+  "code": [
+   "v19_match_intelligence.py",
+   "v19_match_intelligence_ui.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v19_intelligence"
+  ],
+  "pull_requests": [
+   {
+    "number": 7,
+    "title": "V19 verified match intelligence: authentic two-leg market evidence and exact-score shadow doubles",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v19",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.093
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 1,
+   "hits": 0,
+   "model_expected_hits": 0.093
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 20,
+  "methodology": null,
+  "documents": [],
+  "code": [
+   "goal_research_v20.py"
+  ],
+  "code_files": 1,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 21,
+  "methodology": "Research pipeline: provider evidence, bivariate Poisson / negative binomial / Poisson-marginal arms (V21_*).",
+  "documents": [
+   "V21_RESEARCH_PIPELINE.md"
+  ],
+  "code": [
+   "v21_capture_sources.py",
+   "v21_capture_sources_v2.py",
+   "v21_evidence_store.py",
+   "v21_goal_model_comparison.py",
+   "v21_historical_benchmark.py",
+   "v21_pair_selector.py",
+   "v21_prospective.py",
+   "v21_provider_evidence.py"
+  ],
+  "code_files": 8,
+  "data_folders": [
+   "v21_prospective",
+   "v21_sources"
+  ],
+  "pull_requests": [],
+  "frozen_series": [
+   {
+    "series": "v21_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 24,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.878
+   },
+   {
+    "series": "v21_bivariate_poisson_c012",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 24,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.957
+   },
+   {
+    "series": "v21_negative_binomial_r3",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 24,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.974
+   },
+   {
+    "series": "v21_poisson_marginal",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 24,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.868
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 96,
+   "hits": 3,
+   "model_expected_hits": 7.677
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 22,
+  "methodology": "Evidence models with AI gate and calibration (v22_*).",
+  "documents": [],
+  "code": [
+   "v22_ai_gate.py",
+   "v22_calibration.py",
+   "v22_evidence_models.py",
+   "v22_pair_selector.py",
+   "v22_prospective.py",
+   "v22_quality_report.py",
+   "v22_shadow.py"
+  ],
+  "code_files": 7,
+  "data_folders": [
+   "v22_prospective"
+  ],
+  "pull_requests": [],
+  "frozen_series": [
+   {
+    "series": "v22_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.392
+   },
+   {
+    "series": "v22_v22_research",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.393
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 12,
+   "hits": 2,
+   "model_expected_hits": 0.785
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 23,
+  "methodology": "Market goal research and market-form model (V23_*).",
+  "documents": [
+   "V23_MARKET_GOAL_RESEARCH.md"
+  ],
+  "code": [
+   "v23_early_odds.py",
+   "v23_market_form.py",
+   "v23_prospective.py"
+  ],
+  "code_files": 3,
+  "data_folders": [
+   "v23_prospective"
+  ],
+  "pull_requests": [
+   {
+    "number": 29,
+    "title": "Fix V23 stale-odds refresh and duplicate source-evidence warnings",
+    "merged": true
+   },
+   {
+    "number": 30,
+    "title": "Repair V23/V25 market evidence freshness, model timestamps and source selection",
+    "merged": true
+   },
+   {
+    "number": 31,
+    "title": "Align Streamlit V23 odds lookup with verified market freshness rules",
+    "merged": true
+   },
+   {
+    "number": 36,
+    "title": "Clarify V23 archive status and preserve near-kickoff source refresh",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v23_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 25,
+    "five_hits": 3,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 1.756
+   },
+   {
+    "series": "v23_v23_market_form",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 25,
+    "five_hits": 3,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 1.68
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 50,
+   "hits": 6,
+   "model_expected_hits": 3.436
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 24,
+  "methodology": "Broad market data capture (V24_*).",
+  "documents": [
+   "V24_BROAD_DATA_CAPTURE.md"
+  ],
+  "code": [
+   "v24_bulk_market_capture.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v24_market_catalog"
+  ],
+  "pull_requests": [
+   {
+    "number": 279,
+    "title": "Fix V24 price collector: query forecast leagues first",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 25,
+  "methodology": "Anchored score research, pro-analyst validation, robust five (V25_*).",
+  "documents": [
+   "V25_70PCT_RESEARCH_FEASIBILITY.md",
+   "V25_ANCHORED_SCORE_RESEARCH.md",
+   "V25_PROSPECTIVE_FREEZE_MONITOR.md",
+   "V25_PRO_ANALYST_VALIDATION.md",
+   "V25_SCORE_ACCURACY_RESEARCH.md"
+  ],
+  "code": [
+   "professional_analyst_shadow_v25.py",
+   "test_v25_anchored_challenger.py",
+   "v25_anchored_challenger.py",
+   "v25_date_discovery.py",
+   "v25_deep_research_panel.py",
+   "v25_evidence_audit.py",
+   "v25_five_double_frontier.py",
+   "v25_goal_validation.py",
+   "v25_live_market_check.py",
+   "v25_prospective_monitor.py",
+   "v25_score_accuracy_research.py",
+   "v25_upcoming.py",
+   "v25_upcoming_ui.py"
+  ],
+  "code_files": 13,
+  "data_folders": [
+   "v25_anchored_challenger"
+  ],
+  "pull_requests": [
+   {
+    "number": 11,
+    "title": "V25: real pre-kickoff analyst evidence gate and four-model five-double shadow trial",
+    "merged": true
+   },
+   {
+    "number": 12,
+    "title": "Make V25 Professional Analyst visible at top of Deep Research on iPhone",
+    "merged": true
+   },
+   {
+    "number": 13,
+    "title": "Render V25 directly from app.py to fix stale Deep Research panel",
+    "merged": true
+   },
+   {
+    "number": 14,
+    "title": "Fix V25 empty-state report and shadow-only stale-source selection deadlock",
+    "merged": true
+   },
+   {
+    "number": 15,
+    "title": "Enable V25 five-double prediction for every eligible upcoming fixture pair",
+    "merged": true
+   },
+   {
+    "number": 16,
+    "title": "Show Today onward in V25, discover and model unarchived fixtures by Sydney date",
+    "merged": true
+   },
+   {
+    "number": 17,
+    "title": "Refresh deployed V25 Today-forward Streamlit entrypoint and expose build marker",
+    "merged": true
+   },
+   {
+    "number": 30,
+    "title": "Repair V23/V25 market evidence freshness, model timestamps and source selection",
+    "merged": true
+   },
+   {
+    "number": 33,
+    "title": "Fix V25 on-demand audit identity and fair coverage display",
+    "merged": true
+   },
+   {
+    "number": 55,
+    "title": "Research: independently grade original V8 and V25 on the same verified fixture pairs",
+    "merged": true
+   },
+   {
+    "number": 56,
+    "title": "Freeze prospective V25 probabilities for matched V8 calibration",
+    "merged": true
+   },
+   {
+    "number": 57,
+    "title": "Fix five-double accuracy tracking and add matched V25 and V12 trials",
+    "merged": true
+   },
+   {
+    "number": 58,
+    "title": "Audit V25 frozen probability integrity without hindsight",
+    "merged": true
+   },
+   {
+    "number": 59,
+    "title": "Expose prospective matched V8/V25 calibration deltas and equal-cohort hit rates",
+    "merged": false
+   },
+   {
+    "number": 60,
+    "title": "V25: independently audit exact-score accuracy and high/low-goal calibration",
+    "merged": true
+   },
+   {
+    "number": 61,
+    "title": "V25: enforce prospective probability freezing and verified evidence monitoring",
+    "merged": true
+   },
+   {
+    "number": 62,
+    "title": "V25: test the 70% five-double accuracy goal against exact joint-score probability frontiers",
+    "merged": true
+   },
+   {
+    "number": 64,
+    "title": "V27: pre-kickoff full-slate match pair selection with write-once provenance and fair V25 comparison",
+    "merged": true
+   },
+   {
+    "number": 71,
+    "title": "V25 accuracy research: future-frozen 75/25 probability anchored five-double challenger",
+    "merged": true
+   },
+   {
+    "number": 72,
+    "title": "V25: freeze all three probability grids and evaluate real same-fixture calibration",
+    "merged": true
+   },
+   {
+    "number": 96,
+    "title": "V25: repair live odds checks, larger bounded discovery batches and research result persistence",
+    "merged": true
+   },
+   {
+    "number": 100,
+    "title": "V25 quota-safe research discovery plus verified V35 numeric-integrity repair",
+    "merged": true
+   },
+   {
+    "number": 102,
+    "title": "V25: expose independently verified pre-match starting XI evidence",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v25_analyst_baseline_five",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 24,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v25_analyst_robust_five",
+    "category": "frozen_research",
+    "frozen": 25,
+    "verified": 24,
+    "five_hits": 2,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v25_anchored_anchored",
+    "category": "frozen_research",
+    "frozen": 15,
+    "verified": 14,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.074
+   },
+   {
+    "series": "v25_anchored_original_V25_robust",
+    "category": "frozen_research",
+    "frozen": 15,
+    "verified": 14,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v25_anchored_original_V8_optimal",
+    "category": "frozen_research",
+    "frozen": 15,
+    "verified": 14,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 90,
+   "hits": 6,
+   "model_expected_hits": 1.074
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 26,
+  "methodology": "Chronological calibration (V26_*).",
+  "documents": [
+   "V26_CHRONOLOGICAL_CALIBRATION.md"
+  ],
+  "code": [
+   "v26_temporal_score.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v26_temporal_calibration"
+  ],
+  "pull_requests": [
+   {
+    "number": 63,
+    "title": "V26: prospective time-causal score-tail calibration and independently graded five-double trial",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v26_calibrated",
+    "category": "frozen_research",
+    "frozen": 20,
+    "verified": 19,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.438
+   },
+   {
+    "series": "v26_original_V25_robust",
+    "category": "frozen_research",
+    "frozen": 20,
+    "verified": 19,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v26_original_V8",
+    "category": "frozen_research",
+    "frozen": 20,
+    "verified": 19,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 57,
+   "hits": 3,
+   "model_expected_hits": 1.438
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 27,
+  "methodology": "Full-slate pair selection (V27_*).",
+  "documents": [
+   "V27_FULL_SLATE_PAIR_RESEARCH.md"
+  ],
+  "code": [
+   "v27_pair_selection.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v27_pair_selection"
+  ],
+  "pull_requests": [
+   {
+    "number": 64,
+    "title": "V27: pre-kickoff full-slate match pair selection with write-once provenance and fair V25 comparison",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v27_V8_optimal",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v27_robust",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 32,
+   "hits": 2,
+   "model_expected_hits": 0.0
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 28,
+  "methodology": "Independent pair trial: quality selection vs robustness control (V28_*).",
+  "documents": [
+   "V28_INDEPENDENT_PAIR_RESEARCH.md"
+  ],
+  "code": [
+   "v28_independent_pair_trial.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v28_independent_pair_trial"
+  ],
+  "pull_requests": [
+   {
+    "number": 65,
+    "title": "V28: independent forward-only pair-selection trial with fair same-cutoff baseline",
+    "merged": true
+   },
+   {
+    "number": 66,
+    "title": "V29: independently verify first V28 frozen results and add future-only distinct-pair sensitivity",
+    "merged": true
+   },
+   {
+    "number": 67,
+    "title": "V30: verify every prospective V28 five-double pair and assess ranked full slates without selection bias",
+    "merged": true
+   },
+   {
+    "number": 68,
+    "title": "V31: prioritize independently verified results for every original V28 frozen slate fixture",
+    "merged": true
+   },
+   {
+    "number": 85,
+    "title": "Repair 15-minute V28 \u2192 V35/V36 prospective capture handoff",
+    "merged": true
+   },
+   {
+    "number": 108,
+    "title": "Capture V38 in the original V28 decision workflow before its issue window closes",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v28_candidate",
+    "category": "unselected",
+    "frozen": 2024,
+    "verified": 1706,
+    "five_hits": 77,
+    "ten_hits": 0,
+    "pending": 318,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v28_quality_selection",
+    "category": "frozen_research",
+    "frozen": 20,
+    "verified": 19,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   },
+   {
+    "series": "v28_robustness_control",
+    "category": "frozen_research",
+    "frozen": 20,
+    "verified": 19,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 38,
+   "hits": 2,
+   "model_expected_hits": 0.0
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 29,
+  "methodology": "Pair sensitivity and readiness (V29_*).",
+  "documents": [
+   "V29_PAIR_SENSITIVITY_AND_READINESS.md"
+  ],
+  "code": [
+   "v29_pair_sensitivity.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v29_pair_sensitivity"
+  ],
+  "pull_requests": [
+   {
+    "number": 66,
+    "title": "V29: independently verify first V28 frozen results and add future-only distinct-pair sensitivity",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v29_distinct_pair",
+    "category": "frozen_research",
+    "frozen": 15,
+    "verified": 14,
+    "five_hits": 2,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.0
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 14,
+   "hits": 2,
+   "model_expected_hits": 0.0
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 30,
+  "methodology": "Full-slate ranking audit (V30_*).",
+  "documents": [
+   "V30_FULL_SLATE_RANKING_RESEARCH.md"
+  ],
+  "code": [
+   "v30_full_slate_audit.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v30_full_slate_ranking"
+  ],
+  "pull_requests": [
+   {
+    "number": 67,
+    "title": "V30: verify every prospective V28 five-double pair and assess ranked full slates without selection bias",
+    "merged": true
+   },
+   {
+    "number": 69,
+    "title": "V32 research: verify whether V30 higher-ranked candidate pairs outperform lower-ranked pairs",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 31,
+  "methodology": "Original slate result coverage (V31_*).",
+  "documents": [
+   "V31_ORIGINAL_SLATE_RESULT_COVERAGE.md"
+  ],
+  "code": [
+   "v31_slate_settlement.py"
+  ],
+  "code_files": 1,
+  "data_folders": [],
+  "pull_requests": [
+   {
+    "number": 68,
+    "title": "V31: prioritize independently verified results for every original V28 frozen slate fixture",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 32,
+  "methodology": "Rank discrimination research (V32_*).",
+  "documents": [
+   "V32_RANK_DISCRIMINATION_RESEARCH.md"
+  ],
+  "code": [
+   "test_v32_rank_discrimination.py",
+   "v32_rank_discrimination.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v32_rank_discrimination"
+  ],
+  "pull_requests": [
+   {
+    "number": 69,
+    "title": "V32 research: verify whether V30 higher-ranked candidate pairs outperform lower-ranked pairs",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 33,
+  "methodology": "Early settled rank checkpoints (V33_*).",
+  "documents": [
+   "V33_EARLY_SETTLED_RANK_CHECKPOINTS.md"
+  ],
+  "code": [
+   "test_v33_early_rank_checkpoints.py",
+   "v33_early_rank_checkpoints.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v33_early_rank_checkpoints"
+  ],
+  "pull_requests": [
+   {
+    "number": 70,
+    "title": "V33 research: independently grade frozen rank checkpoints before full-slate settlement",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 34,
+  "methodology": "Score-error research (V34_*).",
+  "documents": [
+   "V34_SCORE_ERROR_RESEARCH.md"
+  ],
+  "code": [
+   "v34_score_error_research.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v34_score_error_research"
+  ],
+  "pull_requests": [
+   {
+    "number": 73,
+    "title": "V34 research: diagnose frozen five-double misses by leg, joint ticket and unique-fixture score calibration",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 35,
+  "methodology": "Continuous challengers: high/low-goal tilts, temperature, anchored blend (v35_*).",
+  "documents": [],
+  "code": [
+   "v35_continuous_double_trials.py"
+  ],
+  "code_files": 1,
+  "data_folders": [
+   "v35_continuous_challengers"
+  ],
+  "pull_requests": [
+   {
+    "number": 74,
+    "title": "V35: install around-the-clock five-double research bot with OpenAI API and website dashboard",
+    "merged": true
+   },
+   {
+    "number": 79,
+    "title": "Stop pre-match capture from racing bot status files while preserving frozen V35 picks",
+    "merged": true
+   },
+   {
+    "number": 85,
+    "title": "Repair 15-minute V28 \u2192 V35/V36 prospective capture handoff",
+    "merged": true
+   },
+   {
+    "number": 97,
+    "title": "Diagnose V35 integrity exclusions without weakening the safety gate",
+    "merged": true
+   },
+   {
+    "number": 100,
+    "title": "V25 quota-safe research discovery plus verified V35 numeric-integrity repair",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v35_high_goal_tilt_0_15",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.951
+   },
+   {
+    "series": "v35_low_goal_tilt_0_15",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.719
+   },
+   {
+    "series": "v35_temperature_flatten_1_15",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.034
+   },
+   {
+    "series": "v35_temperature_sharpen_0_85",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.609
+   },
+   {
+    "series": "v35_v25_anchored_75_25",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.257
+   },
+   {
+    "series": "v35_v8_original",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.273
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 96,
+   "hits": 5,
+   "model_expected_hits": 7.843
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 36,
+  "methodology": "Prospective challengers: tail shift and tail temperature (v36_*).",
+  "documents": [],
+  "code": [
+   "v36_prospective_double_trials.py",
+   "v36_tail_calibration_research.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v36_prospective_challengers"
+  ],
+  "pull_requests": [
+   {
+    "number": 84,
+    "title": "V36 future-only five-double score-tail calibration trial",
+    "merged": true
+   },
+   {
+    "number": 85,
+    "title": "Repair 15-minute V28 \u2192 V35/V36 prospective capture handoff",
+    "merged": true
+   },
+   {
+    "number": 86,
+    "title": "Prevent missed V36 forecasts by freezing inside the pre-match collector",
+    "merged": true
+   },
+   {
+    "number": 101,
+    "title": "Repair V36 cross-runner probability reproduction",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v36_baseline",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.273
+   },
+   {
+    "series": "v36_tail_shift_0_10",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.046
+   },
+   {
+    "series": "v36_tail_temperature_1_10",
+    "category": "frozen_research",
+    "frozen": 17,
+    "verified": 16,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.105
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 48,
+   "hits": 3,
+   "model_expected_hits": 3.424
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 37,
+  "methodology": "Sparse-history research (v37_*).",
+  "documents": [],
+  "code": [
+   "v37_sparse_evaluation.py",
+   "v37_sparse_history_research.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v37_sparse_prospective"
+  ],
+  "pull_requests": [
+   {
+    "number": 92,
+    "title": "V37 research-only sparse UEFA forecasts with authentic league-only control",
+    "merged": true
+   },
+   {
+    "number": 93,
+    "title": "Fix V37 evidence: regrade and publish sparse UEFA research every 15 minutes",
+    "merged": true
+   },
+   {
+    "number": 94,
+    "title": "Fix actual V37 zero-count bug by reading immutable research ledger directly",
+    "merged": true
+   },
+   {
+    "number": 95,
+    "title": "Settle real V37 sparse UEFA fixtures with independent verified finals",
+    "merged": true
+   },
+   {
+    "number": 154,
+    "title": "V44: read-only source timing and V37 settlement diagnostics",
+    "merged": true
+   },
+   {
+    "number": 155,
+    "title": "V44: batch overdue V37-only final-score verification",
+    "merged": true
+   }
+  ],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 38,
+  "methodology": "Conditional margin challenger (v38_*).",
+  "documents": [],
+  "code": [
+   "v38_margin_calibration.py",
+   "v38_prospective_double_trials.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v38_prospective_challengers"
+  ],
+  "pull_requests": [
+   {
+    "number": 106,
+    "title": "V38: isolate winning-margin calibration while preserving total-goal probabilities",
+    "merged": true
+   },
+   {
+    "number": 108,
+    "title": "Capture V38 in the original V28 decision workflow before its issue window closes",
+    "merged": true
+   },
+   {
+    "number": 109,
+    "title": "Report V38 and UEFA history evidence in the central research monitor",
+    "merged": true
+   },
+   {
+    "number": 110,
+    "title": "V39: prospective Poisson marginal versus original V8 and V38",
+    "merged": true
+   },
+   {
+    "number": 162,
+    "title": "V44: conditional winning-margin calibration versus fixed V38",
+    "merged": false
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v38_baseline",
+    "category": "frozen_research",
+    "frozen": 16,
+    "verified": 15,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.195
+   },
+   {
+    "series": "v38_conditional_margin_125",
+    "category": "frozen_research",
+    "frozen": 16,
+    "verified": 15,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.193
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 30,
+   "hits": 2,
+   "model_expected_hits": 2.388
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 39,
+  "methodology": "Poisson-marginal challenger (v39_*).",
+  "documents": [],
+  "code": [
+   "v39_poisson_marginal.py",
+   "v39_prospective_double_trials.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v39_prospective_challengers"
+  ],
+  "pull_requests": [
+   {
+    "number": 110,
+    "title": "V39: prospective Poisson marginal versus original V8 and V38",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v39_baseline",
+    "category": "frozen_research",
+    "frozen": 16,
+    "verified": 15,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.195
+   },
+   {
+    "series": "v39_conditional_margin_125",
+    "category": "frozen_research",
+    "frozen": 16,
+    "verified": 15,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.193
+   },
+   {
+    "series": "v39_poisson_marginal",
+    "category": "frozen_research",
+    "frozen": 16,
+    "verified": 15,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 1.189
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 45,
+   "hits": 3,
+   "model_expected_hits": 3.577
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 40,
+  "methodology": "Poisson xG ablation (v40_*).",
+  "documents": [],
+  "code": [
+   "v40_poisson_xg_ablation.py",
+   "v40_poisson_xg_ablation_v2.py"
+  ],
+  "code_files": 2,
+  "data_folders": [
+   "v40_poisson_xg_ablation",
+   "v40_poisson_xg_ablation_v2"
+  ],
+  "pull_requests": [
+   {
+    "number": 112,
+    "title": "V40: isolate incremental authenticated xG value on fixed Poisson predictions",
+    "merged": true
+   },
+   {
+    "number": 252,
+    "title": "Compare V45 against V40 xG, V41 and V44 on the same future match pairs",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v40_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.324
+   },
+   {
+    "series": "v40_conditional_margin_125",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.322
+   },
+   {
+    "series": "v40_poisson_marginal",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.323
+   },
+   {
+    "series": "v40_poisson_xg",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.051
+   },
+   {
+    "series": "v40_v2_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.136
+   },
+   {
+    "series": "v40_v2_conditional_margin_125",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.133
+   },
+   {
+    "series": "v40_v2_poisson_marginal",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.136
+   },
+   {
+    "series": "v40_v2_poisson_xg",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.101
+   },
+   {
+    "series": "v40_v2_xg_only",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.101
+   },
+   {
+    "series": "v40_xg_only",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.052
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 27,
+   "hits": 5,
+   "model_expected_hits": 1.679
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 41,
+  "methodology": "Unified ensemble trial (v41_*).",
+  "documents": [],
+  "code": [
+   "v41_unified_ensemble.py",
+   "v41_unified_trial.py",
+   "v41_unified_trial_v2.py",
+   "v41_weight_audit.py"
+  ],
+  "code_files": 4,
+  "data_folders": [
+   "v41_unified_ensemble",
+   "v41_unified_ensemble_v2",
+   "v41_weight_audit"
+  ],
+  "pull_requests": [
+   {
+    "number": 113,
+    "title": "V41 unified final five-double probability ensemble",
+    "merged": true
+   },
+   {
+    "number": 114,
+    "title": "Track V41 unified final independently in the central research monitor",
+    "merged": true
+   },
+   {
+    "number": 115,
+    "title": "Research V41 model weighting without hindsight or live changes",
+    "merged": true
+   },
+   {
+    "number": 116,
+    "title": "V41 upset-aware probability challenger on the same verified fixtures",
+    "merged": false
+   },
+   {
+    "number": 120,
+    "title": "Fix two-leg source capture credential reuse without altering frozen V41 protocol",
+    "merged": false
+   },
+   {
+    "number": 252,
+    "title": "Compare V45 against V40 xG, V41 and V44 on the same future match pairs",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v41_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.324
+   },
+   {
+    "series": "v41_poisson_marginal",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.323
+   },
+   {
+    "series": "v41_unified_core",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.317
+   },
+   {
+    "series": "v41_unified_final",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.287
+   },
+   {
+    "series": "v41_v2_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.136
+   },
+   {
+    "series": "v41_v2_poisson_marginal",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.136
+   },
+   {
+    "series": "v41_v2_unified_core",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.132
+   },
+   {
+    "series": "v41_v2_unified_final",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.134
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 28,
+   "hits": 4,
+   "model_expected_hits": 1.789
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 42,
+  "methodology": "Late research trials: high/low goal, upset sensitivity, wide margin (v42_*).",
+  "documents": [
+   "V42_RESEARCH.md"
+  ],
+  "code": [
+   "v42_cutoff_comparison.py",
+   "v42_cutoff_comparison_v2.py",
+   "v42_late_research_trial.py",
+   "v42_late_research_trial_v2.py",
+   "v42_research_bot.py",
+   "v42_research_engine.py",
+   "v42_research_trial.py",
+   "v42_research_trial_v2.py"
+  ],
+  "code_files": 8,
+  "data_folders": [
+   "v42_late_research",
+   "v42_late_research_v2",
+   "v42_research",
+   "v42_research_v2"
+  ],
+  "pull_requests": [
+   {
+    "number": 119,
+    "title": "V42: isolated score research and monitored evidence refresh",
+    "merged": true
+   },
+   {
+    "number": 123,
+    "title": "Verify V42 watchdog startup on merged research changes",
+    "merged": false
+   },
+   {
+    "number": 127,
+    "title": "Distinguish V42 decision-window misses and AI connection failures",
+    "merged": false
+   },
+   {
+    "number": 128,
+    "title": "Refresh V42 research immediately after successful main evidence capture",
+    "merged": false
+   },
+   {
+    "number": 129,
+    "title": "Integrate V42 post-collector operation and timing/AI diagnostics",
+    "merged": true
+   },
+   {
+    "number": 130,
+    "title": "Preserve V42 advisory verification across no-AI refreshes",
+    "merged": true
+   },
+   {
+    "number": 131,
+    "title": "Test late evidence availability in a separate V42 prospective cohort",
+    "merged": true
+   },
+   {
+    "number": 132,
+    "title": "Compare early and late V42 on authenticated common prospective pairs",
+    "merged": true
+   },
+   {
+    "number": 134,
+    "title": "Expose actual V42 advisory readiness without additional API requests",
+    "merged": true
+   },
+   {
+    "number": 232,
+    "title": "Isolate V42 watchdog failure and preserve independent V43/V44 evidence",
+    "merged": true
+   },
+   {
+    "number": 234,
+    "title": "Restore V42 late-cutoff and V43 prospective research with separate V2 cohorts",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v42_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.428
+   },
+   {
+    "series": "v42_high_goal",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.369
+   },
+   {
+    "series": "v42_late_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.428
+   },
+   {
+    "series": "v42_late_high_goal",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.348
+   },
+   {
+    "series": "v42_late_low_goal",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.443
+   },
+   {
+    "series": "v42_late_unified_final",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.393
+   },
+   {
+    "series": "v42_late_upset_sensitivity",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.39
+   },
+   {
+    "series": "v42_late_v2_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.052
+   },
+   {
+    "series": "v42_late_v2_high_goal",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.05
+   },
+   {
+    "series": "v42_late_v2_low_goal",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.049
+   },
+   {
+    "series": "v42_late_v2_unified_final",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.048
+   },
+   {
+    "series": "v42_late_v2_upset_sensitivity",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.045
+   },
+   {
+    "series": "v42_late_v2_v41_control",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.049
+   },
+   {
+    "series": "v42_late_v2_wide_margin",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.045
+   },
+   {
+    "series": "v42_late_v41_control",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.4
+   },
+   {
+    "series": "v42_late_wide_margin",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.373
+   },
+   {
+    "series": "v42_low_goal",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.467
+   },
+   {
+    "series": "v42_unified_final",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.412
+   },
+   {
+    "series": "v42_upset_sensitivity",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.408
+   },
+   {
+    "series": "v42_v2_baseline_v8",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.127
+   },
+   {
+    "series": "v42_v2_high_goal",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.116
+   },
+   {
+    "series": "v42_v2_low_goal",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.131
+   },
+   {
+    "series": "v42_v2_unified_final",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.121
+   },
+   {
+    "series": "v42_v2_upset_sensitivity",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.118
+   },
+   {
+    "series": "v42_v2_v41_control",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.122
+   },
+   {
+    "series": "v42_v2_wide_margin",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.114
+   },
+   {
+    "series": "v42_v41_control",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.419
+   },
+   {
+    "series": "v42_wide_margin",
+    "category": "frozen_research",
+    "frozen": 6,
+    "verified": 6,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.391
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 105,
+   "hits": 20,
+   "model_expected_hits": 6.856
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 43,
+  "methodology": "Daily same-pair prediction and replay (v43_*).",
+  "documents": [],
+  "code": [
+   "v43_catalog.py",
+   "v43_daily_same_pair.py",
+   "v43_feasibility.py",
+   "v43_prediction.py",
+   "v43_prospective.py",
+   "v43_prospective_v2.py",
+   "v43_replay.py",
+   "v43_research.py",
+   "v43_ui.py"
+  ],
+  "code_files": 9,
+  "data_folders": [
+   "v43_daily_same_pair",
+   "v43_prospective",
+   "v43_prospective_v2"
+  ],
+  "pull_requests": [
+   {
+    "number": 140,
+    "title": "Release V43 integrated football forecast",
+    "merged": true
+   },
+   {
+    "number": 141,
+    "title": "Check V43 final scores and the 70% five-double target",
+    "merged": true
+   },
+   {
+    "number": 173,
+    "title": "Generate fresh V43 same-pair daily five-double research",
+    "merged": true
+   },
+   {
+    "number": 232,
+    "title": "Isolate V42 watchdog failure and preserve independent V43/V44 evidence",
+    "merged": true
+   },
+   {
+    "number": 234,
+    "title": "Restore V42 late-cutoff and V43 prospective research with separate V2 cohorts",
+    "merged": true
+   },
+   {
+    "number": 235,
+    "title": "Point professional and V43 dashboards to active research cohorts",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v43_v2_v43",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.122
+   },
+   {
+    "series": "v43_v2_v8_original",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.127
+   },
+   {
+    "series": "v43_v43",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.274
+   },
+   {
+    "series": "v43_v8_original",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 4,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.281
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 12,
+   "hits": 4,
+   "model_expected_hits": 0.804
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 44,
+  "methodology": "Ratings, fresh history, Bayesian rate calibration and recovery studies (v44_*).",
+  "documents": [],
+  "code": [
+   "v44_authenticated_replay.py",
+   "v44_bayesian_rate_calibration.py",
+   "v44_cache_only_recovery.py",
+   "v44_collection_health.py",
+   "v44_early_history.py",
+   "v44_early_history_audit.py",
+   "v44_family_pool_research.py",
+   "v44_fixture_evidence.py",
+   "v44_fresh_history_study.py",
+   "v44_goal_calibration_audit.py",
+   "v44_joint_pair_transfer.py",
+   "v44_joint_rate_tilt.py",
+   "v44_late_evidence_audit.py",
+   "v44_live_evidence_diagnostics.py",
+   "v44_market_ablation.py",
+   "v44_market_pool_calibration.py",
+   "v44_opportunity_audit.py",
+   "v44_pair_transfer_research.py",
+   "v44_paired_uncertainty.py",
+   "v44_ratings_prospective.py",
+   "v44_recovery_capture.py",
+   "v44_recovery_evidence_audit.py",
+   "v44_recovery_queue.py",
+   "v44_recovery_source_freshness.py",
+   "v44_refresh_expiry_audit.py",
+   "v44_refresh_priority.py",
+   "v44_rest_context_research.py",
+   "v44_score_driven_research.py",
+   "v44_shared_tempo_research.py",
+   "v44_single_calibration.py",
+   "v44_source_settlement_audit.py",
+   "v44_v9_pair_replay.py",
+   "v44_v9_reliability.py",
+   "v44_venue_collector.py",
+   "v44_venue_sampling_research.py",
+   "v44_xg_age_research.py"
+  ],
+  "code_files": 36,
+  "data_folders": [
+   "v44_early_history",
+   "v44_fresh_history_study",
+   "v44_fresh_history_study_v2",
+   "v44_legacy_replay",
+   "v44_ratings_prospective",
+   "v44_recovery_sources"
+  ],
+  "pull_requests": [
+   {
+    "number": 142,
+    "title": "V44 research: learn grouped model weights from chronological verified results",
+    "merged": true
+   },
+   {
+    "number": 143,
+    "title": "V44: diagnose live research evidence gaps per original pair",
+    "merged": true
+   },
+   {
+    "number": 144,
+    "title": "V44: separate fresh-history prospective comparison on original fixtures",
+    "merged": true
+   },
+   {
+    "number": 145,
+    "title": "V44: identify one-shot history expiry before study windows",
+    "merged": false
+   },
+   {
+    "number": 146,
+    "title": "V44: integrated refresh expiry and deadline diagnostics",
+    "merged": true
+   },
+   {
+    "number": 147,
+    "title": "V44: bounded opt-in recovery collection using existing refresh slots",
+    "merged": true
+   },
+   {
+    "number": 148,
+    "title": "V44: independent recovery forecast reproduction and settlement verification",
+    "merged": true
+   },
+   {
+    "number": 149,
+    "title": "V44: preserve recovery history source freshness metadata",
+    "merged": true
+   },
+   {
+    "number": 150,
+    "title": "V44: expose overdue collection publication and unknown recovery status",
+    "merged": true
+   },
+   {
+    "number": 151,
+    "title": "V44: zero-request recovery from already collected fresh history",
+    "merged": true
+   },
+   {
+    "number": 152,
+    "title": "V44: paired forecast comparison uncertainty and sample-size diagnostics",
+    "merged": true
+   },
+   {
+    "number": 153,
+    "title": "V44: discrete goal-count calibration diagnostics",
+    "merged": true
+   },
+   {
+    "number": 154,
+    "title": "V44: read-only source timing and V37 settlement diagnostics",
+    "merged": true
+   },
+   {
+    "number": 155,
+    "title": "V44: batch overdue V37-only final-score verification",
+    "merged": true
+   },
+   {
+    "number": 156,
+    "title": "V44: chronological empirical-Bayes goal-rate calibration",
+    "merged": true
+   },
+   {
+    "number": 157,
+    "title": "V44: dependence-preserving joint-score calibration experiment",
+    "merged": true
+   },
+   {
+    "number": 159,
+    "title": "Activate bounded V44 history recovery in scheduled heavy collection",
+    "merged": true
+   },
+   {
+    "number": 160,
+    "title": "V44: chronological joint calibration transfer on original pairs",
+    "merged": true
+   },
+   {
+    "number": 162,
+    "title": "V44: conditional winning-margin calibration versus fixed V38",
+    "merged": false
+   },
+   {
+    "number": 209,
+    "title": "V44: restart fresh-history research under separate immutable V2 protocol",
+    "merged": true
+   },
+   {
+    "number": 210,
+    "title": "Authenticate outstanding V44 V1 results using original registered code",
+    "merged": true
+   },
+   {
+    "number": 221,
+    "title": "V44: isolate V2 fresh-history registration and publication",
+    "merged": true
+   },
+   {
+    "number": 232,
+    "title": "Isolate V42 watchdog failure and preserve independent V43/V44 evidence",
+    "merged": true
+   },
+   {
+    "number": 252,
+    "title": "Compare V45 against V40 xG, V41 and V44 on the same future match pairs",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v44_fresh_fresh_blend",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.218
+   },
+   {
+    "series": "v44_fresh_fresh_ratings",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.237
+   },
+   {
+    "series": "v44_fresh_fresh_v8",
+    "category": "frozen_research",
+    "frozen": 3,
+    "verified": 3,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.215
+   },
+   {
+    "series": "v44_fresh_v2_fresh_blend",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.046
+   },
+   {
+    "series": "v44_fresh_v2_fresh_ratings",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.049
+   },
+   {
+    "series": "v44_fresh_v2_fresh_v8",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.045
+   },
+   {
+    "series": "v44_ratings_original_v8",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.162
+   },
+   {
+    "series": "v44_ratings_ratings_blend",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.164
+   },
+   {
+    "series": "v44_ratings_ratings_only",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 2,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.175
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 18,
+   "hits": 6,
+   "model_expected_hits": 1.311
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 45,
+  "methodology": "Daily evidence selection, lineups, market capture, provider health (V45_*).",
+  "documents": [
+   "V45_DAILY_SELECTION.md",
+   "V45_DATA_INTELLIGENCE.md",
+   "V45_STAGED_REFRESH.md"
+  ],
+  "code": [
+   "v45_calibration_audit.py",
+   "v45_common_pair_comparison.py",
+   "v45_common_pair_weight_audit.py",
+   "v45_daily_selection.py",
+   "v45_data_intelligence.py",
+   "v45_history.py",
+   "v45_independent_leg_trial.py",
+   "v45_independent_leg_trial_v2.py",
+   "v45_independent_leg_trial_v3.py",
+   "v45_intelligence_ui.py",
+   "v45_lineup_collection.py",
+   "v45_lineups.py",
+   "v45_market_capture.py",
+   "v45_market_trial.py",
+   "v45_market_weight_replay.py",
+   "v45_provider_health.py",
+   "v45_refresh_settlement_status.py",
+   "v45_research_comparison_ui.py",
+   "v45_source_impact.py",
+   "v45_sportmonks_evidence.py",
+   "v45_staged_refresh.py",
+   "v45_sydney_discovery_audit.py",
+   "v45_v13_selection_trial.py"
+  ],
+  "code_files": 23,
+  "data_folders": [
+   "v45_calibration_audit",
+   "v45_common_pair_comparison",
+   "v45_common_pair_comparison_v2",
+   "v45_common_pair_weight_audit",
+   "v45_daily_selection",
+   "v45_independent_leg_trial",
+   "v45_independent_leg_trial_v2",
+   "v45_independent_leg_trial_v3",
+   "v45_intelligence",
+   "v45_market_capture",
+   "v45_market_trial",
+   "v45_market_trial_v2",
+   "v45_v13_selection_trial",
+   "v45_v13_selection_trial_v2"
+  ],
+  "pull_requests": [
+   {
+    "number": 163,
+    "title": "Add V45 Data Intelligence and Verification Engine",
+    "merged": true
+   },
+   {
+    "number": 176,
+    "title": "V45: scan qualified daily slate and freeze one evidence-first five-double pair",
+    "merged": true
+   },
+   {
+    "number": 177,
+    "title": "V45: repair Sportmonks venue history and integrate qualified xG",
+    "merged": true
+   },
+   {
+    "number": 178,
+    "title": "V45: stage fresh pre-match forecasts without overwriting originals",
+    "merged": true
+   },
+   {
+    "number": 179,
+    "title": "V45: link fresh V8-near grids to authenticated original Sportmonks xG",
+    "merged": true
+   },
+   {
+    "number": 180,
+    "title": "V45: activate daily research on deployment and test freeze/settlement",
+    "merged": true
+   },
+   {
+    "number": 182,
+    "title": "V45: share qualified Sportmonks evidence with all configured AI providers",
+    "merged": true
+   },
+   {
+    "number": 189,
+    "title": "Report actual per-fixture V45 evidence qualification and xG source",
+    "merged": true
+   },
+   {
+    "number": 190,
+    "title": "V45: refresh expiring Sportmonks xG with one bounded immutable receipt",
+    "merged": true
+   },
+   {
+    "number": 191,
+    "title": "V45: recover incomplete venue xG and prioritize missing candidate market evidence",
+    "merged": true
+   },
+   {
+    "number": 192,
+    "title": "V45: bounded older venue history for incomplete Sportmonks refreshes",
+    "merged": true
+   },
+   {
+    "number": 193,
+    "title": "V45: align targeted market request cache with evidence freshness",
+    "merged": true
+   },
+   {
+    "number": 194,
+    "title": "V45: bind genuine catalog odds to fresh staged forecast versions",
+    "merged": true
+   },
+   {
+    "number": 195,
+    "title": "V45: recover a second Sportmonks fixture within the existing HTTP cap",
+    "merged": true
+   },
+   {
+    "number": 196,
+    "title": "V45: refresh selection after successful evidence publication",
+    "merged": true
+   },
+   {
+    "number": 199,
+    "title": "V45: diagnose staged history freshness rejections without weakening evidence checks",
+    "merged": true
+   },
+   {
+    "number": 200,
+    "title": "V45: repair fresh staged history observation-time mismatch",
+    "merged": true
+   },
+   {
+    "number": 202,
+    "title": "V45: align displayed information quality with actual daily selector",
+    "merged": true
+   },
+   {
+    "number": 203,
+    "title": "V45: isolate frozen Sportmonks parent verification and expose rejection reasons",
+    "merged": true
+   },
+   {
+    "number": 205,
+    "title": "Refresh V45 settlement after verified result publication",
+    "merged": true
+   },
+   {
+    "number": 206,
+    "title": "Restart V45 market research in a separate immutable v2 study",
+    "merged": true
+   },
+   {
+    "number": 208,
+    "title": "V45: stabilize numerical replay runtime and diagnose unequal grid supports",
+    "merged": true
+   },
+   {
+    "number": 211,
+    "title": "V45: distinguish bounded binary64 grid roundoff from changed predictions",
+    "merged": true
+   },
+   {
+    "number": 217,
+    "title": "V45: expose next-slate readiness and precise pair-selection blockers",
+    "merged": true
+   },
+   {
+    "number": 218,
+    "title": "V45: expose staged refresh planning and bounded execution blockers",
+    "merged": true
+   },
+   {
+    "number": 219,
+    "title": "V45: prospective independent-leg evidence challenger",
+    "merged": true
+   },
+   {
+    "number": 220,
+    "title": "V45 dashboard: show registered challenger and fair matched comparison",
+    "merged": true
+   },
+   {
+    "number": 222,
+    "title": "V45: measure exact-score calibration and test bounded chronological adjustments",
+    "merged": true
+   },
+   {
+    "number": 223,
+    "title": "Show verified V45 calibration and score-shape diagnostics",
+    "merged": true
+   },
+   {
+    "number": 226,
+    "title": "V45 market calibration: paired matchday uncertainty and coverage gaps",
+    "merged": true
+   },
+   {
+    "number": 230,
+    "title": "Expose stale Sportmonks collection and last successful xG in V45 UI",
+    "merged": true
+   },
+   {
+    "number": 233,
+    "title": "Restore V45 independent-leg challenger with separate V2 protocol",
+    "merged": true
+   },
+   {
+    "number": 237,
+    "title": "Prioritize market evidence for V45 history-qualified candidate forecasts",
+    "merged": true
+   },
+   {
+    "number": 238,
+    "title": "Prioritize history-qualified V45 lineup collection without changing frozen models",
+    "merged": true
+   },
+   {
+    "number": 240,
+    "title": "V45: bounded Sydney-day fixture coverage discovery audit",
+    "merged": true
+   },
+   {
+    "number": 242,
+    "title": "V45: collect verified League One inputs within existing provider budget",
+    "merged": true
+   },
+   {
+    "number": 244,
+    "title": "Prioritize V45 market collection for fixtures missing supplementary evidence",
+    "merged": true
+   },
+   {
+    "number": 249,
+    "title": "Prioritize V14/V45 result settlement and diagnose missing finals",
+    "merged": true
+   },
+   {
+    "number": 251,
+    "title": "Expose fixture-level Sportmonks access blockers and retry checkpoints in V45",
+    "merged": true
+   },
+   {
+    "number": 252,
+    "title": "Compare V45 against V40 xG, V41 and V44 on the same future match pairs",
+    "merged": true
+   },
+   {
+    "number": 253,
+    "title": "Test V13 diversified and balanced selection on unchanged V45 grids",
+    "merged": true
+   },
+   {
+    "number": 254,
+    "title": "Audit chronological V45 common-pair family weights without changing predictions",
+    "merged": true
+   },
+   {
+    "number": 255,
+    "title": "Show unified V45 research comparisons and separate verified cohorts",
+    "merged": true
+   },
+   {
+    "number": 256,
+    "title": "Recover V45 stale forecast backlog with bounded three-fixture batches",
+    "merged": false
+   },
+   {
+    "number": 257,
+    "title": "V45: prioritize recoverable expired forecasts within bounded refresh queue",
+    "merged": false
+   },
+   {
+    "number": 258,
+    "title": "V45: prioritize evidence-backed forecast recovery within the existing capture budget",
+    "merged": true
+   },
+   {
+    "number": 259,
+    "title": "V45: renew expiring Sportmonks xG before the daily decision window",
+    "merged": true
+   },
+   {
+    "number": 260,
+    "title": "V45: allow two staged forecast refreshes within existing collector limits",
+    "merged": true
+   },
+   {
+    "number": 261,
+    "title": "V45: auditable 12-hour preview and bounded paired AI research",
+    "merged": true
+   },
+   {
+    "number": 262,
+    "title": "V45: chronological low-goal and market calibration challenger",
+    "merged": true
+   },
+   {
+    "number": 263,
+    "title": "V45: bounded Coppa Italia fixture capture and regulation-time safeguards",
+    "merged": true
+   },
+   {
+    "number": 264,
+    "title": "V45: extend bounded collection to authenticated Liga MX fixtures",
+    "merged": true
+   },
+   {
+    "number": 265,
+    "title": "V45: prepare evidence 48 hours before kickoff and refresh on ordinary runs",
+    "merged": true
+   },
+   {
+    "number": 267,
+    "title": "V45: authenticate December 4 archive despite bounded tail roundoff",
+    "merged": false
+   },
+   {
+    "number": 268,
+    "title": "V45: authenticate missing API-Football evidence through exact V8 parent",
+    "merged": false
+   },
+   {
+    "number": 269,
+    "title": "V45: integrate tested evidence linkage and archive replay repairs",
+    "merged": true
+   },
+   {
+    "number": 270,
+    "title": "Restore V45 independent-leg prospective research after protocol mismatch",
+    "merged": true
+   },
+   {
+    "number": 271,
+    "title": "V45: reconcile newly verified results at publication",
+    "merged": true
+   },
+   {
+    "number": 272,
+    "title": "V45: prospectively test low-score probability calibration",
+    "merged": false
+   },
+   {
+    "number": 273,
+    "title": "V45: prospective constrained five-double diversification research",
+    "merged": false
+   },
+   {
+    "number": 274,
+    "title": "V45: prioritize Sportmonks evidence for upcoming preview pairs",
+    "merged": true
+   },
+   {
+    "number": 275,
+    "title": "V45: restart two immutable comparison protocols as separate V2 cohorts",
+    "merged": true
+   },
+   {
+    "number": 276,
+    "title": "V45: prioritize verified preview legs for reserved near-decision market requests",
+    "merged": true
+   },
+   {
+    "number": 277,
+    "title": "V45: audit missed score combinations and low-scoring outcomes",
+    "merged": false
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v45_daily",
+    "category": "frozen_research",
+    "frozen": 5,
+    "verified": 5,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.355
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 5,
+   "hits": 1,
+   "model_expected_hits": 0.355
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 46,
+  "methodology": "Shared match pace research (v46_*).",
+  "documents": [],
+  "code": [
+   "v46_shared_match_pace_research.py"
+  ],
+  "code_files": 1,
+  "data_folders": [],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "documented_no_frozen_five_double_archive",
+  "evidence_class": "documents / code only"
+ },
+ {
+  "version": 47,
+  "methodology": "Pro five doubles: bookmaker-calibrated exact scores, post-line-up re-pricing, worldwide pool (V47_*).",
+  "documents": [
+   "V47_PRO_FIVE_DOUBLES.md"
+  ],
+  "code": [
+   "v47_archive.py",
+   "v47_backtest.py",
+   "v47_exact70.py",
+   "v47_pro_five.py",
+   "v47_result_five.py",
+   "v47_sportmonks_shadow.py",
+   "v47_ui.py",
+   "v47_worldwide.py"
+  ],
+  "code_files": 8,
+  "data_folders": [
+   "v47_pro_five"
+  ],
+  "pull_requests": [
+   {
+    "number": 278,
+    "title": "V47 Pro five doubles: bookmaker-calibrated, post-lineup, live",
+    "merged": true
+   },
+   {
+    "number": 280,
+    "title": "V47.2: sharper market probabilities, worldwide pool, reliable live loop",
+    "merged": true
+   },
+   {
+    "number": 281,
+    "title": "V47.2: fetch fixture lists for every date in the window",
+    "merged": true
+   },
+   {
+    "number": 282,
+    "title": "V47: Sportmonks side-by-side test with evidence-based switch-on",
+    "merged": true
+   },
+   {
+    "number": 283,
+    "title": "V47 live loop: safe self-update",
+    "merged": true
+   },
+   {
+    "number": 284,
+    "title": "V47.3: strong days, 20-minute lock, wider pricing",
+    "merged": true
+   },
+   {
+    "number": 285,
+    "title": "V47: cap research back-fill per day",
+    "merged": true
+   },
+   {
+    "number": 286,
+    "title": "V47.4: stop budget drain, protect live requests, void postponed legs",
+    "merged": true
+   },
+   {
+    "number": 287,
+    "title": "V47-R: Result Five Double (70%+ target) alongside exact-score V47",
+    "merged": true
+   },
+   {
+    "number": 290,
+    "title": "V47.6: post-mortem, calibration research, bigger league pool",
+    "merged": true
+   },
+   {
+    "number": 293,
+    "title": "V47: one consistent price list per bookmaker (bug audit)",
+    "merged": true
+   },
+   {
+    "number": 294,
+    "title": "V47: collect previous games for exact-score research",
+    "merged": true
+   },
+   {
+    "number": 295,
+    "title": "V47: exact scores from league games only, no market draw lift",
+    "merged": true
+   },
+   {
+    "number": 296,
+    "title": "V47: no sharpening for very concentrated games (on trial), keep other markets",
+    "merged": true
+   },
+   {
+    "number": 297,
+    "title": "V47: blend match-winner, over/under and BTTS prices into exact scores (on trial)",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v47_custom",
+    "category": "private_manual",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.086
+   },
+   {
+    "series": "v47_pro",
+    "category": "frozen_research",
+    "frozen": 9,
+    "verified": 8,
+    "five_hits": 1,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.909
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 8,
+   "hits": 1,
+   "model_expected_hits": 0.909
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 48,
+  "methodology": "One pair a day: Bet 1 top five + Bet 2 top ten, money check, dossier (V48_*).",
+  "documents": [
+   "V48_ONE_PAIR_MONEY_CHECK.md"
+  ],
+  "code": [
+   "v48_bookmaker_challenger.py",
+   "v48_daily_pair.py",
+   "v48_dossier.py",
+   "v48_money.py",
+   "v48_score_diagnostics.py",
+   "v48_value_research.py"
+  ],
+  "code_files": 6,
+  "data_folders": [],
+  "pull_requests": [
+   {
+    "number": 298,
+    "title": "V48: one pair a day, Bet 1 top 5 + Bet 2 top 10 exact-score doubles, money check and deep research",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v48_bookmaker",
+    "category": "frozen_research",
+    "frozen": 5,
+    "verified": 4,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.373
+   },
+   {
+    "series": "v48_daily",
+    "category": "daily",
+    "frozen": 6,
+    "verified": 5,
+    "five_hits": 0,
+    "ten_hits": 1,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.467
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 9,
+   "hits": 0,
+   "model_expected_hits": 0.84
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 49,
+  "methodology": "Dixon-Coles-smoothed bookmaker scores, skip clear favourite's 2-0, Seven (V49_*).",
+  "documents": [
+   "V49_NEW_METHOD_TEST.md"
+  ],
+  "code": [
+   "v49_dc_challenger.py",
+   "v49_research.py",
+   "v49_single_seven.py"
+  ],
+  "code_files": 3,
+  "data_folders": [
+   "v47_pro_five/v49_sets",
+   "v47_pro_five/v49_seven_sets"
+  ],
+  "pull_requests": [
+   {
+    "number": 299,
+    "title": "V49: new exact-score method on live test next to the official pick",
+    "merged": true
+   },
+   {
+    "number": 300,
+    "title": "V49 notes: round 7 (published score models)",
+    "merged": true
+   },
+   {
+    "number": 301,
+    "title": "V49 Seven: one match a day, its seven most likely exact scores",
+    "merged": true
+   },
+   {
+    "number": 306,
+    "title": "V50 CL Pro: V49 approval gate and API research dossier",
+    "merged": true
+   },
+   {
+    "number": 309,
+    "title": "Auto research 9 Dec: method bench, 3 ideas tested (none beats V49)",
+    "merged": true
+   },
+   {
+    "number": 311,
+    "title": "Official pick from 11 Dec: researched big games, approved by V49",
+    "merged": true
+   },
+   {
+    "number": 319,
+    "title": "Auto research 10 Dec: 3 ideas tested (none beats V49), research revision 6",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v49",
+    "category": "frozen_research",
+    "frozen": 5,
+    "verified": 4,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.416
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 4,
+   "hits": 0,
+   "model_expected_hits": 0.416
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 50,
+  "methodology": "Big games, Champions League Pro, strong teams, match board (v50_*).",
+  "documents": [],
+  "code": [
+   "v50_big_games.py",
+   "v50_match_coverage.py",
+   "v50_research.py"
+  ],
+  "code_files": 3,
+  "data_folders": [
+   "v47_pro_five/v50_big_sets",
+   "v47_pro_five/v50_board_sets",
+   "v47_pro_five/v50_cl_analyst",
+   "v47_pro_five/v50_cl_pro_sets",
+   "v47_pro_five/v50_match_sets",
+   "v47_pro_five/v50_strong_sets"
+  ],
+  "pull_requests": [
+   {
+    "number": 303,
+    "title": "V50: Champions League board, big-game and strong-team picks (tracked)",
+    "merged": true
+   },
+   {
+    "number": 304,
+    "title": "V50: Champions League Pro Five with researched team news (tracked)",
+    "merged": true
+   },
+   {
+    "number": 306,
+    "title": "V50 CL Pro: V49 approval gate and API research dossier",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v50_big",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 3,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.196
+   },
+   {
+    "series": "v50_cl_pro",
+    "category": "frozen_research",
+    "frozen": 1,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 0,
+    "quarantined": 0,
+    "expected_five_hits": 0.062
+   },
+   {
+    "series": "v50_strong",
+    "category": "frozen_research",
+    "frozen": 4,
+    "verified": 3,
+    "five_hits": 1,
+    "ten_hits": 1,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.253
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 7,
+   "hits": 1,
+   "model_expected_hits": 0.511
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 51,
+  "methodology": "Full evidence: market pooled with team history, home/away, Elo, H2H, similar opponents, rest; fitted weights; shared 60-minute lock (V51_*).",
+  "documents": [
+   "V51_AUDIT.md",
+   "V51_FULL_EVIDENCE.md",
+   "V51_SCORE_RESEARCH.md",
+   "V51_V5_REPAIR.md",
+   "V51_V6_UPGRADE.md"
+  ],
+  "code": [
+   "v51_failures.py",
+   "v51_full_evidence.py",
+   "v51_model.py",
+   "v51_replay.py",
+   "v51_research.py",
+   "v51_score_research.py",
+   "v51_settle.py",
+   "v51_shadow_arms.py",
+   "v51_sources.py"
+  ],
+  "code_files": 9,
+  "data_folders": [
+   "v47_pro_five/v51",
+   "v47_pro_five/v51_failures",
+   "v47_pro_five/v51_game_missed",
+   "v47_pro_five/v51_game_sets",
+   "v47_pro_five/v51_late_sets",
+   "v47_pro_five/v51_sets",
+   "v47_pro_five/v51_single_sets",
+   "v47_pro_five/v51_world_sets"
+  ],
+  "pull_requests": [
+   {
+    "number": 328,
+    "title": "V51 v4: shared lock cutoff, as-of evidence, settlement policy and live-policy replay (for review)",
+    "merged": true
+   },
+   {
+    "number": 329,
+    "title": "V51 score research: calibration, score models, selection, failure reports (shadow only, stacked on #328)",
+    "merged": true
+   },
+   {
+    "number": 332,
+    "title": "Exact Five history, method registry and V51 shadow tests",
+    "merged": true
+   },
+   {
+    "number": 333,
+    "title": "Fix two tests: V51 result queue and Exact Five store order",
+    "merged": true
+   },
+   {
+    "number": 335,
+    "title": "V51 v5: evidence repairs (head-to-head, provider xG, GOAL plan handling, model identity)",
+    "merged": true
+   },
+   {
+    "number": 336,
+    "title": "V51: provider-xG back-fill on its own daily budget",
+    "merged": true
+   },
+   {
+    "number": 340,
+    "title": "V51 v6: common-opponent and similar-strength sources (owner's upgrade brief)",
+    "merged": true
+   },
+   {
+    "number": 341,
+    "title": "Auto research 12 Dec: V51 bench, brief ideas vs V51, 13 Dec lock",
+    "merged": true
+   }
+  ],
+  "frozen_series": [
+   {
+    "series": "v51_big",
+    "category": "daily",
+    "frozen": 2,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.065
+   },
+   {
+    "series": "v51_world",
+    "category": "frozen_research",
+    "frozen": 2,
+    "verified": 1,
+    "five_hits": 0,
+    "ten_hits": 0,
+    "pending": 1,
+    "quarantined": 0,
+    "expected_five_hits": 0.108
+   }
+  ],
+  "original_prospective_five_doubles": {
+   "verified": 2,
+   "hits": 0,
+   "model_expected_hits": 0.173
+  },
+  "status": "recoverable",
+  "evidence_class": "original prospective frozen records"
+ },
+ {
+  "version": 52,
+  "methodology": "V51 grid + chronologically validated Dixon-Coles pool layer; low/high-goal engines; registered five-line arms A-G; early elimination; result-queue repair (V52_UPGRADE.md).",
+  "documents": [
+   "V52_UPGRADE.md"
+  ],
+  "code": [
+   "v52_audit.py",
+   "v52_failures.py",
+   "v52_live.py",
+   "v52_model.py",
+   "v52_research.py"
+  ],
+  "code_files": 5,
+  "data_folders": [
+   "v47_pro_five/v52"
+  ],
+  "pull_requests": [],
+  "frozen_series": [],
+  "original_prospective_five_doubles": {
+   "verified": 0,
+   "hits": 0,
+   "model_expected_hits": 0
+  },
+  "status": "this version",
+  "evidence_class": "documents / code only"
+ }
+]

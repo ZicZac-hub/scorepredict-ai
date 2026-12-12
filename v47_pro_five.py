@@ -96,6 +96,12 @@ EARLY_RECAPTURE_AFTER = timedelta(hours=8)
 LATE_RECAPTURE_AFTER = timedelta(minutes=18)
 DEFAULT_DAILY_REQUESTS = 600     # early pricing, fixture lists and research (paid plan: 7,500/day)
 DEFAULT_LIVE_REQUESTS = 60       # separate bucket: post-lineup re-pricing and finals
+# V52 fix (13 Dec 2026): on 12 Dec the live bucket was spent by 16:02 UTC (re-pricing and
+# finals of V51's every-game locks), so no final could be fetched for the rest of the UTC day
+# while the daily bucket still had 265 requests left (Cagliari v Venezia, full time ~15:55,
+# stayed pending until another workflow stored it at 20:13). Finals may now fall back to the
+# daily bucket, at most FINALS_FALLBACK requests a day (20 fixtures each); pricing never can.
+FINALS_FALLBACK = 60
 RESULT_RETRY = timedelta(minutes=60)
 MAX_DAILY_REQUESTS = 3000
 LEAGUE_IDS = {"PL": 39, "PD": 140, "BL1": 78, "SA": 135, "FL1": 61, "CL": 2, "EL": 3,
@@ -629,6 +635,10 @@ class _Budget:
             if self.live >= self.live_limit:
                 return False
             self.live += 1
+        elif kind == "finals":
+            if self.used >= self.limit or self.kinds.get("finals", 0) >= FINALS_FALLBACK:
+                return False
+            self.used += 1
         else:
             if self.used >= self.limit:
                 return False
@@ -796,7 +806,14 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
             return False
 
     def settle(group, kind):
-        raw, _ = raw_call("/fixtures", {"ids": "-".join(group)}, kind)
+        try:
+            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)}, kind)
+        except StopIteration:
+            if kind != "live":
+                raise
+            # Live bucket spent: finals only, from the daily bucket (own daily cap).
+            raw, _ = raw_call("/fixtures", {"ids": "-".join(group)}, "finals")
+            report["finals_from_daily_bucket"] = report.get("finals_from_daily_bucket", 0) + 1
         for item in raw or []:
             fid = str((item.get("fixture") or {}).get("id"))
             if fid not in group:

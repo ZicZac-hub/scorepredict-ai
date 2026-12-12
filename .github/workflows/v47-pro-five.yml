@@ -32,6 +32,9 @@ on:
       - 'v51_settle.py'
       - 'v51_model.py'
       - 'v51_sources.py'
+      - 'v52_live.py'
+      - 'v52_model.py'
+      - 'v52_failures.py'
       - 'scripts/v47_live_loop.sh'
   workflow_dispatch:
 permissions:
@@ -69,6 +72,7 @@ jobs:
           V47_WORLDWIDE: ${{ vars.V47_WORLDWIDE }}
           V48_DOSSIER: ${{ vars.V48_DOSSIER }}
           V51_ENABLED: ${{ vars.V51_ENABLED }}
+          V52_ENABLED: ${{ vars.V52_ENABLED }}
           V51_DAILY_REQUESTS: ${{ vars.V51_DAILY_REQUESTS }}
           V51_LOCK_MINUTES: ${{ vars.V51_LOCK_MINUTES }}
           ADAPTIVE_SHADOW_ENABLED: ${{ vars.ADAPTIVE_SHADOW_ENABLED }}

@@ -309,15 +309,17 @@ def due_results(root, now, known):
     v = _v47()
     root = Path(root)
     live, research = {}, {}
-    pair_dirs = ("pair_sets", "custom_sets", "v51_sets", "v51_world_sets")
+    pair_dirs = ("pair_sets", "custom_sets", "v52_sets", "v52_world_sets", "v51_sets", "v51_world_sets")
     headline, frozen_due = set(), set()
     # Inspect every frozen game before filtering known and not-yet-due fixtures.
     # A newest-file slice could permanently exclude older unfinished predictions.
     # capture_odds still enforces its existing API request budget and batch size.
     v51_games = sorted((root / v.OUT_NAME / "v51_game_sets").glob("*/*.json"), reverse=True)
+    v52_games = sorted((root / v.OUT_NAME / "v52_game_sets").glob("*/*.json"), reverse=True)
     sources = [(d, sorted((root / v.OUT_NAME / d).glob("*.json")))
-               for d in (*pair_dirs, "v51_single_sets", "sets", "result_sets", "v49_sets", "v50_match_sets",
-                         "v50_board_sets", "v50_big_sets", "v50_strong_sets", "v50_cl_pro_sets")]
+               for d in (*pair_dirs, "v52_single_sets", "v51_single_sets", "sets", "result_sets", "v49_sets",
+                         "v50_match_sets", "v50_board_sets", "v50_big_sets", "v50_strong_sets", "v50_cl_pro_sets")]
+    sources.append(("v52_game_sets", v52_games))
     sources.append(("v51_game_sets", v51_games))
     for directory, paths in sources:
         for path in paths:
@@ -333,7 +335,7 @@ def due_results(root, now, known):
                     if is_void(root, fid, kickoff=leg["kickoff_utc"], as_of=now):
                         continue
                     live.setdefault(fid, leg)
-                    if directory.startswith("v51_"):
+                    if directory.startswith(("v51_", "v52_")):
                         # V51 settles moved kickoffs itself (v51_settle): store them, never retry forever.
                         live[fid] = {**live[fid], "store_moved_kickoff": True}
                     if directory in pair_dirs:

@@ -1489,6 +1489,25 @@ def main():
     path = S.base(V.ROOT) / "status.json"
     S._write(path, json.loads(json.dumps(status, default=str)))
     print(json.dumps({k: v for k, v in status.get("scan", {}).items() if k != "days"}, default=str)[:3000])
+    _run_v52_once()
+
+
+def _run_v52_once():
+    """V52 (owner, 13 Dec 2026: live from now). A live-loop job already running when V52 was
+    merged keeps its old loop script until it restarts (up to ~5 hours), so V51 starts V52 right
+    after itself in a separate process. The new loop script runs ``v52_live.py`` on its own and
+    sets V52_IN_LOOP=true, so V52 never runs twice in one cycle. Locks are evaluated as of their
+    cutoff, so running here or from the script gives the same pick."""
+    if str(os.environ.get("V52_IN_LOOP", "")).lower() == "true" or \
+            str(os.environ.get("V52_ENABLED", "")).lower() == "false":
+        return
+    import subprocess
+    import sys
+    try:
+        subprocess.run([sys.executable, str(Path(__file__).with_name("v52_live.py"))], timeout=150, check=False,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:  # noqa: BLE001  V52 never breaks V51
+        pass
 
 
 if __name__ == "__main__":

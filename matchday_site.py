@@ -186,7 +186,8 @@ def _doubles(root, base, by_day, graded, today, cutoff, v, big, pair):
 # ------------------------------------------------------------------ newest method (V51, from 12 Dec 2026)
 
 def _v51_locked_game(rec, final, cutoff, big, v):
-    leg, pred = rec["fixture"], rec["v51_prediction"]
+    # V52 records keep V51's numbers beside their own: show the record's own (v52_*) first.
+    leg, pred = rec["fixture"], rec.get("v52_prediction") or rec["v51_prediction"]
     top = [[x["score"], _pct(x["probability"])] for x in pred["top_scores"]]
     hda = [pred["home_win"], pred["draw"], pred["away_win"]]
     ko = v.utc(leg["kickoff_utc"])
@@ -206,15 +207,16 @@ def _v51_preview_game(g, big, v):
             "hda": _whole(g["hda"]), "state": "next", "final": None, "won": None}
 
 
-def _v51_picks(base, F, singles, cutoff, v):
-    """The one-game pick from 12 Dec: locked V51 record, else V51's preview."""
+def _v51_picks(base, F, singles, cutoff, v, sub="v51"):
+    """The one-game pick from 12 Dec: locked record, else the preview (``sub``: the
+    series' own folder, "v51" or "v52"; ``F``: its live module)."""
     out = {}
     for row in singles["rows"]:
         rec = row["record"]
         lines = [(x["score"], x["probability"]) for x in rec["seven"]["lines"]]
         out[row["day"]] = _pick(row["day"], rec["fixture"], lines, True, v,
                                 {"final": row["actual_score"], "won": row["seven"]["hit"], "status": row["status"]})
-    preview = _read(base / "v51" / F.PREVIEW_FILE) or {}
+    preview = _read(base / sub / F.PREVIEW_FILE) or {}
     for day, item in (preview.get("single") or {}).items():
         lock = v.utc(item.get("locks_at_utc") or (v.utc(item["kickoff_utc"]) - timedelta(minutes=60)).isoformat())
         if day not in out and day >= F.WEBSITE_FROM_DAY and cutoff < lock:   # previews expire at their lock
@@ -291,34 +293,45 @@ def _enrich(item, rec, row, report):
         item["combination_rank"] = comb.get("rank")
 
 
-def _v51_doubles(root, base, F, cutoff, finals, v, big):
+def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routing.V51_BIG, sub="v51",
+                 outcome_folder=None, reports=None):
     """The exact five / ten double from 12 Dec, from the same frozen record as the archive.
+
+    ``series`` / ``sub`` / ``F``: V51 (12-13 Dec) or V52 (from 14 Dec, ``v52_live.E``).
 
     States: preview (until its declared lock, never after), locking (the lock
     instant passed, still inside the grace period), locked (frozen, not started),
     pending, verified, void (v51_settle rules), missed_lock, no_eligible_pair and
-    no_pick_insufficient_evidence (recorded outcomes).
+    no_pick_insufficient_evidence (recorded outcomes). A pending double whose first
+    verified leg already rules out every line says so (``eliminated5`` /
+    ``eliminated10``) and stays pending until the second leg is verified.
     """
     import v51_settle
     out = {}
     graded, _ = v51_settle.grade_pair_dir(Path(root), F.SET_DIR, cutoff, finals)
-    import v51_failures
-    reports = v51_failures.reports(root, "big")
+    if reports is None:
+        import v51_failures
+        reports = v51_failures.reports(root, "big")
     for row in graded:
         rec = _read(base / F.SET_DIR / f"{row['day']}.json")
-        if rec and website_routing.shows(website_routing.V51_BIG, row["day"]):
+        if rec and website_routing.shows(series, row["day"]):
             item = _double(row["day"], rec["fixtures"], rec["ten"]["lines"], True, v, big, row)
             if row["status"] == "pending" and min(v.utc(x["kickoff_utc"]) for x in rec["fixtures"]) > cutoff:
                 item["status"] = "locked"
+            early = row.get("early_elimination") or {}
+            if row["status"] == "pending":
+                item["eliminated5"], item["eliminated10"] = bool(early.get("five")), bool(early.get("ten"))
+                if item["eliminated5"]:
+                    item["note"] = v51_settle.EARLY_LOSS_NOTE["five"]
             _enrich(item, rec, row, reports.get(row["day"]))
             out[row["day"]] = item
-    for day, rec in v51_settle.outcomes(root, "big").items():
-        if day not in out and website_routing.shows(website_routing.V51_BIG, day):
+    for day, rec in v51_settle.outcomes(root, "big", folder=outcome_folder).items():
+        if day not in out and website_routing.shows(series, day):
             out[day] = _no_double(day, rec["status"], rec.get("decision_cutoff_utc") or rec["written_at_utc"])
-    scan = (_read(base / "v51" / "status.json") or {}).get("scan") or {}
+    scan = (_read(base / sub / "status.json") or {}).get("scan") or {}
     grace = timedelta(minutes=int(scan.get("grace_minutes") or F.DEFAULT_GRACE_MINUTES))
     for day, summary in (scan.get("days") or {}).items():
-        if day in out or not website_routing.shows(website_routing.V51_BIG, day) or not isinstance(summary, dict):
+        if day in out or not website_routing.shows(series, day) or not isinstance(summary, dict):
             continue
         prev, status = summary.get("preview"), summary.get("status")
         if status in STATE_NOTES:
@@ -448,6 +461,7 @@ def build(root=None, now=None):
     import v50_big_games as big
     import v50_match_coverage as coverage
     import v51_full_evidence as F
+    import v52_live as F52
     root = Path(root or v.ROOT)
     base = root / v.OUT_NAME
     cutoff = v.utc(now or datetime.now(timezone.utc))
@@ -470,15 +484,26 @@ def build(root=None, now=None):
         if probs is not None:
             games.append(_game(row, probs, big, v))
 
+    # From 12 Dec every game shown is the newest model's: V51 until V52's start, then V52
+    # (every game locking from V52_START_UTC; only V52 from V52_FROM_DAY). A V52 record of
+    # a game replaces V51's record of the same game on the transition day.
     v51_locked = {}
     for item in F.grade_games(root, cutoff, finals):
         game = _v51_locked_game(item["record"], item["final"], cutoff, big, v)
+        if game["day"] < website_routing.V52_FROM_DAY:
+            v51_locked[game["id"]] = game
+    for item in F52.E.grade_games(root, cutoff, finals, from_day="0000"):
+        game = _v51_locked_game(item["record"], item["final"], cutoff, big, v)
         v51_locked[game["id"]] = game
-    preview = _read(base / "v51" / F.PREVIEW_FILE) or {}
-    for g in preview.get("games") or []:
-        lock = v.utc(g.get("locks_at_utc") or (v.utc(g["kickoff_utc"]) - timedelta(minutes=60)).isoformat())
-        if g["day"] >= newest and g["fixture_id"] not in v51_locked and cutoff < lock:
-            games.append(_v51_preview_game(g, big, v))
+    previewed = set()
+    for sub, module, last_day in (("v52", F52.E, "9999-12-31"), ("v51", F, website_routing.V52_FROM_DAY)):
+        preview = _read(base / sub / module.PREVIEW_FILE) or {}
+        for g in preview.get("games") or []:
+            lock = v.utc(g.get("locks_at_utc") or (v.utc(g["kickoff_utc"]) - timedelta(minutes=60)).isoformat())
+            if (newest <= g["day"] < last_day and g["fixture_id"] not in v51_locked
+                    and g["fixture_id"] not in previewed and cutoff < lock):
+                games.append(_v51_preview_game(g, big, v))
+                previewed.add(g["fixture_id"])
 
     boards = {r["day"]: r for r in big.evaluate(root=root, now=cutoff)["board"]["rows"] if r["day"] < newest}
     sevens = {r["day"]: r for r in seven.evaluate(root=root, now=cutoff)["rows"] if r["day"] < newest}
@@ -495,7 +520,10 @@ def build(root=None, now=None):
 
     picks = _picks(base, by_day, boards, sevens, v, big, seven)
     picks = [p for p in picks if p["day"] < newest]
-    picks += sorted(_v51_picks(base, F, F.grade_singles(root, cutoff, finals), cutoff, v).values(),
+    v51_picks = {d: p for d, p in _v51_picks(base, F, F.grade_singles(root, cutoff, finals), cutoff, v).items()
+                 if d < website_routing.V52_FROM_DAY}
+    v52_picks = _v51_picks(base, F52.E, F52.E.grade_singles(root, cutoff, finals), cutoff, v, sub="v52")
+    picks += sorted({**v51_picks, **{d: p for d, p in v52_picks.items() if d >= website_routing.V52_FROM_DAY}}.values(),
                     key=lambda p: p["day"])
     upcoming = next((p for p in picks if p["status"] != "void" and v.utc(p["ko"]) > cutoff), None)
     focus = (upcoming or next((g for g in games if g["state"] == "next"), None) or {"day": today})["day"]
@@ -529,6 +557,14 @@ def build(root=None, now=None):
     doubles = [d for d in _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
                if website_routing.shows(website_routing.V48_DAILY, d["day"])]
     doubles += [d for _, d in sorted(_v51_doubles(root, base, F, cutoff, finals, v, big).items())]
+    try:
+        import v52_failures
+        reports52 = v52_failures.reports(root, "big")
+    except Exception:  # noqa: BLE001  reports are optional on the page
+        reports52 = {}
+    doubles += [d for _, d in sorted(_v51_doubles(root, base, F52.E, cutoff, finals, v, big,
+                                                  series=website_routing.V52_BIG, sub="v52",
+                                                  outcome_folder=F52.OUTCOME_DIR, reports=reports52).items())]
     _attach_corrections(finals, games, all_games, picks, doubles)
     try:   # live, unofficial scores of games being played (never stored, never graded)
         _attach_live(games, all_games, picks, doubles, cutoff)

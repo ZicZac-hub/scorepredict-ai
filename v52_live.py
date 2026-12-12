@@ -1,0 +1,474 @@
+"""V52 live predictions: every game, the one-game pick and the exact five / ten double.
+
+Owner, 13 Dec 2026 (Sydney): "Merge and make it live and make V52 predict onwards
+from now." V52 makes every prediction the website shows from:
+
+* **every game** whose own lock (kickoff - 60 minutes) is at or after
+  ``START_UTC`` (the deployment instant), including the rest of 13 Dec (Sydney);
+* **the one-game pick and the exact five / ten double** from Sydney day
+  ``FROM_DAY`` (14 Dec 2026). 13 Dec's double and one-game pick were already
+  locked by V51 before V52 existed and stay exactly as they were.
+
+How a V52 prediction is made
+============================
+
+1. **Evidence and V51's grid, unchanged.** The same leg model V51 runs
+   (``v51_full_evidence.leg_model``): bookmaker scores pooled with team history,
+   home/away form, Elo, head-to-head, similar-strength opponents, rest and the
+   other sources, with V51's fitted weights in force at the cutoff. V52 collects
+   no evidence of its own: V51's collector runs just before it in the same loop.
+2. **The V52 layer** (``v52_model``): V51's grid pooled log-linearly with a
+   Dixon-Coles grid fitted to the bookmaker scores, weight fitted on settled
+   games before the cutoff (``v52_research``, ``data/v47_pro_five/v52/weights_history``)
+   and used only when it lowered the log loss of unseen earlier days.
+3. **Low- and high-goal engines** stored with every prediction: 0-0, 1-0, 0-1,
+   1-1, failing to score, under 0.5/1.5/2.5, clean sheets, 2-0 to 3-2, four or
+   more goals and the folded 10+ tail, all from the same normalised grid.
+4. **Five lines:** arm E, the five most likely joint lines of the V52 grids
+   (the maximum-probability selection is optimal when the grids are right).
+   Arms A-G (V51 maximum probability, V13-style diversified, balanced
+   marginal, uncertainty-adjusted, Bayesian model average, scenario-robust)
+   are frozen next to it in every record and graded prospectively; none
+   replaces E without a validated advantage (``v52_research``).
+5. **Lock, pair rule, grace, missed locks, settlement:** V51's, unchanged
+   (one shared cutoff 60 minutes before the pair's first kickoff, write-once,
+   hashed; ``v51_settle`` rules). The machinery is V51's own code, loaded as a
+   separate module copy whose folders, version, model and record fields are
+   V52's (``_engine``), so V51 keeps running untouched beside it as a shadow.
+
+Records: ``data/v47_pro_five/v52_sets``, ``v52_world_sets`` (comparison),
+``v52_single_sets``, ``v52_game_sets/<day>/<fixture>.json``, ``v52_game_missed``,
+``v52_outcomes``; previews and status in ``data/v47_pro_five/v52/``.
+Switch off with the repository variable ``V52_ENABLED=false``.
+"""
+import argparse
+from datetime import datetime, timedelta, timezone
+import importlib.util
+import json
+import os
+from pathlib import Path
+import sys
+import types
+
+import numpy as np
+
+import v47_pro_five as V
+import v51_full_evidence as F51
+import v51_model as M
+import v51_sources as S
+import v52_model as L
+import v52_research as R52
+import website_routing
+
+VERSION = "v52-calibrated-ensemble-v1"
+FROM_DAY = website_routing.V52_FROM_DAY          # Sydney day of the first V52 double and one-game pick
+START_UTC = website_routing.V52_START_UTC        # every game locking at or after this instant is V52's
+# (Both are read from website_routing at run time, so the website, the archive and the live
+# job always agree; the two names above are for readers.)
+
+
+def from_day():
+    return website_routing.V52_FROM_DAY
+
+
+def start_utc():
+    return V.utc(website_routing.V52_START_UTC)
+SUB = "v52"
+SET_DIR = "v52_sets"
+WORLD_DIR = "v52_world_sets"
+GAME_DIR = "v52_game_sets"
+SINGLE_DIR = "v52_single_sets"
+OUTCOME_DIR = "v52_outcomes"
+GAME_MISSED_DIR = "v52_game_missed"
+PREVIEW_FILE = "games_preview.json"
+MODE = "v52_calibrated_five_plus_ten"
+PRODUCTION_DECISION = ("owner, 13 Dec 2026 (Sydney): merge V52 and make it live; V52 predicts every game "
+                       "locking from the deployment on, and the double and one-game pick from 14 Dec 2026")
+
+
+def base_dir(root):
+    return Path(root) / V.OUT_NAME / SUB
+
+
+class _Sources:
+    """``v51_sources`` with V52's own folder for decisions, previews and status.
+    Evidence, caches and V51's weights are read through the real module."""
+
+    def __getattr__(self, name):
+        return getattr(S, name)
+
+    @staticmethod
+    def base(root):
+        return base_dir(root)
+
+
+def _load_engine():
+    """A separate copy of V51's live module (its own globals), configured for V52."""
+    spec = importlib.util.spec_from_file_location("v52_engine_core", F51.__file__)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["v52_engine_core"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+E = _load_engine()
+
+
+# --------------------------------------------------------------- V52 leg model
+
+def _needed(params):
+    need = set()
+    for key, comp in (("w_dc", "dc"), ("w_nb", "nb"), ("w_biv", "biv")):
+        if (params or {}).get(key):
+            need.add(comp)
+    return need
+
+
+def layer_at(root, cutoff):
+    return R52.load_weights(root, as_of=cutoff)
+
+
+def leg_model(root, row, cutoff, weights, *, backfilled=False):
+    """V51's leg model with the V52 layer on top (as of ``cutoff``)."""
+    model = F51.leg_model(root, row, cutoff, weights, backfilled=backfilled)
+    q51 = np.asarray(model["matrix"], dtype=float)
+    layer = layer_at(root, cutoff)
+    info = {"version": layer.get("version"), "params": layer.get("params") or {}, "groups": layer.get("groups") or [],
+            "file_sha256": layer.get("file_sha256"), "fitted_at_utc": layer.get("fitted_at_utc"),
+            "measured": bool(layer.get("measured")), "status": "applied"}
+    q52 = q51
+    try:
+        need = _needed(info["params"])
+        raw = row.get("v48_probs") or row.get("probs")
+        comps = {"dc": q51, "nb": q51, "biv": q51}
+        if "dc" in need and raw:
+            comps["dc"] = L._norm(L.dc_grid_from_probs(raw))
+        if "nb" in need:
+            comps["nb"] = L.nb_grid(q51)
+        if "biv" in need:
+            comps["biv"] = L.biv_grid(q51)
+        if info["params"]:
+            q52 = L.apply(q51, comps, info["params"])
+        else:
+            info["status"] = "no_layer_in_force"
+        chk = L.consistency(q52)
+        if not chk["valid"]:
+            info.update({"status": "grid_check_failed", "problems": chk["problems"]})
+            q52 = q51
+    except Exception as exc:  # noqa: BLE001  the layer never blocks a pick: V51's grid stands in, recorded
+        info.update({"status": "layer_error", "error": type(exc).__name__})
+        q52 = q51
+    out = dict(model)
+    out.update({"matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51, "v52_layer": info})
+    return out
+
+
+def _round(m):
+    return [[round(float(x), 6) for x in r] for r in m]
+
+
+def _v51_view(model):
+    return {"matrix": model["v51_matrix"]}
+
+
+def _relabel_leg(leg, model):
+    """Record fields: ``v52_*`` = this record's own numbers; ``v51_*`` = V51's numbers for the
+    same game, same evidence, same cutoff (kept for the side-by-side comparison)."""
+    leg["v52_prediction"] = leg.pop("v51_prediction")
+    leg["v52_grid"] = leg.pop("v51_grid")
+    leg["v51_prediction"] = F51._prediction(_v51_view(model))
+    leg["v51_grid"] = _round(model["v51_matrix"])
+    leg["v52_markets"] = L.markets(model["matrix"])
+    leg["v52_layer"] = model["v52_layer"]
+    ev = leg.get("v51_evidence")
+    if isinstance(ev, dict) and isinstance(ev.get("win_draw_win"), dict):
+        ev["win_draw_win"]["v52_final"] = ev["win_draw_win"].get("v51_final")
+        ev["win_draw_win"]["v51_final"] = F51._wdw(model["v51_matrix"])
+
+
+def _lines_json(lines):
+    return [[L.label(a), L.label(b)] for a, b in lines]
+
+
+def _arms(first, second):
+    """Every registered five-line arm on the locked pair (frozen, graded prospectively)."""
+    qa, qb = np.asarray(first["matrix"]), np.asarray(second["matrix"])
+    try:
+        arms = L.selection_arms(qa, qb, q51a=np.asarray(first["v51_matrix"]), q51b=np.asarray(second["v51_matrix"]),
+                                ens_a=[qa, np.asarray(first["v51_matrix"]), np.asarray(first["market"])],
+                                ens_b=[qb, np.asarray(second["v51_matrix"]), np.asarray(second["market"])])
+    except Exception as exc:  # noqa: BLE001
+        return {"error": type(exc).__name__}
+    return {name: {"five": _lines_json(lines), "v52_coverage": round(L.coverage(lines, qa, qb), 6),
+                   "concentration": L.concentration(lines)} for name, lines in arms.items()}
+
+
+_ORIG = {name: getattr(E, name) for name in ("_body", "_single_body", "_game_body", "_compact_evidence",
+                                             "decide_day")}
+
+
+def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, publish=True):
+    """V51's decision rule unchanged; a double's preview shows V52's top scores per leg (V51's
+    preview builder reads the ``v51_prediction`` field, which in a V52 body holds V51's numbers)."""
+    summary = _ORIG["decide_day"](root, slates, universe, day, now, observed, minutes, grace, publish=publish)
+    prev = summary.get("preview") if isinstance(summary, dict) else None
+    if isinstance(prev, dict) and prev.get("fixtures"):
+        for f in prev["fixtures"]:
+            m = slates._models.get((str(f.get("fixture_id")), now))
+            if m is not None and "v51_matrix" in m:
+                f["top_scores"] = F51._prediction(m)["top_scores"][:5]
+                f["v51_top_scores"] = F51._prediction(_v51_view(m))["top_scores"][:5]
+    return summary
+
+
+def _body(root, day, ranked, cutoff, weights, minutes):
+    body = _ORIG["_body"](root, day, ranked, cutoff, weights, minutes)
+    _, first, second, lines = ranked[0]
+    for leg, model in zip(body["fixtures"], (first, second)):
+        _relabel_leg(leg, model)
+    five = [(L.parse(x["score1"]), L.parse(x["score2"])) for x in body["five"]["lines"]]
+    qa, qb = np.asarray(first["matrix"]), np.asarray(second["matrix"])
+    v51_five = L.lines_top(np.asarray(first["v51_matrix"]), np.asarray(second["v51_matrix"]))
+    body["v52"] = {
+        "selection_arm": L.PRODUCTION_ARM,
+        "selection_arms": _arms(first, second),
+        "concentration": L.concentration(five),
+        "leg_marginal_coverage": L.leg_marginal_coverage(five, qa, qb),
+        "v51_five_same_pair": _lines_json(v51_five),
+        "v51_coverage_of_v52_lines": round(L.coverage(five, np.asarray(first["v51_matrix"]),
+                                                      np.asarray(second["v51_matrix"])), 6),
+        "layer": first["v52_layer"],
+        "note": ("Five lines = the five most likely joint scores of the V52 grids (arm E). Concentration on one "
+                 "leg score is reported, not capped: capping lowered the hit rate on unseen days (V52 research)."),
+    }
+    body["lock_policy"] = "V51 shared decision cutoff: the pair's first kickoff minus the lock minutes, unchanged"
+    return body
+
+
+def _single_body(root, day, res, at, weights, minutes):
+    body = _ORIG["_single_body"](root, day, res, at, weights, minutes)
+    _, m, _ = res["ranked"][0]
+    body["mode"] = "v52_one_game_seven"
+    body["v52_grid"] = body.pop("v51_grid")
+    body["v51_grid"] = _round(m["v51_matrix"])
+    body["v51_seven"] = E._top_list(_round(m["v51_matrix"]))
+    body["v52_markets"] = L.markets(m["matrix"])
+    body["v52_layer"] = m["v52_layer"]
+    return body
+
+
+def _compact_evidence(model):
+    out = _ORIG["_compact_evidence"](model)
+    wdw = out.get("win_draw_win") or {}
+    wdw["v52_final"] = wdw.get("v51_final")
+    wdw["v51_final"] = F51._wdw(model["v51_matrix"])
+    return out
+
+
+def _game_body(model, minutes):
+    body = _ORIG["_game_body"](model, minutes)
+    body["mode"] = "v52_every_game"
+    body["v52_prediction"] = body.pop("v51_prediction")
+    body["v52_grid"] = body.pop("v51_grid")
+    body["v51_prediction"] = F51._prediction(_v51_view(model), E.SEVEN)
+    body["v51_grid"] = _round(model["v51_matrix"])
+    body["v52_markets"] = L.markets(model["matrix"])
+    body["v52_layer"] = model["v52_layer"]
+    return body
+
+
+# --------------------------------------------------------------- identity, registration
+
+def is_production(universe, day):
+    return universe == "big" and website_routing.shows(website_routing.V52_BIG, day)
+
+
+def record_identity(universe, day, version):
+    production = is_production(universe, day)
+    return {"production": production, "series": website_routing.V52_BIG if universe == "big" else "v52_" + universe,
+            "role": "website_daily" if production else ("comparison" if universe == "world" else "challenger"),
+            "prediction_version": version, "official_frozen": True, "provisional": False,
+            "production_decision": PRODUCTION_DECISION if production else None,
+            "research_approved": False,
+            "note": "production is the owner's decision; research approval is reported separately (v52/research.json)"}
+
+
+def _started(row, lead):
+    return V.utc(row["forecast"]["kickoff_utc"]) - lead >= start_utc()
+
+
+class Slates(E.Slates):
+    """V51's as-of slates, limited to games whose own lock is at or after V52's start:
+    a game already locked (or due to lock) before V52 existed is never V52's."""
+
+    def __init__(self, root, worldwide=None, minutes=None):
+        super().__init__(root, worldwide)
+        self._lead = timedelta(minutes=minutes or E.lock_minutes())
+
+    def rows_at(self, at):
+        out = super().rows_at(at)
+        return {u: {d: [r for r in rows if _started(r, self._lead)] for d, rows in days.items()}
+                for u, days in out.items()}
+
+    def all_rows_at(self, at):
+        return [r for r in super().all_rows_at(at) if _started(r, self._lead)]
+
+
+def _open_days(base, universe):
+    out = set()
+    for path in (base / SUB / E.DECISIONS).glob(f"{universe}_*.json"):
+        day = path.stem.split("_", 1)[1]
+        if not (base / E._record_dir(universe) / f"{day}.json").exists() and \
+                not E._outcome_path(base, universe, day).exists():
+            out.add(day)
+    return out
+
+
+def game_summary(graded):
+    """Exact score (top pick), seven scores and win/draw/loss on locked, verified V52 games."""
+    done = [g for g in graded if g["final"] not in (None, "void")]
+    if not done:
+        return {"verified": 0}
+
+    def pred(g):
+        return g["record"].get("v52_prediction") or g["record"]["v51_prediction"]
+
+    def pick(p):
+        return max(("home", p["home_win"]), ("draw", p["draw"]), ("away", p["away_win"]), key=lambda x: x[1])[0]
+
+    def real(s):
+        h, a = map(int, s.split("-"))
+        return "home" if h > a else "away" if h < a else "draw"
+    return {"verified": len(done),
+            "exact_top_score_hits": sum(pred(g)["top_scores"][0]["score"] == g["final"] for g in done),
+            "seven_score_hits": sum(g["final"] in [x["score"] for x in pred(g)["top_scores"]] for g in done),
+            "win_draw_win_correct": sum(pick(pred(g)) == real(g["final"]) for g in done),
+            "expected_top_score_hits": round(sum(pred(g)["top_scores"][0]["probability"] for g in done), 2),
+            "v51_side_by_side": {
+                "exact_top_score_hits": sum(g["record"]["v51_prediction"]["top_scores"][0]["score"] == g["final"]
+                                            for g in done),
+                "win_draw_win_correct": sum(pick(g["record"]["v51_prediction"]) == real(g["final"]) for g in done)}}
+
+
+def _configure(engine):
+    engine.VERSION = VERSION
+    engine.SET_DIR, engine.WORLD_DIR = SET_DIR, WORLD_DIR
+    engine.GAME_DIR, engine.SINGLE_DIR = GAME_DIR, SINGLE_DIR
+    engine.OUTCOME_DIR, engine.GAME_MISSED_DIR = OUTCOME_DIR, GAME_MISSED_DIR
+    engine.PREVIEW_FILE = PREVIEW_FILE
+    engine.UNIVERSES = {"big": SET_DIR, "world": WORLD_DIR}
+    engine.MODE = MODE
+    engine.RULE = F51.RULE + " V52: V51's grid with the V52 layer; five most likely joint lines (arm E)."
+    engine.REGISTERED_FROM_DAY = FROM_DAY
+    engine.WEBSITE_FROM_DAY = FROM_DAY
+    engine.S = _Sources()
+    engine.MI = types.SimpleNamespace(is_production=is_production, record_identity=record_identity)
+    engine.load_weights = F51.load_weights          # V51's evidence weights, as of each cutoff
+    engine.leg_model = leg_model
+    engine._body = _body
+    engine._single_body = _single_body
+    engine._game_body = _game_body
+    engine._compact_evidence = _compact_evidence
+    engine._open_days = _open_days
+    engine.decide_day = decide_day
+    engine.Slates = Slates
+    engine.game_summary = game_summary
+    return engine
+
+
+_configure(E)
+
+
+# --------------------------------------------------------------- run, grade, status
+
+def freeze(*, root=None, now=None, publish=True, environ=None, worldwide=None):
+    """One V52 cycle: previews, every-game locks, the one-game pick and the doubles.
+    Evidence comes from V51's collector (run just before in the live loop)."""
+    return E.freeze(root=root, now=now, publish=publish, collect_evidence=False, environ=environ, worldwide=worldwide)
+
+
+def grade_doubles(root, cutoff, finals=None, folder=SET_DIR):
+    import v51_settle
+    return v51_settle.grade_pair_dir(Path(root), folder, cutoff, finals)
+
+
+def outcomes(root, universe):
+    import v51_settle
+    return v51_settle.outcomes(root, universe, folder=OUTCOME_DIR)
+
+
+def arms_record(root, cutoff, finals=None):
+    """Prospective record of every five-line arm on verified V52 doubles (same pairs)."""
+    rows, _ = grade_doubles(root, cutoff, finals)
+    out = {}
+    for row in rows:
+        if row["status"] != "verified":
+            continue
+        rec = S._read(Path(root) / V.OUT_NAME / SET_DIR / f"{row['day']}.json") or {}
+        actual = list(row["actual_scores"])
+        for name, arm in ((rec.get("v52") or {}).get("selection_arms") or {}).items():
+            if not isinstance(arm, dict) or "five" not in arm:
+                continue
+            o = out.setdefault(name, {"verified": 0, "five_wins": 0, "expected": 0.0})
+            o["verified"] += 1
+            o["five_wins"] += actual in arm["five"]
+            o["expected"] = round(o["expected"] + float(arm.get("v52_coverage") or 0.0), 4)
+    return out
+
+
+def evaluate(root=None, now=None, *, publish=False):
+    root = Path(root or V.ROOT)
+    cutoff = V.utc(now or datetime.now(timezone.utc))
+    finals = V._results(root)
+    rows, invalid = grade_doubles(root, cutoff, finals)
+    try:
+        import v52_failures
+        written = v52_failures.write_reports(root, cutoff, rows, publish=publish)
+    except Exception as exc:  # noqa: BLE001  an investigation never blocks grading
+        written = {"error": type(exc).__name__}
+    world, _ = grade_doubles(root, cutoff, finals, WORLD_DIR)
+    singles = E.grade_singles(root, cutoff, finals)
+
+    def tally(rs, bet):
+        done = [r for r in rs if r["status"] == "verified"]
+        return {"verified": len(done), "wins": sum(bool(r[bet]["hit"]) for r in done),
+                "pending": sum(r["status"] == "pending" for r in rs), "void": sum(r["status"] == "void" for r in rs),
+                "eliminated_early": sum(bool((r.get("early_elimination") or {}).get(bet)) for r in rs
+                                        if r["status"] == "pending"),
+                "expected_wins": round(sum(r[bet]["estimated_coverage"] for r in done), 3)}
+    return {"version": VERSION, "from_day": from_day(), "start_utc": website_routing.V52_START_UTC,
+            "five": tally(rows, "five"), "ten": tally(rows, "ten"), "invalid_records": invalid,
+            "worldwide": {"five": tally(world, "five"), "ten": tally(world, "ten")},
+            "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
+            "games": game_summary(E.grade_games(root, cutoff, finals, from_day="0000")),
+            "selection_arms": arms_record(root, cutoff, finals),
+            "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
+            "failure_reports_written": written,
+            "model_identity": {"production_series": website_routing.V52_BIG, "production_from_day": from_day(),
+                               "production_decision": PRODUCTION_DECISION, "research_approved": False,
+                               "research": "data/v47_pro_five/v52/REPORT.md"}}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--no-publish", action="store_true")
+    args = ap.parse_args()
+    if str(os.environ.get("V52_ENABLED", "")).lower() == "false":
+        print(json.dumps({"status": "disabled"}))
+        return
+    status = {"version": VERSION}
+    try:
+        status["scan"] = freeze(publish=not args.no_publish)
+    except Exception as exc:  # noqa: BLE001  never break the live loop
+        status["scan"] = {"error": type(exc).__name__, "detail": str(exc)[:300]}
+    try:
+        status["record"] = evaluate(publish=not args.no_publish)
+    except Exception as exc:  # noqa: BLE001
+        status["record"] = {"error": type(exc).__name__, "detail": str(exc)[:300]}
+    if not args.no_publish:
+        S._write(base_dir(V.ROOT) / "status.json", json.loads(json.dumps(status, default=str)))
+    print(json.dumps({k: v for k, v in status.get("scan", {}).items() if k != "days"}, default=str)[:3000])
+
+
+if __name__ == "__main__":
+    main()
