@@ -84,7 +84,7 @@
   function tour() {
     const pick = data.pick;
     const day = pick ? pick.day : data.focus;
-    const rest = data.games.filter(g => g.state === 'next' && !(pick && g.id === pick.id));
+    const rest = data.games.filter(g => g.state !== 'void' && !(pick && g.id === pick.id));
     return pick ? [{ ...gameOf(pick), pick: true }, ...rest] : rest;
   }
 
@@ -131,12 +131,15 @@
   const outcomeLabel = key => ({win:'Win', draw:'Draw', loss:'Loss'}[key] || '—');
   const outcomeColor = key => ({win:'#087a3b', draw:'#906500', loss:'#b3141f'}[key]);
   const rateText = value => value == null ? '—' : value.toFixed(1) + '%';
+  const actualOutcome = g => { if (g.state !== 'done' || !/^\d+-\d+$/.test(g.final || '')) return null; const [h,a] = g.final.split('-').map(Number); return h > a ? 'win' : h < a ? 'loss' : 'draw'; };
+  const correctOutcome = g => { const actual = actualOutcome(g); return actual && g.outcome_pick ? actual === g.outcome_pick : null; };
+  const resultTag = correct => correct == null ? null : el('b', {style:'color:' + (correct ? '#087a3b' : '#b3141f')}, correct ? 'HIT' : 'LOSS');
   function ratePanel() {
     const p = data.outcome_summary || {};
     return el('section', { cls: 'card panel outcome-panel', style: 'margin-top:12px' },
       el('h2', {}, 'Win rate · Win / Loss / Draw'),
       el('div', { cls: 'num', style: 'font-size:38px;color:#087a3b' }, rateText(p.accuracy)),
-      el('small', {}, p.total ? `${p.correct} correct of ${p.total} verified predictions` : 'Awaiting verified final results'));
+      el('small', {}, p.total ? `${p.correct} correct of ${p.total} verified predictions · Loss rate ${rateText(p.loss_rate)} (${p.incorrect} incorrect)` : 'Awaiting verified final results'));
   }
 
   /* ---------- pages */
@@ -179,7 +182,8 @@
               el('b', { style: 'color:' + outcomeColor(item.outcome) }, outcomeLabel(item.outcome))),
             el('b', {}, item.home + ' v ' + item.away),
             el('div', {}, 'Predicted: ' + outcomeLabel(item.outcome_pick) + ' · Final: ' + dash(item.final)),
-            el('small', {}, item.correct ? 'Correct prediction' : 'Incorrect prediction'))),
+            el('div', {}, 'Win / Draw / Loss: ', resultTag(item.correct)),
+            el('div', {}, 'Exact score: ', resultTag(item.won), ' · Predicted ', dash(item.top[0][0])))),
         entries.length > size && el('div', { cls: 'pager' },
           el('button', { cls: 'round tap', disabled: at === 0 && 'disabled', 'aria-label': 'Previous highlights', on: () => go('highlights', { hpage: at - 1 }) }, icon('left',22)),
           el('span', {}, `${at * size + 1} to ${Math.min(entries.length,(at + 1) * size)} of ${entries.length}`),
@@ -207,7 +211,7 @@
       const at = Math.max(0, all.findIndex(g => g.id === state.game)), g = all[at];
       const step = (by, name, label) => el('button', { cls: 'round tap', 'aria-label': label, on: () => set({ game: all[(at + by + all.length) % all.length].id }) }, icon(name, 22, 2.600));
       const top = g.top.slice(0, 7), rest = 100 - top.reduce((sum, x) => sum + x[1], 0);
-      const label = g.state === 'void' ? 'Void' : g.state === 'done' ? `Final ${dash(g.final)} · ${g.won ? 'Win' : 'Loss'}` : g.state === 'live' ? 'Awaiting result' : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
+      const label = g.state === 'void' ? 'Void' : g.state === 'done' ? 'Finished' : g.state === 'live' ? 'Awaiting verified result' : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
       return [
         modes('score'),
         el('div', { cls: 'when' }, el('span', { cls: 'pill' + (g.pick ? ' y' : '') }, label), el('span', {}, `${shortDay(g.day)}, ${time(g.ko)}`)),
@@ -215,6 +219,10 @@
           el('div', { cls: 'mid' }, el('h1', { cls: 'num', 'aria-label': `Most likely score ${top[0][0]}` }, dash(top[0][0])), el('span', { cls: 'chance' }, `${pct(top[0][1])} chance`)),
           el('div', { cls: 'side' }, kit(g.away, 112, 'big b'), g.away)),
         all.length > 1 && el('div', { cls: 'pager', style: 'margin:0' }, step(-1, 'left', 'Previous game'), el('span', {}, `Game ${at + 1} of ${all.length}`), step(1, 'right', 'Next game')),
+        g.state === 'done' && el('div', { cls: 'card panel', style: 'margin-top:8px' },
+          el('h2', {}, 'Full time · ', dash(g.final)),
+          el('div', {}, 'Predicted: ', dash(top[0][0]), ' · ', g.pick ? 'Seven-score pick: ' : 'Exact score: ', resultTag(g.won)),
+          correctOutcome(g) !== null && el('div', {}, 'Win / Draw / Loss: ', resultTag(correctOutcome(g)))),
         el('div', { cls: 'grow' }),
         el('div', { cls: 'card panel' }, el('h2', {}, 'Most likely scores', g.pick && el('small', {}, `${top.reduce((sum, x) => sum + x[1], 0).toFixed(0)}% one of these 7`)),
           el('div', { cls: 'grid8' }, top.map(([s, p], i) => el('div', { cls: 'opt' + (i ? '' : ' y') }, num(dash(s)), pct(p))), el('div', { cls: 'opt word' }, num('Other'), pct(Math.max(0, rest)))),
@@ -246,13 +254,14 @@
     return el('button', { cls: 'row', on: () => go('score', { game: g.id }) },
       el('span', { cls: 't' }, num(clock[0]), el('small', {}, live ? 'live' : clock[1])),
       el('span', { cls: 'teams' }, line(g.home), line(g.away)),
-      over ? el('span', { cls: 'pickbox ' + (g.won ? 'won' : 'lost') }, num(dash(g.final)), el('b', {}, g.won ? 'Win' : `Pick ${dash(g.top[0][0])}`))
+      over ? el('span', { cls: 'pickbox ' + (g.won ? 'won' : 'lost') }, num(dash(g.final)), el('b', {}, g.won ? 'HIT' : `LOSS · Pick ${dash(g.top[0][0])}`))
         : el('span', { cls: 'pickbox' + (live ? ' wait' : '') }, num(dash(g.top[0][0])), el('b', {}, pct(g.top[0][1]))));
   }
   function winRow(g) {
-    const best = g.hda.indexOf(Math.max(...g.hda));
+    const best = ['win','draw','loss'].includes(g.outcome_pick) ? ['win','draw','loss'].indexOf(g.outcome_pick) : g.hda.indexOf(Math.max(...g.hda));
     return el('div', { cls: 'wrow' }, el('div', { cls: 'wtop' }, kit(g.home, 32), kit(g.away, 32), el('span', {}, `${g.home} v ${g.away}`), el('small', {}, g.state === 'done' ? dash(g.final) : time(g.ko))),
-      el('div', { cls: 'three' }, [g.home, 'Draw', g.away].map((name, i) => el('div', { cls: i === best && 'y' }, el('em', {}, name), el('b', {}, g.hda[i] + '%')))));
+      el('div', { cls: 'three' }, [g.home, 'Draw', g.away].map((name, i) => el('div', { cls: i === best && 'y' }, el('em', {}, name), el('b', {}, g.hda[i] + '%')))),
+      g.state === 'done' && el('div', {}, 'Full time: ', dash(g.final), ' · Predicted ', outcomeLabel(g.outcome_pick), ' · ', resultTag(correctOutcome(g))));
   }
   function split(g) {
     const best = g.hda.indexOf(Math.max(...g.hda));
@@ -523,13 +532,13 @@
     return data.outcome_results || [];
   }
   function bar(item) {
-    const cls = item.outcome === 'loss' ? 'lose' : item.outcome;
+    const cls = item.correct ? 'win' : 'lose';
     return el('button', { cls: 'res ' + cls, on: () => go('highlights', { hpage: Math.floor(bars().findIndex(g => g.id === item.id) / 20) }),
       'aria-label': item.home + ' v ' + item.away + ', ' + outcomeLabel(item.outcome) + ', final ' + item.final },
       el('span', { cls: 'kits' }, kit(item.home, 30), num(dash(item.final)), kit(item.away, 30)),
       el('span', { cls: 'txt' }, el('b', {}, item.home + ' v ' + item.away),
         el('b', {}, 'Predicted ' + outcomeLabel(item.outcome_pick))),
-      el('span', { cls: 'badge num' }, outcomeLabel(item.outcome)));
+      el('span', { cls: 'badge num' }, item.correct ? 'HIT' : 'LOSS'));
   }
   function strip() {
     const box = $('strip'), list = data && !data.error ? bars() : [];
