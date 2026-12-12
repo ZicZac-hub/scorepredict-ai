@@ -59,7 +59,11 @@ import model_identity as MI
 import v51_model as M
 import v51_sources as S
 
-VERSION = "v51-full-evidence-v5"   # v5: evidence repairs (12 Dec 2026), see V51_V5_REPAIR.md
+VERSION = "v51-full-evidence-v6"   # v6: opponent-aware sources (12 Dec 2026), see V51_V6_UPGRADE.md
+# v6 (owner's upgrade brief, 12 Dec 2026): two new evidence sources, common opponents and
+# similar-strength opponents (``v51_model.common_rates`` / ``similar_rates``). Both start at
+# weight 0 and reach the pick only through the unchanged fitting and validation procedure
+# (``v51_research.fit_and_test``). Lock, pair rule and five/ten lines unchanged.
 # v4 changes no model maths and no weights procedure: it fixes when and with what a pick is
 # made. Records made by v3 stay as they were.
 # v5 repairs evidence extraction and collection, not the weights procedure: head-to-head
@@ -206,6 +210,19 @@ def components(root, market, ev, fixture, cutoff, half_life):
                                    "expected_goals": [round(x, 3) for x in xgr["rates"]]}
         elif xgr:
             info["xg_provider_short"] = {"games": xgr["games"], "basis": xgr["basis"]}
+        # v6 (owner's upgrade brief, 12 Dec): opponent-aware sources. Weight 0 until validated.
+        for name, fn in (("common", lambda: M.common_rates(ev["games"], strength, hid, aid, kickoff, total)),
+                         ("similar", lambda: M.similar_rates(ev["games"], strength, hid, aid, kickoff))):
+            try:
+                got = fn()
+            except (ValueError, ZeroDivisionError, OverflowError, KeyError, TypeError):
+                got = None
+            if got and got.get("rates"):
+                comps[name] = M.dc_matrix(*got["rates"])
+                info[name] = {k: v for k, v in got.items() if k != "rates"}
+                info[name]["expected_goals"] = [round(x, 3) for x in got["rates"]]
+            elif got:
+                info[name + "_short"] = {k: v for k, v in got.items() if k != "rates"}
     else:
         info["history_short"] = {"home_games": hn, "away_games": an}
     try:
@@ -440,6 +457,9 @@ def _evidence_summary(model):
             "evidence_quality": model["quality"], "core_evidence": model["core_evidence"],
             "history_short": info.get("history_short"), "h2h": info["h2h"], "xg": info["xg"],
             "xg_provider": info.get("xg_provider"), "xg_provider_short": info.get("xg_provider_short"),
+            # v6: opponent-aware sources (shown whether or not they carry weight)
+            "common_opponents": info.get("common") or info.get("common_short"),
+            "similar_opponents": info.get("similar") or info.get("similar_short"),
             "formations": ev.get("formations"),
             "evidence_error": info.get("evidence_error"),
             "api_football_prediction": info["prediction"], "goal_api_prediction": info["goal_api"],
