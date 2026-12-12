@@ -274,9 +274,11 @@ def test_archive_role_follows_the_date_and_keeps_the_original_flag(tmp_path, mon
 needs_data = pytest.mark.skipif(not (DATA / "v47_pro_five" / "pair_sets").is_dir(), reason="needs the repository data")
 
 
+# The real-data checks run at the current time: every 8-12 Dec final is verified by then in
+# every store, whichever store a grader reads first.
 @pytest.fixture(scope="module")
 def real():
-    rows, retro, _ = H.collect(DATA, datetime(2026, 12, 12, 1, 0, tzinfo=timezone.utc))
+    rows, retro, _ = H.collect(DATA, datetime.now(timezone.utc))
     return rows, retro
 
 
@@ -324,6 +326,22 @@ def test_website_daily_8_to_12_december_from_files(real):
 
 
 @needs_data
+def test_archive_reads_result_stores_in_the_website_order(tmp_path):
+    """Two stores with the same final: the archive uses the one the website's grader reads first."""
+    legs = [_leg(11, "A", "B"), _leg(12, "C", "D")]
+    _record(tmp_path, "pair_sets", "2026-12-10", legs)
+    _result(tmp_path, legs[0], 1, 0, verified=KO + timedelta(hours=1))                 # V47 results file
+    _result(tmp_path, legs[0], 1, 0, verified=KO + timedelta(hours=9), store="prematch")
+    _result(tmp_path, legs[1], 1, 1)
+    between = KO + timedelta(hours=5)
+    assert _one(tmp_path)["settlement"]["status"] == "verified"
+    rows, _, results = H.collect(tmp_path, between)
+    assert results.sources[("API-Football", "11")][0] == "prematch_verified"
+    assert rows[0]["settlement"]["status"] == "pending"          # like the website at that moment
+    import v47_pro_five as v
+    assert v._results(tmp_path)[("API-Football", "11")]["verified_at_utc"] == (KO + timedelta(hours=9)).isoformat()
+
+
 def test_replays_never_enter_a_published_rate(real):
     rows, retro = real
     assert retro and all(r["replay"] and r["category"] == "retrospective" for r in retro)
@@ -333,7 +351,7 @@ def test_replays_never_enter_a_published_rate(real):
 @needs_data
 def test_website_counts_match_the_main_screen():
     import matchday_site
-    data = matchday_site.build(DATA, datetime(2026, 12, 12, 1, 0, tzinfo=timezone.utc))
+    data = matchday_site.build(DATA, datetime.now(timezone.utc))
     shown = [d for d in data["doubles"] if "2026-12-08" <= d["day"] <= "2026-12-12"]
     history = data["prediction_archive"]["exact_five"]["website"]["days"]
     by_day = {d["day"]: d["row"] for d in history if d["row"]}

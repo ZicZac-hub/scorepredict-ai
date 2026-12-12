@@ -75,7 +75,10 @@ def test_ingestion_stores_regulation_scores_and_moved_kickoffs_for_v51(tmp_path)
     assert T.leg_state(tmp_path, LEG, NOW, finals, NOW + timedelta(hours=5))["score"] == "1-1"
 
 
-def test_v51_doubles_come_first_in_the_result_queue_and_games_are_bounded(tmp_path, monkeypatch):
+def test_v51_doubles_come_first_in_the_result_queue_and_every_game_is_looked_up(tmp_path, monkeypatch):
+    """Since 12 Dec 2026 (owner's fix): every frozen V51 game is checked for a result, so an
+    older unfinished prediction can never drop out of the queue. V51_GAMES_DUE is kept only
+    for compatibility; capture_odds' request budget and batch size bound the polling."""
     out = tmp_path / v47.OUT_NAME
     old = NOW - timedelta(hours=5)
 
@@ -95,6 +98,6 @@ def test_v51_doubles_come_first_in_the_result_queue_and_games_are_bounded(tmp_pa
     ids = [fid for fid, _ in live]
     assert set(ids[:4]) == {"1", "2", "3", "4"}                       # V51 doubles first
     assert {"5", "6", "7"} <= set(ids)
-    assert len([i for i in ids if int(i) >= 100]) == 3                 # bounded every-game lookups
+    assert sorted(i for i in ids if int(i) >= 100) == [str(100 + i) for i in range(6)]   # no newest-file cap
     assert all(row.get("store_moved_kickoff") for fid, row in live if fid in {"1", "2", "3", "4", "7"})
     assert not any(row.get("store_moved_kickoff") for fid, row in live if fid in {"5", "6"})
