@@ -254,7 +254,7 @@ def _reason_text(reason):
 
 
 WARNING_TEXT = {
-    "lineups_unconfirmed": "Line-ups not confirmed at the lock",
+    "lineups_unconfirmed": "Line-ups not confirmed",
     "model_disagreement": "Team models and prices disagree on the home win",
     "outside_advice_differs": "Outside tips differ (not used)",
     "fixture_identity": "Fixture identity not confirmed",
@@ -529,6 +529,10 @@ def build(root=None, now=None):
     doubles = [d for d in _doubles(root, base, by_day, pairs, today, cutoff, v, big, pair)
                if website_routing.shows(website_routing.V48_DAILY, d["day"])]
     doubles += [d for _, d in sorted(_v51_doubles(root, base, F, cutoff, finals, v, big).items())]
+    try:   # live, unofficial scores of games being played (never stored, never graded)
+        _attach_live(games, all_games, picks, doubles, cutoff)
+    except Exception:  # noqa: BLE001  the page never fails because of live scores
+        LOG.exception("Live scores could not be attached")
     from website_prediction_archive import archive
     prediction_archive = archive(root)
     prediction_archive.update(_history(root, cutoff, wait=now is not None))
@@ -544,6 +548,55 @@ def build(root=None, now=None):
                             "exact": _performance(all_games, "won"),
                             "five": _performance(doubles, "won5"),
                             "ten": _performance(doubles, "won10")}}
+
+
+# ------------------------------------------------------------------ live scores
+
+def _attach_live(games, all_games, picks, doubles, cutoff):
+    """Mark games being played with their live score (``live_board``). A live score is shown
+    only: it is never written to a record and never decides a hit; verified finals still do."""
+    import live_board
+    if abs((cutoff - datetime.now(timezone.utc)).total_seconds()) > 3600:
+        return {}   # live scores belong to the present only (tests and replays never ask)
+    pool = {}
+    for g in [*games, *all_games, *picks, *(x for d in doubles for x in d.get("games") or [])]:
+        if g.get("ko") and not g.get("final") and g.get("state") != "void" and g.get("status") != "void":
+            pool[str(g["id"])] = {"id": str(g["id"]), "ko": g["ko"]}
+    live = live_board.scores(list(pool.values()), cutoff)
+    if not live:
+        return {}
+
+    def mark(g, pick=None):
+        entry = live.get(str(g.get("id")))
+        if not entry or g.get("final") or g.get("state") in ("done", "void"):
+            return None
+        g["live"] = dict(entry)
+        if pick is not None:
+            g["live"]["pick_possible"] = live_board.still_possible(pick, entry["score"])
+        if "state" in g:
+            g["state"] = "live"
+        return entry
+
+    for g in [*games, *all_games]:
+        mark(g, (g.get("top") or [[None]])[0][0])
+    for p in picks:
+        entry = mark(p)
+        if entry:
+            p["live"]["lines_possible"] = sum(bool(live_board.still_possible(s, entry["score"])) for s, _ in p["top"])
+    for d in doubles:
+        if not d.get("lines") or all(d.get("finals") or [None]):
+            continue
+        current = [mark(x) for x in d.get("games") or []]
+        if not any(current):
+            continue
+        now_scores = [(c or {}).get("score") for c in current]   # a game not live yet constrains nothing
+
+        def alive(line):
+            return all(score is None or live_board.still_possible(pick, score)
+                       for pick, score in ((line[0], now_scores[0]), (line[2], now_scores[1])))
+        d["live_lines_possible"] = {"five": sum(alive(x) for x in d["lines"][:5]),
+                                    "ten": sum(alive(x) for x in d["lines"][:10])}
+    return live
 
 
 # ------------------------------------------------------------------ cache
@@ -610,6 +663,11 @@ def _component():
 
 
 def render(st):
+    try:   # live scores read the existing API-Football key from the app's secrets
+        import live_board
+        live_board.set_key(st.secrets.get("API_FOOTBALL_KEY", ""))
+    except Exception:  # noqa: BLE001  no secrets file: environment variable or no live scores
+        pass
     st.markdown(PAGE_CSS, unsafe_allow_html=True)
     waiting = st.empty()
     if _STATE["payload"] is None:
