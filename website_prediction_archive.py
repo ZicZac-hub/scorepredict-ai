@@ -189,7 +189,7 @@ def archive(root):
     def add(label, kind, row, arm=None, lines=None, official=False, series=None, folder=None, role=None):
         if not isinstance(row, dict) or not isinstance(row.get("day"), str):
             return
-        if series in (website_routing.V48_DAILY, website_routing.V51_BIG):
+        if series in (website_routing.V48_DAILY, website_routing.V51_BIG, website_routing.V52_BIG):
             shown = website_routing.shows(series, row["day"])
             role = "website_daily" if shown else "earlier_daily_series"
             official = shown
@@ -243,8 +243,11 @@ def archive(root):
         import v51_full_evidence as F
         import v51_settle
         now = datetime.now(timezone.utc)
+        import v52_live as F52
         for folder, label, series in ((F.SET_DIR, "V51 Full Evidence", website_routing.V51_BIG),
-                                      (F.WORLD_DIR, "V51 Full Evidence worldwide", None)):
+                                      (F.WORLD_DIR, "V51 Full Evidence worldwide", None),
+                                      (F52.SET_DIR, "V52 Calibrated Ensemble", website_routing.V52_BIG),
+                                      (F52.WORLD_DIR, "V52 Calibrated Ensemble worldwide", None)):
             both(label, {"rows": v51_settle.grade_pair_dir(root, folder, now)[0]}, series=series, folder=folder)
     except Exception:  # noqa: BLE001  fall back to the live loop's snapshot
         both("V51 Full Evidence", v51, series=website_routing.V51_BIG, folder="v51_sets")

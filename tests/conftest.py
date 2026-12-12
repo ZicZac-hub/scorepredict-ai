@@ -21,5 +21,25 @@ def _classic_official_pick(monkeypatch):
 
 
 
+@pytest.fixture(autouse=True)
+def _v52_switch(monkeypatch, request):
+    """Tests written before V52 describe the V48/V51 website; V52 takes over only in tests
+    marked ``v52_site`` (V52 in charge of every day and every game)."""
+    import website_routing
+    if "v52_site" in request.keywords:
+        day, start = "0000", "2000-01-01T00:00:00+00:00"
+    else:
+        day, start = "9999-12-31", "9999-12-31T00:00:00+00:00"
+    monkeypatch.setattr(website_routing, "V52_FROM_DAY", day)
+    monkeypatch.setattr(website_routing, "V52_START_UTC", start)
+    try:
+        import v52_live
+    except Exception:  # noqa: BLE001  modules that never import V52 still run
+        return
+    monkeypatch.setattr(v52_live.E, "REGISTERED_FROM_DAY", day)
+    monkeypatch.setattr(v52_live.E, "WEBSITE_FROM_DAY", day)
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "v51_site: website test with V51 in charge of every day")
+    config.addinivalue_line("markers", "v52_site: website test with V52 in charge of every day and game")

@@ -1,0 +1,75 @@
+{
+ "generated_at_utc": "2026-12-12T21:41:26.033112+00:00",
+ "bugs": [
+  {
+   "id": "V52-B01",
+   "severity": "high",
+   "area": "result settlement",
+   "title": "Finals starve once V47's 60-request live bucket is spent",
+   "evidence": "data/v47_pro_five/requests/2026-12-12.json: live 60/60 while the daily bucket had 265 left; status capture 'live_request_budget_used'; Cagliari v Venezia (FT ~15:55 UTC) last tried 16:02, stored by another workflow at 20:13 UTC; Teuta v Dinamo Tirana still missing at 21:05.",
+   "fix": "v47_pro_five: finals fall back to the daily bucket (kind 'finals', at most 60 a day); pricing never can.",
+   "status": "fixed in V52",
+   "regression_test": "tests/test_v52.py::test_finals_fall_back_to_the_daily_bucket"
+  },
+  {
+   "id": "V52-B02",
+   "severity": "medium",
+   "area": "result settlement / website",
+   "title": "No early-elimination state: a double already lost after its first verified leg showed 'Awaiting verified result' until the second leg settled",
+   "evidence": "13 Dec V51 double: Cagliari 0-0 verified 20:13 UTC rules out all five lines; Como v Bologna pending.",
+   "fix": "v51_settle.eliminated / early_elimination per bet; website shows 'Five-double lost \u2014 second match awaiting final settlement.' and keeps it pending (never counted until both legs are verified).",
+   "status": "fixed in V52",
+   "regression_test": "tests/test_v52.py::test_early_elimination_is_separate_from_settlement"
+  },
+  {
+   "id": "V52-B03",
+   "severity": "medium",
+   "area": "model maths",
+   "title": "Log-linear layer turned a whole grid into NaN when a component grid had an exact zero cell",
+   "evidence": "Reconstruction of 12-13 Dec from frozen grids rounded to 6 decimals: log(0) at weight 0 gave NaN.",
+   "fix": "v52_model: every component floored and renormalised; only non-zero terms computed; non-finite raises and the live leg falls back to V51's grid (recorded).",
+   "status": "fixed before release",
+   "regression_test": "tests/test_v52.py::test_zero_cells_never_make_nan"
+  },
+  {
+   "id": "V52-B04",
+   "severity": "medium",
+   "area": "result queue",
+   "title": "Result queue and re-check knew only V51 folders",
+   "evidence": "v47_worldwide.due_results and result_recheck.PRIORITY_DIRS listed v51_* only.",
+   "fix": "V52 folders added ahead of V51's (headline pairs first).",
+   "status": "fixed in V52",
+   "regression_test": "tests/test_v52.py::test_v52_records_are_in_the_result_queue"
+  },
+  {
+   "id": "V52-O01",
+   "severity": "info",
+   "area": "xG evidence",
+   "title": "'Zero actual xG' is Sportmonks xG only; API-Football provider xG is collected but carries weight 0",
+   "evidence": "data/v47_pro_five/v51/research.json: xg (Sportmonks) 6 training games; xg_provider tested on 956 unseen games: log-loss change -0.00213 (95% -0.00503 to -0.00028), i.e. worse than the market, so its weight stays 0. 13 Dec legs carry provider xG from 6-10 games per side.",
+   "fix": "None needed in V52: weight 0 is the validated decision. Sportmonks fixture xG remains unavailable on the existing plan.",
+   "status": "investigated; Sportmonks part unresolved (provider plan)",
+   "regression_test": null
+  },
+  {
+   "id": "V52-O02",
+   "severity": "info",
+   "area": "line-ups",
+   "title": "Confirmed line-ups are usually missing at the 60-minute lock",
+   "evidence": "13 Dec V51 legs: lineups found = false for both; API-Football publishes 20-40 minutes before kickoff.",
+   "fix": "The owner's 60-minute lock is kept (not changed without authorisation); the 40-minute lock is a registered V51 shadow arm sealed until 13 Mar 2027.",
+   "status": "known limitation",
+   "regression_test": null
+  },
+  {
+   "id": "V51-B01..B13",
+   "severity": "various",
+   "area": "lock, settlement, collection",
+   "title": "V51 v3 late-lock, as-of evidence, kickoff policy, GOAL matching, percent parsing, line-up and history bugs",
+   "evidence": "V51_AUDIT.md section 2",
+   "fix": "fixed in V51 v4/v5",
+   "status": "fixed (V51)",
+   "regression_test": "tests/test_v51_lock.py, tests/test_v51_settle.py, tests/test_v51_data_checks.py"
+  }
+ ]
+}

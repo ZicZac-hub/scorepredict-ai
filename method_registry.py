@@ -211,6 +211,12 @@ METHODS = [
     _m("V51 v4", S4, ("selection", "settlement"), "One shared cutoff for both legs (normally 60 minutes before the "
        "first kickoff), late evidence excluded, missed locks recorded; model maths unchanged.",
        ("V51_AUDIT.md", "v51_full_evidence.py", "v51_settle.py", "v51_replay.py")),
+    _m("V52", S4, ("forecast", "selection", "settlement"), "V51's evidence grid pooled with a Dixon-Coles grid "
+       "(weight fitted on earlier settled days, used only when it lowered unseen days' log loss), low/high-goal "
+       "engines, five most likely joint lines with arms A-G frozen beside them, early elimination; website from "
+       "13-14 Dec 2026 (owner's decision; not research-approved).",
+       ("v52_model.py", "v52_live.py", "v52_research.py", "V52_UPGRADE.md"), five=True,
+       series=("v52_big", "v52_world")),
     _m("Five-model consensus", S5, ("forecast", "selection"), "Equal weights across five football models; an "
        "outcome-aware selector also uses win/draw/loss confidence.",
        ("five_model_consensus.py", "outcome_double_challenger.py")),

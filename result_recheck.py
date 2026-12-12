@@ -41,7 +41,8 @@ MAX_GROUPS = 3          # requests per live cycle
 DAILY_REQUESTS = 120    # per UTC day, from the V47 daily bucket (kind "recheck"), never the live bucket
 CHECK_DIR = "result_checks"
 CORRECTION_DIR = "result_corrections"
-PRIORITY_DIRS = ("v51_sets", "v51_world_sets", "v51_single_sets", "pair_sets", "custom_sets", "sets",
+PRIORITY_DIRS = ("v52_sets", "v52_world_sets", "v52_single_sets",
+                 "v51_sets", "v51_world_sets", "v51_single_sets", "pair_sets", "custom_sets", "sets",
                  "v49_sets", "v50_big_sets", "v50_board_sets", "v50_cl_pro_sets")
 
 
@@ -115,7 +116,7 @@ def _priority(root):
             rec = _read(path) or {}
             legs = rec.get("fixtures") or ([rec["fixture"]] if isinstance(rec.get("fixture"), dict) else [])
             ids.update(str(leg.get("fixture_id")) for leg in legs if isinstance(leg, dict))
-    for path in (_base(root) / "v51_game_sets").glob("*/*.json"):
+    for path in [*(_base(root) / "v52_game_sets").glob("*/*.json"), *(_base(root) / "v51_game_sets").glob("*/*.json")]:
         rec = _read(path) or {}
         for leg in rec.get("fixtures") or ([rec["fixture"]] if isinstance(rec.get("fixture"), dict) else []):
             if isinstance(leg, dict):

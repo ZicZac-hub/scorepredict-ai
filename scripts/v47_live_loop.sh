@@ -21,7 +21,8 @@ publish() {
   now=$(date +%s)
   important=$(git diff --cached --name-only | grep -v -e '^data/v47_pro_five/status.json$' \
     -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' -e '^data/v47_pro_five/v51/decisions/' \
-    -e '^data/v47_pro_five/v51/requests_shadow/' || true)
+    -e '^data/v47_pro_five/v51/requests_shadow/' -e '^data/v47_pro_five/v52/status.json$' \
+    -e '^data/v47_pro_five/v52/decisions/' || true)
   # Status-only changes are published at most every 30 minutes.
   if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
     git reset -q
@@ -53,8 +54,16 @@ while :; do
   fi
   # V51 full evidence (tracked, never official): own request budget, locks 1 hour before kickoff.
   if [ "${V51_ENABLED:-true}" != "false" ]; then
-    if ! timeout 300 python v51_full_evidence.py > /tmp/v51.log 2>&1; then
+    if ! V52_IN_LOOP=true timeout 300 python v51_full_evidence.py > /tmp/v51.log 2>&1; then
       echo '::warning::V51 cycle failed'; tail -20 /tmp/v51.log
+    fi
+  fi
+  # V52 (owner, 13 Dec 2026: live from now): V51's evidence and grid plus the V52 layer; every
+  # game locking from V52's start, the double and one-game pick from 14 Dec. Runs after V51 so
+  # it uses the evidence V51 just collected; makes no API requests. V52_ENABLED=false stops it.
+  if [ "${V52_ENABLED:-true}" != "false" ]; then
+    if ! timeout 300 python v52_live.py > /tmp/v52.log 2>&1; then
+      echo '::warning::V52 cycle failed'; tail -20 /tmp/v52.log
     fi
   fi
   # V51 shadow arms (pre-registered, never official): line-ups after V51's locks, missing

@@ -128,21 +128,45 @@ def grade_pair_dir(root, folder, now, finals=None):
                                                    "competition")} for f in legs],
                "decision_cutoff_utc": rec.get("decision_cutoff_utc") or rec.get("cutoff_utc"),
                "version": rec.get("version"), "record_sha256": rec["record_sha256"]}
+        row["early_elimination"] = {}
         for name in ("five", "ten"):
             bet = rec[name]
             lines = [(p["score1"], p["score2"]) for p in bet["lines"]]
             hit = (tuple(scores) in lines) if status == "verified" else None
             row[name] = {"hit": hit, "estimated_coverage": bet["estimated_coverage"],
                          "lines": [f"{a} & {b}" for a, b in lines], "money": None}
+            row["early_elimination"][name] = eliminated(lines, states) if status == "pending" else False
         rows.append(row)
     return rows, invalid
 
 
-def outcomes(root, universe):
-    """Missed locks and no-picks recorded for a universe: {day: record}."""
-    import v51_full_evidence as F
+def eliminated(lines, states):
+    """Early mathematical elimination (V52, 13 Dec 2026): True when a leg is already
+    verified and its regulation score appears in that leg's position on none of the
+    lines. The double is then certainly lost, but it is NOT settled: the other leg is
+    still awaiting its verified result, and the row stays ``pending`` until both legs
+    are verified (``pair_state``). A void or unverified leg never eliminates."""
+    if any(s.get("state") == "void" for s in states):
+        return False
+    for i, s in enumerate(states):
+        if s.get("state") == "verified" and s.get("score") is not None:
+            if all(line[i] != s["score"] for line in lines):
+                return True
+    return False
+
+
+EARLY_LOSS_NOTE = {"five": "Five-double lost — second match awaiting final settlement.",
+                   "ten": "Ten-double lost — second match awaiting final settlement."}
+
+
+def outcomes(root, universe, folder=None):
+    """Missed locks and no-picks recorded for a universe: {day: record}. ``folder``:
+    the outcome folder (V51's ``v51_outcomes`` by default, ``v52_outcomes`` for V52)."""
+    if folder is None:
+        import v51_full_evidence as F
+        folder = F.OUTCOME_DIR
     out = {}
-    for path in sorted((Path(root) / V.OUT_NAME / F.OUTCOME_DIR / universe).glob("*.json")):
+    for path in sorted((Path(root) / V.OUT_NAME / folder / universe).glob("*.json")):
         try:
             rec = json.loads(path.read_text(encoding="utf-8"))
             body = {k: v for k, v in rec.items() if k != "record_sha256"}

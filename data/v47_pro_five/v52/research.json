@@ -1,0 +1,1303 @@
+{
+ "calibration": {
+  "0-0": {
+   "base": {
+    "expected": 147.6,
+    "games": 2207,
+    "observed": 165,
+    "observed_over_expected": 1.118,
+    "z": 1.49
+   },
+   "v52": {
+    "expected": 147.3,
+    "games": 2207,
+    "observed": 165,
+    "observed_over_expected": 1.12,
+    "z": 1.52
+   }
+  },
+  "1-1": {
+   "base": {
+    "expected": 251.0,
+    "games": 2207,
+    "observed": 270,
+    "observed_over_expected": 1.076,
+    "z": 1.27
+   },
+   "v52": {
+    "expected": 250.2,
+    "games": 2207,
+    "observed": 270,
+    "observed_over_expected": 1.079,
+    "z": 1.34
+   }
+  },
+  "both_score": {
+   "base": {
+    "expected": 1183.0,
+    "games": 2207,
+    "observed": 1189,
+    "observed_over_expected": 1.005,
+    "z": 0.26
+   },
+   "v52": {
+    "expected": 1182.7,
+    "games": 2207,
+    "observed": 1189,
+    "observed_over_expected": 1.005,
+    "z": 0.27
+   }
+  },
+  "draw": {
+   "base": {
+    "expected": 538.3,
+    "games": 2207,
+    "observed": 596,
+    "observed_over_expected": 1.107,
+    "z": 2.88
+   },
+   "v52": {
+    "expected": 536.5,
+    "games": 2207,
+    "observed": 596,
+    "observed_over_expected": 1.111,
+    "z": 2.97
+   }
+  },
+  "four_plus": {
+   "base": {
+    "expected": 702.4,
+    "games": 2207,
+    "observed": 720,
+    "observed_over_expected": 1.025,
+    "z": 0.82
+   },
+   "v52": {
+    "expected": 701.2,
+    "games": 2207,
+    "observed": 720,
+    "observed_over_expected": 1.027,
+    "z": 0.88
+   }
+  },
+  "under_1_5": {
+   "base": {
+    "expected": 511.2,
+    "games": 2207,
+    "observed": 539,
+    "observed_over_expected": 1.054,
+    "z": 1.42
+   },
+   "v52": {
+    "expected": 509.7,
+    "games": 2207,
+    "observed": 539,
+    "observed_over_expected": 1.058,
+    "z": 1.5
+   }
+  },
+  "under_2_5": {
+   "base": {
+    "expected": 1030.5,
+    "games": 2207,
+    "observed": 1046,
+    "observed_over_expected": 1.015,
+    "z": 0.67
+   },
+   "v52": {
+    "expected": 1029.8,
+    "games": 2207,
+    "observed": 1046,
+    "observed_over_expected": 1.016,
+    "z": 0.7
+   }
+  },
+  "zero_zero_by_band": [
+   {
+    "base_mean": 0.0385,
+    "games": 595,
+    "observed": 0.0403,
+    "v52_mean": 0.0387,
+    "v52_predicted_0_0": "0.00-0.05"
+   },
+   {
+    "base_mean": 0.0643,
+    "games": 1045,
+    "observed": 0.0756,
+    "v52_mean": 0.0644,
+    "v52_predicted_0_0": "0.05-0.08"
+   },
+   {
+    "base_mean": 0.0912,
+    "games": 432,
+    "observed": 0.0995,
+    "v52_mean": 0.0905,
+    "v52_predicted_0_0": "0.08-0.11"
+   },
+   {
+    "base_mean": 0.1285,
+    "games": 116,
+    "observed": 0.1293,
+    "v52_mean": 0.1274,
+    "v52_predicted_0_0": "0.11-0.15"
+   },
+   {
+    "base_mean": 0.1668,
+    "games": 19,
+    "observed": 0.2105,
+    "v52_mean": 0.1658,
+    "v52_predicted_0_0": "0.15-1.00"
+   }
+  ]
+ },
+ "days": [
+  "2026-11-19",
+  "2026-12-12"
+ ],
+ "games": 2743,
+ "generated_at_utc": "2026-12-12T21:39:02.242788+00:00",
+ "layer_variants": {
+  "all_terms_forward_selection": {
+   "all": {
+    "big_pair_hits": {
+     "base_hits": 99,
+     "pairs": 1871,
+     "v52_hits": 116
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 8,
+     "days": 16,
+     "high_95": 0.377269,
+     "low_95": -0.243548,
+     "mean": 0.060114,
+     "worse_days": 7
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 6,
+     "days": 16,
+     "high_95": 0.003759,
+     "low_95": -0.008449,
+     "mean": -0.001928,
+     "worse_days": 10
+    }
+   },
+   "development": {
+    "big_pair_hits": {
+     "base_hits": 51,
+     "pairs": 779,
+     "v52_hits": 63
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 5,
+     "days": 9,
+     "high_95": 0.607901,
+     "low_95": -0.360327,
+     "mean": 0.131146,
+     "worse_days": 3
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 3,
+     "days": 9,
+     "high_95": 0.005895,
+     "low_95": -0.014244,
+     "mean": -0.003258,
+     "worse_days": 6
+    }
+   },
+   "final": {
+    "big_pair_hits": {
+     "base_hits": 48,
+     "pairs": 1092,
+     "v52_hits": 53
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 3,
+     "days": 7,
+     "high_95": 0.327546,
+     "low_95": -0.363661,
+     "mean": -0.031214,
+     "worse_days": 4
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 3,
+     "days": 7,
+     "high_95": 0.004435,
+     "low_95": -0.004464,
+     "mean": -0.000218,
+     "worse_days": 4
+    }
+   },
+   "multiple_testing": {
+    "holm_threshold": 0.025,
+    "p_one_sided_sign_test": 0.89494,
+    "significant_after_holm": false
+   },
+   "terms_used": {
+    "draw": "6 of 16 days",
+    "high_goal": "3 of 16 days",
+    "low_goal": "1 of 16 days",
+    "pool_biv": "8 of 16 days",
+    "pool_dc": "12 of 16 days",
+    "pool_nb": "12 of 16 days",
+    "temperature": "9 of 16 days",
+    "two_goal_margin": "7 of 16 days"
+   }
+  },
+  "conservative_forward_selection": {
+   "all": {
+    "big_pair_hits": {
+     "base_hits": 99,
+     "pairs": 1871,
+     "v52_hits": 98
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 10,
+     "days": 16,
+     "high_95": 0.343755,
+     "low_95": -0.116132,
+     "mean": 0.111552,
+     "worse_days": 6
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 3,
+     "days": 16,
+     "high_95": 0.00156,
+     "low_95": -0.007262,
+     "mean": -0.002494,
+     "worse_days": 13
+    }
+   },
+   "development": {
+    "big_pair_hits": {
+     "base_hits": 51,
+     "pairs": 779,
+     "v52_hits": 54
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 6,
+     "days": 9,
+     "high_95": 0.478997,
+     "low_95": -0.250914,
+     "mean": 0.128695,
+     "worse_days": 3
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 1,
+     "days": 9,
+     "high_95": 0.002791,
+     "low_95": -0.01244,
+     "mean": -0.00404,
+     "worse_days": 8
+    }
+   },
+   "final": {
+    "big_pair_hits": {
+     "base_hits": 48,
+     "pairs": 1092,
+     "v52_hits": 44
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 4,
+     "days": 7,
+     "high_95": 0.372095,
+     "low_95": -0.165437,
+     "mean": 0.089511,
+     "worse_days": 3
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 2,
+     "days": 7,
+     "high_95": 0.002912,
+     "low_95": -0.003349,
+     "mean": -0.000506,
+     "worse_days": 5
+    }
+   },
+   "multiple_testing": {
+    "holm_threshold": 0.05,
+    "p_one_sided_sign_test": 0.99791,
+    "significant_after_holm": false
+   },
+   "terms_used": {
+    "draw": "5 of 16 days",
+    "high_goal": "3 of 16 days",
+    "low_goal": "1 of 16 days",
+    "pool_dc": "1 of 16 days",
+    "pool_nb": "8 of 16 days",
+    "temperature": "8 of 16 days",
+    "two_goal_margin": "3 of 16 days"
+   }
+  },
+  "low_goal_and_draw_fixed": {
+   "all": {
+    "big_pair_hits": {
+     "base_hits": 99,
+     "pairs": 1871,
+     "v52_hits": 88
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 5,
+     "days": 16,
+     "high_95": 0.145284,
+     "low_95": -0.535679,
+     "mean": -0.189326,
+     "worse_days": 11
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 7,
+     "days": 16,
+     "high_95": 0.002819,
+     "low_95": -0.005441,
+     "mean": -0.001282,
+     "worse_days": 9
+    }
+   },
+   "development": {
+    "big_pair_hits": {
+     "base_hits": 51,
+     "pairs": 779,
+     "v52_hits": 35
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 2,
+     "days": 9,
+     "high_95": 0.180592,
+     "low_95": -0.794286,
+     "mean": -0.304581,
+     "worse_days": 7
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 5,
+     "days": 9,
+     "high_95": 0.002907,
+     "low_95": -0.00794,
+     "mean": -0.002314,
+     "worse_days": 4
+    }
+   },
+   "final": {
+    "big_pair_hits": {
+     "base_hits": 48,
+     "pairs": 1092,
+     "v52_hits": 53
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 3,
+     "days": 7,
+     "high_95": 0.362741,
+     "low_95": -0.457504,
+     "mean": -0.041141,
+     "worse_days": 4
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 2,
+     "days": 7,
+     "high_95": 0.006753,
+     "low_95": -0.005319,
+     "mean": 4.5e-05,
+     "worse_days": 5
+    }
+   },
+   "multiple_testing": {
+    "holm_threshold": 0.01667,
+    "p_one_sided_sign_test": 0.77275,
+    "significant_after_holm": false
+   },
+   "terms_used": {
+    "draw": "16 of 16 days",
+    "low_goal": "16 of 16 days"
+   }
+  },
+  "production_dc_pool": {
+   "all": {
+    "big_pair_hits": {
+     "base_hits": 99,
+     "pairs": 1871,
+     "v52_hits": 98
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 9,
+     "days": 16,
+     "high_95": 0.074546,
+     "low_95": -0.018674,
+     "mean": 0.02934,
+     "worse_days": 6
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 12,
+     "days": 16,
+     "high_95": 0.002112,
+     "low_95": 0.000166,
+     "mean": 0.00115,
+     "worse_days": 4
+    }
+   },
+   "development": {
+    "big_pair_hits": {
+     "base_hits": 51,
+     "pairs": 779,
+     "v52_hits": 51
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 6,
+     "days": 9,
+     "high_95": 0.07674,
+     "low_95": -0.037237,
+     "mean": 0.025823,
+     "worse_days": 2
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 8,
+     "days": 9,
+     "high_95": 0.002566,
+     "low_95": 0.000582,
+     "mean": 0.001442,
+     "worse_days": 1
+    }
+   },
+   "final": {
+    "big_pair_hits": {
+     "base_hits": 48,
+     "pairs": 1092,
+     "v52_hits": 47
+    },
+    "five_double_rate_points_by_day": {
+     "better_days": 3,
+     "days": 7,
+     "high_95": 0.112195,
+     "low_95": -0.037973,
+     "mean": 0.033862,
+     "worse_days": 4
+    },
+    "log_loss_gain_per_game_by_day": {
+     "better_days": 4,
+     "days": 7,
+     "high_95": 0.002424,
+     "low_95": -0.000985,
+     "mean": 0.000775,
+     "worse_days": 3
+    }
+   },
+   "multiple_testing": {
+    "holm_threshold": 0.0125,
+    "p_one_sided_sign_test": 0.03841,
+    "significant_after_holm": false
+   },
+   "terms_used": {
+    "pool_dc": "15 of 16 days"
+   }
+  }
+ },
+ "live_weights": {
+  "base_in_research": "V51 market base (bookmaker scores smoothed with Dixon-Coles)",
+  "base_live": "V51 full-evidence grid",
+  "days": 24,
+  "file_sha256": "1dd40dbd9bd30655315a7665b058f8e4e730fd12a20c7a7df87579ab29d32b05",
+  "fitted_at_utc": "2026-12-12T21:39:02.242788+00:00",
+  "fitted_through_day": "2026-12-12",
+  "games": 2743,
+  "groups": [
+   "pool_dc"
+  ],
+  "inner": {
+   "base_log_loss": 2.922329,
+   "chosen_log_loss": 2.920508,
+   "gain_per_game": 0.00182,
+   "steps": [
+    {
+     "added": "pool_dc",
+     "gain_vs_previous": 0.00182,
+     "inner_test_log_loss": 2.920508
+    }
+   ],
+   "test_days": [
+    "2026-12-03",
+    "2026-12-12"
+   ],
+   "test_games": 1691,
+   "train_days": [
+    "2026-11-19",
+    "2026-12-02"
+   ]
+  },
+  "min_gain_per_game": 1e-05,
+  "nb_size": 12.0,
+  "params": {
+   "w_dc": 0.350058
+  },
+  "reason": null,
+  "ridge": 20.0,
+  "rule": "forward selection on a chronological inner split; zero unless unseen days improve",
+  "version": "v52-layer-v1"
+ },
+ "no_locked_prediction_changed": true,
+ "reading": "The V52 layer lowers the log loss of the real score on unseen days (95% range above zero). Its effect on the five-double hit rate is not distinguishable from zero on these days. After a Holm correction for every layer variant tried, none is significant: the gain is small and could come from having looked at several variants. No 70% five-double rate is implied: five exact-score lines on two games cover about 6-12% of outcomes by the model's own numbers. V52 is not research-approved until its prospective locked picks beat V51 and the market on predeclared metrics with an adequate sample.",
+ "research_only": true,
+ "summary": {
+  "all": {
+   "all_pairs": {
+    "base_expected": 14215.6,
+    "base_hits": 15779,
+    "pairs": 215477,
+    "v52_expected": 14041.4,
+    "v52_hits": 15744,
+    "v52_minus_base_rate_points_by_day": {
+     "better_days": 9,
+     "days": 16,
+     "high_95": 0.074546,
+     "low_95": -0.018674,
+     "mean": 0.02934,
+     "worse_days": 6
+    }
+   },
+   "base": {
+    "brier": 0.92916,
+    "expected_top5": 1073.23,
+    "games": 2207,
+    "log_loss": 2.93496,
+    "rps": 0.19834,
+    "top1_hits": 283,
+    "top5_hits": 1094,
+    "top7_hits": 1341,
+    "wdl_correct": 1138
+   },
+   "big_games": {
+    "games": 179,
+    "log_loss_gain_by_day": {
+     "better_days": 8,
+     "days": 16,
+     "high_95": 0.006284,
+     "low_95": 1e-05,
+     "mean": 0.002849,
+     "worse_days": 8
+    },
+    "top5_hits_base": 80,
+    "top5_hits_v52": 78
+   },
+   "big_pairs": {
+    "base_expected": 111.7,
+    "base_hits": 99,
+    "pairs": 1871,
+    "v52_expected": 110.9,
+    "v52_hits": 98,
+    "v52_minus_base_rate_points_by_day": {
+     "better_days": 0,
+     "days": 14,
+     "high_95": 0.0,
+     "low_95": -0.034014,
+     "mean": -0.011338,
+     "worse_days": 1
+    }
+   },
+   "log_loss_gain_per_game_by_day": {
+    "better_days": 12,
+    "days": 16,
+    "high_95": 0.002112,
+    "low_95": 0.000166,
+    "mean": 0.00115,
+    "worse_days": 4
+   },
+   "selection_arms": {
+    "A_v51_max_probability": {
+     "hit_rate": 0.07646,
+     "hits": 367,
+     "mean_v52_coverage": 0.06493,
+     "minus_production_points_by_day": {
+      "better_days": 3,
+      "days": 16,
+      "high_95": 0.083333,
+      "low_95": -0.125,
+      "mean": -0.020833,
+      "worse_days": 4
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.3892
+    },
+    "B3_diversified_cap3": {
+     "hit_rate": 0.0775,
+     "hits": 372,
+     "mean_v52_coverage": 0.06452,
+     "minus_production_points_by_day": {
+      "better_days": 6,
+      "days": 16,
+      "high_95": 0.416667,
+      "low_95": -0.229167,
+      "mean": 0.083333,
+      "worse_days": 6
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.0
+    },
+    "B_v13_diversified_cap2": {
+     "hit_rate": 0.06896,
+     "hits": 331,
+     "mean_v52_coverage": 0.06087,
+     "minus_production_points_by_day": {
+      "better_days": 1,
+      "days": 16,
+      "high_95": -0.270833,
+      "low_95": -1.4375,
+      "mean": -0.770833,
+      "worse_days": 11
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.0
+    },
+    "C_balanced_marginal": {
+     "hit_rate": 0.07667,
+     "hits": 368,
+     "mean_v52_coverage": 0.0648,
+     "minus_production_points_by_day": {
+      "better_days": 8,
+      "days": 16,
+      "high_95": 0.229167,
+      "low_95": -0.229167,
+      "mean": -0.0,
+      "worse_days": 6
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.4919
+    },
+    "D_uncertainty_adjusted": {
+     "hit_rate": 0.07396,
+     "hits": 355,
+     "mean_v52_coverage": 0.06456,
+     "minus_production_points_by_day": {
+      "better_days": 6,
+      "days": 16,
+      "high_95": 0.083333,
+      "low_95": -0.625,
+      "mean": -0.270833,
+      "worse_days": 9
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.3875
+    },
+    "E_v52_calibrated_joint": {
+     "hit_rate": 0.07667,
+     "hits": 368,
+     "mean_v52_coverage": 0.06493,
+     "minus_production_points_by_day": {
+      "better_days": 0,
+      "days": 16,
+      "high_95": 0.0,
+      "low_95": 0.0,
+      "mean": 0.0,
+      "worse_days": 0
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.3975
+    },
+    "F_bayesian_model_average": {
+     "hit_rate": 0.07479,
+     "hits": 359,
+     "mean_v52_coverage": 0.06478,
+     "minus_production_points_by_day": {
+      "better_days": 6,
+      "days": 16,
+      "high_95": 0.1875,
+      "low_95": -0.5625,
+      "mean": -0.1875,
+      "worse_days": 9
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.3758
+    },
+    "G_scenario_robust": {
+     "hit_rate": 0.07167,
+     "hits": 344,
+     "mean_v52_coverage": 0.06182,
+     "minus_production_points_by_day": {
+      "better_days": 8,
+      "days": 16,
+      "high_95": 0.4375,
+      "low_95": -1.479167,
+      "mean": -0.5,
+      "worse_days": 7
+     },
+     "pairs": 4800,
+     "share_depending_on_one_outcome": 0.3475
+    }
+   },
+   "v52": {
+    "brier": 0.92921,
+    "expected_top5": 1069.58,
+    "games": 2207,
+    "log_loss": 2.9332,
+    "rps": 0.19837,
+    "top1_hits": 281,
+    "top5_hits": 1094,
+    "top7_hits": 1339,
+    "wdl_correct": 1137
+   }
+  },
+  "development": {
+   "all_pairs": {
+    "base_expected": 3208.2,
+    "base_hits": 2870,
+    "pairs": 49451,
+    "v52_expected": 3188.6,
+    "v52_hits": 2830,
+    "v52_minus_base_rate_points_by_day": {
+     "better_days": 6,
+     "days": 9,
+     "high_95": 0.07674,
+     "low_95": -0.037237,
+     "mean": 0.025823,
+     "worse_days": 2
+    }
+   },
+   "base": {
+    "brier": 0.93127,
+    "expected_top5": 435.54,
+    "games": 903,
+    "log_loss": 2.94439,
+    "rps": 0.20001,
+    "top1_hits": 102,
+    "top5_hits": 436,
+    "top7_hits": 546,
+    "wdl_correct": 486
+   },
+   "big_games": {
+    "games": 79,
+    "log_loss_gain_by_day": {
+     "better_days": 3,
+     "days": 9,
+     "high_95": 0.002851,
+     "low_95": -0.00155,
+     "mean": 0.000378,
+     "worse_days": 6
+    },
+    "top5_hits_base": 37,
+    "top5_hits_v52": 37
+   },
+   "big_pairs": {
+    "base_expected": 47.0,
+    "base_hits": 51,
+    "pairs": 779,
+    "v52_expected": 47.0,
+    "v52_hits": 51,
+    "v52_minus_base_rate_points_by_day": {
+     "better_days": 0,
+     "days": 7,
+     "high_95": 0.0,
+     "low_95": 0.0,
+     "mean": 0.0,
+     "worse_days": 0
+    }
+   },
+   "log_loss_gain_per_game_by_day": {
+    "better_days": 8,
+    "days": 9,
+    "high_95": 0.002566,
+    "low_95": 0.000582,
+    "mean": 0.001442,
+    "worse_days": 1
+   },
+   "selection_arms": {
+    "A_v51_max_probability": {
+     "hit_rate": 0.06852,
+     "hits": 185,
+     "mean_v52_coverage": 0.06476,
+     "minus_production_points_by_day": {
+      "better_days": 0,
+      "days": 9,
+      "high_95": 0.0,
+      "low_95": -0.185185,
+      "mean": -0.074074,
+      "worse_days": 2
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.3826
+    },
+    "B3_diversified_cap3": {
+     "hit_rate": 0.07074,
+     "hits": 191,
+     "mean_v52_coverage": 0.06434,
+     "minus_production_points_by_day": {
+      "better_days": 4,
+      "days": 9,
+      "high_95": 0.62963,
+      "low_95": -0.296296,
+      "mean": 0.148148,
+      "worse_days": 3
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.0
+    },
+    "B_v13_diversified_cap2": {
+     "hit_rate": 0.0663,
+     "hits": 179,
+     "mean_v52_coverage": 0.06071,
+     "minus_production_points_by_day": {
+      "better_days": 1,
+      "days": 9,
+      "high_95": -0.074074,
+      "low_95": -0.518519,
+      "mean": -0.296296,
+      "worse_days": 6
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.0
+    },
+    "C_balanced_marginal": {
+     "hit_rate": 0.06963,
+     "hits": 188,
+     "mean_v52_coverage": 0.06463,
+     "minus_production_points_by_day": {
+      "better_days": 5,
+      "days": 9,
+      "high_95": 0.333333,
+      "low_95": -0.259259,
+      "mean": 0.037037,
+      "worse_days": 3
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.487
+    },
+    "D_uncertainty_adjusted": {
+     "hit_rate": 0.06593,
+     "hits": 178,
+     "mean_v52_coverage": 0.06436,
+     "minus_production_points_by_day": {
+      "better_days": 3,
+      "days": 9,
+      "high_95": 0.148148,
+      "low_95": -0.814815,
+      "mean": -0.333333,
+      "worse_days": 5
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.3859
+    },
+    "E_v52_calibrated_joint": {
+     "hit_rate": 0.06926,
+     "hits": 187,
+     "mean_v52_coverage": 0.06477,
+     "minus_production_points_by_day": {
+      "better_days": 0,
+      "days": 9,
+      "high_95": 0.0,
+      "low_95": 0.0,
+      "mean": 0.0,
+      "worse_days": 0
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.3867
+    },
+    "F_bayesian_model_average": {
+     "hit_rate": 0.06778,
+     "hits": 183,
+     "mean_v52_coverage": 0.0646,
+     "minus_production_points_by_day": {
+      "better_days": 4,
+      "days": 9,
+      "high_95": 0.185185,
+      "low_95": -0.481481,
+      "mean": -0.148148,
+      "worse_days": 5
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.3756
+    },
+    "G_scenario_robust": {
+     "hit_rate": 0.06778,
+     "hits": 183,
+     "mean_v52_coverage": 0.0616,
+     "minus_production_points_by_day": {
+      "better_days": 6,
+      "days": 9,
+      "high_95": 1.259259,
+      "low_95": -1.740741,
+      "mean": -0.148148,
+      "worse_days": 3
+     },
+     "pairs": 2700,
+     "share_depending_on_one_outcome": 0.3196
+    }
+   },
+   "v52": {
+    "brier": 0.93127,
+    "expected_top5": 434.86,
+    "games": 903,
+    "log_loss": 2.94229,
+    "rps": 0.20004,
+    "top1_hits": 100,
+    "top5_hits": 436,
+    "top7_hits": 545,
+    "wdl_correct": 486
+   }
+  },
+  "final": {
+   "all_pairs": {
+    "base_expected": 11007.5,
+    "base_hits": 12909,
+    "pairs": 166026,
+    "v52_expected": 10852.8,
+    "v52_hits": 12914,
+    "v52_minus_base_rate_points_by_day": {
+     "better_days": 3,
+     "days": 7,
+     "high_95": 0.112195,
+     "low_95": -0.037973,
+     "mean": 0.033862,
+     "worse_days": 4
+    }
+   },
+   "base": {
+    "brier": 0.92771,
+    "expected_top5": 637.69,
+    "games": 1304,
+    "log_loss": 2.92843,
+    "rps": 0.19718,
+    "top1_hits": 181,
+    "top5_hits": 658,
+    "top7_hits": 795,
+    "wdl_correct": 652
+   },
+   "big_games": {
+    "games": 100,
+    "log_loss_gain_by_day": {
+     "better_days": 5,
+     "days": 7,
+     "high_95": 0.012446,
+     "low_95": 0.000551,
+     "mean": 0.006025,
+     "worse_days": 2
+    },
+    "top5_hits_base": 43,
+    "top5_hits_v52": 41
+   },
+   "big_pairs": {
+    "base_expected": 64.7,
+    "base_hits": 48,
+    "pairs": 1092,
+    "v52_expected": 64.0,
+    "v52_hits": 47,
+    "v52_minus_base_rate_points_by_day": {
+     "better_days": 0,
+     "days": 7,
+     "high_95": 0.0,
+     "low_95": -0.068027,
+     "mean": -0.022676,
+     "worse_days": 1
+    }
+   },
+   "log_loss_gain_per_game_by_day": {
+    "better_days": 4,
+    "days": 7,
+    "high_95": 0.002424,
+    "low_95": -0.000985,
+    "mean": 0.000775,
+    "worse_days": 3
+   },
+   "selection_arms": {
+    "A_v51_max_probability": {
+     "hit_rate": 0.08667,
+     "hits": 182,
+     "mean_v52_coverage": 0.06514,
+     "minus_production_points_by_day": {
+      "better_days": 3,
+      "days": 7,
+      "high_95": 0.238095,
+      "low_95": -0.142857,
+      "mean": 0.047619,
+      "worse_days": 2
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.3976
+    },
+    "B3_diversified_cap3": {
+     "hit_rate": 0.08619,
+     "hits": 181,
+     "mean_v52_coverage": 0.06475,
+     "minus_production_points_by_day": {
+      "better_days": 2,
+      "days": 7,
+      "high_95": 0.380952,
+      "low_95": -0.333333,
+      "mean": 0.0,
+      "worse_days": 3
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.0
+    },
+    "B_v13_diversified_cap2": {
+     "hit_rate": 0.07238,
+     "hits": 152,
+     "mean_v52_coverage": 0.06107,
+     "minus_production_points_by_day": {
+      "better_days": 0,
+      "days": 7,
+      "high_95": -0.285714,
+      "low_95": -2.619048,
+      "mean": -1.380952,
+      "worse_days": 5
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.0
+    },
+    "C_balanced_marginal": {
+     "hit_rate": 0.08571,
+     "hits": 180,
+     "mean_v52_coverage": 0.06502,
+     "minus_production_points_by_day": {
+      "better_days": 3,
+      "days": 7,
+      "high_95": 0.333333,
+      "low_95": -0.380952,
+      "mean": -0.047619,
+      "worse_days": 3
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.4981
+    },
+    "D_uncertainty_adjusted": {
+     "hit_rate": 0.08429,
+     "hits": 177,
+     "mean_v52_coverage": 0.06483,
+     "minus_production_points_by_day": {
+      "better_days": 3,
+      "days": 7,
+      "high_95": 0.333333,
+      "low_95": -0.714286,
+      "mean": -0.190476,
+      "worse_days": 4
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.3895
+    },
+    "E_v52_calibrated_joint": {
+     "hit_rate": 0.08619,
+     "hits": 181,
+     "mean_v52_coverage": 0.06515,
+     "minus_production_points_by_day": {
+      "better_days": 0,
+      "days": 7,
+      "high_95": 0.0,
+      "low_95": 0.0,
+      "mean": 0.0,
+      "worse_days": 0
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.4114
+    },
+    "F_bayesian_model_average": {
+     "hit_rate": 0.08381,
+     "hits": 176,
+     "mean_v52_coverage": 0.06501,
+     "minus_production_points_by_day": {
+      "better_days": 2,
+      "days": 7,
+      "high_95": 0.47619,
+      "low_95": -1.0,
+      "mean": -0.238095,
+      "worse_days": 4
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.3762
+    },
+    "G_scenario_robust": {
+     "hit_rate": 0.07667,
+     "hits": 161,
+     "mean_v52_coverage": 0.06211,
+     "minus_production_points_by_day": {
+      "better_days": 2,
+      "days": 7,
+      "high_95": 0.0,
+      "low_95": -1.952381,
+      "mean": -0.952381,
+      "worse_days": 4
+     },
+     "pairs": 2100,
+     "share_depending_on_one_outcome": 0.3833
+    }
+   },
+   "v52": {
+    "brier": 0.92779,
+    "expected_top5": 634.71,
+    "games": 1304,
+    "log_loss": 2.92691,
+    "rps": 0.19722,
+    "top1_hits": 181,
+    "top5_hits": 658,
+    "top7_hits": 794,
+    "wdl_correct": 651
+   }
+  },
+  "final_days": [
+   "2026-12-06",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12"
+  ],
+  "test_days": [
+   "2026-11-27",
+   "2026-12-12"
+  ],
+  "walk_forward_fits": {
+   "2026-11-27": {
+    "games": 536,
+    "groups": [],
+    "inner_gain_per_game": 0.0,
+    "params": {}
+   },
+   "2026-11-28": {
+    "games": 608,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 6e-05,
+    "params": {
+     "w_dc": 0.051966
+    }
+   },
+   "2026-11-29": {
+    "games": 709,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 9.7e-05,
+    "params": {
+     "w_dc": 0.070847
+    }
+   },
+   "2026-11-30": {
+    "games": 820,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.000209,
+    "params": {
+     "w_dc": 0.125116
+    }
+   },
+   "2026-12-01": {
+    "games": 905,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.000211,
+    "params": {
+     "w_dc": 0.145972
+    }
+   },
+   "2026-12-02": {
+    "games": 967,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.000308,
+    "params": {
+     "w_dc": 0.172084
+    }
+   },
+   "2026-12-03": {
+    "games": 1052,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.000322,
+    "params": {
+     "w_dc": 0.185466
+    }
+   },
+   "2026-12-04": {
+    "games": 1125,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.000491,
+    "params": {
+     "w_dc": 0.173953
+    }
+   },
+   "2026-12-05": {
+    "games": 1190,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.00077,
+    "params": {
+     "w_dc": 0.188708
+    }
+   },
+   "2026-12-06": {
+    "games": 1439,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.001303,
+    "params": {
+     "w_dc": 0.305013
+    }
+   },
+   "2026-12-07": {
+    "games": 1991,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.002093,
+    "params": {
+     "w_dc": 0.384821
+    }
+   },
+   "2026-12-08": {
+    "games": 2358,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.00164,
+    "params": {
+     "w_dc": 0.351086
+    }
+   },
+   "2026-12-09": {
+    "games": 2433,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.001776,
+    "params": {
+     "w_dc": 0.343604
+    }
+   },
+   "2026-12-10": {
+    "games": 2525,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.001919,
+    "params": {
+     "w_dc": 0.350029
+    }
+   },
+   "2026-12-11": {
+    "games": 2584,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.001894,
+    "params": {
+     "w_dc": 0.35548
+    }
+   },
+   "2026-12-12": {
+    "games": 2659,
+    "groups": [
+     "pool_dc"
+    ],
+    "inner_gain_per_game": 0.002001,
+    "params": {
+     "w_dc": 0.365251
+    }
+   }
+  },
+  "walk_forward_group_use": {
+   "pool_dc": "15 of 16 days"
+  }
+ }
+}

@@ -533,6 +533,7 @@
         d.lines.slice(0, n).map(([a, pa, b, pb, p], i) => el('div', { cls: 'dline' + (done && d.finals[0] === a && d.finals[1] === b ? ' hit' : i ? '' : ' y') },
           el('i', {}, String(i + 1)), el('span', { cls: 'cell' }, num(dash(a)), pct(pa)), el('b', {}, '+'), el('span', { cls: 'cell' }, num(dash(b)), pct(pb)), num(p.toFixed(1) + '%', 'ch'))),
         d.status === 'void' ? el('div', { cls: 'total' }, 'Void · excluded from win rate') :
+        won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total lost' }, `${ten ? 'Ten' : 'Five'}-double lost — second match awaiting final settlement.`, num('Lose')) :
         won === null ? el('div', { cls: 'total' }, d.locked ? 'Awaiting verified result' : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
           : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
       why, record,
