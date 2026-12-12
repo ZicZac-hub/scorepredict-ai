@@ -55,12 +55,14 @@ CATEGORY_LABELS = {DAILY: "Daily picks", RESEARCH: "Frozen research", PRIVATE: "
                    RETRO: "Retrospective studies"}
 PUBLISHED = (DAILY,)          # only these ever feed a published performance number
 
-# Result stores, highest priority first. All are read-only.
-RESULT_DIRS = (("v47_results", "v47_pro_five/results"),)
+# Result stores, highest priority first, in the same order as v47_pro_five._results (the
+# website's grader), so the archive and the main screen settle a set at the same moment.
+# All are read-only.
 RESULT_FILES = (("v10_verified", "v10_prospective/verified_results.json"),
-                ("prematch_verified", "prematch/verified_results.json"),
-                ("prematch_legacy", "prematch/legacy_results.json"))
+                ("prematch_verified", "prematch/verified_results.json"))
+RESULT_DIRS = (("v47_results", "v47_pro_five/results"),)
 LEDGER_DIR = "prospective_ledger/settlements"
+LEGACY_FILES = (("prematch_legacy", "prematch/legacy_results.json"),)
 
 
 # ------------------------------------------------------------------ small helpers
@@ -139,15 +141,19 @@ class Results:
         self.root = Path(root)
         self.rows, self.sources, self.conflicts = {}, {}, {}
         seen = {}
-        for source, folder in RESULT_DIRS:
-            for path in sorted((self.root / folder).glob("*.json")):
-                self._add(seen, source, _read(path))
         for source, name in RESULT_FILES:
             data = _read(self.root / name)
             for row in (data.values() if isinstance(data, dict) else []):
                 self._add(seen, source, row)
+        for source, folder in RESULT_DIRS:
+            for path in sorted((self.root / folder).glob("*.json")):
+                self._add(seen, source, _read(path))
         for path in sorted((self.root / LEDGER_DIR).glob("*.json")):
             self._add(seen, "ledger_settlement", _read(path))
+        for source, name in LEGACY_FILES:      # not read by the website's grader: last
+            data = _read(self.root / name)
+            for row in (data.values() if isinstance(data, dict) else []):
+                self._add(seen, source, row)
 
     def _add(self, seen, source, row):
         if not isinstance(row, dict) or row.get("fixture_id") in (None, ""):
