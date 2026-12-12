@@ -56,6 +56,13 @@ while :; do
       echo '::warning::V51 cycle failed'; tail -20 /tmp/v51.log
     fi
   fi
+  # Adaptive-strength shadow (pre-registered, never official): off unless the repository
+  # variable ADAPTIVE_SHADOW_ENABLED is set to true. Reads saved files only; no API calls.
+  if [ "${ADAPTIVE_SHADOW_ENABLED:-false}" = "true" ]; then
+    if ! timeout 300 python adaptive_shadow.py --freeze > /tmp/adaptive.log 2>&1; then
+      echo '::warning::Adaptive shadow failed'; tail -20 /tmp/adaptive.log
+    fi
+  fi
   if [ $(( $(date +%s) - last_backtest )) -ge 21600 ]; then
     python v47_backtest.py > /dev/null 2>&1 || echo '::warning::V47 backtest failed'
     python v47_sportmonks_shadow.py > /dev/null 2>&1 || echo '::warning::Sportmonks side-by-side report failed'

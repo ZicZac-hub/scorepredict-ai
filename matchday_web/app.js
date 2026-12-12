@@ -223,6 +223,8 @@
     },
 
     archive: () => archivePage(),
+    efive: () => efivePage(),
+    methods: () => methodsPage(),
     five: () => [archiveButton(), ...doublesPage(5)],
     ten: () => [archiveButton(), ...doublesPage(10)],
 
@@ -279,6 +281,9 @@
     return [el('h1',{style:'font-size:30px'},'All prediction records'),
       el('div',{cls:'sub'},'Saved results · Sydney dates · research is not the official daily pick'),
       el('button',{cls:'tile tap',on:()=>go('five')},'Back to daily doubles'),
+      el('div',{style:'display:flex;gap:8px;margin-top:8px'},
+        el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('efive',{eview:'daily',epage:0})},el('b',{},'Exact Five history')),
+        el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('methods',{msection:'All'})},el('b',{},'All methods'))),
       el('div',{cls:'card panel'},filter('Prediction type',kinds,kind,'akind'),filter('Model',models,model,'amodel'),
         el('small',{},'Only verified settled results count toward each separate hit rate.')),
       ...summaries.map(s=>el('div',{cls:'card panel',style:'margin-top:6px'},
@@ -294,7 +299,7 @@
           ...r.lines.map((line,i)=>el('div',{style:'padding:5px 0;'+(r.hit===true && line===final?'color:#087a3b;font-weight:800':'')},
             (i+1)+'. '+line+(r.hit===true&&line===final?' ✓':''))));
         return el('section',{cls:'card panel',style:'margin-top:8px'},
-          el('b',{},r.model+' · '+r.kind),el('small',{},r.day+' · '+(r.recheck?'Re-checked after the match · not a locked prediction · not in any win rate':r.official?'Daily-pair record':'Research record')),
+          el('b',{},r.model+' · '+r.kind),el('small',{},' '+r.day+' · '+(r.recheck?'Re-checked after the match · not a locked prediction · not in any win rate':r.role_text||(r.official?'Daily-pair record':'Research record'))),
           r.note&&el('small',{},r.note),
           ...r.teams.map((t,i)=>el('div',{},t+(r.finals[i]?' — '+r.finals[i]:''))),
           el('b',{style:'color:'+(r.hit===true?'#087a3b':r.hit===false?'#b3141f':'#666')},status),
@@ -303,6 +308,164 @@
       records.length>size&&el('div',{cls:'pager'},el('button',{cls:'round tap',disabled:at===0&&'disabled',on:()=>set({apage:at-1})},icon('left',22)),
         el('span',{},(at*size+1)+' to '+Math.min(records.length,(at+1)*size)+' of '+records.length),
         el('button',{cls:'round tap',disabled:(at+1)*size>=records.length&&'disabled',on:()=>set({apage:at+1})},icon('right',22)))];
+  }
+  /* ---------- Exact Five history and All methods (owner's records pages, read-only) */
+  const yesNo = (hit, rank) => hit === true ? `Win, line ${rank}` : hit === false ? 'Loss' : null;
+  function setResult(r) {
+    if (r.status === 'quarantined') return ['Quarantined · not counted', '#906500'];
+    if (r.status === 'void') return ['Void · not counted', '#666'];
+    if (r.status !== 'verified') return ['Awaiting verified result', '#666'];
+    return r.five_hit ? [`Win, line ${r.five_rank}`, '#087a3b'] : ['Loss', '#b3141f'];
+  }
+  /* Rows of the compact table, turned back into plain objects. */
+  function tableRows(t) {
+    if (!t || !t.rows) return [];
+    return t.rows.map(x => {
+      const o = {}; t.columns.forEach((c, i) => { o[c] = x[i]; });
+      const [teams, finals] = t.pairs[o.pair];
+      return { ...o, method: t.methods[o.method], teams, finals, lines: t.lines[o.lines], path: t.paths[o.path], day_label: o.day, compact: true };
+    });
+  }
+  function historyRows(h) { return [...(h.rows || []), ...tableRows(h.table)].sort((a, b) => String(b.day || '').localeCompare(String(a.day || '')) || a.method.localeCompare(b.method)); }
+  function source(h, r) {
+    const href = r.source || (h.source_base + r.path);
+    return el('a', { href, target: '_blank', rel: 'noopener', style: 'color:#0b5d2a' }, 'Source file');
+  }
+  function linesBox(r) {
+    const final = (r.finals || []).join(' & ');
+    return el('details', {}, el('summary', {}, `Frozen lines (${r.lines.length})`),
+      ...r.lines.map((line, i) => el('div', { style: 'padding:4px 0;' + (r.status === 'verified' && line === final ? 'color:#087a3b;font-weight:800' : i === 5 ? 'border-top:1px solid #ddd' : '') },
+        `${i + 1}. ${line}${r.status === 'verified' && line === final ? ' ✓' : ''}`)));
+  }
+  function setCard(h, r) {
+    const [text, color] = setResult(r);
+    const why = r.miss_reason && (h.miss_labels || {})[r.miss_reason] || r.miss_reason;
+    const prov = r.provenance;
+    return el('section', { cls: 'card panel', style: 'margin-top:8px' },
+      el('b', {}, r.method), el('small', {}, ` · ${r.day_label || r.day || ''} · ${(h.roles || {})[r.role] || (h.categories || {})[r.category] || ''}`),
+      ...(r.teams || []).map((t, i) => el('div', {}, t + (r.finals && r.finals[i] ? ' — ' + r.finals[i] : ''))),
+      el('b', { style: 'color:' + color }, text),
+      r.ten && r.status === 'verified' && el('small', { style: 'display:block' }, 'Ten lines: ' + (yesNo(r.ten_hit, r.ten_rank) || '—')),
+      why && r.status === 'verified' && !r.five_hit && el('small', { style: 'display:block' }, why),
+      r.coverage5 != null && el('small', { style: 'display:block' }, `Model chance for the five lines: ${r.coverage5}%`),
+      (r.warnings || []).length > 0 && el('small', { style: 'display:block;color:#906500' }, 'Notes: ' + r.warnings.join(', ')),
+      (r.errors || []).length > 0 && el('small', { style: 'display:block;color:#b3141f' }, 'Problems: ' + r.errors.join(', ')),
+      linesBox(r),
+      prov && el('details', {}, el('summary', {}, 'Evidence in the record'),
+        el('small', { style: 'display:block' }, `Model version ${prov.model_version || '—'} · selector ${prov.selector || '—'}`),
+        prov.training_through && el('small', { style: 'display:block' }, `Weights fitted through ${prov.training_through}`),
+        prov.fitted_weights && el('small', { style: 'display:block' }, 'Non-zero weights: ' + Object.entries(prov.fitted_weights).map(([k, v]) => `${k} ${v}`).join(', ')),
+        ...(prov.legs || []).map((l, i) => el('small', { style: 'display:block' },
+          `Game ${i + 1}: ${l.fallback ? 'market prices only' : l.model || '—'} · ${l.bookmakers == null ? '—' : l.bookmakers} books · evidence ${l.evidence_age_minutes == null ? '—' : l.evidence_age_minutes + ' min'} before the lock`)),
+        el('small', { style: 'display:block' }, `Code hash: ${prov.code_hash}`)),
+      source(h, r));
+  }
+  function csvText(h, rows) {
+    const cols = ['day', 'category', 'method', 'teams', 'finals', 'lines', 'status', 'five_hit', 'five_rank', 'ten_hit', 'ten_rank', 'coverage5', 'source'];
+    const cell = v => { const s = Array.isArray(v) ? v.join(' | ') : v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(','), ...rows.filter(r => r.category !== 'private_manual')
+      .map(r => cols.map(c => cell(c === 'source' ? (r.source || h.source_base + r.path) : r[c])).join(','))].join('\n');
+  }
+  function download(h, rows) {
+    const blob = new Blob([csvText(h, rows)], { type: 'text/csv' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'exact-five-history.csv' });
+    document.body.append(a); a.click(); a.remove();
+  }
+  function efivePage() {
+    const h = (data.prediction_archive || {}).exact_five;
+    if (!h) return [el('h1', { style: 'font-size:30px' }, 'Exact Five history'), none('The history is being rebuilt. Please look again in a minute.')];
+    const w = h.website, all = historyRows(h);
+    const views = [['daily', 'Website daily pick'], ['wins', 'Winning pairs'], ['frozen_research', 'Frozen research'],
+      ['private_manual', 'Private manual picks'], ['revision', 'Revisions'], ['retrospective', 'Re-checks (not counted)'], ['quarantine', 'Quarantined']];
+    const view = views.some(v => v[0] === state.eview) ? state.eview : 'daily';
+    const pick = (label, options, selected, key) => {
+      const select = el('select', { style: 'width:100%;padding:8px;border-radius:8px;color:#151515;background:white', 'aria-label': label },
+        options.map(([v, t]) => el('option', { value: v, selected: v === selected ? 'selected' : null }, t)));
+      select.addEventListener('change', () => set(key === 'eview' ? { eview: select.value, epage: 0, emethod: 'All' } : { [key]: select.value, epage: 0 }));
+      return el('label', { style: 'display:block;margin:6px 0' }, label, select);
+    };
+    const tallyText = t => `${t.hits} won of ${t.settled} settled · ${t.pending} pending · ${t.void} void` + (t.expected_hits != null ? ` · model expected ${t.expected_hits} wins` : '');
+    const head = [el('h1', { style: 'font-size:30px' }, 'Exact Five history'),
+      el('div', { cls: 'sub' }, 'Locked before kick-off · Sydney dates · re-checks never counted'),
+      el('button', { cls: 'card nextup tap', on: () => go('archive') }, el('b', {}, 'Back to all records')),
+      el('section', { cls: 'card panel' }, el('h2', {}, 'Website daily pick'),
+        el('div', {}, 'Five lines: ' + tallyText(w.five)), el('div', {}, 'Ten lines: ' + tallyText(w.ten)),
+        el('small', {}, `Each day counts once. The site's daily series changed on ${h.switch_day}.`)),
+      el('section', { cls: 'card panel' }, el('h2', {}, 'How to count the wins'),
+        el('div', {}, `${h.counts.original_and_research.distinct_pairs} different winning pairs, ${h.counts.original_and_research.distinct_sets} different winning line sets, ${h.counts.original_and_research.method_appearances} method rows`),
+        el('small', {}, `With the first pre-kick-off revision of each pair: ${h.counts.with_first_revision.distinct_pairs} pairs, ${h.counts.with_first_revision.distinct_sets} sets, ${h.counts.with_first_revision.method_appearances} rows. One pair can appear in many methods, so the rows are not separate wins.`)),
+      el('div', { cls: 'card panel' }, pick('View', views, view, 'eview'))];
+    if (view === 'daily') {
+      return [...head, ...w.days.map(d => d.row ? setCard(h, { ...d.row, method: d.series }) :
+        el('section', { cls: 'card panel', style: 'margin-top:8px' }, el('b', {}, d.series), el('small', {}, ' · ' + d.day), el('div', {}, 'No pick: ' + String(d.status).replace(/_/g, ' '))))];
+    }
+    if (view === 'wins') {
+      return [...head, ...h.wins.map(x => el('section', { cls: 'card panel', style: 'margin-top:8px' },
+        el('b', {}, (x.day_labels.length ? x.day_labels.join(', ') : x.days.join(', '))),
+        ...x.legs.map((l, i) => el('div', {}, `${l.home_team || '?'} v ${l.away_team || '?'} — ${x.finals[i]}`)),
+        el('small', { style: 'display:block' }, `${x.distinct_sets} different line set${x.distinct_sets === 1 ? '' : 's'} · ${x.appearances.length} method row${x.appearances.length === 1 ? '' : 's'}`),
+        el('details', {}, el('summary', {}, 'Which methods won'),
+          ...x.appearances.map(a => el('div', { style: 'padding:3px 0' }, `${a.method} · line ${a.line}` + (a.category === 'revision' ? ' · revision' : '')))))),
+        el('section', { cls: 'card panel', style: 'margin-top:8px' }, el('b', {}, 'Unselected candidate pairs'),
+          el('div', {}, tallyText(h.unselected)), el('small', {}, 'Every eligible pair the research trial did not choose. Kept apart from frozen picks.'))];
+    }
+    if (view === 'retrospective') {
+      return [...head, ...h.retrospective.map(r => el('section', { cls: 'card panel', style: 'margin-top:8px' },
+        el('b', {}, r.method), el('small', {}, ' · ' + r.day), ...(r.teams || []).map((t, i) => el('div', {}, t + (r.finals[i] ? ' — ' + r.finals[i] : ''))),
+        el('b', {}, r.five_hit ? 'Would have won' : 'Would have lost'), el('small', { style: 'display:block' }, 'Made after the match. Never a locked prediction and never in a win rate.')))];
+    }
+    const pool = view === 'quarantine' ? h.quarantine : all.filter(r => r.category === view);
+    const methods = ['All', ...new Set(pool.map(r => r.method))].sort((a, b) => a === 'All' ? -1 : b === 'All' ? 1 : a.localeCompare(b));
+    const method = methods.includes(state.emethod) ? state.emethod : 'All';
+    const list = pool.filter(r => method === 'All' || r.method === method);
+    const size = 10, at = Math.min(state.epage || 0, Math.max(0, Math.ceil(list.length / size) - 1));
+    const stats = (h.methods || []).filter(m => m.category === view && (method === 'All' || m.method === method));
+    return [...head,
+      el('div', { cls: 'card panel' }, pick('Method', methods.map(m => [m, m]), method, 'emethod'),
+        view !== 'private_manual' && el('button', { cls: 'card nextup tap', style: 'margin-top:6px;width:100%', on: () => download(h, list) }, el('b', {}, 'Download these rows (CSV)'))),
+      ...stats.slice(0, method === 'All' ? 0 : 1).map(m => el('div', { cls: 'card panel' }, el('b', {}, m.method),
+        el('div', {}, tallyText(m)), m.interval_95 && el('small', {}, `95% range ${m.interval_95[0]}–${m.interval_95[1]}% · ${m.first_day} to ${m.last_day}` + (m.no_pick ? ` · ${m.no_pick} no-pick days` : '')))),
+      !list.length && none('No records in this view.'),
+      ...list.slice(at * size, (at + 1) * size).map(r => setCard(h, r)),
+      list.length > size && el('div', { cls: 'pager' },
+        el('button', { cls: 'round tap', disabled: at === 0 && 'disabled', 'aria-label': 'Previous records', on: () => set({ epage: at - 1 }) }, icon('left', 22)),
+        el('span', {}, `${at * size + 1} to ${Math.min(list.length, (at + 1) * size)} of ${list.length}`),
+        el('button', { cls: 'round tap', disabled: (at + 1) * size >= list.length && 'disabled', 'aria-label': 'Next records', on: () => set({ epage: at + 1 }) }, icon('right', 22)))];
+  }
+  function methodsPage() {
+    const a = data.prediction_archive || {}, reg = a.registry, h = a.exact_five || {};
+    if (!reg) return [el('h1', { style: 'font-size:30px' }, 'All methods'), none('The method list is being rebuilt.')];
+    const sections = ['All', ...reg.sections];
+    const section = sections.includes(state.msection) ? state.msection : 'All';
+    const select = el('select', { style: 'width:100%;padding:8px;border-radius:8px;color:#151515;background:white', 'aria-label': 'Group' },
+      sections.map(x => el('option', { value: x, selected: x === section ? 'selected' : null }, x)));
+    select.addEventListener('change', () => set({ msection: select.value }));
+    const results = (series, prefixes) => (h.methods || []).filter(m => (m.series || []).some(s => series.includes(s) || (prefixes || []).some(p => s.startsWith(p))));
+    const items = section === 'Branch-only experiments' ? [] : reg.methods.filter(m => section === 'All' || m.section === section);
+    const ai = { none: 'No AI', commentary: 'AI text only, no numerical weight', numerical: 'AI can change numbers (bounded)', unverified: 'AI adapters configured; check each record' };
+    return [el('h1', { style: 'font-size:30px' }, 'All methods'),
+      el('div', { cls: 'sub' }, 'What each version does · code shows what it can do, frozen records show what it did'),
+      el('button', { cls: 'card nextup tap', on: () => go('archive') }, el('b', {}, 'Back to all records')),
+      el('div', { cls: 'card panel' }, el('label', { style: 'display:block' }, 'Group', select)),
+      ...items.map(m => {
+        const res = results(m.series, m.series_prefixes);
+        return el('section', { cls: 'card panel', style: 'margin-top:8px' },
+          el('b', {}, m.id), el('small', {}, ' · ' + m.stages.join(', ')),
+          el('div', {}, m.summary),
+          el('small', { style: 'display:block' }, ai[m.ai] || m.ai),
+          m.notes && el('small', { style: 'display:block' }, m.notes),
+          (m.evidence_notes || []).length > 0 && el('small', { style: 'display:block;color:#906500' }, m.evidence_notes.join(' · ')),
+          res.length > 0 && el('details', {}, el('summary', {}, 'Frozen five-line results'),
+            ...res.map(r => el('div', { style: 'padding:3px 0' }, `${r.method}: ${r.hits} won of ${r.settled}` + (r.pending ? `, ${r.pending} pending` : '') + (r.void ? `, ${r.void} void` : '')))),
+          el('details', {}, el('summary', {}, 'Source files'),
+            ...m.sources_present.map(p => el('div', {}, el('a', { href: 'https://github.com/ZicZac-hub/scorepredict-ai/blob/main/' + p, target: '_blank', rel: 'noopener', style: 'color:#0b5d2a' }, p))),
+            ...m.sources_missing.map(p => el('div', { style: 'color:#906500' }, p + ' (not in this checkout)'))));
+      }),
+      (section === 'All' || section === 'Branch-only experiments') && el('section', { cls: 'card panel', style: 'margin-top:8px' },
+        el('b', {}, 'Branch-only experiments'),
+        el('div', {}, `${reg.branches.length} branch names look like experiments` + (reg.branches_captured_at ? ` (list taken ${reg.branches_captured_at.slice(0, 10)})` : '') + '.'),
+        el('small', { style: 'display:block' }, 'Not reviewed. They have no frozen record on the main line and never count in a result.'),
+        el('details', {}, el('summary', {}, 'Branch names'), ...reg.branches.map(b => el('div', { style: 'padding:2px 0' }, b.branch))))];
   }
   function doubleOf() {
     const list = data.doubles;
@@ -386,7 +549,7 @@
 
   /* ---------- draw */
   function nav() {
-    const active = { home: 'home', highlights: 'home', archive: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
+    const active = { home: 'home', highlights: 'home', archive: 'five', efive: 'five', methods: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
     $('nav').replaceChildren(...[['home', 'Home'], ['matches', 'Matches'], ['score', 'Score'], ['five', 'Doubles']]
       .map(([page, name]) => el('button', { 'aria-current': active === page && 'page', on: () => go(page, page === 'score' ? { game: null } : null) }, icon(page, 25), name)));
   }
@@ -407,7 +570,7 @@
     if (!data.error) {
       if (!data.days.includes(state.day) || !gamesOn(state.day).length) Object.assign(state, { day: data.focus, league: 'All', list: 0 });
       if (firstTime) {
-        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', v47: 'five', single50: 'score' }[view];
+        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', history: 'efive', methods: 'methods', v47: 'five', single50: 'score' }[view];
         if (wanted) state.page = wanted;
       }
     }

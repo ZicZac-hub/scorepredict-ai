@@ -1,0 +1,64 @@
+{
+ "name": "Adaptive attack and defence shadow challenger",
+ "registered_at_utc": "2026-12-12T00:10:00+00:00",
+ "code": "adaptive_shadow.py",
+ "version": "adaptive-shadow-v1",
+ "status": "shadow only; never official; never promoted automatically",
+ "population": "Every V51 Big daily pair frozen after registered_at_utc, scored on the same two fixtures at the V51 record's own decision cutoff. Days are added only going forward; no earlier day is ever created.",
+ "data_rule": "Ratings are fit fresh at each decision on finished games from the V51 cached team and league fixture lists whose receipt time is at or before the decision cutoff. No new API calls.",
+ "model": {
+  "description": "Team attack and defence on the log scale, updated after each match with a step that grows with recent surprise and shrinks when form is stable; ratings decay toward the league average with a 240-day half-life and are shrunk by n/(n+6) for teams with few matches; competition base rate and home edge learned slowly; Dixon-Coles low-score correction.",
+  "params": {
+   "kappa_min": 0.02,
+   "kappa_max": 0.12,
+   "surprise_decay": 0.85,
+   "half_life_days": 240.0,
+   "shrink_k": 6.0,
+   "league_rate": 0.01,
+   "rho": -0.06,
+   "base_goals": 1.35,
+   "home_edge": 0.22,
+   "blend_weights": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+   ],
+   "prior_weight": 0.2,
+   "min_fold_games": 150
+  }
+ },
+ "blend": "challenger grid = (1 - w) * V51 grid + w * adaptive grid; w chosen by the lowest exact-score log loss on earlier date folds of settled V51 per-game locks, each fold fit only on games received before that day's earliest lock; fewer than 150 such games -> w = 0.2.",
+ "primary_comparison": "Mean per-day difference in joint log loss of the two actual regulation scores (challenger minus unchanged V51) on the same frozen V51 Big pair. Lower is better.",
+ "secondary": [
+  "Five-line hits on the same pair (challenger vs unchanged V51)",
+  "Five-line Brier score",
+  "Calibration of the five-line probability",
+  "Per-day five-line coverage",
+  "Market-only lines on the same pair",
+  "The challenger's own pair choice on the same eligible slate and cutoff (separate arm)",
+  "Other frozen methods only where they froze the same pair on the same day"
+ ],
+ "diagnostics": [
+  "Five-line vs ten-line pair ranking",
+  "58 / 60 / 62% favourite thresholds",
+  "One-book-at-a-time removal: unavailable from the frozen V51 record (pooled grids only)",
+  "Membership changes against the unchanged V51 lines"
+ ],
+ "uncertainty": "Day-block bootstrap of the mean log-loss difference (2,000 resamples of whole days, fixed seed).",
+ "review_day": "2027-03-13",
+ "promotion_rule": {
+  "min_settled_days": 40,
+  "requires": [
+   "day-block 95% interval of the mean log-loss difference entirely below zero",
+   "challenger five-line hits not fewer than unchanged V51 hits on the same days",
+   "protocol file unchanged since registration"
+  ],
+  "outcome_if_met": "eligible for the owner's review; the owner decides; nothing changes automatically",
+  "outcome_otherwise": "keep V51 unchanged"
+ },
+ "sealed_until_review": "The report shows only counts of frozen and skipped days until the review day.",
+ "no_guaranteed_percentages": true
+}

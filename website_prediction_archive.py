@@ -1,6 +1,18 @@
-"""Read-only display of existing graded predictions; never creates forecasts."""
+"""Read-only display of existing graded predictions; never creates forecasts.
+
+Each row keeps two separate facts:
+    original_official  the flag stored in the frozen record itself (None when the record has none)
+    role / official    how the website showed it, from the one date-based mapping in
+                       ``website_routing`` (``official`` is True only for the record that was
+                       the website's daily double that Sydney day)
+"""
 from pathlib import Path
 import json
+
+import website_routing
+
+ROLE_TEXT = {"website_daily": "Website daily pick", "earlier_daily_series": "Earlier daily series · not shown that day",
+             "comparison": "Comparison", "research": "Research record", "recheck": "Re-checked after the match"}
 
 
 def read(path):
@@ -138,6 +150,7 @@ def recheck_rows(base):
             return
         out.append({"model": model, "kind": kind, "day": day, "teams": teams, "finals": finals,
                     "lines": lines, "hit": hit, "status": "rechecked", "official": False, "recheck": True,
+                    "role": "recheck", "role_text": ROLE_TEXT["recheck"], "original_official": None,
                     "note": note, "line_count": len(lines)})
 
     for row in rc.get("own_double", []):
@@ -167,9 +180,20 @@ def archive(root):
     status = read(base / "status.json")
     rows = []
 
-    def add(label, kind, row, arm=None, lines=None, official=False):
+    def flag(folder, day):
+        """The record's own 'official' flag, exactly as stored (None when absent)."""
+        if not folder:
+            return None
+        return read(base / folder / (day + ".json")).get("official")
+
+    def add(label, kind, row, arm=None, lines=None, official=False, series=None, folder=None, role=None):
         if not isinstance(row, dict) or not isinstance(row.get("day"), str):
             return
+        if series in (website_routing.V48_DAILY, website_routing.V51_BIG):
+            shown = website_routing.shows(series, row["day"])
+            role = "website_daily" if shown else "earlier_daily_series"
+            official = shown
+        role = role or ("website_daily" if official else "research")
         arm = row if arm is None else arm
         if not isinstance(arm, dict):
             return
@@ -186,30 +210,31 @@ def archive(root):
         combinations = score_lines(lines if lines is not None else arm.get("lines", row.get("five_doubles")))
         rows.append({"model": label, "kind": kind, "day": row["day"], "teams": teams,
                      "finals": finals, "lines": combinations, "hit": hit,
-                     "status": state, "official": official,
+                     "status": state, "official": official, "role": role, "role_text": ROLE_TEXT.get(role, role),
+                     "original_official": flag(folder, row["day"]),
                      "line_count": row.get("line_count", len(combinations))})
 
-    def both(label, report, official=False):
+    def both(label, report, official=False, series=None, folder=None, role=None):
         for row in report.get("rows", []):
             for key, kind in (("five", "Exact five"), ("ten", "Exact ten")):
                 if isinstance(row.get(key), dict):
-                    add(label, kind, row, row[key], official=official)
+                    add(label, kind, row, row[key], official=official, series=series, folder=folder, role=role)
 
     for row in status.get("record", {}).get("rows", []):
         add("V47 separate pair", "Exact five", row)
     pair = status.get("pair_record", {})
-    both("V48 daily pair", pair, official=True)
+    both("V48 daily pair", pair, series=website_routing.V48_DAILY, folder="pair_sets")
     for row in pair.get("rows", []):
         arm = row.get("bookmaker_challenger")
         if isinstance(arm, dict):
             saved = read(base / "pair_sets" / (row["day"] + ".json"))
             add("V48 bookmaker challenger", "Exact five", row, arm,
                 (saved.get("bookmaker_challenger") or {}).get("lines", []))
-    both("V49", status.get("v49_record", {}))
+    both("V49", status.get("v49_record", {}), folder="v49_sets")
     v50 = status.get("v50_record", {})
-    for key, label in (("big", "V50 Big Games"), ("strong", "V50 Strong Teams"),
-                       ("cl_pro", "V50 Champions League Pro")):
-        both(label, v50.get(key, {}))
+    for key, label, folder in (("big", "V50 Big Games", "v50_big_sets"), ("strong", "V50 Strong Teams", "v50_strong_sets"),
+                               ("cl_pro", "V50 Champions League Pro", "v50_cl_pro_sets")):
+        both(label, v50.get(key, {}), folder=folder, role="comparison" if key == "strong" else None)
     v51 = read(base / "v51" / "status.json").get("record", {})
     # V51 doubles: graded here from the frozen records with the same grader the website
     # uses (v51_settle), so the two can never disagree about one record.
@@ -218,11 +243,13 @@ def archive(root):
         import v51_full_evidence as F
         import v51_settle
         now = datetime.now(timezone.utc)
-        for folder, label in ((F.SET_DIR, "V51 Full Evidence"), (F.WORLD_DIR, "V51 Full Evidence worldwide")):
-            both(label, {"rows": v51_settle.grade_pair_dir(root, folder, now)[0]})
+        for folder, label, series in ((F.SET_DIR, "V51 Full Evidence", website_routing.V51_BIG),
+                                      (F.WORLD_DIR, "V51 Full Evidence worldwide", None)):
+            both(label, {"rows": v51_settle.grade_pair_dir(root, folder, now)[0]}, series=series, folder=folder)
     except Exception:  # noqa: BLE001  fall back to the live loop's snapshot
-        both("V51 Full Evidence", v51)
-        both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {})
+        both("V51 Full Evidence", v51, series=website_routing.V51_BIG, folder="v51_sets")
+        both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {},
+             folder="v51_world_sets")
     for row in ((v51.get("single") or {}) if isinstance(v51, dict) else {}).get("rows", []):
         if isinstance(row, dict) and isinstance(row.get("seven"), dict):
             add("V51 Full Evidence single", "Single match seven scores", row, row["seven"])
