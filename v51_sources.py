@@ -47,6 +47,20 @@ H2H_REFRESH = timedelta(days=7)
 INJURY_REFRESH = timedelta(hours=3)
 INJURY_REFRESH_LATE = timedelta(minutes=30)
 PREDICTION_REFRESH = timedelta(hours=6)
+# V52.1 (owner, 13 Dec 2026: "make API-Football the main source"): GOAL API is a fallback only.
+# "fallback" (default): it is asked only for confirmed line-ups, near kickoff, when API-Football
+# has none; its predictions (not in the free plan) and head-to-head (API-Football has it) are no
+# longer requested. "full" restores the earlier behaviour; "off" never calls it.
+GOAL_MODE_ENV = "GOAL_API_MODE"
+GOAL_MODES = ("fallback", "full", "off")
+
+
+def goal_mode(environ=None):
+    env = os.environ if environ is None else environ
+    mode = str(env.get(GOAL_MODE_ENV) or "fallback").strip().lower()
+    return mode if mode in GOAL_MODES else "fallback"
+
+
 LINEUP_FROM = timedelta(minutes=90)
 LINEUP_RETRY = timedelta(minutes=8)
 GOAL_REFRESH = timedelta(hours=6)
@@ -1086,12 +1100,18 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
                 save_part(root, job, fid, "lineups", {"teams": teams, "source": "api_football"}, now)
                 report["new_parts"].append("lineups")
                 found = bool(teams)
-    # 6) GOAL API: prediction, head-to-head stats and (if API-Football has none) line-ups.
-    if goal is not None and goal.ready:
+    # 6) GOAL API, a fallback to API-Football (V52.1): by default only line-ups, only near kickoff
+    #    and only while API-Football has none; mode "full" also asks for its prediction and
+    #    head-to-head stats (the earlier behaviour).
+    mode = goal_mode()
+    need_lineups = lead <= LINEUP_FROM and not found
+    if goal is not None and goal.ready and (mode == "full" or (mode == "fallback" and need_lineups)):
         rec = latest_part(root, fid, "goal_api", now)
-        due = rec is None or now - V.utc(rec["seen_at_utc"]) >= GOAL_REFRESH or (
-            lead <= LINEUP_FROM and not found and not (rec.get("lineups") or {})
-            and now - V.utc(rec["seen_at_utc"]) >= LINEUP_RETRY)
+        if mode == "full":
+            due = rec is None or now - V.utc(rec["seen_at_utc"]) >= GOAL_REFRESH or (
+                need_lineups and not (rec.get("lineups") or {}) and now - V.utc(rec["seen_at_utc"]) >= LINEUP_RETRY)
+        else:
+            due = rec is None or (not (rec.get("lineups") or {}) and now - V.utc(rec["seen_at_utc"]) >= LINEUP_RETRY)
         if due:
             prev = (rec or {}).get("goal_fixture") if (rec or {}).get("match_status") == "matched" else None
             if prev and prev.get("kickoff_utc") and abs(V.utc(prev["kickoff_utc"]) - kickoff) <= GOAL_KICKOFF_TOLERANCE:
@@ -1099,10 +1119,13 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
             else:
                 match, why = goal_match(goal_fixtures(root, goal, kickoff.date().isoformat(), now, want=fixture),
                                         fixture, explain=True)
-            payload = {"matched": bool(match), "goal_fixture": match, "match_status": why}
+            payload = {"matched": bool(match), "goal_fixture": match, "match_status": why, "mode": mode}
             if match and match.get("id") not in (None, "None"):
                 pred_path = f"/fixtures/{match['id']}/predictions"
-                if goal.available(pred_path):
+                if mode != "full":
+                    payload["prediction"] = None
+                    payload["prediction_status"] = "not_requested_api_football_is_main_source"
+                elif goal.available(pred_path):
                     pred = goal.get(pred_path)
                     payload["prediction_raw"] = _trim(pred) if pred else None
                     payload["prediction"] = goal_outcome(pred) if pred else None
@@ -1113,7 +1136,7 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
                     lu = goal.get(f"/fixtures/{match['id']}/lineups")
                     payload["lineups_raw"] = _trim(lu, 8000) if lu else None
                     payload["lineups"] = goal_lineups(lu) if lu else {}
-                if match.get("home_id") and match.get("away_id") and rec is None:
+                if mode == "full" and match.get("home_id") and match.get("away_id") and rec is None:
                     h2h = goal.get(f"/h2h/{match['home_id']}/{match['away_id']}/stats")
                     payload["h2h_stats"] = _trim(h2h, 8000) if h2h else None
             save_part(root, job, fid, "goal_api", payload, now)
