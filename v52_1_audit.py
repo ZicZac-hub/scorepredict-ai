@@ -85,6 +85,30 @@ def settlement(root, now, finals=None):
     return {"legs_by_state": out, "latency": lat, "overdue_pending": sorted(overdue, key=lambda x: x["kickoff_utc"])}
 
 
+def sources(root):
+    """Which provider supplied the evidence of every locked V52 prediction (API-Football is the
+    main source; GOAL API may fill missing line-ups only)."""
+    import v47_pro_five as V
+    base = Path(root) / V.OUT_NAME
+    counts, shares, legs = defaultdict(lambda: defaultdict(int)), [], 0
+    paths = sorted((base / "v52_game_sets").glob("*/*.json")) + sorted((base / "v52_sets").glob("*.json")) + \
+        sorted((base / "v52_single_sets").glob("*.json"))
+    for path in paths:
+        rec = _read(path) or {}
+        blocks = [l.get("data_sources") for l in rec.get("fixtures") or []] or [rec.get("data_sources")]
+        for b in blocks:
+            if not isinstance(b, dict):
+                continue
+            legs += 1
+            for k, v in b.items():
+                if k not in ("main_source", "api_football_share"):
+                    counts[k][v or "none"] += 1
+            if b.get("api_football_share") is not None:
+                shares.append(b["api_football_share"])
+    return {"legs": legs, "by_item": {k: dict(v) for k, v in counts.items()},
+            "mean_api_football_share": round(sum(shares) / len(shares), 4) if shares else None}
+
+
 def display(root, now):
     """The website payload against the grader for every V51/V52 double, pick and locked game."""
     import matchday_site
@@ -221,6 +245,14 @@ def _md(st, disp, regv, now):
     return "\n".join(lines) + "\n"
 
 
+def _sources_md(src):
+    lines = ["", "## Data sources of locked V52 predictions (main source: API-Football)", "",
+             f"Legs: {src['legs']}; mean share of evidence items from API-Football: {src['mean_api_football_share']}.", ""]
+    for item, c in sorted(src["by_item"].items()):
+        lines.append(f"* {item}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
+    return "\n".join(lines) + "\n"
+
+
 def run(root=None, now=None, write=True):
     import v47_pro_five as V
     root = Path(root or V.ROOT)
@@ -231,13 +263,13 @@ def run(root=None, now=None, write=True):
     except Exception as exc:  # noqa: BLE001  an audit failure is itself reported
         disp = {"error": type(exc).__name__, "detail": str(exc)[:300], "problems": [{"kind": "display_audit_failed"}]}
     regv = registry_validation(root)
-    rep = {"checked_at_utc": now.isoformat(), "settlement": st, "display": disp}
+    rep = {"checked_at_utc": now.isoformat(), "settlement": st, "display": disp, "data_sources": sources(root)}
     if write:
         out = root / V.OUT_NAME / "v52_1"
         out.mkdir(parents=True, exist_ok=True)
         (out / "settlement_audit.json").write_text(json.dumps(rep, indent=1, default=str) + "\n")
         (REPO / "research" / "v52" / "registry_validation.json").write_text(json.dumps(regv, indent=1) + "\n")
-        (REPO / "research" / "v52" / "SETTLEMENT.md").write_text(_md(st, disp, regv, now))
+        (REPO / "research" / "v52" / "SETTLEMENT.md").write_text(_md(st, disp, regv, now) + _sources_md(rep["data_sources"]))
     return rep, regv
 
 

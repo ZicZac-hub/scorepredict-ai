@@ -151,9 +151,37 @@ added without the owner's approval.
 playing-style similarity; travel distance, motivation and weather; referee features (data
 collection started today); Sportmonks xG (plan); AI providers needing new keys or billing.
 
-## 8. Migration and rollback
+## 8. API-Football as the main source (owner, 13 Dec 2026)
 
-Merging changes no prediction and no model weight. It adds two research steps to the V52
+Audit of every input the live V52 pick uses (and V51 beside it):
+
+| Data | Source before | Source now |
+| --- | --- | --- |
+| Fixtures and kickoffs | API-Football | API-Football |
+| Bookmaker exact-score odds | API-Football (4+ bookmakers) | API-Football |
+| Team history (3 seasons), league tables around both teams | API-Football | API-Football |
+| Head-to-head | API-Football, plus GOAL API stats | **API-Football only** |
+| Injuries and suspensions | API-Football | API-Football |
+| Player statistics (attack/defence/goalkeeper shares) | API-Football | API-Football |
+| Confirmed line-ups | API-Football, GOAL API as back-up | API-Football; **GOAL API only when API-Football has none near kickoff** |
+| Outside prediction (weight 0) | API-Football and GOAL API | **API-Football only** (GOAL's is not in its free plan) |
+| Expected goals | API-Football provider xG (weight 0, tested worse) | same; Sportmonks xG is not used by any pick |
+| Results and settlement | API-Football (every stored final, 2,189 of 2,189) | API-Football; referee and venue now kept from the same answer |
+
+* The prediction chain was already API-Football-based; football-data.org is used only by the old
+  hidden research pages, and Sportmonks only by separate research jobs. Neither feeds a pick.
+* Change: GOAL API is now a pure fallback (`GOAL_API_MODE`, default `fallback`; `full` restores
+  the earlier behaviour, `off` never calls it). This stops ~3 GOAL requests per game that only
+  returned "not in plan" or duplicated API-Football's head-to-head, and keeps GOAL's 100-a-day
+  allowance for the one thing it can add: line-ups API-Football has not published yet.
+* Every new V52 record carries `data_sources` per leg (which provider supplied each item and the
+  share from API-Football); the settlement audit summarises it for all locked V52 predictions.
+* Tests: `test_goal_api_is_only_a_line_up_fallback_by_default` (fallback / full / off),
+  `test_v52_records_name_api_football_as_the_main_source`.
+
+## 9. Migration and rollback
+
+Merging changes no prediction and no model weight. It makes GOAL API a line-up fallback only (`GOAL_API_MODE`), adds two research steps to the V52
 research workflow, a daily diagnostics workflow, and two no-extra-request fields when finals
 are fetched (referee/venue on results; provider status of unsettled fixtures in
 `result_waits/`). Rollback: revert the merge; V52 and V51 are unaffected.

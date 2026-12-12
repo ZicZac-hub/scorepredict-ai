@@ -171,6 +171,29 @@ def _v51_view(model):
     return {"matrix": model["v51_matrix"]}
 
 
+def data_sources(model):
+    """Which provider supplied each piece of this leg's evidence (owner, 13 Dec 2026: API-Football
+    is the main source; GOAL API only fills missing line-ups; nothing else enters a V52 pick)."""
+    ev, info = model.get("evidence") or {}, model.get("info") or {}
+    lu = ev.get("lineups") or {}
+    out = {"odds": "API-Football",
+           "team_history": "API-Football" if ev.get("games") else None,
+           "head_to_head": "API-Football" if (ev.get("h2h") or (info.get("head_to_head") or {}).get("meetings_found"))
+           else None,
+           "injuries": "API-Football" if (ev.get("injuries") or {}).get("found") else None,
+           "players": "API-Football" if (ev.get("players") or {}).get("found") else None,
+           "lineups": ({"api_football": "API-Football", "goal_api": "GOAL API (fallback)"}.get(lu.get("source"),
+                                                                                             lu.get("source"))
+                       if lu.get("found") else None),
+           "outside_prediction": "API-Football" if ev.get("prediction") else None,
+           "provider_xg": "API-Football" if info.get("xg_provider") else None,
+           "results_and_settlement": "API-Football"}
+    used = [v for v in out.values() if v]
+    out["main_source"] = "API-Football"
+    out["api_football_share"] = round(sum(v == "API-Football" for v in used) / len(used), 4) if used else None
+    return out
+
+
 def _relabel_leg(leg, model):
     """Record fields: ``v52_*`` = this record's own numbers; ``v51_*`` = V51's numbers for the
     same game, same evidence, same cutoff (kept for the side-by-side comparison)."""
@@ -180,6 +203,7 @@ def _relabel_leg(leg, model):
     leg["v51_grid"] = _round(model["v51_matrix"])
     leg["v52_markets"] = L.markets(model["matrix"])
     leg["v52_layer"] = model["v52_layer"]
+    leg["data_sources"] = data_sources(model)
     ev = leg.get("v51_evidence")
     if isinstance(ev, dict) and isinstance(ev.get("win_draw_win"), dict):
         ev["win_draw_win"]["v52_final"] = ev["win_draw_win"].get("v51_final")
@@ -254,6 +278,7 @@ def _single_body(root, day, res, at, weights, minutes):
     body["v51_seven"] = E._top_list(_round(m["v51_matrix"]))
     body["v52_markets"] = L.markets(m["matrix"])
     body["v52_layer"] = m["v52_layer"]
+    body["data_sources"] = data_sources(m)
     return body
 
 
@@ -274,6 +299,7 @@ def _game_body(model, minutes):
     body["v51_grid"] = _round(model["v51_matrix"])
     body["v52_markets"] = L.markets(model["matrix"])
     body["v52_layer"] = model["v52_layer"]
+    body["data_sources"] = data_sources(model)
     return body
 
 

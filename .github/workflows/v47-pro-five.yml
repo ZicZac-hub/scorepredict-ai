@@ -81,6 +81,7 @@ jobs:
           GOAL_API_KEY: ${{ secrets.GOAL_API_KEY }}
           GOAL_API_ENABLED: ${{ vars.GOAL_API_ENABLED }}
           GOAL_API_DAILY_REQUEST_LIMIT: ${{ vars.GOAL_API_DAILY_REQUEST_LIMIT }}
+          GOAL_API_MODE: ${{ vars.GOAL_API_MODE }}
           LOOP_MINUTES: ${{ github.event_name == 'push' && '20' || vars.V47_LOOP_MINUTES || '290' }}
         run: bash scripts/v47_live_loop.sh
       - name: Keep the live loop going

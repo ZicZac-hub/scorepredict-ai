@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-12T22:42:18.439754+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-12T23:09:50.309761+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -28,15 +28,15 @@ Checked 2026-12-12T22:42:18.439754+00:00. A leg is overdue when it is still pend
 
 ## Overdue legs (9)
 
-* v51_every_game Al Saqer v Al Zulfi (2026-12-12T14:50:00+00:00, 7.9 h): awaiting_result
-* v51_every_game Podbrezová v Žilina (2026-12-12T17:00:00+00:00, 5.7 h): awaiting_result
-* v51_every_game FC Winterthur v SC Kriens (2026-12-12T17:00:00+00:00, 5.7 h): awaiting_result
-* v51_every_game FC ST. Gallen v FC Vaduz (2026-12-12T17:00:00+00:00, 5.7 h): awaiting_result
-* v51_every_game FC Zurich v Grasshoppers (2026-12-12T17:00:00+00:00, 5.7 h): awaiting_result
-* v51_every_game Maccabi Tel Aviv v Hapoel Katamon (2026-12-12T17:00:00+00:00, 5.7 h): awaiting_result
-* v51_every_game Apoel Nicosia v AEK Larnaca (2026-12-12T17:00:00+00:00, 5.7 h): awaiting_result
-* v51_every_game Glentoran v Portadown (2026-12-12T18:00:00+00:00, 4.7 h): awaiting_result
-* v51_every_game FCSB v Sepsi OSK Sfantu Gheorghe (2026-12-12T18:00:00+00:00, 4.7 h): awaiting_result
+* v51_every_game Al Saqer v Al Zulfi (2026-12-12T14:50:00+00:00, 8.3 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game Podbrezová v Žilina (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game FC Winterthur v SC Kriens (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game FC ST. Gallen v FC Vaduz (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game FC Zurich v Grasshoppers (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game Maccabi Tel Aviv v Hapoel Katamon (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game Apoel Nicosia v AEK Larnaca (2026-12-12T17:00:00+00:00, 6.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game Glentoran v Portadown (2026-12-12T18:00:00+00:00, 5.2 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game FCSB v Sepsi OSK Sfantu Gheorghe (2026-12-12T18:00:00+00:00, 5.2 h): awaiting_result; provider status at last check: not recorded yet
 
 ## Website against the grader
 
@@ -92,3 +92,8 @@ Identical line sets frozen by more than one series on the same pair and day: 700
 | v39_conditional_margin_125 | 15 | 1 | 1.19 | -0.18 | consistent with its own probabilities |
 | v39_poisson_marginal | 15 | 1 | 1.19 | -0.18 | consistent with its own probabilities |
 | v8_auto | 25 | 1 | 2.09 | -0.79 | consistent with its own probabilities |
+
+## Data sources of locked V52 predictions (main source: API-Football)
+
+Legs: 0; mean share of evidence items from API-Football: None.
+

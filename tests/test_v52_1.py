@@ -225,3 +225,63 @@ def test_settlement_audit_flags_overdue_legs_and_measures_latency(tmp_path):
     assert out["legs_by_state"]["v52_every_game"] == {"verified": 1, "pending": 1}
     assert out["latency"]["v52_every_game"]["median_minutes_after_full_time"] == 15.0
     assert [o["fixture_id"] for o in out["overdue_pending"]] == ["902"]
+
+
+
+# --------------------------------------------------------------- API-Football as the main source
+
+class _Goal:
+    ready = True
+
+    def __init__(self):
+        self.paths = []
+
+    def available(self, path):
+        return True
+
+    def get(self, path, params=None):
+        self.paths.append(path)
+        return None
+
+
+def _leg_fixture(kickoff):
+    return {"fixture_id": "5001", "kickoff_utc": kickoff.isoformat(), "home_team_id": "10",
+            "away_team_id": "11", "home_team": "Team 10", "away_team": "Team 11"}
+
+
+@pytest.mark.parametrize("mode", ["fallback", "full", "off"])
+def test_goal_api_is_only_a_line_up_fallback_by_default(tmp_path, monkeypatch, mode):
+    import v51_sources as S
+    if mode != "fallback":
+        monkeypatch.setenv("GOAL_API_MODE", mode)
+    else:
+        monkeypatch.delenv("GOAL_API_MODE", raising=False)
+    match = {"id": "77", "home_id": "1", "away_id": "2", "kickoff_utc": None}
+    monkeypatch.setattr(S, "goal_fixtures", lambda *a, **k: [])
+    monkeypatch.setattr(S, "goal_match", lambda items, fixture, explain=False: (match, "matched"))
+    far = NOW + timedelta(hours=5)
+    goal = _Goal()
+    S.collect_leg(tmp_path, _leg_fixture(far), NOW, api=None, goal=goal, job="live", league_id=39)
+    if mode == "full":
+        assert any("/predictions" in p for p in goal.paths)            # earlier behaviour, on request
+    else:
+        assert goal.paths == []                                         # hours before kickoff: never asked
+    near = NOW + timedelta(minutes=60)
+    goal = _Goal()
+    S.collect_leg(tmp_path / "near", _leg_fixture(near), NOW, api=None, goal=goal, job="live", league_id=39)
+    if mode == "off":
+        assert goal.paths == []
+    elif mode == "fallback":
+        assert goal.paths == ["/fixtures/77/lineups"]                   # API-Football had no XI: line-ups only
+    assert all("/h2h/" not in p for p in goal.paths) or mode == "full"
+
+
+def test_v52_records_name_api_football_as_the_main_source():
+    import v52_live
+    model = {"evidence": {"games": [1], "h2h": [1], "injuries": {"found": True}, "players": {"found": False},
+                          "lineups": {"found": True, "source": "goal_api"}, "prediction": {"home": 0.5}},
+             "info": {"xg_provider": {"expected_goals": [1.2, 1.0]}}}
+    src = v52_live.data_sources(model)
+    assert src["main_source"] == "API-Football" and src["odds"] == "API-Football"
+    assert src["lineups"] == "GOAL API (fallback)" and src["players"] is None
+    assert src["api_football_share"] == round(7 / 8, 4)
