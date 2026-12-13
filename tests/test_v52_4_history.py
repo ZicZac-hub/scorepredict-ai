@@ -49,3 +49,49 @@ def test_locally_received_finished_history_requires_explicit_regulation_basis():
         opponent_adjusted([match], cutoff)
     match["score_basis"] = "regulation"
     assert opponent_adjusted([match], cutoff)["games"] == 1
+
+
+@pytest.mark.parametrize("bad_prior", [None, [], [[float("nan")]], "malformed",
+                                      np.zeros((11, 11)).tolist()])
+def test_invalid_market_prior_does_not_drop_results_only_fixture(tmp_path, monkeypatch, bad_prior):
+    import v52_4_history as history
+
+    fixture = {"fixture_id": "42", "home_team_id": "1", "away_team_id": "2",
+               "league_id": "3", "kickoff_utc": "2025-02-02T12:00:00Z"}
+    final = {**fixture, "verified_at_utc": "2025-02-02T15:00:00Z",
+             "provider": "API-Football", "score_basis": "regulation",
+             "status": "FT", "home_goals": 2, "away_goals": 1}
+    record = {"fixture": fixture, "sydney_date": "2025-02-02",
+              "cutoff_utc": "2025-02-01T12:00:00Z", "market_grid": bad_prior}
+    model = {"attack": {"1": 0.1, "2": 0.2},
+             "defence_weakness": {"1": 0.1, "2": 0.2}, "games": 1}
+    games = [{"evidence_class": "test"}]
+
+    class Challenger:
+        def fit(self, league, cutoff):
+            return model, games
+
+    monkeypatch.setattr(history.v523, "rates", lambda *args: (1.5, 1.0))
+    monkeypatch.setattr(history, "_baseline_rates", lambda *args: (1.4, 1.1))
+    monkeypatch.setattr(history, "_profile", lambda *args: {})
+    calls = []
+
+    def market(*args):
+        calls.append(args)
+        return {"status": "legacy_archive_diagnostic"}
+
+    monkeypatch.setattr(history, "archive_market", market)
+    now = datetime(2025, 2, 3, tzinfo=timezone.utc)
+    finals = {("API-Football", "42"): final}
+    invalid = history.evaluate(tmp_path, now, [record], finals, challenger=Challenger())
+    assert invalid["counts"]["invalid_frozen_market_prior"] == 1
+    assert invalid["matched_games"] == 1
+    assert invalid["market_examples"] == []
+    assert not calls
+
+    record["market_grid"] = np.full((11, 11), 1 / 121).tolist()
+    valid = history.evaluate(tmp_path, now, [record], finals, challenger=Challenger())
+    assert len(calls) == 1
+    assert valid["matched_games"] == invalid["matched_games"]
+    assert valid["mean_folded_log_loss"] == invalid["mean_folded_log_loss"]
+    assert valid["score_family_calibration_counts"] == invalid["score_family_calibration_counts"]
