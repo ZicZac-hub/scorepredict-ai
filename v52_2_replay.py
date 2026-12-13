@@ -189,6 +189,8 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
          "eligible_pairs":candidate_count,"grade":scores,
          "counterfactual_before_registration":day<REGISTERED,
          "operational_issuance_proven":False}
+    if method=="v52" and all(k in a and k in b for k in ("v51_matrix","market")):
+        out["canonical_arms"]=C.standardized_arms(a,b)
     if not scores["folded_tail_in_lines"]:
         if method=="posterior":
             j=C.posterior_joint([(C.apply(a["matrix"],a.get("core_evidence"),w),
