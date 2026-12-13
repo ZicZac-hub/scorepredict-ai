@@ -120,3 +120,33 @@ def test_missing_operational_receipt_is_not_treated_as_issued(tmp_path):
 def test_research_cannot_auto_promote(tmp_path):
     now=datetime(2026,12,15,tzinfo=timezone.utc)
     assert Q.prospective(tmp_path,now,{})["promotion_approved"] is False
+
+
+def test_research_layer_uses_identical_live_application(monkeypatch,tmp_path):
+    import v52_2_layer as Layer
+    import v51_model as M
+    q=np.ones((11,11));q[1,0]=20;q[0,1]=15;q[0,0]=10;q=C.grid(q)
+    raw=M.to_probs(q)
+    params={"w_dc":0.35}
+    monkeypatch.setattr(Live.F51,"leg_model",lambda *args,**kw:{"matrix":q,"market":q,
+                       "info":{},"feats":{},"core_evidence":True})
+    monkeypatch.setattr(Live,"layer_at",lambda *args:{"params":params})
+    at=datetime(2026,12,13,tzinfo=timezone.utc)
+    actual=Live.leg_model(tmp_path,{"probs":raw},at,{})["matrix"]
+    research=Layer.apply(q,raw,params)
+    assert np.allclose(actual,research,atol=1e-10)
+
+
+def test_sydney_dst_window_discrepancy_is_reported_not_silently_repaired():
+    assert R.window_audit("2026-12-14")["difference_minutes"]==0
+    assert R.window_audit("2027-04-04")["difference_minutes"]==-60
+
+
+def test_compact_evidence_aliases_and_providers():
+    ev=Q.normalized_evidence({"evidence":{"history_expected_goals":[1.2,0.8],
+                                            "lineups_confirmed":False},
+                              "data_sources":{"players":"API-Football","provider_xg":None}})
+    assert ev["history"]==[1.2,0.8]
+    assert ev["lineups"] is False
+    assert ev["players"]["provider"]=="API-Football"
+    assert ev["xg_provider"]=={"found":False}
