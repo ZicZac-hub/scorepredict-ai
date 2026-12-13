@@ -71,7 +71,7 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-13T15:54:20.495674+00:00",
+  "checked_at_utc": "2026-12-13T15:59:05.136121+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
   "early_fixtures_priced": 0,
@@ -80,15 +80,15 @@
   "late_fixtures_priced": 0,
   "live_limit": 60,
   "live_requests_used_today": 60,
-  "requests": 2,
-  "requests_used_today": 322,
+  "requests": 1,
+  "requests_used_today": 323,
   "result_rechecks": {
-   "asked": 3,
+   "asked": 0,
    "corrected": 0,
    "pending": 0,
-   "same": 3
+   "same": 0
   },
-  "results_stored": 1,
+  "results_stored": 12,
   "skipped_recent_attempts": 15,
   "status": "live_request_budget_used",
   "void_legs": 0,
@@ -96,13 +96,13 @@
   "worldwide": true
  },
  "exact70_record": {
-  "expected_hits_from_model": 4.908808345810685,
-  "hit_rate": 0.7142857142857143,
+  "expected_hits_from_model": 5.609394933941343,
+  "hit_rate": 0.625,
   "hits": 5,
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "exact_double_70",
-  "pending_sets": 1,
+  "pending_sets": 0,
   "rows": [
    {
     "actual_scores": [
@@ -295,8 +295,8 @@
    },
    {
     "actual_scores": [
-     null,
-     null
+     "2-0",
+     "2-2"
     ],
     "day": "2026-12-14",
     "estimated_coverage": 0.7005865881306583,
@@ -316,13 +316,13 @@
       "kickoff_utc": "2026-12-13T14:00:00+00:00"
      }
     ],
-    "hit": null,
+    "hit": false,
     "line_count": 93,
-    "status": "pending"
+    "status": "verified"
    }
   ],
   "target": 0.7,
-  "verified_sets": 7,
+  "verified_sets": 8,
   "void_sets": 0,
   "weekly": [
    {
@@ -330,15 +330,21 @@
     "week": "2026-W50",
     "wins": 5,
     "within_limit": true
+   },
+   {
+    "losses": 1,
+    "week": "2026-W51",
+    "wins": 0,
+    "within_limit": true
    }
   ],
   "wilson_95": [
-   0.35893445183261935,
-   0.9177810759959433
+   0.30574239460262737,
+   0.8631557141764026
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-13T15:54:36.610628+00:00",
+  "checked_at_utc": "2026-12-13T15:59:22.457189+00:00",
   "days": {
    "2026-12-14": {
     "fixtures": 42,
@@ -365,7 +371,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612299",
-       "forecast_captured_at_utc": "2026-12-13T15:54:36.610628+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:22.457189+00:00",
        "forecast_id": null,
        "home_team": "Smouha SC",
        "home_team_id": "1044",
@@ -417,7 +423,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612301",
-       "forecast_captured_at_utc": "2026-12-13T15:54:36.610628+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:22.457189+00:00",
        "forecast_id": null,
        "home_team": "Masr",
        "home_team_id": "7520",
@@ -1250,7 +1256,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-13T15:54:36.610628+00:00",
+     "observed_at_utc": "2026-12-13T15:59:22.457189+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-15",
@@ -1270,36 +1276,42 @@
    "frozen_sets": 6,
    "gained_hits": 0,
    "lost_hits": 0,
-   "verified_sets": 5
+   "verified_sets": 6
   },
   "five": {
-   "expected_hits_from_model": 0.5397809218984924,
+   "expected_hits_from_model": 0.6282152964133985,
    "hit_rate": 0.0,
    "hits": 0,
    "money": {
-    "profit": -30.0,
+    "profit": -35.0,
     "returned": 0.0,
-    "sets": 6,
-    "staked": 30
+    "sets": 7,
+    "staked": 35
    },
-   "verified_sets": 6,
+   "verified_sets": 7,
    "weekly": [
     {
      "losses": 6,
      "week": "2026-W50",
      "wins": 0,
      "within_limit": false
+    },
+    {
+     "losses": 1,
+     "week": "2026-W51",
+     "wins": 0,
+     "within_limit": true
     }
    ],
    "wilson_95": [
-    2.7755575615628914e-17,
-    0.3903342879021653
+    5.551115123125783e-17,
+    0.35433043506668743
    ]
   },
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "daily_five_plus_ten",
-  "pending_sets": 1,
+  "pending_sets": 0,
   "rows": [
    {
     "actual_scores": [
@@ -1738,16 +1750,16 @@
    },
    {
     "actual_scores": [
-     null,
-     null
+     "2-0",
+     "2-2"
     ],
     "bookmaker_challenger": {
-     "hit": null
+     "hit": false
     },
     "day": "2026-12-14",
     "five": {
      "estimated_coverage": 0.08843437451490607,
-     "hit": null,
+     "hit": false,
      "lines": [
       "1-1 & 0-1",
       "1-1 & 1-1",
@@ -1755,7 +1767,18 @@
       "0-1 & 1-1",
       "0-0 & 0-1"
      ],
-     "money": null
+     "money": {
+      "profit": -5.0,
+      "returned": 0.0,
+      "staked": 5
+     }
+    },
+    "five_attribution": {
+     "classification": "both_leg_scores_outside_selected_options",
+     "leg_scores_covered": [
+      false,
+      false
+     ]
     },
     "fixtures": [
      {
@@ -1774,11 +1797,11 @@
      }
     ],
     "predicted_at_utc": "2026-12-13T13:02:41.964311+00:00",
-    "status": "pending",
+    "status": "verified",
     "target_eligible": true,
     "ten": {
      "estimated_coverage": 0.16281714311832274,
-     "hit": null,
+     "hit": false,
      "lines": [
       "1-1 & 0-1",
       "1-1 & 1-1",
@@ -1791,7 +1814,11 @@
       "1-0 & 1-1",
       "0-1 & 0-0"
      ],
-     "money": null
+     "money": {
+      "profit": -10.0,
+      "returned": 0.0,
+      "staked": 10
+     }
     }
    }
   ],
@@ -1804,34 +1831,40 @@
    "met": false,
    "status": "collecting",
    "target_hits": 70,
-   "verified": 6,
+   "verified": 7,
    "wilson_95": [
-    2.7755575615628914e-17,
-    0.3903342879021653
+    5.551115123125783e-17,
+    0.35433043506668743
    ]
   },
   "ten": {
-   "expected_hits_from_model": 0.9717527044977263,
-   "hit_rate": 0.16666666666666666,
+   "expected_hits_from_model": 1.134569847616049,
+   "hit_rate": 0.14285714285714285,
    "hits": 1,
    "money": {
-    "profit": -17.5,
+    "profit": -27.5,
     "returned": 42.5,
-    "sets": 6,
-    "staked": 60
+    "sets": 7,
+    "staked": 70
    },
-   "verified_sets": 6,
+   "verified_sets": 7,
    "weekly": [
     {
      "losses": 5,
      "week": "2026-W50",
      "wins": 1,
      "within_limit": false
+    },
+    {
+     "losses": 1,
+     "week": "2026-W51",
+     "wins": 0,
+     "within_limit": true
     }
    ],
    "wilson_95": [
-    0.030053369748306635,
-    0.5635028221864702
+    0.02567962434474355,
+    0.5131278292743189
    ]
   },
   "void_sets": 0
@@ -1841,7 +1874,7 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-13T15:54:31.514917+00:00",
+  "checked_at_utc": "2026-12-13T15:59:16.948196+00:00",
   "days": {
    "2026-12-14": {
     "fixtures": 42,
@@ -1903,7 +1936,7 @@
       "lines_for_70_pct": 119
      },
      "dossier": {
-      "built_at_utc": "2026-12-13T15:54:31.514917+00:00",
+      "built_at_utc": "2026-12-13T15:59:16.948196+00:00",
       "history_check": {
        "games": [
         [
@@ -2299,7 +2332,7 @@
         57.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T15:54:31.514917+00:00",
+       "prices_as_of_utc": "2026-12-13T15:59:16.948196+00:00",
        "stake_per_line": 1
       }
      },
@@ -2460,7 +2493,7 @@
      ],
      "freezes_at_utc": "2026-12-14T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-13T15:54:31.514917+00:00",
+     "observed_at_utc": "2026-12-13T15:59:16.948196+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
@@ -2729,7 +2762,7 @@
         68.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T15:54:31.514917+00:00",
+       "prices_as_of_utc": "2026-12-13T15:59:16.948196+00:00",
        "stake_per_line": 1
       }
      },
@@ -2740,11 +2773,11 @@
   }
  },
  "record": {
-  "expected_hits_from_model": 1.0006678637062802,
-  "hit_rate": 0.1111111111111111,
+  "expected_hits_from_model": 1.095973711312797,
+  "hit_rate": 0.1,
   "hits": 1,
   "invalid_records": 0,
-  "pending_sets": 1,
+  "pending_sets": 0,
   "rows": [
    {
     "actual_scores": [
@@ -3454,8 +3487,8 @@
    },
    {
     "actual_scores": [
-     null,
-     null
+     "2-2",
+     "1-3"
     ],
     "day": "2026-12-14",
     "estimated_coverage": 0.09530584760651661,
@@ -3529,9 +3562,9 @@
       "kickoff_utc": "2026-12-13T14:00:00+00:00"
      }
     ],
-    "hit": null,
+    "hit": false,
     "predicted_at_utc": "2026-12-13T13:02:44.570779+00:00",
-    "status": "pending",
+    "status": "verified",
     "strong_day": false
    }
   ],
@@ -3545,12 +3578,12 @@
    ]
   },
   "target_70_percent_possible": false,
-  "verified_sets": 9,
+  "verified_sets": 10,
   "version": "v47-market-calibrated-five-v6",
   "void_sets": 0,
   "wilson_95": [
-   0.019890887638544907,
-   0.434999705576656
+   0.017876213095072896,
+   0.4041500267952385
   ]
  },
  "result_record": {
@@ -4122,11 +4155,11 @@
    },
    {
     "actual_results": [
-     null,
+     "A",
      null
     ],
     "actual_scores": [
-     null,
+     "1-3",
      null
     ],
     "day": "2026-12-14",
@@ -4213,7 +4246,7 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-13T15:54:35.001846+00:00",
+  "checked_at_utc": "2026-12-13T15:59:20.716028+00:00",
   "days": {
    "2026-12-14": {
     "fixtures": 42,
@@ -4318,7 +4351,7 @@
        ],
        "competition": "Croatia \u00b7 HNL",
        "fixture_id": "1548579",
-       "forecast_captured_at_utc": "2026-12-13T15:54:35.001846+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:20.716028+00:00",
        "forecast_id": null,
        "home_team": "NK Lokomotiva Zagreb",
        "home_team_id": "1017",
@@ -4374,7 +4407,7 @@
        ],
        "competition": "Cyprus \u00b7 1. Division",
        "fixture_id": "1603640",
-       "forecast_captured_at_utc": "2026-12-13T15:54:35.001846+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:20.716028+00:00",
        "forecast_id": null,
        "home_team": "Pafos",
        "home_team_id": "3403",
@@ -4420,7 +4453,7 @@
      ],
      "freezes_at_utc": "2026-12-14T16:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-13T15:54:35.001846+00:00",
+     "observed_at_utc": "2026-12-13T15:59:20.716028+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -4434,7 +4467,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-13T15:54:33.387784+00:00",
+  "checked_at_utc": "2026-12-13T15:59:18.958088+00:00",
   "days": {
    "2026-12-14": {
     "fixtures": 42,
@@ -4645,7 +4678,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612299",
-       "forecast_captured_at_utc": "2026-12-13T15:54:33.387784+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:18.958088+00:00",
        "forecast_id": null,
        "home_team": "Smouha SC",
        "home_team_id": "1044",
@@ -4842,7 +4875,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612301",
-       "forecast_captured_at_utc": "2026-12-13T15:54:33.387784+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:18.958088+00:00",
        "forecast_id": null,
        "home_team": "Masr",
        "home_team_id": "7520",
@@ -4891,7 +4924,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-13T15:54:33.387784+00:00",
+     "observed_at_utc": "2026-12-13T15:59:18.958088+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
@@ -4906,37 +4939,43 @@
  },
  "v49_record": {
   "five": {
-   "expected_hits_from_model": 0.5039373140588536,
+   "expected_hits_from_model": 0.5965644811511994,
    "hit_rate": 0.0,
    "hits": 0,
    "money": {
-    "profit": -25.0,
+    "profit": -30.0,
     "returned": 0.0,
-    "sets": 5,
-    "staked": 25
+    "sets": 6,
+    "staked": 30
    },
-   "verified_sets": 5,
+   "verified_sets": 6,
    "weekly": [
     {
      "losses": 5,
      "week": "2026-W50",
      "wins": 0,
      "within_limit": false
+    },
+    {
+     "losses": 1,
+     "week": "2026-W51",
+     "wins": 0,
+     "within_limit": true
     }
    ],
    "wilson_95": [
-    0.0,
-    0.43448246478317476
+    2.7755575615628914e-17,
+    0.3903342879021653
    ]
   },
   "head_to_head": {
    "five": {
-    "days": 5,
+    "days": 6,
     "v48_wins": 0,
     "v49_wins": 0
    },
    "ten": {
-    "days": 5,
+    "days": 6,
     "v48_wins": 1,
     "v49_wins": 0
    }
@@ -4944,7 +4983,7 @@
   "invalid_records": 0,
   "mode": "v49_challenger_five_plus_ten",
   "official": false,
-  "pending_sets": 1,
+  "pending_sets": 0,
   "registered_from_day": "2026-12-09",
   "rows": [
    {
@@ -5254,13 +5293,13 @@
    },
    {
     "actual_scores": [
-     null,
-     null
+     "2-2",
+     "1-3"
     ],
     "day": "2026-12-14",
     "five": {
      "estimated_coverage": 0.09262716709234586,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1 & 0-3",
       "1-1 & 0-3",
@@ -5268,7 +5307,11 @@
       "1-1 & 0-2",
       "0-1 & 0-4"
      ],
-     "money": null
+     "money": {
+      "profit": -5.0,
+      "returned": 0.0,
+      "staked": 5
+     }
     },
     "fixtures": [
      {
@@ -5286,10 +5329,10 @@
       "kickoff_utc": "2026-12-13T14:00:00+00:00"
      }
     ],
-    "status": "pending",
+    "status": "verified",
     "ten": {
      "estimated_coverage": 0.16732056007639035,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1 & 0-3",
       "1-1 & 0-3",
@@ -5302,39 +5345,49 @@
       "1-0 & 0-3",
       "0-0 & 0-4"
      ],
-     "money": null
+     "money": {
+      "profit": -10.0,
+      "returned": 0.0,
+      "staked": 10
+     }
     }
    }
   ],
   "ten": {
-   "expected_hits_from_model": 0.9095268502397423,
+   "expected_hits_from_model": 1.0768474103161327,
    "hit_rate": 0.0,
    "hits": 0,
    "money": {
-    "profit": -50.0,
+    "profit": -60.0,
     "returned": 0.0,
-    "sets": 5,
-    "staked": 50
+    "sets": 6,
+    "staked": 60
    },
-   "verified_sets": 5,
+   "verified_sets": 6,
    "weekly": [
     {
      "losses": 5,
      "week": "2026-W50",
      "wins": 0,
      "within_limit": false
+    },
+    {
+     "losses": 1,
+     "week": "2026-W51",
+     "wins": 0,
+     "within_limit": true
     }
    ],
    "wilson_95": [
-    0.0,
-    0.43448246478317476
+    2.7755575615628914e-17,
+    0.3903342879021653
    ]
   },
   "version": "v49-dc-smoothed-skip-2-0-v2",
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-13T15:54:38.390548+00:00",
+  "checked_at_utc": "2026-12-13T15:59:24.378065+00:00",
   "days": {
    "2026-12-14": {
     "fixtures": 42,
@@ -5450,7 +5503,7 @@
         42.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T15:54:38.390548+00:00",
+       "prices_as_of_utc": "2026-12-13T15:59:24.378065+00:00",
        "stake_per_line": 1
       }
      },
@@ -5474,7 +5527,7 @@
         "rho": -0.0258
        },
        "fixture_id": "1612299",
-       "forecast_captured_at_utc": "2026-12-13T15:54:38.390548+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:24.378065+00:00",
        "forecast_id": null,
        "home_team": "Smouha SC",
        "home_team_id": "1044",
@@ -5532,7 +5585,7 @@
         "rho": -0.0419
        },
        "fixture_id": "1612301",
-       "forecast_captured_at_utc": "2026-12-13T15:54:38.390548+00:00",
+       "forecast_captured_at_utc": "2026-12-13T15:59:24.378065+00:00",
        "forecast_id": null,
        "home_team": "Masr",
        "home_team_id": "7520",
@@ -5574,7 +5627,7 @@
      ],
      "freezes_at_utc": "2026-12-14T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-13T15:54:38.390548+00:00",
+     "observed_at_utc": "2026-12-13T15:59:24.378065+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -5763,7 +5816,7 @@
         52.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T15:54:38.390548+00:00",
+       "prices_as_of_utc": "2026-12-13T15:59:24.378065+00:00",
        "stake_per_line": 1
       }
      },
@@ -5778,7 +5831,7 @@
   "invalid_records": 0,
   "mode": "v49_single_match_top_seven",
   "official": false,
-  "pending_sets": 1,
+  "pending_sets": 0,
   "registered_from_day": "2026-12-09",
   "rows": [
    {
@@ -5932,7 +5985,7 @@
     "status": "verified"
    },
    {
-    "actual_score": null,
+    "actual_score": "2-2",
     "day": "2026-12-14",
     "fixture": {
      "away_team": "Nottingham Forest",
@@ -5943,7 +5996,7 @@
     },
     "seven": {
      "estimated_coverage": 0.7157877043903402,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1",
       "1-1",
@@ -5953,40 +6006,50 @@
       "1-2",
       "2-1"
      ],
-     "money": null
+     "money": {
+      "profit": -7.0,
+      "returned": 0.0,
+      "staked": 7
+     }
     },
-    "status": "pending"
+    "status": "verified"
    }
   ],
   "seven": {
-   "expected_hits_from_model": 3.696386915656152,
-   "hit_rate": 0.8,
+   "expected_hits_from_model": 4.412174620046493,
+   "hit_rate": 0.6666666666666666,
    "hits": 4,
    "money": {
-    "profit": -6.4,
+    "profit": -13.4,
     "returned": 28.6,
-    "sets": 5,
-    "staked": 35
+    "sets": 6,
+    "staked": 42
    },
-   "verified_sets": 5,
+   "verified_sets": 6,
    "weekly": [
     {
      "losses": 1,
      "week": "2026-W50",
      "wins": 4,
      "within_limit": true
+    },
+    {
+     "losses": 1,
+     "week": "2026-W51",
+     "wins": 0,
+     "within_limit": true
     }
    ],
    "wilson_95": [
-    0.37553462976252533,
-    0.9637758913675698
+    0.299993315138392,
+    0.9032285888942195
    ]
   },
   "version": "v49-single-seven-v1",
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-13T15:54:40.114669+00:00",
+  "checked_at_utc": "2026-12-13T15:59:26.224507+00:00",
   "days": {
    "2026-12-14": {
     "fixtures": 42,
@@ -6016,7 +6079,7 @@
        "rho": -0.0258
       },
       "fixture_id": "1612299",
-      "forecast_captured_at_utc": "2026-12-13T15:54:40.114669+00:00",
+      "forecast_captured_at_utc": "2026-12-13T15:59:26.224507+00:00",
       "forecast_id": null,
       "home_team": "Smouha SC",
       "home_team_id": "1044",
@@ -6056,7 +6119,7 @@
      },
      "freezes_at_utc": "2026-12-14T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-13T15:54:40.114669+00:00",
+     "observed_at_utc": "2026-12-13T15:59:26.224507+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -6153,7 +6216,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-13T15:54:40.114669+00:00",
+       "prices_as_of_utc": "2026-12-13T15:59:26.224507+00:00",
        "stake_per_line": 1
       }
      },
@@ -6169,44 +6232,50 @@
  "v50_record": {
   "big": {
    "five": {
-    "expected_hits_from_model": 0.26770471233280274,
+    "expected_hits_from_model": 0.3544470761277596,
     "hit_rate": 0.0,
     "hits": 0,
     "money": {
-     "profit": -20.0,
+     "profit": -25.0,
      "returned": 0.0,
-     "sets": 4,
-     "staked": 20
+     "sets": 5,
+     "staked": 25
     },
-    "verified_sets": 4,
+    "verified_sets": 5,
     "weekly": [
      {
       "losses": 4,
       "week": "2026-W50",
       "wins": 0,
       "within_limit": false
+     },
+     {
+      "losses": 1,
+      "week": "2026-W51",
+      "wins": 0,
+      "within_limit": true
      }
     ],
     "wilson_95": [
      0.0,
-     0.4898908364545973
+     0.43448246478317476
     ]
    },
    "head_to_head": {
     "five": {
-     "days": 4,
+     "days": 5,
      "v48_wins": 0,
      "v50_wins": 0
     },
     "ten": {
-     "days": 4,
+     "days": 5,
      "v48_wins": 1,
      "v50_wins": 0
     }
    },
    "invalid_records": 0,
    "mode": "v50_big_game_double",
-   "pending_sets": 1,
+   "pending_sets": 0,
    "rows": [
     {
      "actual_scores": [
@@ -6454,13 +6523,13 @@
     },
     {
      "actual_scores": [
-      null,
-      null
+      "2-0",
+      "2-2"
      ],
      "day": "2026-12-14",
      "five": {
       "estimated_coverage": 0.08674236379495684,
-      "hit": null,
+      "hit": false,
       "lines": [
        "1-1 & 0-1",
        "1-1 & 1-1",
@@ -6468,7 +6537,11 @@
        "0-1 & 1-1",
        "1-1 & 0-0"
       ],
-      "money": null
+      "money": {
+       "profit": -5.0,
+       "returned": 0.0,
+       "staked": 5
+      }
      },
      "fixtures": [
       {
@@ -6486,10 +6559,10 @@
        "kickoff_utc": "2026-12-13T14:00:00+00:00"
       }
      ],
-     "status": "pending",
+     "status": "verified",
      "ten": {
       "estimated_coverage": 0.15995066317034187,
-      "hit": null,
+      "hit": false,
       "lines": [
        "1-1 & 0-1",
        "1-1 & 1-1",
@@ -6502,33 +6575,43 @@
        "1-0 & 1-1",
        "0-1 & 0-0"
       ],
-      "money": null
+      "money": {
+       "profit": -10.0,
+       "returned": 0.0,
+       "staked": 10
+      }
      }
     }
    ],
    "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
    "ten": {
-    "expected_hits_from_model": 0.4899125532065051,
+    "expected_hits_from_model": 0.649863216376847,
     "hit_rate": 0.0,
     "hits": 0,
     "money": {
-     "profit": -40.0,
+     "profit": -50.0,
      "returned": 0.0,
-     "sets": 4,
-     "staked": 40
+     "sets": 5,
+     "staked": 50
     },
-    "verified_sets": 4,
+    "verified_sets": 5,
     "weekly": [
      {
       "losses": 4,
       "week": "2026-W50",
       "wins": 0,
       "within_limit": false
+     },
+     {
+      "losses": 1,
+      "week": "2026-W51",
+      "wins": 0,
+      "within_limit": true
      }
     ],
     "wilson_95": [
      0.0,
-     0.4898908364545973
+     0.43448246478317476
     ]
    }
   },
@@ -7476,7 +7559,7 @@
      "day": "2026-12-14",
      "games": [],
      "seven": {
-      "actual_score": null,
+      "actual_score": "2-2",
       "estimated_coverage": 0.7157877043903402,
       "fixture": {
        "away_team": "Nottingham Forest",
@@ -7485,7 +7568,7 @@
        "kickoff_utc": "2026-12-13T14:00:00+00:00",
        "league_name": "Premier League"
       },
-      "hit": null,
+      "hit": false,
       "lines": [
        "0-1",
        "1-1",
@@ -7495,23 +7578,27 @@
        "1-2",
        "2-1"
       ],
-      "money": null,
-      "status": "pending"
+      "money": {
+       "profit": -7.0,
+       "returned": 0.0,
+       "staked": 7
+      },
+      "status": "verified"
      }
     }
    ],
    "summary": {
     "games_graded": 45,
     "seven": {
-     "expected_hits_from_model": 2.54,
+     "expected_hits_from_model": 3.26,
      "hits": 2,
      "money": {
-      "profit": -6.4,
+      "profit": -13.4,
       "returned": 21.6,
-      "sets": 4,
-      "staked": 28
+      "sets": 5,
+      "staked": 35
      },
-     "verified_sets": 4
+     "verified_sets": 5
     },
     "top1_expected": 5.16,
     "top1_hits": 4,
@@ -7652,44 +7739,50 @@
   "registered_from_day": "2026-12-10",
   "strong": {
    "five": {
-    "expected_hits_from_model": 0.3429297172797769,
-    "hit_rate": 0.25,
+    "expected_hits_from_model": 0.4256553019920063,
+    "hit_rate": 0.2,
     "hits": 1,
     "money": {
-     "profit": 58.75,
+     "profit": 53.75,
      "returned": 78.75,
-     "sets": 4,
-     "staked": 20
+     "sets": 5,
+     "staked": 25
     },
-    "verified_sets": 4,
+    "verified_sets": 5,
     "weekly": [
      {
       "losses": 3,
       "week": "2026-W50",
       "wins": 1,
       "within_limit": false
+     },
+     {
+      "losses": 1,
+      "week": "2026-W51",
+      "wins": 0,
+      "within_limit": true
      }
     ],
     "wilson_95": [
-     0.04558726080970055,
-     0.6993581574175981
+     0.03622410863243014,
+     0.6244653702374747
     ]
    },
    "head_to_head": {
     "five": {
-     "days": 4,
+     "days": 5,
      "v48_wins": 0,
      "v50_wins": 1
     },
     "ten": {
-     "days": 4,
+     "days": 5,
      "v48_wins": 1,
      "v50_wins": 1
     }
    },
    "invalid_records": 0,
    "mode": "v50_strong_team_double",
-   "pending_sets": 1,
+   "pending_sets": 0,
    "rows": [
     {
      "actual_scores": [
@@ -7937,13 +8030,13 @@
     },
     {
      "actual_scores": [
-      null,
+      "1-3",
       null
      ],
      "day": "2026-12-14",
      "five": {
       "estimated_coverage": 0.08272558471222939,
-      "hit": null,
+      "hit": false,
       "lines": [
        "0-3 & 1-0",
        "0-2 & 1-0",
@@ -7951,7 +8044,11 @@
        "0-2 & 2-0",
        "0-3 & 1-1"
       ],
-      "money": null
+      "money": {
+       "profit": -5.0,
+       "returned": 0.0,
+       "staked": 5
+      }
      },
      "fixtures": [
       {
@@ -7969,10 +8066,10 @@
        "kickoff_utc": "2026-12-13T17:30:00+00:00"
       }
      ],
-     "status": "pending",
+     "status": "verified",
      "ten": {
       "estimated_coverage": 0.15429291171156914,
-      "hit": null,
+      "hit": false,
       "lines": [
        "0-3 & 1-0",
        "0-2 & 1-0",
@@ -7985,33 +8082,43 @@
        "0-4 & 2-0",
        "0-2 & 2-1"
       ],
-      "money": null
+      "money": {
+       "profit": -10.0,
+       "returned": 0.0,
+       "staked": 10
+      }
      }
     }
    ],
    "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
    "ten": {
-    "expected_hits_from_model": 0.6075476586078307,
-    "hit_rate": 0.25,
+    "expected_hits_from_model": 0.7618405703193998,
+    "hit_rate": 0.2,
     "hits": 1,
     "money": {
-     "profit": 38.75,
+     "profit": 28.75,
      "returned": 78.75,
-     "sets": 4,
-     "staked": 40
+     "sets": 5,
+     "staked": 50
     },
-    "verified_sets": 4,
+    "verified_sets": 5,
     "weekly": [
      {
       "losses": 3,
       "week": "2026-W50",
       "wins": 1,
       "within_limit": false
+     },
+     {
+      "losses": 1,
+      "week": "2026-W51",
+      "wins": 0,
+      "within_limit": true
      }
     ],
     "wilson_95": [
-     0.04558726080970055,
-     0.6993581574175981
+     0.03622410863243014,
+     0.6244653702374747
     ]
    }
   },
@@ -8136,7 +8243,7 @@
          57.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-13T15:54:41.802071+00:00",
+        "prices_as_of_utc": "2026-12-13T15:59:28.046460+00:00",
         "stake_per_line": 1
        }
       },
@@ -8312,7 +8419,7 @@
       "freezes_at_utc": "2026-12-14T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-13T15:54:41.802071+00:00",
+      "observed_at_utc": "2026-12-13T15:59:28.046460+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
@@ -8504,7 +8611,7 @@
          68.0
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-13T15:54:41.802071+00:00",
+        "prices_as_of_utc": "2026-12-13T15:59:28.046460+00:00",
         "stake_per_line": 1
        }
       },
@@ -8703,14 +8810,14 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-13T15:54:41.802071+00:00",
+        "prices_as_of_utc": "2026-12-13T15:59:28.046460+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-14T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-13T15:54:41.802071+00:00",
+      "observed_at_utc": "2026-12-13T15:59:28.046460+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -8721,7 +8828,7 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-13T15:54:41.802071+00:00",
+  "checked_at_utc": "2026-12-13T15:59:28.046460+00:00",
   "cl_pro": {
    "days": {
     "2026-12-14": {
