@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
+      - run: python -m pip install -r requirements.txt 'pytest>=8,<10' 'scipy>=1.11,<2'
       - run: python -m pytest -q tests/test_v52_3.py tests/test_v52_2.py tests/test_v52.py tests/test_v52_1.py tests/test_website_fast_results.py tests/test_website_data_sync.py
       - run: python v52_3_research.py --max-days 2 --output /tmp/v523-report.json
       - run: git diff --exit-code
