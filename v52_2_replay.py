@@ -189,14 +189,20 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
          "eligible_pairs":candidate_count,"grade":scores,
          "counterfactual_before_registration":day<REGISTERED,
          "operational_issuance_proven":False}
+    if hasattr(source,"weights"):
+        weights=source.weights(at)
+        out["v51_weights_sha256"]=weights.get("file_sha256")
+    out["v52_layer_sha256"]=[(m.get("v52_layer") or {}).get("file_sha256") for m in (a,b)]
+    out["selected_grids"]=[C.grid(m["matrix"]).tolist() for m in (a,b)]
     if method=="v52" and all(k in a and k in b for k in ("v51_matrix","market")):
         out["canonical_arms"]=C.standardized_arms(a,b)
     if not scores["folded_tail_in_lines"]:
         if method=="posterior":
             j=C.posterior_joint([(C.apply(a["matrix"],a.get("core_evidence"),w),
                                  C.apply(b["matrix"],b.get("core_evidence"),w)) for w in draws])
-            out["line_metrics"]=C.line_metrics(lines,j.sum(axis=1).reshape(C.G,C.G),
-                                               j.sum(axis=0).reshape(C.G,C.G))
+            marginals=[j.sum(axis=1).reshape(C.G,C.G),j.sum(axis=0).reshape(C.G,C.G)]
+            out["selected_grids"]=[q.tolist() for q in marginals]
+            out["line_metrics"]=C.line_metrics(lines,*marginals)
         else:
             out["line_metrics"]=C.line_metrics(lines,a["matrix"],b["matrix"])
     return out
@@ -232,6 +238,17 @@ def compare_day(root, day, now, finals, params=None, draws=None):
         parity={"same_cutoff":rec["cutoff"]==baseline["cutoff"],
                 "same_fixtures":rec["fixture_ids"]==baseline["fixture_ids"],
                 "same_lines":[x[:2] for x in rec["five"]]==[x[:2] for x in baseline["five"]]}
+        frozen=read(Path(root)/V.OUT_NAME/"v52_sets"/(day+".json"))
+        if parity["same_fixtures"]:
+            try:
+                delta=[float(np.max(np.abs(C.grid(l["v52_grid"])-C.grid(q))))
+                       for l,q in zip(frozen["fixtures"],baseline["selected_grids"])]
+                parity["rounded_grid_max_abs_error"]=delta
+                parity["grid_within_rounding_tolerance"]=all(d<=2e-6 for d in delta)
+                parity["same_v51_weights_sha256"]=(frozen.get("weights") or {}).get("file_sha256")==baseline.get("v51_weights_sha256")
+                parity["same_v52_layer_sha256"]=[(l.get("v52_layer") or {}).get("file_sha256") for l in frozen["fixtures"]]==baseline["v52_layer_sha256"]
+            except (ValueError,KeyError,TypeError):
+                parity["grid_comparison"]="unavailable"
     else:
         parity={"status":"not_comparable"}
     return {"day":day,"ideal_clock":outputs,"observed":actual,"production_parity":parity,
