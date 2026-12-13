@@ -111,13 +111,22 @@ class HistoryArchive:
 
     def rows_at(self, cutoff):
         """Yield distinct regulation results, excluding conflicts visible as of cutoff."""
+        rows, _ = self.snapshot_at(cutoff)
+        yield from rows
+
+    def snapshot_at(self, cutoff):
+        """Return clean observations and fixture conflicts visible at the cutoff."""
         cutoff = _development_cutoff(cutoff)
         if cutoff > self.until:
             raise ValueError("cutoff exceeds the archive inventory bound")
+        rows, conflicts = [], set()
         for fid in sorted(self._facts):
-            visible = [row for row in self._facts[fid].values() if row["verified_at"] < cutoff]
-            if len(visible) == 1:
-                yield dict(visible[0])
+            eligible = [row for row in self._facts[fid].values() if row["verified_at"] < cutoff]
+            if len(eligible) == 1:
+                rows.append(dict(eligible[0]))
+            elif len(eligible) > 1:
+                conflicts.add(fid)
+        return rows, conflicts
 
     def summary(self):
         rows = list(self.rows_at(self.until))

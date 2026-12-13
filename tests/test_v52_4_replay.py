@@ -174,3 +174,19 @@ def test_reschedule_void_and_freeze_write_once(tmp_path):
     with pytest.raises(FileExistsError):
         R.freeze_day(tmp_path, dict(decision, status="no_eligible_pair"))
     assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("coverage", 0.2),
+    ("coverage", float("nan")),
+    ("unselected_mass", 0.5),
+    ("folded_outcome_upper_bound", 0.5),
+    ("exact_top_five_certified", False),
+])
+def test_freeze_rejects_inconsistent_probability_metadata(tmp_path, field, value):
+    decision, _ = _decision(tmp_path)
+    modified = dict(decision, **{field: value})
+    with pytest.raises(ValueError, match="research decision"):
+        R.freeze_day(tmp_path, modified)
+    assert not (tmp_path / "v52_4_research_runs").exists()
+    assert R.freeze_day(tmp_path, decision).is_file()
