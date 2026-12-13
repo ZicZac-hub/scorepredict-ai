@@ -2,22 +2,25 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-13T08:53:02.312837+00:00",
+      "at_utc": "2026-12-13T18:41:27.225786+00:00",
       "enabled": true,
-      "reason": "no_new_source_evidence",
-      "eligible_legs": 41,
-      "attempted_legs": 0,
+      "reason": "partial_or_complete_source_packets",
+      "eligible_legs": 12,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 4,
-      "new_packets": []
+      "daily_attempts_used": 6,
+      "new_packets": [
+        "1552252",
+        "1557510"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-13T08:43:44.680799+00:00",
+      "at_utc": "2026-12-13T18:28:05.936081+00:00",
       "enabled": true,
       "reason": "provider_access_or_subscription",
-      "eligible_frozen_forecasts": 41,
+      "eligible_frozen_forecasts": 8,
       "daily_request_limit": 36,
-      "daily_requests_used": 5,
+      "daily_requests_used": 6,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
@@ -31,18 +34,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 1390,
-    "authenticated_packets": 1390,
-    "packets_with_3_xg_rows_each_side": 128,
-    "packets_with_6_xg_rows_each_side": 110,
-    "packets_with_both_provider_XIs": 10,
-    "unique_fixtures_with_authenticated_packets": 432
+    "packets_seen": 1396,
+    "authenticated_packets": 1396,
+    "packets_with_3_xg_rows_each_side": 130,
+    "packets_with_6_xg_rows_each_side": 112,
+    "packets_with_both_provider_XIs": 12,
+    "unique_fixtures_with_authenticated_packets": 434
   },
-  "frozen_history_records": 104,
+  "frozen_history_records": 106,
   "comparison_uses_original_pre_kickoff_probabilities": true,
   "independently_settled_candidate_cases": 86,
   "case_exclusions": {
-    "missing_verified_final": 6
+    "missing_verified_final": 8
   },
   "minimum_evidence": {
     "training_cases": 30,
