@@ -49,8 +49,14 @@ def snapshot():
         if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
             raise RuntimeError("invalid remote revision")
         if sha != _git("rev-parse", "HEAD", cwd=_MIRROR):
-            _git("fetch", "--depth=1", "origin", "main", cwd=_MIRROR, timeout=90)
-            _git("reset", "--hard", "FETCH_HEAD", cwd=_MIRROR, timeout=90)
+            try:
+                _git("fetch", "--depth=1", "origin", "main", cwd=_MIRROR, timeout=90)
+                _git("reset", "--hard", "FETCH_HEAD", cwd=_MIRROR, timeout=90)
+            except Exception:
+                # A partial checkout must not be reused as a successful snapshot.
+                shutil.rmtree(_MIRROR, ignore_errors=True)
+                _MIRROR = None
+                raise
     if not (_MIRROR / "data" / "v47_pro_five").is_dir():
         raise RuntimeError("published data not present")
     return _MIRROR / "data", datetime.now(timezone.utc).isoformat()
