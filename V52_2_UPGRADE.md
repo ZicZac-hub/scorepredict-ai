@@ -68,6 +68,7 @@ Commands (repository root, existing requirements):
 ```sh
 python -m pytest -q tests/test_v52_2.py tests/test_v52.py tests/test_v52_1.py
 python v52_2_research.py --day 2026-12-12
+python v52_2_research.py --day 2026-12-12 --output /tmp/v522/latest.json
 python v52_2_research.py --day 2026-12-12 --day 2026-12-13 --layer-max-cutoffs 40
 # Research-only issuance, after enabling the isolated workflow:
 python v52_2_research.py --shadow
@@ -76,10 +77,12 @@ python v52_2_research.py --shadow
 The default research run is intentionally bounded to yesterday's completed
 Sydney day and eight authenticated cutoff groups for raw-layer reconstruction.
 Explicit days and a larger cutoff cap are available; a capped sample is not
-a complete backtest. Output is only under
+a complete backtest. Default output is under
 `data/v47_pro_five/v52_2_research/` (versioned reports, latest report, daily
-plans and shadow records). The PR workflow attaches the generated report
-without pushing data to production. Existing full regression CI runs on the PR.
+plans and shadow records). With `--output`, the replay writes a single report
+to the supplied path. The validation workflow uses this option to generate its
+artifact in the runner's temporary directory. Existing full regression CI runs
+on the PR.
 
 ## Replay and validation
 

@@ -454,18 +454,29 @@ def run(root=V.ROOT, now=None, days=(), *, write=True, layer_max_cutoffs=8):
     return report
 
 
-if __name__=="__main__":
+def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--day",action="append",default=[])
-    ap.add_argument("--shadow",action="store_true")
+    mode=ap.add_mutually_exclusive_group()
+    mode.add_argument("--shadow",action="store_true")
+    mode.add_argument("--output",type=Path,help="Write only the report to this path")
     ap.add_argument("--layer-max-cutoffs",type=int,default=8)
-    args=ap.parse_args()
+    args=ap.parse_args(argv)
     now=datetime.now(timezone.utc)
     if args.shadow:
         result=shadow(V.ROOT,now)
     else:
         # One bounded historical day per scheduled run; explicit dates for larger audits.
         days=args.day or [V.sydney_day(now-timedelta(days=1))]
-        report=run(now=now,days=days,layer_max_cutoffs=max(0,args.layer_max_cutoffs))
+        report=run(now=now,days=days,write=args.output is None,
+                   layer_max_cutoffs=max(0,args.layer_max_cutoffs))
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True,exist_ok=True)
+            args.output.write_text(json.dumps(report,indent=1,sort_keys=True,allow_nan=False)+"\n",
+                                   encoding="utf-8")
         result={k:report[k] for k in ("training_inventory","one_pair_per_day","prospective")}
     print(json.dumps(result,allow_nan=False))
+
+
+if __name__=="__main__":
+    main()

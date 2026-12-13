@@ -35,20 +35,21 @@ jobs:
       - name: Bounded archived production replay (no provider requests)
         env:
           REPLAY_DAY: ${{ inputs.day }}
+          REPORT_PATH: ${{ runner.temp }}/v522/latest.json
         run: |
           if [ -n "$REPLAY_DAY" ]; then
-            python v52_2_research.py --day "$REPLAY_DAY"
+            python v52_2_research.py --day "$REPLAY_DAY" --output "$REPORT_PATH"
           elif [ "${{ github.event_name }}" = "pull_request" ]; then
-            python v52_2_research.py --day 2026-12-12
+            python v52_2_research.py --day 2026-12-12 --output "$REPORT_PATH"
           else
-            python v52_2_research.py
+            python v52_2_research.py --output "$REPORT_PATH"
           fi
           git diff --exit-code
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: v522-research-report
-          path: data/v47_pro_five/v52_2_research/latest.json
+          path: ${{ runner.temp }}/v522/latest.json
           retention-days: 30
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

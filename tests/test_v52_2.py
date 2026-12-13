@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta, timezone
+import json
+
 import numpy as np
 import pytest
 
@@ -120,6 +122,22 @@ def test_missing_operational_receipt_is_not_treated_as_issued(tmp_path):
 def test_research_cannot_auto_promote(tmp_path):
     now=datetime(2026,12,15,tzinfo=timezone.utc)
     assert Q.prospective(tmp_path,now,{})["promotion_approved"] is False
+
+
+def test_research_output_disables_archive_writes(monkeypatch, tmp_path):
+    report = {"training_inventory": {"v51": 267}, "one_pair_per_day": {}, "prospective": {}}
+    seen = []
+
+    def fake_run(*, now, days, write, layer_max_cutoffs):
+        seen.append((days, write, layer_max_cutoffs))
+        return report
+
+    monkeypatch.setattr(Q, "run", fake_run)
+    output = tmp_path / "artifact" / "latest.json"
+    Q.main(["--day", "2026-12-12", "--output", str(output)])
+
+    assert seen == [(["2026-12-12"], False, 8)]
+    assert json.loads(output.read_text(encoding="utf-8")) == report
 
 
 def test_research_layer_uses_identical_live_application(monkeypatch,tmp_path):
