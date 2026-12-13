@@ -11556,7 +11556,7 @@
                 ]
               ]
             ],
-            "pending_bottom_pair_results": 2,
+            "pending_bottom_pair_results": 1,
             "pending_top_pair_results": 0,
             "predeclared_pairs_per_arm": 10,
             "requested_pairs_per_arm": 10,
@@ -11720,6 +11720,8 @@
             "top_minus_bottom_pair_fraction_descriptive": 0.0
           },
           "10": {
+            "bottom_any_hit": false,
+            "bottom_hit_pairs_correlated": 0,
             "original_bottom_pairs": [
               [
                 [
@@ -11924,12 +11926,15 @@
                 ]
               ]
             ],
-            "pending_bottom_pair_results": 2,
-            "pending_top_pair_results": 1,
+            "pending_bottom_pair_results": 0,
+            "pending_top_pair_results": 0,
             "predeclared_pairs_per_arm": 10,
             "requested_pairs_per_arm": 10,
-            "status": "pending",
-            "tickets_per_arm": 50
+            "status": "fully_verified_original_checkpoint",
+            "tickets_per_arm": 50,
+            "top_any_hit": false,
+            "top_hit_pairs_correlated": 0,
+            "top_minus_bottom_pair_fraction_descriptive": 0.0
           },
           "5": {
             "bottom_any_hit": false,
@@ -12054,7 +12059,7 @@
       "original_candidate_catalog_sha256": "a040e226eda38be74df3d5beb1cf782ef76df7e993dd4289c43cb26eb56b01f9",
       "original_candidate_pairs": 780,
       "sydney_day": "2026-12-13",
-      "verified_candidate_pair_results_correlated": 595
+      "verified_candidate_pair_results_correlated": 666
     },
     {
       "checkpoints": {
@@ -12782,7 +12787,7 @@
       "verified_candidate_pair_results_correlated": 0
     }
   ],
-  "evaluated_at_utc": "2026-12-13T00:03:09.896563+00:00",
+  "evaluated_at_utc": "2026-12-13T00:58:42.569760+00:00",
   "fully_verified_daily_slates_v32_basis": 16,
   "initial_review_verified_day_target": 30,
   "live_model_changed": false,
@@ -12835,14 +12840,14 @@
     },
     "robustness_top_bottom_10": {
       "days_bottom_outperformed_top": 3,
-      "days_tied": 9,
+      "days_tied": 10,
       "days_top_outperformed_bottom": 4,
       "overlapping_candidate_pairs_are_not_iid_samples": true,
       "paired_day_sign_test_two_sided_exploratory": null,
-      "pending_day_units": 4,
+      "pending_day_units": 3,
       "statistical_review_ready": false,
-      "unweighted_mean_day_level_pair_fraction_difference": 1.734723475976807e-18,
-      "verified_day_units": 16
+      "unweighted_mean_day_level_pair_fraction_difference": 1.6326809185664067e-18,
+      "verified_day_units": 17
     },
     "robustness_top_bottom_5": {
       "days_bottom_outperformed_top": 2,
