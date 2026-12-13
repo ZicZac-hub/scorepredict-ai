@@ -52,6 +52,8 @@ while :; do
   if ! python v47_pro_five.py --capture --freeze > /tmp/v47.log 2>&1; then
     echo '::warning::V47 cycle failed'; tail -30 /tmp/v47.log
   fi
+  # Publish verified finals immediately, before longer prediction/research cycles.
+  publish
   # V51 full evidence (tracked, never official): own request budget, locks 1 hour before kickoff.
   if [ "${V51_ENABLED:-true}" != "false" ]; then
     if ! V52_IN_LOOP=true timeout 300 python v51_full_evidence.py > /tmp/v51.log 2>&1; then
