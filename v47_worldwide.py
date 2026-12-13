@@ -355,7 +355,7 @@ def due_results(root, now, known):
             for leg in legs:
                 try:
                     fid = str(leg["fixture_id"])
-                    delay = timedelta(minutes=100)  # provider final status, not the clock, decides settlement
+                    delay = timedelta(minutes=90)  # provider final status, not the clock, decides settlement
                     if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + delay >= now:
                         continue
                     frozen_due.add(fid)
