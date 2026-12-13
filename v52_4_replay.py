@@ -317,6 +317,16 @@ def freeze_day(root, decision, *, profile="v52-baseline"):
         tail_bound = float(max(j[TAIL_CELL, :].max(), j[:, TAIL_CELL].max()))
         if lines != select_five(j) or (tail_bound > 0 and tail_bound >= lines[-1][2]):
             raise ValueError("research decision has uncertified exact outcomes")
+        coverage = min(1.0, fsum(line[2] for line in lines))
+        for field, expected in (("coverage", coverage),
+                                ("unselected_mass", 1 - coverage),
+                                ("folded_outcome_upper_bound", tail_bound)):
+            value = decision.get(field)
+            if (type(value) not in (int, float)
+                    or not np.isclose(value, expected, rtol=0, atol=1e-12)):
+                raise ValueError(f"inconsistent research decision {field}")
+        if decision.get("exact_top_five_certified") is not True:
+            raise ValueError("research decision is missing exact-five certification")
     record = dict(decision, profile=profile)
     record["record_sha256"] = _record_digest(record)
     base = Path(root) / "v52_4_research_runs"
