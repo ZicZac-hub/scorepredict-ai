@@ -5,7 +5,7 @@ ranker and Sydney lock walker are reused. Historical dates before registration
 are counterfactual, never production records. Missing scheduler receipts are
 not inferred from match results. No write occurs outside the V52.2 report.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 
@@ -202,6 +202,17 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
     return out
 
 
+def window_audit(day):
+    # The live implementation adds 24 hours after converting to UTC, which
+    # differs on Sydney DST transition dates. Replay deliberately reproduces
+    # the deployed policy rather than silently repairing it in the comparator.
+    first,last=F.day_window(day,MINUTES)
+    midnight=datetime.fromisoformat(day).replace(tzinfo=V.SYDNEY)
+    civil_last=(midnight+timedelta(days=1)).astimezone(timezone.utc)-timedelta(minutes=MINUTES)
+    return {"live_first":first.isoformat(),"live_last":last.isoformat(),
+            "civil_last":civil_last.isoformat(),"difference_minutes":(last-civil_last).total_seconds()/60}
+
+
 def compare_day(root, day, now, finals, params=None, draws=None):
     methods=("v51","v52","exact_safe","conditional","posterior","early_eligible")
     # Share expensive as-of computation across V52 variants. The production
@@ -223,4 +234,5 @@ def compare_day(root, day, now, finals, params=None, draws=None):
                 "same_lines":[x[:2] for x in rec["five"]]==[x[:2] for x in baseline["five"]]}
     else:
         parity={"status":"not_comparable"}
-    return {"day":day,"ideal_clock":outputs,"observed":actual,"production_parity":parity}
+    return {"day":day,"ideal_clock":outputs,"observed":actual,"production_parity":parity,
+            "sydney_window_audit":window_audit(day)}
