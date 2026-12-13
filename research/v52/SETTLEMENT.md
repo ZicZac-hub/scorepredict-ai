@@ -1,91 +1,105 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-12T23:50:08.407272+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-13T16:47:35.496308+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
 | Series | Verified | Pending | Void |
 | --- | --- | --- | --- |
-| v48_daily | 12 | 0 | 0 |
-| v51_big | 4 | 0 | 0 |
-| v52_big | 0 | 0 | 0 |
-| v51_world | 4 | 0 | 0 |
-| v52_world | 0 | 0 | 0 |
-| v51_single | 2 | 0 | 0 |
-| v52_single | 0 | 0 | 0 |
-| v51_every_game | 267 | 2 | 1 |
-| v52_every_game | 0 | 1 | 0 |
+| v48_daily | 14 | 0 | 0 |
+| v51_big | 6 | 0 | 0 |
+| v52_big | 2 | 0 | 0 |
+| v51_world | 6 | 0 | 0 |
+| v52_world | 2 | 0 | 0 |
+| v51_single | 3 | 0 | 0 |
+| v52_single | 1 | 0 | 0 |
+| v51_every_game | 326 | 40 | 1 |
+| v52_every_game | 59 | 39 | 0 |
 
 ## Time from full time to the verified result
 
 | Series | Verified legs | Median minutes | 90th percentile | Within 60 min | Over 4 h |
 | --- | --- | --- | --- | --- | --- |
-| v48_daily | 12 | 37.1 | 38.6 | 10 | 2 |
-| v51_big | 4 | 255.6 | 255.6 | 2 | 2 |
-| v51_world | 4 | 25.1 | 25.1 | 3 | 0 |
-| v51_single | 2 | 258.5 | 255.6 | 0 | 2 |
-| v51_every_game | 267 | 7.0 | 199.9 | 203 | 20 |
+| v48_daily | 14 | 37.5 | 258.5 | 10 | 3 |
+| v51_big | 6 | 255.6 | 258.5 | 2 | 3 |
+| v52_big | 2 | 4.1 | 4.1 | 2 | 0 |
+| v51_world | 6 | 6.6 | 25.1 | 5 | 0 |
+| v52_world | 2 | 4.1 | 4.1 | 2 | 0 |
+| v51_single | 3 | 255.6 | 255.6 | 1 | 2 |
+| v52_single | 1 | 4.1 | 4.1 | 1 | 0 |
+| v51_every_game | 326 | 7.0 | 199.9 | 254 | 24 |
+| v52_every_game | 59 | 4.3 | 8.5 | 59 | 0 |
 
 ## Overdue legs (1)
 
-* v51_every_game Al Saqer v Al Zulfi (2026-12-12T14:50:00+00:00, 9.0 h): awaiting_result; provider status at last check: not recorded yet
+* v51_every_game Al Saqer v Al Zulfi (2026-12-12T14:50:00+00:00, 26.0 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
-Doubles checked: 2; locked games checked: 261; problems: 0.
+Doubles checked: 3; locked games checked: 455; problems: 0.
 
 
 ## Registry validation
 
 Registry totals match a fresh recount.
 
-Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 3, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 24, "smart_double": 22}.
-Identical line sets frozen by more than one series on the same pair and day: 700 (these rows are not independent trials).
+Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 3, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 25, "smart_double": 22}.
+Identical line sets frozen by more than one series on the same pair and day: 708 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
-| legacy_v6_balanced | 81 | 2 | 4.4 | -1.18 | consistent with its own probabilities |
-| legacy_v6_diversified | 81 | 1 | 3.38 | -1.32 | consistent with its own probabilities |
-| legacy_v6_original | 81 | 2 | 4.46 | -1.2 | consistent with its own probabilities |
-| professional | 24 | 3 | 1.65 | 1.09 | consistent with its own probabilities |
+| legacy_v6_balanced | 82 | 2 | 4.45 | -1.19 | consistent with its own probabilities |
+| legacy_v6_diversified | 82 | 1 | 3.41 | -1.33 | consistent with its own probabilities |
+| legacy_v6_original | 82 | 2 | 4.51 | -1.22 | consistent with its own probabilities |
+| professional | 25 | 3 | 1.68 | 1.05 | consistent with its own probabilities |
 | smart_double | 22 | 1 | 1.42 | -0.36 | consistent with its own probabilities |
 | v14_robust | 10 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v21_baseline_v8 | 24 | 1 | 1.88 | -0.67 | consistent with its own probabilities |
-| v21_bivariate_poisson_c012 | 24 | 1 | 1.96 | -0.71 | consistent with its own probabilities |
-| v21_negative_binomial_r3 | 24 | 0 | 1.97 | -1.47 | consistent with its own probabilities |
-| v21_poisson_marginal | 24 | 1 | 1.87 | -0.66 | consistent with its own probabilities |
+| v21_baseline_v8 | 25 | 1 | 1.96 | -0.72 | consistent with its own probabilities |
+| v21_bivariate_poisson_c012 | 25 | 1 | 2.05 | -0.76 | consistent with its own probabilities |
+| v21_negative_binomial_r3 | 25 | 0 | 2.07 | -1.51 | consistent with its own probabilities |
+| v21_poisson_marginal | 25 | 1 | 1.95 | -0.71 | consistent with its own probabilities |
 | v23_baseline_v8 | 25 | 3 | 1.76 | 0.97 | consistent with its own probabilities |
 | v23_v23_market_form | 25 | 3 | 1.68 | 1.06 | consistent with its own probabilities |
-| v25_analyst_baseline_five | 24 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v25_analyst_robust_five | 24 | 2 | - | - | no line probabilities stored: calibration cannot be checked |
-| v25_anchored_anchored | 14 | 1 | 1.07 | -0.07 | consistent with its own probabilities |
-| v25_anchored_original_V25_robust | 14 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v25_anchored_original_V8_optimal | 14 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v26_calibrated | 19 | 1 | 1.44 | -0.38 | consistent with its own probabilities |
-| v26_original_V25_robust | 19 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v26_original_V8 | 19 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v27_V8_optimal | 16 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v27_robust | 16 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v28_quality_selection | 19 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v28_robustness_control | 19 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v29_distinct_pair | 14 | 2 | - | - | no line probabilities stored: calibration cannot be checked |
-| v35_high_goal_tilt_0_15 | 16 | 1 | 0.95 | 0.05 | consistent with its own probabilities |
-| v35_low_goal_tilt_0_15 | 16 | 0 | 1.72 | -1.39 | consistent with its own probabilities |
-| v35_temperature_flatten_1_15 | 16 | 1 | 1.03 | -0.03 | consistent with its own probabilities |
-| v35_temperature_sharpen_0_85 | 16 | 1 | 1.61 | -0.51 | consistent with its own probabilities |
-| v35_v25_anchored_75_25 | 16 | 1 | 1.26 | -0.24 | consistent with its own probabilities |
-| v35_v8_original | 16 | 1 | 1.27 | -0.25 | consistent with its own probabilities |
-| v36_baseline | 16 | 1 | 1.27 | -0.25 | consistent with its own probabilities |
-| v36_tail_shift_0_10 | 16 | 1 | 1.05 | -0.05 | consistent with its own probabilities |
-| v36_tail_temperature_1_10 | 16 | 1 | 1.11 | -0.1 | consistent with its own probabilities |
-| v38_baseline | 15 | 1 | 1.19 | -0.19 | consistent with its own probabilities |
-| v38_conditional_margin_125 | 15 | 1 | 1.19 | -0.18 | consistent with its own probabilities |
-| v39_baseline | 15 | 1 | 1.19 | -0.19 | consistent with its own probabilities |
-| v39_conditional_margin_125 | 15 | 1 | 1.19 | -0.18 | consistent with its own probabilities |
-| v39_poisson_marginal | 15 | 1 | 1.19 | -0.18 | consistent with its own probabilities |
+| v25_analyst_baseline_five | 25 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v25_analyst_robust_five | 25 | 2 | - | - | no line probabilities stored: calibration cannot be checked |
+| v25_anchored_anchored | 15 | 1 | 1.16 | -0.16 | consistent with its own probabilities |
+| v25_anchored_original_V25_robust | 15 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v25_anchored_original_V8_optimal | 15 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v26_calibrated | 20 | 1 | 1.53 | -0.44 | consistent with its own probabilities |
+| v26_original_V25_robust | 20 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v26_original_V8 | 20 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v27_V8_optimal | 17 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v27_robust | 17 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v28_quality_selection | 20 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v28_robustness_control | 20 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v29_distinct_pair | 15 | 2 | - | - | no line probabilities stored: calibration cannot be checked |
+| v35_high_goal_tilt_0_15 | 17 | 1 | 1.02 | -0.02 | consistent with its own probabilities |
+| v35_low_goal_tilt_0_15 | 17 | 0 | 1.84 | -1.44 | consistent with its own probabilities |
+| v35_temperature_flatten_1_15 | 17 | 1 | 1.11 | -0.1 | consistent with its own probabilities |
+| v35_temperature_sharpen_0_85 | 17 | 1 | 1.72 | -0.58 | consistent with its own probabilities |
+| v35_v25_anchored_75_25 | 17 | 1 | 1.35 | -0.31 | consistent with its own probabilities |
+| v35_v8_original | 17 | 1 | 1.36 | -0.32 | consistent with its own probabilities |
+| v36_baseline | 17 | 1 | 1.36 | -0.32 | consistent with its own probabilities |
+| v36_tail_shift_0_10 | 17 | 1 | 1.12 | -0.12 | consistent with its own probabilities |
+| v36_tail_temperature_1_10 | 17 | 1 | 1.18 | -0.17 | consistent with its own probabilities |
+| v38_baseline | 16 | 1 | 1.28 | -0.26 | consistent with its own probabilities |
+| v38_conditional_margin_125 | 16 | 1 | 1.28 | -0.26 | consistent with its own probabilities |
+| v39_baseline | 16 | 1 | 1.28 | -0.26 | consistent with its own probabilities |
+| v39_conditional_margin_125 | 16 | 1 | 1.28 | -0.26 | consistent with its own probabilities |
+| v39_poisson_marginal | 16 | 1 | 1.28 | -0.26 | consistent with its own probabilities |
+| v47_pro | 10 | 1 | 1.1 | -0.1 | consistent with its own probabilities |
 | v8_auto | 25 | 1 | 2.09 | -0.79 | consistent with its own probabilities |
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 0; mean share of evidence items from API-Football: None.
+Legs: 100; mean share of evidence items from API-Football: 1.0.
 
+* head_to_head: API-Football 91, none 9
+* injuries: API-Football 35, none 65
+* lineups: none 100
+* odds: API-Football 100
+* outside_prediction: API-Football 35, none 65
+* players: API-Football 33, none 67
+* provider_xg: API-Football 70, none 30
+* results_and_settlement: API-Football 100
+* team_history: API-Football 98, none 2
