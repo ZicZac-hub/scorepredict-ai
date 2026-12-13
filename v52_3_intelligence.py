@@ -131,7 +131,9 @@ def opponent_adjusted(rows, cutoff, ridge=8., half_life_days=180.):
         seen.add(r["fixture_id"])
         if not utc(r["kickoff"]) < utc(r["verified_at"]) < cutoff:
             continue
-        if r["status"] != "FT" or r["provider"] != "API-Football":
+        regulation = r["status"] == "FT" or (
+            r["status"] == "FINISHED" and r.get("score_basis") == "regulation")
+        if not regulation or r["provider"] != "API-Football":
             continue
         if not all(isinstance(r[k], int) and not isinstance(r[k], bool) and r[k] >= 0 for k in ("home_goals", "away_goals")):
             raise ValueError("invalid regulation score")
