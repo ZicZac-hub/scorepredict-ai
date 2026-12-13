@@ -160,6 +160,10 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         q52 = q51
     out = dict(model)
     out.update({"matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51, "v52_layer": info})
+    import v52_wdl_research as WDL
+    out["wdl_research"] = WDL.shadow(root, cutoff, F51._wdw(q52),
+                                     {"win_draw_win": model["info"].get("win_draw_win") or {},
+                                      "features": model.get("feats") or {}})
     return out
 
 
@@ -300,6 +304,15 @@ def _game_body(model, minutes):
     body["v52_markets"] = L.markets(model["matrix"])
     body["v52_layer"] = model["v52_layer"]
     body["data_sources"] = data_sources(model)
+    body["wdl_research"] = model.get("wdl_research", {})
+    return body
+
+
+def _preview_entry(model):
+    body = F51._preview_entry(model)
+    candidate = model.get("wdl_research") or {}
+    if candidate.get("status") == "active":
+        body["hda"] = candidate["probabilities"]
     return body
 
 
@@ -362,13 +375,19 @@ def game_summary(graded):
     def pick(p):
         return max(("home", p["home_win"]), ("draw", p["draw"]), ("away", p["away_win"]), key=lambda x: x[1])[0]
 
+    def outcome_pick(g):
+        candidate = g["record"].get("wdl_research") or {}
+        if candidate.get("status") == "active":
+            return ("home", "draw", "away")[int(np.argmax(candidate["probabilities"]))]
+        return pick(pred(g))
+
     def real(s):
         h, a = map(int, s.split("-"))
         return "home" if h > a else "away" if h < a else "draw"
     return {"verified": len(done),
             "exact_top_score_hits": sum(pred(g)["top_scores"][0]["score"] == g["final"] for g in done),
             "seven_score_hits": sum(g["final"] in [x["score"] for x in pred(g)["top_scores"]] for g in done),
-            "win_draw_win_correct": sum(pick(pred(g)) == real(g["final"]) for g in done),
+            "win_draw_win_correct": sum(outcome_pick(g) == real(g["final"]) for g in done),
             "expected_top_score_hits": round(sum(pred(g)["top_scores"][0]["probability"] for g in done), 2),
             "v51_side_by_side": {
                 "exact_top_score_hits": sum(g["record"]["v51_prediction"]["top_scores"][0]["score"] == g["final"]
@@ -394,6 +413,7 @@ def _configure(engine):
     engine._body = _body
     engine._single_body = _single_body
     engine._game_body = _game_body
+    engine._preview_entry = _preview_entry
     engine._compact_evidence = _compact_evidence
     engine._open_days = _open_days
     engine.decide_day = decide_day
