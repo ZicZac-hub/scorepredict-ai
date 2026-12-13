@@ -32,7 +32,9 @@ Earlier V52 studies used overlapping pairs, not independent daily picks.
 ## Not completed
 No authenticated multi-season collection, historical player/GK database,
 verified raw market snapshot reconstruction, provider budget integration,
-new AI calls, transfer fit or independent V52 comparisons yet. New attack
+new AI calls or independent V52 comparisons yet. A fixed temperature-only
+  chronological V51 development experiment is implemented, but its results
+  cannot establish transfer to V52. New attack
 and market models have synthetic tests only; they need archive adapters,
 nested chronological ablations and independent daily validation.
 The metadata gate checks timestamp order and required fields, not remote
@@ -54,6 +56,7 @@ Compare only identical cohorts, report missing data rather than zero.
 No claim of improved accuracy or best five features without measurement.
 
 ## Run and rollback
+python -m pip install -r requirements.txt 'scipy>=1.11,<2' 'pytest>=8,<10'
 python -m pytest -q tests/test_v52_3.py tests/test_v52_2.py tests/test_v52.py tests/test_v52_1.py
 python v52_3_research.py --max-days 2 --output /tmp/v523-report.json
 
