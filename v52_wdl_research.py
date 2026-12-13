@@ -215,19 +215,22 @@ def approval(entries):
 
 
 def run(root=V.ROOT, now=None):
+    fixed_now = now is not None
     now = V.utc(now or datetime.now(timezone.utc))
     data = rows(root, now)
     wf = walk_forward(data)
     prospective = [(r, r["shadow"]) for r in data if r["shadow"] is not None]
     gate = approval(prospective)
-    report = {"version": VERSION, "fitted_at_utc": now.isoformat(), "training_games": len(data),
-              "approved": gate["approved"], "weights": fit(data),
+    weights = fit(data)
+    fitted = now if fixed_now else datetime.now(timezone.utc)
+    report = {"version": VERSION, "fitted_at_utc": fitted.isoformat(), "training_games": len(data),
+              "approved": bool(gate["approved"] and weights is not None), "weights": weights,
               "walk_forward": {"candidate": metrics(wf), "baseline": metrics([(r, r["base"]) for r, p in wf])},
               "prospective": gate, "scope": "WDL only; frozen score grids and doubles unchanged"}
     base = _dir(root)
     history = base / "weights_history"
     history.mkdir(parents=True, exist_ok=True)
-    path = history / (now.strftime("%Y%m%dT%H%M%S%fZ") + ".json")
+    path = history / (fitted.strftime("%Y%m%dT%H%M%S%fZ") + ".json")
     with path.open("x") as f:
         json.dump(report, f, indent=1, allow_nan=False)
     (base / "report.json").write_text(json.dumps(report, indent=1, allow_nan=False) + "\n")
