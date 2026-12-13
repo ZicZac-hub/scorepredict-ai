@@ -71,24 +71,24 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-13T03:38:18.652916+00:00",
+  "checked_at_utc": "2026-12-13T04:01:28.925734+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
-  "early_fixtures_priced": 0,
+  "early_fixtures_priced": 8,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
   "live_requests_used_today": 6,
-  "requests": 1,
-  "requests_used_today": 166,
+  "requests": 6,
+  "requests_used_today": 172,
   "result_rechecks": {
-   "asked": 1,
+   "asked": 0,
    "corrected": 0,
    "pending": 0,
-   "same": 1
+   "same": 0
   },
   "results_stored": 0,
-  "skipped_recent_attempts": 9,
+  "skipped_recent_attempts": 14,
   "status": "ok",
   "void_legs": 0,
   "world_fixture_lists": 0,
@@ -310,72 +310,19 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-13T03:38:33.452959+00:00",
+  "checked_at_utc": "2026-12-13T04:01:46.465127+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 33,
+    "fixtures": 30,
     "status": "already_frozen"
    },
    "2026-12-14": {
-    "eligible_pairs": 273,
+    "eligible_pairs": 271,
     "fixtures": 79,
     "preview": {
-     "eligible_pairs": 273,
-     "estimated_coverage": 0.7000309531379291,
+     "eligible_pairs": 271,
+     "estimated_coverage": 0.7002933611934712,
      "fixtures": [
-      {
-       "away_team": "Lille",
-       "away_team_id": "79",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "FL1",
-       "fixture_id": "1552850",
-       "forecast_captured_at_utc": "2026-12-12T06:55:45.536885Z",
-       "forecast_id": "3886030746e51997440c6e00fa70c1215cfcd76e22c2d453550697b17ab854b5",
-       "home_team": "Lorient",
-       "home_team_id": "97",
-       "input_digest": "f00c1969ed5ee5887fb14b945a9491b16a8f309b89fbdaa26bb1815c6edac686",
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": null,
-       "model_key": "v8_near",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T03:34:36.944554+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.1381312167183435,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.1224555424757572,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.1093373822713452,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.10583093775892564,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.08121454989224673,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.07106539196206822,
-         "score": "0-2"
-        }
-       ]
-      },
       {
        "away_team": "Nottingham Forest",
        "away_team_id": "65",
@@ -428,857 +375,896 @@
          "score": "0-2"
         }
        ]
+      },
+      {
+       "away_team": "Arezzo",
+       "away_team_id": "876",
+       "bookmakers": [
+        "1xBet",
+        "Bet365",
+        "BetVictor",
+        "Betano",
+        "Betfair",
+        "Marathonbet",
+        "SBO",
+        "William Hill"
+       ],
+       "competition": "Italy \u00b7 Serie B",
+       "fixture_id": "1601656",
+       "forecast_captured_at_utc": "2026-12-13T04:01:46.465127+00:00",
+       "forecast_id": null,
+       "home_team": "Virtus Entella",
+       "home_team_id": "527",
+       "input_digest": null,
+       "kickoff_utc": "2026-12-13T14:00:00+00:00",
+       "league_id": 136,
+       "model_key": "market_only",
+       "other_markets_blended": true,
+       "prices_observed_utc": "2026-12-13T04:01:34.661683+00:00",
+       "provider": "API-Football",
+       "top_scores": [
+        {
+         "probability": 0.1453816357871083,
+         "score": "1-0"
+        },
+        {
+         "probability": 0.1288823351461181,
+         "score": "1-1"
+        },
+        {
+         "probability": 0.10201964146149706,
+         "score": "0-0"
+        },
+        {
+         "probability": 0.09807661793839574,
+         "score": "2-0"
+        },
+        {
+         "probability": 0.09254819536114638,
+         "score": "2-1"
+        },
+        {
+         "probability": 0.08060906845350382,
+         "score": "0-1"
+        }
+       ]
       }
      ],
      "freezes_at_utc": "2026-12-13T13:40:00+00:00",
      "groups": [
       {
-       "chance": 0.11995564039697401,
+       "chance": 0.12002209868295936,
        "score1": "1-1",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
+        "1-1",
+        "0-0",
         "2-0",
+        "2-1",
+        "0-1",
+        "1-2",
+        "3-0",
+        "3-1",
         "2-2",
-        "0-3",
-        "1-3"
+        "0-2"
        ]
       },
       {
-       "chance": 0.10634260210557903,
+       "chance": 0.11672685253982791,
        "score1": "0-1",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
+        "1-1",
+        "0-0",
         "2-0",
+        "2-1",
+        "0-1",
+        "1-2",
+        "3-0",
+        "3-1",
         "2-2",
-        "0-3",
-        "1-3"
+        "0-2"
        ]
       },
       {
-       "chance": 0.09495055514085139,
+       "chance": 0.09362679634729505,
        "score1": "0-0",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
+        "1-1",
+        "0-0",
         "2-0",
+        "2-1",
+        "0-1",
+        "1-2",
+        "3-0",
+        "3-1",
         "2-2",
-        "0-3",
-        "1-3"
+        "0-2"
        ]
       },
       {
-       "chance": 0.0919054954722509,
+       "chance": 0.08177341469912021,
        "score1": "1-0",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
+        "1-1",
+        "0-0",
         "2-0",
+        "2-1",
+        "0-1",
+        "1-2",
+        "3-0",
+        "3-1",
         "2-2",
-        "0-3",
-        "1-3"
+        "0-2"
        ]
       },
       {
-       "chance": 0.07052818018494092,
+       "chance": 0.07161976941142648,
        "score1": "1-2",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
+        "1-1",
+        "0-0",
         "2-0",
-        "2-2",
-        "0-3",
-        "1-3"
+        "2-1",
+        "0-1",
+        "1-2",
+        "3-0",
+        "3-1",
+        "2-2"
        ]
       },
       {
-       "chance": 0.056503209254826055,
+       "chance": 0.06937562394432675,
        "score1": "0-2",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
+        "1-1",
+        "0-0",
         "2-0",
+        "2-1",
+        "0-1",
+        "1-2",
+        "3-0",
+        "3-1",
         "2-2"
        ]
       },
       {
-       "chance": 0.056253577832055125,
+       "chance": 0.04325715801490593,
        "score1": "2-1",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
+        "1-1",
+        "0-0",
         "2-0",
-        "2-2"
+        "2-1",
+        "0-1",
+        "1-2"
        ]
       },
       {
-       "chance": 0.03920338103389389,
+       "chance": 0.028451205681005946,
        "score1": "2-0",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1"
+        "1-1",
+        "0-0",
+        "2-0",
+        "2-1",
+        "0-1"
        ]
       },
       {
-       "chance": 0.03207979274045187,
+       "chance": 0.02795767508379654,
        "score1": "2-2",
        "scores2": [
-        "1-1",
-        "0-1",
-        "0-0",
         "1-0",
-        "1-2",
-        "0-2",
-        "2-1"
-       ]
-      },
-      {
-       "chance": 0.01482082249441401,
-       "score1": "1-3",
-       "scores2": [
         "1-1",
-        "0-1",
         "0-0",
-        "1-0"
+        "2-0",
+        "2-1",
+        "0-1"
        ]
       },
       {
-       "chance": 0.010862220963065902,
+       "chance": 0.023874746247408218,
        "score1": "0-3",
        "scores2": [
+        "1-0",
         "1-1",
-        "0-1",
-        "0-0"
+        "0-0",
+        "2-0",
+        "2-1",
+        "0-1"
        ]
       },
       {
-       "chance": 0.006625475518625867,
-       "score1": "3-1",
+       "chance": 0.023608020541398562,
+       "score1": "1-3",
        "scores2": [
+        "1-0",
         "1-1",
+        "0-0",
+        "2-0",
+        "2-1",
         "0-1"
        ]
       }
      ],
-     "line_count": 96,
+     "line_count": 95,
      "lines": [
       {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.019171629766747675,
-       "score1": "1-1",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
-      },
-      {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.018645266374175296,
-       "score1": "1-1",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.016995957749496138,
-       "score1": "0-1",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.01652932814680278,
-       "score1": "0-1",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.015175250478288329,
-       "score1": "0-0",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
-      },
-      {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.014955398176784871,
-       "score1": "1-1",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.014758608991775703,
-       "score1": "0-0",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.014688580936190358,
-       "score1": "1-0",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.014285301121812912,
-       "score1": "1-0",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.01325820071804189,
-       "score1": "0-1",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.013062008151644157,
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.020177936330480904,
        "score1": "1-1",
        "score2": "1-0",
-       "second_probability": 0.09456231880066798
+       "second_probability": 0.1453816357871083
       },
       {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.011903015601112307,
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.019623944460658606,
+       "score1": "0-1",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
+      },
+      {
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.017887950831082054,
        "score1": "1-1",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.011837904033014702,
-       "score1": "0-0",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.01157968004650129,
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.017396831265339807,
        "score1": "0-1",
-       "score2": "1-0",
-       "second_probability": 0.09456231880066798
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.011530044580323293,
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.01574039744558181,
+       "score1": "0-0",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
+      },
+      {
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.01415960013603808,
        "score1": "1-1",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.011458263028512694,
-       "score1": "1-0",
        "score2": "0-0",
-       "second_probability": 0.10826950295587189
+       "second_probability": 0.10201964146149706
       },
       {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.011272001501167141,
-       "score1": "1-2",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
-      },
-      {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.010962524997425862,
-       "score1": "1-2",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.010552214533110995,
-       "score1": "0-1",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.010339196399173448,
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.013954026366062305,
        "score1": "0-0",
-       "score2": "1-0",
-       "second_probability": 0.09456231880066798
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.01022156973200435,
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.013770843663283721,
        "score1": "0-1",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
       },
       {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.010007618875333177,
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.013747624591063138,
        "score1": "1-0",
        "score2": "1-0",
-       "second_probability": 0.09456231880066798
+       "second_probability": 0.1453816357871083
       },
       {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.00986337061450534,
-       "score1": "0-2",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.013612336534497409,
+       "score1": "1-1",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
       },
       {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.00981979420048766,
-       "score1": "2-1",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.013238605363683627,
+       "score1": "0-1",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
       },
       {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.009592568534451899,
-       "score1": "0-2",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.009550188525194667,
-       "score1": "2-1",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.009421799053680336,
-       "score1": "0-0",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.009126574874490673,
-       "score1": "0-0",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.009119642417929643,
-       "score1": "1-0",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.008833886063755984,
-       "score1": "1-0",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
-      },
-      {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.008793058949618413,
-       "score1": "1-2",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.008525664669081822,
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.01284503082791502,
        "score1": "1-1",
        "score2": "2-1",
-       "second_probability": 0.06172149114176038
+       "second_probability": 0.09254819536114638
       },
       {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.00769421466509734,
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.012527797264087762,
+       "score1": "1-2",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
+      },
+      {
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.012492366287313206,
+       "score1": "0-1",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.012187412463861756,
+       "score1": "1-0",
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.012135249233369562,
+       "score1": "0-2",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
+      },
+      {
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.011187964986829573,
+       "score1": "1-1",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.011106022826687413,
+       "score1": "1-2",
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
+      },
+      {
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.011045615872772545,
+       "score1": "0-0",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.010880795733193,
+       "score1": "0-1",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.010758024906715886,
+       "score1": "0-2",
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
+      },
+      {
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.010618706675783055,
+       "score1": "0-0",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.010020147111214246,
+       "score1": "0-0",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.00964721385981193,
+       "score1": "1-0",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.00927435241238189,
+       "score1": "1-0",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.06172149114176038,
+       "joint_probability": 0.00897317134540864,
+       "score1": "2-1",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
+      },
+      {
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.008791216155086701,
+       "score1": "1-2",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.008751571954167226,
+       "score1": "1-0",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.008727503775196712,
+       "score1": "0-0",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.00851575076268369,
        "score1": "0-2",
        "score2": "0-0",
-       "second_probability": 0.10826950295587189
+       "second_probability": 0.10201964146149706
       },
       {
-       "first_probability": 0.05537420069809354,
-       "joint_probability": 0.007685544945123546,
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.008451438720079172,
+       "score1": "1-2",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.00818661996891588,
+       "score1": "0-2",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.007975044594624387,
+       "score1": "1-2",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.06172149114176038,
+       "joint_probability": 0.00795480990705052,
+       "score1": "2-1",
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.007725153254230191,
+       "score1": "0-2",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.007622580429325097,
+       "score1": "1-0",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.007401387320310809,
+       "score1": "1-1",
+       "score2": "1-2",
+       "second_probability": 0.05332685058061646
+      },
+      {
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.0071981798002898395,
+       "score1": "0-1",
+       "score2": "1-2",
+       "second_probability": 0.05332685058061646
+      },
+      {
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.006946228536809579,
+       "score1": "1-2",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.00672857428558222,
+       "score1": "0-2",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.006477027360526649,
+       "score1": "1-1",
+       "score2": "3-0",
+       "second_probability": 0.04666685518720628
+      },
+      {
+       "first_probability": 0.043938898853153024,
+       "joint_probability": 0.006387908989955684,
+       "score1": "2-0",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
+      },
+      {
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.006299198446827087,
+       "score1": "0-1",
+       "score2": "3-0",
+       "second_probability": 0.04666685518720628
+      },
+      {
+       "first_probability": 0.06172149114176038,
+       "joint_probability": 0.0062968043967513605,
+       "score1": "2-1",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.04317671002942253,
+       "joint_probability": 0.006277100731983092,
+       "score1": "2-2",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
+      },
+      {
+       "first_probability": 0.06172149114176038,
+       "joint_probability": 0.00605343510529851,
+       "score1": "2-1",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.005991969037414534,
+       "score1": "1-1",
+       "score2": "3-1",
+       "second_probability": 0.043172019476001
+      },
+      {
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.005827457559303657,
+       "score1": "0-1",
+       "score2": "3-1",
+       "second_probability": 0.043172019476001
+      },
+      {
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.005773671606565392,
+       "score1": "0-0",
+       "score2": "1-2",
+       "second_probability": 0.05332685058061646
+      },
+      {
+       "first_probability": 0.06172149114176038,
+       "joint_probability": 0.005712212620168905,
+       "score1": "2-1",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.043938898853153024,
+       "joint_probability": 0.005662947887943453,
        "score1": "2-0",
        "score2": "1-1",
-       "second_probability": 0.13879288275466067
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.007679836158163391,
-       "score1": "1-2",
-       "score2": "1-0",
-       "second_probability": 0.09456231880066798
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.005613405008887006,
+       "score1": "1-1",
+       "score2": "2-2",
+       "second_probability": 0.040444473070060986
       },
       {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.007660221591442162,
-       "score1": "2-1",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.007558138680176909,
-       "score1": "0-1",
-       "score2": "2-1",
-       "second_probability": 0.06172149114176038
-      },
-      {
-       "first_probability": 0.05537420069809354,
-       "joint_probability": 0.0074745357841757756,
-       "score1": "2-0",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.006998403962341639,
-       "score1": "1-2",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
-      },
-      {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.0067791148378709845,
-       "score1": "1-2",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.0067484662713241,
-       "score1": "0-0",
-       "score2": "2-1",
-       "second_probability": 0.06172149114176038
-      },
-      {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.006720108250411523,
-       "score1": "0-2",
-       "score2": "1-0",
-       "second_probability": 0.09456231880066798
-      },
-      {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.00669041878310783,
-       "score1": "2-1",
-       "score2": "1-0",
-       "second_probability": 0.09456231880066798
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.006532043287411723,
-       "score1": "1-0",
-       "score2": "2-1",
-       "second_probability": 0.06172149114176038
-      },
-      {
-       "first_probability": 0.04531223671823657,
-       "joint_probability": 0.006289015958185639,
+       "first_probability": 0.04317671002942253,
+       "joint_probability": 0.005564715212518793,
        "score1": "2-2",
        "score2": "1-1",
-       "second_probability": 0.13879288275466067
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.006123832753522157,
-       "score1": "0-2",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
-      },
-      {
-       "first_probability": 0.04531223671823657,
-       "joint_probability": 0.006116348959293662,
-       "score1": "2-2",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.006096777633941628,
-       "score1": "2-1",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
-      },
-      {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.006069333559850255,
-       "score1": "1-1",
-       "score2": "2-0",
-       "second_probability": 0.043938898853153024
-      },
-      {
-       "first_probability": 0.05537420069809354,
-       "joint_probability": 0.005995337186161282,
-       "score1": "2-0",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.005964051490259238,
-       "score1": "1-1",
-       "score2": "2-2",
-       "second_probability": 0.04317671002942253
-      },
-      {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.005931947585110806,
-       "score1": "0-2",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
-      },
-      {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.005905740215033905,
-       "score1": "2-1",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.00538056169485028,
-       "score1": "0-1",
-       "score2": "2-0",
-       "second_probability": 0.043938898853153024
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.005287227448971402,
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.005459287130526694,
        "score1": "0-1",
        "score2": "2-2",
-       "second_probability": 0.04317671002942253
+       "second_probability": 0.040444473070060986
       },
       {
-       "first_probability": 0.05537420069809354,
-       "joint_probability": 0.005236312819745293,
-       "score1": "2-0",
+       "first_probability": 0.036871198791055035,
+       "joint_probability": 0.005360395193675231,
+       "score1": "0-3",
        "score2": "1-0",
-       "second_probability": 0.09456231880066798
+       "second_probability": 0.1453816357871083
       },
       {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.005093063550872348,
-       "score1": "1-1",
-       "score2": "0-3",
-       "second_probability": 0.036871198791055035
-      },
-      {
-       "first_probability": 0.1381312167183435,
-       "joint_probability": 0.005036164476122769,
-       "score1": "1-1",
-       "score2": "1-3",
-       "second_probability": 0.03645927832802459
-      },
-      {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.005012683121756363,
-       "score1": "1-2",
-       "score2": "2-1",
-       "second_probability": 0.06172149114176038
-      },
-      {
-       "first_probability": 0.04531223671823657,
-       "joint_probability": 0.004905933347302281,
-       "score1": "2-2",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.004804164180489163,
-       "score1": "0-0",
-       "score2": "2-0",
-       "second_probability": 0.043938898853153024
-      },
-      {
-       "first_probability": 0.05537420069809354,
-       "joint_probability": 0.004771694555854889,
-       "score1": "2-0",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.0047208284497059945,
-       "score1": "0-0",
-       "score2": "2-2",
-       "second_probability": 0.04317671002942253
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.004650094869723767,
-       "score1": "1-0",
-       "score2": "2-0",
-       "second_probability": 0.043938898853153024
-      },
-      {
-       "first_probability": 0.05537420069809354,
-       "joint_probability": 0.004622177504963661,
-       "score1": "2-0",
-       "score2": "0-2",
-       "second_probability": 0.08347167898936005
-      },
-      {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.004569431711758996,
-       "score1": "1-0",
-       "score2": "2-2",
-       "second_probability": 0.04317671002942253
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.004515082649690127,
-       "score1": "0-1",
-       "score2": "0-3",
-       "second_probability": 0.036871198791055035
-      },
-      {
-       "first_probability": 0.1224555424757572,
-       "joint_probability": 0.004464640705932869,
-       "score1": "0-1",
-       "score2": "1-3",
-       "second_probability": 0.03645927832802459
-      },
-      {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.0043862619604725225,
-       "score1": "0-2",
-       "score2": "2-1",
-       "second_probability": 0.06172149114176038
-      },
-      {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.004366883436167813,
-       "score1": "2-1",
-       "score2": "2-1",
-       "second_probability": 0.06172149114176038
-      },
-      {
-       "first_probability": 0.03109652820994114,
-       "joint_probability": 0.004315976793919359,
+       "first_probability": 0.03645927832802459,
+       "joint_probability": 0.0053005095229456825,
        "score1": "1-3",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
-      },
-      {
-       "first_probability": 0.04531223671823657,
-       "joint_probability": 0.004284830174121221,
-       "score1": "2-2",
        "score2": "1-0",
-       "second_probability": 0.09456231880066798
+       "second_probability": 0.1453816357871083
       },
       {
-       "first_probability": 0.03109652820994114,
-       "joint_probability": 0.004197480233368657,
-       "score1": "1-3",
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.005052597215632475,
+       "score1": "0-0",
+       "score2": "3-0",
+       "second_probability": 0.04666685518720628
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.0050427106452398405,
+       "score1": "1-0",
+       "score2": "1-2",
+       "second_probability": 0.05332685058061646
+      },
+      {
+       "first_probability": 0.06172149114176038,
+       "joint_probability": 0.004975311904498492,
+       "score1": "2-1",
        "score2": "0-1",
-       "second_probability": 0.13498227856918057
+       "second_probability": 0.08060906845350382
       },
       {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.004031400357020345,
-       "score1": "0-0",
-       "score2": "0-3",
-       "second_probability": 0.036871198791055035
-      },
-      {
-       "first_probability": 0.1093373822713452,
-       "joint_probability": 0.003986362051888596,
-       "score1": "0-0",
-       "score2": "1-3",
-       "second_probability": 0.03645927832802459
-      },
-      {
-       "first_probability": 0.028431809101548272,
-       "joint_probability": 0.0039461327471340835,
+       "first_probability": 0.036871198791055035,
+       "joint_probability": 0.0047520461998279,
        "score1": "0-3",
        "score2": "1-1",
-       "second_probability": 0.13879288275466067
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.04531223671823657,
-       "joint_probability": 0.0039046370066965403,
-       "score1": "2-2",
-       "score2": "1-2",
-       "second_probability": 0.08617180014698021
+       "first_probability": 0.03645927832802459,
+       "joint_probability": 0.004698956928658066,
+       "score1": "1-3",
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.00390211354435312,
-       "score1": "1-0",
-       "score2": "0-3",
-       "second_probability": 0.036871198791055035
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.004674213090267849,
+       "score1": "0-0",
+       "score2": "3-1",
+       "second_probability": 0.043172019476001
       },
       {
-       "first_probability": 0.10583093775892564,
-       "joint_probability": 0.0038585196154685172,
-       "score1": "1-0",
-       "score2": "1-3",
-       "second_probability": 0.03645927832802459
-      },
-      {
-       "first_probability": 0.028431809101548272,
-       "joint_probability": 0.0038377903763709524,
-       "score1": "0-3",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.04531223671823657,
-       "joint_probability": 0.0037822884776345365,
-       "score1": "2-2",
+       "first_probability": 0.13879288275466067,
+       "joint_probability": 0.004667490308977326,
+       "score1": "1-1",
        "score2": "0-2",
-       "second_probability": 0.08347167898936005
+       "second_probability": 0.03362917619650487
       },
       {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.003568477893119779,
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.004595270710700757,
        "score1": "1-2",
-       "score2": "2-0",
-       "second_probability": 0.043938898853153024
+       "score2": "1-2",
+       "second_probability": 0.05332685058061646
       },
       {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.0035065770708676055,
-       "score1": "1-2",
+       "first_probability": 0.13498227856918057,
+       "joint_probability": 0.004539342829408677,
+       "score1": "0-1",
+       "score2": "0-2",
+       "second_probability": 0.03362917619650487
+      },
+      {
+       "first_probability": 0.043938898853153024,
+       "joint_probability": 0.004482630707211656,
+       "score1": "2-0",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.0044512817531787855,
+       "score1": "0-2",
+       "score2": "1-2",
+       "second_probability": 0.05332685058061646
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.004412926037637206,
+       "score1": "1-0",
+       "score2": "3-0",
+       "second_probability": 0.04666685518720628
+      },
+      {
+       "first_probability": 0.04317671002942253,
+       "joint_probability": 0.00440487247668871,
+       "score1": "2-2",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.0043789029966076485,
+       "score1": "0-0",
        "score2": "2-2",
-       "second_probability": 0.04317671002942253
+       "second_probability": 0.040444473070060986
       },
       {
-       "first_probability": 0.05537420069809354,
-       "joint_probability": 0.003417778237869442,
+       "first_probability": 0.043938898853153024,
+       "joint_probability": 0.004309378595454504,
+       "score1": "2-0",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.04317671002942253,
+       "joint_probability": 0.004234625693392573,
+       "score1": "2-2",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.004082446268958254,
+       "score1": "1-0",
+       "score2": "3-1",
+       "second_probability": 0.043172019476001
+      },
+      {
+       "first_probability": 0.043938898853153024,
+       "joint_probability": 0.004066465795015257,
        "score1": "2-0",
        "score2": "2-1",
-       "second_probability": 0.06172149114176038
+       "second_probability": 0.09254819536114638
       },
       {
-       "first_probability": 0.03109652820994114,
-       "joint_probability": 0.0033668056529435756,
-       "score1": "1-3",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.024200425950215296,
-       "joint_probability": 0.003358846881521079,
-       "score1": "3-1",
-       "score2": "1-1",
-       "second_probability": 0.13879288275466067
-      },
-      {
-       "first_probability": 0.024200425950215296,
-       "joint_probability": 0.0032666286371047875,
-       "score1": "3-1",
-       "score2": "0-1",
-       "second_probability": 0.13498227856918057
-      },
-      {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.0031225350693809897,
-       "score1": "0-2",
-       "score2": "2-0",
-       "second_probability": 0.043938898853153024
-      },
-      {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.0031087396959446545,
-       "score1": "2-1",
-       "score2": "2-0",
-       "second_probability": 0.043938898853153024
-      },
-      {
-       "first_probability": 0.028431809101548272,
-       "joint_probability": 0.003078297839560866,
-       "score1": "0-3",
-       "score2": "0-0",
-       "second_probability": 0.10826950295587189
-      },
-      {
-       "first_probability": 0.07106539196206822,
-       "joint_probability": 0.003068369821873474,
-       "score1": "0-2",
-       "score2": "2-2",
-       "second_probability": 0.04317671002942253
-      },
-      {
-       "first_probability": 0.0707514247531393,
-       "joint_probability": 0.0030548137507348024,
-       "score1": "2-1",
-       "score2": "2-2",
-       "second_probability": 0.04317671002942253
-      },
-      {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.0029944778138030867,
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.004021366918680006,
        "score1": "1-2",
-       "score2": "0-3",
-       "second_probability": 0.036871198791055035
+       "score2": "3-0",
+       "second_probability": 0.04666685518720628
       },
       {
-       "first_probability": 0.08121454989224673,
-       "joint_probability": 0.002961023878806663,
-       "score1": "1-2",
-       "score2": "1-3",
-       "second_probability": 0.03645927832802459
-      },
-      {
-       "first_probability": 0.03109652820994114,
-       "joint_probability": 0.002940559814182419,
-       "score1": "1-3",
-       "score2": "1-0",
-       "second_probability": 0.09456231880066798
-      },
-      {
-       "first_probability": 0.04531223671823657,
-       "joint_probability": 0.002796738817217988,
+       "first_probability": 0.04317671002942253,
+       "joint_probability": 0.003995926594854564,
        "score1": "2-2",
        "score2": "2-1",
-       "second_probability": 0.06172149114176038
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.003895360755629434,
+       "score1": "0-2",
+       "score2": "3-0",
+       "second_probability": 0.04666685518720628
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.003824523156176138,
+       "score1": "1-0",
+       "score2": "2-2",
+       "second_probability": 0.040444473070060986
+      },
+      {
+       "first_probability": 0.036871198791055035,
+       "joint_probability": 0.0037615864809190185,
+       "score1": "0-3",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.003720210634227496,
+       "score1": "1-2",
+       "score2": "3-1",
+       "second_probability": 0.043172019476001
+      },
+      {
+       "first_probability": 0.03645927832802459,
+       "joint_probability": 0.0037195625029699986,
+       "score1": "1-3",
+       "score2": "0-0",
+       "second_probability": 0.10201964146149706
+      },
+      {
+       "first_probability": 0.10826950295587189,
+       "joint_probability": 0.0036410141916110206,
+       "score1": "0-0",
+       "score2": "0-2",
+       "second_probability": 0.03362917619650487
+      },
+      {
+       "first_probability": 0.036871198791055035,
+       "joint_probability": 0.0036162024767609434,
+       "score1": "0-3",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.0036036409510231556,
+       "score1": "0-2",
+       "score2": "3-1",
+       "second_probability": 0.043172019476001
+      },
+      {
+       "first_probability": 0.03645927832802459,
+       "joint_probability": 0.0035758027108873,
+       "score1": "1-3",
+       "score2": "2-0",
+       "second_probability": 0.09807661793839574
+      },
+      {
+       "first_probability": 0.043938898853153024,
+       "joint_probability": 0.0035418737054253926,
+       "score1": "2-0",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.08617180014698021,
+       "joint_probability": 0.0034851730504432184,
+       "score1": "1-2",
+       "score2": "2-2",
+       "second_probability": 0.040444473070060986
+      },
+      {
+       "first_probability": 0.04317671002942253,
+       "joint_probability": 0.0034804343743588054,
+       "score1": "2-2",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.036871198791055035,
+       "joint_probability": 0.0034123629089142255,
+       "score1": "0-3",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.08347167898936005,
+       "joint_probability": 0.003375968072997948,
+       "score1": "0-2",
+       "score2": "2-2",
+       "second_probability": 0.040444473070060986
+      },
+      {
+       "first_probability": 0.03645927832802459,
+       "joint_probability": 0.00337424041342843,
+       "score1": "1-3",
+       "score2": "2-1",
+       "second_probability": 0.09254819536114638
+      },
+      {
+       "first_probability": 0.06172149114176038,
+       "joint_probability": 0.0032914127357294982,
+       "score1": "2-1",
+       "score2": "1-2",
+       "second_probability": 0.05332685058061646
+      },
+      {
+       "first_probability": 0.09456231880066798,
+       "joint_probability": 0.003180052880497729,
+       "score1": "1-0",
+       "score2": "0-2",
+       "second_probability": 0.03362917619650487
+      },
+      {
+       "first_probability": 0.036871198791055035,
+       "joint_probability": 0.0029721529873109028,
+       "score1": "0-3",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
+      },
+      {
+       "first_probability": 0.03645927832802459,
+       "joint_probability": 0.002938948462509083,
+       "score1": "1-3",
+       "score2": "0-1",
+       "second_probability": 0.08060906845350382
       }
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-13T03:38:33.452959+00:00",
+     "observed_at_utc": "2026-12-13T04:01:46.465127+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-14",
@@ -1811,10 +1797,10 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-13T03:38:29.597342+00:00",
+  "checked_at_utc": "2026-12-13T04:01:42.308459+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 33,
+    "fixtures": 30,
     "status": "already_frozen"
    },
    "2026-12-14": {
@@ -1873,7 +1859,7 @@
       "lines_for_70_pct": 95
      },
      "dossier": {
-      "built_at_utc": "2026-12-13T03:38:29.597342+00:00",
+      "built_at_utc": "2026-12-13T04:01:42.308459+00:00",
       "history_check": {
        "games": [
         [
@@ -1923,7 +1909,7 @@
           "home_win": 0.3114,
           "over_2_5": 0.401
          },
-         "to_utc": "2026-12-13T03:34:36.944554+00:00",
+         "to_utc": "2026-12-13T04:01:33.490168+00:00",
          "top_score_first": [
           "1-1",
           0.1395
@@ -2308,7 +2294,7 @@
         48.75
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T03:38:29.597342+00:00",
+       "prices_as_of_utc": "2026-12-13T04:01:42.308459+00:00",
        "stake_per_line": 1
       }
      },
@@ -2337,7 +2323,7 @@
        "league_id": null,
        "model_key": "v8_near",
        "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T03:34:36.944554+00:00",
+       "prices_observed_utc": "2026-12-13T04:01:33.490168+00:00",
        "provider": "API-Football",
        "research": {
         "away_attack": 1.0,
@@ -2492,7 +2478,7 @@
      ],
      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-13T03:38:29.597342+00:00",
+     "observed_at_utc": "2026-12-13T04:01:42.308459+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
@@ -2845,7 +2831,7 @@
         52.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T03:38:29.597342+00:00",
+       "prices_as_of_utc": "2026-12-13T04:01:42.308459+00:00",
        "stake_per_line": 1
       }
      },
@@ -4178,10 +4164,10 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-13T03:38:32.248887+00:00",
+  "checked_at_utc": "2026-12-13T04:01:45.156386+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 33,
+    "fixtures": 30,
     "status": "already_frozen"
    },
    "2026-12-14": {
@@ -4279,7 +4265,7 @@
        ],
        "competition": "Armenia \u00b7 Premier League",
        "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T03:38:32.248887+00:00",
+       "forecast_captured_at_utc": "2026-12-13T04:01:45.156386+00:00",
        "forecast_id": null,
        "home_team": "Gandzasar",
        "home_team_id": "688",
@@ -4336,7 +4322,7 @@
        ],
        "competition": "Norway \u00b7 Eliteserien",
        "fixture_id": "1494828",
-       "forecast_captured_at_utc": "2026-12-13T03:38:32.248887+00:00",
+       "forecast_captured_at_utc": "2026-12-13T04:01:45.156386+00:00",
        "forecast_id": null,
        "home_team": "Bodo/Glimt",
        "home_team_id": "327",
@@ -4382,7 +4368,7 @@
      ],
      "freezes_at_utc": "2026-12-13T13:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-13T03:38:32.248887+00:00",
+     "observed_at_utc": "2026-12-13T04:01:45.156386+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -4396,11 +4382,11 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-13T03:38:31.033280+00:00",
+  "checked_at_utc": "2026-12-13T04:01:43.836807+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 33,
-    "fixtures_with_bookmaker_prices": 33,
+    "fixtures": 30,
+    "fixtures_with_bookmaker_prices": 30,
     "status": "already_frozen"
    },
    "2026-12-14": {
@@ -4409,243 +4395,45 @@
     "fixtures_with_bookmaker_prices": 79,
     "preview": {
      "eligible_pairs": 2926,
-     "estimated_coverage": 0.0900513696109597,
+     "estimated_coverage": 0.09097913932396434,
      "five_doubles": [
       {
-       "first_probability": 0.13879288275466067,
-       "joint_probability": 0.01980922557938802,
-       "score1": "1-1",
-       "score2": "0-3",
-       "second_probability": 0.1427250820519673
+       "first_probability": 0.1427250820519673,
+       "joint_probability": 0.020749605896564258,
+       "score1": "0-3",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
       },
       {
-       "first_probability": 0.13498227856918057,
-       "joint_probability": 0.019265356784347803,
-       "score1": "0-1",
-       "score2": "0-3",
-       "second_probability": 0.1427250820519673
+       "first_probability": 0.1427250820519673,
+       "joint_probability": 0.018394741858778856,
+       "score1": "0-3",
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
       },
       {
-       "first_probability": 0.13879288275466067,
-       "joint_probability": 0.017332270027179634,
-       "score1": "1-1",
-       "score2": "0-2",
-       "second_probability": 0.1248786658449719
+       "first_probability": 0.1248786658449719,
+       "joint_probability": 0.018155064715453705,
+       "score1": "0-2",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
       },
       {
-       "first_probability": 0.13498227856918057,
-       "joint_probability": 0.016856406860433614,
-       "score1": "0-1",
-       "score2": "0-2",
-       "second_probability": 0.1248786658449719
+       "first_probability": 0.12095800610530144,
+       "joint_probability": 0.017585072789135757,
+       "score1": "0-4",
+       "score2": "1-0",
+       "second_probability": 0.1453816357871083
       },
       {
-       "first_probability": 0.13879288275466067,
-       "joint_probability": 0.01678811035961063,
-       "score1": "1-1",
-       "score2": "0-4",
-       "second_probability": 0.12095800610530144
+       "first_probability": 0.1248786658449719,
+       "joint_probability": 0.01609465406403176,
+       "score1": "0-2",
+       "score2": "1-1",
+       "second_probability": 0.1288823351461181
       }
      ],
      "fixtures": [
-      {
-       "away_team": "Nottingham Forest",
-       "away_team_id": "65",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "calibrated_grid": [
-        [
-         0.10826950295587189,
-         0.13498227856918057,
-         0.08347167898936005,
-         0.036871198791055035,
-         0.01137948171613595,
-         0.003023712055085497,
-         0.0008806797892240709,
-         1.8021604285348017e-05,
-         2.7619861884838196e-06,
-         3.775399556662304e-07,
-         4.878888537207282e-08
-        ],
-        [
-         0.09456231880066798,
-         0.13879288275466067,
-         0.08617180014698021,
-         0.03645927832802459,
-         0.012059109346909262,
-         0.0031447095368334534,
-         0.0008945097459023602,
-         1.9113056102911187e-05,
-         2.936636211383962e-06,
-         4.0229333953796574e-07,
-         5.212090557545157e-08
-        ],
-        [
-         0.043938898853153024,
-         0.06172149114176038,
-         0.04317671002942253,
-         0.018604660695692384,
-         0.006160428145068648,
-         0.0019438125850527576,
-         5.7911318768658376e-05,
-         1.0160165239569851e-05,
-         1.5645618646418057e-06,
-         2.147460570927637e-07,
-         2.813208929666961e-08
-        ],
-        [
-         0.014329913544092488,
-         0.018574098406727333,
-         0.013438501166545514,
-         0.006673763124692424,
-         0.002565782521923212,
-         0.0003484358891279088,
-         2.052213139182119e-05,
-         3.6087095872682545e-06,
-         5.568040464372292e-07,
-         7.655448571244969e-08,
-         1.0227358076464514e-08
-        ],
-        [
-         0.0037655768181644824,
-         0.004284020703237742,
-         0.0031225276034480593,
-         0.0020559347315957637,
-         0.001180053956032128,
-         2.6669861076557406e-05,
-         5.4669144991496854e-06,
-         9.632711087241392e-07,
-         1.488851810687492e-07,
-         2.0500270745342197e-08,
-         2.8275965400105357e-09
-        ],
-        [
-         0.0008355219432970278,
-         0.0010858205368274633,
-         0.0007769615948188034,
-         7.55162143432007e-05,
-         2.3125821618587767e-05,
-         6.51676134444022e-06,
-         1.1675138348887864e-06,
-         2.0608060209226843e-07,
-         3.1900286953937915e-08,
-         4.397995974980951e-09,
-         6.385471218227717e-10
-        ],
-        [
-         4.4284715504793595e-05,
-         5.3788227746054e-05,
-         3.279670251351219e-05,
-         1.338006866723356e-05,
-         4.1073777789084855e-06,
-         1.0116384240644889e-06,
-         2.3867787917175234e-07,
-         3.6801898919982556e-08,
-         5.70417118522585e-09,
-         7.872728368344487e-10,
-         1.3898557820666562e-10
-        ],
-        [
-         6.6859321468984726e-06,
-         8.146286192841682e-06,
-         4.9809929809208576e-06,
-         2.0370946227470137e-06,
-         6.26680583099505e-07,
-         1.5463477600220013e-07,
-         3.187065886613827e-08,
-         6.4684213334187054e-09,
-         8.754232426126364e-10,
-         1.3917201451979589e-10,
-         3.52067465590907e-11
-        ],
-        [
-         8.860309661607868e-07,
-         1.0826234785319965e-06,
-         6.636175419197629e-07,
-         2.719931890488038e-07,
-         8.383171302972396e-08,
-         2.0718861399137155e-08,
-         4.276015692919182e-09,
-         7.578001758620118e-10,
-         1.6463459384375647e-10,
-         3.1899370885082266e-11,
-         8.075619818080415e-12
-        ],
-        [
-         1.0467620380161512e-07,
-         1.2822624574206499e-07,
-         7.877306870590141e-08,
-         3.234801929563757e-08,
-         9.986374789356703e-09,
-         2.471535314987543e-09,
-         5.10675216094344e-10,
-         1.242752586653267e-10,
-         3.0139316609396324e-11,
-         7.681486900643815e-12,
-         1.6971248885793767e-12
-        ],
-        [
-         1.2344696227398978e-08,
-         1.5053926108690034e-08,
-         9.353824367580521e-09,
-         3.9319557575136405e-09,
-         1.2605014853958893e-09,
-         3.644136450346462e-10,
-         1.0945315011861441e-10,
-         2.9326815641755716e-11,
-         7.1178120332596495e-12,
-         1.583207292864851e-12,
-         4.4189832576205514e-13
-        ]
-       ],
-       "competition": "PL",
-       "fixture_id": "1557516",
-       "forecast_captured_at_utc": "2026-12-12T10:18:31.033055Z",
-       "forecast_id": "b05b756bab32769f5f4e5fa6c4474bb3ddb729ed79851730c29e0b4d8042d444",
-       "home_team": "Sunderland",
-       "home_team_id": "746",
-       "input_digest": "7fffa0b689ed43358b643eaae1515b952edfc07018d73f3f73358522c994c0da",
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": null,
-       "model_key": "v8_near",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T01:01:26.464236+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.13879288275466067,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.13498227856918057,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.10826950295587189,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.09456231880066798,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.08617180014698021,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.08347167898936005,
-         "score": "0-2"
-        }
-       ]
-      },
       {
        "away_team": "FC Noah",
        "away_team_id": "3684",
@@ -4802,7 +4590,7 @@
        ],
        "competition": "Armenia \u00b7 Premier League",
        "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T03:38:31.033280+00:00",
+       "forecast_captured_at_utc": "2026-12-13T04:01:43.836807+00:00",
        "forecast_id": null,
        "home_team": "Gandzasar",
        "home_team_id": "688",
@@ -4839,6 +4627,204 @@
          "score": "1-3"
         }
        ]
+      },
+      {
+       "away_team": "Arezzo",
+       "away_team_id": "876",
+       "bookmakers": [
+        "1xBet",
+        "Bet365",
+        "BetVictor",
+        "Betano",
+        "Betfair",
+        "Marathonbet",
+        "SBO",
+        "William Hill"
+       ],
+       "calibrated_grid": [
+        [
+         0.10201964146149706,
+         0.08060906845350382,
+         0.03362917619650487,
+         0.00997078731245843,
+         0.0028610791940395478,
+         0.0006562917870739694,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.1453816357871083,
+         0.1288823351461181,
+         0.05332685058061646,
+         0.014359330493647987,
+         0.003264829142633531,
+         0.0010124369062182363,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.09807661793839574,
+         0.09254819536114638,
+         0.040444473070060986,
+         0.011233210281683973,
+         0.0030126241975000348,
+         0.0008110363795312668,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.04666685518720628,
+         0.043172019476001,
+         0.019834797227741705,
+         0.00650196122543585,
+         0.0023376875164609367,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.016689211237052175,
+         0.014843069060667706,
+         0.007142003489097718,
+         0.002830010325730532,
+         0.0015690322250486962,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.00523219456449558,
+         0.004249472350101692,
+         0.0022714113534129192,
+         0.00034547111476535523,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0016797894027343657,
+         0.0016361211714687838,
+         0.0008992733828401053,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "competition": "Italy \u00b7 Serie B",
+       "fixture_id": "1601656",
+       "forecast_captured_at_utc": "2026-12-13T04:01:43.836807+00:00",
+       "forecast_id": null,
+       "home_team": "Virtus Entella",
+       "home_team_id": "527",
+       "input_digest": null,
+       "kickoff_utc": "2026-12-13T14:00:00+00:00",
+       "league_id": 136,
+       "model_key": "market_only",
+       "other_markets_blended": true,
+       "prices_observed_utc": "2026-12-13T04:01:34.661683+00:00",
+       "provider": "API-Football",
+       "top_scores": [
+        {
+         "probability": 0.1453816357871083,
+         "score": "1-0"
+        },
+        {
+         "probability": 0.1288823351461181,
+         "score": "1-1"
+        },
+        {
+         "probability": 0.10201964146149706,
+         "score": "0-0"
+        },
+        {
+         "probability": 0.09807661793839574,
+         "score": "2-0"
+        },
+        {
+         "probability": 0.09254819536114638,
+         "score": "2-1"
+        },
+        {
+         "probability": 0.08060906845350382,
+         "score": "0-1"
+        }
+       ]
       }
      ],
      "freezes_at_utc": "2026-12-13T13:40:00+00:00",
@@ -4851,7 +4837,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-13T03:38:31.033280+00:00",
+     "observed_at_utc": "2026-12-13T04:01:43.836807+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
@@ -5241,18 +5227,18 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-13T03:38:36.294887+00:00",
+  "checked_at_utc": "2026-12-13T04:01:49.608729+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 33,
+    "fixtures": 30,
     "status": "already_frozen"
    },
    "2026-12-14": {
-    "eligible_pairs": 2211,
+    "eligible_pairs": 2278,
     "fixtures": 79,
     "preview": {
      "compared_with": "pair_sets",
-     "eligible_pairs": 2211,
+     "eligible_pairs": 2278,
      "five": {
       "estimated_coverage": 0.08922164607571065,
       "line_count": 5,
@@ -5358,7 +5344,7 @@
         45.5
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T03:38:36.294887+00:00",
+       "prices_as_of_utc": "2026-12-13T04:01:49.608729+00:00",
        "stake_per_line": 1
       }
      },
@@ -5438,7 +5424,7 @@
         "rho": -0.068
        },
        "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T03:38:36.294887+00:00",
+       "forecast_captured_at_utc": "2026-12-13T04:01:49.608729+00:00",
        "forecast_id": null,
        "home_team": "Gandzasar",
        "home_team_id": "688",
@@ -5480,7 +5466,7 @@
      ],
      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-13T03:38:36.294887+00:00",
+     "observed_at_utc": "2026-12-13T04:01:49.608729+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -5670,7 +5656,7 @@
         60.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T03:38:36.294887+00:00",
+       "prices_as_of_utc": "2026-12-13T04:01:49.608729+00:00",
        "stake_per_line": 1
       }
      },
@@ -5867,17 +5853,17 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-13T03:38:37.774960+00:00",
+  "checked_at_utc": "2026-12-13T04:01:51.210300+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 33,
+    "fixtures": 30,
     "status": "already_frozen"
    },
    "2026-12-14": {
-    "eligible_matches": 67,
+    "eligible_matches": 68,
     "fixtures": 79,
     "preview": {
-     "eligible_matches": 67,
+     "eligible_matches": 68,
      "fixture": {
       "away_team": "Nottingham Forest",
       "away_team_id": "65",
@@ -5938,7 +5924,7 @@
      },
      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-13T03:38:37.774960+00:00",
+     "observed_at_utc": "2026-12-13T04:01:51.210300+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -6035,7 +6021,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-13T03:38:37.774960+00:00",
+       "prices_as_of_utc": "2026-12-13T04:01:51.210300+00:00",
        "stake_per_line": 1
       }
      },
@@ -7762,7 +7748,7 @@
   "big": {
    "days": {
     "2026-12-13": {
-     "fixtures": 33,
+     "fixtures": 30,
      "status": "already_frozen"
     },
     "2026-12-14": {
@@ -7876,7 +7862,7 @@
          46.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-13T03:38:39.142347+00:00",
+        "prices_as_of_utc": "2026-12-13T04:01:52.643119+00:00",
         "stake_per_line": 1
        }
       },
@@ -7906,7 +7892,7 @@
         "league_name": "Ligue 1",
         "model_key": "v8_near",
         "other_markets_blended": true,
-        "prices_observed_utc": "2026-12-13T03:34:36.944554+00:00",
+        "prices_observed_utc": "2026-12-13T04:01:33.490168+00:00",
         "provider": "API-Football",
         "top_scores": [
          {
@@ -8051,7 +8037,7 @@
       "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-13T03:38:39.142347+00:00",
+      "observed_at_utc": "2026-12-13T04:01:52.643119+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
@@ -8242,7 +8228,7 @@
          52.0
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-13T03:38:39.142347+00:00",
+        "prices_as_of_utc": "2026-12-13T04:01:52.643119+00:00",
         "stake_per_line": 1
        }
       },
@@ -8255,7 +8241,7 @@
   "board": {
    "days": {
     "2026-12-13": {
-     "fixtures": 33,
+     "fixtures": 30,
      "status": "already_frozen"
     },
     "2026-12-14": {
@@ -8440,14 +8426,14 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-13T03:38:39.142347+00:00",
+        "prices_as_of_utc": "2026-12-13T04:01:52.643119+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-13T03:38:39.142347+00:00",
+      "observed_at_utc": "2026-12-13T04:01:52.643119+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -8458,12 +8444,12 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-13T03:38:39.142347+00:00",
+  "checked_at_utc": "2026-12-13T04:01:52.643119+00:00",
   "cl_pro": {
    "days": {
     "2026-12-13": {
      "eligible_pairs": 0,
-     "fixtures": 33,
+     "fixtures": 30,
      "research_file": true,
      "status": "no_valid_pair",
      "v49_decision": null
@@ -8481,7 +8467,7 @@
   "strong": {
    "days": {
     "2026-12-13": {
-     "fixtures": 33,
+     "fixtures": 30,
      "status": "already_frozen"
     },
     "2026-12-14": {
@@ -8596,7 +8582,7 @@
          52.5
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-13T03:38:39.142347+00:00",
+        "prices_as_of_utc": "2026-12-13T04:01:52.643119+00:00",
         "stake_per_line": 1
        }
       },
@@ -8612,7 +8598,7 @@
         ],
         "competition": "Armenia \u00b7 Premier League",
         "fixture_id": "1581582",
-        "forecast_captured_at_utc": "2026-12-13T03:38:39.142347+00:00",
+        "forecast_captured_at_utc": "2026-12-13T04:01:52.643119+00:00",
         "forecast_id": null,
         "home_team": "Gandzasar",
         "home_team_id": "688",
@@ -8696,7 +8682,7 @@
         ],
         "competition": "Spain \u00b7 La Liga",
         "fixture_id": "1570491",
-        "forecast_captured_at_utc": "2026-12-13T03:38:39.142347+00:00",
+        "forecast_captured_at_utc": "2026-12-13T04:01:52.643119+00:00",
         "forecast_id": null,
         "home_team": "Real Sociedad",
         "home_team_id": "548",
@@ -8768,7 +8754,7 @@
       "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "kind": "strong",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-13T03:38:39.142347+00:00",
+      "observed_at_utc": "2026-12-13T04:01:52.643119+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
@@ -8960,7 +8946,7 @@
          59.5
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-13T03:38:39.142347+00:00",
+        "prices_as_of_utc": "2026-12-13T04:01:52.643119+00:00",
         "stake_per_line": 1
        }
       },
