@@ -69,26 +69,26 @@
  },
  "capture": {
   "archive_fixtures_stored": 0,
-  "archive_requests": 0,
-  "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-13T05:57:58.929021+00:00",
+  "archive_requests": 1,
+  "archive_results_stored": 628,
+  "checked_at_utc": "2026-12-13T06:02:37.177576+00:00",
   "daily_limit": 600,
-  "dossier_fixtures": 0,
-  "early_fixtures_priced": 0,
+  "dossier_fixtures": 2,
+  "early_fixtures_priced": 9,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
   "live_requests_used_today": 12,
-  "requests": 1,
-  "requests_used_today": 187,
+  "requests": 19,
+  "requests_used_today": 206,
   "result_rechecks": {
    "asked": 0,
    "corrected": 0,
    "pending": 0,
    "same": 0
   },
-  "results_stored": 3,
-  "skipped_recent_attempts": 22,
+  "results_stored": 0,
+  "skipped_recent_attempts": 23,
   "status": "ok",
   "void_legs": 0,
   "world_fixture_lists": 0,
@@ -310,15 +310,15 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-13T05:58:13.914985+00:00",
+  "checked_at_utc": "2026-12-13T06:02:56.131866+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 21,
+    "fixtures": 18,
     "status": "already_frozen"
    },
    "2026-12-14": {
     "eligible_pairs": 275,
-    "fixtures": 81,
+    "fixtures": 82,
     "preview": {
      "eligible_pairs": 275,
      "estimated_coverage": 0.7002933611934712,
@@ -391,7 +391,7 @@
        ],
        "competition": "Italy \u00b7 Serie B",
        "fixture_id": "1601656",
-       "forecast_captured_at_utc": "2026-12-13T05:58:13.914985+00:00",
+       "forecast_captured_at_utc": "2026-12-13T06:02:56.131866+00:00",
        "forecast_id": null,
        "home_team": "Virtus Entella",
        "home_team_id": "527",
@@ -1264,7 +1264,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-13T05:58:13.914985+00:00",
+     "observed_at_utc": "2026-12-13T06:02:56.131866+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-14",
@@ -1797,15 +1797,15 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-13T05:58:10.104945+00:00",
+  "checked_at_utc": "2026-12-13T06:02:52.402201+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 21,
+    "fixtures": 18,
     "status": "already_frozen"
    },
    "2026-12-14": {
     "eligible_pairs": 120,
-    "fixtures": 81,
+    "fixtures": 82,
     "policy": "big_games_researched",
     "preview": {
      "bookmaker_challenger": {
@@ -1859,19 +1859,377 @@
       "lines_for_70_pct": 95
      },
      "dossier": {
-      "built_at_utc": "2026-12-13T05:58:10.104945+00:00",
+      "built_at_utc": "2026-12-13T06:02:52.402201+00:00",
       "history_check": {
-       "games": [
-        [
-         3,
-         5
-        ],
-        [
-         6,
-         4
-        ]
+       "five_chance_bookmakers": 0.0859,
+       "five_chance_history": 0.0529,
+       "history_agrees_on_five": 2,
+       "legs": [
+        {
+         "bookmaker_top_scores": [
+          [
+           "1-1",
+           0.1377
+          ],
+          [
+           "0-1",
+           0.1237
+          ],
+          [
+           "0-0",
+           0.1104
+          ],
+          [
+           "1-0",
+           0.1056
+          ],
+          [
+           "1-2",
+           0.0807
+          ]
+         ],
+         "expected_goals": [
+          1.488,
+          1.193
+         ],
+         "games": [
+          105,
+          134
+         ],
+         "history_top_scores": [
+          [
+           "1-1",
+           0.1216
+          ],
+          [
+           "1-0",
+           0.1019
+          ],
+          [
+           "2-1",
+           0.0905
+          ],
+          [
+           "0-1",
+           0.0817
+          ],
+          [
+           "2-0",
+           0.0758
+          ]
+         ],
+         "match": "Lorient v Lille",
+         "venue_games": [
+          49,
+          69
+         ]
+        },
+        {
+         "bookmaker_top_scores": [
+          [
+           "0-1",
+           0.1357
+          ],
+          [
+           "1-1",
+           0.1356
+          ],
+          [
+           "0-0",
+           0.1082
+          ],
+          [
+           "1-0",
+           0.0919
+          ],
+          [
+           "0-2",
+           0.0896
+          ]
+         ],
+         "expected_goals": [
+          1.302,
+          1.183
+         ],
+         "games": [
+          134,
+          134
+         ],
+         "history_top_scores": [
+          [
+           "1-1",
+           0.1283
+          ],
+          [
+           "1-0",
+           0.1085
+          ],
+          [
+           "0-1",
+           0.0986
+          ],
+          [
+           "2-1",
+           0.0836
+          ],
+          [
+           "0-0",
+           0.0833
+          ]
+         ],
+         "match": "Sunderland v Nottingham Forest",
+         "venue_games": [
+          62,
+          68
+         ]
+        }
        ],
-       "status": "not_enough_history"
+       "lines": [
+        {
+         "bookmakers": 0.01869,
+         "history": 0.01199,
+         "score1": "1-1",
+         "score2": "0-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 7
+          },
+          {
+           "games": 69,
+           "times": 6
+          },
+          {
+           "games": 62,
+           "times": 9
+          },
+          {
+           "games": 68,
+           "times": 3
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01867,
+         "history": 0.01561,
+         "score1": "1-1",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 7
+          },
+          {
+           "games": 69,
+           "times": 6
+          },
+          {
+           "games": 62,
+           "times": 8
+          },
+          {
+           "games": 68,
+           "times": 8
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01679,
+         "history": 0.00805,
+         "score1": "0-1",
+         "score2": "0-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 1
+          },
+          {
+           "games": 69,
+           "times": 11
+          },
+          {
+           "games": 62,
+           "times": 9
+          },
+          {
+           "games": 68,
+           "times": 3
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01678,
+         "history": 0.01049,
+         "score1": "0-1",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 1
+          },
+          {
+           "games": 69,
+           "times": 11
+          },
+          {
+           "games": 62,
+           "times": 8
+          },
+          {
+           "games": 68,
+           "times": 8
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01499,
+         "history": 0.00675,
+         "score1": "0-0",
+         "score2": "0-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 3
+          },
+          {
+           "games": 69,
+           "times": 4
+          },
+          {
+           "games": 62,
+           "times": 9
+          },
+          {
+           "games": 68,
+           "times": 3
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01498,
+         "history": 0.00879,
+         "score1": "0-0",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 3
+          },
+          {
+           "games": 69,
+           "times": 4
+          },
+          {
+           "games": 62,
+           "times": 8
+          },
+          {
+           "games": 68,
+           "times": 8
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01489,
+         "history": 0.01013,
+         "score1": "1-1",
+         "score2": "0-0",
+         "seen": [
+          {
+           "games": 49,
+           "times": 7
+          },
+          {
+           "games": 69,
+           "times": 6
+          },
+          {
+           "games": 62,
+           "times": 4
+          },
+          {
+           "games": 68,
+           "times": 2
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01434,
+         "history": 0.01005,
+         "score1": "1-0",
+         "score2": "0-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 4
+          },
+          {
+           "games": 69,
+           "times": 7
+          },
+          {
+           "games": 62,
+           "times": 9
+          },
+          {
+           "games": 68,
+           "times": 3
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01433,
+         "history": 0.01308,
+         "score1": "1-0",
+         "score2": "1-1",
+         "seen": [
+          {
+           "games": 49,
+           "times": 4
+          },
+          {
+           "games": 69,
+           "times": 7
+          },
+          {
+           "games": 62,
+           "times": 8
+          },
+          {
+           "games": 68,
+           "times": 8
+          }
+         ]
+        },
+        {
+         "bookmakers": 0.01338,
+         "history": 0.00681,
+         "score1": "0-1",
+         "score2": "0-0",
+         "seen": [
+          {
+           "games": 49,
+           "times": 1
+          },
+          {
+           "games": 69,
+           "times": 11
+          },
+          {
+           "games": 62,
+           "times": 4
+          },
+          {
+           "games": 68,
+           "times": 2
+          }
+         ]
+        }
+       ],
+       "numerical_weight": 0.0,
+       "status": "ok",
+       "ten_chance_bookmakers": 0.1578,
+       "ten_chance_history": 0.1017
       },
       "legs": [
        {
@@ -1883,10 +2241,130 @@
          "lowest_book": "1xBet",
          "score": "1-1"
         },
-        "api_research_at_utc": null,
+        "api_research_at_utc": "2026-12-13T06:02:37.177576+00:00",
         "fixture_id": "1552850",
-        "head_to_head": null,
-        "injuries": null,
+        "head_to_head": [
+         {
+          "away": "Lorient",
+          "away_goals": 1,
+          "date": "2026-03-08",
+          "fixture_id": "1387917",
+          "home": "Lille",
+          "home_goals": 1,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lille",
+          "away_goals": 7,
+          "date": "2025-08-30",
+          "fixture_id": "1387719",
+          "home": "Lorient",
+          "home_goals": 1,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lorient",
+          "away_goals": 0,
+          "date": "2024-01-14",
+          "fixture_id": "1045037",
+          "home": "Lille",
+          "home_goals": 3,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lille",
+          "away_goals": 1,
+          "date": "2023-08-27",
+          "fixture_id": "1044903",
+          "home": "Lorient",
+          "home_goals": 4,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lorient",
+          "away_goals": 1,
+          "date": "2023-04-02",
+          "fixture_id": "871755",
+          "home": "Lille",
+          "home_goals": 3,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lille",
+          "away_goals": 1,
+          "date": "2022-10-02",
+          "fixture_id": "871554",
+          "home": "Lorient",
+          "home_goals": 2,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lorient",
+          "away_goals": 1,
+          "date": "2022-01-19",
+          "fixture_id": "718546",
+          "home": "Lille",
+          "home_goals": 3,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lille",
+          "away_goals": 1,
+          "date": "2021-09-10",
+          "fixture_id": "718393",
+          "home": "Lorient",
+          "home_goals": 2,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lille",
+          "away_goals": 4,
+          "date": "2021-02-21",
+          "fixture_id": "571723",
+          "home": "Lorient",
+          "home_goals": 1,
+          "league": "Ligue 1"
+         },
+         {
+          "away": "Lorient",
+          "away_goals": 0,
+          "date": "2020-11-22",
+          "fixture_id": "571572",
+          "home": "Lille",
+          "home_goals": 4,
+          "league": "Ligue 1"
+         }
+        ],
+        "injuries": [
+         {
+          "player": "N. Adjei",
+          "reason": "Foot Injury",
+          "team": "Lorient",
+          "team_id": "97",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "H. Igamane",
+          "reason": "Knee Injury - ACL",
+          "team": "Lille",
+          "team_id": "79",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "T. Nianzou",
+          "reason": "Leg Injury",
+          "team": "Lille",
+          "team_id": "79",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "T. Santos",
+          "reason": "Knee Injury - ACL",
+          "team": "Lille",
+          "team_id": "79",
+          "type": "Missing Fixture"
+         }
+        ],
         "league_track_record": null,
         "match": "Lorient v Lille",
         "movement": {
@@ -1923,101 +2401,331 @@
          "away": {
           "games": [
            {
+            "away": "Lille",
+            "away_goals": 1,
             "date": "2026-12-09",
+            "fixture_id": "1635740",
+            "home": "VfB Stuttgart",
+            "home_goals": 0,
+            "league": "UEFA Champions League",
             "opponent": "VfB Stuttgart",
             "result": "W",
             "score": "1-0",
             "venue": "A"
            },
            {
+            "away": "Auxerre",
+            "away_goals": 1,
             "date": "2026-12-05",
+            "fixture_id": "1552838",
+            "home": "Lille",
+            "home_goals": 1,
+            "league": "Ligue 1",
             "opponent": "Auxerre",
             "result": "D",
             "score": "1-1",
             "venue": "H"
            },
            {
+            "away": "Lille",
+            "away_goals": 1,
             "date": "2026-11-28",
+            "fixture_id": "1552832",
+            "home": "Le Mans",
+            "home_goals": 2,
+            "league": "Ligue 1",
             "opponent": "Le Mans",
             "result": "L",
             "score": "1-2",
             "venue": "A"
            },
            {
+            "away": "Bayern M\u00fcnchen",
+            "away_goals": 1,
             "date": "2026-11-25",
+            "fixture_id": "1635682",
+            "home": "Lille",
+            "home_goals": 2,
+            "league": "UEFA Champions League",
             "opponent": "Bayern M\u00fcnchen",
             "result": "W",
             "score": "2-1",
             "venue": "H"
            },
            {
+            "away": "Lyon",
+            "away_goals": 1,
             "date": "2026-11-21",
+            "fixture_id": "1552820",
+            "home": "Lille",
+            "home_goals": 0,
+            "league": "Ligue 1",
             "opponent": "Lyon",
             "result": "L",
             "score": "0-1",
             "venue": "H"
+           },
+           {
+            "away": "Lille",
+            "away_goals": 2,
+            "date": "2026-11-08",
+            "fixture_id": "1552816",
+            "home": "Rennes",
+            "home_goals": 1,
+            "league": "Ligue 1",
+            "opponent": "Rennes",
+            "result": "W",
+            "score": "2-1",
+            "venue": "A"
+           },
+           {
+            "away": "Lille",
+            "away_goals": 0,
+            "date": "2026-11-03",
+            "fixture_id": "1635640",
+            "home": "Bodo/Glimt",
+            "home_goals": 0,
+            "league": "UEFA Champions League",
+            "opponent": "Bodo/Glimt",
+            "result": "D",
+            "score": "0-0",
+            "venue": "A"
+           },
+           {
+            "away": "Lens",
+            "away_goals": 0,
+            "date": "2026-10-30",
+            "fixture_id": "1552802",
+            "home": "Lille",
+            "home_goals": 1,
+            "league": "Ligue 1",
+            "opponent": "Lens",
+            "result": "W",
+            "score": "1-0",
+            "venue": "H"
+           },
+           {
+            "away": "Lille",
+            "away_goals": 1,
+            "date": "2026-10-25",
+            "fixture_id": "1552797",
+            "home": "Monaco",
+            "home_goals": 1,
+            "league": "Ligue 1",
+            "opponent": "Monaco",
+            "result": "D",
+            "score": "1-1",
+            "venue": "A"
+           },
+           {
+            "away": "Galatasaray",
+            "away_goals": 4,
+            "date": "2026-10-21",
+            "fixture_id": "1635684",
+            "home": "Lille",
+            "home_goals": 2,
+            "league": "UEFA Champions League",
+            "opponent": "Galatasaray",
+            "result": "L",
+            "score": "2-4",
+            "venue": "H"
            }
           ],
-          "history_games": 5,
-          "long_summary": null,
-          "name": "Lille",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 1,
+          "history_games": 134,
+          "long_summary": {
+           "clean_sheets": 42,
            "common_scores": [
             "1-0",
             "1-1",
-            "1-2"
+            "2-1"
            ],
-           "failed_to_score": 1,
-           "form": "WDLWL",
-           "games": 5,
-           "goals_against_per_game": 1,
-           "goals_for_per_game": 1,
-           "under_2_5": 3
+           "failed_to_score": 26,
+           "form": "WDLWLWDWDLDLWWLWLWDWDDWLWLWDWDWWWLWLDWWWLDDLWLLLLLWWLWWWWLLWLWLWDWLWLWWWDDLLWWLDWWWLWLLWDLWWLDWWLLWDDDWDWWDWWDDDWWDWWWDLLLLWWWLWWLDWDW",
+           "games": 134,
+           "goals_against_per_game": 1.13,
+           "goals_for_per_game": 1.5,
+           "under_2_5": 73
+          },
+          "name": "Lille",
+          "source": "API-Football, 134 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 3,
+           "common_scores": [
+            "1-0",
+            "1-1",
+            "2-1"
+           ],
+           "failed_to_score": 2,
+           "form": "WDLWLWDWDL",
+           "games": 10,
+           "goals_against_per_game": 1.1,
+           "goals_for_per_game": 1.1,
+           "under_2_5": 6
           }
          },
          "home": {
           "games": [
            {
+            "away": "Lorient",
+            "away_goals": 2,
             "date": "2026-12-05",
+            "fixture_id": "1552843",
+            "home": "Strasbourg",
+            "home_goals": 0,
+            "league": "Ligue 1",
             "opponent": "Strasbourg",
             "result": "W",
             "score": "2-0",
             "venue": "A"
            },
            {
+            "away": "Lorient",
+            "away_goals": 0,
             "date": "2026-11-28",
+            "fixture_id": "1552835",
+            "home": "Paris Saint Germain",
+            "home_goals": 2,
+            "league": "Ligue 1",
             "opponent": "Paris Saint Germain",
             "result": "L",
             "score": "0-2",
             "venue": "A"
            },
            {
+            "away": "Rennes",
+            "away_goals": 1,
             "date": "2026-11-22",
+            "fixture_id": "1552821",
+            "home": "Lorient",
+            "home_goals": 1,
+            "league": "Ligue 1",
             "opponent": "Rennes",
             "result": "D",
             "score": "1-1",
             "venue": "H"
+           },
+           {
+            "away": "Lorient",
+            "away_goals": 2,
+            "date": "2026-11-08",
+            "fixture_id": "1552813",
+            "home": "Le Havre",
+            "home_goals": 0,
+            "league": "Ligue 1",
+            "opponent": "Le Havre",
+            "result": "W",
+            "score": "2-0",
+            "venue": "A"
+           },
+           {
+            "away": "Stade Brestois 29",
+            "away_goals": 2,
+            "date": "2026-11-02",
+            "fixture_id": "1552803",
+            "home": "Lorient",
+            "home_goals": 0,
+            "league": "Ligue 1",
+            "opponent": "Stade Brestois 29",
+            "result": "L",
+            "score": "0-2",
+            "venue": "H"
+           },
+           {
+            "away": "Lorient",
+            "away_goals": 0,
+            "date": "2026-10-25",
+            "fixture_id": "1552792",
+            "home": "Angers",
+            "home_goals": 0,
+            "league": "Ligue 1",
+            "opponent": "Angers",
+            "result": "D",
+            "score": "0-0",
+            "venue": "A"
+           },
+           {
+            "away": "Monaco",
+            "away_goals": 0,
+            "date": "2026-10-18",
+            "fixture_id": "1552787",
+            "home": "Lorient",
+            "home_goals": 1,
+            "league": "Ligue 1",
+            "opponent": "Monaco",
+            "result": "W",
+            "score": "1-0",
+            "venue": "H"
+           },
+           {
+            "away": "Paris FC",
+            "away_goals": 0,
+            "date": "2026-10-10",
+            "fixture_id": "1552777",
+            "home": "Lorient",
+            "home_goals": 1,
+            "league": "Ligue 1",
+            "opponent": "Paris FC",
+            "result": "W",
+            "score": "1-0",
+            "venue": "H"
+           },
+           {
+            "away": "Lorient",
+            "away_goals": 1,
+            "date": "2026-09-19",
+            "fixture_id": "1552767",
+            "home": "Le Mans",
+            "home_goals": 2,
+            "league": "Ligue 1",
+            "opponent": "Le Mans",
+            "result": "L",
+            "score": "1-2",
+            "venue": "A"
+           },
+           {
+            "away": "Toulouse",
+            "away_goals": 2,
+            "date": "2026-09-12",
+            "fixture_id": "1552761",
+            "home": "Lorient",
+            "home_goals": 2,
+            "league": "Ligue 1",
+            "opponent": "Toulouse",
+            "result": "D",
+            "score": "2-2",
+            "venue": "H"
            }
           ],
-          "history_games": 3,
-          "long_summary": null,
+          "history_games": 105,
+          "long_summary": {
+           "clean_sheets": 36,
+           "common_scores": [
+            "1-1",
+            "2-0",
+            "0-2"
+           ],
+           "failed_to_score": 25,
+           "form": "WLDWLDWWLDWLDLLWWWWLWDLWLDLWDDDDWLWWWWWDWDWWDDLDLDLWDLLWLLWDDWLWDWWWWLWLWWWWWLDLWWWWDWWLWDWWWLDWLWWDDWLDD",
+           "games": 105,
+           "goals_against_per_game": 1.09,
+           "goals_for_per_game": 1.65,
+           "under_2_5": 56
+          },
           "name": "Lorient",
-          "source": "finals stored by the site",
+          "source": "API-Football, 105 games over 3 seasons",
           "summary": {
-           "clean_sheets": 1,
+           "clean_sheets": 5,
            "common_scores": [
             "2-0",
             "0-2",
-            "1-1"
+            "1-0"
            ],
-           "failed_to_score": 1,
-           "form": "WLD",
-           "games": 3,
-           "goals_against_per_game": 1,
+           "failed_to_score": 3,
+           "form": "WLDWLDWWLD",
+           "games": 10,
+           "goals_against_per_game": 0.9,
            "goals_for_per_game": 1,
-           "under_2_5": 3
+           "under_2_5": 8
           }
          }
         }
@@ -2031,10 +2739,134 @@
          "lowest_book": "1xBet",
          "score": "0-1"
         },
-        "api_research_at_utc": null,
+        "api_research_at_utc": "2026-12-13T06:02:37.177576+00:00",
         "fixture_id": "1557516",
-        "head_to_head": null,
-        "injuries": null,
+        "head_to_head": [
+         {
+          "away": "Nottingham Forest",
+          "away_goals": 5,
+          "date": "2026-04-24",
+          "fixture_id": "1379306",
+          "home": "Sunderland",
+          "home_goals": 0,
+          "league": "Premier League"
+         },
+         {
+          "away": "Sunderland",
+          "away_goals": 1,
+          "date": "2025-09-27",
+          "fixture_id": "1379027",
+          "home": "Nottingham Forest",
+          "home_goals": 0,
+          "league": "Premier League"
+         },
+         {
+          "away": "Sunderland",
+          "away_goals": 1,
+          "date": "2024-07-19",
+          "fixture_id": "1219620",
+          "home": "Nottingham Forest",
+          "home_goals": 1,
+          "league": "Friendlies Clubs"
+         },
+         {
+          "away": "Sunderland",
+          "away_goals": 1,
+          "date": "2017-12-30",
+          "fixture_id": "12172",
+          "home": "Nottingham Forest",
+          "home_goals": 0,
+          "league": "Championship"
+         },
+         {
+          "away": "Nottingham Forest",
+          "away_goals": 1,
+          "date": "2017-09-12",
+          "fixture_id": "12390",
+          "home": "Sunderland",
+          "home_goals": 0,
+          "league": "Championship"
+         }
+        ],
+        "injuries": [
+         {
+          "player": "D. Ballard",
+          "reason": "Muscle Injury",
+          "team": "Sunderland",
+          "team_id": "746",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "E. Le Fee",
+          "reason": "Muscle Injury",
+          "team": "Sunderland",
+          "team_id": "746",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "T. Meunier",
+          "reason": "Red Card",
+          "team": "Sunderland",
+          "team_id": "746",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "R. Mundle",
+          "reason": "Knee Injury",
+          "team": "Sunderland",
+          "team_id": "746",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "G. Xhaka",
+          "reason": "Calf Injury",
+          "team": "Sunderland",
+          "team_id": "746",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "O. Alderete",
+          "reason": "Illness",
+          "team": "Sunderland",
+          "team_id": "746",
+          "type": "Questionable"
+         },
+         {
+          "player": "N. Sadiki",
+          "reason": "Calf Injury",
+          "team": "Sunderland",
+          "team_id": "746",
+          "type": "Questionable"
+         },
+         {
+          "player": "N. Dominguez",
+          "reason": "Muscle Injury",
+          "team": "Nottingham Forest",
+          "team_id": "65",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "J. McAtee",
+          "reason": "Muscle Injury",
+          "team": "Nottingham Forest",
+          "team_id": "65",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "N. Savona",
+          "reason": "Knee Injury",
+          "team": "Nottingham Forest",
+          "team_id": "65",
+          "type": "Missing Fixture"
+         },
+         {
+          "player": "Igor Jesus",
+          "reason": "Illness",
+          "team": "Nottingham Forest",
+          "team_id": "65",
+          "type": "Questionable"
+         }
+        ],
         "league_track_record": null,
         "match": "Sunderland v Nottingham Forest",
         "movement": {
@@ -2071,115 +2903,331 @@
          "away": {
           "games": [
            {
+            "away": "Brighton",
+            "away_goals": 0,
             "date": "2026-12-05",
+            "fixture_id": "1557505",
+            "home": "Nottingham Forest",
+            "home_goals": 0,
+            "league": "Premier League",
             "opponent": "Brighton",
             "result": "D",
             "score": "0-0",
             "venue": "H"
            },
            {
+            "away": "Nottingham Forest",
+            "away_goals": 1,
             "date": "2026-12-02",
+            "fixture_id": "1557492",
+            "home": "Hull City",
+            "home_goals": 1,
+            "league": "Premier League",
             "opponent": "Hull City",
             "result": "D",
             "score": "1-1",
             "venue": "A"
            },
            {
+            "away": "Chelsea",
+            "away_goals": 2,
             "date": "2026-11-27",
+            "fixture_id": "1557485",
+            "home": "Nottingham Forest",
+            "home_goals": 3,
+            "league": "Premier League",
             "opponent": "Chelsea",
             "result": "W",
             "score": "3-2",
             "venue": "H"
            },
            {
+            "away": "Nottingham Forest",
+            "away_goals": 0,
             "date": "2026-11-21",
+            "fixture_id": "1557468",
+            "home": "Bournemouth",
+            "home_goals": 2,
+            "league": "Premier League",
             "opponent": "Bournemouth",
             "result": "L",
             "score": "0-2",
             "venue": "A"
+           },
+           {
+            "away": "Manchester City",
+            "away_goals": 1,
+            "date": "2026-11-07",
+            "fixture_id": "1557465",
+            "home": "Nottingham Forest",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Manchester City",
+            "result": "W",
+            "score": "3-1",
+            "venue": "H"
+           },
+           {
+            "away": "Nottingham Forest",
+            "away_goals": 0,
+            "date": "2026-10-31",
+            "fixture_id": "1557449",
+            "home": "Brentford",
+            "home_goals": 2,
+            "league": "Premier League",
+            "opponent": "Brentford",
+            "result": "L",
+            "score": "0-2",
+            "venue": "A"
+           },
+           {
+            "away": "Nottingham Forest",
+            "away_goals": 1,
+            "date": "2026-10-23",
+            "fixture_id": "1557443",
+            "home": "Ipswich",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Ipswich",
+            "result": "D",
+            "score": "1-1",
+            "venue": "A"
+           },
+           {
+            "away": "Arsenal",
+            "away_goals": 1,
+            "date": "2026-10-18",
+            "fixture_id": "1557435",
+            "home": "Nottingham Forest",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Arsenal",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
+           },
+           {
+            "away": "Nottingham Forest",
+            "away_goals": 1,
+            "date": "2026-10-11",
+            "fixture_id": "1557421",
+            "home": "Crystal Palace",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Crystal Palace",
+            "result": "L",
+            "score": "1-3",
+            "venue": "A"
+           },
+           {
+            "away": "Coventry",
+            "away_goals": 1,
+            "date": "2026-09-19",
+            "fixture_id": "1557415",
+            "home": "Nottingham Forest",
+            "home_goals": 0,
+            "league": "Premier League",
+            "opponent": "Coventry",
+            "result": "L",
+            "score": "0-1",
+            "venue": "H"
            }
           ],
-          "history_games": 4,
-          "long_summary": null,
+          "history_games": 134,
+          "long_summary": {
+           "clean_sheets": 40,
+           "common_scores": [
+            "1-1",
+            "0-1",
+            "0-0"
+           ],
+           "failed_to_score": 43,
+           "form": "DDWLWLDLLLWDDLLWWLLWLDWWDLDLWWWWWDDWWDLDLLLWDLDWWLDDWLLLLWWLWLWWWDDLWLLLLDDLLLDWDDLLLWDDLLWLLWDWWDDLLDWLWDWWWWWWWLWLLWWWDLDWDDWDWDLWDW",
+           "games": 134,
+           "goals_against_per_game": 1.22,
+           "goals_for_per_game": 1.33,
+           "under_2_5": 70
+          },
           "name": "Nottingham Forest",
-          "source": "finals stored by the site",
+          "source": "API-Football, 134 games over 3 seasons",
           "summary": {
            "clean_sheets": 1,
            "common_scores": [
-            "0-0",
             "1-1",
-            "3-2"
+            "0-2",
+            "0-1"
            ],
-           "failed_to_score": 2,
-           "form": "DDWL",
-           "games": 4,
-           "goals_against_per_game": 1.25,
-           "goals_for_per_game": 1,
-           "under_2_5": 3
+           "failed_to_score": 5,
+           "form": "DDWLWLDLLL",
+           "games": 10,
+           "goals_against_per_game": 1.4,
+           "goals_for_per_game": 0.9,
+           "under_2_5": 7
           }
          },
          "home": {
           "games": [
            {
+            "away": "Sunderland",
+            "away_goals": 0,
             "date": "2026-12-10",
+            "fixture_id": "1636209",
+            "home": "AC Milan",
+            "home_goals": 3,
+            "league": "UEFA Europa League",
             "opponent": "AC Milan",
             "result": "L",
             "score": "0-3",
             "venue": "A"
            },
            {
+            "away": "Sunderland",
+            "away_goals": 1,
             "date": "2026-12-06",
+            "fixture_id": "1557504",
+            "home": "Newcastle",
+            "home_goals": 0,
+            "league": "Premier League",
             "opponent": "Newcastle",
             "result": "W",
             "score": "1-0",
             "venue": "A"
            },
            {
+            "away": "Sunderland",
+            "away_goals": 1,
             "date": "2026-12-02",
+            "fixture_id": "1557493",
+            "home": "Liverpool",
+            "home_goals": 2,
+            "league": "Premier League",
             "opponent": "Liverpool",
             "result": "L",
             "score": "1-2",
             "venue": "A"
            },
            {
+            "away": "Tottenham",
+            "away_goals": 2,
             "date": "2026-11-29",
+            "fixture_id": "1557486",
+            "home": "Sunderland",
+            "home_goals": 0,
+            "league": "Premier League",
             "opponent": "Tottenham",
             "result": "L",
             "score": "0-2",
             "venue": "H"
            },
            {
+            "away": "Jagiellonia",
+            "away_goals": 1,
             "date": "2026-11-26",
+            "fixture_id": "1636343",
+            "home": "Sunderland",
+            "home_goals": 1,
+            "league": "UEFA Europa League",
             "opponent": "Jagiellonia",
             "result": "D",
             "score": "1-1",
             "venue": "H"
            },
            {
+            "away": "Sunderland",
+            "away_goals": 0,
             "date": "2026-11-21",
+            "fixture_id": "1557467",
+            "home": "Aston Villa",
+            "home_goals": 0,
+            "league": "Premier League",
             "opponent": "Aston Villa",
             "result": "D",
             "score": "0-0",
             "venue": "A"
+           },
+           {
+            "away": "Chelsea",
+            "away_goals": 0,
+            "date": "2026-11-08",
+            "fixture_id": "1557466",
+            "home": "Sunderland",
+            "home_goals": 1,
+            "league": "Premier League",
+            "opponent": "Chelsea",
+            "result": "W",
+            "score": "1-0",
+            "venue": "H"
+           },
+           {
+            "away": "Dinamo Zagreb",
+            "away_goals": 2,
+            "date": "2026-11-05",
+            "fixture_id": "1636345",
+            "home": "Sunderland",
+            "home_goals": 0,
+            "league": "UEFA Europa League",
+            "opponent": "Dinamo Zagreb",
+            "result": "L",
+            "score": "0-2",
+            "venue": "H"
+           },
+           {
+            "away": "Sunderland",
+            "away_goals": 1,
+            "date": "2026-10-31",
+            "fixture_id": "1557451",
+            "home": "Coventry",
+            "home_goals": 3,
+            "league": "Premier League",
+            "opponent": "Coventry",
+            "result": "L",
+            "score": "1-3",
+            "venue": "A"
+           },
+           {
+            "away": "Brentford",
+            "away_goals": 2,
+            "date": "2026-10-28",
+            "fixture_id": "1640389",
+            "home": "Sunderland",
+            "home_goals": 3,
+            "league": "League Cup",
+            "opponent": "Brentford",
+            "result": "W",
+            "score": "3-2",
+            "venue": "H"
            }
           ],
-          "history_games": 6,
-          "long_summary": null,
-          "name": "Sunderland",
-          "source": "finals stored by the site",
-          "summary": {
-           "clean_sheets": 2,
+          "history_games": 134,
+          "long_summary": {
+           "clean_sheets": 41,
            "common_scores": [
-            "0-3",
             "1-0",
-            "1-2"
+            "1-1",
+            "2-1"
            ],
-           "failed_to_score": 3,
-           "form": "LWLLDD",
-           "games": 6,
-           "goals_against_per_game": 1.33,
-           "goals_for_per_game": 0.5,
-           "under_2_5": 4
+           "failed_to_score": 42,
+           "form": "LWLLDDWLLWDDLWLLWLWDWLWWWLLWWWDDLLWWLLWDLWLLWLWDLDDDDWLDWLDDWWLWDDWDLWLWLLLDWLWLLLLLDWWLDWWLLWDWDWDDWWLDWWDWLDDDDDWWWDWLWLWWWLWDLWWDLW",
+           "games": 134,
+           "goals_against_per_game": 1.16,
+           "goals_for_per_game": 1.15,
+           "under_2_5": 78
+          },
+          "name": "Sunderland",
+          "source": "API-Football, 134 games over 3 seasons",
+          "summary": {
+           "clean_sheets": 3,
+           "common_scores": [
+            "1-0",
+            "0-2",
+            "0-3"
+           ],
+           "failed_to_score": 4,
+           "form": "LWLLDDWLLW",
+           "games": 10,
+           "goals_against_per_game": 1.5,
+           "goals_for_per_game": 0.8,
+           "under_2_5": 6
           }
          }
         }
@@ -2294,7 +3342,7 @@
         48.75
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T05:58:10.104945+00:00",
+       "prices_as_of_utc": "2026-12-13T06:02:52.402201+00:00",
        "stake_per_line": 1
       }
      },
@@ -2350,7 +3398,119 @@
          "Lorient beat Strasbourg 2-0 away on 5 Dec but are winless in two at home; Lille lost their last league away game 2-1 at Le Mans. Head-to-head: 3+ goals in 9 of the last 10 league meetings; Lille won 7-1 at Lorient in August 2025, the last meeting was 1-1 (8 Mar 2026).",
          "Published picks split: Sports Mole 0-1, SportsGambler 1-0. Lorient's attack down slightly for Bamba and Katseris; Lille unchanged (a weaker Lorient right side offsets midweek travel)."
         ],
-        "scoring_profile": null,
+        "scoring_profile": {
+         "away_team_away": {
+          "conceded_per_game": 0.8,
+          "games": 5,
+          "record": "WLWDD",
+          "scored_per_game": 1.0,
+          "scores": [
+           "1-0",
+           "1-2",
+           "2-1",
+           "0-0",
+           "1-1"
+          ]
+         },
+         "away_team_last5": {
+          "conceded_per_game": 1.0,
+          "games": 5,
+          "record": "WDLWL",
+          "scored_per_game": 1.0,
+          "scores": [
+           "1-0",
+           "1-1",
+           "1-2",
+           "2-1",
+           "0-1"
+          ]
+         },
+         "head_to_head": [
+          {
+           "away": "Lorient",
+           "date": "2026-03-08",
+           "home": "Lille",
+           "score": "1-1"
+          },
+          {
+           "away": "Lille",
+           "date": "2025-08-30",
+           "home": "Lorient",
+           "score": "1-7"
+          },
+          {
+           "away": "Lorient",
+           "date": "2024-01-14",
+           "home": "Lille",
+           "score": "3-0"
+          },
+          {
+           "away": "Lille",
+           "date": "2023-08-27",
+           "home": "Lorient",
+           "score": "4-1"
+          },
+          {
+           "away": "Lorient",
+           "date": "2023-04-02",
+           "home": "Lille",
+           "score": "3-1"
+          }
+         ],
+         "home_team_at_home": {
+          "conceded_per_game": 1.0,
+          "games": 5,
+          "record": "DLWWD",
+          "scored_per_game": 1.0,
+          "scores": [
+           "1-1",
+           "0-2",
+           "1-0",
+           "1-0",
+           "2-2"
+          ]
+         },
+         "home_team_last5": {
+          "conceded_per_game": 1.0,
+          "games": 5,
+          "record": "WLDWL",
+          "scored_per_game": 1.0,
+          "scores": [
+           "2-0",
+           "0-2",
+           "1-1",
+           "2-0",
+           "0-2"
+          ]
+         },
+         "injuries": [
+          {
+           "player": "N. Adjei",
+           "reason": "Foot Injury",
+           "team": "Lorient",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "H. Igamane",
+           "reason": "Knee Injury - ACL",
+           "team": "Lille",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "T. Nianzou",
+           "reason": "Leg Injury",
+           "team": "Lille",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "T. Santos",
+           "reason": "Knee Injury - ACL",
+           "team": "Lille",
+           "type": "Missing Fixture"
+          }
+         ],
+         "observed_at_utc": "2026-12-13T06:02:37.177576+00:00"
+        },
         "sources": [
          "https://www.sportsmole.co.uk/football/lorient/preview/lorient-vs-lille-prediction-team-news-lineups_610952.html",
          "https://www.whoscored.com/matches/1984136/preview/france-ligue-1-2026-2027-lorient-lille",
@@ -2438,7 +3598,161 @@
          "Forest won the last meeting 5-0 at the Stadium of Light (24 Apr 2026). Published picks: Last Word On Football 2-1 Sunderland, The Hard Tackle a draw (1-1 / 0-0 / 0-1).",
          "Sunderland's attack down 3% (creators missing, Brobbey not starting, short rest); Forest's up 2% (Ballard and Meunier missing, Alderete doubtful; small offset for Igor Jesus's fever)."
         ],
-        "scoring_profile": null,
+        "scoring_profile": {
+         "away_team_away": {
+          "conceded_per_game": 1.8,
+          "games": 5,
+          "record": "DLLDL",
+          "scored_per_game": 0.6,
+          "scores": [
+           "1-1",
+           "0-2",
+           "0-2",
+           "1-1",
+           "1-3"
+          ]
+         },
+         "away_team_last5": {
+          "conceded_per_game": 1.2,
+          "games": 5,
+          "record": "DDWLW",
+          "scored_per_game": 1.4,
+          "scores": [
+           "0-0",
+           "1-1",
+           "3-2",
+           "0-2",
+           "3-1"
+          ]
+         },
+         "head_to_head": [
+          {
+           "away": "Nottingham Forest",
+           "date": "2026-04-24",
+           "home": "Sunderland",
+           "score": "0-5"
+          },
+          {
+           "away": "Sunderland",
+           "date": "2025-09-27",
+           "home": "Nottingham Forest",
+           "score": "0-1"
+          },
+          {
+           "away": "Sunderland",
+           "date": "2024-07-19",
+           "home": "Nottingham Forest",
+           "score": "1-1"
+          },
+          {
+           "away": "Sunderland",
+           "date": "2017-12-30",
+           "home": "Nottingham Forest",
+           "score": "0-1"
+          },
+          {
+           "away": "Nottingham Forest",
+           "date": "2017-09-12",
+           "home": "Sunderland",
+           "score": "0-1"
+          }
+         ],
+         "home_team_at_home": {
+          "conceded_per_game": 1.4,
+          "games": 5,
+          "record": "LDWLW",
+          "scored_per_game": 1.0,
+          "scores": [
+           "0-2",
+           "1-1",
+           "1-0",
+           "0-2",
+           "3-2"
+          ]
+         },
+         "home_team_last5": {
+          "conceded_per_game": 1.6,
+          "games": 5,
+          "record": "LWLLD",
+          "scored_per_game": 0.6,
+          "scores": [
+           "0-3",
+           "1-0",
+           "1-2",
+           "0-2",
+           "1-1"
+          ]
+         },
+         "injuries": [
+          {
+           "player": "D. Ballard",
+           "reason": "Muscle Injury",
+           "team": "Sunderland",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "E. Le Fee",
+           "reason": "Muscle Injury",
+           "team": "Sunderland",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "T. Meunier",
+           "reason": "Red Card",
+           "team": "Sunderland",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "R. Mundle",
+           "reason": "Knee Injury",
+           "team": "Sunderland",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "G. Xhaka",
+           "reason": "Calf Injury",
+           "team": "Sunderland",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "O. Alderete",
+           "reason": "Illness",
+           "team": "Sunderland",
+           "type": "Questionable"
+          },
+          {
+           "player": "N. Sadiki",
+           "reason": "Calf Injury",
+           "team": "Sunderland",
+           "type": "Questionable"
+          },
+          {
+           "player": "N. Dominguez",
+           "reason": "Muscle Injury",
+           "team": "Nottingham Forest",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "J. McAtee",
+           "reason": "Muscle Injury",
+           "team": "Nottingham Forest",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "N. Savona",
+           "reason": "Knee Injury",
+           "team": "Nottingham Forest",
+           "type": "Missing Fixture"
+          },
+          {
+           "player": "Igor Jesus",
+           "reason": "Illness",
+           "team": "Nottingham Forest",
+           "type": "Questionable"
+          }
+         ],
+         "observed_at_utc": "2026-12-13T06:02:37.177576+00:00"
+        },
         "sources": [
          "https://www.sunderlandecho.com/sport/football/sunderland-afc/sunderland-injury-return-dates-9501662",
          "https://lastwordonsports.com/football/2026/12/12/sunderland-vs-nottingham-forest/",
@@ -2478,7 +3792,7 @@
      ],
      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-13T05:58:10.104945+00:00",
+     "observed_at_utc": "2026-12-13T06:02:52.402201+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
@@ -2831,7 +4145,7 @@
         52.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T05:58:10.104945+00:00",
+       "prices_as_of_utc": "2026-12-13T06:02:52.402201+00:00",
        "stake_per_line": 1
       }
      },
@@ -4164,93 +5478,93 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-13T05:58:12.709620+00:00",
+  "checked_at_utc": "2026-12-13T06:02:54.971118+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 21,
+    "fixtures": 18,
     "status": "already_frozen"
    },
    "2026-12-14": {
-    "eligible_pairs": 3240,
-    "fixtures": 81,
+    "eligible_pairs": 3321,
+    "fixtures": 82,
     "preview": {
-     "eligible_pairs": 3240,
-     "estimated_coverage": 0.9864431537127157,
+     "eligible_pairs": 3321,
+     "estimated_coverage": 0.9867404272667284,
      "exact_five_for_pair": {
-      "coverage": 0.05811571584301603,
+      "coverage": 0.05870485116862014,
       "five_doubles": [
        {
         "first_probability": 0.1427250820519673,
-        "joint_probability": 0.012837935212894263,
+        "joint_probability": 0.012913890559871917,
         "score1": "0-3",
         "score2": "3-0",
-        "second_probability": 0.08994869737205596
+        "second_probability": 0.09048087676116992
        },
        {
         "first_probability": 0.1427250820519673,
-        "joint_probability": 0.011841992658476033,
+        "joint_probability": 0.012269415934324185,
         "score1": "0-3",
         "score2": "4-0",
-        "second_probability": 0.08297064880414133
-       },
-       {
-        "first_probability": 0.1427250820519673,
-        "joint_probability": 0.0113230995634372,
-        "score1": "0-3",
-        "score2": "3-1",
-        "second_probability": 0.07933503628545382
+        "second_probability": 0.08596538014150026
        },
        {
         "first_probability": 0.1248786658449719,
-        "joint_probability": 0.011232673322315478,
+        "joint_probability": 0.011299131174418222,
         "score1": "0-2",
         "score2": "3-0",
-        "second_probability": 0.08994869737205596
+        "second_probability": 0.09048087676116992
+       },
+       {
+        "first_probability": 0.1427250820519673,
+        "joint_probability": 0.011278027056315202,
+        "score1": "0-3",
+        "score2": "3-1",
+        "second_probability": 0.07901923680246185
        },
        {
         "first_probability": 0.12095800610530144,
-        "joint_probability": 0.010880015085893056,
+        "joint_probability": 0.01094438644369062,
         "score1": "0-4",
         "score2": "3-0",
-        "second_probability": 0.08994869737205596
+        "second_probability": 0.09048087676116992
        }
       ]
      },
      "five_doubles": [
       {
        "first_probability": 0.8907306223327826,
-       "joint_probability": 0.7802193483771588,
+       "joint_probability": 0.7826426316741026,
        "result1": "A",
        "result2": "H",
-       "second_probability": 0.8759318797570922
+       "second_probability": 0.8786524366080483
       },
       {
        "first_probability": 0.8907306223327826,
-       "joint_probability": 0.07858345683667615,
+       "joint_probability": 0.07706069363590735,
        "result1": "A",
        "result2": "D",
-       "second_probability": 0.08822359405458599
+       "second_probability": 0.08651402759016967
       },
       {
        "first_probability": 0.08069233198777577,
-       "joint_probability": 0.07068098604003577,
+       "joint_probability": 0.07090051411664473,
        "result1": "D",
        "result2": "H",
-       "second_probability": 0.8759318797570922
+       "second_probability": 0.8786524366080483
       },
       {
        "first_probability": 0.8907306223327826,
-       "joint_probability": 0.03192781711894749,
+       "joint_probability": 0.031027297022772585,
        "result1": "A",
        "result2": "A",
-       "second_probability": 0.03584452618832168
+       "second_probability": 0.03483353580178205
       },
       {
        "first_probability": 0.02857704567944166,
-       "joint_probability": 0.025031545339897623,
+       "joint_probability": 0.025109290817300914,
        "result1": "H",
        "result2": "H",
-       "second_probability": 0.8759318797570922
+       "second_probability": 0.8786524366080483
       }
      ],
      "fixtures": [
@@ -4265,7 +5579,7 @@
        ],
        "competition": "Armenia \u00b7 Premier League",
        "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T05:58:12.709620+00:00",
+       "forecast_captured_at_utc": "2026-12-13T06:02:54.971118+00:00",
        "forecast_id": null,
        "home_team": "Gandzasar",
        "home_team_id": "688",
@@ -4322,7 +5636,7 @@
        ],
        "competition": "Norway \u00b7 Eliteserien",
        "fixture_id": "1494828",
-       "forecast_captured_at_utc": "2026-12-13T05:58:12.709620+00:00",
+       "forecast_captured_at_utc": "2026-12-13T06:02:54.971118+00:00",
        "forecast_id": null,
        "home_team": "Bodo/Glimt",
        "home_team_id": "327",
@@ -4331,44 +5645,44 @@
        "league_id": 103,
        "model_key": "market_only",
        "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-12T14:15:25.542983+00:00",
+       "prices_observed_utc": "2026-12-13T06:02:45.292079+00:00",
        "provider": "API-Football",
        "result_probabilities": {
-        "A": 0.03584452618832168,
-        "D": 0.08822359405458599,
-        "H": 0.8759318797570922
+        "A": 0.03483353580178205,
+        "D": 0.08651402759016967,
+        "H": 0.8786524366080483
        },
        "top_scores": [
         {
-         "probability": 0.08994869737205596,
+         "probability": 0.09048087676116992,
          "score": "3-0"
         },
         {
-         "probability": 0.08297064880414133,
+         "probability": 0.08596538014150026,
          "score": "4-0"
         },
         {
-         "probability": 0.07933503628545382,
+         "probability": 0.07901923680246185,
          "score": "3-1"
         },
         {
-         "probability": 0.07459939742050338,
+         "probability": 0.07438530067601236,
          "score": "4-1"
         },
         {
-         "probability": 0.07266424394363383,
+         "probability": 0.07276038392970734,
          "score": "2-0"
         },
         {
-         "probability": 0.0621336761980772,
-         "score": "2-1"
+         "probability": 0.0631546938381415,
+         "score": "5-0"
         }
        ]
       }
      ],
      "freezes_at_utc": "2026-12-13T13:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-13T05:58:12.709620+00:00",
+     "observed_at_utc": "2026-12-13T06:02:54.971118+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -4382,19 +5696,19 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-13T05:58:11.488570+00:00",
+  "checked_at_utc": "2026-12-13T06:02:53.791781+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 21,
-    "fixtures_with_bookmaker_prices": 21,
+    "fixtures": 18,
+    "fixtures_with_bookmaker_prices": 18,
     "status": "already_frozen"
    },
    "2026-12-14": {
-    "eligible_pairs": 3081,
-    "fixtures": 81,
-    "fixtures_with_bookmaker_prices": 81,
+    "eligible_pairs": 3160,
+    "fixtures": 82,
+    "fixtures_with_bookmaker_prices": 82,
     "preview": {
-     "eligible_pairs": 3081,
+     "eligible_pairs": 3160,
      "estimated_coverage": 0.09097913932396434,
      "five_doubles": [
       {
@@ -4590,7 +5904,7 @@
        ],
        "competition": "Armenia \u00b7 Premier League",
        "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T05:58:11.488570+00:00",
+       "forecast_captured_at_utc": "2026-12-13T06:02:53.791781+00:00",
        "forecast_id": null,
        "home_team": "Gandzasar",
        "home_team_id": "688",
@@ -4788,7 +6102,7 @@
        ],
        "competition": "Italy \u00b7 Serie B",
        "fixture_id": "1601656",
-       "forecast_captured_at_utc": "2026-12-13T05:58:11.488570+00:00",
+       "forecast_captured_at_utc": "2026-12-13T06:02:53.791781+00:00",
        "forecast_id": null,
        "home_team": "Virtus Entella",
        "home_team_id": "527",
@@ -4837,7 +6151,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-13T05:58:11.488570+00:00",
+     "observed_at_utc": "2026-12-13T06:02:53.791781+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
@@ -5227,15 +6541,15 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-13T05:58:17.052819+00:00",
+  "checked_at_utc": "2026-12-13T06:02:59.213466+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 21,
+    "fixtures": 18,
     "status": "already_frozen"
    },
    "2026-12-14": {
     "eligible_pairs": 2485,
-    "fixtures": 81,
+    "fixtures": 82,
     "preview": {
      "compared_with": "pair_sets",
      "eligible_pairs": 2485,
@@ -5344,7 +6658,7 @@
         45.5
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T05:58:17.052819+00:00",
+       "prices_as_of_utc": "2026-12-13T06:02:59.213466+00:00",
        "stake_per_line": 1
       }
      },
@@ -5424,7 +6738,7 @@
         "rho": -0.068
        },
        "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T05:58:17.052819+00:00",
+       "forecast_captured_at_utc": "2026-12-13T06:02:59.213466+00:00",
        "forecast_id": null,
        "home_team": "Gandzasar",
        "home_team_id": "688",
@@ -5466,7 +6780,7 @@
      ],
      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-13T05:58:17.052819+00:00",
+     "observed_at_utc": "2026-12-13T06:02:59.213466+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -5656,7 +6970,7 @@
         60.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T05:58:17.052819+00:00",
+       "prices_as_of_utc": "2026-12-13T06:02:59.213466+00:00",
        "stake_per_line": 1
       }
      },
@@ -5853,15 +7167,15 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-13T05:58:18.535023+00:00",
+  "checked_at_utc": "2026-12-13T06:03:00.665458+00:00",
   "days": {
    "2026-12-13": {
-    "fixtures": 21,
+    "fixtures": 18,
     "status": "already_frozen"
    },
    "2026-12-14": {
     "eligible_matches": 71,
-    "fixtures": 81,
+    "fixtures": 82,
     "preview": {
      "eligible_matches": 71,
      "fixture": {
@@ -5924,7 +7238,7 @@
      },
      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-13T05:58:18.535023+00:00",
+     "observed_at_utc": "2026-12-13T06:03:00.665458+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -6021,7 +7335,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-13T05:58:18.535023+00:00",
+       "prices_as_of_utc": "2026-12-13T06:03:00.665458+00:00",
        "stake_per_line": 1
       }
      },
@@ -7748,12 +9062,12 @@
   "big": {
    "days": {
     "2026-12-13": {
-     "fixtures": 21,
+     "fixtures": 18,
      "status": "already_frozen"
     },
     "2026-12-14": {
      "eligible_pairs": 120,
-     "fixtures": 81,
+     "fixtures": 82,
      "preview": {
       "compared_with": "pair_sets",
       "eligible_pairs": 120,
@@ -7862,7 +9176,7 @@
          46.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-13T05:58:19.822754+00:00",
+        "prices_as_of_utc": "2026-12-13T06:03:01.950818+00:00",
         "stake_per_line": 1
        }
       },
@@ -8037,7 +9351,7 @@
       "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-13T05:58:19.822754+00:00",
+      "observed_at_utc": "2026-12-13T06:03:01.950818+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
@@ -8228,7 +9542,7 @@
          52.0
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-13T05:58:19.822754+00:00",
+        "prices_as_of_utc": "2026-12-13T06:03:01.950818+00:00",
         "stake_per_line": 1
        }
       },
@@ -8241,11 +9555,11 @@
   "board": {
    "days": {
     "2026-12-13": {
-     "fixtures": 21,
+     "fixtures": 18,
      "status": "already_frozen"
     },
     "2026-12-14": {
-     "fixtures": 81,
+     "fixtures": 82,
      "games": 0,
      "preview": {
       "big_seven": {
@@ -8426,14 +9740,14 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-13T05:58:19.822754+00:00",
+        "prices_as_of_utc": "2026-12-13T06:03:01.950818+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-13T05:58:19.822754+00:00",
+      "observed_at_utc": "2026-12-13T06:03:01.950818+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -8444,35 +9758,35 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-13T05:58:19.822754+00:00",
+  "checked_at_utc": "2026-12-13T06:03:01.950818+00:00",
   "cl_pro": {
    "days": {
     "2026-12-13": {
      "eligible_pairs": 0,
-     "fixtures": 21,
+     "fixtures": 18,
      "research_file": true,
      "status": "no_valid_pair",
      "v49_decision": null
     },
     "2026-12-14": {
      "eligible_pairs": 0,
-     "fixtures": 81,
+     "fixtures": 82,
      "research_file": true,
      "status": "no_valid_pair",
      "v49_decision": null
     }
    }
   },
-  "match_coverage": 0,
+  "match_coverage": 1,
   "strong": {
    "days": {
     "2026-12-13": {
-     "fixtures": 21,
+     "fixtures": 18,
      "status": "already_frozen"
     },
     "2026-12-14": {
      "eligible_pairs": 136,
-     "fixtures": 81,
+     "fixtures": 82,
      "preview": {
       "compared_with": "pair_sets",
       "eligible_pairs": 136,
@@ -8582,7 +9896,7 @@
          52.5
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-13T05:58:19.822754+00:00",
+        "prices_as_of_utc": "2026-12-13T06:03:01.950818+00:00",
         "stake_per_line": 1
        }
       },
@@ -8598,7 +9912,7 @@
         ],
         "competition": "Armenia \u00b7 Premier League",
         "fixture_id": "1581582",
-        "forecast_captured_at_utc": "2026-12-13T05:58:19.822754+00:00",
+        "forecast_captured_at_utc": "2026-12-13T06:03:01.950818+00:00",
         "forecast_id": null,
         "home_team": "Gandzasar",
         "home_team_id": "688",
@@ -8682,7 +9996,7 @@
         ],
         "competition": "Spain \u00b7 La Liga",
         "fixture_id": "1570491",
-        "forecast_captured_at_utc": "2026-12-13T05:58:19.822754+00:00",
+        "forecast_captured_at_utc": "2026-12-13T06:03:01.950818+00:00",
         "forecast_id": null,
         "home_team": "Real Sociedad",
         "home_team_id": "548",
@@ -8754,7 +10068,7 @@
       "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "kind": "strong",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-13T05:58:19.822754+00:00",
+      "observed_at_utc": "2026-12-13T06:03:01.950818+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
@@ -8946,7 +10260,7 @@
          59.5
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-13T05:58:19.822754+00:00",
+        "prices_as_of_utc": "2026-12-13T06:03:01.950818+00:00",
         "stake_per_line": 1
        }
       },
