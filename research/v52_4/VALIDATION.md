@@ -7,7 +7,7 @@ Archive measurement as of 13 December 2026, 05:30 UTC, on the V52.3 research lin
 | Method | Available evidence | V52.4 matched daily evaluation |
 | --- | --- | --- |
 | V51 | 267 verified frozen single fixtures across three days and two verified issued five-double records | Blocked by missing authenticated complete slates and comparable daily arms |
-| V52 | Incumbent code and previous reconstructed study. Official series registration begins 14 December 2026. Zero official frozen single fixtures in this archive audit | Blocked |
+| V52 | Incumbent code and previous reconstructed study. Official daily double registration begins 14 December 2026. The earlier V52 board had zero settled eligible single fixtures in this archive audit | Blocked |
 | V52.1 | Earlier 2,207-match, 16-day reconstructed study. The V52 engine remained the champion | No independent issued champion series to compare |
 | V52.2 | Isolated production-equivalent replay and calibration. Prospective assessment separately sealed from 15 January through 14 July 2027 Sydney time | Blocked. The sealed outcomes are excluded from this protocol |
 | V52.3 | Offline evidence and model primitives. The bounded report held no validated champion | No official issued series |
