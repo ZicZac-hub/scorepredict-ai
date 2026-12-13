@@ -327,3 +327,23 @@ def test_double_preview_shows_v52_top_scores(tmp_path, v52_live):
         m = slates.model(row, ko1 - timedelta(hours=1, minutes=20))
         assert f["top_scores"] == F._prediction(m)["top_scores"][:5]
         assert f["v51_top_scores"] == F._prediction({"matrix": m["v51_matrix"]})["top_scores"][:5]
+
+
+def test_score_shape_shadow_runs_only_when_pair_locks(tmp_path, v52_live, monkeypatch):
+    ko1, _, day = _pair(tmp_path)
+    lock = ko1 - timedelta(minutes=60)
+    calls = []
+    def shadow(root, date, cutoff, qa, qb):
+        calls.append(cutoff)
+        return {"status": "insufficient_history", "research_only": True}
+    monkeypatch.setattr(v52_live, "_score_shape_shadow", shadow)
+    preview = v52_live.freeze(root=tmp_path, now=lock - timedelta(minutes=5), publish=False)
+    assert preview["days"][day]["status"] == "preview"
+    assert calls == []
+    settled = v52_live.freeze(root=tmp_path, now=lock + timedelta(minutes=2))
+    assert settled["days"][day]["status"] == "frozen"
+    assert calls and set(calls) == {lock}
+    rec = json.loads((tmp_path / v47.OUT_NAME / "v52_sets" / f"{day}.json").read_text())
+    assert rec["v52"]["score_shape_research"]["research_only"] is True
+    assert rec["v52"]["selection_arm"] == L.PRODUCTION_ARM
+    assert set(rec["v52"]["selection_arms"]) == set(L.ARMS)

@@ -991,6 +991,11 @@ def _preview(slates, universe, day, now, minutes):
     return models, (rank_single(models) if universe == SINGLE_UNIVERSE else rank_pairs(models))
 
 
+def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
+    """Lock-only body hook; the ordinary V51 path is identical to its preview."""
+    return _body(root, day, ranked, cutoff, weights, minutes)
+
+
 def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, publish=True):
     """One universe's pick for one Sydney day under the shared-cutoff rule.
 
@@ -1038,7 +1043,7 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
         if universe == SINGLE_UNIVERSE:
             body = _single_body(root, day, res, at, slates.weights(at), minutes)
         else:
-            body = _body(root, day, res["ranked"], at, slates.weights(at), minutes)
+            body = _freeze_pair_body(root, day, res["ranked"], at, slates.weights(at), minutes)
             body["universe"] = universe
             # v5: one source of truth for what this record is (model_identity). The website's
             # daily double since 12 Dec 2026 is V51 big; v4 records still say official=false.
