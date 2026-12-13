@@ -775,7 +775,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
             raise StopIteration
         report["requests"] += 1
         try:
-            envelope = request(key, endpoint, params, with_metadata=True, max_cache_age_seconds=600)
+            envelope = request(key, endpoint, params, with_metadata=True, max_cache_age_seconds=0 if endpoint == "/fixtures" and "ids" in params else 600)
             return envelope["data"], envelope["metadata"]
         except Exception as exc:  # provider faults are reported, never fatal
             report["errors"].append({"endpoint": endpoint, "params": dict(params),
@@ -826,6 +826,21 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                 world.note_wait(root, item, observed())
 
     try:
+        # 0) Final scores first, before prediction/odds work can delay or exhaust requests.
+        known = _results(root)
+        live, research = world.due_results(root, cutoff, known)
+        live = [(fid, leg) for fid, leg in live if not attempts.recent(
+            "result:" + fid, timedelta(minutes=5) if cutoff - utc(leg["kickoff_utc"]) < timedelta(hours=4)
+            else RESULT_RETRY)]
+        for offset in range(0, len(live), 20):
+            group = dict(live[offset:offset + 20])
+            for fid in group:
+                attempts.mark("result:" + fid)
+            try:
+                settle(group, "live")
+            except StopIteration:
+                break
+
         # 1) Live: re-price the two best pairs after lineups (own bucket).
         rows = candidate_rows(root, cutoff, horizon=EARLY_CAPTURE_HORIZON, worldwide=worldwide)
         by_day = defaultdict(list)
@@ -883,18 +898,6 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                     continue
                 if not fetch({"fixture": int(fid)}, "late", [fc], "live", LATE_RECAPTURE_AFTER):
                     break
-
-        # 2) Live: finals (or postponements) for frozen legs, hourly retries.
-        known = _results(root)
-        live, research = world.due_results(root, cutoff, known)
-        live = [(fid, leg) for fid, leg in live if not attempts.recent(
-            "result:" + fid, timedelta(minutes=15) if cutoff - utc(leg["kickoff_utc"]) < timedelta(hours=4)
-            else RESULT_RETRY)]
-        for offset in range(0, len(live), 20):
-            group = dict(live[offset:offset + 20])
-            for fid in group:
-                attempts.mark("result:" + fid)
-            settle(group, "live")
 
         # 2a) Re-check recently verified finals; a different score confirmed twice replaces
         #     the stored one everywhere results are read (result_recheck, at most 3 requests).
