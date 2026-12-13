@@ -38,6 +38,28 @@ def safe_grid(value):
         return None
 
 
+def normalized_evidence(rec):
+    """V51/V52 every-game snapshots store compact summaries, not full dossiers.
+    Map only fields that actually exist, never infer missing statistics."""
+    ev=dict(rec.get("evidence") or {})
+    aliases={"history":"history_expected_goals","venue":"venue_expected_goals",
+             "head_to_head":"head_to_head_meetings","injuries":"injuries_missing",
+             "lineups":"lineups_confirmed"}
+    for name,key in aliases.items():
+        if name not in ev and key in ev:
+            ev[name]=ev[key]
+    sources=rec.get("data_sources") or {}
+    for name,key in (("history","team_history"),("head_to_head","head_to_head"),
+                     ("injuries","injuries"),("players","players"),("lineups","lineups"),
+                     ("api_football_prediction","outside_prediction"),("xg_provider","provider_xg")):
+        if key in sources:
+            if sources[key] is not None:
+                ev[name]={"provider":sources[key],"observed":True}
+            elif name not in ev or ev[name] is None:
+                ev[name]={"found":False}
+    return ev
+
+
 def dataset(root, now):
     """Intact frozen every-game records, not reconstructed historical odds.
     V51-only games never impersonate V52 games. A genuine V52 record carries
@@ -63,7 +85,7 @@ def dataset(root, now):
                     continue
                 if rec["sydney_date"]!=V.sydney_day(ko):
                     continue
-                ev=rec.get("evidence") or {}
+                ev=normalized_evidence(rec)
                 indexed[fid]={"fid":fid,"day":rec["sydney_date"],"issued":issued,"cutoff":cutoff,
                               "verified":verified,"actual":C.parse(item["final"]),
                               "v52":safe_grid(rec.get("v52_grid")),
@@ -330,7 +352,8 @@ def shadow(root, now):
                   "reason":"Training or publication was after its allowed cutoff."}
         else:
             pick={k:v for k,v in pick.items() if k!="grade"}
-            pick.update(status="frozen_shadow",operational_issuance_proven=True,
+            pick.update(status="frozen_shadow",operational_issuance_proven=False,
+                        local_freeze_proven=True,remote_publication_receipt_verified=False,
                         fit_params=params,training_rows=plan["training_rows"],plan_sha256=plan["record_sha256"])
     return _write_shadow(root,day,pick,issued)
 
@@ -362,7 +385,7 @@ def prospective(root, now, finals):
         report[cohort]=tally
     return {"cohorts":report,"promotion_approved":False,
             "minimum_paired_days":MIN_PAIRED_DAYS,
-            "reason":"No automated promotion; independent holdout, adequate power and explicit owner approval required."}
+            "reason":"No automated promotion; independent holdout, adequate power, remote publication receipts and explicit owner approval required."}
 
 
 def run(root=V.ROOT, now=None, days=(), *, write=True):
@@ -389,6 +412,7 @@ def run(root=V.ROOT, now=None, days=(), *, write=True):
             "advisory_evidence_queue":evidence_queue(coverage),"providers":prior_audit(root),
             "failure_investigation":failures(root,now,finals),"prospective":prospective(root,now,finals),
             "prior_all_pair_research":"data/v47_pro_five/v52/REPORT.md and v52_1/REPORT.md; not pooled with daily picks",
+            "remote_publication_receipt_verified":False,
             "power_note":"For a paired binary gain d, approximate n = (1.96+0.84)^2 * discordance / d^2; e.g. d=.04 and discordance=.15 requires about 735 paired days. Actual paired interval and issuance matter.",
             "blocked":["historical run receipts for unissued days", "unarchived historical versions",
                        "new evidence acquisition and authenticated long-term odds not present",
