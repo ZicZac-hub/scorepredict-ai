@@ -214,7 +214,18 @@ def prior_audit(root):
     ai={k:{"state":v.get("state"),"list_models":v.get("list_models"),
            "last_live_call_error":(v.get("last_live_call_error") or {}).get("reason")}
         for k,v in (report.get("ai_providers") or {}).items()}
+    prior_dir=root.parent/"research"/"v52"
+    archive=R.read(prior_dir/"historical_audit.json")
+    try:
+        versions=json.loads((prior_dir/"version_registry.json").read_text())
+        registry=[{"version":v.get("version"),"status":v.get("status"),
+                   "evidence_class":v.get("evidence_class"),
+                   "original":v.get("original_prospective_five_doubles")} for v in versions]
+    except (OSError,ValueError,TypeError,AttributeError):
+        registry=[]
     return {"checked_at":report.get("checked_at_utc"),"ai":ai,
+            "version_inventory":registry,"archived_series":archive.get("series",[]),
+            "historical_counts_are_not_production_replay":True,
             "status":"existing diagnostic; not a new API test",
             "prior_version_registry":"research/v52/version_registry.json",
             "prior_historical_audit":"research/v52/historical_audit.json"}
@@ -373,15 +384,25 @@ def prospective(root, now, finals):
             report[cohort]={**tally,"sealed":True}
             continue
         matched=[]
+        failures=[]
         for r in rows:
             if r["status"]!="frozen_shadow":
                 continue
             g=R.grade(root,r["fixtures"],r["five"],V.utc(r["published_at_utc"]),now,finals)
+            if g["status"]=="verified" and not g["hit"]:
+                ranks=[]
+                for score,q in zip(g["actual"],r.get("selected_grids") or []):
+                    s=C.parse(score);q=C.grid(q)
+                    order=sorted(((float(q[h,a]),h,a) for h in range(C.G-1) for a in range(C.G-1)),key=lambda x:(-x[0],x[1],x[2]))
+                    ranks.append(next((i+1 for i,(_,h,a) in enumerate(order) if (h,a)==s),None))
+                covered=[g["actual"][i] in {line[i] for line in r["five"]} for i in (0,1)]
+                failures.append({"day":r["day"],"actual":g["actual"],"ranks":ranks,
+                                 "classification":"combination_selection_miss" if all(covered) else "score_not_covered"})
             baseline=R.observed(root,r["day"],"v52",now,finals).get("grade") or {}
             if g["status"]==baseline.get("status")=="verified":
                 matched.append(int(g["hit"])-int(baseline["hit"]))
         tally.update(paired_days=len(matched),hit_gain=float(np.mean(matched)) if matched else None,
-                     ci95=C.block_interval(matched),sealed=False)
+                     ci95=C.block_interval(matched),sealed=False,failures=failures)
         report[cohort]=tally
     return {"cohorts":report,"promotion_approved":False,
             "minimum_paired_days":MIN_PAIRED_DAYS,
