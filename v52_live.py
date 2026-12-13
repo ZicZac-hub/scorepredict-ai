@@ -245,6 +245,28 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
     return summary
 
 
+def _score_shape_shadow(root, day, cutoff, qa, qb):
+    """Freeze an additional research challenger only if earlier V52 games pass
+    the chronological gate. Do not modify the official five or routing.
+    """
+    import v52_score_shape as shape
+    from datetime import date
+    if (date.fromisoformat(day) - date.fromisoformat(from_day())).days < shape.MIN_DAYS:
+        return {"status": "insufficient_history", "research_only": True}
+    finals = V._results(root)
+    graded = E.grade_games(root, cutoff, finals, from_day="0000")
+    rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
+    ratios, meta = shape.calibrate(rows)
+    if ratios is None:
+        return meta
+    ca, cb = shape.apply(qa, ratios), shape.apply(qb, ratios)
+    lines = shape.five_lines(ca, cb)
+    return {**meta, "five": _lines_json(lines),
+            "v52_coverage": round(L.coverage(lines, qa, qb), 6),
+            "challenger_coverage": round(L.coverage(lines, ca, cb), 6),
+            "concentration": L.concentration(lines)}
+
+
 def _body(root, day, ranked, cutoff, weights, minutes):
     body = _ORIG["_body"](root, day, ranked, cutoff, weights, minutes)
     _, first, second, lines = ranked[0]
@@ -265,6 +287,14 @@ def _body(root, day, ranked, cutoff, weights, minutes):
         "note": ("Five lines = the five most likely joint scores of the V52 grids (arm E). Concentration on one "
                  "leg score is reported, not capped: capping lowered the hit rate on unseen days (V52 research)."),
     }
+    try:
+        shadow = _score_shape_shadow(root, day, cutoff, qa, qb)
+        body["v52"]["score_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
+        if "five" in shadow:
+            body["v52"]["selection_arms"]["H_conditional_score_shape_v1"] = shadow
+    except Exception as exc:  # research must never block the official lock
+        body["v52"]["score_shape_research"] = {"status": "error", "error": type(exc).__name__,
+                                                 "research_only": True}
     body["lock_policy"] = "V51 shared decision cutoff: the pair's first kickoff minus the lock minutes, unchanged"
     return body
 
