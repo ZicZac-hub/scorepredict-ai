@@ -13,6 +13,14 @@ PROTOCOL = "v52.2-independent-exact-v1"
 FEATURES = ("temperature", "draw", "zero_zero", "draw_x_total",
             "draw_x_balance", "temperature_x_evidence")
 REGISTRY = {
+    "legacy-v52-research-ensemble": {"inputs":["market_base","v52","dc","nb","biv"],
+                                     "status":"historical only; not comparable to live D/F"},
+    "legacy-v52-live-ensemble": {"inputs":["v52","v51_full","market_base"],
+                                 "status":"historical live records preserved"},
+    "v522-canonical-fixed-pair-arms-v1": {"inputs":["v52","v51_full","market_base"],
+        "weights":"equal by component", "scenario_shifts":[-0.15,0,0.15],
+        "tie_break":"v52_model.selection_arms pinned by source revision",
+        "status":"diagnostic only; rejected caps not promoted"},
     "baseline-v52-live-v1": {"inputs": ["v52_grid"], "joint": "independent",
                             "policy": "original production; tail audit separately"},
     "v522-exact-safe-v1": {"inputs": ["v52_grid"], "joint": "independent",
@@ -155,3 +163,23 @@ def bootstrap_params(rows, *, samples=8, seed=522):
     rng=np.random.default_rng(seed)
     return [fit([r for d in rng.choice(days,len(days),replace=True) for r in blocks[d]])
             for _ in range(samples)]
+
+def standardized_arms(first,second):
+    """One canonical fixed-pair input contract for historical/live research.
+    Existing V52 arms are reused unchanged and legacy historical results retain
+    their own protocol ID. A tail category is explicitly not an exact line.
+    """
+    import v52_model as L
+    qa,qb=grid(first["matrix"]),grid(second["matrix"])
+    va,vb=grid(first["v51_matrix"]),grid(second["v51_matrix"])
+    ma,mb=grid(first["market"]),grid(second["market"])
+    arms=L.selection_arms(qa,qb,q51a=va,q51b=vb,ens_a=[qa,va,ma],ens_b=[qb,vb,mb])
+    out={}
+    for name,lines in arms.items():
+        tail=any(max(s)>=G-1 for pair in lines for s in pair)
+        if tail or len(lines)!=5 or len(set(lines))!=5:
+            out[name]={"status":"not_five_exact_lines"}
+        else:
+            out[name]={"status":"research_only","lines":[[exact_label(a),exact_label(b)] for a,b in lines],
+                       "v52_coverage":L.coverage(lines,qa,qb)}
+    return {"protocol":"v522-canonical-fixed-pair-arms-v1","arms":out}
