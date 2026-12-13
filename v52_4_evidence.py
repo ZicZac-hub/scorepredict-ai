@@ -112,7 +112,7 @@ def _expect_id(value, expected, code):
         raise EvidenceError(code)
 
 
-def _provider_items(payload, endpoint, identity, kickoff, source):
+def _provider_items(payload, endpoint, identity, kickoff, source, received):
     if not isinstance(payload, dict) or payload.get("get") != endpoint:
         raise EvidenceError("provider_endpoint_mismatch")
     items = payload.get("response")
@@ -138,6 +138,20 @@ def _provider_items(payload, endpoint, identity, kickoff, source):
             raise EvidenceError("provider_kickoff_mismatch")
         if _utc(item.get("update")) != source:
             raise EvidenceError("provider_publication_mismatch")
+        bookmakers = item.get("bookmakers", [])
+        if not isinstance(bookmakers, list):
+            raise EvidenceError("invalid_provider_response")
+        for bookmaker in bookmakers:
+            if not isinstance(bookmaker, dict):
+                raise EvidenceError("invalid_provider_response")
+            bets = bookmaker.get("bets", [])
+            if not isinstance(bets, list):
+                raise EvidenceError("invalid_provider_response")
+            for market in [bookmaker, *bets]:
+                if not isinstance(market, dict):
+                    raise EvidenceError("invalid_provider_response")
+                if "update" in market and _utc(market["update"]) > received:
+                    raise EvidenceError("provider_update_after_receipt")
         # The odds response lacks team IDs. The independently supplied fixture
         # record binds both teams to the exact provider fixture/league/kickoff.
         return matched
@@ -177,7 +191,7 @@ def validate_evidence(row, *, fixture, cutoff, trusted_digests, seen=None):
         raise EvidenceError("unsupported_evidence_source")
     endpoint = ENDPOINTS[kind]
     source_id = row.get("source_id")
-    if (not isinstance(source_id, str) or not source_id.strip()
+    if (not isinstance(source_id, str) or not source_id or source_id.strip() != source_id
             or row.get("source_url") != PROVIDER_BASE + endpoint):
         raise EvidenceError("missing_provider_provenance")
 
@@ -202,7 +216,7 @@ def validate_evidence(row, *, fixture, cutoff, trusted_digests, seen=None):
         raise EvidenceError("payload_hash_mismatch")
     if evidence_hash(row) not in trusted_digests:
         raise EvidenceError("untrusted_capture_receipt")
-    items = _provider_items(payload, endpoint, identity, kickoff, source)
+    items = _provider_items(payload, endpoint, identity, kickoff, source, received)
     if seen is not None:
         source_key = ("source", PROVIDER, kind, identity[0], source_id)
         content_key = ("payload", PROVIDER, kind, identity[0], fingerprint)

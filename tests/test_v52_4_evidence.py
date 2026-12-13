@@ -112,6 +112,14 @@ def test_payload_provider_identity_and_publication(record, field, value, reason)
         validate(row, fixture)
 
 
+def test_no_nested_market_updates_after_receipt(record):
+    row, fixture = record
+    row["payload"]["response"][0]["bookmakers"] = [{"bets": [{"update": CUTOFF}]}]
+    row["payload_sha256"] = payload_hash(row["payload"])
+    with pytest.raises(EvidenceError, match="provider_update_after_receipt"):
+        validate(row, fixture)
+
+
 def test_deduplicates_sources_and_payloads_after_authentication(record):
     row, fixture = record
     seen = set()
