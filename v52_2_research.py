@@ -94,7 +94,9 @@ def dataset(root, now):
                               "core":bool(ev.get("core_evidence")),
                               "league":str(leg.get("league_id") or "unknown"),
                               "teams":[str(leg.get("home_team_id")),str(leg.get("away_team_id"))],
-                              "evidence":ev,"big":bool(leg.get("big"))}
+                              "evidence":ev,"big":bool(leg.get("big")),
+                              "weights_sha256":(rec.get("weights") or {}).get("file_sha256"),
+                              "layer_sha256":(rec.get("v52_layer") or {}).get("file_sha256")}
             except (ValueError,TypeError,KeyError,OSError):
                 continue
     return list(indexed.values()),finals
@@ -409,7 +411,7 @@ def prospective(root, now, finals):
             "reason":"No automated promotion; independent holdout, adequate power, remote publication receipts and explicit owner approval required."}
 
 
-def run(root=V.ROOT, now=None, days=(), *, write=True):
+def run(root=V.ROOT, now=None, days=(), *, write=True, layer_max_cutoffs=8):
     now=V.utc(now or datetime.now(timezone.utc))
     rows,finals=dataset(root,now)
     history=[]
@@ -424,11 +426,14 @@ def run(root=V.ROOT, now=None, days=(), *, write=True):
         draws=C.bootstrap_params([r for r in train if r["v52"] is not None],samples=8)
         history.append(R.compare_day(root,day,now,finals,params,draws))
     coverage=evidence_audit(rows)
+    import v52_2_layer as layer
+    strict, parity=layer.reconstruct(root,rows,max_cutoffs=layer_max_cutoffs)
+    layer_report={"input_parity":parity,"comparison":layer.compare(strict)}
     report={"protocol":C.PROTOCOL,"generated_at_utc":now.isoformat(),
             "production_unchanged":True,"registry":C.REGISTRY,
             "training_inventory":{"v51":count_source(rows,"v51"),"v52":count_source(rows,"v52"),
                                   "market":count_source(rows,"market")},
-            "calibration":calibration(rows),"replay_days":history,
+            "calibration":calibration(rows),"original_layer_research":layer_report,"replay_days":history,
             "one_pair_per_day":summarize_replay(history),"evidence_coverage":coverage,
             "advisory_evidence_queue":evidence_queue(coverage),"providers":prior_audit(root),
             "failure_investigation":failures(root,now,finals),"prospective":prospective(root,now,finals),
@@ -453,6 +458,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--day",action="append",default=[])
     ap.add_argument("--shadow",action="store_true")
+    ap.add_argument("--layer-max-cutoffs",type=int,default=8)
     args=ap.parse_args()
     now=datetime.now(timezone.utc)
     if args.shadow:
@@ -460,6 +466,6 @@ if __name__=="__main__":
     else:
         # One bounded historical day per scheduled run; explicit dates for larger audits.
         days=args.day or [V.sydney_day(now-timedelta(days=1))]
-        report=run(now=now,days=days)
+        report=run(now=now,days=days,layer_max_cutoffs=max(0,args.layer_max_cutoffs))
         result={k:report[k] for k in ("training_inventory","one_pair_per_day","prospective")}
     print(json.dumps(result,allow_nan=False))
