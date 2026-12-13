@@ -42,7 +42,7 @@
      0.2996
     ]
    },
-   "fixtures": 3825,
+   "fixtures": 3826,
    "result_best_pair_per_day": {
     "days": 25,
     "hit_rate": 1.0,
@@ -54,7 +54,7 @@
    "best_pair_days": 25,
    "best_pair_hit_rate": 1.0,
    "best_pair_hits": 25,
-   "pair_hit_rate": 0.7718
+   "pair_hit_rate": 0.7712
   },
   "worldwide_best_pair_hits": {
    "all_leagues": [
@@ -71,24 +71,24 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-13T12:52:45.436625+00:00",
+  "checked_at_utc": "2026-12-13T13:02:28.706505+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
-  "early_fixtures_priced": 0,
+  "early_fixtures_priced": 7,
   "errors": [],
-  "late_fixtures_priced": 0,
+  "late_fixtures_priced": 1,
   "live_limit": 60,
-  "live_requests_used_today": 34,
-  "requests": 0,
-  "requests_used_today": 292,
+  "live_requests_used_today": 36,
+  "requests": 7,
+  "requests_used_today": 297,
   "result_rechecks": {
    "asked": 0,
    "corrected": 0,
    "pending": 0,
    "same": 0
   },
-  "results_stored": 0,
-  "skipped_recent_attempts": 19,
+  "results_stored": 7,
+  "skipped_recent_attempts": 17,
   "status": "ok",
   "void_legs": 0,
   "world_fixture_lists": 0,
@@ -101,7 +101,7 @@
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "exact_double_70",
-  "pending_sets": 0,
+  "pending_sets": 1,
   "rows": [
    {
     "actual_scores": [
@@ -291,6 +291,33 @@
     "hit": true,
     "line_count": 101,
     "status": "verified"
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-14",
+    "estimated_coverage": 0.7005865881306583,
+    "fixtures": [
+     {
+      "away_team": "Lille",
+      "competition": "FL1",
+      "fixture_id": "1552850",
+      "home_team": "Lorient",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     },
+     {
+      "away_team": "Nottingham Forest",
+      "competition": "PL",
+      "fixture_id": "1557516",
+      "home_team": "Sunderland",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "line_count": 93,
+    "status": "pending"
    }
   ],
   "target": 0.7,
@@ -310,960 +337,17 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-13T12:53:15.022400+00:00",
+  "checked_at_utc": "2026-12-13T13:02:59.303057+00:00",
   "days": {
    "2026-12-14": {
-    "eligible_pairs": 270,
-    "fixtures": 82,
-    "preview": {
-     "eligible_pairs": 270,
-     "estimated_coverage": 0.7005865881306583,
-     "fixtures": [
-      {
-       "away_team": "Lille",
-       "away_team_id": "79",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "FL1",
-       "fixture_id": "1552850",
-       "forecast_captured_at_utc": "2026-12-12T06:55:45.536885Z",
-       "forecast_id": "3886030746e51997440c6e00fa70c1215cfcd76e22c2d453550697b17ab854b5",
-       "home_team": "Lorient",
-       "home_team_id": "97",
-       "input_digest": "f00c1969ed5ee5887fb14b945a9491b16a8f309b89fbdaa26bb1815c6edac686",
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": null,
-       "model_key": "v8_near",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T12:46:28.954575+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.13856693349336743,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.12270994853556771,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.11161556321405076,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.10723928587436798,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.08113587550094602,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.0710264640180954,
-         "score": "0-2"
-        }
-       ]
-      },
-      {
-       "away_team": "Nottingham Forest",
-       "away_team_id": "65",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "PL",
-       "fixture_id": "1557516",
-       "forecast_captured_at_utc": "2026-12-12T10:18:31.033055Z",
-       "forecast_id": "b05b756bab32769f5f4e5fa6c4474bb3ddb729ed79851730c29e0b4d8042d444",
-       "home_team": "Sunderland",
-       "home_team_id": "746",
-       "input_digest": "7fffa0b689ed43358b643eaae1515b952edfc07018d73f3f73358522c994c0da",
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": null,
-       "model_key": "v8_near",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T12:46:28.954575+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.1409268736807161,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.13888543935876904,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.11285060425674617,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.09660845752792528,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.0848219791478431,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.0844909108432006,
-         "score": "0-2"
-        }
-       ]
-      }
-     ],
-     "freezes_at_utc": "2026-12-13T13:40:00+00:00",
-     "groups": [
-      {
-       "chance": 0.12131203247196674,
-       "score1": "1-1",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
-        "2-0",
-        "2-2",
-        "0-3",
-        "1-3"
-       ]
-      },
-      {
-       "chance": 0.10742962181589083,
-       "score1": "0-1",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
-        "2-0",
-        "2-2",
-        "0-3",
-        "1-3"
-       ]
-      },
-      {
-       "chance": 0.09771675310724759,
-       "score1": "0-0",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
-        "2-0",
-        "2-2",
-        "0-3",
-        "1-3"
-       ]
-      },
-      {
-       "chance": 0.09388542708051309,
-       "score1": "1-0",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
-        "2-0",
-        "2-2",
-        "0-3",
-        "1-3"
-       ]
-      },
-      {
-       "chance": 0.0652997608733814,
-       "score1": "1-2",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
-        "2-0",
-        "2-2"
-       ]
-      },
-      {
-       "chance": 0.057163506123864775,
-       "score1": "0-2",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
-        "2-0",
-        "2-2"
-       ]
-      },
-      {
-       "chance": 0.056293067226123365,
-       "score1": "2-1",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1",
-        "2-0",
-        "2-2"
-       ]
-      },
-      {
-       "chance": 0.039904678606467944,
-       "score1": "2-0",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2",
-        "2-1"
-       ]
-      },
-      {
-       "chance": 0.02870678041970755,
-       "score1": "2-2",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0",
-        "1-2",
-        "0-2"
-       ]
-      },
-      {
-       "chance": 0.015113250768668146,
-       "score1": "1-3",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0",
-        "1-0"
-       ]
-      },
-      {
-       "chance": 0.010973846904321705,
-       "score1": "0-3",
-       "scores2": [
-        "0-1",
-        "1-1",
-        "0-0"
-       ]
-      },
-      {
-       "chance": 0.006787862732504927,
-       "score1": "3-1",
-       "scores2": [
-        "0-1",
-        "1-1"
-       ]
-      }
-     ],
-     "line_count": 93,
-     "lines": [
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.019527804732743983,
-       "score1": "1-1",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.019244929438823666,
-       "score1": "1-1",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.017293129416639127,
-       "score1": "0-1",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.01704262511605426,
-       "score1": "0-1",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.015729632377868515,
-       "score1": "0-0",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.015637362174730874,
-       "score1": "1-1",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.0155017765362599,
-       "score1": "0-0",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.01511289729402726,
-       "score1": "1-0",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.014893975335182233,
-       "score1": "1-0",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.013847891840553041,
-       "score1": "0-1",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.013386737709168834,
-       "score1": "1-1",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.012595883753162678,
-       "score1": "0-0",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.012102018210984371,
-       "score1": "1-0",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.01185481885135229,
-       "score1": "0-1",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.011753521543354975,
-       "score1": "1-1",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.011707646423603814,
-       "score1": "1-1",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.011434225277696127,
-       "score1": "1-2",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.011268591716707273,
-       "score1": "1-2",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.010783007398220083,
-       "score1": "0-0",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.010408500695916825,
-       "score1": "0-1",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.010367875321292385,
-       "score1": "0-1",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.010360221994718918,
-       "score1": "1-0",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.010009537522666057,
-       "score1": "0-2",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.00986454166125298,
-       "score1": "0-2",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.009857120510503586,
-       "score1": "2-1",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.009714332526919275,
-       "score1": "2-1",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.009467452975516977,
-       "score1": "0-0",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.009430500600231984,
-       "score1": "0-0",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.009156232577181886,
-       "score1": "1-2",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.009096248470265227,
-       "score1": "1-0",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.009060744941699726,
-       "score1": "1-0",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.008304256621006485,
-       "score1": "1-1",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.008015379382662105,
-       "score1": "0-2",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.007893327771977035,
-       "score1": "2-1",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.007838411782324176,
-       "score1": "1-2",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.05553780139058127,
-       "joint_probability": 0.007826768721075147,
-       "score1": "2-0",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.05553780139058127,
-       "joint_probability": 0.007713391947150934,
-       "score1": "2-0",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.0073539543446606535,
-       "score1": "0-1",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.006882105539883237,
-       "score1": "1-2",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.006861757132450882,
-       "score1": "0-2",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.0068552440231354535,
-       "score1": "1-2",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.00675727193341502,
-       "score1": "2-1",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.006689072612493187,
-       "score1": "0-0",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.006426804197098393,
-       "score1": "1-0",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.05553780139058127,
-       "joint_probability": 0.006267474446018255,
-       "score1": "2-0",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.04358862176545125,
-       "joint_probability": 0.006142808193456261,
-       "score1": "2-2",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.006091936789664247,
-       "score1": "1-1",
-       "score2": "2-0",
-       "second_probability": 0.04396385657156684
-      },
-      {
-       "first_probability": 0.04358862176545125,
-       "joint_probability": 0.0060538248849379,
-       "score1": "2-2",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.0060246052498879165,
-       "score1": "0-2",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.006001090638860693,
-       "score1": "0-2",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.005932867511798926,
-       "score1": "2-1",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.00590971096194554,
-       "score1": "2-1",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.005867219307403901,
-       "score1": "1-1",
-       "score2": "2-2",
-       "second_probability": 0.04234213141250425
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.0053948025773220476,
-       "score1": "0-1",
-       "score2": "2-0",
-       "second_probability": 0.04396385657156684
-      },
-      {
-       "first_probability": 0.05553780139058127,
-       "joint_probability": 0.005365421326836321,
-       "score1": "2-0",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.005195800766514642,
-       "score1": "0-1",
-       "score2": "2-2",
-       "second_probability": 0.04234213141250425
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.004975500688525247,
-       "score1": "1-1",
-       "score2": "0-3",
-       "second_probability": 0.03590683984331227
-      },
-      {
-       "first_probability": 0.04358862176545125,
-       "joint_probability": 0.004919002304949932,
-       "score1": "2-2",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.00490705061229718,
-       "score1": "0-0",
-       "score2": "2-0",
-       "second_probability": 0.04396385657156684
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.00486243806039151,
-       "score1": "1-2",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.13856693349336743,
-       "joint_probability": 0.004815117042940722,
-       "score1": "1-1",
-       "score2": "1-3",
-       "second_probability": 0.03474939454564172
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.004726040845290012,
-       "score1": "0-0",
-       "score2": "2-2",
-       "second_probability": 0.04234213141250425
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.004714652583017968,
-       "score1": "1-0",
-       "score2": "2-0",
-       "second_probability": 0.04396385657156684
-      },
-      {
-       "first_probability": 0.05553780139058127,
-       "joint_probability": 0.0047108262314689365,
-       "score1": "2-0",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.05553780139058127,
-       "joint_probability": 0.004692439425718984,
-       "score1": "2-0",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.0045407399350756,
-       "score1": "1-0",
-       "score2": "2-2",
-       "second_probability": 0.04234213141250425
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.004406126469247721,
-       "score1": "0-1",
-       "score2": "0-3",
-       "second_probability": 0.03590683984331227
-      },
-      {
-       "first_probability": 0.03088930100212755,
-       "joint_probability": 0.004353132620412446,
-       "score1": "1-3",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.03088930100212755,
-       "joint_probability": 0.00429007414116575,
-       "score1": "1-3",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.12270994853556771,
-       "joint_probability": 0.004264096416337833,
-       "score1": "0-1",
-       "score2": "1-3",
-       "second_probability": 0.03474939454564172
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.004256585385987341,
-       "score1": "0-2",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.04358862176545125,
-       "joint_probability": 0.004211029514528397,
-       "score1": "2-2",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.0041917696015340115,
-       "score1": "2-1",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.004007762152348018,
-       "score1": "0-0",
-       "score2": "0-3",
-       "second_probability": 0.03590683984331227
-      },
-      {
-       "first_probability": 0.02794724538768415,
-       "joint_probability": 0.00393851792047414,
-       "score1": "0-3",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.02794724538768415,
-       "joint_probability": 0.003881465454535845,
-       "score1": "0-3",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.11161556321405076,
-       "joint_probability": 0.0038785732435590646,
-       "score1": "0-0",
-       "score2": "1-3",
-       "second_probability": 0.03474939454564172
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.003850623862802111,
-       "score1": "1-0",
-       "score2": "0-3",
-       "second_probability": 0.03590683984331227
-      },
-      {
-       "first_probability": 0.10723928587436798,
-       "joint_probability": 0.003726500255641276,
-       "score1": "1-0",
-       "score2": "1-3",
-       "second_probability": 0.03474939454564172
-      },
-      {
-       "first_probability": 0.04358862176545125,
-       "joint_probability": 0.003697273166472326,
-       "score1": "2-2",
-       "score2": "1-2",
-       "second_probability": 0.0848219791478431
-      },
-      {
-       "first_probability": 0.04358862176545125,
-       "joint_probability": 0.0036828423553627344,
-       "score1": "2-2",
-       "score2": "0-2",
-       "second_probability": 0.0844909108432006
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.0035670459933320946,
-       "score1": "1-2",
-       "score2": "2-0",
-       "second_probability": 0.04396385657156684
-      },
-      {
-       "first_probability": 0.03088930100212755,
-       "joint_probability": 0.003485876283158609,
-       "score1": "1-3",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.08113587550094602,
-       "joint_probability": 0.0034354659027296406,
-       "score1": "1-2",
-       "score2": "2-2",
-       "second_probability": 0.04234213141250425
-      },
-      {
-       "first_probability": 0.024258627716454605,
-       "joint_probability": 0.003418692563864317,
-       "score1": "3-1",
-       "score2": "0-1",
-       "second_probability": 0.1409268736807161
-      },
-      {
-       "first_probability": 0.024258627716454605,
-       "joint_probability": 0.00336917016864061,
-       "score1": "3-1",
-       "score2": "1-1",
-       "second_probability": 0.13888543935876904
-      },
-      {
-       "first_probability": 0.05553780139058127,
-       "joint_probability": 0.0033283565081993626,
-       "score1": "2-0",
-       "score2": "2-1",
-       "second_probability": 0.05992956913782012
-      },
-      {
-       "first_probability": 0.02794724538768415,
-       "joint_probability": 0.003153863529311719,
-       "score1": "0-3",
-       "score2": "0-0",
-       "second_probability": 0.11285060425674617
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.003122597276877099,
-       "score1": "0-2",
-       "score2": "2-0",
-       "second_probability": 0.04396385657156684
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.0030750489315064414,
-       "score1": "2-1",
-       "score2": "2-0",
-       "second_probability": 0.04396385657156684
-      },
-      {
-       "first_probability": 0.0710264640180954,
-       "joint_probability": 0.0030074118732197,
-       "score1": "0-2",
-       "score2": "2-2",
-       "second_probability": 0.04234213141250425
-      },
-      {
-       "first_probability": 0.03088930100212755,
-       "joint_probability": 0.002984167723931339,
-       "score1": "1-3",
-       "score2": "1-0",
-       "second_probability": 0.09660845752792528
-      },
-      {
-       "first_probability": 0.06994493138928119,
-       "joint_probability": 0.002961617476523538,
-       "score1": "2-1",
-       "score2": "2-2",
-       "second_probability": 0.04234213141250425
-      }
-     ],
-     "max_lines": 120,
-     "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-13T12:53:15.022400+00:00",
-     "official_frozen": false,
-     "status": "provisional_preview",
-     "sydney_date": "2026-12-14",
-     "target": 0.7,
-     "version": "v47-market-calibrated-five-v6-exact70"
-    },
-    "status": "preview"
+    "fixtures": 78,
+    "status": "already_frozen"
    },
    "2026-12-15": {
-    "eligible_pairs": 13,
-    "fixtures": 11,
+    "eligible_pairs": 14,
+    "fixtures": 14,
     "preview": {
-     "eligible_pairs": 13,
+     "eligible_pairs": 14,
      "estimated_coverage": 0.7015808181137841,
      "fixtures": [
       {
@@ -1280,7 +364,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612299",
-       "forecast_captured_at_utc": "2026-12-13T12:53:15.022400+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:59.303057+00:00",
        "forecast_id": null,
        "home_team": "Smouha SC",
        "home_team_id": "1044",
@@ -1332,7 +416,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612301",
-       "forecast_captured_at_utc": "2026-12-13T12:53:15.022400+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:59.303057+00:00",
        "forecast_id": null,
        "home_team": "Masr",
        "home_team_id": "7520",
@@ -2165,7 +1249,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-13T12:53:15.022400+00:00",
+     "observed_at_utc": "2026-12-13T13:02:59.303057+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-15",
@@ -2182,7 +1266,7 @@
   "bookmaker_challenger": {
    "baseline_hits": 0,
    "challenger_hits": 0,
-   "frozen_sets": 5,
+   "frozen_sets": 6,
    "gained_hits": 0,
    "lost_hits": 0,
    "verified_sets": 5
@@ -2214,7 +1298,7 @@
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "daily_five_plus_ten",
-  "pending_sets": 0,
+  "pending_sets": 1,
   "rows": [
    {
     "actual_scores": [
@@ -2650,6 +1734,64 @@
       "staked": 10
      }
     }
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "bookmaker_challenger": {
+     "hit": null
+    },
+    "day": "2026-12-14",
+    "five": {
+     "estimated_coverage": 0.08843437451490607,
+     "hit": null,
+     "lines": [
+      "1-1 & 0-1",
+      "1-1 & 1-1",
+      "0-1 & 0-1",
+      "0-1 & 1-1",
+      "0-0 & 0-1"
+     ],
+     "money": null
+    },
+    "fixtures": [
+     {
+      "away_team": "Lille",
+      "competition": "FL1",
+      "fixture_id": "1552850",
+      "home_team": "Lorient",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     },
+     {
+      "away_team": "Nottingham Forest",
+      "competition": "PL",
+      "fixture_id": "1557516",
+      "home_team": "Sunderland",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     }
+    ],
+    "predicted_at_utc": "2026-12-13T13:02:41.964311+00:00",
+    "status": "pending",
+    "target_eligible": true,
+    "ten": {
+     "estimated_coverage": 0.16281714311832274,
+     "hit": null,
+     "lines": [
+      "1-1 & 0-1",
+      "1-1 & 1-1",
+      "0-1 & 0-1",
+      "0-1 & 1-1",
+      "0-0 & 0-1",
+      "1-1 & 0-0",
+      "0-0 & 1-1",
+      "1-0 & 0-1",
+      "1-0 & 1-1",
+      "0-1 & 0-0"
+     ],
+     "money": null
+    }
    }
   ],
   "target_review": {
@@ -2657,7 +1799,7 @@
    "complete": false,
    "hit_rate": 0.0,
    "hits": 0,
-   "issued": 6,
+   "issued": 7,
    "met": false,
    "status": "collecting",
    "target_hits": 70,
@@ -2698,2361 +1840,15 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-13T12:53:07.183541+00:00",
+  "checked_at_utc": "2026-12-13T13:02:52.533698+00:00",
   "days": {
    "2026-12-14": {
-    "eligible_pairs": 120,
-    "fixtures": 82,
-    "policy": "big_games_researched",
-    "preview": {
-     "bookmaker_challenger": {
-      "bookmaker_counts": [
-       8,
-       8
-      ],
-      "estimated_coverage": 0.0881440546104876,
-      "lines": [
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.01875260244205098,
-        "score1": "1-1",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.019466712055234828,
-        "score1": "1-1",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.12418646657432322,
-        "joint_probability": 0.016855163945308674,
-        "score1": "0-1",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.12418646657432322,
-        "joint_probability": 0.01749701803688501,
-        "score1": "0-1",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.015572558131008113,
-        "score1": "1-1",
-        "score2": "0-0",
-        "second_probability": 0.11270861804435438
-       }
-      ],
-      "method": "bookmaker_lower_quartile"
-     },
-     "coverage_frontier": {
-      "five_line_dependence_bound": 0.5621245914087347,
-      "lines_for_50_pct": 47,
-      "lines_for_70_pct": 92
-     },
-     "dossier": {
-      "built_at_utc": "2026-12-13T12:53:07.183541+00:00",
-      "history_check": {
-       "five_chance_bookmakers": 0.0884,
-       "five_chance_history": 0.0529,
-       "history_agrees_on_five": 2,
-       "legs": [
-        {
-         "bookmaker_top_scores": [
-          [
-           "1-1",
-           0.1382
-          ],
-          [
-           "0-1",
-           0.1242
-          ],
-          [
-           "0-0",
-           0.1126
-          ],
-          [
-           "1-0",
-           0.1068
-          ],
-          [
-           "1-2",
-           0.0804
-          ]
-         ],
-         "expected_goals": [
-          1.488,
-          1.193
-         ],
-         "games": [
-          105,
-          134
-         ],
-         "history_top_scores": [
-          [
-           "1-1",
-           0.1216
-          ],
-          [
-           "1-0",
-           0.1019
-          ],
-          [
-           "2-1",
-           0.0905
-          ],
-          [
-           "0-1",
-           0.0817
-          ],
-          [
-           "2-0",
-           0.0758
-          ]
-         ],
-         "match": "Lorient v Lille",
-         "venue_games": [
-          49,
-          69
-         ]
-        },
-        {
-         "bookmaker_top_scores": [
-          [
-           "0-1",
-           0.1409
-          ],
-          [
-           "1-1",
-           0.1357
-          ],
-          [
-           "0-0",
-           0.1127
-          ],
-          [
-           "1-0",
-           0.0944
-          ],
-          [
-           "0-2",
-           0.0904
-          ]
-         ],
-         "expected_goals": [
-          1.302,
-          1.183
-         ],
-         "games": [
-          134,
-          134
-         ],
-         "history_top_scores": [
-          [
-           "1-1",
-           0.1283
-          ],
-          [
-           "1-0",
-           0.1085
-          ],
-          [
-           "0-1",
-           0.0986
-          ],
-          [
-           "2-1",
-           0.0836
-          ],
-          [
-           "0-0",
-           0.0833
-          ]
-         ],
-         "match": "Sunderland v Nottingham Forest",
-         "venue_games": [
-          62,
-          68
-         ]
-        }
-       ],
-       "lines": [
-        {
-         "bookmakers": 0.01947,
-         "history": 0.01199,
-         "score1": "1-1",
-         "score2": "0-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 7
-          },
-          {
-           "games": 69,
-           "times": 6
-          },
-          {
-           "games": 62,
-           "times": 9
-          },
-          {
-           "games": 68,
-           "times": 3
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.01875,
-         "history": 0.01561,
-         "score1": "1-1",
-         "score2": "1-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 7
-          },
-          {
-           "games": 69,
-           "times": 6
-          },
-          {
-           "games": 62,
-           "times": 8
-          },
-          {
-           "games": 68,
-           "times": 8
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.0175,
-         "history": 0.00805,
-         "score1": "0-1",
-         "score2": "0-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 1
-          },
-          {
-           "games": 69,
-           "times": 11
-          },
-          {
-           "games": 62,
-           "times": 9
-          },
-          {
-           "games": 68,
-           "times": 3
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.01686,
-         "history": 0.01049,
-         "score1": "0-1",
-         "score2": "1-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 1
-          },
-          {
-           "games": 69,
-           "times": 11
-          },
-          {
-           "games": 62,
-           "times": 8
-          },
-          {
-           "games": 68,
-           "times": 8
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.01586,
-         "history": 0.00675,
-         "score1": "0-0",
-         "score2": "0-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 3
-          },
-          {
-           "games": 69,
-           "times": 4
-          },
-          {
-           "games": 62,
-           "times": 9
-          },
-          {
-           "games": 68,
-           "times": 3
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.01557,
-         "history": 0.01013,
-         "score1": "1-1",
-         "score2": "0-0",
-         "seen": [
-          {
-           "games": 49,
-           "times": 7
-          },
-          {
-           "games": 69,
-           "times": 6
-          },
-          {
-           "games": 62,
-           "times": 4
-          },
-          {
-           "games": 68,
-           "times": 2
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.01528,
-         "history": 0.00879,
-         "score1": "0-0",
-         "score2": "1-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 3
-          },
-          {
-           "games": 69,
-           "times": 4
-          },
-          {
-           "games": 62,
-           "times": 8
-          },
-          {
-           "games": 68,
-           "times": 8
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.01504,
-         "history": 0.01005,
-         "score1": "1-0",
-         "score2": "0-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 4
-          },
-          {
-           "games": 69,
-           "times": 7
-          },
-          {
-           "games": 62,
-           "times": 9
-          },
-          {
-           "games": 68,
-           "times": 3
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.01449,
-         "history": 0.01308,
-         "score1": "1-0",
-         "score2": "1-1",
-         "seen": [
-          {
-           "games": 49,
-           "times": 4
-          },
-          {
-           "games": 69,
-           "times": 7
-          },
-          {
-           "games": 62,
-           "times": 8
-          },
-          {
-           "games": 68,
-           "times": 8
-          }
-         ]
-        },
-        {
-         "bookmakers": 0.014,
-         "history": 0.00681,
-         "score1": "0-1",
-         "score2": "0-0",
-         "seen": [
-          {
-           "games": 49,
-           "times": 1
-          },
-          {
-           "games": 69,
-           "times": 11
-          },
-          {
-           "games": 62,
-           "times": 4
-          },
-          {
-           "games": 68,
-           "times": 2
-          }
-         ]
-        }
-       ],
-       "numerical_weight": 0.0,
-       "status": "ok",
-       "ten_chance_bookmakers": 0.1628,
-       "ten_chance_history": 0.1017
-      },
-      "legs": [
-       {
-        "agreement": {
-         "books": 8,
-         "highest": 0.1507,
-         "highest_book": "SBO",
-         "lowest": 0.1144,
-         "lowest_book": "1xBet",
-         "score": "1-1"
-        },
-        "api_research_at_utc": "2026-12-13T12:06:04.503569+00:00",
-        "fixture_id": "1552850",
-        "head_to_head": [
-         {
-          "away": "Lorient",
-          "away_goals": 1,
-          "date": "2026-03-08",
-          "fixture_id": "1387917",
-          "home": "Lille",
-          "home_goals": 1,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lille",
-          "away_goals": 7,
-          "date": "2025-08-30",
-          "fixture_id": "1387719",
-          "home": "Lorient",
-          "home_goals": 1,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lorient",
-          "away_goals": 0,
-          "date": "2024-01-14",
-          "fixture_id": "1045037",
-          "home": "Lille",
-          "home_goals": 3,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lille",
-          "away_goals": 1,
-          "date": "2023-08-27",
-          "fixture_id": "1044903",
-          "home": "Lorient",
-          "home_goals": 4,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lorient",
-          "away_goals": 1,
-          "date": "2023-04-02",
-          "fixture_id": "871755",
-          "home": "Lille",
-          "home_goals": 3,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lille",
-          "away_goals": 1,
-          "date": "2022-10-02",
-          "fixture_id": "871554",
-          "home": "Lorient",
-          "home_goals": 2,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lorient",
-          "away_goals": 1,
-          "date": "2022-01-19",
-          "fixture_id": "718546",
-          "home": "Lille",
-          "home_goals": 3,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lille",
-          "away_goals": 1,
-          "date": "2021-09-10",
-          "fixture_id": "718393",
-          "home": "Lorient",
-          "home_goals": 2,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lille",
-          "away_goals": 4,
-          "date": "2021-02-21",
-          "fixture_id": "571723",
-          "home": "Lorient",
-          "home_goals": 1,
-          "league": "Ligue 1"
-         },
-         {
-          "away": "Lorient",
-          "away_goals": 0,
-          "date": "2020-11-22",
-          "fixture_id": "571572",
-          "home": "Lille",
-          "home_goals": 4,
-          "league": "Ligue 1"
-         }
-        ],
-        "injuries": [
-         {
-          "player": "N. Adjei",
-          "reason": "Foot Injury",
-          "team": "Lorient",
-          "team_id": "97",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "H. Igamane",
-          "reason": "Knee Injury - ACL",
-          "team": "Lille",
-          "team_id": "79",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "T. Nianzou",
-          "reason": "Leg Injury",
-          "team": "Lille",
-          "team_id": "79",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "T. Santos",
-          "reason": "Knee Injury - ACL",
-          "team": "Lille",
-          "team_id": "79",
-          "type": "Missing Fixture"
-         }
-        ],
-        "league_track_record": null,
-        "match": "Lorient v Lille",
-        "movement": {
-         "biggest_move": {
-          "change": -0.0091,
-          "market": "over_2_5"
-         },
-         "bookmakers_first": 8,
-         "bookmakers_now": 8,
-         "first": {
-          "away_win": 0.385,
-          "draw": 0.304,
-          "home_win": 0.311,
-          "over_2_5": 0.403
-         },
-         "from_utc": "2026-12-12T08:00:59.490661+00:00",
-         "now": {
-          "away_win": 0.3835,
-          "draw": 0.3037,
-          "home_win": 0.3128,
-          "over_2_5": 0.3939
-         },
-         "to_utc": "2026-12-13T12:46:28.954575+00:00",
-         "top_score_first": [
-          "1-1",
-          0.1395
-         ],
-         "top_score_now": [
-          "1-1",
-          0.1391
-         ]
-        },
-        "teams": {
-         "away": {
-          "games": [
-           {
-            "away": "Lille",
-            "away_goals": 1,
-            "date": "2026-12-09",
-            "fixture_id": "1635740",
-            "home": "VfB Stuttgart",
-            "home_goals": 0,
-            "league": "UEFA Champions League",
-            "opponent": "VfB Stuttgart",
-            "result": "W",
-            "score": "1-0",
-            "venue": "A"
-           },
-           {
-            "away": "Auxerre",
-            "away_goals": 1,
-            "date": "2026-12-05",
-            "fixture_id": "1552838",
-            "home": "Lille",
-            "home_goals": 1,
-            "league": "Ligue 1",
-            "opponent": "Auxerre",
-            "result": "D",
-            "score": "1-1",
-            "venue": "H"
-           },
-           {
-            "away": "Lille",
-            "away_goals": 1,
-            "date": "2026-11-28",
-            "fixture_id": "1552832",
-            "home": "Le Mans",
-            "home_goals": 2,
-            "league": "Ligue 1",
-            "opponent": "Le Mans",
-            "result": "L",
-            "score": "1-2",
-            "venue": "A"
-           },
-           {
-            "away": "Bayern M\u00fcnchen",
-            "away_goals": 1,
-            "date": "2026-11-25",
-            "fixture_id": "1635682",
-            "home": "Lille",
-            "home_goals": 2,
-            "league": "UEFA Champions League",
-            "opponent": "Bayern M\u00fcnchen",
-            "result": "W",
-            "score": "2-1",
-            "venue": "H"
-           },
-           {
-            "away": "Lyon",
-            "away_goals": 1,
-            "date": "2026-11-21",
-            "fixture_id": "1552820",
-            "home": "Lille",
-            "home_goals": 0,
-            "league": "Ligue 1",
-            "opponent": "Lyon",
-            "result": "L",
-            "score": "0-1",
-            "venue": "H"
-           },
-           {
-            "away": "Lille",
-            "away_goals": 2,
-            "date": "2026-11-08",
-            "fixture_id": "1552816",
-            "home": "Rennes",
-            "home_goals": 1,
-            "league": "Ligue 1",
-            "opponent": "Rennes",
-            "result": "W",
-            "score": "2-1",
-            "venue": "A"
-           },
-           {
-            "away": "Lille",
-            "away_goals": 0,
-            "date": "2026-11-03",
-            "fixture_id": "1635640",
-            "home": "Bodo/Glimt",
-            "home_goals": 0,
-            "league": "UEFA Champions League",
-            "opponent": "Bodo/Glimt",
-            "result": "D",
-            "score": "0-0",
-            "venue": "A"
-           },
-           {
-            "away": "Lens",
-            "away_goals": 0,
-            "date": "2026-10-30",
-            "fixture_id": "1552802",
-            "home": "Lille",
-            "home_goals": 1,
-            "league": "Ligue 1",
-            "opponent": "Lens",
-            "result": "W",
-            "score": "1-0",
-            "venue": "H"
-           },
-           {
-            "away": "Lille",
-            "away_goals": 1,
-            "date": "2026-10-25",
-            "fixture_id": "1552797",
-            "home": "Monaco",
-            "home_goals": 1,
-            "league": "Ligue 1",
-            "opponent": "Monaco",
-            "result": "D",
-            "score": "1-1",
-            "venue": "A"
-           },
-           {
-            "away": "Galatasaray",
-            "away_goals": 4,
-            "date": "2026-10-21",
-            "fixture_id": "1635684",
-            "home": "Lille",
-            "home_goals": 2,
-            "league": "UEFA Champions League",
-            "opponent": "Galatasaray",
-            "result": "L",
-            "score": "2-4",
-            "venue": "H"
-           }
-          ],
-          "history_games": 134,
-          "long_summary": {
-           "clean_sheets": 42,
-           "common_scores": [
-            "1-0",
-            "1-1",
-            "2-1"
-           ],
-           "failed_to_score": 26,
-           "form": "WDLWLWDWDLDLWWLWLWDWDDWLWLWDWDWWWLWLDWWWLDDLWLLLLLWWLWWWWLLWLWLWDWLWLWWWDDLLWWLDWWWLWLLWDLWWLDWWLLWDDDWDWWDWWDDDWWDWWWDLLLLWWWLWWLDWDW",
-           "games": 134,
-           "goals_against_per_game": 1.13,
-           "goals_for_per_game": 1.5,
-           "under_2_5": 73
-          },
-          "name": "Lille",
-          "source": "API-Football, 134 games over 3 seasons",
-          "summary": {
-           "clean_sheets": 3,
-           "common_scores": [
-            "1-0",
-            "1-1",
-            "2-1"
-           ],
-           "failed_to_score": 2,
-           "form": "WDLWLWDWDL",
-           "games": 10,
-           "goals_against_per_game": 1.1,
-           "goals_for_per_game": 1.1,
-           "under_2_5": 6
-          }
-         },
-         "home": {
-          "games": [
-           {
-            "away": "Lorient",
-            "away_goals": 2,
-            "date": "2026-12-05",
-            "fixture_id": "1552843",
-            "home": "Strasbourg",
-            "home_goals": 0,
-            "league": "Ligue 1",
-            "opponent": "Strasbourg",
-            "result": "W",
-            "score": "2-0",
-            "venue": "A"
-           },
-           {
-            "away": "Lorient",
-            "away_goals": 0,
-            "date": "2026-11-28",
-            "fixture_id": "1552835",
-            "home": "Paris Saint Germain",
-            "home_goals": 2,
-            "league": "Ligue 1",
-            "opponent": "Paris Saint Germain",
-            "result": "L",
-            "score": "0-2",
-            "venue": "A"
-           },
-           {
-            "away": "Rennes",
-            "away_goals": 1,
-            "date": "2026-11-22",
-            "fixture_id": "1552821",
-            "home": "Lorient",
-            "home_goals": 1,
-            "league": "Ligue 1",
-            "opponent": "Rennes",
-            "result": "D",
-            "score": "1-1",
-            "venue": "H"
-           },
-           {
-            "away": "Lorient",
-            "away_goals": 2,
-            "date": "2026-11-08",
-            "fixture_id": "1552813",
-            "home": "Le Havre",
-            "home_goals": 0,
-            "league": "Ligue 1",
-            "opponent": "Le Havre",
-            "result": "W",
-            "score": "2-0",
-            "venue": "A"
-           },
-           {
-            "away": "Stade Brestois 29",
-            "away_goals": 2,
-            "date": "2026-11-02",
-            "fixture_id": "1552803",
-            "home": "Lorient",
-            "home_goals": 0,
-            "league": "Ligue 1",
-            "opponent": "Stade Brestois 29",
-            "result": "L",
-            "score": "0-2",
-            "venue": "H"
-           },
-           {
-            "away": "Lorient",
-            "away_goals": 0,
-            "date": "2026-10-25",
-            "fixture_id": "1552792",
-            "home": "Angers",
-            "home_goals": 0,
-            "league": "Ligue 1",
-            "opponent": "Angers",
-            "result": "D",
-            "score": "0-0",
-            "venue": "A"
-           },
-           {
-            "away": "Monaco",
-            "away_goals": 0,
-            "date": "2026-10-18",
-            "fixture_id": "1552787",
-            "home": "Lorient",
-            "home_goals": 1,
-            "league": "Ligue 1",
-            "opponent": "Monaco",
-            "result": "W",
-            "score": "1-0",
-            "venue": "H"
-           },
-           {
-            "away": "Paris FC",
-            "away_goals": 0,
-            "date": "2026-10-10",
-            "fixture_id": "1552777",
-            "home": "Lorient",
-            "home_goals": 1,
-            "league": "Ligue 1",
-            "opponent": "Paris FC",
-            "result": "W",
-            "score": "1-0",
-            "venue": "H"
-           },
-           {
-            "away": "Lorient",
-            "away_goals": 1,
-            "date": "2026-09-19",
-            "fixture_id": "1552767",
-            "home": "Le Mans",
-            "home_goals": 2,
-            "league": "Ligue 1",
-            "opponent": "Le Mans",
-            "result": "L",
-            "score": "1-2",
-            "venue": "A"
-           },
-           {
-            "away": "Toulouse",
-            "away_goals": 2,
-            "date": "2026-09-12",
-            "fixture_id": "1552761",
-            "home": "Lorient",
-            "home_goals": 2,
-            "league": "Ligue 1",
-            "opponent": "Toulouse",
-            "result": "D",
-            "score": "2-2",
-            "venue": "H"
-           }
-          ],
-          "history_games": 105,
-          "long_summary": {
-           "clean_sheets": 36,
-           "common_scores": [
-            "1-1",
-            "2-0",
-            "0-2"
-           ],
-           "failed_to_score": 25,
-           "form": "WLDWLDWWLDWLDLLWWWWLWDLWLDLWDDDDWLWWWWWDWDWWDDLDLDLWDLLWLLWDDWLWDWWWWLWLWWWWWLDLWWWWDWWLWDWWWLDWLWWDDWLDD",
-           "games": 105,
-           "goals_against_per_game": 1.09,
-           "goals_for_per_game": 1.65,
-           "under_2_5": 56
-          },
-          "name": "Lorient",
-          "source": "API-Football, 105 games over 3 seasons",
-          "summary": {
-           "clean_sheets": 5,
-           "common_scores": [
-            "2-0",
-            "0-2",
-            "1-0"
-           ],
-           "failed_to_score": 3,
-           "form": "WLDWLDWWLD",
-           "games": 10,
-           "goals_against_per_game": 0.9,
-           "goals_for_per_game": 1,
-           "under_2_5": 8
-          }
-         }
-        }
-       },
-       {
-        "agreement": {
-         "books": 8,
-         "highest": 0.1586,
-         "highest_book": "SBO",
-         "lowest": 0.1135,
-         "lowest_book": "1xBet",
-         "score": "0-1"
-        },
-        "api_research_at_utc": "2026-12-13T12:06:04.503569+00:00",
-        "fixture_id": "1557516",
-        "head_to_head": [
-         {
-          "away": "Nottingham Forest",
-          "away_goals": 5,
-          "date": "2026-04-24",
-          "fixture_id": "1379306",
-          "home": "Sunderland",
-          "home_goals": 0,
-          "league": "Premier League"
-         },
-         {
-          "away": "Sunderland",
-          "away_goals": 1,
-          "date": "2025-09-27",
-          "fixture_id": "1379027",
-          "home": "Nottingham Forest",
-          "home_goals": 0,
-          "league": "Premier League"
-         },
-         {
-          "away": "Sunderland",
-          "away_goals": 1,
-          "date": "2024-07-19",
-          "fixture_id": "1219620",
-          "home": "Nottingham Forest",
-          "home_goals": 1,
-          "league": "Friendlies Clubs"
-         },
-         {
-          "away": "Sunderland",
-          "away_goals": 1,
-          "date": "2017-12-30",
-          "fixture_id": "12172",
-          "home": "Nottingham Forest",
-          "home_goals": 0,
-          "league": "Championship"
-         },
-         {
-          "away": "Nottingham Forest",
-          "away_goals": 1,
-          "date": "2017-09-12",
-          "fixture_id": "12390",
-          "home": "Sunderland",
-          "home_goals": 0,
-          "league": "Championship"
-         }
-        ],
-        "injuries": [
-         {
-          "player": "D. Ballard",
-          "reason": "Muscle Injury",
-          "team": "Sunderland",
-          "team_id": "746",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "E. Le Fee",
-          "reason": "Muscle Injury",
-          "team": "Sunderland",
-          "team_id": "746",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "T. Meunier",
-          "reason": "Red Card",
-          "team": "Sunderland",
-          "team_id": "746",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "R. Mundle",
-          "reason": "Knee Injury",
-          "team": "Sunderland",
-          "team_id": "746",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "G. Xhaka",
-          "reason": "Calf Injury",
-          "team": "Sunderland",
-          "team_id": "746",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "O. Alderete",
-          "reason": "Illness",
-          "team": "Sunderland",
-          "team_id": "746",
-          "type": "Questionable"
-         },
-         {
-          "player": "N. Sadiki",
-          "reason": "Calf Injury",
-          "team": "Sunderland",
-          "team_id": "746",
-          "type": "Questionable"
-         },
-         {
-          "player": "N. Dominguez",
-          "reason": "Muscle Injury",
-          "team": "Nottingham Forest",
-          "team_id": "65",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "J. McAtee",
-          "reason": "Muscle Injury",
-          "team": "Nottingham Forest",
-          "team_id": "65",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "N. Savona",
-          "reason": "Knee Injury",
-          "team": "Nottingham Forest",
-          "team_id": "65",
-          "type": "Missing Fixture"
-         },
-         {
-          "player": "Igor Jesus",
-          "reason": "Illness",
-          "team": "Nottingham Forest",
-          "team_id": "65",
-          "type": "Questionable"
-         }
-        ],
-        "league_track_record": null,
-        "match": "Sunderland v Nottingham Forest",
-        "movement": {
-         "biggest_move": {
-          "change": -0.0174,
-          "market": "over_2_5"
-         },
-         "bookmakers_first": 8,
-         "bookmakers_now": 8,
-         "first": {
-          "away_win": 0.4475,
-          "draw": 0.2974,
-          "home_win": 0.2551,
-          "over_2_5": 0.3988
-         },
-         "from_utc": "2026-12-12T16:02:14.429472+00:00",
-         "now": {
-          "away_win": 0.4503,
-          "draw": 0.3029,
-          "home_win": 0.2468,
-          "over_2_5": 0.3814
-         },
-         "to_utc": "2026-12-13T12:46:28.954575+00:00",
-         "top_score_first": [
-          "0-1",
-          0.1397
-         ],
-         "top_score_now": [
-          "0-1",
-          0.1471
-         ]
-        },
-        "teams": {
-         "away": {
-          "games": [
-           {
-            "away": "Brighton",
-            "away_goals": 0,
-            "date": "2026-12-05",
-            "fixture_id": "1557505",
-            "home": "Nottingham Forest",
-            "home_goals": 0,
-            "league": "Premier League",
-            "opponent": "Brighton",
-            "result": "D",
-            "score": "0-0",
-            "venue": "H"
-           },
-           {
-            "away": "Nottingham Forest",
-            "away_goals": 1,
-            "date": "2026-12-02",
-            "fixture_id": "1557492",
-            "home": "Hull City",
-            "home_goals": 1,
-            "league": "Premier League",
-            "opponent": "Hull City",
-            "result": "D",
-            "score": "1-1",
-            "venue": "A"
-           },
-           {
-            "away": "Chelsea",
-            "away_goals": 2,
-            "date": "2026-11-27",
-            "fixture_id": "1557485",
-            "home": "Nottingham Forest",
-            "home_goals": 3,
-            "league": "Premier League",
-            "opponent": "Chelsea",
-            "result": "W",
-            "score": "3-2",
-            "venue": "H"
-           },
-           {
-            "away": "Nottingham Forest",
-            "away_goals": 0,
-            "date": "2026-11-21",
-            "fixture_id": "1557468",
-            "home": "Bournemouth",
-            "home_goals": 2,
-            "league": "Premier League",
-            "opponent": "Bournemouth",
-            "result": "L",
-            "score": "0-2",
-            "venue": "A"
-           },
-           {
-            "away": "Manchester City",
-            "away_goals": 1,
-            "date": "2026-11-07",
-            "fixture_id": "1557465",
-            "home": "Nottingham Forest",
-            "home_goals": 3,
-            "league": "Premier League",
-            "opponent": "Manchester City",
-            "result": "W",
-            "score": "3-1",
-            "venue": "H"
-           },
-           {
-            "away": "Nottingham Forest",
-            "away_goals": 0,
-            "date": "2026-10-31",
-            "fixture_id": "1557449",
-            "home": "Brentford",
-            "home_goals": 2,
-            "league": "Premier League",
-            "opponent": "Brentford",
-            "result": "L",
-            "score": "0-2",
-            "venue": "A"
-           },
-           {
-            "away": "Nottingham Forest",
-            "away_goals": 1,
-            "date": "2026-10-23",
-            "fixture_id": "1557443",
-            "home": "Ipswich",
-            "home_goals": 1,
-            "league": "Premier League",
-            "opponent": "Ipswich",
-            "result": "D",
-            "score": "1-1",
-            "venue": "A"
-           },
-           {
-            "away": "Arsenal",
-            "away_goals": 1,
-            "date": "2026-10-18",
-            "fixture_id": "1557435",
-            "home": "Nottingham Forest",
-            "home_goals": 0,
-            "league": "Premier League",
-            "opponent": "Arsenal",
-            "result": "L",
-            "score": "0-1",
-            "venue": "H"
-           },
-           {
-            "away": "Nottingham Forest",
-            "away_goals": 1,
-            "date": "2026-10-11",
-            "fixture_id": "1557421",
-            "home": "Crystal Palace",
-            "home_goals": 3,
-            "league": "Premier League",
-            "opponent": "Crystal Palace",
-            "result": "L",
-            "score": "1-3",
-            "venue": "A"
-           },
-           {
-            "away": "Coventry",
-            "away_goals": 1,
-            "date": "2026-09-19",
-            "fixture_id": "1557415",
-            "home": "Nottingham Forest",
-            "home_goals": 0,
-            "league": "Premier League",
-            "opponent": "Coventry",
-            "result": "L",
-            "score": "0-1",
-            "venue": "H"
-           }
-          ],
-          "history_games": 134,
-          "long_summary": {
-           "clean_sheets": 40,
-           "common_scores": [
-            "1-1",
-            "0-1",
-            "0-0"
-           ],
-           "failed_to_score": 43,
-           "form": "DDWLWLDLLLWDDLLWWLLWLDWWDLDLWWWWWDDWWDLDLLLWDLDWWLDDWLLLLWWLWLWWWDDLWLLLLDDLLLDWDDLLLWDDLLWLLWDWWDDLLDWLWDWWWWWWWLWLLWWWDLDWDDWDWDLWDW",
-           "games": 134,
-           "goals_against_per_game": 1.22,
-           "goals_for_per_game": 1.33,
-           "under_2_5": 70
-          },
-          "name": "Nottingham Forest",
-          "source": "API-Football, 134 games over 3 seasons",
-          "summary": {
-           "clean_sheets": 1,
-           "common_scores": [
-            "1-1",
-            "0-2",
-            "0-1"
-           ],
-           "failed_to_score": 5,
-           "form": "DDWLWLDLLL",
-           "games": 10,
-           "goals_against_per_game": 1.4,
-           "goals_for_per_game": 0.9,
-           "under_2_5": 7
-          }
-         },
-         "home": {
-          "games": [
-           {
-            "away": "Sunderland",
-            "away_goals": 0,
-            "date": "2026-12-10",
-            "fixture_id": "1636209",
-            "home": "AC Milan",
-            "home_goals": 3,
-            "league": "UEFA Europa League",
-            "opponent": "AC Milan",
-            "result": "L",
-            "score": "0-3",
-            "venue": "A"
-           },
-           {
-            "away": "Sunderland",
-            "away_goals": 1,
-            "date": "2026-12-06",
-            "fixture_id": "1557504",
-            "home": "Newcastle",
-            "home_goals": 0,
-            "league": "Premier League",
-            "opponent": "Newcastle",
-            "result": "W",
-            "score": "1-0",
-            "venue": "A"
-           },
-           {
-            "away": "Sunderland",
-            "away_goals": 1,
-            "date": "2026-12-02",
-            "fixture_id": "1557493",
-            "home": "Liverpool",
-            "home_goals": 2,
-            "league": "Premier League",
-            "opponent": "Liverpool",
-            "result": "L",
-            "score": "1-2",
-            "venue": "A"
-           },
-           {
-            "away": "Tottenham",
-            "away_goals": 2,
-            "date": "2026-11-29",
-            "fixture_id": "1557486",
-            "home": "Sunderland",
-            "home_goals": 0,
-            "league": "Premier League",
-            "opponent": "Tottenham",
-            "result": "L",
-            "score": "0-2",
-            "venue": "H"
-           },
-           {
-            "away": "Jagiellonia",
-            "away_goals": 1,
-            "date": "2026-11-26",
-            "fixture_id": "1636343",
-            "home": "Sunderland",
-            "home_goals": 1,
-            "league": "UEFA Europa League",
-            "opponent": "Jagiellonia",
-            "result": "D",
-            "score": "1-1",
-            "venue": "H"
-           },
-           {
-            "away": "Sunderland",
-            "away_goals": 0,
-            "date": "2026-11-21",
-            "fixture_id": "1557467",
-            "home": "Aston Villa",
-            "home_goals": 0,
-            "league": "Premier League",
-            "opponent": "Aston Villa",
-            "result": "D",
-            "score": "0-0",
-            "venue": "A"
-           },
-           {
-            "away": "Chelsea",
-            "away_goals": 0,
-            "date": "2026-11-08",
-            "fixture_id": "1557466",
-            "home": "Sunderland",
-            "home_goals": 1,
-            "league": "Premier League",
-            "opponent": "Chelsea",
-            "result": "W",
-            "score": "1-0",
-            "venue": "H"
-           },
-           {
-            "away": "Dinamo Zagreb",
-            "away_goals": 2,
-            "date": "2026-11-05",
-            "fixture_id": "1636345",
-            "home": "Sunderland",
-            "home_goals": 0,
-            "league": "UEFA Europa League",
-            "opponent": "Dinamo Zagreb",
-            "result": "L",
-            "score": "0-2",
-            "venue": "H"
-           },
-           {
-            "away": "Sunderland",
-            "away_goals": 1,
-            "date": "2026-10-31",
-            "fixture_id": "1557451",
-            "home": "Coventry",
-            "home_goals": 3,
-            "league": "Premier League",
-            "opponent": "Coventry",
-            "result": "L",
-            "score": "1-3",
-            "venue": "A"
-           },
-           {
-            "away": "Brentford",
-            "away_goals": 2,
-            "date": "2026-10-28",
-            "fixture_id": "1640389",
-            "home": "Sunderland",
-            "home_goals": 3,
-            "league": "League Cup",
-            "opponent": "Brentford",
-            "result": "W",
-            "score": "3-2",
-            "venue": "H"
-           }
-          ],
-          "history_games": 134,
-          "long_summary": {
-           "clean_sheets": 41,
-           "common_scores": [
-            "1-0",
-            "1-1",
-            "2-1"
-           ],
-           "failed_to_score": 42,
-           "form": "LWLLDDWLLWDDLWLLWLWDWLWWWLLWWWDDLLWWLLWDLWLLWLWDLDDDDWLDWLDDWWLWDDWDLWLWLLLDWLWLLLLLDWWLDWWLLWDWDWDDWWLDWWDWLDDDDDWWWDWLWLWWWLWDLWWDLW",
-           "games": 134,
-           "goals_against_per_game": 1.16,
-           "goals_for_per_game": 1.15,
-           "under_2_5": 78
-          },
-          "name": "Sunderland",
-          "source": "API-Football, 134 games over 3 seasons",
-          "summary": {
-           "clean_sheets": 3,
-           "common_scores": [
-            "1-0",
-            "0-2",
-            "0-3"
-           ],
-           "failed_to_score": 4,
-           "form": "LWLLDDWLLW",
-           "games": 10,
-           "goals_against_per_game": 1.5,
-           "goals_for_per_game": 0.8,
-           "under_2_5": 6
-          }
-         }
-        }
-       }
-      ],
-      "numerical_weight": 0.0
-     },
-     "dossier_weight": 0.0,
-     "eligible_pairs": 120,
-     "five": {
-      "estimated_coverage": 0.08843437451490607,
-      "line_count": 5,
-      "lines": [
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.019466712055234828,
-        "score1": "1-1",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.01875260244205098,
-        "score1": "1-1",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.12418646657432322,
-        "joint_probability": 0.01749701803688501,
-        "score1": "0-1",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.12418646657432322,
-        "joint_probability": 0.016855163945308674,
-        "score1": "0-1",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.11258802892963014,
-        "joint_probability": 0.015862878035426586,
-        "score1": "0-0",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       }
-      ],
-      "money": {
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "expected_return_per_unit_best_book": 0.7551,
-       "expected_return_per_unit_median": 0.6239,
-       "lines": [
-        {
-         "best_book": "Bet365",
-         "best_price": 39.0,
-         "books": 8,
-         "joint_probability": 0.019466712055234828,
-         "median_price": 30.94,
-         "score1": "1-1",
-         "score2": "0-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 39.0,
-         "books": 8,
-         "joint_probability": 0.01875260244205098,
-         "median_price": 32.95,
-         "score1": "1-1",
-         "score2": "1-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 45.5,
-         "books": 8,
-         "joint_probability": 0.01749701803688501,
-         "median_price": 35.75,
-         "score1": "0-1",
-         "score2": "0-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 45.5,
-         "books": 8,
-         "joint_probability": 0.016855163945308674,
-         "median_price": 36.72,
-         "score1": "0-1",
-         "score2": "1-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 45.5,
-         "books": 8,
-         "joint_probability": 0.015862878035426586,
-         "median_price": 41.28,
-         "score1": "0-0",
-         "score2": "0-1"
-        }
-       ],
-       "payout_if_won_best_book": [
-        39.0,
-        45.5
-       ],
-       "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T12:53:07.183541+00:00",
-       "stake_per_line": 1
-      }
-     },
-     "fixtures": [
-      {
-       "away_team": "Lille",
-       "away_team_id": "79",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "FL1",
-       "fixture_id": "1552850",
-       "forecast_captured_at_utc": "2026-12-12T06:55:45.536885Z",
-       "forecast_id": "3886030746e51997440c6e00fa70c1215cfcd76e22c2d453550697b17ab854b5",
-       "home_team": "Lorient",
-       "home_team_id": "97",
-       "input_digest": "f00c1969ed5ee5887fb14b945a9491b16a8f309b89fbdaa26bb1815c6edac686",
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": null,
-       "model_key": "v8_near",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T12:46:28.954575+00:00",
-       "provider": "API-Football",
-       "research": {
-        "away_attack": 1.0,
-        "away_win": 0.38981051496900104,
-        "draw": 0.29985058934784264,
-        "expected_goals": {
-         "market": [
-          1.062,
-          1.198
-         ],
-         "researched": [
-          1.041,
-          1.198
-         ]
-        },
-        "home_attack": 0.98,
-        "home_win": 0.3103388956831563,
-        "league_id": 61,
-        "league_name": "Ligue 1",
-        "notes": [
-         "Expected goals check (home / away): market 1.07 - 1.21; researched 1.05 - 1.21.",
-         "Lorient: forward Bamba out or questionable ('physical discomfort'), Fadiga out (hamstring, return 'likely slightly too soon'), Katseris doubtful (muscle/groin, assessed before kick-off; Lorient's top assist provider with 3). Expected 3-4-2-1 with Kone (3 league goals, brace at Strasbourg) up front.",
-         "Lille: Igamane and Tiago Santos out (cruciate ligament), Nianzou out (muscle; one tracker lists a red-card ban instead). Lille won 1-0 at Stuttgart in the Champions League on Wed 9 Dec (4 days' rest; Lorient no midweek game). Ueda (4 league goals) leads the line in a 4-3-3.",
-         "Lorient beat Strasbourg 2-0 away on 5 Dec but are winless in two at home; Lille lost their last league away game 2-1 at Le Mans. Head-to-head: 3+ goals in 9 of the last 10 league meetings; Lille won 7-1 at Lorient in August 2025, the last meeting was 1-1 (8 Mar 2026).",
-         "Published picks split: Sports Mole 0-1, SportsGambler 1-0. Lorient's attack down slightly for Bamba and Katseris; Lille unchanged (a weaker Lorient right side offsets midweek travel)."
-        ],
-        "scoring_profile": {
-         "away_team_away": {
-          "conceded_per_game": 0.8,
-          "games": 5,
-          "record": "WLWDD",
-          "scored_per_game": 1.0,
-          "scores": [
-           "1-0",
-           "1-2",
-           "2-1",
-           "0-0",
-           "1-1"
-          ]
-         },
-         "away_team_last5": {
-          "conceded_per_game": 1.0,
-          "games": 5,
-          "record": "WDLWL",
-          "scored_per_game": 1.0,
-          "scores": [
-           "1-0",
-           "1-1",
-           "1-2",
-           "2-1",
-           "0-1"
-          ]
-         },
-         "head_to_head": [
-          {
-           "away": "Lorient",
-           "date": "2026-03-08",
-           "home": "Lille",
-           "score": "1-1"
-          },
-          {
-           "away": "Lille",
-           "date": "2025-08-30",
-           "home": "Lorient",
-           "score": "1-7"
-          },
-          {
-           "away": "Lorient",
-           "date": "2024-01-14",
-           "home": "Lille",
-           "score": "3-0"
-          },
-          {
-           "away": "Lille",
-           "date": "2023-08-27",
-           "home": "Lorient",
-           "score": "4-1"
-          },
-          {
-           "away": "Lorient",
-           "date": "2023-04-02",
-           "home": "Lille",
-           "score": "3-1"
-          }
-         ],
-         "home_team_at_home": {
-          "conceded_per_game": 1.0,
-          "games": 5,
-          "record": "DLWWD",
-          "scored_per_game": 1.0,
-          "scores": [
-           "1-1",
-           "0-2",
-           "1-0",
-           "1-0",
-           "2-2"
-          ]
-         },
-         "home_team_last5": {
-          "conceded_per_game": 1.0,
-          "games": 5,
-          "record": "WLDWL",
-          "scored_per_game": 1.0,
-          "scores": [
-           "2-0",
-           "0-2",
-           "1-1",
-           "2-0",
-           "0-2"
-          ]
-         },
-         "injuries": [
-          {
-           "player": "N. Adjei",
-           "reason": "Foot Injury",
-           "team": "Lorient",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "H. Igamane",
-           "reason": "Knee Injury - ACL",
-           "team": "Lille",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "T. Nianzou",
-           "reason": "Leg Injury",
-           "team": "Lille",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "T. Santos",
-           "reason": "Knee Injury - ACL",
-           "team": "Lille",
-           "type": "Missing Fixture"
-          }
-         ],
-         "observed_at_utc": "2026-12-13T12:06:04.503569+00:00"
-        },
-        "sources": [
-         "https://www.sportsmole.co.uk/football/lorient/preview/lorient-vs-lille-prediction-team-news-lineups_610952.html",
-         "https://www.whoscored.com/matches/1984136/preview/france-ligue-1-2026-2027-lorient-lille",
-         "https://www.sportsgambler.com/betting-tips/football/lorient-vs-lille-prediction-lineups-odds-2026-12-13/",
-         "https://missesnextmatch.com/en/league/ligue-1"
-        ]
-       },
-       "season": null,
-       "top_scores": [
-        {
-         "probability": 0.1381665253395248,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.12418646657432322,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.11258802892963014,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.10676232614491199,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.08042124442034451,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.07451866559501523,
-         "score": "0-2"
-        }
-       ]
-      },
-      {
-       "away_team": "Nottingham Forest",
-       "away_team_id": "65",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "PL",
-       "fixture_id": "1557516",
-       "forecast_captured_at_utc": "2026-12-12T10:18:31.033055Z",
-       "forecast_id": "b05b756bab32769f5f4e5fa6c4474bb3ddb729ed79851730c29e0b4d8042d444",
-       "home_team": "Sunderland",
-       "home_team_id": "746",
-       "input_digest": "7fffa0b689ed43358b643eaae1515b952edfc07018d73f3f73358522c994c0da",
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": null,
-       "model_key": "v8_near",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T12:46:28.954575+00:00",
-       "provider": "API-Football",
-       "research": {
-        "away_attack": 1.02,
-        "away_win": 0.4522467271081523,
-        "draw": 0.2949123475872808,
-        "expected_goals": {
-         "market": [
-          0.943,
-          1.283
-         ],
-         "researched": [
-          0.915,
-          1.309
-         ]
-        },
-        "home_attack": 0.97,
-        "home_win": 0.25284092530456687,
-        "league_id": 39,
-        "league_name": "Premier League",
-        "notes": [
-         "Expected goals check (home / away): market 0.98 - 1.31; researched 0.95 - 1.34.",
-         "Sunderland: captain Xhaka (calf), Le Fee, Mundle (knee) and centre-back Ballard (hamstring) out; Meunier serves the last game of a domestic ban. Doubts: Sadiki (calf, 'the real doubt'), Alderete (illness), Reinildo (illness, 'should be available'). Brobbey (3 goals in 8 starts) and Diarra back in full training but expected on the bench at most; GOAL lists both as unavailable.",
-         "Sunderland lost 3-0 at AC Milan in the Europa League midweek (about 2.8 days' rest; Forest 7). They beat Newcastle 1-0 away the previous Sunday (Hume penalty). Expected 4-2-3-1 with Isidor up front.",
-         "Forest: Dominguez and McAtee out; Igor Jesus a doubt (fever, missed training); Savona close to a return. Glasner: 'all other players are fit'. Expected 3-4-2-1 with Delap (3 league goals), Gibbs-White and Ndoye.",
-         "Forest won the last meeting 5-0 at the Stadium of Light (24 Apr 2026). Published picks: Last Word On Football 2-1 Sunderland, The Hard Tackle a draw (1-1 / 0-0 / 0-1).",
-         "Sunderland's attack down 3% (creators missing, Brobbey not starting, short rest); Forest's up 2% (Ballard and Meunier missing, Alderete doubtful; small offset for Igor Jesus's fever)."
-        ],
-        "scoring_profile": {
-         "away_team_away": {
-          "conceded_per_game": 1.8,
-          "games": 5,
-          "record": "DLLDL",
-          "scored_per_game": 0.6,
-          "scores": [
-           "1-1",
-           "0-2",
-           "0-2",
-           "1-1",
-           "1-3"
-          ]
-         },
-         "away_team_last5": {
-          "conceded_per_game": 1.2,
-          "games": 5,
-          "record": "DDWLW",
-          "scored_per_game": 1.4,
-          "scores": [
-           "0-0",
-           "1-1",
-           "3-2",
-           "0-2",
-           "3-1"
-          ]
-         },
-         "head_to_head": [
-          {
-           "away": "Nottingham Forest",
-           "date": "2026-04-24",
-           "home": "Sunderland",
-           "score": "0-5"
-          },
-          {
-           "away": "Sunderland",
-           "date": "2025-09-27",
-           "home": "Nottingham Forest",
-           "score": "0-1"
-          },
-          {
-           "away": "Sunderland",
-           "date": "2024-07-19",
-           "home": "Nottingham Forest",
-           "score": "1-1"
-          },
-          {
-           "away": "Sunderland",
-           "date": "2017-12-30",
-           "home": "Nottingham Forest",
-           "score": "0-1"
-          },
-          {
-           "away": "Nottingham Forest",
-           "date": "2017-09-12",
-           "home": "Sunderland",
-           "score": "0-1"
-          }
-         ],
-         "home_team_at_home": {
-          "conceded_per_game": 1.4,
-          "games": 5,
-          "record": "LDWLW",
-          "scored_per_game": 1.0,
-          "scores": [
-           "0-2",
-           "1-1",
-           "1-0",
-           "0-2",
-           "3-2"
-          ]
-         },
-         "home_team_last5": {
-          "conceded_per_game": 1.6,
-          "games": 5,
-          "record": "LWLLD",
-          "scored_per_game": 0.6,
-          "scores": [
-           "0-3",
-           "1-0",
-           "1-2",
-           "0-2",
-           "1-1"
-          ]
-         },
-         "injuries": [
-          {
-           "player": "D. Ballard",
-           "reason": "Muscle Injury",
-           "team": "Sunderland",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "E. Le Fee",
-           "reason": "Muscle Injury",
-           "team": "Sunderland",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "T. Meunier",
-           "reason": "Red Card",
-           "team": "Sunderland",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "R. Mundle",
-           "reason": "Knee Injury",
-           "team": "Sunderland",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "G. Xhaka",
-           "reason": "Calf Injury",
-           "team": "Sunderland",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "O. Alderete",
-           "reason": "Illness",
-           "team": "Sunderland",
-           "type": "Questionable"
-          },
-          {
-           "player": "N. Sadiki",
-           "reason": "Calf Injury",
-           "team": "Sunderland",
-           "type": "Questionable"
-          },
-          {
-           "player": "N. Dominguez",
-           "reason": "Muscle Injury",
-           "team": "Nottingham Forest",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "J. McAtee",
-           "reason": "Muscle Injury",
-           "team": "Nottingham Forest",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "N. Savona",
-           "reason": "Knee Injury",
-           "team": "Nottingham Forest",
-           "type": "Missing Fixture"
-          },
-          {
-           "player": "Igor Jesus",
-           "reason": "Illness",
-           "team": "Nottingham Forest",
-           "type": "Questionable"
-          }
-         ],
-         "observed_at_utc": "2026-12-13T12:06:04.503569+00:00"
-        },
-        "sources": [
-         "https://www.sunderlandecho.com/sport/football/sunderland-afc/sunderland-injury-return-dates-9501662",
-         "https://lastwordonsports.com/football/2026/12/12/sunderland-vs-nottingham-forest/",
-         "https://m.dongqiudi.com/en/news/410321",
-         "https://thefalse9.com/2026/12/sunderland-vs-nottingham-forest-lineups-team-news-brobbey-sadiki-13-december.html",
-         "https://thehardtackle.com/round-up/2026/12/12/sunderland-vs-nottingham-forest-preview-prediction-probable-lineups-tactics-team-news-key-stats/"
-        ]
-       },
-       "season": null,
-       "top_scores": [
-        {
-         "probability": 0.14089311435890944,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.13572464383807217,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.11270861804435438,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.09440549383870125,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.09039886235744107,
-         "score": "0-2"
-        },
-        {
-         "probability": 0.08530650925953771,
-         "score": "1-2"
-        }
-       ]
-      }
-     ],
-     "freezes_at_utc": "2026-12-13T13:00:00+00:00",
-     "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-13T12:53:07.183541+00:00",
-     "official_frozen": false,
-     "policy": {
-      "big_candidates": [
-       {
-        "fixture_id": "1557516",
-        "kickoff_utc": "2026-12-13T14:00:00+00:00",
-        "league": "Premier League",
-        "market_expected_goals": [
-         0.94,
-         1.28
-        ],
-        "match": "Sunderland v Nottingham Forest",
-        "top_five_chance": 0.5741,
-        "top_scores": [
-         "0-1",
-         "1-1",
-         "0-0"
-        ]
-       },
-       {
-        "fixture_id": "1552850",
-        "kickoff_utc": "2026-12-13T14:00:00+00:00",
-        "league": "Ligue 1",
-        "market_expected_goals": [
-         1.06,
-         1.2
-        ],
-        "match": "Lorient v Lille",
-        "top_five_chance": 0.5621,
-        "top_scores": [
-         "1-1",
-         "0-1",
-         "0-0"
-        ]
-       },
-       {
-        "fixture_id": "1570491",
-        "kickoff_utc": "2026-12-13T17:30:00+00:00",
-        "league": "La Liga",
-        "market_expected_goals": [
-         1.87,
-         0.83
-        ],
-        "match": "Real Sociedad v Getafe",
-        "top_five_chance": 0.5239,
-        "top_scores": [
-         "1-0",
-         "2-0",
-         "1-1"
-        ]
-       },
-       {
-        "fixture_id": "1557507",
-        "kickoff_utc": "2026-12-13T14:00:00+00:00",
-        "league": "Premier League",
-        "market_expected_goals": [
-         1.79,
-         0.92
-        ],
-        "match": "Arsenal v Bournemouth",
-        "top_five_chance": 0.5107,
-        "top_scores": [
-         "1-1",
-         "1-0",
-         "2-0"
-        ]
-       },
-       {
-        "fixture_id": "1550235",
-        "kickoff_utc": "2026-12-13T17:00:00+00:00",
-        "league": "Serie A",
-        "market_expected_goals": [
-         0.9,
-         1.88
-        ],
-        "match": "Parma v Fiorentina",
-        "top_five_chance": 0.5045,
-        "top_scores": [
-         "0-1",
-         "0-2",
-         "1-1"
-        ]
-       },
-       {
-        "fixture_id": "1557508",
-        "kickoff_utc": "2026-12-13T14:00:00+00:00",
-        "league": "Premier League",
-        "market_expected_goals": [
-         1.79,
-         1.0
-        ],
-        "match": "Brighton v Everton",
-        "top_five_chance": 0.4893,
-        "top_scores": [
-         "1-1",
-         "1-0",
-         "2-1"
-        ]
-       },
-       {
-        "fixture_id": "1570485",
-        "kickoff_utc": "2026-12-13T15:15:00+00:00",
-        "league": "La Liga",
-        "market_expected_goals": [
-         1.15,
-         1.47
-        ],
-        "match": "Deportivo La Coruna v Athletic Club",
-        "top_five_chance": 0.4839,
-        "top_scores": [
-         "1-1",
-         "0-1",
-         "1-2"
-        ]
-       },
-       {
-        "fixture_id": "1575252",
-        "kickoff_utc": "2026-12-13T14:30:00+00:00",
-        "league": "Bundesliga",
-        "market_expected_goals": [
-         1.38,
-         1.3
-        ],
-        "match": "FSV Mainz 05 v SC Freiburg",
-        "top_five_chance": 0.4751,
-        "top_scores": [
-         "1-1",
-         "1-0",
-         "0-1"
-        ]
-       }
-      ],
-      "from_day": "2026-12-11",
-      "leagues": [
-       "Champions League",
-       "Europa League",
-       "Premier League",
-       "Ligue 1",
-       "Bundesliga",
-       "Serie A",
-       "La Liga",
-       "Conference League"
-      ],
-      "name": "big_games_researched",
-      "research": {
-       "author": "Claude, web research for the owner (big-games pick: Ligue 1 and Premier League, Sunday 13 December 2026)",
-       "file_sha256": "b672a559b178971cf61a144ccc027be5da516ddd3e76f028baf3483069ed7ab6",
-       "revision": 1,
-       "written_at_utc": "2026-12-12T23:43:06+00:00"
-      },
-      "rule": "both legs from the Champions League, Europa League, Conference League or the top five European leagues; V49 leg rules (4+ bookmakers, no 2-0 favourite); V49 probabilities nudged by researched team news (0.85-1.15); pair ranked by its five lines; V49 approval",
-      "v49_approval": {
-       "approved_by": "V49",
-       "checks": {
-        "legs_pass_v49_rules": true,
-        "lines_in_v49_top_ten": 5,
-        "pair_rank_for_v49": 1,
-        "share_of_v49_best": 0.9961103295179232,
-        "v49_best_five": 0.08674236379495684,
-        "v49_chance_of_five": 0.08640496458295803
-       },
-       "decision": "research_pick_approved",
-       "rule": "pair in V49's top 3; all five lines in V49's top ten; V49 rates the five at least 90% of its own best five"
-      }
-     },
-     "status": "provisional_preview",
-     "sydney_date": "2026-12-14",
-     "ten": {
-      "estimated_coverage": 0.16281714311832274,
-      "line_count": 10,
-      "lines": [
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.019466712055234828,
-        "score1": "1-1",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.01875260244205098,
-        "score1": "1-1",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.12418646657432322,
-        "joint_probability": 0.01749701803688501,
-        "score1": "0-1",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.12418646657432322,
-        "joint_probability": 0.016855163945308674,
-        "score1": "0-1",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.11258802892963014,
-        "joint_probability": 0.015862878035426586,
-        "score1": "0-0",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.1381665253395248,
-        "joint_probability": 0.015572558131008113,
-        "score1": "1-1",
-        "score2": "0-0",
-        "second_probability": 0.11270861804435438
-       },
-       {
-        "first_probability": 0.11258802892963014,
-        "joint_probability": 0.015280970126904617,
-        "score1": "0-0",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.10676232614491199,
-        "joint_probability": 0.015042076626758272,
-        "score1": "1-0",
-        "score2": "0-1",
-        "second_probability": 0.14089311435890944
-       },
-       {
-        "first_probability": 0.10676232614491199,
-        "joint_probability": 0.01449027869134228,
-        "score1": "1-0",
-        "score2": "1-1",
-        "second_probability": 0.13572464383807217
-       },
-       {
-        "first_probability": 0.12418646657432322,
-        "joint_probability": 0.013996885027403379,
-        "score1": "0-1",
-        "score2": "0-0",
-        "second_probability": 0.11270861804435438
-       }
-      ],
-      "money": {
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "expected_return_per_unit_best_book": 0.7302,
-       "expected_return_per_unit_median": 0.6233,
-       "lines": [
-        {
-         "best_book": "Bet365",
-         "best_price": 39.0,
-         "books": 8,
-         "joint_probability": 0.019466712055234828,
-         "median_price": 30.94,
-         "score1": "1-1",
-         "score2": "0-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 39.0,
-         "books": 8,
-         "joint_probability": 0.01875260244205098,
-         "median_price": 32.95,
-         "score1": "1-1",
-         "score2": "1-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 45.5,
-         "books": 8,
-         "joint_probability": 0.01749701803688501,
-         "median_price": 35.75,
-         "score1": "0-1",
-         "score2": "0-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 45.5,
-         "books": 8,
-         "joint_probability": 0.016855163945308674,
-         "median_price": 36.72,
-         "score1": "0-1",
-         "score2": "1-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 45.5,
-         "books": 8,
-         "joint_probability": 0.015862878035426586,
-         "median_price": 41.28,
-         "score1": "0-0",
-         "score2": "0-1"
-        },
-        {
-         "best_book": "BetVictor",
-         "best_price": 43.12,
-         "books": 8,
-         "joint_probability": 0.015572558131008113,
-         "median_price": 39.97,
-         "score1": "1-1",
-         "score2": "0-0"
-        },
-        {
-         "best_book": "BetVictor",
-         "best_price": 48.0,
-         "books": 8,
-         "joint_probability": 0.015280970126904617,
-         "median_price": 40.92,
-         "score1": "0-0",
-         "score2": "1-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 48.75,
-         "books": 8,
-         "joint_probability": 0.015042076626758272,
-         "median_price": 41.25,
-         "score1": "1-0",
-         "score2": "0-1"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 48.75,
-         "books": 8,
-         "joint_probability": 0.01449027869134228,
-         "median_price": 42.38,
-         "score1": "1-0",
-         "score2": "1-1"
-        },
-        {
-         "best_book": "BetVictor",
-         "best_price": 48.75,
-         "books": 8,
-         "joint_probability": 0.013996885027403379,
-         "median_price": 45.11,
-         "score1": "0-1",
-         "score2": "0-0"
-        }
-       ],
-       "payout_if_won_best_book": [
-        39.0,
-        48.75
-       ],
-       "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T12:53:07.183541+00:00",
-       "stake_per_line": 1
-      }
-     },
-     "version": "v47-market-calibrated-five-v6-daily-pair"
-    },
-    "status": "preview"
+    "fixtures": 78,
+    "status": "already_frozen"
    },
    "2026-12-15": {
-    "eligible_pairs": 28,
-    "fixtures": 11,
+    "eligible_pairs": 45,
+    "fixtures": 14,
     "policy": "fallback_all_leagues_v49",
     "preview": {
      "bookmaker_challenger": {
@@ -5106,7 +1902,7 @@
       "lines_for_70_pct": 91
      },
      "dossier": {
-      "built_at_utc": "2026-12-13T12:53:07.183541+00:00",
+      "built_at_utc": "2026-12-13T13:02:52.533698+00:00",
       "history_check": {
        "games": [
         [
@@ -5379,7 +2175,7 @@
       "numerical_weight": 0.0
      },
      "dossier_weight": 0.0,
-     "eligible_pairs": 28,
+     "eligible_pairs": 45,
      "five": {
       "estimated_coverage": 0.09197401796123283,
       "line_count": 5,
@@ -5484,7 +2280,7 @@
         42.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T12:53:07.183541+00:00",
+       "prices_as_of_utc": "2026-12-13T13:02:52.533698+00:00",
        "stake_per_line": 1
       }
      },
@@ -5503,7 +2299,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612299",
-       "forecast_captured_at_utc": "2026-12-13T12:53:07.183541+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:52.533698+00:00",
        "forecast_id": null,
        "home_team": "Smouha SC",
        "home_team_id": "1044",
@@ -5578,7 +2374,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612301",
-       "forecast_captured_at_utc": "2026-12-13T12:53:07.183541+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:52.533698+00:00",
        "forecast_id": null,
        "home_team": "Masr",
        "home_team_id": "7520",
@@ -5642,7 +2438,7 @@
      ],
      "freezes_at_utc": "2026-12-14T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-13T12:53:07.183541+00:00",
+     "observed_at_utc": "2026-12-13T13:02:52.533698+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
@@ -5877,7 +2673,7 @@
         52.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T12:53:07.183541+00:00",
+       "prices_as_of_utc": "2026-12-13T13:02:52.533698+00:00",
        "stake_per_line": 1
       }
      },
@@ -5888,8 +2684,8 @@
   }
  },
  "record": {
-  "expected_hits_from_model": 0.9089971008422457,
-  "hit_rate": 0.125,
+  "expected_hits_from_model": 1.0006678637062802,
+  "hit_rate": 0.1111111111111111,
   "hits": 1,
   "invalid_records": 0,
   "pending_sets": 1,
@@ -6526,7 +3322,7 @@
    {
     "actual_scores": [
      "2-0",
-     null
+     "1-0"
     ],
     "day": "2026-12-13",
     "estimated_coverage": 0.09167076286403446,
@@ -6595,8 +3391,90 @@
       "kickoff_utc": "2026-12-13T11:00:00+00:00"
      }
     ],
-    "hit": null,
+    "hit": false,
     "predicted_at_utc": "2026-12-12T13:00:36.727151+00:00",
+    "status": "verified",
+    "strong_day": false
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-14",
+    "estimated_coverage": 0.09530584760651661,
+    "five_doubles": [
+     {
+      "first_probability": 0.1409268736807161,
+      "joint_probability": 0.020222834036183714,
+      "score1": "0-1",
+      "score2": "0-3",
+      "second_probability": 0.14349877711756073
+     },
+     {
+      "first_probability": 0.13888543935876904,
+      "joint_probability": 0.019929890707418494,
+      "score1": "1-1",
+      "score2": "0-3",
+      "second_probability": 0.14349877711756073
+     },
+     {
+      "first_probability": 0.1409268736807161,
+      "joint_probability": 0.019122084290873597,
+      "score1": "0-1",
+      "score2": "0-2",
+      "second_probability": 0.13568799045522423
+     },
+     {
+      "first_probability": 0.13888543935876904,
+      "joint_probability": 0.01884508617008228,
+      "score1": "1-1",
+      "score2": "0-2",
+      "second_probability": 0.13568799045522423
+     },
+     {
+      "first_probability": 0.1409268736807161,
+      "joint_probability": 0.017185952401958523,
+      "score1": "0-1",
+      "score2": "0-4",
+      "second_probability": 0.1219494334408852
+     }
+    ],
+    "fixtures": [
+     {
+      "away_team": "Nottingham Forest",
+      "bookmakers": [
+       "1xBet",
+       "Bet365",
+       "BetVictor",
+       "Betano",
+       "Betfair",
+       "Marathonbet",
+       "SBO",
+       "William Hill"
+      ],
+      "fixture_id": "1557516",
+      "home_team": "Sunderland",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     },
+     {
+      "away_team": "FC Noah",
+      "bookmakers": [
+       "1xBet",
+       "Bet365",
+       "BetVictor",
+       "Betfair",
+       "Marathonbet",
+       "SBO",
+       "William Hill"
+      ],
+      "fixture_id": "1581582",
+      "home_team": "Gandzasar",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "predicted_at_utc": "2026-12-13T13:02:44.570779+00:00",
     "status": "pending",
     "strong_day": false
    }
@@ -6611,12 +3489,12 @@
    ]
   },
   "target_70_percent_possible": false,
-  "verified_sets": 8,
+  "verified_sets": 9,
   "version": "v47-market-calibrated-five-v6",
   "void_sets": 0,
   "wilson_95": [
-   0.02241749145005667,
-   0.4708881822128535
+   0.019890887638544907,
+   0.434999705576656
   ]
  },
  "result_record": {
@@ -6630,7 +3508,7 @@
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "result_five_double",
-  "pending_sets": 1,
+  "pending_sets": 2,
   "played_hits": 7,
   "played_sets": 7,
   "rows": [
@@ -7185,6 +4063,75 @@
     "hit": null,
     "play": true,
     "status": "pending"
+   },
+   {
+    "actual_results": [
+     null,
+     null
+    ],
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-14",
+    "estimated_coverage": 0.986080564406658,
+    "exact_hit": null,
+    "five_doubles": [
+     {
+      "first_probability": 0.8893542169535507,
+      "joint_probability": 0.7774718803501287,
+      "result1": "A",
+      "result2": "H",
+      "second_probability": 0.8741982278032361
+     },
+     {
+      "first_probability": 0.8893542169535507,
+      "joint_probability": 0.08120423431058277,
+      "result1": "A",
+      "result2": "D",
+      "second_probability": 0.0913069649444569
+     },
+     {
+      "first_probability": 0.08078174319157705,
+      "joint_probability": 0.07061925673693278,
+      "result1": "D",
+      "result2": "H",
+      "second_probability": 0.8741982278032361
+     },
+     {
+      "first_probability": 0.8893542169535507,
+      "joint_probability": 0.030678102292839186,
+      "result1": "A",
+      "result2": "A",
+      "second_probability": 0.03449480725230704
+     },
+     {
+      "first_probability": 0.029864039854872345,
+      "joint_probability": 0.026107090716174616,
+      "result1": "H",
+      "result2": "H",
+      "second_probability": 0.8741982278032361
+     }
+    ],
+    "fixtures": [
+     {
+      "away_team": "FC Noah",
+      "competition": "Armenia \u00b7 Premier League",
+      "fixture_id": "1581582",
+      "home_team": "Gandzasar",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     },
+     {
+      "away_team": "Sarpsborg 08 FF",
+      "competition": "Norway \u00b7 Eliteserien",
+      "fixture_id": "1494828",
+      "home_team": "Bodo/Glimt",
+      "kickoff_utc": "2026-12-13T16:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "play": true,
+    "status": "pending"
    }
   ],
   "target": 0.7,
@@ -7210,225 +4157,17 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-13T12:53:12.676484+00:00",
+  "checked_at_utc": "2026-12-13T13:02:57.129508+00:00",
   "days": {
    "2026-12-14": {
-    "eligible_pairs": 3003,
-    "fixtures": 82,
-    "preview": {
-     "eligible_pairs": 3003,
-     "estimated_coverage": 0.9865734038277187,
-     "exact_five_for_pair": {
-      "coverage": 0.06060062396488991,
-      "five_doubles": [
-       {
-        "first_probability": 0.14349877711756073,
-        "joint_probability": 0.012983895167752602,
-        "score1": "0-3",
-        "score2": "3-0",
-        "second_probability": 0.09048087676116992
-       },
-       {
-        "first_probability": 0.14349877711756073,
-        "joint_probability": 0.012335926924751528,
-        "score1": "0-3",
-        "score2": "4-0",
-        "second_probability": 0.08596538014150026
-       },
-       {
-        "first_probability": 0.13568799045522423,
-        "joint_probability": 0.012277168342349943,
-        "score1": "0-2",
-        "score2": "3-0",
-        "second_probability": 0.09048087676116992
-       },
-       {
-        "first_probability": 0.13568799045522423,
-        "joint_probability": 0.01166446968011961,
-        "score1": "0-2",
-        "score2": "4-0",
-        "second_probability": 0.08596538014150026
-       },
-       {
-        "first_probability": 0.14349877711756073,
-        "joint_probability": 0.011339163849916225,
-        "score1": "0-3",
-        "score2": "3-1",
-        "second_probability": 0.07901923680246185
-       }
-      ]
-     },
-     "five_doubles": [
-      {
-       "first_probability": 0.8893542169535507,
-       "joint_probability": 0.7814332497338801,
-       "result1": "A",
-       "result2": "H",
-       "second_probability": 0.8786524366080483
-      },
-      {
-       "first_probability": 0.8893542169535507,
-       "joint_probability": 0.07694161526295322,
-       "result1": "A",
-       "result2": "D",
-       "second_probability": 0.08651402759016967
-      },
-      {
-       "first_probability": 0.08078174319157705,
-       "joint_probability": 0.07097907548872479,
-       "result1": "D",
-       "result2": "H",
-       "second_probability": 0.8786524366080483
-      },
-      {
-       "first_probability": 0.8893542169535507,
-       "joint_probability": 0.030979351956717346,
-       "result1": "A",
-       "result2": "A",
-       "second_probability": 0.03483353580178205
-      },
-      {
-       "first_probability": 0.029864039854872345,
-       "joint_probability": 0.02624011138544345,
-       "result1": "H",
-       "result2": "H",
-       "second_probability": 0.8786524366080483
-      }
-     ],
-     "fixtures": [
-      {
-       "away_team": "FC Noah",
-       "away_team_id": "3684",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "Armenia \u00b7 Premier League",
-       "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T12:53:12.676484+00:00",
-       "forecast_id": null,
-       "home_team": "Gandzasar",
-       "home_team_id": "688",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": 342,
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T12:46:28.954575+00:00",
-       "provider": "API-Football",
-       "result_probabilities": {
-        "A": 0.8893542169535507,
-        "D": 0.08078174319157705,
-        "H": 0.029864039854872345
-       },
-       "top_scores": [
-        {
-         "probability": 0.14349877711756073,
-         "score": "0-3"
-        },
-        {
-         "probability": 0.13568799045522423,
-         "score": "0-2"
-        },
-        {
-         "probability": 0.1219494334408852,
-         "score": "0-4"
-        },
-        {
-         "probability": 0.08130503698109381,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.07705866813756426,
-         "score": "0-5"
-        },
-        {
-         "probability": 0.056144563050047086,
-         "score": "1-3"
-        }
-       ]
-      },
-      {
-       "away_team": "Sarpsborg 08 FF",
-       "away_team_id": "333",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "William Hill"
-       ],
-       "competition": "Norway \u00b7 Eliteserien",
-       "fixture_id": "1494828",
-       "forecast_captured_at_utc": "2026-12-13T12:53:12.676484+00:00",
-       "forecast_id": null,
-       "home_team": "Bodo/Glimt",
-       "home_team_id": "327",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-13T16:00:00+00:00",
-       "league_id": 103,
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T06:02:45.292079+00:00",
-       "provider": "API-Football",
-       "result_probabilities": {
-        "A": 0.03483353580178205,
-        "D": 0.08651402759016967,
-        "H": 0.8786524366080483
-       },
-       "top_scores": [
-        {
-         "probability": 0.09048087676116992,
-         "score": "3-0"
-        },
-        {
-         "probability": 0.08596538014150026,
-         "score": "4-0"
-        },
-        {
-         "probability": 0.07901923680246185,
-         "score": "3-1"
-        },
-        {
-         "probability": 0.07438530067601236,
-         "score": "4-1"
-        },
-        {
-         "probability": 0.07276038392970734,
-         "score": "2-0"
-        },
-        {
-         "probability": 0.0631546938381415,
-         "score": "5-0"
-        }
-       ]
-      }
-     ],
-     "freezes_at_utc": "2026-12-13T13:40:00+00:00",
-     "mode": "result_five_double",
-     "observed_at_utc": "2026-12-13T12:53:12.676484+00:00",
-     "official_frozen": false,
-     "play": true,
-     "play_threshold": 0.88,
-     "status": "provisional_preview",
-     "sydney_date": "2026-12-14",
-     "target": 0.7,
-     "version": "v47-market-calibrated-five-v6-result"
-    },
-    "status": "preview"
+    "fixtures": 78,
+    "status": "already_frozen"
    },
    "2026-12-15": {
-    "eligible_pairs": 55,
-    "fixtures": 11,
+    "eligible_pairs": 91,
+    "fixtures": 14,
     "preview": {
-     "eligible_pairs": 55,
+     "eligible_pairs": 91,
      "estimated_coverage": 0.9572018077143403,
      "exact_five_for_pair": {
       "coverage": 0.06994222283941744,
@@ -7523,7 +4262,7 @@
        ],
        "competition": "Croatia \u00b7 HNL",
        "fixture_id": "1548579",
-       "forecast_captured_at_utc": "2026-12-13T12:53:12.676484+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:57.129508+00:00",
        "forecast_id": null,
        "home_team": "NK Lokomotiva Zagreb",
        "home_team_id": "1017",
@@ -7579,7 +4318,7 @@
        ],
        "competition": "Cyprus \u00b7 1. Division",
        "fixture_id": "1603640",
-       "forecast_captured_at_utc": "2026-12-13T12:53:12.676484+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:57.129508+00:00",
        "forecast_id": null,
        "home_team": "Pafos",
        "home_team_id": "3403",
@@ -7625,7 +4364,7 @@
      ],
      "freezes_at_utc": "2026-12-14T16:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-13T12:53:12.676484+00:00",
+     "observed_at_utc": "2026-12-13T13:02:57.129508+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -7639,475 +4378,19 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-13T12:53:10.295864+00:00",
+  "checked_at_utc": "2026-12-13T13:02:54.960066+00:00",
   "days": {
    "2026-12-14": {
-    "eligible_pairs": 2850,
-    "fixtures": 82,
-    "fixtures_with_bookmaker_prices": 82,
-    "preview": {
-     "eligible_pairs": 2850,
-     "estimated_coverage": 0.09530584760651661,
-     "five_doubles": [
-      {
-       "first_probability": 0.1409268736807161,
-       "joint_probability": 0.020222834036183714,
-       "score1": "0-1",
-       "score2": "0-3",
-       "second_probability": 0.14349877711756073
-      },
-      {
-       "first_probability": 0.13888543935876904,
-       "joint_probability": 0.019929890707418494,
-       "score1": "1-1",
-       "score2": "0-3",
-       "second_probability": 0.14349877711756073
-      },
-      {
-       "first_probability": 0.1409268736807161,
-       "joint_probability": 0.019122084290873597,
-       "score1": "0-1",
-       "score2": "0-2",
-       "second_probability": 0.13568799045522423
-      },
-      {
-       "first_probability": 0.13888543935876904,
-       "joint_probability": 0.01884508617008228,
-       "score1": "1-1",
-       "score2": "0-2",
-       "second_probability": 0.13568799045522423
-      },
-      {
-       "first_probability": 0.1409268736807161,
-       "joint_probability": 0.017185952401958523,
-       "score1": "0-1",
-       "score2": "0-4",
-       "second_probability": 0.1219494334408852
-      }
-     ],
-     "fixtures": [
-      {
-       "away_team": "Nottingham Forest",
-       "away_team_id": "65",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "calibrated_grid": [
-        [
-         0.11285060425674617,
-         0.1409268736807161,
-         0.0844909108432006,
-         0.03590683984331227,
-         0.01072851818451569,
-         0.0028823907320044075,
-         0.0008426722455663897,
-         1.7079693865765053e-05,
-         2.5930478523428895e-06,
-         3.5111901157392533e-07,
-         4.5121603975990154e-08
-        ],
-        [
-         0.09660845752792528,
-         0.13888543935876904,
-         0.0848219791478431,
-         0.03474939454564172,
-         0.010728657628787658,
-         0.0028641048866813357,
-         0.0008353716193693449,
-         1.8114100271434937e-05,
-         2.757015314845464e-06,
-         3.741401078783318e-07,
-         4.8205782926012455e-08
-        ],
-        [
-         0.04396385657156684,
-         0.05992956913782012,
-         0.04234213141250425,
-         0.01780782419562575,
-         0.005678682247218861,
-         0.0017538839700571626,
-         5.5404838311938456e-05,
-         9.62913784865016e-06,
-         1.4688646162977679e-06,
-         1.9971773099552043e-07,
-         2.603868097560836e-08
-        ],
-        [
-         0.01339985744729936,
-         0.01820240006219259,
-         0.012911544874161265,
-         0.006119314695557954,
-         0.0024688260780148697,
-         0.00028824909878312423,
-         1.9633905698510333e-05,
-         3.4200981236228984e-06,
-         5.227468344374546e-07,
-         7.119706126857985e-08,
-         9.479982644714314e-09
-        ],
-        [
-         0.003744813458150805,
-         0.004106302496650832,
-         0.0030660971444825802,
-         0.001880662130824703,
-         0.0011398122502362666,
-         2.5757433925536742e-05,
-         5.230299021518854e-06,
-         9.129251417489253e-07,
-         1.397785407565459e-07,
-         1.906562389774167e-08,
-         2.627199169288448e-09
-        ],
-        [
-         0.0008463697169285856,
-         0.0010110115750781726,
-         0.0007723647174559774,
-         7.432197802160218e-05,
-         2.2546369305899274e-05,
-         6.293810427286184e-06,
-         1.1169822519043116e-06,
-         1.953096705308395e-07,
-         2.9949089144590844e-08,
-         4.090216085649497e-09,
-         5.955052245061388e-10
-        ],
-        [
-         4.483567580334138e-05,
-         5.394603032992063e-05,
-         3.2584032754518836e-05,
-         1.3168472202462793e-05,
-         4.00446123858713e-06,
-         9.770283313278777e-07,
-         2.2834757669694286e-07,
-         3.487842465518842e-08,
-         5.355272558175115e-09,
-         7.321780282050215e-10,
-         1.389667556024326e-10
-        ],
-        [
-         6.769113965495154e-06,
-         8.170185567556472e-06,
-         4.948693801563921e-06,
-         2.0048793904266908e-06,
-         6.109781566437845e-07,
-         1.4934442343113158e-07,
-         3.0491253504815446e-08,
-         6.130345246754584e-09,
-         8.218775201022492e-10,
-         1.391531666667782e-10,
-         3.520197856326434e-11
-        ],
-        [
-         8.97054360577438e-07,
-         1.0857996527512622e-06,
-         6.593143232457e-07,
-         2.676918062475784e-07,
-         8.173118312021934e-08,
-         2.001002937243329e-08,
-         4.090943931563784e-09,
-         7.181932757045962e-10,
-         1.6461229763257421e-10,
-         3.189505080208373e-11,
-         8.074526149242734e-12
-        ],
-        [
-         1.0597851390657996e-07,
-         1.2860243275817465e-07,
-         7.826226584302369e-08,
-         3.183645790566837e-08,
-         9.736151118928676e-09,
-         2.3869793467495514e-09,
-         4.885724998017835e-10,
-         1.2425842825716494e-10,
-         3.013523488785578e-11,
-         7.680446608624187e-12,
-         1.6968950495520194e-12
-        ],
-        [
-         1.2483376092889412e-08,
-         1.5093938661272576e-08,
-         9.299014030087256e-09,
-         3.877034960431651e-09,
-         1.2336049894953035e-09,
-         3.64364293052188e-10,
-         1.0943832704593792e-10,
-         2.9322843955978225e-11,
-         7.116848078864988e-12,
-         1.5829928815232074e-12,
-         4.41838480147824e-13
-        ]
-       ],
-       "competition": "PL",
-       "fixture_id": "1557516",
-       "forecast_captured_at_utc": "2026-12-12T10:18:31.033055Z",
-       "forecast_id": "b05b756bab32769f5f4e5fa6c4474bb3ddb729ed79851730c29e0b4d8042d444",
-       "home_team": "Sunderland",
-       "home_team_id": "746",
-       "input_digest": "7fffa0b689ed43358b643eaae1515b952edfc07018d73f3f73358522c994c0da",
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": null,
-       "model_key": "v8_near",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T12:46:28.954575+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.1409268736807161,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.13888543935876904,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.11285060425674617,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.09660845752792528,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.0848219791478431,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.0844909108432006,
-         "score": "0-2"
-        }
-       ]
-      },
-      {
-       "away_team": "FC Noah",
-       "away_team_id": "3684",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "calibrated_grid": [
-        [
-         0.02825473922114558,
-         0.08130503698109381,
-         0.13568799045522423,
-         0.14349877711756073,
-         0.1219494334408852,
-         0.07705866813756426,
-         0.04193154848948785,
-         0.020622737918805582,
-         0.008160265007681852,
-         0.0033299058998875943,
-         0.0
-        ],
-        [
-         0.009272513544934125,
-         0.035062454668971295,
-         0.054066420109754466,
-         0.056144563050047086,
-         0.04707787138341042,
-         0.029653792132094504,
-         0.017428925602536543,
-         0.008794768544254592,
-         0.0027928987587503276,
-         0.0,
-         0.0
-        ],
-        [
-         0.003250752572496871,
-         0.00741264749372564,
-         0.012222049323962854,
-         0.014267271808027901,
-         0.010929442978758095,
-         0.007551274359154165,
-         0.002918812172897046,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0018514502735069804,
-         0.0024858956389127384,
-         0.0028854421016432474,
-         0.0029437633288190747,
-         0.00279485147431298,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0009300904321875108,
-         0.0012488089916613578,
-         0.001409968331741296,
-         0.0014384669397498834,
-         0.0013657013143523443,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ]
-       ],
-       "competition": "Armenia \u00b7 Premier League",
-       "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T12:53:10.295864+00:00",
-       "forecast_id": null,
-       "home_team": "Gandzasar",
-       "home_team_id": "688",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-13T14:00:00+00:00",
-       "league_id": 342,
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-13T12:46:28.954575+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.14349877711756073,
-         "score": "0-3"
-        },
-        {
-         "probability": 0.13568799045522423,
-         "score": "0-2"
-        },
-        {
-         "probability": 0.1219494334408852,
-         "score": "0-4"
-        },
-        {
-         "probability": 0.08130503698109381,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.07705866813756426,
-         "score": "0-5"
-        },
-        {
-         "probability": 0.056144563050047086,
-         "score": "1-3"
-        }
-       ]
-      }
-     ],
-     "freezes_at_utc": "2026-12-13T13:40:00+00:00",
-     "method": {
-      "bookmaker_combine": "median",
-      "devig": "power",
-      "market_draw_lift": 1.1,
-      "market_sharpen": 1.1,
-      "market_weight": 0.85,
-      "model_draw_lift": 1.2,
-      "worldwide_pool": true
-     },
-     "observed_at_utc": "2026-12-13T12:53:10.295864+00:00",
-     "official_frozen": false,
-     "status": "provisional_preview",
-     "strong_day": false,
-     "strong_threshold": 0.11,
-     "sydney_date": "2026-12-14",
-     "version": "v47-market-calibrated-five-v6"
-    },
-    "status": "preview"
+    "fixtures": 78,
+    "fixtures_with_bookmaker_prices": 78,
+    "status": "already_frozen"
    },
    "2026-12-15": {
-    "eligible_pairs": 55,
-    "fixtures": 11,
-    "fixtures_with_bookmaker_prices": 11,
+    "eligible_pairs": 91,
+    "fixtures": 14,
+    "fixtures_with_bookmaker_prices": 14,
     "preview": {
-     "eligible_pairs": 55,
+     "eligible_pairs": 91,
      "estimated_coverage": 0.09451780159160272,
      "five_doubles": [
       {
@@ -8306,7 +4589,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612299",
-       "forecast_captured_at_utc": "2026-12-13T12:53:10.295864+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:54.960066+00:00",
        "forecast_id": null,
        "home_team": "Smouha SC",
        "home_team_id": "1044",
@@ -8503,7 +4786,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612301",
-       "forecast_captured_at_utc": "2026-12-13T12:53:10.295864+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:02:54.960066+00:00",
        "forecast_id": null,
        "home_team": "Masr",
        "home_team_id": "7520",
@@ -8552,7 +4835,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-13T12:53:10.295864+00:00",
+     "observed_at_utc": "2026-12-13T13:02:54.960066+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": false,
@@ -8605,7 +4888,7 @@
   "invalid_records": 0,
   "mode": "v49_challenger_five_plus_ten",
   "official": false,
-  "pending_sets": 0,
+  "pending_sets": 1,
   "registered_from_day": "2026-12-09",
   "rows": [
    {
@@ -8912,6 +5195,59 @@
       "staked": 10
      }
     }
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-14",
+    "five": {
+     "estimated_coverage": 0.09262716709234586,
+     "hit": null,
+     "lines": [
+      "0-1 & 0-3",
+      "1-1 & 0-3",
+      "0-1 & 0-2",
+      "1-1 & 0-2",
+      "0-1 & 0-4"
+     ],
+     "money": null
+    },
+    "fixtures": [
+     {
+      "away_team": "Nottingham Forest",
+      "competition": "PL",
+      "fixture_id": "1557516",
+      "home_team": "Sunderland",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     },
+     {
+      "away_team": "FC Noah",
+      "competition": "Armenia \u00b7 Premier League",
+      "fixture_id": "1581582",
+      "home_team": "Gandzasar",
+      "kickoff_utc": "2026-12-13T14:00:00+00:00"
+     }
+    ],
+    "status": "pending",
+    "ten": {
+     "estimated_coverage": 0.16732056007639035,
+     "hit": null,
+     "lines": [
+      "0-1 & 0-3",
+      "1-1 & 0-3",
+      "0-1 & 0-2",
+      "1-1 & 0-2",
+      "0-1 & 0-4",
+      "1-1 & 0-4",
+      "0-0 & 0-3",
+      "0-0 & 0-2",
+      "1-0 & 0-3",
+      "0-0 & 0-4"
+     ],
+     "money": null
+    }
    }
   ],
   "ten": {
@@ -8942,13 +5278,14 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-13T12:53:20.589476+00:00",
+  "checked_at_utc": "2026-12-13T13:03:01.536971+00:00",
   "days": {
    "2026-12-14": {
     "eligible_pairs": 2211,
-    "fixtures": 82,
-    "preview": {
+    "fixtures": 78,
+    "frozen": {
      "compared_with": "pair_sets",
+     "cutoff_utc": "2026-12-13T13:03:01.536971+00:00",
      "eligible_pairs": 2211,
      "five": {
       "estimated_coverage": 0.09262716709234586,
@@ -9055,7 +5392,7 @@
         45.5
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T12:53:20.589476+00:00",
+       "prices_as_of_utc": "2026-12-13T13:03:01.536971+00:00",
        "stake_per_line": 1
       }
      },
@@ -9138,7 +5475,7 @@
         "rho": -0.0441
        },
        "fixture_id": "1581582",
-       "forecast_captured_at_utc": "2026-12-13T12:53:20.589476+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:03:01.536971+00:00",
        "forecast_id": null,
        "home_team": "Gandzasar",
        "home_team_id": "688",
@@ -9178,12 +5515,14 @@
        "v48_top_score": "0-3"
       }
      ],
-     "freezes_at_utc": "2026-12-13T13:00:00+00:00",
+     "locked_by": "sydney_daily_lock",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-13T12:53:20.589476+00:00",
      "official": false,
-     "official_frozen": false,
-     "status": "provisional_preview",
+     "official_frozen": true,
+     "predicted_at_utc": "2026-12-13T13:03:04.325936+00:00",
+     "prospective": true,
+     "record_sha256": "71729502f9ae6826803e2222177b827f6d274ff7531c7b2c4a802a541a198e1f",
+     "status": "frozen",
      "sydney_date": "2026-12-14",
      "ten": {
       "estimated_coverage": 0.16732056007639035,
@@ -9370,20 +5709,20 @@
         60.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T12:53:20.589476+00:00",
+       "prices_as_of_utc": "2026-12-13T13:03:01.536971+00:00",
        "stake_per_line": 1
       }
      },
      "version": "v49-dc-smoothed-skip-2-0-v2"
     },
-    "status": "preview"
+    "status": "frozen"
    },
    "2026-12-15": {
-    "eligible_pairs": 28,
-    "fixtures": 11,
+    "eligible_pairs": 45,
+    "fixtures": 14,
     "preview": {
      "compared_with": "pair_sets",
-     "eligible_pairs": 28,
+     "eligible_pairs": 45,
      "five": {
       "estimated_coverage": 0.09197401796123283,
       "line_count": 5,
@@ -9488,7 +5827,7 @@
         42.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-13T12:53:20.589476+00:00",
+       "prices_as_of_utc": "2026-12-13T13:03:01.536971+00:00",
        "stake_per_line": 1
       }
      },
@@ -9512,7 +5851,7 @@
         "rho": -0.0258
        },
        "fixture_id": "1612299",
-       "forecast_captured_at_utc": "2026-12-13T12:53:20.589476+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:03:01.536971+00:00",
        "forecast_id": null,
        "home_team": "Smouha SC",
        "home_team_id": "1044",
@@ -9570,7 +5909,7 @@
         "rho": -0.0419
        },
        "fixture_id": "1612301",
-       "forecast_captured_at_utc": "2026-12-13T12:53:20.589476+00:00",
+       "forecast_captured_at_utc": "2026-12-13T13:03:01.536971+00:00",
        "forecast_id": null,
        "home_team": "Masr",
        "home_team_id": "7520",
@@ -9612,7 +5951,7 @@
      ],
      "freezes_at_utc": "2026-12-14T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-13T12:53:20.589476+00:00",
+     "observed_at_utc": "2026-12-13T13:03:01.536971+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -9801,7 +6140,7 @@
         52.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-13T12:53:20.589476+00:00",
+       "prices_as_of_utc": "2026-12-13T13:03:01.536971+00:00",
        "stake_per_line": 1
       }
      },
@@ -9816,7 +6155,7 @@
   "invalid_records": 0,
   "mode": "v49_single_match_top_seven",
   "official": false,
-  "pending_sets": 0,
+  "pending_sets": 1,
   "registered_from_day": "2026-12-09",
   "rows": [
    {
@@ -9968,6 +6307,32 @@
      }
     },
     "status": "verified"
+   },
+   {
+    "actual_score": null,
+    "day": "2026-12-14",
+    "fixture": {
+     "away_team": "Nottingham Forest",
+     "competition": "PL",
+     "fixture_id": "1557516",
+     "home_team": "Sunderland",
+     "kickoff_utc": "2026-12-13T14:00:00+00:00"
+    },
+    "seven": {
+     "estimated_coverage": 0.7157877043903402,
+     "hit": null,
+     "lines": [
+      "0-1",
+      "1-1",
+      "0-0",
+      "1-0",
+      "0-2",
+      "1-2",
+      "2-1"
+     ],
+     "money": null
+    },
+    "status": "pending"
    }
   ],
   "seven": {
@@ -9998,12 +6363,13 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-13T12:53:23.542398+00:00",
+  "checked_at_utc": "2026-12-13T13:03:04.492415+00:00",
   "days": {
    "2026-12-14": {
     "eligible_matches": 67,
-    "fixtures": 82,
-    "preview": {
+    "fixtures": 78,
+    "frozen": {
+     "cutoff_utc": "2026-12-13T13:03:04.492415+00:00",
      "eligible_matches": 67,
      "fixture": {
       "away_team": "Nottingham Forest",
@@ -10063,11 +6429,13 @@
        }
       ]
      },
-     "freezes_at_utc": "2026-12-13T13:00:00+00:00",
+     "locked_by": "sydney_daily_lock",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-13T12:53:23.542398+00:00",
      "official": false,
-     "official_frozen": false,
+     "official_frozen": true,
+     "predicted_at_utc": "2026-12-13T13:03:07.016789+00:00",
+     "prospective": true,
+     "record_sha256": "8f8d81e7aae7a6a3bc6ca4db4453f20ec324139d7bfe2e375b7d6679573e8825",
      "seven": {
       "estimated_coverage": 0.7157877043903402,
       "line_count": 7,
@@ -10162,21 +6530,21 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-13T12:53:23.542398+00:00",
+       "prices_as_of_utc": "2026-12-13T13:03:04.492415+00:00",
        "stake_per_line": 1
       }
      },
-     "status": "provisional_preview",
+     "status": "frozen",
      "sydney_date": "2026-12-14",
      "version": "v49-single-seven-v1"
     },
-    "status": "preview"
+    "status": "frozen"
    },
    "2026-12-15": {
-    "eligible_matches": 8,
-    "fixtures": 11,
+    "eligible_matches": 10,
+    "fixtures": 14,
     "preview": {
-     "eligible_matches": 8,
+     "eligible_matches": 10,
      "fixture": {
       "away_team": "Zamalek SC",
       "away_team_id": "1040",
@@ -10196,7 +6564,7 @@
        "rho": -0.0258
       },
       "fixture_id": "1612299",
-      "forecast_captured_at_utc": "2026-12-13T12:53:23.542398+00:00",
+      "forecast_captured_at_utc": "2026-12-13T13:03:04.492415+00:00",
       "forecast_id": null,
       "home_team": "Smouha SC",
       "home_team_id": "1044",
@@ -10236,7 +6604,7 @@
      },
      "freezes_at_utc": "2026-12-14T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-13T12:53:23.542398+00:00",
+     "observed_at_utc": "2026-12-13T13:03:04.492415+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -10333,7 +6701,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-13T12:53:23.542398+00:00",
+       "prices_as_of_utc": "2026-12-13T13:03:04.492415+00:00",
        "stake_per_line": 1
       }
      },
@@ -10386,7 +6754,7 @@
    },
    "invalid_records": 0,
    "mode": "v50_big_game_double",
-   "pending_sets": 0,
+   "pending_sets": 1,
    "rows": [
     {
      "actual_scores": [
@@ -10630,6 +6998,59 @@
        "returned": 0.0,
        "staked": 10
       }
+     }
+    },
+    {
+     "actual_scores": [
+      null,
+      null
+     ],
+     "day": "2026-12-14",
+     "five": {
+      "estimated_coverage": 0.08674236379495684,
+      "hit": null,
+      "lines": [
+       "1-1 & 0-1",
+       "1-1 & 1-1",
+       "0-1 & 0-1",
+       "0-1 & 1-1",
+       "1-1 & 0-0"
+      ],
+      "money": null
+     },
+     "fixtures": [
+      {
+       "away_team": "Lille",
+       "competition": "FL1",
+       "fixture_id": "1552850",
+       "home_team": "Lorient",
+       "kickoff_utc": "2026-12-13T14:00:00+00:00"
+      },
+      {
+       "away_team": "Nottingham Forest",
+       "competition": "PL",
+       "fixture_id": "1557516",
+       "home_team": "Sunderland",
+       "kickoff_utc": "2026-12-13T14:00:00+00:00"
+      }
+     ],
+     "status": "pending",
+     "ten": {
+      "estimated_coverage": 0.15995066317034187,
+      "hit": null,
+      "lines": [
+       "1-1 & 0-1",
+       "1-1 & 1-1",
+       "0-1 & 0-1",
+       "0-1 & 1-1",
+       "1-1 & 0-0",
+       "0-0 & 0-1",
+       "0-0 & 1-1",
+       "1-0 & 0-1",
+       "1-0 & 1-1",
+       "0-1 & 0-0"
+      ],
+      "money": null
      }
     }
    ],
@@ -11598,6 +8019,33 @@
       },
       "status": "verified"
      }
+    },
+    {
+     "day": "2026-12-14",
+     "games": [],
+     "seven": {
+      "actual_score": null,
+      "estimated_coverage": 0.7157877043903402,
+      "fixture": {
+       "away_team": "Nottingham Forest",
+       "fixture_id": "1557516",
+       "home_team": "Sunderland",
+       "kickoff_utc": "2026-12-13T14:00:00+00:00",
+       "league_name": "Premier League"
+      },
+      "hit": null,
+      "lines": [
+       "0-1",
+       "1-1",
+       "0-0",
+       "1-0",
+       "0-2",
+       "1-2",
+       "2-1"
+      ],
+      "money": null,
+      "status": "pending"
+     }
     }
    ],
    "summary": {
@@ -11752,37 +8200,37 @@
   "registered_from_day": "2026-12-10",
   "strong": {
    "five": {
-    "expected_hits_from_model": 0.2533788975272973,
-    "hit_rate": 0.3333333333333333,
+    "expected_hits_from_model": 0.3429297172797769,
+    "hit_rate": 0.25,
     "hits": 1,
     "money": {
-     "profit": 63.75,
+     "profit": 58.75,
      "returned": 78.75,
-     "sets": 3,
-     "staked": 15
+     "sets": 4,
+     "staked": 20
     },
-    "verified_sets": 3,
+    "verified_sets": 4,
     "weekly": [
      {
-      "losses": 2,
+      "losses": 3,
       "week": "2026-W50",
       "wins": 1,
-      "within_limit": true
+      "within_limit": false
      }
     ],
     "wilson_95": [
-     0.06149194472039621,
-     0.7923403991979522
+     0.04558726080970055,
+     0.6993581574175981
     ]
    },
    "head_to_head": {
     "five": {
-     "days": 3,
+     "days": 4,
      "v48_wins": 0,
      "v50_wins": 1
     },
     "ten": {
-     "days": 3,
+     "days": 4,
      "v48_wins": 1,
      "v50_wins": 1
     }
@@ -11977,12 +8425,12 @@
     {
      "actual_scores": [
       "2-0",
-      null
+      "1-0"
      ],
      "day": "2026-12-13",
      "five": {
       "estimated_coverage": 0.0895508197524796,
-      "hit": null,
+      "hit": false,
       "lines": [
        "1-0 & 0-1",
        "1-0 & 0-2",
@@ -11990,7 +8438,11 @@
        "2-0 & 0-2",
        "1-0 & 1-1"
       ],
-      "money": null
+      "money": {
+       "profit": -5.0,
+       "returned": 0.0,
+       "staked": 5
+      }
      },
      "fixtures": [
       {
@@ -12008,10 +8460,10 @@
        "kickoff_utc": "2026-12-13T11:00:00+00:00"
       }
      ],
-     "status": "pending",
+     "status": "verified",
      "ten": {
       "estimated_coverage": 0.1559972863728716,
-      "hit": null,
+      "hit": false,
       "lines": [
        "1-0 & 0-1",
        "1-0 & 0-2",
@@ -12024,33 +8476,90 @@
        "1-1 & 0-2",
        "2-1 & 0-1"
       ],
+      "money": {
+       "profit": -10.0,
+       "returned": 0.0,
+       "staked": 10
+      }
+     }
+    },
+    {
+     "actual_scores": [
+      null,
+      null
+     ],
+     "day": "2026-12-14",
+     "five": {
+      "estimated_coverage": 0.08272558471222939,
+      "hit": null,
+      "lines": [
+       "0-3 & 1-0",
+       "0-2 & 1-0",
+       "0-3 & 2-0",
+       "0-2 & 2-0",
+       "0-3 & 1-1"
+      ],
+      "money": null
+     },
+     "fixtures": [
+      {
+       "away_team": "FC Noah",
+       "competition": "Armenia \u00b7 Premier League",
+       "fixture_id": "1581582",
+       "home_team": "Gandzasar",
+       "kickoff_utc": "2026-12-13T14:00:00+00:00"
+      },
+      {
+       "away_team": "Getafe",
+       "competition": "Spain \u00b7 La Liga",
+       "fixture_id": "1570491",
+       "home_team": "Real Sociedad",
+       "kickoff_utc": "2026-12-13T17:30:00+00:00"
+      }
+     ],
+     "status": "pending",
+     "ten": {
+      "estimated_coverage": 0.15429291171156914,
+      "hit": null,
+      "lines": [
+       "0-3 & 1-0",
+       "0-2 & 1-0",
+       "0-3 & 2-0",
+       "0-2 & 2-0",
+       "0-3 & 1-1",
+       "0-2 & 1-1",
+       "0-4 & 1-0",
+       "0-3 & 2-1",
+       "0-4 & 2-0",
+       "0-2 & 2-1"
+      ],
       "money": null
      }
     }
    ],
    "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
    "ten": {
-    "expected_hits_from_model": 0.4515503722349591,
-    "hit_rate": 0.3333333333333333,
+    "expected_hits_from_model": 0.6075476586078307,
+    "hit_rate": 0.25,
     "hits": 1,
     "money": {
-     "profit": 48.75,
+     "profit": 38.75,
      "returned": 78.75,
-     "sets": 3,
-     "staked": 30
+     "sets": 4,
+     "staked": 40
     },
-    "verified_sets": 3,
+    "verified_sets": 4,
     "weekly": [
      {
-      "losses": 2,
+      "losses": 3,
       "week": "2026-W50",
       "wins": 1,
-      "within_limit": true
+      "within_limit": false
      }
     ],
     "wilson_95": [
-     0.06149194472039621,
-     0.7923403991979522
+     0.04558726080970055,
+     0.6993581574175981
     ]
    }
   },
@@ -12061,9 +8570,10 @@
    "days": {
     "2026-12-14": {
      "eligible_pairs": 120,
-     "fixtures": 82,
-     "preview": {
+     "fixtures": 78,
+     "frozen": {
       "compared_with": "pair_sets",
+      "cutoff_utc": "2026-12-13T13:03:07.108893+00:00",
       "eligible_pairs": 120,
       "five": {
        "estimated_coverage": 0.08674236379495684,
@@ -12170,7 +8680,7 @@
          45.5
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-13T12:53:26.160289+00:00",
+        "prices_as_of_utc": "2026-12-13T13:03:07.108893+00:00",
         "stake_per_line": 1
        }
       },
@@ -12342,14 +8852,16 @@
         }
        }
       ],
-      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "kind": "big",
+      "locked_by": "sydney_daily_lock",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-13T12:53:26.160289+00:00",
       "official": false,
-      "official_frozen": false,
+      "official_frozen": true,
+      "predicted_at_utc": "2026-12-13T13:03:09.396892+00:00",
+      "prospective": true,
+      "record_sha256": "e4203b4aa31b4a56841a41571bd6c04811870d25493e170f64cf0483e6a14689",
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
-      "status": "provisional_preview",
+      "status": "frozen",
       "sydney_date": "2026-12-14",
       "ten": {
        "estimated_coverage": 0.15995066317034187,
@@ -12536,17 +9048,17 @@
          48.75
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-13T12:53:26.160289+00:00",
+        "prices_as_of_utc": "2026-12-13T13:03:07.108893+00:00",
         "stake_per_line": 1
        }
       },
       "version": "v50-big-games-v1"
      },
-     "status": "preview"
+     "status": "frozen"
     },
     "2026-12-15": {
      "eligible_pairs": 0,
-     "fixtures": 11,
+     "fixtures": 14,
      "status": "no_valid_pair"
     }
    }
@@ -12554,9 +9066,8 @@
   "board": {
    "days": {
     "2026-12-14": {
-     "fixtures": 82,
-     "games": 0,
-     "preview": {
+     "fixtures": 78,
+     "frozen": {
       "big_seven": {
        "eligible_matches": 16,
        "estimated_coverage": 0.7157877043903402,
@@ -12735,24 +9246,28 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-13T12:53:26.160289+00:00",
+        "prices_as_of_utc": "2026-12-13T13:03:07.108893+00:00",
         "stake_per_line": 1
        }
       },
+      "cutoff_utc": "2026-12-13T13:03:07.108893+00:00",
       "fixtures": [],
-      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
+      "locked_by": "sydney_daily_lock",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-13T12:53:26.160289+00:00",
       "official": false,
-      "official_frozen": false,
-      "status": "provisional_preview",
+      "official_frozen": true,
+      "predicted_at_utc": "2026-12-13T13:03:09.776174+00:00",
+      "prospective": true,
+      "record_sha256": "6e129c679a383d45aa67b9e6d702e397951ca6e7fb9e6a1909c02c7e0a6dcc45",
+      "status": "frozen",
       "sydney_date": "2026-12-14",
       "version": "v50-big-games-v1"
      },
-     "status": "preview"
+     "games": 0,
+     "status": "frozen"
     },
     "2026-12-15": {
-     "fixtures": 11,
+     "fixtures": 14,
      "games": 0,
      "preview": {
       "big_seven": {
@@ -12934,14 +9449,14 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-13T12:53:26.160289+00:00",
+        "prices_as_of_utc": "2026-12-13T13:03:07.108893+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-14T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-13T12:53:26.160289+00:00",
+      "observed_at_utc": "2026-12-13T13:03:07.108893+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -12952,33 +9467,34 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-13T12:53:26.160289+00:00",
+  "checked_at_utc": "2026-12-13T13:03:07.108893+00:00",
   "cl_pro": {
    "days": {
     "2026-12-14": {
      "eligible_pairs": 0,
-     "fixtures": 82,
+     "fixtures": 78,
      "research_file": true,
      "status": "no_valid_pair",
      "v49_decision": null
     },
     "2026-12-15": {
      "eligible_pairs": 0,
-     "fixtures": 11,
+     "fixtures": 14,
      "research_file": false,
      "status": "no_valid_pair",
      "v49_decision": null
     }
    }
   },
-  "match_coverage": 0,
+  "match_coverage": 3,
   "strong": {
    "days": {
     "2026-12-14": {
      "eligible_pairs": 136,
-     "fixtures": 82,
-     "preview": {
+     "fixtures": 78,
+     "frozen": {
       "compared_with": "pair_sets",
+      "cutoff_utc": "2026-12-13T13:03:07.108893+00:00",
       "eligible_pairs": 136,
       "five": {
        "estimated_coverage": 0.08272558471222939,
@@ -13086,7 +9602,7 @@
          49.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-13T12:53:26.160289+00:00",
+        "prices_as_of_utc": "2026-12-13T13:03:07.108893+00:00",
         "stake_per_line": 1
        }
       },
@@ -13105,7 +9621,7 @@
         ],
         "competition": "Armenia \u00b7 Premier League",
         "fixture_id": "1581582",
-        "forecast_captured_at_utc": "2026-12-13T12:53:26.160289+00:00",
+        "forecast_captured_at_utc": "2026-12-13T13:03:07.108893+00:00",
         "forecast_id": null,
         "home_team": "Gandzasar",
         "home_team_id": "688",
@@ -13189,7 +9705,7 @@
         ],
         "competition": "Spain \u00b7 La Liga",
         "fixture_id": "1570491",
-        "forecast_captured_at_utc": "2026-12-13T12:53:26.160289+00:00",
+        "forecast_captured_at_utc": "2026-12-13T13:03:07.108893+00:00",
         "forecast_id": null,
         "home_team": "Real Sociedad",
         "home_team_id": "548",
@@ -13258,14 +9774,16 @@
         }
        }
       ],
-      "freezes_at_utc": "2026-12-13T13:00:00+00:00",
       "kind": "strong",
+      "locked_by": "sydney_daily_lock",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-13T12:53:26.160289+00:00",
       "official": false,
-      "official_frozen": false,
+      "official_frozen": true,
+      "predicted_at_utc": "2026-12-13T13:03:09.753671+00:00",
+      "prospective": true,
+      "record_sha256": "70dc1cf3247bc3513dec43d2f53fab840ce4587fa59520993a20057eedff82c1",
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
-      "status": "provisional_preview",
+      "status": "frozen",
       "sydney_date": "2026-12-14",
       "ten": {
        "estimated_coverage": 0.15429291171156914,
@@ -13453,17 +9971,17 @@
          59.5
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-13T12:53:26.160289+00:00",
+        "prices_as_of_utc": "2026-12-13T13:03:07.108893+00:00",
         "stake_per_line": 1
        }
       },
       "version": "v50-big-games-v1"
      },
-     "status": "preview"
+     "status": "frozen"
     },
     "2026-12-15": {
      "eligible_pairs": 0,
-     "fixtures": 11,
+     "fixtures": 14,
      "status": "no_valid_pair"
     }
    }
