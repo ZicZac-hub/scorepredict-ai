@@ -111,7 +111,7 @@ class ResearchSlates:
 
 
 def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
-               source=None, instants=None):
+               source=None, instants=None, live=False):
     """One ideal-clock choice per day; publication evidence is separate.
 
     V52 baseline uses unchanged production code. Research policies share its
@@ -125,8 +125,11 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
     if method=="posterior" and not draws:
         return {"status":"insufficient_training"}
     first,last=F.day_window(day,MINUTES)
-    if now<last:
+    if now<last and not live:
         return {"status":"incomplete_day"}
+    until=min(now,last)
+    if until<first:
+        return {"status":"waiting"}
     engine=F if method=="v51" else Live.E
     if source is None:
         source=F.Slates(root) if method=="v51" else (
@@ -136,9 +139,9 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
         slates=ResearchSlates(source,params if method=="conditional" else None,tail_safe=True)
     if method in ("v51","v52","exact_safe","conditional"):
         log={}
-        walk=engine.walk_day(slates,"big",day,last,MINUTES,log,instants=instants)
+        walk=engine.walk_day(slates,"big",day,until,MINUTES,log,instants=instants)
         if walk["state"]!="decided":
-            return {"status":"no_pick_insufficient_evidence" if any(
+            return {"status":"waiting" if walk["state"]=="waiting" else "no_pick_insufficient_evidence" if any(
                 x["pairs_without_core"] for x in log.get("instants",[])) else "no_eligible_pair",
                 "instants_examined":len(log.get("instants",[]))}
         at=walk["at"]
@@ -148,10 +151,10 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
         candidate_count=len(ranked)
     else:
         todo=instants if instants is not None else engine.lock_instants(
-            slates,"big",day,first-timedelta(microseconds=1),last,MINUTES)
+            slates,"big",day,first-timedelta(microseconds=1),until,MINUTES)
         chosen=None
         for at in sorted(set(todo)):
-            if not first<=at<=last:
+            if not first<=at<=until:
                 continue
             res=engine.evaluate_instant(slates,"big",day,at,MINUTES)
             choices=[]
@@ -174,7 +177,7 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
                 chosen=True
                 break
         if not chosen:
-            return {"status":"no_eligible_pair"}
+            return {"status":"waiting" if until<last else "no_eligible_pair"}
     legs=[leg(a),leg(b)]
     if len(lines)!=5 or len({(x,y) for x,y,p in lines})!=5:
         raise RuntimeError("five unique combinations required")
@@ -182,12 +185,18 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
         raise RuntimeError("late decision")
     scores=grade(root,legs,lines,at,now,finals)
     out={"status":"ideal_clock_choice","method":method,"cutoff":at.isoformat(),
-         "fixture_ids":[str(l["fixture_id"]) for l in legs],"five":lines,
+         "fixture_ids":[str(l["fixture_id"]) for l in legs],"fixtures":legs,"five":lines,
          "eligible_pairs":candidate_count,"grade":scores,
          "counterfactual_before_registration":day<REGISTERED,
          "operational_issuance_proven":False}
     if not scores["folded_tail_in_lines"]:
-        out["line_metrics"]=C.line_metrics(lines,a["matrix"],b["matrix"])
+        if method=="posterior":
+            j=C.posterior_joint([(C.apply(a["matrix"],a.get("core_evidence"),w),
+                                 C.apply(b["matrix"],b.get("core_evidence"),w)) for w in draws])
+            out["line_metrics"]=C.line_metrics(lines,j.sum(axis=1).reshape(C.G,C.G),
+                                               j.sum(axis=0).reshape(C.G,C.G))
+        else:
+            out["line_metrics"]=C.line_metrics(lines,a["matrix"],b["matrix"])
     return out
 
 
