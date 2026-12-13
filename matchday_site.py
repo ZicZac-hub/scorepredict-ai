@@ -190,6 +190,9 @@ def _v51_locked_game(rec, final, cutoff, big, v):
     leg, pred = rec["fixture"], rec.get("v52_prediction") or rec["v51_prediction"]
     top = [[x["score"], _pct(x["probability"])] for x in pred["top_scores"]]
     hda = [pred["home_win"], pred["draw"], pred["away_win"]]
+    candidate = rec.get("wdl_research") or {}
+    if candidate.get("status") == "active":
+        hda = candidate["probabilities"]
     ko = v.utc(leg["kickoff_utc"])
     return {"id": str(leg["fixture_id"]), "day": rec["sydney_date"], "ko": ko.isoformat(),
             "home": leg["home_team"], "away": leg["away_team"], "league": _league(leg, big),
