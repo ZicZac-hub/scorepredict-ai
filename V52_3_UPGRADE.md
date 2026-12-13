@@ -56,7 +56,7 @@ Compare only identical cohorts, report missing data rather than zero.
 No claim of improved accuracy or best five features without measurement.
 
 ## Run and rollback
-python -m pip install -r requirements.txt 'scipy>=1.11,<2' 'pytest>=8,<10'
+python -m pip install -r research-requirements.txt 'pytest>=8,<10'
 python -m pytest -q tests/test_v52_3.py tests/test_v52_2.py tests/test_v52.py tests/test_v52_1.py
 python v52_3_research.py --max-days 2 --output /tmp/v523-report.json
 
