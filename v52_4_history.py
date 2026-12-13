@@ -258,16 +258,19 @@ def evaluate(root, now, records, finals, *, challenger):
         # Market residuals are independent of actual scores. Each residual example
         # uses the stored market prior only when its own cutoff met registration.
         if v523.utc(rec["cutoff_utc"]) <= cutoff:
-            prior = np.array(rec["market_grid"], dtype=float)
+            try:
+                prior = np.array(rec["market_grid"], dtype=float)
+            except (KeyError, TypeError, ValueError, OverflowError):
+                prior = np.empty(0)
             if (prior.shape != (11, 11) or not np.isfinite(prior).all()
                     or (prior < 0).any() or abs(prior.sum() - 1) > .000061):
                 counts["invalid_frozen_market_prior"] += 1
-                continue
-            prior /= prior.sum()  # legacy frozen grids were rounded on disk
-            market = archive_market(root, fixture, cutoff, prior)
-            counts[market["status"]] += 1
-            if market["status"] == "legacy_archive_diagnostic":
-                market_examples.append({"fixture_id": fid, "cutoff_utc": cutoff.isoformat(), **market})
+            else:
+                prior /= prior.sum()  # legacy frozen grids were rounded on disk
+                market = archive_market(root, fixture, cutoff, prior)
+                counts[market["status"]] += 1
+                if market["status"] == "legacy_archive_diagnostic":
+                    market_examples.append({"fixture_id": fid, "cutoff_utc": cutoff.isoformat(), **market})
         model, games = challenger.fit(league, cutoff)
         if not model:
             counts["no_league_results_before_cutoff"] += 1
