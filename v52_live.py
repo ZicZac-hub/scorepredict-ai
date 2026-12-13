@@ -287,6 +287,15 @@ def _body(root, day, ranked, cutoff, weights, minutes):
         "note": ("Five lines = the five most likely joint scores of the V52 grids (arm E). Concentration on one "
                  "leg score is reported, not capped: capping lowered the hit rate on unseen days (V52 research)."),
     }
+    body["lock_policy"] = "V51 shared decision cutoff: the pair's first kickoff minus the lock minutes, unchanged"
+    return body
+
+
+def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
+    """Only actual locks run the expensive research calibration, never previews."""
+    body = _body(root, day, ranked, cutoff, weights, minutes)
+    _, first, second, _ = ranked[0]
+    qa, qb = np.asarray(first["matrix"]), np.asarray(second["matrix"])
     try:
         shadow = _score_shape_shadow(root, day, cutoff, qa, qb)
         body["v52"]["score_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
@@ -295,7 +304,6 @@ def _body(root, day, ranked, cutoff, weights, minutes):
     except Exception as exc:  # research must never block the official lock
         body["v52"]["score_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                  "research_only": True}
-    body["lock_policy"] = "V51 shared decision cutoff: the pair's first kickoff minus the lock minutes, unchanged"
     return body
 
 
@@ -422,6 +430,7 @@ def _configure(engine):
     engine.load_weights = F51.load_weights          # V51's evidence weights, as of each cutoff
     engine.leg_model = leg_model
     engine._body = _body
+    engine._freeze_pair_body = _freeze_pair_body
     engine._single_body = _single_body
     engine._game_body = _game_body
     engine._compact_evidence = _compact_evidence
