@@ -48,6 +48,8 @@ def dataset(root, now):
     for mod in (F,Live.E):
         for item in mod.grade_games(root,now,finals,from_day="0000"):
             rec=item["record"]
+            if rec.get("sydney_date","")>=HOLDOUT_START:
+                continue  # never expose confirmatory outcomes to the fitting or diagnostic dataset
             if item["final"] in (None,"void"):
                 continue
             try:
@@ -77,6 +79,8 @@ def dataset(root, now):
 
 
 def training(rows, at):
+    holdout_cutoff=F.day_window(HOLDOUT_START,R.MINUTES)[0]
+    at=min(at,holdout_cutoff)
     return [r for r in rows if r["day"]<HOLDOUT_START and r["verified"]<at and r["issued"]<at]
 
 
@@ -230,39 +234,9 @@ def summarize_replay(days):
     return methods
 
 
-def shadow(root, now):
-    """Independently freeze one conditional research pair per Sydney day.
-    Existing V52 production is untouched. Late publication is never backdated.
-    """
-    day=V.sydney_day(now+timedelta(minutes=R.MINUTES))
-    if not REGISTERED<=day<HOLDOUT_END:
-        return {"status":"outside_registration"}
+def _write_shadow(root, day, pick, issued):
     base=folder(root)/"shadow"
     path=base/(day+".json")
-    if path.exists():
-        return {"status":"already_recorded"}
-    first,last=F.day_window(day,R.MINUTES)
-    if now<first:
-        return {"status":"waiting"}
-    rows,_=dataset(root,now)
-    train=training(rows,first)
-    enough=count_source(train,"v52")>=MIN_TRAIN
-    if enough:
-        params=C.fit(train,"v52")
-        pick=R.replay_day(root,day,now,{},method="conditional",params=params,live=True)
-    else:
-        pick={"status":"insufficient_training"}
-    if pick["status"]=="waiting" or pick["status"]=="insufficient_training" and now<last:
-        return pick
-    issued=datetime.now(timezone.utc)
-    if pick["status"]=="ideal_clock_choice":
-        at=V.utc(pick["cutoff"])
-        if issued>at+R.GRACE or any(V.utc(l["kickoff_utc"])-issued<=V.MIN_LEAD for l in pick["fixtures"]):
-            pick={"status":"missed_lock","cutoff":at.isoformat()}
-        else:
-            pick={k:v for k,v in pick.items() if k!="grade"}
-            pick.update(status="frozen_shadow",operational_issuance_proven=True,
-                        fit_params=params,training_rows=count_source(train,"v52"))
     rec={"protocol":C.PROTOCOL,"day":day,"published_at_utc":issued.isoformat(),**pick,
          "production":False,"cohort":"confirmatory" if day>=HOLDOUT_START else "development"}
     rec=json.loads(json.dumps(rec,allow_nan=False))
@@ -270,6 +244,60 @@ def shadow(root, now):
     base.mkdir(parents=True,exist_ok=True)
     V._once(path,rec)
     return {"status":rec["status"],"day":day}
+
+
+def shadow(root, now):
+    """Independently freeze one conditional research pair per Sydney day.
+    No prior-day forecast is issued after the deadline. The fitted daily plan
+    must exist before its decision cutoff; a late training run is not hidden.
+    """
+    day=V.sydney_day(now+timedelta(minutes=R.MINUTES))
+    previous=(datetime.fromisoformat(day)-timedelta(days=1)).date().isoformat()
+    if REGISTERED<=previous<HOLDOUT_END and not (folder(root)/"shadow"/(previous+".json")).exists():
+        _write_shadow(root,previous,{"status":"closed_without_record",
+                      "reason":"No archived shadow issuance; scheduler/eligibility not independently distinguished."},now)
+    if not REGISTERED<=day<HOLDOUT_END:
+        return {"status":"outside_registration"}
+    if (folder(root)/"shadow"/(day+".json")).exists():
+        return {"status":"already_recorded"}
+    first,last=F.day_window(day,R.MINUTES)
+    if now<first:
+        return {"status":"waiting"}
+    plans=folder(root)/"plans"
+    plan_path=plans/(day+".json")
+    plan=R.read(plan_path)
+    if not plan:
+        rows,_=dataset(root,now)
+        train=training(rows,first)
+        count=count_source(train,"v52")
+        params=C.fit(train,"v52") if count>=MIN_TRAIN else None
+        plan={"protocol":C.PROTOCOL,"day":day,"training_rows":count,"params":params,
+              "fitted_at_utc":datetime.now(timezone.utc).isoformat()}
+        plan["record_sha256"]=V.digest(plan)
+        plans.mkdir(parents=True,exist_ok=True)
+        V._once(plan_path,plan)
+        plan=R.read(plan_path)
+    if not R.intact(plan) or plan.get("protocol")!=C.PROTOCOL:
+        return {"status":"invalid_plan"}
+    params=plan["params"]
+    if params is None:
+        return _write_shadow(root,day,{"status":"insufficient_training",
+                            "training_rows":plan["training_rows"]},datetime.now(timezone.utc))
+    pick=R.replay_day(root,day,now,{},method="conditional",params=params,live=True)
+    if pick["status"]=="waiting":
+        return pick
+    issued=datetime.now(timezone.utc)
+    if pick["status"]=="ideal_clock_choice":
+        at=V.utc(pick["cutoff"])
+        if (V.utc(plan["fitted_at_utc"])>at or issued>at+R.GRACE
+                or any(V.utc(l["kickoff_utc"])-issued<=V.MIN_LEAD for l in pick["fixtures"])):
+            pick={"status":"missed_lock","cutoff":at.isoformat(),
+                  "reason":"Training or publication was after its allowed cutoff."}
+        else:
+            pick={k:v for k,v in pick.items() if k!="grade"}
+            pick.update(status="frozen_shadow",operational_issuance_proven=True,
+                        fit_params=params,training_rows=plan["training_rows"],plan_sha256=plan["record_sha256"])
+    return _write_shadow(root,day,pick,issued)
 
 
 def prospective(root, now, finals):
