@@ -1,0 +1,42 @@
+name: V52.2 prospective shadow only
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: v522-shadow
+  cancel-in-progress: false
+jobs:
+  shadow:
+    # Explicit opt-in to the research issuance workflow, never a production switch.
+    if: github.ref == 'refs/heads/main' && vars.V522_SHADOW_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Freeze only before the existing shared deadline
+        run: |
+          python v52_2_research.py --shadow
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/v47_pro_five/v52_2_research/ || exit 0
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'data: V52.2 shadow research [skip ci]'
+          # A late retry must never create a false timestamp. If a concurrent
+          # writer conflicts, leave the day as missing/late rather than rewrite it.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort || true
+            sleep "$attempt"
+          done
+          exit 1
