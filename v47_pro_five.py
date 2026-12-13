@@ -830,7 +830,8 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         known = _results(root)
         live, research = world.due_results(root, cutoff, known)
         live = [(fid, leg) for fid, leg in live if not attempts.recent(
-            "result:" + fid, timedelta(minutes=5) if cutoff - utc(leg["kickoff_utc"]) < timedelta(hours=4)
+            "result:" + fid, (timedelta(minutes=5) if leg.get("store_moved_kickoff") else timedelta(minutes=15))
+            if cutoff - utc(leg["kickoff_utc"]) < timedelta(hours=4)
             else RESULT_RETRY)]
         for offset in range(0, len(live), 20):
             group = dict(live[offset:offset + 20])

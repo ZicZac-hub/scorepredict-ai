@@ -142,6 +142,18 @@
       el('small', {}, p.total ? `${p.correct} correct of ${p.total} verified predictions · Loss rate ${rateText(p.loss_rate)} (${p.incorrect} incorrect)` : 'Awaiting verified final results'));
   }
 
+  function freshness() {
+    if (!data || data.error) return null;
+    const format = value => value ? new Date(value).toLocaleString('en-AU', {
+      timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'
+    }) : 'Not yet available';
+    const status = data.source_stale ? 'Update delayed · showing last saved scores'
+      : data.source_checked_at ? 'Results source checked: ' + format(data.source_checked_at)
+      : 'Showing bundled results · checking for updates';
+    return el('div', { cls: 'sub', style: 'margin:8px 0;line-height:1.5', role: 'status' },
+      status, el('br'), 'Latest verified result: ' + format(data.latest_verified_at) + ' · Sydney time');
+  }
+
   /* ---------- pages */
   const pages = {
     home() {
@@ -591,7 +603,7 @@
     if (!pages[state.page]) state.page = 'home';
     nav();
     const body = !data ? [none("Loading today's scores")] : data.error ? [none('The scores are being refreshed. Please look again in a few minutes.')] : pages[state.page]();
-    $('main').replaceChildren(el('div', { cls: 'page' }, body, care()));
+    $('main').replaceChildren(el('div', { cls: 'page' }, freshness(), body, care()));
     for (const row of document.querySelectorAll('.chiprow')) row.classList.toggle('fits', row.lastChild.previousSibling.scrollWidth <= row.lastChild.previousSibling.clientWidth + 1);
     if (top) $('main').scrollTop = 0;
   }

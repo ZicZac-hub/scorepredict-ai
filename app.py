@@ -3,6 +3,7 @@ import streamlit as st
 import matchday_site
 from private_access import require_access
 
+# Public website release: isolated remote data sync and result freshness display (13 Dec 2026).
 # Visitors get the website in matchday_site.py. The research pages below run
 # only where ZICZAC_STUDIO=1 is set, which is how the GitHub checks use them.
 _studio = matchday_site.studio_enabled()

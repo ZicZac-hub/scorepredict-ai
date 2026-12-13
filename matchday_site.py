@@ -574,7 +574,16 @@ def build(root=None, now=None):
     prediction_archive = archive(root)
     prediction_archive.update(_history(root, cutoff, wait=now is not None))
     outcome_results = _outcome_results(all_games)
+    verified_times = []
+    for row in finals.values():
+        try:
+            stamp = v.utc(row["verified_at_utc"])
+            if stamp <= cutoff:
+                verified_times.append(stamp)
+        except (KeyError, *v.BAD):
+            continue
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
+            "latest_verified_at": max(verified_times).isoformat() if verified_times else None,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
@@ -666,12 +675,25 @@ _STATE = {"payload": None, "built": 0.0, "busy": False}
 
 def _refresh():
     try:
-        fresh = build()
         with _LOCK:
-            _STATE.update(payload=fresh, built=datetime.now(timezone.utc).timestamp())
-    except Exception:  # noqa: BLE001  keep showing the last good scores, and try again in a minute
-        LOG.exception("The website data could not be rebuilt")
+            use_remote = _STATE.get("sync_enabled", False) and _STATE["payload"] is not None
+        if use_remote:
+            import website_data_sync
+            root, checked = website_data_sync.snapshot()
+            fresh = build(root=root)
+            fresh["source_checked_at"] = checked
+        else:
+            fresh = build()
         with _LOCK:
+            _STATE.update(payload=fresh, built=datetime.now(timezone.utc).timestamp(), sync_error=False)
+            # Serve the bundled scores immediately; then trigger the first remote
+            # sync without waiting for the normal one-minute refresh interval.
+            if _STATE.get("sync_enabled") and not use_remote:
+                _STATE["built"] = 0.0
+    except Exception:  # keep the last good payload, and label it stale
+        LOG.exception("The website data could not be refreshed")
+        with _LOCK:
+            _STATE["sync_error"] = True
             _STATE["built"] = datetime.now(timezone.utc).timestamp() - REFRESH_SECONDS + 15
     finally:
         with _LOCK:
@@ -679,7 +701,7 @@ def _refresh():
 
 
 def payload():
-    """The newest data. After the first visit, rebuilds happen in the background."""
+    """Refresh the shared data mirror and website payload, not the application code."""
     now = datetime.now(timezone.utc).timestamp()
     with _LOCK:
         current, stale = _STATE["payload"], now - _STATE["built"] > REFRESH_SECONDS
@@ -690,10 +712,16 @@ def payload():
         if start:
             _refresh()
         with _LOCK:
-            return _STATE["payload"] or {"error": True}
+            current = _STATE["payload"]
+            if current is None:
+                return {"error": True}
+            return dict(current, refreshing=_STATE.get("sync_enabled", False) and not _STATE.get("source_checked_at"),
+                        source_stale=_STATE.get("sync_error", False))
     if start:
         threading.Thread(target=_refresh, daemon=True).start()
-    return dict(current, refreshing=start or _STATE["busy"])
+    with _LOCK:
+        return dict(_STATE["payload"], refreshing=_STATE["busy"],
+                    source_stale=_STATE.get("sync_error", False))
 
 
 # ------------------------------------------------------------------ page
@@ -722,6 +750,8 @@ def _component():
 
 
 def render(st):
+    with _LOCK:
+        _STATE["sync_enabled"] = True
     try:   # live scores read the existing API-Football key from the app's secrets
         import live_board
         live_board.set_key(st.secrets.get("API_FOOTBALL_KEY", ""))
