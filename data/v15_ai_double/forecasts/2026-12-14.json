@@ -1,0 +1,137 @@
+{
+  "ai_provider_names": {
+    "first": [
+      "cohere",
+      "gemini",
+      "groqcloud",
+      "openai"
+    ],
+    "second": [
+      "cohere",
+      "gemini",
+      "groqcloud",
+      "openai"
+    ]
+  },
+  "ai_reweight_max_per_leg": 0.12,
+  "ai_source_capture_utc": {
+    "first": "2026-12-12T20:29:31.627750+00:00",
+    "second": "2026-12-12T20:29:38.919670+00:00"
+  },
+  "ai_votes_are_not_calibrated_probabilities": true,
+  "baseline_coverage": 0.09967785405156707,
+  "baseline_five_doubles": [
+    {
+      "joint_probability": 0.020211763983863915,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.020123189002202554,
+      "score1": "0-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.02001123776003149,
+      "score1": "1-1",
+      "score2": "0-0"
+    },
+    {
+      "joint_probability": 0.019923541554048133,
+      "score1": "0-1",
+      "score2": "0-0"
+    },
+    {
+      "joint_probability": 0.019408121751420964,
+      "score1": "0-0",
+      "score2": "1-0"
+    }
+  ],
+  "captured_at_utc": "2026-12-13T03:23:14.723776+00:00",
+  "first": {
+    "away_team": "Lille",
+    "away_team_id": "79",
+    "fixture_id": "1552850",
+    "forecast_id": "3886030746e51997440c6e00fa70c1215cfcd76e22c2d453550697b17ab854b5",
+    "home_team": "Lorient",
+    "home_team_id": "97",
+    "kickoff_utc": "2026-12-13T14:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "score1": "1-1",
+      "score2": "1-0",
+      "statistical_joint_estimate": 0.020211763983863915,
+      "supporting_ai_votes_match1": 3,
+      "supporting_ai_votes_match2": 4
+    },
+    {
+      "score1": "0-1",
+      "score2": "1-0",
+      "statistical_joint_estimate": 0.020123189002202554,
+      "supporting_ai_votes_match1": 0,
+      "supporting_ai_votes_match2": 4
+    },
+    {
+      "score1": "1-1",
+      "score2": "0-0",
+      "statistical_joint_estimate": 0.02001123776003149,
+      "supporting_ai_votes_match1": 3,
+      "supporting_ai_votes_match2": 0
+    },
+    {
+      "score1": "0-1",
+      "score2": "0-0",
+      "statistical_joint_estimate": 0.019923541554048133,
+      "supporting_ai_votes_match1": 0,
+      "supporting_ai_votes_match2": 0
+    },
+    {
+      "score1": "0-0",
+      "score2": "1-0",
+      "statistical_joint_estimate": 0.019408121751420964,
+      "supporting_ai_votes_match1": 1,
+      "supporting_ai_votes_match2": 4
+    }
+  ],
+  "independent_verification_status": "pending",
+  "minimum_verified_providers_per_leg": 2,
+  "mode": "v15_ai_supported_double_shadow",
+  "model_version": "ziczac-v15-ai-assisted-pair-shadow",
+  "original_predictions_modified": false,
+  "proven_accuracy_improvement": false,
+  "same_input_briefing_makes_votes_correlated": true,
+  "second": {
+    "away_team": "Celta Vigo",
+    "away_team_id": "538",
+    "fixture_id": "1570487",
+    "forecast_id": "61eef8dcd1b0bc77a9f27f4bdcd3ddb21f2947ced04fb03f0b27867bcbe18ea4",
+    "home_team": "Espanyol",
+    "home_team_id": "540",
+    "kickoff_utc": "2026-12-13T16:00:00.000000Z",
+    "model_key": "v8",
+    "model_version": "ziczac-evidence-ensemble-v8-experimental",
+    "provider": "API-Football"
+  },
+  "selected_statistical_coverage": 0.09967785405156707,
+  "shared_ai_providers_across_both_legs": [
+    "cohere",
+    "gemini",
+    "groqcloud",
+    "openai"
+  ],
+  "source_forecast_ids": {
+    "first": "3886030746e51997440c6e00fa70c1215cfcd76e22c2d453550697b17ab854b5",
+    "second": "61eef8dcd1b0bc77a9f27f4bdcd3ddb21f2947ced04fb03f0b27867bcbe18ea4"
+  },
+  "source_input_digests": {
+    "first": "f00c1969ed5ee5887fb14b945a9491b16a8f309b89fbdaa26bb1815c6edac686",
+    "second": "bccb602bb60255c1133a00ecaec3416cfad7962851ec52fc7079223d49c97882"
+  },
+  "source_original_pair_frozen_at_utc": "2026-12-12T15:11:13.326354+00:00",
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-14"
+}
