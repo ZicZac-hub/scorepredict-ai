@@ -163,6 +163,41 @@ def evidence_audit(rows):
     return {k:dict(v) for k,v in sorted(groups.items())}
 
 
+def evidence_queue(coverage):
+    """Advisory queue only, never consumes the finals/near-lock budget.
+    Prioritize missing core observations, then historically under-covered
+    league endpoints. Provider restriction/availability needs separate proof.
+    """
+    priority=("history","venue","lineups","injuries","players","match_statistics",
+              "xg","formations","referee","venue_context","h2h","common","similar","prediction")
+    tasks=[]
+    for group,counts in coverage.items():
+        if not group.startswith("league:"):
+            continue
+        for order,endpoint in enumerate(priority):
+            missing=sum(counts.get(endpoint+":"+s,0) for s in
+                        ("not_recorded","explicitly_unavailable","empty_or_unknown"))
+            if missing:
+                tasks.append({"league":group.split(":",1)[1],"endpoint":endpoint,
+                              "missing":missing,"priority":order,
+                              "status":"advisory_only"})
+    tasks.sort(key=lambda x:(x["priority"],-x["missing"],x["league"]))
+    return tasks[:100]
+
+
+def prior_audit(root):
+    root=Path(root)
+    report=R.read(root/"diagnostics"/"v52_1_providers.json")
+    # Only status classifications, not credentials, model payloads or secrets.
+    ai={k:{"state":v.get("state"),"list_models":v.get("list_models"),
+           "last_live_call_error":(v.get("last_live_call_error") or {}).get("reason")}
+        for k,v in (report.get("ai_providers") or {}).items()}
+    return {"checked_at":report.get("checked_at_utc"),"ai":ai,
+            "status":"existing diagnostic; not a new API test",
+            "prior_version_registry":"research/v52/version_registry.json",
+            "prior_historical_audit":"research/v52/historical_audit.json"}
+
+
 def failures(root, now, finals):
     """Audits immutable V51/V52 daily selections. Actual ranks are computed
     from stored grids only; missing challenger grids remain unknown."""
@@ -344,12 +379,14 @@ def run(root=V.ROOT, now=None, days=(), *, write=True):
         params=C.fit(train,"v52") if count_source(train,"v52")>=MIN_TRAIN else None
         draws=C.bootstrap_params([r for r in train if r["v52"] is not None],samples=8)
         history.append(R.compare_day(root,day,now,finals,params,draws))
+    coverage=evidence_audit(rows)
     report={"protocol":C.PROTOCOL,"generated_at_utc":now.isoformat(),
             "production_unchanged":True,"registry":C.REGISTRY,
             "training_inventory":{"v51":count_source(rows,"v51"),"v52":count_source(rows,"v52"),
                                   "market":count_source(rows,"market")},
             "calibration":calibration(rows),"replay_days":history,
-            "one_pair_per_day":summarize_replay(history),"evidence_coverage":evidence_audit(rows),
+            "one_pair_per_day":summarize_replay(history),"evidence_coverage":coverage,
+            "advisory_evidence_queue":evidence_queue(coverage),"providers":prior_audit(root),
             "failure_investigation":failures(root,now,finals),"prospective":prospective(root,now,finals),
             "prior_all_pair_research":"data/v47_pro_five/v52/REPORT.md and v52_1/REPORT.md; not pooled with daily picks",
             "power_note":"For a paired binary gain d, approximate n = (1.96+0.84)^2 * discordance / d^2; e.g. d=.04 and discordance=.15 requires about 735 paired days. Actual paired interval and issuance matter.",
