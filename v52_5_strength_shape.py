@@ -124,3 +124,49 @@ def exact_five(qa,qb):
     if bound > 0 and bound >= probabilities[-1]:
         return None
     return lines, sum(probabilities)
+
+
+def paired_results(observations):
+    """Same-pair prospective comparison, never treat missing arms as losses."""
+    out = {"research_only": True, "verified_official_days": 0, "matched_days": 0,
+           "unavailable_days": 0, "baseline_hits": 0, "challenger_hits": 0,
+           "challenger_only_hits": 0, "baseline_only_hits": 0,
+           "baseline_coverage_sum": 0., "challenger_coverage_sum": 0.}
+    seen = set()
+    for day, actual, base, arm in observations:
+        if day in seen:
+            raise ValueError("duplicate day")
+        seen.add(day)
+        out["verified_official_days"] += 1
+        if not isinstance(arm, dict) or arm.get("status") != "shadow_eligible":
+            out["unavailable_days"] += 1
+            continue
+        lines = arm.get("five")
+        if (not isinstance(lines,list) or len(lines)!=5
+                or any(not isinstance(x,list) or len(x)!=2 or not all(
+                    isinstance(s,str) and len(s)==3 and s[1]=="-" and
+                    s[0] in "0123456789" and s[2] in "0123456789" for s in x) for x in lines)
+                or len({tuple(x) for x in lines}) != 5):
+            out["unavailable_days"] += 1
+            continue
+        try:
+            p=float(arm["challenger_coverage"])
+            b=float(base["estimated_coverage"])
+            if not np.isfinite([p,b]).all() or not (0<=p<=1 and 0<=b<=1):
+                raise ValueError
+        except (KeyError,TypeError,ValueError):
+            out["unavailable_days"] += 1
+            continue
+        bh, ch = bool(base["hit"]), list(actual) in lines
+        out["matched_days"] += 1
+        out["baseline_hits"] += int(bh)
+        out["challenger_hits"] += int(ch)
+        out["challenger_only_hits"] += int(ch and not bh)
+        out["baseline_only_hits"] += int(bh and not ch)
+        out["baseline_coverage_sum"] += b
+        out["challenger_coverage_sum"] += p
+    n=out["matched_days"]
+    out["baseline_rate"] = out["baseline_hits"]/n if n else None
+    out["challenger_rate"] = out["challenger_hits"]/n if n else None
+    out["promotion_allowed"] = False
+    return out
