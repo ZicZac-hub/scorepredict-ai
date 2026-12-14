@@ -210,11 +210,13 @@ def note_outcome(root, day, status, observe, **details):
 
 def _summary(q):
     home, away = np.indices(q.shape)
-    favourite = "home" if q[home > away].sum() >= q[away > home].sum() else "away"
+    explicit = model.explicit_grid(q)
+    exact_home, exact_away = np.indices(explicit.shape)
+    favourite = "home" if explicit[exact_home > exact_away].sum() >= explicit[exact_away > exact_home].sum() else "away"
     return {"favourite": favourite,
             "expected_goals": [float((home * q).sum()), float((away * q).sum())],
             "expected_goals_basis": "folded_grid_lower_bound",
-            "margin_probabilities": model.margin_probabilities(q, favourite)}
+            "margin_probabilities": model.margin_probabilities(explicit, favourite)}
 
 
 def _outcome(root, record, arm, finals, now):

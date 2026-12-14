@@ -62,6 +62,13 @@ def test_conditional_fit_preserves_outcomes_folded_tail_and_orientation():
     assert calibrated[4, 0] != pytest.approx(q[4, 0])
 
 
+def test_failure_margin_diagnostics_keep_folded_mass_unallocated():
+    q = grid(3, 2, cap=6)
+    diagnostic = trial._summary(q)["margin_probabilities"]
+    assert diagnostic["omitted_mass"] == pytest.approx(1 - q[:-1, :-1].sum())
+    assert diagnostic["keep_clean_sheet"] + diagnostic["concede"] == pytest.approx(q[:-1, :-1].sum())
+
+
 def test_scheduler_day_windows_respect_sydney_dst():
     start, end = v51_full_evidence.day_window("2026-10-04", 60)
     assert end - start == timedelta(hours=23)

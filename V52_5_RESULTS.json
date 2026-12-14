@@ -1183,19 +1183,29 @@
   },
   "verification": {
     "integrated_targeted_passed": 782,
-    "integrated_full_status": "running",
     "original_baseline_full_local": {
       "passed": 2786,
       "skipped": 18,
       "subtests_passed": 8
-    }
+    },
+    "integrated_full_postgresql": {
+      "passed": 2939,
+      "skipped": 0,
+      "subtests_passed": 8,
+      "tested_code_commit": "15d6c2656ac5b4bba82a7b6e3c2dfcab0b6508d2"
+    },
+    "final_shadow_regression_passed": 16,
+    "verified_v524_workflow": true,
+    "verified_website_workflow": true
   },
   "recommendation": "Retain V52 arm E. Research shadow only after review.",
   "deployment": {
     "v52_5_branch": "codex/v52-5-exact-five-shadow",
     "v52_5_production_promoted": false,
     "existing_frozen_records_modified": false,
-    "rollback_variable": "V52_5_SHADOW_ENABLED=false"
+    "rollback_variable": "V52_5_SHADOW_ENABLED=false",
+    "draft_pull_request": "https://github.com/ZicZac-hub/scorepredict-ai/pull/368",
+    "draft_status": "open_unmerged"
   },
   "artifacts": {
     "protocol": "research/v52_5/PROTOCOL.json",
@@ -1203,6 +1213,82 @@
     "per_game_cutoff_audit": "research/v52_5/authenticated_game_audit.json",
     "short_results_only": "research/v52_5/results_only.json",
     "five_league_benchmark": "research/v52_5/league_strength_benchmark.json",
-    "market_challenger": "research/v52_5/market_results.json"
+    "market_challenger": "research/v52_5/market_results.json",
+    "main_recheck_results_only": "research/v52_5/results_only_main_recheck.json",
+    "main_recheck_market": "research/v52_5/market_results_main_recheck.json"
+  },
+  "historical_main_recheck": {
+    "short_results_only": {
+      "available_fixtures": 1843,
+      "result_audit": {
+        "conflicting_result_fixtures": 0,
+        "eligible_results_by_evidence_class": {
+          "immutable_local_result": 929,
+          "compact_result_sweep": 914
+        }
+      },
+      "matched": {
+        "baseline": {
+          "days": 7,
+          "hits": 0,
+          "hit_rate": 0.0,
+          "expected_hits": 0.4964219913873723,
+          "brier": 0.005502106865391232,
+          "hit_rate_interval_95": null
+        },
+        "candidate": {
+          "days": 7,
+          "hits": 0,
+          "hit_rate": 0.0,
+          "expected_hits": 0.5219094754473137,
+          "brier": 0.00650819921496791,
+          "hit_rate_interval_95": null
+        }
+      },
+      "matches": {
+        "baseline": {
+          "matches": 933,
+          "single_hits": 123,
+          "wdl_hits": 415,
+          "log_loss": 3.1309679246438025,
+          "brier": 0.9370158544006539
+        },
+        "candidate": {
+          "matches": 933,
+          "single_hits": 96,
+          "wdl_hits": 435,
+          "log_loss": 3.080766130059664,
+          "brier": 0.9371280594714435
+        }
+      }
+    },
+    "market": {
+      "matched_games": 112,
+      "sydney_days": [
+        "2026-12-13",
+        "2026-12-14"
+      ],
+      "v52_log_loss": 3.1125244309525644,
+      "reconstruction_log_loss": 3.1412128291182397,
+      "v52_exact_hits": 10,
+      "reconstruction_exact_hits": 11,
+      "v52_official_pair_actual_rank": 110,
+      "reconstruction_official_pair_actual_rank": 116
+    },
+    "independent_v52_4": {
+      "matched_games": 175,
+      "matched_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+      ],
+      "market_diagnostics": 160,
+      "mean_folded_log_loss": {
+        "league_dixon_coles": 3.1997216931901074,
+        "league_poisson": 3.2018868094084127,
+        "opponent_poisson": 3.1705885443366735
+      },
+      "confirmed_complete_daily_slates": 0
+    }
   }
 }
