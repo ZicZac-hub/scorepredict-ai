@@ -857,9 +857,11 @@ class Slates:
 
 def day_window(day, minutes):
     """(earliest, latest) possible lock instant for a Sydney day's games."""
-    start = datetime.fromisoformat(day).replace(tzinfo=V.SYDNEY).astimezone(timezone.utc)
+    local_start = datetime.fromisoformat(day).replace(tzinfo=V.SYDNEY)
+    local_end = local_start + timedelta(days=1)
     lead = timedelta(minutes=minutes)
-    return start - lead, start + timedelta(days=1) - lead
+    return (local_start.astimezone(timezone.utc) - lead,
+            local_end.astimezone(timezone.utc) - lead)
 
 
 def _kickoff(model):
