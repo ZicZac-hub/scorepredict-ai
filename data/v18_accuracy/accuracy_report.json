@@ -35,15 +35,15 @@
         ]
       },
       {
-        "absolute_gap": 0.0321754431981488,
+        "absolute_gap": 0.030799405350441345,
         "estimated_band": "80%\u201390%",
-        "hits": 81,
-        "mean_estimated": 0.8341556412179508,
-        "observed_rate": 0.801980198019802,
-        "verified": 101,
+        "hits": 82,
+        "mean_estimated": 0.8347209739778924,
+        "observed_rate": 0.803921568627451,
+        "verified": 102,
         "wilson_95": [
-          0.7138359115668628,
-          0.8679949851619371
+          0.7164524743574987,
+          0.8693293231613177
         ]
       },
       {
@@ -59,22 +59,22 @@
         ]
       }
     ],
-    "brier": 0.18870168725319716,
-    "expected_calibration_error": 0.032635701255959854,
-    "hits": 324,
-    "mean_model_estimate": 0.7791794800578032,
-    "observed_win_rate": 0.7465437788018433,
+    "brier": 0.1882947937254433,
+    "expected_calibration_error": 0.032311986040962214,
+    "hits": 325,
+    "mean_model_estimate": 0.7794384228225714,
+    "observed_win_rate": 0.7471264367816092,
     "sample_too_small_for_reliable_calibration": false,
-    "verified": 434,
+    "verified": 435,
     "wilson_95": [
-      0.7035788384710606,
-      0.785182551499636
+      0.7042386020077795,
+      0.7856877613257419
     ]
   },
   "evaluated_forecasts_captured_pre_kickoff": true,
   "evaluation_type": "original_prospective_v8_only",
   "evidence": {
-    "awaiting_or_unverified": 154,
+    "awaiting_or_unverified": 153,
     "frozen_source_matches_valid": 588,
     "missing_feature_counts": {
       "independent_market_snapshot_unavailable": 588,
@@ -84,7 +84,7 @@
     },
     "no_extra_paid_calls": true,
     "source_rejections": {},
-    "verified_results": 434
+    "verified_results": 435
   },
   "note": "No new football observations are fabricated. Reliable calibration needs hundreds of verified pre-match predictions. Original five exact-score double results are tracked separately.",
   "per_league": {
@@ -155,10 +155,10 @@
       "verified": 47
     },
     "PPL": {
-      "brier": 0.18092864174917042,
-      "observed_win_rate": 0.75,
+      "brier": 0.1741596161864149,
+      "observed_win_rate": 0.76,
       "sample_too_small": true,
-      "verified": 24
+      "verified": 25
     },
     "SA": {
       "brier": 0.15357000015445463,
@@ -169,16 +169,16 @@
   },
   "target_70_percent_actual_claim": false,
   "time_safe_shrinkage_research": {
-    "calibration_candidate_eligible_for_review": true,
+    "calibration_candidate_eligible_for_review": false,
     "deployed": false,
     "limitations": "Original V8 outputs remain unchanged. The diagnostic is only an as-of-safe candidate; passing a retrospective screen does not establish a prospective model advantage.",
     "min_eligible_test_matches_to_review": 50,
     "min_global_previous_verified": 100,
     "min_prior_verified_in_same_band": 20,
     "model_promotion": false,
-    "raw_brier": 0.19140243428224418,
-    "shrunk_calibrated_brier": 0.1911913077271469,
-    "walk_forward_verified_test_matches": 115
+    "raw_brier": 0.18985330125119282,
+    "shrunk_calibrated_brier": 0.1898561760372109,
+    "walk_forward_verified_test_matches": 116
   },
   "unavailable_external_sources": {
     "genuine_shot_quality_xg": "no_audited_feed_integrated",
