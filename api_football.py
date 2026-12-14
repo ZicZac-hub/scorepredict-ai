@@ -72,7 +72,7 @@ def cache_ttl(endpoint, params):
     return TTL
 
 
-def _expose(data, fetched_at, ttl, cache_status, with_metadata):
+def _expose(data, fetched_at, ttl, cache_status, with_metadata, paging=None):
     if not with_metadata:
         return data
     now = time.time()
@@ -82,7 +82,7 @@ def _expose(data, fetched_at, ttl, cache_status, with_metadata):
         'retrieved_at_utc': datetime.fromtimestamp(now, timezone.utc).isoformat(),
         'age_seconds': max(0.0, now-fetched_at), 'cache_status': cache_status,
         'stale': cache_status == 'stale_fallback', 'ttl_seconds': ttl,
-        'freshness_known': True}}
+        'freshness_known': True, 'paging': paging}}
 
 
 def _with_fields(exc, fields):
@@ -100,7 +100,7 @@ def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_second
     try:
         saved=json.loads(path.read_text())
         if time.time()-saved["time"] < ttl:
-            return _expose(saved['data'], saved['time'], ttl, 'fresh_cache', with_metadata)
+            return _expose(saved['data'], saved['time'], ttl, 'fresh_cache', with_metadata, saved.get('paging'))
     except (OSError, ValueError, KeyError, TypeError):
         saved=None
     key_fingerprint=hashlib.sha256(key.encode()).hexdigest()
@@ -131,12 +131,12 @@ def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_second
         fetched_at=time.time()
         temporary = path.with_name(path.name+'.'+uuid4().hex+'.tmp')
         try:
-            temporary.write_text(json.dumps({"time":fetched_at,"data":data}))
+            temporary.write_text(json.dumps({"time":fetched_at,"data":data,"paging":payload.get("paging")}))
             os.replace(temporary,path)
         except OSError:
             try: temporary.unlink(missing_ok=True)
             except OSError: pass
-        return _expose(data, fetched_at, ttl, 'network', with_metadata)
+        return _expose(data, fetched_at, ttl, 'network', with_metadata, payload.get('paging'))
     except (requests.RequestException,RuntimeError) as exc:
         if isinstance(exc, ProviderQuotaError) and _QUOTA_BLOCK_UNTIL.get(key_fingerprint,0)<=time.time():
             _QUOTA_BLOCK_UNTIL[key_fingerprint]=time.time()+_QUOTA_PAUSE_SECONDS
@@ -145,7 +145,7 @@ def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_second
         stale_limit = min(86400, max(300, ttl*4))
         can_label_fallback = with_metadata or endpoint not in _DYNAMIC_SOURCE_ENDPOINTS
         if saved and can_label_fallback and time.time()-saved.get("time",0)<stale_limit:
-            return _expose(saved['data'], saved['time'], ttl, 'stale_fallback', with_metadata)
+            return _expose(saved['data'], saved['time'], ttl, 'stale_fallback', with_metadata, saved.get('paging'))
         if isinstance(exc,(ProviderQuotaError,ProviderAccessError,ProviderRejectedError)):
             raise
         raise RuntimeError('API-Football request failed ('+type(exc).__name__+')') from exc
