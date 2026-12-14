@@ -209,9 +209,8 @@ def replay_day(root, day, now, finals, *, method="v52", params=None, draws=None,
 
 
 def window_audit(day):
-    # The live implementation adds 24 hours after converting to UTC, which
-    # differs on Sydney DST transition dates. Replay deliberately reproduces
-    # the deployed policy rather than silently repairing it in the comparator.
+    # Audit parity with the production civil-day scheduler, including DST.
+    # A nonzero difference indicates a regression, not an expected offset.
     first,last=F.day_window(day,MINUTES)
     midnight=datetime.fromisoformat(day).replace(tzinfo=V.SYDNEY)
     civil_last=(midnight+timedelta(days=1)).astimezone(timezone.utc)-timedelta(minutes=MINUTES)
