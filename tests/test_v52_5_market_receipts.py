@@ -53,3 +53,16 @@ def test_other_market_reader_does_not_invent_receipt_timestamp():
     assert v47.other_market_consensus(impossible, cutoff=cutoff, kickoff=ko) is None
     early = v47.other_market_quotes(records, (ko - timedelta(hours=2)).isoformat())
     assert v47.other_market_consensus(early, cutoff=cutoff, kickoff=ko)
+
+
+def test_money_reader_archive_proxy_is_explicit_and_strict_by_default():
+    from v48_money import book_prices
+    ko = datetime(2032, 6, 27, 15, tzinfo=timezone.utc)
+    cutoff = ko - timedelta(hours=1)
+    rec = arc.compact_odds([odds_item(42, ko, ko - timedelta(hours=3))])["42"]
+    rec["observed_at_utc"] = (ko + timedelta(hours=1)).isoformat()
+    quotes = arc._archive_quotes("42", rec)
+    assert not book_prices(quotes, cutoff=cutoff, kickoff=ko)
+    assert len(book_prices(quotes, cutoff=cutoff, kickoff=ko, publication_only=True)) == 3
+    rec["observed_at_utc"] = (ko - timedelta(hours=2)).isoformat()
+    assert len(book_prices(arc._archive_quotes("42", rec), cutoff=cutoff, kickoff=ko)) == 3
