@@ -7,8 +7,10 @@ from scipy.stats import poisson
 
 import v47_pro_five as archive
 import v51_full_evidence
+import v52_live
 import v52_5_prematch
 import v52_5_shadow as shadow
+import v52_5_strength_shape
 import v52_5_trial as trial
 import website_routing
 
@@ -65,6 +67,29 @@ def test_scheduler_day_windows_respect_sydney_dst():
     assert end - start == timedelta(hours=23)
     start, end = v51_full_evidence.day_window("2027-04-04", 60)
     assert end - start == timedelta(hours=25)
+
+
+def test_sealed_v52_2_day_boundaries():
+    assert not trial.sealed_day("2027-01-14")
+    assert trial.sealed_day("2027-01-15")
+    assert trial.sealed_day("2027-07-14")
+    assert not trial.sealed_day("2027-07-15")
+
+
+def test_eligible_strength_shape_cannot_replace_official_five(monkeypatch):
+    incumbent = {"lines": ["v52"]}
+    response = {"five": incumbent, "v52": {"selection_arms": {}, "selection_arm": "E"}}
+    monkeypatch.setattr(v52_live, "_body", lambda *_: response)
+    monkeypatch.setattr(v52_live, "_score_shape_shadow", lambda *_: {})
+    challenger = {"status": "shadow_eligible", "five": [["3-0", "2-0"]]}
+    monkeypatch.setattr(v52_live, "_strength_shape_shadow", lambda *_: challenger)
+    at = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    leg = {"matrix": grid(2.1, 0.5, cap=10)}
+    body = v52_live._freeze_pair_body(None, "2026-12-20", [(None, leg, leg, None)], at, {}, 60)
+    assert body["five"] is incumbent
+    assert body["v52"]["selection_arm"] == "E"
+    assert body["v52"]["selection_arms"][v52_5_strength_shape.NAME] == challenger
+    assert body["v525_primary"]["status"] == "fallback_v52"
 
 
 def test_duplicate_and_cross_day_fixtures_fail_closed():

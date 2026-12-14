@@ -48,6 +48,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
 import json
+import math
 import os
 from pathlib import Path
 
@@ -505,13 +506,16 @@ def odds_reference(root, fixture, cutoff, *, quotes=None):
             if q.get("market") != "correct_score_90min":
                 continue
             observed = V.utc(q["observed_at_utc"])
-            updated = V.utc(q.get("updated_at_utc") or q["observed_at_utc"])
+            updated = V.utc(q["updated_at_utc"])
             if abs((V.utc(q["kickoff_utc"]) - kickoff).total_seconds()) > 300:
                 continue
-            if not (updated <= cutoff and observed <= cutoff < kickoff and cutoff - observed <= V.MAX_QUOTE_AGE):
+            if not (updated <= observed <= cutoff < kickoff and cutoff - observed <= V.MAX_QUOTE_AGE):
                 continue
             h, a = V._score_key(q["score"])
-            rows.append([str(q["bookmaker"]).strip(), f"{h}-{a}", float(q["decimal_odds"]),
+            price = float(q["decimal_odds"])
+            if not math.isfinite(price) or price <= 1:
+                continue
+            rows.append([str(q["bookmaker"]).strip(), f"{h}-{a}", price,
                          observed.isoformat(), updated.isoformat()])
         except (*V.BAD, TypeError):
             continue

@@ -298,14 +298,17 @@ def _score_shape_shadow(root, day, cutoff, qa, qb):
 def _strength_shape_shadow(root, day, cutoff, qa, qb):
     """Evaluate strength-conditioned score shape on the same official pair."""
     import v52_5_strength_shape as strength
-    import v52_score_shape as shape
+    from v52_5_prematch import load_settled
+    from v52_5_trial import sealed_day
     from datetime import date
+    if sealed_day(day):
+        return {"status": "excluded_v52_2_sealed_cohort", "research_only": True}
     if (date.fromisoformat(day) - date.fromisoformat(from_day())).days < strength.MIN_DAYS:
         return {"status": "insufficient_history", "research_only": True}
-    finals = V._results(root)
-    graded = E.grade_games(root, cutoff, finals, from_day="0000")
-    rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
+    settled, audit = load_settled(root, cutoff, before_day=day, exclude_day=sealed_day)
+    rows = [(r["day"], r["grids"]["v52"], r["actual"]) for r in settled]
     ratios, meta = strength.calibrate(rows)
+    meta["archive_authentication"] = audit
     if ratios is None:
         return meta
     ca, cb = strength.apply(qa, ratios), strength.apply(qb, ratios)
@@ -362,26 +365,8 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
         if "five" in shadow:
             body["v52"]["selection_arms"][strength.NAME] = shadow
-        primary = strength.primary_lines(qa, qb, shadow, cutoff)
-        body["v525_primary"] = {"status": "fallback_v52", "reason": shadow.get("status"),
-                               "activation_cutoff_utc": strength.PRIMARY_FROM_UTC,
+        body["v525_primary"] = {"status": "fallback_v52", "reason": "prospective_validation_required",
                                "research_approved": False, "scope": "same_pair_exact_five"}
-        if primary is not None:
-            # Freeze baseline separately so matched evaluation stays independent.
-            base = body["five"]
-            import v48_daily_pair
-            ca, cb = strength.apply(qa, shadow["ratios"]), strength.apply(qb, shadow["ratios"])
-            bets = {name: v48_daily_pair._bet(root, body["fixtures"], group, cutoff)
-                    for name, group in v48_daily_pair.split(primary).items()}
-            for leg, q in zip(body["fixtures"], (ca, cb)):
-                leg["v525_grid"] = _round(q)
-                leg["v525_prediction"] = F51._prediction({"matrix": q})
-            body["five"], body["ten"] = bets["five"], bets["ten"]
-            body["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
-                                        baseline_five=base, selection_arm=strength.NAME)
-            body["v52"]["selection_arm"] = strength.NAME
-            body["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
-                                    "owner-authorised, not independently prospectively approved.")
     except Exception as exc:
         body["v52"]["strength_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                   "research_only": True}

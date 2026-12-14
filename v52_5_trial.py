@@ -4,8 +4,11 @@ The official pair is the matched control. A separate slate comparison uses the
 same decision instant and retains eligible 2–0 / 0–2 modal fixtures.
 """
 
-import json
+import argparse
+from collections import Counter
 from datetime import date, timedelta
+import json
+from math import log
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +40,7 @@ def _score(value):
     return tuple(int(x) for x in value.split("-"))
 
 
-def _sealed(day):
+def sealed_day(day):
     return SEALED_START <= date.fromisoformat(day) < SEALED_END
 
 
@@ -72,7 +75,7 @@ def capture(root, slates, day, official, observe, minutes):
     path = _path(root, day)
     if path.exists():
         return "already_recorded"
-    if _sealed(day):
+    if sealed_day(day):
         return note_outcome(root, day, "excluded_v52_2_sealed_cohort", observe)
     legs = _completed(official, day)
     cutoff = archive.utc(official["decision_cutoff_utc"])
@@ -84,7 +87,7 @@ def capture(root, slates, day, official, observe, minutes):
 
     # During and after the sealed cohort, do not train on any of its labels.
     # The archive reader receives the actual as-of time and the day exclusion.
-    training, audit = load_settled(root, cutoff, before_day=day, exclude_day=_sealed)
+    training, audit = load_settled(root, cutoff, before_day=day, exclude_day=sealed_day)
     training = [x for x in training if all(0 <= score < length - 1 for score, length in
                                            zip(x["actual"], x["grids"]["v52"].shape, strict=True))]
     training_days = len({x["day"] for x in training})
@@ -247,6 +250,7 @@ def evaluate(root, now, finals, *, publish=False):
     comparisons = {"matched_same_pair_verified": 0, "matched_hit_difference": 0,
                    "official_clock_slate_verified": 0, "slate_hit_difference": 0}
     decisions = []
+    pairs = {name: [] for name in (ARM, MARKET_ARM, "v52_inclusive_slate", DAILY_ARM)}
     invalid = 0
     for path in sorted((base / "decisions").glob("*.json")):
         try:
@@ -263,12 +267,20 @@ def evaluate(root, now, finals, *, publish=False):
         decisions.append({"sydney_date": path.stem, "status": rec["status"], "arms": outcomes})
         for name, outcome in outcomes.items():
             bucket = tallies.setdefault(name, {"verified": 0, "hits": 0, "pending": 0,
-                                               "void": 0, "expected_hits": 0.0})
+                                               "void": 0, "expected_hits": 0.0,
+                                               "brier_sum": 0.0, "log_loss_sum": 0.0})
             bucket[outcome["status"]] += 1
             if outcome["status"] == "verified":
-                bucket["hits"] += outcome["hit"]
-                bucket["expected_hits"] += outcome["expected_coverage"]
+                hit, p = outcome["hit"], outcome["expected_coverage"]
+                bucket["hits"] += hit
+                bucket["expected_hits"] += p
+                bucket["brier_sum"] += (p - hit) ** 2
+                bucket["log_loss_sum"] -= log(max(p if hit else 1 - p, 1e-12))
         official = outcomes.get("official_arm_e", {})
+        for name, series in pairs.items():
+            arm = outcomes.get(name, {})
+            if official.get("status") == arm.get("status") == "verified":
+                series.append({"day": path.stem, "control_hit": official["hit"], "challenger_hit": arm["hit"]})
         for arm, count_key, diff_key in ((ARM, "matched_same_pair_verified", "matched_hit_difference"),
                                          (DAILY_ARM, "official_clock_slate_verified", "slate_hit_difference")):
             if official.get("status") == outcomes.get(arm, {}).get("status") == "verified":
@@ -296,4 +308,24 @@ def evaluate(root, now, finals, *, publish=False):
                           "other_verified_arms": {k: v["hit"] for k, v in outcomes.items() if v["status"] == "verified"},
                           "failure_scope": "joint_score_outside_frozen_five"}
                 _write(base / "failures" / f"{path.stem}_{name}.json", report)
-    return {"invalid_records": invalid, "arms": tallies, "comparisons": comparisons, "decisions": decisions}
+    for bucket in tallies.values():
+        verified = bucket["verified"]
+        for metric in ("brier", "log_loss"):
+            total = bucket.pop(metric + "_sum")
+            bucket[metric] = total / verified if verified else None
+    return {"invalid_records": invalid, "arms": tallies, "comparisons": comparisons,
+            "decision_counts": dict(Counter(day["status"] for day in decisions)),
+            "paired_verified_outcomes": pairs, "decisions": decisions}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-root", default=archive.ROOT, type=Path)
+    parser.add_argument("--as-of", required=True, type=archive.utc)
+    args = parser.parse_args()
+    report = evaluate(args.data_root, args.as_of, archive._results(args.data_root))
+    print(json.dumps(report, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
