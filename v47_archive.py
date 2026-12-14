@@ -33,6 +33,7 @@ RESERVE = 150                    # daily requests always left for pricing upcomi
 PAGE_SIZE = 10                   # /odds returns ten fixtures per page
 PAGE_RETRY_BASE = timedelta(minutes=15)
 PAGE_RETRY_MAX = timedelta(hours=6)
+MAX_PAGE_RETRY_FAILURES = 4
 RESULTS_AFTER = timedelta(hours=30)   # finals of UTC date D fetched from D+30h
 RESULTS_REFETCH = timedelta(hours=24)
 RESULT_RETRY_BASE = timedelta(minutes=30)
@@ -190,7 +191,7 @@ def collect(root, now, call, budget, report, attempts=None):
     """Sweep previous dates' exact-score prices and finals within the archive cap.
 
     ``call(endpoint, params)`` performs one counted request (kind ``archive``)
-    and returns the response list, or ``None`` on a provider fault. It raises
+    and returns a response list or a data/metadata envelope, or ``None`` on a provider fault. It raises
     ``StopIteration`` when the daily budget is used up.
     """
     v = _v47()
@@ -225,19 +226,34 @@ def collect(root, now, call, budget, report, attempts=None):
             row = state["dates"].setdefault(key, {"next_page": 1, "done": False, "fails": 0,
                                                   "fixtures": 0, "all_markets": True})
             path = base / "odds" / f"{key}.json"
-            # A legacy "done" with failures was not proof of a terminal page.
-            if row.get("done") and row.get("fails", 0) and not row.get("completion_verified"):
+            # Legacy failure counters are ambiguous. Reopen once only when no
+            # verified completion exists, then keep a separate bounded retry count.
+            if row.get("done") and row.get("fails", 0) and not row.get("completion_verified") and not row.get("legacy_reopened"):
                 row["done"] = False
-            while not row["done"] and allowed() and _retry_due(row, "odds_retry_at_utc", now):
+                row["legacy_reopened"] = True
+                row["fails"] = 0
+            while (not row["done"] and not row.get("odds_retry_exhausted")
+                   and allowed() and _retry_due(row, "odds_retry_at_utc", now)):
                 params = {"date": key, "page": row["next_page"]}
                 if not row.get("all_markets") and state.get("bet_id"):
                     params["bet"] = state["bet_id"]
-                raw = request("/odds", params)
+                response = request("/odds", params)
+                meta = response.get("metadata", {}) if isinstance(response, dict) else {}
+                raw = response.get("data") if isinstance(response, dict) else response
+                paging = meta.get("paging") if isinstance(meta, dict) else None
+                total = paging.get("total") if isinstance(paging, dict) else None
+                current = paging.get("current") if isinstance(paging, dict) else None
+                verified_page = (type(total) is int and total >= 0
+                                 and type(current) is int and current == params["page"]
+                                 and current <= max(1, total))
                 if not isinstance(raw, list):
                     row["fails"] = row.get("fails", 0) + 1
                     row["odds_retry_at_utc"] = _retry_after(
                         now, row["fails"], PAGE_RETRY_BASE, PAGE_RETRY_MAX)
                     report["archive_odds_page_failures"] = report.get("archive_odds_page_failures", 0) + 1
+                    if row["fails"] >= MAX_PAGE_RETRY_FAILURES:
+                        row["odds_retry_exhausted"] = True
+                        row["completion_verified"] = False
                     break
                 row["fails"] = 0
                 row.pop("odds_retry_at_utc", None)
@@ -254,7 +270,7 @@ def collect(root, now, call, budget, report, attempts=None):
                     if found.keys() - set((_read(base / "results" / f"{key}.json", {}) or {}).get("fixtures", {})):
                         row["results_complete"] = False
                 row["next_page"] += 1
-                if len(raw) < PAGE_SIZE:
+                if (verified_page and current >= total) or (not verified_page and len(raw) < PAGE_SIZE):
                     row["done"] = True
                     row["completion_verified"] = True
 
@@ -270,7 +286,8 @@ def collect(root, now, call, budget, report, attempts=None):
             last = row.get("results_at_utc")
             if last and now - v.utc(last) < RESULTS_REFETCH:
                 continue
-            raw = request("/fixtures", {"date": key})
+            response = request("/fixtures", {"date": key})
+            raw = response.get("data") if isinstance(response, dict) else response
             row["result_fetches"] = row.get("result_fetches", 0) + 1
             if not isinstance(raw, list):
                 row["result_failures"] = row.get("result_failures", 0) + 1
