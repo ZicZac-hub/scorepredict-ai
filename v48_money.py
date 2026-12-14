@@ -32,19 +32,19 @@ def _score(text):
 
 # ------------------------------------------------------------ exact scores
 
-def book_prices(quotes, *, cutoff, kickoff):
-    """{bookmaker: {(h, a): decimal price}} as they stood at ``cutoff``."""
+def book_prices(quotes, *, cutoff, kickoff, publication_only=False):
+    """Strict received prices, or explicit retrospective publication-only diagnostics."""
     cutoff, kickoff = V.utc(cutoff), V.utc(kickoff)
     latest = defaultdict(dict)
     for q in quotes or []:
         try:
             if q.get("market") != "correct_score_90min":
                 continue
-            observed = V.utc(q["observed_at_utc"])
-            updated = V.utc(q.get("updated_at_utc") or q["observed_at_utc"])
+            updated = V.utc(q["updated_at_utc"])
+            observed = updated if publication_only else V.utc(q["observed_at_utc"])
             if abs((V.utc(q["kickoff_utc"]) - kickoff).total_seconds()) > 300:
                 continue
-            if not (updated <= cutoff and observed <= cutoff < kickoff
+            if not (updated <= observed <= cutoff < kickoff
                     and cutoff - observed <= V.MAX_QUOTE_AGE):
                 continue
             price = float(q["decimal_odds"])
