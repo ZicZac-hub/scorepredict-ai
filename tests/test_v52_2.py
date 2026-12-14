@@ -155,9 +155,10 @@ def test_research_layer_uses_identical_live_application(monkeypatch,tmp_path):
     assert np.allclose(actual,research,atol=1e-10)
 
 
-def test_sydney_dst_window_discrepancy_is_reported_not_silently_repaired():
+def test_sydney_dst_window_parity_after_production_repair():
     assert R.window_audit("2026-12-14")["difference_minutes"]==0
-    assert R.window_audit("2027-04-04")["difference_minutes"]==-60
+    assert R.window_audit("2027-04-04")["difference_minutes"]==0
+    assert R.window_audit("2027-10-03")["difference_minutes"]==0
 
 
 def test_compact_evidence_aliases_and_providers():
