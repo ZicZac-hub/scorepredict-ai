@@ -81,10 +81,11 @@ def settled(root=V.ROOT, *, last_day=None):
         kickoff = next((q.get("kickoff_utc") for q in quotes if q.get("kickoff_utc")), None)
         if not kickoff:
             continue
-        books = R48.book_prices(quotes, cutoff=V.utc(kickoff) - V.DECISION_LEAD, kickoff=kickoff)
+        books = R48.book_prices(quotes, cutoff=V.utc(kickoff) - V.DECISION_LEAD, kickoff=kickoff,
+                            publication_only=r["source"] == "archive")
         lid = _league(fid, r)
         out.append(dict(r, kickoff_utc=V.utc(kickoff).isoformat(), league_id=lid, n_books=len(books),
-                        big=lid in B.BIG))
+                        big=lid in B.BIG, price_evidence_scope=("retrospective_publication_only" if r["source"] == "archive" else "local_receipt")))
     return out
 
 
