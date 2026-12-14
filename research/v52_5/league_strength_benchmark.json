@@ -1,0 +1,214 @@
+{
+  "evidence": "API-Football compact regulation finals; results-only proxy, fixed cohort, no historical odds, no official slate",
+  "league_ids": [
+    "135",
+    "140",
+    "39",
+    "61",
+    "78"
+  ],
+  "cache_as_of_utc": "2026-12-14T00:00:00+00:00",
+  "cache_audit": {
+    "cache_files": 1686,
+    "conflicting_history_fixtures": 0
+  },
+  "unique_source_history_rows": 133972,
+  "inner_period_inclusive_start_exclusive_end": [
+    "2025-08-15",
+    "2026-06-01"
+  ],
+  "outer_period_inclusive_start_exclusive_end": [
+    "2026-08-15",
+    "2026-11-15"
+  ],
+  "pair_choice": "first disjoint fixtures in ascending kickoff and numeric API-Football ID order, fixed across models",
+  "selection": "validation five-double hits descending, exact score log loss ascending, then name",
+  "configs": {
+    "league_only": {
+      "half_life_days": 240.0,
+      "learning_rate": 0.0,
+      "venue_learning_rate": 0.0,
+      "regularization_games": 25.0
+    },
+    "slow": {
+      "half_life_days": 540.0,
+      "learning_rate": 0.09,
+      "venue_learning_rate": 0.0,
+      "regularization_games": 40.0
+    },
+    "medium": {
+      "half_life_days": 240.0,
+      "learning_rate": 0.12,
+      "venue_learning_rate": 0.0,
+      "regularization_games": 25.0
+    },
+    "fast": {
+      "half_life_days": 90.0,
+      "learning_rate": 0.16,
+      "venue_learning_rate": 0.0,
+      "regularization_games": 15.0
+    },
+    "venue": {
+      "half_life_days": 240.0,
+      "learning_rate": 0.12,
+      "venue_learning_rate": 0.04,
+      "regularization_games": 25.0
+    }
+  },
+  "inner": {
+    "league_only": {
+      "games": 1755,
+      "exact_score_hits": 206,
+      "exact_log_loss": 2.993591092034792,
+      "paired_days": 167,
+      "five_double_hits": 10,
+      "five_double_rate": 0.059880239520958084,
+      "mean_predicted_top_five_coverage": 0.06045938412879912
+    },
+    "slow": {
+      "games": 1755,
+      "exact_score_hits": 208,
+      "exact_log_loss": 2.934579161064342,
+      "paired_days": 167,
+      "five_double_hits": 7,
+      "five_double_rate": 0.041916167664670656,
+      "mean_predicted_top_five_coverage": 0.07369647878000196
+    },
+    "medium": {
+      "games": 1755,
+      "exact_score_hits": 216,
+      "exact_log_loss": 2.9512570155678093,
+      "paired_days": 167,
+      "five_double_hits": 8,
+      "five_double_rate": 0.04790419161676647,
+      "mean_predicted_top_five_coverage": 0.0726741061047454
+    },
+    "fast": {
+      "games": 1755,
+      "exact_score_hits": 202,
+      "exact_log_loss": 2.9844960365868944,
+      "paired_days": 167,
+      "five_double_hits": 4,
+      "five_double_rate": 0.023952095808383235,
+      "mean_predicted_top_five_coverage": 0.07112959817568981
+    },
+    "venue": {
+      "games": 1755,
+      "exact_score_hits": 198,
+      "exact_log_loss": 2.982655569681754,
+      "paired_days": 167,
+      "five_double_hits": 7,
+      "five_double_rate": 0.041916167664670656,
+      "mean_predicted_top_five_coverage": 0.07479004902179998
+    }
+  },
+  "selected_config": "league_only",
+  "outer_games_by_league": {
+    "135": 110,
+    "140": 119,
+    "39": 100,
+    "61": 90,
+    "78": 81
+  },
+  "outer": {
+    "league_only": {
+      "games": 500,
+      "exact_score_hits": 46,
+      "exact_log_loss": 3.164755292626286,
+      "paired_days": 48,
+      "five_double_hits": 2,
+      "five_double_rate": 0.041666666666666664,
+      "mean_predicted_top_five_coverage": 0.05999630885433128
+    },
+    "slow": {
+      "games": 500,
+      "exact_score_hits": 53,
+      "exact_log_loss": 3.0556559155748304,
+      "paired_days": 48,
+      "five_double_hits": 1,
+      "five_double_rate": 0.020833333333333332,
+      "mean_predicted_top_five_coverage": 0.059197601486711125
+    },
+    "medium": {
+      "games": 500,
+      "exact_score_hits": 46,
+      "exact_log_loss": 3.080867726020105,
+      "paired_days": 48,
+      "five_double_hits": 1,
+      "five_double_rate": 0.020833333333333332,
+      "mean_predicted_top_five_coverage": 0.05794660788967618
+    },
+    "fast": {
+      "games": 500,
+      "exact_score_hits": 46,
+      "exact_log_loss": 3.1192655725727665,
+      "paired_days": 48,
+      "five_double_hits": 0,
+      "five_double_rate": 0.0,
+      "mean_predicted_top_five_coverage": 0.05654379953264511
+    },
+    "venue": {
+      "games": 500,
+      "exact_score_hits": 46,
+      "exact_log_loss": 3.093129656165717,
+      "paired_days": 48,
+      "five_double_hits": 0,
+      "five_double_rate": 0.0,
+      "mean_predicted_top_five_coverage": 0.05778011172234382
+    }
+  },
+  "outer_selected_policy_difference": {
+    "candidate_only_hits": 0,
+    "baseline_only_hits": 0,
+    "rate_difference": 0.0,
+    "block_bootstrap_interval": [
+      0.0,
+      0.0
+    ]
+  },
+  "exploratory_outer_differences_vs_league_only": {
+    "slow": {
+      "candidate_only_hits": 0,
+      "baseline_only_hits": 1,
+      "rate_difference": -0.020833333333333332,
+      "block_bootstrap_interval": [
+        -0.0851063829787234,
+        0.0
+      ]
+    },
+    "medium": {
+      "candidate_only_hits": 0,
+      "baseline_only_hits": 1,
+      "rate_difference": -0.020833333333333332,
+      "block_bootstrap_interval": [
+        -0.0851063829787234,
+        0.0
+      ]
+    },
+    "fast": {
+      "candidate_only_hits": 0,
+      "baseline_only_hits": 2,
+      "rate_difference": -0.041666666666666664,
+      "block_bootstrap_interval": [
+        -0.16279069767441862,
+        0.0
+      ]
+    },
+    "venue": {
+      "candidate_only_hits": 0,
+      "baseline_only_hits": 2,
+      "rate_difference": -0.041666666666666664,
+      "block_bootstrap_interval": [
+        -0.16279069767441862,
+        0.0
+      ]
+    }
+  },
+  "intervals": {
+    "block_days": 7,
+    "replicates": 4000,
+    "seed": 525,
+    "selected_policy_level": 0.95,
+    "exploratory_familywise_level": 0.95
+  }
+}

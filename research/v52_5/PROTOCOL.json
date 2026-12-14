@@ -1,0 +1,31 @@
+{
+  "version": "v52.5-conditional-margin-shadow-v1",
+  "registered_at": "Before the first V52.5 real shadow lock",
+  "primary_candidate": "conditional_margin_same_pair",
+  "control": "official_arm_e",
+  "endpoint": "Both verified regulation-time scores occur together on one of exactly five unique exact-score lines",
+  "unit": "One Sydney day",
+  "development_and_training_exclusion": {
+    "sydney_start_inclusive": "2027-01-15",
+    "sydney_end_exclusive": "2027-07-15",
+    "cohort": "V52.2 sealed holdout",
+    "rule": "Exclude from V52.5 fitting, shadow issuance and scoring"
+  },
+  "gates": {
+    "minimum_earlier_verified_games_with_unfolded_exact_labels": 200,
+    "minimum_earlier_sydney_training_days": 5,
+    "prediction_cutoff": "Official V52 shared pre-match cutoff",
+    "publication_deadline": "Official lock grace and strictly before both kickoffs",
+    "evaluation_at": "1000 jointly verified paired days and at least 100 calendar weeks",
+    "power_design": "4 percentage-point absolute lift, 12 percentage-point paired discordance and variance inflation up to 1.5. At 1000 paired days, the normal design calculation gives about 85% power at two-sided 5%. Recheck assumptions without unblinding outcomes.",
+    "confidence_interval": "Seven-calendar-day paired moving-block bootstrap with 20000 replicates and fixed seed 525. Report rate difference and two-sided 95% interval.",
+    "promotion": "Positive lower confidence bound on the primary hit-rate difference and positive hit gain per scheduled day including missed and abstained days. Require complete receipt audit, no material issuance degradation, regression suite success, and separate explicit approval. No automatic promotion."
+  },
+  "secondary": {
+    "separate_same_pair_arm": "reconstructed_market_same_pair",
+    "separate_official_clock_slate_arms": ["v52_inclusive_slate", "conditional_margin_inclusive_slate"],
+    "secondary_inference": "Apply Holm correction to the three secondary comparisons. Treat official-clock slate results as a snapshot comparison. A separate prospectively fixed clock and full pre-match slate are needed for a standalone daily selector claim.",
+    "metrics": ["issuer days", "missed days", "abstained days", "void and pending days", "joint hit count", "combined-outcome rank", "expected versus observed coverage", "Brier", "log loss", "margin reliability", "low and high score calibration"]
+  },
+  "rollback": "Set repository Actions variable V52_5_SHADOW_ENABLED to false and allow the live loop to restart with that value. Preserve existing records."
+}
