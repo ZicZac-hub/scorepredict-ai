@@ -79,3 +79,35 @@ def test_primary_policy_is_forward_only_and_has_explicit_fallback():
     assert [(x["score1"],x["score2"]) for x in lines[:5]]==[
         (f"{a[0]}-{a[1]}",f"{b[0]}-{b[1]}") for a,b in expected]
     assert all(np.isclose(x["first_probability"]*x["second_probability"],x["joint_probability"]) for x in lines)
+
+
+def test_bias_diagnostics_counts_high_score_underprediction_without_forcing_scores():
+    q = grid()
+    rows = [("2026-12-14", q, (3,0)), ("2026-12-14", q.T, (0,3)),
+            ("2026-12-15", q, (1,1)), ("2026-12-15", q, (10,0))]
+    report = S.bias_diagnostics(rows)
+    all_games = report["all"]
+    assert all_games["games"] == 3
+    assert report["60_plus"]["games"] == 3
+    assert all_games["events"]["win_3plus_clean"]["observed"] == 2
+    assert np.isclose(all_games["events"]["win_3plus_clean"]["expected"], .75)
+    assert all_games["events"]["win_3plus_clean"]["observed_minus_expected_rate"] > 0
+    assert all_games["events"]["win_1_0"]["observed"] == 0
+    assert all_games["events"]["win_1_0"]["observed_minus_expected_rate"] < 0
+    assert report["below_45"]["events"]["draw_1_1"]["observed_minus_expected_rate"] is None
+
+
+def test_calibrated_candidate_comparison_uses_exact_five_and_excludes_unresolved_tail():
+    q = grid()
+    other = grid(False)
+    tail = q * .5
+    tail[10,10] = .5
+    ratios = np.ones((3,3,len(S.GROUPS)))
+    candidates = [("a", "b", q, other), ("a", "c", q, q), ("a", "d", q, tail)]
+    result = S.rank_calibrated_pairs(candidates, ratios)
+    assert result["candidate_pairs"] == 3 and result["certified_pairs"] == 2
+    assert result["research_only"] is True
+    expected = max((S.exact_five(q, x)[1], fid) for fid,x in (("b", other),("c",q)))
+    assert np.isclose(result["best"]["estimated_coverage"], expected[0])
+    assert len({tuple(x) for x in result["best"]["five"]}) == 5
+    assert result == S.rank_calibrated_pairs(reversed(candidates), ratios)
