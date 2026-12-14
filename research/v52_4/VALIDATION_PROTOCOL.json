@@ -1,0 +1,69 @@
+{
+  "id": "v52.4-five-double-independent-v1",
+  "registered_sydney": "2026-12-13",
+  "status": "registered_research_protocol_activation_pending",
+  "independent_reviewer": "separate from the developers and the prospective result custodian",
+  "development": {
+    "cutoff_day_exclusive": "2027-01-15",
+    "outer_unit": "one Sydney day, ordered chronologically",
+    "inner_unit": "earlier Sydney days only, using folds whose outcomes were all verified before the outer cutoff",
+    "calibration_ablation": {
+      "minimum_earlier_verified_matches": 200,
+      "minimum_earlier_inner_folds": 3,
+      "candidates": ["unchanged_grid", "temperature", "temperature_draw_zero_zero", "conditional_ridge"],
+      "selection": "lowest summed inner day-average folded score log loss, with unchanged grid first on ties"
+    }
+  },
+  "v52_2_seal": {
+    "start_inclusive_sydney": "2027-01-15",
+    "end_exclusive_sydney": "2027-07-15",
+    "original_release_utc": "2027-07-17T00:00:00Z",
+    "v52_4_use": "excluded from all fitting, tuning, exploratory and confirmatory analyses"
+  },
+  "prospective": {
+    "start_inclusive_sydney": "2027-07-18",
+    "end_exclusive_sydney": "2032-07-18",
+    "earliest_read_utc": "2032-08-01T00:00:00Z",
+    "prerequisites": "Before start, deposit one challenger and incumbent source revision, executable configuration, archived eligibility rules, evidence schema and custody requirements in an independently timestamped record. If unable to qualify before this start, register a different untouched future cohort before any outcome inspection.",
+    "no_interim_performance_reads": true,
+    "no_outcome_dependent_stopping": true,
+    "minimum_paired_evaluable_days": 1101,
+    "locked_training": "Freeze model identity, calibration parameters and policy before the first decision; no confirmatory outcome can enter a model fit.",
+    "issuance_receipt": "A trusted remote timestamp and payload hash for the exact five lines and any explicit abstention, with identity, shared cutoff, evidence versions, commit and configuration pinned.",
+    "cutoff": "First selected fixture kickoff minus 60 minutes. Where the incumbent records publication grace, it applies only to delivery. Evidence must have been available by cutoff.",
+    "regulation_settlement": "API-Football first, consistent fixture/team/competition identities, original kickoff, regulation score only, independently timestamped result and correction records.",
+    "cohort": "One independently verified complete eligible slate per Sydney day. Each method makes a decision on the same source timeline and registered cutoff policy. Same-fixture grid comparisons use identical fixtures and cutoff instants."
+  },
+  "primary_endpoint": {
+    "comparison": "one locked V52.4 candidate versus the registered V52 incumbent",
+    "outcome": "exact regulation scores of both fixtures present together in one of five unique frozen lines",
+    "denominator": "days with a common verified eligible slate and both arms evaluable at the settlement cutoff. A documented abstention on an eligible day is a zero. Report pending, void, ineligible and evidence-unavailable days separately, with missing-outcome bounds.",
+    "success": "lower two-sided 95% paired moving-calendar-block confidence limit for the challenger minus incumbent daily hit rate exceeds zero, adequate power and remote custody/parity gates confirmed",
+    "alpha_one_sided": 0.025
+  },
+  "power": {
+    "target_absolute_hit_rate_gain": 0.04,
+    "paired_discordance": 0.15,
+    "target_power": 0.8,
+    "dependence_variance_inflation": 1.5,
+    "sample_size_method": "Normal approximation for paired binary differences under the stated discordance and dependence scenarios. These parameters are planning assumptions. Re-evaluate adequacy on disjoint development data before freezing enrollment, preserving the fixed outcome-blind protocol and with no post hoc relaxation."
+  },
+  "comparison_catalog": {
+    "V51": "native frozen V51-configuration baseline on common cohort",
+    "V52": "incumbent primary comparator, frozen as issued",
+    "V52.1": "unchanged V52 champion; rejected arms only replayed if pinned point-in-time inputs exist",
+    "V52.2": "isolated registered challenger, separate sealed validation protocol",
+    "V52.3": "isolated research primitives; no official issued predictive series",
+    "independent_poisson": "fit only to earlier verified results, available at the same cutoff",
+    "dixon_coles": "fit on identical historical inputs as independent Poisson, one dependency parameter",
+    "market": "timestamped complete correct-score market or authenticated market-derived grid with explicit tail mass"
+  },
+  "secondary": {
+    "endpoints": ["issuance", "abstention", "void", "pending", "exact top-one accuracy", "score rank", "exact joint-score loss where identified", "folded score log loss", "expected-observed five coverage", "coverage Brier", "reliability", "paired daily differences"],
+    "calibration_gate": "Among mutually verified issued days with authenticated five-outcome probabilities, upper two-sided 95% paired calendar-block confidence limit for Brier deterioration is at most 0.001. Coverage, missingness and reliability reviewed independently.",
+    "uncertainty": "Seven-day moving calendar blocks, 4000 draws with fixed seed 524. Predeclared sensitivity at 14 days and missing-outcome bounds. Exploratory intervals remain descriptive.",
+    "multiplicity": "One primary contrast. Adjust valid dependence-aware secondary confirmatory p-values with Holm within each family specified before enrollment. Do not promote from exploratory comparisons.",
+    "strata": ["league", "data_completeness", "score_family", "home_strength_band", "away_strength_band", "forecast_confidence", "slate_size"]
+  },
+  "activation": "independent reconciliation of remote issuance, data provenance and outcome analyses, software and website integrity verification, power, statistical and calibration gates, then separate explicit owner approval"
+}

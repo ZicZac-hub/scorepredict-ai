@@ -1,0 +1,36 @@
+name: V52.3 isolated evidence research
+on:
+  pull_request:
+    paths:
+      - 'v52_3_*.py'
+      - 'tests/test_v52_3.py'
+      - 'V52_3_UPGRADE.md'
+      - 'requirements.txt'
+      - 'research-requirements.txt'
+      - '.github/workflows/v52-3-research.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: v523-research-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r research-requirements.txt 'pytest>=8,<10'
+      - run: python -m pytest -q tests/test_v52_3.py tests/test_v52_2.py tests/test_v52.py tests/test_v52_1.py tests/test_website_fast_results.py tests/test_website_data_sync.py
+      - run: python v52_3_research.py --max-days 2 --output /tmp/v523-report.json
+      - run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v523-research-report
+          path: /tmp/v523-report.json
+          retention-days: 30

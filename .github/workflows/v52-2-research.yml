@@ -1,0 +1,85 @@
+name: V52.2 isolated production replay and research
+on:
+  pull_request:
+    paths:
+      - 'v52_2_*.py'
+      - 'tests/test_v52_2.py'
+      - 'V52_2_UPGRADE.md'
+      - '.github/workflows/v52-2-research.yml'
+  schedule:
+    - cron: '37 1,7,13,19 * * *'
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'Optional Sydney day for strict replay (YYYY-MM-DD)'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: v522-research-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
+      - name: Targeted research and original V52/V52.1 integrity regressions
+        run: python -m pytest -q tests/test_v52_2.py tests/test_v52.py tests/test_v52_1.py tests/test_website_fast_results.py tests/test_website_data_sync.py
+      - name: Bounded archived production replay (no provider requests)
+        env:
+          REPLAY_DAY: ${{ inputs.day }}
+          REPORT_PATH: ${{ runner.temp }}/v522/latest.json
+        run: |
+          if [ -n "$REPLAY_DAY" ]; then
+            python v52_2_research.py --day "$REPLAY_DAY" --output "$REPORT_PATH"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            python v52_2_research.py --day 2026-12-12 --output "$REPORT_PATH"
+          else
+            python v52_2_research.py --output "$REPORT_PATH"
+          fi
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: v522-research-report
+          path: ${{ runner.temp }}/v522/latest.json
+          retention-days: 30
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: v522-research-report
+          path: /tmp/v522
+      - name: Publish only versioned research reports
+        run: |
+          mkdir -p data/v47_pro_five/v52_2_research/reports
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          cp /tmp/v522/latest.json data/v47_pro_five/v52_2_research/reports/"$stamp".json
+          cp /tmp/v522/latest.json data/v47_pro_five/v52_2_research/latest.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/v47_pro_five/v52_2_research/
+          git commit -m 'data: V52.2 research report [skip ci]'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if git rebase origin/main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort || true
+            sleep "$attempt"
+          done
+          exit 1

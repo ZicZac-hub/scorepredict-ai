@@ -1,0 +1,36 @@
+{
+  "id": "v52.2-independent-exact-v1",
+  "registered_sydney": "2026-12-13",
+  "production_baseline": "v52-calibrated-ensemble-v1",
+  "production_promotion": false,
+  "registration_start": "2026-12-14",
+  "development_end_exclusive": "2027-01-15",
+  "holdout_start": "2027-01-15",
+  "holdout_end_exclusive": "2027-07-15",
+  "holdout_read_after_utc": "2027-07-17T00:00:00Z",
+  "primary_endpoint": "one exact five-double per Sydney day; both regulation scores within one of five unique joint combinations",
+  "selection_policy": "conditional ridge calibrated grid, exact tail-safe lines, inherited eligibility and shared cutoff",
+  "lock_minutes": 60,
+  "default_grace_minutes": 10,
+  "minimum_training_v52_games": 200,
+  "minimum_paired_days": 150,
+  "training_receipts": "verified before the day's earliest lock; no holdout outcomes in fit",
+  "comparisons": [
+    "V52 actual issued daily record",
+    "V52 ideal-clock replay (separate)"
+  ],
+  "secondary_endpoints": [
+    "issuance rate",
+    "daily hit count",
+    "joint event Brier",
+    "joint event log loss",
+    "reliability",
+    "folded-category score log loss"
+  ],
+  "analysis_unit": "Sydney day, not overlapping pairs",
+  "uncertainty": "paired daily bootstrap; power analysis required before promotion; multiple exploratory comparisons require correction before any confirmatory claim",
+  "sealed_rule": "fixed calendar period; no outcome metrics from confirmatory shadow records until read date; do not change weights using holdout data",
+  "promotion": "explicit owner approval in separate PR; regression and parity passes, remote issuance proof, adequate power and meaningful improvement, no material deterioration; no automatic promotion",
+  "provider": "API-Football primary, existing GOAL fallback, no additional requests by new research",
+  "existing_dpm_registration": "unchanged; starts 2026-12-14"
+}
