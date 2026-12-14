@@ -101,8 +101,12 @@ def analyse(rec, actual_scores, *, root=None, cutoff=None, lines=None):
     actual = list(actual_scores)
     hit = actual in lines
     cats, legs, grids = set(), [], []
+    # The official V52.5 lines must be diagnosed against their own frozen grid.
+    # Missing primary grids are unavailable, not silently replaced by V52.
+    primary = (rec.get("v525_primary") or {}).get("status") == "v525_primary"
+    keys = ("v525_grid",) if primary else ("v52_grid", "v51_grid", "market_grid")
     for i, (leg, score) in enumerate(zip(legs_rec, actual)):
-        g, key = _grid(leg)
+        g, key = _grid(leg, keys)
         grids.append(g)
         out = {"match": f"{leg.get('home_team')} v {leg.get('away_team')}", "actual": score, "grid": key}
         if g is not None:
