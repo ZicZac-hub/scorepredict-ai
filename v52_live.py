@@ -290,13 +290,13 @@ def _strength_shape_shadow(root, day, cutoff, qa, qb):
     """Evaluate strength-conditioned score shape on the same official pair."""
     import v52_5_strength_shape as strength
     import v52_score_shape as shape
-    from datetime import date
-    if (date.fromisoformat(day) - date.fromisoformat(from_day())).days < strength.MIN_DAYS:
-        return {"status": "insufficient_history", "research_only": True}
+    # The authenticated cohort, not elapsed calendar time, determines
+    # readiness. Always report the true number of usable frozen records.
     finals = V._results(root)
     graded = E.grade_games(root, cutoff, finals, from_day="0000")
     rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
     ratios, meta = strength.calibrate(rows)
+    meta["score_family_audit"] = strength.bias_diagnostics(rows)
     if ratios is None:
         return meta
     ca, cb = strength.apply(qa, ratios), strength.apply(qb, ratios)
@@ -355,6 +355,22 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
         if "five" in shadow:
             body["v52"]["selection_arms"][strength.NAME] = shadow
+        if shadow.get("status") == "shadow_eligible":
+            try:
+                # Rank the entire eligible snapshot under one fitted ratio
+                # set. This is a research comparison, not a new lock policy.
+                candidates = [(a["row"]["forecast"]["fixture_id"],
+                               b["row"]["forecast"]["fixture_id"],
+                               a["matrix"], b["matrix"])
+                              for _, a, b, _ in ranked]
+                comparison = strength.rank_calibrated_pairs(candidates, shadow["ratios"])
+                comparison["official_pair_coverage"] = shadow["challenger_coverage"]
+                comparison["official_fixture_ids"] = [str(m["row"]["forecast"]["fixture_id"])
+                                                       for m in (first, second)]
+                body["v52"]["strength_pair_research"] = comparison
+            except Exception as exc:
+                body["v52"]["strength_pair_research"] = {"status": "error",
+                    "error": type(exc).__name__, "research_only": True}
         primary = strength.primary_lines(qa, qb, shadow, cutoff)
         body["v525_primary"] = {"status": "fallback_v52", "reason": shadow.get("status"),
                                "activation_cutoff_utc": strength.PRIMARY_FROM_UTC,
@@ -373,6 +389,12 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
             body["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
                                         baseline_five=base, selection_arm=strength.NAME)
             body["v52"]["selection_arm"] = strength.NAME
+            selected = [(L.parse(x["score1"]), L.parse(x["score2"]))
+                        for x in body["five"]["lines"]]
+            body["v52"]["baseline_concentration"] = body["v52"]["concentration"]
+            body["v52"]["baseline_leg_marginal_coverage"] = body["v52"]["leg_marginal_coverage"]
+            body["v52"]["concentration"] = L.concentration(selected)
+            body["v52"]["leg_marginal_coverage"] = L.leg_marginal_coverage(selected, ca, cb)
             body["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
                                     "owner-authorised, not independently prospectively approved.")
     except Exception as exc:
