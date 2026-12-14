@@ -51,3 +51,14 @@ def test_chronological_gate_rejects_reversal():
     params,meta=S.calibrate(rows)
     assert params is None
     assert meta["status"]=="chronological_gate_failed"
+
+
+def test_paired_results_distinguishes_unavailable_and_matched_days():
+    lines=[["1-0","2-0"],["2-0","2-0"],["3-0","1-0"],["0-0","0-0"],["1-1","1-1"]]
+    arm={"status":"shadow_eligible","five":lines,"challenger_coverage":.1}
+    result=S.paired_results([
+        ("2026-12-14",["2-0","2-0"],{"hit":False,"estimated_coverage":.08},arm),
+        ("2026-12-15",["0-0","1-0"],{"hit":True,"estimated_coverage":.08},None)])
+    assert result["matched_days"]==1 and result["unavailable_days"]==1
+    assert result["challenger_only_hits"]==1 and result["baseline_hits"]==0
+    assert result["promotion_allowed"] is False
