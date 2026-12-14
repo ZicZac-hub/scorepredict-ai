@@ -325,7 +325,7 @@ def collect(root, now, call, budget, report, attempts=None):
 # --------------------------------------------------------------- validation
 
 def _archive_quotes(fid, rec):
-    """Archive prices as quotes stamped with the bookmaker's own update time."""
+    """Keep local receipt separate from bookmaker publication, even if absent."""
     quotes = []
     for book, entry in (rec.get("books") or {}).items():
         for score, price in (entry.get("prices") or {}).items():
@@ -334,8 +334,7 @@ def _archive_quotes(fid, rec):
                            "kickoff_utc": rec["kickoff_utc"], "bookmaker": book,
                            "score": [int(h), int(a)], "decimal_odds": price,
                            "updated_at_utc": entry["update_utc"],
-                           # As-of time = the bookmaker's update, never the later download.
-                           "observed_at_utc": entry["update_utc"]})
+                           "observed_at_utc": rec.get("observed_at_utc")})
     return quotes
 
 
@@ -390,7 +389,8 @@ def research_rows(root):
             source = "live"
         if (market is None or len(market["bookmakers"]) < world.MIN_BOOKS_WORLD) and fid in archived:
             rec = archived[fid]
-            market = v.market_distribution(_archive_quotes(fid, rec), cutoff=cutoff, kickoff=kickoff)
+            market = v.market_distribution(_archive_quotes(fid, rec), cutoff=cutoff, kickoff=kickoff,
+                                           publication_only=True)
             source = "archive"
             if market is None and rec.get("books"):
                 counts["archive_rejected_late_or_short_lists"] += 1
@@ -406,8 +406,9 @@ def research_rows(root):
         if source == "live":
             others = v.other_market_consensus(v.load_other_markets(root, fid), cutoff=cutoff, kickoff=kickoff)
         if others is None and (archived.get(fid) or {}).get("markets"):
-            others = v.other_market_consensus(v.other_market_quotes(archived[fid]["markets"], None),
-                                              cutoff=cutoff, kickoff=kickoff)
+            others = v.other_market_consensus(
+                v.other_market_quotes(archived[fid]["markets"], archived[fid].get("observed_at_utc")),
+                cutoff=cutoff, kickoff=kickoff, publication_only=True)
         counts["with_other_markets"] += others is not None
         mm_on = v.multi_market_on(root)
         blend = (lambda p: v.multi_market(p, others)) if others else (lambda p: p)
@@ -417,7 +418,8 @@ def research_rows(root):
         rows.append({"fixture_id": fid, "day": v.sydney_day(kickoff), "actual": goals,
                      "teams": (str(info.get("home_team_id")), str(info.get("away_team_id"))),
                      "league": str(info.get("league_id") or (archived.get(fid) or {}).get("league_id")),
-                     "source": source, "exact_pool": pool, "has_other_markets": others is not None,
+                     "source": source, "odds_time_basis": ("local_receipt" if source == "live" else "retrospective_publication_proxy"),
+                     "exact_pool": pool, "has_other_markets": others is not None,
                      "probs": blend(no_mm) if mm_on else no_mm,
                      "probs_plain": blend(plain) if mm_on else plain,
                      "probs_temper": blend(temper) if mm_on else temper,
@@ -552,6 +554,7 @@ def validation(root, *, pool_samples=10, seed=7):
     for r in rows:
         by_day[r["day"]].append(r)
     report = {"fixtures": len(rows), "sources": counts, "days": len(by_day),
+              "evidence_scope": "retrospective_diagnostic_not_proof_of_pre_cutoff_receipt",
               "rule": "bookmaker prices last updated >= 20 min before kickoff; market only; "
                       "exact-score pairs from senior league games only"}
     if not rows:

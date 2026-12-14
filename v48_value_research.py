@@ -56,7 +56,8 @@ def load(root=ROOT):
                 break
         if not kickoff:
             continue
-        books = book_prices(quotes, cutoff=V.utc(kickoff) - V.DECISION_LEAD, kickoff=kickoff)
+        books = book_prices(quotes, cutoff=V.utc(kickoff) - V.DECISION_LEAD, kickoff=kickoff,
+                            publication_only=r["source"] == "archive")
         if len(books) >= 3:
             kept.append(dict(r, books=books))
     return kept, counts
@@ -538,6 +539,8 @@ def run(root=ROOT):
         "rule": "prices as they stood 20 minutes before kickoff; doubles priced at one bookmaker; "
                 "flat 1 unit per line unless stated",
         "fixtures_with_3plus_price_lists": len(rows), "sources": counts,
+        "price_evidence_scope": "archive rows use retrospective publication-only diagnostics; live rows require actual receipt",
+        "priced_rows_by_source": {source: sum(r["source"] == source for r in rows) for source in ("live", "archive")},
         "days": len({r["day"] for r in rows}),
         "exact_five": exact_pick_returns(rows),
         "ten_with_five": exact_pick_returns(rows, lines=(0, 10)),

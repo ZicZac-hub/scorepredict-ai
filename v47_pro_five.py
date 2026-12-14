@@ -175,7 +175,7 @@ def _score_key(score):
     return h, a
 
 
-def market_distribution(quotes, *, cutoff, kickoff=None):
+def market_distribution(quotes, *, cutoff, kickoff=None, publication_only=False):
     """Median de-margined correct-score distribution across bookmakers."""
     cutoff = utc(cutoff)
     latest = defaultdict(dict)
@@ -184,12 +184,12 @@ def market_distribution(quotes, *, cutoff, kickoff=None):
         try:
             if q.get("market") != "correct_score_90min":
                 continue
-            observed = utc(q["observed_at_utc"])
-            updated = utc(q.get("updated_at_utc") or q["observed_at_utc"])
+            updated = utc(q["updated_at_utc"])
+            observed = updated if publication_only else utc(q["observed_at_utc"])
             ko = utc(q["kickoff_utc"])
             if kickoff is not None and abs((ko - utc(kickoff)).total_seconds()) > 300:
                 continue
-            if not (updated <= cutoff and observed <= cutoff < ko
+            if not (updated <= observed <= cutoff < ko
                     and cutoff - observed <= MAX_QUOTE_AGE):
                 continue
             price = float(q["decimal_odds"])
@@ -226,7 +226,8 @@ def market_distribution(quotes, *, cutoff, kickoff=None):
     med = {k: statistics.median([d.get(k, 0.0) for d in per_book]) for k in keys}
     total = sum(med.values())
     return {"probs": {k: v / total for k, v in med.items() if v > 0},
-            "bookmakers": books, "newest_observed_utc": newest.isoformat()}
+            "bookmakers": books,
+            ("newest_publication_utc" if publication_only else "newest_observed_utc"): newest.isoformat()}
 
 
 def grid_probs(matrix):
@@ -329,7 +330,7 @@ def other_market_quotes(record_markets, observed):
                 fair = _fair(raw)
                 if fair:
                     out.append({"bookmaker": book, "market": market, "fair": fair,
-                                "observed_at_utc": observed or entry.get("update_utc"),
+                                "observed_at_utc": observed,
                                 "updated_at_utc": entry.get("update_utc")})
     return out
 
@@ -356,16 +357,17 @@ def load_other_markets(root, fixture_id):
     return quotes
 
 
-def other_market_consensus(quotes, *, cutoff, kickoff):
+def other_market_consensus(quotes, *, cutoff, kickoff, publication_only=False):
     """Median fair probabilities per market from >= 3 bookmakers, pre-lock only."""
     cutoff, kickoff = utc(cutoff), utc(kickoff)
     latest = {m: {} for m in OTHER_MARKETS}
     for q in quotes:
         try:
-            observed, updated = utc(q["observed_at_utc"]), utc(q["updated_at_utc"])
+            updated = utc(q["updated_at_utc"])
+            observed = updated if publication_only else utc(q["observed_at_utc"])
         except (KeyError, *BAD):
             continue
-        if q.get("market") not in latest or not (observed <= cutoff < kickoff and updated <= cutoff
+        if q.get("market") not in latest or not (updated <= observed <= cutoff < kickoff
                                                   and cutoff - observed <= MAX_QUOTE_AGE):
             continue
         prev = latest[q["market"]].get(q["bookmaker"])
