@@ -244,15 +244,12 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
     prev = summary.get("preview") if isinstance(summary, dict) else None
     if isinstance(prev, dict) and prev.get("fixtures"):
         import v52_5_strength_shape as strength
-        from datetime import date
-        age_days = (date.fromisoformat(day) - date.fromisoformat(from_day())).days
         prev["candidate_policy"] = ("score_neutral" if F51.score_neutral_active(now)
                                     else "legacy_v49")
         prev["v525_primary"] = {
             "status": "not_evaluated_preview",
             "preview_engine": "v52",
-            "reason": ("insufficient_prior_days" if age_days < strength.MIN_DAYS
-                       else "chronological_gate_evaluated_at_lock"),
+            "reason": "chronological_gate_evaluated_at_lock",
             "minimum_training_games": strength.MIN_GAMES,
             "minimum_training_days": strength.MIN_DAYS,
         }
