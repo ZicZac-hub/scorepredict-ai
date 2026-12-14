@@ -170,3 +170,30 @@ def paired_results(observations):
     out["challenger_rate"] = out["challenger_hits"]/n if n else None
     out["promotion_allowed"] = False
     return out
+
+
+# Owner-authorised conditional primary policy. A cutoff before the request
+# must always reproduce the old policy. Untrained models do not issue picks.
+PRIMARY_FROM_UTC = "2026-12-14T02:31:30+00:00"
+
+def primary_lines(qa, qb, shadow, cutoff):
+    from datetime import datetime
+    if cutoff < datetime.fromisoformat(PRIMARY_FROM_UTC):
+        return None
+    if not isinstance(shadow, dict) or shadow.get("status") != "shadow_eligible":
+        return None
+    ca,cb=apply(qa,shadow["ratios"]),apply(qb,shadow["ratios"])
+    certified=exact_five(ca,cb)
+    if certified is None:
+        return None
+    # Keep the ten-line historical compatibility field, with its first five
+    # exactly the certified primary lines. No folded tail is a literal score.
+    cells_a=sorted(((float(ca[h,a]),(h,a)) for h in range(10) for a in range(10)),key=lambda x:(-x[0],x[1]))[:10]
+    cells_b=sorted(((float(cb[h,a]),(h,a)) for h in range(10) for a in range(10)),key=lambda x:(-x[0],x[1]))[:10]
+    joint=sorted(((pa*pb,sa,sb,pa,pb) for pa,sa in cells_a for pb,sb in cells_b),
+                 key=lambda x:(-x[0],x[1],x[2]))[:10]
+    if [(a,b) for _,a,b,_,_ in joint[:5]]!=certified[0]:
+        raise ValueError("primary_exact_five_mismatch")
+    return [{"score1":f"{a[0]}-{a[1]}","score2":f"{b[0]}-{b[1]}",
+             "first_probability":pa,"second_probability":pb,"joint_probability":p}
+            for p,a,b,pa,pb in joint]
