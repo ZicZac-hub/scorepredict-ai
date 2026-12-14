@@ -280,3 +280,38 @@ def test_result_request_failure_does_not_advance_success_timestamp(tmp_path):
     row = json.loads(state.read_text())["dates"][day]
     assert row["result_failures"] == 2
     assert v47.utc(row["results_retry_at_utc"]) == NOW + timedelta(minutes=91)
+
+
+def test_paging_metadata_finishes_full_last_page_without_probing_next(tmp_path):
+    day = "2032-06-27"
+    ko = datetime(2032, 6, 27, 15, tzinfo=timezone.utc)
+    def fake(endpoint, params):
+        if endpoint == "/odds" and params["date"] == day:
+            assert params["page"] == 1
+            return {"data": [odds_item(1000 + i, ko, ko - timedelta(hours=3)) for i in range(10)],
+                    "metadata": {"paging": {"current": 1, "total": 1}}}
+        return []
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    row = json.loads((tmp_path / v47.OUT_NAME / "archive" / "state.json").read_text())["dates"][day]
+    assert row["done"] and row["completion_verified"]
+    assert ("/odds", {"date": day, "page": 2}) not in calls
+
+
+def test_ambiguous_page_errors_stop_without_claiming_completion(tmp_path):
+    day = "2032-06-27"
+    base = tmp_path / v47.OUT_NAME / "archive"
+    base.mkdir(parents=True)
+    (base / "state.json").write_text(json.dumps({"dates": {day: {
+        "next_page": 2, "done": False, "fails": arc.MAX_PAGE_RETRY_FAILURES - 1, "fixtures": 0
+    }}}))
+    def fake(endpoint, params):
+        return None if endpoint == "/odds" and params["date"] == day else []
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    row = json.loads((base / "state.json").read_text())["dates"][day]
+    assert row["odds_retry_exhausted"]
+    assert not row["done"] and not row["completion_verified"]
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW + timedelta(hours=7), call, budget, {})
+    assert ("/odds", {"date": day, "page": 2}) not in calls
