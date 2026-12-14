@@ -1,0 +1,1604 @@
+{
+  "additional_exclusions": {},
+  "analysis": "exploratory",
+  "archive_provenance": {
+    "days": 2,
+    "excluded": {
+      "settlement_awaiting_result": 1
+    },
+    "provenance": {
+      "original_v52_rounded_lock": 112
+    },
+    "records_scanned": 113,
+    "rows": 112
+  },
+  "as_of_utc": "2026-12-14T09:00:00+00:00",
+  "evidence": "Authenticated V52 locks and timestamped API-Football odds. The same two Sydney days were visible when the method was designed. The reconstruction fits market prices only. ",
+  "log_loss_probability_floor": 1e-12,
+  "market_reconstruction_status": {
+    "market_reconstructed_optional_conflicts": 0,
+    "market_reconstructed_reconstructed": 112,
+    "v52_reconstructed_optional_conflicts": 0,
+    "v52_reconstructed_reconstructed": 112
+  },
+  "matched_games": 112,
+  "matched_sydney_days": [
+    "2026-12-13",
+    "2026-12-14"
+  ],
+  "models": {
+    "market": {
+      "expected_total": 2.959499931517666,
+      "four_plus_probability": 0.34434441050966,
+      "log_loss": 3.1119548846934464,
+      "low_score_probability": 0.4383048739180027,
+      "modal_high_score": 0.0,
+      "modal_low_score": 0.8125,
+      "modal_scores": {
+        "0-1": 4,
+        "0-2": 1,
+        "0-3": 1,
+        "1-0": 10,
+        "1-1": 66,
+        "1-2": 3,
+        "2-0": 10,
+        "2-1": 11,
+        "3-0": 6
+      },
+      "score_brier": 0.943216497147973,
+      "score_hit": 0.08928571428571429,
+      "strong_favourite_brier": {
+        "2-0": 0.08535300351703347,
+        "2-1": 0.14018346569236612,
+        "3-0": 0.08967520925615444,
+        "3-1": 0.06207872142503073,
+        "3-2": 0.03204467331075765,
+        "4-0": 0.032988688525343576,
+        "4-1": 0.08892275173435,
+        "clean_sheet": 0.24965543386170772,
+        "fail_to_win": 0.18169991313673234,
+        "win_by_1": 0.21641764158694415,
+        "win_by_2": 0.1376264496924659,
+        "win_by_3": 0.15663401465063614,
+        "win_by_4_plus": 0.08727840962342424
+      },
+      "strong_favourite_exact_hits": 5,
+      "strong_favourite_observed": {
+        "2-0": 0.0967741935483871,
+        "2-1": 0.16129032258064516,
+        "3-0": 0.0967741935483871,
+        "3-1": 0.06451612903225806,
+        "3-2": 0.03225806451612903,
+        "4-0": 0.03225806451612903,
+        "4-1": 0.0967741935483871,
+        "clean_sheet": 0.3548387096774194,
+        "fail_to_win": 0.25806451612903225,
+        "win_by_1": 0.2903225806451613,
+        "win_by_2": 0.16129032258064516,
+        "win_by_3": 0.1935483870967742,
+        "win_by_4_plus": 0.0967741935483871
+      },
+      "strong_favourite_probabilities": {
+        "2-0": 0.10734344946955386,
+        "2-1": 0.09036479943517418,
+        "3-0": 0.08691034461522057,
+        "3-1": 0.07202960163076534,
+        "3-2": 0.03137639952003206,
+        "4-0": 0.05482640028223419,
+        "4-1": 0.04489624046117228,
+        "clean_sheet": 0.4316848325252922,
+        "fail_to_win": 0.28556325896326223,
+        "win_by_1": 0.21856578359280618,
+        "win_by_2": 0.20171501581435322,
+        "win_by_3": 0.14283472697333982,
+        "win_by_4_plus": 0.15132121465623852
+      },
+      "strong_favourites": 31,
+      "top_probability": 0.11883691863988823,
+      "wdl_accuracy": 0.5446428571428571,
+      "wdl_log_loss": 0.9676825771029887
+    },
+    "market_reconstructed": {
+      "expected_total": 3.329998092446167,
+      "four_plus_probability": 0.37007153465831116,
+      "log_loss": 3.1412128291182397,
+      "low_score_probability": 0.4296663297748135,
+      "modal_high_score": 0.0,
+      "modal_low_score": 0.8839285714285714,
+      "modal_scores": {
+        "0-1": 2,
+        "0-2": 1,
+        "0-3": 1,
+        "1-0": 5,
+        "1-1": 78,
+        "2-0": 13,
+        "2-1": 9,
+        "3-0": 3
+      },
+      "score_brier": 0.9458668471863909,
+      "score_hit": 0.09821428571428571,
+      "strong_favourite_brier": {
+        "2-0": 0.08515561686174661,
+        "2-1": 0.1414333586842665,
+        "3-0": 0.0899231683635762,
+        "3-1": 0.06179586184834554,
+        "3-2": 0.03208494495933229,
+        "4-0": 0.032386798592041265,
+        "4-1": 0.08969533840926441,
+        "clean_sheet": 0.2504284791373683,
+        "fail_to_win": 0.18299272161683794,
+        "win_by_1": 0.21732649136931992,
+        "win_by_2": 0.13636495080017177,
+        "win_by_3": 0.15776665159199446,
+        "win_by_4_plus": 0.08769735284090985
+      },
+      "strong_favourite_exact_hits": 5,
+      "strong_favourite_observed": {
+        "2-0": 0.0967741935483871,
+        "2-1": 0.16129032258064516,
+        "3-0": 0.0967741935483871,
+        "3-1": 0.06451612903225806,
+        "3-2": 0.03225806451612903,
+        "4-0": 0.03225806451612903,
+        "4-1": 0.0967741935483871,
+        "clean_sheet": 0.3548387096774194,
+        "fail_to_win": 0.25806451612903225,
+        "win_by_1": 0.2903225806451613,
+        "win_by_2": 0.16129032258064516,
+        "win_by_3": 0.1935483870967742,
+        "win_by_4_plus": 0.0967741935483871
+      },
+      "strong_favourite_probabilities": {
+        "2-0": 0.10412856736231643,
+        "2-1": 0.08549883303735932,
+        "3-0": 0.08040624674584575,
+        "3-1": 0.0587080725187394,
+        "3-2": 0.02924469217654709,
+        "4-0": 0.04626160593319441,
+        "4-1": 0.039480842358425534,
+        "clean_sheet": 0.42428511249468914,
+        "fail_to_win": 0.29641616477632343,
+        "win_by_1": 0.217532860265185,
+        "win_by_2": 0.18943892816211758,
+        "win_by_3": 0.13549698825516857,
+        "win_by_4_plus": 0.1611150585412054
+      },
+      "strong_favourites": 31,
+      "top_probability": 0.1203661795504684,
+      "wdl_accuracy": 0.5446428571428571,
+      "wdl_log_loss": 0.9683976728499099
+    },
+    "v51": {
+      "expected_total": 2.9451677331469854,
+      "four_plus_probability": 0.34132683257561364,
+      "log_loss": 3.120198437715336,
+      "low_score_probability": 0.4417329638203178,
+      "modal_high_score": 0.008928571428571428,
+      "modal_low_score": 0.8303571428571429,
+      "modal_scores": {
+        "0-1": 3,
+        "0-2": 2,
+        "0-3": 1,
+        "1-0": 11,
+        "1-1": 69,
+        "1-2": 2,
+        "2-0": 8,
+        "2-1": 10,
+        "3-0": 5,
+        "3-1": 1
+      },
+      "score_brier": 0.9444007144433559,
+      "score_hit": 0.08928571428571429,
+      "strong_favourite_brier": {
+        "2-0": 0.0858009795318718,
+        "2-1": 0.14019923035982823,
+        "3-0": 0.08936362085418209,
+        "3-1": 0.0621767363588771,
+        "3-2": 0.032010194774681686,
+        "4-0": 0.03270056789488965,
+        "4-1": 0.08902062135181085,
+        "clean_sheet": 0.249790838498615,
+        "fail_to_win": 0.1817482560969774,
+        "win_by_1": 0.2150698741774489,
+        "win_by_2": 0.1388124853085861,
+        "win_by_3": 0.15608531213280105,
+        "win_by_4_plus": 0.08579910820176878
+      },
+      "strong_favourite_exact_hits": 4,
+      "strong_favourite_observed": {
+        "2-0": 0.0967741935483871,
+        "2-1": 0.16129032258064516,
+        "3-0": 0.0967741935483871,
+        "3-1": 0.06451612903225806,
+        "3-2": 0.03225806451612903,
+        "4-0": 0.03225806451612903,
+        "4-1": 0.0967741935483871,
+        "clean_sheet": 0.3548387096774194,
+        "fail_to_win": 0.25806451612903225,
+        "win_by_1": 0.2903225806451613,
+        "win_by_2": 0.16129032258064516,
+        "win_by_3": 0.1935483870967742,
+        "win_by_4_plus": 0.0967741935483871
+      },
+      "strong_favourite_probabilities": {
+        "2-0": 0.10711237132172145,
+        "2-1": 0.09066236566020092,
+        "3-0": 0.0851955027615813,
+        "3-1": 0.07121753274864198,
+        "3-2": 0.031405526844930934,
+        "4-0": 0.05286390292683022,
+        "4-1": 0.04373829909524712,
+        "clean_sheet": 0.4279616029500747,
+        "fail_to_win": 0.29562947935699097,
+        "win_by_1": 0.22023501404059564,
+        "win_by_2": 0.20050187012569282,
+        "win_by_3": 0.1397479467731937,
+        "win_by_4_plus": 0.14388568970352697
+      },
+      "strong_favourites": 31,
+      "top_probability": 0.11903599631823032,
+      "wdl_accuracy": 0.5178571428571429,
+      "wdl_log_loss": 0.9714754138318084
+    },
+    "v52": {
+      "expected_total": 2.9482405833437255,
+      "four_plus_probability": 0.3416270999827045,
+      "log_loss": 3.1125244309525644,
+      "low_score_probability": 0.4412069510968197,
+      "modal_high_score": 0.0,
+      "modal_low_score": 0.8303571428571429,
+      "modal_scores": {
+        "0-1": 4,
+        "0-2": 1,
+        "0-3": 1,
+        "1-0": 12,
+        "1-1": 68,
+        "1-2": 2,
+        "2-0": 8,
+        "2-1": 10,
+        "3-0": 6
+      },
+      "score_brier": 0.9438903378346334,
+      "score_hit": 0.08928571428571429,
+      "strong_favourite_brier": {
+        "2-0": 0.08558818872804977,
+        "2-1": 0.14032022152279974,
+        "3-0": 0.08941251539941489,
+        "3-1": 0.061995484335669496,
+        "3-2": 0.03199436061233337,
+        "4-0": 0.03276716567463409,
+        "4-1": 0.08901546023181017,
+        "clean_sheet": 0.2489985478288346,
+        "fail_to_win": 0.18163938714037067,
+        "win_by_1": 0.21576525224025433,
+        "win_by_2": 0.1381047881249477,
+        "win_by_3": 0.15633465863114102,
+        "win_by_4_plus": 0.08622260383372475
+      },
+      "strong_favourite_exact_hits": 4,
+      "strong_favourite_observed": {
+        "2-0": 0.0967741935483871,
+        "2-1": 0.16129032258064516,
+        "3-0": 0.0967741935483871,
+        "3-1": 0.06451612903225806,
+        "3-2": 0.03225806451612903,
+        "4-0": 0.03225806451612903,
+        "4-1": 0.0967741935483871,
+        "clean_sheet": 0.3548387096774194,
+        "fail_to_win": 0.25806451612903225,
+        "win_by_1": 0.2903225806451613,
+        "win_by_2": 0.16129032258064516,
+        "win_by_3": 0.1935483870967742,
+        "win_by_4_plus": 0.0967741935483871
+      },
+      "strong_favourite_probabilities": {
+        "2-0": 0.10732341458153252,
+        "2-1": 0.08998313481120919,
+        "3-0": 0.08586589029062368,
+        "3-1": 0.07116635724045303,
+        "3-2": 0.031116931283858902,
+        "4-0": 0.053623833742807464,
+        "4-1": 0.04397640408853785,
+        "clean_sheet": 0.42979591859964117,
+        "fail_to_win": 0.2929468471677245,
+        "win_by_1": 0.21862753319175315,
+        "win_by_2": 0.20067120304461708,
+        "win_by_3": 0.14078289720291504,
+        "win_by_4_plus": 0.14697151939299033
+      },
+      "strong_favourites": 31,
+      "top_probability": 0.1181162780471803,
+      "wdl_accuracy": 0.5357142857142857,
+      "wdl_log_loss": 0.9697373576854399
+    },
+    "v52_reconstructed": {
+      "expected_total": 3.331070502279093,
+      "four_plus_probability": 0.37007153467558024,
+      "log_loss": 3.1410193521719085,
+      "low_score_probability": 0.42966632976411356,
+      "modal_high_score": 0.0,
+      "modal_low_score": 0.8839285714285714,
+      "modal_scores": {
+        "0-1": 2,
+        "0-2": 1,
+        "0-3": 1,
+        "1-0": 5,
+        "1-1": 78,
+        "2-0": 13,
+        "2-1": 9,
+        "3-0": 3
+      },
+      "score_brier": 0.9458688613925553,
+      "score_hit": 0.09821428571428571,
+      "strong_favourite_brier": {
+        "2-0": 0.08515571325018574,
+        "2-1": 0.14144719768304556,
+        "3-0": 0.08992611252181605,
+        "3-1": 0.061797374864269776,
+        "3-2": 0.032082870824058515,
+        "4-0": 0.032401159447185995,
+        "4-1": 0.08969107368650737,
+        "clean_sheet": 0.25042518411662884,
+        "fail_to_win": 0.1829927216040899,
+        "win_by_1": 0.2173249148103242,
+        "win_by_2": 0.13637039786872707,
+        "win_by_3": 0.15777515792788369,
+        "win_by_4_plus": 0.08763703728684502
+      },
+      "strong_favourite_exact_hits": 5,
+      "strong_favourite_observed": {
+        "2-0": 0.0967741935483871,
+        "2-1": 0.16129032258064516,
+        "3-0": 0.0967741935483871,
+        "3-1": 0.06451612903225806,
+        "3-2": 0.03225806451612903,
+        "4-0": 0.03225806451612903,
+        "4-1": 0.0967741935483871,
+        "clean_sheet": 0.3548387096774194,
+        "fail_to_win": 0.25806451612903225,
+        "win_by_1": 0.2903225806451613,
+        "win_by_2": 0.16129032258064516,
+        "win_by_3": 0.1935483870967742,
+        "win_by_4_plus": 0.0967741935483871
+      },
+      "strong_favourite_probabilities": {
+        "2-0": 0.1041027238750652,
+        "2-1": 0.08543872807476234,
+        "3-0": 0.08045940436930828,
+        "3-1": 0.058661765597450836,
+        "3-2": 0.029216620523777274,
+        "4-0": 0.04630833823394565,
+        "4-1": 0.0394513001759134,
+        "clean_sheet": 0.42427607622512886,
+        "fail_to_win": 0.29641616481407007,
+        "win_by_1": 0.21746710329625432,
+        "win_by_2": 0.18941819132773893,
+        "win_by_3": 0.13557047823650634,
+        "win_by_4_plus": 0.16112806232543025
+      },
+      "strong_favourites": 31,
+      "top_probability": 0.12035955980563555,
+      "wdl_accuracy": 0.5446428571428571,
+      "wdl_log_loss": 0.9683976728462618
+    }
+  },
+  "observed": {
+    "actual_total": 3.2232142857142856,
+    "goals_at_most_two": 0.33035714285714285,
+    "goals_four_plus": 0.39285714285714285
+  },
+  "official_pair_diagnostics": {
+    "invalid": 0,
+    "pairs": [
+      {
+        "arms": {
+          "market": {
+            "actual_score": {
+              "legs": [
+                {
+                  "probability": 0.057189828430514705,
+                  "rank": 8,
+                  "represented_rank": 8
+                },
+                {
+                  "probability": 0.04093104093104093,
+                  "rank": 9,
+                  "represented_rank": 9
+                }
+              ],
+              "probability": 0.0023408392083286056,
+              "rank": 113,
+              "represented_rank": 113
+            },
+            "coverage": 0.08674218231389559,
+            "five": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.018997033656989678
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.01888357897789869
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.016720109319831523
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.01662025295954394
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  0
+                ],
+                0.015521207399631762
+              ]
+            ],
+            "hit": false,
+            "market_evidence": null
+          },
+          "market_reconstructed": {
+            "actual_score": {
+              "legs": [
+                {
+                  "probability": 0.054636258532343204,
+                  "rank": 8,
+                  "represented_rank": 8
+                },
+                {
+                  "probability": 0.033927896225472993,
+                  "rank": 10,
+                  "represented_rank": 10
+                }
+              ],
+              "probability": 0.0018536933096334536,
+              "rank": 116,
+              "represented_rank": 116
+            },
+            "coverage": 0.09339065504292114,
+            "five": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.02147947895860011
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.02086147423119848
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  0
+                ],
+                0.01732573082052689
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.017108101533472444
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.01661586949912322
+              ]
+            ],
+            "hit": false,
+            "market_evidence": [
+              {
+                "applied_markets": [
+                  "1x2",
+                  "over_2_5",
+                  "over_3_5",
+                  "btts_yes"
+                ],
+                "fixture_id": "1552850",
+                "market_hashes": [
+                  "5ea65e90b685742a276dfb373a9739254e056416b758a7e888ad389bcfecad69",
+                  "e14d9fa10c67e64dbed318d4f7ee2d62b042df1971077b3ae65544b886e603f9"
+                ]
+              },
+              {
+                "applied_markets": [
+                  "1x2",
+                  "over_2_5",
+                  "over_3_5",
+                  "btts_yes"
+                ],
+                "fixture_id": "1557516",
+                "market_hashes": [
+                  "81f1c434e2c9206ab0a4fcf92f93fea38c3d5dbd8e60f5c0aa46116f70ac9f9c",
+                  "ae99b885362c2b329c8d1b2fb76bb9ffd3694d3774f0ee03df775d19c9b7ca5f"
+                ]
+              }
+            ]
+          },
+          "v51": {
+            "actual_score": {
+              "legs": [
+                {
+                  "probability": 0.06331906331906331,
+                  "rank": 8,
+                  "represented_rank": 8
+                },
+                {
+                  "probability": 0.03933303933303933,
+                  "rank": 9,
+                  "represented_rank": 9
+                }
+              ],
+              "probability": 0.0024905312080599254,
+              "rank": 106,
+              "represented_rank": 106
+            },
+            "coverage": 0.08879928329847779,
+            "five": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.019598270428521254
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.01915347747493579
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.016933418558820183
+              ],
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.016565011030005496
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.016549105806195064
+              ]
+            ],
+            "hit": false,
+            "market_evidence": null
+          },
+          "v52": {
+            "actual_score": {
+              "legs": [
+                {
+                  "probability": 0.06176430882154411,
+                  "rank": 8,
+                  "represented_rank": 8
+                },
+                {
+                  "probability": 0.039405,
+                  "rank": 9,
+                  "represented_rank": 9
+                }
+              ],
+              "probability": 0.002433822589112946,
+              "rank": 110,
+              "represented_rank": 110
+            },
+            "coverage": 0.08729889442447214,
+            "five": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.019214877898389493
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.018949889205446033
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.016673634696173483
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.016443691800459004
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  0
+                ],
+                0.016016800824004123
+              ]
+            ],
+            "hit": false,
+            "market_evidence": null
+          },
+          "v52_reconstructed": {
+            "actual_score": {
+              "legs": [
+                {
+                  "probability": 0.0546179935261586,
+                  "rank": 8,
+                  "represented_rank": 8
+                },
+                {
+                  "probability": 0.03395477754212264,
+                  "rank": 10,
+                  "represented_rank": 10
+                }
+              ],
+              "probability": 0.0018545418199778095,
+              "rank": 116,
+              "represented_rank": 116
+            },
+            "coverage": 0.09339342987594038,
+            "five": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.021476948889239744
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.020855201231600336
+              ],
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  0
+                ],
+                0.017322646981188072
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                0.017117082161187472
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                0.016621550612724755
+              ]
+            ],
+            "hit": false,
+            "market_evidence": [
+              {
+                "applied_markets": [
+                  "1x2",
+                  "over_2_5",
+                  "over_3_5",
+                  "btts_yes"
+                ],
+                "fixture_id": "1552850",
+                "market_hashes": [
+                  "5ea65e90b685742a276dfb373a9739254e056416b758a7e888ad389bcfecad69",
+                  "e14d9fa10c67e64dbed318d4f7ee2d62b042df1971077b3ae65544b886e603f9"
+                ]
+              },
+              {
+                "applied_markets": [
+                  "1x2",
+                  "over_2_5",
+                  "over_3_5",
+                  "btts_yes"
+                ],
+                "fixture_id": "1557516",
+                "market_hashes": [
+                  "81f1c434e2c9206ab0a4fcf92f93fea38c3d5dbd8e60f5c0aa46116f70ac9f9c",
+                  "ae99b885362c2b329c8d1b2fb76bb9ffd3694d3774f0ee03df775d19c9b7ca5f"
+                ]
+              }
+            ]
+          }
+        },
+        "fixture_ids": [
+          "1552850",
+          "1557516"
+        ],
+        "official": {
+          "estimated_coverage": 0.0872986273129807,
+          "hit": false,
+          "lines": [
+            "1-1 & 0-1",
+            "1-1 & 1-1",
+            "0-1 & 0-1",
+            "0-1 & 1-1",
+            "1-1 & 0-0"
+          ],
+          "money": null
+        },
+        "sydney_date": "2026-12-14"
+      }
+    ],
+    "valid_pairs": 1
+  },
+  "per_day_log_loss": {
+    "2026-12-13": {
+      "market": {
+        "fixtures": 35,
+        "log_loss": 3.082525071838206
+      },
+      "market_reconstructed": {
+        "fixtures": 35,
+        "log_loss": 3.0785991361124037
+      },
+      "v51": {
+        "fixtures": 35,
+        "log_loss": 3.108627974359662
+      },
+      "v52": {
+        "fixtures": 35,
+        "log_loss": 3.09104260590459
+      },
+      "v52_reconstructed": {
+        "fixtures": 35,
+        "log_loss": 3.077991367052178
+      }
+    },
+    "2026-12-14": {
+      "market": {
+        "fixtures": 77,
+        "log_loss": 3.125332072354919
+      },
+      "market_reconstructed": {
+        "fixtures": 77,
+        "log_loss": 3.169673598666347
+      },
+      "v51": {
+        "fixtures": 77,
+        "log_loss": 3.125457739240642
+      },
+      "v52": {
+        "fixtures": 77,
+        "log_loss": 3.1222888968834615
+      },
+      "v52_reconstructed": {
+        "fixtures": 77,
+        "log_loss": 3.16966843631724
+      }
+    }
+  },
+  "source_commit": "ea7ea2a364a14246c30020efe5da6df5e6783652",
+  "source_hashes": {
+    "1494828": {
+      "baseline_lock_sha256": "2f39bb1a6e111aba262ff2ffc3b8974e77522f7ba19fb769adf8568b29dd6255",
+      "market_packets_sha256": [
+        "506d55d8bc426bdf1b8de3300bbaf78c0f8bab8872a1d019472940eb3353a0c4"
+      ]
+    },
+    "1494829": {
+      "baseline_lock_sha256": "166765b42bbcb0652a3905dc7544eab0a1b461ba98d612571bc8248ddd044f32",
+      "market_packets_sha256": [
+        "6ae9a0daffd3c881c3b0f163ed1356452571a4efb495d53e06edf36fbbe47b3c"
+      ]
+    },
+    "1494830": {
+      "baseline_lock_sha256": "3b65997605414d02585f279e811efba9264e3606c0b917931c506000ba13d512",
+      "market_packets_sha256": [
+        "f42a632a9711c435fcb08a027df54c8ff5af690842ddb85a37d3b393666eaa48"
+      ]
+    },
+    "1494831": {
+      "baseline_lock_sha256": "8b93589e449200577435cb67a29bb725f6529d26c1d1d3640604a8dcef30904a",
+      "market_packets_sha256": [
+        "9b79e3992abf72c0833bf171f48627b0158c113740e574251e3610895a7e2996"
+      ]
+    },
+    "1494832": {
+      "baseline_lock_sha256": "97f4153bce922ed439b7b48044a861e12738aba0f4eb93956f46c4d6e4214d16",
+      "market_packets_sha256": [
+        "320eeaf2f95e6e9771905ed24b65f9c6bcbfc0ddf58f1a0bef0914327696559c"
+      ]
+    },
+    "1494833": {
+      "baseline_lock_sha256": "825f5d86545c700efd7cfe5a7243c45bc1a837d5d0c981ee9d77514f22d63b23",
+      "market_packets_sha256": [
+        "14016eca46354c08ad1b7351c09b80221e889f67c474bc5ac779c9bdbd2c3b7a"
+      ]
+    },
+    "1494834": {
+      "baseline_lock_sha256": "494df899f856c5d9ab84cdfde45afdb89318730ae8a3d8f68a456c40ca31691c",
+      "market_packets_sha256": [
+        "cdbf8a5cfe0ca507d475a715b097c750f162bfa23dc3050373f8856b44516414"
+      ]
+    },
+    "1494835": {
+      "baseline_lock_sha256": "78de2d683ac4069e7991afaec6d5ad319e36728ffef2075c0f5243bef2a93419",
+      "market_packets_sha256": [
+        "d0e9d36bb7a8baaa270395d4f283863481249fa3bc88b91b7897bc5360ede512"
+      ]
+    },
+    "1548578": {
+      "baseline_lock_sha256": "803a534019203045a9fb8e74bd97cd3cbbd2e0c36e1eac351d6edb9645802568",
+      "market_packets_sha256": [
+        "a0e0d4dbe41e601e886e584e511dcf555662a5b9d748e38e85dca6f61f3a21e6"
+      ]
+    },
+    "1548580": {
+      "baseline_lock_sha256": "565b89b2a6483c54eb3e1859a90d7afbb15beeb81e87d71a5c39b59a465c9e3f",
+      "market_packets_sha256": [
+        "3c6c8cfb86c58a61f38a9a4d8bdeafacb240dd20eb38c8953a719e22da706e4e"
+      ]
+    },
+    "1550230": {
+      "baseline_lock_sha256": "d1393ff69661159146e200507716479955b6b5e01580750519f28df32b4245e8",
+      "market_packets_sha256": [
+        "60eed599793536df8c55ace295bfcce6a50140de353e10d442ca439f59ac7891",
+        "47bba3d48ccc23608337f03921b0d6cafec771eb146f5a7b1ba472a716d74eff"
+      ]
+    },
+    "1550232": {
+      "baseline_lock_sha256": "30d8afe6b84231c13d176ea978db9758e33cc9d86114c33b9b405b625a5bd0f8",
+      "market_packets_sha256": [
+        "8c9f36b22658021b7193961b14dca6ecada346e51c4bc651d1e8d5bdef50b6bf",
+        "e06e4dddf9bddcc61cd4ca34fb923409c31e6964fe916c62d1c42a20f5ae0b09"
+      ]
+    },
+    "1550234": {
+      "baseline_lock_sha256": "ee90747649bffca5df630bb044218ca569a436b8bcf11770d138b3302868157c",
+      "market_packets_sha256": [
+        "0926764d6f2f33f899ee76b1bf5779b3f3dd65033ba223e610875b56a36fa6ef"
+      ]
+    },
+    "1550235": {
+      "baseline_lock_sha256": "b45f3abd73544f8fac36ae37afb76e567b3bdf565307746fa831dcc682754091",
+      "market_packets_sha256": [
+        "d2160e43c9d81f83bb502984843eec13ef37de5a98779852bf377e260687c51f",
+        "513a52464037cbddeb7798e2b6f37961dc9c814b6b1fe0af4170e9ff86715d2b"
+      ]
+    },
+    "1551510": {
+      "baseline_lock_sha256": "ab582a481a0c2698b6439301a28c8fe7052dea53bd51dfeb090866c974deb9d4",
+      "market_packets_sha256": [
+        "562a2cf82b20dd52b12d9f36c8a52b3e306dcc87038be453fef4753838ff9a61"
+      ]
+    },
+    "1551512": {
+      "baseline_lock_sha256": "350e1d6f871e35323f281a9c4fb26514a64ef2fd9ad77bb9b8d39516f1a8b084",
+      "market_packets_sha256": [
+        "94147c0c93c724734646be714cdfe361b491e87ec1f3d3990ae3936c88589908"
+      ]
+    },
+    "1551617": {
+      "baseline_lock_sha256": "4018de6b67140a3a6fd5727fc55b4e35ba56c924c9c5bb247e1363378bbffb04",
+      "market_packets_sha256": [
+        "9d30bd163564252d6b77d2c1891c86f32b8cec48d3f624cc5aadfa7771018f2f"
+      ]
+    },
+    "1551620": {
+      "baseline_lock_sha256": "e00a7819759c99f4b8993d12bd0a6c2d64aaa08b4b37a0955719f086b5172e1e",
+      "market_packets_sha256": [
+        "f45621f7f5df5d621e0f55e26e6bfe5cda8034e36ea52d786d9e3eda814e1e49"
+      ]
+    },
+    "1552252": {
+      "baseline_lock_sha256": "cc73e59ef6effff16c126ae2a051766e19ca99d7d89c2b4115ade2ff2fbf0e4a",
+      "market_packets_sha256": [
+        "ebc60196405a4ec97a445ac46e5896b0666d6df33638fd9a9dde4e05569441f6",
+        "59a169926dd4452741de261e487f2cf87e12e9b584714fc76b466964842f6a12"
+      ]
+    },
+    "1552253": {
+      "baseline_lock_sha256": "93c1f0ea6515ecc773abb65817693ca015b1c1d7145963de3a4134a41badd263",
+      "market_packets_sha256": [
+        "246202d68d8f34a1a917fd0a5655ccde29f9724a8bf11fd9408cef072037df00",
+        "9da5b2b34322fe523b477d734c282b876101dafde7dcc43d7cf816e63228a99e"
+      ]
+    },
+    "1552254": {
+      "baseline_lock_sha256": "c35ecd4e1e8b3dcb24f3dc2c5dd3ee914711b2b047e8e01f71f001725f4f5d6f",
+      "market_packets_sha256": [
+        "e0bf908e2224a8609f14fdba49ebf1e6cce4d7fdceda29b5a70545f532b83aae",
+        "21e353c9463b01fcf48a0ccde7daa1dcad16b83a89f4dbbdd90eacc90656a9a5"
+      ]
+    },
+    "1552256": {
+      "baseline_lock_sha256": "ab48bf5f51edbf8557de445202ef300e63be75f3be7f123376d7643e2f29708d",
+      "market_packets_sha256": [
+        "03bf7aa7230e5ba050522c4a5ff408ef7fcc116da33224dd52dcba8405997b53"
+      ]
+    },
+    "1552259": {
+      "baseline_lock_sha256": "5bca196e700a56c5a1abf8e47dcc7b0c11cf77ee2085ba81e3d4eb7c133ffc84",
+      "market_packets_sha256": [
+        "22c3b3bfb02d60f907e557fee243685a9000e5ea016f52b6dcfce54e235cd0be",
+        "dee5422ec69b6550a14901944947616d13145061ed9165eb36587d72ebab0648"
+      ]
+    },
+    "1552850": {
+      "baseline_lock_sha256": "0a03f0af0035461d4bbdca97a9bf402ad7a630dfb1daf7e8ca2cc76b59c7fb33",
+      "market_packets_sha256": [
+        "5ea65e90b685742a276dfb373a9739254e056416b758a7e888ad389bcfecad69",
+        "e14d9fa10c67e64dbed318d4f7ee2d62b042df1971077b3ae65544b886e603f9"
+      ]
+    },
+    "1552853": {
+      "baseline_lock_sha256": "2ba99c90e67efa8eb144362c0eb824e72f05e00efa2d9122b12a3846dacbe52b",
+      "market_packets_sha256": [
+        "df2ce7c119409415ea5d641c5478f0dd9a4f1d687f3c0b9eb9e241bec8a268be"
+      ]
+    },
+    "1552854": {
+      "baseline_lock_sha256": "03d020117590aaf950593fc9f43eb8f235f70402fb6e3f2d5e664cf3f09494a1",
+      "market_packets_sha256": [
+        "5f626ff69a3eff0092a2cae65f7e6f82b25035b16d0200e9f488c8af26ae9b21"
+      ]
+    },
+    "1553254": {
+      "baseline_lock_sha256": "292db1a763b2bfffe18ee94c3881e1e8b0e9b9d06a02cc8f4f080207d860a630",
+      "market_packets_sha256": [
+        "65dc4e0af9e399cb9a50b3104c9465a459093804f9fb50db2225ced2700b86b1"
+      ]
+    },
+    "1553255": {
+      "baseline_lock_sha256": "fc68e64594a0b6c83267af601057bd5a34012ed37adc00e5cd7ecceb8e363d87",
+      "market_packets_sha256": [
+        "6256f37e4300ea5366d4a097257d90207ca63ab48879dee636344c917f325600"
+      ]
+    },
+    "1553256": {
+      "baseline_lock_sha256": "6554a2fb4404921f46706feb5fec660d2098170897393000b8f25ba0813f4cf6",
+      "market_packets_sha256": [
+        "fed5acee11bdcf50eca47a1c4908c4272ffc9e428a11fd48632ebf64eaa4fdb3"
+      ]
+    },
+    "1555100": {
+      "baseline_lock_sha256": "787a1b0064781cc67fea33eba0666e62f15f74a0fee86a76cdeda6d7271e8673",
+      "market_packets_sha256": [
+        "1cc9b6f0b0eb255423509b3834b45b335de2c8c212c97b9e13bb7e78e557d94c"
+      ]
+    },
+    "1555101": {
+      "baseline_lock_sha256": "51fa81d2bbc5ea9f60f523a7232c1edea24e157b64c5b2cff75708e9bbcc2b55",
+      "market_packets_sha256": [
+        "8fc52b5334e29f3709a684d4e100adeeae10fa918a046c6536000763d461e3da"
+      ]
+    },
+    "1555443": {
+      "baseline_lock_sha256": "af269b535959a602d81521861988009a8f0c2055968bf311062462abc34162c4",
+      "market_packets_sha256": [
+        "77d482eed8c204b352965938ffbc44fabc07f3ffc3d79f606abe7e527a87f7dd"
+      ]
+    },
+    "1555444": {
+      "baseline_lock_sha256": "103f0e37899eeb2f3a44aa3ced5a5c257daa9f358a663c2f01f6d6f7ad5c4ab8",
+      "market_packets_sha256": [
+        "bf278e2d05b228b879fd598c5185b478b0f489d3ec3412515ccfca0587ed2986"
+      ]
+    },
+    "1555445": {
+      "baseline_lock_sha256": "93344790a17b40c283a6d36a423c231a6d1a7740640dd071f743e3d29d883efc",
+      "market_packets_sha256": [
+        "499dfa0e310781398bef9f03437c0901cab228e87b89fd5e2b682983495f94f3"
+      ]
+    },
+    "1555852": {
+      "baseline_lock_sha256": "f59014a55664988c30beaef0a064b5a152e254adb1d163fe6b2f0e0b035a0008",
+      "market_packets_sha256": [
+        "7ddea22434af8ff1d8f60091df86d303718ca46e6f5ee96e435aaad9217494b0"
+      ]
+    },
+    "1555853": {
+      "baseline_lock_sha256": "563c106ddd9ab6ef179dbb824d2a4f04297abcc8ed9726dee581bc94a76cb97e",
+      "market_packets_sha256": [
+        "23eea44af2ce749180984ed99deaeee5d8b08847897a9f9c01cecea8560e232e"
+      ]
+    },
+    "1555854": {
+      "baseline_lock_sha256": "8c27370aa7963bdfde5eadbc05b17f06fc505e2ee54f477eb09d89ffb704e82e",
+      "market_packets_sha256": [
+        "c88a3870a106ce337d15ff0625ef54ff2c7920cfc60bfd69f4cf9512a8249311"
+      ]
+    },
+    "1555855": {
+      "baseline_lock_sha256": "cf36102a1e4de7daec5b4ddd35760aeafb3809cd401e90dbad7e3a9932402a56",
+      "market_packets_sha256": [
+        "59633854de50230d48c820828dba248980c0d56c687d39064f089b0bba18cfb1"
+      ]
+    },
+    "1555860": {
+      "baseline_lock_sha256": "2e52dbb55924e2c32fc9d925c3aa72341cd624f5b344517bbdd376b44303fd47",
+      "market_packets_sha256": [
+        "60330e6e5d656dce8bae987c0220a8f2e0bf583a5874097b0bf3efb3cf49ffb3"
+      ]
+    },
+    "1556181": {
+      "baseline_lock_sha256": "145f6bdf6b1541fbda860a927a040645dbeefd9852951564b6df640d9e013a6e",
+      "market_packets_sha256": [
+        "a4b5ccc71394eabe4aad9455bdbd0f9968097f3675f87d8292688fa775461c2e"
+      ]
+    },
+    "1556184": {
+      "baseline_lock_sha256": "481d2cd71a1bcd8f8b9e15c6b1dde00f57ffa269d05239cd263f56f14eea74ed",
+      "market_packets_sha256": [
+        "6ed114350e96728cb42f095068c86cfaabce2c7b31b65e683be84fbbedc215c3"
+      ]
+    },
+    "1556185": {
+      "baseline_lock_sha256": "390379cbdb551348285b4193fd8cf4016a914e32264be57420e06a136d52c314",
+      "market_packets_sha256": [
+        "cda0a581979c3c23e82d8c3c251402ca287f2bddb672cca90ed0be20e84cb22f"
+      ]
+    },
+    "1556186": {
+      "baseline_lock_sha256": "cb9a70b4367aaa131d9d4f06f6d108975d9be29dd4721b31cc02e0cdcc544eda",
+      "market_packets_sha256": [
+        "75e0b59b3187f054e68beb9ed454b95fe6f346025cc2ec71b8024d247173be25"
+      ]
+    },
+    "1556187": {
+      "baseline_lock_sha256": "cd079334a74a867c93c9822f391a59d510f0129008620f792d3f272d78627939",
+      "market_packets_sha256": [
+        "1f34fbe611961cf99d72bd3b4b3d46e08e6bd29a6a685292042bfa7f93f586ca"
+      ]
+    },
+    "1556189": {
+      "baseline_lock_sha256": "34a6a1096c9ec9be026904cdf158022b16e1c9e7ae752052058217344a182d51",
+      "market_packets_sha256": [
+        "68cafcdcf239a39809da09c1232d60345681051ffd8cab5498e28db8879bb4d3"
+      ]
+    },
+    "1556190": {
+      "baseline_lock_sha256": "d7dc40984190a9d06d83679f901e8584741cbcfcc17f641b9fa6197185bdee84",
+      "market_packets_sha256": [
+        "627555802e5a1fa1e8d8f21cd5631568818e2cc3dca327e22000907d1c5c6c20"
+      ]
+    },
+    "1556733": {
+      "baseline_lock_sha256": "feb00dc4c7155a8577d73b8701b257d1702fff8a6c1c46d9c847e102b1925eb0",
+      "market_packets_sha256": [
+        "51a87f611c5e93afaaa77f1a7d45226b070affed80a13f51dca2bba20e06ff50"
+      ]
+    },
+    "1557507": {
+      "baseline_lock_sha256": "07d0ee8db48775e24e043905a7ba2f801dc910b79894f77a2b71c6f882c48567",
+      "market_packets_sha256": [
+        "afbe264b38f8bef2da4b8ffcbb48d0029da27edcf1c928a9d5e04fa2febf097b",
+        "d0d1100c5e0ef3644617f375314792becdd1948ac455ff11281389a2b57fdd6a"
+      ]
+    },
+    "1557508": {
+      "baseline_lock_sha256": "5d0ac7ad6b2adad7d0cd0aae09e0991e9842966519f17527edad537edf837156",
+      "market_packets_sha256": [
+        "76b19cc816a6528a0606e4a23e489c32aa2a7106edc616aa8bb65992b964aa74",
+        "89aa4ef21993d01206e1644ed887cfcb3dcfac13dfbeda4ac6aa7fb943de866b"
+      ]
+    },
+    "1557509": {
+      "baseline_lock_sha256": "fad2aebaa0a27206b3a5e3a188a91a8b283eb4ece3b2c4666e14ac0d684b7ad7",
+      "market_packets_sha256": [
+        "453b0430ecd96057a6926b0378c9206db1cca10d35efe6f50ef33bef682425de"
+      ]
+    },
+    "1557510": {
+      "baseline_lock_sha256": "94e0adfba11b5a8808ae75ac59911cbf79113d3de09d97a83257a0dd8f0e0cda",
+      "market_packets_sha256": [
+        "6ce9c371750a0d029888b7623c41316f45cf7ec02ce95c1837e1aa7cdfc85bdc",
+        "5ea09e1e353f456c871eb4ec427e6b07e469d83e316594ec36af3561f4a50ce4"
+      ]
+    },
+    "1557516": {
+      "baseline_lock_sha256": "190da3ae24b7e541c587915324fa32ab661e2aff300096f5b6b4a7b4131eea0f",
+      "market_packets_sha256": [
+        "81f1c434e2c9206ab0a4fcf92f93fea38c3d5dbd8e60f5c0aa46116f70ac9f9c",
+        "ae99b885362c2b329c8d1b2fb76bb9ffd3694d3774f0ee03df775d19c9b7ca5f"
+      ]
+    },
+    "1558305": {
+      "baseline_lock_sha256": "385275c11fa4b0abb0f9beb4449aa688d04782e5ca6181fde23873513324af7b",
+      "market_packets_sha256": [
+        "64dad7b63ce7347af0ea71ff381183464f4f475a7c59421a434ba180225c608a"
+      ]
+    },
+    "1558307": {
+      "baseline_lock_sha256": "66a0a6dee14ba50bacc6b6be61bfd02fe34e01674087ac47d38e5fc6e068766f",
+      "market_packets_sha256": [
+        "481fb8fe564511b9c0841f4fd9cbda63b52f8d7248451b9473530c9ba2d0e065"
+      ]
+    },
+    "1558309": {
+      "baseline_lock_sha256": "2d0bd81cfab37d3e9a97d9e0a18564f26620ba670f85f57481eb7ac2b05cf784",
+      "market_packets_sha256": [
+        "9dae68e7c32929147e90807015a42223f60f6140a81ec0a09e9687c48e22d75b"
+      ]
+    },
+    "1558568": {
+      "baseline_lock_sha256": "8d91206ee017289fe977bbd84b73db56ae8ec8f47e0009adc451f695a0aa7dd0",
+      "market_packets_sha256": [
+        "647be9fe6a29ad296bd123b9dd94a279c3762490fdc660ffb8d63c22c6b1473a"
+      ]
+    },
+    "1558698": {
+      "baseline_lock_sha256": "19661d297d2c2444e6ee55d88ca8bba582cdf992b825d5ae097d7858078ea7c3",
+      "market_packets_sha256": [
+        "f2362025ad84618993825eeddc3f4dcad21c9d211384fffb1361d4c16de7ceb9"
+      ]
+    },
+    "1558700": {
+      "baseline_lock_sha256": "7b35c21d0b886aa5751335095e18a2cdbced0c100c676e91865ca12dee7b02d7",
+      "market_packets_sha256": [
+        "16fb4b82b24c52050bd1603bfeca6a66a1c863ea56d363b8fe1843b270d7f29e"
+      ]
+    },
+    "1558702": {
+      "baseline_lock_sha256": "576ccaa7b7f01e60998b7daa4e670847cdce47a8b356b8328136340b74b9900f",
+      "market_packets_sha256": [
+        "701451242dac4d8b1f2553d78092241dc0957fe8106f65da12056768929655d4"
+      ]
+    },
+    "1558704": {
+      "baseline_lock_sha256": "aa2fb1ba4252b1d712ef574d372cc7ad06000fbc49816575c1d7f74f71e858fa",
+      "market_packets_sha256": [
+        "8b70d453d210e3b16941808908863436409ee1b546c60c0d05144952361b9c98"
+      ]
+    },
+    "1559218": {
+      "baseline_lock_sha256": "9641d0d1d0315a2433dbfa42cdeaa296cb2cd040d005ccea60e9be0551cd828b",
+      "market_packets_sha256": [
+        "48988319daff30182835ff0e519f6e35f80f73b0fbcc479a05fd5e0b97f3d97d"
+      ]
+    },
+    "1559223": {
+      "baseline_lock_sha256": "5452f7b23f4d2727a8e5f7c0d2db6d435d12255d3734cb14806c5561c7b63912",
+      "market_packets_sha256": [
+        "9e793d7e4cc48574b3ee8e7253cc83e0ed36d78f4a174f0b60852760e7480571"
+      ]
+    },
+    "1560101": {
+      "baseline_lock_sha256": "65221727dc0587c54bde1cbf15eb198d23b2a869115985cb0b057b41db606ba9",
+      "market_packets_sha256": [
+        "aeaeaadc6074db86e0838d6082cb338cc4bb4623fe04ed1957487d3910f84fd3"
+      ]
+    },
+    "1560102": {
+      "baseline_lock_sha256": "2cc8687ef0afd67917a136109a41ad735bad6f2f95e6ac7d86d4faff5931b3f6",
+      "market_packets_sha256": [
+        "5a451d62cca7336352ee2a1d5fbedd8c103a5e0268a22a2681572c10b4667728"
+      ]
+    },
+    "1560299": {
+      "baseline_lock_sha256": "b0bc18167d4517fca57641e94a428de6ea1799d9ff801453a335b2d04f4b94e9",
+      "market_packets_sha256": [
+        "350e162372a003a3930cb7b19f6c248b03fee9221d6adbeb16f9218f7b29d9fc"
+      ]
+    },
+    "1560302": {
+      "baseline_lock_sha256": "d4d979b89d54efc7a5bf5b0b01f7ffb3e449eec56f49cd49f4320f4417444636",
+      "market_packets_sha256": [
+        "ea22ed2e4cda16350ad2e5b5a4ad4aa71dcb4cdd55fd39c6c290e64faa0d96cc"
+      ]
+    },
+    "1561985": {
+      "baseline_lock_sha256": "12f8ed0e36eb86b75b34cc6ff3deb5aed4caf47a716d3b6b127f158a300ff190",
+      "market_packets_sha256": [
+        "30a8824350e75c526770437b5bdba8212f88924e15023805dcaf6fb3db1cc00e"
+      ]
+    },
+    "1561986": {
+      "baseline_lock_sha256": "aac7c981f978295f4d7e07b31154976d606970389b074af88249aa5ebf7d3c44",
+      "market_packets_sha256": [
+        "f9e5d3f7919820887b417d6c221cc68b34b0011e074bd81c7c7a38b9314e1e30"
+      ]
+    },
+    "1561987": {
+      "baseline_lock_sha256": "a6c4fe4d85d34bd7de41cb0bf1ed14ecbe44be73485562a4540ca9727b8dc264",
+      "market_packets_sha256": [
+        "fede05d7782a6bc6f85a55a0e4294ffa743bb4e4edae60f21f5066e2a2a8f0fb"
+      ]
+    },
+    "1563327": {
+      "baseline_lock_sha256": "3cfb9dbaf618ea298b22f37c424d9e9d3f9401523d774fa23fad0042a4d02183",
+      "market_packets_sha256": [
+        "89a2c968857a9b5cf4204969a3d4ae396f159800e4136854f794c13e83d0bbd0",
+        "68f7374a54481606fb954615a3a8aa8217553433db1ab6297b93b2feb88dae66"
+      ]
+    },
+    "1565330": {
+      "baseline_lock_sha256": "41ce614a473a5806bd43288e356f9aef416eeb18546efbb6a718e8ea1b2075fc",
+      "market_packets_sha256": [
+        "65446cd7121ef679bd7cee97ec2cf2d216662b929cb277160cd7a5a29f5899fd"
+      ]
+    },
+    "1565332": {
+      "baseline_lock_sha256": "62cd7eb9dc73dbd3ef8486d37d0100055e8e22e2b92887be2e37020e2e1a599d",
+      "market_packets_sha256": [
+        "eabdf224c0b641416f77c4b214d3e716b5c2915a15e1670a463be41792ff4df7"
+      ]
+    },
+    "1565554": {
+      "baseline_lock_sha256": "8650bc38e3c93b53b1408f78b6a1f7aba9c74df284688d3be6656d3fe40260b4",
+      "market_packets_sha256": [
+        "5cc834bc41e43ee7f21c339292a978da413a382e4c43365c2323fe8b4e99acef"
+      ]
+    },
+    "1565558": {
+      "baseline_lock_sha256": "9eaa9df8546aa1faf99adb6f7292b389c738dd02d56fec973e91365d92521f76",
+      "market_packets_sha256": [
+        "bb1a718654d5fd75c7940572a8870028de1d3bd03ac7f9818fd7a264ceb51db4"
+      ]
+    },
+    "1565560": {
+      "baseline_lock_sha256": "4c8a188a50e45181215154c597ddab6bced0b854d1b0439e0acaa49c9a8ba1d5",
+      "market_packets_sha256": [
+        "9434611474613fd1e4b9564cf50a99666d52baae1493a5dab9ad27c229eca83d"
+      ]
+    },
+    "1567986": {
+      "baseline_lock_sha256": "064080ff92a5f34a88ccee84670b55dddb559ca89194fef524c0255b2219321c",
+      "market_packets_sha256": [
+        "25e978e317209ac1216ad0e44b2c73669590e853b642a908d93dbc0492ee51b5"
+      ]
+    },
+    "1570483": {
+      "baseline_lock_sha256": "4508b625eab44213889cf969b26dd8643040c0473b9020bd23891552689b38a1",
+      "market_packets_sha256": [
+        "5168042dad973854a8f6919224bac7e31eeb04dc40f0fc3f2cd75036fe7e6109",
+        "23ce45137551de0983b5d8233a49c51789e42a49324d4998e278fe24d70d34a2"
+      ]
+    },
+    "1570485": {
+      "baseline_lock_sha256": "833c558356168b014c30eee47fc6fbe42bc2dba20edc483098b7a0b4d4093036",
+      "market_packets_sha256": [
+        "e577f3ed3c339cf93dd4b03bb97b569a389af86ef7ca1eca0845d7712373ccff",
+        "df5e93b3cb22309a3b66eb08345229cbf8fd7ae999e66054ddf78e5a2ea2f9b3"
+      ]
+    },
+    "1570490": {
+      "baseline_lock_sha256": "f42768cf7161286d5291fa26dffb5a73bde783e04c2c2b0b9c08e4b530e33246",
+      "market_packets_sha256": [
+        "ca48ae5a63b7cf355cc89a445a6607a90ffe00a6b0e53f603df456bc8469e565",
+        "a959c2286561bef989bcd3f538375c7f4018ad0b410026a15e5f6ac1061c7548"
+      ]
+    },
+    "1570491": {
+      "baseline_lock_sha256": "3a6f478d5f782ee989388c28c5e491f272723332d7109ca30d27b9e56570f509",
+      "market_packets_sha256": [
+        "4e3d1526d80b734c3850557355826f8cfc7217aeb4dae91115363f2bed7101e6",
+        "bee155790046296fcf21826898b34019f622b84b441c30a4575d329ea41c4cdf"
+      ]
+    },
+    "1571250": {
+      "baseline_lock_sha256": "e10d0bb656e2638cd5823f819de00d0e9c06fde19e931801644ac763ef4ef7eb",
+      "market_packets_sha256": [
+        "273d4b8b24eedc94d73fd549cf4a3e188561647b153ec6a52a4c9b120254653e"
+      ]
+    },
+    "1571251": {
+      "baseline_lock_sha256": "65a0e8184cdba03622f294b45ff37e9b1c386def0b165eecc58636b8195098bf",
+      "market_packets_sha256": [
+        "dbc9468b4930dad663494ec5d0d3423e9a265448773f6f3b30081e7787d8982b"
+      ]
+    },
+    "1575248": {
+      "baseline_lock_sha256": "085cd34979bf54a5d2bea30e1a461e461a1ce52e1987ca4f742affd62e1969a4",
+      "market_packets_sha256": [
+        "1b2a1fcce5a40b0edd8f7add4d2c3d6edad3d047163fc6f74971af585a6e1594"
+      ]
+    },
+    "1575252": {
+      "baseline_lock_sha256": "689281f4f3a73235fbec912107efa922c5de64d9b27b821c1bc78c8014728551",
+      "market_packets_sha256": [
+        "115847707feadc3a8b7bea93e60b6ab82d8af333cabb078fa97f4ed0c5ccb1d6"
+      ]
+    },
+    "1575255": {
+      "baseline_lock_sha256": "ebe9ede2e243cc326ddeefa3635f7f4dedbd712c0bbbfdbe7eeeaa92919ffe62",
+      "market_packets_sha256": [
+        "3abfd07e88b5065c4cd6883230d61931b6902c74f770f01cc23d27ddecaa3c8a"
+      ]
+    },
+    "1575565": {
+      "baseline_lock_sha256": "bae2d178c36bc64d41655bba110fc8e61cb17c1e0f7d24def63cea3a3fd39d02",
+      "market_packets_sha256": [
+        "f1fee75fc14ab73273410cd45382a3557c9adb3a76314a0d9eaabe203f3143e7"
+      ]
+    },
+    "1575567": {
+      "baseline_lock_sha256": "a5d1910bf14581f336a9187be2cf77073f555394b607a2ba7c1bbb71a1d281e7",
+      "market_packets_sha256": [
+        "9e1fe63abde56ecddf94a39d08dadead8cd05476dcb702274970046d34e9f7b2"
+      ]
+    },
+    "1575570": {
+      "baseline_lock_sha256": "8e5cf154e25beee834680201f88923a32d38cbfba1a784e9ca9e40a345a209d1",
+      "market_packets_sha256": [
+        "08baf1f2107202a6b7871a049643d17642e56fc6ee887865d40a0ffdc3147b8b"
+      ]
+    },
+    "1575571": {
+      "baseline_lock_sha256": "fcf1fbf09c6e552baee22ba8cd95bc8adb9a7b34e765a8f76c7c291626e4b275",
+      "market_packets_sha256": [
+        "e96e5f426a6d99a07e0d885c253034f3536e5ce2fb77407ca9721b6ffb7fc0fd"
+      ]
+    },
+    "1581582": {
+      "baseline_lock_sha256": "26f12de10fea20cec11f19f2819bf2fbd8c47e0ebcb28839444f70e5b8069ea1",
+      "market_packets_sha256": [
+        "11e77ef0d498d735c641b4f09f8f647e8b83a6e342b2af88fa87071aa44e203e"
+      ]
+    },
+    "1581583": {
+      "baseline_lock_sha256": "f901348bd0fe870c7036b51371f7606bfe994f955438d7164cb545f5e64b004e",
+      "market_packets_sha256": [
+        "fc374c253808eae9d0709e527f1d7ef646d1de26aaa0b43252cb42151768ca6b"
+      ]
+    },
+    "1590117": {
+      "baseline_lock_sha256": "7c11a3ff6cd5068ada5483692d991073bfcc101277d1bea99264276e2263ed9f",
+      "market_packets_sha256": [
+        "b3863420e69de0cfdea733fbd9fd7ea73146644cfee6ad61bd5fe8c04b043caf"
+      ]
+    },
+    "1590119": {
+      "baseline_lock_sha256": "410e37d00dd7a17cd07155bdf26dec6d6cc875fb563f540f0d293f9067db96d9",
+      "market_packets_sha256": [
+        "7821dc383ad0dd7f0713d42545a16405ad73d1ffbc6db86c62df60975b16409b"
+      ]
+    },
+    "1601653": {
+      "baseline_lock_sha256": "3222ee1f7dbdaac3c6c629a8f1a4d32b57528bd1295bfb48b248361eec41fe15",
+      "market_packets_sha256": [
+        "4a25e45514a6012e77ed3570efb6b1e6953807672ad06ad0a4c609f73bfd7737"
+      ]
+    },
+    "1601655": {
+      "baseline_lock_sha256": "6921fc8d51b92d0b4ed49167eb447a225e83fe71a0539d1d75894dc980824d20",
+      "market_packets_sha256": [
+        "6301018d1b907b3dfdcf3c30e1d4c843328b4b6d69c7ff7acf3ed421d789919e"
+      ]
+    },
+    "1601656": {
+      "baseline_lock_sha256": "28a0652b2ca4817dd01fac913a060ac067b8e3748ec11817580517e2bea3f0cd",
+      "market_packets_sha256": [
+        "f94179cf3d9d67d984dd9b5b5b970e6a582aa3fbabefcc3d8ba03e00e3dba77c"
+      ]
+    },
+    "1601659": {
+      "baseline_lock_sha256": "a0054a84cf5560343824670149e0bfa3d0c6f615435637bb4bd9b8b62de79a55",
+      "market_packets_sha256": [
+        "aa7f8549bba427b63d728b44fc29a52a2ca32ca0a0bb084ece636ca37c0e8536"
+      ]
+    },
+    "1601662": {
+      "baseline_lock_sha256": "691cffaacc1999c3ea093f061c486483f2b4061340756e29e1a1da20c7454007",
+      "market_packets_sha256": [
+        "03210395ff631e7391c8e032428547b4c8da510cf9e215cee2af16040bb41a03"
+      ]
+    },
+    "1602776": {
+      "baseline_lock_sha256": "ee8bf66e2f34ac789aded695bf8f3cdab133832d65af56ca366181add0bbf7a5",
+      "market_packets_sha256": [
+        "d6fe92a5f6ca0bbc9b731361eece78e11ce80d83346b45bda309e8a581f9b2a2"
+      ]
+    },
+    "1602777": {
+      "baseline_lock_sha256": "9864411681bd5b46509a4a13ec98668053bf860e188f672f3a18c370b98b1b99",
+      "market_packets_sha256": [
+        "2fc89903ca19e433a502fc06bc3feaac4552f3aa58a05c43edd1d9e050235201"
+      ]
+    },
+    "1602778": {
+      "baseline_lock_sha256": "b5268287708e2b24b945d0f956191c5a67a05352ed003c7de9a40381ced570a5",
+      "market_packets_sha256": [
+        "75d6c36ea3c45cf26175157f190ae085ca081d3811b9886c4d43a8f4d9a6a895"
+      ]
+    },
+    "1602779": {
+      "baseline_lock_sha256": "9aec89c68236a5abba20f1a7dcb988995a45dc02e52d3f31a7462cad747a5ef5",
+      "market_packets_sha256": [
+        "1254e46bdf3ad85c731ca087716047e5dbadbb7431705feaea8da6054936e811"
+      ]
+    },
+    "1603634": {
+      "baseline_lock_sha256": "a9894901a2abf385848562ab5b4b4faced1d9e57f79a32e82de7afc9d943f36b",
+      "market_packets_sha256": [
+        "6bf3b28bf4aef5c3b0ff1c497a2df6df4acb55eeed5dd2655f74c19963c7b588"
+      ]
+    },
+    "1603636": {
+      "baseline_lock_sha256": "52b7ad076a65107fb4aa133ad8fcff9e3ce2f6619c1a605271a37bc25e40a4a8",
+      "market_packets_sha256": [
+        "4e09fe8b3be7b8553a1afb2b42184250ce45b84438a6169a47f10a2651ef3b0b"
+      ]
+    },
+    "1603637": {
+      "baseline_lock_sha256": "be2343946339b941cfcc8eb0baf7795ad945463992d8fb65f83df5f4d2875354",
+      "market_packets_sha256": [
+        "84607e78c7fea19bdda39ff107b474c144063e8bf92d7a01fa4fbf180202d798"
+      ]
+    },
+    "1606813": {
+      "baseline_lock_sha256": "f82c8bd2df098004912942ac42427db0d54cca34b5fa5a9bd412a09740de982a",
+      "market_packets_sha256": [
+        "46ce07d13d8335a39428bd430cc8f1119636dd0cd4ccee1c6a1d5f1f08ec6c97"
+      ]
+    },
+    "1606814": {
+      "baseline_lock_sha256": "49439f995f6d623d9aaf0e238ae30251eb0b33509375b7165e211894f05ccead",
+      "market_packets_sha256": [
+        "f4381ed78c8fb907a72eb258bedf94fc09a6b01b44b57d21c6193378c23e41f1"
+      ]
+    },
+    "1606815": {
+      "baseline_lock_sha256": "fd2b04821b9ae9bd3217fcd4a6b257572e6f5f6560aaedc3fc322450de0f021b",
+      "market_packets_sha256": [
+        "4616a1d83527c5887948cfd1795981dfe2f8defd692f8573dc774221e07c6c2e"
+      ]
+    },
+    "1621110": {
+      "baseline_lock_sha256": "eb1c2fb0e6507da942eba26d0f3372beb98958a85ba41cae5d2349e6a4243f30",
+      "market_packets_sha256": [
+        "fea0e966836cb9560adc4daf8c6d7fac70f2c5d3d60a2f931995f3f62e8650e1"
+      ]
+    },
+    "1654349": {
+      "baseline_lock_sha256": "e107993845b662c95822b8d8c8480ed76207e18b25ecb3fde52db88f3e8f0e41",
+      "market_packets_sha256": [
+        "710d6c3c93409f4b17845a55683645671b9e39fe448ef3da3c206bfc51970840"
+      ]
+    },
+    "1654429": {
+      "baseline_lock_sha256": "e7eaf361deeaf3bdfcbd7f25db386d6626d5fcacc430b9427c85eb7d294ea6b7",
+      "market_packets_sha256": [
+        "900bb995f7d4c2958316b86ea1eac3bcc8dc8a561355de09f693ed0d51785426"
+      ]
+    },
+    "1654430": {
+      "baseline_lock_sha256": "d684cf4865a46f4ca6c0f86dfb622d4ef79980f0d3b4e66f3ea8554b73b1598f",
+      "market_packets_sha256": [
+        "699bdfaa4c5ce9def2da9068a585c8a5aed4b2b8206f2c2e9e64591d574cc210"
+      ]
+    }
+  }
+}

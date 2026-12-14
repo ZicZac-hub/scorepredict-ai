@@ -1257,13 +1257,16 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
     h2h, ref = received_games(root, f"h2h_{a}_{b}", cutoff, kickoff, reconstructed=backfilled)
     refs.append(ref)
     all_games = list(games.values())
-    prev = {}
+    prev, previous_lineups = {}, {}
     for team, side in ((hid, "home"), (aid, "away")):
-        rec = cached(root, f"lineup_{previous_fixture(all_games, team, kickoff)}") or {}
+        key = f"lineup_{previous_fixture(all_games, team, kickoff)}"
+        rec = cached(root, key) or {}
         fetched = rec.get("fetched_at_utc")
         # The previous starting XI only counts if it was received by the cutoff.
         if fetched and (backfilled or V.utc(fetched) <= cutoff):
             prev[side] = (rec.get("teams") or {}).get(team)
+            if prev[side]:
+                previous_lineups[side] = {"key": key, "received_at_utc": fetched, "record_sha256": V.digest(rec)}
         else:
             prev[side] = None
     inj = latest_part(root, fid, "injuries", cutoff, backfilled=backfilled)
@@ -1303,14 +1306,17 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
     # v5: provider match statistics (xG, shots) of both teams' recent games, only records
     # received by the cutoff (research reconstructions: any stored record of a game that was
     # already in the history lists, i.e. finished and public by the cutoff).
-    stats = {}
+    stats, statistics = {}, {}
     for team in (hid, aid):
         own = sorted((g for g in all_games if team in (str(g[2]), str(g[3]))), key=lambda g: g[1],
                      reverse=True)[:STATS_LOOKUP]
         for g in own:
-            rec = cached(root, f"stats_{g[0]}")
+            key = f"stats_{g[0]}"
+            rec = cached(root, key)
             if rec and rec.get("teams") and (backfilled or V.utc(rec["fetched_at_utc"]) <= cutoff):
                 stats[str(g[0])] = {**rec["teams"], "players": rec.get("players") or {}}
+                statistics[str(g[0])] = {"key": key, "received_at_utc": rec["fetched_at_utc"],
+                                         "record_sha256": V.digest(rec)}
     formations = {side: recent_formations(root, all_games, team, kickoff, cutoff, backfilled=backfilled)
                   for side, team in (("home", hid), ("away", aid))}
     impact = {}
@@ -1358,7 +1364,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
                      if (goal or {}).get("match_status") == "matched" else None},
         "names": {k: names.get(k) for k in (hid, aid)},
         "inputs": {"cutoff_utc": cutoff.isoformat(), "reconstructed": bool(backfilled),
-                   "history_lists": refs,
+                   "history_lists": refs, "statistics": statistics, "previous_lineups": previous_lineups,
                    "parts": {name: (rec or {}).get("_reference") for name, rec in (
                        ("injuries", inj), ("lineups", lu), ("prediction", pred), ("goal_api", goal),
                        ("players", squad))},

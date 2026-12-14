@@ -48,6 +48,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
 import json
+import math
 import os
 from pathlib import Path
 
@@ -494,23 +495,27 @@ def rank_pairs(models, *, require_core=True):
     return ranked
 
 
-def odds_reference(root, fixture, cutoff):
+def odds_reference(root, fixture, cutoff, *, quotes=None):
     """The bookmaker quotes eligible at ``cutoff`` for this leg (the same rule as the market):
     counts, receipt and provider-update times, and a hash of the exact quote list."""
     cutoff, kickoff = V.utc(cutoff), V.utc(fixture["kickoff_utc"])
     rows = []
-    for q in V.load_quotes(root, fixture["fixture_id"]):
+    quotes = V.load_quotes(root, fixture["fixture_id"]) if quotes is None else quotes
+    for q in quotes:
         try:
             if q.get("market") != "correct_score_90min":
                 continue
             observed = V.utc(q["observed_at_utc"])
-            updated = V.utc(q.get("updated_at_utc") or q["observed_at_utc"])
+            updated = V.utc(q["updated_at_utc"])
             if abs((V.utc(q["kickoff_utc"]) - kickoff).total_seconds()) > 300:
                 continue
-            if not (updated <= cutoff and observed <= cutoff < kickoff and cutoff - observed <= V.MAX_QUOTE_AGE):
+            if not (updated <= observed <= cutoff < kickoff and cutoff - observed <= V.MAX_QUOTE_AGE):
                 continue
             h, a = V._score_key(q["score"])
-            rows.append([str(q["bookmaker"]).strip(), f"{h}-{a}", float(q["decimal_odds"]),
+            price = float(q["decimal_odds"])
+            if not math.isfinite(price) or price <= 1:
+                continue
+            rows.append([str(q["bookmaker"]).strip(), f"{h}-{a}", price,
                          observed.isoformat(), updated.isoformat()])
         except (*V.BAD, TypeError):
             continue
@@ -540,6 +545,7 @@ def leg_inputs(root, model, cutoff):
                          "captured_at_utc": f.get("captured_at_utc"), "age_minutes": age(f.get("captured_at_utc"))},
             "odds": {**odds, "newest_age_minutes": age(odds["newest_receipt_utc"])},
             "parts": parts, "history_lists": lists,
+            **{field: inputs[field] for field in ("statistics", "previous_lineups") if inputs.get(field)},
             "history_newest_receipt_age_minutes": age(max((r["newest_receipt_utc"] for r in lists
                                                             if r.get("newest_receipt_utc")), default=None)),
             "rejected_received_after_cutoff": inputs.get("rejected_received_after_cutoff", 0),
@@ -1176,6 +1182,11 @@ def _game_body(model, minutes):
             "evidence": _compact_evidence(model), "lock_minutes_before_kickoff": minutes}
 
 
+def _game_archive_fields(root, model, cutoff, weights):
+    return {"locks_at_utc": cutoff.isoformat(), "v51_inputs": leg_inputs(root, model, cutoff),
+            "weights": {key: weights[key] for key in ("file_sha256", "fitted_at_utc", "measured")}}
+
+
 def _locked(record, cutoff, predicted):
     record = {**record, "status": "frozen", "prospective": True, "cutoff_utc": cutoff.isoformat(),
               "predicted_at_utc": predicted.isoformat(),
@@ -1253,9 +1264,7 @@ def board(root, cutoff, observed, weights, minutes, *, publish=True, worldwide=N
         predicted = observed()
         if kickoff - predicted <= V.MIN_LEAD or predicted > lock + grace:
             continue
-        body = {**_game_body(model, minutes), "locks_at_utc": lock.isoformat(),
-                "v51_inputs": leg_inputs(root, model, lock),
-                "weights": {k: slates.weights(lock)[k] for k in ("file_sha256", "fitted_at_utc", "measured")}}
+        body = {**_game_body(model, minutes), **_game_archive_fields(root, model, lock, slates.weights(lock))}
         record = _locked(body, lock, predicted)
         report["locked_now"] += bool(V._once(path, record))
     days = sorted(set(slates.rows_at(cutoff)["big"]) | _open_days(base, SINGLE_UNIVERSE))

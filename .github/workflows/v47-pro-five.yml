@@ -35,6 +35,10 @@ on:
       - 'v52_live.py'
       - 'v52_model.py'
       - 'v52_failures.py'
+      - 'v52_5_prematch.py'
+      - 'v52_5_market.py'
+      - 'v52_5_shadow.py'
+      - 'v52_5_trial.py'
       - 'scripts/v47_live_loop.sh'
   workflow_dispatch:
 permissions:
@@ -73,6 +77,7 @@ jobs:
           V48_DOSSIER: ${{ vars.V48_DOSSIER }}
           V51_ENABLED: ${{ vars.V51_ENABLED }}
           V52_ENABLED: ${{ vars.V52_ENABLED }}
+          V52_5_SHADOW_ENABLED: ${{ vars.V52_5_SHADOW_ENABLED || 'true' }}
           V51_DAILY_REQUESTS: ${{ vars.V51_DAILY_REQUESTS }}
           V51_LOCK_MINUTES: ${{ vars.V51_LOCK_MINUTES }}
           ADAPTIVE_SHADOW_ENABLED: ${{ vars.ADAPTIVE_SHADOW_ENABLED }}

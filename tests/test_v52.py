@@ -1,5 +1,5 @@
 """V52: calibration layer maths, leakage-safe selection, live records, settlement and queue fixes."""
-from datetime import timedelta
+from datetime import date, timedelta
 import json
 
 import numpy as np
@@ -276,6 +276,31 @@ def test_games_locking_before_v52_started_are_never_v52s(tmp_path, v52_live, mon
     assert not (base / "v52_game_missed" / day / "761.json").exists()     # locked before V52 started: not V52's
     assert not (base / "v52_game_sets" / day / "761.json").exists()
     assert scan["games"]["games"] == 1                                     # only the later game is V52's
+
+
+@pytest.mark.v52_site
+def test_website_game_routing_uses_the_lock_on_transition_day(tmp_path, v52_live, monkeypatch):
+    import matchday_site
+
+    ko1, ko2, day = _pair(tmp_path)
+    launch = ko2 - timedelta(minutes=60)
+    monkeypatch.setattr(website_routing, "V52_START_UTC", launch.isoformat())
+    monkeypatch.setattr(website_routing, "V52_FROM_DAY", (date.fromisoformat(day) + timedelta(days=1)).isoformat())
+    first_run = ko1 - timedelta(minutes=58)
+    F.freeze(root=tmp_path, now=first_run, collect_evidence=False)
+    assert [game["id"] for game in matchday_site.build(tmp_path, first_run)["games"]] == ["761"]
+    v52_live.freeze(root=tmp_path, now=first_run)
+    shown = {game["id"]: game for game in matchday_site.build(tmp_path, first_run)["games"]}
+    assert set(shown) == {"761", "762"} and not shown["762"].get("locked")
+
+    next_run = launch + timedelta(minutes=2)
+    F.freeze(root=tmp_path, now=next_run, collect_evidence=False)
+    assert (tmp_path / v47.OUT_NAME / F.GAME_DIR / day / "762.json").exists()
+    assert [game["id"] for game in matchday_site.build(tmp_path, next_run)["games"]] == ["761"]
+
+    v52_live.freeze(root=tmp_path, now=next_run)
+    assert (tmp_path / v47.OUT_NAME / v52_live.GAME_DIR / day / "762.json").exists()
+    assert {game["id"] for game in matchday_site.build(tmp_path, next_run)["games"]} == {"761", "762"}
 
 
 def test_missed_v52_lock_is_recorded_and_never_graded(tmp_path, v52_live):

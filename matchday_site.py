@@ -484,23 +484,29 @@ def build(root=None, now=None):
         if probs is not None:
             games.append(_game(row, probs, big, v))
 
-    # From 12 Dec every game shown is the newest model's: V51 until V52's start, then V52
-    # (every game locking from V52_START_UTC; only V52 from V52_FROM_DAY). A V52 record of
-    # a game replaces V51's record of the same game on the transition day.
+    # The individual game's lock chooses its series on the transition day. A missing
+    # V52 record leaves that fixture unissued on the site even if V51 froze it in shadow.
+    v52_start = F52.start_utc()
     v51_locked = {}
     for item in F.grade_games(root, cutoff, finals):
-        game = _v51_locked_game(item["record"], item["final"], cutoff, big, v)
-        if game["day"] < website_routing.V52_FROM_DAY:
+        rec = item["record"]
+        lock = v.utc(rec.get("locks_at_utc") or rec["cutoff_utc"])
+        if rec["sydney_date"] < website_routing.V52_FROM_DAY and lock < v52_start:
+            game = _v51_locked_game(rec, item["final"], cutoff, big, v)
             v51_locked[game["id"]] = game
     for item in F52.E.grade_games(root, cutoff, finals, from_day="0000"):
-        game = _v51_locked_game(item["record"], item["final"], cutoff, big, v)
-        v51_locked[game["id"]] = game
+        rec = item["record"]
+        lock = v.utc(rec.get("locks_at_utc") or rec["cutoff_utc"])
+        if lock >= v52_start:
+            game = _v51_locked_game(rec, item["final"], cutoff, big, v)
+            v51_locked[game["id"]] = game
     previewed = set()
     for sub, module, last_day in (("v52", F52.E, "9999-12-31"), ("v51", F, website_routing.V52_FROM_DAY)):
         preview = _read(base / sub / module.PREVIEW_FILE) or {}
         for g in preview.get("games") or []:
             lock = v.utc(g.get("locks_at_utc") or (v.utc(g["kickoff_utc"]) - timedelta(minutes=60)).isoformat())
-            if (newest <= g["day"] < last_day and g["fixture_id"] not in v51_locked
+            if (newest <= g["day"] < last_day and (lock >= v52_start) == (sub == "v52")
+                    and g["fixture_id"] not in v51_locked
                     and g["fixture_id"] not in previewed and cutoff < lock):
                 games.append(_v51_preview_game(g, big, v))
                 previewed.add(g["fixture_id"])

@@ -1,0 +1,2628 @@
+{
+  "cohort": "results_only_observed_reference_pairs",
+  "slate_authentication": "unavailable",
+  "source_result_substitution": "completed-cache results-only replay with kickoff plus four-hour proxy",
+  "sydney_date_range": [
+    "2026-11-30",
+    "2026-12-13"
+  ],
+  "available_days": 14,
+  "available_reference_pairs": 14,
+  "available_fixtures": 3589,
+  "excluded_from_outer_pairs": 7,
+  "full_daily_pair_selection_evaluable_days": 0,
+  "prospective_v52_5_settled_days": 0,
+  "strong_favourite_definition": {
+    "common_forecast": "medium",
+    "minimum_side_win_probability": 0.6
+  },
+  "fixed_configurations_descriptive": {
+    "league_only": {
+      "matched_dates": 7,
+      "five_double_hits": 1,
+      "expected_hits": 0.5235169980630905,
+      "match_log_loss": 3.0934181198921116
+    },
+    "slow": {
+      "matched_dates": 7,
+      "five_double_hits": 2,
+      "expected_hits": 0.5456038823358195,
+      "match_log_loss": 3.0154893917429484
+    },
+    "medium": {
+      "matched_dates": 7,
+      "five_double_hits": 2,
+      "expected_hits": 0.5527848837264023,
+      "match_log_loss": 3.0300979224324553
+    },
+    "fast": {
+      "matched_dates": 7,
+      "five_double_hits": 2,
+      "expected_hits": 0.5654284636918095,
+      "match_log_loss": 3.0612134899492562
+    },
+    "venue": {
+      "matched_dates": 7,
+      "five_double_hits": 3,
+      "expected_hits": 0.552401122262034,
+      "match_log_loss": 3.0595737717535143
+    }
+  },
+  "dispersion_trials_descriptive": {
+    "status": "exploratory_fixed_ablation",
+    "shared_rate_engine": "medium",
+    "observed_total_4_plus": 575,
+    "models": {
+      "overdispersed_cmp": {
+        "nu": 0.8,
+        "days": 7,
+        "five_double_hits": 0,
+        "expected_hits": 0.5293617102492171,
+        "matches": 1837,
+        "match_log_loss": 3.022368723466393,
+        "expected_total_4_plus": 582.3663584592324
+      },
+      "poisson": {
+        "nu": 1.0,
+        "days": 7,
+        "five_double_hits": 2,
+        "expected_hits": 0.5527848837264023,
+        "matches": 1837,
+        "match_log_loss": 3.0300979224324553,
+        "expected_total_4_plus": 577.7763007294641
+      },
+      "underdispersed_cmp": {
+        "nu": 1.25,
+        "days": 7,
+        "five_double_hits": 2,
+        "expected_hits": 0.6218213349156122,
+        "matches": 1837,
+        "match_log_loss": 3.059128422237358,
+        "expected_total_4_plus": 570.3385516564855
+      }
+    }
+  },
+  "policy": {
+    "pair_selection": "deterministic hash of fixture and date, no score labels",
+    "inner_selection": "most exact-five reference hits, then match log loss, then fixed order",
+    "matches_minimum": 200,
+    "days_minimum": 5,
+    "block_calendar_days": 7,
+    "bootstrap_draws": 4000,
+    "configurations": {
+      "league_only": {
+        "half_life_days": 240.0,
+        "learning_rate": 0.0,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 25.0
+      },
+      "slow": {
+        "half_life_days": 540.0,
+        "learning_rate": 0.09,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 40.0
+      },
+      "medium": {
+        "half_life_days": 240.0,
+        "learning_rate": 0.12,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 25.0
+      },
+      "fast": {
+        "half_life_days": 90.0,
+        "learning_rate": 0.16,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 15.0
+      },
+      "venue": {
+        "half_life_days": 240.0,
+        "learning_rate": 0.12,
+        "venue_learning_rate": 0.04,
+        "regularization_games": 25.0
+      }
+    }
+  },
+  "strength_history_matches": 135768,
+  "reference_pair_summary": {
+    "baseline": {
+      "days": 7,
+      "hits": 1,
+      "hit_rate": 0.14285714285714285,
+      "expected_hits": 0.5235169980630905,
+      "brier": 0.12756040051672132,
+      "hit_rate_interval_95": null
+    },
+    "candidate": {
+      "days": 7,
+      "hits": 1,
+      "hit_rate": 0.14285714285714285,
+      "expected_hits": 0.4894414512236487,
+      "brier": 0.12644595987514054,
+      "hit_rate_interval_95": null
+    }
+  },
+  "daily_hit_gain_interval_95": null,
+  "match_comparison": {
+    "baseline": {
+      "all": {
+        "matches": 1837,
+        "score_counts": {
+          "0-0": {
+            "modal_predictions": 21,
+            "expected": 136.7314728605397,
+            "observed": 147
+          },
+          "1-0": {
+            "modal_predictions": 240,
+            "expected": 192.72964103011915,
+            "observed": 198
+          },
+          "0-1": {
+            "modal_predictions": 0,
+            "expected": 154.52485181969496,
+            "observed": 121
+          },
+          "1-1": {
+            "modal_predictions": 1563,
+            "expected": 221.1359580438133,
+            "observed": 225
+          },
+          "2-0": {
+            "modal_predictions": 0,
+            "expected": 138.2207149540181,
+            "observed": 125
+          },
+          "0-2": {
+            "modal_predictions": 0,
+            "expected": 89.64037801436001,
+            "observed": 83
+          },
+          "3-0": {
+            "modal_predictions": 0,
+            "expected": 67.15217671890454,
+            "observed": 82
+          },
+          "0-3": {
+            "modal_predictions": 0,
+            "expected": 35.50614301016377,
+            "observed": 39
+          },
+          "4-0": {
+            "modal_predictions": 0,
+            "expected": 24.836268842510272,
+            "observed": 41
+          },
+          "0-4": {
+            "modal_predictions": 0,
+            "expected": 10.784546922782123,
+            "observed": 12
+          },
+          "2-1": {
+            "modal_predictions": 9,
+            "expected": 160.84171852519336,
+            "observed": 145
+          },
+          "1-2": {
+            "modal_predictions": 4,
+            "expected": 130.1257314937355,
+            "observed": 97
+          },
+          "3-1": {
+            "modal_predictions": 0,
+            "expected": 79.17952740627281,
+            "observed": 73
+          },
+          "1-3": {
+            "modal_predictions": 0,
+            "expected": 52.23935281987862,
+            "observed": 49
+          },
+          "4-1": {
+            "modal_predictions": 0,
+            "expected": 29.65164970466502,
+            "observed": 37
+          },
+          "1-4": {
+            "modal_predictions": 0,
+            "expected": 16.070620347032428,
+            "observed": 17
+          },
+          "3-2": {
+            "modal_predictions": 0,
+            "expected": 47.80708836751516,
+            "observed": 46
+          },
+          "2-3": {
+            "modal_predictions": 0,
+            "expected": 38.990132579752164,
+            "observed": 32
+          }
+        },
+        "calibration_counts": {
+          "total_4_plus": {
+            "expected": 510.39121352888526,
+            "observed": 575,
+            "brier": 0.20951856473082855
+          },
+          "both_zero_or_one": {
+            "expected": 705.1219237541674,
+            "observed": 691,
+            "brier": 0.2260535734113451
+          },
+          "favourite_win_by_1": {
+            "expected": 385.18837895793246,
+            "observed": 401,
+            "brier": 0.16979357733885436
+          },
+          "favourite_win_by_2": {
+            "expected": 212.25357365690374,
+            "observed": 237,
+            "brier": 0.11231313882658013
+          },
+          "favourite_win_by_3": {
+            "expected": 87.7758863046391,
+            "observed": 138,
+            "brier": 0.06989126868998503
+          },
+          "favourite_win_by_4_plus": {
+            "expected": 39.44430039978155,
+            "observed": 105,
+            "brier": 0.054859989674948234
+          },
+          "favourite_fails_to_win": {
+            "expected": 1112.3378606801693,
+            "observed": 956,
+            "brier": 0.2520993205120196
+          },
+          "favourite_clean_sheet": {
+            "expected": 526.695520486406,
+            "observed": 644,
+            "brier": 0.22898992026590712
+          },
+          "favourite_concedes": {
+            "expected": 1310.3044795130168,
+            "observed": 1193,
+            "brier": 0.22898992026585044
+          }
+        },
+        "single_hits": 231,
+        "wdl_hits": 835,
+        "log_loss": 3.0934181198921116,
+        "brier": 0.9355100303847314
+      },
+      "strong_favourite": {
+        "matches": 419,
+        "score_counts": {
+          "0-0": {
+            "modal_predictions": 0,
+            "expected": 28.212095736395607,
+            "observed": 15
+          },
+          "1-0": {
+            "modal_predictions": 43,
+            "expected": 41.4573903511357,
+            "observed": 36
+          },
+          "0-1": {
+            "modal_predictions": 0,
+            "expected": 33.00962126084214,
+            "observed": 23
+          },
+          "1-1": {
+            "modal_predictions": 370,
+            "expected": 49.17236359568709,
+            "observed": 37
+          },
+          "2-0": {
+            "modal_predictions": 0,
+            "expected": 30.89127143720135,
+            "observed": 33
+          },
+          "0-2": {
+            "modal_predictions": 0,
+            "expected": 19.888221619299188,
+            "observed": 10
+          },
+          "3-0": {
+            "modal_predictions": 0,
+            "expected": 15.552684193873848,
+            "observed": 24
+          },
+          "0-3": {
+            "modal_predictions": 0,
+            "expected": 8.19420747999704,
+            "observed": 11
+          },
+          "4-0": {
+            "modal_predictions": 0,
+            "expected": 5.949276081204031,
+            "observed": 20
+          },
+          "0-4": {
+            "modal_predictions": 0,
+            "expected": 2.590663067460696,
+            "observed": 5
+          },
+          "2-1": {
+            "modal_predictions": 4,
+            "expected": 37.11509994353026,
+            "observed": 36
+          },
+          "1-2": {
+            "modal_predictions": 2,
+            "expected": 30.00300913464101,
+            "observed": 23
+          },
+          "3-1": {
+            "modal_predictions": 0,
+            "expected": 18.91587246010607,
+            "observed": 19
+          },
+          "1-3": {
+            "modal_predictions": 0,
+            "expected": 12.507987918914399,
+            "observed": 10
+          },
+          "4-1": {
+            "modal_predictions": 0,
+            "expected": 7.320239286474461,
+            "observed": 10
+          },
+          "1-4": {
+            "modal_predictions": 0,
+            "expected": 3.9987376825765044,
+            "observed": 7
+          },
+          "3-2": {
+            "modal_predictions": 0,
+            "expected": 11.812811322583611,
+            "observed": 13
+          },
+          "2-3": {
+            "modal_predictions": 0,
+            "expected": 9.661272182286737,
+            "observed": 10
+          }
+        },
+        "calibration_counts": {
+          "total_4_plus": {
+            "expected": 125.50403524724707,
+            "observed": 171,
+            "brier": 0.24715279854923983
+          },
+          "both_zero_or_one": {
+            "expected": 151.85147094406045,
+            "observed": 111,
+            "brier": 0.204563404778817
+          },
+          "favourite_win_by_1": {
+            "expected": 89.43833381279173,
+            "observed": 102,
+            "brier": 0.18475477324390924
+          },
+          "favourite_win_by_2": {
+            "expected": 51.71182205796348,
+            "observed": 64,
+            "brier": 0.12993559552738992
+          },
+          "favourite_win_by_3": {
+            "expected": 22.446387406823245,
+            "observed": 48,
+            "brier": 0.10565268805736122
+          },
+          "favourite_win_by_4_plus": {
+            "expected": 10.736760789947368,
+            "observed": 58,
+            "brier": 0.13185796551906176
+          },
+          "favourite_fails_to_win": {
+            "expected": 244.66669593232461,
+            "observed": 147,
+            "brier": 0.28485464644069897
+          },
+          "favourite_clean_sheet": {
+            "expected": 119.03081987252217,
+            "observed": 168,
+            "brier": 0.25580124483046646
+          },
+          "favourite_concedes": {
+            "expected": 299.96918012732823,
+            "observed": 251,
+            "brier": 0.2558012448303611
+          }
+        },
+        "single_hits": 40,
+        "wdl_hits": 227,
+        "log_loss": 3.4133619649850098,
+        "brier": 0.9538161883953981
+      }
+    },
+    "candidate": {
+      "all": {
+        "matches": 1837,
+        "score_counts": {
+          "0-0": {
+            "modal_predictions": 56,
+            "expected": 135.9144021736392,
+            "observed": 147
+          },
+          "1-0": {
+            "modal_predictions": 321,
+            "expected": 184.91361263692284,
+            "observed": 198
+          },
+          "0-1": {
+            "modal_predictions": 92,
+            "expected": 150.84313979705286,
+            "observed": 121
+          },
+          "1-1": {
+            "modal_predictions": 1088,
+            "expected": 205.77568585128714,
+            "observed": 225
+          },
+          "2-0": {
+            "modal_predictions": 68,
+            "expected": 135.31827269295846,
+            "observed": 125
+          },
+          "0-2": {
+            "modal_predictions": 9,
+            "expected": 90.79241176502445,
+            "observed": 83
+          },
+          "3-0": {
+            "modal_predictions": 15,
+            "expected": 70.95742095530632,
+            "observed": 82
+          },
+          "0-3": {
+            "modal_predictions": 8,
+            "expected": 39.60504326728218,
+            "observed": 39
+          },
+          "4-0": {
+            "modal_predictions": 0,
+            "expected": 30.167067741022837,
+            "observed": 41
+          },
+          "0-4": {
+            "modal_predictions": 0,
+            "expected": 14.254250960517389,
+            "observed": 12
+          },
+          "2-1": {
+            "modal_predictions": 105,
+            "expected": 150.2783665121574,
+            "observed": 145
+          },
+          "1-2": {
+            "modal_predictions": 51,
+            "expected": 123.58528722042645,
+            "observed": 97
+          },
+          "3-1": {
+            "modal_predictions": 9,
+            "expected": 78.19476083079255,
+            "observed": 73
+          },
+          "1-3": {
+            "modal_predictions": 5,
+            "expected": 53.40986163584885,
+            "observed": 49
+          },
+          "4-1": {
+            "modal_predictions": 2,
+            "expected": 32.759669743135724,
+            "observed": 37
+          },
+          "1-4": {
+            "modal_predictions": 1,
+            "expected": 18.86333946160851,
+            "observed": 17
+          },
+          "3-2": {
+            "modal_predictions": 0,
+            "expected": 46.521574104826755,
+            "observed": 46
+          },
+          "2-3": {
+            "modal_predictions": 0,
+            "expected": 38.59639053972814,
+            "observed": 32
+          }
+        },
+        "calibration_counts": {
+          "total_4_plus": {
+            "expected": 549.0163571273697,
+            "observed": 575,
+            "brier": 0.2091660393051069
+          },
+          "both_zero_or_one": {
+            "expected": 677.4468404589004,
+            "observed": 691,
+            "brier": 0.22814163623393277
+          },
+          "favourite_win_by_1": {
+            "expected": 403.82827224004984,
+            "observed": 401,
+            "brier": 0.16984369858911477
+          },
+          "favourite_win_by_2": {
+            "expected": 250.81862779292513,
+            "observed": 237,
+            "brier": 0.1122996461457136
+          },
+          "favourite_win_by_3": {
+            "expected": 122.16372036806851,
+            "observed": 138,
+            "brier": 0.06868646728112013
+          },
+          "favourite_win_by_4_plus": {
+            "expected": 78.92711096341078,
+            "observed": 105,
+            "brier": 0.05078981482291458
+          },
+          "favourite_fails_to_win": {
+            "expected": 981.2622686349756,
+            "observed": 956,
+            "brier": 0.24252008855853202
+          },
+          "favourite_clean_sheet": {
+            "expected": 600.6361883920844,
+            "observed": 644,
+            "brier": 0.22324245666286063
+          },
+          "favourite_concedes": {
+            "expected": 1236.3638116073419,
+            "observed": 1193,
+            "brier": 0.22324245666282597
+          }
+        },
+        "single_hits": 240,
+        "wdl_hits": 842,
+        "log_loss": 3.0474080059635162,
+        "brier": 0.9333698730448337
+      },
+      "strong_favourite": {
+        "matches": 419,
+        "score_counts": {
+          "0-0": {
+            "modal_predictions": 0,
+            "expected": 21.959485687205177,
+            "observed": 15
+          },
+          "1-0": {
+            "modal_predictions": 64,
+            "expected": 37.335295084690685,
+            "observed": 36
+          },
+          "0-1": {
+            "modal_predictions": 9,
+            "expected": 24.34803569062299,
+            "observed": 23
+          },
+          "1-1": {
+            "modal_predictions": 156,
+            "expected": 39.100909597772564,
+            "observed": 37
+          },
+          "2-0": {
+            "modal_predictions": 68,
+            "expected": 34.35333075624275,
+            "observed": 33
+          },
+          "0-2": {
+            "modal_predictions": 9,
+            "expected": 15.80308713369927,
+            "observed": 10
+          },
+          "3-0": {
+            "modal_predictions": 15,
+            "expected": 22.74274606353218,
+            "observed": 24
+          },
+          "0-3": {
+            "modal_predictions": 8,
+            "expected": 8.103597876394888,
+            "observed": 11
+          },
+          "4-0": {
+            "modal_predictions": 0,
+            "expected": 12.189592319351373,
+            "observed": 20
+          },
+          "0-4": {
+            "modal_predictions": 0,
+            "expected": 3.7245655595931404,
+            "observed": 5
+          },
+          "2-1": {
+            "modal_predictions": 53,
+            "expected": 34.44876375364871,
+            "observed": 36
+          },
+          "1-2": {
+            "modal_predictions": 19,
+            "expected": 23.517490412075087,
+            "observed": 23
+          },
+          "3-1": {
+            "modal_predictions": 9,
+            "expected": 22.043385358880442,
+            "observed": 19
+          },
+          "1-3": {
+            "modal_predictions": 5,
+            "expected": 10.982696228677815,
+            "observed": 10
+          },
+          "4-1": {
+            "modal_predictions": 2,
+            "expected": 11.499748191931483,
+            "observed": 10
+          },
+          "1-4": {
+            "modal_predictions": 1,
+            "expected": 4.579583387006668,
+            "observed": 7
+          },
+          "3-2": {
+            "modal_predictions": 0,
+            "expected": 11.94639488414371,
+            "observed": 13
+          },
+          "2-3": {
+            "modal_predictions": 0,
+            "expected": 8.44234639497584,
+            "observed": 10
+          }
+        },
+        "calibration_counts": {
+          "total_4_plus": {
+            "expected": 157.28725794396172,
+            "observed": 171,
+            "brier": 0.23253204518146456
+          },
+          "both_zero_or_one": {
+            "expected": 122.74372606029146,
+            "observed": 111,
+            "brier": 0.1948389518847393
+          },
+          "favourite_win_by_1": {
+            "expected": 91.49348752624228,
+            "observed": 102,
+            "brier": 0.18313058070239677
+          },
+          "favourite_win_by_2": {
+            "expected": 70.29819236202016,
+            "observed": 64,
+            "brier": 0.1299546887374513
+          },
+          "favourite_win_by_3": {
+            "expected": 42.945767849922795,
+            "observed": 48,
+            "brier": 0.10068565642976751
+          },
+          "favourite_win_by_4_plus": {
+            "expected": 39.11700082887858,
+            "observed": 58,
+            "brier": 0.1135260891481895
+          },
+          "favourite_fails_to_win": {
+            "expected": 175.14555143278213,
+            "observed": 147,
+            "brier": 0.23626295958855673
+          },
+          "favourite_clean_sheet": {
+            "expected": 150.2071155150825,
+            "observed": 168,
+            "brier": 0.2394112769894423
+          },
+          "favourite_concedes": {
+            "expected": 268.7928844847636,
+            "observed": 251,
+            "brier": 0.2394112769894043
+          }
+        },
+        "single_hits": 53,
+        "wdl_hits": 254,
+        "log_loss": 3.177354284925459,
+        "brier": 0.942028968641455
+      }
+    }
+  },
+  "per_reference_pair": {
+    "2026-12-07": {
+      "inner_completed_reference_pairs": 5,
+      "inner_verified_games": 882,
+      "config_name": "slow",
+      "config": {
+        "half_life_days": 540.0,
+        "learning_rate": 0.09,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 40.0
+      },
+      "training_cutoff": "2026-12-06T12:00:00+00:00",
+      "baseline": {
+        "fixtures": [
+          "1625383",
+          "1608396"
+        ],
+        "cutoff": "2026-12-06T12:30:00+00:00",
+        "actual": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.3081136908145248,
+              1.107193764563092
+            ],
+            "probability": 0.12939408455300316,
+            "rank": 1,
+            "league_rates": [
+              1.3081136908145248,
+              1.107193764563092
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 25.115808532154315
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 27.14951196505012
+            },
+            "results_used": 133284,
+            "backfilled_results_used": 133284
+          },
+          {
+            "rates": [
+              1.2849899304951329,
+              1.10334519838137
+            ],
+            "probability": 0.10126762901800151,
+            "rank": 3,
+            "league_rates": [
+              1.2849899304951329,
+              1.10334519838137
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 29.59034403465393
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 29.856542090515227
+            },
+            "results_used": 133284,
+            "backfilled_results_used": 133284
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.01683777836978029
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.015260662206607375
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.015207616687061649
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.013783190165119252
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            0.013103432151637446
+          ]
+        ],
+        "coverage": 0.074192679580206,
+        "hit": 1,
+        "actual_probability": 0.013103432151637446,
+        "actual_rank": 5
+      },
+      "candidate": {
+        "fixtures": [
+          "1625383",
+          "1608396"
+        ],
+        "cutoff": "2026-12-06T12:30:00+00:00",
+        "actual": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.4892910125374161,
+              1.0386976259155054
+            ],
+            "probability": 0.12347447596373616,
+            "rank": 1,
+            "league_rates": [
+              1.3081136908145248,
+              1.107193764563092
+            ],
+            "home_strength": {
+              "log_attack": 0.24278791764485141,
+              "log_defensive_weakness": 0.01749225077493414,
+              "effective_games": 35.17648480845021
+            },
+            "away_strength": {
+              "log_attack": -0.08135327930505769,
+              "log_defensive_weakness": -0.1130739102832362,
+              "effective_games": 39.69034838887034
+            },
+            "results_used": 133284,
+            "backfilled_results_used": 133284
+          },
+          {
+            "rates": [
+              1.139376486665385,
+              1.110689677405958
+            ],
+            "probability": 0.11705808543171214,
+            "rank": 3,
+            "league_rates": [
+              1.2849899304951329,
+              1.10334519838137
+            ],
+            "home_strength": {
+              "log_attack": -0.1258905931106649,
+              "log_defensive_weakness": 0.18615794963136412,
+              "effective_games": 43.329956470102346
+            },
+            "away_strength": {
+              "log_attack": -0.1795234507399609,
+              "log_defensive_weakness": 0.00562088224248028,
+              "effective_games": 42.70614260602546
+            },
+            "results_used": 133284,
+            "backfilled_results_used": 133284
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.016468189696035567
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.015854652292596264
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.014826994462123221
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            0.014453685755998919
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.014274601281633569
+          ]
+        ],
+        "coverage": 0.07587812348838754,
+        "hit": 1,
+        "actual_probability": 0.014453685755998915,
+        "actual_rank": 4
+      }
+    },
+    "2026-12-08": {
+      "inner_completed_reference_pairs": 5,
+      "inner_verified_games": 991,
+      "config_name": "slow",
+      "config": {
+        "half_life_days": 540.0,
+        "learning_rate": 0.09,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 40.0
+      },
+      "training_cutoff": "2026-12-07T12:00:00+00:00",
+      "baseline": {
+        "fixtures": [
+          "1576551",
+          "1603631"
+        ],
+        "cutoff": "2026-12-07T17:00:00+00:00",
+        "actual": [
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.30892791862921,
+              1.1905340156256103
+            ],
+            "probability": 0.005889181413899885,
+            "rank": 22,
+            "league_rates": [
+              1.30892791862921,
+              1.1905340156256103
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 26.1324417496491
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 27.507679059283824
+            },
+            "results_used": 134092,
+            "backfilled_results_used": 134092
+          },
+          {
+            "rates": [
+              1.4740888563030574,
+              1.2054435248837845
+            ],
+            "probability": 0.00043088983627142586,
+            "rank": 37,
+            "league_rates": [
+              1.4740888563030574,
+              1.2054435248837845
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 28.46775245326772
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 50.18413440204471
+            },
+            "results_used": 134092,
+            "backfilled_results_used": 134092
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.015599813921974483
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.01310320723072913
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.01294114041840197
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.011918008394466495
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            0.011497755931391938
+          ]
+        ],
+        "coverage": 0.06505992589696402,
+        "hit": 0,
+        "actual_probability": 2.5375884152080458e-06,
+        "actual_rank": 1674
+      },
+      "candidate": {
+        "fixtures": [
+          "1576551",
+          "1603631"
+        ],
+        "cutoff": "2026-12-07T17:00:00+00:00",
+        "actual": [
+          [
+            2,
+            4
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.8624373908812175,
+              1.0781873062033869
+            ],
+            "probability": 0.005159432147222081,
+            "rank": 25,
+            "league_rates": [
+              1.30892791862921,
+              1.1905340156256103
+            ],
+            "home_strength": {
+              "log_attack": 0.1364378256503831,
+              "log_defensive_weakness": 0.06381619245847485,
+              "effective_games": 40.042773910125625
+            },
+            "away_strength": {
+              "log_attack": -0.1629369407202799,
+              "log_defensive_weakness": 0.2162398099926237,
+              "effective_games": 41.07519671557883
+            },
+            "results_used": 134092,
+            "backfilled_results_used": 134092
+          },
+          {
+            "rates": [
+              1.2177888389942364,
+              1.7493935450130356
+            ],
+            "probability": 0.0024942137847951715,
+            "rank": 28,
+            "league_rates": [
+              1.4740888563030574,
+              1.2054435248837845
+            ],
+            "home_strength": {
+              "log_attack": 0.28110434233085857,
+              "log_defensive_weakness": 0.07956008976371227,
+              "effective_games": 47.51204751895361
+            },
+            "away_strength": {
+              "log_attack": 0.29286152273974947,
+              "log_defensive_weakness": -0.4721076294538264,
+              "effective_games": 83.42208928050391
+            },
+            "results_used": 134092,
+            "backfilled_results_used": 134092
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.011628063378826776
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.010828270010131787
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.010784826821763085
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            0.010171029507961013
+          ],
+          [
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.010043032363515107
+          ]
+        ],
+        "coverage": 0.05345522208219777,
+        "hit": 0,
+        "actual_probability": 1.2868726783316665e-05,
+        "actual_rank": 1344
+      }
+    },
+    "2026-12-09": {
+      "inner_completed_reference_pairs": 8,
+      "inner_verified_games": 1762,
+      "config_name": "league_only",
+      "config": {
+        "half_life_days": 240.0,
+        "learning_rate": 0.0,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 25.0
+      },
+      "training_cutoff": "2026-12-08T12:00:00+00:00",
+      "baseline": {
+        "fixtures": [
+          "1603630",
+          "1601644"
+        ],
+        "cutoff": "2026-12-08T15:15:00+00:00",
+        "actual": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.4713236071304538,
+              1.2199029154938947
+            ],
+            "probability": 0.09975240492804922,
+            "rank": 2,
+            "league_rates": [
+              1.4713236071304538,
+              1.2199029154938947
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 25.79217067553404
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 23.769798415886275
+            },
+            "results_used": 134218,
+            "backfilled_results_used": 134218
+          },
+          {
+            "rates": [
+              1.4569287464672878,
+              1.1214693182342894
+            ],
+            "probability": 0.009195822377041628,
+            "rank": 18,
+            "league_rates": [
+              1.4569287464672878,
+              1.1214693182342894
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 38.85386026664226
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 40.02440363784514
+            },
+            "results_used": 134218,
+            "backfilled_results_used": 134218
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.015090036883274269
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.013455594939532498
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.012369867053858834
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.011101163749415346
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.011030053923663926
+          ]
+        ],
+        "coverage": 0.06304671654974488,
+        "hit": 0,
+        "actual_probability": 0.0009173053974010726,
+        "actual_rank": 239
+      },
+      "candidate": {
+        "fixtures": [
+          "1603630",
+          "1601644"
+        ],
+        "cutoff": "2026-12-08T15:15:00+00:00",
+        "actual": [
+          [
+            1,
+            0
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.4713236071304538,
+              1.2199029154938947
+            ],
+            "probability": 0.09975240492804922,
+            "rank": 2,
+            "league_rates": [
+              1.4713236071304538,
+              1.2199029154938947
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 25.79217067553404
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 23.769798415886275
+            },
+            "results_used": 134218,
+            "backfilled_results_used": 134218
+          },
+          {
+            "rates": [
+              1.4569287464672878,
+              1.1214693182342894
+            ],
+            "probability": 0.009195822377041628,
+            "rank": 18,
+            "league_rates": [
+              1.4569287464672878,
+              1.1214693182342894
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 38.85386026664226
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 40.02440363784514
+            },
+            "results_used": 134218,
+            "backfilled_results_used": 134218
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.015090036883274269
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.013455594939532498
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.012369867053858834
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.011101163749415346
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.011030053923663926
+          ]
+        ],
+        "coverage": 0.06304671654974488,
+        "hit": 0,
+        "actual_probability": 0.0009173053974010726,
+        "actual_rank": 239
+      }
+    },
+    "2026-12-10": {
+      "inner_completed_reference_pairs": 10,
+      "inner_verified_games": 2426,
+      "config_name": "league_only",
+      "config": {
+        "half_life_days": 240.0,
+        "learning_rate": 0.0,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 25.0
+      },
+      "training_cutoff": "2026-12-09T12:00:00+00:00",
+      "baseline": {
+        "fixtures": [
+          "1594931",
+          "1645625"
+        ],
+        "cutoff": "2026-12-09T16:30:00+00:00",
+        "actual": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.0431752647402455,
+              0.9652870415102259
+            ],
+            "probability": 0.13419486670582562,
+            "rank": 3,
+            "league_rates": [
+              1.0431752647402455,
+              0.9652870415102259
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 11.728615841084576
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 25.68285351730702
+            },
+            "results_used": 134446,
+            "backfilled_results_used": 134446
+          },
+          {
+            "rates": [
+              1.8507198338443323,
+              1.0725208708471223
+            ],
+            "probability": 0.05765785011250927,
+            "rank": 6,
+            "league_rates": [
+              1.8507198338443323,
+              1.0725208708471223
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 36.27248579733343
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.135314479612806
+            },
+            "results_used": 134446,
+            "backfilled_results_used": 134446
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.014937994943213793
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.014419452944829558
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.014319736527623105
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.01392792937578467
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            0.013823021759636055
+          ]
+        ],
+        "coverage": 0.07142813555108718,
+        "hit": 0,
+        "actual_probability": 0.007737387510392654,
+        "actual_rank": 26
+      },
+      "candidate": {
+        "fixtures": [
+          "1594931",
+          "1645625"
+        ],
+        "cutoff": "2026-12-09T16:30:00+00:00",
+        "actual": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.0431752647402455,
+              0.9652870415102259
+            ],
+            "probability": 0.13419486670582562,
+            "rank": 3,
+            "league_rates": [
+              1.0431752647402455,
+              0.9652870415102259
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 11.728615841084576
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 25.68285351730702
+            },
+            "results_used": 134446,
+            "backfilled_results_used": 134446
+          },
+          {
+            "rates": [
+              1.8507198338443323,
+              1.0725208708471223
+            ],
+            "probability": 0.05765785011250927,
+            "rank": 6,
+            "league_rates": [
+              1.8507198338443323,
+              1.0725208708471223
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 36.27248579733343
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.135314479612806
+            },
+            "results_used": 134446,
+            "backfilled_results_used": 134446
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.014937994943213793
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.014419452944829558
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.014319736527623105
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.01392792937578467
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            0.013823021759636055
+          ]
+        ],
+        "coverage": 0.07142813555108718,
+        "hit": 0,
+        "actual_probability": 0.007737387510392654,
+        "actual_rank": 26
+      }
+    },
+    "2026-12-11": {
+      "inner_completed_reference_pairs": 10,
+      "inner_verified_games": 2544,
+      "config_name": "league_only",
+      "config": {
+        "half_life_days": 240.0,
+        "learning_rate": 0.0,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 25.0
+      },
+      "training_cutoff": "2026-12-10T12:00:00+00:00",
+      "baseline": {
+        "fixtures": [
+          "1632921",
+          "1636417"
+        ],
+        "cutoff": "2026-12-10T16:45:00+00:00",
+        "actual": [
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.7271342869441393,
+              1.259941649998835
+            ],
+            "probability": 0.075223167988679,
+            "rank": 4,
+            "league_rates": [
+              1.7271342869441393,
+              1.259941649998835
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 24.700209514998637
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 20.62721166238892
+            },
+            "results_used": 134613,
+            "backfilled_results_used": 134613
+          },
+          {
+            "rates": [
+              1.6318144277914686,
+              1.1372848000988711
+            ],
+            "probability": 0.021073494256351806,
+            "rank": 14,
+            "league_rates": [
+              1.6318144277914686,
+              1.1372848000988711
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 46.73343131251377
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 36.59586219804462
+            },
+            "results_used": 134613,
+            "backfilled_results_used": 134613
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.012774427063698721
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.011232390569704407
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.011031575488890603
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            0.01042274719465669
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.01013890370535059
+          ]
+        ],
+        "coverage": 0.05560004402230101,
+        "hit": 0,
+        "actual_probability": 0.0015852149985540137,
+        "actual_rank": 181
+      },
+      "candidate": {
+        "fixtures": [
+          "1632921",
+          "1636417"
+        ],
+        "cutoff": "2026-12-10T16:45:00+00:00",
+        "actual": [
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.7271342869441393,
+              1.259941649998835
+            ],
+            "probability": 0.075223167988679,
+            "rank": 4,
+            "league_rates": [
+              1.7271342869441393,
+              1.259941649998835
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 24.700209514998637
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 20.62721166238892
+            },
+            "results_used": 134613,
+            "backfilled_results_used": 134613
+          },
+          {
+            "rates": [
+              1.6318144277914686,
+              1.1372848000988711
+            ],
+            "probability": 0.021073494256351806,
+            "rank": 14,
+            "league_rates": [
+              1.6318144277914686,
+              1.1372848000988711
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 46.73343131251377
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 36.59586219804462
+            },
+            "results_used": 134613,
+            "backfilled_results_used": 134613
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.012774427063698721
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.011232390569704407
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.011031575488890603
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            0.01042274719465669
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.01013890370535059
+          ]
+        ],
+        "coverage": 0.05560004402230101,
+        "hit": 0,
+        "actual_probability": 0.0015852149985540137,
+        "actual_rank": 181
+      }
+    },
+    "2026-12-12": {
+      "inner_completed_reference_pairs": 11,
+      "inner_verified_games": 2734,
+      "config_name": "league_only",
+      "config": {
+        "half_life_days": 240.0,
+        "learning_rate": 0.0,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 25.0
+      },
+      "training_cutoff": "2026-12-11T12:00:00+00:00",
+      "baseline": {
+        "fixtures": [
+          "1648546",
+          "1641379"
+        ],
+        "cutoff": "2026-12-11T12:00:00+00:00",
+        "actual": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.05099139009003,
+              0.8794312076596531
+            ],
+            "probability": 0.1341001146923372,
+            "rank": 3,
+            "league_rates": [
+              1.05099139009003,
+              0.8794312076596531
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.316413366081573
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.358405223102736
+            },
+            "results_used": 134713,
+            "backfilled_results_used": 134713
+          },
+          {
+            "rates": [
+              0.9476391965277314,
+              0.8924782225709826
+            ],
+            "probability": 0.14172445203074668,
+            "rank": 3,
+            "league_rates": [
+              0.9476391965277314,
+              0.8924782225709826
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.657641084004474
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 23.825829656981924
+            },
+            "results_used": 134713,
+            "backfilled_results_used": 134713
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            0.024214440301625825
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            0.023039618145255757
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.022946552751801415
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.021833245227475904
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            0.021610860640946184
+          ]
+        ],
+        "coverage": 0.11364471706710508,
+        "hit": 0,
+        "actual_probability": 0.019005265272031772,
+        "actual_rank": 13
+      },
+      "candidate": {
+        "fixtures": [
+          "1648546",
+          "1641379"
+        ],
+        "cutoff": "2026-12-11T12:00:00+00:00",
+        "actual": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.05099139009003,
+              0.8794312076596531
+            ],
+            "probability": 0.1341001146923372,
+            "rank": 3,
+            "league_rates": [
+              1.05099139009003,
+              0.8794312076596531
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.316413366081573
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.358405223102736
+            },
+            "results_used": 134713,
+            "backfilled_results_used": 134713
+          },
+          {
+            "rates": [
+              0.9476391965277314,
+              0.8924782225709826
+            ],
+            "probability": 0.14172445203074668,
+            "rank": 3,
+            "league_rates": [
+              0.9476391965277314,
+              0.8924782225709826
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.657641084004474
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 23.825829656981924
+            },
+            "results_used": 134713,
+            "backfilled_results_used": 134713
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            0.024214440301625825
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            0.023039618145255757
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.022946552751801415
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.021833245227475904
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            0.021610860640946184
+          ]
+        ],
+        "coverage": 0.11364471706710508,
+        "hit": 0,
+        "actual_probability": 0.019005265272031772,
+        "actual_rank": 13
+      }
+    },
+    "2026-12-13": {
+      "inner_completed_reference_pairs": 13,
+      "inner_verified_games": 2956,
+      "config_name": "slow",
+      "config": {
+        "half_life_days": 540.0,
+        "learning_rate": 0.09,
+        "venue_learning_rate": 0.0,
+        "regularization_games": 40.0
+      },
+      "training_cutoff": "2026-12-12T12:00:00+00:00",
+      "baseline": {
+        "fixtures": [
+          "1571255",
+          "1651755"
+        ],
+        "cutoff": "2026-12-12T14:00:00+00:00",
+        "actual": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.3657398563273946,
+              1.0243001410947803
+            ],
+            "probability": 0.09385254418929286,
+            "rank": 3,
+            "league_rates": [
+              1.3657398563273946,
+              1.0243001410947803
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 28.32286383466147
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 29.28258368513114
+            },
+            "results_used": 135005,
+            "backfilled_results_used": 135005
+          },
+          {
+            "rates": [
+              1.167751892814468,
+              1.0533408557651498
+            ],
+            "probability": 0.13344772820823084,
+            "rank": 1,
+            "league_rates": [
+              1.167751892814468,
+              1.0533408557651498
+            ],
+            "home_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 21.16671455976948
+            },
+            "away_strength": {
+              "log_attack": 0.0,
+              "log_defensive_weakness": 0.0,
+              "effective_games": 22.031071889000064
+            },
+            "results_used": 135005,
+            "backfilled_results_used": 135005
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.01710508428687532
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            0.016699289203058458
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.01623888809900015
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            0.015853642352957106
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            0.014647875453791257
+          ]
+        ],
+        "coverage": 0.08054477939568229,
+        "hit": 0,
+        "actual_probability": 0.012524408808623728,
+        "actual_rank": 9
+      },
+      "candidate": {
+        "fixtures": [
+          "1571255",
+          "1651755"
+        ],
+        "cutoff": "2026-12-12T14:00:00+00:00",
+        "actual": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "marginals": [
+          {
+            "rates": [
+              1.5479285904156932,
+              1.5548740135418317
+            ],
+            "probability": 0.06984979823438861,
+            "rank": 4,
+            "league_rates": [
+              1.3657398563273946,
+              1.0243001410947803
+            ],
+            "home_strength": {
+              "log_attack": -0.140417609136566,
+              "log_defensive_weakness": 0.21214517942719643,
+              "effective_games": 39.66779155517813
+            },
+            "away_strength": {
+              "log_attack": 0.2052397524834935,
+              "log_defensive_weakness": 0.26563895193265447,
+              "effective_games": 40.644084993923315
+            },
+            "results_used": 135005,
+            "backfilled_results_used": 135005
+          },
+          {
+            "rates": [
+              1.537636970248859,
+              1.028832751542793
+            ],
+            "probability": 0.12150522536311256,
+            "rank": 1,
+            "league_rates": [
+              1.167751892814468,
+              1.0533408557651498
+            ],
+            "home_strength": {
+              "log_attack": -0.028638767526975226,
+              "log_defensive_weakness": 0.10966009378990066,
+              "effective_games": 29.629649702008088
+            },
+            "away_strength": {
+              "log_attack": -0.13320206554646244,
+              "log_defensive_weakness": 0.30380512929224057,
+              "effective_games": 29.766402177414037
+            },
+            "results_used": 135005,
+            "backfilled_results_used": 135005
+          }
+        ],
+        "lines": [
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.013137448695517683
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ],
+            0.012769275351914423
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ],
+            0.010213538790449742
+          ],
+          [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            0.010167916220455585
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            0.010100313404487818
+          ]
+        ],
+        "coverage": 0.05638849246282525,
+        "hit": 0,
+        "actual_probability": 0.00848711547603733,
+        "actual_rank": 10
+      }
+    }
+  },
+  "as_of_utc": "2026-12-13T22:00:00+00:00",
+  "version": "v52.5-results-only-v1",
+  "result_audit": {
+    "conflicting_result_fixtures": 0,
+    "eligible_results_by_evidence_class": {
+      "immutable_local_result": 929,
+      "compact_result_sweep": 2660
+    }
+  },
+  "history_audit": {
+    "cache_files": 1686,
+    "conflicting_history_fixtures": 5
+  },
+  "normalized_results_sha256": "61f08433b0e698cd56fcf6cc661edb306cbaaa671457b46be4fd1e222bcd19de",
+  "development_end_sydney_exclusive": "2027-01-15"
+}

@@ -128,18 +128,14 @@ def layer_at(root, cutoff):
     return R52.load_weights(root, as_of=cutoff)
 
 
-def leg_model(root, row, cutoff, weights, *, backfilled=False):
-    """V51's leg model with the V52 layer on top (as of ``cutoff``)."""
-    model = F51.leg_model(root, row, cutoff, weights, backfilled=backfilled)
-    q51 = np.asarray(model["matrix"], dtype=float)
-    layer = layer_at(root, cutoff)
+def apply_layer(q51, raw, layer):
+    """Apply the V52 combiner to captured inputs, with the live fallback policy."""
     info = {"version": layer.get("version"), "params": layer.get("params") or {}, "groups": layer.get("groups") or [],
             "file_sha256": layer.get("file_sha256"), "fitted_at_utc": layer.get("fitted_at_utc"),
             "measured": bool(layer.get("measured")), "status": "applied"}
     q52 = q51
     try:
         need = _needed(info["params"])
-        raw = row.get("v48_probs") or row.get("probs")
         comps = {"dc": q51, "nb": q51, "biv": q51}
         if "dc" in need and raw:
             comps["dc"] = L._norm(L.dc_grid_from_probs(raw))
@@ -158,6 +154,15 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
     except Exception as exc:  # noqa: BLE001  the layer never blocks a pick: V51's grid stands in, recorded
         info.update({"status": "layer_error", "error": type(exc).__name__})
         q52 = q51
+    return q52, info
+
+
+def leg_model(root, row, cutoff, weights, *, backfilled=False):
+    """V51's leg model with the V52 layer on top (as of ``cutoff``)."""
+    model = F51.leg_model(root, row, cutoff, weights, backfilled=backfilled)
+    q51 = np.asarray(model["matrix"], dtype=float)
+    raw = row.get("v48_probs") or row.get("probs")
+    q52, info = apply_layer(q51, raw, layer_at(root, cutoff))
     out = dict(model)
     out.update({"matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51, "v52_layer": info})
     return out
@@ -242,7 +247,30 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
             if m is not None and "v51_matrix" in m:
                 f["top_scores"] = F51._prediction(m)["top_scores"][:5]
                 f["v51_top_scores"] = F51._prediction(_v51_view(m))["top_scores"][:5]
+    if publish and is_production(universe, day) and _shadow_enabled():
+        status = summary.get("status")
+        try:
+            import v52_5_trial as trial
+
+            if status == "frozen":
+                official = S._read(Path(root) / V.OUT_NAME / SET_DIR / f"{day}.json")
+                summary["v52_5_shadow"] = trial.capture(root, slates, day, official, observed, minutes)
+            elif status in ("missed_lock", "no_pick_insufficient_evidence", "no_eligible_pair"):
+                summary["v52_5_shadow"] = trial.note_outcome(root, day, status, observed)
+        except Exception as exc:  # shadow recording cannot interrupt official predictions
+            summary["v52_5_shadow"] = {"status": "error", "error": type(exc).__name__, "detail": str(exc)[:160]}
+            if status == "frozen":
+                try:
+                    from v52_5_trial import note_outcome
+
+                    note_outcome(root, day, "shadow_capture_error", observed, error=type(exc).__name__)
+                except Exception:
+                    pass
     return summary
+
+
+def _shadow_enabled():
+    return os.environ.get("V52_5_SHADOW_ENABLED", "").lower() == "true"
 
 
 def _score_shape_shadow(root, day, cutoff, qa, qb):
@@ -270,14 +298,17 @@ def _score_shape_shadow(root, day, cutoff, qa, qb):
 def _strength_shape_shadow(root, day, cutoff, qa, qb):
     """Evaluate strength-conditioned score shape on the same official pair."""
     import v52_5_strength_shape as strength
-    import v52_score_shape as shape
+    from v52_5_prematch import load_settled
+    from v52_5_trial import sealed_day
     from datetime import date
+    if sealed_day(day):
+        return {"status": "excluded_v52_2_sealed_cohort", "research_only": True}
     if (date.fromisoformat(day) - date.fromisoformat(from_day())).days < strength.MIN_DAYS:
         return {"status": "insufficient_history", "research_only": True}
-    finals = V._results(root)
-    graded = E.grade_games(root, cutoff, finals, from_day="0000")
-    rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
+    settled, audit = load_settled(root, cutoff, before_day=day, exclude_day=sealed_day)
+    rows = [(r["day"], r["grids"]["v52"], r["actual"]) for r in settled]
     ratios, meta = strength.calibrate(rows)
+    meta["archive_authentication"] = audit
     if ratios is None:
         return meta
     ca, cb = strength.apply(qa, ratios), strength.apply(qb, ratios)
@@ -334,26 +365,8 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
         if "five" in shadow:
             body["v52"]["selection_arms"][strength.NAME] = shadow
-        primary = strength.primary_lines(qa, qb, shadow, cutoff)
-        body["v525_primary"] = {"status": "fallback_v52", "reason": shadow.get("status"),
-                               "activation_cutoff_utc": strength.PRIMARY_FROM_UTC,
+        body["v525_primary"] = {"status": "fallback_v52", "reason": "prospective_validation_required",
                                "research_approved": False, "scope": "same_pair_exact_five"}
-        if primary is not None:
-            # Freeze baseline separately so matched evaluation stays independent.
-            base = body["five"]
-            import v48_daily_pair
-            ca, cb = strength.apply(qa, shadow["ratios"]), strength.apply(qb, shadow["ratios"])
-            bets = {name: v48_daily_pair._bet(root, body["fixtures"], group, cutoff)
-                    for name, group in v48_daily_pair.split(primary).items()}
-            for leg, q in zip(body["fixtures"], (ca, cb)):
-                leg["v525_grid"] = _round(q)
-                leg["v525_prediction"] = F51._prediction({"matrix": q})
-            body["five"], body["ten"] = bets["five"], bets["ten"]
-            body["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
-                                        baseline_five=base, selection_arm=strength.NAME)
-            body["v52"]["selection_arm"] = strength.NAME
-            body["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
-                                    "owner-authorised, not independently prospectively approved.")
     except Exception as exc:
         body["v52"]["strength_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                   "research_only": True}
@@ -392,6 +405,18 @@ def _game_body(model, minutes):
     body["v52_layer"] = model["v52_layer"]
     body["data_sources"] = data_sources(model)
     return body
+
+
+def _game_archive_fields(root, model, cutoff, weights):
+    """Forward-only provenance for V52.5 replay. Production still locks on error."""
+    fields = F51._game_archive_fields(root, model, cutoff, weights)
+    try:
+        from v52_5_prematch import snapshot
+
+        fields["v52_5_prematch"] = snapshot(root, model, cutoff, weights, inputs=fields["v51_inputs"])
+    except Exception as exc:  # provenance capture must not change official availability
+        fields["v52_5_prematch_error"] = type(exc).__name__
+    return fields
 
 
 # --------------------------------------------------------------- identity, registration
@@ -486,6 +511,7 @@ def _configure(engine):
     engine._freeze_pair_body = _freeze_pair_body
     engine._single_body = _single_body
     engine._game_body = _game_body
+    engine._game_archive_fields = _game_archive_fields
     engine._compact_evidence = _compact_evidence
     engine._open_days = _open_days
     engine.decide_day = decide_day
@@ -561,6 +587,14 @@ def evaluate(root=None, now=None, *, publish=False):
     paired = strength.paired_results(observations)
     world, _ = grade_doubles(root, cutoff, finals, WORLD_DIR)
     singles = E.grade_singles(root, cutoff, finals)
+    shadow = None
+    if _shadow_enabled():
+        try:
+            import v52_5_trial as trial
+
+            shadow = trial.evaluate(root, cutoff, finals, publish=publish)
+        except Exception as exc:  # shadow diagnostics cannot interrupt official grading
+            shadow = {"status": "error", "error": type(exc).__name__, "detail": str(exc)[:160]}
 
     def tally(rs, bet):
         done = [r for r in rs if r["status"] == "verified"]
@@ -578,6 +612,7 @@ def evaluate(root=None, now=None, *, publish=False):
             "v525_strength_paired": paired,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
             "failure_reports_written": written,
+            "v52_5_shadow": shadow,
             "model_identity": {"production_series": website_routing.V52_BIG, "production_from_day": from_day(),
                                "production_decision": PRODUCTION_DECISION, "research_approved": False,
                                "research": "data/v47_pro_five/v52/REPORT.md"}}

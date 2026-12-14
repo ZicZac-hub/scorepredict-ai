@@ -1,0 +1,1294 @@
+{
+  "research_version": "V52.5",
+  "objective": "Both regulation-time exact scores in exactly five unique combinations on two distinct fixtures",
+  "original_evidence_commit": "ea7ea2a364a14246c30020efe5da6df5e6783652",
+  "main_recheck_commit": "94da926ad31b595268f503bedf263ec3007a835b",
+  "baseline_recheck": {
+    "v51_fitted_at_utc": "2026-12-14T05:00:25.357712+00:00",
+    "v51_n": 2041,
+    "v51_bookmaker_log_pool_exponent_all_components": 0.896446,
+    "v51_component_pool_exponents": {
+      "w_form": 0.021904,
+      "w_h2h": 0.031337,
+      "w_venue": 0.050313
+    },
+    "v51_calibration_temperature_term": 0.026786,
+    "v52_params": {
+      "w_dc": 0.366123
+    },
+    "v52_verified_daily": {
+      "eliminated_early": 0,
+      "expected_wins": 0.087,
+      "pending": 0,
+      "verified": 1,
+      "void": 0,
+      "wins": 0
+    },
+    "v52_fixture_stats": {
+      "exact_top_score_hits": 10,
+      "expected_top_score_hits": 13.23,
+      "seven_score_hits": 57,
+      "v51_side_by_side": {
+        "exact_top_score_hits": 10,
+        "win_draw_win_correct": 58
+      },
+      "verified": 112,
+      "win_draw_win_correct": 60
+    },
+    "merged_strength_shadow": {
+      "baseline_coverage_sum": 0.0,
+      "baseline_hits": 0,
+      "baseline_only_hits": 0,
+      "baseline_rate": null,
+      "challenger_coverage_sum": 0.0,
+      "challenger_hits": 0,
+      "challenger_only_hits": 0,
+      "challenger_rate": null,
+      "matched_days": 0,
+      "promotion_allowed": false,
+      "research_only": true,
+      "unavailable_days": 1,
+      "verified_official_days": 1
+    },
+    "archive_screening": {
+      "records_scanned": 113,
+      "rows": 112,
+      "days": 2,
+      "excluded": {
+        "settlement_awaiting_result": 1
+      },
+      "provenance": {
+        "original_v52_rounded_lock": 112
+      }
+    }
+  },
+  "matched_original_pair_audit": {
+    "fixture_ids": [
+      "1552850",
+      "1557516"
+    ],
+    "actual": [
+      "2-0",
+      "2-2"
+    ],
+    "leg_ranks": [
+      8,
+      9
+    ],
+    "v52_joint_rank": 110,
+    "v52_five_hit": false,
+    "v52_joint_probability": 0.002434,
+    "v52_five_coverage": 0.0872986273129807,
+    "original_eligible_pairs": 120,
+    "reconstructed_eligible_pairs": 45
+  },
+  "short_results_only": {
+    "evidence": "observed fixed reference pairs; no authenticated slates",
+    "paired": {
+      "baseline": {
+        "days": 7,
+        "hits": 1,
+        "hit_rate": 0.14285714285714285,
+        "expected_hits": 0.5235169980630905,
+        "brier": 0.12756040051672132,
+        "hit_rate_interval_95": null
+      },
+      "candidate": {
+        "days": 7,
+        "hits": 1,
+        "hit_rate": 0.14285714285714285,
+        "expected_hits": 0.4894414512236487,
+        "brier": 0.12644595987514054,
+        "hit_rate_interval_95": null
+      }
+    },
+    "paired_delta_ci95": null,
+    "matches": {
+      "baseline": {
+        "matches": 1837,
+        "single_hits": 231,
+        "wdl_hits": 835,
+        "log_loss": 3.0934181198921116,
+        "brier": 0.9355100303847314
+      },
+      "candidate": {
+        "matches": 1837,
+        "single_hits": 240,
+        "wdl_hits": 842,
+        "log_loss": 3.0474080059635162,
+        "brier": 0.9333698730448337
+      }
+    },
+    "strong_favourites": {
+      "baseline": {
+        "matches": 419,
+        "single_hits": 40,
+        "wdl_hits": 227,
+        "log_loss": 3.4133619649850098,
+        "brier": 0.9538161883953981
+      },
+      "candidate": {
+        "matches": 419,
+        "single_hits": 53,
+        "wdl_hits": 254,
+        "log_loss": 3.177354284925459,
+        "brier": 0.942028968641455
+      }
+    },
+    "dispersion": {
+      "status": "exploratory_fixed_ablation",
+      "shared_rate_engine": "medium",
+      "observed_total_4_plus": 575,
+      "models": {
+        "overdispersed_cmp": {
+          "nu": 0.8,
+          "days": 7,
+          "five_double_hits": 0,
+          "expected_hits": 0.5293617102492171,
+          "matches": 1837,
+          "match_log_loss": 3.022368723466393,
+          "expected_total_4_plus": 582.3663584592324
+        },
+        "poisson": {
+          "nu": 1.0,
+          "days": 7,
+          "five_double_hits": 2,
+          "expected_hits": 0.5527848837264023,
+          "matches": 1837,
+          "match_log_loss": 3.0300979224324553,
+          "expected_total_4_plus": 577.7763007294641
+        },
+        "underdispersed_cmp": {
+          "nu": 1.25,
+          "days": 7,
+          "five_double_hits": 2,
+          "expected_hits": 0.6218213349156122,
+          "matches": 1837,
+          "match_log_loss": 3.059128422237358,
+          "expected_total_4_plus": 570.3385516564855
+        }
+      }
+    }
+  },
+  "five_league_results_only": {
+    "selected": "league_only",
+    "inner": {
+      "league_only": {
+        "games": 1755,
+        "exact_score_hits": 206,
+        "exact_log_loss": 2.993591092034792,
+        "paired_days": 167,
+        "five_double_hits": 10,
+        "five_double_rate": 0.059880239520958084,
+        "mean_predicted_top_five_coverage": 0.06045938412879912
+      },
+      "slow": {
+        "games": 1755,
+        "exact_score_hits": 208,
+        "exact_log_loss": 2.934579161064342,
+        "paired_days": 167,
+        "five_double_hits": 7,
+        "five_double_rate": 0.041916167664670656,
+        "mean_predicted_top_five_coverage": 0.07369647878000196
+      },
+      "medium": {
+        "games": 1755,
+        "exact_score_hits": 216,
+        "exact_log_loss": 2.9512570155678093,
+        "paired_days": 167,
+        "five_double_hits": 8,
+        "five_double_rate": 0.04790419161676647,
+        "mean_predicted_top_five_coverage": 0.0726741061047454
+      },
+      "fast": {
+        "games": 1755,
+        "exact_score_hits": 202,
+        "exact_log_loss": 2.9844960365868944,
+        "paired_days": 167,
+        "five_double_hits": 4,
+        "five_double_rate": 0.023952095808383235,
+        "mean_predicted_top_five_coverage": 0.07112959817568981
+      },
+      "venue": {
+        "games": 1755,
+        "exact_score_hits": 198,
+        "exact_log_loss": 2.982655569681754,
+        "paired_days": 167,
+        "five_double_hits": 7,
+        "five_double_rate": 0.041916167664670656,
+        "mean_predicted_top_five_coverage": 0.07479004902179998
+      }
+    },
+    "outer": {
+      "league_only": {
+        "games": 500,
+        "exact_score_hits": 46,
+        "exact_log_loss": 3.164755292626286,
+        "paired_days": 48,
+        "five_double_hits": 2,
+        "five_double_rate": 0.041666666666666664,
+        "mean_predicted_top_five_coverage": 0.05999630885433128
+      },
+      "slow": {
+        "games": 500,
+        "exact_score_hits": 53,
+        "exact_log_loss": 3.0556559155748304,
+        "paired_days": 48,
+        "five_double_hits": 1,
+        "five_double_rate": 0.020833333333333332,
+        "mean_predicted_top_five_coverage": 0.059197601486711125
+      },
+      "medium": {
+        "games": 500,
+        "exact_score_hits": 46,
+        "exact_log_loss": 3.080867726020105,
+        "paired_days": 48,
+        "five_double_hits": 1,
+        "five_double_rate": 0.020833333333333332,
+        "mean_predicted_top_five_coverage": 0.05794660788967618
+      },
+      "fast": {
+        "games": 500,
+        "exact_score_hits": 46,
+        "exact_log_loss": 3.1192655725727665,
+        "paired_days": 48,
+        "five_double_hits": 0,
+        "five_double_rate": 0.0,
+        "mean_predicted_top_five_coverage": 0.05654379953264511
+      },
+      "venue": {
+        "games": 500,
+        "exact_score_hits": 46,
+        "exact_log_loss": 3.093129656165717,
+        "paired_days": 48,
+        "five_double_hits": 0,
+        "five_double_rate": 0.0,
+        "mean_predicted_top_five_coverage": 0.05778011172234382
+      }
+    },
+    "familywise_paired_comparisons": {
+      "slow": {
+        "candidate_only_hits": 0,
+        "baseline_only_hits": 1,
+        "rate_difference": -0.020833333333333332,
+        "block_bootstrap_interval": [
+          -0.0851063829787234,
+          0.0
+        ]
+      },
+      "medium": {
+        "candidate_only_hits": 0,
+        "baseline_only_hits": 1,
+        "rate_difference": -0.020833333333333332,
+        "block_bootstrap_interval": [
+          -0.0851063829787234,
+          0.0
+        ]
+      },
+      "fast": {
+        "candidate_only_hits": 0,
+        "baseline_only_hits": 2,
+        "rate_difference": -0.041666666666666664,
+        "block_bootstrap_interval": [
+          -0.16279069767441862,
+          0.0
+        ]
+      },
+      "venue": {
+        "candidate_only_hits": 0,
+        "baseline_only_hits": 2,
+        "rate_difference": -0.041666666666666664,
+        "block_bootstrap_interval": [
+          -0.16279069767441862,
+          0.0
+        ]
+      }
+    }
+  },
+  "timestamped_market_challenger": {
+    "games": 109,
+    "sydney_days": [
+      "2026-12-13",
+      "2026-12-14"
+    ],
+    "official_pair": {
+      "invalid": 0,
+      "pairs": [
+        {
+          "arms": {
+            "market": {
+              "actual_score": {
+                "legs": [
+                  {
+                    "probability": 0.057189828430514705,
+                    "rank": 8,
+                    "represented_rank": 8
+                  },
+                  {
+                    "probability": 0.04093104093104093,
+                    "rank": 9,
+                    "represented_rank": 9
+                  }
+                ],
+                "probability": 0.0023408392083286056,
+                "rank": 113,
+                "represented_rank": 113
+              },
+              "coverage": 0.08674218231389559,
+              "five": [
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.018997033656989678
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.01888357897789869
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.016720109319831523
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.01662025295954394
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  0.015521207399631762
+                ]
+              ],
+              "hit": false,
+              "market_evidence": null
+            },
+            "market_reconstructed": {
+              "actual_score": {
+                "legs": [
+                  {
+                    "probability": 0.054636258532343204,
+                    "rank": 8,
+                    "represented_rank": 8
+                  },
+                  {
+                    "probability": 0.033927896225472993,
+                    "rank": 10,
+                    "represented_rank": 10
+                  }
+                ],
+                "probability": 0.0018536933096334536,
+                "rank": 116,
+                "represented_rank": 116
+              },
+              "coverage": 0.09339065504292114,
+              "five": [
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.02147947895860011
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.02086147423119848
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  0.01732573082052689
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.017108101533472444
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.01661586949912322
+                ]
+              ],
+              "hit": false,
+              "market_evidence": [
+                {
+                  "applied_markets": [
+                    "1x2",
+                    "over_2_5",
+                    "over_3_5",
+                    "btts_yes"
+                  ],
+                  "fixture_id": "1552850",
+                  "market_hashes": [
+                    "5ea65e90b685742a276dfb373a9739254e056416b758a7e888ad389bcfecad69",
+                    "e14d9fa10c67e64dbed318d4f7ee2d62b042df1971077b3ae65544b886e603f9"
+                  ]
+                },
+                {
+                  "applied_markets": [
+                    "1x2",
+                    "over_2_5",
+                    "over_3_5",
+                    "btts_yes"
+                  ],
+                  "fixture_id": "1557516",
+                  "market_hashes": [
+                    "81f1c434e2c9206ab0a4fcf92f93fea38c3d5dbd8e60f5c0aa46116f70ac9f9c",
+                    "ae99b885362c2b329c8d1b2fb76bb9ffd3694d3774f0ee03df775d19c9b7ca5f"
+                  ]
+                }
+              ]
+            },
+            "v51": {
+              "actual_score": {
+                "legs": [
+                  {
+                    "probability": 0.06331906331906331,
+                    "rank": 8,
+                    "represented_rank": 8
+                  },
+                  {
+                    "probability": 0.03933303933303933,
+                    "rank": 9,
+                    "represented_rank": 9
+                  }
+                ],
+                "probability": 0.0024905312080599254,
+                "rank": 106,
+                "represented_rank": 106
+              },
+              "coverage": 0.08879928329847779,
+              "five": [
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.019598270428521254
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.01915347747493579
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.016933418558820183
+                ],
+                [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.016565011030005496
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.016549105806195064
+                ]
+              ],
+              "hit": false,
+              "market_evidence": null
+            },
+            "v52": {
+              "actual_score": {
+                "legs": [
+                  {
+                    "probability": 0.06176430882154411,
+                    "rank": 8,
+                    "represented_rank": 8
+                  },
+                  {
+                    "probability": 0.039405,
+                    "rank": 9,
+                    "represented_rank": 9
+                  }
+                ],
+                "probability": 0.002433822589112946,
+                "rank": 110,
+                "represented_rank": 110
+              },
+              "coverage": 0.08729889442447214,
+              "five": [
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.019214877898389493
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.018949889205446033
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.016673634696173483
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.016443691800459004
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  0.016016800824004123
+                ]
+              ],
+              "hit": false,
+              "market_evidence": null
+            },
+            "v52_reconstructed": {
+              "actual_score": {
+                "legs": [
+                  {
+                    "probability": 0.0546179935261586,
+                    "rank": 8,
+                    "represented_rank": 8
+                  },
+                  {
+                    "probability": 0.03395477754212264,
+                    "rank": 10,
+                    "represented_rank": 10
+                  }
+                ],
+                "probability": 0.0018545418199778095,
+                "rank": 116,
+                "represented_rank": 116
+              },
+              "coverage": 0.09339342987594038,
+              "five": [
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.021476948889239744
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.020855201231600336
+                ],
+                [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  0.017322646981188072
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  0.017117082161187472
+                ],
+                [
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  0.016621550612724755
+                ]
+              ],
+              "hit": false,
+              "market_evidence": [
+                {
+                  "applied_markets": [
+                    "1x2",
+                    "over_2_5",
+                    "over_3_5",
+                    "btts_yes"
+                  ],
+                  "fixture_id": "1552850",
+                  "market_hashes": [
+                    "5ea65e90b685742a276dfb373a9739254e056416b758a7e888ad389bcfecad69",
+                    "e14d9fa10c67e64dbed318d4f7ee2d62b042df1971077b3ae65544b886e603f9"
+                  ]
+                },
+                {
+                  "applied_markets": [
+                    "1x2",
+                    "over_2_5",
+                    "over_3_5",
+                    "btts_yes"
+                  ],
+                  "fixture_id": "1557516",
+                  "market_hashes": [
+                    "81f1c434e2c9206ab0a4fcf92f93fea38c3d5dbd8e60f5c0aa46116f70ac9f9c",
+                    "ae99b885362c2b329c8d1b2fb76bb9ffd3694d3774f0ee03df775d19c9b7ca5f"
+                  ]
+                }
+              ]
+            }
+          },
+          "fixture_ids": [
+            "1552850",
+            "1557516"
+          ],
+          "official": {
+            "estimated_coverage": 0.0872986273129807,
+            "hit": false,
+            "lines": [
+              "1-1 & 0-1",
+              "1-1 & 1-1",
+              "0-1 & 0-1",
+              "0-1 & 1-1",
+              "1-1 & 0-0"
+            ],
+            "money": null
+          },
+          "sydney_date": "2026-12-14"
+        }
+      ],
+      "valid_pairs": 1
+    },
+    "models": {
+      "market": {
+        "expected_total": 2.950503838496215,
+        "four_plus_probability": 0.34235646461786684,
+        "log_loss": 3.1138740487462764,
+        "low_score_probability": 0.44031575620940133,
+        "modal_high_score": 0.0,
+        "modal_low_score": 0.8165137614678899,
+        "modal_scores": {
+          "0-1": 4,
+          "0-2": 1,
+          "0-3": 1,
+          "1-0": 10,
+          "1-1": 66,
+          "1-2": 3,
+          "2-0": 8,
+          "2-1": 11,
+          "3-0": 5
+        },
+        "score_brier": 0.9429193320196734,
+        "score_hit": 0.09174311926605505,
+        "strong_favourite_brier": {
+          "2-0": 0.09288148047337577,
+          "2-1": 0.12597674539420864,
+          "3-0": 0.09802037832357514,
+          "3-1": 0.06818533368439603,
+          "3-2": 0.0011243586211194154,
+          "4-0": 0.03592923972795763,
+          "4-1": 0.09820503050959857,
+          "clean_sheet": 0.2496275109514874,
+          "fail_to_win": 0.1946198517749522,
+          "win_by_1": 0.195459587276934,
+          "win_by_2": 0.14759242149783347,
+          "win_by_3": 0.17048969600848193,
+          "win_by_4_plus": 0.07552988069529198
+        },
+        "strong_favourite_exact_hits": 5,
+        "strong_favourite_observed": {
+          "2-0": 0.10714285714285714,
+          "2-1": 0.14285714285714285,
+          "3-0": 0.10714285714285714,
+          "3-1": 0.07142857142857142,
+          "3-2": 0.0,
+          "4-0": 0.03571428571428571,
+          "4-1": 0.10714285714285714,
+          "clean_sheet": 0.35714285714285715,
+          "fail_to_win": 0.2857142857142857,
+          "win_by_1": 0.25,
+          "win_by_2": 0.17857142857142858,
+          "win_by_3": 0.21428571428571427,
+          "win_by_4_plus": 0.07142857142857142
+        },
+        "strong_favourite_probabilities": {
+          "2-0": 0.10575570969110844,
+          "2-1": 0.09097648778987888,
+          "3-0": 0.08480877376924666,
+          "3-1": 0.07212709211453949,
+          "3-2": 0.03209565510138483,
+          "4-0": 0.053112050488774154,
+          "4-1": 0.04472205083585579,
+          "clean_sheet": 0.4239478065858052,
+          "fail_to_win": 0.29142126866531537,
+          "win_by_1": 0.21963357223164356,
+          "win_by_2": 0.20072611896646617,
+          "win_by_3": 0.14077676706700554,
+          "win_by_4_plus": 0.14744227306956934
+        },
+        "strong_favourites": 28,
+        "top_probability": 0.1187019066121316,
+        "wdl_accuracy": 0.5321100917431193,
+        "wdl_log_loss": 0.986897878726955
+      },
+      "market_reconstructed": {
+        "expected_total": 3.321224112409263,
+        "four_plus_probability": 0.368138174957374,
+        "log_loss": 3.1411554515762115,
+        "low_score_probability": 0.431529146898206,
+        "modal_high_score": 0.0,
+        "modal_low_score": 0.8807339449541285,
+        "modal_scores": {
+          "0-1": 2,
+          "0-2": 1,
+          "0-3": 1,
+          "1-0": 5,
+          "1-1": 78,
+          "2-0": 10,
+          "2-1": 9,
+          "3-0": 3
+        },
+        "score_brier": 0.9455262356245332,
+        "score_hit": 0.10091743119266056,
+        "strong_favourite_brier": {
+          "2-0": 0.0925969151208028,
+          "2-1": 0.12678899371112046,
+          "3-0": 0.09844434257492432,
+          "3-1": 0.06805853647983706,
+          "3-2": 0.0009887434413581614,
+          "4-0": 0.03540395096536326,
+          "4-1": 0.09910762602307263,
+          "clean_sheet": 0.25009570445977014,
+          "fail_to_win": 0.19563922561462782,
+          "win_by_1": 0.19585269553075904,
+          "win_by_2": 0.14651404909583007,
+          "win_by_3": 0.17199105196219475,
+          "win_by_4_plus": 0.07653887246621646
+        },
+        "strong_favourite_exact_hits": 5,
+        "strong_favourite_observed": {
+          "2-0": 0.10714285714285714,
+          "2-1": 0.14285714285714285,
+          "3-0": 0.10714285714285714,
+          "3-1": 0.07142857142857142,
+          "3-2": 0.0,
+          "4-0": 0.03571428571428571,
+          "4-1": 0.10714285714285714,
+          "clean_sheet": 0.35714285714285715,
+          "fail_to_win": 0.2857142857142857,
+          "win_by_1": 0.25,
+          "win_by_2": 0.17857142857142858,
+          "win_by_3": 0.21428571428571427,
+          "win_by_4_plus": 0.07142857142857142
+        },
+        "strong_favourite_probabilities": {
+          "2-0": 0.10196713800676768,
+          "2-1": 0.08637978280347235,
+          "3-0": 0.07832944244395704,
+          "3-1": 0.058855541530608645,
+          "3-2": 0.030002158519884525,
+          "4-0": 0.04464676121718959,
+          "4-1": 0.039271694743224055,
+          "clean_sheet": 0.4157664538869258,
+          "fail_to_win": 0.30313990558584875,
+          "win_by_1": 0.2187591801136006,
+          "win_by_2": 0.1879541687938373,
+          "win_by_3": 0.13341580448004775,
+          "win_by_4_plus": 0.15673094102666565
+        },
+        "strong_favourites": 28,
+        "top_probability": 0.12025785674871695,
+        "wdl_accuracy": 0.5321100917431193,
+        "wdl_log_loss": 0.987464876380726
+      },
+      "v51": {
+        "expected_total": 2.9376680657209824,
+        "four_plus_probability": 0.33967357701516865,
+        "log_loss": 3.121252082295045,
+        "low_score_probability": 0.4434137228762482,
+        "modal_high_score": 0.009174311926605505,
+        "modal_low_score": 0.8348623853211009,
+        "modal_scores": {
+          "0-1": 3,
+          "0-2": 2,
+          "0-3": 1,
+          "1-0": 10,
+          "1-1": 69,
+          "1-2": 2,
+          "2-0": 7,
+          "2-1": 10,
+          "3-0": 4,
+          "3-1": 1
+        },
+        "score_brier": 0.9439978526216748,
+        "score_hit": 0.09174311926605505,
+        "strong_favourite_brier": {
+          "2-0": 0.09340001291293801,
+          "2-1": 0.1258721577162292,
+          "3-0": 0.09778436626931404,
+          "3-1": 0.06829890959288788,
+          "3-2": 0.0011316307208240775,
+          "4-0": 0.035694566209658427,
+          "4-1": 0.09832584750473593,
+          "clean_sheet": 0.24874049985247074,
+          "fail_to_win": 0.19361679179133667,
+          "win_by_1": 0.19427989209431423,
+          "win_by_2": 0.14896121435727097,
+          "win_by_3": 0.17009465373362068,
+          "win_by_4_plus": 0.07258243452273293
+        },
+        "strong_favourite_exact_hits": 4,
+        "strong_favourite_observed": {
+          "2-0": 0.10714285714285714,
+          "2-1": 0.14285714285714285,
+          "3-0": 0.10714285714285714,
+          "3-1": 0.07142857142857142,
+          "3-2": 0.0,
+          "4-0": 0.03571428571428571,
+          "4-1": 0.10714285714285714,
+          "clean_sheet": 0.35714285714285715,
+          "fail_to_win": 0.2857142857142857,
+          "win_by_1": 0.25,
+          "win_by_2": 0.17857142857142858,
+          "win_by_3": 0.21428571428571427,
+          "win_by_4_plus": 0.07142857142857142
+        },
+        "strong_favourite_probabilities": {
+          "2-0": 0.10559941769582586,
+          "2-1": 0.09109759916356819,
+          "3-0": 0.08343267142445834,
+          "3-1": 0.07128785623562921,
+          "3-2": 0.03206346944857303,
+          "4-0": 0.05152440813219334,
+          "4-1": 0.04361656721967828,
+          "clean_sheet": 0.42117486361696926,
+          "fail_to_win": 0.30047766317455,
+          "win_by_1": 0.22086211038842765,
+          "win_by_2": 0.1995308737052954,
+          "win_by_3": 0.13806668173009878,
+          "win_by_4_plus": 0.14106267100162811
+        },
+        "strong_favourites": 28,
+        "top_probability": 0.11893317220854628,
+        "wdl_accuracy": 0.5045871559633027,
+        "wdl_log_loss": 0.9900644699286656
+      },
+      "v52": {
+        "expected_total": 2.940181656183606,
+        "four_plus_probability": 0.3398478970113987,
+        "log_loss": 3.1137061651270344,
+        "low_score_probability": 0.443005600839507,
+        "modal_high_score": 0.0,
+        "modal_low_score": 0.8348623853211009,
+        "modal_scores": {
+          "0-1": 4,
+          "0-2": 1,
+          "0-3": 1,
+          "1-0": 11,
+          "1-1": 68,
+          "1-2": 2,
+          "2-0": 7,
+          "2-1": 10,
+          "3-0": 5
+        },
+        "score_brier": 0.9435065794686909,
+        "score_hit": 0.09174311926605505,
+        "strong_favourite_brier": {
+          "2-0": 0.09315300710506476,
+          "2-1": 0.1259706522378483,
+          "3-0": 0.09780566908943855,
+          "3-1": 0.06809514410101154,
+          "3-2": 0.001101249818171897,
+          "4-0": 0.035742330835619306,
+          "4-1": 0.09831548819930092,
+          "clean_sheet": 0.24830718093847087,
+          "fail_to_win": 0.19387007847916765,
+          "win_by_1": 0.19487406050195635,
+          "win_by_2": 0.14814149677535457,
+          "win_by_3": 0.17029861716304956,
+          "win_by_4_plus": 0.07352943862298111
+        },
+        "strong_favourite_exact_hits": 4,
+        "strong_favourite_observed": {
+          "2-0": 0.10714285714285714,
+          "2-1": 0.14285714285714285,
+          "3-0": 0.10714285714285714,
+          "3-1": 0.07142857142857142,
+          "3-2": 0.0,
+          "4-0": 0.03571428571428571,
+          "4-1": 0.10714285714285714,
+          "clean_sheet": 0.35714285714285715,
+          "fail_to_win": 0.2857142857142857,
+          "win_by_1": 0.25,
+          "win_by_2": 0.17857142857142858,
+          "win_by_3": 0.21428571428571427,
+          "win_by_4_plus": 0.07142857142857142
+        },
+        "strong_favourite_probabilities": {
+          "2-0": 0.10577928641583356,
+          "2-1": 0.09043359009174401,
+          "3-0": 0.08400778530268639,
+          "3-1": 0.07119741460368978,
+          "3-2": 0.03176748885999683,
+          "4-0": 0.05217012500582014,
+          "4-1": 0.043808402463243204,
+          "clean_sheet": 0.422772687903072,
+          "fail_to_win": 0.2982536087801718,
+          "win_by_1": 0.21932792506770596,
+          "win_by_2": 0.19962678162249398,
+          "win_by_3": 0.13896003201740117,
+          "win_by_4_plus": 0.14383165251222713
+        },
+        "strong_favourites": 28,
+        "top_probability": 0.11800042480892668,
+        "wdl_accuracy": 0.5229357798165137,
+        "wdl_log_loss": 0.988538644216378
+      },
+      "v52_reconstructed": {
+        "expected_total": 3.3223089466290343,
+        "four_plus_probability": 0.36813817497507595,
+        "log_loss": 3.140906797798237,
+        "low_score_probability": 0.4315291468868919,
+        "modal_high_score": 0.0,
+        "modal_low_score": 0.8807339449541285,
+        "modal_scores": {
+          "0-1": 2,
+          "0-2": 1,
+          "0-3": 1,
+          "1-0": 5,
+          "1-1": 78,
+          "2-0": 10,
+          "2-1": 9,
+          "3-0": 3
+        },
+        "score_brier": 0.9455227875560632,
+        "score_hit": 0.10091743119266056,
+        "strong_favourite_brier": {
+          "2-0": 0.09259771388101477,
+          "2-1": 0.12680022011283215,
+          "3-0": 0.09844494253475189,
+          "3-1": 0.06806047302427366,
+          "3-2": 0.0009862337232269369,
+          "4-0": 0.035417143791775345,
+          "4-1": 0.09910311994038014,
+          "clean_sheet": 0.25009255735376973,
+          "fail_to_win": 0.19563922560027286,
+          "win_by_1": 0.1958415220472666,
+          "win_by_2": 0.14651811643803267,
+          "win_by_3": 0.1719939782789371,
+          "win_by_4_plus": 0.07645653376987249
+        },
+        "strong_favourite_exact_hits": 5,
+        "strong_favourite_observed": {
+          "2-0": 0.10714285714285714,
+          "2-1": 0.14285714285714285,
+          "3-0": 0.10714285714285714,
+          "3-1": 0.07142857142857142,
+          "3-2": 0.0,
+          "4-0": 0.03571428571428571,
+          "4-1": 0.10714285714285714,
+          "clean_sheet": 0.35714285714285715,
+          "fail_to_win": 0.2857142857142857,
+          "win_by_1": 0.25,
+          "win_by_2": 0.17857142857142858,
+          "win_by_3": 0.21428571428571427,
+          "win_by_4_plus": 0.07142857142857142
+        },
+        "strong_favourite_probabilities": {
+          "2-0": 0.10194121220657329,
+          "2-1": 0.08632720280973774,
+          "3-0": 0.07837583041623533,
+          "3-1": 0.05880602424845631,
+          "3-2": 0.029971803294757262,
+          "4-0": 0.0446795999180611,
+          "4-1": 0.039240726910830935,
+          "clean_sheet": 0.4157579463933068,
+          "fail_to_win": 0.3031399056277892,
+          "win_by_1": 0.2186998101517183,
+          "win_by_2": 0.18792689366460164,
+          "win_by_3": 0.13347782301128414,
+          "win_by_4_plus": 0.15675556754460676
+        },
+        "strong_favourites": 28,
+        "top_probability": 0.12025174495310288,
+        "wdl_accuracy": 0.5321100917431193,
+        "wdl_log_loss": 0.9874648763769523
+      }
+    }
+  },
+  "independent_v52_4": {
+    "commit": "b71cab49f1501fb73304d643ed8b38998d82d0b0",
+    "matched_fixtures": 176,
+    "days": 3,
+    "mean_folded_log_loss": {
+      "independent_poisson": 3.2018573244,
+      "league_dixon_coles": 3.19970451,
+      "opponent_poisson": 3.17085877
+    },
+    "authenticated_complete_daily_slates": 0,
+    "targeted_tests_passed": 84
+  },
+  "prospective": {
+    "as_of_utc": "2026-12-14T09:00:00+00:00",
+    "frozen_v52_5_days": 0,
+    "verified_v52_5_days": 0,
+    "exact_five_accuracy": null,
+    "authenticated_historical_full_daily_selection_days": 0,
+    "status": {
+      "invalid_records": 0,
+      "arms": {},
+      "comparisons": {
+        "matched_same_pair_verified": 0,
+        "matched_hit_difference": 0,
+        "official_clock_slate_verified": 0,
+        "slate_hit_difference": 0
+      },
+      "decision_counts": {},
+      "paired_verified_outcomes": {
+        "conditional_margin_same_pair": [],
+        "reconstructed_market_same_pair": [],
+        "v52_inclusive_slate": [],
+        "conditional_margin_inclusive_slate": []
+      },
+      "decisions": []
+    }
+  },
+  "verification": {
+    "integrated_targeted_passed": 782,
+    "original_baseline_full_local": {
+      "passed": 2786,
+      "skipped": 18,
+      "subtests_passed": 8
+    },
+    "integrated_full_postgresql": {
+      "passed": 2939,
+      "skipped": 0,
+      "subtests_passed": 8,
+      "tested_code_commit": "15d6c2656ac5b4bba82a7b6e3c2dfcab0b6508d2"
+    },
+    "final_shadow_regression_passed": 16,
+    "verified_v524_workflow": true,
+    "verified_website_workflow": true
+  },
+  "recommendation": "Retain V52 arm E. Research shadow only after review.",
+  "deployment": {
+    "v52_5_branch": "codex/v52-5-exact-five-shadow",
+    "v52_5_production_promoted": false,
+    "existing_frozen_records_modified": false,
+    "rollback_variable": "V52_5_SHADOW_ENABLED=false",
+    "draft_pull_request": "https://github.com/ZicZac-hub/scorepredict-ai/pull/368",
+    "draft_status": "open_unmerged"
+  },
+  "artifacts": {
+    "protocol": "research/v52_5/PROTOCOL.json",
+    "archived_misses": "research/v52_5/incumbent_audit.json",
+    "per_game_cutoff_audit": "research/v52_5/authenticated_game_audit.json",
+    "short_results_only": "research/v52_5/results_only.json",
+    "five_league_benchmark": "research/v52_5/league_strength_benchmark.json",
+    "market_challenger": "research/v52_5/market_results.json",
+    "main_recheck_results_only": "research/v52_5/results_only_main_recheck.json",
+    "main_recheck_market": "research/v52_5/market_results_main_recheck.json"
+  },
+  "historical_main_recheck": {
+    "short_results_only": {
+      "available_fixtures": 1843,
+      "result_audit": {
+        "conflicting_result_fixtures": 0,
+        "eligible_results_by_evidence_class": {
+          "immutable_local_result": 929,
+          "compact_result_sweep": 914
+        }
+      },
+      "matched": {
+        "baseline": {
+          "days": 7,
+          "hits": 0,
+          "hit_rate": 0.0,
+          "expected_hits": 0.4964219913873723,
+          "brier": 0.005502106865391232,
+          "hit_rate_interval_95": null
+        },
+        "candidate": {
+          "days": 7,
+          "hits": 0,
+          "hit_rate": 0.0,
+          "expected_hits": 0.5219094754473137,
+          "brier": 0.00650819921496791,
+          "hit_rate_interval_95": null
+        }
+      },
+      "matches": {
+        "baseline": {
+          "matches": 933,
+          "single_hits": 123,
+          "wdl_hits": 415,
+          "log_loss": 3.1309679246438025,
+          "brier": 0.9370158544006539
+        },
+        "candidate": {
+          "matches": 933,
+          "single_hits": 96,
+          "wdl_hits": 435,
+          "log_loss": 3.080766130059664,
+          "brier": 0.9371280594714435
+        }
+      }
+    },
+    "market": {
+      "matched_games": 112,
+      "sydney_days": [
+        "2026-12-13",
+        "2026-12-14"
+      ],
+      "v52_log_loss": 3.1125244309525644,
+      "reconstruction_log_loss": 3.1412128291182397,
+      "v52_exact_hits": 10,
+      "reconstruction_exact_hits": 11,
+      "v52_official_pair_actual_rank": 110,
+      "reconstruction_official_pair_actual_rank": 116
+    },
+    "independent_v52_4": {
+      "matched_games": 175,
+      "matched_days": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13"
+      ],
+      "market_diagnostics": 160,
+      "mean_folded_log_loss": {
+        "league_dixon_coles": 3.1997216931901074,
+        "league_poisson": 3.2018868094084127,
+        "opponent_poisson": 3.1705885443366735
+      },
+      "confirmed_complete_daily_slates": 0
+    }
+  }
+}
