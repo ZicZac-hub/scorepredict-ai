@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-14T05:00:25.357712+00:00. Settled games looked at: 3190 (241 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-14T10:58:28.403024+00:00. Settled games looked at: 3190 (241 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -42,7 +42,7 @@ Games with at least one extra source: 2041 (big games 241). Training days 2026-1
 | draw | 2041 | 0.000 | did_not_help_on_test_days |
 | temperature | 2041 | 0.027 | kept |
 
-Test-day gain in log probability of the real score over the market alone: 0.00123 (95% range -0.00083 to 0.00326, 1385 games); big games only: -0.00273 (-0.01201 to 0.00625, 128 games).
+Test-day gain in log probability of the real score over the market alone: 0.00123 (95% range -0.00088 to 0.00327, 1385 games); big games only: -0.00273 (-0.01201 to 0.00625, 128 games).
 
 ## 3. Scoring rules on the test days (lower is better)
 
@@ -80,7 +80,7 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | xg | too few training games (12) | | | |  |
 | prediction | too few training games (0) | | | |  |
 | goal_api | too few training games (0) | | | |  |
-| xg_provider | -0.00131 | -0.00309 to 0.00038 | 1.0 | no |  |
+| xg_provider | -0.00131 | -0.00309 to 0.00039 | 1.0 | no |  |
 | common | 0.0 | 0.0 to 0.0 | 1.0 | no |  |
 | similar | 7e-05 | 1e-05 to 0.00015 | 0.088 | no |  |
 | injuries | too few training games (113) | | | |  |
@@ -95,7 +95,7 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | Group | Games | Gain | 95% range |
 | --- | --- | --- | --- |
 | big games | 128 | -0.00273 | -0.0116 to 0.00622 |
-| other leagues | 1257 | 0.00163 | -0.00059 to 0.00359 |
+| other leagues | 1257 | 0.00163 | -0.00048 to 0.00359 |
 
 ## 6. Does a later lock help? (market odds only, same games)
 
