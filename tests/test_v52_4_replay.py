@@ -61,12 +61,13 @@ def test_exact_five_preserves_tail_and_matches_exhaustive():
     assert sum(p for _, _, p in R.select_five(j)) < j.sum()
 
 
-@pytest.mark.parametrize(("day", "hours", "delta"), [("2026-10-04", 23, 60), ("2026-04-05", 25, -60)])
-def test_civil_day_near_midnight(tmp_path, day, hours, delta):
+@pytest.mark.parametrize(("day", "hours"), [("2026-10-04", 23), ("2026-04-05", 25)])
+def test_civil_day_near_midnight(tmp_path, day, hours):
     start, end = day_window(day)
     first, last = R.lock_window(day)
     assert (last - first) == timedelta(hours=hours)
-    assert R.window_parity(day)["production_end_delta_minutes"] == delta
+    assert R.window_parity(day)["production_end_delta_minutes"] == 0
+    assert R.window_parity(day)["same_window"]
     # Last two fixtures before midnight are eligible on this day only.
     rows = [_row("a", end - timedelta(minutes=2), _point(0, 0)),
             _row("b", end - timedelta(minutes=1), _point(1, 1)),
