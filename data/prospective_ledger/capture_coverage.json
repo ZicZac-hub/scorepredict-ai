@@ -1,9 +1,9 @@
 {
-  "already_captured": 132,
+  "already_captured": 127,
   "api_call_limit": 120,
   "budget_skipped": [],
-  "captured_fixtures": 0,
-  "collector_started_at_utc": "2026-12-14T11:55:12.083383+00:00",
+  "captured_fixtures": 5,
+  "collector_started_at_utc": "2026-12-14T14:27:05.850866+00:00",
   "coverage_complete": false,
   "cross_competition_source_refresh": {
     "attempted_fixtures": 0,
@@ -40,13 +40,13 @@
   "database_recovered_settlements": 0,
   "database_status": "not_configured",
   "discovery_budget_skipped": [],
-  "discovery_cache_hits": 14,
-  "eligible_horizon_fixtures": 2,
+  "discovery_cache_hits": 0,
+  "eligible_horizon_fixtures": 7,
   "fixture_limit": 0,
   "history_source_errors": [],
   "league_errors": [],
   "leagues_checked": 14,
-  "ledger_records_written": 0,
+  "ledger_records_written": 20,
   "lookahead_days": 14,
   "news_coverage_complete": true,
   "news_errors": [],
@@ -63,8 +63,8 @@
   },
   "prediction_errors": [],
   "prediction_unavailable": 2,
-  "processed_fixtures": 2,
-  "provider_adapter_calls": 4,
+  "processed_fixtures": 7,
+  "provider_adapter_calls": 22,
   "provider_fixture_counts": {
     "BL1": 9,
     "BSA": 0,
@@ -104,10 +104,12 @@
     }
   },
   "v10_shadow_v10_saved": 0,
-  "v10_shadow_v12_saved": 0,
-  "v10_shadow_v13_saved": 0,
-  "v10_shadow_v8_saved": 0,
-  "v10_shadow_v8_saved_by_league": {},
+  "v10_shadow_v12_saved": 5,
+  "v10_shadow_v13_saved": 5,
+  "v10_shadow_v8_saved": 5,
+  "v10_shadow_v8_saved_by_league": {
+    "PPL": 5
+  },
   "v10_shadow_v9_saved": 0,
   "v37_sparse_shadow_coverage": {
     "CIT": {
@@ -127,30 +129,35 @@
     }
   },
   "v44_early_history": {
-    "original:written": 2
+    "original:written": 7
   },
   "v45_staged_refresh": {
-    "checked": 1,
-    "deferred_by_limit": 0,
+    "checked": 2,
+    "deferred_by_limit": 2,
     "due_by_phase": {
-      "h6": 1
+      "h6": 4
     },
-    "due_fixtures": 1,
+    "due_fixtures": 4,
     "enabled": true,
     "evidence_backed_expired_due": 0,
     "evidence_backed_expired_planned": 0,
     "fixture_readiness": {
-      "due": 1,
+      "due": 4,
       "missing_identity_matched_original": 1,
-      "phase_already_refreshed": 7,
+      "phase_already_refreshed": 4,
       "window_not_open": 125
+    },
+    "freshness_rejections": {
+      "source_freshness_unknown": 1
     },
     "per_run_limit": 2,
     "planned_fixture_ids": [
-      "1550227"
+      "1550231",
+      "1557512"
     ],
-    "planned_fixtures": 1,
+    "planned_fixtures": 2,
     "reasons": {
+      "history_source_not_fresh": 1,
       "recorded": 1
     },
     "recorded": 1
