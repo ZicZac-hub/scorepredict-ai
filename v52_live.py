@@ -334,6 +334,26 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
         if "five" in shadow:
             body["v52"]["selection_arms"][strength.NAME] = shadow
+        primary = strength.primary_lines(qa, qb, shadow, cutoff)
+        body["v525_primary"] = {"status": "fallback_v52", "reason": shadow.get("status"),
+                               "activation_cutoff_utc": strength.PRIMARY_FROM_UTC,
+                               "research_approved": False, "scope": "same_pair_exact_five"}
+        if primary is not None:
+            # Freeze baseline separately so matched evaluation stays independent.
+            base = body["five"]
+            import v48_daily_pair
+            ca, cb = strength.apply(qa, shadow["ratios"]), strength.apply(qb, shadow["ratios"])
+            bets = {name: v48_daily_pair._bet(root, body["fixtures"], group, cutoff)
+                    for name, group in v48_daily_pair.split(primary).items()}
+            for leg, q in zip(body["fixtures"], (ca, cb)):
+                leg["v525_grid"] = _round(q)
+                leg["v525_prediction"] = F51._prediction({"matrix": q})
+            body["five"], body["ten"] = bets["five"], bets["ten"]
+            body["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
+                                        baseline_five=base, selection_arm=strength.NAME)
+            body["v52"]["selection_arm"] = strength.NAME
+            body["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
+                                    "owner-authorised, not independently prospectively approved.")
     except Exception as exc:
         body["v52"]["strength_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                   "research_only": True}
@@ -531,7 +551,13 @@ def evaluate(root=None, now=None, *, publish=False):
             continue
         rec = S._read(root / V.OUT_NAME / SET_DIR / f"{row['day']}.json") or {}
         arm = ((rec.get("v52") or {}).get("selection_arms") or {}).get(strength.NAME)
-        observations.append((row["day"], row["actual_scores"], row["five"], arm))
+        baseline = row["five"]
+        original = (rec.get("v525_primary") or {}).get("baseline_five")
+        if original is not None:
+            baseline = {"estimated_coverage": original["estimated_coverage"],
+                        "hit": list(row["actual_scores"]) in
+                        [[x["score1"], x["score2"]] for x in original["lines"]]}
+        observations.append((row["day"], row["actual_scores"], baseline, arm))
     paired = strength.paired_results(observations)
     world, _ = grade_doubles(root, cutoff, finals, WORLD_DIR)
     singles = E.grade_singles(root, cutoff, finals)
