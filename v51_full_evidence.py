@@ -833,6 +833,34 @@ class Slates:
         self.root, self.worldwide = Path(root), worldwide
         self._rows, self._all, self._models, self._weights = {}, {}, {}, {}
 
+    def archived_lock_instants(self, day, minutes):
+        """Discover recorded modelled kickoffs even between periodic scan instants.
+
+        This only proposes instants: the normal as-of evaluation must still
+        establish eligibility and cannot publish a future or late record.
+        """
+        if not hasattr(self, "_archive_locks"):
+            self._archive_locks = {}
+        key = (day, minutes)
+        if key not in self._archive_locks:
+            lead = timedelta(minutes=minutes)
+            first, last = day_window(day, minutes)
+            found = set()
+            for path in (self.root / "v10_prospective" / "forecasts").glob("API-Football/*/*.json"):
+                try:
+                    rec = json.loads(path.read_text(encoding="utf-8"))
+                    if (rec.get("model_key") not in V.MODEL_KEYS
+                            or rec.get("score_basis", "regulation") != "regulation"
+                            or str(rec["fixture_id"]) != path.parent.name):
+                        continue
+                    at = V.utc(rec["kickoff_utc"]) - lead
+                    if first <= at < last and V.utc(rec["captured_at_utc"]) <= at:
+                        found.add(at)
+                except V.BAD:
+                    continue
+            self._archive_locks[key] = found
+        return self._archive_locks[key]
+
     def rows_at(self, at):
         if at not in self._rows:
             self._rows[at] = _candidates(self.root, at, self.worldwide)
@@ -915,7 +943,10 @@ def lock_instants(slates, universe, day, after, until, minutes):
         times.append(t)
         t += SCAN_STEP
     times.append(until)
-    found = set()
+    # Scan archived modelled kickoffs as well as the periodic slate. Extra
+    # instants are harmless: evaluate_instant rechecks evidence at that time.
+    discover = getattr(slates, "archived_lock_instants", None)
+    found = {at for at in discover(day, minutes) if after < at <= until} if callable(discover) else set()
     for t in times:
         for r in slates.rows_at(t)[pool].get(day, []):
             lock = V.utc(r["forecast"]["kickoff_utc"]) - lead
