@@ -347,6 +347,7 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         body["v52"]["score_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                  "research_only": True}
     try:
+        from copy import deepcopy
         import v52_5_strength_shape as strength
         shadow = _strength_shape_shadow(root, day, cutoff, qa, qb)
         body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
@@ -374,27 +375,37 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
                                "research_approved": False, "scope": "same_pair_exact_five"}
         if primary is not None:
             # Freeze baseline separately so matched evaluation stays independent.
-            base = body["five"]
+            staged = deepcopy(body)
+            base = staged["five"]
             import v48_daily_pair
             ca, cb = strength.apply(qa, shadow["ratios"]), strength.apply(qb, shadow["ratios"])
-            bets = {name: v48_daily_pair._bet(root, body["fixtures"], group, cutoff)
+            bets = {name: v48_daily_pair._bet(root, staged["fixtures"], group, cutoff)
                     for name, group in v48_daily_pair.split(primary).items()}
-            for leg, q in zip(body["fixtures"], (ca, cb)):
+            for leg, q in zip(staged["fixtures"], (ca, cb)):
                 leg["v525_grid"] = _round(q)
                 leg["v525_prediction"] = F51._prediction({"matrix": q})
-            body["five"], body["ten"] = bets["five"], bets["ten"]
-            body["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
+            staged["five"], staged["ten"] = bets["five"], bets["ten"]
+            staged["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
                                         baseline_five=base, selection_arm=strength.NAME)
-            body["v52"]["selection_arm"] = strength.NAME
+            staged["v52"]["selection_arm"] = strength.NAME
             selected = [(L.parse(x["score1"]), L.parse(x["score2"]))
-                        for x in body["five"]["lines"]]
-            body["v52"]["baseline_concentration"] = body["v52"]["concentration"]
-            body["v52"]["baseline_leg_marginal_coverage"] = body["v52"]["leg_marginal_coverage"]
-            body["v52"]["concentration"] = L.concentration(selected)
-            body["v52"]["leg_marginal_coverage"] = L.leg_marginal_coverage(selected, ca, cb)
-            body["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
+                        for x in staged["five"]["lines"]]
+            staged["v52"]["baseline_concentration"] = staged["v52"]["concentration"]
+            staged["v52"]["baseline_leg_marginal_coverage"] = staged["v52"]["leg_marginal_coverage"]
+            staged["v52"]["concentration"] = L.concentration(selected)
+            staged["v52"]["leg_marginal_coverage"] = L.leg_marginal_coverage(selected, ca, cb)
+            staged["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
                                     "owner-authorised, not independently prospectively approved.")
+            certified = strength.exact_five(ca, cb)
+            if (not certified or selected != certified[0] or len(set(selected)) != 5
+                    or not np.isclose(staged["five"]["estimated_coverage"], certified[1], rtol=1e-10)):
+                raise ValueError("invalid_primary_five")
+            body = staged
+        elif shadow.get("status") == "shadow_eligible":
+            body["v525_primary"]["reason"] = "activation_cutoff_or_uncertified_tail"
     except Exception as exc:
+        body["v525_primary"] = {"status": "fallback_v52", "reason": "activation_error",
+                                "error": type(exc).__name__, "research_approved": False}
         body["v52"]["strength_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                   "research_only": True}
     return body

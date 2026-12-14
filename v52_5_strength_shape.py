@@ -174,15 +174,24 @@ def rank_calibrated_pairs(candidates, ratios):
     Never relax the existing chronological gate or the exact-score tail bound.
     """
     cache, ranked = {}, []
+    inputs, seen = {}, set()
     total = 0
     for ida,idb,qa,qb in candidates:
-        total += 1
         ida,idb = str(ida),str(idb)
         if ida == idb:
             raise ValueError("duplicate_fixture")
         for fid,q in ((ida,qa),(idb,qb)):
+            raw = S.grid(q)
+            if fid in inputs and not np.array_equal(inputs[fid], raw):
+                raise ValueError("conflicting_fixture_grid")
             if fid not in cache:
+                inputs[fid] = raw.copy()
                 cache[fid] = apply(q, ratios)
+        key = tuple(sorted((ida, idb)))
+        if key in seen:
+            continue
+        seen.add(key)
+        total += 1
         result = exact_five(cache[ida], cache[idb])
         if result is not None:
             lines, coverage = result
