@@ -806,8 +806,19 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                   "api_football": api is not None, "goal_api": goal is not None}
         # V52 consumes this evidence collector too. Collect the expanded
         # future slate while preserving V51's own ranking/settlement rules.
-        collection_universes = (_candidates(root, cutoff, worldwide, score_neutral=True)
-                                if score_neutral_active(cutoff) else universes)
+        collection_universes = universes
+        if score_neutral_active(cutoff):
+            expanded = _candidates(root, cutoff, worldwide, score_neutral=True)
+            # Union both shortlists: expanded worldwide top 12 can displace
+            # legacy candidates, which still need their original evidence.
+            collection_universes = {}
+            for universe in ("big", "world"):
+                merged = defaultdict(list)
+                for day in sorted(set(universes[universe]) | set(expanded[universe])):
+                    by_id = {str(r["forecast"]["fixture_id"]): r
+                             for r in universes[universe].get(day, []) + expanded[universe].get(day, [])}
+                    merged[day] = list(by_id.values())
+                collection_universes[universe] = merged
         collect(root, cutoff, collection_universes, weights, api, goal, report)
         ledger.save()
         out["collection"] = report
