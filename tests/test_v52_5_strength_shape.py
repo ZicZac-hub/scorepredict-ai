@@ -111,3 +111,40 @@ def test_calibrated_candidate_comparison_uses_exact_five_and_excludes_unresolved
     assert np.isclose(result["best"]["estimated_coverage"], expected[0])
     assert len({tuple(x) for x in result["best"]["five"]}) == 5
     assert result == S.rank_calibrated_pairs(reversed(candidates), ratios)
+
+import pytest
+
+def test_snapshot_consistency():
+    ratios = np.ones((3,3,len(S.GROUPS)))
+    pair = ("a","b",grid(),grid(False))
+    result = S.rank_calibrated_pairs([pair, ("b","a",grid(False),grid())], ratios)
+    assert result["candidate_pairs"] == 1
+    with pytest.raises(ValueError, match="conflicting_fixture"):
+        S.rank_calibrated_pairs([pair, ("a","c",grid(False),grid())], ratios)
+
+
+@pytest.mark.parametrize("stage", ["apply","_bet","_prediction","concentration","leg_marginal_coverage","success"])
+def test_atomic_activation(monkeypatch, stage):
+    from datetime import datetime
+    import v52_live as live
+    import v48_daily_pair as daily
+    q = grid()
+    base = {"fixtures":[{},{}],"five":{"old":True},"ten":{},
+            "v52":{"selection_arms":{}, "concentration":{}, "leg_marginal_coverage":{}}}
+    monkeypatch.setattr(live,"_body",lambda *a:base)
+    monkeypatch.setattr(live,"_score_shape_shadow",lambda *a:{})
+    monkeypatch.setattr(live,"_strength_shape_shadow",lambda *a:dict(status="shadow_eligible",
+        ratios=np.ones((3,3,len(S.GROUPS))), challenger_coverage=.2))
+    def fail(*a, **kw):
+        raise RuntimeError()
+    if stage != "success":
+        monkeypatch.setattr({"apply":S,"_bet":daily,"_prediction":live.F51}.get(stage,live.L),stage,fail)
+    def leg(fid):
+        return dict(matrix=q,row={"forecast":{"fixture_id":fid}})
+    out=live._freeze_pair_body(None,None,[(0,leg(1),leg(2),None)],datetime.fromisoformat(S.PRIMARY_FROM_UTC),{},60)
+    assert base["fixtures"] == [{},{}] and base["five"] == {"old":True}
+    if stage == "success":
+        assert out["v525_primary"]["status"] == "v525_primary"
+    else:
+        assert out is base and out["v525_primary"]["reason"] == "activation_error"
+        assert "selection_arm" not in out["v52"]
