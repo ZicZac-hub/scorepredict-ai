@@ -64,6 +64,34 @@ def _corrected_cohort(rows, finals, as_of):
     return dated_rows, dated_finals
 
 
+def _paired_replay_metrics(baseline, baseline_grades, challenger, challenger_grades):
+    """Compare only days where both research arms establish common slate eligibility."""
+    left = {d["day"]: validation.replay_metric_row(d, g)
+            for d, g in zip(baseline, baseline_grades, strict=True)}
+    right = {d["day"]: validation.replay_metric_row(d, g)
+             for d, g in zip(challenger, challenger_grades, strict=True)}
+    if set(left) != set(right):
+        raise ValueError("replay arms must report the same days")
+    matched, excluded = [], Counter()
+    for day in sorted(left):
+        a, b = left[day]["status"], right[day]["status"]
+        if "unavailable" in (a, b):
+            excluded["unverified_slate_or_decision"] += 1
+        elif (a == "ineligible") != (b == "ineligible"):
+            excluded["different_eligibility"] += 1
+        else:
+            matched.append(day)
+    return {
+        "cohort": "retrospective_research_not_prospective_issuance",
+        "matched_days": matched,
+        "excluded_days": dict(excluded),
+        "baseline": validation.daily_metrics([left[d] for d in matched]),
+        "challenger": validation.daily_metrics([right[d] for d in matched]),
+        "paired": validation.compare_daily([left[d] for d in matched],
+                                           [right[d] for d in matched]),
+    }
+
+
 def run(root, as_of, days):
     root, as_of = Path(root), utc(as_of)
     days = sorted(set(days))
@@ -79,6 +107,7 @@ def run(root, as_of, days):
     settled = [replay.grade_day(root, decision, as_of, finals) for decision in decisions]
     opponent = history.OpponentChallenger(receipts, history.original_results(root, as_of))
     challenger_days = [replay.replay_day(root, day, as_of, grid_for=opponent.replay_grid) for day in days]
+    challenger_settled = [replay.grade_day(root, decision, as_of, finals) for decision in challenger_days]
     entries = [validation.replay_metric_row(decision, outcome)
                for decision, outcome in zip(decisions, settled)]
     # Archive visibility is measured separately from the evaluation population.
@@ -99,9 +128,10 @@ def run(root, as_of, days):
         "replay": [{"decision": decision, "settlement": outcome}
                    for decision, outcome in zip(decisions, settled)],
         "challenger_replay": [
-            {"decision": decision, "settlement": replay.grade_day(root, decision, as_of, finals)}
-            for decision in challenger_days
+            {"decision": decision, "settlement": outcome}
+            for decision, outcome in zip(challenger_days, challenger_settled)
         ],
+        "paired_daily_research": _paired_replay_metrics(decisions, settled, challenger_days, challenger_settled),
         "confirmed_daily_metrics": validation.daily_metrics(complete),
         "archive_only_decision_counts": dict(Counter(decision["status"] for decision in decisions)),
         "sydney_boundaries": {day: replay.window_parity(day) for day in

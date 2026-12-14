@@ -263,7 +263,7 @@ def replay_metric_row(decision, grade):
     if decision.get("completeness") != "verified_eligible_slate":
         return {"day": day, "status": "unavailable"}
     status = decision["status"]
-    if status in {"no_eligible_pair", "abstained"}:
+    if status in {"no_eligible_pair", "abstained", "indeterminate_folded_tail"}:
         return {"day": day, "status": "ineligible" if status == "no_eligible_pair" else "abstained"}
     if status != "ideal_clock_choice":
         return {"day": day, "status": "unavailable"}

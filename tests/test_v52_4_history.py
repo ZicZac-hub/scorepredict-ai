@@ -90,6 +90,14 @@ def test_invalid_market_prior_does_not_drop_results_only_fixture(tmp_path, monke
     assert not calls
 
     record["market_grid"] = np.full((11, 11), 1 / 121).tolist()
+    original_cutoff = record["cutoff_utc"]
+    for malformed in (None, "not-a-timestamp", "2025-02-01T12:00:00"):
+        record["cutoff_utc"] = malformed
+        bad_time = history.evaluate(tmp_path, now, [record], finals, challenger=Challenger())
+        assert bad_time["counts"]["invalid_frozen_market_cutoff"] == 1
+        assert bad_time["matched_games"] == 1
+        assert not calls
+    record["cutoff_utc"] = original_cutoff
     valid = history.evaluate(tmp_path, now, [record], finals, challenger=Challenger())
     assert len(calls) == 1
     assert valid["matched_games"] == invalid["matched_games"]
