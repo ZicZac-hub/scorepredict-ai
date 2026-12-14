@@ -4,6 +4,7 @@ on:
     paths:
       - 'v52_4_*.py'
       - 'tests/test_v52_4_*.py'
+      - 'tests/test_v52_5_*.py'
       - 'v52_3_intelligence.py'
       - 'requirements.txt'
       - 'research-requirements.txt'
@@ -31,7 +32,7 @@ jobs:
             requirements.txt
             research-requirements.txt
       - run: python -m pip install -r research-requirements.txt 'pytest>=8,<10'
-      - run: python -m pytest -q tests/test_v52_4_*.py tests/test_v52_3.py tests/test_v52_2.py
+      - run: python -m pytest -q tests/test_v52_4_*.py tests/test_v52_5_paired_research.py tests/test_v52_3.py tests/test_v52_2.py
       - name: Replay the retained pre-seal snapshot without provider calls
         run: |
           python v52_4_research.py --as-of 2026-12-13T05:30:00Z \
