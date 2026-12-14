@@ -1,0 +1,81 @@
+import numpy as np
+import v52_5_strength_shape as S
+import v52_score_shape as B
+
+def grid(strong=True):
+    q = np.zeros((11,11))
+    q[1,0],q[2,0],q[3,0],q[4,0] = (.25,.2,.15,.1) if strong else (.10,.06,.03,.01)
+    q[0,0],q[1,1],q[2,2] = .05,.10,.05
+    q[0,1] = 1-q.sum()
+    return q
+
+def test_groups_partition_exact_cells():
+    assert np.array_equal(np.sum(S.GROUPS,axis=0),B.EXACT.astype(int))
+
+def test_calibration_preserves_wdl_tail_and_home_away_symmetry():
+    q=grid()
+    q[10,10]=.02
+    q[1,0]-=.02
+    ratios=np.ones((3,3,len(S.GROUPS)))
+    ratios[0,2,7]=1.35
+    out=S.apply(q,ratios)
+    assert np.isclose(out.sum(),1)
+    assert np.allclose(out[~B.EXACT],q[~B.EXACT])
+    for mask in B.OUTCOMES:
+        assert np.isclose(out[mask].sum(),q[mask].sum())
+    assert out[3,0]>q[3,0]
+    assert np.allclose(S.apply(q.T,ratios),out.T)
+
+def test_strength_bands_learn_separately_and_small_sample_abstains():
+    q=grid()
+    w=grid(False)
+    rows=[("2026-12-14",q,(3,0))]*80+[("2026-12-14",w,(1,0))]*80
+    ratios,counts=S.fit(rows)
+    assert counts[0,2]==80 and counts[0,0]==80
+    assert ratios[0,2,7]>ratios[0,0,7]
+    assert S.calibrate(rows)[0] is None
+
+def test_five_lines_certified_and_tail_abstention():
+    q=grid()
+    lines,cov=S.exact_five(q,q)
+    assert len(lines)==len(set(lines))==5
+    assert np.isclose(cov,sum(q[a]*q[b] for a,b in lines))
+    t=q*.5
+    t[10,10]=.5
+    assert S.exact_five(t,q) is None
+
+def test_chronological_gate_rejects_reversal():
+    q=grid()
+    rows=[(f"2026-12-{d:02}",q,(3,0) if d<18 else (1,0))
+          for d in range(14,20) for _ in range(60)]
+    params,meta=S.calibrate(rows)
+    assert params is None
+    assert meta["status"]=="chronological_gate_failed"
+
+
+def test_paired_results_distinguishes_unavailable_and_matched_days():
+    lines=[["1-0","2-0"],["2-0","2-0"],["3-0","1-0"],["0-0","0-0"],["1-1","1-1"]]
+    arm={"status":"shadow_eligible","five":lines,"challenger_coverage":.1}
+    result=S.paired_results([
+        ("2026-12-14",["2-0","2-0"],{"hit":False,"estimated_coverage":.08},arm),
+        ("2026-12-15",["0-0","1-0"],{"hit":True,"estimated_coverage":.08},None)])
+    assert result["matched_days"]==1 and result["unavailable_days"]==1
+    assert result["challenger_only_hits"]==1 and result["baseline_hits"]==0
+    assert result["promotion_allowed"] is False
+
+
+def test_primary_policy_is_forward_only_and_has_explicit_fallback():
+    from datetime import datetime, timedelta
+    q=grid()
+    cutoff=datetime.fromisoformat(S.PRIMARY_FROM_UTC)
+    ratios=np.ones((3,3,len(S.GROUPS)))
+    ratios[0,2,7]=1.35
+    shadow={"status":"shadow_eligible","ratios":ratios.tolist()}
+    assert S.primary_lines(q,q,shadow,cutoff-timedelta(seconds=1)) is None
+    assert S.primary_lines(q,q,{"status":"insufficient_history"},cutoff) is None
+    lines=S.primary_lines(q,q,shadow,cutoff)
+    assert len(lines)==10 and len({(x["score1"],x["score2"]) for x in lines[:5]})==5
+    expected,_=S.exact_five(S.apply(q,ratios),S.apply(q,ratios))
+    assert [(x["score1"],x["score2"]) for x in lines[:5]]==[
+        (f"{a[0]}-{a[1]}",f"{b[0]}-{b[1]}") for a,b in expected]
+    assert all(np.isclose(x["first_probability"]*x["second_probability"],x["joint_probability"]) for x in lines)

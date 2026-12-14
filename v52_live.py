@@ -267,6 +267,30 @@ def _score_shape_shadow(root, day, cutoff, qa, qb):
             "concentration": L.concentration(lines)}
 
 
+def _strength_shape_shadow(root, day, cutoff, qa, qb):
+    """Evaluate strength-conditioned score shape on the same official pair."""
+    import v52_5_strength_shape as strength
+    import v52_score_shape as shape
+    from datetime import date
+    if (date.fromisoformat(day) - date.fromisoformat(from_day())).days < strength.MIN_DAYS:
+        return {"status": "insufficient_history", "research_only": True}
+    finals = V._results(root)
+    graded = E.grade_games(root, cutoff, finals, from_day="0000")
+    rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
+    ratios, meta = strength.calibrate(rows)
+    if ratios is None:
+        return meta
+    ca, cb = strength.apply(qa, ratios), strength.apply(qb, ratios)
+    selection = strength.exact_five(ca, cb)
+    if selection is None:
+        return {**meta, "status": "unresolved_tail"}
+    lines, coverage = selection
+    return {**meta, "five": _lines_json(lines),
+            "v52_coverage": round(L.coverage(lines, qa, qb), 6),
+            "challenger_coverage": round(coverage, 6),
+            "concentration": L.concentration(lines)}
+
+
 def _body(root, day, ranked, cutoff, weights, minutes):
     body = _ORIG["_body"](root, day, ranked, cutoff, weights, minutes)
     _, first, second, lines = ranked[0]
@@ -304,6 +328,35 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
     except Exception as exc:  # research must never block the official lock
         body["v52"]["score_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                  "research_only": True}
+    try:
+        import v52_5_strength_shape as strength
+        shadow = _strength_shape_shadow(root, day, cutoff, qa, qb)
+        body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
+        if "five" in shadow:
+            body["v52"]["selection_arms"][strength.NAME] = shadow
+        primary = strength.primary_lines(qa, qb, shadow, cutoff)
+        body["v525_primary"] = {"status": "fallback_v52", "reason": shadow.get("status"),
+                               "activation_cutoff_utc": strength.PRIMARY_FROM_UTC,
+                               "research_approved": False, "scope": "same_pair_exact_five"}
+        if primary is not None:
+            # Freeze baseline separately so matched evaluation stays independent.
+            base = body["five"]
+            import v48_daily_pair
+            ca, cb = strength.apply(qa, shadow["ratios"]), strength.apply(qb, shadow["ratios"])
+            bets = {name: v48_daily_pair._bet(root, body["fixtures"], group, cutoff)
+                    for name, group in v48_daily_pair.split(primary).items()}
+            for leg, q in zip(body["fixtures"], (ca, cb)):
+                leg["v525_grid"] = _round(q)
+                leg["v525_prediction"] = F51._prediction({"matrix": q})
+            body["five"], body["ten"] = bets["five"], bets["ten"]
+            body["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
+                                        baseline_five=base, selection_arm=strength.NAME)
+            body["v52"]["selection_arm"] = strength.NAME
+            body["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
+                                    "owner-authorised, not independently prospectively approved.")
+    except Exception as exc:
+        body["v52"]["strength_shape_research"] = {"status": "error", "error": type(exc).__name__,
+                                                  "research_only": True}
     return body
 
 
@@ -491,6 +544,21 @@ def evaluate(root=None, now=None, *, publish=False):
         written = v52_failures.write_reports(root, cutoff, rows, publish=publish)
     except Exception as exc:  # noqa: BLE001  an investigation never blocks grading
         written = {"error": type(exc).__name__}
+    import v52_5_strength_shape as strength
+    observations = []
+    for row in rows:
+        if row["status"] != "verified":
+            continue
+        rec = S._read(root / V.OUT_NAME / SET_DIR / f"{row['day']}.json") or {}
+        arm = ((rec.get("v52") or {}).get("selection_arms") or {}).get(strength.NAME)
+        baseline = row["five"]
+        original = (rec.get("v525_primary") or {}).get("baseline_five")
+        if original is not None:
+            baseline = {"estimated_coverage": original["estimated_coverage"],
+                        "hit": list(row["actual_scores"]) in
+                        [[x["score1"], x["score2"]] for x in original["lines"]]}
+        observations.append((row["day"], row["actual_scores"], baseline, arm))
+    paired = strength.paired_results(observations)
     world, _ = grade_doubles(root, cutoff, finals, WORLD_DIR)
     singles = E.grade_singles(root, cutoff, finals)
 
@@ -507,6 +575,7 @@ def evaluate(root=None, now=None, *, publish=False):
             "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
             "games": game_summary(E.grade_games(root, cutoff, finals, from_day="0000")),
             "selection_arms": arms_record(root, cutoff, finals),
+            "v525_strength_paired": paired,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
             "failure_reports_written": written,
             "model_identity": {"production_series": website_routing.V52_BIG, "production_from_day": from_day(),
