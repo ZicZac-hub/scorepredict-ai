@@ -267,6 +267,30 @@ def _score_shape_shadow(root, day, cutoff, qa, qb):
             "concentration": L.concentration(lines)}
 
 
+def _strength_shape_shadow(root, day, cutoff, qa, qb):
+    """Evaluate strength-conditioned score shape on the same official pair."""
+    import v52_5_strength_shape as strength
+    import v52_score_shape as shape
+    from datetime import date
+    if (date.fromisoformat(day) - date.fromisoformat(from_day())).days < strength.MIN_DAYS:
+        return {"status": "insufficient_history", "research_only": True}
+    finals = V._results(root)
+    graded = E.grade_games(root, cutoff, finals, from_day="0000")
+    rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
+    ratios, meta = strength.calibrate(rows)
+    if ratios is None:
+        return meta
+    ca, cb = strength.apply(qa, ratios), strength.apply(qb, ratios)
+    selection = strength.exact_five(ca, cb)
+    if selection is None:
+        return {**meta, "status": "unresolved_tail"}
+    lines, coverage = selection
+    return {**meta, "five": _lines_json(lines),
+            "v52_coverage": round(L.coverage(lines, qa, qb), 6),
+            "challenger_coverage": round(coverage, 6),
+            "concentration": L.concentration(lines)}
+
+
 def _body(root, day, ranked, cutoff, weights, minutes):
     body = _ORIG["_body"](root, day, ranked, cutoff, weights, minutes)
     _, first, second, lines = ranked[0]
@@ -304,6 +328,15 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
     except Exception as exc:  # research must never block the official lock
         body["v52"]["score_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                  "research_only": True}
+    try:
+        import v52_5_strength_shape as strength
+        shadow = _strength_shape_shadow(root, day, cutoff, qa, qb)
+        body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
+        if "five" in shadow:
+            body["v52"]["selection_arms"][strength.NAME] = shadow
+    except Exception as exc:
+        body["v52"]["strength_shape_research"] = {"status": "error", "error": type(exc).__name__,
+                                                  "research_only": True}
     return body
 
 
