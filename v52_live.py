@@ -231,12 +231,31 @@ _ORIG = {name: getattr(E, name) for name in ("_body", "_single_body", "_game_bod
                                              "decide_day")}
 
 
+def _candidates(root, cutoff, worldwide=None):
+    """Allow 2-0/0-2 market modes to compete after the forward-only policy date."""
+    return F51._candidates(root, cutoff, worldwide,
+                           score_neutral=F51.score_neutral_active(cutoff))
+
+
 def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, publish=True):
     """V51's decision rule unchanged; a double's preview shows V52's top scores per leg (V51's
     preview builder reads the ``v51_prediction`` field, which in a V52 body holds V51's numbers)."""
     summary = _ORIG["decide_day"](root, slates, universe, day, now, observed, minutes, grace, publish=publish)
     prev = summary.get("preview") if isinstance(summary, dict) else None
     if isinstance(prev, dict) and prev.get("fixtures"):
+        import v52_5_strength_shape as strength
+        from datetime import date
+        age_days = (date.fromisoformat(day) - date.fromisoformat(from_day())).days
+        prev["candidate_policy"] = ("score_neutral" if F51.score_neutral_active(now)
+                                    else "legacy_v49")
+        prev["v525_primary"] = {
+            "status": "not_evaluated_preview",
+            "preview_engine": "v52",
+            "reason": ("insufficient_prior_days" if age_days < strength.MIN_DAYS
+                       else "chronological_gate_evaluated_at_lock"),
+            "minimum_training_games": strength.MIN_GAMES,
+            "minimum_training_days": strength.MIN_DAYS,
+        }
         for f in prev["fixtures"]:
             m = slates._models.get((str(f.get("fixture_id")), now))
             if m is not None and "v51_matrix" in m:
@@ -311,6 +330,8 @@ def _body(root, day, ranked, cutoff, weights, minutes):
         "note": ("Five lines = the five most likely joint scores of the V52 grids (arm E). Concentration on one "
                  "leg score is reported, not capped: capping lowered the hit rate on unseen days (V52 research)."),
     }
+    body["v52"]["candidate_policy"] = ("score_neutral" if F51.score_neutral_active(cutoff)
+                                        else "legacy_v49")
     body["lock_policy"] = "V51 shared decision cutoff: the pair's first kickoff minus the lock minutes, unchanged"
     return body
 
@@ -482,6 +503,7 @@ def _configure(engine):
     engine.MI = types.SimpleNamespace(is_production=is_production, record_identity=record_identity)
     engine.load_weights = F51.load_weights          # V51's evidence weights, as of each cutoff
     engine.leg_model = leg_model
+    engine._candidates = _candidates
     engine._body = _body
     engine._freeze_pair_body = _freeze_pair_body
     engine._single_body = _single_body
