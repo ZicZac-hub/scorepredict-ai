@@ -632,18 +632,35 @@ def _concentration(row):
     return sum(sorted(v50.smoothed(row).values(), reverse=True)[:5])
 
 
-def _candidates(root, cutoff, worldwide=None):
+# Future-only V52 candidate policy. Keep historical V51 eligibility intact.
+V52_SCORE_NEUTRAL_FROM_UTC = "2026-12-14T12:00:00+00:00"
+
+
+def score_neutral_active(cutoff):
+    return V.utc(cutoff) >= datetime.fromisoformat(V52_SCORE_NEUTRAL_FROM_UTC)
+
+
+def score_neutral_leg(row):
+    """Retain market quality requirements without excluding a score shape."""
+    return bool(row["market"] and row.get("exact_pool", True)
+                and v50._books(row) >= v49.MIN_BOOKS)
+
+
+def _candidates(root, cutoff, worldwide=None, *, score_neutral=False):
     """{universe: {sydney day: rows}}. "big": the official rule (UEFA + top five leagues).
     "world": every priced senior league game, the WORLD_LEGS most concentrated per day
     (research showed these give more expected wins; tracked separately)."""
     rows = V.candidate_rows(root, cutoff, worldwide=worldwide)
     out = {"big": defaultdict(list), "world": defaultdict(list)}
+    keep = score_neutral_leg if score_neutral else v50.v49_leg
     for row in rows:
-        if V.utc(row["forecast"]["kickoff_utc"]) - cutoff <= V.MIN_LEAD or not v50.v49_leg(row):
+        if V.utc(row["forecast"]["kickoff_utc"]) - cutoff <= V.MIN_LEAD or not keep(row):
             continue
         day = V.sydney_day(row["forecast"]["kickoff_utc"])
         out["world"][day].append(row)
-        if v50.is_big(row):
+        # is_big() itself repeats the old 2-0/0-2 exclusion. Use league
+        # membership only after the selected eligibility rule has passed.
+        if v50.league_id(row["forecast"]) in v50.BIG:
             out["big"][day].append(row)
     for day, items in out["world"].items():
         out["world"][day] = sorted(items, key=_concentration, reverse=True)[:WORLD_LEGS]
@@ -787,7 +804,11 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             out["api_football_paused"] = f"account used {LIVE_ACCOUNT_SHARE:.0%} of its daily requests"
         report = {"legs": 0, "new_lists": 0, "new_parts": {}, "odds_refreshed": 0, "errors": [],
                   "api_football": api is not None, "goal_api": goal is not None}
-        collect(root, cutoff, universes, weights, api, goal, report)
+        # V52 consumes this evidence collector too. Collect the expanded
+        # future slate while preserving V51's own ranking/settlement rules.
+        collection_universes = (_candidates(root, cutoff, worldwide, score_neutral=True)
+                                if score_neutral_active(cutoff) else universes)
+        collect(root, cutoff, collection_universes, weights, api, goal, report)
         ledger.save()
         out["collection"] = report
         out["requests"] = ledger.summary()
