@@ -980,8 +980,11 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         #    (own daily cap, always leaves a reserve for pricing upcoming games).
         if worldwide and str(env.get("V47_ARCHIVE", "")).lower() != "false":
             import v47_archive
-            v47_archive.collect(root, cutoff, lambda endpoint, params: raw_call(endpoint, params, "archive")[0],
-                                budget, report, attempts)
+            def archive_call(endpoint, params):
+                data, metadata = raw_call(endpoint, params, "archive")
+                return None if data is None or not isinstance(metadata, dict) or metadata.get("stale") else {
+                    "data": data, "metadata": metadata}
+            v47_archive.collect(root, cutoff, archive_call, budget, report, attempts)
     except StopIteration:
         pass
     return _finish(report, budget)

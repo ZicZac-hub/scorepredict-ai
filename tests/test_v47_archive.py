@@ -193,3 +193,125 @@ def test_concentration_rule_check_switches_off_only_on_new_evidence(tmp_path):
     assert arc.decide_temper(tmp_path, {"temper_check": check}, NOW)
     assert v47.exact_temper(tmp_path) is None
     assert not arc.decide_temper(tmp_path, {"temper_check": check}, NOW)  # written once
+
+
+def test_failed_second_odds_page_is_retried_without_marking_date_complete(tmp_path):
+    oldest = "2032-06-27"
+    ko = datetime(2032, 6, 27, 15, tzinfo=timezone.utc)
+    fail = True
+
+    def fake(endpoint, params):
+        if endpoint != "/odds" or params["date"] != oldest:
+            return []
+        if params["page"] == 1:
+            return [odds_item(1000 + i, ko, ko - timedelta(hours=3)) for i in range(10)]
+        if fail:
+            return None
+        return [odds_item(2000, ko, ko - timedelta(hours=3))]
+
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    state = tmp_path / v47.OUT_NAME / "archive" / "state.json"
+    row = json.loads(state.read_text())["dates"][oldest]
+    assert row["next_page"] == 2 and not row["done"]
+    assert row["fails"] == 1
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW + timedelta(minutes=1), call, budget, {})
+    assert ("/odds", {"date": oldest, "page": 2}) not in calls
+    fail = False
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW + timedelta(minutes=16), call, budget, {})
+    row = json.loads(state.read_text())["dates"][oldest]
+    assert ("/odds", {"date": oldest, "page": 2}) in calls
+    assert row["done"] and row["completion_verified"] and row["fails"] == 0
+    assert row["fixtures"] == 11
+
+
+def test_legacy_failed_date_and_exhausted_result_counter_are_recoverable(tmp_path):
+    day = "2032-06-27"
+    ko = datetime(2032, 6, 27, 15, tzinfo=timezone.utc)
+    base = tmp_path / v47.OUT_NAME / "archive"
+    fixtures = arc.compact_odds([odds_item(42, ko, ko - timedelta(hours=3))])
+    write_archive(tmp_path, day, fixtures, {})
+    (base / "state.json").write_text(json.dumps({"dates": {day: {
+        "next_page": 2, "done": True, "fails": 3, "fixtures": 1,
+        "result_fetches": 3, "results_complete": False,
+        "results_at_utc": (NOW - timedelta(days=1)).isoformat()
+    }}}))
+
+    def fake(endpoint, params):
+        if endpoint == "/fixtures" and params["date"] == day:
+            return [final_item(42, ko, 1, 2, (2, 0))]
+        return []
+
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    row = json.loads((base / "state.json").read_text())["dates"][day]
+    assert ("/odds", {"date": day, "page": 2}) in calls
+    assert ("/fixtures", {"date": day}) in calls
+    assert row["result_fetches"] == 4 and row["results_complete"]
+    assert row["completion_verified"]
+
+
+def test_result_request_failure_does_not_advance_success_timestamp(tmp_path):
+    day = "2032-06-27"
+    ko = datetime(2032, 6, 27, 15, tzinfo=timezone.utc)
+
+    def fake(endpoint, params):
+        if endpoint == "/odds" and params["date"] == day:
+            return [odds_item(42, ko, ko - timedelta(hours=3))]
+        if endpoint == "/fixtures":
+            return None
+        return []
+
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    state = tmp_path / v47.OUT_NAME / "archive" / "state.json"
+    row = json.loads(state.read_text())["dates"][day]
+    assert row["result_failures"] == 1
+    assert "results_at_utc" not in row
+    assert not row.get("results_complete")
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW + timedelta(minutes=1), call, budget, {})
+    assert ("/fixtures", {"date": day}) not in calls
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW + timedelta(minutes=31), call, budget, {})
+    assert ("/fixtures", {"date": day}) in calls
+    row = json.loads(state.read_text())["dates"][day]
+    assert row["result_failures"] == 2
+    assert v47.utc(row["results_retry_at_utc"]) == NOW + timedelta(minutes=91)
+
+
+def test_paging_metadata_finishes_full_last_page_without_probing_next(tmp_path):
+    day = "2032-06-27"
+    ko = datetime(2032, 6, 27, 15, tzinfo=timezone.utc)
+    def fake(endpoint, params):
+        if endpoint == "/odds" and params["date"] == day:
+            assert params["page"] == 1
+            return {"data": [odds_item(1000 + i, ko, ko - timedelta(hours=3)) for i in range(10)],
+                    "metadata": {"paging": {"current": 1, "total": 1}}}
+        return []
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    row = json.loads((tmp_path / v47.OUT_NAME / "archive" / "state.json").read_text())["dates"][day]
+    assert row["done"] and row["completion_verified"]
+    assert ("/odds", {"date": day, "page": 2}) not in calls
+
+
+def test_ambiguous_page_errors_stop_without_claiming_completion(tmp_path):
+    day = "2032-06-27"
+    base = tmp_path / v47.OUT_NAME / "archive"
+    base.mkdir(parents=True)
+    (base / "state.json").write_text(json.dumps({"dates": {day: {
+        "next_page": 2, "done": False, "fails": arc.MAX_PAGE_RETRY_FAILURES - 1, "fixtures": 0
+    }}}))
+    def fake(endpoint, params):
+        return None if endpoint == "/odds" and params["date"] == day else []
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW, call, budget, {})
+    row = json.loads((base / "state.json").read_text())["dates"][day]
+    assert row["odds_retry_exhausted"]
+    assert not row["done"] and not row["completion_verified"]
+    budget, calls, call = runner(tmp_path, fake)
+    arc.collect(tmp_path, NOW + timedelta(hours=7), call, budget, {})
+    assert ("/odds", {"date": day, "page": 2}) not in calls
