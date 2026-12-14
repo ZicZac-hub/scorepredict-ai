@@ -524,6 +524,15 @@ def evaluate(root=None, now=None, *, publish=False):
         written = v52_failures.write_reports(root, cutoff, rows, publish=publish)
     except Exception as exc:  # noqa: BLE001  an investigation never blocks grading
         written = {"error": type(exc).__name__}
+    import v52_5_strength_shape as strength
+    observations = []
+    for row in rows:
+        if row["status"] != "verified":
+            continue
+        rec = S._read(root / V.OUT_NAME / SET_DIR / f"{row['day']}.json") or {}
+        arm = ((rec.get("v52") or {}).get("selection_arms") or {}).get(strength.NAME)
+        observations.append((row["day"], row["actual_scores"], row["five"], arm))
+    paired = strength.paired_results(observations)
     world, _ = grade_doubles(root, cutoff, finals, WORLD_DIR)
     singles = E.grade_singles(root, cutoff, finals)
 
@@ -540,6 +549,7 @@ def evaluate(root=None, now=None, *, publish=False):
             "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
             "games": game_summary(E.grade_games(root, cutoff, finals, from_day="0000")),
             "selection_arms": arms_record(root, cutoff, finals),
+            "v525_strength_paired": paired,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
             "failure_reports_written": written,
             "model_identity": {"production_series": website_routing.V52_BIG, "production_from_day": from_day(),
