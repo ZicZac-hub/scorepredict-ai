@@ -62,3 +62,20 @@ def test_paired_results_distinguishes_unavailable_and_matched_days():
     assert result["matched_days"]==1 and result["unavailable_days"]==1
     assert result["challenger_only_hits"]==1 and result["baseline_hits"]==0
     assert result["promotion_allowed"] is False
+
+
+def test_primary_policy_is_forward_only_and_has_explicit_fallback():
+    from datetime import datetime, timedelta
+    q=grid()
+    cutoff=datetime.fromisoformat(S.PRIMARY_FROM_UTC)
+    ratios=np.ones((3,3,len(S.GROUPS)))
+    ratios[0,2,7]=1.35
+    shadow={"status":"shadow_eligible","ratios":ratios.tolist()}
+    assert S.primary_lines(q,q,shadow,cutoff-timedelta(seconds=1)) is None
+    assert S.primary_lines(q,q,{"status":"insufficient_history"},cutoff) is None
+    lines=S.primary_lines(q,q,shadow,cutoff)
+    assert len(lines)==10 and len({(x["score1"],x["score2"]) for x in lines[:5]})==5
+    expected,_=S.exact_five(S.apply(q,ratios),S.apply(q,ratios))
+    assert [(x["score1"],x["score2"]) for x in lines[:5]]==[
+        (f"{a[0]}-{a[1]}",f"{b[0]}-{b[1]}") for a,b in expected]
+    assert all(np.isclose(x["first_probability"]*x["second_probability"],x["joint_probability"]) for x in lines)
