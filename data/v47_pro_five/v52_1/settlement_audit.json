@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-13T16:47:35.496308+00:00",
+ "checked_at_utc": "2026-12-14T09:21:46.806588+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
@@ -24,97 +24,96 @@
     "verified": 1
    },
    "v51_every_game": {
-    "verified": 326,
+    "verified": 380,
     "void": 1,
-    "pending": 40
+    "pending": 1
    },
    "v52_every_game": {
-    "verified": 59,
-    "pending": 39
+    "verified": 113
    }
   },
   "latency": {
    "v48_daily": {
     "verified_legs": 14,
     "median_minutes_after_full_time": 37.5,
-    "p90_minutes": 258.5,
-    "within_60_minutes": 10,
-    "over_4_hours": 3
+    "p90_minutes": 153.3,
+    "within_60_minutes": 9,
+    "over_4_hours": 2
    },
    "v51_big": {
     "verified_legs": 6,
-    "median_minutes_after_full_time": 255.6,
-    "p90_minutes": 258.5,
-    "within_60_minutes": 2,
-    "over_4_hours": 3
+    "median_minutes_after_full_time": 153.3,
+    "p90_minutes": 255.6,
+    "within_60_minutes": 1,
+    "over_4_hours": 2
    },
    "v52_big": {
     "verified_legs": 2,
-    "median_minutes_after_full_time": 4.1,
-    "p90_minutes": 4.1,
-    "within_60_minutes": 2,
+    "median_minutes_after_full_time": 153.3,
+    "p90_minutes": 152.0,
+    "within_60_minutes": 0,
     "over_4_hours": 0
    },
    "v51_world": {
     "verified_legs": 6,
-    "median_minutes_after_full_time": 6.6,
-    "p90_minutes": 25.1,
-    "within_60_minutes": 5,
+    "median_minutes_after_full_time": 25.1,
+    "p90_minutes": 153.3,
+    "within_60_minutes": 4,
     "over_4_hours": 0
    },
    "v52_world": {
     "verified_legs": 2,
-    "median_minutes_after_full_time": 4.1,
+    "median_minutes_after_full_time": 153.3,
     "p90_minutes": 4.1,
-    "within_60_minutes": 2,
+    "within_60_minutes": 1,
     "over_4_hours": 0
    },
    "v51_single": {
     "verified_legs": 3,
     "median_minutes_after_full_time": 255.6,
     "p90_minutes": 255.6,
-    "within_60_minutes": 1,
+    "within_60_minutes": 0,
     "over_4_hours": 2
    },
    "v52_single": {
     "verified_legs": 1,
-    "median_minutes_after_full_time": 4.1,
-    "p90_minutes": 4.1,
-    "within_60_minutes": 1,
+    "median_minutes_after_full_time": 153.3,
+    "p90_minutes": 153.3,
+    "within_60_minutes": 0,
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 326,
+    "verified_legs": 380,
     "median_minutes_after_full_time": 7.0,
     "p90_minutes": 199.9,
-    "within_60_minutes": 254,
-    "over_4_hours": 24
+    "within_60_minutes": 288,
+    "over_4_hours": 29
    },
    "v52_every_game": {
-    "verified_legs": 59,
-    "median_minutes_after_full_time": 4.3,
-    "p90_minutes": 8.5,
-    "within_60_minutes": 59,
-    "over_4_hours": 0
+    "verified_legs": 113,
+    "median_minutes_after_full_time": 6.4,
+    "p90_minutes": 153.3,
+    "within_60_minutes": 91,
+    "over_4_hours": 7
    }
   },
   "overdue_pending": [
    {
     "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-13T16:32:14.578243+00:00",
+    "last_check_utc": "2026-12-14T09:07:09.259604+00:00",
     "series": "v51_every_game",
     "record": "v51_game_sets/1604098.json",
     "fixture_id": "1604098",
     "match": "Al Saqer v Al Zulfi",
     "kickoff_utc": "2026-12-12T14:50:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 26.0
+    "hours_since_kickoff": 42.5
    }
   ]
  },
  "display": {
   "doubles_checked": 3,
-  "games_checked": 455,
+  "games_checked": 485,
   "problems": [],
   "performance_shown": {
    "single": {
@@ -126,10 +125,10 @@
     "rate": 50.0
    },
    "exact": {
-    "wins": 42,
-    "losses": 340,
-    "settled": 382,
-    "pending": 40,
+    "wins": 48,
+    "losses": 388,
+    "settled": 436,
+    "pending": 1,
     "void": 1,
     "rate": 11.0
    },
@@ -151,58 +150,58 @@
    }
   },
   "outcome_summary": {
-   "total": 382,
-   "correct": 188,
-   "incorrect": 194,
-   "accuracy": 49.2,
-   "loss_rate": 50.8,
+   "total": 436,
+   "correct": 224,
+   "incorrect": 212,
+   "accuracy": 51.4,
+   "loss_rate": 48.6,
    "counts": {
-    "win": 167,
-    "draw": 98,
-    "loss": 117
+    "win": 198,
+    "draw": 107,
+    "loss": 131
    },
    "rates": {
-    "win": 43.7,
-    "draw": 25.7,
-    "loss": 30.6
+    "win": 45.4,
+    "draw": 24.5,
+    "loss": 30.0
    }
   }
  },
  "data_sources": {
-  "legs": 100,
+  "legs": 115,
   "by_item": {
    "head_to_head": {
-    "API-Football": 91,
-    "none": 9
+    "API-Football": 105,
+    "none": 10
    },
    "injuries": {
-    "API-Football": 35,
-    "none": 65
+    "API-Football": 42,
+    "none": 73
    },
    "lineups": {
-    "none": 100
+    "none": 115
    },
    "odds": {
-    "API-Football": 100
+    "API-Football": 115
    },
    "outside_prediction": {
-    "API-Football": 35,
-    "none": 65
+    "API-Football": 42,
+    "none": 73
    },
    "players": {
-    "API-Football": 33,
-    "none": 67
+    "API-Football": 40,
+    "none": 75
    },
    "provider_xg": {
-    "API-Football": 70,
-    "none": 30
+    "API-Football": 82,
+    "none": 33
    },
    "results_and_settlement": {
-    "API-Football": 100
+    "API-Football": 115
    },
    "team_history": {
-    "API-Football": 98,
-    "none": 2
+    "API-Football": 112,
+    "none": 3
    }
   },
   "mean_api_football_share": 1.0
