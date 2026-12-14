@@ -347,3 +347,45 @@ def test_score_shape_shadow_runs_only_when_pair_locks(tmp_path, v52_live, monkey
     assert rec["v52"]["score_shape_research"]["research_only"] is True
     assert rec["v52"]["selection_arm"] == L.PRODUCTION_ARM
     assert set(rec["v52"]["selection_arms"]) == set(L.ARMS)
+
+
+def test_v525_candidate_policy_removes_only_legacy_score_exclusion(tmp_path, v52_live, monkeypatch):
+    from datetime import datetime
+    activation = datetime.fromisoformat(F.V52_SCORE_NEUTRAL_FROM_UTC)
+    ko = activation + timedelta(hours=8)
+
+    def row(fid, score, *, books=4, pool=True, league=39):
+        return {"forecast": {"fixture_id": str(fid), "kickoff_utc": ko.isoformat(),
+                             "league_id": league},
+                "market": {"bookmakers": list(range(books))}, "exact_pool": pool,
+                "probs": {score: .6, (1, 1): .4}}
+
+    rows = [row(1, (2, 0)), row(2, (0, 2)), row(3, (1, 0)),
+            row(4, (2, 0), books=3), row(5, (0, 2), pool=False),
+            row(6, (2, 0), league=99999)]
+    monkeypatch.setattr(v47, "candidate_rows", lambda *a, **kw: rows)
+    monkeypatch.setattr(F, "_concentration", lambda row: .5)
+    day = v47.sydney_day(ko)
+
+    def ids(slate, universe):
+        return {r["forecast"]["fixture_id"] for r in slate[universe][day]}
+
+    before = v52_live._candidates(tmp_path, activation - timedelta(seconds=1))
+    after = v52_live._candidates(tmp_path, activation)
+    legacy = F._candidates(tmp_path, activation)
+    assert ids(before, "big") == ids(legacy, "big") == {"3"}
+    assert ids(after, "big") == {"1", "2", "3"}
+    assert ids(after, "world") == {"1", "2", "3", "6"}
+    assert v52_live.E._candidates is v52_live._candidates
+
+
+def test_v525_preview_does_not_claim_challenger_approval(tmp_path, v52_live):
+    ko1, _, day = _pair(tmp_path)
+    scan = v52_live.freeze(root=tmp_path, now=ko1 - timedelta(minutes=80), publish=False)
+    preview = scan["days"][day]["preview"]
+    status = preview["v525_primary"]
+    assert status["status"] == "not_evaluated_preview"
+    assert status["preview_engine"] == "v52"
+    assert status["minimum_training_days"] == 5
+    assert status["minimum_training_games"] == 200
+    assert len(preview["five"]["lines"]) == 5
