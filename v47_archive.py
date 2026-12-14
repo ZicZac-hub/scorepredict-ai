@@ -31,10 +31,12 @@ DAILY_MAX = 250                  # archive requests per UTC day
 MAX_PER_RUN = 25                 # archive requests per live-loop run
 RESERVE = 150                    # daily requests always left for pricing upcoming games
 PAGE_SIZE = 10                   # /odds returns ten fixtures per page
-MAX_PAGE_FAILS = 3
+PAGE_RETRY_BASE = timedelta(minutes=15)
+PAGE_RETRY_MAX = timedelta(hours=6)
 RESULTS_AFTER = timedelta(hours=30)   # finals of UTC date D fetched from D+30h
 RESULTS_REFETCH = timedelta(hours=24)
-MAX_RESULT_FETCHES = 3
+RESULT_RETRY_BASE = timedelta(minutes=30)
+RESULT_RETRY_MAX = timedelta(hours=24)
 
 
 def _v47():
@@ -170,6 +172,20 @@ def _dates(now):
     return [today - timedelta(days=d) for d in range(DAYS_BACK, 0, -1)]  # oldest first
 
 
+def _retry_due(row, key, now):
+    value = row.get(key)
+    if value is None:
+        return True
+    try:
+        return _v47().utc(value) <= now
+    except _v47().BAD:
+        return True
+
+
+def _retry_after(now, failures, base, maximum):
+    return (now + min(maximum, base * (2 ** min(max(failures - 1, 0), 10)))).isoformat()
+
+
 def collect(root, now, call, budget, report, attempts=None):
     """Sweep previous dates' exact-score prices and finals within the archive cap.
 
@@ -209,16 +225,22 @@ def collect(root, now, call, budget, report, attempts=None):
             row = state["dates"].setdefault(key, {"next_page": 1, "done": False, "fails": 0,
                                                   "fixtures": 0, "all_markets": True})
             path = base / "odds" / f"{key}.json"
-            while not row["done"] and allowed():
+            # A legacy "done" with failures was not proof of a terminal page.
+            if row.get("done") and row.get("fails", 0) and not row.get("completion_verified"):
+                row["done"] = False
+            while not row["done"] and allowed() and _retry_due(row, "odds_retry_at_utc", now):
                 params = {"date": key, "page": row["next_page"]}
                 if not row.get("all_markets") and state.get("bet_id"):
                     params["bet"] = state["bet_id"]
                 raw = request("/odds", params)
-                if raw is None:
-                    row["fails"] += 1
-                    if row["fails"] >= MAX_PAGE_FAILS or row["next_page"] > 1:
-                        row["done"] = True  # past the last page, or a date the provider refuses
+                if not isinstance(raw, list):
+                    row["fails"] = row.get("fails", 0) + 1
+                    row["odds_retry_at_utc"] = _retry_after(
+                        now, row["fails"], PAGE_RETRY_BASE, PAGE_RETRY_MAX)
+                    report["archive_odds_page_failures"] = report.get("archive_odds_page_failures", 0) + 1
                     break
+                row["fails"] = 0
+                row.pop("odds_retry_at_utc", None)
                 found = compact_odds(raw)
                 if found:
                     stored = _read(path, {"date": key, "fixtures": {}}) or {"date": key, "fixtures": {}}
@@ -229,25 +251,36 @@ def collect(root, now, call, budget, report, attempts=None):
                             report["archive_fixtures_stored"] += 1
                         stored["fixtures"][fid] = dict(rec, observed_at_utc=observed)
                     _write(path, stored)
+                    if found.keys() - set((_read(base / "results" / f"{key}.json", {}) or {}).get("fixtures", {})):
+                        row["results_complete"] = False
                 row["next_page"] += 1
                 if len(raw) < PAGE_SIZE:
                     row["done"] = True
+                    row["completion_verified"] = True
 
         # 2) Finals: one /fixtures?date per swept date once it is complete.
         for key, row in sorted(state["dates"].items()):
             if not row.get("fixtures") or not allowed():
                 continue
             day_start = v.utc(key + "T00:00:00+00:00")
-            if now - day_start < RESULTS_AFTER or row.get("result_fetches", 0) >= MAX_RESULT_FETCHES:
+            if now - day_start < RESULTS_AFTER or row.get("results_complete"):
+                continue
+            if not _retry_due(row, "results_retry_at_utc", now):
                 continue
             last = row.get("results_at_utc")
-            if last and (row.get("results_complete") or now - v.utc(last) < RESULTS_REFETCH):
+            if last and now - v.utc(last) < RESULTS_REFETCH:
                 continue
             raw = request("/fixtures", {"date": key})
             row["result_fetches"] = row.get("result_fetches", 0) + 1
-            row["results_at_utc"] = now.isoformat()
-            if raw is None:
+            if not isinstance(raw, list):
+                row["result_failures"] = row.get("result_failures", 0) + 1
+                row["results_retry_at_utc"] = _retry_after(
+                    now, row["result_failures"], RESULT_RETRY_BASE, RESULT_RETRY_MAX)
+                report["archive_result_failures"] = report.get("archive_result_failures", 0) + 1
                 continue
+            row["results_at_utc"] = now.isoformat()
+            row["result_failures"] = 0
+            row.pop("results_retry_at_utc", None)
             finals = {}
             for item in raw:
                 try:
