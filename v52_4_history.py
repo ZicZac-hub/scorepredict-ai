@@ -257,7 +257,12 @@ def evaluate(root, now, records, finals, *, challenger):
         counts["verified_fixtures"] += 1
         # Market residuals are independent of actual scores. Each residual example
         # uses the stored market prior only when its own cutoff met registration.
-        if v523.utc(rec["cutoff_utc"]) <= cutoff:
+        try:
+            market_cutoff = v523.utc(rec["cutoff_utc"])
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            market_cutoff = None
+            counts["invalid_frozen_market_cutoff"] += 1
+        if market_cutoff is not None and market_cutoff <= cutoff:
             try:
                 prior = np.array(rec["market_grid"], dtype=float)
             except (KeyError, TypeError, ValueError, OverflowError):
