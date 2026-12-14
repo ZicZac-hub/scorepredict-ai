@@ -126,6 +126,75 @@ def exact_five(qa,qb):
     return lines, sum(probabilities)
 
 
+def bias_diagnostics(rows):
+    """Unconditional observed vs expected score-family frequencies, by pre-match
+    favourite strength. Descriptive only; no ratios are fitted from this report.
+    Exclude ambiguous folded finals rather than labeling them literal scores.
+    """
+    events = {
+        "draw_1_1": EXACT & (H == 1) & (A == 1),
+        "win_1_0": EXACT & (np.maximum(H,A) == 1) & (np.minimum(H,A) == 0),
+        "win_2_0": EXACT & (np.maximum(H,A) == 2) & (np.minimum(H,A) == 0),
+        "win_3plus_clean": EXACT & (np.maximum(H,A) >= 3) & (np.minimum(H,A) == 0),
+        "win_margin_2plus": EXACT & (abs(H-A) >= 2),
+        "draw_0_0": EXACT & (H == 0) & (A == 0),
+    }
+    report = {name: {"games": 0, "events": {
+        k: {"expected": 0., "observed": 0} for k in events}}
+        for name in ("all", "below_45", "45_to_60", "60_plus")}
+    for _, raw, (h,a) in rows:
+        if not (0 <= h < 10 and 0 <= a < 10):
+            continue
+        q = S.grid(raw)
+        # Conditional on exact-cell space because overflow finals were excluded.
+        mass = float(q[EXACT].sum())
+        if not mass:
+            continue
+        p = max(float(q[m & EXACT].sum()) for m in (S.OUTCOMES[0], S.OUTCOMES[2])) / mass
+        label = "below_45" if p < .45 else "45_to_60" if p < .60 else "60_plus"
+        for key in ("all", label):
+            bucket = report[key]
+            bucket["games"] += 1
+            for name, mask in events.items():
+                item = bucket["events"][name]
+                item["expected"] += float(q[mask].sum()) / mass
+                item["observed"] += int(mask[h,a])
+    for bucket in report.values():
+        n = bucket["games"]
+        for item in bucket["events"].values():
+            item["expected"] = round(item["expected"], 6)
+            item["observed_minus_expected_rate"] = (
+                round((item["observed"] - item["expected"]) / n, 6) if n else None)
+    return report
+
+
+def rank_calibrated_pairs(candidates, ratios):
+    """Same-cutoff research comparison of all already-eligible pairs.
+    Each candidate is (fixture id A, fixture id B, unadjusted grid A, grid B).
+    Never relax the existing chronological gate or the exact-score tail bound.
+    """
+    cache, ranked = {}, []
+    total = 0
+    for ida,idb,qa,qb in candidates:
+        total += 1
+        ida,idb = str(ida),str(idb)
+        if ida == idb:
+            raise ValueError("duplicate_fixture")
+        for fid,q in ((ida,qa),(idb,qb)):
+            if fid not in cache:
+                cache[fid] = apply(q, ratios)
+        result = exact_five(cache[ida], cache[idb])
+        if result is not None:
+            lines, coverage = result
+            ranked.append({"fixture_ids": [ida,idb], "estimated_coverage": float(coverage),
+                           "five": [[f"{a[0]}-{a[1]}",f"{b[0]}-{b[1]}"] for a,b in lines]})
+    ranked.sort(key=lambda item: (-item["estimated_coverage"], *item["fixture_ids"]))
+    return {"status": "compared" if ranked else "no_certified_pair",
+            "research_only": True, "scope": "same_cutoff_candidate_snapshot",
+            "candidate_pairs": total, "certified_pairs": len(ranked),
+            "best": ranked[0] if ranked else None}
+
+
 def paired_results(observations):
     """Same-pair prospective comparison, never treat missing arms as losses."""
     out = {"research_only": True, "verified_official_days": 0, "matched_days": 0,

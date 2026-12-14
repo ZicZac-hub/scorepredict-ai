@@ -231,12 +231,28 @@ _ORIG = {name: getattr(E, name) for name in ("_body", "_single_body", "_game_bod
                                              "decide_day")}
 
 
+def _candidates(root, cutoff, worldwide=None):
+    """Allow 2-0/0-2 market modes to compete after the forward-only policy date."""
+    return F51._candidates(root, cutoff, worldwide,
+                           score_neutral=F51.score_neutral_active(cutoff))
+
+
 def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, publish=True):
     """V51's decision rule unchanged; a double's preview shows V52's top scores per leg (V51's
     preview builder reads the ``v51_prediction`` field, which in a V52 body holds V51's numbers)."""
     summary = _ORIG["decide_day"](root, slates, universe, day, now, observed, minutes, grace, publish=publish)
     prev = summary.get("preview") if isinstance(summary, dict) else None
     if isinstance(prev, dict) and prev.get("fixtures"):
+        import v52_5_strength_shape as strength
+        prev["candidate_policy"] = ("score_neutral" if F51.score_neutral_active(now)
+                                    else "legacy_v49")
+        prev["v525_primary"] = {
+            "status": "not_evaluated_preview",
+            "preview_engine": "v52",
+            "reason": "chronological_gate_evaluated_at_lock",
+            "minimum_training_games": strength.MIN_GAMES,
+            "minimum_training_days": strength.MIN_DAYS,
+        }
         for f in prev["fixtures"]:
             m = slates._models.get((str(f.get("fixture_id")), now))
             if m is not None and "v51_matrix" in m:
@@ -271,13 +287,13 @@ def _strength_shape_shadow(root, day, cutoff, qa, qb):
     """Evaluate strength-conditioned score shape on the same official pair."""
     import v52_5_strength_shape as strength
     import v52_score_shape as shape
-    from datetime import date
-    if (date.fromisoformat(day) - date.fromisoformat(from_day())).days < strength.MIN_DAYS:
-        return {"status": "insufficient_history", "research_only": True}
+    # The authenticated cohort, not elapsed calendar time, determines
+    # readiness. Always report the true number of usable frozen records.
     finals = V._results(root)
     graded = E.grade_games(root, cutoff, finals, from_day="0000")
     rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
     ratios, meta = strength.calibrate(rows)
+    meta["score_family_audit"] = strength.bias_diagnostics(rows)
     if ratios is None:
         return meta
     ca, cb = strength.apply(qa, ratios), strength.apply(qb, ratios)
@@ -311,6 +327,8 @@ def _body(root, day, ranked, cutoff, weights, minutes):
         "note": ("Five lines = the five most likely joint scores of the V52 grids (arm E). Concentration on one "
                  "leg score is reported, not capped: capping lowered the hit rate on unseen days (V52 research)."),
     }
+    body["v52"]["candidate_policy"] = ("score_neutral" if F51.score_neutral_active(cutoff)
+                                        else "legacy_v49")
     body["lock_policy"] = "V51 shared decision cutoff: the pair's first kickoff minus the lock minutes, unchanged"
     return body
 
@@ -334,6 +352,22 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
         if "five" in shadow:
             body["v52"]["selection_arms"][strength.NAME] = shadow
+        if shadow.get("status") == "shadow_eligible":
+            try:
+                # Rank the entire eligible snapshot under one fitted ratio
+                # set. This is a research comparison, not a new lock policy.
+                candidates = [(a["row"]["forecast"]["fixture_id"],
+                               b["row"]["forecast"]["fixture_id"],
+                               a["matrix"], b["matrix"])
+                              for _, a, b, _ in ranked]
+                comparison = strength.rank_calibrated_pairs(candidates, shadow["ratios"])
+                comparison["official_pair_coverage"] = shadow["challenger_coverage"]
+                comparison["official_fixture_ids"] = [str(m["row"]["forecast"]["fixture_id"])
+                                                       for m in (first, second)]
+                body["v52"]["strength_pair_research"] = comparison
+            except Exception as exc:
+                body["v52"]["strength_pair_research"] = {"status": "error",
+                    "error": type(exc).__name__, "research_only": True}
         primary = strength.primary_lines(qa, qb, shadow, cutoff)
         body["v525_primary"] = {"status": "fallback_v52", "reason": shadow.get("status"),
                                "activation_cutoff_utc": strength.PRIMARY_FROM_UTC,
@@ -352,6 +386,12 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
             body["v525_primary"].update(status="v525_primary", reason="owner_authorised_chronological_gate",
                                         baseline_five=base, selection_arm=strength.NAME)
             body["v52"]["selection_arm"] = strength.NAME
+            selected = [(L.parse(x["score1"]), L.parse(x["score2"]))
+                        for x in body["five"]["lines"]]
+            body["v52"]["baseline_concentration"] = body["v52"]["concentration"]
+            body["v52"]["baseline_leg_marginal_coverage"] = body["v52"]["leg_marginal_coverage"]
+            body["v52"]["concentration"] = L.concentration(selected)
+            body["v52"]["leg_marginal_coverage"] = L.leg_marginal_coverage(selected, ca, cb)
             body["v52"]["note"] = ("V52.5 strength-conditioned lines on the V52-selected pair; "
                                     "owner-authorised, not independently prospectively approved.")
     except Exception as exc:
@@ -482,6 +522,7 @@ def _configure(engine):
     engine.MI = types.SimpleNamespace(is_production=is_production, record_identity=record_identity)
     engine.load_weights = F51.load_weights          # V51's evidence weights, as of each cutoff
     engine.leg_model = leg_model
+    engine._candidates = _candidates
     engine._body = _body
     engine._freeze_pair_body = _freeze_pair_body
     engine._single_body = _single_body
