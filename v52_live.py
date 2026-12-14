@@ -231,6 +231,42 @@ _ORIG = {name: getattr(E, name) for name in ("_body", "_single_body", "_game_bod
                                              "decide_day")}
 
 
+def certified_pairs(models, *, require_core=True):
+    """Same policy for preview and lock. Keep the original mass outside exact cells."""
+    import v52_score_shape as shape
+    candidates, rejected = {}, set()
+    for model in models:
+        forecast = model["row"]["forecast"]
+        fid = str(forecast["fixture_id"])
+        try:
+            q = shape.grid(model["matrix"])
+        except (TypeError, ValueError, KeyError):
+            rejected.add(fid)
+            continue
+        if fid in candidates:
+            old = candidates[fid]
+            if (not np.array_equal(old["matrix"], q)
+                    or old.get("core_evidence") != model.get("core_evidence")
+                    or any(old["row"]["forecast"].get(k) != forecast.get(k)
+                           for k in ("kickoff_utc", "home_team_id", "away_team_id"))):
+                rejected.add(fid)
+            continue
+        probs = {k: v for k, v in M.to_probs(q, floor=0).items() if shape.EXACT[k]}
+        candidates[fid] = dict(model, matrix=q, probs=probs)
+    valid = [m for fid, m in candidates.items() if fid not in rejected]
+    ranked = F51.rank_pairs(valid, require_core=require_core)
+    result = []
+    for item in ranked:
+        _, a, b, lines = item
+        if len(lines) < 5:
+            continue
+        qa, qb = a["matrix"], b["matrix"]
+        bound = max(qa[~shape.EXACT].max()*qb.max(), qb[~shape.EXACT].max()*qa.max())
+        if lines[4]["joint_probability"] > bound:
+            result.append(item)
+    return result
+
+
 def _candidates(root, cutoff, worldwide=None):
     """Allow 2-0/0-2 market modes to compete after the forward-only policy date."""
     return F51._candidates(root, cutoff, worldwide,
@@ -338,6 +374,20 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
     body = _body(root, day, ranked, cutoff, weights, minutes)
     _, first, second, _ = ranked[0]
     qa, qb = np.asarray(first["matrix"]), np.asarray(second["matrix"])
+    # Paired, pre-kickoff market control. Never substitute for an official line.
+    try:
+        import v52_5_strength_shape as strength
+        control = strength.exact_five(first["market"], second["market"])
+        if control:
+            lines, coverage = control
+            body["v52"]["market_exact_five_v526"] = {
+                "five": _lines_json(lines), "research_only": True,
+                "estimated_coverage": float(coverage),
+                "v52_coverage": float(L.coverage(lines, qa, qb))}
+        else:
+            body["v52"]["market_control_skip"] = "uncertified_tail"
+    except (KeyError, TypeError, ValueError) as exc:
+        body["v52"]["market_control_skip"] = type(exc).__name__
     try:
         shadow = _score_shape_shadow(root, day, cutoff, qa, qb)
         body["v52"]["score_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
@@ -532,6 +582,7 @@ def _configure(engine):
     engine.S = _Sources()
     engine.MI = types.SimpleNamespace(is_production=is_production, record_identity=record_identity)
     engine.load_weights = F51.load_weights          # V51's evidence weights, as of each cutoff
+    engine.rank_pairs = certified_pairs
     engine.leg_model = leg_model
     engine._candidates = _candidates
     engine._body = _body
@@ -576,13 +627,17 @@ def arms_record(root, cutoff, finals=None):
             continue
         rec = S._read(Path(root) / V.OUT_NAME / SET_DIR / f"{row['day']}.json") or {}
         actual = list(row["actual_scores"])
-        for name, arm in ((rec.get("v52") or {}).get("selection_arms") or {}).items():
+        meta = rec.get("v52") or {}
+        arms = dict(meta.get("selection_arms") or {})
+        if "market_exact_five_v526" in meta:
+            arms["market_exact_five_v526"] = meta["market_exact_five_v526"]
+        for name, arm in arms.items():
             if not isinstance(arm, dict) or "five" not in arm:
                 continue
             o = out.setdefault(name, {"verified": 0, "five_wins": 0, "expected": 0.0})
             o["verified"] += 1
             o["five_wins"] += actual in arm["five"]
-            o["expected"] = round(o["expected"] + float(arm.get("v52_coverage") or 0.0), 4)
+            o["expected"] = round(o["expected"] + float(arm.get("estimated_coverage", arm.get("v52_coverage")) or 0.0), 4)
     return out
 
 
