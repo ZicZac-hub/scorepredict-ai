@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-15T00:55:53.725012+00:00. Settled games looked at: 3272 (259 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-15T03:40:07.710903+00:00. Settled games looked at: 3272 (259 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
