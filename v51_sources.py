@@ -218,6 +218,12 @@ class Ledger:
         return out
 
 
+def receipt_time(client, cycle):
+    """Production sources use the time after the response. Replays supply their clock."""
+    clock = getattr(client, "receipt_clock", None)
+    return max(V.utc(cycle), V.utc(clock())) if callable(clock) else V.utc(cycle)
+
+
 class ApiFootball:
     """API-Football through the app's cached client, counted by the ledger."""
 
@@ -225,6 +231,7 @@ class ApiFootball:
 
     def __init__(self, key, ledger, request=None, max_calls=None, min_interval=0.0, reserve=0, cycle_reserve=0):
         self.key, self.ledger = key, ledger
+        self.receipt_clock = now_utc if request is None else None
         if request is None:
             from api_football import _request as request
         self.request = request
@@ -343,6 +350,7 @@ class GoalApi:
     def __init__(self, key, ledger, enabled=True, session=None):
         self.key, self.ledger = (key or "").strip(), ledger
         self.enabled = bool(enabled) and bool(self.key)
+        self.receipt_clock = now_utc if session is None else None
         if session is None:
             import requests as session
         self.http = session
@@ -501,6 +509,7 @@ def fixture_list(root, api, job, key, params, *, now, kickoff, finished=False, r
                    max_age=86400 if finished else 600)
     if data is None:
         return rec, False
+    now = receipt_time(api, now)
     games = [g for g in (compact_fixture(i) for i in data) if g]
     out = {"key": key, "params": params, "fetched_at_utc": V.utc(now).isoformat(), "games": games,
            "names": _names(data), "answer_rows": len(data),
@@ -729,7 +738,7 @@ def previous_xi(root, api, job, fixture_id, team_id):
                               "names": [((p or {}).get("player") or {}).get("name") for p in item.get("startXI") or ()]}
             except AttributeError:
                 continue
-        rec = {"key": f"lineup_{fixture_id}", "fetched_at_utc": V.utc(api.ledger.now).isoformat(), "teams": teams}
+        rec = {"key": f"lineup_{fixture_id}", "fetched_at_utc": receipt_time(api, api.ledger.now).isoformat(), "teams": teams}
         _write(_cache_dirs(root)[0 if job == "live" else 1] / f"lineup_{fixture_id}.json", rec)
     return ((rec or {}).get("teams") or {}).get(str(team_id))
 
@@ -806,7 +815,7 @@ def team_players(root, api, team_id, kickoff, now):
             players += [_player_row(i, team_id) for i in data if isinstance(i, dict)]
             if len(data) < 20:
                 break
-        rec = {"key": key, "fetched_at_utc": V.utc(now).isoformat(), "season": season,
+        rec = {"key": key, "fetched_at_utc": receipt_time(api, now).isoformat(), "season": season,
                "players": [p for p in players if p["minutes"] > 0]}
         _write(_cache_dirs(root)[0] / f"{key}.json", rec)
         if rec["players"]:
@@ -1065,7 +1074,7 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
     if (age is None or age >= due) and api is not None and api.ready:
         data = api.get("/injuries", {"fixture": int(fid)}, max_age=900)
         if data is not None:
-            save_part(root, job, fid, "injuries", {"teams": parse_injuries(data, hid, aid), "rows": len(data)}, now)
+            save_part(root, job, fid, "injuries", {"teams": parse_injuries(data, hid, aid), "rows": len(data)}, receipt_time(api, now))
             report["new_parts"].append("injuries")
     # 3b) Player season statistics, frozen into the match evidence (so research never
     #     sees totals from after the match).
@@ -1078,7 +1087,7 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
                 snap[side] = {"season": rec["season"], "fetched_at_utc": rec["fetched_at_utc"],
                               "players": rec["players"]}
         if len(snap) == 2:
-            save_part(root, job, fid, "players", {"teams": snap}, now)
+            save_part(root, job, fid, "players", {"teams": snap}, receipt_time(api, now))
             report["new_parts"].append("players")
     # 4) API-Football's own prediction.
     if with_prediction:
@@ -1086,7 +1095,7 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
         if (age is None or age >= PREDICTION_REFRESH) and api is not None and api.ready:
             data = api.get("/predictions", {"fixture": int(fid)}, max_age=3600)
             if data is not None:
-                save_part(root, job, fid, "prediction", {"prediction": parse_prediction(data)}, now)
+                save_part(root, job, fid, "prediction", {"prediction": parse_prediction(data)}, receipt_time(api, now))
                 report["new_parts"].append("prediction")
     # 5) Confirmed line-ups, from 90 minutes before kickoff until found.
     have_lineups = latest_part(root, fid, "lineups", now)
@@ -1097,7 +1106,7 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
             data = api.get("/fixtures/lineups", {"fixture": int(fid)}, max_age=300)
             if data is not None:
                 teams = parse_lineups(data, hid, aid)
-                save_part(root, job, fid, "lineups", {"teams": teams, "source": "api_football"}, now)
+                save_part(root, job, fid, "lineups", {"teams": teams, "source": "api_football"}, receipt_time(api, now))
                 report["new_parts"].append("lineups")
                 found = bool(teams)
     # 6) GOAL API, a fallback to API-Football (V52.1): by default only line-ups, only near kickoff
@@ -1139,7 +1148,7 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
                 if mode == "full" and match.get("home_id") and match.get("away_id") and rec is None:
                     h2h = goal.get(f"/h2h/{match['home_id']}/{match['away_id']}/stats")
                     payload["h2h_stats"] = _trim(h2h, 8000) if h2h else None
-            save_part(root, job, fid, "goal_api", payload, now)
+            save_part(root, job, fid, "goal_api", payload, receipt_time(goal, now))
             report["new_parts"].append("goal_api")
     return report
 
@@ -1167,7 +1176,8 @@ def refresh_odds(root, api, fixture, now):
     if not data:
         return False
     query = {"fixture": int(fixture["fixture_id"])}
-    return bool(V._save_quotes(out, fixture, data, V.utc(now), V.utc(now).isoformat(), "late", query))
+    received = receipt_time(api, now)
+    return bool(V._save_quotes(out, fixture, data, received, received.isoformat(), "late", query))
 
 
 # --------------------------------------------------------------- reading evidence
@@ -1534,7 +1544,7 @@ def fixture_details(root, api, fixture_ids, now, job="research", max_requests=No
         if data is None:
             break
         out["requests"] += 1
-        stamp = V.utc(now).isoformat()
+        stamp = receipt_time(api, now).isoformat()
         for item in data:
             fx = item.get("fixture") or {}
             fid = str(fx.get("id"))
