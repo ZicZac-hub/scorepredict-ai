@@ -128,30 +128,51 @@ def five_lines(qa, qb):
     return [(a, b) for _, a, b in sorted(joint, key=lambda x: (-x[0], x[1], x[2]))[:5]]
 
 
-def training_rows(graded, finals, day, cutoff, utc):
+def training_rows(graded, finals, day, cutoff, utc, *, reasons=None):
     """Use the existing hash/identity/settlement grader; additionally demand
     a receipt time, correction effective time, earlier Sydney day, no
     duplicate physical fixtures, and a real frozen V52 grid.
     """
     eligible = []
     counts = Counter()
+    if reasons is None:
+        reasons = Counter()
     for entry in graded:
         try:
             rec = entry["record"]
             leg = rec["fixture"]
             fid = str(leg["fixture_id"])
-            result = finals[("API-Football", fid)]
+            result = finals.get(("API-Football", fid)) or {}
             d = rec["sydney_date"]
-            if (entry["leg_state"]["state"] != "verified" or rec.get("status") != "frozen"
-                    or rec.get("prospective") is not True or d >= day
-                    or not utc(rec["predicted_at_utc"]) < utc(leg["kickoff_utc"]) < cutoff
-                    or not utc(leg["kickoff_utc"]) < utc(result["verified_at_utc"]) <= cutoff
-                    or (result.get("corrected_at_utc") and utc(result["corrected_at_utc"]) > cutoff)):
+            state = entry["leg_state"]
+            kickoff = utc(leg["kickoff_utc"])
+            if state["state"] != "verified":
+                reason = state.get("reason") or state["state"]
+            elif rec.get("status") != "frozen" or rec.get("prospective") is not True:
+                reason = "not_prospective"
+            elif not utc(rec["predicted_at_utc"]) < kickoff < cutoff:
+                reason = "invalid_lock_order"
+            elif not result.get("verified_at_utc"):
+                reason = "missing_receipt"
+            elif not kickoff < utc(result["verified_at_utc"]) <= cutoff:
+                reason = "receipt_outside_cutoff"
+            elif result.get("corrected_at_utc") and utc(result["corrected_at_utc"]) > cutoff:
+                reason = "later_correction"
+            elif d >= day:
+                reason = "same_or_future_day"
+            else:
+                h, a = map(int, entry["final"].split("-"))
+                q = grid(rec["v52_grid"])
+                counts[fid] += 1
+                if not (0 <= h < 10 and 0 <= a < 10):
+                    reasons["folded_actual"] += 1
+                    continue
+                eligible.append((fid, d, q, (h, a)))
                 continue
-            h, a = map(int, entry["final"].split("-"))
-            q = grid(rec["v52_grid"])
-            counts[fid] += 1
-            eligible.append((fid, d, q, (h, a)))
-        except (KeyError, TypeError, ValueError, AttributeError):
-            continue
+            reasons[reason] += 1
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            reasons["malformed_or_invalid_grid"] += 1
+    for fid, *_ in eligible:
+        if counts[fid] > 1:
+            reasons["duplicate_fixture"] += 1
     return [(d, q, actual) for fid, d, q, actual in eligible if counts[fid] == 1]
