@@ -1,207 +1,226 @@
 {
- "checked_at_utc": "2026-12-14T09:21:46.806588+00:00",
+ "checked_at_utc": "2026-12-15T00:32:13.125808+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 14
+    "verified": 16
    },
    "v51_big": {
-    "verified": 6
+    "verified": 8
    },
    "v52_big": {
-    "verified": 2
+    "verified": 4
    },
    "v51_world": {
-    "verified": 6
+    "verified": 8
    },
    "v52_world": {
-    "verified": 2
+    "verified": 4
    },
    "v51_single": {
-    "verified": 3
+    "verified": 4
    },
    "v52_single": {
-    "verified": 1
+    "verified": 2
    },
    "v51_every_game": {
-    "verified": 380,
-    "void": 1,
-    "pending": 1
+    "verified": 423,
+    "void": 2,
+    "pending": 2
    },
    "v52_every_game": {
-    "verified": 113
+    "verified": 156,
+    "pending": 2
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 14,
+    "verified_legs": 16,
     "median_minutes_after_full_time": 37.5,
-    "p90_minutes": 153.3,
-    "within_60_minutes": 9,
-    "over_4_hours": 2
+    "p90_minutes": 258.5,
+    "within_60_minutes": 10,
+    "over_4_hours": 3
    },
    "v51_big": {
-    "verified_legs": 6,
+    "verified_legs": 8,
     "median_minutes_after_full_time": 153.3,
-    "p90_minutes": 255.6,
-    "within_60_minutes": 1,
-    "over_4_hours": 2
+    "p90_minutes": 258.5,
+    "within_60_minutes": 2,
+    "over_4_hours": 3
    },
    "v52_big": {
-    "verified_legs": 2,
-    "median_minutes_after_full_time": 153.3,
+    "verified_legs": 4,
+    "median_minutes_after_full_time": 152.0,
     "p90_minutes": 152.0,
-    "within_60_minutes": 0,
+    "within_60_minutes": 2,
     "over_4_hours": 0
    },
    "v51_world": {
-    "verified_legs": 6,
-    "median_minutes_after_full_time": 25.1,
+    "verified_legs": 8,
+    "median_minutes_after_full_time": 8.8,
     "p90_minutes": 153.3,
-    "within_60_minutes": 4,
+    "within_60_minutes": 6,
     "over_4_hours": 0
    },
    "v52_world": {
-    "verified_legs": 2,
-    "median_minutes_after_full_time": 153.3,
-    "p90_minutes": 4.1,
-    "within_60_minutes": 1,
+    "verified_legs": 4,
+    "median_minutes_after_full_time": 8.8,
+    "p90_minutes": 8.8,
+    "within_60_minutes": 3,
     "over_4_hours": 0
    },
    "v51_single": {
-    "verified_legs": 3,
+    "verified_legs": 4,
     "median_minutes_after_full_time": 255.6,
     "p90_minutes": 255.6,
-    "within_60_minutes": 0,
+    "within_60_minutes": 1,
     "over_4_hours": 2
    },
    "v52_single": {
-    "verified_legs": 1,
+    "verified_legs": 2,
     "median_minutes_after_full_time": 153.3,
-    "p90_minutes": 153.3,
-    "within_60_minutes": 0,
+    "p90_minutes": 12.2,
+    "within_60_minutes": 1,
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 380,
+    "verified_legs": 423,
     "median_minutes_after_full_time": 7.0,
     "p90_minutes": 199.9,
-    "within_60_minutes": 288,
-    "over_4_hours": 29
+    "within_60_minutes": 328,
+    "over_4_hours": 32
    },
    "v52_every_game": {
-    "verified_legs": 113,
-    "median_minutes_after_full_time": 6.4,
-    "p90_minutes": 153.3,
-    "within_60_minutes": 91,
-    "over_4_hours": 7
+    "verified_legs": 156,
+    "median_minutes_after_full_time": 5.7,
+    "p90_minutes": 152.1,
+    "within_60_minutes": 133,
+    "over_4_hours": 8
    }
   },
   "overdue_pending": [
    {
     "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-14T09:07:09.259604+00:00",
+    "last_check_utc": "2026-12-14T23:24:40.811444+00:00",
     "series": "v51_every_game",
-    "record": "v51_game_sets/1604098.json",
-    "fixture_id": "1604098",
-    "match": "Al Saqer v Al Zulfi",
-    "kickoff_utc": "2026-12-12T14:50:00+00:00",
+    "record": "v51_game_sets/1554241.json",
+    "fixture_id": "1554241",
+    "match": "Loznica v Metalac GM",
+    "kickoff_utc": "2026-12-14T12:00:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 42.5
+    "hours_since_kickoff": 12.5
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-14T23:24:40.811444+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1554241.json",
+    "fixture_id": "1554241",
+    "match": "Loznica v Metalac GM",
+    "kickoff_utc": "2026-12-14T12:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 12.5
    }
   ]
  },
  "display": {
-  "doubles_checked": 3,
-  "games_checked": 485,
-  "problems": [],
+  "doubles_checked": 4,
+  "games_checked": 575,
+  "problems": [
+   {
+    "kind": "game_final_differs",
+    "fixture_id": "1604098",
+    "site": "0-3",
+    "grader": "void"
+   }
+  ],
   "performance_shown": {
    "single": {
-    "wins": 3,
+    "wins": 4,
     "losses": 3,
-    "settled": 6,
+    "settled": 7,
     "pending": 0,
     "void": 0,
-    "rate": 50.0
+    "rate": 57.1
    },
    "exact": {
-    "wins": 48,
-    "losses": 388,
-    "settled": 436,
-    "pending": 1,
+    "wins": 51,
+    "losses": 428,
+    "settled": 479,
+    "pending": 2,
     "void": 1,
-    "rate": 11.0
+    "rate": 10.6
    },
    "five": {
     "wins": 0,
-    "losses": 7,
-    "settled": 7,
+    "losses": 8,
+    "settled": 8,
     "pending": 0,
     "void": 0,
     "rate": 0.0
    },
    "ten": {
     "wins": 1,
-    "losses": 6,
-    "settled": 7,
+    "losses": 7,
+    "settled": 8,
     "pending": 0,
     "void": 0,
-    "rate": 14.3
+    "rate": 12.5
    }
   },
   "outcome_summary": {
-   "total": 436,
-   "correct": 224,
-   "incorrect": 212,
+   "total": 479,
+   "correct": 246,
+   "incorrect": 233,
    "accuracy": 51.4,
    "loss_rate": 48.6,
    "counts": {
-    "win": 198,
-    "draw": 107,
-    "loss": 131
+    "win": 219,
+    "draw": 118,
+    "loss": 142
    },
    "rates": {
-    "win": 45.4,
-    "draw": 24.5,
-    "loss": 30.0
+    "win": 45.7,
+    "draw": 24.6,
+    "loss": 29.6
    }
   }
  },
  "data_sources": {
-  "legs": 115,
+  "legs": 163,
   "by_item": {
    "head_to_head": {
-    "API-Football": 105,
-    "none": 10
+    "API-Football": 140,
+    "none": 23
    },
    "injuries": {
-    "API-Football": 42,
-    "none": 73
+    "API-Football": 67,
+    "none": 96
    },
    "lineups": {
-    "none": 115
+    "none": 163
    },
    "odds": {
-    "API-Football": 115
+    "API-Football": 163
    },
    "outside_prediction": {
-    "API-Football": 42,
-    "none": 73
+    "API-Football": 67,
+    "none": 96
    },
    "players": {
-    "API-Football": 40,
-    "none": 75
+    "API-Football": 62,
+    "none": 101
    },
    "provider_xg": {
-    "API-Football": 82,
-    "none": 33
+    "API-Football": 107,
+    "none": 56
    },
    "results_and_settlement": {
-    "API-Football": 115
+    "API-Football": 163
    },
    "team_history": {
-    "API-Football": 112,
-    "none": 3
+    "API-Football": 150,
+    "none": 13
    }
   },
   "mean_api_football_share": 1.0

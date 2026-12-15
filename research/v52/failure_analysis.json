@@ -1,14 +1,15 @@
 {
- "settled_lost_frozen_doubles": 1163,
+ "settled_lost_frozen_doubles": 1212,
  "category_counts": {
   "attack_overestimated": 1,
-  "both_scores_predicted_joint_omitted": 2,
-  "combination_outside_selected_lines": 1163,
+  "both_scores_predicted_joint_omitted": 4,
+  "combination_outside_selected_lines": 1212,
   "defence_underestimated": 2,
-  "excessive_score_concentration": 270,
+  "excessive_score_concentration": 271,
   "high_scoring_underestimated": 5,
-  "lineups_missing_at_lock": 8,
-  "provider_xg_missing": 3,
+  "lineups_missing_at_lock": 12,
+  "provider_xg_missing": 5,
+  "score_omitted_from_distribution": 2,
   "score_present_low_probability": 6,
   "scoring_rate_error": 1
  },
@@ -135,6 +136,20 @@
    "actual": [
     "2-2",
     "1-3"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v47_pro",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "0-0",
+    "4-1"
    ],
    "combination": null,
    "legs": []
@@ -325,6 +340,34 @@
    "legs": []
   },
   {
+   "series": "v48_daily",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/pair_sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v48_bookmaker",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/pair_sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v49",
    "day": "2026-12-09",
    "path": "v47_pro_five/v49_sets/2026-12-09.json",
@@ -409,6 +452,20 @@
    "legs": []
   },
   {
+   "series": "v49",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/v49_sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "0-0",
+    "1-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v50_big",
    "day": "2026-12-10",
    "path": "v47_pro_five/v50_big_sets/2026-12-10.json",
@@ -480,6 +537,20 @@
    "legs": []
   },
   {
+   "series": "v50_big",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/v50_big_sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v50_strong",
    "day": "2026-12-11",
    "path": "v47_pro_five/v50_strong_sets/2026-12-11.json",
@@ -531,6 +602,20 @@
    "actual": [
     "1-3",
     "2-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v50_strong",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/v50_strong_sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-0"
    ],
    "combination": null,
    "legs": []
@@ -797,6 +882,86 @@
    ]
   },
   {
+   "series": "v51_big",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/v51_sets/2026-12-15.json",
+   "categories": [
+    "score_omitted_from_distribution",
+    "combination_outside_selected_lines",
+    "lineups_missing_at_lock"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": {
+    "rank": 54,
+    "probability": 0.005674
+   },
+   "legs": [
+    {
+     "match": "Hull City v Tottenham",
+     "actual": "2-0",
+     "grid": "v51_grid",
+     "rank": 11,
+     "probability": 0.040304,
+     "expected_goals": [
+      0.97,
+      1.45
+     ],
+     "goal_error": [
+      1.03,
+      -1.45
+     ],
+     "draw_chance": 0.281,
+     "four_plus_chance": 0.2251,
+     "top_five": [
+      "1-1",
+      "0-1",
+      "1-2",
+      "0-0",
+      "0-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Espanyol v Celta Vigo",
+     "actual": "1-1",
+     "grid": "v51_grid",
+     "rank": 1,
+     "probability": 0.140772,
+     "expected_goals": [
+      1.19,
+      1.14
+     ],
+     "goal_error": [
+      -0.19,
+      -0.14
+     ],
+     "draw_chance": 0.2971,
+     "four_plus_chance": 0.2073,
+     "top_five": [
+      "1-1",
+      "1-0",
+      "0-1",
+      "0-0",
+      "2-1"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
    "series": "v51_world",
    "day": "2026-12-12",
    "path": "v47_pro_five/v51_world_sets/2026-12-12.json",
@@ -1052,6 +1217,89 @@
    ]
   },
   {
+   "series": "v51_world",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/v51_world_sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "both_scores_predicted_joint_omitted",
+    "lineups_missing_at_lock",
+    "provider_xg_missing"
+   ],
+   "actual": [
+    "0-0",
+    "1-0"
+   ],
+   "combination": {
+    "rank": 11,
+    "probability": 0.017547
+   },
+   "legs": [
+    {
+     "match": "Ben Aknoun v MC Alger",
+     "actual": "0-0",
+     "grid": "v51_grid",
+     "rank": 2,
+     "probability": 0.154963,
+     "expected_goals": [
+      0.72,
+      1.16
+     ],
+     "goal_error": [
+      -0.72,
+      -1.16
+     ],
+     "draw_chance": 0.3201,
+     "four_plus_chance": 0.1234,
+     "top_five": [
+      "0-1",
+      "0-0",
+      "1-1",
+      "1-0",
+      "0-2"
+     ],
+     "evidence_label": "medium",
+     "evidence_missing": [
+      "confirmed_lineups",
+      "player_statistics",
+      "provider_xg"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Smouha SC v Zamalek SC",
+     "actual": "1-0",
+     "grid": "v51_grid",
+     "rank": 4,
+     "probability": 0.113236,
+     "expected_goals": [
+      0.8,
+      1.11
+     ],
+     "goal_error": [
+      0.2,
+      -1.11
+     ],
+     "draw_chance": 0.3249,
+     "four_plus_chance": 0.1279,
+     "top_five": [
+      "0-1",
+      "0-0",
+      "1-1",
+      "1-0",
+      "0-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
    "series": "v52_big",
    "day": "2026-12-14",
    "path": "v47_pro_five/v52_sets/2026-12-14.json",
@@ -1122,6 +1370,86 @@
       "0-0",
       "1-0",
       "0-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
+   "series": "v52_big",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/v52_sets/2026-12-15.json",
+   "categories": [
+    "score_omitted_from_distribution",
+    "combination_outside_selected_lines",
+    "lineups_missing_at_lock"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": {
+    "rank": 55,
+    "probability": 0.005522
+   },
+   "legs": [
+    {
+     "match": "Hull City v Tottenham",
+     "actual": "2-0",
+     "grid": "v52_grid",
+     "rank": 11,
+     "probability": 0.039831,
+     "expected_goals": [
+      0.98,
+      1.48
+     ],
+     "goal_error": [
+      1.02,
+      -1.48
+     ],
+     "draw_chance": 0.2761,
+     "four_plus_chance": 0.2326,
+     "top_five": [
+      "1-1",
+      "0-1",
+      "1-2",
+      "0-2",
+      "0-0"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Espanyol v Celta Vigo",
+     "actual": "1-1",
+     "grid": "v52_grid",
+     "rank": 1,
+     "probability": 0.138636,
+     "expected_goals": [
+      1.21,
+      1.16
+     ],
+     "goal_error": [
+      -0.21,
+      -0.16
+     ],
+     "draw_chance": 0.2923,
+     "four_plus_chance": 0.2149,
+     "top_five": [
+      "1-1",
+      "1-0",
+      "0-1",
+      "0-0",
+      "2-1"
      ],
      "evidence_label": "high",
      "evidence_missing": [
@@ -1210,6 +1538,89 @@
       "confirmed_lineups",
       "player_statistics",
       "provider_xg"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
+   "series": "v52_world",
+   "day": "2026-12-15",
+   "path": "v47_pro_five/v52_world_sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "both_scores_predicted_joint_omitted",
+    "lineups_missing_at_lock",
+    "provider_xg_missing"
+   ],
+   "actual": [
+    "0-0",
+    "1-0"
+   ],
+   "combination": {
+    "rank": 11,
+    "probability": 0.017231
+   },
+   "legs": [
+    {
+     "match": "Ben Aknoun v MC Alger",
+     "actual": "0-0",
+     "grid": "v52_grid",
+     "rank": 2,
+     "probability": 0.154003,
+     "expected_goals": [
+      0.73,
+      1.17
+     ],
+     "goal_error": [
+      -0.73,
+      -1.17
+     ],
+     "draw_chance": 0.3182,
+     "four_plus_chance": 0.1247,
+     "top_five": [
+      "0-1",
+      "0-0",
+      "1-1",
+      "1-0",
+      "0-2"
+     ],
+     "evidence_label": "medium",
+     "evidence_missing": [
+      "confirmed_lineups",
+      "player_statistics",
+      "provider_xg"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Smouha SC v Zamalek SC",
+     "actual": "1-0",
+     "grid": "v52_grid",
+     "rank": 4,
+     "probability": 0.111889,
+     "expected_goals": [
+      0.82,
+      1.13
+     ],
+     "goal_error": [
+      0.18,
+      -1.13
+     ],
+     "draw_chance": 0.3202,
+     "four_plus_chance": 0.1344,
+     "top_five": [
+      "0-1",
+      "0-0",
+      "1-1",
+      "1-0",
+      "0-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
      ],
      "lineups_at_lock": false,
      "injuries_at_lock": true
@@ -1552,6 +1963,20 @@
    "actual": [
     "0-0",
     "2-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v8_auto",
+   "day": "2026-12-15",
+   "path": "v10_prospective/doubles/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
    ],
    "combination": null,
    "legs": []
@@ -3059,6 +3484,62 @@
    "legs": []
   },
   {
+   "series": "v21_baseline_v8",
+   "day": "2026-12-15",
+   "path": "v21_prospective/pairs/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v21_bivariate_poisson_c012",
+   "day": "2026-12-15",
+   "path": "v21_prospective/pairs/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v21_negative_binomial_r3",
+   "day": "2026-12-15",
+   "path": "v21_prospective/pairs/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v21_poisson_marginal",
+   "day": "2026-12-15",
+   "path": "v21_prospective/pairs/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v22_baseline_v8",
    "day": "2026-11-21",
    "path": "v22_prospective/pairs/2026-11-21.json",
@@ -3859,6 +4340,34 @@
    "legs": []
   },
   {
+   "series": "v23_baseline_v8",
+   "day": "2026-12-15",
+   "path": "v23_prospective/pairs/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "3-0",
+    "2-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v23_v23_market_form",
+   "day": "2026-12-15",
+   "path": "v23_prospective/pairs/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "3-0",
+    "2-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v25_anchored_anchored",
    "day": "2026-11-24",
    "path": "v25_anchored_challenger/sets/2026-11-24.json",
@@ -4451,6 +4960,48 @@
    "actual": [
     "2-0",
     "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v25_anchored_anchored",
+   "day": "2026-12-15",
+   "path": "v25_anchored_challenger/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v25_anchored_original_V25_robust",
+   "day": "2026-12-15",
+   "path": "v25_anchored_challenger/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v25_anchored_original_V8_optimal",
+   "day": "2026-12-15",
+   "path": "v25_anchored_challenger/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
    ],
    "combination": null,
    "legs": []
@@ -5265,6 +5816,48 @@
    "legs": []
   },
   {
+   "series": "v26_calibrated",
+   "day": "2026-12-15",
+   "path": "v26_temporal_calibration/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v26_original_V25_robust",
+   "day": "2026-12-15",
+   "path": "v26_temporal_calibration/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v26_original_V8",
+   "day": "2026-12-15",
+   "path": "v26_temporal_calibration/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v27_robust",
    "day": "2026-11-24",
    "path": "v27_pair_selection/decisions/2026-11-24.json",
@@ -5718,6 +6311,34 @@
    "legs": []
   },
   {
+   "series": "v27_robust",
+   "day": "2026-12-15",
+   "path": "v27_pair_selection/decisions/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v27_V8_optimal",
+   "day": "2026-12-15",
+   "path": "v27_pair_selection/decisions/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v28_quality_selection",
    "day": "2026-11-22",
    "path": "v28_independent_pair_trial/decisions/2026-11-22.json",
@@ -5980,6 +6601,20 @@
    "actual": [
     "2-0",
     "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v28_quality_selection",
+   "day": "2026-12-15",
+   "path": "v28_independent_pair_trial/decisions/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
    ],
    "combination": null,
    "legs": []
@@ -6255,6 +6890,20 @@
    "legs": []
   },
   {
+   "series": "v28_robustness_control",
+   "day": "2026-12-15",
+   "path": "v28_independent_pair_trial/decisions/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v29_distinct_pair",
    "day": "2026-11-24",
    "path": "v29_pair_sensitivity/decisions/2026-11-24.json",
@@ -6439,6 +7088,20 @@
    "legs": []
   },
   {
+   "series": "v29_distinct_pair",
+   "day": "2026-12-15",
+   "path": "v29_pair_sensitivity/decisions/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "1-1",
+    "3-2"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v35_high_goal_tilt_0_15",
    "day": "2026-11-25",
    "path": "v35_continuous_challengers/sets/2026-11-25.json",
@@ -7821,6 +8484,90 @@
    "actual": [
     "2-0",
     "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v35_high_goal_tilt_0_15",
+   "day": "2026-12-15",
+   "path": "v35_continuous_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v35_low_goal_tilt_0_15",
+   "day": "2026-12-15",
+   "path": "v35_continuous_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v35_temperature_flatten_1_15",
+   "day": "2026-12-15",
+   "path": "v35_continuous_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v35_temperature_sharpen_0_85",
+   "day": "2026-12-15",
+   "path": "v35_continuous_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v35_v25_anchored_75_25",
+   "day": "2026-12-15",
+   "path": "v35_continuous_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v35_v8_original",
+   "day": "2026-12-15",
+   "path": "v35_continuous_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
    ],
    "combination": null,
    "legs": []
@@ -8510,6 +9257,48 @@
    "legs": []
   },
   {
+   "series": "v36_baseline",
+   "day": "2026-12-15",
+   "path": "v36_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v36_tail_shift_0_10",
+   "day": "2026-12-15",
+   "path": "v36_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v36_tail_temperature_1_10",
+   "day": "2026-12-15",
+   "path": "v36_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v38_baseline",
    "day": "2026-11-26",
    "path": "v38_prospective_challengers/sets/2026-11-26.json",
@@ -8938,6 +9727,34 @@
    "legs": []
   },
   {
+   "series": "v38_baseline",
+   "day": "2026-12-15",
+   "path": "v38_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v38_conditional_margin_125",
+   "day": "2026-12-15",
+   "path": "v38_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v39_baseline",
    "day": "2026-11-26",
    "path": "v39_prospective_challengers/sets/2026-11-26.json",
@@ -9575,6 +10392,48 @@
    "actual": [
     "2-0",
     "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v39_baseline",
+   "day": "2026-12-15",
+   "path": "v39_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v39_conditional_margin_125",
+   "day": "2026-12-15",
+   "path": "v39_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v39_poisson_marginal",
+   "day": "2026-12-15",
+   "path": "v39_prospective_challengers/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
    ],
    "combination": null,
    "legs": []
@@ -10404,6 +11263,20 @@
    "legs": []
   },
   {
+   "series": "professional",
+   "day": "2026-12-15",
+   "path": "professional_double_shadow/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "3-2"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v25_analyst_baseline_five",
    "day": "2026-11-19",
    "path": "pro_analyst_shadow/sets/2026-11-19.json",
@@ -11068,6 +11941,34 @@
    "actual": [
     "2-0",
     "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v25_analyst_robust_five",
+   "day": "2026-12-15",
+   "path": "pro_analyst_shadow/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v25_analyst_baseline_five",
+   "day": "2026-12-15",
+   "path": "pro_analyst_shadow/sets/2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "1-1"
    ],
    "combination": null,
    "legs": []
@@ -16310,6 +17211,49 @@
   },
   {
    "series": "legacy_v6_original",
+   "day": "2026-12-14",
+   "path": "prematch/double_pairs/PD_1570487_1570490.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "5-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_balanced",
+   "day": "2026-12-14",
+   "path": "prematch/double_pairs/PD_1570487_1570490.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "excessive_score_concentration"
+   ],
+   "actual": [
+    "5-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_diversified",
+   "day": "2026-12-14",
+   "path": "prematch/double_pairs/PD_1570487_1570490.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "5-0",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_original",
    "day": "2026-12-13",
    "path": "prematch/double_pairs/PD_1570489_1570492.json",
    "categories": [
@@ -17114,6 +18058,20 @@
    "actual": [
     "1-0",
     "2-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "smart_double",
+   "day": "2026-12-15",
+   "path": "prematch/smart_double_pairs/sydney-2026-12-15.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-0",
+    "3-2"
    ],
    "combination": null,
    "legs": []

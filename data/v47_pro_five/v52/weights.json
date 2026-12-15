@@ -1,39 +1,39 @@
 {
  "base_in_research": "V51 market base (bookmaker scores smoothed with Dixon-Coles)",
  "base_live": "V51 full-evidence grid",
- "days": 25,
- "file_sha256": "e1a2120f881c1a8f3cfbe94f12c2c1b4c02fede4d7ac23cf254239b31818c993",
- "fitted_at_utc": "2026-12-14T09:09:49.417437+00:00",
- "fitted_through_day": "2026-12-13",
- "games": 3190,
+ "days": 26,
+ "file_sha256": "86b3dc28459caee72854bccf3066218bfe68ae7471ba1e387c3fc1e841b8f091",
+ "fitted_at_utc": "2026-12-15T00:22:35.018475+00:00",
+ "fitted_through_day": "2026-12-14",
+ "games": 3272,
  "groups": [
   "pool_dc"
  ],
  "inner": {
-  "base_log_loss": 2.91773,
-  "chosen_log_loss": 2.916105,
-  "gain_per_game": 0.001625,
+  "base_log_loss": 2.932,
+  "chosen_log_loss": 2.930261,
+  "gain_per_game": 0.001739,
   "steps": [
    {
     "added": "pool_dc",
-    "gain_vs_previous": 0.001625,
-    "inner_test_log_loss": 2.916105
+    "gain_vs_previous": 0.001739,
+    "inner_test_log_loss": 2.930261
    }
   ],
   "test_days": [
-   "2026-12-04",
-   "2026-12-13"
+   "2026-12-05",
+   "2026-12-14"
   ],
-  "test_games": 2065,
+  "test_games": 2082,
   "train_days": [
    "2026-11-19",
-   "2026-12-03"
+   "2026-12-04"
   ]
  },
  "min_gain_per_game": 1e-05,
  "nb_size": 12.0,
  "params": {
-  "w_dc": 0.3665
+  "w_dc": 0.384226
  },
  "reason": null,
  "ridge": 20.0,
