@@ -264,22 +264,61 @@ def certified_pairs(models, *, require_core=True):
         bound = max(qa[~shape.EXACT].max()*qb.max(), qb[~shape.EXACT].max()*qa.max())
         if lines[4]["joint_probability"] > bound:
             result.append(item)
+    if valid and valid[0].get("_official_pool"):
+        major = [r for r in result if all(m["_official_pool"] == "big" for m in r[1:3])]
+        if major:
+            return major
     return result
+
+
+FALLBACK_FROM_DAY = "2026-12-16"  # first prospective Sydney day
+
+
+class _OfficialPairSlates:
+    """Expand only the official double, including its historical as-of lock scans."""
+
+    def __init__(self, source):
+        self.source = source
+        self.weights = source.weights
+
+    def rows_at(self, at):
+        pools = self.source.rows_at(at)
+        big = dict(pools["big"])
+        for day, rows in pools["world"].items():
+            if day >= FALLBACK_FROM_DAY:
+                big[day] = list(big.get(day, [])) + [
+                    r for r in rows if F51.v50.league_id(r["forecast"]) not in F51.v50.BIG]
+        return {**pools, "big": big}
+
+    def model(self, row, at):
+        # Keep shared models untouched for the comparison series and singles.
+        major = F51.v50.league_id(row["forecast"]) in F51.v50.BIG
+        return dict(self.source.model(row, at), _official_pool="big" if major else "world")
 
 
 def _candidates(root, cutoff, worldwide=None):
     """Allow 2-0/0-2 market modes to compete after the forward-only policy date."""
-    return F51._candidates(root, cutoff, worldwide,
-                           score_neutral=F51.score_neutral_active(cutoff))
+    pools = F51._candidates(root, cutoff, worldwide,
+                            score_neutral=F51.score_neutral_active(cutoff))
+    # Schedule the official decision even on days with zero big games.
+    for day in pools["world"]:
+        if day >= FALLBACK_FROM_DAY:
+            pools["big"].setdefault(day, [])
+    return pools
 
 
 def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, publish=True):
     """V51's decision rule unchanged; a double's preview shows V52's top scores per leg (V51's
     preview builder reads the ``v51_prediction`` field, which in a V52 body holds V51's numbers)."""
-    summary = _ORIG["decide_day"](root, slates, universe, day, now, observed, minutes, grace, publish=publish)
+    official = universe == "big" and day >= FALLBACK_FROM_DAY
+    view = _OfficialPairSlates(slates) if official else slates
+    summary = _ORIG["decide_day"](root, view, universe, day, now, observed, minutes, grace, publish=publish)
     prev = summary.get("preview") if isinstance(summary, dict) else None
     if isinstance(prev, dict) and prev.get("fixtures"):
         import v52_5_strength_shape as strength
+        if official:
+            prev["selection_pool"] = ("big" if all(F51.v50.league_id(f) in F51.v50.BIG
+                                                   for f in prev["fixtures"]) else "worldwide_fallback")
         prev["candidate_policy"] = ("score_neutral" if F51.score_neutral_active(now)
                                     else "legacy_v49")
         prev["v525_primary"] = {
@@ -346,6 +385,13 @@ def _strength_shape_shadow(root, day, cutoff, qa, qb):
 def _body(root, day, ranked, cutoff, weights, minutes):
     body = _ORIG["_body"](root, day, ranked, cutoff, weights, minutes)
     _, first, second, lines = ranked[0]
+    if first.get("_official_pool"):
+        fallback = any(m["_official_pool"] == "world" for m in (first, second))
+        body["selection_pool"] = "worldwide_fallback" if fallback else "big"
+        if fallback:
+            body["rule"] = body["rule"].replace(
+                "Big games only (UEFA club competitions and the top five European leagues)",
+                "Worldwide fallback when no certified major-league pair qualifies")
     for leg, model in zip(body["fixtures"], (first, second)):
         _relabel_leg(leg, model)
     five = [(L.parse(x["score1"]), L.parse(x["score2"])) for x in body["five"]["lines"]]
