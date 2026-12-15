@@ -808,13 +808,18 @@ def team_players(root, api, team_id, kickoff, now):
                 return rec
             continue
         players = []
-        for page in (1, 2, 3, 4):
+        for page in range(1, 9):
             data = api.get("/players", {"team": int(team_id), "season": int(season), "page": page}, max_age=3600)
-            if data is None:
-                break
+            if not isinstance(data, list):
+                # An interrupted request is not an empty season. Leave the
+                # previous complete snapshot intact and retry next cycle.
+                return None
             players += [_player_row(i, team_id) for i in data if isinstance(i, dict)]
             if len(data) < 20:
                 break
+        else:
+            # Eight full pages do not establish that the squad is complete.
+            return None
         rec = {"key": key, "fetched_at_utc": receipt_time(api, now).isoformat(), "season": season,
                "players": [p for p in players if p["minutes"] > 0]}
         _write(_cache_dirs(root)[0] / f"{key}.json", rec)
@@ -1351,7 +1356,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
         "lineups": {"found": bool(xi), "source": source,
                     "home_changes": changes(xi.get("home"), prev.get("home")) if xi else None,
                     "away_changes": changes(xi.get("away"), prev.get("away")) if xi else None,
-                    "seen_at_utc": (lu or goal or {}).get("seen_at_utc") if xi else None},
+                    "seen_at_utc": (goal if source == "goal_api" else lu).get("seen_at_utc") if xi else None},
         "players": {"found": bool(impact.get("home") and impact.get("away")), **impact},
         "stats": stats,
         "formations": {**formations,
