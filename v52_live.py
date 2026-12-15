@@ -691,7 +691,17 @@ def evaluate(root=None, now=None, *, publish=False):
         readiness = monitor.monitor(root, graded, finals, cutoff, GAME_DIR)
     except Exception as exc:
         readiness = {"error":type(exc).__name__, "as_of":cutoff.isoformat()}
-    return {"v527_readiness":readiness, "version": VERSION, "from_day": from_day(), "start_utc": website_routing.V52_START_UTC,
+    official = []
+    for row in sorted(rows,key=lambda x:x["day"],reverse=True)[:7]:
+        try:
+            rec = S._read(root / V.OUT_NAME / SET_DIR / f"{row['day']}.json")
+            item = monitor.public_record(rec,row)
+            if item:
+                official.append(item)
+        except Exception:
+            # A malformed or changed lock cannot be published as authoritative.
+            continue
+    return {"official_five":official, "v527_readiness":readiness, "version": VERSION, "from_day": from_day(), "start_utc": website_routing.V52_START_UTC,
             "five": tally(rows, "five"), "ten": tally(rows, "ten"), "invalid_records": invalid,
             "worldwide": {"five": tally(world, "five"), "ten": tally(world, "ten")},
             "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},

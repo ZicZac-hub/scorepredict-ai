@@ -75,3 +75,41 @@ def comparison(ranked, cutoff, ratios=None):
                          joint=float(a[h,i]*b[j,k])) for (h,i),(j,k) in lines])
         result["policies"][method] = dict(certified=certified,best=best)
     return result
+
+
+def public_record(rec, row):
+    """One settlement snapshot joined to the same immutable official record."""
+    if not (rec.get("official") is True and rec.get("official_frozen") is True
+            and rec.get("prospective") is True and rec.get("status") == "frozen"
+            and rec.get("record_sha256") == row["record_sha256"]
+            and rec.get("sydney_date") == row["day"]):
+        return None
+    legs = row["fixtures"]
+    if len(legs)!=2 or len({str(f["fixture_id"]) for f in legs})!=2:
+        return None
+    lines = rec["five"]["lines"]
+    if len(lines)!=5 or len({(x["score1"],x["score2"]) for x in lines})!=5:
+        return None
+    out = []
+    for line in lines:
+        if any(len(line[k])!=3 or line[k][1]!="-" or not line[k][::2].isdigit()
+               for k in ("score1","score2")):
+            return None
+        a,b,p = (line[k] for k in ("first_probability","second_probability","joint_probability"))
+        if not (0<a<=1 and 0<b<=1 and 0<p<=1 and abs(p-a*b)<1e-10):
+            return None
+        out.append([line["score1"],line["score2"],a,b,p])
+    coverage = sum(x[4] for x in out)
+    if not (0<coverage<=1 and abs(coverage-row["five"]["estimated_coverage"])<1e-10):
+        return None
+    routing = rec.get("v525_primary") or {}
+    gate = rec["v52"].get("strength_shape_research") or {}
+    used = routing.get("status")=="v525_primary"
+    return dict(day=row["day"], digest=row["record_sha256"], lock=row["decision_cutoff_utc"],
+                issued=rec["predicted_at_utc"], engine="V52.5" if used else "V52",
+                requested="V52.5" if routing else "V52", fallback=None if used else routing.get("reason"),
+                matches=gate.get("training_games"), days=gate.get("training_days"),
+                fixtures=[[f["home_team"],f["away_team"]] for f in legs],
+                pairs=rec.get("eligible_pairs"), lineups=rec.get("lineups_confirmed_legs"),
+                status=row["status"], actual=row["actual_scores"], hit=row["five"]["hit"],
+                lines=out, coverage=coverage)

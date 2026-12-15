@@ -48,3 +48,21 @@ def test_diagnostics_use_actual_primary_or_report_missing():
     assert key() is None
     record["v525_primary"]["status"]="fallback_v52"
     assert key()=="v52_grid"
+
+
+def test_public_five_rejects_duplicates_grid_mismatch_and_wrong_digest():
+    lines=[dict(score1=f"{i}-0",score2="1-1",first_probability=.1,
+                second_probability=.1,joint_probability=.01) for i in range(5)]
+    rec=dict(official=True,official_frozen=True,prospective=True,status="frozen",
+             sydney_date="2026-12-15",record_sha256="a",five=dict(lines=lines),
+             v525_primary=dict(status="fallback_v52",reason="insufficient_history"),
+             v52={},predicted_at_utc=T.isoformat())
+    row=dict(day=rec["sydney_date"],record_sha256="a",decision_cutoff_utc=T.isoformat(),
+             status="pending",actual_scores=[None,None],five=dict(hit=None,estimated_coverage=.05),
+             fixtures=[dict(fixture_id=i,home_team=str(i),away_team=str(i+1)) for i in (1,3)])
+    assert m.public_record(rec,row)["engine"]=="V52"
+    assert m.public_record(rec,dict(row,record_sha256="b")) is None
+    lines[0]["joint_probability"]=.015
+    assert m.public_record(rec,row) is None
+    lines[0]=lines[1]
+    assert m.public_record(rec,row) is None
