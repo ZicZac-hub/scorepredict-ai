@@ -159,7 +159,7 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         info.update({"status": "layer_error", "error": type(exc).__name__})
         q52 = q51
     out = dict(model)
-    out.update({"matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51, "v52_layer": info})
+    out.update({"score_neutral": F51.score_neutral_active(cutoff), "matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51, "v52_layer": info})
     return out
 
 
@@ -623,6 +623,14 @@ def game_summary(graded):
                 "win_draw_win_correct": sum(pick(g["record"]["v51_prediction"]) == real(g["final"]) for g in done)}}
 
 
+def _big_game(model):
+    """Use the same dated eligibility policy for V52 singles, board and doubles."""
+    row = model["row"]
+    if model.get("score_neutral"):
+        return F51.score_neutral_leg(row) and F51.v50.league_id(row["forecast"]) in F51.v50.BIG
+    return F51.v50.is_big(row)
+
+
 def _configure(engine):
     engine.VERSION = VERSION
     engine.SET_DIR, engine.WORLD_DIR = SET_DIR, WORLD_DIR
@@ -637,6 +645,7 @@ def _configure(engine):
     engine.S = _Sources()
     engine.MI = types.SimpleNamespace(is_production=is_production, record_identity=record_identity)
     engine.load_weights = F51.load_weights          # V51's evidence weights, as of each cutoff
+    engine._big_game = _big_game
     engine.rank_pairs = certified_pairs
     engine.leg_model = leg_model
     engine._candidates = _candidates

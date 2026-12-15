@@ -667,6 +667,45 @@ def _candidates(root, cutoff, worldwide=None, *, score_neutral=False):
     return out
 
 
+def _official_refresh(root, now, universes, lead):
+    """Use the last official V52 preview only to schedule evidence collection.
+
+    Re-match both legs against this cycle. Never reuse preview probabilities,
+    make selections from stale files or refresh after the shared cutoff.
+    """
+    if not score_neutral_active(now) or os.getenv("V52_ENABLED", "").lower() == "false":
+        return []
+    base = Path(root) / V.OUT_NAME
+    status = S._read(base / "v52" / "status.json") or {}
+    pending = []
+    try:
+        scan = status["scan"]
+        if not timedelta(0) <= now - V.utc(scan["checked_at_utc"]) <= LATE_WINDOW:
+            return []
+        for day, item in scan["days"].items():
+            if item.get("status") != "preview" or (base / "v52_sets" / f"{day}.json").exists():
+                continue
+            if (base / "v52_outcomes" / "big" / f"{day}.json").exists():
+                continue
+            lock = V.utc(item["locks_at_utc"])
+            if not now < lock <= now + LATE_WINDOW - lead:
+                continue
+            legs = item["preview"]["fixtures"]
+            if len(legs) != 2 or len({str(f["fixture_id"]) for f in legs}) != 2:
+                continue
+            rows = {str(r["forecast"]["fixture_id"]): r for pool in ("big", "world")
+                    for r in universes[pool].get(day, [])}
+            pair = [rows[str(f["fixture_id"])] for f in legs]
+            kicks = [V.utc(r["forecast"]["kickoff_utc"]) for r in pair]
+            if kicks != [V.utc(f["kickoff_utc"]) for f in legs] or min(kicks) - lead != lock:
+                continue
+            pending.append((min(kicks), {"row": pair[0]}, {"row": pair[1]}))
+    except (KeyError, ValueError, TypeError, AttributeError, OverflowError):
+        # A missing or damaged optional hint must not stop normal collection.
+        pass
+    return pending
+
+
 def collect(root, now, universes, weights, api, goal, report):
     """Evidence, most urgent first, within the request budget.
 
@@ -679,6 +718,9 @@ def collect(root, now, universes, weights, api, goal, report):
     """
     now = V.utc(now)
     lead = timedelta(minutes=lock_minutes())
+    official = _official_refresh(root, now, universes, lead)
+    report["v52_priority_fixtures"] = [str(m["row"]["forecast"]["fixture_id"])
+                                       for pair in official for m in pair[1:]]
     urgent, order, seen = [], [], set()
     todo = [(name, day, rows) for name in ("big", "world") for day, rows in sorted(universes[name].items())]
     for name, day, rows in todo:
@@ -713,7 +755,10 @@ def collect(root, now, universes, weights, api, goal, report):
     if api is not None:
         api.priority = True
     try:
-        for first, a, b in sorted(urgent, key=lambda x: x[0]):
+        for first, a, b in sorted(official, key=lambda x: x[0]) + sorted(urgent, key=lambda x: x[0]):
+            # Reserve the opportunity to refresh both prices before spending
+            # requests on the first team's history and squad pages.
+            refresh = []
             for m in (a, b):
                 fid = str(m["row"]["forecast"]["fixture_id"])
                 if fid in done:
@@ -724,6 +769,8 @@ def collect(root, now, universes, weights, api, goal, report):
                         report["odds_refreshed"] += bool(S.refresh_odds(root, api, m["row"]["forecast"], now))
                     except Exception as exc:
                         report["errors"].append({"fixture_id":fid, "step":"late_odds", "type":type(exc).__name__})
+                refresh.append(m)
+            for m in refresh:
                 _collect_one(root, m["row"], now, api, goal, report)
                 report["priority_legs"] += 1
     finally:
@@ -913,12 +960,16 @@ def _kickoff(model):
     return V.utc(model["row"]["forecast"]["kickoff_utc"])
 
 
+def _big_game(model):
+    return v50.is_big(model["row"])
+
+
 def rank_single(models):
     """The one-game pick: big games with core evidence, by the chance of their seven
     most likely scores (ties by fixture id)."""
     out = []
     for m in models:
-        if not m.get("core_evidence") or not v50.is_big(m["row"]):
+        if not m.get("core_evidence") or not _big_game(m):
             continue
         top = _top_list([[float(x) for x in r] for r in m["matrix"]])
         out.append((sum(x["probability"] for x in top), m, top))
@@ -1213,7 +1264,7 @@ def _game_body(model, minutes):
     leg.pop("calibrated_grid", None)
     leg.pop("top_scores", None)
     leg["league_id"] = v50.league_id(model["row"]["forecast"])
-    leg["big"] = bool(v50.is_big(model["row"]))
+    leg["big"] = bool(_big_game(model))
     return {"version": VERSION, "mode": "v51_every_game", "sydney_date": V.sydney_day(leg["kickoff_utc"]),
             "fixture": leg, "v51_prediction": _prediction(model, SEVEN),
             "v51_grid": [[round(float(x), 6) for x in row] for row in model["matrix"]],
@@ -1236,7 +1287,7 @@ def _preview_entry(model):
     return {"fixture_id": str(f["fixture_id"]), "day": V.sydney_day(f["kickoff_utc"]),
             "kickoff_utc": V.utc(f["kickoff_utc"]).isoformat(), "home_team": f["home_team"],
             "away_team": f["away_team"], "competition": f.get("competition"),
-            "league_id": v50.league_id(f), "big": bool(v50.is_big(model["row"])),
+            "league_id": v50.league_id(f), "big": bool(_big_game(model)),
             "top": [[x["score"], round(x["probability"], 4)] for x in pred["top_scores"]],
             "hda": [round(pred["home_win"], 4), round(pred["draw"], 4), round(pred["away_win"], 4)],
             "core": model["core_evidence"], "quality": model["quality"]["label"],
