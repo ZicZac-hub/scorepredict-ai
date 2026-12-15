@@ -220,7 +220,7 @@ def capture(root, now=None, environ=None, *, api=None, ledger=None, rows=None):
             teams = S.parse_lineups(data, f["home_team_id"], f["away_team_id"])
             S.save_part(root, "live", f["fixture_id"], "lineups",
                         {"teams": teams, "source": "api_football", "captured_by": VERSION,
-                         "captured_after_v51_lock": True}, now)
+                         "captured_after_v51_lock": True}, S.receipt_time(api, now))
             report["lineups"] += 1
             report["lineups_found"] += bool(teams)
         # Fresh odds for the V51 Big pair just before its 40-minute lock (Arm C).
@@ -245,13 +245,13 @@ def capture(root, now=None, environ=None, *, api=None, ledger=None, rows=None):
                     if data is not None:
                         S.save_part(root, "live", fid, "injuries",
                                     {"teams": S.parse_injuries(data, f["home_team_id"], f["away_team_id"]),
-                                     "rows": len(data), "captured_by": VERSION}, now)
+                                     "rows": len(data), "captured_by": VERSION}, S.receipt_time(api, now))
                         report["injuries"] += 1
             if lead <= PREDICTION_HORIZON and api.ready and not _found(root, fid, "prediction", now)[0]:
                 data = api.get("/predictions", {"fixture": int(fid)}, max_age=3600)
                 if data is not None:
                     S.save_part(root, "live", fid, "prediction",
-                                {"prediction": S.parse_prediction(data), "captured_by": VERSION}, now)
+                                {"prediction": S.parse_prediction(data), "captured_by": VERSION}, S.receipt_time(api, now))
                     report["predictions"] += 1
     finally:
         report["requests"] = api.calls

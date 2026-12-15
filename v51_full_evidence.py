@@ -682,9 +682,19 @@ def collect(root, now, universes, weights, api, goal, report):
     urgent, order, seen = [], [], set()
     todo = [(name, day, rows) for name in ("big", "world") for day, rows in sorted(universes[name].items())]
     for name, day, rows in todo:
-        if (Path(root) / V.OUT_NAME / UNIVERSES[name] / f"{day}.json").exists():
+        base = Path(root) / V.OUT_NAME
+        legacy_locked = (base / UNIVERSES[name] / f"{day}.json").exists()
+        shared = score_neutral_active(now) and os.getenv("V52_ENABLED", "").lower() != "false"
+        current_folder = "v52_sets" if name == "big" else "v52_world_sets"
+        current_open = shared and not (base / current_folder / f"{day}.json").exists()
+        if legacy_locked and not shared:
             continue
-        models = [leg_model(root, r, now, weights) for r in rows]
+        # Expired candidates must not crowd out the upcoming pairs. After both
+        # pair locks, future individual games still need background evidence.
+        if shared:
+            rows = [r for r in rows if V.utc(r["forecast"]["kickoff_utc"]) > now + lead]
+        pair_rows = [] if legacy_locked and not current_open else rows
+        models = [leg_model(root, r, now, weights) for r in pair_rows]
         ranked = rank_pairs(models, require_core=False)
         top = []
         for _, a, b, _ in ranked[:3]:
@@ -710,7 +720,10 @@ def collect(root, now, universes, weights, api, goal, report):
                     continue
                 done.add(fid)
                 if first - now <= ODDS_REFRESH_BEFORE and api is not None:
-                    report["odds_refreshed"] += bool(S.refresh_odds(root, api, m["row"]["forecast"], now))
+                    try:
+                        report["odds_refreshed"] += bool(S.refresh_odds(root, api, m["row"]["forecast"], now))
+                    except Exception as exc:
+                        report["errors"].append({"fixture_id":fid, "step":"late_odds", "type":type(exc).__name__})
                 _collect_one(root, m["row"], now, api, goal, report)
                 report["priority_legs"] += 1
     finally:
