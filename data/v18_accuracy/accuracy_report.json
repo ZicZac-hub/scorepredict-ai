@@ -23,27 +23,27 @@
         ]
       },
       {
-        "absolute_gap": 0.02735113058332239,
+        "absolute_gap": 0.025582241788323357,
         "estimated_band": "70%\u201380%",
-        "hits": 241,
-        "mean_estimated": 0.7598739269359059,
-        "observed_rate": 0.7325227963525835,
-        "verified": 329,
+        "hits": 243,
+        "mean_estimated": 0.759721214597991,
+        "observed_rate": 0.7341389728096677,
+        "verified": 331,
         "wilson_95": [
-          0.6822098983533473,
-          0.7774684137839125
+          0.6840566168829239,
+          0.7788490237325105
         ]
       },
       {
-        "absolute_gap": 0.030799405350441345,
+        "absolute_gap": 0.03619727436094955,
         "estimated_band": "80%\u201390%",
-        "hits": 82,
-        "mean_estimated": 0.8347209739778924,
-        "observed_rate": 0.803921568627451,
-        "verified": 102,
+        "hits": 83,
+        "mean_estimated": 0.8342741974378727,
+        "observed_rate": 0.7980769230769231,
+        "verified": 104,
         "wilson_95": [
-          0.7164524743574987,
-          0.8693293231613177
+          0.7109532914424468,
+          0.8639647472970532
         ]
       },
       {
@@ -59,22 +59,22 @@
         ]
       }
     ],
-    "brier": 0.18735459050209893,
-    "expected_calibration_error": 0.030175494804241653,
-    "hits": 331,
-    "mean_model_estimate": 0.7790442730847847,
-    "observed_win_rate": 0.748868778280543,
+    "brier": 0.18760018184518257,
+    "expected_calibration_error": 0.030111538029799347,
+    "hits": 334,
+    "mean_model_estimate": 0.7789904617966155,
+    "observed_win_rate": 0.7488789237668162,
     "sample_too_small_for_reliable_calibration": false,
-    "verified": 442,
+    "verified": 446,
     "wilson_95": [
-      0.7064132141663363,
-      0.7870357364582361
+      0.7066230022783074,
+      0.7868842004192741
     ]
   },
   "evaluated_forecasts_captured_pre_kickoff": true,
   "evaluation_type": "original_prospective_v8_only",
   "evidence": {
-    "awaiting_or_unverified": 146,
+    "awaiting_or_unverified": 142,
     "frozen_source_matches_valid": 588,
     "missing_feature_counts": {
       "independent_market_snapshot_unavailable": 588,
@@ -84,7 +84,7 @@
     },
     "no_extra_paid_calls": true,
     "source_rejections": {},
-    "verified_results": 442
+    "verified_results": 446
   },
   "note": "No new football observations are fabricated. Reliable calibration needs hundreds of verified pre-match predictions. Original five exact-score double results are tracked separately.",
   "per_league": {
@@ -149,36 +149,36 @@
       "verified": 33
     },
     "PL": {
-      "brier": 0.16483022748549242,
-      "observed_win_rate": 0.7916666666666666,
+      "brier": 0.1631670011773818,
+      "observed_win_rate": 0.7959183673469388,
       "sample_too_small": true,
-      "verified": 48
+      "verified": 49
     },
     "PPL": {
-      "brier": 0.17030632454898928,
-      "observed_win_rate": 0.7692307692307693,
+      "brier": 0.16547801493771302,
+      "observed_win_rate": 0.7777777777777778,
       "sample_too_small": true,
-      "verified": 26
+      "verified": 27
     },
     "SA": {
-      "brier": 0.16158369672909198,
-      "observed_win_rate": 0.7894736842105263,
+      "brier": 0.17189646183241475,
+      "observed_win_rate": 0.775,
       "sample_too_small": true,
-      "verified": 38
+      "verified": 40
     }
   },
   "target_70_percent_actual_claim": false,
   "time_safe_shrinkage_research": {
-    "calibration_candidate_eligible_for_review": false,
+    "calibration_candidate_eligible_for_review": true,
     "deployed": false,
     "limitations": "Original V8 outputs remain unchanged. The diagnostic is only an as-of-safe candidate; passing a retrospective screen does not establish a prospective model advantage.",
     "min_eligible_test_matches_to_review": 50,
     "min_global_previous_verified": 100,
     "min_prior_verified_in_same_band": 20,
     "model_promotion": false,
-    "raw_brier": 0.18638598923982302,
-    "shrunk_calibrated_brier": 0.18679713408491608,
-    "walk_forward_verified_test_matches": 123
+    "raw_brier": 0.18727896675214117,
+    "shrunk_calibrated_brier": 0.18718031110542244,
+    "walk_forward_verified_test_matches": 127
   },
   "unavailable_external_sources": {
     "genuine_shot_quality_xg": "no_audited_feed_integrated",

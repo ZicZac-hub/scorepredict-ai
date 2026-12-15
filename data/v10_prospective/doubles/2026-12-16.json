@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-15T00:38:00.343291+00:00",
+  "challenger_exclusions": {
+    "v10": "ineligible_or_different_selected_v8_evidence",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "ineligible_or_different_selected_v8_evidence"
+  },
+  "estimated_coverage": 0.07212583407696677,
+  "first": {
+    "away_team": "Oxford United",
+    "away_team_id": "1338",
+    "fixture_id": "1564321",
+    "forecast_id": "fd63185331cccc34401070f5da8634dbcb0ea933ce1276157a04a87125a61450",
+    "home_team": "Doncaster",
+    "home_team_id": "1354",
+    "kickoff_utc": "2026-12-15T19:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.015335668414163896,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.015283429705092616,
+      "score1": "1-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.014797878634602048,
+      "score1": "1-1",
+      "score2": "0-0"
+    },
+    {
+      "joint_probability": 0.013648986399916952,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.01305987092319126,
+      "score1": "1-2",
+      "score2": "1-1"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Notts County",
+    "away_team_id": "1376",
+    "fixture_id": "1564339",
+    "forecast_id": "b053db49a230399aa0e76a25b3da776488ecf856830ebbf09767e097245ed8de",
+    "home_team": "Peterborough",
+    "home_team_id": "1350",
+    "kickoff_utc": "2026-12-15T19:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-13T20:41:24.918004Z",
+      "input_digest": "e3fedda01f2923f88f072c40d5d4c7c6c7dc7a2fc08faec249813c2082390848",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-14T00:21:03.760102Z",
+      "input_digest": "1cadb48e8cc0eeca11e7a79979d97b483dcbe2b6b6b53acbb4cdeebe3799b125",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-16"
+}

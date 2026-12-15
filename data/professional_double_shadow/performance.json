@@ -1,12 +1,12 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-14T14:39:36.310624+00:00",
+  "evaluated_at_utc": "2026-12-15T00:45:27.989740+00:00",
   "external_requests": 0,
   "frozen_set_files": 33,
   "hits": 3,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
-  "observed_hit_rate": 0.12,
-  "pending_sets": 8,
+  "observed_hit_rate": 0.11538461538461539,
+  "pending_sets": 7,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
   "result_rejections": {},
@@ -413,12 +413,18 @@
     },
     {
       "actual_scores": [
-        null,
-        null
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          2
+        ]
       ],
       "estimated_coverage": 0.07232434062655316,
-      "hit": null,
-      "status": "pending",
+      "hit": false,
+      "status": "verified",
       "sydney_date": "2026-12-15"
     },
     {
@@ -1472,11 +1478,50 @@
       "source_record_sha256": "23e46d645bd6289217eaff81638a275d2f48e55212cfaf59b693748eda0f4218",
       "verification_status": "verified",
       "verified_at_utc": "2026-12-13T18:28:17.795573+00:00"
+    },
+    {
+      "estimated_coverage": 0.07232434062655316,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1557512"
+        ],
+        [
+          "API-Football",
+          "1575564"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Hull City",
+          "Tottenham"
+        ],
+        [
+          "Benfica",
+          "SC Braga"
+        ]
+      ],
+      "hit": false,
+      "kickoffs_utc": [
+        "2026-12-14T20:00:00.000000Z",
+        "2026-12-14T20:15:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-evidence-ensemble-v8-experimental",
+        "ziczac-evidence-ensemble-v8-experimental"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-11-30T20:22:37.881533+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "23cf294d569cc3c0c0b33c4634821bac6493d69ed656ccb2bbb32ecf00de1e02",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-15T00:34:25.030558+00:00"
     }
   ],
-  "verified_sets": 25,
+  "verified_sets": 26,
   "wilson_95": [
-    0.04166817150440358,
-    0.2995579392092732
+    0.04003244623610615,
+    0.2897590321171364
   ]
 }
