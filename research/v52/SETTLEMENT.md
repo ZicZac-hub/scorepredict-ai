@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-15T00:32:13.125808+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-15T11:49:47.245826+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,31 +13,31 @@ Checked 2026-12-15T00:32:13.125808+00:00. A leg is overdue when it is still pend
 | v52_world | 4 | 0 | 0 |
 | v51_single | 4 | 0 | 0 |
 | v52_single | 2 | 0 | 0 |
-| v51_every_game | 423 | 2 | 2 |
-| v52_every_game | 156 | 2 | 0 |
+| v51_every_game | 424 | 4 | 2 |
+| v52_every_game | 157 | 4 | 0 |
 
 ## Time from full time to the verified result
 
 | Series | Verified legs | Median minutes | 90th percentile | Within 60 min | Over 4 h |
 | --- | --- | --- | --- | --- | --- |
-| v48_daily | 16 | 37.5 | 258.5 | 10 | 3 |
-| v51_big | 8 | 153.3 | 258.5 | 2 | 3 |
-| v52_big | 4 | 152.0 | 152.0 | 2 | 0 |
+| v48_daily | 16 | 37.5 | 159.4 | 10 | 2 |
+| v51_big | 8 | 153.3 | 255.6 | 2 | 2 |
+| v52_big | 4 | 153.3 | 153.3 | 1 | 0 |
 | v51_world | 8 | 8.8 | 153.3 | 6 | 0 |
 | v52_world | 4 | 8.8 | 8.8 | 3 | 0 |
 | v51_single | 4 | 255.6 | 255.6 | 1 | 2 |
 | v52_single | 2 | 153.3 | 12.2 | 1 | 0 |
-| v51_every_game | 423 | 7.0 | 199.9 | 328 | 32 |
-| v52_every_game | 156 | 5.7 | 152.1 | 133 | 8 |
+| v51_every_game | 424 | 7.0 | 198.5 | 328 | 30 |
+| v52_every_game | 157 | 5.7 | 153.3 | 131 | 8 |
 
 ## Overdue legs (2)
 
-* v51_every_game Loznica v Metalac GM (2026-12-14T12:00:00+00:00, 12.5 h): awaiting_result; provider status at last check: NS
-* v52_every_game Loznica v Metalac GM (2026-12-14T12:00:00+00:00, 12.5 h): awaiting_result; provider status at last check: NS
+* v51_every_game Loznica v Metalac GM (2026-12-14T12:00:00+00:00, 23.8 h): awaiting_result; provider status at last check: NS
+* v52_every_game Loznica v Metalac GM (2026-12-14T12:00:00+00:00, 23.8 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
-Doubles checked: 4; locked games checked: 575; problems: 1.
+Doubles checked: 4; locked games checked: 581; problems: 1.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 
@@ -46,7 +46,7 @@ Doubles checked: 4; locked games checked: 575; problems: 1.
 Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 3, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 26, "smart_double": 23}.
-Identical line sets frozen by more than one series on the same pair and day: 742 (these rows are not independent trials).
+Identical line sets frozen by more than one series on the same pair and day: 768 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
@@ -94,14 +94,14 @@ Identical line sets frozen by more than one series on the same pair and day: 742
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 163; mean share of evidence items from API-Football: 1.0.
+Legs: 166; mean share of evidence items from API-Football: 1.0.
 
-* head_to_head: API-Football 140, none 23
-* injuries: API-Football 67, none 96
-* lineups: none 163
-* odds: API-Football 163
-* outside_prediction: API-Football 67, none 96
-* players: API-Football 62, none 101
-* provider_xg: API-Football 107, none 56
-* results_and_settlement: API-Football 163
-* team_history: API-Football 150, none 13
+* head_to_head: API-Football 142, none 24
+* injuries: API-Football 69, none 97
+* lineups: none 166
+* odds: API-Football 166
+* outside_prediction: API-Football 69, none 97
+* players: API-Football 63, none 103
+* provider_xg: API-Football 107, none 59
+* results_and_settlement: API-Football 166
+* team_history: API-Football 152, none 14
