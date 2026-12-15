@@ -458,6 +458,15 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
                                 "error": type(exc).__name__, "research_approved": False}
         body["v52"]["strength_shape_research"] = {"status": "error", "error": type(exc).__name__,
                                                   "research_only": True}
+    try:
+        import v52_7_monitor as monitor
+        meta = body["v52"]["strength_shape_research"]
+        ratios = meta.get("ratios") if meta.get("status") == "shadow_eligible" else None
+        if ratios is not None:
+            body["v525_primary"]["ratios_sha256"] = V.digest(ratios)
+        body["v52"]["v527_comparison"] = monitor.comparison(ranked, cutoff, ratios)
+    except Exception as exc:
+        body["v52"]["v527_comparison"] = {"research_only":True,"error":type(exc).__name__}
     return body
 
 
@@ -676,11 +685,17 @@ def evaluate(root=None, now=None, *, publish=False):
                 "eliminated_early": sum(bool((r.get("early_elimination") or {}).get(bet)) for r in rs
                                         if r["status"] == "pending"),
                 "expected_wins": round(sum(r[bet]["estimated_coverage"] for r in done), 3)}
-    return {"version": VERSION, "from_day": from_day(), "start_utc": website_routing.V52_START_UTC,
+    graded = E.grade_games(root, cutoff, finals, from_day="0000")
+    try:
+        import v52_7_monitor as monitor
+        readiness = monitor.monitor(root, graded, finals, cutoff, GAME_DIR)
+    except Exception as exc:
+        readiness = {"error":type(exc).__name__, "as_of":cutoff.isoformat()}
+    return {"v527_readiness":readiness, "version": VERSION, "from_day": from_day(), "start_utc": website_routing.V52_START_UTC,
             "five": tally(rows, "five"), "ten": tally(rows, "ten"), "invalid_records": invalid,
             "worldwide": {"five": tally(world, "five"), "ten": tally(world, "ten")},
             "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
-            "games": game_summary(E.grade_games(root, cutoff, finals, from_day="0000")),
+            "games": game_summary(graded),
             "selection_arms": arms_record(root, cutoff, finals),
             "v525_strength_paired": paired,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},

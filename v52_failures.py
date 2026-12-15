@@ -102,7 +102,8 @@ def analyse(rec, actual_scores, *, root=None, cutoff=None, lines=None):
     hit = actual in lines
     cats, legs, grids = set(), [], []
     for i, (leg, score) in enumerate(zip(legs_rec, actual)):
-        g, key = _grid(leg)
+        primary = (rec.get("v525_primary") or {}).get("status") == "v525_primary"
+        g, key = _grid(leg, ("v525_grid",)) if primary else _grid(leg)
         grids.append(g)
         out = {"match": f"{leg.get('home_team')} v {leg.get('away_team')}", "actual": score, "grid": key}
         if g is not None:
