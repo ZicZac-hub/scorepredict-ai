@@ -128,10 +128,13 @@ def five_lines(qa, qb):
     return [(a, b) for _, a, b in sorted(joint, key=lambda x: (-x[0], x[1], x[2]))[:5]]
 
 
-def training_rows(graded, finals, day, cutoff, utc, *, reasons=None):
+def training_rows(graded, finals, day, cutoff, utc, *, reasons=None, with_source=False):
     """Use the existing hash/identity/settlement grader; additionally demand
     a receipt time, correction effective time, earlier Sydney day, no
     duplicate physical fixtures, and a real frozen V52 grid.
+
+    With source metadata, keep the frozen record and the time at which the
+    actual score became usable. Apply narrower cohort rules AFTER deduplication.
     """
     eligible = []
     counts = Counter()
@@ -167,7 +170,13 @@ def training_rows(graded, finals, day, cutoff, utc, *, reasons=None):
                 if not (0 <= h < 10 and 0 <= a < 10):
                     reasons["folded_actual"] += 1
                     continue
-                eligible.append((fid, d, q, (h, a)))
+                row = (d, q, (h, a))
+                if with_source:
+                    received = utc(result["verified_at_utc"])
+                    corrected = result.get("corrected_at_utc")
+                    available = max(received, utc(corrected)) if corrected else received
+                    row = (row, rec, available)
+                eligible.append((fid, row))
                 continue
             reasons[reason] += 1
         except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
@@ -175,4 +184,4 @@ def training_rows(graded, finals, day, cutoff, utc, *, reasons=None):
     for fid, *_ in eligible:
         if counts[fid] > 1:
             reasons["duplicate_fixture"] += 1
-    return [(d, q, actual) for fid, d, q, actual in eligible if counts[fid] == 1]
+    return [row for fid, row in eligible if counts[fid] == 1]
