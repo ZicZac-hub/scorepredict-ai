@@ -57,6 +57,7 @@ import v51_full_evidence as F51
 import v51_model as M
 import v51_sources as S
 import v52_model as L
+import v52_xg_totals as XT
 import v52_research as R52
 import website_routing
 
@@ -159,6 +160,8 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         info.update({"status": "layer_error", "error": type(exc).__name__})
         q52 = q51
     out = dict(model)
+    if not backfilled:
+        out["_source_context"] = (str(root), V.utc(cutoff).isoformat())
     out.update({"score_neutral": F51.score_neutral_active(cutoff), "matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51, "v52_layer": info})
     return out
 
@@ -521,6 +524,13 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         body["v52"]["v527_comparison"] = monitor.comparison(ranked, cutoff, ratios)
     except Exception as exc:
         body["v52"]["v527_comparison"] = {"research_only":True,"error":type(exc).__name__}
+    if isinstance(day, str) and day >= XT.FROM_DAY:
+        try:
+            alternate = XT.pair(root, body["fixtures"], cutoff)
+            if alternate:
+                body["v52"]["selection_arms"][XT.ARM] = alternate
+        except Exception as exc:  # Source diagnostics cannot block the official lock.
+            body["v52"]["xg_totals_error"] = type(exc).__name__
     return body
 
 
@@ -555,6 +565,14 @@ def _game_body(model, minutes):
     body["v52_markets"] = L.markets(model["matrix"])
     body["v52_layer"] = model["v52_layer"]
     body["data_sources"] = data_sources(model)
+    if body["sydney_date"] >= XT.FROM_DAY and "_source_context" in model:
+        try:
+            root, cutoff = model["_source_context"]
+            frozen = XT.freeze_game(root, body, cutoff)
+            if frozen:
+                body["xg_totals"] = frozen
+        except Exception as exc:
+            body["xg_totals_error"] = type(exc).__name__
     return body
 
 
@@ -725,7 +743,7 @@ def evaluate(root=None, now=None, *, publish=False):
         written = {"error": type(exc).__name__}
     import v52_5_strength_shape as strength
     import v52_double_calibration as double
-    observations, studies = [], []
+    observations, studies, source_pairs = [], [], []
     for row in rows:
         if row["status"] != "verified":
             continue
@@ -741,6 +759,9 @@ def evaluate(root=None, now=None, *, publish=False):
         if row["day"] >= double.FROM_DAY:
             study = ((rec.get("v52") or {}).get("selection_arms") or {}).get(double.ARM)
             studies.append((row["day"], row["actual_scores"], baseline, study))
+        if row["day"] >= XT.FROM_DAY and XT.verified_as_of(rec, row, finals, cutoff):
+            source = ((rec.get("v52") or {}).get("selection_arms") or {}).get(XT.ARM)
+            source_pairs.append((row["day"], row["actual_scores"], row["five"], source))
     paired = strength.paired_results(observations)
     study_pairs = strength.paired_results(studies, required_status="study_only")
     world, _ = grade_doubles(root, cutoff, finals, WORLD_DIR)
@@ -759,6 +780,10 @@ def evaluate(root=None, now=None, *, publish=False):
         readiness = monitor.monitor(root, graded, finals, cutoff, GAME_DIR)
     except Exception as exc:
         readiness = {"error":type(exc).__name__, "as_of":cutoff.isoformat()}
+    try:
+        source_report = XT.report(graded, finals, cutoff, source_pairs)
+    except Exception as exc:
+        source_report = {"research_only": True, "error": type(exc).__name__}
     official = []
     for row in sorted(rows,key=lambda x:x["day"],reverse=True)[:7]:
         try:
@@ -774,7 +799,7 @@ def evaluate(root=None, now=None, *, publish=False):
             "worldwide": {"five": tally(world, "five"), "ten": tally(world, "ten")},
             "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
             "games": game_summary(graded),
-            "selection_arms": arms_record(root, cutoff, finals),
+            "selection_arms": arms_record(root, cutoff, finals), "xg_totals": source_report,
             "v525_strength_paired": paired, "double_eligible_paired": study_pairs,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
             "failure_reports_written": written,
