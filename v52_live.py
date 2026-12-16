@@ -361,14 +361,18 @@ def _score_shape_shadow(root, day, cutoff, qa, qb):
 def _strength_shape_shadow(root, day, cutoff, qa, qb):
     """Evaluate strength-conditioned score shape on the same official pair."""
     import v52_5_strength_shape as strength
-    import v52_score_shape as shape
-    # The authenticated cohort, not elapsed calendar time, determines
-    # readiness. Always report the true number of usable frozen records.
+    import v52_double_calibration as double
     finals = V._results(root)
     graded = E.grade_games(root, cutoff, finals, from_day="0000")
-    rows = shape.training_rows(graded, finals, day, cutoff, V.utc)
-    ratios, meta = strength.calibrate(rows)
+    rows, ratios, meta = double.assess(graded, finals, day, cutoff)
     meta["score_family_audit"] = strength.bias_diagnostics(rows)
+    if day >= double.FROM_DAY:
+        try:
+            study = double.study(rows, qa, qb)
+            if study:
+                meta["paired_study"] = study
+        except Exception as exc:  # a research-only arm cannot interrupt qualification
+            meta["paired_study_error"] = type(exc).__name__
     if ratios is None:
         return meta
     ca, cb = strength.apply(qa, ratios), strength.apply(qb, ratios)
@@ -446,6 +450,10 @@ def _freeze_pair_body(root, day, ranked, cutoff, weights, minutes):
         from copy import deepcopy
         import v52_5_strength_shape as strength
         shadow = _strength_shape_shadow(root, day, cutoff, qa, qb)
+        study = shadow.pop("paired_study", None)
+        if study:
+            import v52_double_calibration as double
+            body["v52"]["selection_arms"][double.ARM] = study
         body["v52"]["strength_shape_research"] = {k: v for k, v in shadow.items() if k != "five"}
         if "five" in shadow:
             body["v52"]["selection_arms"][strength.NAME] = shadow
@@ -716,7 +724,8 @@ def evaluate(root=None, now=None, *, publish=False):
     except Exception as exc:  # noqa: BLE001  an investigation never blocks grading
         written = {"error": type(exc).__name__}
     import v52_5_strength_shape as strength
-    observations = []
+    import v52_double_calibration as double
+    observations, studies = [], []
     for row in rows:
         if row["status"] != "verified":
             continue
@@ -729,7 +738,11 @@ def evaluate(root=None, now=None, *, publish=False):
                         "hit": list(row["actual_scores"]) in
                         [[x["score1"], x["score2"]] for x in original["lines"]]}
         observations.append((row["day"], row["actual_scores"], baseline, arm))
+        if row["day"] >= double.FROM_DAY:
+            study = ((rec.get("v52") or {}).get("selection_arms") or {}).get(double.ARM)
+            studies.append((row["day"], row["actual_scores"], baseline, study))
     paired = strength.paired_results(observations)
+    study_pairs = strength.paired_results(studies, required_status="study_only")
     world, _ = grade_doubles(root, cutoff, finals, WORLD_DIR)
     singles = E.grade_singles(root, cutoff, finals)
 
@@ -762,7 +775,7 @@ def evaluate(root=None, now=None, *, publish=False):
             "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
             "games": game_summary(graded),
             "selection_arms": arms_record(root, cutoff, finals),
-            "v525_strength_paired": paired,
+            "v525_strength_paired": paired, "double_eligible_paired": study_pairs,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
             "failure_reports_written": written,
             "model_identity": {"production_series": website_routing.V52_BIG, "production_from_day": from_day(),

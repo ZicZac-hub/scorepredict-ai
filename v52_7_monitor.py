@@ -5,25 +5,22 @@ from pathlib import Path
 import hashlib
 import numpy as np
 import v52_score_shape as shape
+import v52_double_calibration as double
 import v52_5_strength_shape as strength
 import v47_pro_five as V
 
 
 def readiness(graded, finals, day, cutoff, files=None):
     reasons = Counter()
-    rows = shape.training_rows(graded, finals, day, cutoff, V.utc, reasons=reasons)
+    rows, ratios, meta = double.assess(graded, finals, day, cutoff, reasons=reasons)
     if files is not None:
         reasons["unreadable_or_failed_integrity"] += max(0, files-len(graded))
-    ratios, meta = strength.calibrate(rows)
-    days = sorted({d for d, _, _ in rows})
-    # Describe the scheduled split even before it is large enough to run.
-    boundary = days[int(.7*len(days))] if len(days)>1 else None
-    fit = sum(d < boundary for d,_,_ in rows) if boundary else 0
     report = dict(meta, as_of=cutoff.isoformat(), target_sydney_day=day,
                   rejected=dict(reasons), eligible_by_day=dict(Counter(r[0] for r in rows)),
                   minimum_games=strength.MIN_GAMES, minimum_days=strength.MIN_DAYS,
-                  minimum_gain=strength.MIN_GAIN, minimum_fit=100, minimum_validation=50,
-                  planned_fit=fit, planned_validation=len(rows)-fit if boundary else 0,
+                  minimum_gain=strength.MIN_GAIN, minimum_fit=strength.MIN_FIT,
+                  minimum_validation=strength.MIN_VALIDATION,
+                  planned_fit=meta["fit_games"], planned_validation=meta["validation_games"],
                   qualified=ratios is not None, evaluated_on_lock=True)
     if ratios is not None:
         report["ratios_sha256"] = V.digest(report.pop("ratios"))

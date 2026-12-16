@@ -9,6 +9,8 @@ import v52_score_shape as S
 NAME = "I_v525_strength_margin_v1"
 MIN_GAMES = 200
 MIN_DAYS = 5
+MIN_FIT = 100
+MIN_VALIDATION = 50
 MIN_BAND = 40
 PRIOR = 40.0
 MIN_GAIN = .001
@@ -85,18 +87,39 @@ def apply(raw, ratios):
             out[mask] *= old/new
     return out
 
-def calibrate(rows):
-    rows = [r for r in rows if all(0 <= x < 10 for x in r[2])]
+def split_history(rows, *, available=None):
+    """Chronological holdout. A previous match day alone is not a receipt."""
     days = sorted({r[0] for r in rows})
-    meta = {"research_only": True, "status": "insufficient_history",
-            "training_games": len(rows), "training_days": len(days)}
-    if len(rows) < MIN_GAMES or len(days) < MIN_DAYS:
-        return None,meta
+    if len(days) < 2:
+        return [], [], {}
     split = days[int(len(days)*.7)]
     train = [r for r in rows if r[0] < split]
     valid = [r for r in rows if r[0] >= split]
-    meta.update(fit_games=len(train), validation_games=len(valid), validation_from=split)
-    if len(train)<100 or len(valid)<50:
+    details = {"validation_from": split}
+    if available is not None:
+        import v51_full_evidence as F
+        # Earliest possible decision for the first Sydney validation day,
+        # independent of which games later settle or have complete data.
+        start, _ = F.day_window(split, F.lock_minutes())
+        before = len(train)
+        train = [r for r, receipt in zip(rows, available, strict=True)
+                 if r[0] < split and receipt < start]
+        details.update(fit_before_utc=start.isoformat(), late_fit_results=before-len(train))
+    return train, valid, details
+
+
+def calibrate(rows, *, available=None):
+    if available is None:
+        rows = [r for r in rows if all(0 <= x < 10 for x in r[2])]
+    elif len(rows) != len(available) or any(not all(0 <= x < 10 for x in r[2]) for r in rows):
+        raise ValueError("invalid_receipted_rows")
+    days = sorted({r[0] for r in rows})
+    meta = {"research_only": True, "status": "insufficient_history",
+            "training_games": len(rows), "training_days": len(days)}
+    train, valid, details = split_history(rows, available=available)
+    meta.update(fit_games=len(train), validation_games=len(valid), **details)
+    if (len(rows) < MIN_GAMES or len(days) < MIN_DAYS or
+            len(train) < MIN_FIT or len(valid) < MIN_VALIDATION):
         return None,meta
     ratios,_ = fit(train)
     # Also compare with the existing unsegmented H challenger.
@@ -204,7 +227,7 @@ def rank_calibrated_pairs(candidates, ratios):
             "best": ranked[0] if ranked else None}
 
 
-def paired_results(observations):
+def paired_results(observations, *, required_status="shadow_eligible"):
     """Same-pair prospective comparison, never treat missing arms as losses."""
     out = {"research_only": True, "verified_official_days": 0, "matched_days": 0,
            "unavailable_days": 0, "baseline_hits": 0, "challenger_hits": 0,
@@ -216,7 +239,7 @@ def paired_results(observations):
             raise ValueError("duplicate day")
         seen.add(day)
         out["verified_official_days"] += 1
-        if not isinstance(arm, dict) or arm.get("status") != "shadow_eligible":
+        if not isinstance(arm, dict) or arm.get("status") != required_status:
             out["unavailable_days"] += 1
             continue
         lines = arm.get("five")
