@@ -321,7 +321,7 @@
     return [el('h1',{style:'font-size:30px'},'All prediction records'),
       el('div',{cls:'sub'},'Saved results · Sydney dates · research is not the official daily pick'),
       el('button',{cls:'tile tap',on:()=>go('five')},'Back to daily doubles'),
-      (data.doubles || []).filter(d => d.review).slice(0,1).map(d => decisionBox(d, true)),
+      ...(data.doubles || []).filter(d => d.review).slice(0,1).map(d => decisionBox(d, true)),
       el('div',{style:'display:flex;gap:8px;margin-top:8px'},
         el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('efive',{eview:'daily',epage:0})},el('b',{},'Exact Five history')),
         el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('methods',{msection:'All'})},el('b',{},'All methods'))),

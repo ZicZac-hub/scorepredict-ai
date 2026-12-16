@@ -62,6 +62,8 @@ def main():
                     if "Gamble responsibly" not in text or "1800 858 858" not in text:
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
                     if name == "archive":
+                        if "[object HTML" in text:
+                            problems.append(f"{device}: a page section was rendered as text")
                         review = frame.locator(".review")
                         if review.count():
                             review.first.locator("summary").click()

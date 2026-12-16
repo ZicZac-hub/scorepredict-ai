@@ -37,6 +37,11 @@ def row(n, minutes, sources=4):
 
 class StatusTests(unittest.TestCase):
     def setUp(self):
+        # The shared legacy suite defaults to the older website until 9999.
+        # Exercise the actual December routing in both test runners.
+        routing = patch.object(route, "V52_FROM_DAY", "2026-12-14")
+        routing.start()
+        self.addCleanup(routing.stop)
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
@@ -211,7 +216,8 @@ class StatusTests(unittest.TestCase):
         def collect():
             return fast.collect(self.root, now=checked, key="test", request=request)
         self.assertEqual(collect()["stored"], 0)
-        self.assertFalse((self.root/V.OUT_NAME/"result_receipts"/"1.json").exists())
+        receipts = self.root/V.OUT_NAME/"result_receipts"
+        self.assertFalse(list(receipts.glob("*.json")))
         response["score"]["fulltime"]["home"] = 1
         self.assertEqual(collect()["stored"], 1)
         self.assertEqual(json.loads(saved.read_text()), prior)
@@ -222,6 +228,23 @@ class StatusTests(unittest.TestCase):
         self.assertEqual(settle.leg_state(self.root, f, NOW, finals, checked)["score"], "1-0")
         self.assertEqual(settle.leg_state(self.root, f, NOW, finals, checked-timedelta(seconds=1))["state"],
                          "pending")
+
+        # A confirmed correction needs a new matching receipt and cannot
+        # erase the first provider confirmation.
+        mutations = self.root/V.OUT_NAME/"result_corrections"
+        mutations.mkdir()
+        changed = checked + timedelta(minutes=30)
+        correction = {"from":"1-0", "to":"2-0", "confirmed_at_utc":changed.isoformat()}
+        (mutations/"1.json").write_text(json.dumps(dict(fixture_id="1", history=[correction])))
+        self.assertEqual(collect()["stored"], 0)
+        response["score"]["fulltime"]["home"] = 2
+        self.assertEqual(collect()["stored"], 0)
+        checked = changed+timedelta(minutes=1)
+        self.assertEqual(collect()["stored"], 1)
+        self.assertEqual(len(list(receipts.glob("*.json"))), 2)
+        self.assertEqual(collect()["checked"], 0)
+        self.assertEqual(settle.leg_state(self.root, f, NOW, V._results(self.root), checked)["score"], "2-0")
+        self.assertEqual(json.loads(saved.read_text()), prior)
 
     def test_verified_leg_limits_live_combinations(self):
         import live_board

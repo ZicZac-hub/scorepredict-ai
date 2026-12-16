@@ -256,7 +256,9 @@ def _same_regulation_final(original, receipt):
                 and all(type(original[k]) is int and type(receipt[k]) is int and original[k] == receipt[k] >= 0
                         for k in ("home_goals", "away_goals"))
                 and v.utc(original["kickoff_utc"]) == v.utc(receipt["kickoff_utc"])
-                < v.utc(receipt["verified_at_utc"]))
+                < v.utc(receipt["verified_at_utc"])
+                and (not original.get("corrected_at_utc") or
+                     v.utc(original["corrected_at_utc"]) <= v.utc(receipt["verified_at_utc"])))
     except v.BAD:
         return False
 
@@ -264,7 +266,7 @@ def _same_regulation_final(original, receipt):
 def apply_receipts(root, finals):
     """Use the actual recheck time. Preserve the original result and any earlier receipt."""
     for path in (Path(root) / _v47().OUT_NAME / "result_receipts").glob("*.json"):
-        key = ("API-Football", path.stem)
+        key = ("API-Football", path.stem.split(".", 1)[0])
         saved, receipt = finals.get(key), _read(path)
         if (isinstance(saved, dict) and not saved.get("verified_at_utc")
                 and isinstance(receipt, dict) and _same_regulation_final(saved, receipt)):
@@ -289,8 +291,15 @@ def accept_result(root, item, expected, now):
     if not all(type(score.get(s)) is int and score[s] >= 0 for s in ("home", "away")):
         return None
     retry = expected.get("reconfirm_final")
-    folder = "result_receipts" if retry is not None else "results"
-    path = Path(root) / v.OUT_NAME / folder / f"{rec['fixture_id']}.json"
+    base = Path(root) / v.OUT_NAME
+    path = base / "results" / f"{rec['fixture_id']}.json"
+    if retry is not None:
+        # Each corrected score can obtain its own receipt. A stale confirmation
+        # cannot block a matching one or overwrite a previous observation.
+        fields = ("provider", "fixture_id", "home_team_id", "away_team_id", "kickoff_utc",
+                  "home_goals", "away_goals", "score_basis", "corrected_at_utc")
+        signature = v.digest({k: retry.get(k) for k in fields})
+        path = base / "result_receipts" / f"{rec['fixture_id']}.{signature}.json"
     if path.exists():
         return None
     result = {"provider": "API-Football", "fixture_id": rec["fixture_id"],

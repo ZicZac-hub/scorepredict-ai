@@ -397,9 +397,15 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
                         item["selection_note"] += (f' The check used {gate["training_games"]} games'
                                                    f' across {gate.get("training_days", 0)} days.')
             report = reports.get(row["day"])
-            if report and (report.get("actual", row["actual_scores"]) != row["actual_scores"]
-                           or report.get("record_sha256", row["record_sha256"]) != row["record_sha256"]):
-                report = None
+            if report:
+                # The earlier format signs the investigation itself and stores
+                # the original pick digest separately. Both must refer to this loss.
+                digest_key, scores_key = (("record_sha256", "actual") if sub == "v52"
+                                          else ("pick_record_sha256", "actual_scores"))
+                if (row["status"] != "verified" or row["five"]["hit"] is not False
+                        or report.get(scores_key) != row["actual_scores"]
+                        or report.get(digest_key) != row["record_sha256"]):
+                    report = None
             _enrich(item, rec, row, report)
             out[row["day"]] = item
     for day, rec in v51_settle.outcomes(root, "big", folder=outcome_folder).items():
