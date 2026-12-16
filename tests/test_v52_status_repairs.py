@@ -58,7 +58,9 @@ class StatusTests(unittest.TestCase):
     def test_duplicate_sources_cannot_qualify(self):
         r = row(1, 90)
         self.assertTrue(F.score_neutral_leg(r))
-        r["market"]["bookmakers"] = ["a", "B", "a ", " b", "c", None, "", 7]
+        r["market"]["bookmakers"] = [0, 1, 2, 3]
+        self.assertTrue(F.score_neutral_leg(r))
+        r["market"]["bookmakers"] = ["a", "B", "a ", " b", "7", None, "", 7, True]
         self.assertFalse(F.score_neutral_leg(r))
 
     def test_too_late_for_lock_does_not_crowd_out_other_matches(self):
@@ -187,3 +189,49 @@ class StatusTests(unittest.TestCase):
         self.assertIn("score_in_folded_tail", result["categories"])
         self.assertIsNone(result["legs"][0]["probability"])
         self.assertEqual(result["combination"], {})
+
+    def test_missing_receipt_rechecks_only_matching_final_and_keeps_original(self):
+        import exact_five_history
+        import website_fast_results as fast
+        f = row(1, 60)["forecast"]
+        frozen = self.root/V.OUT_NAME/live.SET_DIR/(DAY+".json")
+        frozen.parent.mkdir(parents=True)
+        frozen.write_text(json.dumps(dict(fixtures=[f])))
+        saved = self.root/V.OUT_NAME/"results"/"1.json"
+        saved.parent.mkdir(parents=True)
+        prior = dict(f, status="FT", provider="API-Football", score_basis="regulation",
+                     home_goals=1, away_goals=0, evidence_version=2)
+        saved.write_text(json.dumps(prior))
+        checked = NOW + timedelta(hours=4)
+        teams = {"home":{"id":2, "name":"Team A"}, "away":{"id":3, "name":"Team B"}}
+        response = {"fixture": {"id":1, "date":f["kickoff_utc"], "status":{"short":"FT"}},
+                    "teams":teams, "score":{"fulltime":{"home":2, "away":0}}}
+        def request(*args, **kwargs):
+            return {"data":[None, {"fixture":"invalid"}, response]}
+        def collect():
+            return fast.collect(self.root, now=checked, key="test", request=request)
+        self.assertEqual(collect()["stored"], 0)
+        self.assertFalse((self.root/V.OUT_NAME/"result_receipts"/"1.json").exists())
+        response["score"]["fulltime"]["home"] = 1
+        self.assertEqual(collect()["stored"], 1)
+        self.assertEqual(json.loads(saved.read_text()), prior)
+        self.assertEqual(collect()["checked"], 0)
+        finals = V._results(self.root)
+        self.assertEqual(exact_five_history.Results(self.root).get(("API-Football","1"))["verified_at_utc"],
+                         checked.isoformat())
+        self.assertEqual(settle.leg_state(self.root, f, NOW, finals, checked)["score"], "1-0")
+        self.assertEqual(settle.leg_state(self.root, f, NOW, finals, checked-timedelta(seconds=1))["state"],
+                         "pending")
+
+    def test_verified_leg_limits_live_combinations(self):
+        import live_board
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        games = [dict(id=str(i), ko=now.isoformat()) for i in range(2)]
+        daily = dict(lines=[["1-0", 0, "1-1"], ["0-0", 0, "1-1"]],
+                     games=games, finals=["1-0", None], status="pending")
+        with patch.object(live_board, "scores", return_value={"0":{"score":"0-0"}, "1":{"score":"1-0"}}):
+            site._attach_live([], [], [], [daily], now)
+        self.assertEqual(daily["live_lines_possible"]["five"], 1)
+        self.assertNotIn("live", games[0])
+        self.assertEqual(daily["status"], "pending")

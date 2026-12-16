@@ -355,7 +355,13 @@
   function setResult(r) {
     if (r.status === 'quarantined') return ['Quarantined · not counted', '#906500'];
     if (r.status === 'void') return ['Void · not counted', '#666'];
-    if (r.status !== 'verified') return ['Awaiting verified result', '#666'];
+    if (r.status !== 'verified') {
+      if (r.kickoffs?.length === 2 && r.kickoffs.every(ko => ko && new Date(ko) > new Date(data.now)))
+        return ['Locked before kickoff', '#666'];
+      if (r.reasons?.includes('missing_receipt')) return ['Rechecking the final with the provider', '#906500'];
+      if (r.reasons?.includes('no_regulation_final')) return ['Waiting for a regulation score', '#906500'];
+      return [(r.finals || []).filter(Boolean).length + ' of 2 finals verified', '#666'];
+    }
     return r.five_hit ? [`Win, line ${r.five_rank}`, '#087a3b'] : ['Loss', '#b3141f'];
   }
   /* Rows of the compact table, turned back into plain objects. */
@@ -437,7 +443,7 @@
         el('small', {}, `With the first pre-kick-off revision of each pair: ${h.counts.with_first_revision.distinct_pairs} pairs, ${h.counts.with_first_revision.distinct_sets} sets, ${h.counts.with_first_revision.method_appearances} rows. One pair can appear in many methods, so the rows are not separate wins.`)),
       el('div', { cls: 'card panel' }, pick('View', views, view, 'eview'))];
     if (view === 'daily') {
-      return [...head, ...w.days.map(d => d.row ? setCard(h, { ...d.row, method: d.series }) :
+      return [...head, ...w.days.map(d => d.row ? setCard(h, d.row) :
         el('section', { cls: 'card panel', style: 'margin-top:8px' }, el('b', {}, d.series), el('small', {}, ' · ' + d.day), el('div', {}, 'No pick: ' + String(d.status).replace(/_/g, ' '))))];
     }
     if (view === 'wins') {
@@ -533,6 +539,8 @@
     return wrap(el('summary', {}, (archive ? 'Next double · ' + shortDay(d.day) + ' · ' : '') + note),
       el('p', {}, d.lines.length ? 'The current method can still issue the daily pick. The alternate method is checked separately.' :
         'Selecting two matches and checking the alternate method are separate decisions.'),
+      check.settlement && el('p', {}, 'Individual games · ' + check.settlement[0] + ' verified, ' +
+        check.settlement[1] + ' pending, ' + check.settlement[2] + ' void. Only eligible games enter the test.'),
       check.checks.map(([n, min], i) => el('div', { cls: 'reviewrow' }, labels[i],
         el('b', {}, n + ' / ' + min + (n < min ? ' · need ' + (min - n) : ' · met')))),
       check.accuracy_short && el('p', {}, 'The accuracy comparison also fell short. More games alone cannot qualify the alternate method.'),
@@ -570,6 +578,9 @@
       modes(page),
       el('h1', { style: 'margin-top:12px' + (ten ? ';font-size:32px' : '') }, `Exact ${n} doubles`),
       el('div', { cls: 'sub' }, `${shortDay(d.day)}, ${time(d.ko)}. ${lock}`),
+      d.locked && d.issued && el('div', { cls: 'sub' }, 'Issued ' +
+        new Date(d.issued).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short',
+          hour: 'numeric', minute: '2-digit' }) + ' Sydney time'),
       d.eligible_pairs > 0 && el('div', { cls: 'sub' },
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),

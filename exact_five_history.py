@@ -155,6 +155,12 @@ class Results:
             for row in (data.values() if isinstance(data, dict) else []):
                 self._add(seen, source, row)
 
+        # Apply the same confirmed corrections and missing-receipt repairs
+        # as the daily page. Conflicts remain quarantined in settle().
+        import result_recheck
+        import v47_worldwide
+        v47_worldwide.apply_receipts(self.root, result_recheck.apply(self.root, self.rows))
+
     def _add(self, seen, source, row):
         if not isinstance(row, dict) or row.get("fixture_id") in (None, ""):
             return
@@ -334,7 +340,11 @@ def _v47_family(root):
             if series in (website_routing.V51_BIG, "v51_world", website_routing.V52_BIG, "v52_world"):
                 extra["weights"] = {k: (rec.get("weights") or {}).get(k)
                                     for k in ("file_sha256", "fitted_through_day", "params", "active", "n")}
-            rows.append(_row(root, path, series=series, method=method, version=rec.get("version"),
+            issued_by = method
+            if series in (website_routing.V52_BIG, "v52_world") and (
+                    rec.get("v525_primary") or {}).get("status") == "v525_primary":
+                issued_by = method.replace("V52 ", "V52.5 ")
+            rows.append(_row(root, path, series=series, method=issued_by, version=rec.get("version"),
                              category=category, day=rec.get("sydney_date"),
                              legs=[_leg_from(f) for f in rec.get("fixtures") or []], lines=lines,
                              predicted_at=rec.get("predicted_at_utc"),
@@ -836,7 +846,7 @@ _CACHE = {}
 def _fingerprint(root):
     parts = []
     for folder in ("v47_pro_five", "v47_pro_five/results", "v47_pro_five/v51_sets", "v47_pro_five/v52_sets",
-                   "v47_pro_five/pair_sets",
+                   "v47_pro_five/pair_sets", "v47_pro_five/result_receipts", "v47_pro_five/result_corrections",
                    "v47_pro_five/void", "v10_prospective", "prematch", "prospective_ledger/settlements"):
         try:
             parts.append((folder, (Path(root) / folder).stat().st_mtime_ns))
@@ -1015,6 +1025,7 @@ def _public_row(row):
             "day_label": row.get("day_label") or row.get("day"),
             "teams": [f"{l.get('home_team') or '?'} v {l.get('away_team') or '?'}" for l in row["legs"]],
             "fixture_ids": [l.get("fixture_id") for l in row["legs"]],
+            "kickoffs": [l.get("kickoff_utc") for l in row["legs"]],
             "lines": [f"{a} & {b}" for a, b in row["lines"][:10]], "ten": row["ten"],
             "finals": s["finals"], "status": s["status"], "five_hit": s["five_hit"], "five_rank": s["five_rank"],
             "ten_hit": s["ten_hit"], "ten_rank": s["ten_rank"], "coverage5": _pct(row.get("coverage5")),

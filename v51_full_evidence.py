@@ -644,7 +644,10 @@ def distinct_books(row):
     books = (row.get("market") or {}).get("bookmakers") or ()
     if not isinstance(books, (set, list, tuple, frozenset)):
         return 0
-    return len({b.strip().casefold() for b in books if isinstance(b, str) and b.strip()})
+    # Some archived feeds use integer source IDs. Normalise names and IDs
+    # together so repeated prices, blank names and booleans never add votes.
+    return len({str(b).strip().casefold() for b in books
+                if (type(b) is int and b >= 0) or (isinstance(b, str) and b.strip())})
 
 
 def score_neutral_leg(row):

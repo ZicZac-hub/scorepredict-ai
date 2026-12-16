@@ -335,7 +335,10 @@ def _review(snapshot, day, cutoff, v):
             continue
         control = value.get("all_games_control") or {}
         excluded = value.get("excluded_from_doubles") or {}
+        settled = readiness.get("settlement") or {}
+        counts = [settled.get(k) for k in ("verified", "pending", "void")]
         return {"checked": checked.isoformat(), "checks": checks,
+                "settlement": counts if all(type(n) is int and n >= 0 for n in counts) else None,
                 "delayed": bool((snapshot.get("cycle") or {}).get("errors"))
                            or cutoff - checked > timedelta(hours=1),
                 "eligible": value.get("qualified") is True,
@@ -736,16 +739,17 @@ def _attach_live(games, all_games, picks, doubles, cutoff):
         if entry:
             p["live"]["lines_possible"] = sum(bool(live_board.still_possible(s, entry["score"])) for s, _ in p["top"])
     for d in doubles:
-        if not d.get("lines") or all(d.get("finals") or [None]):
+        if not d.get("lines") or d.get("status") == "void" or all(d.get("finals") or [None]):
             continue
-        current = [mark(x) for x in d.get("games") or []]
+        current = [None if done else mark(x) for x, done in zip(d.get("games") or [], d["finals"])]
         if not any(current):
             continue
         now_scores = [(c or {}).get("score") for c in current]   # a game not live yet constrains nothing
 
         def alive(line):
-            return all(score is None or live_board.still_possible(pick, score)
-                       for pick, score in ((line[0], now_scores[0]), (line[2], now_scores[1])))
+            return all((pick == final if final is not None else
+                        score is None or live_board.still_possible(pick, score))
+                       for pick, score, final in zip((line[0], line[2]), now_scores, d["finals"]))
         d["live_lines_possible"] = {"five": sum(alive(x) for x in d["lines"][:5]),
                                     "ten": sum(alive(x) for x in d["lines"][:10])}
     return live

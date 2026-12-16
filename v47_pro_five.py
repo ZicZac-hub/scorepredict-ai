@@ -1093,7 +1093,7 @@ def _results(root):
     # Provider corrections confirmed by a re-check replace the stored score everywhere
     # results are read (the stored files stay as history; result_recheck).
     import result_recheck
-    return result_recheck.apply(root, finals)
+    return _world().apply_receipts(root, result_recheck.apply(root, finals))
 
 
 def evaluate(*, root=ROOT, now=None):

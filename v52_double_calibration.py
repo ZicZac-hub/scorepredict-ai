@@ -37,8 +37,7 @@ def exclusion(record):
     books = leg.get("bookmakers")
     if not isinstance(books, list):
         return "insufficient_books"
-    distinct = {b.strip().casefold() for b in books if isinstance(b, str) and b.strip()}
-    if not F.score_neutral_leg({"market": {"bookmakers": distinct}, "exact_pool": True}):
+    if not F.score_neutral_leg({"market": {"bookmakers": books}, "exact_pool": True}):
         return "insufficient_books"
     if (record.get("evidence") or {}).get("core_evidence") is not True:
         return "missing_core_evidence"
