@@ -1,0 +1,42 @@
+{
+ "base_in_research": "V51 market base (bookmaker scores smoothed with Dixon-Coles)",
+ "base_live": "V51 full-evidence grid",
+ "days": 27,
+ "file_sha256": "ef395c9e4854422b199b14c1b4d3c11d6bbf9539f89076b91e7ffebbde6f42d1",
+ "fitted_at_utc": "2026-12-16T07:10:28.831038+00:00",
+ "fitted_through_day": "2026-12-15",
+ "games": 3345,
+ "groups": [
+  "pool_dc"
+ ],
+ "inner": {
+  "base_log_loss": 2.930998,
+  "chosen_log_loss": 2.929297,
+  "gain_per_game": 0.001702,
+  "steps": [
+   {
+    "added": "pool_dc",
+    "gain_vs_previous": 0.001702,
+    "inner_test_log_loss": 2.929297
+   }
+  ],
+  "test_days": [
+   "2026-12-05",
+   "2026-12-15"
+  ],
+  "test_games": 2155,
+  "train_days": [
+   "2026-11-19",
+   "2026-12-04"
+  ]
+ },
+ "min_gain_per_game": 1e-05,
+ "nb_size": 12.0,
+ "params": {
+  "w_dc": 0.384528
+ },
+ "reason": null,
+ "ridge": 20.0,
+ "rule": "forward selection on a chronological inner split; zero unless unseen days improve",
+ "version": "v52-layer-v1"
+}
