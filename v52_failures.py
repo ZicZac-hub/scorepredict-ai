@@ -8,8 +8,9 @@ never changes a prediction: the categories explain a miss, they do not replay it
 Categories (a miss can have several; ``ordinary_statistical_uncertainty`` is
 given when no modelling, data or software category applies):
 
-    score_omitted_from_distribution      real score outside the leg's 10 most likely
-    score_present_low_probability        real score ranked 6-10 in its leg
+    score_omitted_from_distribution      no positive probability in the saved grid
+    score_in_folded_tail                 no individual probability for 10 or more goals
+    score_present_low_probability        positive probability below the top five
     combination_outside_selected_lines   (every miss) the real pair is not on lines 1-5
     both_scores_predicted_joint_omitted  both real scores in their legs' top five, pair not selected
     excessive_score_concentration        4+ lines lean on one leg score that did not happen
@@ -41,7 +42,7 @@ import v51_model as M
 
 FAIL_DIR = "v52_failures"
 UNLIKELY = 0.03
-CATEGORIES = ("score_omitted_from_distribution", "score_present_low_probability",
+CATEGORIES = ("score_omitted_from_distribution", "score_in_folded_tail", "score_present_low_probability",
               "combination_outside_selected_lines", "both_scores_predicted_joint_omitted",
               "excessive_score_concentration", "scoring_rate_error", "defence_underestimated",
               "attack_overestimated", "draw_underestimated", "high_scoring_underestimated",
@@ -65,16 +66,16 @@ def _grid(leg, keys=("v52_grid", "v51_grid", "market_grid")):
 
 def _cell(score):
     h, a = map(int, score.split("-"))
-    return min(h, M.G - 1), min(a, M.G - 1)
+    return (h, a) if 0 <= h < M.G - 1 and 0 <= a < M.G - 1 else None
 
 
 def leg_rank(g, cell):
     p = float(g[cell])
-    return int((g > p).sum()) + 1, p
+    return int((g[:-1, :-1] > p).sum()) + 1, p
 
 
 def joint_rank(g1, g2, c1, c2):
-    joint = np.outer(g1.ravel(), g2.ravel())
+    joint = np.outer(g1[:-1, :-1].ravel(), g2[:-1, :-1].ravel())
     p = float(g1[c1] * g2[c2])
     return int((joint > p).sum()) + 1, p
 
@@ -108,18 +109,23 @@ def analyse(rec, actual_scores, *, root=None, cutoff=None, lines=None):
         out = {"match": f"{leg.get('home_team')} v {leg.get('away_team')}", "actual": score, "grid": key}
         if g is not None:
             c = _cell(score)
-            rank, p = leg_rank(g, c)
+            rank, p = leg_rank(g, c) if c is not None else (None, None)
+            exact = g[:-1, :-1]
+            top = np.argsort(-exact.ravel(), kind="stable")[:5]
             eh, ea = M.expected_goals(g)
             h, a = map(int, score.split("-"))
             home, draw, away = M.outcome(g)
             tot = np.add.outer(np.arange(M.G), np.arange(M.G))
             p4 = float(g[tot >= 4].sum())
-            out.update({"rank": rank, "probability": round(p, 6), "expected_goals": [round(eh, 2), round(ea, 2)],
+            out.update({"rank": rank, "probability": round(p, 6) if p is not None else None,
+                        "expected_goals": [round(eh, 2), round(ea, 2)],
                         "goal_error": [round(h - eh, 2), round(a - ea, 2)], "draw_chance": round(draw, 4),
                         "four_plus_chance": round(p4, 4),
-                        "top_five": [f"{x // M.G}-{x % M.G}" for x in np.argsort(-g.ravel(), kind="stable")[:5]]})
+                        "top_five": [f"{x // (M.G-1)}-{x % (M.G-1)}" for x in top if exact.flat[x] > 0]})
             if not hit:
-                if rank > 10:
+                if c is None:
+                    cats.add("score_in_folded_tail")
+                elif p == 0:
                     cats.add("score_omitted_from_distribution")
                 elif rank > 5:
                     cats.add("score_present_low_probability")
@@ -162,12 +168,12 @@ def analyse(rec, actual_scores, *, root=None, cutoff=None, lines=None):
                 cats.add("in_game_events")
         legs.append(out)
     comb = {}
-    if len(grids) == 2 and all(g is not None for g in grids) and None not in actual:
+    if len(grids) == 2 and all(leg.get("rank") is not None for leg in legs):
         rank, p = joint_rank(grids[0], grids[1], _cell(actual[0]), _cell(actual[1]))
         comb = {"rank": rank, "probability": round(p, 6)}
     if not hit:
         cats.add("combination_outside_selected_lines")
-        if legs and all(l.get("rank") and l["rank"] <= 5 for l in legs):
+        if len(legs) == 2 and all(l.get("probability") and l["rank"] <= 5 for l in legs):
             cats.add("both_scores_predicted_joint_omitted")
         counts = {}
         for i in (0, 1):
@@ -195,7 +201,8 @@ def _two_hours():
 
 
 WEBSITE_REASONS = {
-    "score_omitted_from_distribution": "score_ranking",
+    "score_omitted_from_distribution": "zero_score_mass",
+    "score_in_folded_tail": "ten_plus",
     "score_present_low_probability": "score_ranking",
     "both_scores_predicted_joint_omitted": "combination_ranking",
     "scoring_rate_error": "home_attack_underestimated",

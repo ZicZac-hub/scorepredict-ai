@@ -171,7 +171,7 @@
           el('h1', {}, 'Pick your', el('br'), 'prediction'), el('div', { cls: 'sub' }, `${longDay(data.focus)}, ${plural(count, 'game')}`)),
         el('div', { cls: 'tiles' },
           tile('score', '1 game', 'Correct score', pick ? [box(dash(pick.top[0][0])), num(pct(pick.top[0][1]), 'name')] : [box('–')], true),
-          tile('five', '5 doubles', dbl ? (dbl.lines.length ? `Total chance ${dbl.five}%` : dbl.note) : 'Coming soon', pair),
+          tile('five', '5 doubles', dbl ? (dbl.lines.length ? doubleLabel(dbl) : dbl.note) : 'Coming soon', pair),
           tile('wdl', 'Win / Loss / Draw', 'Match result', [box('W', 'y'), box('D', 'l'), box('L', 'l')])),
         el('button', { cls: 'card nextup tap', on: () => go('highlights', { hpage: 0 }) },
           el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'All prediction highlights'), el('small', {}, plural(bars().length, 'finished match') + ' · Win / Loss / Draw')), icon('right', 24, 2.400)),
@@ -321,6 +321,7 @@
     return [el('h1',{style:'font-size:30px'},'All prediction records'),
       el('div',{cls:'sub'},'Saved results · Sydney dates · research is not the official daily pick'),
       el('button',{cls:'tile tap',on:()=>go('five')},'Back to daily doubles'),
+      (data.doubles || []).filter(d => d.review).slice(0,1).map(d => decisionBox(d, true)),
       el('div',{style:'display:flex;gap:8px;margin-top:8px'},
         el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('efive',{eview:'daily',epage:0})},el('b',{},'Exact Five history')),
         el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('methods',{msection:'All'})},el('b',{},'All methods'))),
@@ -333,7 +334,7 @@
         s.summary_only&&el('small',{},'Published research summary'+(s.checked_at?' · report '+s.checked_at.slice(0,10):'')+' · separate cohort'))),
       !records.length && none(summaries.length?'Individual score rows are not available for this summary.':'No recorded results for this filter.'),
       ...records.slice(at*size,(at+1)*size).map(r=>{
-        const status = r.recheck?(r.hit?'Would have won':'Would have lost'):r.hit===true?'Win':r.hit===false?'Loss':r.status==='void'?'Void':'Awaiting verified result';
+        const status = r.recheck?(r.hit?'Would have won':'Would have lost'):r.hit===true?'Win':r.hit===false?'Loss':r.status==='void'?'Void':r.status==='locked'?'Locked before kickoff':'Awaiting verified result';
         const final = r.finals.join(' & ');
         const lines = el('details',{},el('summary',{},(r.recheck?'Re-check combinations (':'Original recorded combinations (')+r.line_count+')'),
           ...r.lines.map((line,i)=>el('div',{style:'padding:5px 0;'+(r.hit===true && line===final?'color:#087a3b;font-weight:800':'')},
@@ -511,17 +512,48 @@
     const list = data.doubles;
     return list.find(d => d.day === state.dday) || list.find(d => d.day === data.focus) || list.find(d => !started(d.ko)) || list[list.length - 1] || null;
   }
+  function doubleLabel(d) {
+    const when = shortDay(d.day);
+    if (d.status === 'verified') return when + (d.won5 ? ' · Verified win' : ' · Verified loss');
+    if (d.status === 'void') return when + ' · Void';
+    if (d.status === 'pending') return when + ' · ' + d.finals.filter(Boolean).length + '/2 final';
+    return when + (d.locked ? ' · Locked' : ' · Preview') + ' · ' + d.five + '%';
+  }
+
+  function decisionBox(d, archive = false) {
+    const check = d.review;
+    if (!check && !d.selection_note) return null;
+    const wrap = (...children) => el('details', { cls: 'card panel review' }, ...children);
+    if (d.locked) return wrap(el('summary', {}, 'How this pick was issued'),
+      el('p', {}, d.selection_note), el('small', {}, 'This check does not change the recorded result.'));
+    const note = check.delayed || data.source_stale ? 'Last saved check · update delayed' :
+      check.eligible ? 'Initial checks passed · rechecked at lock' : 'Alternate method still testing';
+    const labels = ['Eligible games', 'Sydney days', 'Fitting sample', 'Validation sample'];
+    const [pool, prices, evidence] = check.excluded;
+    return wrap(el('summary', {}, (archive ? 'Next double · ' + shortDay(d.day) + ' · ' : '') + note),
+      el('p', {}, d.lines.length ? 'The current method can still issue the daily pick. The alternate method is checked separately.' :
+        'Selecting two matches and checking the alternate method are separate decisions.'),
+      check.checks.map(([n, min], i) => el('div', { cls: 'reviewrow' }, labels[i],
+        el('b', {}, n + ' / ' + min + (n < min ? ' · need ' + (min - n) : ' · met')))),
+      check.accuracy_short && el('p', {}, 'The accuracy comparison also fell short. More games alone cannot qualify the alternate method.'),
+      (pool + prices + evidence) > 0 && el('p', {}, 'Excluded games · ' + pool + ' outside the competition rules, ' +
+        prices + ' with too few price sources and ' + evidence + ' missing team history or venue form.'),
+      el('small', {}, 'Checked ' + new Date(check.checked).toLocaleString('en-AU', {
+        timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' Sydney time'));
+  }
+
   function doublesPage(n) {
     const d = doubleOf(), page = n === 5 ? 'five' : 'ten';
     if (!d) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`), none('The next doubles come out about a day before kick-off.')];
     if (!d.lines.length) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
-      none(`${shortDay(d.day)}. ${d.note}`)];
+      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && decisionBox(d)];
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const size = ten ? 28 : 46;
     const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,
       g.live && el('small', { cls: 'livetag', style: 'display:block' }, el('i', { cls: 'dot' }), `${g.live.finished ? 'FT' : 'Live'} ${dash(g.live.score)} · ${g.live.label}`),
       g.corrected_from && el('small', { style: 'display:block' }, `Result corrected (was ${dash(g.corrected_from)})`),
+      g.progress && !g.live && el('small', { cls: 'leg-progress' }, g.progress),
       g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`),
       (g.warnings || []).length > 0 && el('small', { cls: 'ev', style: 'display:block;color:#906500' }, g.warnings.join(' · ')));
     const perf = (data.performance || {})[page] || {};
@@ -531,11 +563,15 @@
     const why = won === false && (d.reasons || []).length ? el('div', { cls: 'card why' }, el('b', {}, 'Why it lost'),
       d.reasons.map(r => el('div', {}, r)), d.combination_rank ? el('small', {}, `The real pair ranked ${d.combination_rank} among all score pairs.`) : null) : null;
     // Results of earlier methods stay on the separate records page (owner: no method names here).
-    const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Settled' : d.status === 'pending' ? 'Locked, waiting for results' : d.locked ? 'Locked' : d.locks_at ? `Preview, locks ${time(d.locks_at)}` : 'Preview';
+    const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Both finals verified' :
+      d.status === 'pending' ? 'Official pick · ' + d.finals.filter(Boolean).length + ' of 2 finals verified' :
+      d.locked ? 'Official pick · locked' : d.locks_at ? 'Preview · scheduled lock ' + time(d.locks_at) + ' Sydney' : 'Preview';
     return [
       modes(page),
       el('h1', { style: 'margin-top:12px' + (ten ? ';font-size:32px' : '') }, `Exact ${n} doubles`),
       el('div', { cls: 'sub' }, `${shortDay(d.day)}, ${time(d.ko)}. ${lock}`),
+      d.eligible_pairs > 0 && el('div', { cls: 'sub' },
+        plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),
         `Live: ${d.live_lines_possible[ten ? 'ten' : 'five']} of ${n} lines still possible (unofficial)`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
@@ -545,10 +581,10 @@
         d.lines.slice(0, n).map(([a, pa, b, pb, p], i) => el('div', { cls: 'dline' + (done && d.finals[0] === a && d.finals[1] === b ? ' hit' : i ? '' : ' y') },
           el('i', {}, String(i + 1)), el('span', { cls: 'cell' }, num(dash(a)), pct(pa)), el('b', {}, '+'), el('span', { cls: 'cell' }, num(dash(b)), pct(pb)), num(p.toFixed(1) + '%', 'ch'))),
         d.status === 'void' ? el('div', { cls: 'total' }, 'Void · excluded from win rate') :
-        won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total lost' }, `${ten ? 'Ten' : 'Five'}-double lost — second match awaiting final settlement.`, num('Lose')) :
-        won === null ? el('div', { cls: 'total' }, d.locked ? 'Awaiting verified result' : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
+        won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total' }, 'No line left · waiting for the other final before grading') :
+        won === null ? el('div', { cls: 'total' }, d.locked ? (d.status === 'locked' ? 'Locked before kickoff' : 'Original estimate at lock') : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
           : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
-      why, record,
+      why, !ten && decisionBox(d), record,
       n === 5 && el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result, and how earlier methods did'),
     ];
   }

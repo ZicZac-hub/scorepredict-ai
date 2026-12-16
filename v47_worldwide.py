@@ -53,8 +53,16 @@ def exact_score_pool(forecast):
     name = str(name or "")
     if _CUP.search(name) or _YOUTH.search(name) or _WOMEN.search(name):
         return False
-    return not any(_TEAM.search(str(forecast.get(side) or "").strip())
-                   for side in ("home_team", "away_team"))
+    for side in ("home", "away"):
+        team = str(forecast.get(side + "_team") or "").strip()
+        # In the Dutch top division the II is part of this senior club's name.
+        # Require the provider identity and competition, never whitelist a suffix.
+        if (team.casefold() == "willem ii" and str(forecast.get(side + "_team_id")) == "195"
+                and (name == "DED" or str(forecast.get("league_id")) == "88")):
+            continue
+        if _TEAM.search(team):
+            return False
+    return True
 
 
 FINISHED = ("FT", "AET", "PEN")

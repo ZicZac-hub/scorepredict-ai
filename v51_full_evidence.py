@@ -640,21 +640,33 @@ def score_neutral_active(cutoff):
     return V.utc(cutoff) >= datetime.fromisoformat(V52_SCORE_NEUTRAL_FROM_UTC)
 
 
+def distinct_books(row):
+    books = (row.get("market") or {}).get("bookmakers") or ()
+    if not isinstance(books, (set, list, tuple, frozenset)):
+        return 0
+    return len({b.strip().casefold() for b in books if isinstance(b, str) and b.strip()})
+
+
 def score_neutral_leg(row):
-    """Retain market quality requirements without excluding a score shape."""
+    """Use the same distinct-price-source test as calibration."""
     return bool(row["market"] and row.get("exact_pool", True)
-                and v50._books(row) >= v49.MIN_BOOKS)
+                and distinct_books(row) >= v49.MIN_BOOKS)
 
 
-def _candidates(root, cutoff, worldwide=None, *, score_neutral=False):
+def _candidates(root, cutoff, worldwide=None, *, score_neutral=False, background=None):
     """{universe: {sydney day: rows}}. "big": the official rule (UEFA + top five leagues).
     "world": every priced senior league game, the WORLD_LEGS most concentrated per day
     (research showed these give more expected wins; tracked separately)."""
     rows = V.candidate_rows(root, cutoff, worldwide=worldwide)
     out = {"big": defaultdict(list), "world": defaultdict(list)}
     keep = score_neutral_leg if score_neutral else v50.v49_leg
+    lead = timedelta(minutes=lock_minutes())
     for row in rows:
-        if V.utc(row["forecast"]["kickoff_utc"]) - cutoff <= V.MIN_LEAD or not keep(row):
+        kickoff = V.utc(row["forecast"]["kickoff_utc"])
+        if (background is not None and lead < kickoff - cutoff <= COLLECT_HORIZON
+                and row.get("exact_pool", True) and distinct_books(row) >= v49.MIN_BOOKS - 1):
+            background.append(row)
+        if kickoff - cutoff <= V.MIN_LEAD or not keep(row):
             continue
         day = V.sydney_day(row["forecast"]["kickoff_utc"])
         out["world"][day].append(row)
@@ -663,7 +675,15 @@ def _candidates(root, cutoff, worldwide=None, *, score_neutral=False):
         if v50.league_id(row["forecast"]) in v50.BIG:
             out["big"][day].append(row)
     for day, items in out["world"].items():
-        out["world"][day] = sorted(items, key=_concentration, reverse=True)[:WORLD_LEGS]
+        ranked = sorted(items, key=_concentration, reverse=True)
+        if score_neutral and day >= "2026-12-18":
+            # A game inside its final hour must not displace a future candidate.
+            # Retain recent lock instants for walk_day to replay as of the cutoff.
+            open_rows = [r for r in ranked if V.utc(r["forecast"]["kickoff_utc"]) >= cutoff + lead]
+            recent = [r for r in ranked if V.utc(r["forecast"]["kickoff_utc"]) < cutoff + lead]
+            out["world"][day] = open_rows[:WORLD_LEGS] + recent
+        else:
+            out["world"][day] = ranked[:WORLD_LEGS]
     return out
 
 
@@ -798,6 +818,10 @@ def collect(root, now, universes, weights, api, goal, report):
             report["match_statistics"] = res
         except Exception as exc:  # noqa: BLE001
             report["errors"].append({"step": "match_statistics", "type": type(exc).__name__})
+    # Eligible games missing from the small pair shortlist still feed the
+    # every-game training archive. Use only leftover, non-reserved requests.
+    if api is not None and api.ready and universes.get("background"):
+        _cover_upcoming(root, now, lead, universes["background"], seen, api, report)
     # Goals, cards and substitutions of finished V51 legs, for the failure investigation (last).
     for path in sorted([*(Path(root) / V.OUT_NAME / SET_DIR).glob("*.json"),
                         *(Path(root) / V.OUT_NAME / WORLD_DIR).glob("*.json")])[-28:]:
@@ -805,6 +829,42 @@ def collect(root, now, universes, weights, api, goal, report):
         for leg in rec.get("fixtures") or []:
             if V.utc(leg["kickoff_utc"]) + timedelta(hours=2, minutes=30) < now and api is not None and api.ready:
                 report["events"] = report.get("events", 0) + bool(S.match_events(root, api, leg["fixture_id"], now))
+
+
+def _cover_upcoming(root, now, lead, rows, seen, api, report):
+    """Recover team history or refresh a three-book market before its lock."""
+    extra = report["additional_coverage"] = {"odds_checks": 0, "team_checks": 0, "new_lists": 0}
+    for row in sorted(rows, key=lambda r: V.utc(r["forecast"]["kickoff_utc"])):
+        if not api.ready or api.priority:
+            break
+        f = row["forecast"]
+        fid = str(f["fixture_id"])
+        kickoff = V.utc(f["kickoff_utc"])
+        if fid in seen or kickoff <= S.receipt_time(api, now) + lead or not row.get("exact_pool", True):
+            continue
+        seen.add(fid)
+        try:
+            if distinct_books(row) == v49.MIN_BOOKS - 1:
+                if kickoff - now <= LATE_WINDOW and extra["odds_checks"] < 2:
+                    extra["odds_checks"] += 1
+                    report["odds_refreshed"] += bool(S.refresh_odds(root, api, f, now))
+                continue
+            if not score_neutral_leg(row):
+                continue
+            for side in ("home_team_id", "away_team_id"):
+                if not api.ready or extra["team_checks"] >= 4 or kickoff <= S.receipt_time(api, now) + lead:
+                    break
+                team = f[side]
+                cached, _, _ = S.team_history(root, None, "live", team, kickoff, now)
+                if len(cached) >= MIN_TEAM_GAMES:
+                    continue
+                extra["team_checks"] += 1
+                _, _, count = S.team_history(root, api, "live", team, kickoff, now)
+                extra["new_lists"] += count
+                report["new_lists"] += count
+        except Exception as exc:
+            report["errors"].append({"step": "extra_coverage", "fixture_id": fid,
+                                     "type": type(exc).__name__})
 
 
 def provider_health(ledger, report=None):
@@ -868,7 +928,8 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         # future slate while preserving V51's own ranking/settlement rules.
         collection_universes = universes
         if score_neutral_active(cutoff):
-            expanded = _candidates(root, cutoff, worldwide, score_neutral=True)
+            background = []
+            expanded = _candidates(root, cutoff, worldwide, score_neutral=True, background=background)
             # Union both shortlists: expanded worldwide top 12 can displace
             # legacy candidates, which still need their original evidence.
             collection_universes = {}
@@ -879,6 +940,8 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                              for r in universes[universe].get(day, []) + expanded[universe].get(day, [])}
                     merged[day] = list(by_id.values())
                 collection_universes[universe] = merged
+            if str(os.getenv("V52_ENABLED", "")).lower() != "false":
+                collection_universes["background"] = background
         collect(root, cutoff, collection_universes, weights, api, goal, report)
         ledger.save()
         out["collection"] = report
