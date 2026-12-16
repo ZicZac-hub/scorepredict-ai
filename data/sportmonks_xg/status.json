@@ -1,12 +1,12 @@
 {
-  "at_utc": "2026-12-15T11:39:19.603277+00:00",
+  "at_utc": "2026-12-16T01:35:37.957206+00:00",
   "attempt_number": 0,
   "batch_attempts": [
     {
       "captured": 0,
       "historical_xg_team_counts": null,
       "historical_xg_venue_counts": null,
-      "reason": "no_forecasts_in_configured_sportmonks_competitions",
+      "reason": "no_frozen_forecasts_within_48_hours",
       "requests_this_run": 0,
       "selected_forecast_fixture_id": null,
       "venue_qualified_both_teams": null
@@ -16,10 +16,8 @@
   "captured": 0,
   "daily_request_limit": 36,
   "daily_requests_used": 0,
-  "eligible_by_competition": {
-    "EL1": 3
-  },
-  "eligible_frozen_forecasts": 3,
+  "eligible_by_competition": {},
+  "eligible_frozen_forecasts": 0,
   "enabled": true,
   "fixture_discovery_cached_pages": 0,
   "fixture_discovery_pages": 0,
@@ -56,12 +54,8 @@
   "matched_future_fixtures": 0,
   "matched_historical_xg_fixtures": 0,
   "no_production_model_changes": true,
-  "outside_configured_scope_by_competition": {
-    "EL1": 3
-  },
-  "outside_configured_scope_forecasts": 3,
   "provider": "Sportmonks",
-  "reason": "no_forecasts_in_configured_sportmonks_competitions",
+  "reason": "no_frozen_forecasts_within_48_hours",
   "request_receipts": {
     "outcome_recorded": 0,
     "outcome_unknown": 0,
@@ -69,15 +63,7 @@
   },
   "requests_this_run": 0,
   "scope": "independent_historical_xg_shadow_only",
-  "subscription_competitions": [
-    "BL1",
-    "FL1",
-    "PD",
-    "PL",
-    "SA"
-  ],
   "subscription_confirmed": false,
-  "subscription_eligible_forecasts": 0,
   "subscription_entitlement_verified": false,
   "successful_fixture_ids": [],
   "token_present": true
