@@ -53,8 +53,16 @@ def exact_score_pool(forecast):
     name = str(name or "")
     if _CUP.search(name) or _YOUTH.search(name) or _WOMEN.search(name):
         return False
-    return not any(_TEAM.search(str(forecast.get(side) or "").strip())
-                   for side in ("home_team", "away_team"))
+    for side in ("home", "away"):
+        team = str(forecast.get(side + "_team") or "").strip()
+        # In the Dutch top division the II is part of this senior club's name.
+        # Require the provider identity and competition, never whitelist a suffix.
+        if (team.casefold() == "willem ii" and str(forecast.get(side + "_team_id")) == "195"
+                and (name == "DED" or str(forecast.get("league_id")) == "88")):
+            continue
+        if _TEAM.search(team):
+            return False
+    return True
 
 
 FINISHED = ("FT", "AET", "PEN")
@@ -236,6 +244,37 @@ def result_records(root):
     return out
 
 
+def _same_regulation_final(original, receipt):
+    """Reconfirmation may supply a timestamp only for the identical recorded final."""
+    v = _v47()
+    try:
+        return (original["provider"] == receipt["provider"] == "API-Football"
+                and original["score_basis"] == receipt["score_basis"] == "regulation"
+                and original["status"] in (*FINISHED, "FINISHED") and receipt["status"] in FINISHED
+                and all(original[k] is not None and str(original[k]) == str(receipt[k])
+                        for k in ("fixture_id", "home_team_id", "away_team_id"))
+                and all(type(original[k]) is int and type(receipt[k]) is int and original[k] == receipt[k] >= 0
+                        for k in ("home_goals", "away_goals"))
+                and v.utc(original["kickoff_utc"]) == v.utc(receipt["kickoff_utc"])
+                < v.utc(receipt["verified_at_utc"])
+                and (not original.get("corrected_at_utc") or
+                     v.utc(original["corrected_at_utc"]) <= v.utc(receipt["verified_at_utc"])))
+    except v.BAD:
+        return False
+
+
+def apply_receipts(root, finals):
+    """Use the actual recheck time. Preserve the original result and any earlier receipt."""
+    for path in (Path(root) / _v47().OUT_NAME / "result_receipts").glob("*.json"):
+        key = ("API-Football", path.stem.split(".", 1)[0])
+        saved, receipt = finals.get(key), _read(path)
+        if (isinstance(saved, dict) and not saved.get("verified_at_utc")
+                and isinstance(receipt, dict) and _same_regulation_final(saved, receipt)):
+            finals[key] = dict(saved, verified_at_utc=receipt["verified_at_utc"],
+                               verification_source="API-Football reconfirmation")
+    return finals
+
+
 def accept_result(root, item, expected, now):
     """Store a 90-minute final when ID, teams and kickoff match. Never overwrite."""
     v = _v47()
@@ -251,7 +290,16 @@ def accept_result(root, item, expected, now):
     score = rec["regulation_score"]
     if not all(type(score.get(s)) is int and score[s] >= 0 for s in ("home", "away")):
         return None
-    path = Path(root) / v.OUT_NAME / "results" / f"{rec['fixture_id']}.json"
+    retry = expected.get("reconfirm_final")
+    base = Path(root) / v.OUT_NAME
+    path = base / "results" / f"{rec['fixture_id']}.json"
+    if retry is not None:
+        # Each corrected score can obtain its own receipt. A stale confirmation
+        # cannot block a matching one or overwrite a previous observation.
+        fields = ("provider", "fixture_id", "home_team_id", "away_team_id", "kickoff_utc",
+                  "home_goals", "away_goals", "score_basis", "corrected_at_utc")
+        signature = v.digest({k: retry.get(k) for k in fields})
+        path = base / "result_receipts" / f"{rec['fixture_id']}.{signature}.json"
     if path.exists():
         return None
     result = {"provider": "API-Football", "fixture_id": rec["fixture_id"],
@@ -275,6 +323,8 @@ def accept_result(root, item, expected, now):
         # (every pre-V51 grader) keep treating it as unsettled, V51's policy voids or
         # accepts it by v51_settle.KICKOFF_CORRECTION.
         result["frozen_kickoff_utc"] = v.utc(expected["kickoff_utc"]).isoformat()
+    if retry is not None and not _same_regulation_final(retry, result):
+        return None
     _write(path, result)
     return result
 
@@ -320,6 +370,12 @@ def accept_void(root, item, expected, now):
     status = str((fixture.get("status") or {}).get("short") or "")
     if str(fixture.get("id")) != str(expected["fixture_id"]) or status not in VOID:
         return None
+    if "reconfirm_final" in expected:
+        return None  # one conflicting reply cannot void a stored final
+    for side in ("home", "away"):
+        team_id = expected.get(side + "_team_id")
+        if team_id is not None and str(team_id) != str(((item.get("teams") or {}).get(side) or {}).get("id")):
+            return None
     path = Path(root) / v.OUT_NAME / "void" / f"{expected['fixture_id']}.json"
     if path.exists():
         return None
@@ -356,8 +412,18 @@ def due_results(root, now, known):
                 try:
                     fid = str(leg["fixture_id"])
                     delay = timedelta(minutes=90)  # provider final status, not the clock, decides settlement
-                    if ("API-Football", fid) in known or v.utc(leg["kickoff_utc"]) + delay >= now:
+                    if v.utc(leg["kickoff_utc"]) + delay >= now:
                         continue
+                    key = ("API-Football", fid)
+                    if key in known:
+                        saved = known[key]
+                        if (not directory.startswith(("v51_", "v52_")) or not isinstance(saved, dict)
+                                or saved.get("verified_at_utc") or saved.get("score_basis") != "regulation"
+                                or saved.get("status") not in (*FINISHED, "FINISHED")):
+                            continue
+                        # A missing receipt keeps the game pending. Re-request in
+                        # the normal queue, without rewriting its original result.
+                        leg = dict(leg, reconfirm_final=saved)
                     frozen_due.add(fid)
                     if is_void(root, fid, kickoff=leg["kickoff_utc"], as_of=now):
                         continue

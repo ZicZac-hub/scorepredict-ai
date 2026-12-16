@@ -174,7 +174,7 @@ def recheck_rows(base):
     return out
 
 
-def archive(root):
+def archive(root, *, now=None, finals=None):
     root = Path(root)
     base = root / "v47_pro_five"
     status = read(base / "status.json")
@@ -242,13 +242,22 @@ def archive(root):
         from datetime import datetime, timezone
         import v51_full_evidence as F
         import v51_settle
-        now = datetime.now(timezone.utc)
+        now = now or datetime.now(timezone.utc)
         import v52_live as F52
         for folder, label, series in ((F.SET_DIR, "V51 Full Evidence", website_routing.V51_BIG),
                                       (F.WORLD_DIR, "V51 Full Evidence worldwide", None),
                                       (F52.SET_DIR, "V52 Calibrated Ensemble", website_routing.V52_BIG),
                                       (F52.WORLD_DIR, "V52 Calibrated Ensemble worldwide", None)):
-            both(label, {"rows": v51_settle.grade_pair_dir(root, folder, now)[0]}, series=series, folder=folder)
+            for row in v51_settle.grade_pair_dir(root, folder, now, finals)[0]:
+                shown = label
+                if folder in (F52.SET_DIR, F52.WORLD_DIR):
+                    rec = read(base / folder / (row["day"] + ".json"))
+                    if (rec.get("v525_primary") or {}).get("status") == "v525_primary":
+                        shown = "V52.5" + (" worldwide" if folder == F52.WORLD_DIR else "")
+                if row["status"] == "pending" and all(F52.V.utc(f["kickoff_utc"]) > now
+                                                       for f in row["fixtures"]):
+                    row = dict(row, status="locked")
+                both(shown, {"rows": [row]}, series=series, folder=folder)
     except Exception:  # noqa: BLE001  fall back to the live loop's snapshot
         both("V51 Full Evidence", v51, series=website_routing.V51_BIG, folder="v51_sets")
         both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {},

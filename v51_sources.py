@@ -1624,6 +1624,7 @@ def team_profile(games, team, before, *, stats=None, halftime=None, strength=Non
             continue
         gf, ga, venue, adj_f, adj_a = [], [], [], [], []
         xg_f, xg_a, sot_f, sot_a, first_half = [], [], [], [], []
+        goals_with_shots = []
         for g in sub:
             home = str(g[2]) == team
             f, a = (g[4], g[5]) if home else (g[5], g[4])
@@ -1648,6 +1649,7 @@ def team_profile(games, team, before, *, stats=None, halftime=None, strength=Non
                 if mine.get("shots_on_target") is not None and theirs.get("shots_on_target") is not None:
                     sot_f.append(mine["shots_on_target"])
                     sot_a.append(theirs["shots_on_target"])
+                    goals_with_shots.append(f)
             ht = (halftime or {}).get(str(g[0]))
             if ht and f:
                 first_half.append((ht[0] if home else ht[1]) / f)
@@ -1671,6 +1673,8 @@ def team_profile(games, team, before, *, stats=None, halftime=None, strength=Non
             "goals_for_above_expected": mean(adj_f), "goals_against_above_expected": mean(adj_a),
             "xg_for": mean(xg_f), "xg_against": mean(xg_a), "games_with_xg": len(xg_f),
             "shots_on_target_for": mean(sot_f), "shots_on_target_against": mean(sot_a),
-            "conversion_per_shot_on_target": round(sum(gf) / sum(sot_f), 3) if sot_f and sum(sot_f) else None,
+            "games_with_shots_on_target": len(sot_f), "games_missing_shots_on_target": n - len(sot_f),
+            "conversion_per_shot_on_target": (round(sum(goals_with_shots) / sum(sot_f), 3)
+                                               if sum(sot_f) > 0 else None),
             "first_half_goal_share": mean(first_half), "games_with_half_time": len(first_half)}
     return out

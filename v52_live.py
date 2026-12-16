@@ -824,9 +824,32 @@ def main():
         status["record"] = evaluate(publish=not args.no_publish)
     except Exception as exc:  # noqa: BLE001
         status["record"] = {"error": type(exc).__name__, "detail": str(exc)[:300]}
+    path = base_dir(V.ROOT) / "status.json"
+    errors = {}
+    for section in ("scan", "record"):
+        if status[section].get("error"):
+            errors[section] = status[section]["error"]
+            # Carry a successful section with its original timestamps only.
+            # No prior payload is used for a new decision or a new settlement.
+            previous = (S._read(path) or {}).get(section)
+            if isinstance(previous, dict) and not previous.get("error"):
+                status[section] = previous
+    scan, record = status["scan"], status["record"]
+    for label, sub in (("game_locks", scan.get("games")), ("qualification", record.get("v527_readiness"))):
+        if isinstance(sub, dict) and sub.get("error"):
+            errors[label] = sub["error"]
+    status["cycle"] = {"checked_at_utc": datetime.now(timezone.utc).isoformat(),
+                       "state": "delayed" if errors else "ok", "errors": errors}
     if not args.no_publish:
-        S._write(base_dir(V.ROOT) / "status.json", json.loads(json.dumps(status, default=str)))
-    print(json.dumps({k: v for k, v in status.get("scan", {}).items() if k != "days"}, default=str)[:3000])
+        S._write(path, json.loads(json.dumps(status, default=str)))
+    gate = (record.get("v527_readiness") or {}).get("next_day_as_of_now") or {}
+    print(json.dumps({"cycle": status["cycle"], "official": record.get("five"),
+                      "target": gate.get("target_sydney_day"), "eligible": gate.get("training_games"),
+                      "validation": gate.get("validation_games"), "blockers": gate.get("blockers"),
+                      "picks": {k: v.get("status") for k, v in (scan.get("days") or {}).items()}},
+                     default=str))
+    if errors:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -225,12 +225,13 @@ def _v51_picks(base, F, singles, cutoff, v, sub="v51"):
 
 
 STATE_NOTES = {
-    "locking": "Locking now",
+    "locking": "Checking the pre-match lock. The preview has expired.",
+    "awaiting_decision": "Preview expired. Waiting for a published lock or a confirmed no-pick.",
     "missed_lock": "No pick: the lock was missed",
     "no_eligible_pair": "No pick: no eligible pair",
     "no_pick_insufficient_evidence": "No pick: not enough evidence",
-    "no_eligible_pair_yet": "No eligible pair yet",
-    "no_pick_insufficient_evidence_yet": "No pair with enough evidence yet",
+    "no_eligible_pair_yet": "Still checking for two eligible matches. No pick is locked yet.",
+    "no_pick_insufficient_evidence_yet": "Waiting for team history and venue form for both matches.",
 }
 
 
@@ -245,6 +246,8 @@ def _reason_text(reason):
     kind, _, rest = reason.partition(": ")
     words = {"unlikely_score": "A score under 3% came in",
              "score_ranking": "A real score was outside its game's top five",
+             "zero_score_mass": "A final score had zero probability in the saved forecast",
+             "ten_plus": "Goals of 10 or more were grouped together, so an exact rank is unavailable",
              "combination_ranking": "Both scores were in their games' top five, but the pair of them was not in the five lines",
              "home_attack_underestimated": "Home goals above expectation",
              "away_attack_underestimated": "Away goals above expectation",
@@ -293,6 +296,59 @@ def _enrich(item, rec, row, report):
         item["combination_rank"] = comb.get("rank")
 
 
+def _progress(kickoff, state, cutoff, v):
+    """Pregame, verification and void reasons are independent of calibration."""
+    if state["state"] == "verified":
+        return "Verified final " + state["score"]
+    if state["state"] == "void":
+        return "Void · kickoff changed" if state.get("reason") == "rescheduled" else "Void"
+    if v.utc(kickoff) > cutoff:
+        return "Kickoff pending"
+    reasons = {"identity_mismatch": "Team IDs do not match the locked fixture",
+               "missing_receipt": "Missing confirmation time",
+               "no_regulation_final": "Waiting for a regulation score",
+               "later_correction": "Waiting for the corrected score",
+               "not_yet_verified": "Waiting for score confirmation",
+               "unreadable_result": "Final needs a data check"}
+    return reasons.get(state.get("reason"), "Waiting for full time" if
+                       cutoff < v.utc(kickoff) + timedelta(minutes=90)
+                       else "Waiting for the provider’s final")
+
+
+def _review(snapshot, day, cutoff, v):
+    """Only publish counts for this Sydney day, never convert a rehearsal into approval."""
+    readiness = (snapshot.get("record") or {}).get("v527_readiness") or {}
+    for name in ("current", "next_day_as_of_now"):
+        value = readiness.get(name) or {}
+        if value.get("target_sydney_day") != day:
+            continue
+        try:
+            checked = v.utc(value["as_of"])
+            if checked > cutoff:
+                continue
+            checks = [(value[k], value[limit]) for k, limit in
+                      (("training_games", "minimum_games"), ("training_days", "minimum_days"),
+                       ("fit_games", "minimum_fit"), ("validation_games", "minimum_validation"))]
+            if not all(type(n) is int and n >= 0 for pair in checks for n in pair):
+                continue
+        except (TypeError, KeyError, ValueError):
+            continue
+        control = value.get("all_games_control") or {}
+        excluded = value.get("excluded_from_doubles") or {}
+        settled = readiness.get("settlement") or {}
+        counts = [settled.get(k) for k in ("verified", "pending", "void")]
+        return {"checked": checked.isoformat(), "checks": checks,
+                "settlement": counts if all(type(n) is int and n >= 0 for n in counts) else None,
+                "delayed": bool((snapshot.get("cycle") or {}).get("errors"))
+                           or cutoff - checked > timedelta(hours=1),
+                "eligible": value.get("qualified") is True,
+                "accuracy_short": any(r.get("status") == "chronological_gate_failed"
+                                      for r in (value, control)),
+                "excluded": [excluded.get(k, 0) for k in
+                             ("outside_exact_pool", "insufficient_books", "missing_core_evidence")]}
+    return None
+
+
 def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routing.V51_BIG, sub="v51",
                  outcome_folder=None, reports=None):
     """The exact five / ten double from 12 Dec, from the same frozen record as the archive.
@@ -323,19 +379,52 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
                 item["eliminated5"], item["eliminated10"] = bool(early.get("five")), bool(early.get("ten"))
                 if item["eliminated5"]:
                     item["note"] = v51_settle.EARLY_LOSS_NOTE["five"]
-            _enrich(item, rec, row, reports.get(row["day"]))
+            for game, state in zip(item["games"], row["legs"]):
+                game["progress"] = _progress(game["ko"], state, cutoff, v)
+            item["issued"] = rec.get("predicted_at_utc")
+            item["eligible_pairs"] = rec.get("eligible_pairs")
+            if sub == "v52":
+                routing = rec.get("v525_primary") or {}
+                gate = (rec.get("v52") or {}).get("strength_shape_research") or {}
+                if routing.get("status") == "fallback_v52":
+                    item["selection_note"] = {
+                        "insufficient_history": "The alternate method needed more eligible games at lock.",
+                        "chronological_gate_failed": "The alternate method did not improve accuracy enough.",
+                        "all_games_control_failed": "The alternate method missed the all-game accuracy threshold.",
+                        "activation_error": "The alternate calculation was unavailable at lock."
+                    }.get(routing.get("reason"), "The alternate method did not pass every check at lock.")
+                    if gate.get("training_games") is not None:
+                        item["selection_note"] += (f' The check used {gate["training_games"]} games'
+                                                   f' across {gate.get("training_days", 0)} days.')
+            report = reports.get(row["day"])
+            if report:
+                # The earlier format signs the investigation itself and stores
+                # the original pick digest separately. Both must refer to this loss.
+                digest_key, scores_key = (("record_sha256", "actual") if sub == "v52"
+                                          else ("pick_record_sha256", "actual_scores"))
+                if (row["status"] != "verified" or row["five"]["hit"] is not False
+                        or report.get(scores_key) != row["actual_scores"]
+                        or report.get(digest_key) != row["record_sha256"]):
+                    report = None
+            _enrich(item, rec, row, report)
             out[row["day"]] = item
     for day, rec in v51_settle.outcomes(root, "big", folder=outcome_folder).items():
         if day not in out and website_routing.shows(series, day):
             out[day] = _no_double(day, rec["status"], rec.get("decision_cutoff_utc") or rec["written_at_utc"])
-    scan = (_read(base / sub / "status.json") or {}).get("scan") or {}
-    grace = timedelta(minutes=int(scan.get("grace_minutes") or F.DEFAULT_GRACE_MINUTES))
+    snapshot = _read(base / sub / "status.json") or {}
+    scan = snapshot.get("scan") or {}
+    grace = timedelta(minutes=int(scan.get("grace_minutes", F.DEFAULT_GRACE_MINUTES)))
     for day, summary in (scan.get("days") or {}).items():
         if day in out or not website_routing.shows(series, day) or not isinstance(summary, dict):
             continue
         prev, status = summary.get("preview"), summary.get("status")
         if status in STATE_NOTES:
             out[day] = _no_double(day, status, summary.get("decision_cutoff_utc") or scan.get("checked_at_utc"))
+            if sub == "v52" and status.endswith("_yet"):
+                out[day]["review"] = _review(snapshot, day, cutoff, v)
+            if status.endswith("_yet") and "games_with_core_evidence" in summary:
+                out[day]["note"] += (f' {summary["games_with_core_evidence"]} of '
+                                      f'{summary.get("games", 0)} games have core evidence.')
             continue
         if not prev or not all(f.get("fixture_id") for f in prev["fixtures"]):
             continue
@@ -343,11 +432,15 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
                      or (min(v.utc(x["kickoff_utc"]) for x in prev["fixtures"]) - timedelta(minutes=60)).isoformat())
         if cutoff >= lock:
             # A preview expires at its declared lock: never show its lines as the pick.
-            out[day] = _no_double(day, "locking" if cutoff <= lock + grace else "missed_lock", lock.isoformat())
+            expired = "awaiting_decision" if sub == "v52" else "missed_lock"
+            out[day] = _no_double(day, "locking" if cutoff <= lock + grace else expired, lock.isoformat())
             continue
         legs = prev["fixtures"]
         item = _double(day, legs, prev["five"]["lines"] + prev["ten_extra_lines"], False, v, big)
         item["locks_at"] = lock.isoformat()
+        item["eligible_pairs"] = summary.get("eligible_pairs")
+        if sub == "v52":
+            item["review"] = _review(snapshot, day, cutoff, v)
         for game, leg in zip(item["games"], legs):
             q = (leg.get("evidence") or {}).get("evidence_quality") or {}
             game["evidence"] = q.get("label")
@@ -571,7 +664,7 @@ def build(root=None, now=None):
     except Exception:  # noqa: BLE001  the page never fails because of live scores
         LOG.exception("Live scores could not be attached")
     from website_prediction_archive import archive
-    prediction_archive = archive(root)
+    prediction_archive = archive(root, now=cutoff, finals=finals)
     prediction_archive.update(_history(root, cutoff, wait=now is not None))
     outcome_results = _outcome_results(all_games)
     verified_times = []
@@ -652,16 +745,17 @@ def _attach_live(games, all_games, picks, doubles, cutoff):
         if entry:
             p["live"]["lines_possible"] = sum(bool(live_board.still_possible(s, entry["score"])) for s, _ in p["top"])
     for d in doubles:
-        if not d.get("lines") or all(d.get("finals") or [None]):
+        if not d.get("lines") or d.get("status") == "void" or all(d.get("finals") or [None]):
             continue
-        current = [mark(x) for x in d.get("games") or []]
+        current = [None if done else mark(x) for x, done in zip(d.get("games") or [], d["finals"])]
         if not any(current):
             continue
         now_scores = [(c or {}).get("score") for c in current]   # a game not live yet constrains nothing
 
         def alive(line):
-            return all(score is None or live_board.still_possible(pick, score)
-                       for pick, score in ((line[0], now_scores[0]), (line[2], now_scores[1])))
+            return all((pick == final if final is not None else
+                        score is None or live_board.still_possible(pick, score))
+                       for pick, score, final in zip((line[0], line[2]), now_scores, d["finals"]))
         d["live_lines_possible"] = {"five": sum(alive(x) for x in d["lines"][:5]),
                                     "ten": sum(alive(x) for x in d["lines"][:10])}
     return live

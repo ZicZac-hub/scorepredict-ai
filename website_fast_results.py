@@ -30,21 +30,27 @@ def collect(root=V.ROOT, *, now=None, key=None, request=None):
         envelope = request(key, "/fixtures", {"ids": "-".join(group)},
                            with_metadata=True, max_cache_age_seconds=0)
         for item in envelope["data"] or []:
-            fixture = item.get("fixture") or {}
-            fid = str(fixture.get("id"))
-            leg = group.get(fid)
-            if not leg:
+            try:
+                fixture = item.get("fixture") or {}
+                fid = str(fixture.get("id"))
+                leg = group.get(fid)
+                if not leg:
+                    continue
+                teams = item.get("teams") or {}
+                if not all(leg.get(side + "_team_id") is not None and
+                           str(leg[side + "_team_id"]) == str((teams.get(side) or {}).get("id"))
+                           for side in ("home", "away")):
+                    continue
+                observed = now if fixed_now else datetime.now(timezone.utc)
+                if (fixture.get("status") or {}).get("short") in W.VOID:
+                    voided += bool(W.accept_void(root, item, leg, observed))
+                elif W.accept_result(root, item, leg, observed):
+                    stored += 1
+                else:
+                    W.note_wait(root, item, observed)
+            except (KeyError, AttributeError, ValueError, TypeError, OverflowError):
+                # A malformed item stays due. Process the remaining fixtures.
                 continue
-            teams = item.get("teams") or {}
-            if not all(leg.get(side + "_team_id") is not None and
-                       str(leg[side + "_team_id"]) == str((teams.get(side) or {}).get("id"))
-                       for side in ("home", "away")):
-                continue
-            observed = now if fixed_now else datetime.now(timezone.utc)
-            if W.accept_result(root, item, leg, observed):
-                stored += 1
-            elif W.accept_void(root, item, leg, observed):
-                voided += 1
     return {"checked": len(due), "stored": stored, "voided": voided}
 
 

@@ -76,8 +76,13 @@ def leg_state(root, leg, predicted_at, finals, now):
         if not V.utc(predicted_at) < actual:
             return {"state": "void", "score": None, "reason": "kicked_off_before_prediction"}
         verified = row.get("verified_at_utc")
-        if verified and not actual < V.utc(verified) <= V.utc(now):
+        if not verified:
+            return {"state": "pending", "score": None, "reason": "missing_receipt"}
+        if not actual < V.utc(verified) <= V.utc(now):
             return {"state": "pending", "score": None, "reason": "not_yet_verified"}
+        corrected = row.get("corrected_at_utc")
+        if corrected and V.utc(corrected) > V.utc(now):
+            return {"state": "pending", "score": None, "reason": "later_correction"}
         goals = (row["home_goals"], row["away_goals"])
         if not all(type(g) is int and g >= 0 for g in goals):
             return {"state": "pending", "score": None, "reason": "no_regulation_final"}

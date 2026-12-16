@@ -817,15 +817,21 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
             raw, _ = raw_call("/fixtures", {"ids": "-".join(group)}, "finals")
             report["finals_from_daily_bucket"] = report.get("finals_from_daily_bucket", 0) + 1
         for item in raw or []:
-            fid = str((item.get("fixture") or {}).get("id"))
-            if fid not in group:
-                continue
-            if world.accept_result(root, item, group[fid], observed()):
-                report["results_stored"] += 1
-            elif world.accept_void(root, item, group[fid], observed()):
-                report["void_legs"] += 1
-            else:
-                world.note_wait(root, item, observed())
+            # An incomplete provider response for one fixture must not discard
+            # the other verified finals in this batch or abort the lock cycle.
+            try:
+                fid = str((item.get("fixture") or {}).get("id"))
+                if fid not in group:
+                    continue
+                if world.accept_void(root, item, group[fid], observed()):
+                    report["void_legs"] += 1
+                elif world.accept_result(root, item, group[fid], observed()):
+                    report["results_stored"] += 1
+                else:
+                    world.note_wait(root, item, observed())
+            except (KeyError, AttributeError, ValueError, TypeError, OverflowError) as exc:
+                report["errors"].append({"endpoint": "/fixtures", "type": type(exc).__name__,
+                                         "step": "read_final"})
 
     try:
         # 0) Final scores first, before prediction/odds work can delay or exhaust requests.
@@ -837,12 +843,13 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
             else RESULT_RETRY)]
         for offset in range(0, len(live), 20):
             group = dict(live[offset:offset + 20])
-            for fid in group:
-                attempts.mark("result:" + fid)
             try:
                 settle(group, "live")
             except StopIteration:
                 break
+            # Do not start a retry cooldown for fixtures we had no budget to request.
+            for fid in group:
+                attempts.mark("result:" + fid)
 
         # 1) Live: re-price the two best pairs after lineups (own bucket).
         rows = candidate_rows(root, cutoff, horizon=EARLY_CAPTURE_HORIZON, worldwide=worldwide)
@@ -1086,7 +1093,7 @@ def _results(root):
     # Provider corrections confirmed by a re-check replace the stored score everywhere
     # results are read (the stored files stay as history; result_recheck).
     import result_recheck
-    return result_recheck.apply(root, finals)
+    return _world().apply_receipts(root, result_recheck.apply(root, finals))
 
 
 def evaluate(*, root=ROOT, now=None):

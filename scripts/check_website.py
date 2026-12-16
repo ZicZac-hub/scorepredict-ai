@@ -62,6 +62,17 @@ def main():
                     if "Gamble responsibly" not in text or "1800 858 858" not in text:
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
                     if name == "archive":
+                        if "[object HTML" in text:
+                            problems.append(f"{device}: a page section was rendered as text")
+                        review = frame.locator(".review")
+                        if review.count():
+                            review.first.locator("summary").click()
+                            if review.first.locator(".reviewrow").count() != 4:
+                                problems.append(f"{device}: incomplete eligibility counts")
+                            if "Validation sample" not in review.first.inner_text():
+                                problems.append(f"{device}: missing validation progress")
+                            print(device, "eligibility counts", review.first.locator(".reviewrow").all_inner_texts())
+                            page.screenshot(path=OUT / f"{device}-eligibility.png")
                         frame.locator('select[aria-label="Prediction type"]').select_option("Exact five")
                         frame.locator('select[aria-label="Model"]').select_option("V50 Strong Teams")
                         archive_text = frame.inner_text("#main")

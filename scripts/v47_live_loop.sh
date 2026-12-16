@@ -66,7 +66,11 @@ while :; do
   if [ "${V52_ENABLED:-true}" != "false" ]; then
     if ! timeout 300 python v52_live.py > /tmp/v52.log 2>&1; then
       echo '::warning::V52 cycle failed'; tail -20 /tmp/v52.log
+    else
+      tail -1 /tmp/v52.log
     fi
+    # A completed lock should not wait for optional research or backtests.
+    publish
   fi
   # V51 shadow arms (pre-registered, never official): line-ups after V51's locks, missing
   # injuries / predictions for big games, and the 40-minute lock on the same pair.

@@ -10,12 +10,30 @@ import v52_5_strength_shape as strength
 import v47_pro_five as V
 
 
+def blockers(meta):
+    """List all observed failures together. Missing tests never count as passes."""
+    failures = []
+    for scope, check in (("eligible", meta), ("all", meta.get("all_games_control"))):
+        if not check:
+            continue
+        for key, limit in (("training_games", strength.MIN_GAMES), ("training_days", strength.MIN_DAYS),
+                           ("fit_games", strength.MIN_FIT), ("validation_games", strength.MIN_VALIDATION),
+                           ("validation_gain_vs_v52", strength.MIN_GAIN),
+                           ("validation_gain_vs_unsegmented", strength.MIN_GAIN)):
+            value = check.get(key)
+            if value is not None and value < limit:
+                failures.append(dict(scope=scope, check=key, actual=value, minimum=limit,
+                                     shortfall=limit-value))
+    return failures
+
+
 def readiness(graded, finals, day, cutoff, files=None):
     reasons = Counter()
     rows, ratios, meta = double.assess(graded, finals, day, cutoff, reasons=reasons)
     if files is not None:
         reasons["unreadable_or_failed_integrity"] += max(0, files-len(graded))
     report = dict(meta, as_of=cutoff.isoformat(), target_sydney_day=day,
+                  blockers=blockers(meta), snapshot_only=True,
                   rejected=dict(reasons), eligible_by_day=dict(Counter(r[0] for r in rows)),
                   minimum_games=strength.MIN_GAMES, minimum_days=strength.MIN_DAYS,
                   minimum_gain=strength.MIN_GAIN, minimum_fit=strength.MIN_FIT,
@@ -30,7 +48,9 @@ def readiness(graded, finals, day, cutoff, files=None):
 def monitor(root, graded, finals, cutoff, folder):
     today = cutoff.astimezone(V.SYDNEY).date()
     files = sum(1 for _ in (Path(root)/V.OUT_NAME/folder).glob("*/*.json"))
+    settlement = Counter(item["leg_state"]["state"] for item in graded)
     return {"frozen_files":files, "graded_records":len(graded),
+            "settlement": {k: settlement[k] for k in ("verified", "pending", "void")},
             "code_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "current":readiness(graded, finals, today.isoformat(), cutoff, files),
             "next_day_as_of_now":readiness(graded, finals, (today+timedelta(days=1)).isoformat(), cutoff, files)}
@@ -109,4 +129,5 @@ def public_record(rec, row):
                 fixtures=[[f["home_team"],f["away_team"]] for f in legs],
                 pairs=rec.get("eligible_pairs"), lineups=rec.get("lineups_confirmed_legs"),
                 status=row["status"], actual=row["actual_scores"], hit=row["five"]["hit"],
+                leg_states=row.get("legs", []), qualification_at_lock=blockers(gate),
                 lines=out, coverage=coverage)
