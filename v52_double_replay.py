@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 import v52_live as live
+import v52_xg_totals as XT
 import v52_score_shape as shape
 import v52_5_strength_shape as strength
 import v52_7_monitor as monitor
@@ -49,6 +50,7 @@ def replay(root, as_of):
     report = {"as_of": as_of.isoformat(), "research_only": True, "promotion_allowed": False,
               "all_games": len(data), "eligible": len(selected), "fit": len(train),
               "validation": len(valid), "split": split, "same_pair_replay": []}
+    report["xg_totals_development_only"] = XT.game_scores(data, replay_root=root)
     if len(train) >= strength.MIN_FIT and valid:
         broad = [row for row, _, t in data if row[0] < split["validation_from"]
                  and t < V.utc(split["fit_before_utc"])]
@@ -86,6 +88,14 @@ def replay(root, as_of):
         if study and observation["status"] == "verified":
             observation.update(official_hit=item["five"]["hit"],
                                study_hit=list(item["actual_scores"]) in study["five"])
+        if observation["status"] == "verified":
+            alternate = XT.pair(root, rec["fixtures"], lock)
+            if alternate:
+                observation["xg_totals_replay"] = {
+                    "official_hit": item["five"]["hit"],
+                    "alternate_hit": list(item["actual_scores"]) in alternate["five"],
+                    "changed_lines": len(set(map(tuple, alternate["five"])) -
+                                         {(r["score1"], r["score2"]) for r in rec["five"]["lines"]})}
         report["same_pair_replay"].append(observation)
     return report
 
