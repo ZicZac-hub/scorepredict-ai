@@ -1,0 +1,133 @@
+{
+  "calibration_bootstrap_only_not_premium_recommendation": true,
+  "policy_id": "professional-probability-five-v1",
+  "predicted_at_utc": "2026-12-16T01:47:34.145870+00:00",
+  "prospective": true,
+  "record_sha256": "e4ca9a5f863eee5c800bb548fb83c7c0da1aa022ff60b7ceeb5510a93c419cc7",
+  "schema_version": 1,
+  "selection": {
+    "choices": [
+      {
+        "first_probability": 0.1421683042906946,
+        "joint_probability": 0.01890891344283177,
+        "score1": "1-0",
+        "score2": "1-1",
+        "second_probability": 0.13300372074613978
+      },
+      {
+        "first_probability": 0.1421683042906946,
+        "joint_probability": 0.01874775456725539,
+        "score1": "1-0",
+        "score2": "0-1",
+        "second_probability": 0.13187014265093472
+      },
+      {
+        "first_probability": 0.13282686414175007,
+        "joint_probability": 0.017666467145894774,
+        "score1": "1-1",
+        "score2": "1-1",
+        "second_probability": 0.13300372074613978
+      },
+      {
+        "first_probability": 0.13282686414175007,
+        "joint_probability": 0.017515897522248906,
+        "score1": "1-1",
+        "score2": "0-1",
+        "second_probability": 0.13187014265093472
+      },
+      {
+        "first_probability": 0.1421683042906946,
+        "joint_probability": 0.015712643429902317,
+        "score1": "1-0",
+        "score2": "0-0",
+        "second_probability": 0.11052142394393574
+      }
+    ],
+    "coverage_is_calibrated": false,
+    "dependence_model_available": false,
+    "early_frozen_source": [
+      false,
+      false
+    ],
+    "estimated_coverage": 0.08855167610813316,
+    "expected_value": {
+      "available": false,
+      "reason": "executable_double_prices_not_supplied"
+    },
+    "first_fixture": {
+      "awayTeam": {
+        "id": "63",
+        "name": "Leeds"
+      },
+      "competition": {
+        "code": "PL",
+        "name": "PL"
+      },
+      "homeTeam": {
+        "id": "64",
+        "name": "Hull City"
+      },
+      "id": "1557542",
+      "provider": "API-Football",
+      "utcDate": "2026-12-29T19:30:00+00:00"
+    },
+    "generated_at_utc": "2026-12-16T01:47:34.143296+00:00",
+    "matches_assumed_independent": true,
+    "model_versions": [
+      "ziczac-evidence-ensemble-v8-experimental",
+      "ziczac-evidence-ensemble-v8-experimental"
+    ],
+    "original_forecasts_changed": false,
+    "policy_id": "professional-probability-five-v1",
+    "realized_roi": null,
+    "second_fixture": {
+      "awayTeam": {
+        "id": "1343",
+        "name": "Bradford"
+      },
+      "competition": {
+        "code": "EL1",
+        "name": "EL1"
+      },
+      "homeTeam": {
+        "id": "1356",
+        "name": "Blackpool"
+      },
+      "id": "1564489",
+      "provider": "API-Football",
+      "utcDate": "2026-12-29T19:45:00+00:00"
+    },
+    "selection_scope": "auto_max_raw_coverage_same_day_v1",
+    "source_forecast_refs": {
+      "first": {
+        "away_team_id": "63",
+        "fixture_id": "1557542",
+        "forecast_id": "51e9430f80631ee5305fd393438ed5812d0ada7b54f96c594b68c7d90d1f97f9",
+        "home_team_id": "64",
+        "input_digest": "20da079e853e5893704f182967e71b1bccdc1f90c4b188766f52c9e7ab7f850f",
+        "kickoff_utc": "2026-12-29T19:30:00.000000Z",
+        "provider": "API-Football"
+      },
+      "second": {
+        "away_team_id": "1343",
+        "fixture_id": "1564489",
+        "forecast_id": "baec5199674d8120bbe0c795b3af8bab9beb62bb7d54fc66b8bd6af44885f6de",
+        "home_team_id": "1356",
+        "input_digest": "0ad21d6ecf980890e07ba6d7b11ff7931ec1b00c580a823ab8d978b5aa305698",
+        "kickoff_utc": "2026-12-29T19:45:00.000000Z",
+        "provider": "API-Football"
+      }
+    },
+    "source_times_utc": [
+      "2026-12-16T01:35:11.304638+00:00",
+      "2026-12-16T01:35:17.671305+00:00"
+    ],
+    "status": "ready",
+    "sydney_date": "2026-12-30",
+    "target_70_percent_proven": false
+  },
+  "selection_scope": "auto_max_raw_coverage_same_day_v1",
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-30",
+  "target_70_percent_proven": false
+}
