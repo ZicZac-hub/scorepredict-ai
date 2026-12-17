@@ -241,6 +241,11 @@ def collect(root, api, now, lead):
             continue
         if (state.get("catalog_version") != 2 or not state.get("received")
                 or now - V.utc(state["received"]) >= REFRESH):
+            if types == {}:
+                # The shared directory failed earlier in this pass. Defer only
+                # new fixture lists. Existing odds pages can still progress.
+                S._write(path, dict(state, retry=(now+RETRY).isoformat()))
+                continue
             fetched = _fresh(api, "/fixtures", {"date":date}, now)
             if not fetched:
                 report["failures"] += 1

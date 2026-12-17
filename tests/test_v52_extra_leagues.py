@@ -224,11 +224,35 @@ class Discovery(unittest.TestCase):
         self.api.request = provider
         result = self.run_sweep()
         self.assertTrue(result["directory_unavailable"])
+        self.assertEqual([ep for ep,_ in self.calls], ["/fixtures","/leagues"])
         cursor = S._read(C._base(self.root)/"cursor"/(DATE+".json"))
         self.assertIn("retry",cursor)
         self.assertNotIn("done",cursor)
         self.assertEqual(self.run_sweep()["requests"],0)
         self.assertFalse(list(C.rows(self.root,NOW,set())))
+
+    def test_directory_outage_does_not_pause_prices_for_an_existing_list(self):
+        self.page_number = 4
+        self.run_sweep()
+        other = (NOW + timedelta(days=1)).date().isoformat()
+        def provider(key, endpoint, params, **kwargs):
+            env = self.request(key,endpoint,params,**kwargs)
+            if endpoint == "/fixtures":
+                item = fixture()
+                del item["league"]["type"]
+                env["data"] = [item]
+            return env
+        self.api.request = provider
+        self.page_number = 1
+        cursor = C._base(self.root)/"cursor"
+        state = S._read(cursor/(DATE+".json"))
+        state.pop("retry")
+        S._write(cursor/(DATE+".json"),state)
+        (cursor/(other+".json")).unlink()
+        with patch.object(C,"_dates",return_value=[other,DATE]):
+            report = self.run_sweep()
+        self.assertTrue(report["directory_unavailable"])
+        self.assertEqual(report["prices_saved"],1)
 
     def test_reject_ineligible_or_conflicting_identity(self):
         good = fixture()
