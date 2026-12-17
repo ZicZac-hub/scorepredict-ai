@@ -944,6 +944,13 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         if api is not None and not S.headroom(account, LIVE_ACCOUNT_SHARE):
             api = None   # leave the rest of the day's allowance to the official pick
             out["api_football_paused"] = f"account used {LIVE_ACCOUNT_SHARE:.0%} of its daily requests"
+        # Extra collection shares the existing guarded live client and ledger.
+        import v52_coverage as coverage
+        expand = (api is not None and publish and score_neutral_active(cutoff)
+                  and (V.worldwide_enabled(environ) if worldwide is None else worldwide)
+                  and str(os.getenv("V52_ENABLED", "")).lower() != "false")
+        if expand:
+            out["live_allowance"] = coverage.live_allowance(ledger, account, LIVE_ACCOUNT_SHARE)
         report = {"legs": 0, "new_lists": 0, "new_parts": {}, "odds_refreshed": 0, "errors": [],
                   "api_football": api is not None, "goal_api": goal is not None}
         # V52 consumes this evidence collector too. Collect the expanded
@@ -965,6 +972,11 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             if str(os.getenv("V52_ENABLED", "")).lower() != "false":
                 collection_universes["background"] = background
         collect(root, cutoff, collection_universes, weights, api, goal, report)
+        if expand and out["live_allowance"]["can_expand"]:
+            try:
+                report["additional_leagues"] = coverage.collect(root, api, cutoff, timedelta(minutes=minutes))
+            except Exception as exc:  # A missing optional market must never delay publication.
+                report["errors"].append({"step": "additional_leagues", "type": type(exc).__name__})
         ledger.save()
         out["collection"] = report
         out["requests"] = ledger.summary()

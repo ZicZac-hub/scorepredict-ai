@@ -250,7 +250,7 @@ class ApiFootball:
         return (bool(self.key) and not self.ledger.blocked(self.PROVIDER)
                 and (cap is None or self.calls < cap))
 
-    def get(self, endpoint, params, max_age=600):
+    def get(self, endpoint, params, max_age=600, *, with_metadata=False):
         if not self.ready or not self.ledger.take(self.PROVIDER, 0 if self.priority else self.reserve):
             return None
         self.calls += 1
@@ -265,6 +265,8 @@ class ApiFootball:
                                     max_cache_age_seconds=max_age)
             data = envelope["data"] if isinstance(envelope, dict) and "data" in envelope else envelope
             self.ledger.success(self.PROVIDER, endpoint)
+            if with_metadata:
+                return envelope if isinstance(envelope, dict) and isinstance(data, list) else None
             return data if isinstance(data, list) else []
         except Exception as exc:  # noqa: BLE001  provider faults are recorded, never fatal
             name = type(exc).__name__
@@ -282,7 +284,9 @@ def account_status(api):
     if api is None or not api.key:
         return None
     try:
-        env = api.request(api.key, "/status", {}, with_metadata=True, max_cache_age_seconds=300)
+        env = api.request(api.key, "/status", {}, with_metadata=True, max_cache_age_seconds=0)
+        if isinstance(env, dict) and (env.get("metadata") or {}).get("stale"):
+            return {"error": "stale_account_status"}
         data = env["data"] if isinstance(env, dict) and "data" in env else env
         if isinstance(data, list):
             data = data[0] if data else {}
