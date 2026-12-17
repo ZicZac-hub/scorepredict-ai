@@ -171,6 +171,89 @@ class Discovery(unittest.TestCase):
             self.assertFalse(other.all_rows_at(NOW))
         self.assertEqual(self.run_sweep()["requests"], 0)
 
+    def test_fixture_without_inline_type_uses_directory_and_retries_old_empty_dates(self):
+        original = self.request
+        def provider(key, endpoint, params, **kwargs):
+            env = original(key, endpoint, params, **kwargs)
+            if endpoint == "/leagues":
+                self.assertEqual(params, {"current": "true"})
+                env["data"] = [{"league": {"id": 456,"type": "League"}},
+                               {"league": {"id": 457,"type": "Cup"}}]
+            if endpoint == "/fixtures":
+                game = fixture()
+                del game["league"]["type"]
+                game["fixture"]["date"] = params["date"] + "T20:00:00+00:00"
+                if params["date"] != DATE:
+                    game["fixture"]["id"] += 50
+                env["data"] = [game]
+            return env
+        self.api.request = provider
+        old = NOW-timedelta(minutes=10)
+        S._write(C._base(self.root)/"cursor"/(DATE+".json"),
+                 dict(received=old.isoformat(), done=True, page=1))
+        report = self.run_sweep()
+        self.assertEqual((report["prices_saved"],report["four_sources"]), (1,1))
+        self.assertEqual(sum(ep == "/leagues" for ep, _ in self.calls),1)
+        state = report["dates"][DATE]
+        self.assertEqual((state["raw_fixtures"],state["missing_type"],state["directory_ids"]),(1,1,2))
+        self.assertEqual((state["listed"],state["matching_rows"],state["prices_saved"]), (1,1,1))
+        self.assertFalse(list(C.rows(self.root,old,set())))
+        self.assertTrue(list(C.rows(self.root,NOW,set())))
+        self.assertEqual(self.run_sweep()["dates"][DATE]["prices_saved"],1)
+
+    def test_unknown_cup_and_conflicting_types_cannot_enter(self):
+        game = fixture()
+        del game["league"]["type"]
+        def accepted(types, item=game):
+            return C._catalog([item],DATE,NOW,set(),types)
+        self.assertFalse(accepted({}))
+        self.assertFalse(accepted({"456": "Cup"}))
+        self.assertFalse(accepted({"456": "Cup"},fixture()))
+        types = C._league_types([None, {}, {"league": {"id":456,"type":"League"}},
+                                 {"league":{"id":"456","type":"Cup"}},
+                                 {"league":{"id":456,"type":"League"}}])
+        self.assertFalse(accepted(types))
+        self.assertTrue(accepted({"456":"League"}))
+
+    def test_unavailable_directory_retries_instead_of_saving_an_empty_sweep(self):
+        def provider(key, endpoint, params, **kwargs):
+            env = self.request(key,endpoint,params,**kwargs)
+            if endpoint == "/fixtures" and env["data"]:
+                del env["data"][0]["league"]["type"]
+            return env
+        self.api.request = provider
+        result = self.run_sweep()
+        self.assertTrue(result["directory_unavailable"])
+        self.assertEqual([ep for ep,_ in self.calls], ["/fixtures","/leagues"])
+        cursor = S._read(C._base(self.root)/"cursor"/(DATE+".json"))
+        self.assertIn("retry",cursor)
+        self.assertNotIn("done",cursor)
+        self.assertEqual(self.run_sweep()["requests"],0)
+        self.assertFalse(list(C.rows(self.root,NOW,set())))
+
+    def test_directory_outage_does_not_pause_prices_for_an_existing_list(self):
+        self.page_number = 4
+        self.run_sweep()
+        other = (NOW + timedelta(days=1)).date().isoformat()
+        def provider(key, endpoint, params, **kwargs):
+            env = self.request(key,endpoint,params,**kwargs)
+            if endpoint == "/fixtures":
+                item = fixture()
+                del item["league"]["type"]
+                env["data"] = [item]
+            return env
+        self.api.request = provider
+        self.page_number = 1
+        cursor = C._base(self.root)/"cursor"
+        state = S._read(cursor/(DATE+".json"))
+        state.pop("retry")
+        S._write(cursor/(DATE+".json"),state)
+        (cursor/(other+".json")).unlink()
+        with patch.object(C,"_dates",return_value=[other,DATE]):
+            report = self.run_sweep()
+        self.assertTrue(report["directory_unavailable"])
+        self.assertEqual(report["prices_saved"],1)
+
     def test_reject_ineligible_or_conflicting_identity(self):
         good = fixture()
         for update in (dict(league=dict(good["league"],type="Cup")),
