@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-17T01:42:20.229202+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-17T08:56:50.020859+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -20,15 +20,15 @@ Checked 2026-12-17T01:42:20.229202+00:00. A leg is overdue when it is still pend
 
 | Series | Verified legs | Median minutes | 90th percentile | Within 60 min | Over 4 h |
 | --- | --- | --- | --- | --- | --- |
-| v48_daily | 20 | 37.5 | 401.2 | 12 | 4 |
-| v51_big | 8 | 255.6 | 3029.7 | 0 | 4 |
-| v52_big | 8 | 152.0 | 159.4 | 4 | 1 |
+| v48_daily | 20 | 37.1 | 159.4 | 14 | 2 |
+| v51_big | 8 | 153.3 | 255.6 | 2 | 2 |
+| v52_big | 8 | 16.9 | 153.3 | 5 | 0 |
 | v51_world | 12 | 14.0 | 25.1 | 10 | 0 |
 | v52_world | 8 | 14.5 | 16.9 | 7 | 0 |
-| v51_single | 4 | 258.5 | 258.5 | 0 | 3 |
-| v52_single | 2 | 3029.7 | 153.3 | 0 | 1 |
-| v51_every_game | 490 | 7.0 | 198.5 | 386 | 34 |
-| v52_every_game | 223 | 5.4 | 152.1 | 191 | 10 |
+| v51_single | 4 | 255.6 | 255.6 | 1 | 2 |
+| v52_single | 2 | 153.3 | 12.2 | 1 | 0 |
+| v51_every_game | 490 | 7.0 | 198.5 | 390 | 30 |
+| v52_every_game | 223 | 5.4 | 152.0 | 193 | 8 |
 
 ## Overdue legs (0)
 
@@ -46,7 +46,7 @@ Doubles checked: 6; locked games checked: 707; problems: 3.
 Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 3, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 27, "smart_double": 24}.
-Identical line sets frozen by more than one series on the same pair and day: 787 (these rows are not independent trials).
+Identical line sets frozen by more than one series on the same pair and day: 789 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
