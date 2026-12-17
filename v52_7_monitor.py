@@ -27,6 +27,41 @@ def blockers(meta):
     return failures
 
 
+def pending_evidence(graded, day, eligible):
+    """Bound extra samples from unresolved locks only. Never supply a training row."""
+    counts = Counter()
+    candidates, seen_finals = Counter(), set()
+    for entry in graded:
+        state = entry.get("leg_state") or {}
+        try:
+            rec = entry["record"]
+            leg = rec["fixture"]
+            fid = str(leg["fixture_id"])
+            if state.get("state") == "verified":
+                seen_finals.add(fid)
+                continue
+            if state.get("state") != "pending":
+                continue
+            if rec["sydney_date"] >= day:
+                counts["same_or_future_day"] += 1
+                continue
+            if (not fid.isdigit() or rec.get("status") != "frozen" or rec.get("prospective") is not True
+                    or not V.utc(rec["predicted_at_utc"]) < V.utc(leg["kickoff_utc"])
+                    or (day >= double.FROM_DAY and double.exclusion(rec))):
+                counts["ineligible"] += 1
+                continue
+            shape.grid(rec["v52_grid"])
+            candidates[fid] += 1
+        except (KeyError, ValueError, TypeError, AttributeError, OverflowError):
+            if state.get("state") == "pending":
+                counts["ineligible"] += 1
+    possible = sum(n == 1 and fid not in seen_finals for fid, n in candidates.items())
+    counts["duplicate_or_conflicting"] = sum(candidates.values()) - possible
+    return {"possible_prior_games": possible, "same_or_future_day": counts["same_or_future_day"],
+            "invalid_or_ineligible": counts["ineligible"], "duplicates": counts["duplicate_or_conflicting"],
+            "shortfall_if_all_verify": max(0, strength.MIN_GAMES - eligible - possible)}
+
+
 def readiness(graded, finals, day, cutoff, files=None):
     reasons = Counter()
     rows, ratios, meta = double.assess(graded, finals, day, cutoff, reasons=reasons)
@@ -34,6 +69,7 @@ def readiness(graded, finals, day, cutoff, files=None):
         reasons["unreadable_or_failed_integrity"] += max(0, files-len(graded))
     report = dict(meta, as_of=cutoff.isoformat(), target_sydney_day=day,
                   blockers=blockers(meta), snapshot_only=True,
+                  pending_evidence=pending_evidence(graded, day, len(rows)),
                   rejected=dict(reasons), eligible_by_day=dict(Counter(r[0] for r in rows)),
                   minimum_games=strength.MIN_GAMES, minimum_days=strength.MIN_DAYS,
                   minimum_gain=strength.MIN_GAIN, minimum_fit=strength.MIN_FIT,
@@ -131,3 +167,91 @@ def public_record(rec, row):
                 status=row["status"], actual=row["actual_scores"], hit=row["five"]["hit"],
                 leg_states=row.get("legs", []), qualification_at_lock=blockers(gate),
                 lines=out, coverage=coverage)
+
+
+def _grade_selection(root, comparison, policy, row, issued, finals, cutoff):
+    """Settle the saved pair in its own order. Never rank it again after kickoff."""
+    import v51_settle as settle
+    best = policy["best"]
+    ids = best["ids"]
+    if (not 0 < policy["certified"] <= comparison["eligible_pairs"]
+            or len(ids) != 2 or len(set(ids)) != 2 or not all(i.isdigit() for i in ids)):
+        raise ValueError("invalid pair")
+    legs = [comparison["fixtures"][fid] for fid in ids]
+    for fid, leg in zip(ids, legs):
+        kickoff = V.utc(leg["kickoff_utc"])
+        if (str(leg["fixture_id"]) != fid or leg.get("core_evidence") is not True
+                or not all(str(leg[k]).isdigit() for k in ("home_team_id", "away_team_id"))
+                or kickoff <= issued or V.sydney_day(kickoff) != row["day"]):
+            raise ValueError("invalid fixture")
+    pairs, coverage = set(), 0.
+    for line in best["lines"]:
+        scores = tuple(line["scores"])
+        a, b, p = line["first"], line["second"], line["joint"]
+        if (len(scores) != 2 or any(len(s) != 3 or s[1] != "-" or not s[::2].isdigit() for s in scores)
+                or not (0 < a <= 1 and 0 < b <= 1 and 0 < p <= 1 and abs(a*b-p) < 1e-10)):
+            raise ValueError("invalid joint score")
+        pairs.add(scores)
+        coverage += p
+    if (len(best["lines"]) != 5 or len(pairs) != 5
+            or not (0 < coverage <= 1 and abs(coverage-best["coverage"]) < 1e-10)):
+        raise ValueError("invalid five")
+    states = [settle.leg_state(root, leg, issued, finals, cutoff) for leg in legs]
+    status = settle.pair_state(states)
+    actual = [s["score"] for s in states]
+    return dict(day=row["day"], ids=ids, status=status, actual=actual, coverage=coverage,
+                same_pair=set(ids) == {str(f["fixture_id"]) for f in row["fixtures"]},
+                hit=tuple(actual) in pairs if status == "verified" else None,
+                official_status=row["status"], official_hit=row["five"]["hit"])
+
+
+def selection_results(root, records, finals, cutoff):
+    """One matched day per method. Ignore days before comparable picks were frozen."""
+    import v51_settle as settle
+    errors = (ValueError, KeyError, TypeError, AttributeError, OverflowError, IndexError)
+    results, seen, invalid = {}, set(), 0
+    for row, rec in records:
+        try:
+            comparison = rec["v52"].get("v527_comparison")
+            if comparison is None or row["day"] in seen:
+                continue
+            settle._intact(rec, row["day"])
+            issued = V.utc(rec["predicted_at_utc"])
+            if (not public_record(rec, row) or comparison.get("research_only") is not True
+                    or comparison.get("scope") != "official_cutoff_certified_slate"
+                    or not V.utc(comparison["cutoff"]) == V.utc(row["decision_cutoff_utc"]) <= issued <= cutoff
+                    or comparison["eligible_pairs"] != rec["eligible_pairs"]
+                    or not isinstance(comparison["policies"], dict)):
+                raise ValueError("invalid comparison")
+            seen.add(row["day"])
+        except errors:
+            invalid += 1
+            continue
+        for method, policy in comparison["policies"].items():
+            if method not in ("matrix", "market", "strength"):
+                continue
+            stats = results.setdefault(method, dict(matched_days=0, different_pair_days=0,
+                official_hits=0, alternate_hits=0, official_only_hits=0, alternate_only_hits=0,
+                pending=0, void=0, invalid=0, no_pick=0, days=[]))
+            try:
+                if policy["best"] is None and policy["certified"] == 0:
+                    stats["no_pick"] += 1
+                    continue
+                grade = _grade_selection(root, comparison, policy, row, issued, finals, cutoff)
+            except errors:
+                stats["invalid"] += 1
+                continue
+            stats["days"].append(grade)
+            if "void" in (grade["status"], row["status"]):
+                stats["void"] += 1
+            elif grade["status"] != "verified" or row["status"] != "verified":
+                stats["pending"] += 1
+            else:
+                a, b = grade["official_hit"], grade["hit"]
+                stats["matched_days"] += 1
+                stats["different_pair_days"] += not grade["same_pair"]
+                stats["official_hits"] += a
+                stats["alternate_hits"] += b
+                stats["official_only_hits"] += a and not b
+                stats["alternate_only_hits"] += b and not a
+    return dict(research_only=True, promotion_allowed=False, invalid_records=invalid, policies=results)

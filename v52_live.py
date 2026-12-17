@@ -784,6 +784,11 @@ def evaluate(root=None, now=None, *, publish=False):
         source_report = XT.report(graded, finals, cutoff, source_pairs)
     except Exception as exc:
         source_report = {"research_only": True, "error": type(exc).__name__}
+    try:
+        records = ((row, S._read(root / V.OUT_NAME / SET_DIR / f"{row['day']}.json")) for row in rows)
+        selection_results = monitor.selection_results(root, records, finals, cutoff)
+    except Exception as exc:  # Optional comparisons cannot block official settlement.
+        selection_results = {"research_only": True, "promotion_allowed": False, "error": type(exc).__name__}
     official = []
     for row in sorted(rows,key=lambda x:x["day"],reverse=True)[:7]:
         try:
@@ -800,6 +805,7 @@ def evaluate(root=None, now=None, *, publish=False):
             "single": {k: singles[k] for k in ("verified", "hits", "expected_hits_from_model")},
             "games": game_summary(graded),
             "selection_arms": arms_record(root, cutoff, finals), "xg_totals": source_report,
+            "v527_pair_results": selection_results,
             "v525_strength_paired": paired, "double_eligible_paired": study_pairs,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
             "failure_reports_written": written,

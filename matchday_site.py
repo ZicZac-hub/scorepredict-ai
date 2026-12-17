@@ -337,7 +337,15 @@ def _review(snapshot, day, cutoff, v):
         excluded = value.get("excluded_from_doubles") or {}
         settled = readiness.get("settlement") or {}
         counts = [settled.get(k) for k in ("verified", "pending", "void")]
-        return {"checked": checked.isoformat(), "checks": checks,
+        pending = value.get("pending_evidence") or {}
+        if not isinstance(pending, dict):
+            pending = {}
+        breakdown = [pending.get(k) for k in ("possible_prior_games", "same_or_future_day",
+                                             "invalid_or_ineligible", "duplicates")]
+        if (not all(type(n) is int and n >= 0 for n in breakdown)
+                or sum(breakdown) != counts[1]):
+            breakdown = None
+        return {"checked": checked.isoformat(), "checks": checks, "pending_breakdown": breakdown,
                 "settlement": counts if all(type(n) is int and n >= 0 for n in counts) else None,
                 "delayed": bool((snapshot.get("cycle") or {}).get("errors"))
                            or cutoff - checked > timedelta(hours=1),
