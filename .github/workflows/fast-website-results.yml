@@ -40,7 +40,12 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             python website_fast_results.py
-            git add -- data/v47_pro_five/results/ data/v47_pro_five/void/
+            # Missing receipt repairs are separate, immutable provider observations.
+            # On a first run some of these directories may not exist yet.
+            for folder in results void result_receipts; do
+              path="data/v47_pro_five/$folder"
+              if [ -d "$path" ]; then git add -- "$path/"; fi
+            done
             if git diff --cached --quiet; then exit 0; fi
             git commit -m 'data: publish verified website final scores [skip ci]'
             if git push origin HEAD:main; then exit 0; fi

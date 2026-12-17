@@ -536,11 +536,19 @@
       check.eligible ? 'Initial checks passed · rechecked at lock' : 'Alternate method still testing';
     const labels = ['Eligible games', 'Sydney days', 'Fitting sample', 'Validation sample'];
     const [pool, prices, evidence] = check.excluded;
+    const [earlier, later, invalid, repeated] = check.pending_breakdown || [];
+    const [games, needed] = check.checks[0];
+    const gap = needed - games - (earlier || 0);
     return wrap(el('summary', {}, (archive ? 'Next double · ' + shortDay(d.day) + ' · ' : '') + note),
       el('p', {}, d.lines.length ? 'The current method can still issue the daily pick. The alternate method is checked separately.' :
         'Selecting two matches and checking the alternate method are separate decisions.'),
       check.settlement && el('p', {}, 'Individual games · ' + check.settlement[0] + ' verified, ' +
         check.settlement[1] + ' pending, ' + check.settlement[2] + ' void. Only eligible games enter the test.'),
+      check.pending_breakdown && check.settlement?.[1] > 0 && el('p', {},
+        earlier + ' of the pending games could count for ' + shortDay(d.day) + '. ',
+        later > 0 && (plural(later, 'game') + ' from that date or later cannot count. '),
+        invalid + repeated > 0 && (plural(invalid + repeated, 'record') + ' excluded by eligibility checks. '),
+        gap > 0 && ('Even if all eligible results arrive, the current sample will still be ' + gap + ' short.')),
       check.checks.map(([n, min], i) => el('div', { cls: 'reviewrow' }, labels[i],
         el('b', {}, n + ' / ' + min + (n < min ? ' · need ' + (min - n) : ' · met')))),
       check.accuracy_short && el('p', {}, 'The accuracy comparison also fell short. More games alone cannot qualify the alternate method.'),
