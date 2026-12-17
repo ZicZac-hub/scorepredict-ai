@@ -971,10 +971,12 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                 collection_universes[universe] = merged
             if str(os.getenv("V52_ENABLED", "")).lower() != "false":
                 collection_universes["background"] = background
-        collect(root, cutoff, collection_universes, weights, api, goal, report)
+        with coverage.reserve_discovery(api, out.get("live_allowance")):
+            collect(root, cutoff, collection_universes, weights, api, goal, report)
         if expand and out["live_allowance"]["can_expand"]:
             try:
-                report["additional_leagues"] = coverage.collect(root, api, cutoff, timedelta(minutes=minutes))
+                report["additional_leagues"] = coverage.collect_reserved(
+                    root, api, cutoff, timedelta(minutes=minutes), out["live_allowance"])
             except Exception as exc:  # A missing optional market must never delay publication.
                 report["errors"].append({"step": "additional_leagues", "type": type(exc).__name__})
         ledger.save()

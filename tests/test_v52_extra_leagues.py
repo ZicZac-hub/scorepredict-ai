@@ -76,6 +76,82 @@ class Discovery(unittest.TestCase):
             self.ledger.limit["api_football"] = 800
             self.assertFalse(C.live_allowance(self.ledger, account, .85)["can_expand"])
 
+    def test_busy_regular_collector_leaves_daily_and_cycle_capacity(self):
+        self.ledger.counts["api_football"] = 734
+        allowance = C.live_allowance(self.ledger, self.account, .85)
+        with C.reserve_discovery(self.api, allowance):
+            for _ in range(60):
+                self.api.get("/fixtures", {})
+            self.assertEqual(self.api.calls,32)
+        self.assertEqual((self.api.reserve,self.api.cycle_reserve), (80,16))
+        with patch.object(S, "team_history", return_value=([], {}, 0)):
+            report = C.collect_reserved(self.root, self.api, NOW, LEAD, allowance)
+        self.assertEqual(report["four_sources"],1)
+        self.assertEqual(allowance["discovery_used"],report["total_requests"])
+        self.assertLessEqual(self.api.calls,44)
+        self.ledger.save()
+        again = S.Ledger(self.root, NOW, "live", dict(api_football=800))
+        self.assertEqual(again.discovery_calls,report["total_requests"])
+        self.assertEqual(again.used("api_football"),734+self.api.calls)
+        tomorrow = S.Ledger(self.root,NOW+timedelta(days=1),"live",dict(api_football=800))
+        self.assertEqual(tomorrow.discovery_calls,0)
+
+    def test_limits_both_background_tasks_and_keeps_priority(self):
+        self.ledger.counts["api_football"] = 1517
+        self.ledger.discovery_calls = 398
+        allowance = C.live_allowance(self.ledger, self.account, .85)
+        with C.reserve_discovery(self.api, allowance):
+            for _ in range(5):
+                self.api.get("/fixtures", {})
+            self.assertEqual(self.api.calls,1)
+        C.collect_reserved(self.root, self.api, NOW, LEAD, allowance)
+        self.assertEqual(self.ledger.discovery_calls,400)
+        self.assertEqual(self.ledger.used("api_football"),1520)
+        self.assertFalse(C.collect_reserved(self.root,self.api,NOW,LEAD,allowance)["requests"])
+        self.assertFalse(allowance["can_expand"])
+        self.assertIsNone(self.api.get("/fixtures", {}))
+        self.api.priority = True
+        self.api.get("/fixtures", {})
+        self.assertEqual(self.ledger.used("api_football"),1521)
+
+    def test_rechecks_after_priority_and_restores_on_error(self):
+        self.ledger.counts["api_football"] = 1519
+        allowance = C.live_allowance(self.ledger, self.account, .85)
+        with C.reserve_discovery(self.api, allowance):
+            self.api.priority = True
+            self.api.get("/fixtures", {})
+            self.api.priority = False
+        self.assertEqual(C.collect_reserved(self.root,self.api,NOW,LEAD,allowance)["requests"],0)
+        self.assertFalse(allowance["can_expand"])
+        self.ledger.counts.clear()
+        self.ledger.limit["api_football"] = 800
+        allowance = C.live_allowance(self.ledger, self.account, .85)
+        def broken(*args):
+            self.api.get("/fixtures", {})
+            raise ValueError("page error")
+        with patch.object(C, "collect", broken), self.assertRaises(ValueError):
+            C.collect_reserved(self.root,self.api,NOW,LEAD,allowance)
+        self.assertEqual(self.api.reserve,80)
+        self.assertEqual(self.ledger.discovery_calls,1)
+        with self.assertRaises(ValueError), C.reserve_discovery(self.api, allowance):
+            raise ValueError("ordinary error")
+        self.assertEqual((self.api.reserve,self.api.cycle_reserve),(80,16))
+
+    def test_extra_does_not_spend_regular_allocation(self):
+        self.ledger.discovery_calls = 399
+        self.ledger.counts["api_football"] = 500
+        allowance = C.live_allowance(self.ledger, self.account, .85)
+        C.collect_reserved(self.root, self.api, NOW, LEAD, allowance)
+        self.assertEqual(self.api.calls,1)
+        self.assertEqual(self.ledger.discovery_calls,400)
+        self.assertIsNotNone(self.api.get("/fixtures", {}))
+        for base in (0, 780, 1000):
+            self.ledger.limit["api_football"] = base
+            cap = C.live_allowance(self.ledger, self.account, .85)
+            self.assertFalse(cap["can_expand"])
+            with C.reserve_discovery(self.api,cap):
+                self.assertEqual((self.api.reserve,self.api.cycle_reserve),(80,16))
+
     def test_new_qualified_game_only_on_individual_board(self):
         report = self.run_sweep()
         self.assertEqual((report["four_sources"],report["prices_saved"]), (1,1))

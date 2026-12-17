@@ -4,6 +4,7 @@ Use the same API-Football account, ledger, clock, odds parser and results queue.
 The board reads the fixture list and prices as of its own decision. No archived
 final or reconstructed grid is ever submitted as a live forecast.
 """
+from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 
@@ -33,7 +34,54 @@ def live_allowance(ledger, account, share):
     limit = base + EXTRA_LIVE_CALLS if base == S.DEFAULT_LIMITS["live"][provider] else base
     effective = min(limit, used + room, S.MAX_LIMIT)
     ledger.limit[provider] = effective
-    return dict(base=base, effective=effective, shared_headroom=room, can_expand=effective > used)
+    # Split only the optional increase. Protect half for each background task.
+    discovery = max(0, effective - base) // 2
+    return dict(base=base, effective=effective, shared_headroom=room,
+                discovery_limit=discovery, discovery_used=ledger.discovery_calls,
+                can_expand=discovery > ledger.discovery_calls and effective > used)
+
+
+def _remaining(api, allowance):
+    if not allowance or not allowance.get("can_expand") or api is None:
+        return 0
+    free = api.ledger.limit[api.PROVIDER] - api.ledger.used(api.PROVIDER) - api.reserve
+    return max(0, min(free, allowance["discovery_limit"] - api.ledger.discovery_calls))
+
+
+@contextmanager
+def reserve_discovery(api, allowance):
+    """Protect discovery from regular background work. Urgent pairs bypass both reserves."""
+    left = _remaining(api, allowance)
+    if not left:
+        yield
+        return
+    daily, cycle = api.reserve, api.cycle_reserve
+    # Eight list/price pages and room for four team history calls per busy pass.
+    slots = min(left, SWEEP_CALLS + 4)
+    if api.max_calls is not None:
+        slots = min(slots, max(0, api.max_calls - cycle) // 2)
+    api.reserve += left
+    api.cycle_reserve += slots
+    try:
+        yield
+    finally:
+        api.reserve, api.cycle_reserve = daily, cycle
+
+
+def collect_reserved(root, api, now, lead, allowance):
+    """Recheck after priority calls. Count actual requests even if a later page fails."""
+    left = _remaining(api, allowance)
+    allowance["can_expand"] = bool(left and not api.priority and api.ready)
+    if not allowance["can_expand"]:
+        return dict(requests=0, status="reserved_or_busy")
+    daily, before = api.reserve, api.calls
+    api.reserve = api.ledger.limit[api.PROVIDER] - api.ledger.used(api.PROVIDER) - left
+    try:
+        return collect(root, api, now, lead)
+    finally:
+        api.reserve = daily
+        api.ledger.discovery_calls += api.calls - before
+        allowance["discovery_used"] = api.ledger.discovery_calls
 
 
 def _base(root):

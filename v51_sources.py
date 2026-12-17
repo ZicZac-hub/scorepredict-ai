@@ -140,6 +140,9 @@ class Ledger:
         self.unavailable = dict(saved.get("unavailable") or {})
         self.pauses = dict(saved.get("pauses") or {})
         self.limit = dict(limit)
+        # A subset of counts, never a second provider budget. Old ledgers predate discovery.
+        used = saved.get("discovery_calls", 0)
+        self.discovery_calls = min(self.used("api_football"), max(0, used)) if type(used) is int else 0
 
     def blocked(self, provider):
         until = self.paused.get(provider)
@@ -189,7 +192,8 @@ class Ledger:
         _write(self.path, {"counts": self.counts, "limits": self.limit, "errors": self.errors,
                            "endpoint_errors": self.endpoint_errors, "paused_until": self.paused,
                            "endpoint_ok": self.endpoint_ok, "unavailable": self.unavailable,
-                           "pauses": self.pauses})
+                           "pauses": self.pauses,
+                           **({"discovery_calls": self.discovery_calls} if self.discovery_calls else {})})
 
     def summary(self):
         return {"counts": dict(self.counts), "limits": dict(self.limit), "errors": dict(self.errors),
