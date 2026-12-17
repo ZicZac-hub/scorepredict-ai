@@ -71,24 +71,24 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-17T21:47:50.889672+00:00",
+  "checked_at_utc": "2026-12-17T21:52:34.718686+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
-  "early_fixtures_priced": 1,
+  "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
-  "live_requests_used_today": 30,
-  "requests": 1,
-  "requests_used_today": 140,
+  "live_requests_used_today": 31,
+  "requests": 2,
+  "requests_used_today": 141,
   "result_rechecks": {
-   "asked": 0,
+   "asked": 16,
    "corrected": 0,
    "pending": 0,
-   "same": 0
+   "same": 16
   },
-  "results_stored": 0,
-  "skipped_recent_attempts": 2,
+  "results_stored": 3,
+  "skipped_recent_attempts": 3,
   "status": "ok",
   "void_legs": 0,
   "world_fixture_lists": 0,
@@ -451,7 +451,7 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-17T21:48:03.692591+00:00",
+  "checked_at_utc": "2026-12-17T21:52:48.386383+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
@@ -476,7 +476,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611480",
-       "forecast_captured_at_utc": "2026-12-17T21:48:03.692591+00:00",
+       "forecast_captured_at_utc": "2026-12-17T21:52:48.386383+00:00",
        "forecast_id": null,
        "home_team": "Olympique Akbou",
        "home_team_id": "10780",
@@ -524,7 +524,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611481",
-       "forecast_captured_at_utc": "2026-12-17T21:48:03.692591+00:00",
+       "forecast_captured_at_utc": "2026-12-17T21:52:48.386383+00:00",
        "forecast_id": null,
        "home_team": "JS Saoura",
        "home_team_id": "914",
@@ -1181,7 +1181,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-17T21:48:03.692591+00:00",
+     "observed_at_utc": "2026-12-17T21:52:48.386383+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-19",
@@ -1201,19 +1201,19 @@
    "frozen_sets": 10,
    "gained_hits": 0,
    "lost_hits": 0,
-   "verified_sets": 9
+   "verified_sets": 10
   },
   "five": {
-   "expected_hits_from_model": 0.9207192047813992,
+   "expected_hits_from_model": 0.9988267554675796,
    "hit_rate": 0.0,
    "hits": 0,
    "money": {
-    "profit": -50.0,
+    "profit": -55.0,
     "returned": 0.0,
-    "sets": 10,
-    "staked": 50
+    "sets": 11,
+    "staked": 55
    },
-   "verified_sets": 10,
+   "verified_sets": 11,
    "weekly": [
     {
      "losses": 6,
@@ -1222,7 +1222,7 @@
      "within_limit": false
     },
     {
-     "losses": 4,
+     "losses": 5,
      "week": "2026-W51",
      "wins": 0,
      "within_limit": false
@@ -1230,13 +1230,13 @@
    ],
    "wilson_95": [
     0.0,
-    0.2775327998628892
+    0.2588329669680317
    ]
   },
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "daily_five_plus_ten",
-  "pending_sets": 1,
+  "pending_sets": 0,
   "rows": [
    {
     "actual_scores": [
@@ -1967,16 +1967,16 @@
    },
    {
     "actual_scores": [
-     null,
-     null
+     "6-0",
+     "5-1"
     ],
     "bookmaker_challenger": {
-     "hit": null
+     "hit": false
     },
     "day": "2026-12-18",
     "five": {
      "estimated_coverage": 0.0781075506861803,
-     "hit": null,
+     "hit": false,
      "lines": [
       "3-0 & 3-0",
       "3-0 & 2-0",
@@ -1984,7 +1984,18 @@
       "4-0 & 2-0",
       "3-0 & 4-0"
      ],
-     "money": null
+     "money": {
+      "profit": -5.0,
+      "returned": 0.0,
+      "staked": 5
+     }
+    },
+    "five_attribution": {
+     "classification": "both_leg_scores_outside_selected_options",
+     "leg_scores_covered": [
+      false,
+      false
+     ]
     },
     "fixtures": [
      {
@@ -2003,11 +2014,11 @@
      }
     ],
     "predicted_at_utc": "2026-12-17T13:01:15.189043+00:00",
-    "status": "pending",
+    "status": "verified",
     "target_eligible": true,
     "ten": {
      "estimated_coverage": 0.14018140390263134,
-     "hit": null,
+     "hit": false,
      "lines": [
       "3-0 & 3-0",
       "3-0 & 2-0",
@@ -2020,7 +2031,11 @@
       "5-0 & 3-0",
       "5-0 & 2-0"
      ],
-     "money": null
+     "money": {
+      "profit": -10.0,
+      "returned": 0.0,
+      "staked": 10
+     }
     }
    }
   ],
@@ -2033,23 +2048,23 @@
    "met": false,
    "status": "collecting",
    "target_hits": 70,
-   "verified": 10,
+   "verified": 11,
    "wilson_95": [
     0.0,
-    0.2775327998628892
+    0.2588329669680317
    ]
   },
   "ten": {
-   "expected_hits_from_model": 1.6597056786189224,
-   "hit_rate": 0.1,
+   "expected_hits_from_model": 1.7998870825215536,
+   "hit_rate": 0.09090909090909091,
    "hits": 1,
    "money": {
-    "profit": -57.5,
+    "profit": -67.5,
     "returned": 42.5,
-    "sets": 10,
-    "staked": 100
+    "sets": 11,
+    "staked": 110
    },
-   "verified_sets": 10,
+   "verified_sets": 11,
    "weekly": [
     {
      "losses": 5,
@@ -2058,15 +2073,15 @@
      "within_limit": false
     },
     {
-     "losses": 4,
+     "losses": 5,
      "week": "2026-W51",
      "wins": 0,
      "within_limit": false
     }
    ],
    "wilson_95": [
-    0.017876213095072896,
-    0.4041500267952385
+    0.016232172885884855,
+    0.37735843645159567
    ]
   },
   "void_sets": 0
@@ -2076,7 +2091,7 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-17T21:47:59.975064+00:00",
+  "checked_at_utc": "2026-12-17T21:52:44.676591+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
@@ -2138,7 +2153,7 @@
       "lines_for_70_pct": 276
      },
      "dossier": {
-      "built_at_utc": "2026-12-17T21:47:59.975064+00:00",
+      "built_at_utc": "2026-12-17T21:52:44.676591+00:00",
       "history_check": {
        "games": [
         [
@@ -2581,7 +2596,7 @@
         111.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-17T21:47:59.975064+00:00",
+       "prices_as_of_utc": "2026-12-17T21:52:44.676591+00:00",
        "stake_per_line": 1
       }
      },
@@ -2742,7 +2757,7 @@
      ],
      "freezes_at_utc": "2026-12-18T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-17T21:47:59.975064+00:00",
+     "observed_at_utc": "2026-12-17T21:52:44.676591+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
@@ -2995,7 +3010,7 @@
         123.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-17T21:47:59.975064+00:00",
+       "prices_as_of_utc": "2026-12-17T21:52:44.676591+00:00",
        "stake_per_line": 1
       }
      },
@@ -4132,17 +4147,17 @@
  "result_record": {
   "exact_on_pair": {
    "hits": 0,
-   "verified": 11
+   "verified": 12
   },
-  "expected_hits_from_model": 11.638798975809651,
+  "expected_hits_from_model": 12.632782288689013,
   "hit_rate": 1.0,
-  "hits": 12,
+  "hits": 13,
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "result_five_double",
-  "pending_sets": 1,
-  "played_hits": 12,
-  "played_sets": 12,
+  "pending_sets": 0,
+  "played_hits": 13,
+  "played_sets": 13,
   "rows": [
    {
     "actual_results": [
@@ -4975,15 +4990,15 @@
    {
     "actual_results": [
      "H",
-     null
+     "H"
     ],
     "actual_scores": [
      "1-0",
-     null
+     "6-0"
     ],
     "day": "2026-12-18",
     "estimated_coverage": 0.9939833128793615,
-    "exact_hit": null,
+    "exact_hit": false,
     "five_doubles": [
      {
       "first_probability": 0.900956356581543,
@@ -5037,13 +5052,13 @@
       "kickoff_utc": "2026-12-17T20:00:00+00:00"
      }
     ],
-    "hit": null,
+    "hit": true,
     "play": true,
-    "status": "pending"
+    "status": "verified"
    }
   ],
   "target": 0.7,
-  "verified_sets": 12,
+  "verified_sets": 13,
   "void_sets": 0,
   "weekly": [
    {
@@ -5061,17 +5076,17 @@
    {
     "losses": 0,
     "week": "2026-W51",
-    "wins": 4,
+    "wins": 5,
     "within_limit": true
    }
   ],
   "wilson_95": [
-   0.7575059933447592,
-   1.0
+   0.7719046276458016,
+   0.9999999999999999
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-17T21:48:02.574519+00:00",
+  "checked_at_utc": "2026-12-17T21:52:47.259562+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
@@ -5231,7 +5246,7 @@
        ],
        "competition": "Wales \u00b7 Premier League",
        "fixture_id": "1576043",
-       "forecast_captured_at_utc": "2026-12-17T21:48:02.574519+00:00",
+       "forecast_captured_at_utc": "2026-12-17T21:52:47.259562+00:00",
        "forecast_id": null,
        "home_team": "Penybont",
        "home_team_id": "2191",
@@ -5277,7 +5292,7 @@
      ],
      "freezes_at_utc": "2026-12-18T19:25:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-17T21:48:02.574519+00:00",
+     "observed_at_utc": "2026-12-17T21:52:47.259562+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -5291,7 +5306,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-17T21:48:01.454304+00:00",
+  "checked_at_utc": "2026-12-17T21:52:46.143381+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
@@ -5500,7 +5515,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611480",
-       "forecast_captured_at_utc": "2026-12-17T21:48:01.454304+00:00",
+       "forecast_captured_at_utc": "2026-12-17T21:52:46.143381+00:00",
        "forecast_id": null,
        "home_team": "Olympique Akbou",
        "home_team_id": "10780",
@@ -5693,7 +5708,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611481",
-       "forecast_captured_at_utc": "2026-12-17T21:48:01.454304+00:00",
+       "forecast_captured_at_utc": "2026-12-17T21:52:46.143381+00:00",
        "forecast_id": null,
        "home_team": "JS Saoura",
        "home_team_id": "914",
@@ -5742,7 +5757,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-17T21:48:01.454304+00:00",
+     "observed_at_utc": "2026-12-17T21:52:46.143381+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": true,
@@ -5788,12 +5803,12 @@
   },
   "head_to_head": {
    "five": {
-    "days": 9,
+    "days": 10,
     "v48_wins": 0,
     "v49_wins": 0
    },
    "ten": {
-    "days": 9,
+    "days": 10,
     "v48_wins": 1,
     "v49_wins": 0
    }
@@ -6356,7 +6371,7 @@
    {
     "actual_scores": [
      "1-0",
-     null
+     "6-0"
     ],
     "day": "2026-12-18",
     "five": {
@@ -6449,7 +6464,7 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-17T21:48:05.454391+00:00",
+  "checked_at_utc": "2026-12-17T21:52:50.143762+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
@@ -6563,7 +6578,7 @@
         39.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-17T21:48:05.454391+00:00",
+       "prices_as_of_utc": "2026-12-17T21:52:50.143762+00:00",
        "stake_per_line": 1
       }
      },
@@ -6585,7 +6600,7 @@
         "rho": -0.0472
        },
        "fixture_id": "1611480",
-       "forecast_captured_at_utc": "2026-12-17T21:48:05.454391+00:00",
+       "forecast_captured_at_utc": "2026-12-17T21:52:50.143762+00:00",
        "forecast_id": null,
        "home_team": "Olympique Akbou",
        "home_team_id": "10780",
@@ -6641,7 +6656,7 @@
         "rho": -0.0232
        },
        "fixture_id": "1556919",
-       "forecast_captured_at_utc": "2026-12-17T21:48:05.454391+00:00",
+       "forecast_captured_at_utc": "2026-12-17T21:52:50.143762+00:00",
        "forecast_id": null,
        "home_team": "Queen's Park",
        "home_team_id": "6778",
@@ -6683,7 +6698,7 @@
      ],
      "freezes_at_utc": "2026-12-18T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-17T21:48:05.454391+00:00",
+     "observed_at_utc": "2026-12-17T21:52:50.143762+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -6870,7 +6885,7 @@
         48.75
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-17T21:48:05.454391+00:00",
+       "prices_as_of_utc": "2026-12-17T21:52:50.143762+00:00",
        "stake_per_line": 1
       }
      },
@@ -7219,7 +7234,7 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-17T21:48:06.736288+00:00",
+  "checked_at_utc": "2026-12-17T21:52:51.418104+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
@@ -7247,7 +7262,7 @@
        "rho": -0.0472
       },
       "fixture_id": "1611480",
-      "forecast_captured_at_utc": "2026-12-17T21:48:06.736288+00:00",
+      "forecast_captured_at_utc": "2026-12-17T21:52:51.418104+00:00",
       "forecast_id": null,
       "home_team": "Olympique Akbou",
       "home_team_id": "10780",
@@ -7287,7 +7302,7 @@
      },
      "freezes_at_utc": "2026-12-18T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-17T21:48:06.736288+00:00",
+     "observed_at_utc": "2026-12-17T21:52:51.418104+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -7384,7 +7399,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-17T21:48:06.736288+00:00",
+       "prices_as_of_utc": "2026-12-17T21:52:51.418104+00:00",
        "stake_per_line": 1
       }
      },
@@ -7400,16 +7415,16 @@
  "v50_record": {
   "big": {
    "five": {
-    "expected_hits_from_model": 0.4281315629899871,
+    "expected_hits_from_model": 0.5062391136761675,
     "hit_rate": 0.0,
     "hits": 0,
     "money": {
-     "profit": -30.0,
+     "profit": -35.0,
      "returned": 0.0,
-     "sets": 6,
-     "staked": 30
+     "sets": 7,
+     "staked": 35
     },
-    "verified_sets": 6,
+    "verified_sets": 7,
     "weekly": [
      {
       "losses": 4,
@@ -7418,32 +7433,32 @@
       "within_limit": false
      },
      {
-      "losses": 2,
+      "losses": 3,
       "week": "2026-W51",
       "wins": 0,
-      "within_limit": true
+      "within_limit": false
      }
     ],
     "wilson_95": [
-     2.7755575615628914e-17,
-     0.3903342879021653
+     5.551115123125783e-17,
+     0.35433043506668743
     ]
    },
    "head_to_head": {
     "five": {
-     "days": 6,
+     "days": 7,
      "v48_wins": 0,
      "v50_wins": 0
     },
     "ten": {
-     "days": 6,
+     "days": 7,
      "v48_wins": 1,
      "v50_wins": 0
     }
    },
    "invalid_records": 0,
    "mode": "v50_big_game_double",
-   "pending_sets": 1,
+   "pending_sets": 0,
    "rows": [
     {
      "actual_scores": [
@@ -7813,13 +7828,13 @@
     },
     {
      "actual_scores": [
-      null,
-      null
+      "6-0",
+      "5-1"
      ],
      "day": "2026-12-18",
      "five": {
       "estimated_coverage": 0.0781075506861803,
-      "hit": null,
+      "hit": false,
       "lines": [
        "3-0 & 3-0",
        "3-0 & 2-0",
@@ -7827,7 +7842,11 @@
        "4-0 & 2-0",
        "3-0 & 4-0"
       ],
-      "money": null
+      "money": {
+       "profit": -5.0,
+       "returned": 0.0,
+       "staked": 5
+      }
      },
      "fixtures": [
       {
@@ -7845,10 +7864,10 @@
        "kickoff_utc": "2026-12-17T20:00:00+00:00"
       }
      ],
-     "status": "pending",
+     "status": "verified",
      "ten": {
       "estimated_coverage": 0.14018140390263134,
-      "hit": null,
+      "hit": false,
       "lines": [
        "3-0 & 3-0",
        "3-0 & 2-0",
@@ -7861,22 +7880,26 @@
        "5-0 & 3-0",
        "5-0 & 2-0"
       ],
-      "money": null
+      "money": {
+       "profit": -10.0,
+       "returned": 0.0,
+       "staked": 10
+      }
      }
     }
    ],
    "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
    "ten": {
-    "expected_hits_from_model": 0.7840245202724421,
+    "expected_hits_from_model": 0.9242059241750734,
     "hit_rate": 0.0,
     "hits": 0,
     "money": {
-     "profit": -60.0,
+     "profit": -70.0,
      "returned": 0.0,
-     "sets": 6,
-     "staked": 60
+     "sets": 7,
+     "staked": 70
     },
-    "verified_sets": 6,
+    "verified_sets": 7,
     "weekly": [
      {
       "losses": 4,
@@ -7885,15 +7908,15 @@
       "within_limit": false
      },
      {
-      "losses": 2,
+      "losses": 3,
       "week": "2026-W51",
       "wins": 0,
-      "within_limit": true
+      "within_limit": false
      }
     ],
     "wilson_95": [
-     2.7755575615628914e-17,
-     0.3903342879021653
+     5.551115123125783e-17,
+     0.35433043506668743
     ]
    }
   },
@@ -8957,14 +8980,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "4-2",
        "away_team": "Egnatia Rrogozhin\u00eb",
        "fixture_id": "1636390",
        "home_team": "SC Braga",
        "kickoff_utc": "2026-12-17T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.13570230239301312,
        "top_scores": [
         "2-0",
@@ -9119,14 +9142,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "6-0",
        "away_team": "Lincoln Red Imps FC",
        "fixture_id": "1636455",
        "home_team": "Monaco",
        "kickoff_utc": "2026-12-17T20:00:00+00:00",
        "league_name": "Conference League",
-       "rank": null,
-       "status": "pending",
+       "rank": 5,
+       "status": "verified",
        "top1_chance": 0.132993594243601,
        "top_scores": [
         "3-0",
@@ -9137,14 +9160,14 @@
        ]
       },
       {
-       "actual_score": null,
+       "actual_score": "5-1",
        "away_team": "KuPS",
        "fixture_id": "1636458",
        "home_team": "FC Nordsjaelland",
        "kickoff_utc": "2026-12-17T20:00:00+00:00",
        "league_name": "Conference League",
        "rank": null,
-       "status": "pending",
+       "status": "verified",
        "top1_chance": 0.12576083660616216,
        "top_scores": [
         "3-0",
@@ -9228,7 +9251,7 @@
       }
      ],
      "seven": {
-      "actual_score": null,
+      "actual_score": "6-0",
       "estimated_coverage": 0.6367695917625322,
       "fixture": {
        "away_team": "Lincoln Red Imps FC",
@@ -9237,7 +9260,7 @@
        "kickoff_utc": "2026-12-17T20:00:00+00:00",
        "league_name": "Conference League"
       },
-      "hit": null,
+      "hit": true,
       "lines": [
        "3-0",
        "4-0",
@@ -9247,28 +9270,32 @@
        "3-1",
        "4-1"
       ],
-      "money": null,
-      "status": "pending"
+      "money": {
+       "profit": 5.0,
+       "returned": 12.0,
+       "staked": 7
+      },
+      "status": "verified"
      }
     }
    ],
    "summary": {
-    "games_graded": 45,
+    "games_graded": 48,
     "seven": {
-     "expected_hits_from_model": 3.92,
-     "hits": 3,
+     "expected_hits_from_model": 4.56,
+     "hits": 4,
      "money": {
-      "profit": -14.1,
-      "returned": 27.9,
-      "sets": 6,
-      "staked": 42
+      "profit": -9.1,
+      "returned": 39.9,
+      "sets": 7,
+      "staked": 49
      },
-     "verified_sets": 6
+     "verified_sets": 7
     },
-    "top1_expected": 5.16,
+    "top1_expected": 5.55,
     "top1_hits": 4,
     "top3_hits": 14,
-    "top5_hits": 16
+    "top5_hits": 17
    }
   },
   "cl_pro": {
@@ -9435,12 +9462,12 @@
    },
    "head_to_head": {
     "five": {
-     "days": 7,
+     "days": 8,
      "v48_wins": 0,
      "v50_wins": 1
     },
     "ten": {
-     "days": 7,
+     "days": 8,
      "v48_wins": 1,
      "v50_wins": 2
     }
@@ -9879,7 +9906,7 @@
     {
      "actual_scores": [
       "1-0",
-      null
+      "6-0"
      ],
      "day": "2026-12-18",
      "five": {
@@ -10091,7 +10118,7 @@
          111.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-17T21:48:07.970018+00:00",
+        "prices_as_of_utc": "2026-12-17T21:52:52.624576+00:00",
         "stake_per_line": 1
        }
       },
@@ -10267,7 +10294,7 @@
       "freezes_at_utc": "2026-12-18T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-17T21:48:07.970018+00:00",
+      "observed_at_utc": "2026-12-17T21:52:52.624576+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
@@ -10459,7 +10486,7 @@
          123.0
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-17T21:48:07.970018+00:00",
+        "prices_as_of_utc": "2026-12-17T21:52:52.624576+00:00",
         "stake_per_line": 1
        }
       },
@@ -10658,14 +10685,14 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-17T21:48:07.970018+00:00",
+        "prices_as_of_utc": "2026-12-17T21:52:52.624576+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-18T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-17T21:48:07.970018+00:00",
+      "observed_at_utc": "2026-12-17T21:52:52.624576+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -10676,7 +10703,7 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-17T21:48:07.970018+00:00",
+  "checked_at_utc": "2026-12-17T21:52:52.624576+00:00",
   "cl_pro": {
    "days": {
     "2026-12-18": {
@@ -10809,7 +10836,7 @@
          71.25
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-17T21:48:07.970018+00:00",
+        "prices_as_of_utc": "2026-12-17T21:52:52.624576+00:00",
         "stake_per_line": 1
        }
       },
@@ -10825,7 +10852,7 @@
         ],
         "competition": "Wales \u00b7 Premier League",
         "fixture_id": "1576042",
-        "forecast_captured_at_utc": "2026-12-17T21:48:07.970018+00:00",
+        "forecast_captured_at_utc": "2026-12-17T21:52:52.624576+00:00",
         "forecast_id": null,
         "home_team": "Flint Town United",
         "home_team_id": "5614",
@@ -10904,7 +10931,7 @@
         ],
         "competition": "Wales \u00b7 Premier League",
         "fixture_id": "1576043",
-        "forecast_captured_at_utc": "2026-12-17T21:48:07.970018+00:00",
+        "forecast_captured_at_utc": "2026-12-17T21:52:52.624576+00:00",
         "forecast_id": null,
         "home_team": "Penybont",
         "home_team_id": "2191",
@@ -10976,7 +11003,7 @@
       "freezes_at_utc": "2026-12-18T13:00:00+00:00",
       "kind": "strong",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-17T21:48:07.970018+00:00",
+      "observed_at_utc": "2026-12-17T21:52:52.624576+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
@@ -11163,7 +11190,7 @@
          76.5
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-17T21:48:07.970018+00:00",
+        "prices_as_of_utc": "2026-12-17T21:52:52.624576+00:00",
         "stake_per_line": 1
        }
       },
