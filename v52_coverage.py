@@ -1,0 +1,224 @@
+"""Find additional senior league matches for prospective V52 game locks only.
+
+Use the same API-Football account, ledger, clock, odds parser and results queue.
+The board reads the fixture list and prices as of its own decision. No archived
+final or reconstructed grid is ever submitted as a live forecast.
+"""
+from datetime import timedelta
+from pathlib import Path
+
+import v47_pro_five as V
+import v47_worldwide as W
+import v51_sources as S
+
+REFRESH = timedelta(hours=6)
+RETRY = timedelta(minutes=15)
+SWEEP_CALLS = 8
+EXTRA_LIVE_CALLS = 800
+
+
+def live_allowance(ledger, account, share):
+    """Increase the default local budget only with verified unused capacity."""
+    provider = "api_football"
+    base = ledger.limit[provider]
+    used = ledger.used(provider)
+    summary = dict(base=base, effective=base, can_expand=False)
+    if not isinstance(account, dict) or account.get("active") is not True or base <= 0:
+        return summary
+    current, total = account.get("used_today"), account.get("limit_day")
+    if not (type(current) is int and type(total) is int and 0 <= current < total):
+        return summary
+    room = max(0, int(total * share) - current)
+    # Preserve custom limits. Do not spend into the rest of the shared account.
+    limit = base + EXTRA_LIVE_CALLS if base == S.DEFAULT_LIMITS["live"][provider] else base
+    effective = min(limit, used + room, S.MAX_LIMIT)
+    ledger.limit[provider] = effective
+    return dict(base=base, effective=effective, shared_headroom=room, can_expand=effective > used)
+
+
+def _base(root):
+    return Path(root) / V.OUT_NAME / "v52" / "coverage"
+
+
+def _dates(now):
+    last = (now + V.EARLY_CAPTURE_HORIZON).date()
+    return [(now.date()+timedelta(days=i)).isoformat() for i in range((last-now.date()).days+1)]
+
+
+def _catalog(items, date, observed, excluded):
+    pool, conflicts = {}, set()
+    for item in items:
+        try:
+            if item["league"]["type"] != "League":
+                continue
+            f = W._compact(item)
+            fid = f["fixture_id"]
+            if (fid in excluded or f["status"] != "NS" or not f["league"]
+                    or any(not str(f[k]).isdecimal() or int(f[k]) <= 0 for k in
+                           ("fixture_id", "league_id", "home_team_id", "away_team_id"))
+                    or f["home_team_id"] == f["away_team_id"]
+                    or not all((item["teams"][s].get("name") or "").strip() for s in ("home","away"))
+                    or V.utc(f["kickoff_utc"]).date().isoformat() != date
+                    or V.utc(f["kickoff_utc"]) <= observed):
+                continue
+            f.update(provider="API-Football", competition=" · ".join(filter(None, (f["country"], f["league"]))),
+                     captured_at_utc=observed.isoformat(), model_key="market_only",
+                     forecast_id=None, input_digest=None)
+            if not W.exact_score_pool(f):
+                continue
+            if fid in pool and pool[fid] != f:
+                conflicts.add(fid)
+            pool[fid] = f
+        except V.BAD:
+            continue
+    return {fid:f for fid, f in pool.items() if fid not in conflicts}
+
+
+def _as_of(root, date, at):
+    """Use the most recent full list available at the lock, including removals."""
+    for path in sorted((_base(root)/"lists"/date).glob("*.json"), reverse=True):
+        rec = S._read(path)
+        try:
+            if V.utc(rec["received"]) > at:
+                continue
+            if at - V.utc(rec["received"]) > 2*REFRESH:
+                return {}
+            if not isinstance(rec["fixtures"], dict) or V.digest(rec["fixtures"]) != rec["digest"]:
+                return {}
+            return rec["fixtures"]
+        except V.BAD:
+            return {}
+    return {}
+
+
+def rows(root, at, seen):
+    """Fresh market-only candidates outside the original board, once per ID."""
+    at = V.utc(at)
+    out = Path(root)/V.OUT_NAME
+    known = set(seen)
+    for date in _dates(at):
+        for fid, f in _as_of(root, date, at).items():
+            try:
+                if (fid in known or not fid.isdecimal() or fid != f["fixture_id"]
+                        or not V.utc(f["captured_at_utc"]) <= at < V.utc(f["kickoff_utc"]) <= at + V.EARLY_CAPTURE_HORIZON
+                        or not (out/"odds"/fid).is_dir()):
+                    continue
+                row = V.candidate(root, f, at)
+                if row and row["market"] and row["exact_pool"]:
+                    known.add(fid)
+                    yield row
+            except V.BAD:
+                continue
+
+
+def _fresh(api, endpoint, params, now):
+    env = api.get(endpoint, params, max_age=0, with_metadata=True)
+    observed = S.receipt_time(api, now)
+    if not env:
+        return None
+    meta = env.get("metadata") or {}
+    try:
+        if (not isinstance(env.get("data"), list) or meta.get("stale") is not False
+                or meta.get("provider") != "API-Football"
+                or not observed - timedelta(minutes=5) <= V.utc(meta["fetched_at_utc"]) <= observed):
+            return None
+    except V.BAD:
+        return None
+    return env["data"], meta, observed
+
+
+def _store(root, raw, pool, meta, observed, lead, query):
+    """Only store quotes that arrived before this fixture's actual deadline."""
+    from correct_score_market import parse_correct_score_quotes
+    saved = 0
+    for item in raw:
+        try:
+            f = pool.get(str(item["fixture"]["id"]))
+            if (not f or observed >= V.utc(f["kickoff_utc"]) - lead
+                    or str(item["league"]["id"]) != str(f["league_id"])
+                    or V.utc(item["fixture"]["date"]) != V.utc(f["kickoff_utc"])):
+                continue
+            parsed = parse_correct_score_quotes([item], V._fixture_identity(f), observed_at=observed,
+                         verified_provider_fetched_at=meta["fetched_at_utc"], max_age_hours=48)
+            market = V.market_distribution(parsed["quotes"], cutoff=observed, kickoff=f["kickoff_utc"])
+            if not market or len({b.strip().casefold() for b in market["bookmakers"]}) < W.MIN_BOOKS_WORLD:
+                continue
+            saved += bool(V._save_quotes(Path(root)/V.OUT_NAME, f, [item], observed,
+                                         meta["fetched_at_utc"], "coverage", query))
+        except V.BAD:
+            continue
+    return saved
+
+
+def collect(root, api, now, lead):
+    """Bounded daily odds pages after priority work. Resume from the last good page."""
+    import v51_full_evidence as F
+    base = _base(root)
+    start = api.calls
+    report = dict(lists=0, pages=0, prices_saved=0, failures=0, upcoming=0, four_sources=0,
+                  listed=0, dates={})
+    def available():
+        return (not api.priority and api.ready and api.calls-start < SWEEP_CALLS
+                and api.ledger.used(api.PROVIDER) < api.ledger.limit[api.PROVIDER]-api.reserve
+                and S.receipt_time(api, now) - now < timedelta(seconds=90))
+
+    if not available():
+        return dict(report, requests=0, status="reserved_or_busy")
+    excluded = set(W.world_fixture_index(root)) | set(V.latest_forecasts(root, now))
+    dates = _dates(now)
+    for date in dates:
+        if not available():
+            break
+        path = base/"cursor"/(date+".json")
+        state = S._read(path) or {}
+        if state.get("retry") and now < V.utc(state["retry"]):
+            report["dates"][date] = state
+            continue
+        if not state or not state.get("received") or now - V.utc(state["received"]) >= REFRESH:
+            fetched = _fresh(api, "/fixtures", {"date":date}, now)
+            if not fetched:
+                report["failures"] += 1
+                S._write(path, dict(state, retry=(now+RETRY).isoformat()))
+                continue
+            raw, _, observed = fetched
+            pool = _catalog(raw, date, observed, excluded)
+            state = dict(received=observed.isoformat(), page=1, done=not pool)
+            S._write(base/"lists"/date/(S._stamp(observed)+".json"),
+                     dict(received=state["received"], fixtures=pool, digest=V.digest(pool)))
+            S._write(path, state)
+            report["lists"] += 1
+        else:
+            pool = _as_of(root, date, now)
+        report["listed"] += len(pool)
+        report["dates"][date] = state
+        if state["done"] or not any(V.utc(f["kickoff_utc"]) > now+lead for f in pool.values()):
+            continue
+        # Divide the cycle between dates. Completed pages are never re-requested in this sweep.
+        for _ in range(max(1, SWEEP_CALLS//len(dates))):
+            if not available() or state["done"]:
+                break
+            query = {"date": date, "page": state["page"]}
+            fetched = _fresh(api, "/odds", query, now)
+            paging = (fetched[1].get("paging") or {}) if fetched else {}
+            total = paging.get("total")
+            if (not fetched or type(total) is not int or total < 0 or paging.get("current") != state["page"]
+                    or state["page"] > max(total, 1) or (not fetched[0] and total > 0)):
+                report["failures"] += 1
+                S._write(path, dict(state, retry=(now+RETRY).isoformat()))
+                break
+            raw, meta, observed = fetched
+            report["prices_saved"] += _store(root, raw, pool, meta, observed, lead, query)
+            report["pages"] += 1
+            state.update(done=state["page"] >= total, page=state["page"]+1, total=total)
+            state.pop("retry", None)
+            S._write(path, state)
+    report["requests"] = api.calls-start
+    at = S.receipt_time(api, now)
+    extra = [r for r in rows(root, at, excluded) if V.utc(r["forecast"]["kickoff_utc"]) > at+lead]
+    report.update(upcoming=len(extra), four_sources=sum(F.score_neutral_leg(r) for r in extra))
+    if extra and api.ready:
+        sub = dict(new_lists=0, odds_refreshed=0, errors=[])
+        F._cover_upcoming(root, at, lead, extra, set(), api, sub)
+        report["evidence"] = sub
+    report["total_requests"] = api.calls-start
+    return report

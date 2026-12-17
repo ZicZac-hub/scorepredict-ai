@@ -603,6 +603,7 @@ class Slates(E.Slates):
     def __init__(self, root, worldwide=None, minutes=None):
         super().__init__(root, worldwide)
         self._lead = timedelta(minutes=minutes or E.lock_minutes())
+        self._expanded_at = set()
 
     def rows_at(self, at):
         out = super().rows_at(at)
@@ -610,7 +611,21 @@ class Slates(E.Slates):
                 for u, days in out.items()}
 
     def all_rows_at(self, at):
-        return [r for r in super().all_rows_at(at) if _started(r, self._lead)]
+        rows = super().all_rows_at(at)
+        worldwide = V.worldwide_enabled() if self.worldwide is None else self.worldwide
+        if worldwide and at not in self._expanded_at:
+            import v52_coverage as coverage
+            # Additional leagues only contribute to individual prospective
+            # records. Never widen the official pair or singles policy.
+            seen = {str(r["forecast"]["fixture_id"]) for r in rows}
+            for row in coverage.rows(self.root, at, seen):
+                try:
+                    if F51.score_neutral_leg(row) and self.model(row, at)["core_evidence"]:
+                        rows.append(row)
+                except V.BAD:
+                    continue
+            self._expanded_at.add(at)
+        return [r for r in rows if _started(r, self._lead)]
 
 
 def _open_days(base, universe):
