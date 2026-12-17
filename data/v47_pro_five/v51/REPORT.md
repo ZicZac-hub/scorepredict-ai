@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-17T18:27:41.159991+00:00. Settled games looked at: 3439 (263 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-17T21:28:01.477761+00:00. Settled games looked at: 3439 (263 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -13,8 +13,8 @@ Written 2026-12-17T18:27:41.159991+00:00. Settled games looked at: 3439 (263 big
 | V50 strong-team double | 8 | 1 | 12% | 2%-47% | 0.66 |  |
 | V50 Champions League Pro | 1 | 0 | 0% | 0%-79% | 0.06 |  |
 | V51 full evidence | 4 | 0 | 0% | 0%-49% | 0.31 |  |
-| V8 (original) | 26 | 1 | 4% | 1%-19% |  | matched pairs |
-| V25 | 26 | 2 | 8% | 2%-24% |  | matched pairs |
+| V8 (original) | 27 | 1 | 4% | 1%-18% |  | matched pairs |
+| V25 | 27 | 2 | 7% | 2%-23% |  | matched pairs |
 | V45 daily selection | 5 | 1 | 20% | 4%-62% |  |  |
 | V47 Exact70 (many lines, a different bet) | 11 | 6 | 55% | 28%-79% | 7.72 | not comparable: covers far more scorelines |
 
