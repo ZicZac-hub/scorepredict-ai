@@ -93,11 +93,27 @@ def _dates(now):
     return [(now.date()+timedelta(days=i)).isoformat() for i in range((last-now.date()).days+1)]
 
 
-def _catalog(items, date, observed, excluded):
+def _league_types(rows):
+    """Index API-Football's competition directory. Conflicting IDs stay excluded."""
+    types = {}
+    for row in rows:
+        try:
+            league = row["league"]
+            key, kind = str(league["id"]), league["type"]
+            if key.isdecimal() and int(key) > 0 and kind in ("League", "Cup"):
+                types[key] = kind if types.get(key, kind) == kind else "conflict"
+        except V.BAD:
+            continue
+    return types
+
+
+def _catalog(items, date, observed, excluded, types=None):
     pool, conflicts = {}, set()
     for item in items:
         try:
-            if item["league"]["type"] != "League":
+            league = item["league"]
+            kind = (types or {}).get(str(league["id"]))
+            if (league.get("type") or kind) != "League" or kind not in (None, "League"):
                 continue
             f = W._compact(item)
             fid = f["fixture_id"]
@@ -214,6 +230,7 @@ def collect(root, api, now, lead):
         return dict(report, requests=0, status="reserved_or_busy")
     excluded = set(W.world_fixture_index(root)) | set(V.latest_forecasts(root, now))
     dates = _dates(now)
+    types = None
     for date in dates:
         if not available():
             break
@@ -222,15 +239,35 @@ def collect(root, api, now, lead):
         if state.get("retry") and now < V.utc(state["retry"]):
             report["dates"][date] = state
             continue
-        if not state or not state.get("received") or now - V.utc(state["received"]) >= REFRESH:
+        if (state.get("catalog_version") != 2 or not state.get("received")
+                or now - V.utc(state["received"]) >= REFRESH):
             fetched = _fresh(api, "/fixtures", {"date":date}, now)
             if not fetched:
                 report["failures"] += 1
                 S._write(path, dict(state, retry=(now+RETRY).isoformat()))
                 continue
             raw, _, observed = fetched
-            pool = _catalog(raw, date, observed, excluded)
-            state = dict(received=observed.isoformat(), page=1, done=not pool)
+            # /fixtures provides league.id but frequently omits league.type.
+            # Resolve it once for the pass. Never guess the type from the name.
+            missing = sum(1 for item in raw if isinstance(item, dict)
+                          and isinstance(item.get("league"), dict) and not item["league"].get("type"))
+            if missing and types is None:
+                if not available():
+                    break
+                directory = _fresh(api, "/leagues", {"current": "true"}, now)
+                types = _league_types(directory[0]) if directory else {}
+            if missing:
+                if not types:
+                    report["failures"] += 1
+                    report["directory_unavailable"] = True
+                    S._write(path, dict(state, retry=(now+RETRY).isoformat()))
+                    continue
+                # Use the later receipt so that league classification is never backdated.
+                observed = max(observed, S.receipt_time(api, now))
+            pool = _catalog(raw, date, observed, excluded, types)
+            state = dict(catalog_version=2, received=observed.isoformat(), page=1, done=not pool,
+                         raw_fixtures=len(raw), missing_type=missing, directory_ids=len(types or {}),
+                         listed=len(pool), odds_rows=0, matching_rows=0, prices_saved=0)
             S._write(base/"lists"/date/(S._stamp(observed)+".json"),
                      dict(received=state["received"], fixtures=pool, digest=V.digest(pool)))
             S._write(path, state)
@@ -255,7 +292,13 @@ def collect(root, api, now, lead):
                 S._write(path, dict(state, retry=(now+RETRY).isoformat()))
                 break
             raw, meta, observed = fetched
-            report["prices_saved"] += _store(root, raw, pool, meta, observed, lead, query)
+            saved = _store(root, raw, pool, meta, observed, lead, query)
+            state["odds_rows"] += len(raw)
+            state["matching_rows"] += sum(1 for item in raw if isinstance(item, dict)
+                                         and isinstance(item.get("fixture"), dict)
+                                         and str(item["fixture"].get("id")) in pool)
+            state["prices_saved"] += saved
+            report["prices_saved"] += saved
             report["pages"] += 1
             state.update(done=state["page"] >= total, page=state["page"]+1, total=total)
             state.pop("retry", None)
