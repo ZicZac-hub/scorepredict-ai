@@ -1,0 +1,593 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Stevenage",
+  "away_team_id": "1368",
+  "baseline_predicted_score": [
+    1,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.35064624259900684,
+    "draw": 0.27946144508566095,
+    "home": 0.36989231231533226
+  },
+  "captured_at_utc": "2026-12-17T22:28:49.485545+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.35064624259900684,
+      "draw": 0.27946144508566095,
+      "home": 0.36989231231533226
+    },
+    "provider_count": 4,
+    "suggested_score": [
+      1,
+      0
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1564467",
+  "home_team": "Cambridge United",
+  "home_team_id": "1370",
+  "input_digest": "208c7beec70419fe76419207de7cae9b99b1dbb23e0d3b22be7105262e14c286",
+  "kickoff_utc": "2026-12-18T19:45:00.000000Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "research_as_of_utc": "2026-12-17T22:28:39.105687+00:00",
+  "research_history": [],
+  "research_history_digest": "099e39e3daa7a023df368acad42132a3f1225f4e626fd19aa369788040729559",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError).",
+    "API-Football season 2025 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "b09d999ab0824167f7f8b9e062eb5165109a581261a8ae6f3e0562f7c882c6dc",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-16T21:42:06.715708+00:00",
+      "away": {
+        "finished_matches": 65,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-12T12:30:00+00:00",
+        "rest_days_since_last_kickoff": 6.3
+      },
+      "home": {
+        "finished_matches": 18,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-12T15:00:00+00:00",
+        "rest_days_since_last_kickoff": 6.2
+      },
+      "league_completed_matches": 776,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": -0.1,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Stevenage",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.1968353793986926,
+      "home": 1.2376264391782794
+    },
+    "historical_matches": 776,
+    "home_team": "Cambridge United",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2026-12-18T19:45:00.000000Z",
+    "league": "EL1",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.35064624259900684,
+      "draw": 0.27946144508566095,
+      "home": 0.36989231231533226
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-17T22:28:39.105687+00:00",
+      "dossier_sha256": "0aefdac1bfa835aa239848bc09b97d597f49d014c5541db39d4d14267255e9b2",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "available",
+          "value": [
+            {
+              "player": "J. Pattenden",
+              "reason": "Muscle Bruise",
+              "team_id": "1368"
+            },
+            {
+              "player": "D. Kemp",
+              "reason": "Wound",
+              "team_id": "1368"
+            }
+          ]
+        },
+        "markets_1x2": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_totals_btts": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shot_xg_xga": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "source_fixture_ids": [
+                  "1564462",
+                  "1564444",
+                  "1564435",
+                  "1564328",
+                  "1564423",
+                  "1564393"
+                ],
+                "xg_against_per_match": 1.5767,
+                "xg_for_per_match": 1.0283
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "source_fixture_ids": [
+                  "1564462",
+                  "1564444",
+                  "1564435",
+                  "1564328",
+                  "1564423",
+                  "1564393"
+                ],
+                "xg_against_per_match": 1.5767,
+                "xg_for_per_match": 1.0283
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "source_fixture_ids": [
+                  "1564462",
+                  "1564444",
+                  "1564435",
+                  "1564328",
+                  "1564423"
+                ],
+                "xg_against_per_match": 1.394,
+                "xg_for_per_match": 0.988
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "source_fixture_ids": [
+                  "1564458",
+                  "1564443",
+                  "1564433",
+                  "1564419",
+                  "1564394",
+                  "1564341"
+                ],
+                "xg_against_per_match": 1.4283,
+                "xg_for_per_match": 1.3283
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "source_fixture_ids": [
+                  "1564458",
+                  "1564443",
+                  "1564433",
+                  "1564419",
+                  "1564394",
+                  "1564341"
+                ],
+                "xg_against_per_match": 1.4283,
+                "xg_for_per_match": 1.3283
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "source_fixture_ids": [
+                  "1564458",
+                  "1564443",
+                  "1564433",
+                  "1564419",
+                  "1564394"
+                ],
+                "xg_against_per_match": 1.37,
+                "xg_for_per_match": 1.116
+              }
+            }
+          }
+        },
+        "shots": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_against_per_match": 15.3333,
+                "shots_for_per_match": 10.3333
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_against_per_match": 15.3333,
+                "shots_for_per_match": 10.3333
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_against_per_match": 14.8,
+                "shots_for_per_match": 10.8
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_against_per_match": 13.3333,
+                "shots_for_per_match": 12.1667
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_against_per_match": 13.3333,
+                "shots_for_per_match": 12.1667
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_against_per_match": 12.2,
+                "shots_for_per_match": 11.0
+              }
+            }
+          }
+        },
+        "shots_on_target": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_on_target_against_per_match": 5.5,
+                "shots_on_target_for_per_match": 2.6667
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_on_target_against_per_match": 5.5,
+                "shots_on_target_for_per_match": 2.6667
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_on_target_against_per_match": 5.2,
+                "shots_on_target_for_per_match": 2.4
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_on_target_against_per_match": 4.3333,
+                "shots_on_target_for_per_match": 3.6667
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_on_target_against_per_match": 4.3333,
+                "shots_on_target_for_per_match": 3.6667
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_on_target_against_per_match": 4.2,
+                "shots_on_target_for_per_match": 2.6
+              }
+            }
+          }
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-17T00:17:30.375125+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "1368",
+        "fixture_id": "1564467",
+        "home_team_id": "1370",
+        "kickoff_utc": "2026-12-18T19:45:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [],
+      "history_exclusions": {},
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.1968353793986926,
+        "home": 1.2376264391782794
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "79dfd33358d8f86f10877cc53b84efe69f378468d0da8e5f0151cd0f58c5f85e",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        1,
+        1,
+        0.1315642191664038
+      ],
+      [
+        1,
+        0,
+        0.10616177254933436
+      ],
+      [
+        0,
+        1,
+        0.10299334279907696
+      ],
+      [
+        0,
+        0,
+        0.09118606784666915
+      ],
+      [
+        2,
+        1,
+        0.07979619012379073
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "ae5d72901e716f2563139cd9cf3a4bfc3b77e91bb912dee5185f6d0e354865b6",
+  "shared_prompt_sha256": "a717b8c19ec7158e1ea9fc470b7e811098933ced0b88334dd2e5b47a94661918",
+  "source_captured_at_utc": "2026-12-16T21:42:06.841532Z",
+  "source_forecast_id": "5b555d7f9889fa7d7be52ebd62a28336aa1f157c976b6d5ed79d6927e5f95205",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "79dfd33358d8f86f10877cc53b84efe69f378468d0da8e5f0151cd0f58c5f85e",
+  "votes": {
+    "cohere": {
+      "away": 0.35064624259900684,
+      "draw": 0.27946144508566095,
+      "factors": [
+        "Home team has a slight edge in recent form.",
+        "Away team has a strong away record.",
+        "Both teams have a similar number of goals scored and conceded in recent matches."
+      ],
+      "home": 0.36989231231533226,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Moderate"
+    },
+    "gemini": {
+      "away": 0.35064624259900684,
+      "draw": 0.27946144508566095,
+      "factors": [
+        "Cambridge United holds a narrow statistical edge in model-estimated goal rate (1.24 vs 1.20) and historical win probabilities.",
+        "Both sides show comparable recent shot and target profiles, suggesting a tightly contested fixture.",
+        "Incomplete sample windows (only 6 matches observed for detailed xG/shots) increase overall outcome uncertainty."
+      ],
+      "home": 0.36989231231533226,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High variance due to partial sample windows for shots and expected goals, plus missing market odds."
+    },
+    "groqcloud": {
+      "away": 0.35064624259900684,
+      "draw": 0.27946144508566095,
+      "factors": [
+        "Stevenage have two injuries in squad, Cambridge\u2019s recent xG shows slightly higher attack rate, venue advantage for Cambridge"
+      ],
+      "home": 0.36989231231533226,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.35064624259900684,
+      "draw": 0.27946144508566095,
+      "factors": [
+        "Both teams have similar expected goals (home: 1.24, away: 1.20)",
+        "Recent form shows close performance metrics in attack and defense.",
+        "Historical results and match dynamics remain unverified."
+      ],
+      "home": 0.36989231231533226,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "medium"
+    }
+  }
+}
