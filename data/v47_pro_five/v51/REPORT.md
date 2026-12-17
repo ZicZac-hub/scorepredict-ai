@@ -1,20 +1,20 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-17T21:28:01.477761+00:00. Settled games looked at: 3439 (263 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-17T22:49:49.538086+00:00. Settled games looked at: 3439 (263 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
 | Version | Verified | Hits | Hit rate | 95% range | Model expected hits | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | V47 pro five (sets) | 12 | 1 | 8% | 1%-35% | 1.33 |  |
-| Official daily pair (V48, big games from 11 Dec) | 10 | 0 | 0% | 0%-28% | 0.92 |  |
+| Official daily pair (V48, big games from 11 Dec) | 11 | 0 | 0% | 0%-26% | 1.0 |  |
 | V49 challenger | 10 | 0 | 0% | 0%-28% | 1.01 |  |
-| V50 big-game double | 6 | 0 | 0% | 0%-39% | 0.43 |  |
+| V50 big-game double | 7 | 0 | 0% | 0%-35% | 0.51 |  |
 | V50 strong-team double | 8 | 1 | 12% | 2%-47% | 0.66 |  |
 | V50 Champions League Pro | 1 | 0 | 0% | 0%-79% | 0.06 |  |
-| V51 full evidence | 4 | 0 | 0% | 0%-49% | 0.31 |  |
-| V8 (original) | 27 | 1 | 4% | 1%-18% |  | matched pairs |
-| V25 | 27 | 2 | 7% | 2%-23% |  | matched pairs |
+| V51 full evidence | 5 | 0 | 0% | 0%-43% | 0.38 |  |
+| V8 (original) | 26 | 1 | 4% | 1%-19% |  | matched pairs |
+| V25 | 26 | 2 | 8% | 2%-24% |  | matched pairs |
 | V45 daily selection | 5 | 1 | 20% | 4%-62% |  |  |
 | V47 Exact70 (many lines, a different bet) | 11 | 6 | 55% | 28%-79% | 7.72 | not comparable: covers far more scorelines |
 
@@ -25,7 +25,7 @@ Games with at least one extra source: 2954 (big games 263). Training days 2026-1
 | Source | Settled games with it | Weight / coefficients now | Later-days test |
 | --- | --- | --- | --- |
 | history | 1987 | 0.000 | kept |
-| venue | 1983 | 0.087 | kept |
+| venue | 1983 | 0.088 | kept |
 | form | 1987 | 0.020 | kept |
 | elo | 1987 | 0.000 | did_not_help_on_test_days |
 | h2h | 1675 | 0.000 | did_not_help_on_test_days |
@@ -42,7 +42,7 @@ Games with at least one extra source: 2954 (big games 263). Training days 2026-1
 | draw | 2954 | 0.000 | did_not_help_on_test_days |
 | temperature | 2954 | 0.024 | kept |
 
-Test-day gain in log probability of the real score over the market alone: 0.00178 (95% range 0.00019 to 0.00338, 1993 games); big games only: 0.00147 (-0.00784 to 0.01098, 144 games).
+Test-day gain in log probability of the real score over the market alone: 0.00179 (95% range 0.0002 to 0.00337, 1993 games); big games only: 0.00147 (-0.00784 to 0.01098, 144 games).
 
 ## 3. Scoring rules on the test days (lower is better)
 
@@ -64,7 +64,7 @@ Most likely score: predicted chance against how often it happened (V51).
 
 ## 4. Walk-forward (fit on all earlier days, score the next day)
 
-12 days: mean daily gain -0.00113 (95% range -0.00603 to 0.00326); better than the market on 8 of 12 days.
+12 days: mean daily gain -0.00114 (95% range -0.00597 to 0.00314); better than the market on 8 of 12 days.
 
 ## 4b. Each source on its own and inside the selected set (v5 ablation)
 
@@ -86,7 +86,7 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | injuries | -0.00077 | -0.00258 to 0.00054 | 1.0 | no |  |
 | lineups | too few training games (0) | | | |  |
 | players | too few training games (27) | | | |  |
-| rest | 0.00061 | 0.0003 to 0.00097 | 0.011 | yes | 0.00052 (0.00028 to 0.00084) |
+| rest | 0.00062 | 0.00032 to 0.00098 | 0.0055 | yes | 0.00052 (0.00029 to 0.00084) |
 | draw | -0.00131 | -0.00201 to -0.00041 | 1.0 | no |  |
 | temperature | 0.00038 | -0.00071 to 0.00106 | 1.0 | no | 0.00023 (-0.00065 to 0.00076) |
 
@@ -95,7 +95,7 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | Group | Games | Gain | 95% range |
 | --- | --- | --- | --- |
 | big games | 144 | 0.00147 | -0.00665 to 0.01125 |
-| other leagues | 1849 | 0.00181 | 0.00034 to 0.00323 |
+| other leagues | 1849 | 0.00181 | 0.00036 to 0.00321 |
 
 ## 6. Does a later lock help? (market odds only, same games)
 
@@ -122,7 +122,7 @@ Re-run after the matches with the newest model: odds and team history only from 
 | What | Settled | Earlier prediction won | Newest model won |
 | --- | --- | --- | --- |
 | Exact score, most likely score of each game | 514 | 57 | 56 (market alone 57) |
-| Exact score, game in its seven most likely scores | 514 | | 299 |
+| Exact score, game in its seven most likely scores | 514 | | 300 |
 | Exact five, the very same pairs | 46 | 2 | 4 |
 | Exact ten, the very same pairs | 46 | 3 | 4 |
 | Its own big-game double each day, five | 22 | | 1 (model expected 1.57) |
