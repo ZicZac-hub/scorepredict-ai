@@ -1,6 +1,6 @@
 # V52 research dashboard
 
-Updated 2026-12-16T23:56:05.048487+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
+Updated 2026-12-17T01:38:33.881858+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
 
 ## Status
 
@@ -39,10 +39,10 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 
 ## Provider health (V51 collector, last cycle)
 
-* API-Football Pro: 4576 of 7500 requests used today (whole account).
+* API-Football Pro: 1577 of 7500 requests used today (whole account).
 * api_football: working
-* goal_api: working
-* V47 live loop: live bucket 60/60, daily 163/600, status ok; finals from the daily bucket today: 0.
+* goal_api: no_requests_today
+* V47 live loop: live bucket 0/60, daily 17/600, status ok; finals from the daily bucket today: 0.
 
 ## Missing evidence at V51/V52 locks (share of locked legs)
 

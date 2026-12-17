@@ -1,12 +1,12 @@
 # V52 research: calibration layer, low/high-goal engines and five-line selection
 
-Generated 2026-12-16T23:52:56.116917+00:00. Settled games: 3401 (2026-11-19 to 2026-12-16). Walk-forward test days: 2026-11-27 to 2026-12-16; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
+Generated 2026-12-17T01:36:28.086073+00:00. Settled games: 3401 (2026-11-19 to 2026-12-16). Walk-forward test days: 2026-11-27 to 2026-12-16; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
 
 **Base in research:** V51's market base. **Base live:** V51's full-evidence grid.
 
 ## 1. Layer in force for new predictions
 
-* Fitted 2026-12-16T23:52:56.116917+00:00 on 3401 games through 2026-12-16.
+* Fitted 2026-12-17T01:36:28.086073+00:00 on 3401 games through 2026-12-16.
 * Terms switched on: pool_dc.
 * Parameters: {"w_dc": 0.384993}.
 * Inner split gain: 0.001618 nats per game.
@@ -42,30 +42,30 @@ Production arm: E (the five most likely lines of the V52 grid). An arm replaces 
 
 | Arm | Segment | Pairs | Hits | Hit rate | Mean V52 coverage | Lines leaning 4+ times on one leg score | Arm - E, points per day |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A_v51_max_probability | development | 3900 | 303 | 0.07769 | 0.06467 | 0.3872 | -0.026 (-0.128 to +0.077), 13 days |
-| B_v13_diversified_cap2 | development | 3900 | 270 | 0.06923 | 0.06063 | 0.0 | -0.872 (-1.641 to -0.231), 13 days |
-| B3_diversified_cap3 | development | 3900 | 306 | 0.07846 | 0.06426 | 0.0 | +0.051 (-0.282 to +0.410), 13 days |
-| C_balanced_marginal | development | 3900 | 306 | 0.07846 | 0.06454 | 0.4892 | +0.051 (-0.205 to +0.282), 13 days |
-| D_uncertainty_adjusted | development | 3900 | 291 | 0.07462 | 0.0643 | 0.3833 | -0.333 (-0.692 to +0.026), 13 days |
-| E_v52_calibrated_joint | development | 3900 | 304 | 0.07795 | 0.06468 | 0.3921 | +0.000 (+0.000 to +0.000), 13 days |
-| F_bayesian_model_average | development | 3900 | 299 | 0.07667 | 0.06452 | 0.3731 | -0.128 (-0.436 to +0.205), 13 days |
-| G_scenario_robust | development | 3900 | 298 | 0.07641 | 0.06156 | 0.3487 | -0.154 (-1.308 to +0.897), 13 days |
-| A_v51_max_probability | final | 2100 | 155 | 0.07381 | 0.06551 | 0.3705 | -0.048 (-0.381 to +0.238), 7 days |
-| B_v13_diversified_cap2 | final | 2100 | 145 | 0.06905 | 0.0615 | 0.0 | -0.524 (-1.000 to +0.000), 7 days |
-| B3_diversified_cap3 | final | 2100 | 150 | 0.07143 | 0.06517 | 0.0 | -0.286 (-0.571 to -0.095), 7 days |
-| C_balanced_marginal | final | 2100 | 158 | 0.07524 | 0.06538 | 0.4971 | +0.095 (-0.143 to +0.286), 7 days |
-| D_uncertainty_adjusted | final | 2100 | 164 | 0.0781 | 0.06522 | 0.3552 | +0.381 (-0.095 to +0.905), 7 days |
-| E_v52_calibrated_joint | final | 2100 | 156 | 0.07429 | 0.06552 | 0.3824 | +0.000 (+0.000 to +0.000), 7 days |
-| F_bayesian_model_average | final | 2100 | 157 | 0.07476 | 0.06537 | 0.3562 | +0.048 (-0.190 to +0.286), 7 days |
-| G_scenario_robust | final | 2100 | 131 | 0.06238 | 0.0623 | 0.359 | -1.190 (-2.667 to +0.095), 7 days |
-| A_v51_max_probability | all | 6000 | 458 | 0.07633 | 0.06496 | 0.3813 | -0.033 (-0.167 to +0.100), 20 days |
-| B_v13_diversified_cap2 | all | 6000 | 415 | 0.06917 | 0.06093 | 0.0 | -0.750 (-1.317 to -0.300), 20 days |
-| B3_diversified_cap3 | all | 6000 | 456 | 0.076 | 0.06458 | 0.0 | -0.067 (-0.317 to +0.200), 20 days |
-| C_balanced_marginal | all | 6000 | 464 | 0.07733 | 0.06484 | 0.492 | +0.067 (-0.117 to +0.233), 20 days |
-| D_uncertainty_adjusted | all | 6000 | 455 | 0.07583 | 0.06462 | 0.3735 | -0.083 (-0.417 to +0.250), 20 days |
-| E_v52_calibrated_joint | all | 6000 | 460 | 0.07667 | 0.06497 | 0.3887 | +0.000 (+0.000 to +0.000), 20 days |
-| F_bayesian_model_average | all | 6000 | 456 | 0.076 | 0.06482 | 0.3672 | -0.067 (-0.317 to +0.150), 20 days |
-| G_scenario_robust | all | 6000 | 429 | 0.0715 | 0.06182 | 0.3523 | -0.517 (-1.433 to +0.367), 20 days |
+| A_v51_max_probability | development | 3900 | 296 | 0.0759 | 0.06468 | 0.3879 | -0.026 (-0.128 to +0.077), 13 days |
+| B_v13_diversified_cap2 | development | 3900 | 263 | 0.06744 | 0.06063 | 0.0 | -0.872 (-1.641 to -0.231), 13 days |
+| B3_diversified_cap3 | development | 3900 | 299 | 0.07667 | 0.06427 | 0.0 | +0.051 (-0.282 to +0.410), 13 days |
+| C_balanced_marginal | development | 3900 | 300 | 0.07692 | 0.06455 | 0.4887 | +0.077 (-0.179 to +0.308), 13 days |
+| D_uncertainty_adjusted | development | 3900 | 286 | 0.07333 | 0.06431 | 0.3838 | -0.282 (-0.667 to +0.077), 13 days |
+| E_v52_calibrated_joint | development | 3900 | 297 | 0.07615 | 0.06469 | 0.3926 | +0.000 (+0.000 to +0.000), 13 days |
+| F_bayesian_model_average | development | 3900 | 295 | 0.07564 | 0.06453 | 0.3738 | -0.051 (-0.410 to +0.308), 13 days |
+| G_scenario_robust | development | 3900 | 295 | 0.07564 | 0.06157 | 0.3485 | -0.051 (-1.205 to +0.949), 13 days |
+| A_v51_max_probability | final | 2100 | 150 | 0.07143 | 0.06558 | 0.3724 | +0.048 (-0.238 to +0.238), 7 days |
+| B_v13_diversified_cap2 | final | 2100 | 141 | 0.06714 | 0.06156 | 0.0 | -0.381 (-0.857 to +0.048), 7 days |
+| B3_diversified_cap3 | final | 2100 | 147 | 0.07 | 0.06523 | 0.0 | -0.095 (-0.524 to +0.333), 7 days |
+| C_balanced_marginal | final | 2100 | 151 | 0.0719 | 0.06545 | 0.4995 | +0.095 (-0.143 to +0.286), 7 days |
+| D_uncertainty_adjusted | final | 2100 | 159 | 0.07571 | 0.06529 | 0.3638 | +0.476 (-0.000 to +1.000), 7 days |
+| E_v52_calibrated_joint | final | 2100 | 149 | 0.07095 | 0.06559 | 0.381 | +0.000 (+0.000 to +0.000), 7 days |
+| F_bayesian_model_average | final | 2100 | 153 | 0.07286 | 0.06544 | 0.3595 | +0.190 (-0.143 to +0.571), 7 days |
+| G_scenario_robust | final | 2100 | 130 | 0.0619 | 0.06236 | 0.3586 | -0.905 (-1.905 to +0.143), 7 days |
+| A_v51_max_probability | all | 6000 | 446 | 0.07433 | 0.065 | 0.3825 | +0.000 (-0.117 to +0.100), 20 days |
+| B_v13_diversified_cap2 | all | 6000 | 404 | 0.06733 | 0.06096 | 0.0 | -0.700 (-1.267 to -0.250), 20 days |
+| B3_diversified_cap3 | all | 6000 | 446 | 0.07433 | 0.0646 | 0.0 | +0.000 (-0.267 to +0.283), 20 days |
+| C_balanced_marginal | all | 6000 | 451 | 0.07517 | 0.06487 | 0.4925 | +0.083 (-0.083 to +0.250), 20 days |
+| D_uncertainty_adjusted | all | 6000 | 445 | 0.07417 | 0.06465 | 0.3768 | -0.017 (-0.367 to +0.317), 20 days |
+| E_v52_calibrated_joint | all | 6000 | 446 | 0.07433 | 0.065 | 0.3885 | +0.000 (+0.000 to +0.000), 20 days |
+| F_bayesian_model_average | all | 6000 | 448 | 0.07467 | 0.06485 | 0.3688 | +0.033 (-0.250 to +0.300), 20 days |
+| G_scenario_robust | all | 6000 | 425 | 0.07083 | 0.06184 | 0.352 | -0.350 (-1.150 to +0.433), 20 days |
 
 ## 5. Low-goal and high-goal engines: predicted against observed (walk-forward)
 

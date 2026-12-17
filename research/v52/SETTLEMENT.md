@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-17T00:01:58.550166+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-17T01:42:20.229202+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -20,15 +20,15 @@ Checked 2026-12-17T00:01:58.550166+00:00. A leg is overdue when it is still pend
 
 | Series | Verified legs | Median minutes | 90th percentile | Within 60 min | Over 4 h |
 | --- | --- | --- | --- | --- | --- |
-| v48_daily | 20 | 37.1 | 159.4 | 14 | 2 |
-| v51_big | 8 | 153.3 | 255.6 | 2 | 2 |
-| v52_big | 8 | 16.9 | 153.3 | 5 | 0 |
+| v48_daily | 20 | 37.5 | 401.2 | 12 | 4 |
+| v51_big | 8 | 255.6 | 3029.7 | 0 | 4 |
+| v52_big | 8 | 152.0 | 159.4 | 4 | 1 |
 | v51_world | 12 | 14.0 | 25.1 | 10 | 0 |
 | v52_world | 8 | 14.5 | 16.9 | 7 | 0 |
-| v51_single | 4 | 255.6 | 255.6 | 1 | 2 |
-| v52_single | 2 | 153.3 | 12.2 | 1 | 0 |
-| v51_every_game | 490 | 7.0 | 198.5 | 390 | 30 |
-| v52_every_game | 223 | 5.4 | 152.0 | 193 | 8 |
+| v51_single | 4 | 258.5 | 258.5 | 0 | 3 |
+| v52_single | 2 | 3029.7 | 153.3 | 0 | 1 |
+| v51_every_game | 490 | 7.0 | 198.5 | 386 | 34 |
+| v52_every_game | 223 | 5.4 | 152.1 | 191 | 10 |
 
 ## Overdue legs (0)
 
