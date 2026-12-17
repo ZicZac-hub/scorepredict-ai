@@ -6,12 +6,16 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import pytest
+
 import v47_pro_five as V
 import v51_sources as S
 import v51_full_evidence as F
 import v52_coverage as C
 import v52_live as live
 
+
+pytestmark = pytest.mark.v52_site
 
 NOW = V.utc("2026-12-17T16:00:00Z")
 KO = NOW+timedelta(hours=4)
