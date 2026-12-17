@@ -7,14 +7,14 @@
     "The two games are treated as independent conditional on the saved distributions.",
     "Pending or unmatched final scores are never counted as losses."
   ],
-  "evaluated_at_utc": "2026-12-17T19:50:59.665513+00:00",
+  "evaluated_at_utc": "2026-12-17T21:15:14.571544+00:00",
   "five_model_coverage_max": 0.15117577588996275,
-  "five_model_coverage_mean": 0.07440367701729828,
+  "five_model_coverage_mean": 0.07419840851884393,
   "five_model_coverage_min": 0.048309667260885994,
   "frontier_missing_sources_excluded": [],
   "max_number_of_combinations_to_70pct_model_mass": 187,
   "min_number_of_combinations_to_70pct_model_mass": 52,
-  "original_archived_sets": 27,
+  "original_archived_sets": 28,
   "original_v8_verified": {
     "verified_pairs": 27,
     "wilson_95": [
@@ -23,7 +23,7 @@
     ],
     "wins": 1
   },
-  "pending_original_pairs": 0,
+  "pending_original_pairs": 1,
   "promoted_production_model": false,
   "real_70pct_five_double_hit_rate_proven": false,
   "research_conclusion": "70pct_model_mass_not_reached_with_five_original_v8_combinations",
@@ -1452,10 +1452,67 @@
         "target_met_by_five_model_choices": false
       },
       "v25_robust_five_double_hit": false
+    },
+    {
+      "never_rewrite_original_five_choices": true,
+      "original_v25_robust_five_mass_under_v8": 0.06172648604585404,
+      "original_v8": {
+        "checkpoints_model_mass": {
+          "1": 0.016411059947872633,
+          "10": 0.12440089363429402,
+          "100": 0.6367102429653263,
+          "1000": 0.9945036005458133,
+          "150": 0.752758366631869,
+          "20": 0.21830303881724436,
+          "200": 0.8253484459443707,
+          "5": 0.06865615906057626,
+          "50": 0.4291990535624623,
+          "500": 0.964189233535942
+        },
+        "computed_cells": 1000,
+        "goal": 0.7,
+        "higher_probability_model_does_not_prove_better_accuracy": true,
+        "joint_score_support_cells": 57600,
+        "minimum_joint_combinations_for_target_model_mass": 125,
+        "model_max_five_probability_mass": 0.06865615906057626,
+        "not_a_verified_hit_rate": true,
+        "scores_are_independent_conditional_on_model": true,
+        "target_count_status": "exact",
+        "target_met_by_five_model_choices": false
+      },
+      "original_v8_five_double_hit": null,
+      "status": "pending",
+      "sydney_date": "2026-12-19",
+      "v25_frozen_probability_status": "frozen",
+      "v25_originally_frozen_probability": {
+        "checkpoints_model_mass": {
+          "1": 0.013629259768781278,
+          "10": 0.12222110120202907,
+          "100": 0.6163536049844541,
+          "1000": 0.9864979810573845,
+          "150": 0.7280651987359622,
+          "20": 0.21736467980081783,
+          "200": 0.7975079128124181,
+          "5": 0.06452785758468081,
+          "50": 0.4220084219207202,
+          "500": 0.9449222860102202
+        },
+        "computed_cells": 1000,
+        "goal": 0.7,
+        "higher_probability_model_does_not_prove_better_accuracy": true,
+        "joint_score_support_cells": 57600,
+        "minimum_joint_combinations_for_target_model_mass": 136,
+        "model_max_five_probability_mass": 0.06452785758468081,
+        "not_a_verified_hit_rate": true,
+        "scores_are_independent_conditional_on_model": true,
+        "target_count_status": "exact",
+        "target_met_by_five_model_choices": false
+      },
+      "v25_robust_five_double_hit": null
     }
   ],
   "schema_version": 1,
-  "separately_frozen_v25_probability_pairs": 22,
+  "separately_frozen_v25_probability_pairs": 23,
   "sets_with_70pct_model_mass_in_only_five": 0,
   "source_invalid_excluded_sets": {},
   "study": "pre_match_original_v8_model_five_double_70pct_feasibility_frontier",

@@ -352,7 +352,7 @@
       },
       {
         "baseline_log_loss": 2.532840972009451,
-        "calibrated_log_loss": 2.4528543943757675,
+        "calibrated_log_loss": 2.452854394375768,
         "fixture_id": "1552839",
         "source_captured_at_utc": "2026-11-22T20:03:56.018382+00:00",
         "source_forecast_id": "3b1460a0e81bfe08076a6fd3c7f246c78e9189d1c0ec5d1009e6557492cc0eb8",
@@ -1781,22 +1781,26 @@
     "verified_holdout_fixtures": 189,
     "version": "v26-temporal-tail-calibration-v1-research-only"
   },
-  "evaluated_at_utc": "2026-12-17T19:51:00.327734+00:00",
+  "evaluated_at_utc": "2026-12-17T21:07:17.276435+00:00",
   "no_provider_calls": true,
   "original_frozen_forecasts_changed": false,
   "production_model_promoted": false,
   "prospective_freeze": {
-    "abstentions": {},
+    "abstentions": {
+      "v25_set_not_new_in_same_freeze_window": 27
+    },
     "live_model_changed": false,
     "model": "v26-temporal-tail-calibration-v1-research-only",
-    "new_frozen_days": []
+    "new_frozen_days": [
+      "2026-12-19"
+    ]
   },
   "prospective_verified": {
     "70_percent_proven": false,
     "invalid_or_tampered_sets_excluded": {},
     "no_historical_v26_probability_backfill": true,
     "no_model_promotion": true,
-    "pending_pairs": 0,
+    "pending_pairs": 1,
     "rows": [
       {
         "actual_scores": [
@@ -3777,6 +3781,13 @@
           }
         ],
         "v8_same_pair_five_hit": false
+      },
+      {
+        "new_v26_selection_at_utc": "2026-12-17T21:07:17.276435+00:00",
+        "original_v25_source_selected_at_utc": "2026-12-17T21:07:14.255286+00:00",
+        "status": "pending",
+        "sydney_date": "2026-12-19",
+        "training_fixtures_before_selection": 448
       }
     ],
     "same_legs_v26_score_metrics": {
