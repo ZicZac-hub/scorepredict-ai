@@ -1,43 +1,43 @@
 # V52.1 research: every new component tested separately
 
-Generated 2026-12-17T08:53:05.902109+00:00. 2873 test games on 20 walk-forward days (2026-11-27 to 2026-12-16); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
+Generated 2026-12-17T19:23:21.938038+00:00. 2903 test games on 21 walk-forward days (2026-11-27 to 2026-12-17); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
 
 ## 1. Baselines on the same games
 
 | Model | Games | Log loss |
 | --- | --- | --- |
-| market | 2873 | 3.02346 |
-| market_base | 2873 | 2.92665 |
-| v51 | 2873 | 2.9258 |
-| v52 | 2873 | 2.92415 |
+| market | 2903 | 3.02267 |
+| market_base | 2903 | 2.92676 |
+| v51 | 2903 | 2.92624 |
+| v52 | 2903 | 2.92449 |
 
-* V52 over the market base: +0.00138 (-0.00081 to +0.00350), 20 days
-* V52 over V51: +0.00173 (+0.00054 to +0.00307), 20 days
-* V51 over the market base: -0.00036 (-0.00349 to +0.00254), 20 days
+* V52 over the market base: +0.00084 (-0.00132 to +0.00289), 21 days
+* V52 over V51: +0.00206 (+0.00076 to +0.00346), 21 days
+* V51 over the market base: -0.00122 (-0.00448 to +0.00175), 21 days
 
 ## 2. Each challenger added to V52
 
 | Challenger | Active test games | Gain vs V52 | Final 7 days | vs V51 | vs market base | Big games vs V52 | Five-double pts/day vs V52 | Holm | Activate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hierarchical Bayesian attack/defence (hb) | 155 | -0.00013 (-0.00034 to +0.00000), 20 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00161 (+0.00040 to +0.00297), 20 days | +0.00125 (-0.00104 to +0.00343), 20 days | -0.00033 (-0.00277 to +0.00178), 19 days | -0.000 (-0.001 to +0.000), 20 days | p=1.0 fail | no |
-| Opponent-adjusted venue-split strength (oa) | 220 | -0.00005 (-0.00036 to +0.00024), 20 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00169 (+0.00051 to +0.00301), 20 days | +0.00133 (-0.00105 to +0.00364), 20 days | +0.00051 (-0.00270 to +0.00375), 19 days | -0.007 (-0.017 to +0.000), 20 days | p=0.875 fail | no |
-| Dynamic state-space strength (Kalman) (ss) | 307 | -0.00053 (-0.00146 to +0.00011), 20 days | -0.00150 (-0.00373 to +0.00000), 7 days | +0.00120 (+0.00038 to +0.00200), 20 days | +0.00085 (-0.00200 to +0.00348), 20 days | -0.00017 (-0.00480 to +0.00436), 19 days | -0.036 (-0.079 to -0.000), 20 days | p=0.96875 fail | no |
-| Change-point aware strength (cp) | 155 | -0.00012 (-0.00032 to +0.00000), 20 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00162 (+0.00040 to +0.00298), 20 days | +0.00126 (-0.00102 to +0.00343), 20 days | -0.00030 (-0.00273 to +0.00183), 19 days | +0.002 (-0.002 to +0.006), 20 days | p=1.0 fail | no |
-| Conditional low/high-goal calibration (lhc) | 284 | -0.00119 (-0.00292 to +0.00000), 20 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00054 (-0.00179 to +0.00250), 20 days | +0.00019 (-0.00232 to +0.00265), 20 days | -0.00248 (-0.00617 to +0.00000), 19 days | +0.027 (-0.054 to +0.121), 20 days | p=1.0 fail | no |
-| Player impact (attack, defence, goalkeeper) (pi) | 0 | +0.00000 (+0.00000 to +0.00000), 20 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00173 (+0.00054 to +0.00307), 20 days | +0.00138 (-0.00081 to +0.00350), 20 days | +0.00000 (+0.00000 to +0.00000), 19 days | +0.000 (+0.000 to +0.000), 20 days | p=1.0 fail | no |
-| Line-up scenario mixture (ls) | 0 | +0.00000 (+0.00000 to +0.00000), 20 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00173 (+0.00054 to +0.00307), 20 days | +0.00138 (-0.00081 to +0.00350), 20 days | +0.00000 (+0.00000 to +0.00000), 19 days | +0.000 (+0.000 to +0.000), 20 days | p=1.0 fail | no |
-| Chronological ML stacking of every grid (stack) | 1418 | -0.00065 (-0.00255 to +0.00089), 20 days | -0.00207 (-0.00675 to +0.00112), 7 days | +0.00109 (-0.00001 to +0.00217), 20 days | +0.00073 (-0.00299 to +0.00412), 20 days | -0.00268 (-0.01431 to +0.00589), 19 days | -0.019 (-0.075 to +0.030), 20 days | p=0.62305 fail | no |
+| Hierarchical Bayesian attack/defence (hb) | 155 | -0.00013 (-0.00035 to +0.00000), 21 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00194 (+0.00060 to +0.00340), 21 days | +0.00072 (-0.00148 to +0.00283), 21 days | -0.00039 (-0.00295 to +0.00178), 19 days | +0.005 (-0.007 to +0.024), 21 days | p=1.0 fail | no |
+| Opponent-adjusted venue-split strength (oa) | 220 | -0.00005 (-0.00036 to +0.00022), 21 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00202 (+0.00070 to +0.00344), 21 days | +0.00080 (-0.00147 to +0.00297), 21 days | +0.00053 (-0.00288 to +0.00384), 19 days | -0.003 (-0.026 to +0.021), 21 days | p=0.875 fail | no |
+| Dynamic state-space strength (Kalman) (ss) | 363 | -0.00052 (-0.00138 to +0.00011), 21 days | -0.00109 (-0.00327 to +0.00000), 7 days | +0.00154 (+0.00048 to +0.00276), 21 days | +0.00032 (-0.00239 to +0.00280), 21 days | -0.00007 (-0.00497 to +0.00476), 19 days | -0.017 (-0.061 to +0.034), 21 days | p=0.98438 fail | no |
+| Change-point aware strength (cp) | 211 | -0.00015 (-0.00036 to +0.00000), 21 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00191 (+0.00057 to +0.00337), 21 days | +0.00069 (-0.00150 to +0.00281), 21 days | -0.00049 (-0.00302 to +0.00169), 19 days | +0.007 (-0.004 to +0.024), 21 days | p=1.0 fail | no |
+| Conditional low/high-goal calibration (lhc) | 284 | -0.00114 (-0.00289 to +0.00000), 21 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00093 (-0.00141 to +0.00299), 21 days | -0.00029 (-0.00276 to +0.00202), 21 days | -0.00249 (-0.00617 to +0.00000), 19 days | +0.027 (-0.050 to +0.117), 21 days | p=1.0 fail | no |
+| Player impact (attack, defence, goalkeeper) (pi) | 0 | +0.00000 (+0.00000 to +0.00000), 21 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00206 (+0.00076 to +0.00346), 21 days | +0.00084 (-0.00132 to +0.00289), 21 days | +0.00000 (+0.00000 to +0.00000), 19 days | +0.000 (+0.000 to +0.000), 21 days | p=1.0 fail | no |
+| Line-up scenario mixture (ls) | 0 | +0.00000 (+0.00000 to +0.00000), 21 days | +0.00000 (+0.00000 to +0.00000), 7 days | +0.00206 (+0.00076 to +0.00346), 21 days | +0.00084 (-0.00132 to +0.00289), 21 days | +0.00000 (+0.00000 to +0.00000), 19 days | +0.000 (+0.000 to +0.000), 21 days | p=1.0 fail | no |
+| Chronological ML stacking of every grid (stack) | 1533 | -0.00098 (-0.00287 to +0.00066), 21 days | -0.00267 (-0.00713 to +0.00110), 7 days | +0.00108 (-0.00013 to +0.00223), 21 days | -0.00014 (-0.00395 to +0.00322), 21 days | -0.00261 (-0.01473 to +0.00644), 19 days | -0.025 (-0.099 to +0.051), 21 days | p=0.61279 fail | no |
 
 Diagnostic (never used for activation): the same component fitted on every earlier day without the inner unseen-days switch:
 
-* hb: -0.00035 (-0.00082 to +0.00002), 20 days; last-day parameters null
-* oa: -0.00050 (-0.00120 to +0.00005), 20 days; last-day parameters null
-* ss: -0.00044 (-0.00140 to +0.00028), 20 days; last-day parameters {"w": 0.03400245670300989}
-* cp: -0.00033 (-0.00073 to +0.00001), 20 days; last-day parameters {"w": 0.004314461162369651}
-* lhc: -0.00071 (-0.00382 to +0.00240), 20 days; last-day parameters {"d0": 0.16393, "d1": -0.24143, "d2": -0.10794, "z0": 0.03722, "z1": 0.03893, "z2": -0.01523, "t0": -0.01457, "t1": 0.01662, "t2": 0.08817}
-* pi: -0.00011 (-0.00025 to +0.00000), 20 days; last-day parameters {"alpha": 0.25, "beta": 0.25}
-* ls: -0.00000 (-0.00001 to +0.00001), 20 days; last-day parameters null
-* stack: -0.00102 (-0.00301 to +0.00062), 20 days; last-day parameters {"c_venue": 0.04282492644844068, "c_form": 0.027118476918758117}
+* hb: -0.00038 (-0.00083 to -0.00002), 21 days; last-day parameters {"w": 0.009076115520063693}
+* oa: -0.00055 (-0.00121 to -0.00002), 21 days; last-day parameters {"w": 0.016845446911540364}
+* ss: -0.00051 (-0.00143 to +0.00021), 21 days; last-day parameters {"w": 0.03735518092701823}
+* cp: -0.00040 (-0.00082 to -0.00003), 21 days; last-day parameters {"w": 0.017899025253434626}
+* lhc: -0.00171 (-0.00515 to +0.00172), 21 days; last-day parameters {"d0": 0.16298, "d1": -0.24903, "d2": -0.10505, "z0": 0.03049, "z1": 0.03668, "z2": -0.02984, "t0": -0.02573, "t1": 0.01311, "t2": 0.09983}
+* pi: -0.00011 (-0.00026 to +0.00000), 21 days; last-day parameters {"alpha": 0.25, "beta": 0.25}
+* ls: -0.00000 (-0.00001 to +0.00001), 21 days; last-day parameters null
+* stack: -0.00129 (-0.00324 to +0.00037), 21 days; last-day parameters {"c_venue": 0.06301164751922625, "c_form": 0.011130048454585314, "c_similar": 0.0075340145862378425}
 
 Failed activation conditions:
 
@@ -54,48 +54,48 @@ Failed activation conditions:
 
 | Model | Games | Log loss | Market base, same games | V52, same games |
 | --- | --- | --- | --- | --- |
-| hb | 1669 | 2.98413 | 2.9316 | 2.92947 |
-| oa | 1669 | 2.98699 | 2.9316 | 2.92947 |
-| ss | 1669 | 3.00146 | 2.9316 | 2.92947 |
-| cp | 1669 | 2.98656 | 2.9316 | 2.92947 |
+| hb | 1697 | 2.9847 | 2.93058 | 2.92878 |
+| oa | 1697 | 2.98744 | 2.93058 | 2.92878 |
+| ss | 1697 | 3.0012 | 2.93058 | 2.92878 |
+| cp | 1697 | 2.98698 | 2.93058 | 2.92878 |
 
 ## 4. Why draws and 0-0 come in more often than predicted
 
 | Segment | Outcome | Market (plain) obs/exp (z) | Market base | V51 | V52 |
 | --- | --- | --- | --- | --- | --- |
-| all | draw | 767/718.9 (2.08) | 767/699.8 (2.93) | 767/695.2 (3.15) | 767/691.6 (3.31) |
-| all | 0-0 | 210/196.6 (1.0) | 210/191.9 (1.36) | 210/192.2 (1.33) | 210/191.2 (1.42) |
-| development | draw | 528/498.6 (1.53) | 528/484.9 (2.27) | 528/476.4 (2.73) | 528/475.3 (2.78) |
-| development | 0-0 | 149/136.6 (1.11) | 149/132.8 (1.47) | 149/131.3 (1.61) | 149/130.8 (1.65) |
-| final | draw | 239/220.3 (1.46) | 239/215.0 (1.89) | 239/218.8 (1.58) | 239/216.3 (1.78) |
-| final | 0-0 | 61/60.0 (0.13) | 61/59.2 (0.25) | 61/61.0 (0.01) | 61/60.3 (0.09) |
-| big_games | draw | 55/51.3 (0.59) | 55/50.3 (0.76) | 55/49.1 (0.96) | 55/48.8 (1.02) |
-| big_games | 0-0 | 13/11.7 (0.38) | 13/11.9 (0.32) | 13/11.7 (0.4) | 13/11.7 (0.39) |
+| all | draw | 772/726.8 (1.95) | 772/707.6 (2.8) | 772/702.5 (3.03) | 772/699.0 (3.19) |
+| all | 0-0 | 213/199.3 (1.01) | 213/194.6 (1.38) | 213/195.0 (1.34) | 213/193.9 (1.43) |
+| development | draw | 552/514.6 (1.92) | 552/500.4 (2.67) | 552/491.9 (3.13) | 552/490.8 (3.19) |
+| development | 0-0 | 159/141.1 (1.57) | 159/137.2 (1.94) | 159/135.8 (2.07) | 159/135.4 (2.12) |
+| final | draw | 220/212.2 (0.62) | 220/207.2 (1.03) | 220/210.6 (0.75) | 220/208.3 (0.94) |
+| final | 0-0 | 54/58.2 (-0.58) | 54/57.3 (-0.46) | 54/59.2 (-0.7) | 54/58.5 (-0.61) |
+| big_games | draw | 55/51.3 (0.59) | 55/50.3 (0.76) | 55/48.8 (1.01) | 55/48.6 (1.05) |
+| big_games | 0-0 | 13/11.7 (0.38) | 13/11.9 (0.32) | 13/11.6 (0.41) | 13/11.7 (0.4) |
 
 Draws by V52's expected total goals and by how lopsided the match is (observed/expected, z):
 
-* expected goals: 0-2.3: 99/66.9 (4.7); 2.3-2.7: 279/247.0 (2.38); 2.7-3.1: 260/251.3 (0.63); 3.1-9: 129/126.4 (0.26)
-* favourite margin: 0-0.15: 314/262.5 (3.73); 0.15-0.35: 270/246.5 (1.74); 0.35-0.6: 155/148.7 (0.59); 0.6-1.1: 28/34.0 (-1.12)
-* Days with more draws than V52 expected: 14 of 20.
-* Day-to-day clustering: chi-square 30.97 on 20 days (no clear clustering by day).
-* Without the day with the largest excess (2026-12-06): V52 601/556.7 (z 2.17)
+* expected goals: 0-2.3: 102/70.3 (4.53); 2.3-2.7: 276/245.5 (2.28); 2.7-3.1: 262/255.5 (0.47); 3.1-9: 132/127.8 (0.42)
+* favourite margin: 0-0.15: 315/265.8 (3.54); 0.15-0.35: 273/249.9 (1.69); 0.35-0.6: 158/149.0 (0.84); 0.6-1.1: 26/34.4 (-1.54)
+* Days with more draws than V52 expected: 14 of 21.
+* Day-to-day clustering: chi-square 32.71 on 21 days (no clear clustering by day).
+* Without the day with the largest excess (2026-12-06): V52 606/564.1 (z 2.04)
 
 ## 5. Registered prospective hypothesis: draw-preserving market
 
-Registered 2026-12-13; counted only on games from 2026-12-14. Games so far: 219; gain vs V52: +0.00060 (+0.00000 to +0.00171), 3 days; status: waiting for games.
+Registered 2026-12-13; counted only on games from 2026-12-14. Games so far: 249; gain vs V52: +0.00103 (+0.00012 to +0.00194), 4 days; status: waiting for games.
 
 ## 6. Tactical evidence (formations) against V52's residuals
 
 | Group | Games | Goals above V52's expectation | Draws above V52's chance | p | Holm |
 | --- | --- | --- | --- | --- | --- |
-| back_three_home | 134 | +0.210 | -0.0316 | 0.1376 | no |
-| back_four_away | 397 | +0.039 | +0.0110 | 0.6468 | no |
-| unsettled_formation | 308 | -0.034 | +0.0238 | 0.7182 | no |
-| back_four_home | 403 | +0.053 | +0.0137 | 0.5336 | no |
-| back_three_away | 140 | +0.244 | -0.0220 | 0.0932 | no |
-| both_settled_formations | 229 | +0.261 | -0.0263 | 0.023 | no |
+| back_three_home | 135 | +0.204 | -0.0332 | 0.1453 | no |
+| back_four_away | 403 | +0.021 | +0.0094 | 0.8047 | no |
+| unsettled_formation | 313 | -0.049 | +0.0224 | 0.5971 | no |
+| back_four_home | 408 | +0.034 | +0.0129 | 0.6864 | no |
+| back_three_away | 140 | +0.237 | -0.0214 | 0.1021 | no |
+| both_settled_formations | 230 | +0.247 | -0.0271 | 0.0304 | no |
 
 ## 7. Reading
 
-Challengers that meet every activation condition: none. Of the challengers that were switched on for some test days, none improved on V52 on average. Never switched on (no gain on the inner earlier days, or too few games): pi, ls. Draws: 767 observed; the plain market expected 718.9, V52 691.6. The bookmaker prices themselves fall short, and V51's smoothing and evidence pooling lower the draw share further. Without 2026-12-06 (the day with the most extra draws), the plain market is close (601 v 579.6, z 1.03) while V52 is not (601 v 556.7, z 2.17): the market's own shortfall comes mostly from one clustered weekend, the pipeline's is steadier. A draw-preserving correction is registered and counted only on games after 13 Dec.
+Challengers that meet every activation condition: none. Of the challengers that were switched on for some test days, none improved on V52 on average. Never switched on (no gain on the inner earlier days, or too few games): pi, ls. Draws: 772 observed; the plain market expected 726.8, V52 699.0. The bookmaker prices themselves fall short, and V51's smoothing and evidence pooling lower the draw share further. Without 2026-12-06 (the day with the most extra draws), the plain market is close (606 v 587.5, z 0.89) while V52 is not (606 v 564.1, z 2.04): the market's own shortfall comes mostly from one clustered weekend, the pipeline's is steadier. A draw-preserving correction is registered and counted only on games after 13 Dec.
 
