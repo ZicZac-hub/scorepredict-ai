@@ -837,7 +837,18 @@ def collect(root, now, universes, weights, api, goal, report):
 def _cover_upcoming(root, now, lead, rows, seen, api, report):
     """Recover team history or refresh a three-book market before its lock."""
     extra = report["additional_coverage"] = {"odds_checks": 0, "team_checks": 0, "new_lists": 0}
-    for row in sorted(rows, key=lambda r: V.utc(r["forecast"]["kickoff_utc"])):
+    # Remember real background requests across cycles, including empty replies.
+    # Keep this separate from official price refreshes and the V47 collection job.
+    attempts = V._Attempts(S.base(root) / "requests_live" / "background_prices", now)
+
+    def order(row):
+        f = row["forecast"]
+        # Untested games first, then the least recently requested. For equal
+        # request times the earliest kickoff still takes priority.
+        last = attempts.rows.get(str(f["fixture_id"])) if distinct_books(row) == v49.MIN_BOOKS - 1 else None
+        return (V.utc(last[0]) if last else datetime.min.replace(tzinfo=timezone.utc), V.utc(f["kickoff_utc"]))
+
+    for row in sorted(rows, key=order):
         if not api.ready or api.priority:
             break
         f = row["forecast"]
@@ -848,9 +859,17 @@ def _cover_upcoming(root, now, lead, rows, seen, api, report):
         seen.add(fid)
         try:
             if distinct_books(row) == v49.MIN_BOOKS - 1:
-                if kickoff - now <= LATE_WINDOW and extra["odds_checks"] < 2:
-                    extra["odds_checks"] += 1
-                    report["odds_refreshed"] += bool(S.refresh_odds(root, api, f, now))
+                if (kickoff - now <= LATE_WINDOW and extra["odds_checks"] < 2
+                        and not attempts.recent(fid, timedelta(minutes=10))):
+                    before = getattr(api, "calls", None)
+                    try:
+                        report["odds_refreshed"] += bool(S.refresh_odds(root, api, f, now))
+                    finally:
+                        # A cache cooldown or a protected request reserve must
+                        # not use a slot or delay a fixture we never requested.
+                        if before is None or api.calls > before:
+                            extra["odds_checks"] += 1
+                            attempts.mark(fid)
                 continue
             if not score_neutral_leg(row):
                 continue
