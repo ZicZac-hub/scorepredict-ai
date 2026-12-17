@@ -1,34 +1,34 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-16T19:17:03.346881+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-17T00:01:58.550166+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
 | Series | Verified | Pending | Void |
 | --- | --- | --- | --- |
-| v48_daily | 19 | 1 | 0 |
+| v48_daily | 20 | 0 | 0 |
 | v51_big | 8 | 0 | 0 |
-| v52_big | 7 | 1 | 0 |
-| v51_world | 11 | 1 | 0 |
-| v52_world | 7 | 1 | 0 |
+| v52_big | 8 | 0 | 0 |
+| v51_world | 12 | 0 | 0 |
+| v52_world | 8 | 0 | 0 |
 | v51_single | 4 | 0 | 0 |
 | v52_single | 2 | 0 | 0 |
-| v51_every_game | 477 | 13 | 3 |
-| v52_every_game | 210 | 13 | 1 |
+| v51_every_game | 490 | 0 | 3 |
+| v52_every_game | 223 | 0 | 1 |
 
 ## Time from full time to the verified result
 
 | Series | Verified legs | Median minutes | 90th percentile | Within 60 min | Over 4 h |
 | --- | --- | --- | --- | --- | --- |
-| v48_daily | 19 | 37.5 | 401.2 | 11 | 4 |
-| v51_big | 8 | 255.6 | 2654.5 | 0 | 4 |
-| v52_big | 7 | 152.0 | 159.4 | 3 | 1 |
-| v51_world | 11 | 14.0 | 153.3 | 9 | 0 |
-| v52_world | 7 | 14.0 | 15.3 | 6 | 0 |
-| v51_single | 4 | 258.5 | 258.5 | 0 | 3 |
-| v52_single | 2 | 2654.5 | 153.3 | 0 | 1 |
-| v51_every_game | 477 | 7.0 | 199.9 | 373 | 34 |
-| v52_every_game | 210 | 5.6 | 153.3 | 178 | 10 |
+| v48_daily | 20 | 37.1 | 159.4 | 14 | 2 |
+| v51_big | 8 | 153.3 | 255.6 | 2 | 2 |
+| v52_big | 8 | 16.9 | 153.3 | 5 | 0 |
+| v51_world | 12 | 14.0 | 25.1 | 10 | 0 |
+| v52_world | 8 | 14.5 | 16.9 | 7 | 0 |
+| v51_single | 4 | 255.6 | 255.6 | 1 | 2 |
+| v52_single | 2 | 153.3 | 12.2 | 1 | 0 |
+| v51_every_game | 490 | 7.0 | 198.5 | 390 | 30 |
+| v52_every_game | 223 | 5.4 | 152.0 | 193 | 8 |
 
 ## Overdue legs (0)
 
@@ -90,6 +90,7 @@ Identical line sets frozen by more than one series on the same pair and day: 787
 | v39_conditional_margin_125 | 18 | 1 | 1.45 | -0.39 | consistent with its own probabilities |
 | v39_poisson_marginal | 18 | 1 | 1.44 | -0.39 | consistent with its own probabilities |
 | v47_pro | 12 | 1 | 1.33 | -0.31 | consistent with its own probabilities |
+| v48_daily | 10 | 0 | 0.92 | -1.01 | consistent with its own probabilities |
 | v8_auto | 27 | 1 | 2.25 | -0.87 | consistent with its own probabilities |
 
 ## Data sources of locked V52 predictions (main source: API-Football)
