@@ -121,14 +121,21 @@
   },
   {
    "endpoint": "lineups",
-   "league": "307",
-   "missing": 13,
+   "league": "848",
+   "missing": 18,
    "priority": 2,
    "status": "advisory_only"
   },
   {
    "endpoint": "lineups",
    "league": "42",
+   "missing": 14,
+   "priority": 2,
+   "status": "advisory_only"
+  },
+  {
+   "endpoint": "lineups",
+   "league": "307",
    "missing": 13,
    "priority": 2,
    "status": "advisory_only"
@@ -177,15 +184,15 @@
   },
   {
    "endpoint": "lineups",
-   "league": "58",
+   "league": "106",
    "missing": 11,
    "priority": 2,
    "status": "advisory_only"
   },
   {
    "endpoint": "lineups",
-   "league": "106",
-   "missing": 10,
+   "league": "58",
+   "missing": 11,
    "priority": 2,
    "status": "advisory_only"
   },
@@ -254,6 +261,13 @@
   },
   {
    "endpoint": "lineups",
+   "league": "103",
+   "missing": 9,
+   "priority": 2,
+   "status": "advisory_only"
+  },
+  {
+   "endpoint": "lineups",
    "league": "107",
    "missing": 9,
    "priority": 2,
@@ -312,13 +326,6 @@
    "endpoint": "lineups",
    "league": "887",
    "missing": 9,
-   "priority": 2,
-   "status": "advisory_only"
-  },
-  {
-   "endpoint": "lineups",
-   "league": "103",
-   "missing": 8,
    "priority": 2,
    "status": "advisory_only"
   },
@@ -692,13 +699,6 @@
    "missing": 8,
    "priority": 3,
    "status": "advisory_only"
-  },
-  {
-   "endpoint": "injuries",
-   "league": "106",
-   "missing": 7,
-   "priority": 3,
-   "status": "advisory_only"
   }
  ],
  "blocked": [
@@ -714,69 +714,69 @@
    "conditional": {
     "ci95": null,
     "days": 1,
-    "mean": -0.06668929120693567
+    "mean": -0.0038771144356980337
    },
    "market_transfer": {
     "ci95": null,
     "days": 1,
-    "mean": -0.034662040018335505
+    "mean": 0.003538883159215414
    },
    "temperature": {
     "ci95": null,
     "days": 1,
-    "mean": -0.04578910167661543
+    "mean": -0.0009698345462721824
    },
    "v51_transfer": {
     "ci95": null,
     "days": 1,
-    "mean": -0.036556130383868624
+    "mean": 0.0032638018515237267
    }
   },
   "metrics": {
    "conditional": {
-    "draw_expected_excluding_ambiguous_tail": 0.26764384895518467,
-    "draw_observed": 0,
-    "exact_top1_hits": 0,
-    "games": 2,
-    "log_loss_folded_category": 2.5495127049024937,
-    "zero_zero_expected": 0.061633005680045407,
-    "zero_zero_observed": 0
+    "draw_expected_excluding_ambiguous_tail": 4.3526270501379605,
+    "draw_observed": 6,
+    "exact_top1_hits": 4,
+    "games": 23,
+    "log_loss_folded_category": 3.0093695804237344,
+    "zero_zero_expected": 1.0029288081936119,
+    "zero_zero_observed": 2
    },
    "market_transfer": {
-    "draw_expected_excluding_ambiguous_tail": 0.28802279816258,
-    "draw_observed": 0,
-    "exact_top1_hits": 0,
-    "games": 2,
-    "log_loss_folded_category": 2.5174854537138938,
-    "zero_zero_expected": 0.06819066224134356,
-    "zero_zero_observed": 0
+    "draw_expected_excluding_ambiguous_tail": 4.667508472500577,
+    "draw_observed": 6,
+    "exact_top1_hits": 4,
+    "games": 23,
+    "log_loss_folded_category": 3.0019535828288215,
+    "zero_zero_expected": 1.1087058632527103,
+    "zero_zero_observed": 2
    },
    "temperature": {
-    "draw_expected_excluding_ambiguous_tail": 0.27296501552026886,
-    "draw_observed": 0,
-    "exact_top1_hits": 0,
-    "games": 2,
-    "log_loss_folded_category": 2.5286125153721737,
-    "zero_zero_expected": 0.06632393089394785,
-    "zero_zero_observed": 0
+    "draw_expected_excluding_ambiguous_tail": 4.400229830426889,
+    "draw_observed": 6,
+    "exact_top1_hits": 4,
+    "games": 23,
+    "log_loss_folded_category": 3.0064623005343094,
+    "zero_zero_expected": 1.0712546024112133,
+    "zero_zero_observed": 2
    },
    "v51_transfer": {
-    "draw_expected_excluding_ambiguous_tail": 0.28660024030887266,
-    "draw_observed": 0,
-    "exact_top1_hits": 0,
-    "games": 2,
-    "log_loss_folded_category": 2.5193795440794267,
-    "zero_zero_expected": 0.06762624722805828,
-    "zero_zero_observed": 0
+    "draw_expected_excluding_ambiguous_tail": 4.644440020712689,
+    "draw_observed": 6,
+    "exact_top1_hits": 4,
+    "games": 23,
+    "log_loss_folded_category": 3.002228664136513,
+    "zero_zero_expected": 1.099755782497332,
+    "zero_zero_observed": 2
    },
    "v52": {
-    "draw_expected_excluding_ambiguous_tail": 0.2707182707182707,
-    "draw_observed": 0,
-    "exact_top1_hits": 0,
-    "games": 2,
-    "log_loss_folded_category": 2.4828234136955585,
-    "zero_zero_expected": 0.06433506433506433,
-    "zero_zero_observed": 0
+    "draw_expected_excluding_ambiguous_tail": 4.4844776688484975,
+    "draw_observed": 6,
+    "exact_top1_hits": 4,
+    "games": 23,
+    "log_loss_folded_category": 3.005492465988037,
+    "zero_zero_expected": 1.0707362344277473,
+    "zero_zero_observed": 2
    }
   },
   "note": "No test days means insufficient frozen V52 history; no claim of improvement.",
@@ -784,33 +784,33 @@
  },
  "evidence_coverage": {
   "all": {
-   "common:not_recorded": 496,
-   "formations:not_recorded": 496,
-   "games": 496,
-   "h2h:empty_or_unknown": 147,
-   "h2h:observed": 349,
+   "common:not_recorded": 517,
+   "formations:not_recorded": 517,
+   "games": 517,
+   "h2h:empty_or_unknown": 162,
+   "h2h:observed": 355,
    "history:explicitly_unavailable": 33,
    "history:not_recorded": 24,
-   "history:observed": 439,
+   "history:observed": 460,
    "injuries:explicitly_unavailable": 121,
    "injuries:not_recorded": 193,
-   "injuries:observed": 182,
-   "lineups:explicitly_unavailable": 496,
-   "match_statistics:not_recorded": 496,
+   "injuries:observed": 203,
+   "lineups:explicitly_unavailable": 517,
+   "match_statistics:not_recorded": 517,
    "players:explicitly_unavailable": 149,
    "players:not_recorded": 268,
-   "players:observed": 79,
+   "players:observed": 100,
    "prediction:explicitly_unavailable": 121,
    "prediction:not_recorded": 268,
-   "prediction:observed": 107,
-   "referee:not_recorded": 496,
-   "similar:not_recorded": 496,
+   "prediction:observed": 128,
+   "referee:not_recorded": 517,
+   "similar:not_recorded": 517,
    "venue:not_recorded": 57,
-   "venue:observed": 439,
-   "venue_context:not_recorded": 496,
-   "xg:explicitly_unavailable": 104,
+   "venue:observed": 460,
+   "venue_context:not_recorded": 517,
+   "xg:explicitly_unavailable": 105,
    "xg:not_recorded": 268,
-   "xg:observed": 124
+   "xg:observed": 144
   },
   "league:100": {
    "common:not_recorded": 9,
@@ -835,46 +835,50 @@
    "xg:not_recorded": 4
   },
   "league:103": {
-   "common:not_recorded": 8,
-   "formations:not_recorded": 8,
-   "games": 8,
-   "h2h:observed": 8,
-   "history:observed": 8,
+   "common:not_recorded": 9,
+   "formations:not_recorded": 9,
+   "games": 9,
+   "h2h:observed": 9,
+   "history:observed": 9,
    "injuries:explicitly_unavailable": 8,
-   "lineups:explicitly_unavailable": 8,
-   "match_statistics:not_recorded": 8,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 9,
+   "match_statistics:not_recorded": 9,
    "players:explicitly_unavailable": 8,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 8,
-   "referee:not_recorded": 8,
-   "similar:not_recorded": 8,
-   "venue:observed": 8,
-   "venue_context:not_recorded": 8,
+   "prediction:observed": 1,
+   "referee:not_recorded": 9,
+   "similar:not_recorded": 9,
+   "venue:observed": 9,
+   "venue_context:not_recorded": 9,
+   "xg:explicitly_unavailable": 1,
    "xg:observed": 8
   },
   "league:106": {
-   "common:not_recorded": 10,
-   "formations:not_recorded": 10,
-   "games": 10,
+   "common:not_recorded": 11,
+   "formations:not_recorded": 11,
+   "games": 11,
    "h2h:empty_or_unknown": 2,
-   "h2h:observed": 8,
-   "history:observed": 10,
+   "h2h:observed": 9,
+   "history:observed": 11,
    "injuries:explicitly_unavailable": 3,
    "injuries:not_recorded": 4,
-   "injuries:observed": 3,
-   "lineups:explicitly_unavailable": 10,
-   "match_statistics:not_recorded": 10,
+   "injuries:observed": 4,
+   "lineups:explicitly_unavailable": 11,
+   "match_statistics:not_recorded": 11,
    "players:explicitly_unavailable": 3,
    "players:not_recorded": 5,
-   "players:observed": 2,
+   "players:observed": 3,
    "prediction:explicitly_unavailable": 3,
    "prediction:not_recorded": 5,
-   "prediction:observed": 2,
-   "referee:not_recorded": 10,
-   "similar:not_recorded": 10,
-   "venue:observed": 10,
-   "venue_context:not_recorded": 10,
+   "prediction:observed": 3,
+   "referee:not_recorded": 11,
+   "similar:not_recorded": 11,
+   "venue:observed": 11,
+   "venue_context:not_recorded": 11,
    "xg:not_recorded": 5,
-   "xg:observed": 5
+   "xg:observed": 6
   },
   "league:107": {
    "common:not_recorded": 9,
@@ -1767,26 +1771,26 @@
    "xg:not_recorded": 9
   },
   "league:42": {
-   "common:not_recorded": 13,
-   "formations:not_recorded": 13,
-   "games": 13,
+   "common:not_recorded": 14,
+   "formations:not_recorded": 14,
+   "games": 14,
    "h2h:empty_or_unknown": 4,
-   "h2h:observed": 9,
-   "history:observed": 13,
+   "h2h:observed": 10,
+   "history:observed": 14,
    "injuries:not_recorded": 10,
-   "injuries:observed": 3,
-   "lineups:explicitly_unavailable": 13,
-   "match_statistics:not_recorded": 13,
+   "injuries:observed": 4,
+   "lineups:explicitly_unavailable": 14,
+   "match_statistics:not_recorded": 14,
    "players:not_recorded": 12,
-   "players:observed": 1,
+   "players:observed": 2,
    "prediction:not_recorded": 12,
-   "prediction:observed": 1,
-   "referee:not_recorded": 13,
-   "similar:not_recorded": 13,
-   "venue:observed": 13,
-   "venue_context:not_recorded": 13,
+   "prediction:observed": 2,
+   "referee:not_recorded": 14,
+   "similar:not_recorded": 14,
+   "venue:observed": 14,
+   "venue_context:not_recorded": 14,
    "xg:not_recorded": 12,
-   "xg:observed": 1
+   "xg:observed": 2
   },
   "league:436": {
    "common:not_recorded": 10,
@@ -2036,6 +2040,24 @@
    "xg:not_recorded": 6,
    "xg:observed": 3
   },
+  "league:848": {
+   "common:not_recorded": 18,
+   "formations:not_recorded": 18,
+   "games": 18,
+   "h2h:empty_or_unknown": 15,
+   "h2h:observed": 3,
+   "history:observed": 18,
+   "injuries:observed": 18,
+   "lineups:explicitly_unavailable": 18,
+   "match_statistics:not_recorded": 18,
+   "players:observed": 18,
+   "prediction:observed": 18,
+   "referee:not_recorded": 18,
+   "similar:not_recorded": 18,
+   "venue:observed": 18,
+   "venue_context:not_recorded": 18,
+   "xg:observed": 18
+  },
   "league:871": {
    "common:not_recorded": 3,
    "formations:not_recorded": 3,
@@ -2263,33 +2285,33 @@
    "xg:observed": 7
   },
   "season_start:2026": {
-   "common:not_recorded": 496,
-   "formations:not_recorded": 496,
-   "games": 496,
-   "h2h:empty_or_unknown": 147,
-   "h2h:observed": 349,
+   "common:not_recorded": 517,
+   "formations:not_recorded": 517,
+   "games": 517,
+   "h2h:empty_or_unknown": 162,
+   "h2h:observed": 355,
    "history:explicitly_unavailable": 33,
    "history:not_recorded": 24,
-   "history:observed": 439,
+   "history:observed": 460,
    "injuries:explicitly_unavailable": 121,
    "injuries:not_recorded": 193,
-   "injuries:observed": 182,
-   "lineups:explicitly_unavailable": 496,
-   "match_statistics:not_recorded": 496,
+   "injuries:observed": 203,
+   "lineups:explicitly_unavailable": 517,
+   "match_statistics:not_recorded": 517,
    "players:explicitly_unavailable": 149,
    "players:not_recorded": 268,
-   "players:observed": 79,
+   "players:observed": 100,
    "prediction:explicitly_unavailable": 121,
    "prediction:not_recorded": 268,
-   "prediction:observed": 107,
-   "referee:not_recorded": 496,
-   "similar:not_recorded": 496,
+   "prediction:observed": 128,
+   "referee:not_recorded": 517,
+   "similar:not_recorded": 517,
    "venue:not_recorded": 57,
-   "venue:observed": 439,
-   "venue_context:not_recorded": 496,
-   "xg:explicitly_unavailable": 104,
+   "venue:observed": 460,
+   "venue_context:not_recorded": 517,
+   "xg:explicitly_unavailable": 105,
    "xg:not_recorded": 268,
-   "xg:observed": 124
+   "xg:observed": 144
   },
   "team:10075": {
    "common:not_recorded": 1,
@@ -2360,16 +2382,37 @@
    "xg:not_recorded": 1
   },
   "team:1012": {
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
+   "h2h:observed": 1,
+   "history:observed": 2,
+   "injuries:explicitly_unavailable": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:explicitly_unavailable": 1,
+   "players:observed": 1,
+   "prediction:explicitly_unavailable": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
+  },
+  "team:10124": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
    "games": 1,
    "h2h:observed": 1,
    "history:observed": 1,
-   "injuries:explicitly_unavailable": 1,
+   "injuries:observed": 1,
    "lineups:explicitly_unavailable": 1,
    "match_statistics:not_recorded": 1,
-   "players:explicitly_unavailable": 1,
-   "prediction:explicitly_unavailable": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
    "referee:not_recorded": 1,
    "similar:not_recorded": 1,
    "venue:observed": 1,
@@ -3347,6 +3390,23 @@
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
   },
+  "team:1122": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
   "team:114": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -3397,6 +3457,23 @@
    "venue:observed": 1,
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
+  },
+  "team:1165": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:11910": {
    "common:not_recorded": 1,
@@ -4125,21 +4202,25 @@
    "xg:not_recorded": 1
   },
   "team:1363": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
    "injuries:not_recorded": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:not_recorded": 1,
+   "players:observed": 1,
    "prediction:not_recorded": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:not_recorded": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:1364": {
    "common:not_recorded": 1,
@@ -5309,21 +5390,22 @@
    "xg:not_recorded": 1
   },
   "team:160": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:162": {
    "common:not_recorded": 1,
@@ -6179,21 +6261,25 @@
    "xg:not_recorded": 1
   },
   "team:1844": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
    "injuries:not_recorded": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:not_recorded": 1,
+   "players:observed": 1,
    "prediction:not_recorded": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:not_recorded": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:185": {
    "common:not_recorded": 1,
@@ -6417,21 +6503,25 @@
    "xg:not_recorded": 1
   },
   "team:194": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
    "h2h:empty_or_unknown": 1,
-   "history:observed": 1,
+   "h2h:observed": 1,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:195": {
    "common:not_recorded": 1,
@@ -7080,6 +7170,23 @@
    "venue_context:not_recorded": 1,
    "xg:observed": 1
   },
+  "team:2144": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:explicitly_unavailable": 1
+  },
   "team:2149": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -7115,38 +7222,46 @@
    "xg:observed": 1
   },
   "team:2159": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:explicitly_unavailable": 1,
    "xg:observed": 1
   },
   "team:217": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:21712": {
    "common:not_recorded": 2,
@@ -7395,6 +7510,23 @@
    "formations:not_recorded": 1,
    "games": 1,
    "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
+  "team:2240": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
    "history:observed": 1,
    "injuries:observed": 1,
    "lineups:explicitly_unavailable": 1,
@@ -8071,21 +8203,25 @@
    "xg:not_recorded": 1
   },
   "team:254": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:25467": {
    "common:not_recorded": 1,
@@ -9918,21 +10054,25 @@
    "xg:explicitly_unavailable": 1
   },
   "team:319": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:320": {
    "common:not_recorded": 1,
@@ -10122,21 +10262,26 @@
    "xg:not_recorded": 1
   },
   "team:3327": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:explicitly_unavailable": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:explicitly_unavailable": 1,
+   "xg:observed": 1
   },
   "team:333": {
    "common:not_recorded": 1,
@@ -10206,6 +10351,23 @@
    "venue_context:not_recorded": 1,
    "xg:explicitly_unavailable": 1
   },
+  "team:3342": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
   "team:335": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -10242,6 +10404,23 @@
    "venue:observed": 2,
    "venue_context:not_recorded": 2,
    "xg:observed": 2
+  },
+  "team:3364": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:337": {
    "common:not_recorded": 1,
@@ -10380,21 +10559,22 @@
    "xg:observed": 1
   },
   "team:3403": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:3408": {
    "common:not_recorded": 1,
@@ -10414,21 +10594,26 @@
    "xg:observed": 1
   },
   "team:341": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
    "h2h:empty_or_unknown": 1,
-   "history:observed": 1,
+   "h2h:observed": 1,
+   "history:observed": 2,
    "injuries:not_recorded": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:not_recorded": 1,
+   "players:observed": 1,
    "prediction:not_recorded": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:not_recorded": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:3413": {
    "common:not_recorded": 1,
@@ -10567,21 +10752,24 @@
    "xg:observed": 1
   },
   "team:347": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:348": {
    "common:not_recorded": 2,
@@ -10820,6 +11008,23 @@
    "match_statistics:not_recorded": 1,
    "players:explicitly_unavailable": 1,
    "prediction:explicitly_unavailable": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
+  "team:3502": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
    "referee:not_recorded": 1,
    "similar:not_recorded": 1,
    "venue:observed": 1,
@@ -11234,6 +11439,23 @@
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
   },
+  "team:3872": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
   "team:39": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -11251,6 +11473,40 @@
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
   },
+  "team:397": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
+  "team:398": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
   "team:40": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -11267,6 +11523,40 @@
    "venue:observed": 1,
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
+  },
+  "team:400": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
+  "team:406": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:409": {
    "common:not_recorded": 1,
@@ -11386,6 +11676,23 @@
    "venue:observed": 1,
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
+  },
+  "team:415": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:416": {
    "common:not_recorded": 2,
@@ -12890,21 +13197,22 @@
    "xg:not_recorded": 1
   },
   "team:499": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:4990": {
    "common:not_recorded": 1,
@@ -13094,21 +13402,22 @@
    "xg:not_recorded": 1
   },
   "team:51": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:511": {
    "common:not_recorded": 1,
@@ -13859,21 +14168,21 @@
    "xg:observed": 1
   },
   "team:546": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:548": {
    "common:not_recorded": 1,
@@ -14300,6 +14609,23 @@
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
   },
+  "team:598": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
   "team:599": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -14420,38 +14746,43 @@
    "xg:not_recorded": 1
   },
   "team:606": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:608": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:609": {
    "common:not_recorded": 1,
@@ -14537,6 +14868,23 @@
    "venue:observed": 1,
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
+  },
+  "team:617": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:6179": {
    "common:not_recorded": 1,
@@ -14862,16 +15210,37 @@
    "xg:observed": 1
   },
   "team:631": {
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
+   "h2h:observed": 1,
+   "history:observed": 2,
+   "injuries:explicitly_unavailable": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:explicitly_unavailable": 1,
+   "players:observed": 1,
+   "prediction:explicitly_unavailable": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
+  },
+  "team:632": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
    "games": 1,
-   "h2h:observed": 1,
+   "h2h:empty_or_unknown": 1,
    "history:observed": 1,
-   "injuries:explicitly_unavailable": 1,
+   "injuries:observed": 1,
    "lineups:explicitly_unavailable": 1,
    "match_statistics:not_recorded": 1,
-   "players:explicitly_unavailable": 1,
-   "prediction:explicitly_unavailable": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
    "referee:not_recorded": 1,
    "similar:not_recorded": 1,
    "venue:observed": 1,
@@ -15252,6 +15621,23 @@
    "venue_context:not_recorded": 1,
    "xg:explicitly_unavailable": 1
   },
+  "team:664": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
   "team:6646": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -15302,6 +15688,23 @@
    "venue:not_recorded": 1,
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
+  },
+  "team:667": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:668": {
    "common:not_recorded": 1,
@@ -16324,21 +16727,25 @@
    "xg:not_recorded": 1
   },
   "team:735": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:736": {
    "common:not_recorded": 1,
@@ -17562,6 +17969,23 @@
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
   },
+  "team:853": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:empty_or_unknown": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
+  },
   "team:861": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -18115,21 +18539,22 @@
    "xg:not_recorded": 1
   },
   "team:91": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:empty_or_unknown": 1,
    "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:910": {
    "common:not_recorded": 2,
@@ -18388,6 +18813,23 @@
    "venue:observed": 1,
    "venue_context:not_recorded": 1,
    "xg:not_recorded": 1
+  },
+  "team:998": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:observed": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:observed": 1
   }
  },
  "failure_investigation": [
@@ -18664,6 +19106,125 @@
       "v52": null
      },
      "fixture_id": "1570487",
+     "v52_1_rank": null,
+     "v52_2_rank": null
+    }
+   ],
+   "series": "v51"
+  },
+  {
+   "cause_not_proven": "Ordinary statistical uncertainty remains possible; not proof of a model bug.",
+   "classification": "one_or_both_scores_not_covered",
+   "day": "2026-12-18",
+   "individual_leg_coverage": [
+    false,
+    false
+   ],
+   "legs": [
+    {
+     "actual": "6-0",
+     "evidence_quality": {
+      "checks": {
+       "confirmed_lineups": false,
+       "head_to_head_5_plus": false,
+       "history_50_plus_games_each": true,
+       "home_and_away_form": true,
+       "injury_list": true,
+       "outside_prediction": true,
+       "player_statistics": true,
+       "provider_xg": true
+      },
+      "label": "high",
+      "missing": [
+       "head_to_head_5_plus",
+       "confirmed_lineups"
+      ],
+      "model_spread_home_win": 0.4804,
+      "note": "evidence completeness only; it is not the chance of the pick winning",
+      "outside_advice_spread_home_win": 0.2617,
+      "score": 0.75,
+      "warnings": [
+       {
+        "home_win_spread": 0.4804,
+        "kind": "model_disagreement",
+        "note": "model sources differ from the market on the home win by this much",
+        "sources": [
+         "elo",
+         "similar",
+         "form",
+         "history",
+         "venue",
+         "xg_provider"
+        ]
+       },
+       {
+        "home_win_spread": 0.2617,
+        "kind": "outside_advice_differs",
+        "note": "outside advice split, not a calibrated chance; carries no weight until it improves settled games",
+        "sources": [
+         "prediction"
+        ]
+       },
+       {
+        "kind": "lineups_unconfirmed",
+        "note": "no confirmed starting XI by the cutoff"
+       }
+      ]
+     },
+     "exact_rank": {
+      "v51": 9,
+      "v52": null
+     },
+     "fixture_id": "1636455",
+     "v52_1_rank": null,
+     "v52_2_rank": null
+    },
+    {
+     "actual": "5-1",
+     "evidence_quality": {
+      "checks": {
+       "confirmed_lineups": false,
+       "head_to_head_5_plus": false,
+       "history_50_plus_games_each": true,
+       "home_and_away_form": true,
+       "injury_list": true,
+       "outside_prediction": true,
+       "player_statistics": true,
+       "provider_xg": true
+      },
+      "label": "high",
+      "missing": [
+       "head_to_head_5_plus",
+       "confirmed_lineups"
+      ],
+      "model_spread_home_win": 0.3535,
+      "note": "evidence completeness only; it is not the chance of the pick winning",
+      "outside_advice_spread_home_win": 0.2165,
+      "score": 0.75,
+      "warnings": [
+       {
+        "home_win_spread": 0.3535,
+        "kind": "model_disagreement",
+        "note": "model sources differ from the market on the home win by this much",
+        "sources": [
+         "similar",
+         "venue",
+         "history",
+         "elo",
+         "xg_provider"
+        ]
+       },
+       {
+        "kind": "lineups_unconfirmed",
+        "note": "no confirmed starting XI by the cutoff"
+       }
+      ]
+     },
+     "exact_rank": {
+      "v51": 11,
+      "v52": null
+     },
+     "fixture_id": "1636458",
      "v52_1_rank": null,
      "v52_2_rank": null
     }
@@ -19035,9 +19596,118 @@
     }
    ],
    "series": "v52"
+  },
+  {
+   "cause_not_proven": "Ordinary statistical uncertainty remains possible; not proof of a model bug.",
+   "classification": "one_or_both_scores_not_covered",
+   "day": "2026-12-18",
+   "individual_leg_coverage": [
+    true,
+    false
+   ],
+   "legs": [
+    {
+     "actual": "0-3",
+     "evidence_quality": {
+      "checks": {
+       "confirmed_lineups": false,
+       "head_to_head_5_plus": false,
+       "history_50_plus_games_each": true,
+       "home_and_away_form": true,
+       "injury_list": true,
+       "outside_prediction": true,
+       "player_statistics": true,
+       "provider_xg": true
+      },
+      "label": "high",
+      "missing": [
+       "head_to_head_5_plus",
+       "confirmed_lineups"
+      ],
+      "model_spread_home_win": 0.3179,
+      "note": "evidence completeness only; it is not the chance of the pick winning",
+      "outside_advice_spread_home_win": 0.0821,
+      "score": 0.75,
+      "warnings": [
+       {
+        "home_win_spread": 0.3179,
+        "kind": "model_disagreement",
+        "note": "model sources differ from the market on the home win by this much",
+        "sources": [
+         "venue",
+         "history",
+         "elo",
+         "xg_provider"
+        ]
+       },
+       {
+        "kind": "lineups_unconfirmed",
+        "note": "no confirmed starting XI by the cutoff"
+       }
+      ]
+     },
+     "exact_rank": {
+      "v51": 3,
+      "v52": 3
+     },
+     "fixture_id": "1636436",
+     "v52_1_rank": null,
+     "v52_2_rank": null
+    },
+    {
+     "actual": "5-1",
+     "evidence_quality": {
+      "checks": {
+       "confirmed_lineups": false,
+       "head_to_head_5_plus": false,
+       "history_50_plus_games_each": true,
+       "home_and_away_form": true,
+       "injury_list": true,
+       "outside_prediction": true,
+       "player_statistics": true,
+       "provider_xg": true
+      },
+      "label": "high",
+      "missing": [
+       "head_to_head_5_plus",
+       "confirmed_lineups"
+      ],
+      "model_spread_home_win": 0.3535,
+      "note": "evidence completeness only; it is not the chance of the pick winning",
+      "outside_advice_spread_home_win": 0.2165,
+      "score": 0.75,
+      "warnings": [
+       {
+        "home_win_spread": 0.3535,
+        "kind": "model_disagreement",
+        "note": "model sources differ from the market on the home win by this much",
+        "sources": [
+         "similar",
+         "venue",
+         "history",
+         "elo",
+         "xg_provider"
+        ]
+       },
+       {
+        "kind": "lineups_unconfirmed",
+        "note": "no confirmed starting XI by the cutoff"
+       }
+      ]
+     },
+     "exact_rank": {
+      "v51": 11,
+      "v52": 10
+     },
+     "fixture_id": "1636458",
+     "v52_1_rank": null,
+     "v52_2_rank": null
+    }
+   ],
+   "series": "v52"
   }
  ],
- "generated_at_utc": "2026-12-17T18:37:08.343034+00:00",
+ "generated_at_utc": "2026-12-17T23:00:15.564263+00:00",
  "one_pair_per_day": {
   "conditional": {
    "days": 1,
@@ -19457,12 +20127,12 @@
   },
   "input_parity": {
    "cutoffs_checked": 8,
-   "cutoffs_total": 81,
-   "frozen_eligible": 229,
-   "parity_passed": 9,
+   "cutoffs_total": 84,
+   "frozen_eligible": 250,
+   "parity_passed": 29,
    "rejections": {
     "frozen_grid_mismatch": 2,
-    "missing_asof_candidate": 12
+    "missing_asof_candidate": 7
    },
    "scope": "bounded most recent cutoffs; not a complete archive"
   }
@@ -20121,7 +20791,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 28,
+    "days": 29,
     "expected_five_hits": 1.959,
     "five_hit_rate": 0.1071,
     "five_hit_rate_95": [
@@ -20129,9 +20799,9 @@
      0.272
     ],
     "five_hits": 3,
-    "frozen": 28,
+    "frozen": 29,
     "method": "V23 \u00b7 baseline V8",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v23_baseline_v8",
     "ten_hits": 0,
@@ -20142,7 +20812,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 28,
+    "days": 29,
     "expected_five_hits": 1.876,
     "five_hit_rate": 0.1071,
     "five_hit_rate_95": [
@@ -20150,9 +20820,9 @@
      0.272
     ],
     "five_hits": 3,
-    "frozen": 28,
+    "frozen": 29,
     "method": "V23 \u00b7 V23 market form",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v23_v23_market_form",
     "ten_hits": 0,
@@ -22032,7 +22702,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 13,
+    "days": 14,
     "expected_five_hits": 1.333,
     "five_hit_rate": 0.0833,
     "five_hit_rate_95": [
@@ -22040,9 +22710,9 @@
      0.3539
     ],
     "five_hits": 1,
-    "frozen": 13,
+    "frozen": 14,
     "method": "V47 Pro v4",
-    "pending": 1,
+    "pending": 2,
     "quarantined": 0,
     "series": "v47_pro",
     "ten_hits": 0,
@@ -22053,7 +22723,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 9,
+    "days": 10,
     "expected_five_hits": 0.826,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22061,9 +22731,9 @@
      0.2992
     ],
     "five_hits": 0,
-    "frozen": 9,
+    "frozen": 10,
     "method": "V48 bookmaker lower quartile",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v48_bookmaker",
     "ten_hits": 0,
@@ -22074,7 +22744,7 @@
    },
    {
     "category": "daily",
-    "days": 10,
+    "days": 11,
     "expected_five_hits": 0.921,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22082,9 +22752,9 @@
      0.2775
     ],
     "five_hits": 0,
-    "frozen": 10,
+    "frozen": 11,
     "method": "V48 daily",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v48_daily",
     "ten_hits": 1,
@@ -22095,7 +22765,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 9,
+    "days": 10,
     "expected_five_hits": 0.93,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22103,9 +22773,9 @@
      0.2992
     ],
     "five_hits": 0,
-    "frozen": 9,
+    "frozen": 10,
     "method": "V49",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v49",
     "ten_hits": 0,
@@ -22116,7 +22786,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 6,
+    "days": 7,
     "expected_five_hits": 0.428,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22124,9 +22794,9 @@
      0.3903
     ],
     "five_hits": 0,
-    "frozen": 6,
+    "frozen": 7,
     "method": "V50 Big Games",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v50_big",
     "ten_hits": 0,
@@ -22158,7 +22828,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 7,
+    "days": 8,
     "expected_five_hits": 0.576,
     "five_hit_rate": 0.1429,
     "five_hit_rate_95": [
@@ -22166,9 +22836,9 @@
      0.5131
     ],
     "five_hits": 1,
-    "frozen": 7,
+    "frozen": 8,
     "method": "V50 Strong Teams",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v50_strong",
     "ten_hits": 2,
@@ -22179,7 +22849,7 @@
    },
    {
     "category": "daily",
-    "days": 4,
+    "days": 5,
     "expected_five_hits": 0.308,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22187,9 +22857,9 @@
      0.4899
     ],
     "five_hits": 0,
-    "frozen": 4,
+    "frozen": 5,
     "method": "V51 Big",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v51_big",
     "ten_hits": 0,
@@ -22200,7 +22870,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 6,
+    "days": 7,
     "expected_five_hits": 0.644,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22208,9 +22878,9 @@
      0.3903
     ],
     "five_hits": 0,
-    "frozen": 6,
+    "frozen": 7,
     "method": "V51 Worldwide",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v51_world",
     "ten_hits": 0,
@@ -22221,7 +22891,7 @@
    },
    {
     "category": "daily",
-    "days": 4,
+    "days": 5,
     "expected_five_hits": 0.384,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22229,9 +22899,9 @@
      0.4899
     ],
     "five_hits": 0,
-    "frozen": 4,
+    "frozen": 5,
     "method": "V52 Big",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v52_big",
     "ten_hits": 0,
@@ -22242,7 +22912,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 4,
+    "days": 5,
     "expected_five_hits": 0.434,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -22250,9 +22920,9 @@
      0.4899
     ],
     "five_hits": 0,
-    "frozen": 4,
+    "frozen": 5,
     "method": "V52 Worldwide",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v52_world",
     "ten_hits": 0,
@@ -22993,8 +23663,8 @@
   }
  ],
  "training_inventory": {
-  "market": 496,
-  "v51": 496,
-  "v52": 229
+  "market": 517,
+  "v51": 517,
+  "v52": 250
  }
 }
