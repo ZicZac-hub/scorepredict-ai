@@ -1,83 +1,83 @@
 # V51 exact-score research: calibration, score models, five-line and pair selection
 
-Settled, priced senior league games: 3439 (2026-11-19 to 2026-12-17). Every learned method is fitted on earlier Sydney days only; the final segment is the last 7 test days and nothing was chosen on it. Research only: no pick or weight changes here.
+Settled, priced senior league games: 3455 (2026-11-19 to 2026-12-17). Every learned method is fitted on earlier Sydney days only; the final segment is the last 7 test days and nothing was chosen on it. Research only: no pick or weight changes here.
 
 ## 1. Is there a low-score bias? Scoreline calibration of the V51 market base
 
-3439 games. Expected = sum of predicted chances; z = (observed - expected) / sd. With 26 scorelines, one or two |z| near 2 are expected by chance.
+3455 games. Expected = sum of predicted chances; z = (observed - expected) / sd. With 26 scorelines, one or two |z| near 2 are expected by chance.
 
 | Score | Expected | Observed | Observed / expected | z |
 | --- | --- | --- | --- | --- |
-| 0-0 | 226.66 | 252 | 1.112 | 1.75 |
-| 0-1 | 254.32 | 257 | 1.011 | 0.18 |
-| 0-2 | 171.51 | 153 | 0.892 | -1.46 |
-| 0-3 | 82.92 | 81 | 0.977 | -0.22 |
-| 0-4 | 33.51 | 27 | 0.806 | -1.14 |
-| 1-0 | 308.6 | 341 | 1.105 | 1.94 |
-| 1-1 | 388.99 | 406 | 1.044 | 0.92 |
-| 1-2 | 236.07 | 214 | 0.907 | -1.49 |
-| 1-3 | 106.68 | 105 | 0.984 | -0.17 |
-| 1-4 | 40.01 | 35 | 0.875 | -0.8 |
-| 2-0 | 245.75 | 212 | 0.863 | -2.25 |
-| 2-1 | 282.65 | 276 | 0.976 | -0.41 |
-| 2-2 | 174.99 | 185 | 1.057 | 0.78 |
-| 2-3 | 74.36 | 66 | 0.888 | -0.98 |
-| 2-4 | 26.31 | 28 | 1.064 | 0.33 |
-| 3-0 | 138.87 | 147 | 1.059 | 0.71 |
-| 3-1 | 150.61 | 144 | 0.956 | -0.55 |
-| 3-2 | 88.45 | 110 | 1.244 | 2.32 |
-| 3-3 | 37.67 | 44 | 1.168 | 1.04 |
-| 3-4 | 13.01 | 7 | 0.538 | -1.67 |
-| 4-0 | 64.08 | 72 | 1.124 | 1.01 |
-| 4-1 | 65.58 | 62 | 0.945 | -0.45 |
-| 4-2 | 36.37 | 44 | 1.21 | 1.27 |
-| 4-3 | 15.11 | 10 | 0.662 | -1.32 |
-| 4-4 | 6.03 | 4 | 0.663 | -0.83 |
-| other | 169.89 | 157 | 0.924 | -1.03 |
+| 0-0 | 227.79 | 253 | 1.111 | 1.74 |
+| 0-1 | 255.6 | 258 | 1.009 | 0.16 |
+| 0-2 | 172.45 | 154 | 0.893 | -1.45 |
+| 0-3 | 83.45 | 81 | 0.971 | -0.27 |
+| 0-4 | 33.78 | 27 | 0.799 | -1.18 |
+| 1-0 | 309.95 | 343 | 1.107 | 1.98 |
+| 1-1 | 390.73 | 407 | 1.042 | 0.88 |
+| 1-2 | 237.16 | 214 | 0.902 | -1.56 |
+| 1-3 | 107.21 | 107 | 0.998 | -0.02 |
+| 1-4 | 40.25 | 36 | 0.894 | -0.68 |
+| 2-0 | 246.79 | 212 | 0.859 | -2.32 |
+| 2-1 | 283.82 | 277 | 0.976 | -0.42 |
+| 2-2 | 175.7 | 187 | 1.064 | 0.88 |
+| 2-3 | 74.67 | 67 | 0.897 | -0.9 |
+| 2-4 | 26.43 | 29 | 1.097 | 0.5 |
+| 3-0 | 139.47 | 147 | 1.054 | 0.66 |
+| 3-1 | 151.22 | 144 | 0.952 | -0.6 |
+| 3-2 | 88.79 | 110 | 1.239 | 2.28 |
+| 3-3 | 37.81 | 44 | 1.164 | 1.01 |
+| 3-4 | 13.07 | 7 | 0.536 | -1.68 |
+| 4-0 | 64.37 | 72 | 1.119 | 0.97 |
+| 4-1 | 65.86 | 62 | 0.941 | -0.48 |
+| 4-2 | 36.51 | 44 | 1.205 | 1.25 |
+| 4-3 | 15.17 | 10 | 0.659 | -1.33 |
+| 4-4 | 6.05 | 4 | 0.661 | -0.84 |
+| other | 170.88 | 159 | 0.93 | -0.95 |
 
 Total goals:
 
 | Goals | Expected | Observed | z |
 | --- | --- | --- | --- |
-| 0 | 226.66 | 252 | 1.74 |
-| 1 | 562.91 | 598 | 1.62 |
-| 2 | 806.24 | 771 | -1.42 |
-| 3 | 740.51 | 718 | -0.93 |
-| 4 | 529.87 | 533 | 0.15 |
-| 5 | 306.82 | 306 | -0.05 |
-| 6+ | 265.98 | 261 | -0.32 |
+| 0 | 227.79 | 253 | 1.73 |
+| 1 | 565.55 | 601 | 1.63 |
+| 2 | 809.97 | 773 | -1.48 |
+| 3 | 743.9 | 719 | -1.03 |
+| 4 | 532.29 | 537 | 0.22 |
+| 5 | 308.24 | 310 | 0.11 |
+| 6+ | 267.25 | 262 | -0.33 |
 
 Winning margins:
 
 | Margin | Expected | Observed | z |
 | --- | --- | --- | --- |
-| draw | 615.65 | 658 | 1.88 |
-| draw 2-2+ | 219.11 | 233 | 0.97 |
-| home by 1 | 696.23 | 738 | 1.77 |
-| home by 2 | 437.55 | 403 | -1.77 |
-| home by 3 | 219.33 | 217 | -0.16 |
-| home by 4+ | 152.99 | 156 | 0.25 |
-| away by 1 | 578.99 | 547 | -1.46 |
-| away by 2 | 308.03 | 290 | -1.08 |
-| away by 3 | 132.59 | 124 | -0.76 |
-| away by 4+ | 78.53 | 73 | -0.63 |
+| draw | 618.52 | 660 | 1.84 |
+| draw 2-2+ | 219.98 | 235 | 1.05 |
+| home by 1 | 699.15 | 741 | 1.77 |
+| home by 2 | 439.36 | 403 | -1.86 |
+| home by 3 | 220.27 | 217 | -0.23 |
+| home by 4+ | 153.72 | 158 | 0.35 |
+| away by 1 | 581.73 | 549 | -1.49 |
+| away by 2 | 309.65 | 294 | -0.93 |
+| away by 3 | 133.42 | 125 | -0.74 |
+| away by 4+ | 79.2 | 73 | -0.71 |
 
 Comfortable (2+ goal) wins by predicted chance:
 
 | Predicted chance of a 2+ goal win | Games | Predicted | Observed | z |
 | --- | --- | --- | --- | --- |
-| 0.2–0.3 | 257 | 0.2781 | 0.2179 | -2.15 |
-| 0.3–0.4 | 2140 | 0.349 | 0.3304 | -1.81 |
-| 0.4–0.5 | 694 | 0.439 | 0.4251 | -0.74 |
-| 0.5–1.0 | 348 | 0.5923 | 0.5891 | -0.13 |
+| 0.2–0.3 | 259 | 0.2779 | 0.2162 | -2.22 |
+| 0.3–0.4 | 2148 | 0.349 | 0.3305 | -1.79 |
+| 0.4–0.5 | 696 | 0.4389 | 0.4253 | -0.72 |
+| 0.5–1.0 | 352 | 0.5926 | 0.5909 | -0.07 |
 
 Real score among the grid's k most likely (expected share against observed):
 
-* top 1: 0.1228 expected, 0.1253 observed
-* top 3: 0.3232 expected, 0.3332 observed
-* top 5: 0.4848 expected, 0.4952 observed
-* top 7: 0.6132 expected, 0.6141 observed
-* top 10: 0.7532 expected, 0.7688 observed
+* top 1: 0.1228 expected, 0.125 observed
+* top 3: 0.3233 expected, 0.3326 observed
+* top 5: 0.4848 expected, 0.4946 observed
+* top 7: 0.6133 expected, 0.6133 observed
+* top 10: 0.7533 expected, 0.7685 observed
 
 By match type (total goals expected / observed are in score_research.json).
 
@@ -98,12 +98,12 @@ Bet 1 pair rate: share of every same-day pair of eligible games (4+ bookmakers) 
 | cell_recalibration | 2048 | 2.93682 | 0.19892 | 0.4893 / 0.4963 | 0.06893 / 0.06784 | 209576 |
 | cell_recalibration_by_total_ml | 2048 | 2.93794 | 0.19904 | 0.4897 / 0.4962 | 0.06867 / 0.06972 | 209576 |
 | league_total_hierarchical | 2048 | 2.93747 | 0.19881 | 0.4907 / 0.502 | 0.07303 / 0.07041 | 209576 |
-| subset_v51_base | 1803 | 2.92817 | 0.19854 | 0.5042 / 0.4862 | 0.07418 / 0.06611 | 196199 |
-| v51_pooled_bugfix | 1803 | 2.92707 | 0.19829 | 0.5042 / 0.4863 | 0.0741 / 0.06615 | 196199 |
-| history_poisson_only | 884 | 3.00205 | 0.20929 | 0.4593 / 0.493 | 0.06621 / 0.06783 | 37595 |
-| elo_only | 884 | 3.01183 | 0.2152 | 0.4581 / 0.4662 | 0.05998 / 0.06009 | 37595 |
-| venue_only | 882 | 3.01226 | 0.20918 | 0.4637 / 0.5012 | 0.06752 / 0.07105 | 37308 |
-| form_only | 884 | 3.06238 | 0.21943 | 0.4446 / 0.5024 | 0.05921 / 0.07271 | 37595 |
+| subset_v51_base | 2000 | 2.9299 | 0.19725 | 0.4985 / 0.486 | 0.07355 / 0.06599 | 206540 |
+| v51_pooled_bugfix | 2000 | 2.92994 | 0.19719 | 0.5025 / 0.4858 | 0.07281 / 0.06603 | 206540 |
+| history_poisson_only | 871 | 3.00135 | 0.20974 | 0.4592 / 0.4929 | 0.06663 / 0.06766 | 36818 |
+| elo_only | 871 | 3.00955 | 0.21521 | 0.4592 / 0.4662 | 0.06089 / 0.05995 | 36818 |
+| venue_only | 871 | 3.00957 | 0.20925 | 0.465 / 0.502 | 0.06755 / 0.07118 | 36818 |
+| form_only | 871 | 3.06157 | 0.21915 | 0.4501 / 0.5012 | 0.06027 / 0.07222 | 36818 |
 
 Paired against the V51 market base (development): log-loss gain (positive = better) and Bet 1 pair-rate gain in percentage points, mean (95% range):
 
@@ -115,83 +115,83 @@ Paired against the V51 market base (development): log-loss gain (positive = bett
 * cell_recalibration: log loss -0.0040 (-0.0107 to +0.0020), 14 days; Bet 1 -0.23 (-0.57 to +0.13), 14 days
 * cell_recalibration_by_total_ml: log loss -0.0057 (-0.0110 to -0.0008), 14 days; Bet 1 -0.36 (-0.82 to +0.05), 14 days
 * league_total_hierarchical: log loss -0.0062 (-0.0141 to +0.0014), 14 days; Bet 1 +0.01 (-0.42 to +0.43), 14 days
-* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0013 (-0.0054 to +0.0024), 14 days; Bet 1 +0.35 (-0.13 to +0.86), 14 days
-* history_poisson_only (games with V51 evidence only): log loss -0.0652 (-0.0976 to -0.0311), 14 days; Bet 1 -1.59 (-4.13 to +0.95), 6 days
-* elo_only (games with V51 evidence only): log loss -0.0794 (-0.1176 to -0.0427), 14 days; Bet 1 -2.37 (-5.42 to -0.29), 6 days
-* venue_only (games with V51 evidence only): log loss -0.0749 (-0.1031 to -0.0450), 14 days; Bet 1 -1.99 (-4.94 to +0.40), 6 days
-* form_only (games with V51 evidence only): log loss -0.1363 (-0.1789 to -0.0947), 14 days; Bet 1 -2.77 (-6.36 to -0.37), 6 days
+* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0002 (-0.0023 to +0.0021), 14 days; Bet 1 +0.05 (-0.22 to +0.31), 14 days
+* history_poisson_only (games with V51 evidence only): log loss -0.0694 (-0.1010 to -0.0350), 14 days; Bet 1 -3.91 (-3.91 to -3.91), 1 days
+* elo_only (games with V51 evidence only): log loss -0.0809 (-0.1182 to -0.0451), 14 days; Bet 1 -2.33 (-2.33 to -2.33), 1 days
+* venue_only (games with V51 evidence only): log loss -0.0779 (-0.1074 to -0.0472), 14 days; Bet 1 -4.12 (-4.12 to -4.12), 1 days
+* form_only (games with V51 evidence only): log loss -0.1428 (-0.1905 to -0.0980), 14 days; Bet 1 -1.48 (-1.48 to -1.48), 1 days
 
 ### Final
 
 | Model | Games | Log loss | RPS | Top-5 observed / expected | Bet 1 pair rate (observed / expected) | Pairs |
 | --- | --- | --- | --- | --- | --- | --- |
-| market_plain | 855 | 2.99744 | 0.19525 | 0.4947 / 0.5023 | 0.07446 / 0.06866 | 67864 |
-| v47_calibrated | 855 | 2.99819 | 0.19526 | 0.4947 / 0.4952 | 0.07434 / 0.06651 | 67864 |
-| v49_smoothed_v51_base | 855 | 2.91115 | 0.1954 | 0.4889 / 0.4883 | 0.07371 / 0.06382 | 67864 |
-| dixon_coles | 855 | 2.90971 | 0.19556 | 0.4877 / 0.4818 | 0.07422 / 0.06131 | 67864 |
-| bivariate_poisson | 855 | 2.9139 | 0.19517 | 0.4924 / 0.4887 | 0.07097 / 0.06242 | 67864 |
-| neg_binomial_dc | 855 | 2.91076 | 0.19561 | 0.4924 / 0.4791 | 0.07428 / 0.06013 | 67864 |
-| cell_recalibration | 855 | 2.91344 | 0.19522 | 0.4901 / 0.4962 | 0.07157 / 0.06805 | 67864 |
-| cell_recalibration_by_total_ml | 855 | 2.9173 | 0.19533 | 0.4924 / 0.4973 | 0.07089 / 0.07016 | 67864 |
-| league_total_hierarchical | 855 | 2.92897 | 0.19551 | 0.4912 / 0.5011 | 0.06559 / 0.06747 | 67864 |
-| subset_v51_base | 848 | 2.91113 | 0.19562 | 0.4894 / 0.4885 | 0.07357 / 0.06382 | 67622 |
-| v51_pooled_bugfix | 848 | 2.91168 | 0.19584 | 0.4917 / 0.4924 | 0.07409 / 0.06466 | 67622 |
-| history_poisson_only | 800 | 2.9699 | 0.20511 | 0.465 / 0.4989 | 0.06675 / 0.06643 | 63518 |
-| elo_only | 800 | 2.96685 | 0.20665 | 0.4675 / 0.4806 | 0.06408 / 0.06183 | 63518 |
-| venue_only | 798 | 2.9971 | 0.2063 | 0.4712 / 0.5087 | 0.05914 / 0.07076 | 63245 |
-| form_only | 800 | 3.01856 | 0.20921 | 0.45 / 0.504 | 0.06044 / 0.06926 | 63518 |
+| market_plain | 871 | 2.99846 | 0.19497 | 0.4925 / 0.5025 | 0.07417 / 0.06874 | 68291 |
+| v47_calibrated | 871 | 2.99918 | 0.19499 | 0.4925 / 0.4954 | 0.07405 / 0.06657 | 68291 |
+| v49_smoothed_v51_base | 871 | 2.91388 | 0.19512 | 0.4868 / 0.4885 | 0.07342 / 0.06388 | 68291 |
+| dixon_coles | 871 | 2.91261 | 0.19527 | 0.4856 / 0.482 | 0.07395 / 0.06137 | 68291 |
+| bivariate_poisson | 871 | 2.91724 | 0.19487 | 0.4902 / 0.489 | 0.07074 / 0.0625 | 68291 |
+| neg_binomial_dc | 871 | 2.91369 | 0.19532 | 0.4902 / 0.4794 | 0.07401 / 0.06021 | 68291 |
+| cell_recalibration | 871 | 2.9161 | 0.19497 | 0.4879 / 0.4964 | 0.0713 / 0.06812 | 68291 |
+| cell_recalibration_by_total_ml | 871 | 2.9204 | 0.19506 | 0.4902 / 0.4976 | 0.07061 / 0.07023 | 68291 |
+| league_total_hierarchical | 871 | 2.93289 | 0.19526 | 0.4891 / 0.5013 | 0.06537 / 0.06753 | 68291 |
+| subset_v51_base | 870 | 2.91306 | 0.1952 | 0.4874 / 0.4887 | 0.07348 / 0.06389 | 68237 |
+| v51_pooled_bugfix | 870 | 2.91342 | 0.19535 | 0.4862 / 0.4926 | 0.07364 / 0.06474 | 68237 |
+| history_poisson_only | 813 | 2.97205 | 0.20498 | 0.4637 / 0.5003 | 0.06671 / 0.06657 | 63826 |
+| elo_only | 813 | 2.96785 | 0.20626 | 0.4662 / 0.4808 | 0.06422 / 0.06188 | 63826 |
+| venue_only | 810 | 2.99814 | 0.20579 | 0.4704 / 0.5097 | 0.05913 / 0.07089 | 63553 |
+| form_only | 813 | 3.01994 | 0.20912 | 0.4502 / 0.5054 | 0.06049 / 0.06938 | 63826 |
 
 Paired against the V51 market base (final): log-loss gain (positive = better) and Bet 1 pair-rate gain in percentage points, mean (95% range):
 
-* market_plain: log loss -0.0787 (-0.1545 to -0.0137), 7 days; Bet 1 -0.07 (-0.20 to +0.04), 7 days
-* v47_calibrated: log loss -0.0778 (-0.1545 to -0.0143), 7 days; Bet 1 -0.09 (-0.26 to +0.05), 7 days
-* dixon_coles: log loss +0.0022 (-0.0011 to +0.0055), 7 days; Bet 1 -0.02 (-0.17 to +0.11), 7 days
-* bivariate_poisson: log loss -0.0004 (-0.0079 to +0.0058), 7 days; Bet 1 -0.03 (-0.21 to +0.16), 7 days
-* neg_binomial_dc: log loss +0.0019 (-0.0015 to +0.0054), 7 days; Bet 1 +0.00 (-0.18 to +0.18), 7 days
-* cell_recalibration: log loss -0.0035 (-0.0104 to +0.0027), 7 days; Bet 1 -0.09 (-0.41 to +0.25), 7 days
-* cell_recalibration_by_total_ml: log loss -0.0066 (-0.0141 to +0.0014), 7 days; Bet 1 -0.09 (-0.80 to +0.52), 7 days
-* league_total_hierarchical: log loss -0.0207 (-0.0298 to -0.0111), 7 days; Bet 1 -0.46 (-0.95 to +0.02), 7 days
-* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0032 (-0.0115 to +0.0042), 7 days; Bet 1 +0.12 (-0.07 to +0.31), 7 days
-* history_poisson_only (games with V51 evidence only): log loss -0.0703 (-0.1353 to -0.0167), 7 days; Bet 1 +0.16 (-1.26 to +1.58), 2 days
-* elo_only (games with V51 evidence only): log loss -0.0683 (-0.1356 to -0.0144), 7 days; Bet 1 +1.65 (+1.33 to +1.98), 2 days
-* venue_only (games with V51 evidence only): log loss -0.1015 (-0.1722 to -0.0427), 7 days; Bet 1 +0.06 (-0.28 to +0.40), 2 days
-* form_only (games with V51 evidence only): log loss -0.1261 (-0.2000 to -0.0687), 7 days; Bet 1 +0.44 (-3.07 to +3.95), 2 days
+* market_plain: log loss -0.0779 (-0.1540 to -0.0135), 7 days; Bet 1 -0.07 (-0.20 to +0.04), 7 days
+* v47_calibrated: log loss -0.0773 (-0.1545 to -0.0138), 7 days; Bet 1 -0.09 (-0.26 to +0.05), 7 days
+* dixon_coles: log loss +0.0017 (-0.0016 to +0.0051), 7 days; Bet 1 +0.04 (-0.07 to +0.12), 7 days
+* bivariate_poisson: log loss -0.0027 (-0.0092 to +0.0031), 7 days; Bet 1 +0.03 (-0.20 to +0.27), 7 days
+* neg_binomial_dc: log loss +0.0014 (-0.0023 to +0.0052), 7 days; Bet 1 +0.06 (-0.11 to +0.20), 7 days
+* cell_recalibration: log loss -0.0033 (-0.0102 to +0.0029), 7 days; Bet 1 -0.12 (-0.42 to +0.20), 7 days
+* cell_recalibration_by_total_ml: log loss -0.0076 (-0.0152 to +0.0009), 7 days; Bet 1 -0.21 (-0.85 to +0.31), 7 days
+* league_total_hierarchical: log loss -0.0231 (-0.0358 to -0.0115), 7 days; Bet 1 -0.44 (-0.94 to +0.06), 7 days
+* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0013 (-0.0071 to +0.0036), 7 days; Bet 1 +0.15 (-0.03 to +0.34), 7 days
+* history_poisson_only (games with V51 evidence only): log loss -0.0630 (-0.1253 to -0.0159), 7 days; Bet 1 –
+* elo_only (games with V51 evidence only): log loss -0.0583 (-0.1253 to -0.0123), 7 days; Bet 1 –
+* venue_only (games with V51 evidence only): log loss -0.0926 (-0.1604 to -0.0415), 7 days; Bet 1 –
+* form_only (games with V51 evidence only): log loss -0.1190 (-0.1947 to -0.0627), 7 days; Bet 1 –
 
 ### All
 
 | Model | Games | Log loss | RPS | Top-5 observed / expected | Bet 1 pair rate (observed / expected) | Pairs |
 | --- | --- | --- | --- | --- | --- | --- |
-| market_plain | 2903 | 2.9965 | 0.19764 | 0.4984 / 0.5033 | 0.0743 / 0.07171 | 277440 |
-| v47_calibrated | 2903 | 2.99757 | 0.19771 | 0.4984 / 0.4956 | 0.07446 / 0.06884 | 277440 |
-| v49_smoothed_v51_base | 2903 | 2.92676 | 0.19781 | 0.4933 / 0.4868 | 0.07344 / 0.06544 | 277440 |
-| dixon_coles | 2903 | 2.92438 | 0.19795 | 0.4898 / 0.4787 | 0.07234 / 0.0624 | 277440 |
-| bivariate_poisson | 2903 | 2.92705 | 0.19767 | 0.4926 / 0.486 | 0.07095 / 0.06369 | 277440 |
-| neg_binomial_dc | 2903 | 2.92458 | 0.19792 | 0.4916 / 0.4776 | 0.07315 / 0.06263 | 277440 |
-| cell_recalibration | 2903 | 2.92993 | 0.19783 | 0.4895 / 0.4963 | 0.06958 / 0.06789 | 277440 |
-| cell_recalibration_by_total_ml | 2903 | 2.93186 | 0.19794 | 0.4905 / 0.4965 | 0.06921 / 0.06983 | 277440 |
-| league_total_hierarchical | 2903 | 2.93496 | 0.19784 | 0.4909 / 0.5018 | 0.07121 / 0.06969 | 277440 |
-| subset_v51_base | 2651 | 2.92272 | 0.19761 | 0.4994 / 0.4869 | 0.07402 / 0.06552 | 263821 |
-| v51_pooled_bugfix | 2651 | 2.92215 | 0.19751 | 0.5002 / 0.4883 | 0.0741 / 0.06577 | 263821 |
-| history_poisson_only | 1684 | 2.98678 | 0.20731 | 0.462 / 0.4958 | 0.06655 / 0.06695 | 101113 |
-| elo_only | 1684 | 2.99046 | 0.21114 | 0.4626 / 0.473 | 0.06255 / 0.06118 | 101113 |
-| venue_only | 1680 | 3.00506 | 0.20781 | 0.4673 / 0.5048 | 0.06225 / 0.07087 | 100553 |
-| form_only | 1684 | 3.04157 | 0.21458 | 0.4471 / 0.5032 | 0.05998 / 0.07054 | 101113 |
+| market_plain | 2919 | 2.99681 | 0.19754 | 0.4978 / 0.5034 | 0.07423 / 0.07172 | 277867 |
+| v47_calibrated | 2919 | 2.99787 | 0.19761 | 0.4978 / 0.4956 | 0.07439 / 0.06885 | 277867 |
+| v49_smoothed_v51_base | 2919 | 2.92749 | 0.19772 | 0.4926 / 0.4868 | 0.07337 / 0.06546 | 277867 |
+| dixon_coles | 2919 | 2.92516 | 0.19786 | 0.4892 / 0.4788 | 0.07228 / 0.06242 | 277867 |
+| bivariate_poisson | 2919 | 2.92798 | 0.19756 | 0.4919 / 0.4861 | 0.0709 / 0.06371 | 277867 |
+| neg_binomial_dc | 2919 | 2.92537 | 0.19782 | 0.4909 / 0.4777 | 0.07308 / 0.06264 | 277867 |
+| cell_recalibration | 2919 | 2.93064 | 0.19774 | 0.4889 / 0.4963 | 0.06951 / 0.06791 | 277867 |
+| cell_recalibration_by_total_ml | 2919 | 2.93271 | 0.19785 | 0.4899 / 0.4966 | 0.06914 / 0.06984 | 277867 |
+| league_total_hierarchical | 2919 | 2.9361 | 0.19775 | 0.4902 / 0.5018 | 0.07115 / 0.06971 | 277867 |
+| subset_v51_base | 2870 | 2.9248 | 0.19663 | 0.4951 / 0.4868 | 0.07353 / 0.06547 | 274777 |
+| v51_pooled_bugfix | 2870 | 2.92493 | 0.19663 | 0.4976 / 0.4879 | 0.07302 / 0.06571 | 274777 |
+| history_poisson_only | 1684 | 2.98721 | 0.20744 | 0.4614 / 0.4965 | 0.06668 / 0.06697 | 100644 |
+| elo_only | 1684 | 2.98941 | 0.21089 | 0.4626 / 0.4733 | 0.063 / 0.06118 | 100644 |
+| venue_only | 1681 | 3.00406 | 0.20758 | 0.4676 / 0.5057 | 0.06222 / 0.07099 | 100371 |
+| form_only | 1684 | 3.04147 | 0.21431 | 0.4501 / 0.5032 | 0.06041 / 0.07042 | 100644 |
 
 Paired against the V51 market base (all): log-loss gain (positive = better) and Bet 1 pair-rate gain in percentage points, mean (95% range):
 
-* market_plain: log loss -0.0623 (-0.1037 to -0.0249), 21 days; Bet 1 +0.08 (-0.01 to +0.18), 21 days
-* v47_calibrated: log loss -0.0627 (-0.1043 to -0.0255), 21 days; Bet 1 +0.08 (-0.03 to +0.20), 21 days
-* dixon_coles: log loss +0.0022 (-0.0004 to +0.0046), 21 days; Bet 1 -0.08 (-0.20 to +0.02), 21 days
-* bivariate_poisson: log loss -0.0010 (-0.0049 to +0.0028), 21 days; Bet 1 -0.14 (-0.35 to +0.05), 21 days
-* neg_binomial_dc: log loss +0.0021 (-0.0005 to +0.0048), 21 days; Bet 1 -0.06 (-0.24 to +0.11), 21 days
-* cell_recalibration: log loss -0.0039 (-0.0090 to +0.0006), 21 days; Bet 1 -0.18 (-0.44 to +0.08), 21 days
-* cell_recalibration_by_total_ml: log loss -0.0060 (-0.0105 to -0.0019), 21 days; Bet 1 -0.27 (-0.65 to +0.08), 21 days
-* league_total_hierarchical: log loss -0.0111 (-0.0178 to -0.0041), 21 days; Bet 1 -0.15 (-0.49 to +0.19), 21 days
-* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0019 (-0.0059 to +0.0018), 21 days; Bet 1 +0.27 (-0.05 to +0.65), 21 days
-* history_poisson_only (games with V51 evidence only): log loss -0.0669 (-0.0976 to -0.0377), 21 days; Bet 1 -1.15 (-3.38 to +1.03), 8 days
-* elo_only (games with V51 evidence only): log loss -0.0757 (-0.1114 to -0.0449), 21 days; Bet 1 -1.36 (-3.92 to +0.56), 8 days
-* venue_only (games with V51 evidence only): log loss -0.0838 (-0.1149 to -0.0550), 21 days; Bet 1 -1.48 (-3.80 to +0.32), 8 days
-* form_only (games with V51 evidence only): log loss -0.1329 (-0.1709 to -0.0977), 21 days; Bet 1 -1.97 (-5.00 to +0.59), 8 days
+* market_plain: log loss -0.0621 (-0.1034 to -0.0248), 21 days; Bet 1 +0.08 (-0.01 to +0.18), 21 days
+* v47_calibrated: log loss -0.0625 (-0.1041 to -0.0253), 21 days; Bet 1 +0.08 (-0.03 to +0.20), 21 days
+* dixon_coles: log loss +0.0020 (-0.0006 to +0.0045), 21 days; Bet 1 -0.06 (-0.18 to +0.04), 21 days
+* bivariate_poisson: log loss -0.0018 (-0.0056 to +0.0019), 21 days; Bet 1 -0.12 (-0.34 to +0.08), 21 days
+* neg_binomial_dc: log loss +0.0020 (-0.0007 to +0.0047), 21 days; Bet 1 -0.05 (-0.22 to +0.12), 21 days
+* cell_recalibration: log loss -0.0038 (-0.0089 to +0.0007), 21 days; Bet 1 -0.19 (-0.44 to +0.06), 21 days
+* cell_recalibration_by_total_ml: log loss -0.0063 (-0.0108 to -0.0021), 21 days; Bet 1 -0.31 (-0.68 to +0.03), 21 days
+* league_total_hierarchical: log loss -0.0119 (-0.0194 to -0.0044), 21 days; Bet 1 -0.14 (-0.49 to +0.19), 21 days
+* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0005 (-0.0029 to +0.0018), 21 days; Bet 1 +0.08 (-0.11 to +0.28), 21 days
+* history_poisson_only (games with V51 evidence only): log loss -0.0673 (-0.0972 to -0.0392), 21 days; Bet 1 -3.91 (-3.91 to -3.91), 1 days
+* elo_only (games with V51 evidence only): log loss -0.0734 (-0.1081 to -0.0439), 21 days; Bet 1 -2.33 (-2.33 to -2.33), 1 days
+* venue_only (games with V51 evidence only): log loss -0.0828 (-0.1128 to -0.0553), 21 days; Bet 1 -4.12 (-4.12 to -4.12), 1 days
+* form_only (games with V51 evidence only): log loss -0.1349 (-0.1750 to -0.0989), 21 days; Bet 1 -1.48 (-1.48 to -1.48), 1 days
 
 ## 3. Five-line selection methods on the same pairs
 
@@ -207,22 +207,22 @@ Sampled same-day pairs of eligible games, the same pairs for every method.
 | winning_margin_first | development | 43547 | 2931 | 0.06731 | 0.06162 | -0.24 (-0.60 to +0.11), 22 days |
 | model_consensus | development | 43547 | 3010 | 0.06912 | 0.06378 | -0.09 (-0.28 to +0.07), 22 days |
 | robust_max_min | development | 43547 | 2966 | 0.06811 | 0.06299 | -0.12 (-0.45 to +0.21), 22 days |
-| top5_joint (live) | final | 13272 | 823 | 0.06201 | 0.06619 | +0.00 (+0.00 to +0.00), 7 days |
-| calibrated_ranking (V47 grid) | final | 13272 | 805 | 0.06065 | 0.06612 | -0.13 (-0.28 to -0.02), 7 days |
-| uncertainty_adjusted | final | 13272 | 791 | 0.0596 | 0.06579 | -0.19 (-0.48 to +0.15), 7 days |
-| diversified (cap 2) | final | 13272 | 761 | 0.05734 | 0.0621 | -0.14 (-0.66 to +0.57), 7 days |
-| diversified (cap 3) | final | 13272 | 809 | 0.06096 | 0.0658 | -0.06 (-0.27 to +0.15), 7 days |
-| winning_margin_first | final | 13272 | 818 | 0.06163 | 0.06356 | +0.22 (-0.54 to +0.93), 7 days |
-| model_consensus | final | 13272 | 800 | 0.06028 | 0.06602 | -0.12 (-0.31 to +0.07), 7 days |
-| robust_max_min | final | 13272 | 786 | 0.05922 | 0.06527 | -0.12 (-0.54 to +0.33), 7 days |
-| top5_joint (live) | all | 56819 | 3851 | 0.06778 | 0.06448 | +0.00 (+0.00 to +0.00), 29 days |
-| calibrated_ranking (V47 grid) | all | 56819 | 3853 | 0.06781 | 0.06438 | -0.05 (-0.18 to +0.07), 29 days |
-| uncertainty_adjusted | all | 56819 | 3810 | 0.06706 | 0.06404 | -0.07 (-0.28 to +0.16), 29 days |
-| diversified (cap 2) | all | 56819 | 3609 | 0.06352 | 0.06043 | -0.46 (-0.89 to -0.07), 29 days |
-| diversified (cap 3) | all | 56819 | 3831 | 0.06742 | 0.06407 | -0.09 (-0.28 to +0.08), 29 days |
-| winning_margin_first | all | 56819 | 3749 | 0.06598 | 0.06208 | -0.13 (-0.47 to +0.19), 29 days |
-| model_consensus | all | 56819 | 3810 | 0.06706 | 0.0643 | -0.10 (-0.25 to +0.04), 29 days |
-| robust_max_min | all | 56819 | 3752 | 0.06603 | 0.06353 | -0.12 (-0.40 to +0.15), 29 days |
+| top5_joint (live) | final | 13699 | 835 | 0.06095 | 0.06644 | +0.00 (+0.00 to +0.00), 7 days |
+| calibrated_ranking (V47 grid) | final | 13699 | 817 | 0.05964 | 0.06638 | -0.13 (-0.28 to -0.02), 7 days |
+| uncertainty_adjusted | final | 13699 | 803 | 0.05862 | 0.06605 | -0.16 (-0.46 to +0.18), 7 days |
+| diversified (cap 2) | final | 13699 | 771 | 0.05628 | 0.06235 | -0.34 (-0.67 to -0.01), 7 days |
+| diversified (cap 3) | final | 13699 | 819 | 0.05979 | 0.06606 | -0.10 (-0.31 to +0.12), 7 days |
+| winning_margin_first | final | 13699 | 832 | 0.06073 | 0.0638 | +0.10 (-0.56 to +0.68), 7 days |
+| model_consensus | final | 13699 | 814 | 0.05942 | 0.06627 | -0.08 (-0.30 to +0.14), 7 days |
+| robust_max_min | final | 13699 | 798 | 0.05825 | 0.06553 | -0.15 (-0.55 to +0.28), 7 days |
+| top5_joint (live) | all | 57246 | 3863 | 0.06748 | 0.06455 | +0.00 (+0.00 to +0.00), 29 days |
+| calibrated_ranking (V47 grid) | all | 57246 | 3865 | 0.06752 | 0.06446 | -0.05 (-0.18 to +0.07), 29 days |
+| uncertainty_adjusted | all | 57246 | 3822 | 0.06676 | 0.06412 | -0.06 (-0.27 to +0.16), 29 days |
+| diversified (cap 2) | all | 57246 | 3619 | 0.06322 | 0.0605 | -0.51 (-0.92 to -0.15), 29 days |
+| diversified (cap 3) | all | 57246 | 3841 | 0.0671 | 0.06414 | -0.10 (-0.29 to +0.07), 29 days |
+| winning_margin_first | all | 57246 | 3763 | 0.06573 | 0.06214 | -0.16 (-0.49 to +0.15), 29 days |
+| model_consensus | all | 57246 | 3824 | 0.0668 | 0.06438 | -0.09 (-0.25 to +0.05), 29 days |
+| robust_max_min | all | 57246 | 3764 | 0.06575 | 0.0636 | -0.13 (-0.40 to +0.14), 29 days |
 
 ## 4. Daily pair selection rules (one pair a day, same grids)
 
@@ -246,7 +246,7 @@ Does choosing the highest-coverage pair keep its promise? All eligible same-day 
 | Rank band | Pairs | Observed | Expected | Observed - expected per day |
 | --- | --- | --- | --- | --- |
 | rank 1 | 29 | 0.13793 | 0.11478 | +2.31 (-8.36 to +16.20), 29 days |
-| ranks 2-10 | 261 | 0.14943 | 0.10566 | +4.38 (-1.27 to +10.53), 29 days |
-| ranks 11-100 | 2576 | 0.10093 | 0.091 | +0.94 (-1.32 to +3.26), 29 days |
-| rank 101+ | 239272 | 0.0749 | 0.06468 | +0.62 (-0.50 to +1.90), 28 days |
+| ranks 2-10 | 261 | 0.14943 | 0.10573 | +4.37 (-1.27 to +10.52), 29 days |
+| ranks 11-100 | 2576 | 0.10248 | 0.09123 | +1.07 (-1.15 to +3.34), 29 days |
+| rank 101+ | 239536 | 0.07485 | 0.06468 | +0.69 (-0.37 to +1.93), 28 days |
 
