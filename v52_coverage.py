@@ -16,6 +16,7 @@ REFRESH = timedelta(hours=6)
 RETRY = timedelta(minutes=15)
 SWEEP_CALLS = 8
 EXTRA_LIVE_CALLS = 800
+LOCK_CALLS = 120             # for the official pair's last refreshes and settled legs only, never background work
 
 
 def live_allowance(ledger, account, share):
@@ -39,6 +40,23 @@ def live_allowance(ledger, account, share):
     return dict(base=base, effective=effective, shared_headroom=room,
                 discovery_limit=discovery, discovery_used=ledger.discovery_calls,
                 can_expand=discovery > ledger.discovery_calls and effective > used)
+
+
+def protect_lock(api, allowance):
+    """Room for the official lock even when the day's background work has used everything else.
+
+    On 18 Dec 2026 the bucket stood at 1,561 of 1,600 requests more than five hours before the
+    official lock. The extra calls are added to the limit and to the background reserve alike,
+    so only priority work can reach them, and only where the shared account has verified room."""
+    if api is None or not isinstance(allowance, dict) or type(allowance.get("shared_headroom")) is not int:
+        return 0
+    ledger, provider = api.ledger, api.PROVIDER
+    planned = max(0, ledger.limit[provider] - ledger.used(provider))
+    extra = max(0, min(LOCK_CALLS, allowance["shared_headroom"] - planned, S.MAX_LIMIT - ledger.limit[provider]))
+    ledger.limit[provider] += extra
+    api.reserve += extra
+    allowance["lock_calls"] = extra
+    return extra
 
 
 def _remaining(api, allowance):

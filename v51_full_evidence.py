@@ -838,6 +838,7 @@ def collect(root, now, universes, weights, api, goal, report):
     # Goals, cards and substitutions of finished picks, for the failure investigation (last).
     if api is not None and api.ready:
         attempts = V._Attempts(S.base(root) / "requests_live" / "events", now)
+        official = {str(f["fixture_id"]) for f in finished_pick_legs(root, now, series=("v52_sets",))}
         asked = 0
         for leg in finished_pick_legs(root, now):
             fid = str(leg["fixture_id"])
@@ -845,9 +846,16 @@ def collect(root, now, universes, weights, api, goal, report):
                 break
             if S.latest_part(root, fid, "events", now) is not None or attempts.recent(fid, EVENTS_RETRY):
                 continue
-            asked += 1
-            attempts.mark(fid)
-            report["events"] = report.get("events", 0) + bool(S.match_events(root, api, fid, now))
+            before = getattr(api, "calls", None)
+            api.priority = fid in official        # two legs a day: never starved by background work
+            try:
+                report["events"] = report.get("events", 0) + bool(S.match_events(root, api, fid, now))
+            finally:
+                api.priority = False
+            # A request refused by the allowance was never made: try again next cycle.
+            if before is None or api.calls > before:
+                asked += 1
+                attempts.mark(fid)
 
 
 EVENT_SERIES = ("v52_sets", "v52_world_sets", SET_DIR, WORLD_DIR, "v52_single_sets")
@@ -856,14 +864,14 @@ EVENTS_PER_CYCLE = 4                     # an empty answer is asked again after 
 EVENTS_RETRY = timedelta(minutes=30)
 
 
-def finished_pick_legs(root, now, days=EVENT_DAYS):
+def finished_pick_legs(root, now, days=EVENT_DAYS, series=None):
     """Legs of the last ``days`` frozen picks per series whose match should be over, official V52
     first and newest first, each fixture once.
 
     The earlier list joined the V51 folders end to end and kept the last 28 files, so V52's
     official legs were only covered when V51 had happened to pick the same match."""
     out, seen = [], set()
-    for folder in EVENT_SERIES:
+    for folder in series or EVENT_SERIES:
         for path in sorted((Path(root) / V.OUT_NAME / folder).glob("*.json"), reverse=True)[:days]:
             rec = S._read(path) or {}
             for leg in rec.get("fixtures") or ([rec["fixture"]] if isinstance(rec.get("fixture"), dict) else []):
@@ -994,6 +1002,7 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                   and str(os.getenv("V52_ENABLED", "")).lower() != "false")
         if expand:
             out["live_allowance"] = coverage.live_allowance(ledger, account, LIVE_ACCOUNT_SHARE)
+            coverage.protect_lock(api, out["live_allowance"])
         report = {"legs": 0, "new_lists": 0, "new_parts": {}, "odds_refreshed": 0, "errors": [],
                   "api_football": api is not None, "goal_api": goal is not None}
         # V52 consumes this evidence collector too. Collect the expanded

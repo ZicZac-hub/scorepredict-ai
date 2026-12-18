@@ -1085,17 +1085,44 @@ def freeze(*, root=ROOT, now=None, publish=True, worldwide=None):
     return {"checked_at_utc": cutoff.isoformat(), "days": days, "rejected": dict(rejected)}
 
 
+def _first_receipt(saved, other):
+    """The same final confirmed twice was known from the first confirmation.
+
+    A slower workflow stores a match again days later with its own time. Read alone, that time
+    hid the original receipt (Espanyol v Celta Vigo: confirmed 14 Dec 22:07 UTC, shown as 18 Dec
+    13:05), so as-of training and replays treated a known result as unknown. Only an identical
+    regulation final moves the time, only to a receipt really stored, never for a correction."""
+    try:
+        same = (saved["provider"] == other["provider"]
+                and saved["score_basis"] == other["score_basis"] == "regulation"
+                and saved["status"] in (*_world().FINISHED, "FINISHED")
+                and other["status"] in (*_world().FINISHED, "FINISHED")
+                and all(str(saved[k]) == str(other[k]) for k in ("fixture_id", "home_team_id", "away_team_id",
+                                                                 "home_goals", "away_goals"))
+                and utc(saved["kickoff_utc"]) == utc(other["kickoff_utc"])
+                and not saved.get("corrected_at_utc") and not other.get("corrected_at_utc"))
+        if same and utc(other["kickoff_utc"]) < utc(other["verified_at_utc"]) < utc(saved["verified_at_utc"]):
+            return dict(saved, verified_at_utc=other["verified_at_utc"])
+    except BAD:
+        pass
+    return saved
+
+
 def _results(root):
     finals, conflicts, _ = _result_index(root / "v10_prospective", root / "prematch")
     for key, row in _world().result_records(root).items():
         if key not in finals and key not in conflicts:
             finals[key] = row
+        elif key in finals:
+            finals[key] = _first_receipt(finals[key], row)
     for path in (root / "prospective_ledger" / "settlements").glob("*.json"):
         try:
             row = json.loads(path.read_text(encoding="utf-8"))
             key = (str(row["provider"]), str(row["fixture_id"]))
             if key not in finals and key not in conflicts:
                 finals[key] = row
+            elif key in finals:
+                finals[key] = _first_receipt(finals[key], row)
         except BAD:
             continue
     # Provider corrections confirmed by a re-check replace the stored score everywhere
