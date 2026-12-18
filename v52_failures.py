@@ -258,10 +258,21 @@ def write_reports(root, cutoff, rows, folder="v52_sets", universe="big", *, publ
 
 
 def reports(root, universe):
+    """The original write-once report of each lost double. For official ones, what has been
+    learned since (late match events, a corrected score) is laid over the copy returned here;
+    the original file and every revision stay as written (``v53_diagnostics``)."""
     out = {}
     for path in sorted((Path(root) / V.OUT_NAME / FAIL_DIR / universe).glob("*.json")):
         try:
             out[path.stem] = json.loads(path.read_text())
         except (OSError, ValueError):
             continue
+    if universe == "big":
+        import v53_diagnostics
+        for day, later in v53_diagnostics.latest(root).items():
+            first = out.get(day)
+            if first and not later["hit"] and first.get("record_sha256") == later["pick_record_sha256"]:
+                out[day] = {**first, "actual": later["actual"], "categories": later["categories"],
+                            "reasons": later["reasons"], "combination": later["combination"] or {},
+                            "revision": later["revision"], "events_outstanding": later["events_outstanding"]}
     return out

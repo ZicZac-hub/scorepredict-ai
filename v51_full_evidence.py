@@ -515,7 +515,17 @@ def odds_reference(root, fixture, cutoff):
         except (*V.BAD, TypeError):
             continue
     rows.sort()
-    return {"quotes_eligible": len(rows), "bookmakers": len({r[0] for r in rows}),
+    # The lists the market really used, each with its own ages: the newest receipt above says
+    # nothing about the other bookmakers (18 Dec 2026: newest 12.6 minutes, three at 29 hours).
+    import v53_market
+    selected = {}
+    if v53_market.active(cutoff):
+        snap = v53_market.snapshots(V.load_quotes(root, fixture["fixture_id"]), cutoff=cutoff, kickoff=kickoff)
+        used = sorted([b["bookmaker"], f"{h}-{a}", p, b["receipt"].isoformat(), b["provider_update"].isoformat()]
+                      for b in snap["books"].values() for (h, a), p in b["prices"].items())
+        selected = {"used": v53_market.quality(snap, cutoff), "used_quotes": len(used),
+                    "used_quotes_sha256": V.digest(used) if used else None}
+    return {**selected, "quotes_eligible": len(rows), "bookmakers": len({r[0] for r in rows}),
             "oldest_receipt_utc": min((r[3] for r in rows), default=None),
             "newest_receipt_utc": max((r[3] for r in rows), default=None),
             "newest_provider_update_utc": max((r[4] for r in rows), default=None),
@@ -825,13 +835,46 @@ def collect(root, now, universes, weights, api, goal, report):
     # every-game training archive. Use only leftover, non-reserved requests.
     if api is not None and api.ready and universes.get("background"):
         _cover_upcoming(root, now, lead, universes["background"], seen, api, report)
-    # Goals, cards and substitutions of finished V51 legs, for the failure investigation (last).
-    for path in sorted([*(Path(root) / V.OUT_NAME / SET_DIR).glob("*.json"),
-                        *(Path(root) / V.OUT_NAME / WORLD_DIR).glob("*.json")])[-28:]:
-        rec = S._read(path) or {}
-        for leg in rec.get("fixtures") or []:
-            if V.utc(leg["kickoff_utc"]) + timedelta(hours=2, minutes=30) < now and api is not None and api.ready:
-                report["events"] = report.get("events", 0) + bool(S.match_events(root, api, leg["fixture_id"], now))
+    # Goals, cards and substitutions of finished picks, for the failure investigation (last).
+    if api is not None and api.ready:
+        attempts = V._Attempts(S.base(root) / "requests_live" / "events", now)
+        asked = 0
+        for leg in finished_pick_legs(root, now):
+            fid = str(leg["fixture_id"])
+            if not api.ready or asked >= EVENTS_PER_CYCLE:
+                break
+            if S.latest_part(root, fid, "events", now) is not None or attempts.recent(fid, EVENTS_RETRY):
+                continue
+            asked += 1
+            attempts.mark(fid)
+            report["events"] = report.get("events", 0) + bool(S.match_events(root, api, fid, now))
+
+
+EVENT_SERIES = ("v52_sets", "v52_world_sets", SET_DIR, WORLD_DIR, "v52_single_sets")
+EVENT_DAYS = 7
+EVENTS_PER_CYCLE = 4                     # an empty answer is asked again after EVENTS_RETRY, not every cycle
+EVENTS_RETRY = timedelta(minutes=30)
+
+
+def finished_pick_legs(root, now, days=EVENT_DAYS):
+    """Legs of the last ``days`` frozen picks per series whose match should be over, official V52
+    first and newest first, each fixture once.
+
+    The earlier list joined the V51 folders end to end and kept the last 28 files, so V52's
+    official legs were only covered when V51 had happened to pick the same match."""
+    out, seen = [], set()
+    for folder in EVENT_SERIES:
+        for path in sorted((Path(root) / V.OUT_NAME / folder).glob("*.json"), reverse=True)[:days]:
+            rec = S._read(path) or {}
+            for leg in rec.get("fixtures") or ([rec["fixture"]] if isinstance(rec.get("fixture"), dict) else []):
+                try:
+                    fid, kickoff = str(leg["fixture_id"]), V.utc(leg["kickoff_utc"])
+                except (KeyError, *V.BAD):
+                    continue
+                if fid not in seen and kickoff + timedelta(hours=2, minutes=30) < now:
+                    seen.add(fid)
+                    out.append(leg)
+    return out
 
 
 def _cover_upcoming(root, now, lead, rows, seen, api, report):
@@ -1314,6 +1357,9 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
                                               "competition": f.get("competition"),
                                               "league_id": f.get("league_id"),
                                               "top_scores": f["v51_prediction"]["top_scores"][:5],
+                                              "bookmakers": f.get("bookmakers"),
+                                              "prices_observed_utc": f.get("prices_observed_utc"),
+                                              "market_quality": f.get("market_quality"),
                                               "evidence": f["v51_evidence"]} for f in body["fixtures"]],
                                 "five": body["five"], "ten_extra_lines": body["ten"]["lines"][5:],
                                 "eligible_pairs": body["eligible_pairs"], "locks_at_utc": lock.isoformat()}})

@@ -558,6 +558,28 @@
         timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' Sydney time'));
   }
 
+  /* The facts behind one double: which engine, which evidence, how old the prices were. */
+  function standingBox(d) {
+    const s = d.standing, run = data.service || {};
+    if (!s) return null;
+    const age = m => m == null ? null : m < 90 ? Math.round(m) + ' min' : Math.round(m / 60) + ' h';
+    const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    // Without the age of every list only the newest is known; say so instead of implying all are fresh.
+    const prices = p => [p.books ? plural(p.books, 'bookmaker') : 'Bookmakers not recorded',
+      p.oldest == null ? p.newest != null && `newest price ${age(p.newest)} old`
+        : age(p.oldest) === age(p.newest) ? `prices ${age(p.newest)} old` : `prices ${age(p.newest)} to ${age(p.oldest)} old`,
+      p.stale > 0 && `${p.stale} of them up to ${age(p.stale_age)} old`].filter(Boolean).join(' · ');
+    return el('section', { cls: 'card panel review pickstatus' }, el('h2', {}, d.locked ? 'Official pick' : 'Preview, not locked yet'),
+      row('Prediction engine', s.engine),
+      d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row('Locks', stamp(d.locks_at)),
+      ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${prices(m.prices)}`)),
+      run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
+      run.last_cycle && row('Last update', stamp(run.last_cycle), run.state === 'delayed' && 'Part of the last update failed and is being retried'),
+      s.waiting_engine && s.blockers.length > 0 && el('details', {}, el('summary', {}, `Why ${s.waiting_engine} ${s.checked_at_lock ? 'was' : 'is'} not used`),
+        ...s.blockers.map(b => el('p', {}, b[0].toUpperCase() + b.slice(1)))));
+  }
+
   function doublesPage(n) {
     const d = doubleOf(), page = n === 5 ? 'five' : 'ten';
     if (!d) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`), none('The next doubles come out about a day before kick-off.')];
@@ -603,7 +625,7 @@
         won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total' }, 'No line left · waiting for the other final before grading') :
         won === null ? el('div', { cls: 'total' }, d.locked ? (d.status === 'locked' ? 'Locked before kickoff' : 'Original estimate at lock') : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
           : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
-      why, !ten && decisionBox(d), record,
+      why, !ten && standingBox(d), !ten && decisionBox(d), record,
       n === 5 && el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result, and how earlier methods did'),
     ];
   }

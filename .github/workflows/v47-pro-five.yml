@@ -35,6 +35,9 @@ on:
       - 'v52_live.py'
       - 'v52_model.py'
       - 'v52_failures.py'
+      - 'v53_market.py'
+      - 'v53_slate.py'
+      - 'v53_diagnostics.py'
       - 'scripts/v47_live_loop.sh'
   workflow_dispatch:
 permissions:
@@ -78,6 +81,7 @@ jobs:
           ADAPTIVE_SHADOW_ENABLED: ${{ vars.ADAPTIVE_SHADOW_ENABLED }}
           V51_SHADOWS_ENABLED: ${{ vars.V51_SHADOWS_ENABLED }}
           V51_SHADOW_REQUESTS: ${{ vars.V51_SHADOW_REQUESTS }}
+          V53_SHADOWS_ENABLED: ${{ vars.V53_SHADOWS_ENABLED }}
           GOAL_API_KEY: ${{ secrets.GOAL_API_KEY }}
           GOAL_API_ENABLED: ${{ vars.GOAL_API_ENABLED }}
           GOAL_API_DAILY_REQUEST_LIMIT: ${{ vars.GOAL_API_DAILY_REQUEST_LIMIT }}

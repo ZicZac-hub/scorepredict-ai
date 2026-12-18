@@ -338,8 +338,12 @@ def _archive_quotes(fid, rec):
     return quotes
 
 
-def research_rows(root):
+def research_rows(root, *, lead=None, coherent=None):
     """Settled fixtures priced at their individual pre-match cutoffs.
+
+    ``lead``: how long before kickoff the decision is made. Default V47's own 20 minutes;
+    V51 and V52 research passes the 60 minutes of their live lock (``v53_replay.LEAD``).
+    ``coherent``: price selector, see ``v47_pro_five.market_distribution``.
 
     Live captures are used where they exist (they are what the frozen picks
     see); archive prices fill in every other fixture.
@@ -381,16 +385,16 @@ def research_rows(root):
             kickoff = v.utc(info.get("kickoff_utc") or archived[fid]["kickoff_utc"])
         except (KeyError, *v.BAD):
             continue
-        cutoff = kickoff - v.DECISION_LEAD
+        cutoff = kickoff - (v.DECISION_LEAD if lead is None else lead)
         market, source = None, None
         live_quotes = v.load_quotes(root, fid) if fid in live_ids else []
         if live_quotes:
-            market = v.market_distribution(live_quotes, cutoff=cutoff, kickoff=kickoff)
+            market = v.market_distribution(live_quotes, cutoff=cutoff, kickoff=kickoff, coherent=coherent)
             source = "live"
         if (market is None or len(market["bookmakers"]) < world.MIN_BOOKS_WORLD) and fid in archived:
             rec = archived[fid]
             market = v.market_distribution(_archive_quotes(fid, rec), cutoff=cutoff, kickoff=kickoff,
-                                           publication_only=True)
+                                           publication_only=True, coherent=coherent)
             source = "archive"
             if market is None and rec.get("books"):
                 counts["archive_rejected_late_or_short_lists"] += 1
@@ -420,6 +424,7 @@ def research_rows(root):
                      "league": str(info.get("league_id") or (archived.get(fid) or {}).get("league_id")),
                      "source": source, "odds_time_basis": ("local_receipt" if source == "live" else "retrospective_publication_proxy"),
                      "exact_pool": pool, "has_other_markets": others is not None,
+                     "market_books": len(market["bookmakers"]),
                      "probs": blend(no_mm) if mm_on else no_mm,
                      "probs_plain": blend(plain) if mm_on else plain,
                      "probs_temper": blend(temper) if mm_on else temper,

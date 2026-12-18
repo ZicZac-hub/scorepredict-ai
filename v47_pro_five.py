@@ -175,9 +175,16 @@ def _score_key(score):
     return h, a
 
 
-def market_distribution(quotes, *, cutoff, kickoff=None, publication_only=False):
-    """Median de-margined correct-score distribution across bookmakers."""
+def market_distribution(quotes, *, cutoff, kickoff=None, publication_only=False, coherent=None):
+    """Median de-margined correct-score distribution across bookmakers.
+
+    Decisions from ``v53_market.COHERENT_FROM_UTC`` read one coherent list per bookmaker
+    (``v53_market``); the code below stays for earlier decisions, so that a replay of an old
+    lock selects exactly the prices that lock selected. ``coherent`` overrides the date."""
+    import v53_market
     cutoff = utc(cutoff)
+    if v53_market.active(cutoff) if coherent is None else coherent:
+        return v53_market.distribution(quotes, cutoff=cutoff, kickoff=kickoff, publication_only=publication_only)
     latest = defaultdict(dict)
     newest = None
     for q in quotes or []:
@@ -591,6 +598,7 @@ def _leg(row):
             "kickoff_utc": utc(f["kickoff_utc"]).isoformat(),
             "bookmakers": m["bookmakers"] if m else [],
             "prices_observed_utc": m["newest_observed_utc"] if m else None,
+            **({"market_quality": m["quality"]} if m and m.get("quality") else {}),
             "top_scores": [{"score": f"{h}-{a}", "probability": p} for (h, a), p in top],
             "other_markets_blended": bool(row.get("other_markets")),
             "calibrated_grid": to_grid(probs)}
@@ -938,7 +946,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
             # 3) Fixture lists for names, team IDs and seasons.
             keep = set(world.ranked_leagues(root)) | {str(x) for x in LEAGUE_IDS.values()}
             report["world_fixture_lists"] = world.refresh_fixture_lists(
-                root, cutoff, lambda params: raw_call("/fixtures", params)[0], keep)
+                root, cutoff, lambda params: raw_call("/fixtures", params)[0], keep, clock=observed)
 
         # 4a) Early league/date pages for modelled fixtures still unpriced.
         groups = defaultdict(list)

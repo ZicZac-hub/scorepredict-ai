@@ -82,6 +82,14 @@ def main():
                         winning.locator("summary").click()
                         if "1-1 & 1-1" not in frame.inner_text("#main"):
                             problems.append(f"{device}: archived winning line missing")
+                    if name == "five-doubles":
+                        # The engine's name belongs in this one panel (owner, 18 Dec 2026) and nowhere else.
+                        panel = frame.locator(".pickstatus")
+                        if panel.count():
+                            shown = panel.first.inner_text()
+                            if "Prediction engine" not in shown or "Last update" not in shown:
+                                problems.append(f"{device}: the pick details are incomplete")
+                            text = text.replace(shown, "")
                     if name != "archive" and HIDDEN.search(text):
                         problems.append(f"{device} {name}: shows '{HIDDEN.search(text).group()}'")
                     if wide > 1:

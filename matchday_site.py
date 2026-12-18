@@ -357,6 +357,74 @@ def _review(snapshot, day, cutoff, v):
     return None
 
 
+CHECK_NAMES = {"training_games": "settled games", "training_days": "days of games", "fit_games": "games to fit on",
+               "validation_games": "later games to test on",
+               "validation_gain_vs_v52": "accuracy against the current engine",
+               "validation_gain_vs_unsegmented": "accuracy against the simpler version"}
+
+
+def _blockers(items):
+    """Why the waiting engine is not used, in plain words; the strictest shortfall of each check."""
+    worst = {}
+    for x in items or []:
+        try:
+            name, actual, minimum = CHECK_NAMES[x["check"]], x["actual"], x["minimum"]
+            if name not in worst or minimum - actual > worst[name][1] - worst[name][0]:
+                worst[name] = (actual, minimum)
+        except (KeyError, TypeError):
+            continue
+    return [f"{name}: {a} of {m} needed" if isinstance(m, int) and isinstance(a, int)
+            else f"{name}: {a:+.4f}, needs {m:+.4f}" for name, (a, m) in worst.items()]
+
+
+def _prices(leg, at, v):
+    """Bookmakers behind one match and the age of their prices at ``at`` (minutes)."""
+    quality = leg.get("market_quality") or {}
+    out = {"books": len(leg.get("bookmakers") or []) or None, "newest": None, "oldest": None}
+    if quality.get("books"):
+        out.update(books=len(quality["books"]), newest=quality.get("newest_receipt_age_minutes"),
+                   oldest=quality.get("oldest_receipt_age_minutes"))
+    elif leg.get("prices_observed_utc"):
+        out["newest"] = round((v.utc(at) - v.utc(leg["prices_observed_utc"])).total_seconds() / 60, 1)
+    return out
+
+
+def _standing(legs, at, v, *, record=None, waiting=None, diagnosis=None):
+    """The facts behind one V52 double: engine, why the other one was not used, evidence, prices."""
+    routing = (record or {}).get("v525_primary") or {}
+    primary = routing.get("status") == "v525_primary"
+    matches = []
+    for leg in legs:
+        ev = leg.get("v51_evidence") or leg.get("evidence") or {}
+        matches.append({"match": f"{leg['home_team']} v {leg['away_team']}",
+                        "lineups": bool((ev.get("lineups") or {}).get("found")),
+                        "missing": len((ev.get("evidence_quality") or {}).get("missing") or []),
+                        "checks": len((ev.get("evidence_quality") or {}).get("checks") or {}),
+                        "prices": _prices(leg, at, v)})
+    if record is None:
+        blockers = waiting
+    else:
+        import v52_7_monitor
+        blockers = [] if primary else v52_7_monitor.blockers(
+            (record.get("v52") or {}).get("strength_shape_research") or {})
+    # Picks locked before every list's age was frozen: the audit of the saved prices knows it.
+    if diagnosis and diagnosis.get("pick_record_sha256") == (record or {}).get("record_sha256"):
+        for match, leg in zip(matches, diagnosis["legs"]):
+            gone = leg["market"]["withdrawn_but_counted"]
+            if gone and match["prices"]["oldest"] is None:
+                match["prices"].update(stale=len(gone), stale_age=max(x["receipt_age_minutes"] for x in gone))
+    return {"engine": "V52.5" if primary else "V52", "waiting_engine": None if primary else "V52.5",
+            "blockers": _blockers(blockers), "checked_at_lock": record is not None, "matches": matches}
+
+
+def _waiting(snapshot, day):
+    readiness = (snapshot.get("record") or {}).get("v527_readiness") or {}
+    for name in ("current", "next_day_as_of_now"):
+        if (readiness.get(name) or {}).get("target_sydney_day") == day:
+            return readiness[name].get("blockers")
+    return (readiness.get("next_day_as_of_now") or {}).get("blockers")
+
+
 def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routing.V51_BIG, sub="v51",
                  outcome_folder=None, reports=None):
     """The exact five / ten double from 12 Dec, from the same frozen record as the archive.
@@ -376,6 +444,13 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
     if reports is None:
         import v51_failures
         reports = v51_failures.reports(root, "big")
+    diagnoses = {}
+    if sub == "v52":
+        try:
+            import v53_diagnostics
+            diagnoses = v53_diagnostics.latest(root)
+        except Exception:  # noqa: BLE001  details never hide the pick
+            LOG.exception("Diagnoses unavailable")
     for row in graded:
         rec = _read(base / F.SET_DIR / f"{row['day']}.json")
         if rec and website_routing.shows(series, row["day"]):
@@ -404,6 +479,13 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
                     if gate.get("training_games") is not None:
                         item["selection_note"] += (f' The check used {gate["training_games"]} games'
                                                    f' across {gate.get("training_days", 0)} days.')
+            if sub == "v52":
+                item["estimate"] = rec["five"]["estimated_coverage"]
+                try:
+                    item["standing"] = _standing(rec["fixtures"], rec["decision_cutoff_utc"], v, record=rec,
+                                                 diagnosis=diagnoses.get(row["day"]))
+                except Exception:  # noqa: BLE001  details never hide the pick
+                    LOG.exception("Pick details unavailable")
             report = reports.get(row["day"])
             if report:
                 # The earlier format signs the investigation itself and stores
@@ -449,6 +531,11 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
         item["eligible_pairs"] = summary.get("eligible_pairs")
         if sub == "v52":
             item["review"] = _review(snapshot, day, cutoff, v)
+            try:
+                item["standing"] = _standing(legs, scan.get("checked_at_utc") or cutoff, v,
+                                             waiting=_waiting(snapshot, day))
+            except Exception:  # noqa: BLE001
+                LOG.exception("Pick details unavailable")
         for game, leg in zip(item["games"], legs):
             q = (leg.get("evidence") or {}).get("evidence_quality") or {}
             game["evidence"] = q.get("label")
@@ -499,6 +586,18 @@ def _outcome_summary(rows):
             "counts": counts,
             "rates": {key: round(100 * count / total, 1) if total else None
                       for key, count in counts.items()}}
+
+
+def _service(base, doubles):
+    """What is running now, when it last finished a cycle, and its record against its own estimates."""
+    status = _read(base / "v52" / "status.json") or {}
+    cycle = status.get("cycle") or {}
+    settled = [d for d in doubles if d.get("estimate") is not None and isinstance(d.get("won5"), bool)]
+    missed = [d["day"] for d in doubles if d.get("status") in ("missed_lock", "awaiting_decision")]
+    return {"engine": "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
+            "settled": len(settled), "wins": sum(d["won5"] for d in settled),
+            "expected": round(sum(d["estimate"] for d in settled), 2), "since": website_routing.V52_FROM_DAY,
+            "missed_days": len(missed)}
 
 
 def _performance(items, field):
@@ -689,7 +788,7 @@ def build(root=None, now=None):
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles,
-            "prediction_archive": prediction_archive,
+            "prediction_archive": prediction_archive, "service": _service(base, doubles),
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "performance": {"single": _performance(picks, "won"),
                             "exact": _performance(all_games, "won"),

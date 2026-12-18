@@ -751,8 +751,14 @@ def previous_xi(root, api, job, fixture_id, team_id):
     return ((rec or {}).get("teams") or {}).get(str(team_id))
 
 
+# Letters Unicode does not decompose. Dropping them turned "Nordsjælland" into "nordsjlland" and
+# "Wisła Płock" into "wisa pock", so GOAL API's fixture was never found (audited 18 Dec 2026).
+_LETTERS = str.maketrans({"æ": "ae", "Æ": "ae", "ø": "o", "Ø": "o", "ł": "l", "Ł": "l", "đ": "d", "Đ": "d",
+                          "ð": "d", "Ð": "d", "þ": "th", "Þ": "th", "ß": "ss", "ı": "i", "œ": "oe", "Œ": "oe"})
+
+
 def _norm(name):
-    text = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
+    text = unicodedata.normalize("NFKD", str(name or "").translate(_LETTERS)).encode("ascii", "ignore").decode().lower()
     text = re.sub(r"[^a-z0-9 ]+", " ", text)
     drop = {"fc", "cf", "sc", "afc", "ac", "as", "ssc", "club", "de", "fk", "sk", "if", "bk", "cd", "ud", "sv",
             "the", "and", "1", "04", "1909", "calcio", "real", "sporting", "football"}
@@ -764,6 +770,41 @@ def same_team(a, b):
     if not x or not y:
         return False
     return len(x & y) / min(len(x), len(y)) >= 0.5
+
+
+# One club, two spellings no rule can join (API-Football name, GOAL API name).
+_TEAM_ALIASES = ({"heart midlothian", "hearts"}, {"aarhus", "agf"}, {"copenhagen", "kobenhavn"},
+                 {"paris saint germain", "psg"}, {"lyon", "olympique lyonnais"})
+_WOMEN_SIDE = re.compile(r"\b(w|women|ladies)\b", re.I)
+_SECOND_SIDE = re.compile(r"\b(ii|iii|b|u\d\d|jong|reserves?|youth|akatemia|academy)\b", re.I)
+_GENERIC = {"al", "el", "of", "city", "town", "united", "rovers", "county", "jong", "ii", "iii", "women", "ladies"}
+
+
+def _club(name):
+    """Distinguishing words of a club name. Articles and words many clubs share are dropped:
+    "Al" alone made "Al-Fayha" match "Al Amir Dongola", and the real fixture was then
+    rejected as ambiguous. A name made only of such words keeps them."""
+    words = {t for t in _norm(name) if not re.fullmatch(r"u\d\d", t)}
+    return (words - _GENERIC) or words
+
+
+def club_similarity(a, b):
+    """0-1: how surely two provider names are the same side (0 for different squads)."""
+    from difflib import SequenceMatcher
+    for kind in (_WOMEN_SIDE, _SECOND_SIDE):
+        if bool(kind.search(str(a))) != bool(kind.search(str(b))):
+            return 0.0
+    x, y = _club(a), _club(b)
+    if not x or not y:
+        return 0.0
+    if any({frozenset(x), frozenset(y)} <= {frozenset(t.split()) for t in group} for group in _TEAM_ALIASES):
+        return 1.0
+    shared = len(x & y) / min(len(x), len(y))
+    if shared >= 0.5:
+        return 0.5 + 0.5 * len(x & y) / len(x | y)
+    # Transliterations: "Al-Hazm" / "Al Hazem", "Al Taawon" / "Al Taawoun".
+    near = SequenceMatcher(None, " ".join(sorted(x)), " ".join(sorted(y))).ratio()
+    return 0.5 * near if near >= 0.75 else 0.0
 
 
 def changes(xi, previous):
@@ -968,27 +1009,30 @@ def goal_fixtures(root, goal, day, now, want=None):
 
 
 GOAL_KICKOFF_TOLERANCE = timedelta(minutes=30)
+GOAL_NAME_LEAD = 0.5      # how much better the best name match must be than the next one
 
 
 def goal_match(items, fixture, *, explain=False):
     """The one GOAL API fixture that is this match, or None.
 
-    Both team names must match on the right sides, the GOAL kickoff must be
-    known and within GOAL_KICKOFF_TOLERANCE, and exactly one fixture may
-    qualify (two candidates, e.g. a reserve side with a similar name, is
-    ambiguous and rejected).
+    Both team names must match on the right sides, the GOAL kickoff must be known and
+    within GOAL_KICKOFF_TOLERANCE, and one fixture must be the clear best name match
+    (two similar candidates, e.g. a reserve side, are ambiguous and rejected).
     """
     ko = V.utc(fixture["kickoff_utc"])
-    found = []
+    found = {}
     for it in items:
-        if not (same_team(it["home"], fixture["home_team"]) and same_team(it["away"], fixture["away_team"])):
+        sides = [club_similarity(it[k], fixture[f"{k}_team"]) for k in ("home", "away")]
+        if not min(sides):
             continue
         if not it.get("kickoff_utc") or abs(V.utc(it["kickoff_utc"]) - ko) > GOAL_KICKOFF_TOLERANCE:
             continue
         if it.get("id") in (None, "None", ""):
             continue
-        found.append(it)
-    match = found[0] if len(found) == 1 else None
+        found[str(it["id"])] = (sum(sides), it)      # overlapping pages repeat a fixture: one id is one match
+    order = sorted(found.values(), key=lambda x: -x[0])
+    clear = order and (len(order) == 1 or order[0][0] - order[1][0] >= GOAL_NAME_LEAD)
+    match = order[0][1] if clear else None
     if explain:
         return match, ("matched" if match else "ambiguous" if found else "not_found")
     return match
@@ -1008,24 +1052,94 @@ def goal_outcome(body):
     return None
 
 
-def goal_lineups(body):
-    """Starting XI names for both sides anywhere in a GOAL API line-ups body."""
-    sides = {}
+GOAL_XI_KEYS = ("startingLineups", "startingLineup", "startXI", "starting")
+
+
+def _goal_player(p):
+    """(name, GOAL API player id) of one starter; GOAL ids are never API-Football ids."""
+    if isinstance(p, str):
+        return p.strip() or None, None
+    if not isinstance(p, dict):
+        return None, None
+    inner = p.get("player")
+    name = p.get("lineupPlayer") or p.get("name") or p.get("playerName")
+    if not name and isinstance(inner, dict):
+        name = inner.get("name") or inner.get("playerName") or inner.get("fullName")
+    if not name and isinstance(inner, str):
+        name = inner
+    pid = p.get("playerId") or (inner.get("id") if isinstance(inner, dict) else None)
+    return (str(name).strip() or None) if name else None, (str(pid) if pid not in (None, "") else None)
+
+
+def _goal_xi(rows, side, goal_id):
+    """Eleven different starters of one side, or a reason the list is not a confirmed XI."""
+    if not isinstance(rows, list) or len(rows) != STARTERS:
+        return None, "not_eleven"
+    names, ids = [], []
+    for p in rows:
+        if isinstance(p, dict):
+            if p.get("team") in ("home", "away") and p["team"] != side:
+                return None, "wrong_side"
+            if goal_id and p.get("fixtureId") and str(p["fixtureId"]) != str(goal_id):
+                return None, "wrong_fixture"
+            if str(p.get("type") or "").lower() in ("coach", "substitute", "substitutes", "missing", "bench"):
+                return None, "not_a_starter"
+        name, pid = _goal_player(p)
+        if not name:
+            return None, "unnamed_player"
+        names.append(name)
+        ids.append(pid)
+    known = [i for i in ids if i]
+    if len({n.casefold() for n in names}) != STARTERS or len(set(known)) != len(known):
+        return None, "repeated_player"
+    return {"names": names, **({"goal_player_ids": ids} if known else {})}, None
+
+
+def goal_lineups(body, goal_id=None, *, explain=False):
+    """Both confirmed starting XIs in a GOAL API line-ups reply, else {}.
+
+    The provider nests them as ``data.home.startingLineups`` / ``data.away.startingLineups``
+    with ``lineupPlayer`` names (the earlier reader only knew flat ``homeStartXI`` keys and
+    returned nothing for a complete reply). Exactly eleven different, named starters on each
+    side; coaches, substitutes, another side's or another fixture's players reject the XI.
+    ``goal_id``: the GOAL fixture asked for. Receipt time is the caller's."""
+    sides, why = {}, {}
+    if goal_id and isinstance(body, dict) and body.get("fixtureId") and str(body["fixtureId"]) != str(goal_id):
+        return ({}, {"body": "wrong_fixture"}) if explain else {}
     for d in _walk(body):
         for side in ("home", "away"):
-            for key in (f"{side}StartXI", f"{side}Lineup", f"{side}_lineup", f"{side}Starting"):
-                v = d.get(key)
-                if isinstance(v, list) and len(v) == STARTERS:
-                    names = []
-                    for p in v:
-                        if isinstance(p, dict):
-                            names.append(p.get("name") or p.get("playerName") or (p.get("player") or {}).get("name"))
-                        elif isinstance(p, str):
-                            names.append(p)
-                    names = [n for n in names if n]
-                    if len(names) == STARTERS and len(set(names)) == STARTERS:
-                        sides.setdefault(side, {"names": names})
-    return sides if len(sides) == 2 else {}
+            nested = d.get(side)
+            lists = [nested.get(k) for k in GOAL_XI_KEYS] if isinstance(nested, dict) else []
+            lists += [d.get(k) for k in (f"{side}StartXI", f"{side}Lineup", f"{side}_lineup", f"{side}Starting")]
+            for rows in lists:
+                if rows is None or side in sides:
+                    continue
+                xi, reason = _goal_xi(rows, side, goal_id)
+                if xi:
+                    sides[side] = xi
+                else:
+                    why[side] = reason
+    if len(sides) == 2 and {n.casefold() for n in sides["home"]["names"]} == {
+            n.casefold() for n in sides["away"]["names"]}:
+        sides, why = {}, {"both": "same_eleven_twice"}
+    out = sides if len(sides) == 2 else {}
+    return (out, why) if explain else out
+
+
+def compact_goal_lineups(body):
+    """The parts of a line-ups reply worth keeping, small enough never to be cut short."""
+    data = (body or {}).get("data") if isinstance(body, dict) else None
+    if not isinstance(data, dict):
+        return _trim(body, 8000) if body else None
+    out = {"fixtureId": body.get("fixtureId"), "source": body.get("source"), "hasLineups": data.get("hasLineups"),
+           "homeFormation": data.get("homeFormation"), "awayFormation": data.get("awayFormation"), "data": {}}
+    keep = ("lineupPlayer", "playerId", "lineupNumber", "lineupPosition", "team", "type", "updatedAt")
+    for side in ("home", "away"):
+        block = data.get(side) if isinstance(data.get(side), dict) else {}
+        out["data"][side] = {k: ([{f: p.get(f) for f in keep if p.get(f) not in (None, "")} for p in block[k]
+                                  if isinstance(p, dict)] if isinstance(block.get(k), list) else None)
+                             for k in ("startingLineups", "substitutes", "missingPlayers", "coach")}
+    return out
 
 
 def _trim(obj, limit=20000):
@@ -1156,8 +1270,10 @@ def collect_leg(root, fixture, now, *, api=None, goal=None, job="live", with_lin
                     payload["prediction_status"] = "not_in_plan"
                 if lead <= LINEUP_FROM:
                     lu = goal.get(f"/fixtures/{match['id']}/lineups")
-                    payload["lineups_raw"] = _trim(lu, 8000) if lu else None
-                    payload["lineups"] = goal_lineups(lu) if lu else {}
+                    payload["lineups_raw"] = compact_goal_lineups(lu) if lu else None
+                    payload["lineups"], reasons = goal_lineups(lu, match["id"], explain=True) if lu else ({}, {})
+                    if reasons and not payload["lineups"]:
+                        payload["lineups_rejected"] = reasons
                 if mode == "full" and match.get("home_id") and match.get("away_id") and rec is None:
                     h2h = goal.get(f"/h2h/{match['home_id']}/{match['away_id']}/stats")
                     payload["h2h_stats"] = _trim(h2h, 8000) if h2h else None
@@ -1173,7 +1289,7 @@ def match_events(root, api, fixture_id, now):
     data = api.get("/fixtures/events", {"fixture": int(fixture_id)}, max_age=3600)
     if not data:
         return False
-    save_part(root, "live", fixture_id, "events", {"events": compact_events(data)}, now)
+    save_part(root, "live", fixture_id, "events", {"events": compact_events(data)}, receipt_time(api, now))
     return True
 
 
