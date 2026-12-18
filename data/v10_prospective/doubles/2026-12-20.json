@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-18T14:43:12.323592+00:00",
+  "challenger_exclusions": {
+    "v10": "missing_one_or_both_challenger_forecasts",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "missing_one_or_both_challenger_forecasts"
+  },
+  "estimated_coverage": 0.0896401138819142,
+  "first": {
+    "away_team": "Fulham",
+    "away_team_id": "36",
+    "fixture_id": "1557522",
+    "forecast_id": "495bbe2617cf55a42345ca4b520a4b56c7713e45a0c2b1f228939ffad03d8f9a",
+    "home_team": "Leeds",
+    "home_team_id": "63",
+    "kickoff_utc": "2026-12-19T15:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.021131515691511515,
+      "score1": "1-0",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.018340225728679632,
+      "score1": "1-0",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.01779542739264937,
+      "score1": "1-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.016394090390125383,
+      "score1": "1-0",
+      "score2": "0-2"
+    },
+    {
+      "joint_probability": 0.015978854678948294,
+      "score1": "0-0",
+      "score2": "0-1"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Bradford",
+    "away_team_id": "1343",
+    "fixture_id": "1564466",
+    "forecast_id": "36b489d181b3dbd0e28c1dfe6a1e8c8bf2ca80461ee3732f25acd4c4bd3dcbc6",
+    "home_team": "Bromley",
+    "home_team_id": "1832",
+    "kickoff_utc": "2026-12-19T15:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-17T23:37:01.603183Z",
+      "input_digest": "b76c7d39b4f6ae49a5d62969a4bdbc26300b70b8e81c4bc87bc88876f916e9ce",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-18T14:42:42.192326Z",
+      "input_digest": "9ddee8263a5f99bb581ff02b1db97ebeaec1939647e479c2ca6b13d96228df19",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-20"
+}
