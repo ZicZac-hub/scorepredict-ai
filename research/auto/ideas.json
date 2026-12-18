@@ -1488,5 +1488,373 @@
    "promoted": false
   },
   "verdict": "no gain on UNSEEN days (-0.00037 per game, 95% range -0.00292 to +0.00185); fitted coefficient -0.38 (strong attack v leaky defence scored a little less than the market said on BUILD days). Walk-forward -0.00124 a day. Big-game doubles same as V51. Stays shadow, weight 0."
+ },
+ "v51_league_shape": {
+  "tested_on": "2026-12-18",
+  "bench": "research/auto/v51_bench_shapes.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-18.json",
+  "baseline": "current V51 v6 (live sources ['history', 'venue', 'rest', 'temperature'], half-life 365 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-05",
+  "unseen_days": "2026-12-06 to 2026-12-17",
+  "n_unseen_days": 12,
+  "build_games": 1151,
+  "unseen_games": 2015,
+  "question": "Owner's brief 'several exact-score models': does the league's own scoreline shape (how often 0-0, 1-1, other draws, 1-0/0-1 and the rest happened in its games of this and last season against what the fitted strengths expected, shrunk by 30 games, 150+ league games) improve V51's grid? Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "w_league_shape": 0.156712
+  },
+  "games_with_it": {
+   "build": 674,
+   "unseen": 1231
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 2015,
+   "days": 12,
+   "mean": 0.001,
+   "low_95": 0.00047,
+   "high_95": 0.00134,
+   "p_not_better": 0.0005,
+   "game_low_95": 0.00035,
+   "game_high_95": 0.00164
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 144,
+   "days": 10,
+   "mean": 0.00111,
+   "low_95": -0.00308,
+   "high_95": 0.0049,
+   "p_not_better": 0.295,
+   "game_low_95": -0.00248,
+   "game_high_95": 0.00471
+  },
+  "gain_vs_v51_unseen_fresh": {
+   "games": 795,
+   "days": 6,
+   "mean": 0.00107,
+   "low_95": 0.00042,
+   "high_95": 0.00174,
+   "p_not_better": 0.001,
+   "game_low_95": -0.00015,
+   "game_high_95": 0.00229
+  },
+  "gain_vs_v51_build": {
+   "games": 1151,
+   "days": 17,
+   "mean": 0.00033,
+   "low_95": -0.00061,
+   "high_95": 0.00133,
+   "p_not_better": 0.239,
+   "game_low_95": -0.0004,
+   "game_high_95": 0.00105
+  },
+  "walk_forward_vs_v51": {
+   "days": 12,
+   "mean_daily_gain": 0.00171,
+   "low_95": -0.00051,
+   "high_95": 0.0041,
+   "days_better": 9
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 2015,
+   "days": 12,
+   "mean": 0.00073,
+   "low_95": 0.00035,
+   "high_95": 0.00098
+  },
+  "holm_p_three_ideas": 0.0015,
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.746,
+    "expected_ten": 1.35
+   },
+   "league_shape": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.744,
+    "expected_ten": 1.338
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 12,
+    "five": 1,
+    "ten": 3,
+    "expected_five": 1.474,
+    "expected_ten": 2.62
+   },
+   "league_shape": {
+    "days": 12,
+    "five": 1,
+    "ten": 4,
+    "expected_five": 1.5,
+    "expected_ten": 2.644
+   }
+  },
+  "placebo": {
+   "leagues": 189,
+   "real": {
+    "weight": 0.156712,
+    "mean": 0.001,
+    "low_95": 0.00047,
+    "high_95": 0.00134
+   },
+   "same_average_shape_for_every_league": {
+    "weight": 0.012139,
+    "mean": 0.0,
+    "low_95": -6e-05,
+    "high_95": 7e-05
+   },
+   "own_shape_relative_to_average": {
+    "weight": 0.155328,
+    "mean": 0.00076,
+    "low_95": 0.00023,
+    "high_95": 0.00112
+   },
+   "placebo": {
+    "shuffles": 100,
+    "mean_gain": -1e-05,
+    "max_gain": 0.00154,
+    "at_least_as_good_as_real": 1,
+    "p_value": 0.0198,
+    "range_above_zero": 7
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 674,
+   "unseen_gain_low_95": 0.00047,
+   "promoted": false
+  },
+  "verdict": "Promising, not proven. UNSEEN days +0.00100 per game over V51 (95% range +0.00047 to +0.00134; Holm p 0.0015 over today's three ideas) and +0.00073 over V52 (+0.00035 to +0.00098), so it meets the letter of the promotion rule. But: walk-forward range includes zero (-0.00051 to +0.00410), big games alone show no clear gain (+0.00111, -0.00308 to +0.00490, 144 games), no double changes (big Five 0/10 and Ten 0/10 for both), and handing leagues each other's shape at random does as well in 1 of 100 shuffles (permutation p 0.02, before correcting for three ideas) while 7 of 100 such shuffles also have a range above zero. NOT switched on: weight 0, settings frozen on 2026-12-18; recheck only on days from 2026-12-18. V51's grid is the base of the live V52 pick, so switching it on is the owner's decision."
+ },
+ "v51_draw_habit": {
+  "tested_on": "2026-12-18",
+  "bench": "research/auto/v51_bench_shapes.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-18.json",
+  "baseline": "current V51 v6 (live sources ['history', 'venue', 'rest', 'temperature'], half-life 365 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-05",
+  "unseen_days": "2026-12-06 to 2026-12-17",
+  "n_unseen_days": 12,
+  "build_games": 1151,
+  "unseen_games": 2015,
+  "question": "Owner's brief 'team strength / consistency': does each side's own draw habit (its draws against what the strengths expected, shrunk by 15 expected draws, 20+ games per side) improve V51's draw scores? Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "w_draw_habit": 0.0
+  },
+  "games_with_it": {
+   "build": 683,
+   "unseen": 1023
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 2015,
+   "days": 12,
+   "mean": 2e-05,
+   "low_95": -0.00024,
+   "high_95": 0.00018,
+   "p_not_better": 0.4095,
+   "game_low_95": -0.00025,
+   "game_high_95": 0.0003
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 144,
+   "days": 10,
+   "mean": 0.00056,
+   "low_95": -0.00056,
+   "high_95": 0.00144,
+   "p_not_better": 0.1425,
+   "game_low_95": -0.00084,
+   "game_high_95": 0.00188
+  },
+  "gain_vs_v51_unseen_fresh": {
+   "games": 795,
+   "days": 6,
+   "mean": -0.00013,
+   "low_95": -0.00057,
+   "high_95": 0.0002,
+   "p_not_better": 0.8025,
+   "game_low_95": -0.00075,
+   "game_high_95": 0.00047
+  },
+  "gain_vs_v51_build": {
+   "games": 1151,
+   "days": 17,
+   "mean": -1e-05,
+   "low_95": -0.0004,
+   "high_95": 0.0003,
+   "p_not_better": 0.531,
+   "game_low_95": -0.00031,
+   "game_high_95": 0.00028
+  },
+  "walk_forward_vs_v51": {
+   "days": 12,
+   "mean_daily_gain": 0.0003,
+   "low_95": 2e-05,
+   "high_95": 0.00061,
+   "days_better": 7
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 2015,
+   "days": 12,
+   "mean": 2e-05,
+   "low_95": -0.00016,
+   "high_95": 0.00013
+  },
+  "holm_p_three_ideas": 0.814,
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.746,
+    "expected_ten": 1.35
+   },
+   "draw_habit": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.747,
+    "expected_ten": 1.353
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 12,
+    "five": 1,
+    "ten": 3,
+    "expected_five": 1.474,
+    "expected_ten": 2.62
+   },
+   "draw_habit": {
+    "days": 12,
+    "five": 1,
+    "ten": 3,
+    "expected_five": 1.479,
+    "expected_ten": 2.627
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 683,
+   "unseen_gain_low_95": -0.00024,
+   "promoted": false
+  },
+  "verdict": "No gain: its BUILD-day weight is exactly 0 (the tiny differences come from refitting the other terms). Stays shadow, weight 0."
+ },
+ "v51_market_twins": {
+  "tested_on": "2026-12-18",
+  "bench": "research/auto/v51_bench_shapes.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-18.json",
+  "baseline": "current V51 v6 (live sources ['history', 'venue', 'rest', 'temperature'], half-life 365 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-05",
+  "unseen_days": "2026-12-06 to 2026-12-17",
+  "n_unseen_days": 12,
+  "build_games": 1151,
+  "unseen_games": 2015,
+  "question": "Owner's brief 'several exact-score models': do earlier settled games the bookmakers priced alike (Gaussian width 0.25 expected goals, shrunk by 100 games towards today's prices) correct V51's scores up to 3-3? Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "w_market_twins": 0.0
+  },
+  "games_with_it": {
+   "build": 677,
+   "unseen": 1844
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 2015,
+   "days": 12,
+   "mean": 2e-05,
+   "low_95": -0.00016,
+   "high_95": 0.00014,
+   "p_not_better": 0.407,
+   "game_low_95": -0.00015,
+   "game_high_95": 0.00017
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 144,
+   "days": 10,
+   "mean": 5e-05,
+   "low_95": -0.00095,
+   "high_95": 0.00103,
+   "p_not_better": 0.485,
+   "game_low_95": -0.00084,
+   "game_high_95": 0.00092
+  },
+  "gain_vs_v51_unseen_fresh": {
+   "games": 795,
+   "days": 6,
+   "mean": -2e-05,
+   "low_95": -0.00034,
+   "high_95": 0.00018,
+   "p_not_better": 0.583,
+   "game_low_95": -0.00034,
+   "game_high_95": 0.00031
+  },
+  "gain_vs_v51_build": {
+   "games": 1151,
+   "days": 17,
+   "mean": -1e-05,
+   "low_95": -0.00017,
+   "high_95": 0.00019,
+   "p_not_better": 0.53,
+   "game_low_95": -0.0002,
+   "game_high_95": 0.00018
+  },
+  "walk_forward_vs_v51": {
+   "days": 12,
+   "mean_daily_gain": 1e-05,
+   "low_95": -0.00029,
+   "high_95": 0.00031,
+   "days_better": 7
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 2015,
+   "days": 12,
+   "mean": 1e-05,
+   "low_95": -0.00011,
+   "high_95": 0.0001
+  },
+  "holm_p_three_ideas": 0.814,
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.746,
+    "expected_ten": 1.35
+   },
+   "market_twins": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.748,
+    "expected_ten": 1.353
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 12,
+    "five": 1,
+    "ten": 3,
+    "expected_five": 1.474,
+    "expected_ten": 2.62
+   },
+   "market_twins": {
+    "days": 12,
+    "five": 1,
+    "ten": 3,
+    "expected_five": 1.474,
+    "expected_ten": 2.62
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 677,
+   "unseen_gain_low_95": -0.00016,
+   "promoted": false
+  },
+  "verdict": "No gain: its BUILD-day weight is exactly 0 (the tiny differences come from refitting the other terms). Stays shadow, weight 0."
  }
 }
