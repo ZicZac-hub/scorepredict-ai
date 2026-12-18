@@ -145,11 +145,13 @@ class Results:
             data = _read(self.root / name)
             for row in (data.values() if isinstance(data, dict) else []):
                 self._add(seen, source, row)
+        # As in the website's grader (v47_pro_five._results): the same final found again in these
+        # stores counts from its first stored confirmation.
         for source, folder in RESULT_DIRS:
             for path in sorted((self.root / folder).glob("*.json")):
-                self._add(seen, source, _read(path))
+                self._add(seen, source, _read(path), first_receipt=True)
         for path in sorted((self.root / LEDGER_DIR).glob("*.json")):
-            self._add(seen, "ledger_settlement", _read(path))
+            self._add(seen, "ledger_settlement", _read(path), first_receipt=True)
         for source, name in LEGACY_FILES:      # not read by the website's grader: last
             data = _read(self.root / name)
             for row in (data.values() if isinstance(data, dict) else []):
@@ -161,7 +163,7 @@ class Results:
         import v47_worldwide
         v47_worldwide.apply_receipts(self.root, result_recheck.apply(self.root, self.rows))
 
-    def _add(self, seen, source, row):
+    def _add(self, seen, source, row, first_receipt=False):
         if not isinstance(row, dict) or row.get("fixture_id") in (None, ""):
             return
         key = (str(row.get("provider") or "API-Football"), str(row["fixture_id"]))
@@ -179,6 +181,9 @@ class Results:
             self.conflicts[key] = "identity_conflict"
         elif None not in old_goals + goals and tuple(map(str, old_goals)) != tuple(map(str, goals)):
             self.conflicts[key] = "score_conflict"
+        elif first_receipt:
+            import v47_pro_five
+            self.rows[key] = v47_pro_five._first_receipt(self.rows[key], row)
 
     def get(self, key):
         return self.rows.get(key)

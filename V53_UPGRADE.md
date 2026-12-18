@@ -15,7 +15,9 @@
 | "Earlier day" was treated as "already known" | A late match of the previous Sydney day can end after the next lock window opens | Training rows must be public before the day's first possible lock |
 | GOAL API line-ups were never read | The reply nests them in `data.home.startingLineups`; the reader only knew flat keys | New reader with checks on count, side, fixture, substitutes, coaches and repeats |
 | GOAL API matches were not found | "Nordsjælland" became "nordsjlland"; "Al" matched every Saudi club | Letters, shared words and squads handled. 467 of 536 saved matches are now found (422 before) and none is ambiguous (37 before) |
-| Match events skipped official V52 legs | 2 of the 10 official legs never got theirs | Official V52 legs are fetched first, at most 4 requests a cycle |
+| Match events skipped official V52 legs | 2 of the 10 official legs never got theirs: the list followed V51's picks, and events came last, after background work had used the day's requests | Official V52 legs come first and may use the lock's reserve, at most 4 requests a cycle |
+| Background work could leave the official lock short of requests | 1,561 of 1,600 were used more than five hours before the 18 Dec 18:45 UTC lock, with 1,357 still free on the shared account | 120 extra requests that only the official pair can use, and only where the shared account has verified room |
+| A later backfill hid when a result was first confirmed | 156 of 2,475 finals showed a later time, by up to 11 days (Espanyol v Celta Vigo: confirmed 14 Dec, shown as 18 Dec) | The earliest stored confirmation of the identical final is used. Corrections keep their own time |
 | Failure reports never learned late facts | 18 Dec said "events unchecked"; the penalty arrived two hours later | `v53_diagnostics` adds numbered revisions. The first report is never rewritten |
 | The website's "Why it lost" card had no padding, and the page did not name the engine, price ages or record against estimate | Seen on the page | Fixed, with a pick details panel on the doubles page |
 
@@ -27,7 +29,7 @@ Nothing measurable, and none is claimed. On 2,483 unseen games the repaired trai
 
 ## Why V52.5 does not qualify
 
-Too few games is not the real reason. Trained on the same small sample on 2,312 historical games, the method loses 0.0045 a day (range -0.0085 to -0.0008). Trained on everything available it is level with V52. All thresholds are unchanged.
+It is less accurate, not short of games. At 13:30 UTC on 18 Dec it met every sample minimum (225 games, 6 days, 171 to fit, 51 to validate) and scored 0.0059 below V52 on the validation games; it needs to be 0.0010 above. The same holds on history: trained on samples of this size over 2,312 games it loses 0.0045 a day (range -0.0085 to -0.0008), and trained on everything available it is level with V52. All thresholds are unchanged.
 
 ## Why no pick had confirmed line-ups
 

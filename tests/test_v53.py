@@ -384,6 +384,74 @@ def test_official_v52_legs_come_first_for_match_events(tmp_path):
     assert [x["fixture_id"] for x in F.finished_pick_legs(tmp_path, NOW)] == ["1", "2", "4", "3"]
 
 
+class Provider:
+    """The live client with a scripted provider behind it."""
+
+    def __new__(cls, root, used, limit, replies=None, now=NOW):
+        ledger = S.Ledger(root, now, "live", {"api_football": limit, "goal_api": 0})
+        ledger.counts["api_football"] = used
+        made = []
+
+        def request(key, endpoint, params, **_):
+            made.append((endpoint, params))
+            return {"data": (replies or {}).get(endpoint, []), "metadata": {}}
+        api = S.ApiFootball("key", ledger, request=request, max_calls=F.CALLS_PER_CYCLE, reserve=F.DAILY_RESERVE,
+                            cycle_reserve=F.CYCLE_RESERVE)
+        api.made = made
+        return api
+
+
+def test_the_lock_keeps_its_own_requests_when_background_work_used_the_day(tmp_path):
+    import v52_coverage as coverage
+    api = Provider(tmp_path, 1600, 1600)
+    assert api.get("/odds", {"fixture": 1}) is None
+    allowance = {"shared_headroom": 1300, "can_expand": False}
+    assert coverage.protect_lock(api, allowance) == 120 == allowance["lock_calls"]
+    assert coverage.protect_lock(api, allowance) == 120 and api.ledger.limit["api_football"] == 1720    # not twice
+    assert api.get("/odds", {"fixture": 1}) is None                  # background still cannot reach them
+    api.priority = True
+    assert api.get("/odds", {"fixture": 1}) == [] and len(api.made) == 1
+    poor = Provider(tmp_path, 1561, 1600)
+    assert coverage.protect_lock(poor, {"shared_headroom": 60}) == 21     # never beyond the shared account
+    assert coverage.protect_lock(poor, {"base": 800}) == 0               # nor without a verified account status
+    assert coverage.protect_lock(None, None) == 0
+
+
+def test_official_events_are_fetched_when_only_the_reserve_is_left(tmp_path):
+    made = {f: slate_leg(f, -5)[0] for f in ("1", "2", "3", "4")}
+    for folder, pair in (("v52_sets", ("1", "2")), ("v52_world_sets", ("3", "4"))):
+        Z._once(tmp_path / V.OUT_NAME / folder / "2026-12-19.json", {"fixtures": [made[f] for f in pair]})
+    goal = {"time": {"elapsed": 76}, "team": {"id": 9}, "type": "Goal", "detail": "Penalty"}
+    api = Provider(tmp_path, 1561, 1600, {"/fixtures/events": [goal]})
+    report = {"errors": [], "odds_refreshed": 0}
+    F.collect(tmp_path, NOW, {"big": {}, "world": {}}, {"params": {}, "half_life": 365}, api, None, report)
+    assert [p["fixture"] for e, p in api.made if e == "/fixtures/events"] == [1, 2] and report["events"] == 2
+    waiting = V._Attempts(S.base(tmp_path) / "requests_live" / "events", NOW)
+    assert set(waiting.rows) == {"1", "2"}                           # refused requests leave no cooldown
+
+
+def test_archive_and_grader_agree_on_every_stored_final():
+    import exact_five_history
+    archive, grader = exact_five_history.Results(ROOT), V._results(ROOT)
+    differ = [k for k, row in grader.items() if k not in archive.conflicts
+              and archive.get(k).get("verified_at_utc") != row.get("verified_at_utc")]
+    assert len(grader) > 2000 and not differ
+
+
+def test_the_first_confirmation_of_a_final_is_its_receipt(tmp_path):
+    leg = slate_leg("1", -5)[0]
+    early, late = NOW - timedelta(hours=2), NOW + timedelta(days=4)
+    row = {**final(leg, "1-1", early)[("API-Football", "1")], "evidence_version": 2}
+    W._write(tmp_path / V.OUT_NAME / "results" / "1.json", row)
+    W._write(tmp_path / "prematch" / "verified_results.json", {"1": {**row, "verified_at_utc": late.isoformat()}})
+    assert V._results(tmp_path)[("API-Football", "1")]["verified_at_utc"] == early.isoformat()
+    changed = {**row, "verified_at_utc": late.isoformat(), "home_goals": 2}
+    assert V._first_receipt(changed, row) is changed                  # another score keeps its own time
+    fixed = {**row, "verified_at_utc": late.isoformat(), "corrected_at_utc": late.isoformat()}
+    assert V._first_receipt(fixed, row) is fixed                      # a correction is never backdated
+    assert V._first_receipt(row, {**row, "verified_at_utc": late.isoformat()}) is row
+
+
 def test_late_match_events_add_a_revision_and_leave_the_first_report_alone(tmp_path, monkeypatch):
     day = "2026-12-18"
     rec = json.loads((ROOT / V.OUT_NAME / "v52_sets" / f"{day}.json").read_text())
@@ -496,12 +564,11 @@ def test_pick_details_name_the_engine_and_the_exact_shortfall():
 
 
 def test_website_backend_and_ledger_agree_on_every_official_double(live_settings):
-    payload = matchday_site.build(root=ROOT, now=V.utc("2026-12-18T11:30:00+00:00"))
     status = json.loads((ROOT / V.OUT_NAME / "v52" / "status.json").read_text())
+    checked = V.utc(status["cycle"]["checked_at_utc"])       # compare both at the backend's own instant
+    payload = matchday_site.build(root=ROOT, now=checked)
     shown = {d["day"]: d for d in payload["doubles"] if d["day"] >= "2026-12-14" and d["locked"]}
     for rec in status["record"]["official_five"]:
-        if V.utc(rec["issued"]) > V.utc("2026-12-18T11:30:00+00:00"):
-            continue
         d = shown[rec["day"]]
         assert [[x[0], x[2]] for x in d["lines"][:5]] == [x[:2] for x in rec["lines"]]
         assert d["finals"] == rec["actual"] and d["won5"] == rec["hit"]
