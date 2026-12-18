@@ -389,7 +389,10 @@ def _prices(leg, at, v):
     return out
 
 
-def _standing(legs, at, v, *, record=None, waiting=None, diagnosis=None):
+POOLS = {"every_league": "Every league", "big": "Big games", "worldwide_fallback": "Every league, as no big games qualified"}
+
+
+def _standing(legs, at, v, *, record=None, waiting=None, diagnosis=None, pool=None):
     """The facts behind one V52 double: engine, why the other one was not used, evidence, prices."""
     routing = (record or {}).get("v525_primary") or {}
     primary = routing.get("status") == "v525_primary"
@@ -414,7 +417,8 @@ def _standing(legs, at, v, *, record=None, waiting=None, diagnosis=None):
             if gone and match["prices"]["oldest"] is None:
                 match["prices"].update(stale=len(gone), stale_age=max(x["receipt_age_minutes"] for x in gone))
     return {"engine": "V52.5" if primary else "V52", "waiting_engine": None if primary else "V52.5",
-            "blockers": _blockers(blockers), "checked_at_lock": record is not None, "matches": matches}
+            "blockers": _blockers(blockers), "checked_at_lock": record is not None, "matches": matches,
+            "pool": POOLS.get((record or {}).get("selection_pool") or pool)}
 
 
 def _waiting(snapshot, day):
@@ -533,7 +537,7 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
             item["review"] = _review(snapshot, day, cutoff, v)
             try:
                 item["standing"] = _standing(legs, scan.get("checked_at_utc") or cutoff, v,
-                                             waiting=_waiting(snapshot, day))
+                                             waiting=_waiting(snapshot, day), pool=prev.get("selection_pool"))
             except Exception:  # noqa: BLE001
                 LOG.exception("Pick details unavailable")
         for game, leg in zip(item["games"], legs):

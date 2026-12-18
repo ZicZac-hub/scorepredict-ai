@@ -267,7 +267,7 @@ def certified_pairs(models, *, require_core=True):
         bound = max(qa[~shape.EXACT].max()*qb.max(), qb[~shape.EXACT].max()*qa.max())
         if lines[4]["joint_probability"] > bound:
             result.append(item)
-    if valid and valid[0].get("_official_pool"):
+    if valid and valid[0].get("_official_pool") and valid[0].get("_big_games_first", True):
         major = [r for r in result if all(m["_official_pool"] == "big" for m in r[1:3])]
         if major:
             return major
@@ -275,6 +275,17 @@ def certified_pairs(models, *, require_core=True):
 
 
 FALLBACK_FROM_DAY = "2026-12-16"  # first prospective Sydney day
+# The owner's decision of 19 Dec 2026, replacing the big-games-first rule of 11 Dec: the official
+# double is the pair with the best estimated five-line chance from every league. Earlier days keep
+# the rule they were made under, also when replayed.
+EVERY_LEAGUE_FROM_DAY = "2026-12-20"
+
+
+def selection_pool(day, majors):
+    """Name of the rule behind one official double; ``majors``: whether each leg is a big game."""
+    if day >= EVERY_LEAGUE_FROM_DAY:
+        return "every_league"
+    return "big" if all(majors) else "worldwide_fallback"
 
 
 class _OfficialPairSlates:
@@ -296,7 +307,8 @@ class _OfficialPairSlates:
     def model(self, row, at):
         # Keep shared models untouched for the comparison series and singles.
         major = F51.v50.league_id(row["forecast"]) in F51.v50.BIG
-        return dict(self.source.model(row, at), _official_pool="big" if major else "world")
+        return dict(self.source.model(row, at), _official_pool="big" if major else "world",
+                    _big_games_first=V.sydney_day(row["forecast"]["kickoff_utc"]) < EVERY_LEAGUE_FROM_DAY)
 
 
 def _candidates(root, cutoff, worldwide=None):
@@ -320,8 +332,8 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
     if isinstance(prev, dict) and prev.get("fixtures"):
         import v52_5_strength_shape as strength
         if official:
-            prev["selection_pool"] = ("big" if all(F51.v50.league_id(f) in F51.v50.BIG
-                                                   for f in prev["fixtures"]) else "worldwide_fallback")
+            prev["selection_pool"] = selection_pool(day, [F51.v50.league_id(f) in F51.v50.BIG
+                                                          for f in prev["fixtures"]])
         prev["candidate_policy"] = ("score_neutral" if F51.score_neutral_active(now)
                                     else "legacy_v49")
         prev["v525_primary"] = {
@@ -393,12 +405,12 @@ def _body(root, day, ranked, cutoff, weights, minutes):
     body = _ORIG["_body"](root, day, ranked, cutoff, weights, minutes)
     _, first, second, lines = ranked[0]
     if first.get("_official_pool"):
-        fallback = any(m["_official_pool"] == "world" for m in (first, second))
-        body["selection_pool"] = "worldwide_fallback" if fallback else "big"
-        if fallback:
+        pool = body["selection_pool"] = selection_pool(day, [m["_official_pool"] == "big" for m in (first, second)])
+        wording = {"worldwide_fallback": "Worldwide fallback when no certified major-league pair qualifies",
+                   "every_league": "Every league alike: the certified pair with the best estimated five-line chance"}
+        if pool in wording:
             body["rule"] = body["rule"].replace(
-                "Big games only (UEFA club competitions and the top five European leagues)",
-                "Worldwide fallback when no certified major-league pair qualifies")
+                "Big games only (UEFA club competitions and the top five European leagues)", wording[pool])
     for leg, model in zip(body["fixtures"], (first, second)):
         _relabel_leg(leg, model)
     five = [(L.parse(x["score1"]), L.parse(x["score2"])) for x in body["five"]["lines"]]

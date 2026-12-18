@@ -341,7 +341,7 @@ def test_shadow_pairs_settle_as_whole_lines_and_never_promote(tmp_path):
     Z._once(Z.base(tmp_path) / "slates" / "2026-12-20.json", {
         "status": "frozen", "sydney_date": "2026-12-20", "written_at_utc": NOW.isoformat(), "fixtures": legs,
         "official_record_sha256": rec["record_sha256"], "official_fixture_ids": ["1", "2"], "eligible_pairs": 3,
-        "official_rank_in_every_league_pool": 2, "arms": {"L_every_league": arm,
+        "official_rank_in_every_league_pool": 2, "arms": {"K_big_games_first": arm,
                                                           "N_close_kickoffs": {**arm, "fixture_ids": ["2", "3"]},
                                                           "M_every_league_reliability": {"status": "no_reliability_fit"}}})
     at = NOW + timedelta(hours=4)
@@ -350,10 +350,10 @@ def test_shadow_pairs_settle_as_whole_lines_and_never_promote(tmp_path):
     rows, invalid = v51_settle.grade_pair_dir(tmp_path, "v52_sets", at, finals)
     out = Z.grade(tmp_path, finals, at, rows)
     assert not invalid and out["promotion_allowed"] is False and out["window_accuracy"].startswith("sealed")
-    assert out["pair_arms"]["L_every_league"]["hits"] == 1                    # 1-0 & 2-0 is one line
+    assert out["pair_arms"]["K_big_games_first"]["hits"] == 1                    # 1-0 & 2-0 is one line
     assert out["pair_arms"]["N_close_kickoffs"]["hits"] == 0                  # 3-3 & 2-0 is on none
     assert out["pair_arms"]["M_every_league_reliability"]["unavailable"] == 1
-    assert out["pair_arms"]["L_every_league"]["official_hits_same_days"] == 0
+    assert out["pair_arms"]["K_big_games_first"]["official_hits_same_days"] == 0
 
 
 def test_a_slate_is_frozen_before_kickoff_or_recorded_as_skipped(tmp_path, monkeypatch):
@@ -582,6 +582,7 @@ def test_protocol_is_registered_before_its_first_day():
     assert protocol["from_day"] == Z.FROM_DAY and protocol["review_day"] == Z.REVIEW_DAY
     assert V.utc(protocol["registered_at_utc"]) < P.day_start(Z.FROM_DAY)
     assert set(Z.PAIR_ARMS) < set(protocol["arms"])
+    assert V.utc(protocol["amended_at_utc"]) < P.day_start(Z.FROM_DAY) and live.EVERY_LEAGUE_FROM_DAY == Z.FROM_DAY
 
 
 def test_nothing_in_the_shadow_step_can_write_an_official_record():
