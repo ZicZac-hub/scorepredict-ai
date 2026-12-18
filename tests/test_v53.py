@@ -204,6 +204,30 @@ def test_fixture_lists_are_read_as_received(tmp_path):
     assert W.world_fixture_index(tmp_path, as_of=NOW - timedelta(hours=6)) == {}
 
 
+def test_a_list_without_a_receipt_time_never_enters_a_replay(tmp_path):
+    item = {"fixture_id": "7", "status": "FT", "kickoff_utc": KICK.isoformat()}
+    W._write(tmp_path / V.OUT_NAME / "fixtures" / "2026-12-20.json", {"date": "2026-12-20", "fixtures": [item]})
+    assert "7" in W.world_fixture_index(tmp_path) and W.world_fixture_index(tmp_path, as_of=NOW) == {}
+
+
+def test_a_damaged_old_list_does_not_stop_the_refresh(tmp_path):
+    path = tmp_path / V.OUT_NAME / "fixtures" / "2026-12-20.json"
+    W._write(path, {"date": "../../escape", "fetched_at_utc": "not a time", "fixtures": []})
+    assert W.refresh_fixture_lists(tmp_path, NOW, lambda params: [], set()) >= 1
+    assert json.loads(path.read_text())["fetched_at_utc"] == NOW.isoformat()
+    with pytest.raises(ValueError):
+        W.keep_fixture_list(tmp_path, {"date": "../../escape", "fetched_at_utc": NOW.isoformat()})
+
+
+def test_lists_with_nothing_in_common_give_no_market():
+    low = [(0, i) for i in range(12)], [(1, i) for i in range(12)], [(2, i) for i in range(12)]
+    quotes = []
+    for name, cells in zip("ABC", low):
+        rows = book(name, NOW - timedelta(minutes=5), price=8.0, n=12)
+        quotes += [{**q, "score": list(c)} for q, c in zip(rows, cells)]
+    assert K.distribution(quotes, cutoff=NOW, kickoff=KICK) is None
+
+
 def test_every_fetched_list_is_kept_with_its_own_receipt(tmp_path):
     ticks = iter([NOW + timedelta(seconds=20), NOW + timedelta(seconds=40)])
     W.refresh_fixture_lists(tmp_path, NOW, lambda params: [], set(), clock=lambda: next(ticks, NOW + timedelta(minutes=1)))
@@ -387,6 +411,21 @@ def test_late_match_events_add_a_revision_and_leave_the_first_report_alone(tmp_p
     assert json.loads((tmp_path / V.OUT_NAME / "v52_failures" / "big" / f"{day}.json").read_text()) == original
     shown = FA.reports(tmp_path, "big")[day]
     assert "match_events" in shown["reasons"] and shown["record_sha256"] == rec["record_sha256"]
+
+
+def test_one_unreadable_day_does_not_hide_the_others(tmp_path, monkeypatch):
+    legs = [slate_leg(f, 1)[0] for f in ("1", "2")]
+    rows = []
+    for day in ("2026-12-20", "2026-12-21"):
+        rec = frozen(tmp_path, day, legs, lines(*FIVE))
+        rows.append({"day": day, "status": "verified", "record_sha256": rec["record_sha256"], "actual_scores": ["0-0", "0-0"]})
+
+    def diagnose(root, row, record, finals, cutoff):
+        if row["day"] == "2026-12-20":
+            raise KeyError("damaged")
+        return {"actual": row["actual_scores"], "events_outstanding": []}
+    monkeypatch.setattr(D, "diagnose", diagnose)
+    assert D.update(tmp_path, rows, {}, NOW) == [["2026-12-21", 1, "first diagnosis"]]
 
 
 @pytest.mark.parametrize("day, ranks, joint, chance", [

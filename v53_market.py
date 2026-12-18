@@ -178,6 +178,8 @@ def distribution(quotes, *, cutoff, kickoff=None, publication_only=False, combin
     else:
         med = {k: statistics.median([d.get(k, 0.0) for d in fair.values()]) for k in set().union(*fair.values())}
     total = sum(med.values())
+    if not total > 0:            # lists with no scoreline in common say nothing together
+        return None
     newest = max(b["receipt"] for b in snap["books"].values())
     return {"probs": {k: v / total for k, v in med.items() if v > 0},
             "bookmakers": [b["bookmaker"] for b in snap["books"].values()],

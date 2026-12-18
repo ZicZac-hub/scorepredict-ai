@@ -161,7 +161,8 @@ def keep_fixture_list(root, record):
     """Keep every fetched list. ``fixtures/<date>.json`` is overwritten about four times a day, and
     after the matches its statuses read FT, so a replay of a worldwide lock found no fixtures at
     all (all six official legs of 16-18 Dec 2026 came from these lists)."""
-    path = (Path(root) / _v47().OUT_NAME / LIST_HISTORY / record["date"]
+    from datetime import date
+    path = (Path(root) / _v47().OUT_NAME / LIST_HISTORY / date.fromisoformat(record["date"]).isoformat()
             / f"{_list_stamp(record['fetched_at_utc'])}.json")
     if not path.exists():
         _write(path, record)
@@ -202,13 +203,13 @@ def world_fixture_index(root, as_of=None):
         rec = known[-1] if known else None
         current = _read(base / "fixtures" / f"{date}.json", {}) or {}
         try:
-            # The current file may be newer than its last kept copy (written by older code).
+            # The current file may be newer than its last kept copy (written by older code). One
+            # without a receipt time cannot be shown to have been known, so it is never used here.
             if v.utc(current["fetched_at_utc"]) <= as_of and (
                     rec is None or v.utc(rec["fetched_at_utc"]) < v.utc(current["fetched_at_utc"])):
                 rec = current
         except (KeyError, *v.BAD):
-            if rec is None and current.get("fixtures") and "fetched_at_utc" not in current:
-                rec = current
+            pass
         for item in (rec or {}).get("fixtures", []):
             index[item["fixture_id"]] = item
     return index
@@ -245,8 +246,11 @@ def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None):
         received = max(now, v.utc(clock())) if clock is not None else now
         record = {"date": day.isoformat(), "fetched_at_utc": received.isoformat(),
                   "fixtures": sorted(rows, key=lambda r: (r["kickoff_utc"], r["fixture_id"]))}
-        if old.get("fetched_at_utc"):
-            keep_fixture_list(root, old)         # the copy this file replaces, if older code wrote it
+        try:          # the copy this file replaces, if older code wrote it; a damaged one is let go
+            if old.get("fetched_at_utc"):
+                keep_fixture_list(root, {**old, "date": day.isoformat()})
+        except (KeyError, *v.BAD):
+            pass
         keep_fixture_list(root, record)
         _write(path, record)
         fetched += 1

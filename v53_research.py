@@ -265,6 +265,8 @@ def market_study(root, rows):
     gain, loss, count = defaultdict(lambda: defaultdict(list)), defaultdict(float), 0
     for r in rows:
         kickoff, live = V.utc(r["kickoff_utc"]), r["source"] == "live"
+        if not live and r["fixture_id"] not in archived:
+            continue
         quotes = V.load_quotes(root, r["fixture_id"]) if live else A._archive_quotes(r["fixture_id"], archived[r["fixture_id"]])
         got = {}
         for name, combine in K.COMBINATIONS.items():

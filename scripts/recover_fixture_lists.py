@@ -27,9 +27,9 @@ def git(*args):
 
 def main(revision):
     kept = skipped = 0
-    for line in git("log", "--reverse", "--format=%H %cI", revision, "--", FOLDER).splitlines():
+    for line in git("log", "--reverse", "--first-parent", "-m", "--format=%H %cI", revision, "--", FOLDER).splitlines():
         commit, when = line.split()
-        for name in git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", commit, "--", FOLDER).splitlines():
+        for name in git("diff-tree", "--root", "-m", "--first-parent", "--no-commit-id", "--name-only", "-r", commit, "--", FOLDER).splitlines():
             try:
                 rec = json.loads(git("show", f"{commit}:{name}"))
                 fetched, published = V.utc(rec["fetched_at_utc"]), V.utc(when)

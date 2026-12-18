@@ -159,29 +159,35 @@ def update(root, rows, finals, cutoff, *, publish=True):
     for row in rows:
         if row.get("status") != "verified":
             continue
-        record = S._read(root / V.OUT_NAME / "v52_sets" / f"{row['day']}.json")
-        if not Z.intact(record) or record["record_sha256"] != row["record_sha256"]:
+        try:
+            done = _revise(root, row, known.get(row["day"], []), finals, cutoff, publish)
+        except (*V.BAD, IndexError):      # one unreadable day never hides the others
             continue
-        past = known.get(row["day"], [])
-        if past and not _may_change(past[-1], row, cutoff):
-            continue
-        body = diagnose(root, row, record, finals, cutoff)
-        body = json.loads(json.dumps(body, allow_nan=False, default=float))
-        signature = V.digest({"version": VERSION, "pick": record["record_sha256"], "body": body})
-        if past and past[-1]["signature"] == signature:
-            continue
-        number = len(past) + 1
-        why = ("first diagnosis" if not past else "score corrected" if past[-1]["actual"] != body["actual"]
-               else "match events arrived" if past[-1]["events_outstanding"] != body["events_outstanding"]
-               else "more results or a newer method")
-        rec = {"version": VERSION, "sydney_date": row["day"], "revision": number, "why": why, "signature": signature,
-               "follows_sha256": past[-1]["record_sha256"] if past else None,
-               "pick_record_sha256": record["record_sha256"], "written_at_utc": V.utc(cutoff).isoformat(),
-               "note": "Explains a settled pick from what was frozen; the pick and earlier revisions never change.",
-               **body}
-        if publish and Z._once(folder(root) / f"{row['day']}.{number}.json", rec):
-            written.append([row["day"], number, why])
+        if done:
+            written.append(done)
     return written
+
+
+def _revise(root, row, past, finals, cutoff, publish):
+    record = S._read(root / V.OUT_NAME / "v52_sets" / f"{row['day']}.json")
+    if not Z.intact(record) or record["record_sha256"] != row["record_sha256"]:
+        return None
+    if past and not _may_change(past[-1], row, cutoff):
+        return None
+    body = json.loads(json.dumps(diagnose(root, row, record, finals, cutoff), allow_nan=False, default=float))
+    signature = V.digest({"version": VERSION, "pick": record["record_sha256"], "body": body})
+    if past and past[-1]["signature"] == signature:
+        return None
+    number = len(past) + 1
+    why = ("first diagnosis" if not past else "score corrected" if past[-1]["actual"] != body["actual"]
+           else "match events arrived" if past[-1]["events_outstanding"] != body["events_outstanding"]
+           else "more results or a newer method")
+    rec = {"version": VERSION, "sydney_date": row["day"], "revision": number, "why": why, "signature": signature,
+           "follows_sha256": past[-1]["record_sha256"] if past else None,
+           "pick_record_sha256": record["record_sha256"], "written_at_utc": V.utc(cutoff).isoformat(),
+           "note": "Explains a settled pick from what was frozen; the pick and earlier revisions never change.",
+           **body}
+    return [row["day"], number, why] if publish and Z._once(folder(root) / f"{row['day']}.{number}.json", rec) else None
 
 
 def latest(root):
