@@ -1,29 +1,29 @@
 # V52 research dashboard
 
-Updated 2026-12-17T19:23:13.309583+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
+Updated 2026-12-17T23:56:53.368924+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
 
 ## Status
 
 | | |
 | --- | --- |
 | Production designation | **V52** for every game locking from the deployment, and the double and one-game pick from 2026-12-14 (owner's decision, 13 Dec 2026) |
-| Research approval | **Not approved**: prospective V52 picks settled so far: 4; on 2,903 unseen settled games the layer's log-loss gain was 0.001427 nats per game (95% 0.000742 to 0.002132), not significant after a Holm correction, and no five-double gain is shown |
+| Research approval | **Not approved**: prospective V52 picks settled so far: 5; on 2,903 unseen settled games the layer's log-loss gain was 0.001427 nats per game (95% 0.000742 to 0.002132), not significant after a Holm correction, and no five-double gain is shown |
 | V51 | keeps locking its own picks every day as the shadow comparison |
 
 ## V52 live record (locked, verified only)
 
-* Exact five: 0 won of 4 verified (model expected 0.384), 1 pending, 0 already lost awaiting the second leg, 0 void.
-* Exact ten: 0 won of 4 verified (model expected 0.698), 1 pending, 0 already lost awaiting the second leg, 0 void.
-* Every game: 230 verified, exact top score 23, top seven 125, win/draw/loss 119.
+* Exact five: 0 won of 5 verified (model expected 0.475), 0 pending, 0 already lost awaiting the second leg, 0 void.
+* Exact ten: 0 won of 5 verified (model expected 0.858), 0 pending, 0 already lost awaiting the second leg, 0 void.
+* Every game: 251 verified, exact top score 26, top seven 139, win/draw/loss 132.
 
-Selection arms on the same verified V52 pairs: A_v51_max_probability 0/4; B3_diversified_cap3 0/4; B_v13_diversified_cap2 0/4; C_balanced_marginal 0/4; D_uncertainty_adjusted 0/4; E_v52_calibrated_joint 0/4; F_bayesian_model_average 0/4; G_scenario_robust 0/4; market_exact_five_v526 0/3
+Selection arms on the same verified V52 pairs: A_v51_max_probability 0/5; B3_diversified_cap3 0/5; B_v13_diversified_cap2 0/5; C_balanced_marginal 0/5; D_uncertainty_adjusted 0/5; E_v52_calibrated_joint 0/5; F_bayesian_model_average 0/5; G_scenario_robust 0/5; J_double_eligible_strength_v1 0/1; K_xg_totals_v1 0/1; market_exact_five_v526 0/4
 
 ## Earlier versions (frozen records)
 
 See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Every-game records:
 
-* v51_every_game: 497 verified, exact top score 55 (expected 59.37), win/draw/loss 248 (0.499).
-* v52_every_game: 230 verified, exact top score 23 (expected 27.45), win/draw/loss 119 (0.5174).
+* v51_every_game: 518 verified, exact top score 58 (expected 61.97), win/draw/loss 261 (0.5039).
+* v52_every_game: 251 verified, exact top score 26 (expected 30.0), win/draw/loss 132 (0.5259).
 
 ## Calibration (walk-forward, V52 against its base)
 
@@ -39,10 +39,10 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 
 ## Provider health (V51 collector, last cycle)
 
-* API-Football Pro: 5114 of 7500 requests used today (whole account).
+* API-Football Pro: 6300 of 7500 requests used today (whole account).
 * api_football: working
 * goal_api: working
-* V47 live loop: live bucket 23/60, daily 127/600, status ok; finals from the daily bucket today: 0.
+* V47 live loop: live bucket 39/60, daily 148/600, status ok; finals from the daily bucket today: 0.
 
 ## Missing evidence at V51/V52 locks (share of locked legs)
 
@@ -58,16 +58,17 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 ## Failure explanations (settled, lost frozen doubles)
 
 * attack_overestimated: 1
-* both_scores_predicted_joint_omitted: 4
-* combination_outside_selected_lines: 1267
-* defence_underestimated: 2
+* both_scores_predicted_joint_omitted: 5
+* combination_outside_selected_lines: 1276
+* defence_underestimated: 4
 * draw_underestimated: 3
 * excessive_score_concentration: 310
 * high_scoring_underestimated: 11
-* lineups_missing_at_lock: 18
+* lineups_missing_at_lock: 22
 * provider_xg_missing: 8
-* score_present_low_probability: 14
-* scoring_rate_error: 4
+* score_present_low_probability: 17
+* scoring_rate_error: 8
+* stale_market: 1
 
 Regression investigations: `regressions_2026_12_12_13.md`. Bugs: `bug_registry.json`.
 

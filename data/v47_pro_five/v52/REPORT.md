@@ -1,12 +1,12 @@
 # V52 research: calibration layer, low/high-goal engines and five-line selection
 
-Generated 2026-12-17T19:18:38.947319+00:00. Settled games: 3439 (2026-11-19 to 2026-12-17). Walk-forward test days: 2026-11-27 to 2026-12-17; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
+Generated 2026-12-17T23:52:21.831625+00:00. Settled games: 3439 (2026-11-19 to 2026-12-17). Walk-forward test days: 2026-11-27 to 2026-12-17; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
 
 **Base in research:** V51's market base. **Base live:** V51's full-evidence grid.
 
 ## 1. Layer in force for new predictions
 
-* Fitted 2026-12-17T19:18:38.947319+00:00 on 3439 games through 2026-12-17.
+* Fitted 2026-12-17T23:52:21.831625+00:00 on 3439 games through 2026-12-17.
 * Terms switched on: pool_dc.
 * Parameters: {"w_dc": 0.385799}.
 * Inner split gain: 0.00161 nats per game.
@@ -42,14 +42,14 @@ Production arm: E (the five most likely lines of the V52 grid). An arm replaces 
 
 | Arm | Segment | Pairs | Hits | Hit rate | Mean V52 coverage | Lines leaning 4+ times on one leg score | Arm - E, points per day |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A_v51_max_probability | development | 4200 | 318 | 0.07571 | 0.06483 | 0.3919 | -0.024 (-0.119 to +0.071), 14 days |
-| B_v13_diversified_cap2 | development | 4200 | 284 | 0.06762 | 0.06077 | 0.0 | -0.833 (-1.571 to -0.238), 14 days |
-| B3_diversified_cap3 | development | 4200 | 324 | 0.07714 | 0.06442 | 0.0 | +0.119 (-0.214 to +0.476), 14 days |
-| C_balanced_marginal | development | 4200 | 323 | 0.0769 | 0.06471 | 0.4938 | +0.095 (-0.119 to +0.310), 14 days |
-| D_uncertainty_adjusted | development | 4200 | 310 | 0.07381 | 0.06447 | 0.3907 | -0.214 (-0.595 to +0.143), 14 days |
-| E_v52_calibrated_joint | development | 4200 | 319 | 0.07595 | 0.06484 | 0.3962 | +0.000 (+0.000 to +0.000), 14 days |
-| F_bayesian_model_average | development | 4200 | 320 | 0.07619 | 0.06468 | 0.38 | +0.024 (-0.357 to +0.381), 14 days |
-| G_scenario_robust | development | 4200 | 308 | 0.07333 | 0.06172 | 0.3555 | -0.262 (-1.333 to +0.762), 14 days |
+| A_v51_max_probability | development | 4200 | 330 | 0.07857 | 0.06479 | 0.3902 | -0.071 (-0.214 to +0.048), 14 days |
+| B_v13_diversified_cap2 | development | 4200 | 295 | 0.07024 | 0.06074 | 0.0 | -0.905 (-1.619 to -0.286), 14 days |
+| B3_diversified_cap3 | development | 4200 | 334 | 0.07952 | 0.06438 | 0.0 | +0.024 (-0.286 to +0.357), 14 days |
+| C_balanced_marginal | development | 4200 | 336 | 0.08 | 0.06466 | 0.4931 | +0.071 (-0.167 to +0.286), 14 days |
+| D_uncertainty_adjusted | development | 4200 | 320 | 0.07619 | 0.06443 | 0.386 | -0.310 (-0.643 to +0.024), 14 days |
+| E_v52_calibrated_joint | development | 4200 | 333 | 0.07929 | 0.0648 | 0.3964 | +0.000 (+0.000 to +0.000), 14 days |
+| F_bayesian_model_average | development | 4200 | 328 | 0.0781 | 0.06464 | 0.3776 | -0.119 (-0.429 to +0.190), 14 days |
+| G_scenario_robust | development | 4200 | 312 | 0.07429 | 0.06168 | 0.356 | -0.500 (-1.714 to +0.667), 14 days |
 | A_v51_max_probability | final | 2076 | 135 | 0.06503 | 0.06752 | 0.3637 | +0.147 (-0.143 to +0.342), 7 days |
 | B_v13_diversified_cap2 | final | 2076 | 136 | 0.06551 | 0.06344 | 0.0 | +0.215 (-0.429 to +0.979), 7 days |
 | B3_diversified_cap3 | final | 2076 | 127 | 0.06118 | 0.06716 | 0.0 | -0.238 (-0.524 to -0.048), 7 days |
@@ -58,14 +58,14 @@ Production arm: E (the five most likely lines of the V52 grid). An arm replaces 
 | E_v52_calibrated_joint | final | 2076 | 132 | 0.06358 | 0.06753 | 0.3719 | +0.000 (+0.000 to +0.000), 7 days |
 | F_bayesian_model_average | final | 2076 | 136 | 0.06551 | 0.06737 | 0.3396 | +0.190 (-0.143 to +0.524), 7 days |
 | G_scenario_robust | final | 2076 | 128 | 0.06166 | 0.06423 | 0.3247 | -0.182 (-0.810 to +0.532), 7 days |
-| A_v51_max_probability | all | 6276 | 453 | 0.07218 | 0.06572 | 0.3826 | +0.033 (-0.079 to +0.146), 21 days |
-| B_v13_diversified_cap2 | all | 6276 | 420 | 0.06692 | 0.06166 | 0.0 | -0.484 (-1.095 to +0.009), 21 days |
-| B3_diversified_cap3 | all | 6276 | 451 | 0.07186 | 0.06533 | 0.0 | +0.000 (-0.254 to +0.270), 21 days |
-| C_balanced_marginal | all | 6276 | 460 | 0.0733 | 0.06559 | 0.4941 | +0.143 (-0.063 to +0.349), 21 days |
-| D_uncertainty_adjusted | all | 6276 | 451 | 0.07186 | 0.06538 | 0.3786 | -0.000 (-0.317 to +0.317), 21 days |
-| E_v52_calibrated_joint | all | 6276 | 451 | 0.07186 | 0.06573 | 0.3881 | +0.000 (+0.000 to +0.000), 21 days |
-| F_bayesian_model_average | all | 6276 | 456 | 0.07266 | 0.06557 | 0.3666 | +0.079 (-0.190 to +0.349), 21 days |
-| G_scenario_robust | all | 6276 | 436 | 0.06947 | 0.06255 | 0.3453 | -0.235 (-1.000 to +0.463), 21 days |
+| A_v51_max_probability | all | 6276 | 465 | 0.07409 | 0.06569 | 0.3815 | +0.001 (-0.140 to +0.130), 21 days |
+| B_v13_diversified_cap2 | all | 6276 | 431 | 0.06867 | 0.06163 | 0.0 | -0.531 (-1.150 to -0.031), 21 days |
+| B3_diversified_cap3 | all | 6276 | 461 | 0.07345 | 0.0653 | 0.0 | -0.063 (-0.302 to +0.190), 21 days |
+| C_balanced_marginal | all | 6276 | 473 | 0.07537 | 0.06556 | 0.4936 | +0.127 (-0.079 to +0.333), 21 days |
+| D_uncertainty_adjusted | all | 6276 | 461 | 0.07345 | 0.06535 | 0.3754 | -0.063 (-0.365 to +0.254), 21 days |
+| E_v52_calibrated_joint | all | 6276 | 465 | 0.07409 | 0.0657 | 0.3883 | +0.000 (+0.000 to +0.000), 21 days |
+| F_bayesian_model_average | all | 6276 | 464 | 0.07393 | 0.06554 | 0.365 | -0.016 (-0.254 to +0.222), 21 days |
+| G_scenario_robust | all | 6276 | 440 | 0.07011 | 0.06252 | 0.3456 | -0.394 (-1.254 to +0.400), 21 days |
 
 ## 5. Low-goal and high-goal engines: predicted against observed (walk-forward)
 
