@@ -693,7 +693,7 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-18T22:07:23.665190+00:00",
+    "checked_at_utc": "2026-12-18T22:21:27.628758+00:00",
     "days": {
       "2026-12-19": {
         "eligible_pairs": 0,
@@ -702,10 +702,10 @@
         "status": "already_frozen"
       },
       "2026-12-20": {
-        "eligible_pairs": 3,
+        "eligible_pairs": 1,
         "pair_rejections": {},
-        "qualified_fixtures": 3,
-        "scanned_fixtures": 20,
+        "qualified_fixtures": 2,
+        "scanned_fixtures": 19,
         "status": "waiting_for_daily_decision"
       }
     },
@@ -767,35 +767,6 @@
         ],
         "provider": "API-Football",
         "qualified": false,
-        "sydney_date": "2026-12-20"
-      },
-      {
-        "fixture_id": "1557518",
-        "forecasts": [
-          {
-            "forecast_id": "25c0ec1b733388fcf1b4ab8c6234f8988d39015c72379356da0f3354bbacbd9f",
-            "history_ready": true,
-            "model_key": "v8_near",
-            "points": {
-              "history": 35,
-              "lineup": 0,
-              "market": 20,
-              "xg": 0
-            },
-            "qualified": true,
-            "score": 55,
-            "statuses": {
-              "history": "ready",
-              "lineup": "window_not_open",
-              "market": "qualified",
-              "xg": "missing_or_stale"
-            },
-            "xg_captured_at_utc": null,
-            "xg_provider": null
-          }
-        ],
-        "provider": "API-Football",
-        "qualified": true,
         "sydney_date": "2026-12-20"
       },
       {
@@ -1593,8 +1564,8 @@
     "upcoming_preflight": {
       "counts": {
         "conflicting_identity": 14,
-        "forecast_refresh_needed": 12,
-        "in_selection_window": 26,
+        "forecast_refresh_needed": 13,
+        "in_selection_window": 25,
         "outside_24h_selection_window": 22
       },
       "fixtures": [
@@ -1757,7 +1728,7 @@
           "kickoff_utc": "2026-12-19T15:00:00+00:00",
           "provider": "API-Football",
           "selection_window_opens_utc": "2026-12-18T15:00:00+00:00",
-          "status": "in_selection_window",
+          "status": "forecast_refresh_needed",
           "sydney_date": "2026-12-20"
         },
         {
