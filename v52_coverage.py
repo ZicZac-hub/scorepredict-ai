@@ -50,6 +50,8 @@ def protect_lock(api, allowance):
     so only priority work can reach them, and only where the shared account has verified room."""
     if api is None or not isinstance(allowance, dict) or type(allowance.get("shared_headroom")) is not int:
         return 0
+    if "lock_calls" in allowance:        # once per cycle
+        return allowance["lock_calls"]
     ledger, provider = api.ledger, api.PROVIDER
     planned = max(0, ledger.limit[provider] - ledger.used(provider))
     extra = max(0, min(LOCK_CALLS, allowance["shared_headroom"] - planned, S.MAX_LIMIT - ledger.limit[provider]))

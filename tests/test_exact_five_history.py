@@ -327,7 +327,8 @@ def test_website_daily_8_to_12_december_from_files(real):
 
 @needs_data
 def test_archive_reads_result_stores_in_the_website_order(tmp_path):
-    """Two stores with the same final: the archive uses the one the website's grader reads first."""
+    """Two stores with the same final: the archive and the website's grader agree on the store
+    read first and on the first confirmation, so a later copy never un-settles a known result."""
     legs = [_leg(11, "A", "B"), _leg(12, "C", "D")]
     _record(tmp_path, "pair_sets", "2026-12-10", legs)
     _result(tmp_path, legs[0], 1, 0, verified=KO + timedelta(hours=1))                 # V47 results file
@@ -337,9 +338,11 @@ def test_archive_reads_result_stores_in_the_website_order(tmp_path):
     assert _one(tmp_path)["settlement"]["status"] == "verified"
     rows, _, results = H.collect(tmp_path, between)
     assert results.sources[("API-Football", "11")][0] == "prematch_verified"
-    assert rows[0]["settlement"]["status"] == "pending"          # like the website at that moment
+    assert rows[0]["settlement"]["status"] == "verified"         # known since the first confirmation
     import v47_pro_five as v
-    assert v._results(tmp_path)[("API-Football", "11")]["verified_at_utc"] == (KO + timedelta(hours=9)).isoformat()
+    first = (KO + timedelta(hours=1)).isoformat()
+    assert v._results(tmp_path)[("API-Football", "11")]["verified_at_utc"] == first
+    assert results.get(("API-Football", "11"))["verified_at_utc"] == first
 
 
 def test_replays_never_enter_a_published_rate(real):

@@ -407,6 +407,7 @@ def test_the_lock_keeps_its_own_requests_when_background_work_used_the_day(tmp_p
     assert api.get("/odds", {"fixture": 1}) is None
     allowance = {"shared_headroom": 1300, "can_expand": False}
     assert coverage.protect_lock(api, allowance) == 120 == allowance["lock_calls"]
+    assert coverage.protect_lock(api, allowance) == 120 and api.ledger.limit["api_football"] == 1720    # not twice
     assert api.get("/odds", {"fixture": 1}) is None                  # background still cannot reach them
     api.priority = True
     assert api.get("/odds", {"fixture": 1}) == [] and len(api.made) == 1
@@ -427,6 +428,14 @@ def test_official_events_are_fetched_when_only_the_reserve_is_left(tmp_path):
     assert [p["fixture"] for e, p in api.made if e == "/fixtures/events"] == [1, 2] and report["events"] == 2
     waiting = V._Attempts(S.base(tmp_path) / "requests_live" / "events", NOW)
     assert set(waiting.rows) == {"1", "2"}                           # refused requests leave no cooldown
+
+
+def test_archive_and_grader_agree_on_every_stored_final():
+    import exact_five_history
+    archive, grader = exact_five_history.Results(ROOT), V._results(ROOT)
+    differ = [k for k, row in grader.items() if k not in archive.conflicts
+              and archive.get(k).get("verified_at_utc") != row.get("verified_at_utc")]
+    assert len(grader) > 2000 and not differ
 
 
 def test_the_first_confirmation_of_a_final_is_its_receipt(tmp_path):
