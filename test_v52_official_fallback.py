@@ -10,13 +10,13 @@ DAY = "2026-12-16"
 AT = live.V.utc("2026-12-15T14:00:00+00:00")
 
 
-def slate(majors=0, missing=()):
+def slate(majors=0, missing=(), day=DAY, at=AT):
     rows = []
     for i in range(4):
         rows.append({"forecast": dict(fixture_id=str(i), league_id=39 if i < majors else 233,
                                       home_team_id=i*2, away_team_id=i*2+1,
                                       home_team="Home"+chr(65+i), away_team="Away"+chr(65+i),
-                                      kickoff_utc=(AT+timedelta(hours=1)).isoformat())})
+                                      kickoff_utc=(at+timedelta(hours=1)).isoformat())})
 
     def model(row, at):
         q = np.zeros((11, 11))
@@ -26,12 +26,12 @@ def slate(majors=0, missing=()):
         return dict(row=row, core_evidence=int(row["forecast"]["fixture_id"]) not in missing,
                     matrix=q/q.sum())
 
-    return SimpleNamespace(rows_at=lambda at: {"big": {DAY: rows[:majors]}, "world": {DAY: rows}},
+    return SimpleNamespace(rows_at=lambda at: {"big": {day: rows[:majors]}, "world": {day: rows}},
                            model=model, weights=lambda at: {})
 
 
-def decide(source):
-    return live.E.evaluate_instant(live._OfficialPairSlates(source), "big", DAY, AT, 60)
+def decide(source, day=DAY, at=AT):
+    return live.E.evaluate_instant(live._OfficialPairSlates(source), "big", day, at, 60)
 
 
 def test_world_day_is_scheduled_without_adding_singles(monkeypatch):
@@ -57,6 +57,26 @@ def test_major_priority_even_with_higher_world_mass():
     assert len(result["ranked"]) == 1
     assert all(m["_official_pool"] == "big" for m in result["ranked"][0][1:3])
     assert decide(slate(2, (0,)))["ranked"][0][1]["_official_pool"] == "world"
+
+
+def test_every_league_competes_alike_from_20_december():
+    """Owner, 19 Dec 2026. The day before keeps the rule it was made under."""
+    first = live.V.utc("2026-12-19T14:00:00+00:00")
+    for day, at, pool, pairs in (("2026-12-19", first-timedelta(days=1), "big", 1), ("2026-12-20", first, "world", 6)):
+        result = decide(slate(2, day=day, at=at), day, at)
+        assert live.V.sydney_day(at+timedelta(hours=1)) == day
+        assert result["decided"] and len(result["ranked"]) == pairs
+        assert {m["_official_pool"] for m in result["ranked"][0][1:3]} == {pool}
+    best = decide(slate(2, day=day, at=at), day, at)["ranked"]
+    assert best[0][0] == max(r[0] for r in best)
+    # Evidence is still required: without it on the two small-league games, the big games win.
+    assert {m["_official_pool"] for m in decide(slate(2, (2, 3), day, at), day, at)["ranked"][0][1:3]} == {"big"}
+
+
+def test_the_rule_behind_a_pick_is_named():
+    assert live.selection_pool("2026-12-19", [True, True]) == "big"
+    assert live.selection_pool("2026-12-19", [True, False]) == "worldwide_fallback"
+    assert live.selection_pool("2026-12-20", [True, True]) == live.selection_pool("2026-12-20", [False]) == "every_league"
 
 
 def test_insufficient_evidence_blocks_pick():

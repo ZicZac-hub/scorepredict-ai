@@ -572,6 +572,7 @@
       p.stale > 0 && `${p.stale} of them up to ${age(p.stale_age)} old`].filter(Boolean).join(' · ');
     return el('section', { cls: 'card panel review pickstatus' }, el('h2', {}, d.locked ? 'Official pick' : 'Preview, not locked yet'),
       row('Prediction engine', s.engine),
+      s.pool && row('Chosen from', s.pool),
       d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row('Locks', stamp(d.locks_at)),
       ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${prices(m.prices)}`)),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
@@ -589,6 +590,7 @@
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const size = ten ? 28 : 46;
     const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,
+      g.league && el('small', { cls: 'ev', style: 'display:block' }, g.league, el('br'), time(g.ko)),
       g.live && el('small', { cls: 'livetag', style: 'display:block' }, el('i', { cls: 'dot' }), `${g.live.finished ? 'FT' : 'Live'} ${dash(g.live.score)} · ${g.live.label}`),
       g.corrected_from && el('small', { style: 'display:block' }, `Result corrected (was ${dash(g.corrected_from)})`),
       g.progress && !g.live && el('small', { cls: 'leg-progress' }, g.progress),

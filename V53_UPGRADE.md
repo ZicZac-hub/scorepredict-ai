@@ -39,10 +39,22 @@ None of the 52 complete API-Football line-ups in the archive arrived more than 3
 
 `research/v53_shadow_protocol.json`, registered before their first day (20 Dec 2026), reviewed on 13 March 2027, never promoted automatically:
 
-* the best pair from every league, the same with a reliability model, and the best pair with kickoffs at most three hours apart;
+* the best pair under the former big-games-first rule, the best pair of every league with a reliability model, and the best pair with kickoffs at most three hours apart;
 * the official pair re-priced 40 and 20 minutes before kickoff.
 
 At each official lock every match that could have been picked is frozen with its grids in `v53/slates/`, so pair selection can be judged later without rebuilding the past.
+
+## The official pick now comes from every league
+
+On 19 December 2026 (Sydney) the owner replaced the big-games-first rule of 11 December. From Sydney day 20 December the official double is the certified pair with the best estimated five-line chance, whatever its leagues (`v52_live.EVERY_LEAGUE_FROM_DAY`). Evidence, bookmaker and certification rules are unchanged, as are the one-game pick (big games only) and every earlier lock, which still replays under its own rule.
+
+Why, and what it does not show:
+
+* On 17 replayed days the best pair had a mean estimated chance of 10.3% from every league and 7.5% from the big leagues. Hits were 2 and 0, too few to tell the rules apart.
+* Over the walk-forward games, the five most likely scores of a match outside the big leagues came up 49.7% of the time against 48.2% estimated (1,204 games). In big games it was 42.6% against 46.5% (223 games). Neither gap is larger than chance.
+* Since 14 December the live every-league comparison double has won 0 of 6, with 0.66 wins expected.
+
+The shadow protocol was amended before its first day: the every-league arm would have repeated the official pick, so the former rule took its place (`K_big_games_first`). It keeps being judged beside the new rule. To go back, set `EVERY_LEAGUE_FROM_DAY` to a later day for future picks; never move it behind a day that has already locked.
 
 ## Run, check, switch off
 

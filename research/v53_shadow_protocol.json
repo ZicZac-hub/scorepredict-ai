@@ -1,13 +1,23 @@
 {
  "name": "V53 shadow tests: which two matches, and how late to lock",
  "registered_at_utc": "2026-12-18T12:30:00+00:00",
- "code": ["v53_slate.py", "v53_market.py", "v53_research.py"],
+ "amended_at_utc": "2026-12-18T20:37:58+00:00",
+ "amendment": {
+  "replaces_sha256": "51594f42e12b747a996e9fe61bc47c9b335e600e9cfbe9665b6c1d5a7a12837b",
+  "reason": "On 19 Dec 2026 (Sydney) the owner made every league the official rule from Sydney day 2026-12-20. The every-league arm would have duplicated the official pick, so the former big-games-first rule takes its place as the comparison.",
+  "made_before_any_test_day": true
+ },
+ "code": [
+  "v53_slate.py",
+  "v53_market.py",
+  "v53_research.py"
+ ],
  "status": "shadow only; never official; never shown as the pick; never promoted automatically",
  "population": "Every official V52 double from Sydney day 2026-12-20. One decision per Sydney day. Days are only ever added going forward: a slate not written before the first kickoff of the day's official pair is recorded as skipped.",
  "from_day": "2026-12-20",
  "arms": {
-  "L_every_league": "The pair with the highest estimated five-line chance among every eligible match of the day, any league, on the V52 grids (the official rule takes two major-league matches whenever they qualify).",
-  "M_every_league_reliability": "The same pool ranked on grids re-tempered by a reliability model (concentration and market disagreement) fitted on earlier settled games only.",
+  "K_big_games_first": "The rule before 2026-12-20: the best pair of two big games (UEFA club competitions and the top five European leagues) whenever one qualifies, otherwise the best pair of any league. Judged at the official pick's lock, with the prices known then; under the old rule it would often have locked later, so this arm can only understate that rule's late information.",
+  "M_every_league_reliability": "Every eligible match of the day, any league, ranked on grids re-tempered by a reliability model (concentration and market disagreement) fitted on earlier settled games only.",
   "N_close_kickoffs": "The best pair of the same pool whose kickoffs are at most 180 minutes apart, so that neither match is decided on old prices.",
   "late_40": "The official pair re-priced 40 minutes before its first kickoff.",
   "late_20": "The official pair re-priced 20 minutes before its first kickoff, when confirmed line-ups are normally out."
@@ -17,7 +27,12 @@
   "pair_arms": "Five-line hit on the arm's own pair minus the official pair's hit, per day both are verified.",
   "late_arms": "Joint log loss of the two real scores, late grid minus 60-minute grid, per day (lower is better)."
  },
- "secondary": ["Expected against actual hits of each arm", "Joint log loss of each arm's own pair", "Share of legs with confirmed line-ups at each window", "Rank of the best winning pair of the slate"],
+ "secondary": [
+  "Expected against actual hits of each arm",
+  "Joint log loss of each arm's own pair",
+  "Share of legs with confirmed line-ups at each window",
+  "Rank of the best winning pair of the slate"
+ ],
  "uncertainty": "Day-block bootstrap, 4,000 resamples, fixed seed; Holm correction over all five arms.",
  "review_day": "2027-03-13",
  "sealed_until_review": "Late-arm accuracy is not reported before the review day; only counts and line-up availability are.",
@@ -27,7 +42,7 @@
    "at least 60 settled paired days",
    "the Holm-corrected 95% interval of the primary difference excludes zero in the arm's favour",
    "no fewer five-line hits than the official pick on the same days",
-   "this file unchanged since registration"
+   "this file unchanged since its amendment"
   ],
   "outcome_if_met": "eligible for the owner's decision; nothing changes automatically",
   "outcome_otherwise": "keep the official rule"

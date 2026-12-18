@@ -27,11 +27,11 @@ import v47_pro_five as V
 import v51_full_evidence as F
 import v51_sources as S
 
-VERSION = "v53-shadow-v1"
+VERSION = "v53-shadow-v2"
 SUB = "v53"
 FROM_DAY = "2026-12-20"
 PROTOCOL = Path(__file__).with_name("research") / "v53_shadow_protocol.json"
-PAIR_ARMS = ("L_every_league", "M_every_league_reliability", "N_close_kickoffs")
+PAIR_ARMS = ("K_big_games_first", "M_every_league_reliability", "N_close_kickoffs")
 WINDOWS = (40, 20)
 WINDOW_GRACE = timedelta(minutes=10)
 ODDS_BEFORE_WINDOW = timedelta(minutes=12)
@@ -187,7 +187,10 @@ def build_slate(root, record, now):
         grids[fid], market[fid] = np.asarray(model["matrix"]), np.asarray(model["market"])
     pool = {fid: f for fid, f in fixtures.items() if f["core_evidence"]}
     every = ranked_pairs(pool, grids)
-    arms = {"L_every_league": _arm(every), "N_close_kickoffs": _arm(ranked_pairs(pool, grids, close=CLOSE))}
+    # The rule before 20 Dec 2026: two big games whenever any such pair qualifies.
+    big = ranked_pairs({fid: f for fid, f in pool.items() if f["major"]}, grids)
+    arms = {"K_big_games_first": {**_arm(big or every), "big_pair_available": bool(big)},
+            "N_close_kickoffs": _arm(ranked_pairs(pool, grids, close=CLOSE))}
     fit = load_reliability(root, at)
     if fit:
         tuned = {fid: retemper(grids[fid], market[fid], fit["weights"]) for fid in pool}
