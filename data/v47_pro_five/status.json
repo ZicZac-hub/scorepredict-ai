@@ -71,16 +71,16 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-18T06:21:52.742837+00:00",
+  "checked_at_utc": "2026-12-18T06:31:24.554887+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
-  "early_fixtures_priced": 0,
+  "early_fixtures_priced": 16,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
   "live_requests_used_today": 6,
-  "requests": 0,
-  "requests_used_today": 44,
+  "requests": 10,
+  "requests_used_today": 54,
   "result_rechecks": {
    "asked": 0,
    "corrected": 0,
@@ -451,17 +451,17 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-18T06:22:07.764719+00:00",
+  "checked_at_utc": "2026-12-18T06:31:47.447624+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
     "status": "already_frozen"
    },
    "2026-12-19": {
-    "eligible_pairs": 195,
-    "fixtures": 68,
+    "eligible_pairs": 322,
+    "fixtures": 84,
     "preview": {
-     "eligible_pairs": 195,
+     "eligible_pairs": 322,
      "estimated_coverage": 0.700034428502811,
      "fixtures": [
       {
@@ -476,7 +476,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611480",
-       "forecast_captured_at_utc": "2026-12-18T06:22:07.764719+00:00",
+       "forecast_captured_at_utc": "2026-12-18T06:31:47.447624+00:00",
        "forecast_id": null,
        "home_team": "Olympique Akbou",
        "home_team_id": "10780",
@@ -524,7 +524,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611481",
-       "forecast_captured_at_utc": "2026-12-18T06:22:07.764719+00:00",
+       "forecast_captured_at_utc": "2026-12-18T06:31:47.447624+00:00",
        "forecast_id": null,
        "home_team": "JS Saoura",
        "home_team_id": "914",
@@ -1141,7 +1141,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-18T06:22:07.764719+00:00",
+     "observed_at_utc": "2026-12-18T06:31:47.447624+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-19",
@@ -2051,15 +2051,15 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-18T06:22:03.530864+00:00",
+  "checked_at_utc": "2026-12-18T06:31:42.746610+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
     "status": "already_frozen"
    },
    "2026-12-19": {
-    "eligible_pairs": 1,
-    "fixtures": 68,
+    "eligible_pairs": 3,
+    "fixtures": 84,
     "policy": "big_games_researched",
     "preview": {
      "bookmaker_challenger": {
@@ -2067,53 +2067,53 @@
        5,
        6
       ],
-      "estimated_coverage": 0.037433305504775576,
+      "estimated_coverage": 0.04582195404155528,
       "lines": [
        {
         "first_probability": 0.09167653820346953,
-        "joint_probability": 0.00829822205533488,
+        "joint_probability": 0.010283330506460759,
         "score1": "1-1",
-        "score2": "2-1",
-        "second_probability": 0.09051631112987238
-       },
-       {
-        "first_probability": 0.09167653820346953,
-        "joint_probability": 0.007433372207049017,
-        "score1": "1-1",
-        "score2": "3-1",
-        "second_probability": 0.08108260142361809
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
         "first_probability": 0.08565964244092357,
-        "joint_probability": 0.007753594846456258,
+        "joint_probability": 0.00960841706664632,
         "score1": "1-2",
-        "score2": "2-1",
-        "second_probability": 0.09051631112987238
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
-        "first_probability": 0.08565964244092357,
-        "joint_probability": 0.006945506646127046,
-        "score1": "1-2",
-        "score2": "3-1",
-        "second_probability": 0.08108260142361809
+        "first_probability": 0.0757982187543681,
+        "joint_probability": 0.00850226405279645,
+        "score1": "2-2",
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
         "first_probability": 0.09167653820346953,
-        "joint_probability": 0.007002609749808377,
+        "joint_probability": 0.009009630312723671,
         "score1": "1-1",
-        "score2": "2-0",
-        "second_probability": 0.07638388062021478
+        "score2": "2-1",
+        "second_probability": 0.098276292814716
+       },
+       {
+        "first_probability": 0.08565964244092357,
+        "joint_probability": 0.008418312102928078,
+        "score1": "1-2",
+        "score2": "2-1",
+        "second_probability": 0.098276292814716
        }
       ],
       "method": "bookmaker_lower_quartile"
      },
      "coverage_frontier": {
       "five_line_dependence_bound": 0.37950483108136945,
-      "lines_for_50_pct": 148,
-      "lines_for_70_pct": 296
+      "lines_for_50_pct": 123,
+      "lines_for_70_pct": 241
      },
      "dossier": {
-      "built_at_utc": "2026-12-18T06:22:03.530864+00:00",
+      "built_at_utc": "2026-12-18T06:31:42.746610+00:00",
       "history_check": {
        "games": [
         [
@@ -2121,8 +2121,8 @@
          4
         ],
         [
-         7,
-         4
+         5,
+         5
         ]
        ],
        "status": "not_enough_history"
@@ -2279,167 +2279,160 @@
        {
         "agreement": {
          "books": 6,
-         "highest": 0.0974,
+         "highest": 0.1149,
          "highest_book": "Marathonbet",
-         "lowest": 0.0586,
-         "lowest_book": "1xBet",
-         "score": "2-1"
+         "lowest": 0.0588,
+         "lowest_book": "Pinnacle",
+         "score": "1-1"
         },
         "api_research_at_utc": null,
-        "fixture_id": "1575257",
+        "fixture_id": "1557519",
         "head_to_head": null,
         "injuries": null,
         "league_track_record": null,
-        "match": "Bayern M\u00fcnchen v Werder Bremen",
+        "match": "Brentford v Newcastle",
         "movement": {
          "biggest_move": {
-          "change": -0.0342,
-          "market": "home_win"
+          "change": -0.0109,
+          "market": "over_2_5"
          },
-         "bookmakers_first": 9,
+         "bookmakers_first": 6,
          "bookmakers_now": 6,
          "first": {
-          "away_win": 0.1186,
-          "draw": 0.1535,
-          "home_win": 0.7279,
-          "over_2_5": 0.768
+          "away_win": 0.2626,
+          "draw": 0.2371,
+          "home_win": 0.5004,
+          "over_2_5": 0.6228
          },
-         "from_utc": "2026-12-16T04:06:17.195651+00:00",
+         "from_utc": "2026-12-17T03:30:07.499130+00:00",
          "now": {
-          "away_win": 0.1502,
-          "draw": 0.156,
-          "home_win": 0.6937,
-          "over_2_5": 0.7586
+          "away_win": 0.2533,
+          "draw": 0.2426,
+          "home_win": 0.5041,
+          "over_2_5": 0.6119
          },
-         "to_utc": "2026-12-18T02:53:14.999710+00:00",
+         "to_utc": "2026-12-18T06:31:32.237456+00:00",
          "top_score_first": [
-          "2-1",
-          0.0879
+          "1-1",
+          0.1004
          ],
          "top_score_now": [
-          "2-1",
-          0.0871
+          "1-1",
+          0.1037
          ]
         },
         "teams": {
          "away": {
           "games": [
            {
-            "date": "2026-12-13",
-            "opponent": "Bayer Leverkusen",
-            "result": "L",
-            "score": "0-3",
-            "venue": "H"
-           },
-           {
-            "date": "2026-12-05",
-            "opponent": "Eintracht Frankfurt",
-            "result": "L",
-            "score": "1-2",
+            "date": "2026-12-12",
+            "opponent": "Ipswich",
+            "result": "W",
+            "score": "3-0",
             "venue": "A"
            },
            {
-            "date": "2026-11-27",
-            "opponent": "Borussia M\u00f6nchengladbach",
-            "result": "D",
-            "score": "3-3",
+            "date": "2026-12-06",
+            "opponent": "Sunderland",
+            "result": "L",
+            "score": "0-1",
             "venue": "H"
            },
            {
-            "date": "2026-11-22",
-            "opponent": "Hamburger SV",
+            "date": "2026-12-02",
+            "opponent": "Manchester United",
             "result": "W",
-            "score": "4-0",
+            "score": "2-1",
+            "venue": "H"
+           },
+           {
+            "date": "2026-11-29",
+            "opponent": "Brighton",
+            "result": "W",
+            "score": "1-0",
+            "venue": "A"
+           },
+           {
+            "date": "2026-11-21",
+            "opponent": "Arsenal",
+            "result": "D",
+            "score": "2-2",
             "venue": "H"
            }
           ],
-          "history_games": 4,
+          "history_games": 5,
           "long_summary": null,
-          "name": "Werder Bremen",
+          "name": "Newcastle",
           "source": "finals stored by the site",
           "summary": {
-           "clean_sheets": 1,
+           "clean_sheets": 2,
            "common_scores": [
-            "0-3",
-            "1-2",
-            "3-3"
+            "3-0",
+            "0-1",
+            "2-1"
            ],
            "failed_to_score": 1,
-           "form": "LLDW",
-           "games": 4,
-           "goals_against_per_game": 2,
-           "goals_for_per_game": 2,
-           "under_2_5": 0
+           "form": "WLWWD",
+           "games": 5,
+           "goals_against_per_game": 0.8,
+           "goals_for_per_game": 1.6,
+           "under_2_5": 2
           }
          },
          "home": {
           "games": [
            {
-            "date": "2026-12-13",
-            "opponent": "1899 Hoffenheim",
-            "result": "L",
-            "score": "1-3",
+            "date": "2026-12-12",
+            "opponent": "Fulham",
+            "result": "W",
+            "score": "2-0",
             "venue": "A"
            },
            {
-            "date": "2026-12-08",
-            "opponent": "Slavia Praha",
-            "result": "L",
-            "score": "3-5",
+            "date": "2026-12-05",
+            "opponent": "Manchester City",
+            "result": "D",
+            "score": "1-1",
             "venue": "H"
            },
            {
-            "date": "2026-12-04",
-            "opponent": "SC Paderborn 07",
-            "result": "W",
-            "score": "1-0",
-            "venue": "H"
-           },
-           {
-            "date": "2026-12-01",
-            "opponent": "Hertha BSC",
-            "result": "W",
-            "score": "6-1",
+            "date": "2026-12-02",
+            "opponent": "Arsenal",
+            "result": "D",
+            "score": "1-1",
             "venue": "H"
            },
            {
             "date": "2026-11-28",
-            "opponent": "Hamburger SV",
-            "result": "D",
-            "score": "0-0",
+            "opponent": "Manchester United",
+            "result": "W",
+            "score": "4-0",
             "venue": "A"
            },
            {
-            "date": "2026-11-25",
-            "opponent": "Lille",
-            "result": "L",
-            "score": "1-2",
-            "venue": "A"
-           },
-           {
-            "date": "2026-11-20",
-            "opponent": "1. FC K\u00f6ln",
-            "result": "D",
-            "score": "1-1",
+            "date": "2026-11-23",
+            "opponent": "Everton",
+            "result": "W",
+            "score": "4-0",
             "venue": "H"
            }
           ],
-          "history_games": 7,
+          "history_games": 5,
           "long_summary": null,
-          "name": "Bayern M\u00fcnchen",
+          "name": "Brentford",
           "source": "finals stored by the site",
           "summary": {
-           "clean_sheets": 2,
+           "clean_sheets": 3,
            "common_scores": [
-            "1-3",
-            "3-5",
-            "1-0"
+            "1-1",
+            "4-0",
+            "2-0"
            ],
-           "failed_to_score": 1,
-           "form": "LLWWDLD",
-           "games": 7,
-           "goals_against_per_game": 1.71,
-           "goals_for_per_game": 1.86,
+           "failed_to_score": 0,
+           "form": "WDDWW",
+           "games": 5,
+           "goals_against_per_game": 0.4,
+           "goals_for_per_game": 2.4,
            "under_2_5": 3
           }
          }
@@ -2449,45 +2442,45 @@
       "numerical_weight": 0.0
      },
      "dossier_weight": 0.0,
-     "eligible_pairs": 1,
+     "eligible_pairs": 3,
      "five": {
-      "estimated_coverage": 0.037433305504775576,
+      "estimated_coverage": 0.04582195404155528,
       "line_count": 5,
       "lines": [
        {
         "first_probability": 0.09167653820346953,
-        "joint_probability": 0.00829822205533488,
+        "joint_probability": 0.010283330506460759,
         "score1": "1-1",
-        "score2": "2-1",
-        "second_probability": 0.09051631112987238
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
         "first_probability": 0.08565964244092357,
-        "joint_probability": 0.007753594846456258,
+        "joint_probability": 0.00960841706664632,
         "score1": "1-2",
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
+       },
+       {
+        "first_probability": 0.09167653820346953,
+        "joint_probability": 0.009009630312723671,
+        "score1": "1-1",
         "score2": "2-1",
-        "second_probability": 0.09051631112987238
+        "second_probability": 0.098276292814716
        },
        {
-        "first_probability": 0.09167653820346953,
-        "joint_probability": 0.007433372207049017,
-        "score1": "1-1",
-        "score2": "3-1",
-        "second_probability": 0.08108260142361809
-       },
-       {
-        "first_probability": 0.09167653820346953,
-        "joint_probability": 0.007002609749808377,
-        "score1": "1-1",
-        "score2": "2-0",
-        "second_probability": 0.07638388062021478
+        "first_probability": 0.0757982187543681,
+        "joint_probability": 0.00850226405279645,
+        "score1": "2-2",
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
         "first_probability": 0.08565964244092357,
-        "joint_probability": 0.006945506646127046,
+        "joint_probability": 0.008418312102928078,
         "score1": "1-2",
-        "score2": "3-1",
-        "second_probability": 0.08108260142361809
+        "score2": "2-1",
+        "second_probability": 0.098276292814716
        }
       ],
       "money": {
@@ -2499,61 +2492,61 @@
         "Pinnacle",
         "William Hill"
        ],
-       "expected_return_per_unit_best_book": 0.6714,
-       "expected_return_per_unit_median": 0.6202,
+       "expected_return_per_unit_best_book": 0.7362,
+       "expected_return_per_unit_median": 0.6182,
        "lines": [
         {
          "best_book": "Bet365",
-         "best_price": 81.0,
+         "best_price": 72.0,
          "books": 5,
-         "joint_probability": 0.00829822205533488,
-         "median_price": 76.5,
+         "joint_probability": 0.010283330506460759,
+         "median_price": 60.48,
          "score1": "1-1",
-         "score2": "2-1"
+         "score2": "1-1"
         },
         {
-         "best_book": "1xBet",
+         "best_book": "Bet365",
+         "best_price": 76.0,
+         "books": 5,
+         "joint_probability": 0.00960841706664632,
+         "median_price": 67.68,
+         "score1": "1-2",
+         "score2": "1-1"
+        },
+        {
+         "best_book": "Bet365",
          "best_price": 85.5,
          "books": 5,
-         "joint_probability": 0.007753594846456258,
-         "median_price": 79.9,
-         "score1": "1-2",
+         "joint_probability": 0.009009630312723671,
+         "median_price": 68.0,
+         "score1": "1-1",
          "score2": "2-1"
         },
         {
          "best_book": "Bet365",
-         "best_price": 90.0,
+         "best_price": 80.0,
          "books": 5,
-         "joint_probability": 0.007433372207049017,
-         "median_price": 81.0,
-         "score1": "1-1",
-         "score2": "3-1"
+         "joint_probability": 0.00850226405279645,
+         "median_price": 70.56,
+         "score1": "2-2",
+         "score2": "1-1"
         },
         {
          "best_book": "Bet365",
-         "best_price": 99.0,
+         "best_price": 90.25,
          "books": 5,
-         "joint_probability": 0.007002609749808377,
-         "median_price": 88.2,
-         "score1": "1-1",
-         "score2": "2-0"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 95.0,
-         "books": 5,
-         "joint_probability": 0.006945506646127046,
-         "median_price": 90.25,
+         "joint_probability": 0.008418312102928078,
+         "median_price": 72.0,
          "score1": "1-2",
-         "score2": "3-1"
+         "score2": "2-1"
         }
        ],
        "payout_if_won_best_book": [
-        81.0,
-        99.0
+        72.0,
+        90.25
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-18T06:22:03.530864+00:00",
+       "prices_as_of_utc": "2026-12-18T06:31:42.746610+00:00",
        "stake_per_line": 1
       }
      },
@@ -2632,8 +2625,8 @@
        ]
       },
       {
-       "away_team": "Werder Bremen",
-       "away_team_id": "162",
+       "away_team": "Newcastle",
+       "away_team_id": "34",
        "bookmakers": [
         "1xBet",
         "Bet365",
@@ -2642,37 +2635,37 @@
         "Pinnacle",
         "William Hill"
        ],
-       "competition": "BL1",
-       "fixture_id": "1575257",
-       "forecast_captured_at_utc": "2026-12-17T22:11:35.409137Z",
-       "forecast_id": "47453994837bf690c6e72b6bf7f0f374a48debe1b79d50f59df1e29cb5ed64c1",
-       "home_team": "Bayern M\u00fcnchen",
-       "home_team_id": "157",
-       "input_digest": "87496596de78e4ad590540edeb59c584a49cc51020f46cbed2e3d1d022f93689",
-       "kickoff_utc": "2026-12-18T19:30:00+00:00",
+       "competition": "PL",
+       "fixture_id": "1557519",
+       "forecast_captured_at_utc": "2026-12-17T15:02:17.552415Z",
+       "forecast_id": "d33a5b524768fcd848bda47d9d2033d587117816dfadda4c43f29f8ce2fcf0c7",
+       "home_team": "Brentford",
+       "home_team_id": "55",
+       "input_digest": "07a8b2fe81ebe27d9ea848f4045991e41e752b7b237bfdd5bd38dda2735204c7",
+       "kickoff_utc": "2026-12-19T12:30:00+00:00",
        "league_id": null,
        "model_key": "v8_near",
        "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-18T02:53:14.999710+00:00",
+       "prices_observed_utc": "2026-12-18T06:31:32.237456+00:00",
        "provider": "API-Football",
        "research": {
         "away_attack": 1.0,
-        "away_win": 0.13394734118479898,
-        "draw": 0.16164006176124926,
+        "away_win": 0.25121585250106787,
+        "draw": 0.2451179959594328,
         "expected_goals": {
          "market": [
-          2.731,
-          1.162
+          1.808,
+          1.24
          ],
          "researched": [
-          2.731,
-          1.162
+          1.808,
+          1.24
          ]
         },
         "home_attack": 1.0,
-        "home_win": 0.7044125970539518,
-        "league_id": 78,
-        "league_name": "Bundesliga",
+        "home_win": 0.5036661515394993,
+        "league_id": 39,
+        "league_name": "Premier League",
         "notes": [],
         "scoring_profile": null,
         "sources": []
@@ -2680,38 +2673,54 @@
        "season": null,
        "top_scores": [
         {
-         "probability": 0.09051631112987238,
-         "score": "2-1"
-        },
-        {
-         "probability": 0.08108260142361809,
-         "score": "3-1"
-        },
-        {
-         "probability": 0.07638388062021478,
-         "score": "2-0"
-        },
-        {
-         "probability": 0.06913490243738095,
-         "score": "3-0"
-        },
-        {
-         "probability": 0.06545978025332704,
+         "probability": 0.11216970784430844,
          "score": "1-1"
         },
         {
-         "probability": 0.05495964129148762,
+         "probability": 0.098276292814716,
+         "score": "2-1"
+        },
+        {
+         "probability": 0.08429421817717316,
          "score": "1-0"
+        },
+        {
+         "probability": 0.0767373487712713,
+         "score": "2-0"
+        },
+        {
+         "probability": 0.06363465099171486,
+         "score": "1-2"
+        },
+        {
+         "probability": 0.06260595811153864,
+         "score": "2-2"
         }
        ]
       }
      ],
      "freezes_at_utc": "2026-12-18T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-18T06:22:03.530864+00:00",
+     "observed_at_utc": "2026-12-18T06:31:42.746610+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
+       {
+        "fixture_id": "1557519",
+        "kickoff_utc": "2026-12-19T12:30:00+00:00",
+        "league": "Premier League",
+        "market_expected_goals": [
+         1.81,
+         1.24
+        ],
+        "match": "Brentford v Newcastle",
+        "top_five_chance": 0.4351,
+        "top_scores": [
+         "1-1",
+         "2-1",
+         "1-0"
+        ]
+       },
        {
         "fixture_id": "1575257",
         "kickoff_utc": "2026-12-18T19:30:00+00:00",
@@ -2766,8 +2775,8 @@
         "lines_in_v49_top_ten": 5,
         "pair_rank_for_v49": 1,
         "share_of_v49_best": 1.0,
-        "v49_best_five": 0.037433305504775576,
-        "v49_chance_of_five": 0.037433305504775576
+        "v49_best_five": 0.04582195404155528,
+        "v49_chance_of_five": 0.04582195404155528
        },
        "decision": "research_pick_approved",
        "rule": "pair in V49's top 3; all five lines in V49's top ten; V49 rates the five at least 90% of its own best five"
@@ -2776,78 +2785,78 @@
      "status": "provisional_preview",
      "sydney_date": "2026-12-19",
      "ten": {
-      "estimated_coverage": 0.06971243256730995,
+      "estimated_coverage": 0.08317462374079648,
       "line_count": 10,
       "lines": [
        {
         "first_probability": 0.09167653820346953,
-        "joint_probability": 0.00829822205533488,
+        "joint_probability": 0.010283330506460759,
         "score1": "1-1",
-        "score2": "2-1",
-        "second_probability": 0.09051631112987238
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
         "first_probability": 0.08565964244092357,
-        "joint_probability": 0.007753594846456258,
+        "joint_probability": 0.00960841706664632,
         "score1": "1-2",
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
+       },
+       {
+        "first_probability": 0.09167653820346953,
+        "joint_probability": 0.009009630312723671,
+        "score1": "1-1",
         "score2": "2-1",
-        "second_probability": 0.09051631112987238
-       },
-       {
-        "first_probability": 0.09167653820346953,
-        "joint_probability": 0.007433372207049017,
-        "score1": "1-1",
-        "score2": "3-1",
-        "second_probability": 0.08108260142361809
-       },
-       {
-        "first_probability": 0.09167653820346953,
-        "joint_probability": 0.007002609749808377,
-        "score1": "1-1",
-        "score2": "2-0",
-        "second_probability": 0.07638388062021478
-       },
-       {
-        "first_probability": 0.08565964244092357,
-        "joint_probability": 0.006945506646127046,
-        "score1": "1-2",
-        "score2": "3-1",
-        "second_probability": 0.08108260142361809
+        "second_probability": 0.098276292814716
        },
        {
         "first_probability": 0.0757982187543681,
-        "joint_probability": 0.00686097515186051,
+        "joint_probability": 0.00850226405279645,
         "score1": "2-2",
-        "score2": "2-1",
-        "second_probability": 0.09051631112987238
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
         "first_probability": 0.08565964244092357,
-        "joint_probability": 0.00654301590217779,
+        "joint_probability": 0.008418312102928078,
         "score1": "1-2",
-        "score2": "2-0",
-        "second_probability": 0.07638388062021478
+        "score2": "2-1",
+        "second_probability": 0.098276292814716
        },
        {
         "first_probability": 0.07060794506916797,
-        "joint_probability": 0.006391170724121746,
+        "joint_probability": 0.00792007256989555,
         "score1": "2-1",
-        "score2": "2-1",
-        "second_probability": 0.09051631112987238
+        "score2": "1-1",
+        "second_probability": 0.11216970784430844
        },
        {
         "first_probability": 0.09167653820346953,
-        "joint_probability": 0.006338048524493694,
+        "joint_probability": 0.0077278021130512105,
         "score1": "1-1",
-        "score2": "3-0",
-        "second_probability": 0.06913490243738095
+        "score2": "1-0",
+        "second_probability": 0.08429421817717316
        },
        {
         "first_probability": 0.0757982187543681,
-        "joint_probability": 0.006145916759880642,
+        "joint_probability": 0.007449167941138177,
         "score1": "2-2",
-        "score2": "3-1",
-        "second_probability": 0.08108260142361809
+        "score2": "2-1",
+        "second_probability": 0.098276292814716
+       },
+       {
+        "first_probability": 0.08565964244092357,
+        "joint_probability": 0.0072206125888938525,
+        "score1": "1-2",
+        "score2": "1-0",
+        "second_probability": 0.08429421817717316
+       },
+       {
+        "first_probability": 0.09167653820346953,
+        "joint_probability": 0.007035014486262418,
+        "score1": "1-1",
+        "score2": "2-0",
+        "second_probability": 0.0767373487712713
        }
       ],
       "money": {
@@ -2859,60 +2868,78 @@
         "Pinnacle",
         "William Hill"
        ],
-       "expected_return_per_unit_best_book": 0.6707,
-       "expected_return_per_unit_median": 0.6066,
+       "expected_return_per_unit_best_book": 0.7492,
+       "expected_return_per_unit_median": 0.6207,
        "lines": [
         {
          "best_book": "Bet365",
-         "best_price": 81.0,
+         "best_price": 72.0,
          "books": 5,
-         "joint_probability": 0.00829822205533488,
-         "median_price": 76.5,
+         "joint_probability": 0.010283330506460759,
+         "median_price": 60.48,
+         "score1": "1-1",
+         "score2": "1-1"
+        },
+        {
+         "best_book": "Bet365",
+         "best_price": 76.0,
+         "books": 5,
+         "joint_probability": 0.00960841706664632,
+         "median_price": 67.68,
+         "score1": "1-2",
+         "score2": "1-1"
+        },
+        {
+         "best_book": "Bet365",
+         "best_price": 85.5,
+         "books": 5,
+         "joint_probability": 0.009009630312723671,
+         "median_price": 68.0,
          "score1": "1-1",
          "score2": "2-1"
         },
         {
-         "best_book": "1xBet",
-         "best_price": 85.5,
+         "best_book": "Bet365",
+         "best_price": 80.0,
          "books": 5,
-         "joint_probability": 0.007753594846456258,
-         "median_price": 79.9,
+         "joint_probability": 0.00850226405279645,
+         "median_price": 70.56,
+         "score1": "2-2",
+         "score2": "1-1"
+        },
+        {
+         "best_book": "Bet365",
+         "best_price": 90.25,
+         "books": 5,
+         "joint_probability": 0.008418312102928078,
+         "median_price": 72.0,
          "score1": "1-2",
          "score2": "2-1"
         },
         {
          "best_book": "Bet365",
-         "best_price": 90.0,
+         "best_price": 104.0,
          "books": 5,
-         "joint_probability": 0.007433372207049017,
-         "median_price": 81.0,
-         "score1": "1-1",
-         "score2": "3-1"
+         "joint_probability": 0.00792007256989555,
+         "median_price": 82.5,
+         "score1": "2-1",
+         "score2": "1-1"
         },
         {
          "best_book": "Bet365",
          "best_price": 99.0,
          "books": 5,
-         "joint_probability": 0.007002609749808377,
-         "median_price": 88.2,
+         "joint_probability": 0.0077278021130512105,
+         "median_price": 81.0,
          "score1": "1-1",
-         "score2": "2-0"
+         "score2": "1-0"
         },
         {
          "best_book": "Bet365",
          "best_price": 95.0,
          "books": 5,
-         "joint_probability": 0.006945506646127046,
-         "median_price": 90.25,
-         "score1": "1-2",
-         "score2": "3-1"
-        },
-        {
-         "best_book": "1xBet",
-         "best_price": 90.25,
-         "books": 5,
-         "joint_probability": 0.00686097515186051,
-         "median_price": 85.0,
+         "joint_probability": 0.007449167941138177,
+         "median_price": 78.4,
          "score1": "2-2",
          "score2": "2-1"
         },
@@ -2920,45 +2947,27 @@
          "best_book": "Bet365",
          "best_price": 104.5,
          "books": 5,
-         "joint_probability": 0.00654301590217779,
-         "median_price": 95.0,
+         "joint_probability": 0.0072206125888938525,
+         "median_price": 85.5,
          "score1": "1-2",
-         "score2": "2-0"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 117.0,
-         "books": 5,
-         "joint_probability": 0.006391170724121746,
-         "median_price": 95.0,
-         "score1": "2-1",
-         "score2": "2-1"
+         "score2": "1-0"
         },
         {
          "best_book": "Bet365",
          "best_price": 108.0,
          "books": 5,
-         "joint_probability": 0.006338048524493694,
-         "median_price": 94.5,
+         "joint_probability": 0.007035014486262418,
+         "median_price": 90.3,
          "score1": "1-1",
-         "score2": "3-0"
-        },
-        {
-         "best_book": "Bet365",
-         "best_price": 100.0,
-         "books": 5,
-         "joint_probability": 0.006145916759880642,
-         "median_price": 90.25,
-         "score1": "2-2",
-         "score2": "3-1"
+         "score2": "2-0"
         }
        ],
        "payout_if_won_best_book": [
-        81.0,
-        117.0
+        72.0,
+        108.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-18T06:22:03.530864+00:00",
+       "prices_as_of_utc": "2026-12-18T06:31:42.746610+00:00",
        "stake_per_line": 1
       }
      },
@@ -5034,17 +5043,17 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-18T06:22:06.477581+00:00",
+  "checked_at_utc": "2026-12-18T06:31:45.938777+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
     "status": "already_frozen"
    },
    "2026-12-19": {
-    "eligible_pairs": 2278,
-    "fixtures": 68,
+    "eligible_pairs": 3486,
+    "fixtures": 84,
     "preview": {
-     "eligible_pairs": 2278,
+     "eligible_pairs": 3486,
      "estimated_coverage": 0.9583331045554551,
      "exact_five_for_pair": {
       "coverage": 0.053163543668366495,
@@ -5191,7 +5200,7 @@
        ],
        "competition": "Wales \u00b7 Premier League",
        "fixture_id": "1576043",
-       "forecast_captured_at_utc": "2026-12-18T06:22:06.477581+00:00",
+       "forecast_captured_at_utc": "2026-12-18T06:31:45.938777+00:00",
        "forecast_id": null,
        "home_team": "Penybont",
        "home_team_id": "2191",
@@ -5237,7 +5246,7 @@
      ],
      "freezes_at_utc": "2026-12-18T19:25:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-18T06:22:06.477581+00:00",
+     "observed_at_utc": "2026-12-18T06:31:45.938777+00:00",
      "official_frozen": false,
      "play": true,
      "play_threshold": 0.88,
@@ -5251,7 +5260,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-18T06:22:05.192376+00:00",
+  "checked_at_utc": "2026-12-18T06:31:44.466500+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
@@ -5259,11 +5268,11 @@
     "status": "already_frozen"
    },
    "2026-12-19": {
-    "eligible_pairs": 1596,
-    "fixtures": 68,
-    "fixtures_with_bookmaker_prices": 68,
+    "eligible_pairs": 2628,
+    "fixtures": 84,
+    "fixtures_with_bookmaker_prices": 84,
     "preview": {
-     "eligible_pairs": 1596,
+     "eligible_pairs": 2628,
      "estimated_coverage": 0.14096373637113158,
      "five_doubles": [
       {
@@ -5460,7 +5469,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611480",
-       "forecast_captured_at_utc": "2026-12-18T06:22:05.192376+00:00",
+       "forecast_captured_at_utc": "2026-12-18T06:31:44.466500+00:00",
        "forecast_id": null,
        "home_team": "Olympique Akbou",
        "home_team_id": "10780",
@@ -5653,7 +5662,7 @@
        ],
        "competition": "Algeria \u00b7 Ligue 1",
        "fixture_id": "1611481",
-       "forecast_captured_at_utc": "2026-12-18T06:22:05.192376+00:00",
+       "forecast_captured_at_utc": "2026-12-18T06:31:44.466500+00:00",
        "forecast_id": null,
        "home_team": "JS Saoura",
        "home_team_id": "914",
@@ -5702,7 +5711,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-18T06:22:05.192376+00:00",
+     "observed_at_utc": "2026-12-18T06:31:44.466500+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": true,
@@ -6409,18 +6418,18 @@
   "void_sets": 0
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-18T06:22:10.184720+00:00",
+  "checked_at_utc": "2026-12-18T06:31:51.484270+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
     "status": "already_frozen"
    },
    "2026-12-19": {
-    "eligible_pairs": 1128,
-    "fixtures": 68,
+    "eligible_pairs": 1891,
+    "fixtures": 84,
     "preview": {
      "compared_with": "pair_sets",
-     "eligible_pairs": 1128,
+     "eligible_pairs": 1891,
      "five": {
       "estimated_coverage": 0.1073660205588227,
       "line_count": 5,
@@ -6523,7 +6532,7 @@
         32.9
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-18T06:22:10.184720+00:00",
+       "prices_as_of_utc": "2026-12-18T06:31:51.484270+00:00",
        "stake_per_line": 1
       }
      },
@@ -6545,7 +6554,7 @@
         "rho": -0.0502
        },
        "fixture_id": "1611480",
-       "forecast_captured_at_utc": "2026-12-18T06:22:10.184720+00:00",
+       "forecast_captured_at_utc": "2026-12-18T06:31:51.484270+00:00",
        "forecast_id": null,
        "home_team": "Olympique Akbou",
        "home_team_id": "10780",
@@ -6601,7 +6610,7 @@
         "rho": -0.0164
        },
        "fixture_id": "1556191",
-       "forecast_captured_at_utc": "2026-12-18T06:22:10.184720+00:00",
+       "forecast_captured_at_utc": "2026-12-18T06:31:51.484270+00:00",
        "forecast_id": null,
        "home_team": "Avispa Fukuoka",
        "home_team_id": "316",
@@ -6643,7 +6652,7 @@
      ],
      "freezes_at_utc": "2026-12-18T13:00:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-18T06:22:10.184720+00:00",
+     "observed_at_utc": "2026-12-18T06:31:51.484270+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -6830,7 +6839,7 @@
         39.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-18T06:22:10.184720+00:00",
+       "prices_as_of_utc": "2026-12-18T06:31:51.484270+00:00",
        "stake_per_line": 1
       }
      },
@@ -7179,17 +7188,17 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-18T06:22:11.720075+00:00",
+  "checked_at_utc": "2026-12-18T06:31:53.289343+00:00",
   "days": {
    "2026-12-18": {
     "fixtures": 6,
     "status": "already_frozen"
    },
    "2026-12-19": {
-    "eligible_matches": 48,
-    "fixtures": 68,
+    "eligible_matches": 62,
+    "fixtures": 84,
     "preview": {
-     "eligible_matches": 48,
+     "eligible_matches": 62,
      "fixture": {
       "away_team": "ES Setif",
       "away_team_id": "905",
@@ -7207,7 +7216,7 @@
        "rho": -0.0502
       },
       "fixture_id": "1611480",
-      "forecast_captured_at_utc": "2026-12-18T06:22:11.720075+00:00",
+      "forecast_captured_at_utc": "2026-12-18T06:31:53.289343+00:00",
       "forecast_id": null,
       "home_team": "Olympique Akbou",
       "home_team_id": "10780",
@@ -7247,7 +7256,7 @@
      },
      "freezes_at_utc": "2026-12-18T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-18T06:22:11.720075+00:00",
+     "observed_at_utc": "2026-12-18T06:31:53.289343+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -7344,7 +7353,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-18T06:22:11.720075+00:00",
+       "prices_as_of_utc": "2026-12-18T06:31:53.289343+00:00",
        "stake_per_line": 1
       }
      },
@@ -9952,49 +9961,49 @@
      "status": "already_frozen"
     },
     "2026-12-19": {
-     "eligible_pairs": 1,
-     "fixtures": 68,
+     "eligible_pairs": 3,
+     "fixtures": 84,
      "preview": {
       "compared_with": "pair_sets",
-      "eligible_pairs": 1,
+      "eligible_pairs": 3,
       "five": {
-       "estimated_coverage": 0.037433305504775576,
+       "estimated_coverage": 0.04582195404155528,
        "line_count": 5,
        "lines": [
         {
          "first_probability": 0.09167653820346953,
-         "joint_probability": 0.00829822205533488,
+         "joint_probability": 0.010283330506460759,
          "score1": "1-1",
-         "score2": "2-1",
-         "second_probability": 0.09051631112987238
+         "score2": "1-1",
+         "second_probability": 0.11216970784430844
         },
         {
          "first_probability": 0.08565964244092357,
-         "joint_probability": 0.007753594846456258,
+         "joint_probability": 0.00960841706664632,
          "score1": "1-2",
+         "score2": "1-1",
+         "second_probability": 0.11216970784430844
+        },
+        {
+         "first_probability": 0.09167653820346953,
+         "joint_probability": 0.009009630312723671,
+         "score1": "1-1",
          "score2": "2-1",
-         "second_probability": 0.09051631112987238
+         "second_probability": 0.098276292814716
         },
         {
-         "first_probability": 0.09167653820346953,
-         "joint_probability": 0.007433372207049017,
-         "score1": "1-1",
-         "score2": "3-1",
-         "second_probability": 0.08108260142361809
-        },
-        {
-         "first_probability": 0.09167653820346953,
-         "joint_probability": 0.007002609749808377,
-         "score1": "1-1",
-         "score2": "2-0",
-         "second_probability": 0.07638388062021478
+         "first_probability": 0.0757982187543681,
+         "joint_probability": 0.00850226405279645,
+         "score1": "2-2",
+         "score2": "1-1",
+         "second_probability": 0.11216970784430844
         },
         {
          "first_probability": 0.08565964244092357,
-         "joint_probability": 0.006945506646127046,
+         "joint_probability": 0.008418312102928078,
          "score1": "1-2",
-         "score2": "3-1",
-         "second_probability": 0.08108260142361809
+         "score2": "2-1",
+         "second_probability": 0.098276292814716
         }
        ],
        "money": {
@@ -10006,61 +10015,61 @@
          "Pinnacle",
          "William Hill"
         ],
-        "expected_return_per_unit_best_book": 0.6714,
-        "expected_return_per_unit_median": 0.6202,
+        "expected_return_per_unit_best_book": 0.7362,
+        "expected_return_per_unit_median": 0.6182,
         "lines": [
          {
           "best_book": "Bet365",
-          "best_price": 81.0,
+          "best_price": 72.0,
           "books": 5,
-          "joint_probability": 0.00829822205533488,
-          "median_price": 76.5,
+          "joint_probability": 0.010283330506460759,
+          "median_price": 60.48,
           "score1": "1-1",
-          "score2": "2-1"
+          "score2": "1-1"
          },
          {
-          "best_book": "1xBet",
+          "best_book": "Bet365",
+          "best_price": 76.0,
+          "books": 5,
+          "joint_probability": 0.00960841706664632,
+          "median_price": 67.68,
+          "score1": "1-2",
+          "score2": "1-1"
+         },
+         {
+          "best_book": "Bet365",
           "best_price": 85.5,
           "books": 5,
-          "joint_probability": 0.007753594846456258,
-          "median_price": 79.9,
-          "score1": "1-2",
+          "joint_probability": 0.009009630312723671,
+          "median_price": 68.0,
+          "score1": "1-1",
           "score2": "2-1"
          },
          {
           "best_book": "Bet365",
-          "best_price": 90.0,
+          "best_price": 80.0,
           "books": 5,
-          "joint_probability": 0.007433372207049017,
-          "median_price": 81.0,
-          "score1": "1-1",
-          "score2": "3-1"
+          "joint_probability": 0.00850226405279645,
+          "median_price": 70.56,
+          "score1": "2-2",
+          "score2": "1-1"
          },
          {
           "best_book": "Bet365",
-          "best_price": 99.0,
+          "best_price": 90.25,
           "books": 5,
-          "joint_probability": 0.007002609749808377,
-          "median_price": 88.2,
-          "score1": "1-1",
-          "score2": "2-0"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 95.0,
-          "books": 5,
-          "joint_probability": 0.006945506646127046,
-          "median_price": 90.25,
+          "joint_probability": 0.008418312102928078,
+          "median_price": 72.0,
           "score1": "1-2",
-          "score2": "3-1"
+          "score2": "2-1"
          }
         ],
         "payout_if_won_best_book": [
-         81.0,
-         99.0
+         72.0,
+         90.25
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-18T06:22:13.136002+00:00",
+        "prices_as_of_utc": "2026-12-18T06:31:54.899082+00:00",
         "stake_per_line": 1
        }
       },
@@ -10146,8 +10155,8 @@
         }
        },
        {
-        "away_team": "Werder Bremen",
-        "away_team_id": "162",
+        "away_team": "Newcastle",
+        "away_team_id": "34",
         "bookmakers": [
          "1xBet",
          "Bet365",
@@ -10156,72 +10165,72 @@
          "Pinnacle",
          "William Hill"
         ],
-        "competition": "BL1",
-        "fixture_id": "1575257",
-        "forecast_captured_at_utc": "2026-12-17T22:11:35.409137Z",
-        "forecast_id": "47453994837bf690c6e72b6bf7f0f374a48debe1b79d50f59df1e29cb5ed64c1",
-        "home_team": "Bayern M\u00fcnchen",
-        "home_team_id": "157",
-        "input_digest": "87496596de78e4ad590540edeb59c584a49cc51020f46cbed2e3d1d022f93689",
-        "kickoff_utc": "2026-12-18T19:30:00+00:00",
-        "league_id": 78,
-        "league_name": "Bundesliga",
+        "competition": "PL",
+        "fixture_id": "1557519",
+        "forecast_captured_at_utc": "2026-12-17T15:02:17.552415Z",
+        "forecast_id": "d33a5b524768fcd848bda47d9d2033d587117816dfadda4c43f29f8ce2fcf0c7",
+        "home_team": "Brentford",
+        "home_team_id": "55",
+        "input_digest": "07a8b2fe81ebe27d9ea848f4045991e41e752b7b237bfdd5bd38dda2735204c7",
+        "kickoff_utc": "2026-12-19T12:30:00+00:00",
+        "league_id": 39,
+        "league_name": "Premier League",
         "model_key": "v8_near",
         "other_markets_blended": true,
-        "prices_observed_utc": "2026-12-18T02:53:14.999710+00:00",
+        "prices_observed_utc": "2026-12-18T06:31:32.237456+00:00",
         "provider": "API-Football",
         "top_scores": [
          {
-          "probability": 0.09051631112987238,
-          "score": "2-1"
-         },
-         {
-          "probability": 0.08108260142361809,
-          "score": "3-1"
-         },
-         {
-          "probability": 0.07638388062021478,
-          "score": "2-0"
-         },
-         {
-          "probability": 0.06913490243738095,
-          "score": "3-0"
-         },
-         {
-          "probability": 0.06545978025332704,
+          "probability": 0.11216970784430844,
           "score": "1-1"
          },
          {
-          "probability": 0.05495964129148762,
+          "probability": 0.098276292814716,
+          "score": "2-1"
+         },
+         {
+          "probability": 0.08429421817717316,
           "score": "1-0"
+         },
+         {
+          "probability": 0.0767373487712713,
+          "score": "2-0"
+         },
+         {
+          "probability": 0.06363465099171486,
+          "score": "1-2"
+         },
+         {
+          "probability": 0.06260595811153864,
+          "score": "2-2"
          }
         ],
         "v50_prediction": {
-         "away_win": 0.13394734118479898,
-         "draw": 0.16164006176124926,
-         "expected_goals": 3.89173553969863,
-         "favourite_win": 0.7044125970539518,
-         "home_win": 0.7044125970539518,
+         "away_win": 0.25121585250106787,
+         "draw": 0.2451179959594328,
+         "expected_goals": 3.0477048798805284,
+         "favourite_win": 0.5036661515394993,
+         "home_win": 0.5036661515394993,
          "top_scores": [
           {
-           "probability": 0.09051631112987238,
+           "probability": 0.11216970784430844,
+           "score": "1-1"
+          },
+          {
+           "probability": 0.098276292814716,
            "score": "2-1"
           },
           {
-           "probability": 0.08108260142361809,
-           "score": "3-1"
+           "probability": 0.08429421817717316,
+           "score": "1-0"
           },
           {
-           "probability": 0.07638388062021478,
+           "probability": 0.0767373487712713,
            "score": "2-0"
           },
           {
-           "probability": 0.06913490243738095,
-           "score": "3-0"
-          },
-          {
-           "probability": 0.06545978025332704,
-           "score": "1-1"
+           "probability": 0.06363465099171486,
+           "score": "1-2"
           }
          ]
         }
@@ -10230,85 +10239,85 @@
       "freezes_at_utc": "2026-12-18T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-18T06:22:13.136002+00:00",
+      "observed_at_utc": "2026-12-18T06:31:54.899082+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
       "status": "provisional_preview",
       "sydney_date": "2026-12-19",
       "ten": {
-       "estimated_coverage": 0.06971243256730995,
+       "estimated_coverage": 0.08317462374079648,
        "line_count": 10,
        "lines": [
         {
          "first_probability": 0.09167653820346953,
-         "joint_probability": 0.00829822205533488,
+         "joint_probability": 0.010283330506460759,
          "score1": "1-1",
-         "score2": "2-1",
-         "second_probability": 0.09051631112987238
+         "score2": "1-1",
+         "second_probability": 0.11216970784430844
         },
         {
          "first_probability": 0.08565964244092357,
-         "joint_probability": 0.007753594846456258,
+         "joint_probability": 0.00960841706664632,
          "score1": "1-2",
+         "score2": "1-1",
+         "second_probability": 0.11216970784430844
+        },
+        {
+         "first_probability": 0.09167653820346953,
+         "joint_probability": 0.009009630312723671,
+         "score1": "1-1",
          "score2": "2-1",
-         "second_probability": 0.09051631112987238
-        },
-        {
-         "first_probability": 0.09167653820346953,
-         "joint_probability": 0.007433372207049017,
-         "score1": "1-1",
-         "score2": "3-1",
-         "second_probability": 0.08108260142361809
-        },
-        {
-         "first_probability": 0.09167653820346953,
-         "joint_probability": 0.007002609749808377,
-         "score1": "1-1",
-         "score2": "2-0",
-         "second_probability": 0.07638388062021478
-        },
-        {
-         "first_probability": 0.08565964244092357,
-         "joint_probability": 0.006945506646127046,
-         "score1": "1-2",
-         "score2": "3-1",
-         "second_probability": 0.08108260142361809
+         "second_probability": 0.098276292814716
         },
         {
          "first_probability": 0.0757982187543681,
-         "joint_probability": 0.00686097515186051,
+         "joint_probability": 0.00850226405279645,
          "score1": "2-2",
-         "score2": "2-1",
-         "second_probability": 0.09051631112987238
+         "score2": "1-1",
+         "second_probability": 0.11216970784430844
         },
         {
          "first_probability": 0.08565964244092357,
-         "joint_probability": 0.00654301590217779,
+         "joint_probability": 0.008418312102928078,
          "score1": "1-2",
-         "score2": "2-0",
-         "second_probability": 0.07638388062021478
+         "score2": "2-1",
+         "second_probability": 0.098276292814716
         },
         {
          "first_probability": 0.07060794506916797,
-         "joint_probability": 0.006391170724121746,
+         "joint_probability": 0.00792007256989555,
          "score1": "2-1",
-         "score2": "2-1",
-         "second_probability": 0.09051631112987238
+         "score2": "1-1",
+         "second_probability": 0.11216970784430844
         },
         {
          "first_probability": 0.09167653820346953,
-         "joint_probability": 0.006338048524493694,
+         "joint_probability": 0.0077278021130512105,
          "score1": "1-1",
-         "score2": "3-0",
-         "second_probability": 0.06913490243738095
+         "score2": "1-0",
+         "second_probability": 0.08429421817717316
         },
         {
          "first_probability": 0.0757982187543681,
-         "joint_probability": 0.006145916759880642,
+         "joint_probability": 0.007449167941138177,
          "score1": "2-2",
-         "score2": "3-1",
-         "second_probability": 0.08108260142361809
+         "score2": "2-1",
+         "second_probability": 0.098276292814716
+        },
+        {
+         "first_probability": 0.08565964244092357,
+         "joint_probability": 0.0072206125888938525,
+         "score1": "1-2",
+         "score2": "1-0",
+         "second_probability": 0.08429421817717316
+        },
+        {
+         "first_probability": 0.09167653820346953,
+         "joint_probability": 0.007035014486262418,
+         "score1": "1-1",
+         "score2": "2-0",
+         "second_probability": 0.0767373487712713
         }
        ],
        "money": {
@@ -10320,60 +10329,78 @@
          "Pinnacle",
          "William Hill"
         ],
-        "expected_return_per_unit_best_book": 0.6707,
-        "expected_return_per_unit_median": 0.6066,
+        "expected_return_per_unit_best_book": 0.7492,
+        "expected_return_per_unit_median": 0.6207,
         "lines": [
          {
           "best_book": "Bet365",
-          "best_price": 81.0,
+          "best_price": 72.0,
           "books": 5,
-          "joint_probability": 0.00829822205533488,
-          "median_price": 76.5,
+          "joint_probability": 0.010283330506460759,
+          "median_price": 60.48,
+          "score1": "1-1",
+          "score2": "1-1"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 76.0,
+          "books": 5,
+          "joint_probability": 0.00960841706664632,
+          "median_price": 67.68,
+          "score1": "1-2",
+          "score2": "1-1"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 85.5,
+          "books": 5,
+          "joint_probability": 0.009009630312723671,
+          "median_price": 68.0,
           "score1": "1-1",
           "score2": "2-1"
          },
          {
-          "best_book": "1xBet",
-          "best_price": 85.5,
+          "best_book": "Bet365",
+          "best_price": 80.0,
           "books": 5,
-          "joint_probability": 0.007753594846456258,
-          "median_price": 79.9,
+          "joint_probability": 0.00850226405279645,
+          "median_price": 70.56,
+          "score1": "2-2",
+          "score2": "1-1"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 90.25,
+          "books": 5,
+          "joint_probability": 0.008418312102928078,
+          "median_price": 72.0,
           "score1": "1-2",
           "score2": "2-1"
          },
          {
           "best_book": "Bet365",
-          "best_price": 90.0,
+          "best_price": 104.0,
           "books": 5,
-          "joint_probability": 0.007433372207049017,
-          "median_price": 81.0,
-          "score1": "1-1",
-          "score2": "3-1"
+          "joint_probability": 0.00792007256989555,
+          "median_price": 82.5,
+          "score1": "2-1",
+          "score2": "1-1"
          },
          {
           "best_book": "Bet365",
           "best_price": 99.0,
           "books": 5,
-          "joint_probability": 0.007002609749808377,
-          "median_price": 88.2,
+          "joint_probability": 0.0077278021130512105,
+          "median_price": 81.0,
           "score1": "1-1",
-          "score2": "2-0"
+          "score2": "1-0"
          },
          {
           "best_book": "Bet365",
           "best_price": 95.0,
           "books": 5,
-          "joint_probability": 0.006945506646127046,
-          "median_price": 90.25,
-          "score1": "1-2",
-          "score2": "3-1"
-         },
-         {
-          "best_book": "1xBet",
-          "best_price": 90.25,
-          "books": 5,
-          "joint_probability": 0.00686097515186051,
-          "median_price": 85.0,
+          "joint_probability": 0.007449167941138177,
+          "median_price": 78.4,
           "score1": "2-2",
           "score2": "2-1"
          },
@@ -10381,45 +10408,27 @@
           "best_book": "Bet365",
           "best_price": 104.5,
           "books": 5,
-          "joint_probability": 0.00654301590217779,
-          "median_price": 95.0,
+          "joint_probability": 0.0072206125888938525,
+          "median_price": 85.5,
           "score1": "1-2",
-          "score2": "2-0"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 117.0,
-          "books": 5,
-          "joint_probability": 0.006391170724121746,
-          "median_price": 95.0,
-          "score1": "2-1",
-          "score2": "2-1"
+          "score2": "1-0"
          },
          {
           "best_book": "Bet365",
           "best_price": 108.0,
           "books": 5,
-          "joint_probability": 0.006338048524493694,
-          "median_price": 94.5,
+          "joint_probability": 0.007035014486262418,
+          "median_price": 90.3,
           "score1": "1-1",
-          "score2": "3-0"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 100.0,
-          "books": 5,
-          "joint_probability": 0.006145916759880642,
-          "median_price": 90.25,
-          "score1": "2-2",
-          "score2": "3-1"
+          "score2": "2-0"
          }
         ],
         "payout_if_won_best_book": [
-         81.0,
-         117.0
+         72.0,
+         108.0
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-18T06:22:13.136002+00:00",
+        "prices_as_of_utc": "2026-12-18T06:31:54.899082+00:00",
         "stake_per_line": 1
        }
       },
@@ -10436,15 +10445,15 @@
      "status": "already_frozen"
     },
     "2026-12-19": {
-     "fixtures": 68,
+     "fixtures": 84,
      "games": 0,
      "preview": {
       "big_seven": {
-       "eligible_matches": 2,
-       "estimated_coverage": 0.49179872346831727,
+       "eligible_matches": 3,
+       "estimated_coverage": 0.5559142871053537,
        "fixture": {
-        "away_team": "Werder Bremen",
-        "away_team_id": "162",
+        "away_team": "Newcastle",
+        "away_team_id": "34",
         "bookmakers": [
          "1xBet",
          "Bet365",
@@ -10453,72 +10462,72 @@
          "Pinnacle",
          "William Hill"
         ],
-        "competition": "BL1",
-        "fixture_id": "1575257",
-        "forecast_captured_at_utc": "2026-12-17T22:11:35.409137Z",
-        "forecast_id": "47453994837bf690c6e72b6bf7f0f374a48debe1b79d50f59df1e29cb5ed64c1",
-        "home_team": "Bayern M\u00fcnchen",
-        "home_team_id": "157",
-        "input_digest": "87496596de78e4ad590540edeb59c584a49cc51020f46cbed2e3d1d022f93689",
-        "kickoff_utc": "2026-12-18T19:30:00+00:00",
-        "league_id": 78,
-        "league_name": "Bundesliga",
+        "competition": "PL",
+        "fixture_id": "1557519",
+        "forecast_captured_at_utc": "2026-12-17T15:02:17.552415Z",
+        "forecast_id": "d33a5b524768fcd848bda47d9d2033d587117816dfadda4c43f29f8ce2fcf0c7",
+        "home_team": "Brentford",
+        "home_team_id": "55",
+        "input_digest": "07a8b2fe81ebe27d9ea848f4045991e41e752b7b237bfdd5bd38dda2735204c7",
+        "kickoff_utc": "2026-12-19T12:30:00+00:00",
+        "league_id": 39,
+        "league_name": "Premier League",
         "model_key": "v8_near",
         "other_markets_blended": true,
-        "prices_observed_utc": "2026-12-18T02:53:14.999710+00:00",
+        "prices_observed_utc": "2026-12-18T06:31:32.237456+00:00",
         "provider": "API-Football",
         "top_scores": [
          {
-          "probability": 0.09269261202068574,
-          "score": "2-1"
-         },
-         {
-          "probability": 0.08174079503566614,
-          "score": "3-1"
-         },
-         {
-          "probability": 0.07673208648314025,
-          "score": "2-0"
-         },
-         {
-          "probability": 0.0690472170760979,
-          "score": "3-0"
-         },
-         {
-          "probability": 0.06422622158888552,
+          "probability": 0.11362531251662569,
           "score": "1-1"
          },
          {
-          "probability": 0.0562432784885947,
+          "probability": 0.10036983876703082,
+          "score": "2-1"
+         },
+         {
+          "probability": 0.08708742190104367,
           "score": "1-0"
+         },
+         {
+          "probability": 0.07588437229458563,
+          "score": "2-0"
+         },
+         {
+          "probability": 0.06559674664856684,
+          "score": "2-2"
+         },
+         {
+          "probability": 0.06132734277850105,
+          "score": "1-2"
          }
         ],
         "v50_prediction": {
-         "away_win": 0.13394734118479898,
-         "draw": 0.16164006176124926,
-         "expected_goals": 3.89173553969863,
-         "favourite_win": 0.7044125970539518,
-         "home_win": 0.7044125970539518,
+         "away_win": 0.25121585250106787,
+         "draw": 0.2451179959594328,
+         "expected_goals": 3.0477048798805284,
+         "favourite_win": 0.5036661515394993,
+         "home_win": 0.5036661515394993,
          "top_scores": [
           {
-           "probability": 0.09051631112987238,
+           "probability": 0.11216970784430844,
+           "score": "1-1"
+          },
+          {
+           "probability": 0.098276292814716,
            "score": "2-1"
           },
           {
-           "probability": 0.08108260142361809,
-           "score": "3-1"
+           "probability": 0.08429421817717316,
+           "score": "1-0"
           },
           {
-           "probability": 0.07638388062021478,
+           "probability": 0.0767373487712713,
            "score": "2-0"
           },
           {
-           "probability": 0.06913490243738095,
-           "score": "3-0"
-          },
-          {
-           "probability": 0.06545978025332704,
-           "score": "1-1"
+           "probability": 0.06363465099171486,
+           "score": "1-2"
           }
          ]
         }
@@ -10526,103 +10535,103 @@
        "line_count": 7,
        "lines": [
         {
-         "probability": 0.09051631112987238,
-         "score": "2-1"
-        },
-        {
-         "probability": 0.08108260142361809,
-         "score": "3-1"
-        },
-        {
-         "probability": 0.07638388062021478,
-         "score": "2-0"
-        },
-        {
-         "probability": 0.06913490243738095,
-         "score": "3-0"
-        },
-        {
-         "probability": 0.06545978025332704,
+         "probability": 0.11216970784430844,
          "score": "1-1"
         },
         {
-         "probability": 0.05495964129148762,
+         "probability": 0.098276292814716,
+         "score": "2-1"
+        },
+        {
+         "probability": 0.08429421817717316,
          "score": "1-0"
         },
         {
-         "probability": 0.05426160631241638,
-         "score": "4-1"
+         "probability": 0.0767373487712713,
+         "score": "2-0"
+        },
+        {
+         "probability": 0.06363465099171486,
+         "score": "1-2"
+        },
+        {
+         "probability": 0.06260595811153864,
+         "score": "2-2"
+        },
+        {
+         "probability": 0.05819611039463127,
+         "score": "3-1"
         }
        ],
        "money": {
-        "expected_return_per_unit_best_book": 0.8191,
+        "expected_return_per_unit_best_book": 0.9029,
         "lines": [
          {
-          "best_book": "1xBet",
-          "best_price": 9.5,
+          "best_book": "Bet365",
+          "best_price": 8.0,
           "books": 6,
-          "median_price": 8.5,
-          "probability": 0.09051631112987238,
-          "score": "2-1"
+          "median_price": 7.5,
+          "probability": 0.11216970784430844,
+          "score": "1-1"
          },
          {
           "best_book": "Bet365",
-          "best_price": 10.0,
+          "best_price": 9.5,
           "books": 6,
-          "median_price": 9.5,
-          "probability": 0.08108260142361809,
-          "score": "3-1"
+          "median_price": 8.0,
+          "probability": 0.098276292814716,
+          "score": "2-1"
          },
          {
           "best_book": "Bet365",
           "best_price": 11.0,
           "books": 6,
-          "median_price": 10.0,
-          "probability": 0.07638388062021478,
-          "score": "2-0"
+          "median_price": 9.25,
+          "probability": 0.08429421817717316,
+          "score": "1-0"
          },
          {
           "best_book": "Bet365",
           "best_price": 12.0,
           "books": 6,
-          "median_price": 11.0,
-          "probability": 0.06913490243738095,
-          "score": "3-0"
+          "median_price": 10.38,
+          "probability": 0.0767373487712713,
+          "score": "2-0"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 15.0,
+          "books": 6,
+          "median_price": 11.38,
+          "probability": 0.06363465099171486,
+          "score": "1-2"
          },
          {
           "best_book": "Bet365",
           "best_price": 13.0,
           "books": 6,
-          "median_price": 12.0,
-          "probability": 0.06545978025332704,
-          "score": "1-1"
-         },
-         {
-          "best_book": "Marathonbet",
-          "best_price": 13.25,
-          "books": 6,
-          "median_price": 13.0,
-          "probability": 0.05495964129148762,
-          "score": "1-0"
+          "median_price": 11.0,
+          "probability": 0.06260595811153864,
+          "score": "2-2"
          },
          {
           "best_book": "Bet365",
           "best_price": 15.0,
           "books": 6,
           "median_price": 13.0,
-          "probability": 0.05426160631241638,
-          "score": "4-1"
+          "probability": 0.05819611039463127,
+          "score": "3-1"
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-18T06:22:13.136002+00:00",
+        "prices_as_of_utc": "2026-12-18T06:31:54.899082+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-18T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-18T06:22:13.136002+00:00",
+      "observed_at_utc": "2026-12-18T06:31:54.899082+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -10633,7 +10642,7 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-18T06:22:13.136002+00:00",
+  "checked_at_utc": "2026-12-18T06:31:54.899082+00:00",
   "cl_pro": {
    "days": {
     "2026-12-18": {
@@ -10645,14 +10654,14 @@
     },
     "2026-12-19": {
      "eligible_pairs": 0,
-     "fixtures": 68,
+     "fixtures": 84,
      "research_file": false,
      "status": "no_valid_pair",
      "v49_decision": null
     }
    }
   },
-  "match_coverage": 0,
+  "match_coverage": 16,
   "strong": {
    "days": {
     "2026-12-18": {
@@ -10660,49 +10669,49 @@
      "status": "already_frozen"
     },
     "2026-12-19": {
-     "eligible_pairs": 15,
-     "fixtures": 68,
+     "eligible_pairs": 21,
+     "fixtures": 84,
      "preview": {
       "compared_with": "pair_sets",
-      "eligible_pairs": 15,
+      "eligible_pairs": 21,
       "five": {
-       "estimated_coverage": 0.06675833232391502,
+       "estimated_coverage": 0.06961504924478291,
        "line_count": 5,
        "lines": [
         {
-         "first_probability": 0.10279754802542783,
-         "joint_probability": 0.013555491772291779,
-         "score1": "2-1",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.014301902970650624,
+         "score1": "0-1",
+         "score2": "1-0",
+         "second_probability": 0.10845792850434559
         },
         {
-         "first_probability": 0.10220805955329827,
-         "joint_probability": 0.013477758341025145,
-         "score1": "1-1",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.01415426193291621,
+         "score1": "0-1",
+         "score2": "2-0",
+         "second_probability": 0.10733829840003241
         },
         {
-         "first_probability": 0.10148233732836659,
-         "joint_probability": 0.01338206032256076,
-         "score1": "1-0",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.013859203299401723,
+         "score1": "0-1",
+         "score2": "1-1",
+         "second_probability": 0.10510073265483226
         },
         {
-         "first_probability": 0.10116811289148289,
-         "joint_probability": 0.013340624832603584,
-         "score1": "2-0",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
+         "first_probability": 0.12648547854679862,
+         "joint_probability": 0.013718352989066622,
+         "score1": "0-2",
+         "score2": "1-0",
+         "second_probability": 0.10845792850434559
         },
         {
-         "first_probability": 0.10279754802542783,
-         "joint_probability": 0.013002397055433752,
-         "score1": "2-1",
-         "score2": "0-2",
-         "second_probability": 0.12648547854679862
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.013581328052747742,
+         "score1": "0-1",
+         "score2": "2-1",
+         "second_probability": 0.10299347645986495
         }
        ],
        "money": {
@@ -10713,144 +10722,65 @@
          "Marathonbet",
          "William Hill"
         ],
-        "expected_return_per_unit_best_book": 0.716,
-        "expected_return_per_unit_median": 0.5771,
+        "expected_return_per_unit_best_book": 0.6614,
+        "expected_return_per_unit_median": 0.6156,
         "lines": [
          {
+          "best_book": "1xBet",
+          "best_price": 45.0,
+          "books": 5,
+          "joint_probability": 0.014301902970650624,
+          "median_price": 42.0,
+          "score1": "0-1",
+          "score2": "1-0"
+         },
+         {
+          "best_book": "1xBet",
+          "best_price": 45.0,
+          "books": 5,
+          "joint_probability": 0.01415426193291621,
+          "median_price": 45.0,
+          "score1": "0-1",
+          "score2": "2-0"
+         },
+         {
+          "best_book": "1xBet",
+          "best_price": 48.0,
+          "books": 5,
+          "joint_probability": 0.013859203299401723,
+          "median_price": 46.0,
+          "score1": "0-1",
+          "score2": "1-1"
+         },
+         {
           "best_book": "Bet365",
-          "best_price": 51.0,
-          "books": 4,
-          "joint_probability": 0.013555491772291779,
-          "median_price": 42.2,
-          "score1": "2-1",
-          "score2": "0-1"
+          "best_price": 48.75,
+          "books": 5,
+          "joint_probability": 0.013718352989066622,
+          "median_price": 45.0,
+          "score1": "0-2",
+          "score2": "1-0"
          },
          {
           "best_book": "Bet365",
           "best_price": 51.0,
-          "books": 4,
-          "joint_probability": 0.013477758341025145,
-          "median_price": 42.2,
-          "score1": "1-1",
-          "score2": "0-1"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 57.0,
-          "books": 4,
-          "joint_probability": 0.01338206032256076,
-          "median_price": 42.2,
-          "score1": "1-0",
-          "score2": "0-1"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 54.0,
-          "books": 4,
-          "joint_probability": 0.013340624832603584,
-          "median_price": 44.26,
-          "score1": "2-0",
-          "score2": "0-1"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 55.25,
-          "books": 4,
-          "joint_probability": 0.013002397055433752,
-          "median_price": 45.32,
-          "score1": "2-1",
-          "score2": "0-2"
+          "books": 5,
+          "joint_probability": 0.013581328052747742,
+          "median_price": 43.12,
+          "score1": "0-1",
+          "score2": "2-1"
          }
         ],
         "payout_if_won_best_book": [
-         51.0,
-         57.0
+         45.0,
+         51.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-18T06:22:13.136002+00:00",
+        "prices_as_of_utc": "2026-12-18T06:31:54.899082+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [
-       {
-        "away_team": "Trefelin",
-        "away_team_id": "6479",
-        "bookmakers": [
-         "1xBet",
-         "Bet365",
-         "Marathonbet",
-         "William Hill"
-        ],
-        "competition": "Wales \u00b7 Premier League",
-        "fixture_id": "1576042",
-        "forecast_captured_at_utc": "2026-12-18T06:22:13.136002+00:00",
-        "forecast_id": null,
-        "home_team": "Flint Town United",
-        "home_team_id": "5614",
-        "input_digest": null,
-        "kickoff_utc": "2026-12-18T19:45:00+00:00",
-        "league_id": 110,
-        "league_name": null,
-        "model_key": "market_only",
-        "other_markets_blended": true,
-        "prices_observed_utc": "2026-12-17T13:47:32.544024+00:00",
-        "provider": "API-Football",
-        "top_scores": [
-         {
-          "probability": 0.10279754802542783,
-          "score": "2-1"
-         },
-         {
-          "probability": 0.10220805955329827,
-          "score": "1-1"
-         },
-         {
-          "probability": 0.10148233732836659,
-          "score": "1-0"
-         },
-         {
-          "probability": 0.10116811289148289,
-          "score": "2-0"
-         },
-         {
-          "probability": 0.06876280408956438,
-          "score": "3-0"
-         },
-         {
-          "probability": 0.0665327869143538,
-          "score": "3-1"
-         }
-        ],
-        "v50_prediction": {
-         "away_win": 0.16888695142120663,
-         "draw": 0.21381720165530932,
-         "expected_goals": 2.999677305180817,
-         "favourite_win": 0.617295846923484,
-         "home_win": 0.617295846923484,
-         "top_scores": [
-          {
-           "probability": 0.10279754802542783,
-           "score": "2-1"
-          },
-          {
-           "probability": 0.10220805955329827,
-           "score": "1-1"
-          },
-          {
-           "probability": 0.10148233732836659,
-           "score": "1-0"
-          },
-          {
-           "probability": 0.10116811289148289,
-           "score": "2-0"
-          },
-          {
-           "probability": 0.06876280408956438,
-           "score": "3-0"
-          }
-         ]
-        }
-       },
        {
         "away_team": "FC Tokyo",
         "away_team_id": "292",
@@ -10863,7 +10793,7 @@
         ],
         "competition": "Japan \u00b7 J1 League",
         "fixture_id": "1556197",
-        "forecast_captured_at_utc": "2026-12-18T06:22:13.136002+00:00",
+        "forecast_captured_at_utc": "2026-12-18T06:31:54.899082+00:00",
         "forecast_id": null,
         "home_team": "Mito Hollyhock",
         "home_team_id": "305",
@@ -10930,90 +10860,170 @@
           }
          ]
         }
+       },
+       {
+        "away_team": "Preston",
+        "away_team_id": "59",
+        "bookmakers": [
+         "1xBet",
+         "Bet365",
+         "BetVictor",
+         "Marathonbet",
+         "William Hill"
+        ],
+        "competition": "ELC",
+        "fixture_id": "1563343",
+        "forecast_captured_at_utc": "2026-12-17T15:02:44.745969Z",
+        "forecast_id": "ba3327dadf3eca11bfdbad4060ad753a21a779144fea29ef531490ee2d0ead0d",
+        "home_team": "Swansea",
+        "home_team_id": "76",
+        "input_digest": "cfb0b0c5df4e214bbfe694e4ba98dd35ead99d0b825e91756fd67ae3800a164b",
+        "kickoff_utc": "2026-12-19T12:30:00+00:00",
+        "league_id": null,
+        "league_name": null,
+        "model_key": "v8_near",
+        "other_markets_blended": true,
+        "prices_observed_utc": "2026-12-18T06:31:31.159112+00:00",
+        "provider": "API-Football",
+        "top_scores": [
+         {
+          "probability": 0.10845792850434559,
+          "score": "1-0"
+         },
+         {
+          "probability": 0.10733829840003241,
+          "score": "2-0"
+         },
+         {
+          "probability": 0.10510073265483226,
+          "score": "1-1"
+         },
+         {
+          "probability": 0.10299347645986495,
+          "score": "2-1"
+         },
+         {
+          "probability": 0.06883914438926211,
+          "score": "3-0"
+         },
+         {
+          "probability": 0.06442674627490444,
+          "score": "3-1"
+         }
+        ],
+        "v50_prediction": {
+         "away_win": 0.165843041493717,
+         "draw": 0.2203972455792916,
+         "expected_goals": 2.8816859086397186,
+         "favourite_win": 0.6137597129269914,
+         "home_win": 0.6137597129269914,
+         "top_scores": [
+          {
+           "probability": 0.10845792850434559,
+           "score": "1-0"
+          },
+          {
+           "probability": 0.10733829840003241,
+           "score": "2-0"
+          },
+          {
+           "probability": 0.10510073265483226,
+           "score": "1-1"
+          },
+          {
+           "probability": 0.10299347645986495,
+           "score": "2-1"
+          },
+          {
+           "probability": 0.06883914438926211,
+           "score": "3-0"
+          }
+         ]
+        }
        }
       ],
       "freezes_at_utc": "2026-12-18T13:00:00+00:00",
       "kind": "strong",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-18T06:22:13.136002+00:00",
+      "observed_at_utc": "2026-12-18T06:31:54.899082+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
       "status": "provisional_preview",
       "sydney_date": "2026-12-19",
       "ten": {
-       "estimated_coverage": 0.1253463619318529,
+       "estimated_coverage": 0.13059471674405776,
        "line_count": 10,
        "lines": [
         {
-         "first_probability": 0.10279754802542783,
-         "joint_probability": 0.013555491772291779,
-         "score1": "2-1",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.014301902970650624,
+         "score1": "0-1",
+         "score2": "1-0",
+         "second_probability": 0.10845792850434559
         },
         {
-         "first_probability": 0.10220805955329827,
-         "joint_probability": 0.013477758341025145,
-         "score1": "1-1",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.01415426193291621,
+         "score1": "0-1",
+         "score2": "2-0",
+         "second_probability": 0.10733829840003241
         },
         {
-         "first_probability": 0.10148233732836659,
-         "joint_probability": 0.01338206032256076,
-         "score1": "1-0",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
-        },
-        {
-         "first_probability": 0.10116811289148289,
-         "joint_probability": 0.013340624832603584,
-         "score1": "2-0",
-         "score2": "0-1",
-         "second_probability": 0.13186590568229034
-        },
-        {
-         "first_probability": 0.10279754802542783,
-         "joint_probability": 0.013002397055433752,
-         "score1": "2-1",
-         "score2": "0-2",
-         "second_probability": 0.12648547854679862
-        },
-        {
-         "first_probability": 0.10220805955329827,
-         "joint_probability": 0.012927835323938625,
-         "score1": "1-1",
-         "score2": "0-2",
-         "second_probability": 0.12648547854679862
-        },
-        {
-         "first_probability": 0.10148233732836659,
-         "joint_probability": 0.012836042001026093,
-         "score1": "1-0",
-         "score2": "0-2",
-         "second_probability": 0.12648547854679862
-        },
-        {
-         "first_probability": 0.10116811289148289,
-         "joint_probability": 0.012796297172755761,
-         "score1": "2-0",
-         "score2": "0-2",
-         "second_probability": 0.12648547854679862
-        },
-        {
-         "first_probability": 0.10279754802542783,
-         "joint_probability": 0.010042722352110577,
-         "score1": "2-1",
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.013859203299401723,
+         "score1": "0-1",
          "score2": "1-1",
-         "second_probability": 0.09769418186537315
+         "second_probability": 0.10510073265483226
         },
         {
-         "first_probability": 0.10220805955329827,
-         "joint_probability": 0.00998513275810681,
-         "score1": "1-1",
+         "first_probability": 0.12648547854679862,
+         "joint_probability": 0.013718352989066622,
+         "score1": "0-2",
+         "score2": "1-0",
+         "second_probability": 0.10845792850434559
+        },
+        {
+         "first_probability": 0.13186590568229034,
+         "joint_probability": 0.013581328052747742,
+         "score1": "0-1",
+         "score2": "2-1",
+         "second_probability": 0.10299347645986495
+        },
+        {
+         "first_probability": 0.12648547854679862,
+         "joint_probability": 0.013576736039527167,
+         "score1": "0-2",
+         "score2": "2-0",
+         "second_probability": 0.10733829840003241
+        },
+        {
+         "first_probability": 0.12648547854679862,
+         "joint_probability": 0.013293716465465602,
+         "score1": "0-2",
          "score2": "1-1",
-         "second_probability": 0.09769418186537315
+         "second_probability": 0.10510073265483226
+        },
+        {
+         "first_probability": 0.12648547854679862,
+         "joint_probability": 0.013027179157224457,
+         "score1": "0-2",
+         "score2": "2-1",
+         "second_probability": 0.10299347645986495
+        },
+        {
+         "first_probability": 0.09769418186537315,
+         "joint_probability": 0.010595708592045177,
+         "score1": "1-1",
+         "score2": "1-0",
+         "second_probability": 0.10845792850434559
+        },
+        {
+         "first_probability": 0.09769418186537315,
+         "joint_probability": 0.010486327245012458,
+         "score1": "1-1",
+         "score2": "2-0",
+         "second_probability": 0.10733829840003241
         }
        ],
        "money": {
@@ -11024,106 +11034,106 @@
          "Marathonbet",
          "William Hill"
         ],
-        "expected_return_per_unit_best_book": 0.7283,
-        "expected_return_per_unit_median": 0.5778,
+        "expected_return_per_unit_best_book": 0.6724,
+        "expected_return_per_unit_median": 0.6145,
         "lines": [
          {
-          "best_book": "Bet365",
-          "best_price": 51.0,
-          "books": 4,
-          "joint_probability": 0.013555491772291779,
-          "median_price": 42.2,
-          "score1": "2-1",
-          "score2": "0-1"
+          "best_book": "1xBet",
+          "best_price": 45.0,
+          "books": 5,
+          "joint_probability": 0.014301902970650624,
+          "median_price": 42.0,
+          "score1": "0-1",
+          "score2": "1-0"
          },
          {
-          "best_book": "Bet365",
-          "best_price": 51.0,
-          "books": 4,
-          "joint_probability": 0.013477758341025145,
-          "median_price": 42.2,
-          "score1": "1-1",
-          "score2": "0-1"
+          "best_book": "1xBet",
+          "best_price": 45.0,
+          "books": 5,
+          "joint_probability": 0.01415426193291621,
+          "median_price": 45.0,
+          "score1": "0-1",
+          "score2": "2-0"
          },
          {
-          "best_book": "Bet365",
-          "best_price": 57.0,
-          "books": 4,
-          "joint_probability": 0.01338206032256076,
-          "median_price": 42.2,
-          "score1": "1-0",
-          "score2": "0-1"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 54.0,
-          "books": 4,
-          "joint_probability": 0.013340624832603584,
-          "median_price": 44.26,
-          "score1": "2-0",
-          "score2": "0-1"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 55.25,
-          "books": 4,
-          "joint_probability": 0.013002397055433752,
-          "median_price": 45.32,
-          "score1": "2-1",
-          "score2": "0-2"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 55.25,
-          "books": 4,
-          "joint_probability": 0.012927835323938625,
-          "median_price": 45.32,
-          "score1": "1-1",
-          "score2": "0-2"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 61.75,
-          "books": 4,
-          "joint_probability": 0.012836042001026093,
-          "median_price": 45.32,
-          "score1": "1-0",
-          "score2": "0-2"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 58.5,
-          "books": 4,
-          "joint_probability": 0.012796297172755761,
-          "median_price": 47.53,
-          "score1": "2-0",
-          "score2": "0-2"
-         },
-         {
-          "best_book": "Bet365",
-          "best_price": 72.25,
-          "books": 4,
-          "joint_probability": 0.010042722352110577,
-          "median_price": 55.75,
-          "score1": "2-1",
+          "best_book": "1xBet",
+          "best_price": 48.0,
+          "books": 5,
+          "joint_probability": 0.013859203299401723,
+          "median_price": 46.0,
+          "score1": "0-1",
           "score2": "1-1"
          },
          {
           "best_book": "Bet365",
-          "best_price": 72.25,
-          "books": 4,
-          "joint_probability": 0.00998513275810681,
-          "median_price": 55.75,
-          "score1": "1-1",
+          "best_price": 48.75,
+          "books": 5,
+          "joint_probability": 0.013718352989066622,
+          "median_price": 45.0,
+          "score1": "0-2",
+          "score2": "1-0"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 51.0,
+          "books": 5,
+          "joint_probability": 0.013581328052747742,
+          "median_price": 43.12,
+          "score1": "0-1",
+          "score2": "2-1"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 48.75,
+          "books": 5,
+          "joint_probability": 0.013576736039527167,
+          "median_price": 45.0,
+          "score1": "0-2",
+          "score2": "2-0"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 52.0,
+          "books": 5,
+          "joint_probability": 0.013293716465465602,
+          "median_price": 48.0,
+          "score1": "0-2",
           "score2": "1-1"
+         },
+         {
+          "best_book": "Bet365",
+          "best_price": 55.25,
+          "books": 5,
+          "joint_probability": 0.013027179157224457,
+          "median_price": 45.5,
+          "score1": "0-2",
+          "score2": "2-1"
+         },
+         {
+          "best_book": "1xBet",
+          "best_price": 63.75,
+          "books": 5,
+          "joint_probability": 0.010595708592045177,
+          "median_price": 56.21,
+          "score1": "1-1",
+          "score2": "1-0"
+         },
+         {
+          "best_book": "1xBet",
+          "best_price": 63.75,
+          "books": 5,
+          "joint_probability": 0.010486327245012458,
+          "median_price": 60.0,
+          "score1": "1-1",
+          "score2": "2-0"
          }
         ],
         "payout_if_won_best_book": [
-         51.0,
-         72.25
+         45.0,
+         63.75
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-18T06:22:13.136002+00:00",
+        "prices_as_of_utc": "2026-12-18T06:31:54.899082+00:00",
         "stake_per_line": 1
        }
       },
