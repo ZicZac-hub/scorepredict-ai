@@ -22,6 +22,7 @@ publish() {
   important=$(git diff --cached --name-only | grep -v -e '^data/v47_pro_five/status.json$' \
     -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' -e '^data/v47_pro_five/v51/decisions/' \
     -e '^data/v47_pro_five/v51/requests_shadow/' -e '^data/v47_pro_five/v52/status.json$' \
+    -e '^data/v47_pro_five/v51/requests_v53/' \
     -e '^data/v47_pro_five/v52/decisions/' -e '^data/v47_pro_five/result_waits/' || true)
   # Status-only changes are published at most every 30 minutes.
   if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
@@ -71,6 +72,14 @@ while :; do
     fi
     # A completed lock should not wait for optional research or backtests.
     publish
+  fi
+  # V53 (never official): freezes every match that could have been picked at the official lock,
+  # the registered challengers' pairs and the same pair 40 and 20 minutes before kickoff.
+  # Its own process after the lock is published; V53_SHADOWS_ENABLED=false switches it off.
+  if [ "${V53_SHADOWS_ENABLED:-true}" != "false" ]; then
+    if ! timeout 240 python v53_slate.py --cycle > /tmp/v53.log 2>&1; then
+      echo '::warning::V53 shadow step failed'; tail -20 /tmp/v53.log
+    fi
   fi
   # V51 shadow arms (pre-registered, never official): line-ups after V51's locks, missing
   # injuries / predictions for big games, and the 40-minute lock on the same pair.

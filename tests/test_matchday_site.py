@@ -75,7 +75,15 @@ def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(
     data = matchday_site.build()
     # The owner explicitly requested labelled research results in the separate archive.
     # Keep the original no-internal-label rule on all ordinary screens.
-    text = json.dumps({k: x for k, x in data.items() if k != "prediction_archive"}, allow_nan=False)
+    # One exception (owner, 18 Dec 2026): the pick details panel names the engine in use and the
+    # one waiting. Only those two fields may, and only with these names.
+    shown = {k: x for k, x in data.items() if k not in ("prediction_archive", "service")}
+    details = [data["service"]] + [d["standing"] for d in data["doubles"] if d.get("standing")]
+    assert {x["engine"] for x in details} <= {"V52", "V52.5"}
+    assert {x.get("waiting_engine") for x in details} <= {None, "V52.5"}
+    assert not re.search(r"sha256|unlock|premium|challenger", json.dumps(details), re.I)
+    shown["doubles"] = [{k: x for k, x in d.items() if k != "standing"} for d in data["doubles"]]
+    text = json.dumps(shown, allow_nan=False)
     archive = data["prediction_archive"]
     json.dumps(archive, allow_nan=False)
     assert set(archive) == {"rows", "summaries", "older_summaries", "checked_at", "exact_five", "registry"}

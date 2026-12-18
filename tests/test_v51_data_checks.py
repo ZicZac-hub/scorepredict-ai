@@ -83,7 +83,9 @@ def test_goal_fixture_must_be_unambiguous_and_on_time():
     late = {**one, "id": "g3", "kickoff_utc": (NOW + timedelta(hours=2)).isoformat()}
     nokick = {**one, "id": "g4", "kickoff_utc": None}
     assert S.goal_match([one], fixture)["id"] == "g1"
-    assert S.goal_match([one, reserve], fixture, explain=True) == (None, "ambiguous")
+    assert S.goal_match([one, reserve], fixture)["id"] == "g1"      # the U21 side is a different team
+    twin = {**one, "id": "g6"}
+    assert S.goal_match([one, twin], fixture, explain=True) == (None, "ambiguous")
     assert S.goal_match([late, nokick], fixture, explain=True) == (None, "not_found")
     swapped = {"id": "g5", "home": "Chelsea", "away": "Arsenal", "kickoff_utc": NOW.isoformat()}
     assert S.goal_match([swapped], fixture) is None

@@ -62,9 +62,13 @@ def _league(fid, row):
         return None
 
 
-def settled(root=V.ROOT, *, last_day=None):
-    """Settled, priced senior league games with kickoff time and league id."""
-    rows, _ = A.research_rows(root)
+def settled(root=V.ROOT, *, last_day=None, lead=LOCK_BEFORE):
+    """Settled, priced senior league games with kickoff time and league id.
+
+    Prices are those usable ``lead`` before kickoff, the live lock. Until 18 Dec 2026 this
+    used V47's 20 minutes, so 12.7% of the training games were priced with quotes the live
+    lock could not have seen (``v53_replay``)."""
+    rows, _ = A.research_rows(root, lead=lead, coherent=True)
     base = A._dir(root)
     archived = {}
     for path in sorted((base / "odds").glob("*.json")):
@@ -81,10 +85,10 @@ def settled(root=V.ROOT, *, last_day=None):
         kickoff = next((q.get("kickoff_utc") for q in quotes if q.get("kickoff_utc")), None)
         if not kickoff:
             continue
-        books = R48.book_prices(quotes, cutoff=V.utc(kickoff) - V.DECISION_LEAD, kickoff=kickoff,
+        books = R48.book_prices(quotes, cutoff=V.utc(kickoff) - lead, kickoff=kickoff,
                             publication_only=r["source"] == "archive")
         lid = _league(fid, r)
-        out.append(dict(r, kickoff_utc=V.utc(kickoff).isoformat(), league_id=lid, n_books=len(books),
+        out.append(dict(r, kickoff_utc=V.utc(kickoff).isoformat(), league_id=lid, n_books=r.get("market_books", len(books)),
                         big=lid in B.BIG, price_evidence_scope=("retrospective_publication_only" if r["source"] == "archive" else "local_receipt")))
     return out
 

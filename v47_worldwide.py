@@ -149,16 +149,76 @@ def _compact(item):
             "regulation_score": row["score"]["fullTime"]}
 
 
-def world_fixture_index(root):
+LIST_HISTORY = "fixture_lists"      # write-once copies: <UTC date>/<fetched at>.json
+_LIST_CACHE = {}
+
+
+def _list_stamp(value):
+    return _v47().utc(value).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def keep_fixture_list(root, record):
+    """Keep every fetched list. ``fixtures/<date>.json`` is overwritten about four times a day, and
+    after the matches its statuses read FT, so a replay of a worldwide lock found no fixtures at
+    all (all six official legs of 16-18 Dec 2026 came from these lists)."""
+    from datetime import date
+    path = (Path(root) / _v47().OUT_NAME / LIST_HISTORY / date.fromisoformat(record["date"]).isoformat()
+            / f"{_list_stamp(record['fetched_at_utc'])}.json")
+    if not path.exists():
+        _write(path, record)
+    return path
+
+
+def _list_versions(root, date):
+    folder = Path(root) / _v47().OUT_NAME / LIST_HISTORY / date
+    out = []
+    for path in sorted(folder.glob("*.json")):
+        key = str(path.resolve())
+        if key not in _LIST_CACHE:          # write-once files: one read per process is enough
+            rec = _read(path, {}) or {}
+            try:
+                _LIST_CACHE[key] = (_v47().utc(rec["fetched_at_utc"]), rec)
+            except (KeyError, *_v47().BAD):
+                continue
+        out.append(_LIST_CACHE[key])
+    return sorted(out, key=lambda x: x[0])
+
+
+def world_fixture_index(root, as_of=None):
+    """Listed fixtures by id. ``as_of``: the lists exactly as received by that instant; a date
+    whose first list arrived later contributes nothing (it was not known yet)."""
+    base = Path(root) / _v47().OUT_NAME
     index = {}
-    for path in sorted((Path(root) / _v47().OUT_NAME / "fixtures").glob("*.json")):
-        for rec in (_read(path, {}) or {}).get("fixtures", []):
-            index[rec["fixture_id"]] = rec
+    if as_of is None:
+        for path in sorted((base / "fixtures").glob("*.json")):
+            for rec in (_read(path, {}) or {}).get("fixtures", []):
+                index[rec["fixture_id"]] = rec
+        return index
+    v = _v47()
+    as_of = v.utc(as_of)
+    dates = {p.stem for p in (base / "fixtures").glob("*.json")}
+    dates |= {p.name for p in (base / LIST_HISTORY).glob("*") if p.is_dir()}
+    for date in sorted(dates):
+        known = [rec for at, rec in _list_versions(root, date) if at <= as_of]
+        rec = known[-1] if known else None
+        current = _read(base / "fixtures" / f"{date}.json", {}) or {}
+        try:
+            # The current file may be newer than its last kept copy (written by older code). One
+            # without a receipt time cannot be shown to have been known, so it is never used here.
+            if v.utc(current["fetched_at_utc"]) <= as_of and (
+                    rec is None or v.utc(rec["fetched_at_utc"]) < v.utc(current["fetched_at_utc"])):
+                rec = current
+        except (KeyError, *v.BAD):
+            pass
+        for item in (rec or {}).get("fixtures", []):
+            index[item["fixture_id"]] = item
     return index
 
 
-def refresh_fixture_lists(root, now, fetch_raw, keep_leagues):
-    """One ``/fixtures?date`` per UTC date in the next 30 hours, every 6 hours."""
+def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None):
+    """One ``/fixtures?date`` per UTC date in the next 30 hours, every 6 hours.
+
+    ``clock``: the time after each reply, so a list is never stamped as received before it was."""
     v = _v47()
     out = Path(root) / v.OUT_NAME / "fixtures"
     first, last = now.date(), (now + timedelta(hours=30)).date()
@@ -183,8 +243,16 @@ def refresh_fixture_lists(root, now, fetch_raw, keep_leagues):
                     rows.append(rec)
             except (KeyError, TypeError, ValueError):
                 continue
-        _write(path, {"date": day.isoformat(), "fetched_at_utc": now.isoformat(),
-                      "fixtures": sorted(rows, key=lambda r: (r["kickoff_utc"], r["fixture_id"]))})
+        received = max(now, v.utc(clock())) if clock is not None else now
+        record = {"date": day.isoformat(), "fetched_at_utc": received.isoformat(),
+                  "fixtures": sorted(rows, key=lambda r: (r["kickoff_utc"], r["fixture_id"]))}
+        try:          # the copy this file replaces, if older code wrote it; a damaged one is let go
+            if old.get("fetched_at_utc"):
+                keep_fixture_list(root, {**old, "date": day.isoformat()})
+        except (KeyError, *v.BAD):
+            pass
+        keep_fixture_list(root, record)
+        _write(path, record)
         fetched += 1
     return fetched
 
@@ -193,7 +261,7 @@ def world_forecasts(root, cutoff, exclude, horizon=timedelta(hours=30)):
     """Forecast-like rows for listed fixtures not already covered by a V8 forecast."""
     v = _v47()
     rows = {}
-    for fid, rec in world_fixture_index(root).items():
+    for fid, rec in world_fixture_index(root, as_of=cutoff).items():
         if fid in exclude or rec.get("status") not in ("NS", "TBD"):
             continue
         try:

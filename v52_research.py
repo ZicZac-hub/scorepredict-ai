@@ -12,10 +12,9 @@ It never changes a locked prediction. It writes:
   every same-day pair, the selection arms A-G, and low/high-goal calibration.
 
 Settled games: ``v51_research.settled`` (priced senior league games with verified
-regulation scores). The base grid in research is V51's market base (bookmaker
-scores smoothed with Dixon-Coles, ``v49_dc_challenger.smooth``); live, the base is
-V51's full-evidence grid, whose fitted evidence weights move it only slightly from
-that market base (``V51_V6_UPGRADE.md``). This is stated in every report.
+regulation scores), priced 60 minutes before kickoff like the live lock. The base grid is
+V51's full-evidence grid, the grid the live layer is applied to, rebuilt for each settled
+game with evidence weights fitted on earlier, already public results (``v53_replay``).
 """
 import argparse
 from collections import defaultdict
@@ -45,20 +44,27 @@ def _base_dir(root):
 
 # --------------------------------------------------------------- data
 
-def build_dataset(root, *, rows=None, last_day=None):
-    """Settled games as arrays for the layer. Each game: V51 market base, DC/NB/BIV
-    grids, the real score's cell, its Sydney day, league, big-game flag and books."""
+def build_dataset(root, *, rows=None, last_day=None, base="live"):
+    """Settled games as arrays for the layer. Each game: its base grid, DC/NB/BIV grids, the
+    real score's cell, its Sydney day, league, big-game flag and books.
+
+    ``base``: "live" is the grid the live lock applies the layer to, V51's full-evidence grid
+    rebuilt with weights from earlier days (``v53_replay.live_base``; the market base where a
+    game has no evidence). "market" is the base used until 18 Dec 2026."""
     import v49_dc_challenger as C
     import v51_research as R
+    import v53_replay as P
     rows = rows if rows is not None else R.settled(root, last_day=last_day)
     rows = sorted(rows, key=lambda r: (r["day"], r["kickoff_utc"], str(r["fixture_id"])))
+    full = P.live_base(root, rows) if base == "live" else {}
     seen, X, lb, y, meta, bases, comps_all = set(), [], [], [], [], [], []
     for r in rows:
         if r["fixture_id"] in seen:
             continue
         seen.add(r["fixture_id"])
         try:
-            base = M.to_matrix(C.smooth(r["probs"]))
+            held = full.get(str(r["fixture_id"]))
+            base = held["grid"] if held else M.to_matrix(C.smooth(r["probs"]))
             comps = L.components(base, r["probs"])
         except Exception:  # noqa: BLE001  an unusable grid is left out and counted
             continue
@@ -70,9 +76,19 @@ def build_dataset(root, *, rows=None, last_day=None):
         comps_all.append(comps)
         meta.append({"fixture_id": str(r["fixture_id"]), "day": r["day"], "league_id": r.get("league_id"),
                      "big": bool(r.get("big")), "n_books": int(r.get("n_books") or 0),
-                     "actual": list(r["actual"]), "kickoff_utc": r["kickoff_utc"]})
+                     "actual": list(r["actual"]), "kickoff_utc": r["kickoff_utc"],
+                     "base": "full_evidence" if held else "market", "core": bool(held and held["core"])})
     return {"X": np.array(X), "lb": np.array(lb), "y": np.array(y, dtype=int), "meta": meta,
-            "days": [m["day"] for m in meta], "bases": bases, "comps": comps_all}
+            "days": [m["day"] for m in meta], "bases": bases, "comps": comps_all,
+            "known": np.array([P.known_at(m["kickoff_utc"]).timestamp() for m in meta])}
+
+
+def train_mask(ds, day):
+    """Games a decision on ``day`` may learn from: an earlier day whose result was already
+    public at the day's first possible lock."""
+    import v53_replay as P
+    earlier = np.array(ds["days"]) < day
+    return earlier & (ds["known"] < P.day_start(day).timestamp()) if "known" in ds else earlier
 
 
 def subset(ds, mask):
@@ -149,7 +165,7 @@ def walk_forward(ds, *, min_train=MIN_TRAIN, final_days=FINAL_DAYS, arms=True, a
     per_game, per_day, fits, arm_rows, cal = [], {}, {}, defaultdict(lambda: defaultdict(list)), []
     rng = np.random.default_rng(SEED)
     for d in test_days:
-        train = subset(ds, day_arr < d)
+        train = subset(ds, train_mask(ds, d))
         sel = selector(train)
         fits[d] = {"groups": sel["groups"], "params": sel["params"], "games": sel["games"],
                    "inner_gain_per_game": (sel.get("inner") or {}).get("gain_per_game")}
@@ -371,7 +387,10 @@ def fit_live(ds, now):
     body = {"version": "v52-layer-v1", "fitted_at_utc": now.isoformat(), "fitted_through_day": days[-1] if days else None,
             "games": sel["games"], "days": sel["days"], "groups": sel["groups"], "params": sel["params"],
             "inner": sel.get("inner"), "reason": sel.get("reason"), "rule": sel["rule"],
-            "base_in_research": "V51 market base (bookmaker scores smoothed with Dixon-Coles)",
+            "base_in_research": ("V51 full-evidence grid rebuilt with weights from earlier days, priced 60 minutes "
+                                 "before kickoff (market base where a game has no evidence)"),
+            "base_counts": {k: sum(m.get("base") == k for m in ds.get("meta") or ())
+                            for k in ("full_evidence", "market")},
             "base_live": "V51 full-evidence grid",
             "ridge": L.RIDGE, "nb_size": L.NB_SIZE, "min_gain_per_game": L.MIN_GAIN}
     raw = json.dumps(body, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -430,7 +449,9 @@ def report_md(rep):
              f"{s['test_days'][0] if s.get('test_days') else 'n/a'} to {s['test_days'][1] if s.get('test_days') else 'n/a'}; "
              f"final segment = last {FINAL_DAYS} days. Every number below is out of sample: the layer was "
              "refitted each day on earlier days only, its terms chosen on an inner split of those days.", "",
-             "**Base in research:** V51's market base. **Base live:** V51's full-evidence grid.", "",
+             "**Base in research:** V51's full-evidence grid, rebuilt with evidence weights from earlier days and "
+             "prices usable 60 minutes before kickoff, as at the live lock. **Base live:** the same grid. "
+             "(Until 18 Dec 2026 research used the market base and prices 20 minutes before kickoff.)", "",
              "## 1. Layer in force for new predictions", "",
              f"* Fitted {w['fitted_at_utc']} on {w['games']} games through {w['fitted_through_day']}.",
              f"* Terms switched on: {', '.join(w['groups']) or 'none (V52 grid = V51 grid)'}.",

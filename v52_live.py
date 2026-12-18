@@ -756,6 +756,15 @@ def evaluate(root=None, now=None, *, publish=False):
         written = v52_failures.write_reports(root, cutoff, rows, publish=publish)
     except Exception as exc:  # noqa: BLE001  an investigation never blocks grading
         written = {"error": type(exc).__name__}
+    later = {}
+    try:      # Append-only diagnosis of every settled official double, and the shadow pair tests.
+        import v53_diagnostics
+        import v53_slate
+        later["revisions_written"] = v53_diagnostics.update(root, rows, finals, cutoff, publish=publish)
+        later["diagnosis"] = v53_diagnostics.summary(root)
+        later["shadow"] = v53_slate.grade(root, finals, cutoff, rows)
+    except Exception as exc:  # noqa: BLE001  research never blocks settlement
+        later["error"] = type(exc).__name__
     import v52_5_strength_shape as strength
     import v52_double_calibration as double
     observations, studies, source_pairs = [], [], []
@@ -824,6 +833,7 @@ def evaluate(root=None, now=None, *, publish=False):
             "v525_strength_paired": paired, "double_eligible_paired": study_pairs,
             "outcomes": {d: r.get("status") for d, r in outcomes(root, "big").items()},
             "failure_reports_written": written,
+            "v53": later,
             "model_identity": {"production_series": website_routing.V52_BIG, "production_from_day": from_day(),
                                "production_decision": PRODUCTION_DECISION, "research_approved": False,
                                "research": "data/v47_pro_five/v52/REPORT.md"}}
