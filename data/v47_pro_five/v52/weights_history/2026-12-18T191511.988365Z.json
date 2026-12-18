@@ -1,0 +1,46 @@
+{
+ "base_counts": {
+  "full_evidence": 2784,
+  "market": 288
+ },
+ "base_in_research": "V51 full-evidence grid rebuilt with weights from earlier days, priced 60 minutes before kickoff (market base where a game has no evidence)",
+ "base_live": "V51 full-evidence grid",
+ "days": 30,
+ "file_sha256": "b81a7fc82716e738bb6998ba63fac28a9084f8b7f429012665b467d697a9dbf8",
+ "fitted_at_utc": "2026-12-18T19:15:11.988365+00:00",
+ "fitted_through_day": "2026-12-18",
+ "games": 3072,
+ "groups": [
+  "pool_dc"
+ ],
+ "inner": {
+  "base_log_loss": 2.940104,
+  "chosen_log_loss": 2.938487,
+  "gain_per_game": 0.001616,
+  "steps": [
+   {
+    "added": "pool_dc",
+    "gain_vs_previous": 0.001616,
+    "inner_test_log_loss": 2.938487
+   }
+  ],
+  "test_days": [
+   "2026-12-07",
+   "2026-12-18"
+  ],
+  "test_games": 1298,
+  "train_days": [
+   "2026-11-19",
+   "2026-12-06"
+  ]
+ },
+ "min_gain_per_game": 1e-05,
+ "nb_size": 12.0,
+ "params": {
+  "w_dc": 0.40361
+ },
+ "reason": null,
+ "ridge": 20.0,
+ "rule": "forward selection on a chronological inner split; zero unless unseen days improve",
+ "version": "v52-layer-v1"
+}
