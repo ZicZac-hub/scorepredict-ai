@@ -1,0 +1,394 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Espanyol",
+  "away_team_id": "540",
+  "baseline_predicted_score": [
+    1,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.37302605381004694,
+    "draw": 0.29368784650909324,
+    "home": 0.3332860996808596
+  },
+  "captured_at_utc": "2026-12-19T17:39:48.741027+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "away",
+    "outcome_probabilities": {
+      "away": 0.373026053810047,
+      "draw": 0.2936878465090933,
+      "home": 0.33328609968085965
+    },
+    "provider_count": 4,
+    "suggested_score": null
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1570502",
+  "home_team": "Valencia",
+  "home_team_id": "532",
+  "input_digest": "88cde78d6201ce4b9295d51d9666cb73213de397c48d0feabf9c170c7bb47b09",
+  "kickoff_utc": "2026-12-20T16:00:00.000000Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "research_as_of_utc": "2026-12-19T17:39:40.694686+00:00",
+  "research_history": [],
+  "research_history_digest": "93744e556bee1ccdc21bb8c782ab8aac5f647c15015f7cfeabdae66f636feac8",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError).",
+    "API-Football season 2025 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "eb58204a181790354e8edcb234311c8c96153393a498ba6530f36009d5e6fc96",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-06T17:26:22.744500+00:00",
+      "away": {
+        "finished_matches": 53,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-04T20:00:00+00:00",
+        "rest_days_since_last_kickoff": 15.83
+      },
+      "home": {
+        "finished_matches": 52,
+        "last10_observed": 10,
+        "last_match_utc": "2026-11-29T13:00:00+00:00",
+        "rest_days_since_last_kickoff": 21.12
+      },
+      "league_completed_matches": 527,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": 5.29,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Espanyol",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.1577619300896544,
+      "home": 1.0721663817383476
+    },
+    "historical_matches": 527,
+    "home_team": "Valencia",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2026-12-20T16:00:00.000000Z",
+    "league": "PD",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.37302605381004694,
+      "draw": 0.29368784650909324,
+      "home": 0.3332860996808596
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-19T17:39:40.694686+00:00",
+      "dossier_sha256": "565e87fa0dcd02738ea5431b7aadb8a33612a0518acb6a3fa7998c9ca046dd4c",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "markets_1x2": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "markets_totals_btts": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shot_xg_xga": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shots": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shots_on_target": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "540",
+        "fixture_id": "1570502",
+        "home_team_id": "532",
+        "kickoff_utc": "2026-12-20T16:00:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [],
+      "history_exclusions": {},
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.1577619300896544,
+        "home": 1.0721663817383476
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": null,
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        1,
+        1,
+        0.13412556554165317
+      ],
+      [
+        0,
+        1,
+        0.12055978157012745
+      ],
+      [
+        1,
+        0,
+        0.11473083283171316
+      ],
+      [
+        0,
+        0,
+        0.11238849073060729
+      ],
+      [
+        1,
+        2,
+        0.07600178410830843
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "74b6adb84475fc9fa90b277e1d7b3a3791c9e61f0a5016ddc2854cec66b826cb",
+  "shared_prompt_sha256": "ef8db1fc4c9ca2fa1348b97788e3c8ffd29412037ef6e9f0ba3d3952f7285fc3",
+  "source_captured_at_utc": "2026-12-06T17:26:22.829852Z",
+  "source_forecast_id": "8844ce3a7605fdd51c87c5c853ebb207fafd20353fa21e16db691baf2833bcdc",
+  "source_model": "v8",
+  "verified_source_packet_sha256": null,
+  "votes": {
+    "cohere": {
+      "away": 0.373026053810047,
+      "draw": 0.2936878465090933,
+      "factors": [
+        "Home team has a slight advantage in recent form.",
+        "Away team has a recent rest period of 15.83 days, which could impact performance.",
+        "Home team has a recent rest period of 21.12 days, which could impact performance."
+      ],
+      "home": 0.33328609968085965,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Medium"
+    },
+    "gemini": {
+      "away": 0.373026053810047,
+      "draw": 0.2936878465090933,
+      "factors": [
+        "Statistical model expects a close encounter with Espanyol holding a slight edge in expected goal rate (1.16 vs 1.07).",
+        "Prior forecast slightly favors Espanyol (37.3%) over Valencia (33.3%) with a 29.4% draw probability.",
+        "Missing features such as verified line-ups, true xG, and specific injuries mean uncertainty remains high."
+      ],
+      "home": 0.33328609968085965,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High variance fixture with very close expected goal models and no verified market or lineup adjustments."
+    },
+    "groqcloud": {
+      "away": 0.373026053810047,
+      "draw": 0.2936878465090933,
+      "factors": [
+        "Valencia home form",
+        "Espanyol rest days advantage",
+        "La Liga competitive context"
+      ],
+      "home": 0.33328609968085965,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.373026053810047,
+      "draw": 0.2936878465090933,
+      "factors": [
+        "Close probabilities indicate a competitive match.",
+        "Home team has a slight advantage from recent match rest.",
+        "Away team has been more productive in recent matches."
+      ],
+      "home": 0.33328609968085965,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High due to missing contextual factors."
+    }
+  }
+}

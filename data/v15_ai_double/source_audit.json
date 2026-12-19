@@ -14,20 +14,20 @@
   "configured_provider_count": 8,
   "latest_scheduled_attempted": 2,
   "latest_scheduled_captured": 2,
-  "saved_valid_individual_ai_fixture_records": 134,
+  "saved_valid_individual_ai_fixture_records": 136,
   "actual_successful_provider_counts_by_name": {
-    "openai": 113,
-    "groqcloud": 101,
-    "cohere": 105,
-    "gemini": 130
+    "cohere": 107,
+    "gemini": 132,
+    "groqcloud": 103,
+    "openai": 115
   },
   "unique_providers_with_valid_saved_votes": 4,
   "frozen_original_double_sets_checked": 31,
-  "original_sets_with_any_individual_ai_evidence": 17,
-  "original_sets_with_at_least_two_ai_votes_on_both_legs": 12,
+  "original_sets_with_any_individual_ai_evidence": 18,
+  "original_sets_with_at_least_two_ai_votes_on_both_legs": 13,
   "source_match_abstention_counts": {
-    "no_source_matched_pre_kickoff_ai_panel": 33,
-    "ready": 29
+    "no_source_matched_pre_kickoff_ai_panel": 31,
+    "ready": 31
   },
   "complete_five_ai_panels_with_verified_results": 0,
   "complete_ten_ai_panels_with_verified_results": 0,
@@ -782,19 +782,34 @@
     {
       "sydney_day": "2026-12-21",
       "actual_provider_votes_per_leg": [
-        0,
-        0
+        4,
+        4
       ],
       "actual_provider_names_per_leg": [
-        [],
-        []
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ],
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ]
       ],
-      "shared_provider_names": [],
+      "shared_provider_names": [
+        "cohere",
+        "gemini",
+        "groqcloud",
+        "openai"
+      ],
       "leg_reasons": [
-        "no_source_matched_pre_kickoff_ai_panel",
-        "no_source_matched_pre_kickoff_ai_panel"
+        "ready",
+        "ready"
       ],
-      "both_legs_have_at_least_two_providers": false,
+      "both_legs_have_at_least_two_providers": true,
       "exact_frozen_source_and_digest_validation_enforced": true
     }
   ]
