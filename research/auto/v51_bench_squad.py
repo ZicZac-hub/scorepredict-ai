@@ -168,6 +168,7 @@ _HALF_LIFE = None
 def _init(half_life):
     global _HALF_LIFE
     _HALF_LIFE = half_life
+    extend_model()                            # a worker that was not forked starts without the ideas
 
 
 def _one(r):
@@ -294,6 +295,7 @@ def main():
     ap.add_argument("--placebo")
     ap.add_argument("--reps", type=int, default=100)
     args = ap.parse_args()
+    args.cache, args.out = (str(Path(p).resolve()) if p else None for p in (args.cache, args.out))
     os.chdir(ROOT)                            # V.ROOT is the relative "data" folder
     extend_model()
     live = json.loads((ROOT / "data/v47_pro_five/v51/weights.json").read_text())
