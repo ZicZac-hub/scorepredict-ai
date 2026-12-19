@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-19T19:02:43.845290+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-19T23:52:33.675776+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,8 +13,8 @@ Checked 2026-12-19T19:02:43.845290+00:00. A leg is overdue when it is still pend
 | v52_world | 14 | 0 | 0 |
 | v51_single | 7 | 0 | 0 |
 | v52_single | 5 | 0 | 0 |
-| v51_every_game | 669 | 133 | 6 |
-| v52_every_game | 489 | 179 | 4 |
+| v51_every_game | 669 | 140 | 6 |
+| v52_every_game | 489 | 186 | 4 |
 
 ## Time from full time to the verified result
 
@@ -30,52 +30,52 @@ Checked 2026-12-19T19:02:43.845290+00:00. A leg is overdue when it is still pend
 | v51_every_game | 669 | 6.5 | 26.4 | 617 | 14 |
 | v52_every_game | 489 | 4.8 | 16.4 | 464 | 1 |
 
-## Overdue legs (214)
+## Overdue legs (322)
 
-* v52_every_game Ethiopia Nigd Bank v Hadiya Hosaena (2026-12-19T12:30:00+00:00, 6.5 h): awaiting_result; provider status at last check: NS
-* v52_every_game Villalbés v Antela (2026-12-19T14:45:00+00:00, 4.3 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Dundee Utd v Kilmarnock (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Hibernian v ST Johnstone (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Motherwell v Dundee (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game ST Mirren v Falkirk (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Livingston v Dunfermline (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Morton v Arbroath (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Partick v Ayr Utd (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Stenhousemuir v Inverness CT (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Airdrie United v Ross County (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game East Fife v Cove Rangers (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Hamilton Academical v Alloa Athletic (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Montrose v East Kilbride (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Queen of the South v Peterhead (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game SK Beveren v KV Mechelen (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Dender v AS Eupen (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game KAA Gent II v Liège (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Debreceni VSC v Paks (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Coleraine FC v Bangor (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Crusaders FC v Glentoran (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Dungannon Swifts v Ballymena United (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Limavady United v Larne (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Linfield v Cliftonville FC (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Portadown v Carrick Rangers (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Accrington ST v Chesterfield (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Gillingham v Cheltenham (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Grimsby v Barnet (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Newport County v Oldham (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Port Vale v Rotherham (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Rochdale v Bristol Rovers (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Swindon Town v Tranmere (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Walsall v Shrewsbury (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game York v Crawley Town (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Ards v Annagh United (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: NS
-* v51_every_game Armagh City v Warrenpoint Town (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: NS
-* v51_every_game H&W Welders v Institute (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: NS
-* v51_every_game Loughgall v Rathfriland (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: NS
-* v51_every_game Moyola Park v Dundela (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: NS
-* v51_every_game AFC Telford United v Worksop Town (2026-12-19T15:00:00+00:00, 4.0 h): awaiting_result; provider status at last check: 2H
+* v52_every_game Ethiopia Nigd Bank v Hadiya Hosaena (2026-12-19T12:30:00+00:00, 11.4 h): awaiting_result; provider status at last check: NS
+* v52_every_game Villalbés v Antela (2026-12-19T14:45:00+00:00, 9.1 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Dundee Utd v Kilmarnock (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Hibernian v ST Johnstone (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Motherwell v Dundee (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game ST Mirren v Falkirk (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Livingston v Dunfermline (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Morton v Arbroath (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Partick v Ayr Utd (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Stenhousemuir v Inverness CT (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Airdrie United v Ross County (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game East Fife v Cove Rangers (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Hamilton Academical v Alloa Athletic (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Montrose v East Kilbride (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Queen of the South v Peterhead (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game SK Beveren v KV Mechelen (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Dender v AS Eupen (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game KAA Gent II v Liège (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Debreceni VSC v Paks (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Coleraine FC v Bangor (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Crusaders FC v Glentoran (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Dungannon Swifts v Ballymena United (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Limavady United v Larne (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Linfield v Cliftonville FC (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Portadown v Carrick Rangers (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Accrington ST v Chesterfield (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Gillingham v Cheltenham (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Grimsby v Barnet (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Newport County v Oldham (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Port Vale v Rotherham (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Rochdale v Bristol Rovers (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Swindon Town v Tranmere (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Walsall v Shrewsbury (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game York v Crawley Town (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
+* v51_every_game Ards v Annagh United (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: NS
+* v51_every_game Armagh City v Warrenpoint Town (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: NS
+* v51_every_game H&W Welders v Institute (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: NS
+* v51_every_game Loughgall v Rathfriland (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: NS
+* v51_every_game Moyola Park v Dundela (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: NS
+* v51_every_game AFC Telford United v Worksop Town (2026-12-19T15:00:00+00:00, 8.9 h): awaiting_result; provider status at last check: 2H
 
 ## Website against the grader
 
-Doubles checked: 9; locked games checked: 1470; problems: 3.
+Doubles checked: 9; locked games checked: 1484; problems: 3.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -139,14 +139,14 @@ Identical line sets frozen by more than one series on the same pair and day: 871
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 690; mean share of evidence items from API-Football: 0.9984.
+Legs: 697; mean share of evidence items from API-Football: 0.9984.
 
-* head_to_head: API-Football 535, none 155
-* injuries: API-Football 258, none 432
-* lineups: GOAL API (fallback) 10, none 680
-* odds: API-Football 690
-* outside_prediction: API-Football 257, none 433
-* players: API-Football 185, none 505
-* provider_xg: API-Football 315, none 375
-* results_and_settlement: API-Football 690
-* team_history: API-Football 648, none 42
+* head_to_head: API-Football 542, none 155
+* injuries: API-Football 261, none 436
+* lineups: GOAL API (fallback) 10, none 687
+* odds: API-Football 697
+* outside_prediction: API-Football 260, none 437
+* players: API-Football 188, none 509
+* provider_xg: API-Football 321, none 376
+* results_and_settlement: API-Football 697
+* team_history: API-Football 655, none 42
