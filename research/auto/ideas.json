@@ -1629,7 +1629,27 @@
    "unseen_gain_low_95": 0.00047,
    "promoted": false
   },
-  "verdict": "Promising, not proven. UNSEEN days +0.00100 per game over V51 (95% range +0.00047 to +0.00134; Holm p 0.0015 over today's three ideas) and +0.00073 over V52 (+0.00035 to +0.00098), so it meets the letter of the promotion rule. But: walk-forward range includes zero (-0.00051 to +0.00410), big games alone show no clear gain (+0.00111, -0.00308 to +0.00490, 144 games), no double changes (big Five 0/10 and Ten 0/10 for both), and handing leagues each other's shape at random does as well in 1 of 100 shuffles (permutation p 0.02, before correcting for three ideas) while 7 of 100 such shuffles also have a range above zero. NOT switched on: weight 0, settings frozen on 2026-12-18; recheck only on days from 2026-12-18. V51's grid is the base of the live V52 pick, so switching it on is the owner's decision."
+  "verdict": "Promising, not proven. UNSEEN days +0.00100 per game over V51 (95% range +0.00047 to +0.00134; Holm p 0.0015 over today's three ideas) and +0.00073 over V52 (+0.00035 to +0.00098), so it meets the letter of the promotion rule. But: walk-forward range includes zero (-0.00051 to +0.00410), big games alone show no clear gain (+0.00111, -0.00308 to +0.00490, 144 games), no double changes (big Five 0/10 and Ten 0/10 for both), and handing leagues each other's shape at random does as well in 1 of 100 shuffles (permutation p 0.02, before correcting for three ideas) while 7 of 100 such shuffles also have a range above zero. NOT switched on: weight 0, settings frozen on 2026-12-18; recheck only on days from 2026-12-18. V51's grid is the base of the live V52 pick, so switching it on is the owner's decision.",
+  "recheck_frozen": {
+   "2026-12-19": {
+    "half_life": 365,
+    "weight": 0.156712,
+    "from_day": "2026-12-18",
+    "through_day": "2026-12-18",
+    "games": 62,
+    "games_with_it": 60,
+    "per_day": {
+     "2026-12-18": {
+      "games": 62,
+      "mean_gain": 0.00053
+     }
+    },
+    "mean_gain": 0.00053,
+    "game_low_95": -0.00329,
+    "game_high_95": 0.0048,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   }
+  }
  },
  "v51_draw_habit": {
   "tested_on": "2026-12-18",
@@ -1856,5 +1876,398 @@
    "promoted": false
   },
   "verdict": "No gain: its BUILD-day weight is exactly 0 (the tiny differences come from refitting the other terms). Stays shadow, weight 0."
+ },
+ "v51_missing_regulars": {
+  "tested_on": "2026-12-19",
+  "bench": "research/auto/v51_bench_squad.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-19.json",
+  "baseline": "current V51 v6 (live sources ['history', 'venue', 'form', 'h2h', 'draw'], half-life 180 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-06",
+  "unseen_days": "2026-12-07 to 2026-12-18",
+  "n_unseen_days": 12,
+  "build_games": 1671,
+  "unseen_games": 1304,
+  "question": "Owner's brief 'squad news': does weighting each missing player by his share of the side's last ten stored line-ups (five needed, long-term absentees count about 0) improve V51, which only counts names? Two coefficients: own goals and opponent's goals. Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "a_reg": -0.094296,
+   "d_reg": 0.091512
+  },
+  "games_with_it": {
+   "build": 254,
+   "unseen": 615
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 1304,
+   "days": 12,
+   "mean": 0.00096,
+   "low_95": 0.00028,
+   "high_95": 0.00206,
+   "p_not_better": 0.0005,
+   "game_low_95": 0.00028,
+   "game_high_95": 0.00166
+  },
+  "gain_vs_v51_unseen_with_it": {
+   "games": 615,
+   "days": 12,
+   "mean": 0.00204,
+   "low_95": 0.00076,
+   "high_95": 0.00396,
+   "p_not_better": 0.0005,
+   "game_low_95": 0.00075,
+   "game_high_95": 0.00351
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 138,
+   "days": 10,
+   "mean": 0.00689,
+   "low_95": 0.00148,
+   "high_95": 0.01314,
+   "p_not_better": 0.006,
+   "game_low_95": 0.00219,
+   "game_high_95": 0.01198
+  },
+  "gain_vs_v51_build": {
+   "games": 1671,
+   "days": 18,
+   "mean": 0.00018,
+   "low_95": -0.00034,
+   "high_95": 0.00087,
+   "p_not_better": 0.263,
+   "game_low_95": -0.00027,
+   "game_high_95": 0.00063
+  },
+  "walk_forward_vs_v51": {
+   "days": 12,
+   "mean_daily_gain": 0.00228,
+   "low_95": -0.00023,
+   "high_95": 0.00544,
+   "days_better": 6
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 1304,
+   "days": 12,
+   "mean": 0.00068,
+   "low_95": 0.0002,
+   "high_95": 0.00145
+  },
+  "leak_check": {
+   "list_received_before_lock": {
+    "games": 182,
+    "days": 8,
+    "mean": 0.00192,
+    "low_95": -0.00148,
+    "high_95": 0.00493,
+    "p_not_better": 0.1515,
+    "game_low_95": -0.00084,
+    "game_high_95": 0.00475
+   },
+   "list_received_before_lock_big": {
+    "games": 64,
+    "days": 5,
+    "mean": 0.00539,
+    "low_95": -0.00509,
+    "high_95": 0.01456,
+    "p_not_better": 0.144,
+    "game_low_95": -0.0021,
+    "game_high_95": 0.01307
+   },
+   "list_fetched_after_the_match": {
+    "games": 433,
+    "days": 12,
+    "mean": 0.00208,
+    "low_95": 0.00097,
+    "high_95": 0.00423,
+    "p_not_better": 0.0,
+    "game_low_95": 0.00053,
+    "game_high_95": 0.00383
+   },
+   "games_with_a_missing_regular": {
+    "before_lock": 52,
+    "after_match": 89
+   }
+  },
+  "holm_p_three_ideas": 0.0015,
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.754,
+    "expected_ten": 1.337
+   },
+   "missing_regulars": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.752,
+    "expected_ten": 1.337
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 12,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.392,
+    "expected_ten": 2.496
+   },
+   "missing_regulars": {
+    "days": 12,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.389,
+    "expected_ten": 2.49
+   }
+  },
+  "placebo": {
+   "idea": "missing_regulars",
+   "reps": 200,
+   "real_gain": {
+    "games": 1304,
+    "days": 12,
+    "mean": 0.00096,
+    "low_95": 0.00028,
+    "high_95": 0.00206,
+    "p_not_better": 0.0005
+   },
+   "shuffles_as_good": 5,
+   "p": 0.0299,
+   "shuffles_with_range_above_zero": 1,
+   "shuffle_mean": -0.00101,
+   "shuffle_95th": 0.00065
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 254,
+   "unseen_gain_low_95": 0.00028,
+   "promoted": false
+  },
+  "verdict": "Promising, not proven. UNSEEN +0.00096 per game over V51 (95% range +0.00028 to +0.00206; Holm p 0.0015 over three ideas), +0.00068 over V52's Dixon-Coles layer (+0.00020 to +0.00145), big games +0.00689 (+0.00148 to +0.01314, 138 games), signs as expected (missing regulars: fewer own goals, more conceded). But: 433 of the 615 UNSEEN games with it used an injury list fetched after the match; on the 182 whose list was received before the lock the range includes zero (+0.00192, -0.00148 to +0.00493). Placebo p 0.030 (5 of 200 shuffles as good; 0.09 after allowing for three ideas). Walk-forward range includes zero (-0.00023 to +0.00544), better on 6 of 12 days. No Five changed. NOT switched on: weight 0, settings frozen on 2026-12-19; recheck only on days from 2026-12-19 and only with lists received before the lock."
+ },
+ "v51_robust_strength": {
+  "tested_on": "2026-12-19",
+  "bench": "research/auto/v51_bench_squad.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-19.json",
+  "baseline": "current V51 v6 (live sources ['history', 'venue', 'form', 'h2h', 'draw'], half-life 180 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-06",
+  "unseen_days": "2026-12-07 to 2026-12-18",
+  "n_unseen_days": 12,
+  "build_games": 1671,
+  "unseen_games": 1304,
+  "question": "Owner's brief 'opponent-adjusted team strength': is the attack/defence fit better when goals are capped at three a side (a thrashing counts less) and turned back into full rates? Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "w_robust_strength": 0.010075
+  },
+  "games_with_it": {
+   "build": 876,
+   "unseen": 975
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 1304,
+   "days": 12,
+   "mean": -0.00019,
+   "low_95": -0.00061,
+   "high_95": 0.00033,
+   "p_not_better": 0.785,
+   "game_low_95": -0.00072,
+   "game_high_95": 0.00034
+  },
+  "gain_vs_v51_unseen_with_it": {
+   "games": 975,
+   "days": 12,
+   "mean": -0.00023,
+   "low_95": -0.0008,
+   "high_95": 0.00037,
+   "p_not_better": 0.7935,
+   "game_low_95": -0.00091,
+   "game_high_95": 0.00042
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 138,
+   "days": 10,
+   "mean": -0.00039,
+   "low_95": -0.00181,
+   "high_95": 0.00059,
+   "p_not_better": 0.7835,
+   "game_low_95": -0.0021,
+   "game_high_95": 0.00123
+  },
+  "gain_vs_v51_build": {
+   "games": 1671,
+   "days": 18,
+   "mean": -1e-05,
+   "low_95": -0.00067,
+   "high_95": 0.00082,
+   "p_not_better": 0.461,
+   "game_low_95": -0.00052,
+   "game_high_95": 0.00048
+  },
+  "walk_forward_vs_v51": {
+   "days": 12,
+   "mean_daily_gain": 0.00087,
+   "low_95": -7e-05,
+   "high_95": 0.00245,
+   "days_better": 8
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 1304,
+   "days": 12,
+   "mean": -0.00023,
+   "low_95": -0.00052,
+   "high_95": 0.00011
+  },
+  "holm_p_three_ideas": 1.0,
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.754,
+    "expected_ten": 1.337
+   },
+   "robust_strength": {
+    "days": 10,
+    "five": 0,
+    "ten": 0,
+    "expected_five": 0.743,
+    "expected_ten": 1.33
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 12,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.392,
+    "expected_ten": 2.496
+   },
+   "robust_strength": {
+    "days": 12,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.38,
+    "expected_ten": 2.472
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 876,
+   "unseen_gain_low_95": -0.00061,
+   "promoted": false
+  },
+  "verdict": "No gain. Weight 0.01 on BUILD; UNSEEN -0.00019 per game (95% range -0.00061 to +0.00033). Weight 0."
+ },
+ "v51_both_score": {
+  "tested_on": "2026-12-19",
+  "bench": "research/auto/v51_bench_squad.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-19.json",
+  "baseline": "current V51 v6 (live sources ['history', 'venue', 'form', 'h2h', 'draw'], half-life 180 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-06",
+  "unseen_days": "2026-12-07 to 2026-12-18",
+  "n_unseen_days": 12,
+  "build_games": 1671,
+  "unseen_games": 1304,
+  "question": "Owner's brief 'attack v defence': does each side's habit of games in which both teams score, against what the strengths expected (shrunk by 15 expected games, 20+ games per side), improve V51's both-score cells? Pre-specified, not tuned.",
+  "status": "tested",
+  "own_params_build": {
+   "w_both_score": 0.151566
+  },
+  "games_with_it": {
+   "build": 827,
+   "unseen": 810
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 1304,
+   "days": 12,
+   "mean": -0.0003,
+   "low_95": -0.00063,
+   "high_95": 3e-05,
+   "p_not_better": 0.96,
+   "game_low_95": -0.00077,
+   "game_high_95": 0.00018
+  },
+  "gain_vs_v51_unseen_with_it": {
+   "games": 810,
+   "days": 12,
+   "mean": -0.00046,
+   "low_95": -0.00091,
+   "high_95": 0.00013,
+   "p_not_better": 0.9405,
+   "game_low_95": -0.00124,
+   "game_high_95": 0.00029
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 138,
+   "days": 10,
+   "mean": -0.00126,
+   "low_95": -0.00248,
+   "high_95": 0.00021,
+   "p_not_better": 0.945,
+   "game_low_95": -0.00309,
+   "game_high_95": 0.00062
+  },
+  "gain_vs_v51_build": {
+   "games": 1671,
+   "days": 18,
+   "mean": 0.00015,
+   "low_95": -0.00031,
+   "high_95": 0.00079,
+   "p_not_better": 0.259,
+   "game_low_95": -0.00023,
+   "game_high_95": 0.00053
+  },
+  "walk_forward_vs_v51": {
+   "days": 12,
+   "mean_daily_gain": 0.00021,
+   "low_95": -0.00026,
+   "high_95": 0.00081,
+   "days_better": 6
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 1304,
+   "days": 12,
+   "mean": -0.00025,
+   "low_95": -0.0005,
+   "high_95": -2e-05
+  },
+  "holm_p_three_ideas": 1.0,
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 10,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.754,
+    "expected_ten": 1.337
+   },
+   "both_score": {
+    "days": 10,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.75,
+    "expected_ten": 1.34
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 12,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.392,
+    "expected_ten": 2.496
+   },
+   "both_score": {
+    "days": 12,
+    "five": 0,
+    "ten": 2,
+    "expected_five": 1.386,
+    "expected_ten": 2.488
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 827,
+   "unseen_gain_low_95": -0.00063,
+   "promoted": false
+  },
+  "verdict": "Slightly worse on unseen days: -0.00030 per game (95% range -0.00063 to +0.00003), and worse than V52's layer (-0.00025, -0.00050 to -0.00002). Weight 0."
  }
 }
