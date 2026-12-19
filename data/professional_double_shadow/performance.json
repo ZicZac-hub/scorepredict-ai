@@ -1,12 +1,12 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-18T22:03:58.826279+00:00",
+  "evaluated_at_utc": "2026-12-19T00:04:56.719890+00:00",
   "external_requests": 0,
   "frozen_set_files": 36,
   "hits": 3,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
-  "observed_hit_rate": 0.1111111111111111,
-  "pending_sets": 9,
+  "observed_hit_rate": 0.10714285714285714,
+  "pending_sets": 8,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
   "result_rejections": {},
@@ -449,11 +449,14 @@
           1,
           0
         ],
-        null
+        [
+          2,
+          0
+        ]
       ],
       "estimated_coverage": 0.06956330302892459,
-      "hit": null,
-      "status": "pending",
+      "hit": false,
+      "status": "verified",
       "sydney_date": "2026-12-19"
     },
     {
@@ -1595,11 +1598,50 @@
       "source_record_sha256": "43588044bc04a6f130ee0f2831f94ba5c50a10d79b735dcd19063503132b4440",
       "verification_status": "verified",
       "verified_at_utc": "2026-12-16T01:35:00.250339+00:00"
+    },
+    {
+      "estimated_coverage": 0.06956330302892459,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1564467"
+        ],
+        [
+          "API-Football",
+          "1563345"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Cambridge United",
+          "Stevenage"
+        ],
+        [
+          "West Brom",
+          "Sheffield Utd"
+        ]
+      ],
+      "hit": false,
+      "kickoffs_utc": [
+        "2026-12-18T19:45:00.000000Z",
+        "2026-12-18T20:00:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-evidence-ensemble-v8-experimental",
+        "ziczac-evidence-ensemble-v8-experimental"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-12-04T22:05:02.478236+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "849a92eaa706591a8f41d147a99bf6357f6506a98bd6080e964e6c0e5e697984",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-18T23:53:45.805044+00:00"
     }
   ],
-  "verified_sets": 27,
+  "verified_sets": 28,
   "wilson_95": [
-    0.038520348283098374,
-    0.2805780081827982
+    0.03711836682929999,
+    0.27195851548672156
   ]
 }
