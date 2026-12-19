@@ -1095,6 +1095,12 @@ def _goal_xi(rows, side, goal_id):
     return {"names": names, **({"goal_player_ids": ids} if known else {})}, None
 
 
+def _goal_bench(rows):
+    """Named substitutes of one side (coaches and unnamed rows are not a bench)."""
+    return [p for p in rows if _goal_player(p)[0] and not (
+        isinstance(p, dict) and str(p.get("type") or "").lower() == "coach")] if isinstance(rows, list) else []
+
+
 def goal_lineups(body, goal_id=None, *, explain=False):
     """Both confirmed starting XIs in a GOAL API line-ups reply, else {}.
 
@@ -1102,6 +1108,9 @@ def goal_lineups(body, goal_id=None, *, explain=False):
     with ``lineupPlayer`` names (the earlier reader only knew flat ``homeStartXI`` keys and
     returned nothing for a complete reply). Exactly eleven different, named starters on each
     side; coaches, substitutes, another side's or another fixture's players reject the XI.
+    An eleven without a named bench is the provider's probable XI (19 Dec 2026: all nine stored
+    replies were written 2 to 2.5 hours before kickoff with no substitutes, and two of the three
+    later checked against the official team sheet had wrong starters), so it is not confirmed.
     ``goal_id``: the GOAL fixture asked for. Receipt time is the caller's."""
     sides, why = {}, {}
     if goal_id and isinstance(body, dict) and body.get("fixtureId") and str(body["fixtureId"]) != str(goal_id):
@@ -1110,6 +1119,9 @@ def goal_lineups(body, goal_id=None, *, explain=False):
         for side in ("home", "away"):
             nested = d.get(side)
             lists = [nested.get(k) for k in GOAL_XI_KEYS] if isinstance(nested, dict) else []
+            if any(lists) and not _goal_bench(nested.get("substitutes")):
+                why[side] = "no_bench_probable_xi"
+                continue
             lists += [d.get(k) for k in (f"{side}StartXI", f"{side}Lineup", f"{side}_lineup", f"{side}Starting")]
             for rows in lists:
                 if rows is None or side in sides:
