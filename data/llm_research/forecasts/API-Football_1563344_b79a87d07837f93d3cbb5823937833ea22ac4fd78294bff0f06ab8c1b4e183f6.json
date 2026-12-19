@@ -1,0 +1,394 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Bolton",
+  "away_team_id": "68",
+  "baseline_predicted_score": [
+    1,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.43178745291643256,
+    "draw": 0.24588415301740102,
+    "home": 0.3223283940661663
+  },
+  "captured_at_utc": "2026-12-19T11:02:39.728376+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "away",
+    "outcome_probabilities": {
+      "away": 0.43179058968732453,
+      "draw": 0.2458881147630508,
+      "home": 0.32232129554962474
+    },
+    "provider_count": 4,
+    "suggested_score": null
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1563344",
+  "home_team": "Watford",
+  "home_team_id": "38",
+  "input_digest": "b79a87d07837f93d3cbb5823937833ea22ac4fd78294bff0f06ab8c1b4e183f6",
+  "kickoff_utc": "2026-12-19T12:30:00.000000Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "research_as_of_utc": "2026-12-19T11:02:30.130453+00:00",
+  "research_history": [],
+  "research_history_digest": "4906fc2351d57a6a674cb7ee1d5aed9cf47d1ea764bea32283f67c542ed42e34",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError).",
+    "API-Football season 2025 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "1cc2b89e9eadbb8419753044ff1b0163e4df4eaad50f9eb5fe326d4c238e6fbf",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-17T15:02:44.795107+00:00",
+      "away": {
+        "finished_matches": 21,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-11T20:00:00+00:00",
+        "rest_days_since_last_kickoff": 7.69
+      },
+      "home": {
+        "finished_matches": 67,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-12T12:30:00+00:00",
+        "rest_days_since_last_kickoff": 7.0
+      },
+      "league_completed_matches": 809,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": -0.69,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Bolton",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.5899631912673384,
+      "home": 1.3425803811408177
+    },
+    "historical_matches": 809,
+    "home_team": "Watford",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2026-12-19T12:30:00.000000Z",
+    "league": "ELC",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.43178745291643256,
+      "draw": 0.24588415301740102,
+      "home": 0.3223283940661663
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-19T11:02:30.130453+00:00",
+      "dossier_sha256": "2bd4ab9de531033e1845164588b4f30755d67a6c08235c6a085303f256030b7c",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_1x2": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_totals_btts": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shot_xg_xga": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots_on_target": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-19T00:05:20.948717+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "68",
+        "fixture_id": "1563344",
+        "home_team_id": "38",
+        "kickoff_utc": "2026-12-19T12:30:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [],
+      "history_exclusions": {},
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.5899631912673384,
+        "home": 1.3425803811408177
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "e91a34fdeb6e1cad05ebd065ecc1f01b960d998d8a486f4dbe2eed0feb75b23e",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        1,
+        1,
+        0.11445053112943412
+      ],
+      [
+        1,
+        2,
+        0.09010151603766191
+      ],
+      [
+        0,
+        1,
+        0.0838622834787193
+      ],
+      [
+        2,
+        1,
+        0.07612486291676478
+      ],
+      [
+        1,
+        0,
+        0.07070213572631702
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "95b97d4acdd116f2a7aae3614fa9ecb0d0e25ec61ddcd53ae22128790b4f8dba",
+  "shared_prompt_sha256": "27163c26458d8f6e091400773399509e44421ca6025b9cc8d157e7342a63a234",
+  "source_captured_at_utc": "2026-12-17T15:02:47.842735Z",
+  "source_forecast_id": "e3ca24cfb30760c408b54fc56eeaf5636b435c954181d4d6a92cc609392ed1e3",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "e91a34fdeb6e1cad05ebd065ecc1f01b960d998d8a486f4dbe2eed0feb75b23e",
+  "votes": {
+    "cohere": {
+      "away": 0.43178745291643267,
+      "draw": 0.24588415301740107,
+      "factors": [
+        "Bolton's recent form is poor, with 10 of their last 21 matches ending in defeat.",
+        "Watford has a strong home record, winning 67 of their 809 league matches.",
+        "The away team has a higher expected goals model estimate (1.59) compared to the home team (1.34)."
+      ],
+      "home": 0.32232839406616637,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Low"
+    },
+    "gemini": {
+      "away": 0.43178745291643267,
+      "draw": 0.24588415301740107,
+      "factors": [
+        "Away side Bolton holds a higher model-estimated goal expectation (1.59 vs 1.34).",
+        "Statistical model assigns favorable probability weights to the visiting team (43.2%).",
+        "Missing tactical formations, injuries, and live market odds limit advanced dynamic adjustments."
+      ],
+      "home": 0.32232839406616637,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High uncertainty due to absent live market data, verified lineups, and independent xG feeds."
+    },
+    "groqcloud": {
+      "away": 0.43178745291643267,
+      "draw": 0.24588415301740107,
+      "factors": [
+        "Rest days diff -0.69",
+        "Expected goal gap home vs away (1.34 vs 1.59)",
+        "Missing injury & lineup data"
+      ],
+      "home": 0.32232839406616637,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.4318,
+      "draw": 0.2459,
+      "factors": [
+        "Home advantage may provide Watford with a slight edge.",
+        "Bolton's expected goals suggest they could score more frequently.",
+        "Historical data shows a competitive balance between the teams."
+      ],
+      "home": 0.3223,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High due to missing features and limited historical context."
+    }
+  }
+}
