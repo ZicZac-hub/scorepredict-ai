@@ -972,4 +972,14 @@ def render(st):
         waiting.markdown('<div class="zz-loading">Loading today\'s scores</div>', unsafe_allow_html=True)
     data = payload()
     waiting.empty()
-    _component()(data=data, view=str(st.query_params.get("view", "")), key="ziczac_matchday", default=None)
+    request = _component()(data=data, view=str(st.query_params.get("view", "")),
+                           chat_reply=st.session_state.get("zz_chat_reply"),
+                           key="ziczac_matchday", default=None)
+    chat = request.get("chat") if isinstance(request, dict) else None
+    if isinstance(chat, dict) and isinstance(chat.get("id"), str):
+        previous = st.session_state.get("zz_chat_reply") or {}
+        if chat["id"] != previous.get("id"):
+            import ziczac_chatbot
+            answer = ziczac_chatbot.respond(st, chat, data)
+            st.session_state["zz_chat_reply"] = {"id": chat["id"], "answer": answer}
+            st.rerun()
