@@ -251,7 +251,9 @@ def at_lock(root, fixture_id, *, cutoff, kickoff, distinct=None):
 def settled(root, rows, *, lead=None):
     """{fixture id: goal-line result} for settled games, as the lock ``lead`` before kickoff saw it.
 
-    Live games use their own captures; archived games their bookmakers' publication times."""
+    Live games use their own captures; archived games their bookmakers' publication times. The
+    weights learned here serve coming locks, so every game is read under the rule those locks use
+    (``distinct``), not the one in force on its own day. Frozen locks replay through ``at_lock``."""
     import v47_archive as A
     import v53_replay as P
     v, lead, archive = _v(), lead or P.LEAD, {}

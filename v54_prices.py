@@ -51,22 +51,24 @@ def locking_soon(root, now, lead, *, worldwide=True):
     return sorted(found, key=lambda x: (x[0], -x[2], str(x[1]["fixture_id"])))
 
 
-def _client(root, now, env, account):
+def _client(root, now, env, account, spent=0):
     if not env.get("API_FOOTBALL_KEY") or not S.headroom(account, ACCOUNT_SHARE):
         return None, None
     if S.Ledger(root, now, "live", S.limits("live", env)).blocked(S.ApiFootball.PROVIDER):
         return None, None                                                  # the provider asked for a pause
     ledger = S.Ledger(root, now, JOB, {S.ApiFootball.PROVIDER: DAILY_REQUESTS})
     try:                                                                   # never beyond the account's own room
-        room = int(account["limit_day"] * ACCOUNT_SHARE) - int(account["used_today"])
+        room = int(account["limit_day"] * ACCOUNT_SHARE) - int(account["used_today"]) - int(spent)
         ledger.limit[S.ApiFootball.PROVIDER] = min(DAILY_REQUESTS, ledger.used(S.ApiFootball.PROVIDER) + max(0, room))
     except (KeyError, TypeError, ValueError):
         pass
     return S.ApiFootball(env["API_FOOTBALL_KEY"], ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25), ledger
 
 
-def run(root, now, lead, *, account=None, environ=None, worldwide=True, api=None, ledger=None):
-    """Check what is due, nearest lock first. Returns counts for the status page."""
+def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True, api=None, ledger=None):
+    """Check what is due, nearest lock first. Returns counts for the status page.
+
+    ``spent``: requests this cycle made since ``account`` was read."""
     env = os.environ if environ is None else environ
     now = V.utc(now)
     if str(env.get("V54_PRICE_CHECKS", "")).lower() == "false":
@@ -75,7 +77,7 @@ def run(root, now, lead, *, account=None, environ=None, worldwide=True, api=None
     report = {"status": "ok", "locking_soon": len(soon), "priced_within_the_hour": 0, "asked": 0, "saved": 0}
     due = [(lock, f) for lock, f, age in soon if age > FRESH]
     if due and api is None:
-        api, ledger = _client(root, now, env, account)
+        api, ledger = _client(root, now, env, account, spent)
         if api is None:
             report["status"] = "no_client_or_allowance"
     attempts = V._Attempts(S.base(root) / f"requests_{JOB}" / "asked", now)

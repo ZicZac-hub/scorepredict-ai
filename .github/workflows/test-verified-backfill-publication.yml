@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/publish_verified_backfill.sh'
+      - 'scripts/rebase_keep_reports.sh'
+      - 'tests/test_v54_fixes.py'
       - 'tests/test_verified_backfill_publication.py'
       - '.github/workflows/backfill-verified-results.yml'
       - '.github/workflows/test-verified-backfill-publication.yml'
@@ -20,6 +22,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pytest
-      - run: bash -n scripts/publish_verified_backfill.sh
-      - run: python -m pytest -q tests/test_verified_backfill_publication.py
+      - run: python -m pip install -r requirements.txt pytest   # tests/conftest.py imports the live modules
+      - run: bash -n scripts/publish_verified_backfill.sh && bash -n scripts/rebase_keep_reports.sh
+      - run: python -m pytest -q tests/test_verified_backfill_publication.py tests/test_v54_fixes.py

@@ -79,6 +79,8 @@ def test_the_allowance_never_passes_the_shared_accounts_room(tmp_path):
     env = {"API_FOOTBALL_KEY": "test"}
     _, ledger = P._client(tmp_path, NOW, env, {"limit_day": 7500, "used_today": 6300})
     assert ledger.limit["api_football"] == 75
+    _, ledger = P._client(tmp_path, NOW, env, {"limit_day": 7500, "used_today": 6300}, spent=60)     # this cycle's own calls
+    assert ledger.limit["api_football"] == 15
     _, ledger = P._client(tmp_path, NOW, env, {"limit_day": 7500, "used_today": 100})
     assert ledger.limit["api_football"] == P.DAILY_REQUESTS
     assert P._client(tmp_path, NOW, env, {"limit_day": 7500, "used_today": 6400}) == (None, None)
@@ -195,3 +197,10 @@ def test_a_clash_in_evidence_still_stops(tmp_path):
     repo, done = clash(tmp_path, {results: ("main", "mine"), "data/v27_pair_selection/status.json": ("main", "mine")})
     assert done.returncode == 1 and "needs review" in done.stdout
     assert (repo / results).read_text() == "mine" and git(repo, "status", "--porcelain") == ""
+
+
+def test_a_rebase_that_cannot_start_is_not_reported_as_done(tmp_path):
+    repo, _ = clash(tmp_path, {"data/prematch/verified_results.json": ("main", "mine")})
+    (repo / "data/prematch/verified_results.json").write_text("unsaved change")
+    done = subprocess.run(["bash", str(SCRIPT), "."], cwd=repo, capture_output=True, text=True)
+    assert done.returncode == 1 and "did not complete" in done.stdout

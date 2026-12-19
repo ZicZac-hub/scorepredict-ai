@@ -1043,6 +1043,7 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                 import v54_prices
                 out["price_checks"] = v54_prices.run(
                     root, cutoff, timedelta(minutes=minutes), account=account, environ=environ,
+                    spent=getattr(api, "calls", 0) or 0,
                     worldwide=V.worldwide_enabled(environ) if worldwide is None else worldwide)
                 report["odds_refreshed"] += out["price_checks"].get("saved", 0)
             except Exception as exc:  # noqa: BLE001  a price check never stops a lock

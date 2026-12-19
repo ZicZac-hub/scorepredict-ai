@@ -7,7 +7,7 @@
 # A clash in any other file stops here, as before: evidence is never chosen automatically.
 set -uo pipefail
 checkout="${1:-.}"
-reports='^data/(prospective_ledger/comparison|benchmark/summary|diagnostics/result_backfill|prediction_evidence_index|accuracy_diagnosis/(scoreline_calibration|v8_v25_matched|v25_freeze_monitor|v25_five_double_frontier)|(v26_temporal_calibration|v27_pair_selection|v28_independent_pair_trial|v25_anchored_challenger|v29_pair_sensitivity|v30_full_slate_ranking|v32_rank_discrimination|v33_early_rank_checkpoints)/status)\.json$'
+reports='^data/(prospective_ledger/comparison|benchmark/summary|diagnostics/result_backfill|accuracy_diagnosis/(scoreline_calibration|v8_v25_matched|v25_freeze_monitor|v25_five_double_frontier)|(v26_temporal_calibration|v27_pair_selection|v28_independent_pair_trial|v25_anchored_challenger|v29_pair_sensitivity|v30_full_slate_ranking|v32_rank_discrimination|v33_early_rank_checkpoints)/status)\.json$'
 git -C "$checkout" rebase origin/main && exit 0
 while [ -d "$(git -C "$checkout" rev-parse --absolute-git-dir)/rebase-merge" ]; do
   clashes="$(git -C "$checkout" diff --name-only --diff-filter=U)"
@@ -26,4 +26,9 @@ while [ -d "$(git -C "$checkout" rev-parse --absolute-git-dir)/rebase-merge" ]; 
     GIT_EDITOR=true git -C "$checkout" rebase --continue || true
   fi
 done
+# A rebase that could not even start leaves no state behind: never report that as done.
+if ! git -C "$checkout" merge-base --is-ancestor origin/main HEAD; then
+  echo "::error::The rebase onto main did not complete"
+  exit 1
+fi
 echo "Kept the summary reports already on main"
