@@ -207,22 +207,22 @@ Sampled same-day pairs of eligible games, the same pairs for every method.
 | winning_margin_first | development | 45699 | 2952 | 0.0646 | 0.06127 | -0.31 (-0.70 to +0.08), 24 days |
 | model_consensus | development | 45699 | 3064 | 0.06705 | 0.06345 | -0.12 (-0.32 to +0.05), 24 days |
 | robust_max_min | development | 45699 | 3017 | 0.06602 | 0.06266 | -0.16 (-0.50 to +0.16), 24 days |
-| top5_joint (live) | final | 11710 | 713 | 0.06089 | 0.06444 | +0.00 (+0.00 to +0.00), 7 days |
-| calibrated_ranking (V47 grid) | final | 11710 | 721 | 0.06157 | 0.06438 | +0.02 (-0.13 to +0.20), 7 days |
-| uncertainty_adjusted | final | 11710 | 697 | 0.05952 | 0.06408 | -0.07 (-0.45 to +0.37), 7 days |
-| diversified (cap 2) | final | 11710 | 661 | 0.05645 | 0.06045 | -0.22 (-0.71 to +0.31), 7 days |
-| diversified (cap 3) | final | 11710 | 717 | 0.06123 | 0.06409 | +0.05 (-0.16 to +0.26), 7 days |
-| winning_margin_first | final | 11710 | 719 | 0.0614 | 0.06203 | +0.28 (-0.16 to +0.71), 7 days |
-| model_consensus | final | 11710 | 714 | 0.06097 | 0.06428 | +0.07 (-0.11 to +0.23), 7 days |
-| robust_max_min | final | 11710 | 692 | 0.05909 | 0.06356 | -0.07 (-0.58 to +0.49), 7 days |
-| top5_joint (live) | all | 57409 | 3808 | 0.06633 | 0.06379 | +0.00 (+0.00 to +0.00), 31 days |
-| calibrated_ranking (V47 grid) | all | 57409 | 3844 | 0.06696 | 0.06371 | +0.02 (-0.12 to +0.16), 31 days |
-| uncertainty_adjusted | all | 57409 | 3780 | 0.06584 | 0.06337 | -0.05 (-0.26 to +0.17), 31 days |
-| diversified (cap 2) | all | 57409 | 3587 | 0.06248 | 0.05976 | -0.44 (-0.83 to -0.10), 31 days |
-| diversified (cap 3) | all | 57409 | 3826 | 0.06664 | 0.06339 | -0.04 (-0.19 to +0.10), 31 days |
-| winning_margin_first | all | 57409 | 3671 | 0.06394 | 0.06142 | -0.18 (-0.51 to +0.15), 31 days |
-| model_consensus | all | 57409 | 3778 | 0.06581 | 0.06362 | -0.08 (-0.23 to +0.06), 31 days |
-| robust_max_min | all | 57409 | 3709 | 0.06461 | 0.06284 | -0.14 (-0.42 to +0.14), 31 days |
+| top5_joint (live) | final | 11710 | 727 | 0.06208 | 0.06449 | +0.00 (+0.00 to +0.00), 7 days |
+| calibrated_ranking (V47 grid) | final | 11710 | 732 | 0.06251 | 0.06444 | +0.00 (-0.13 to +0.15), 7 days |
+| uncertainty_adjusted | final | 11710 | 709 | 0.06055 | 0.06414 | -0.08 (-0.45 to +0.34), 7 days |
+| diversified (cap 2) | final | 11710 | 672 | 0.05739 | 0.0605 | -0.24 (-0.72 to +0.30), 7 days |
+| diversified (cap 3) | final | 11710 | 727 | 0.06208 | 0.06414 | +0.03 (-0.18 to +0.25), 7 days |
+| winning_margin_first | final | 11710 | 729 | 0.06225 | 0.06208 | +0.26 (-0.19 to +0.70), 7 days |
+| model_consensus | final | 11710 | 728 | 0.06217 | 0.06433 | +0.07 (-0.11 to +0.23), 7 days |
+| robust_max_min | final | 11710 | 699 | 0.05969 | 0.06361 | -0.11 (-0.59 to +0.43), 7 days |
+| top5_joint (live) | all | 57409 | 3822 | 0.06657 | 0.0638 | +0.00 (+0.00 to +0.00), 31 days |
+| calibrated_ranking (V47 grid) | all | 57409 | 3855 | 0.06715 | 0.06372 | +0.01 (-0.12 to +0.15), 31 days |
+| uncertainty_adjusted | all | 57409 | 3792 | 0.06605 | 0.06338 | -0.05 (-0.26 to +0.17), 31 days |
+| diversified (cap 2) | all | 57409 | 3598 | 0.06267 | 0.05977 | -0.44 (-0.83 to -0.11), 31 days |
+| diversified (cap 3) | all | 57409 | 3836 | 0.06682 | 0.0634 | -0.05 (-0.20 to +0.09), 31 days |
+| winning_margin_first | all | 57409 | 3681 | 0.06412 | 0.06143 | -0.18 (-0.51 to +0.14), 31 days |
+| model_consensus | all | 57409 | 3792 | 0.06605 | 0.06363 | -0.08 (-0.23 to +0.06), 31 days |
+| robust_max_min | all | 57409 | 3716 | 0.06473 | 0.06285 | -0.15 (-0.42 to +0.13), 31 days |
 
 ## 4. Daily pair selection rules (one pair a day, same grids)
 

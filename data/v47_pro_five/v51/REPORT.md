@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-19T17:41:43.496279+00:00. Settled games looked at: 3224 (285 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-19T19:03:50.084522+00:00. Settled games looked at: 3224 (285 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -9,13 +9,13 @@ Written 2026-12-19T17:41:43.496279+00:00. Settled games looked at: 3224 (285 big
 | V47 pro five (sets) | 15 | 1 | 7% | 1%-30% | 1.7 |  |
 | Official daily pair (V48, big games from 11 Dec) | 12 | 0 | 0% | 0%-24% | 1.04 |  |
 | V49 challenger | 12 | 0 | 0% | 0%-24% | 1.26 |  |
-| V50 big-game double | 8 | 0 | 0% | 0%-32% | 0.55 |  |
+| V50 big-game double | 9 | 0 | 0% | 0%-30% | 0.63 |  |
 | V50 strong-team double | 9 | 1 | 11% | 2%-43% | 0.74 |  |
 | V50 Champions League Pro | 1 | 0 | 0% | 0%-79% | 0.06 |  |
 | V51 full evidence | 6 | 0 | 0% | 0%-39% | 0.43 |  |
 | V8 (original) | 28 | 1 | 4% | 1%-18% |  | matched pairs |
 | V25 | 28 | 2 | 7% | 2%-23% |  | matched pairs |
-| V45 daily selection | 5 | 1 | 20% | 4%-62% |  |  |
+| V45 daily selection | 6 | 1 | 17% | 3%-56% |  |  |
 | V47 Exact70 (many lines, a different bet) | 14 | 8 | 57% | 33%-79% | 9.82 | not comparable: covers far more scorelines |
 
 ## 2. Sources, weights and the later-days test
@@ -42,7 +42,7 @@ Games with at least one extra source: 3118 (big games 285). Training days 2026-1
 | draw | 3118 | 0.072 | kept |
 | temperature | 3118 | 0.000 | did_not_help_on_test_days |
 
-Test-day gain in log probability of the real score over the market alone: 0.001 (95% range -0.00058 to 0.00273, 1447 games); big games only: 0.0009 (-0.00404 to 0.00574, 142 games).
+Test-day gain in log probability of the real score over the market alone: 0.001 (95% range -0.00055 to 0.00274, 1447 games); big games only: 0.0009 (-0.00404 to 0.00574, 142 games).
 
 ## 3. Scoring rules on the test days (lower is better)
 
@@ -94,7 +94,7 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | Group | Games | Gain | 95% range |
 | --- | --- | --- | --- |
 | big games | 142 | 0.0009 | -0.00417 to 0.0059 |
-| other leagues | 1305 | 0.00101 | -0.00085 to 0.00278 |
+| other leagues | 1305 | 0.00101 | -0.00082 to 0.00282 |
 
 ## 6. Does a later lock help? (market odds only, same games)
 
