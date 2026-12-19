@@ -1,5 +1,5 @@
 {
- "generated_at_utc": "2026-12-18T19:25:07.104288+00:00",
+ "generated_at_utc": "2026-12-19T00:02:32.773145+00:00",
  "series": [
   {
    "series": "legacy_v6_balanced",
@@ -847,19 +847,19 @@
    "version": 28,
    "method": "V28 unselected candidate",
    "frozen": 2063,
-   "verified": 2013,
-   "five_hits": 78,
+   "verified": 2019,
+   "five_hits": 80,
    "ten_hits": 0,
    "ten_verified": 0,
    "expected_five_hits": 0.0,
-   "pending": 50,
+   "pending": 44,
    "void": 0,
    "quarantined": 0,
    "days": 26,
-   "five_hit_rate": 0.0387,
+   "five_hit_rate": 0.0396,
    "five_hit_rate_95": [
-    0.0312,
-    0.0481
+    0.032,
+    0.049
    ]
   },
   {
@@ -910,19 +910,19 @@
    "version": 29,
    "method": "V29 \u00b7 distinct pair",
    "frozen": 19,
-   "verified": 17,
+   "verified": 18,
    "five_hits": 2,
    "ten_hits": 0,
    "ten_verified": 0,
    "expected_five_hits": 0.0,
-   "pending": 2,
+   "pending": 1,
    "void": 0,
    "quarantined": 0,
    "days": 19,
-   "five_hit_rate": 0.1176,
+   "five_hit_rate": 0.1111,
    "five_hit_rate_95": [
-    0.0329,
-    0.3434
+    0.031,
+    0.328
    ]
   },
   {
@@ -2464,19 +2464,19 @@
    "version": 45,
    "method": "V45 daily",
    "frozen": 6,
-   "verified": 5,
+   "verified": 6,
    "five_hits": 1,
    "ten_hits": 0,
    "ten_verified": 0,
-   "expected_five_hits": 0.355,
-   "pending": 1,
+   "expected_five_hits": 0.404,
+   "pending": 0,
    "void": 0,
    "quarantined": 0,
    "days": 6,
-   "five_hit_rate": 0.2,
+   "five_hit_rate": 0.1667,
    "five_hit_rate_95": [
-    0.0362,
-    0.6245
+    0.0301,
+    0.5635
    ]
   },
   {
@@ -2775,9 +2775,9 @@
   }
  ],
  "totals": {
-  "verified": 1377,
+  "verified": 1379,
   "five_hits": 96,
-  "expected_five_hits": 79.22
+  "expected_five_hits": 79.27
  },
  "matched_same_fixture_pairs": {
   "v48_daily": {
@@ -3564,54 +3564,54 @@
  },
  "every_game": {
   "v51_every_game": {
-   "locked": 596,
-   "verified": 536,
-   "pending": 57,
-   "void": 3,
-   "exact_top_score_hits": 59,
-   "expected_top_score_hits": 64.53,
-   "top_seven_hits": 310,
-   "win_draw_loss_correct": 274,
-   "win_draw_loss_accuracy": 0.5112,
+   "locked": 597,
+   "verified": 574,
+   "pending": 19,
+   "void": 4,
+   "exact_top_score_hits": 66,
+   "expected_top_score_hits": 68.76,
+   "top_seven_hits": 336,
+   "win_draw_loss_correct": 294,
+   "win_draw_loss_accuracy": 0.5122,
    "low_score_0_or_1_goals": {
-    "expected": 116.3,
-    "observed": 113
+    "expected": 122.6,
+    "observed": 117
    },
    "high_score_4_plus_goals": {
-    "expected": 180.6,
-    "observed": 198
+    "expected": 196.2,
+    "observed": 212
    }
   },
   "v52_every_game": {
-   "locked": 365,
-   "verified": 297,
-   "pending": 67,
-   "void": 1,
-   "exact_top_score_hits": 31,
-   "expected_top_score_hits": 35.98,
-   "top_seven_hits": 166,
-   "win_draw_loss_correct": 162,
-   "win_draw_loss_accuracy": 0.5455,
+   "locked": 367,
+   "verified": 344,
+   "pending": 21,
+   "void": 2,
+   "exact_top_score_hits": 39,
+   "expected_top_score_hits": 41.19,
+   "top_seven_hits": 198,
+   "win_draw_loss_correct": 186,
+   "win_draw_loss_accuracy": 0.5407,
    "low_score_0_or_1_goals": {
-    "expected": 64.5,
-    "observed": 58
+    "expected": 72.8,
+    "observed": 65
    },
    "high_score_4_plus_goals": {
-    "expected": 100.6,
-    "observed": 112
+    "expected": 119.2,
+    "observed": 128
    }
   }
  },
- "retrospective_rows_not_counted": 73,
+ "retrospective_rows_not_counted": 74,
  "failures": {
-  "settled_lost_frozen_doubles": 1281,
+  "settled_lost_frozen_doubles": 1283,
   "category_counts": {
    "attack_overestimated": 1,
    "both_scores_predicted_joint_omitted": 5,
-   "combination_outside_selected_lines": 1281,
+   "combination_outside_selected_lines": 1283,
    "defence_underestimated": 4,
    "draw_underestimated": 3,
-   "excessive_score_concentration": 310,
+   "excessive_score_concentration": 311,
    "high_scoring_underestimated": 13,
    "lineups_missing_at_lock": 24,
    "provider_xg_missing": 10,
@@ -12222,6 +12222,20 @@
     "legs": []
    },
    {
+    "series": "v29_distinct_pair",
+    "day": "2026-12-19",
+    "path": "v29_pair_sensitivity/decisions/2026-12-19.json",
+    "categories": [
+     "combination_outside_selected_lines"
+    ],
+    "actual": [
+     "2-0",
+     "1-0"
+    ],
+    "combination": null,
+    "legs": []
+   },
+   {
     "series": "v35_high_goal_tilt_0_15",
     "day": "2026-11-25",
     "path": "v35_continuous_challengers/sets/2026-11-25.json",
@@ -19660,6 +19674,21 @@
     "actual": [
      "0-2",
      "2-1"
+    ],
+    "combination": null,
+    "legs": []
+   },
+   {
+    "series": "v45_daily",
+    "day": "2026-12-19",
+    "path": "v45_daily_selection/sets/2026-12-19.json",
+    "categories": [
+     "combination_outside_selected_lines",
+     "excessive_score_concentration"
+    ],
+    "actual": [
+     "2-6",
+     "2-0"
     ],
     "combination": null,
     "legs": []

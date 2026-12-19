@@ -1,14 +1,14 @@
 {
- "checked_at_utc": "2026-12-18T19:34:50.254062+00:00",
+ "checked_at_utc": "2026-12-19T00:10:44.802417+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 22,
-    "pending": 2
+    "verified": 23,
+    "pending": 1
    },
    "v51_big": {
-    "verified": 10,
-    "pending": 2
+    "verified": 11,
+    "pending": 1
    },
    "v52_big": {
     "verified": 10,
@@ -28,29 +28,29 @@
     "pending": 1
    },
    "v51_every_game": {
-    "verified": 536,
-    "void": 3,
-    "pending": 57
+    "verified": 574,
+    "void": 4,
+    "pending": 19
    },
    "v52_every_game": {
-    "verified": 297,
-    "void": 1,
-    "pending": 67
+    "verified": 344,
+    "void": 2,
+    "pending": 21
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 22,
-    "median_minutes_after_full_time": 12.2,
+    "verified_legs": 23,
+    "median_minutes_after_full_time": 8.2,
     "p90_minutes": 37.1,
-    "within_60_minutes": 22,
+    "within_60_minutes": 23,
     "over_4_hours": 0
    },
    "v51_big": {
-    "verified_legs": 10,
+    "verified_legs": 11,
     "median_minutes_after_full_time": 4.1,
     "p90_minutes": 12.2,
-    "within_60_minutes": 10,
+    "within_60_minutes": 11,
     "over_4_hours": 0
    },
    "v52_big": {
@@ -89,48 +89,455 @@
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 536,
-    "median_minutes_after_full_time": 6.7,
-    "p90_minutes": 25.3,
-    "within_60_minutes": 502,
+    "verified_legs": 574,
+    "median_minutes_after_full_time": 6.5,
+    "p90_minutes": 23.2,
+    "within_60_minutes": 540,
     "over_4_hours": 14
    },
    "v52_every_game": {
-    "verified_legs": 297,
-    "median_minutes_after_full_time": 5.0,
-    "p90_minutes": 13.2,
-    "within_60_minutes": 292,
+    "verified_legs": 344,
+    "median_minutes_after_full_time": 4.8,
+    "p90_minutes": 12.2,
+    "within_60_minutes": 339,
     "over_4_hours": 1
    }
   },
   "overdue_pending": [
    {
     "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-18T19:01:39.307827+00:00",
+    "last_check_utc": "2026-12-18T21:07:26.077348+00:00",
     "series": "v51_every_game",
     "record": "v51_game_sets/1621123.json",
     "fixture_id": "1621123",
     "match": "Norwich City U21 v Ipswich Town U21",
     "kickoff_utc": "2026-12-18T13:00:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 6.6
+    "hours_since_kickoff": 11.2
    },
    {
     "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-18T19:01:39.307827+00:00",
+    "last_check_utc": "2026-12-18T21:07:26.077348+00:00",
     "series": "v52_every_game",
     "record": "v52_game_sets/1621123.json",
     "fixture_id": "1621123",
     "match": "Norwich City U21 v Ipswich Town U21",
     "kickoff_utc": "2026-12-18T13:00:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 6.6
+    "hours_since_kickoff": 11.2
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.207554+00:00",
+    "series": "v52_big",
+    "record": "v52_sets/2026-12-19.json",
+    "fixture_id": "1550243",
+    "match": "Lecce v Inter",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.207554+00:00",
+    "series": "v52_single",
+    "record": "v52_single_sets/2026-12-19.json",
+    "fixture_id": "1550243",
+    "match": "Lecce v Inter",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.207554+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1550243.json",
+    "fixture_id": "1550243",
+    "match": "Lecce v Inter",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.207994+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1558707.json",
+    "fixture_id": "1558707",
+    "match": "Antwerp v OH Leuven",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-18T21:38:26.208941+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564968.json",
+    "fixture_id": "1564968",
+    "match": "Glenavon FC v Ballinamallard United",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-18T21:38:26.209296+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564972.json",
+    "fixture_id": "1564972",
+    "match": "Newington Youth v Strabane Athletic",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-18T21:38:26.209651+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564973.json",
+    "fixture_id": "1564973",
+    "match": "Newry City AFC v Queen's University",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.209984+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1576036.json",
+    "fixture_id": "1576036",
+    "match": "Airbus UK v Llandudno",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.210559+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1576038.json",
+    "fixture_id": "1576038",
+    "match": "Briton Ferry v Caernarfon Town",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.210860+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1576040.json",
+    "fixture_id": "1576040",
+    "match": "Cardiff MET v GAP Connah S Quay FC",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.211152+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1576041.json",
+    "fixture_id": "1576041",
+    "match": "Colwyn Bay v The New Saints",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.211725+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1576043.json",
+    "fixture_id": "1576043",
+    "match": "Penybont v Holywell",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212087+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1580583.json",
+    "fixture_id": "1580583",
+    "match": "Bangor City 1876 FC v Holyhead Hotspur",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212404+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1580584.json",
+    "fixture_id": "1580584",
+    "match": "Buckley Town v Caersws",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212711+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1580585.json",
+    "fixture_id": "1580585",
+    "match": "Newtown AFC v Mold Alexandra",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212985+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1580586.json",
+    "fixture_id": "1580586",
+    "match": "Ruthin Town v Brickfield Rangers",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.213294+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1580829.json",
+    "fixture_id": "1580829",
+    "match": "Trethomas Bluebirds v Treowen Stars",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.407863+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1596131.json",
+    "fixture_id": "1596131",
+    "match": "Welling United v Brentwood Town",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.207554+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1550243.json",
+    "fixture_id": "1550243",
+    "match": "Lecce v Inter",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.207994+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1558707.json",
+    "fixture_id": "1558707",
+    "match": "Antwerp v OH Leuven",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-18T21:38:26.208941+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564968.json",
+    "fixture_id": "1564968",
+    "match": "Glenavon FC v Ballinamallard United",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-18T21:38:26.209296+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564972.json",
+    "fixture_id": "1564972",
+    "match": "Newington Youth v Strabane Athletic",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-18T21:38:26.209651+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564973.json",
+    "fixture_id": "1564973",
+    "match": "Newry City AFC v Queen's University",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.209984+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1576036.json",
+    "fixture_id": "1576036",
+    "match": "Airbus UK v Llandudno",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.210559+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1576038.json",
+    "fixture_id": "1576038",
+    "match": "Briton Ferry v Caernarfon Town",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.210860+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1576040.json",
+    "fixture_id": "1576040",
+    "match": "Cardiff MET v GAP Connah S Quay FC",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.211152+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1576041.json",
+    "fixture_id": "1576041",
+    "match": "Colwyn Bay v The New Saints",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.211725+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1576043.json",
+    "fixture_id": "1576043",
+    "match": "Penybont v Holywell",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212087+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1580583.json",
+    "fixture_id": "1580583",
+    "match": "Bangor City 1876 FC v Holyhead Hotspur",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212404+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1580584.json",
+    "fixture_id": "1580584",
+    "match": "Buckley Town v Caersws",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212711+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1580585.json",
+    "fixture_id": "1580585",
+    "match": "Newtown AFC v Mold Alexandra",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.212985+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1580586.json",
+    "fixture_id": "1580586",
+    "match": "Ruthin Town v Brickfield Rangers",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.213294+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1580829.json",
+    "fixture_id": "1580829",
+    "match": "Trethomas Bluebirds v Treowen Stars",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.407863+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1596131.json",
+    "fixture_id": "1596131",
+    "match": "Welling United v Brentwood Town",
+    "kickoff_utc": "2026-12-18T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.4
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.208353+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1563345.json",
+    "fixture_id": "1563345",
+    "match": "West Brom v Sheffield Utd",
+    "kickoff_utc": "2026-12-18T20:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.2
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.208353+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1563345.json",
+    "fixture_id": "1563345",
+    "match": "West Brom v Sheffield Utd",
+    "kickoff_utc": "2026-12-18T20:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.2
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-18T21:38:26.213599+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1657494.json",
+    "fixture_id": "1657494",
+    "match": "FUS Rabat v Difaa EL Jadida",
+    "kickoff_utc": "2026-12-18T20:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.2
    }
   ]
  },
  "display": {
   "doubles_checked": 8,
-  "games_checked": 951,
+  "games_checked": 954,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -161,12 +568,12 @@
     "rate": 62.5
    },
    "exact": {
-    "wins": 69,
-    "losses": 551,
-    "settled": 620,
-    "pending": 67,
-    "void": 1,
-    "rate": 11.1
+    "wins": 77,
+    "losses": 590,
+    "settled": 667,
+    "pending": 21,
+    "void": 2,
+    "rate": 11.5
    },
    "five": {
     "wins": 0,
@@ -186,57 +593,57 @@
    }
   },
   "outcome_summary": {
-   "total": 620,
-   "correct": 325,
-   "incorrect": 295,
-   "accuracy": 52.4,
-   "loss_rate": 47.6,
+   "total": 667,
+   "correct": 349,
+   "incorrect": 318,
+   "accuracy": 52.3,
+   "loss_rate": 47.7,
    "counts": {
-    "win": 287,
-    "draw": 147,
-    "loss": 186
+    "win": 305,
+    "draw": 160,
+    "loss": 202
    },
    "rates": {
-    "win": 46.3,
-    "draw": 23.7,
-    "loss": 30.0
+    "win": 45.7,
+    "draw": 24.0,
+    "loss": 30.3
    }
   }
  },
  "data_sources": {
-  "legs": 380,
+  "legs": 382,
   "by_item": {
    "head_to_head": {
-    "API-Football": 286,
-    "none": 94
+    "API-Football": 287,
+    "none": 95
    },
    "injuries": {
-    "API-Football": 183,
-    "none": 197
+    "API-Football": 184,
+    "none": 198
    },
    "lineups": {
-    "none": 380
+    "none": 382
    },
    "odds": {
-    "API-Football": 380
+    "API-Football": 382
    },
    "outside_prediction": {
-    "API-Football": 183,
-    "none": 197
+    "API-Football": 184,
+    "none": 198
    },
    "players": {
     "API-Football": 137,
-    "none": 243
+    "none": 245
    },
    "provider_xg": {
     "API-Football": 190,
-    "none": 190
+    "none": 192
    },
    "results_and_settlement": {
-    "API-Football": 380
+    "API-Football": 382
    },
    "team_history": {
-    "API-Football": 340,
+    "API-Football": 342,
     "none": 40
    }
   },

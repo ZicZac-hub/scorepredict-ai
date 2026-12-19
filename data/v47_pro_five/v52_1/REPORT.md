@@ -1,6 +1,6 @@
 # V52.1 research: every new component tested separately
 
-Generated 2026-12-18T19:25:16.831173+00:00. 2538 test games on 22 walk-forward days (2026-11-27 to 2026-12-18); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
+Generated 2026-12-19T00:02:40.059895+00:00. 2538 test games on 22 walk-forward days (2026-11-27 to 2026-12-18); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
 
 ## 1. Baselines on the same games
 
@@ -34,10 +34,10 @@ Diagnostic (never used for activation): the same component fitted on every earli
 * oa: -0.00042 (-0.00107 to +0.00010), 22 days; last-day parameters {"w": 0.024298854324305848}
 * ss: -0.00039 (-0.00119 to +0.00028), 22 days; last-day parameters {"w": 0.036351768627081435}
 * cp: -0.00032 (-0.00072 to +0.00003), 22 days; last-day parameters {"w": 0.02619862864602937}
-* lhc: -0.00151 (-0.00445 to +0.00169), 22 days; last-day parameters {"d0": 0.12612, "d1": -0.14751, "d2": -0.0799, "z0": 0.04533, "z1": 0.03793, "z2": 0.03072, "t0": -0.0118, "t1": 0.04356, "t2": 0.05751}
+* lhc: -0.00151 (-0.00445 to +0.00169), 22 days; last-day parameters {"d0": 0.12611, "d1": -0.14751, "d2": -0.0799, "z0": 0.04533, "z1": 0.03793, "z2": 0.03072, "t0": -0.0118, "t1": 0.04356, "t2": 0.05751}
 * pi: -0.00009 (-0.00025 to +0.00002), 22 days; last-day parameters {"alpha": 0.25, "beta": 0.25}
 * ls: -0.00000 (-0.00001 to +0.00001), 22 days; last-day parameters null
-* stack: -0.00104 (-0.00286 to +0.00056), 22 days; last-day parameters {"c_venue": 0.06891088873959128, "c_form": 0.004501947198157347}
+* stack: -0.00104 (-0.00286 to +0.00056), 22 days; last-day parameters {"c_venue": 0.06891088873959114, "c_form": 0.004501947198157625}
 
 Failed activation conditions:
 
