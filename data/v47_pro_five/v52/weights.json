@@ -6,12 +6,21 @@
  "base_in_research": "V51 full-evidence grid rebuilt with weights from earlier days, priced 60 minutes before kickoff (market base where a game has no evidence)",
  "base_live": "V51 full-evidence grid",
  "days": 30,
- "file_sha256": "6d4b1abc86a9b0de06cdcab9698a45532cf61e65ce2849c47171aa7aa3f9f3a6",
- "fitted_at_utc": "2026-12-18T23:54:08.783302+00:00",
+ "file_sha256": "e232625704a66012263566ff3a52c454f374a7aaca086f7b7f5cc58724ff2873",
+ "fitted_at_utc": "2026-12-19T02:37:40.097989+00:00",
  "fitted_through_day": "2026-12-18",
  "games": 3072,
+ "goal_lines": {
+  "blocks_better": 5,
+  "days": 13,
+  "gain_per_game_held_out": 0.001474,
+  "games": 1297,
+  "used": true
+ },
+ "goal_lines_version": "v54-goal-lines-v1",
  "groups": [
-  "pool_dc"
+  "pool_dc",
+  "goal_lines"
  ],
  "inner": {
   "base_log_loss": 2.940104,
@@ -37,6 +46,10 @@
  "min_gain_per_game": 1e-05,
  "nb_size": 12.0,
  "params": {
+  "w_dc": 0.346417,
+  "w_goals": 0.306541
+ },
+ "params_without_goal_lines": {
   "w_dc": 0.40361
  },
  "reason": null,
