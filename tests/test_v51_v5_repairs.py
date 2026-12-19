@@ -287,6 +287,26 @@ def test_provider_health_does_not_call_a_matching_only_provider_working(tmp_path
     assert health["api_football"]["overall"] == "no_requests_today"
 
 
+def test_provider_health_calls_a_paused_account_paused_not_unconfigured(tmp_path):
+    ledger = S.Ledger(tmp_path, KO, "live", {"goal_api": 50, "api_football": 50})
+    ledger.success("api_football", "/odds")
+    pause = {"api_football": False, "goal_api": True, "api_football_paused": "account used 85% of its daily requests"}
+    health = F.provider_health(ledger, pause)["api_football"]
+    assert health["configured"] is True and health["overall"] == "paused_daily_limit"
+    missing = F.provider_health(ledger, {"api_football": False, "goal_api": True})["api_football"]
+    assert missing["configured"] is False and missing["overall"] == "not_configured"
+
+
+def test_collection_reports_the_pause_when_the_account_is_nearly_used(tmp_path, monkeypatch):
+    ledger = S.Ledger(tmp_path, KO, "live", {"goal_api": 50, "api_football": 50})
+    monkeypatch.setattr(F, "_api_clients", lambda *a: (ledger, object(), None))
+    monkeypatch.setattr(F.S, "account_status", lambda api: {"used_today": 7473, "limit_day": 7500})
+    monkeypatch.setattr(F, "collect", lambda root, now, universes, weights, api, goal, report: None)
+    out = F.freeze(root=tmp_path, now=KO, publish=False, environ={}, worldwide=False)
+    assert out["api_football_paused"]
+    assert out["collection_health"]["providers"]["api_football"]["overall"] == "paused_daily_limit"
+
+
 def test_player_impact_from_earlier_matches_only():
     games = [[f"m{i}", (KO - timedelta(days=4 + i)).isoformat(), "A", "Z", 1, 0, 39] for i in range(10)]
     games.append(["later", (KO + timedelta(days=1)).isoformat(), "A", "Z", 5, 0, 39])
