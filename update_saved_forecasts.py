@@ -4,15 +4,35 @@ import json
 import os
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 from rescore_predictions import _read_archive
 from revision_jobs import start_or_resume_revision_job, get_revision_status
+
+# This pass asks for every saved match again (about 880 requests on 19 Dec 2026).
+# Like V51's back-fill, it waits while the shared API-Football account has used
+# this share of its day, so locks, line-ups and results keep their requests.
+ACCOUNT_SHARE = 0.6
+
+
+def account_has_room(api_key, request=None):
+    """Whether the shared account is under ACCOUNT_SHARE, and its status (no quota cost)."""
+    import v51_sources as sources
+    if request is None:
+        from api_football import _request as request
+    account = sources.account_status(SimpleNamespace(key=api_key, request=request))
+    return sources.headroom(account, ACCOUNT_SHARE), account
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--archive-db', default='predictions.sqlite3')
     args = parser.parse_args()
+    room, account = account_has_room(os.environ.get('API_FOOTBALL_KEY', ''))
+    if not room:
+        print(json.dumps({'state': 'deferred', 'reason': 'account_daily_allowance_share_reached',
+                          'account_share': ACCOUNT_SHARE, 'account': account}, indent=2))
+        return
     primary_key = os.environ.get('FOOTBALL_DATA_API_KEY', '')
     primary_get = None
     if primary_key:
