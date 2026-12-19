@@ -1,17 +1,17 @@
 {
- "settled_lost_frozen_doubles": 1320,
+ "settled_lost_frozen_doubles": 1332,
  "category_counts": {
   "attack_overestimated": 1,
   "both_scores_predicted_joint_omitted": 5,
-  "combination_outside_selected_lines": 1320,
+  "combination_outside_selected_lines": 1332,
   "defence_underestimated": 4,
   "draw_underestimated": 3,
-  "excessive_score_concentration": 311,
+  "excessive_score_concentration": 312,
   "high_scoring_underestimated": 13,
-  "lineups_missing_at_lock": 24,
+  "lineups_missing_at_lock": 26,
   "provider_xg_missing": 10,
-  "score_present_low_probability": 19,
-  "scoring_rate_error": 10,
+  "score_present_low_probability": 21,
+  "scoring_rate_error": 12,
   "stale_market": 1
  },
  "rows": [
@@ -500,6 +500,34 @@
    "legs": []
   },
   {
+   "series": "v48_daily",
+   "day": "2026-12-19",
+   "path": "v47_pro_five/pair_sets/2026-12-19.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-6",
+    "1-4"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v48_bookmaker",
+   "day": "2026-12-19",
+   "path": "v47_pro_five/pair_sets/2026-12-19.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-6",
+    "1-4"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v49",
    "day": "2026-12-09",
    "path": "v47_pro_five/v49_sets/2026-12-09.json",
@@ -749,6 +777,20 @@
    "actual": [
     "6-0",
     "5-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v50_big",
+   "day": "2026-12-19",
+   "path": "v47_pro_five/v50_big_sets/2026-12-19.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-6",
+    "1-4"
    ],
    "combination": null,
    "legs": []
@@ -1283,6 +1325,87 @@
      "evidence_label": "high",
      "evidence_missing": [
       "head_to_head_5_plus",
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
+   "series": "v51_big",
+   "day": "2026-12-19",
+   "path": "v47_pro_five/v51_sets/2026-12-19.json",
+   "categories": [
+    "score_present_low_probability",
+    "combination_outside_selected_lines",
+    "scoring_rate_error",
+    "lineups_missing_at_lock"
+   ],
+   "actual": [
+    "2-6",
+    "1-4"
+   ],
+   "combination": {
+    "rank": 1472,
+    "probability": 2.1e-05
+   },
+   "legs": [
+    {
+     "match": "Frosinone v Lazio",
+     "actual": "2-6",
+     "grid": "v51_grid",
+     "rank": 34,
+     "probability": 0.002582,
+     "expected_goals": [
+      1.58,
+      1.92
+     ],
+     "goal_error": [
+      0.42,
+      4.08
+     ],
+     "draw_chance": 0.2531,
+     "four_plus_chance": 0.4686,
+     "top_five": [
+      "1-1",
+      "1-2",
+      "2-2",
+      "2-1",
+      "1-3"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Brentford v Newcastle",
+     "actual": "1-4",
+     "grid": "v51_grid",
+     "rank": 21,
+     "probability": 0.008316,
+     "expected_goals": [
+      1.82,
+      1.27
+     ],
+     "goal_error": [
+      -0.82,
+      2.73
+     ],
+     "draw_chance": 0.2579,
+     "four_plus_chance": 0.3764,
+     "top_five": [
+      "1-1",
+      "2-1",
+      "1-0",
+      "2-0",
+      "2-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
       "confirmed_lineups"
      ],
      "lineups_at_lock": false,
@@ -2377,6 +2500,88 @@
      "evidence_label": "high",
      "evidence_missing": [
       "head_to_head_5_plus",
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
+   "series": "v52_big",
+   "day": "2026-12-19",
+   "path": "v47_pro_five/v52_sets/2026-12-19.json",
+   "categories": [
+    "score_present_low_probability",
+    "combination_outside_selected_lines",
+    "excessive_score_concentration",
+    "scoring_rate_error",
+    "lineups_missing_at_lock"
+   ],
+   "actual": [
+    "1-5",
+    "1-4"
+   ],
+   "combination": {
+    "rank": 573,
+    "probability": 0.000208
+   },
+   "legs": [
+    {
+     "match": "Lecce v Inter",
+     "actual": "1-5",
+     "grid": "v52_grid",
+     "rank": 15,
+     "probability": 0.024694,
+     "expected_goals": [
+      0.81,
+      2.53
+     ],
+     "goal_error": [
+      0.19,
+      2.47
+     ],
+     "draw_chance": 0.1645,
+     "four_plus_chance": 0.4296,
+     "top_five": [
+      "0-2",
+      "0-3",
+      "1-2",
+      "0-1",
+      "1-1"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Brentford v Newcastle",
+     "actual": "1-4",
+     "grid": "v52_grid",
+     "rank": 21,
+     "probability": 0.00842,
+     "expected_goals": [
+      1.82,
+      1.26
+     ],
+     "goal_error": [
+      -0.82,
+      2.74
+     ],
+     "draw_chance": 0.25,
+     "four_plus_chance": 0.3724,
+     "top_five": [
+      "1-1",
+      "2-1",
+      "1-0",
+      "2-0",
+      "1-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
       "confirmed_lineups"
      ],
      "lineups_at_lock": false,
@@ -18406,6 +18611,48 @@
    "legs": []
   },
   {
+   "series": "legacy_v6_original",
+   "day": "2026-12-19",
+   "path": "prematch/double_pairs/EL1_1564464_1564471.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "3-4",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_balanced",
+   "day": "2026-12-19",
+   "path": "prematch/double_pairs/EL1_1564464_1564471.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "3-4",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_diversified",
+   "day": "2026-12-19",
+   "path": "prematch/double_pairs/EL1_1564464_1564471.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "3-4",
+    "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "legacy_v6_diversified",
    "day": "2026-11-21",
    "path": "prematch/double_pairs/ELC_1563263_1563270.json",
@@ -18915,6 +19162,48 @@
    "actual": [
     "1-3",
     "3-2"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_original",
+   "day": "2026-12-19",
+   "path": "prematch/double_pairs/ELC_1563335_1563336.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "0-2",
+    "1-4"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_balanced",
+   "day": "2026-12-19",
+   "path": "prematch/double_pairs/ELC_1563335_1563336.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "0-2",
+    "1-4"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "legacy_v6_diversified",
+   "day": "2026-12-19",
+   "path": "prematch/double_pairs/ELC_1563335_1563336.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "0-2",
+    "1-4"
    ],
    "combination": null,
    "legs": []
@@ -20472,6 +20761,20 @@
    "actual": [
     "1-0",
     "1-4"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "smart_double",
+   "day": "2026-12-19",
+   "path": "prematch/smart_double_pairs/sydney-2026-12-19.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "1-4",
+    "1-1"
    ],
    "combination": null,
    "legs": []
