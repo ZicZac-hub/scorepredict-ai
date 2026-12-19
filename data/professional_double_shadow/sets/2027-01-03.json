@@ -1,0 +1,133 @@
+{
+  "calibration_bootstrap_only_not_premium_recommendation": true,
+  "policy_id": "professional-probability-five-v1",
+  "predicted_at_utc": "2026-12-19T14:52:23.480977+00:00",
+  "prospective": true,
+  "record_sha256": "00411f4b22f9960fe4391ce0ae4e4ff1b99b51899d18722357700bf32dc0296b",
+  "schema_version": 1,
+  "selection": {
+    "choices": [
+      {
+        "first_probability": 0.11064404368987174,
+        "joint_probability": 0.013650447031986403,
+        "score1": "1-1",
+        "score2": "1-0",
+        "second_probability": 0.12337263332717432
+      },
+      {
+        "first_probability": 0.11064404368987174,
+        "joint_probability": 0.012796928097755662,
+        "score1": "1-1",
+        "score2": "1-1",
+        "second_probability": 0.1156585358867093
+      },
+      {
+        "first_probability": 0.09615876654863545,
+        "joint_probability": 0.011863360246598157,
+        "score1": "1-2",
+        "score2": "1-0",
+        "second_probability": 0.12337263332717432
+      },
+      {
+        "first_probability": 0.09615876654863545,
+        "joint_probability": 0.011121582151687055,
+        "score1": "1-2",
+        "score2": "1-1",
+        "second_probability": 0.1156585358867093
+      },
+      {
+        "first_probability": 0.08660556551085395,
+        "joint_probability": 0.01068475667786316,
+        "score1": "0-1",
+        "score2": "1-0",
+        "second_probability": 0.12337263332717432
+      }
+    ],
+    "coverage_is_calibrated": false,
+    "dependence_model_available": false,
+    "early_frozen_source": [
+      false,
+      false
+    ],
+    "estimated_coverage": 0.060117074205890436,
+    "expected_value": {
+      "available": false,
+      "reason": "executable_double_prices_not_supplied"
+    },
+    "first_fixture": {
+      "awayTeam": {
+        "id": "530",
+        "name": "Atletico Madrid"
+      },
+      "competition": {
+        "code": "PD",
+        "name": "PD"
+      },
+      "homeTeam": {
+        "id": "728",
+        "name": "Rayo Vallecano"
+      },
+      "id": "1570509",
+      "provider": "API-Football",
+      "utcDate": "2027-01-02T13:00:00+00:00"
+    },
+    "generated_at_utc": "2026-12-19T14:52:23.480946+00:00",
+    "matches_assumed_independent": true,
+    "model_versions": [
+      "ziczac-evidence-ensemble-v8-experimental",
+      "ziczac-evidence-ensemble-v8-experimental"
+    ],
+    "original_forecasts_changed": false,
+    "policy_id": "professional-probability-five-v1",
+    "realized_roi": null,
+    "second_fixture": {
+      "awayTeam": {
+        "id": "517",
+        "name": "Venezia"
+      },
+      "competition": {
+        "code": "SA",
+        "name": "SA"
+      },
+      "homeTeam": {
+        "id": "503",
+        "name": "Torino"
+      },
+      "id": "1550255",
+      "provider": "API-Football",
+      "utcDate": "2027-01-02T14:00:00+00:00"
+    },
+    "selection_scope": "auto_max_raw_coverage_same_day_v1",
+    "source_forecast_refs": {
+      "first": {
+        "away_team_id": "530",
+        "fixture_id": "1570509",
+        "forecast_id": "4cf201f9a1dd5b72c976d063ecf28f3e1d4e05c7fba8604abc677b2131fc0771",
+        "home_team_id": "728",
+        "input_digest": "581898563a682bc2ae5f9893c46b57d002cbe58b87ab445ada1a20d8c4877004",
+        "kickoff_utc": "2027-01-02T13:00:00.000000Z",
+        "provider": "API-Football"
+      },
+      "second": {
+        "away_team_id": "517",
+        "fixture_id": "1550255",
+        "forecast_id": "a9ca54ff28abc369ee9e27dbab7c42af7cfd805dca16094c758604b36f58a63f",
+        "home_team_id": "503",
+        "input_digest": "ab3d0a176333b996baa76ae7b21c3fcd98eb0b3eb4fdf075fa3c711c143c7714",
+        "kickoff_utc": "2027-01-02T14:00:00.000000Z",
+        "provider": "API-Football"
+      }
+    },
+    "source_times_utc": [
+      "2026-12-19T13:37:23.978938+00:00",
+      "2026-12-19T14:40:27.041575+00:00"
+    ],
+    "status": "ready",
+    "sydney_date": "2027-01-03",
+    "target_70_percent_proven": false
+  },
+  "selection_scope": "auto_max_raw_coverage_same_day_v1",
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2027-01-03",
+  "target_70_percent_proven": false
+}

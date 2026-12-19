@@ -1,5 +1,5 @@
 {
-  "evaluated_at_utc": "2026-12-19T14:25:45.575895+00:00",
+  "evaluated_at_utc": "2026-12-19T14:41:49.295954+00:00",
   "no_new_external_requests": true,
   "original_frozen_predictions_modified": false,
   "production_model_promoted": false,
@@ -9,8 +9,8 @@
     "both_policies_verified_same_days": 20,
     "comparability_warning": "The same-day policies may select DIFFERENT match fixtures. Compare day-level selection success, NOT same-match probability calibration or a controlled same-fixture prediction experiment.",
     "different_fixture_pairs_same_day": 5,
-    "evaluated_at_utc": "2026-12-19T14:25:45.575895+00:00",
-    "frozen_decision_days": 24,
+    "evaluated_at_utc": "2026-12-19T14:41:49.295954+00:00",
+    "frozen_decision_days": 25,
     "invalid_or_tampered_decisions_excluded": {},
     "invalid_verified_results_excluded": {},
     "no_live_model_promotion": true,
@@ -958,6 +958,39 @@
         ],
         "v27_model_rank_score_not_hit_probability": 0.05354286609,
         "v27_pair_status": "pending"
+      },
+      {
+        "candidate_fixtures": 9,
+        "decision": "V27_SELECTED",
+        "eligible_pairs": 36,
+        "evaluated_pairs": 36,
+        "model_mass_is_not_measured_accuracy": true,
+        "same_two_fixtures_as_v25": false,
+        "status": "pending",
+        "sydney_date": "2026-12-21",
+        "v25_frozen_pair_ids": [
+          [
+            "API-Football",
+            "1557520"
+          ],
+          [
+            "API-Football",
+            "1557525"
+          ]
+        ],
+        "v25_pair_status": "pending",
+        "v27_frozen_pair_ids": [
+          [
+            "API-Football",
+            "1550245"
+          ],
+          [
+            "API-Football",
+            "1557525"
+          ]
+        ],
+        "v27_model_rank_score_not_hit_probability": 0.064456035421,
+        "v27_pair_status": "pending"
       }
     ],
     "same_fixture_pair_comparisons": 15,
@@ -967,7 +1000,7 @@
       0.008881448800795402,
       0.23613119344674205
     ],
-    "v27_pending_pair_results": 1,
+    "v27_pending_pair_results": 2,
     "v27_verified_pair_results": 20,
     "v27_wilson_95_same_days": [
       0.008881448800795402,
@@ -983,8 +1016,15 @@
   },
   "prospective_freeze": {
     "live_predictions_unchanged": true,
-    "new_decisions": [],
-    "not_created": {},
+    "new_decisions": [
+      {
+        "day": "2026-12-21",
+        "decision": "V27_SELECTED"
+      }
+    ],
+    "not_created": {
+      "not_a_new_v25_freeze": 29
+    },
     "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
   },
   "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
