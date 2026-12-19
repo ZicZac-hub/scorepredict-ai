@@ -949,13 +949,16 @@ def provider_health(ledger, report=None):
     """One honest line per provider: client configured, endpoints answering, endpoints
     outside the plan, endpoints failing; and what V51 actually received this cycle."""
     out = {}
-    configured = {"api_football": bool((report or {}).get("api_football")),
+    paused = (report or {}).get("api_football_paused")  # key works; V51 is saving the day's allowance
+    configured = {"api_football": bool((report or {}).get("api_football") or paused),
                   "goal_api": bool((report or {}).get("goal_api"))}
     for provider in ("api_football", "goal_api"):
         caps = ledger.capabilities(provider) if ledger is not None else {}
         states = {ep: c["state"] for ep, c in caps.items()}
         if not configured[provider]:
             overall = "not_configured"
+        elif provider == "api_football" and paused:
+            overall = "paused_daily_limit"
         elif not caps:
             overall = "no_requests_today"
         elif all(v == "working" for v in states.values()):
@@ -1010,6 +1013,8 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             coverage.protect_lock(api, out["live_allowance"])
         report = {"legs": 0, "new_lists": 0, "new_parts": {}, "odds_refreshed": 0, "errors": [],
                   "api_football": api is not None, "goal_api": goal is not None}
+        if out.get("api_football_paused"):
+            report["api_football_paused"] = out["api_football_paused"]
         # V52 consumes this evidence collector too. Collect the expanded
         # future slate while preserving V51's own ranking/settlement rules.
         collection_universes = universes
