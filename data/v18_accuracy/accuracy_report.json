@@ -23,27 +23,27 @@
         ]
       },
       {
-        "absolute_gap": 0.024049258466824597,
+        "absolute_gap": 0.025940952457930044,
         "estimated_band": "70%\u201380%",
-        "hits": 261,
-        "mean_estimated": 0.7592605260724584,
-        "observed_rate": 0.7352112676056338,
-        "verified": 355,
+        "hits": 267,
+        "mean_estimated": 0.7594574359744135,
+        "observed_rate": 0.7335164835164835,
+        "verified": 364,
         "wilson_95": [
-          0.6869726584851058,
-          0.7784139235136218
+          0.6858308363395704,
+          0.7763247905574705
         ]
       },
       {
-        "absolute_gap": 0.0324296777263674,
+        "absolute_gap": 0.030426402364784777,
         "estimated_band": "80%\u201390%",
-        "hits": 89,
-        "mean_estimated": 0.8342314795281692,
-        "observed_rate": 0.8018018018018018,
-        "verified": 111,
+        "hits": 90,
+        "mean_estimated": 0.8339978309362134,
+        "observed_rate": 0.8035714285714286,
+        "verified": 112,
         "wilson_95": [
-          0.7181017378609362,
-          0.865311262008818
+          0.7204588948082169,
+          0.8665502873297101
         ]
       },
       {
@@ -59,40 +59,40 @@
         ]
       }
     ],
-    "brier": 0.18628697522491952,
-    "expected_calibration_error": 0.027955321549614755,
-    "hits": 358,
-    "mean_model_estimate": 0.7784794305642899,
-    "observed_win_rate": 0.750524109014675,
+    "brier": 0.18685332225569062,
+    "expected_calibration_error": 0.02884552598636377,
+    "hits": 365,
+    "mean_model_estimate": 0.7783321789637765,
+    "observed_win_rate": 0.7494866529774127,
     "sample_too_small_for_reliable_calibration": false,
-    "verified": 477,
+    "verified": 487,
     "wilson_95": [
-      0.7097947157607494,
-      0.7872506109591396
+      0.7091512260408631,
+      0.7859169790448214
     ]
   },
   "evaluated_forecasts_captured_pre_kickoff": true,
   "evaluation_type": "original_prospective_v8_only",
   "evidence": {
-    "awaiting_or_unverified": 183,
-    "frozen_source_matches_valid": 660,
+    "awaiting_or_unverified": 175,
+    "frozen_source_matches_valid": 662,
     "missing_feature_counts": {
-      "independent_market_snapshot_unavailable": 660,
-      "lineup_adjustment_not_validated": 660,
+      "independent_market_snapshot_unavailable": 662,
+      "lineup_adjustment_not_validated": 662,
       "short_last_ten_sample": 33,
-      "shot_based_xg_not_verified": 660
+      "shot_based_xg_not_verified": 662
     },
     "no_extra_paid_calls": true,
     "source_rejections": {},
-    "verified_results": 477
+    "verified_results": 487
   },
   "note": "No new football observations are fabricated. Reliable calibration needs hundreds of verified pre-match predictions. Original five exact-score double results are tracked separately.",
   "per_league": {
     "BL1": {
-      "brier": 0.13239139693636537,
-      "observed_win_rate": 0.8421052631578947,
+      "brier": 0.15334194849256202,
+      "observed_win_rate": 0.8048780487804879,
       "sample_too_small": true,
-      "verified": 38
+      "verified": 41
     },
     "BSA": {
       "brier": 0.1739181154254976,
@@ -107,10 +107,10 @@
       "verified": 26
     },
     "DED": {
-      "brier": 0.19813466819361897,
-      "observed_win_rate": 0.7428571428571429,
+      "brier": 0.19398946988873111,
+      "observed_win_rate": 0.75,
       "sample_too_small": true,
-      "verified": 35
+      "verified": 36
     },
     "EL": {
       "brier": 0.1888406839042708,
@@ -119,16 +119,16 @@
       "verified": 23
     },
     "EL1": {
-      "brier": 0.21734011264797268,
-      "observed_win_rate": 0.6842105263157895,
+      "brier": 0.22164723314301876,
+      "observed_win_rate": 0.675,
       "sample_too_small": true,
-      "verified": 38
+      "verified": 40
     },
     "ELC": {
-      "brier": 0.20857571632363342,
-      "observed_win_rate": 0.7037037037037037,
+      "brier": 0.20309031825571175,
+      "observed_win_rate": 0.7142857142857143,
       "sample_too_small": false,
-      "verified": 81
+      "verified": 84
     },
     "FL1": {
       "brier": 0.1765053370852076,
@@ -161,10 +161,10 @@
       "verified": 27
     },
     "SA": {
-      "brier": 0.16545857338854755,
-      "observed_win_rate": 0.7857142857142857,
+      "brier": 0.16304576158975884,
+      "observed_win_rate": 0.7906976744186046,
       "sample_too_small": true,
-      "verified": 42
+      "verified": 43
     }
   },
   "target_70_percent_actual_claim": false,
@@ -176,9 +176,9 @@
     "min_global_previous_verified": 100,
     "min_prior_verified_in_same_band": 20,
     "model_promotion": false,
-    "raw_brier": 0.18337743580289298,
-    "shrunk_calibrated_brier": 0.18441885468010608,
-    "walk_forward_verified_test_matches": 158
+    "raw_brier": 0.1851923548398322,
+    "shrunk_calibrated_brier": 0.18594196178898628,
+    "walk_forward_verified_test_matches": 168
   },
   "unavailable_external_sources": {
     "genuine_shot_quality_xg": "no_audited_feed_integrated",
