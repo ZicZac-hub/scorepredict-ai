@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-19T02:54:34.824846+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-19T07:02:05.498903+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,8 +13,8 @@ Checked 2026-12-19T02:54:34.824846+00:00. A leg is overdue when it is still pend
 | v52_world | 12 | 0 | 0 |
 | v51_single | 5 | 0 | 0 |
 | v52_single | 4 | 0 | 0 |
-| v51_every_game | 592 | 1 | 4 |
-| v52_every_game | 364 | 2 | 2 |
+| v51_every_game | 594 | 9 | 4 |
+| v52_every_game | 368 | 11 | 2 |
 
 ## Time from full time to the verified result
 
@@ -27,17 +27,17 @@ Checked 2026-12-19T02:54:34.824846+00:00. A leg is overdue when it is still pend
 | v52_world | 12 | 7.3 | 14.5 | 12 | 0 |
 | v51_single | 5 | 4.1 | 7.2 | 5 | 0 |
 | v52_single | 4 | 12.2 | 12.2 | 3 | 0 |
-| v51_every_game | 592 | 6.7 | 27.1 | 540 | 14 |
-| v52_every_game | 364 | 5.0 | 14.8 | 339 | 1 |
+| v51_every_game | 594 | 6.7 | 27.1 | 542 | 14 |
+| v52_every_game | 368 | 5.1 | 14.9 | 343 | 1 |
 
 ## Overdue legs (2)
 
-* v51_every_game Norwich City U21 v Ipswich Town U21 (2026-12-18T13:00:00+00:00, 13.9 h): awaiting_result; provider status at last check: NS
-* v52_every_game Norwich City U21 v Ipswich Town U21 (2026-12-18T13:00:00+00:00, 13.9 h): awaiting_result; provider status at last check: NS
+* v51_every_game Norwich City U21 v Ipswich Town U21 (2026-12-18T13:00:00+00:00, 18.0 h): awaiting_result; provider status at last check: NS
+* v52_every_game Norwich City U21 v Ipswich Town U21 (2026-12-18T13:00:00+00:00, 18.0 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
-Doubles checked: 8; locked games checked: 955; problems: 3.
+Doubles checked: 8; locked games checked: 978; problems: 3.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -48,7 +48,7 @@ Doubles checked: 8; locked games checked: 955; problems: 3.
 Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 3, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 28, "smart_double": 24}.
-Identical line sets frozen by more than one series on the same pair and day: 849 (these rows are not independent trials).
+Identical line sets frozen by more than one series on the same pair and day: 852 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
@@ -101,14 +101,14 @@ Identical line sets frozen by more than one series on the same pair and day: 849
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 383; mean share of evidence items from API-Football: 1.0.
+Legs: 396; mean share of evidence items from API-Football: 1.0.
 
-* head_to_head: API-Football 288, none 95
-* injuries: API-Football 184, none 199
-* lineups: none 383
-* odds: API-Football 383
-* outside_prediction: API-Football 184, none 199
-* players: API-Football 137, none 246
-* provider_xg: API-Football 191, none 192
-* results_and_settlement: API-Football 383
-* team_history: API-Football 343, none 40
+* head_to_head: API-Football 300, none 96
+* injuries: API-Football 190, none 206
+* lineups: none 396
+* odds: API-Football 396
+* outside_prediction: API-Football 190, none 206
+* players: API-Football 143, none 253
+* provider_xg: API-Football 203, none 193
+* results_and_settlement: API-Football 396
+* team_history: API-Football 356, none 40

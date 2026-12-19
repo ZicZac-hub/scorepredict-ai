@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-19T02:54:34.824846+00:00",
+ "checked_at_utc": "2026-12-19T07:02:05.498903+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
@@ -27,14 +27,14 @@
     "verified": 4
    },
    "v51_every_game": {
-    "verified": 592,
+    "verified": 594,
     "void": 4,
-    "pending": 1
+    "pending": 9
    },
    "v52_every_game": {
-    "verified": 364,
+    "verified": 368,
     "void": 2,
-    "pending": 2
+    "pending": 11
    }
   },
   "latency": {
@@ -88,48 +88,48 @@
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 592,
+    "verified_legs": 594,
     "median_minutes_after_full_time": 6.7,
     "p90_minutes": 27.1,
-    "within_60_minutes": 540,
+    "within_60_minutes": 542,
     "over_4_hours": 14
    },
    "v52_every_game": {
-    "verified_legs": 364,
-    "median_minutes_after_full_time": 5.0,
-    "p90_minutes": 14.8,
-    "within_60_minutes": 339,
+    "verified_legs": 368,
+    "median_minutes_after_full_time": 5.1,
+    "p90_minutes": 14.9,
+    "within_60_minutes": 343,
     "over_4_hours": 1
    }
   },
   "overdue_pending": [
    {
     "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-19T02:10:28.177513+00:00",
+    "last_check_utc": "2026-12-19T06:17:10.542797+00:00",
     "series": "v51_every_game",
     "record": "v51_game_sets/1621123.json",
     "fixture_id": "1621123",
     "match": "Norwich City U21 v Ipswich Town U21",
     "kickoff_utc": "2026-12-18T13:00:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 13.9
+    "hours_since_kickoff": 18.0
    },
    {
     "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-19T02:10:28.177513+00:00",
+    "last_check_utc": "2026-12-19T06:17:10.542797+00:00",
     "series": "v52_every_game",
     "record": "v52_game_sets/1621123.json",
     "fixture_id": "1621123",
     "match": "Norwich City U21 v Ipswich Town U21",
     "kickoff_utc": "2026-12-18T13:00:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 13.9
+    "hours_since_kickoff": 18.0
    }
   ]
  },
  "display": {
   "doubles_checked": 8,
-  "games_checked": 955,
+  "games_checked": 978,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -161,11 +161,11 @@
    },
    "exact": {
     "wins": 78,
-    "losses": 609,
-    "settled": 687,
-    "pending": 2,
+    "losses": 613,
+    "settled": 691,
+    "pending": 11,
     "void": 2,
-    "rate": 11.4
+    "rate": 11.3
    },
    "five": {
     "wins": 0,
@@ -185,57 +185,57 @@
    }
   },
   "outcome_summary": {
-   "total": 687,
-   "correct": 363,
-   "incorrect": 324,
-   "accuracy": 52.8,
-   "loss_rate": 47.2,
+   "total": 691,
+   "correct": 366,
+   "incorrect": 325,
+   "accuracy": 53.0,
+   "loss_rate": 47.0,
    "counts": {
-    "win": 317,
+    "win": 320,
     "draw": 161,
-    "loss": 209
+    "loss": 210
    },
    "rates": {
-    "win": 46.1,
-    "draw": 23.4,
+    "win": 46.3,
+    "draw": 23.3,
     "loss": 30.4
    }
   }
  },
  "data_sources": {
-  "legs": 383,
+  "legs": 396,
   "by_item": {
    "head_to_head": {
-    "API-Football": 288,
-    "none": 95
+    "API-Football": 300,
+    "none": 96
    },
    "injuries": {
-    "API-Football": 184,
-    "none": 199
+    "API-Football": 190,
+    "none": 206
    },
    "lineups": {
-    "none": 383
+    "none": 396
    },
    "odds": {
-    "API-Football": 383
+    "API-Football": 396
    },
    "outside_prediction": {
-    "API-Football": 184,
-    "none": 199
+    "API-Football": 190,
+    "none": 206
    },
    "players": {
-    "API-Football": 137,
-    "none": 246
+    "API-Football": 143,
+    "none": 253
    },
    "provider_xg": {
-    "API-Football": 191,
-    "none": 192
+    "API-Football": 203,
+    "none": 193
    },
    "results_and_settlement": {
-    "API-Football": 383
+    "API-Football": 396
    },
    "team_history": {
-    "API-Football": 343,
+    "API-Football": 356,
     "none": 40
    }
   },
