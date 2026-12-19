@@ -950,6 +950,7 @@ def provider_health(ledger, report=None):
     outside the plan, endpoints failing; and what V51 actually received this cycle."""
     out = {}
     paused = (report or {}).get("api_football_paused")  # key works; V51 is saving the day's allowance
+    refused = (report or {}).get("api_football_refused")  # key works; the provider refuses: quota or rate limit
     configured = {"api_football": bool((report or {}).get("api_football") or paused),
                   "goal_api": bool((report or {}).get("goal_api"))}
     for provider in ("api_football", "goal_api"):
@@ -959,6 +960,8 @@ def provider_health(ledger, report=None):
             overall = "not_configured"
         elif provider == "api_football" and paused:
             overall = "paused_daily_limit"
+        elif provider == "api_football" and refused:
+            overall = "quota_refused"   # today's earlier answers do not make it "working" now
         elif not caps:
             overall = "no_requests_today"
         elif all(v == "working" for v in states.values()):
@@ -1015,6 +1018,8 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                   "api_football": api is not None, "goal_api": goal is not None}
         if out.get("api_football_paused"):
             report["api_football_paused"] = out["api_football_paused"]
+        if (account or {}).get("error") == "ProviderQuotaError":
+            report["api_football_refused"] = True
         # V52 consumes this evidence collector too. Collect the expanded
         # future slate while preserving V51's own ranking/settlement rules.
         collection_universes = universes
