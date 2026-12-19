@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-19T06:46:54.472659+00:00. Settled games looked at: 3080 (281 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-19T13:16:07.038067+00:00. Settled games looked at: 3189 (284 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -15,55 +15,55 @@ Written 2026-12-19T06:46:54.472659+00:00. Settled games looked at: 3080 (281 big
 | V51 full evidence | 5 | 0 | 0% | 0%-43% | 0.38 |  |
 | V8 (original) | 27 | 1 | 4% | 1%-18% |  | matched pairs |
 | V25 | 27 | 2 | 7% | 2%-23% |  | matched pairs |
-| V45 daily selection | 6 | 1 | 17% | 3%-56% |  |  |
+| V45 daily selection | 5 | 1 | 20% | 4%-62% |  |  |
 | V47 Exact70 (many lines, a different bet) | 13 | 7 | 54% | 29%-77% | 9.12 | not comparable: covers far more scorelines |
 
 ## 2. Sources, weights and the later-days test
 
-Games with at least one extra source: 2975 (big games 281). Training days 2026-11-19 to 2026-12-06, test days 2026-12-07 to 2026-12-18; history half-life 180 days. A source keeps weight only if it was fitted on the training days and made the test days' real scores more likely.
+Games with at least one extra source: 3083 (big games 284). Training days 2026-11-19 to 2026-12-06, test days 2026-12-07 to 2026-12-19; history half-life 365 days. A source keeps weight only if it was fitted on the training days and made the test days' real scores more likely.
 
 | Source | Settled games with it | Weight / coefficients now | Later-days test |
 | --- | --- | --- | --- |
-| history | 1851 | 0.000 | kept |
-| venue | 1850 | 0.077 | kept |
-| form | 1851 | 0.000 | kept |
-| elo | 1851 | 0.000 | did_not_help_on_test_days |
-| h2h | 1563 | 0.010 | kept |
+| history | 1959 | 0.000 | did_not_help_on_test_days |
+| venue | 1958 | 0.000 | did_not_help_on_test_days |
+| form | 1959 | 0.000 | did_not_help_on_test_days |
+| elo | 1959 | 0.000 | did_not_help_on_test_days |
+| h2h | 1651 | 0.068 | kept |
 | xg | 21 | 0.000 | too_few_training_games |
-| prediction | 208 | 0.000 | too_few_training_games |
+| prediction | 247 | 0.000 | too_few_training_games |
 | goal_api | 0 | 0.000 | too_few_training_games |
-| xg_provider | 457 | 0.000 | too_few_training_games |
-| common | 1796 | 0.000 | did_not_help_on_test_days |
-| similar | 1504 | 0.000 | did_not_help_on_test_days |
-| injuries | 2877 | 0.000 / 0.000 | did_not_help_on_test_days |
+| xg_provider | 497 | 0.000 | too_few_training_games |
+| common | 1904 | 0.000 | did_not_help_on_test_days |
+| similar | 1593 | 0.000 | did_not_help_on_test_days |
+| injuries | 2916 | 0.000 / 0.000 | did_not_help_on_test_days |
 | lineups | 0 | 0.000 / 0.000 | too_few_training_games |
-| players | 434 | 0.000 / 0.000 | too_few_training_games |
-| rest | 1954 | 0.000 / 0.000 | did_not_help_on_test_days |
-| draw | 2975 | 0.074 | kept |
-| temperature | 2975 | 0.000 | did_not_help_on_test_days |
+| players | 459 | 0.000 / 0.000 | too_few_training_games |
+| rest | 2062 | 0.000 / 0.000 | did_not_help_on_test_days |
+| draw | 3083 | 0.070 | kept |
+| temperature | 3083 | 0.000 | did_not_help_on_test_days |
 
-Test-day gain in log probability of the real score over the market alone: 0.00106 (95% range -0.00141 to 0.00363, 1304 games); big games only: -0.00197 (-0.0149 to 0.01045, 138 games).
+Test-day gain in log probability of the real score over the market alone: 0.00089 (95% range -0.0008 to 0.00258, 1412 games); big games only: 0.00087 (-0.00402 to 0.00588, 141 games).
 
 ## 3. Scoring rules on the test days (lower is better)
 
 | | Log loss | Brier (all scores) | RPS home/draw/away |
 | --- | --- | --- | --- |
-| market | 2.9426 | 0.92947 | 0.19766 |
-| v51 | 2.9415 | 0.92935 | 0.19756 |
+| market | 2.956 | 0.93048 | 0.1986 |
+| v51 | 2.9551 | 0.93039 | 0.1986 |
 
 Most likely score: predicted chance against how often it happened (V51).
 
 | Predicted | Games | Predicted avg | Happened |
 | --- | --- | --- | --- |
-| 8%-10% | 79 | 9.4% | 8.9% |
-| 10%-12% | 296 | 11.1% | 10.5% |
-| 12%-14% | 675 | 13.1% | 13.3% |
-| 14%-17% | 242 | 14.6% | 17.8% |
-| 17%-100% | 12 | 18.1% | 16.7% |
+| 8%-10% | 89 | 9.4% | 9.0% |
+| 10%-12% | 332 | 11.1% | 10.2% |
+| 12%-14% | 733 | 13.1% | 13.0% |
+| 14%-17% | 246 | 14.6% | 17.9% |
+| 17%-100% | 12 | 18.0% | 16.7% |
 
 ## 4. Walk-forward (fit on all earlier days, score the next day)
 
-12 days: mean daily gain -0.00053 (95% range -0.00631 to 0.00421); better than the market on 7 of 12 days.
+13 days: mean daily gain 0.00045 (95% range -0.00164 to 0.00238); better than the market on 8 of 13 days.
 
 ## 4b. Each source on its own and inside the selected set (v5 ablation)
 
@@ -71,46 +71,46 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 
 | Source | Alone vs market: gain | 95% range | Holm p | Meaningful | Contribution in selected set |
 | --- | --- | --- | --- | --- | --- |
-| history | 0.00023 | -0.00122 to 0.00161 | 1.0 | no | 3e-05 (-0.00012 to 0.00022) |
-| venue | 0.00023 | -0.00327 to 0.00314 | 1.0 | no | 9e-05 (-0.00171 to 0.00171) |
-| form | -0.0 | -0.00149 to 0.00095 | 1.0 | no | 5e-05 (-0.00023 to 0.00041) |
-| elo | -0.00057 | -0.00158 to 0.00052 | 1.0 | no |  |
-| h2h | 0.00045 | -9e-05 to 0.001 | 0.5115 | no | 4e-05 (-0.00019 to 0.00032) |
+| history | -0.00012 | -0.00155 to 0.00127 | 1.0 | no |  |
+| venue | -0.00041 | -0.00376 to 0.00236 | 1.0 | no |  |
+| form | -0.00028 | -0.00194 to 0.00071 | 1.0 | no |  |
+| elo | -0.00063 | -0.00159 to 0.00042 | 1.0 | no |  |
+| h2h | 0.0004 | -7e-05 to 0.00093 | 0.5665 | no | 0.00031 (-7e-05 to 0.00076) |
 | xg | too few training games (21) | | | |  |
 | prediction | too few training games (0) | | | |  |
 | goal_api | too few training games (0) | | | |  |
 | xg_provider | too few training games (84) | | | |  |
-| common | -4e-05 | -0.00033 to 0.0002 | 1.0 | no |  |
-| similar | -0.00012 | -0.00127 to 0.00107 | 1.0 | no |  |
-| injuries | -0.00138 | -0.00401 to 0.00112 | 1.0 | no |  |
+| common | -5e-05 | -0.00036 to 0.00022 | 1.0 | no |  |
+| similar | -0.00048 | -0.00189 to 0.00075 | 1.0 | no |  |
+| injuries | -0.00131 | -0.00387 to 0.00079 | 1.0 | no |  |
 | lineups | too few training games (0) | | | |  |
 | players | too few training games (60) | | | |  |
-| rest | -0.0003 | -0.00058 to -2e-05 | 1.0 | no |  |
-| draw | 0.00087 | -0.00049 to 0.0021 | 1.0 | no | 0.00082 (-0.00027 to 0.00188) |
-| temperature | -0.00087 | -0.00292 to 0.00088 | 1.0 | no |  |
+| rest | -0.00059 | -0.00126 to 4e-05 | 1.0 | no |  |
+| draw | 0.00057 | -0.00101 to 0.00177 | 1.0 | no | 0.00049 (-0.00101 to 0.00163) |
+| temperature | -0.00131 | -0.00361 to 0.0004 | 1.0 | no |  |
 
 ## 5. By competition (test days, gain over the market)
 
 | Group | Games | Gain | 95% range |
 | --- | --- | --- | --- |
-| big games | 138 | -0.00197 | -0.01457 to 0.01114 |
-| other leagues | 1166 | 0.00142 | -0.00096 to 0.00367 |
+| big games | 141 | 0.00087 | -0.0036 to 0.00577 |
+| other leagues | 1271 | 0.00089 | -0.00088 to 0.00253 |
 
 ## 6. Does a later lock help? (market odds only, same games)
 
-571 games (games whose prices changed between 24h and 40m before kickoff).
+613 games (games whose prices changed between 24h and 40m before kickoff).
 
 | Odds known | Mean log prob of real score | vs 24h |
 | --- | --- | --- |
-| 24h before | -3.15048 | +0.0 |
-| 12h before | -3.14978 | +0.00069 |
-| 6h before | -3.15445 | -0.00398 |
-| 2h before | -3.15448 | -0.00401 |
-| 60m before | -3.15442 | -0.00394 |
-| 40m before | -3.15373 | -0.00325 |
+| 24h before | -3.18608 | +0.0 |
+| 12h before | -3.15004 | +0.03604 |
+| 6h before | -3.15416 | +0.03192 |
+| 2h before | -3.1543 | +0.03178 |
+| 60m before | -3.15403 | +0.03205 |
+| 40m before | -3.15339 | +0.03269 |
 
-One double a day, big games (official rule), test days (10): V51 five won 0 (ten 1), market alone five 0 (ten 0); expected five wins by the model 0.746.
-One double a day, every league, test days (12): V51 five won 0 (ten 1), market alone five 0 (ten 3); expected five wins by the model 1.382.
+One double a day, big games (official rule), test days (11): V51 five won 0 (ten 1), market alone five 0 (ten 0); expected five wins by the model 0.785.
+One double a day, every league, test days (13): V51 five won 0 (ten 1), market alone five 0 (ten 3); expected five wins by the model 1.492.
 
 Overlapping pairs are never counted twice: one pick per day.
 
@@ -120,11 +120,11 @@ Re-run after the matches with the newest model: odds and team history only from 
 
 | What | Settled | Earlier prediction won | Newest model won |
 | --- | --- | --- | --- |
-| Exact score, most likely score of each game | 543 | 62 | 63 (market alone 62) |
-| Exact score, game in its seven most likely scores | 543 | | 314 |
-| Exact five, the very same pairs | 51 | 2 | 3 |
-| Exact ten, the very same pairs | 51 | 3 | 7 |
-| Its own big-game double each day, five | 23 | | 1 (model expected 1.65) |
-| Its own big-game double each day, ten | 23 | | 5 |
-| Its own one-game seven scores each day | 26 | | 14 (model expected 16.76) |
+| Exact score, most likely score of each game | 609 | 71 | 72 (market alone 71) |
+| Exact score, game in its seven most likely scores | 609 | | 353 |
+| Exact five, the very same pairs | 54 | 2 | 3 |
+| Exact ten, the very same pairs | 54 | 3 | 7 |
+| Its own big-game double each day, five | 24 | | 1 (model expected 1.69) |
+| Its own big-game double each day, ten | 24 | | 5 |
+| Its own one-game seven scores each day | 27 | | 13 (model expected 17.25) |
 
