@@ -1,0 +1,21 @@
+(() => {
+'use strict';
+const button = document.createElement('button');
+button.textContent = '💬 ZicZac Chatbot';
+button.style.cssText = 'position:fixed;right:12px;bottom:85px;z-index:9999;background:#136b45;color:white;border:1px solid #7bd6aa;border-radius:24px;padding:12px;font-weight:bold;cursor:pointer';
+const panel = document.createElement('section');
+panel.setAttribute('aria-label','ZicZac Chatbot');
+panel.style.cssText = 'position:fixed;right:12px;bottom:140px;width:min(360px,calc(100vw - 24px));height:min(420px,60vh);z-index:10000;background:#10291e;color:white;border:1px solid #7bd6aa;border-radius:16px;padding:14px;box-sizing:border-box;display:none;flex-direction:column;gap:10px;box-shadow:0 8px 30px #0008';
+const title = document.createElement('strong'); title.textContent = 'ZicZac Chatbot · AI football assistant';
+const log = document.createElement('div'); log.style.cssText = 'flex:1;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere'; log.setAttribute('aria-live','polite');
+const add = (s) => {const p=document.createElement('p');p.textContent=s;log.append(p);log.scrollTop=log.scrollHeight;};
+add('Hello! Ask me about published predictions, football matches or results. Predictions are uncertain.');
+const form=document.createElement('form');form.style.cssText='display:flex;gap:6px';
+const input=document.createElement('input');input.placeholder='Ask ZicZac…';input.setAttribute('aria-label','Your question');input.maxLength=1000;input.style.cssText='min-width:0;flex:1;padding:9px;border-radius:8px;color:#111;background:white';
+const send=document.createElement('button');send.textContent='Send';send.type='submit';form.append(input,send);
+panel.append(title,log,form);document.body.append(button,panel);
+button.onclick=()=>{const open=panel.style.display==='none';panel.style.display=open?'flex':'none';button.setAttribute('aria-expanded',String(open));if(open)input.focus();};
+let pending=null;
+form.onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(!q||pending)return;pending=String(Date.now());add('You: '+q);input.value='';send.disabled=true;parent.postMessage({isStreamlitMessage:true,type:'streamlit:setComponentValue',value:{chat:{id:pending,question:q}},dataType:'json'},'*');const id=pending;setTimeout(()=>{if(pending===id){pending=null;send.disabled=false;add('Chat request timed out. Please try again.');}},35000);};
+addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='streamlit:render')return;const reply=e.data.args?.chat_reply;if(reply&&pending&&reply.id===pending){add('ZicZac: '+reply.answer);pending=null;send.disabled=false;}});
+})();
