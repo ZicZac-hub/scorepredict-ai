@@ -1095,6 +1095,12 @@ def _goal_xi(rows, side, goal_id):
     return {"names": names, **({"goal_player_ids": ids} if known else {})}, None
 
 
+def _goal_bench(rows):
+    """Named substitutes of one side (coaches and unnamed rows are not a bench)."""
+    return [p for p in rows if _goal_player(p)[0] and not (
+        isinstance(p, dict) and str(p.get("type") or "").lower() == "coach")] if isinstance(rows, list) else []
+
+
 def goal_lineups(body, goal_id=None, *, explain=False):
     """Both confirmed starting XIs in a GOAL API line-ups reply, else {}.
 
@@ -1113,7 +1119,7 @@ def goal_lineups(body, goal_id=None, *, explain=False):
         for side in ("home", "away"):
             nested = d.get(side)
             lists = [nested.get(k) for k in GOAL_XI_KEYS] if isinstance(nested, dict) else []
-            if any(lists) and not nested.get("substitutes"):
+            if any(lists) and not _goal_bench(nested.get("substitutes")):
                 why[side] = "no_bench_probable_xi"
                 continue
             lists += [d.get(k) for k in (f"{side}StartXI", f"{side}Lineup", f"{side}_lineup", f"{side}Starting")]
