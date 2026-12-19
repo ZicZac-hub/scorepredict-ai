@@ -164,6 +164,28 @@ def test_goal_lineups_need_the_right_fixture_and_tolerate_missing_ids():
     assert S.goal_lineups(kept, "g1") and len(json.dumps(kept)) < 8000
 
 
+def test_a_goal_eleven_without_a_bench_is_probable_not_confirmed():
+    """The provider publishes a probable XI about two hours early, with no substitutes."""
+    for empty in ([], None):
+        body = goal_body()
+        for side in ("home", "away"):
+            body["data"][side]["substitutes"] = empty
+        want = ({}, {"home": "no_bench_probable_xi", "away": "no_bench_probable_xi"})
+        assert S.goal_lineups(body, "g1", explain=True) == want
+        assert S.goal_lineups(S.compact_goal_lineups(body), "g1", explain=True) == want
+    body = goal_body()
+    body["data"]["away"]["substitutes"] = []
+    assert S.goal_lineups(body, "g1", explain=True) == ({}, {"away": "no_bench_probable_xi"})
+
+
+def test_captured_probable_goal_eleven_is_not_confirmed():
+    folder = ROOT / V.OUT_NAME / "v51" / "evidence" / "1557522"
+    for path in folder.glob("goal_api_20261219T133404Z.json"):
+        rec = json.loads(path.read_text())
+        assert rec["lineups_raw"]["data"]["home"]["startingLineups"]
+        assert S.goal_lineups(rec["lineups_raw"], rec["goal_fixture"]["id"]) == {}
+
+
 def test_captured_goal_reply_without_a_lineup_stays_empty():
     folder = ROOT / V.OUT_NAME / "v51" / "evidence" / "1636436"
     for path in folder.glob("goal_api_*.json"):
