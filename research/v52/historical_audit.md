@@ -1,6 +1,6 @@
 # V52 historical audit: V1-V51 frozen records, measured
 
-Generated 2026-12-19T06:55:53.513752+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
+Generated 2026-12-19T08:44:44.191976+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
 
 ## Exact five doubles by series (original prospective records)
 
@@ -129,14 +129,14 @@ Generated 2026-12-19T06:55:53.513752+00:00. Read-only over every frozen record. 
 | v49 | 49 | frozen_research | 11 | 11 | 0 | 0.0% (0%-26%) | 1.139 | 0/11 | 0 | 0 |
 | v50_big | 50 | frozen_research | 8 | 7 | 0 | 0.0% (0%-35%) | 0.506 | 0/7 | 1 | 0 |
 | v50_cl_pro | 50 | frozen_research | 1 | 1 | 0 | 0.0% (0%-79%) | 0.062 | 0/1 | 0 | 0 |
-| v50_strong | 50 | frozen_research | 9 | 8 | 1 | 12.5% (2%-47%) | 0.657 | 2/8 | 1 | 0 |
+| v50_strong | 50 | frozen_research | 9 | 9 | 1 | 11.1% (2%-44%) | 0.736 | 2/9 | 0 | 0 |
 | v51_big | 51 | daily | 6 | 5 | 0 | 0.0% (0%-43%) | 0.385 | 0/5 | 1 | 0 |
 | v51_world | 51 | frozen_research | 8 | 8 | 0 | 0.0% (0%-32%) | 0.866 | 0/8 | 0 | 0 |
 | v52_big | 52 | daily | 6 | 5 | 0 | 0.0% (0%-43%) | 0.475 | 0/5 | 1 | 0 |
 | v52_world | 52 | frozen_research | 6 | 6 | 0 | 0.0% (0%-39%) | 0.659 | 0/6 | 0 | 0 |
 | v8_auto | 8 | frozen_research | 30 | 28 | 1 | 3.6% (1%-18%) | 2.322 | 0/0 | 1 | 0 |
 
-All original prospective five doubles: 1415 verified, 96 hits (model expected 80.98).
+All original prospective five doubles: 1416 verified, 96 hits (model expected 81.06).
 
 Read with care: research arms of one study were frozen on the SAME fixture pairs, so their rows are not independent trials, and one lucky pair counts once per arm. Model-expected hits of 0.0 mean the record stored no line probabilities. Only the daily series (one pick a day) is a clean prospective record.
 
@@ -144,14 +144,14 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 
 | Series | Verified | Exact top score | Expected | Top seven | Win/draw/loss correct | 0-1 goals exp/obs | 4+ goals exp/obs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| v51_every_game | 594 | 67 | 71.15 | 347 | 309 (0.5202) | 126.5/119 | 203.7/220 |
-| v52_every_game | 368 | 40 | 44.0 | 212 | 203 (0.5516) | 77.6/69 | 127.8/137 |
+| v51_every_game | 600 | 69 | 71.93 | 352 | 312 (0.52) | 128.0/120 | 205.4/221 |
+| v52_every_game | 375 | 42 | 44.87 | 217 | 207 (0.552) | 79.3/70 | 129.9/138 |
 
 ## Failure categories over settled, lost frozen doubles
 
 * attack_overestimated: 1
 * both_scores_predicted_joint_omitted: 5
-* combination_outside_selected_lines: 1319
+* combination_outside_selected_lines: 1320
 * defence_underestimated: 4
 * draw_underestimated: 3
 * excessive_score_concentration: 311
@@ -215,7 +215,7 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 | V47 | recoverable | 14 | 1 | 1.583 | 1 | 15 |
 | V48 | recoverable | 21 | 0 | 1.903 | 1 | 1 |
 | V49 | recoverable | 11 | 0 | 1.139 | 1 | 7 |
-| V50 | recoverable | 16 | 1 | 1.225 | 0 | 3 |
+| V50 | recoverable | 17 | 1 | 1.304 | 0 | 3 |
 | V51 | recoverable | 13 | 0 | 1.251 | 5 | 8 |
 | V52 | this version | 11 | 0 | 1.134 | 5 | 0 |
 

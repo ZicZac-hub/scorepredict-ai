@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-19T07:02:05.498903+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-19T08:54:08.508468+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,8 +13,8 @@ Checked 2026-12-19T07:02:05.498903+00:00. A leg is overdue when it is still pend
 | v52_world | 12 | 0 | 0 |
 | v51_single | 5 | 0 | 0 |
 | v52_single | 4 | 0 | 0 |
-| v51_every_game | 594 | 9 | 4 |
-| v52_every_game | 368 | 11 | 2 |
+| v51_every_game | 600 | 2 | 5 |
+| v52_every_game | 375 | 6 | 3 |
 
 ## Time from full time to the verified result
 
@@ -27,17 +27,15 @@ Checked 2026-12-19T07:02:05.498903+00:00. A leg is overdue when it is still pend
 | v52_world | 12 | 7.3 | 14.5 | 12 | 0 |
 | v51_single | 5 | 4.1 | 7.2 | 5 | 0 |
 | v52_single | 4 | 12.2 | 12.2 | 3 | 0 |
-| v51_every_game | 594 | 6.7 | 27.1 | 542 | 14 |
-| v52_every_game | 368 | 5.1 | 14.9 | 343 | 1 |
+| v51_every_game | 600 | 6.7 | 27.1 | 548 | 14 |
+| v52_every_game | 375 | 5.0 | 14.8 | 350 | 1 |
 
-## Overdue legs (2)
+## Overdue legs (0)
 
-* v51_every_game Norwich City U21 v Ipswich Town U21 (2026-12-18T13:00:00+00:00, 18.0 h): awaiting_result; provider status at last check: NS
-* v52_every_game Norwich City U21 v Ipswich Town U21 (2026-12-18T13:00:00+00:00, 18.0 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
-Doubles checked: 8; locked games checked: 978; problems: 3.
+Doubles checked: 8; locked games checked: 981; problems: 3.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -101,14 +99,14 @@ Identical line sets frozen by more than one series on the same pair and day: 852
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 396; mean share of evidence items from API-Football: 1.0.
+Legs: 399; mean share of evidence items from API-Football: 1.0.
 
-* head_to_head: API-Football 300, none 96
-* injuries: API-Football 190, none 206
-* lineups: none 396
-* odds: API-Football 396
-* outside_prediction: API-Football 190, none 206
-* players: API-Football 143, none 253
-* provider_xg: API-Football 203, none 193
-* results_and_settlement: API-Football 396
-* team_history: API-Football 356, none 40
+* head_to_head: API-Football 303, none 96
+* injuries: API-Football 191, none 208
+* lineups: none 399
+* odds: API-Football 399
+* outside_prediction: API-Football 191, none 208
+* players: API-Football 143, none 256
+* provider_xg: API-Football 204, none 195
+* results_and_settlement: API-Football 399
+* team_history: API-Football 359, none 40

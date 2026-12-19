@@ -1,6 +1,6 @@
 # V52 research dashboard
 
-Updated 2026-12-19T06:55:53.513752+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
+Updated 2026-12-19T08:44:44.191976+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
 
 ## Status
 
@@ -14,7 +14,7 @@ Updated 2026-12-19T06:55:53.513752+00:00. Checking happens here in GitHub; the w
 
 * Exact five: 0 won of 5 verified (model expected 0.475), 1 pending, 1 already lost awaiting the second leg, 0 void.
 * Exact ten: 0 won of 5 verified (model expected 0.858), 1 pending, 1 already lost awaiting the second leg, 0 void.
-* Every game: 368 verified, exact top score 40, top seven 212, win/draw/loss 203.
+* Every game: 375 verified, exact top score 42, top seven 217, win/draw/loss 207.
 
 Selection arms on the same verified V52 pairs: A_v51_max_probability 0/5; B3_diversified_cap3 0/5; B_v13_diversified_cap2 0/5; C_balanced_marginal 0/5; D_uncertainty_adjusted 0/5; E_v52_calibrated_joint 0/5; F_bayesian_model_average 0/5; G_scenario_robust 0/5; J_double_eligible_strength_v1 0/1; K_xg_totals_v1 0/1; market_exact_five_v526 0/4
 
@@ -22,8 +22,8 @@ Selection arms on the same verified V52 pairs: A_v51_max_probability 0/5; B3_div
 
 See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Every-game records:
 
-* v51_every_game: 594 verified, exact top score 67 (expected 71.15), win/draw/loss 309 (0.5202).
-* v52_every_game: 368 verified, exact top score 40 (expected 44.0), win/draw/loss 203 (0.5516).
+* v51_every_game: 600 verified, exact top score 69 (expected 71.93), win/draw/loss 312 (0.52).
+* v52_every_game: 375 verified, exact top score 42 (expected 44.87), win/draw/loss 207 (0.552).
 
 ## Calibration (walk-forward, V52 against its base)
 
@@ -39,10 +39,10 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 
 ## Provider health (V51 collector, last cycle)
 
-* API-Football Pro: 3691 of 7500 requests used today (whole account).
+* API-Football Pro: 4353 of 7500 requests used today (whole account).
 * api_football: working
 * goal_api: working
-* V47 live loop: live bucket 23/60, daily 112/600, status ok; finals from the daily bucket today: 0.
+* V47 live loop: live bucket 35/60, daily 149/600, status ok; finals from the daily bucket today: 0.
 
 ## Missing evidence at V51/V52 locks (share of locked legs)
 
@@ -59,7 +59,7 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 
 * attack_overestimated: 1
 * both_scores_predicted_joint_omitted: 5
-* combination_outside_selected_lines: 1319
+* combination_outside_selected_lines: 1320
 * defence_underestimated: 4
 * draw_underestimated: 3
 * excessive_score_concentration: 311

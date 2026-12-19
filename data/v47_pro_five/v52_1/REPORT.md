@@ -1,6 +1,6 @@
 # V52.1 research: every new component tested separately
 
-Generated 2026-12-19T06:56:00.970607+00:00. 2546 test games on 22 walk-forward days (2026-11-27 to 2026-12-18); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
+Generated 2026-12-19T08:44:53.704166+00:00. 2546 test games on 22 walk-forward days (2026-11-27 to 2026-12-18); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
 
 ## 1. Baselines on the same games
 
@@ -37,7 +37,7 @@ Diagnostic (never used for activation): the same component fitted on every earli
 * lhc: -0.00106 (-0.00408 to +0.00221), 22 days; last-day parameters {"d0": 0.13015, "d1": -0.14629, "d2": -0.08628, "z0": 0.04697, "z1": 0.03587, "z2": 0.02478, "t0": -0.00671, "t1": 0.04406, "t2": 0.05421}
 * pi: +0.00000 (+0.00000 to +0.00000), 22 days; last-day parameters null
 * ls: -0.00001 (-0.00002 to +0.00001), 22 days; last-day parameters null
-* stack: -0.00092 (-0.00288 to +0.00077), 22 days; last-day parameters {"c_venue": 0.06516587705991192}
+* stack: -0.00092 (-0.00288 to +0.00077), 22 days; last-day parameters {"c_venue": 0.06516587705991204}
 
 Failed activation conditions:
 
