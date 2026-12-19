@@ -307,6 +307,20 @@ def test_collection_reports_the_pause_when_the_account_is_nearly_used(tmp_path, 
     assert out["collection_health"]["providers"]["api_football"]["overall"] == "paused_daily_limit"
 
 
+def test_collection_does_not_call_a_refusing_account_working(tmp_path, monkeypatch):
+    """19 Dec 2026, 19:26 UTC: the day's requests were gone and the status still said "working"."""
+    ledger = S.Ledger(tmp_path, KO, "live", {"goal_api": 50, "api_football": 50})
+    ledger.success("api_football", "/odds")
+    monkeypatch.setattr(F, "_api_clients", lambda *a: (ledger, object(), None))
+    monkeypatch.setattr(F, "collect", lambda root, now, universes, weights, api, goal, report: None)
+    for account, overall in (({"error": "ProviderQuotaError"}, "quota_refused"),
+                             ({"used_today": 10, "limit_day": 7500}, "working"), (None, "working")):
+        monkeypatch.setattr(F.S, "account_status", lambda api, account=account: account)
+        out = F.freeze(root=tmp_path, now=KO, publish=False, environ={}, worldwide=False)
+        health = out["collection_health"]["providers"]["api_football"]
+        assert health["overall"] == overall and health["configured"] is True
+
+
 def test_player_impact_from_earlier_matches_only():
     games = [[f"m{i}", (KO - timedelta(days=4 + i)).isoformat(), "A", "Z", 1, 0, 39] for i in range(10)]
     games.append(["later", (KO + timedelta(days=1)).isoformat(), "A", "Z", 5, 0, 39])
