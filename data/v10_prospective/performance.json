@@ -7,8 +7,8 @@
   "evidence": "genuinely_frozen_pre_kickoff_only",
   "five_doubles": {
     "average_estimated_coverage": 0.08258427610190336,
-    "awaiting_both_results": 3,
-    "frozen_pairs": 30,
+    "awaiting_both_results": 4,
+    "frozen_pairs": 31,
     "hit_rate": 0.037037037037037035,
     "rows": [
       {
@@ -403,6 +403,10 @@
       {
         "status": "awaiting_verified_results",
         "sydney_date": "2026-12-20"
+      },
+      {
+        "status": "awaiting_verified_results",
+        "sydney_date": "2026-12-21"
       }
     ],
     "same_pair_challengers": {
@@ -468,7 +472,6 @@
   },
   "freeze_diagnostics": {
     "abstained": {
-      "2026-12-21": "waiting_for_near_matchday_fixture_research",
       "2026-12-22": "waiting_for_near_matchday_fixture_research",
       "2026-12-26": "waiting_for_near_matchday_fixture_research",
       "2026-12-27": "waiting_for_near_matchday_fixture_research",
@@ -476,12 +479,17 @@
       "2026-12-30": "waiting_for_near_matchday_fixture_research",
       "2026-12-31": "waiting_for_near_matchday_fixture_research",
       "2027-01-01": "waiting_for_near_matchday_fixture_research",
-      "2027-01-02": "waiting_for_near_matchday_fixture_research"
+      "2027-01-02": "waiting_for_near_matchday_fixture_research",
+      "2027-01-03": "waiting_for_near_matchday_fixture_research"
     },
-    "days_evaluated": 9,
-    "days_saved": [],
-    "near_research_available": 31,
-    "v14_robust_days_saved": []
+    "days_evaluated": 10,
+    "days_saved": [
+      "2026-12-21"
+    ],
+    "near_research_available": 30,
+    "v14_robust_days_saved": [
+      "2026-12-21"
+    ]
   },
   "limitations": "Exact scores remain low probability. Retrospective replay and a market-disabled v8 fallback are not counted as verified v9/v10 results. Pending matches are not losses.",
   "models": {
@@ -499,33 +507,33 @@
     "v12": {
       "exact_score_hits": 53,
       "exact_score_rate": 0.11804008908685969,
-      "frozen_fixtures": 640,
+      "frozen_fixtures": 641,
       "mean_expected_exact_hits": 50.58959541344339,
       "mean_outcome_brier": 0.6322148959971818,
       "mean_score_log_loss": 3.088156862003098,
-      "pending_fixtures": 191,
+      "pending_fixtures": 192,
       "top3_hit_rate": 0.29175946547884185,
       "verified_fixtures": 449
     },
     "v13": {
       "exact_score_hits": 56,
       "exact_score_rate": 0.12472160356347439,
-      "frozen_fixtures": 640,
+      "frozen_fixtures": 641,
       "mean_expected_exact_hits": 50.18572195077862,
       "mean_outcome_brier": 0.6324544157666067,
       "mean_score_log_loss": 3.0921117212575964,
-      "pending_fixtures": 191,
+      "pending_fixtures": 192,
       "top3_hit_rate": 0.29175946547884185,
       "verified_fixtures": 449
     },
     "v8": {
       "exact_score_hits": 52,
       "exact_score_rate": 0.11428571428571428,
-      "frozen_fixtures": 646,
+      "frozen_fixtures": 647,
       "mean_expected_exact_hits": 50.653176277187875,
       "mean_outcome_brier": 0.633399475510785,
       "mean_score_log_loss": 3.0922817066076203,
-      "pending_fixtures": 191,
+      "pending_fixtures": 192,
       "top3_hit_rate": 0.2879120879120879,
       "verified_fixtures": 455
     },
@@ -589,10 +597,10 @@
   },
   "promotion_gate": "Never promote v9/v10/v12/v13/v14 as more accurate without sufficient same-evidence prospective results, calibration and uncertainty checks.",
   "v14_independently_selected_five_doubles": {
-    "awaiting_both_results": 2,
+    "awaiting_both_results": 3,
     "distinct_pair_selection": "V14 may choose different two fixtures on same day",
     "experiments_not_promoted": true,
-    "frozen_pairs": 12,
+    "frozen_pairs": 13,
     "hit_rate": 0.1,
     "lower_envelope_is_not_a_calibrated_probability": true,
     "rows": [
@@ -743,6 +751,10 @@
       {
         "status": "awaiting_verified_results",
         "sydney_date": "2026-12-20"
+      },
+      {
+        "status": "awaiting_verified_results",
+        "sydney_date": "2026-12-21"
       }
     ],
     "same_sydney_day_v8_comparison_count": 10,
