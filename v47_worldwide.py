@@ -440,7 +440,8 @@ def _moved_to_another_day(root, fixture, status, expected, now):
     """A match still "not started" after its frozen kickoff, with a new kickoff on another day.
 
     The provider drops the postponed mark once a new date is set, so these were asked for a final
-    every few minutes until that date (Norwich U21 v Ipswich U21 of 18 Dec 2026: 22 March 2027).
+    until that date, hourly after the first four hours (Norwich U21 v Ipswich U21 of 18 Dec 2026:
+    22 March 2027).
     Needs the same answer in an earlier check at least 30 minutes before; V51's own correction
     limit decides what still counts as the same match."""
     from v51_settle import KICKOFF_CORRECTION
