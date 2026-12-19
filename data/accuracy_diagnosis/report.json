@@ -10,10 +10,10 @@
     "verified_miss_attribution": {
       "both_leg_scores_outside_selected_options": 11,
       "leg_scores_present_but_not_in_same_combination": 2,
-      "one_leg_score_outside_selected_options": 14
+      "one_leg_score_outside_selected_options": 15
     }
   },
-  "evaluated_at_utc": "2026-12-19T18:29:38.047397+00:00",
+  "evaluated_at_utc": "2026-12-19T20:27:38.533841+00:00",
   "evidence_policy": "original_archived_v8_source_ids_before_selection_and_both_kickoffs_identity_matched_verified_regulation_results",
   "external_requests_performed": 0,
   "limitations": [
@@ -27,16 +27,16 @@
   ],
   "model_updated_or_promoted": false,
   "observed": {
-    "hit_rate": 0.03571428571428571,
+    "hit_rate": 0.034482758620689655,
     "hits": 1,
     "independence_of_repeated_sets_not_established": true,
     "minimum_100_sets_and_lower_interval_at_target": false,
-    "misses": 27,
-    "pending_sets": 3,
-    "verified_sets": 28,
+    "misses": 28,
+    "pending_sets": 2,
+    "verified_sets": 29,
     "wilson_95": [
-      0.0063325198490377516,
-      0.1771219774335332
+      0.006113214292762653,
+      0.17175521879320288
     ]
   },
   "original_forecasts_or_doubles_modified": false,
@@ -2684,10 +2684,42 @@
         "v8_near",
         "v8_near"
       ],
-      "status": "pending",
+      "status": "miss",
       "sydney_date": "2026-12-15",
       "target_model_mass_reached_by_five": false,
-      "verified_result_attribution": null
+      "verified_result_attribution": {
+        "actual_joint_model_probability": 0.011885833819175745,
+        "actual_joint_score_rank_max": 17,
+        "actual_joint_score_rank_min": 17,
+        "classification": "one_leg_score_outside_selected_options",
+        "legs": [
+          {
+            "actual_leg_score_covered": false,
+            "actual_model_probability": 0.08737373048012041,
+            "actual_score": "2-0",
+            "actual_score_rank_min": 5,
+            "fixture_id": "1557512",
+            "match": "Hull City vs Tottenham",
+            "selected_leg_scores": [
+              "1-0",
+              "1-1"
+            ]
+          },
+          {
+            "actual_leg_score_covered": true,
+            "actual_model_probability": 0.13603440935694114,
+            "actual_score": "1-1",
+            "actual_score_rank_min": 2,
+            "fixture_id": "1570487",
+            "match": "Espanyol vs Celta Vigo",
+            "selected_leg_scores": [
+              "0-0",
+              "1-0",
+              "1-1"
+            ]
+          }
+        ]
+      }
     },
     {
       "captured_at_utc": "2026-12-15T00:38:00.343291+00:00",
