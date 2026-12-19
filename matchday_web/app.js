@@ -576,6 +576,7 @@
       d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row('Locks', stamp(d.locks_at)),
       ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${prices(m.prices)}`)),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
+      run.locking_soon > 0 && row('All matches locking in the next hour', `${run.freshly_priced} of ${run.locking_soon}`, 'have prices from the last hour'),
       run.last_cycle && row('Last update', stamp(run.last_cycle), run.state === 'delayed' && 'Part of the last update failed and is being retried'),
       s.waiting_engine && s.blockers.length > 0 && el('details', {}, el('summary', {}, `Why ${s.waiting_engine} ${s.checked_at_lock ? 'was' : 'is'} not used`),
         ...s.blockers.map(b => el('p', {}, b[0].toUpperCase() + b.slice(1)))));

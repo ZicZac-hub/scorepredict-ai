@@ -24,10 +24,14 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "v54-goal-lines-v1"
+VERSION = "v54-goal-lines-v2"
 G = 11
 MIN_BOOKS = 3
 LINES = range(0, 6)                # over / under 0.5 to 5.5
+# From this instant on, bookmakers quoting exactly the same prices count as one towards
+# MIN_BOOKS: 1xBet and Marathonbet share their over / under list on two matches in three.
+# Locks before it replay under the rule they were made with.
+DISTINCT_FROM_UTC = "2026-12-19T09:00:00+00:00"
 MAX_MARGIN = 0.40                  # a list above this is a broken capture, not a price
 RHO_PRIOR = (-0.05, 0.02)          # centre and weight of the mild pull on the dependence term
 K = np.arange(G)
@@ -98,17 +102,19 @@ def book_markets(kinds, latest=None):
     return out
 
 
-def consensus(markets, latest=None):
-    """Median fair chance per market of one capture, or None when it is too thin."""
-    fair = {}
+def consensus(markets, latest=None, distinct=True):
+    """Median fair chance per market of one capture, or None when it is too thin. ``distinct``:
+    a market needs ``MIN_BOOKS`` different price lists, not just as many bookmakers' names."""
+    fair, lists = {}, {}
     for book, kinds in sorted((markets or {}).items()):
         for market, prices in book_markets(kinds, latest).items():
             p = shin({k: 1 / x for k, x in prices.items()})
             if p:
                 fair.setdefault(market, {})[book] = p
+                lists.setdefault(market, set()).add(tuple(sorted(prices.items())))
     out = {}
     for market, books in fair.items():
-        if len(books) < MIN_BOOKS:
+        if (len(lists[market]) if distinct else len(books)) < MIN_BOOKS:
             continue
         med = {k: float(np.median([p[k] for p in books.values()])) for k in MASKS[market]}
         total = sum(med.values())
@@ -226,16 +232,17 @@ def _same_kickoff(rec, kickoff):
     return True
 
 
-def at_lock(root, fixture_id, *, cutoff, kickoff):
+def at_lock(root, fixture_id, *, cutoff, kickoff, distinct=None):
     """The goal-line grid a decision at ``cutoff`` may use, from captures received by then."""
     v = _v()
     cutoff, kickoff = v.utc(cutoff), v.utc(kickoff)
     if not cutoff < kickoff:
         return None
+    distinct = cutoff >= v.utc(DISTINCT_FROM_UTC) if distinct is None else distinct
     usable = [(seen, rec) for seen, rec in _captures(root, fixture_id)
               if seen <= cutoff and cutoff - seen <= v.MAX_QUOTE_AGE and _same_kickoff(rec, kickoff)]
     for seen, rec in sorted(usable, key=lambda x: x[0], reverse=True):
-        out = solve(consensus(rec["other_markets"], latest=seen))
+        out = solve(consensus(rec["other_markets"], latest=seen, distinct=distinct))
         if out:
             return dict(out, observed_at_utc=seen.isoformat())
     return None
@@ -258,7 +265,7 @@ def settled(root, rows, *, lead=None):
             if r.get("source") == "archive":
                 found = solve(consensus((archive.get(fid) or {}).get("markets"), latest=kickoff - lead))
             else:
-                found = at_lock(root, fid, cutoff=kickoff - lead, kickoff=kickoff)
+                found = at_lock(root, fid, cutoff=kickoff - lead, kickoff=kickoff, distinct=True)
         except (*v.BAD, ArithmeticError):
             found = None
         if found:

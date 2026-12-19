@@ -1,0 +1,103 @@
+"""One price check for every match shortly before its own lock (19 Dec 2026).
+
+Until then only the official pair was re-priced at the end. Every other match kept its last
+scheduled capture, asked for again after eight hours: on 19 Dec 2026, 25 of 102 matches locked on
+prices more than six hours old, the oldest twenty. No loss of accuracy was measurable from that
+(research of 19 Dec), but a lock should rest on what bookmakers say at the time.
+
+Own daily allowance and ledger, inside the shared account's limit, and after the official pair's
+refreshes: it can neither delay nor starve them. Prices are stored like every other capture, so
+each lock still reads only what was received by its cutoff.
+"""
+from datetime import timedelta
+import os
+from pathlib import Path
+
+import v47_pro_five as V
+import v47_worldwide as W
+import v51_sources as S
+
+JOB = "prices"
+WINDOW = timedelta(minutes=60)        # a match is checked from this long before its lock
+FRESH = timedelta(minutes=45)         # a capture newer than this needs no check
+RETRY = timedelta(minutes=20)         # an empty answer is asked again after this
+CALLS_PER_CYCLE = 16
+DAILY_REQUESTS = 600
+ACCOUNT_SHARE = 0.85                  # of the shared account's day, as for all live collection
+
+
+def locking_soon(root, now, lead, *, worldwide=True):
+    """[(lock, fixture, age of the newest capture)] of priced matches locking within ``WINDOW``."""
+    import v52_coverage as coverage
+    now, out = V.utc(now), Path(root) / V.OUT_NAME
+    pool = dict(V.latest_forecasts(root, now))
+    if worldwide:
+        for fid, f in W.world_fixture_index(root).items():
+            pool.setdefault(str(fid), f)
+        for date in coverage._dates(now):
+            for fid, f in coverage._as_of(root, date, now).items():
+                pool.setdefault(str(fid), f)
+    found = []
+    for fid, f in pool.items():
+        try:
+            lock = V.utc(f["kickoff_utc"]) - lead
+            if not now < lock <= now + WINDOW or not str(fid).isdecimal() or not W.exact_score_pool(f):
+                continue
+            last = V._last_capture(out, fid)
+            if last is not None:
+                found.append((lock, f, now - last))
+        except (KeyError, TypeError, *V.BAD):
+            continue
+    return sorted(found, key=lambda x: (x[0], -x[2], str(x[1]["fixture_id"])))
+
+
+def _client(root, now, env, account):
+    if not env.get("API_FOOTBALL_KEY") or not S.headroom(account, ACCOUNT_SHARE):
+        return None, None
+    if S.Ledger(root, now, "live", S.limits("live", env)).blocked(S.ApiFootball.PROVIDER):
+        return None, None                                                  # the provider asked for a pause
+    ledger = S.Ledger(root, now, JOB, {S.ApiFootball.PROVIDER: DAILY_REQUESTS})
+    try:                                                                   # never beyond the account's own room
+        room = int(account["limit_day"] * ACCOUNT_SHARE) - int(account["used_today"])
+        ledger.limit[S.ApiFootball.PROVIDER] = min(DAILY_REQUESTS, ledger.used(S.ApiFootball.PROVIDER) + max(0, room))
+    except (KeyError, TypeError, ValueError):
+        pass
+    return S.ApiFootball(env["API_FOOTBALL_KEY"], ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25), ledger
+
+
+def run(root, now, lead, *, account=None, environ=None, worldwide=True, api=None, ledger=None):
+    """Check what is due, nearest lock first. Returns counts for the status page."""
+    env = os.environ if environ is None else environ
+    now = V.utc(now)
+    if str(env.get("V54_PRICE_CHECKS", "")).lower() == "false":
+        return {"status": "disabled"}
+    soon = locking_soon(root, now, lead, worldwide=worldwide)
+    report = {"status": "ok", "locking_soon": len(soon), "priced_within_the_hour": 0, "asked": 0, "saved": 0}
+    due = [(lock, f) for lock, f, age in soon if age > FRESH]
+    if due and api is None:
+        api, ledger = _client(root, now, env, account)
+        if api is None:
+            report["status"] = "no_client_or_allowance"
+    attempts = V._Attempts(S.base(root) / f"requests_{JOB}" / "asked", now)
+    for lock, f in due if api is not None else ():
+        fid = str(f["fixture_id"])
+        if not api.ready or S.receipt_time(api, now) >= lock:
+            continue
+        if attempts.recent(fid, RETRY):
+            continue
+        before = api.calls
+        try:
+            report["saved"] += bool(S.refresh_odds(root, api, f, now))
+        except Exception as exc:  # noqa: BLE001  one bad answer never stops the rest
+            report.setdefault("errors", []).append({"fixture_id": fid, "type": type(exc).__name__})
+        if api.calls > before:
+            report["asked"] += 1
+            attempts.mark(fid)
+    if ledger is not None:
+        ledger.save()
+        report["used_today"] = ledger.used(S.ApiFootball.PROVIDER)
+    out = Path(root) / V.OUT_NAME
+    for _, f, _ in soon:
+        last = V._last_capture(out, f["fixture_id"])
+        report["priced_within_the_hour"] += bool(last and now - last <= timedelta(hours=1))
+    return report

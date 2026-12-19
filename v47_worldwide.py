@@ -412,7 +412,12 @@ def note_wait(root, item, now):
                "fulltime_score_present": score.get("home") is not None and score.get("away") is not None}
     except (AttributeError, TypeError, *v.BAD):
         return None
-    _write(Path(root) / v.OUT_NAME / "result_waits" / f"{fid}.json", rec)
+    path = Path(root) / v.OUT_NAME / "result_waits" / f"{fid}.json"
+    before = _read(path) or {}
+    same = (before.get("provider_status"), before.get("provider_kickoff_utc")) == (status, rec["provider_kickoff_utc"])
+    # When this exact answer was first given; an answer saved before this field existed counts from then.
+    rec["first_seen_utc"] = (before.get("first_seen_utc") or before.get("checked_at_utc") if same else None) or rec["checked_at_utc"]
+    _write(path, rec)
     return rec
 
 
@@ -431,12 +436,37 @@ def is_void(root, fixture_id, *, kickoff=None, as_of=None):
         return False
 
 
+def _moved_to_another_day(root, fixture, status, expected, now):
+    """A match still "not started" after its frozen kickoff, with a new kickoff on another day.
+
+    The provider drops the postponed mark once a new date is set, so these were asked for a final
+    every few minutes until that date (Norwich U21 v Ipswich U21 of 18 Dec 2026: 22 March 2027).
+    Needs the same answer in an earlier check at least 30 minutes before; V51's own correction
+    limit decides what still counts as the same match."""
+    from v51_settle import KICKOFF_CORRECTION
+    v = _v47()
+    if status not in ("NS", "TBD") or not expected.get("store_moved_kickoff"):
+        return False
+    try:
+        frozen, actual = v.utc(expected["kickoff_utc"]), v.utc(fixture["date"])
+        before = _read(Path(root) / v.OUT_NAME / "result_waits" / f"{expected['fixture_id']}.json") or {}
+        return (actual - frozen > KICKOFF_CORRECTION and actual > v.utc(now) > frozen
+                and before.get("provider_status") in ("NS", "TBD")
+                and v.utc(before["provider_kickoff_utc"]) == actual
+                and v.utc(now) - v.utc(before.get("first_seen_utc") or before["checked_at_utc"]) >= timedelta(minutes=30))
+    except (KeyError, TypeError, *v.BAD):
+        return False
+
+
 def accept_void(root, item, expected, now):
     """Postponed, cancelled, abandoned or awarded: the set can never be graded."""
     v = _v47()
     fixture = item.get("fixture") or {}
     status = str((fixture.get("status") or {}).get("short") or "")
-    if str(fixture.get("id")) != str(expected["fixture_id"]) or status not in VOID:
+    if str(fixture.get("id")) != str(expected["fixture_id"]):
+        return None
+    moved = status not in VOID and _moved_to_another_day(root, fixture, status, expected, now)
+    if status not in VOID and not moved:
         return None
     if "reconfirm_final" in expected:
         return None  # one conflicting reply cannot void a stored final
@@ -451,6 +481,8 @@ def accept_void(root, item, expected, now):
               "status": status, "original_kickoff_utc": expected.get("kickoff_utc"),
               "provider_kickoff_utc": fixture.get("date"), "recorded_at_utc": v.utc(now).isoformat(),
               "source": "API-Football /fixtures?ids (V47)"}
+    if moved:
+        record.update(status="PST", provider_status=status, reason="moved_to_another_day")
     _write(path, record)
     return record
 

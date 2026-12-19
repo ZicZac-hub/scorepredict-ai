@@ -44,7 +44,7 @@ class Discovery(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.ledger = S.Ledger(self.root, NOW, "live", dict(api_football=800))
-        self.account = dict(active=True, limit_day=7500, used_today=4721)
+        self.account = dict(active=True, limit_day=7500, used_today=3721)
         self.page = prices()
         self.stale = False
         self.calls = []
@@ -66,7 +66,7 @@ class Discovery(unittest.TestCase):
     def test_default_budget_expands_but_preserves_account_and_local_limits(self):
         self.ledger.counts["api_football"] = 734
         result = C.live_allowance(self.ledger, self.account, .85)
-        self.assertEqual((result["base"],result["effective"]), (800,1600))
+        self.assertEqual((result["base"],result["effective"]), (800,2400))
         self.assertTrue(self.ledger.take("api_football", 80))
         for base, current, expected in ((800, 6200, 910), (800, 6375, 735), (750, 1000, 750), (0, 500, 0)):
             self.ledger.limit["api_football"] = base
@@ -97,25 +97,27 @@ class Discovery(unittest.TestCase):
         self.assertEqual(tomorrow.discovery_calls,0)
 
     def test_limits_both_background_tasks_and_keeps_priority(self):
-        self.ledger.counts["api_football"] = 1517
-        self.ledger.discovery_calls = 398
+        self.ledger.counts["api_football"] = 2317
+        self.ledger.discovery_calls = 798
         allowance = C.live_allowance(self.ledger, self.account, .85)
         with C.reserve_discovery(self.api, allowance):
             for _ in range(5):
                 self.api.get("/fixtures", {})
             self.assertEqual(self.api.calls,1)
         C.collect_reserved(self.root, self.api, NOW, LEAD, allowance)
-        self.assertEqual(self.ledger.discovery_calls,400)
-        self.assertEqual(self.ledger.used("api_football"),1520)
+        # The last requests go to the fixture list alone; prices and team data stop before it.
+        self.assertEqual([c[0] for c in self.calls if c[1].get("date")],["/fixtures","/fixtures"])
+        self.assertEqual(self.ledger.discovery_calls,800)
+        self.assertEqual(self.ledger.used("api_football"),2320)
         self.assertFalse(C.collect_reserved(self.root,self.api,NOW,LEAD,allowance)["requests"])
         self.assertFalse(allowance["can_expand"])
         self.assertIsNone(self.api.get("/fixtures", {}))
         self.api.priority = True
         self.api.get("/fixtures", {})
-        self.assertEqual(self.ledger.used("api_football"),1521)
+        self.assertEqual(self.ledger.used("api_football"),2321)
 
     def test_rechecks_after_priority_and_restores_on_error(self):
-        self.ledger.counts["api_football"] = 1519
+        self.ledger.counts["api_football"] = 2319
         allowance = C.live_allowance(self.ledger, self.account, .85)
         with C.reserve_discovery(self.api, allowance):
             self.api.priority = True
@@ -126,7 +128,7 @@ class Discovery(unittest.TestCase):
         self.ledger.counts.clear()
         self.ledger.limit["api_football"] = 800
         allowance = C.live_allowance(self.ledger, self.account, .85)
-        def broken(*args):
+        def broken(*args, **kwargs):
             self.api.get("/fixtures", {})
             raise ValueError("page error")
         with patch.object(C, "collect", broken), self.assertRaises(ValueError):
@@ -138,12 +140,12 @@ class Discovery(unittest.TestCase):
         self.assertEqual((self.api.reserve,self.api.cycle_reserve),(80,16))
 
     def test_extra_does_not_spend_regular_allocation(self):
-        self.ledger.discovery_calls = 399
+        self.ledger.discovery_calls = 799
         self.ledger.counts["api_football"] = 500
         allowance = C.live_allowance(self.ledger, self.account, .85)
         C.collect_reserved(self.root, self.api, NOW, LEAD, allowance)
         self.assertEqual(self.api.calls,1)
-        self.assertEqual(self.ledger.discovery_calls,400)
+        self.assertEqual(self.ledger.discovery_calls,800)
         self.assertIsNotNone(self.api.get("/fixtures", {}))
         for base in (0, 780, 1000):
             self.ledger.limit["api_football"] = base

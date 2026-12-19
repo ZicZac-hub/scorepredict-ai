@@ -3,6 +3,7 @@
 # autostash the original checkout's untracked or unstaged research evidence.
 set -euo pipefail
 repo="$(git rev-parse --show-toplevel)"
+scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 work="$(mktemp -d)"
 checkout="$work/publish"
 cleanup() {
@@ -13,8 +14,7 @@ trap cleanup EXIT
 git -C "$repo" worktree add --detach "$checkout" HEAD
 for attempt in 1 2 3 4; do
   git -C "$checkout" fetch origin main
-  if ! git -C "$checkout" rebase origin/main; then
-    git -C "$checkout" rebase --abort || true
+  if ! bash "$scripts/rebase_keep_reports.sh" "$checkout"; then
     echo "::error::Conflicting committed evidence requires manual review"
     exit 1
   fi

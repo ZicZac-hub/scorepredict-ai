@@ -1037,6 +1037,16 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             except Exception as exc:  # A missing optional market must never delay publication.
                 report["errors"].append({"step": "additional_leagues", "type": type(exc).__name__})
         ledger.save()
+        if publish and score_neutral_active(cutoff):
+            # Every match about to lock gets current prices, not only the official pair.
+            try:
+                import v54_prices
+                out["price_checks"] = v54_prices.run(
+                    root, cutoff, timedelta(minutes=minutes), account=account, environ=environ,
+                    worldwide=V.worldwide_enabled(environ) if worldwide is None else worldwide)
+                report["odds_refreshed"] += out["price_checks"].get("saved", 0)
+            except Exception as exc:  # noqa: BLE001  a price check never stops a lock
+                report["errors"].append({"step": "price_checks", "type": type(exc).__name__})
         out["collection"] = report
         out["requests"] = ledger.summary()
         out["collection_health"] = {
