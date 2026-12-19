@@ -15,7 +15,11 @@ import v51_sources as S
 REFRESH = timedelta(hours=6)
 RETRY = timedelta(minutes=15)
 SWEEP_CALLS = 8
-EXTRA_LIVE_CALLS = 800
+EXTRA_LIVE_CALLS = 1600      # 800 until 19 Dec 2026: discovery's half (400) was used up by early evening Sydney time
+LIST_CALLS = 24              # of discovery's share, kept for the fixture lists: without a list no match is found at all
+LEADING = 6                  # per Sydney day, the most predictable matches of this list that get full match data
+LEADING_PER_PASS = 2
+LEADING_RETRY = timedelta(hours=3)
 LOCK_CALLS = 120             # for the official pair's last refreshes and settled legs only, never background work
 
 
@@ -97,7 +101,7 @@ def collect_reserved(root, api, now, lead, allowance):
     daily, before = api.reserve, api.calls
     api.reserve = api.ledger.limit[api.PROVIDER] - api.ledger.used(api.PROVIDER) - left
     try:
-        return collect(root, api, now, lead)
+        return collect(root, api, now, lead, keep=min(LIST_CALLS, allowance["discovery_limit"]))
     finally:
         api.reserve = daily
         api.ledger.discovery_calls += api.calls - before
@@ -234,16 +238,44 @@ def _store(root, raw, pool, meta, observed, lead, query):
     return saved
 
 
-def collect(root, api, now, lead):
-    """Bounded daily odds pages after priority work. Resume from the last good page."""
+def cover_leading(root, api, at, extra):
+    """Injuries, meetings, squads and the outside prediction for this list's most predictable
+    matches, which can now be the official pick. Until 19 Dec 2026 they only got team histories."""
+    import v51_full_evidence as F
+    days, done = {}, []
+    attempts = V._Attempts(S.base(root) / "requests_live" / "leading", at)
+    for row in extra:
+        if F.score_neutral_leg(row):
+            days.setdefault(V.sydney_day(row["forecast"]["kickoff_utc"]), []).append(row)
+    for day in sorted(days):
+        for row in sorted(days[day], key=lambda r: (-F._concentration(r), str(r["forecast"]["fixture_id"])))[:LEADING]:
+            fid = str(row["forecast"]["fixture_id"])
+            if len(done) >= LEADING_PER_PASS or not api.ready:
+                return done
+            if attempts.recent(fid, LEADING_RETRY) or all(
+                    S.latest_part(root, fid, part, at) is not None for part in ("prediction", "injuries")):
+                continue
+            attempts.mark(fid)
+            try:
+                S.collect_leg(root, row["forecast"], at, api=api, job="live", league_id=F.v50.league_id(row["forecast"]))
+            except Exception:  # noqa: BLE001  one bad match never stops the rest
+                pass
+            done.append(fid)
+    return done
+
+
+def collect(root, api, now, lead, keep=0):
+    """Bounded daily odds pages after priority work. Resume from the last good page.
+
+    ``keep``: requests only a fixture list may still use, so prices and team data stop first."""
     import v51_full_evidence as F
     base = _base(root)
     start = api.calls
     report = dict(lists=0, pages=0, prices_saved=0, failures=0, upcoming=0, four_sources=0,
                   listed=0, dates={})
-    def available():
+    def available(keep=0):
         return (not api.priority and api.ready and api.calls-start < SWEEP_CALLS
-                and api.ledger.used(api.PROVIDER) < api.ledger.limit[api.PROVIDER]-api.reserve
+                and api.ledger.used(api.PROVIDER) < api.ledger.limit[api.PROVIDER]-api.reserve-keep
                 and S.receipt_time(api, now) - now < timedelta(seconds=90))
 
     if not available():
@@ -305,7 +337,7 @@ def collect(root, api, now, lead):
             continue
         # Divide the cycle between dates. Completed pages are never re-requested in this sweep.
         for _ in range(max(1, SWEEP_CALLS//len(dates))):
-            if not available() or state["done"]:
+            if state["done"] or not available(keep):
                 break
             query = {"date": date, "page": state["page"]}
             fetched = _fresh(api, "/odds", query, now)
@@ -332,9 +364,14 @@ def collect(root, api, now, lead):
     at = S.receipt_time(api, now)
     extra = [r for r in rows(root, at, excluded) if V.utc(r["forecast"]["kickoff_utc"]) > at+lead]
     report.update(upcoming=len(extra), four_sources=sum(F.score_neutral_leg(r) for r in extra))
-    if extra and api.ready:
-        sub = dict(new_lists=0, odds_refreshed=0, errors=[])
-        F._cover_upcoming(root, at, lead, extra, set(), api, sub)
-        report["evidence"] = sub
+    api.reserve += keep
+    try:
+        if extra and api.ready:
+            sub = dict(new_lists=0, odds_refreshed=0, errors=[])
+            F._cover_upcoming(root, at, lead, extra, set(), api, sub)
+            report["evidence"] = sub
+            report["leading"] = cover_leading(root, api, at, extra)
+    finally:
+        api.reserve -= keep
     report["total_requests"] = api.calls-start
     return report

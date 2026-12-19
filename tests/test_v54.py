@@ -16,17 +16,21 @@ NOW = datetime(2026, 12, 20, 9, tzinfo=timezone.utc)
 KICK = NOW + timedelta(hours=1)
 
 
-def markets(home=1.5, away=1.0, rho=-0.05, books=("A", "B", "C"), margin=1.07, when=NOW, lines=Q.LINES, drop=()):
+def markets(home=1.5, away=1.0, rho=-0.05, books=("A", "B", "C"), margin=1.07, when=NOW, lines=Q.LINES, drop=(),
+            same_feed=False):
     """Bookmaker lists priced exactly from one Dixon-Coles grid plus a proportional margin."""
     g = Q.dixon_coles(home, away, rho)
-    price = lambda market, outcome: round(1 / (margin * float(g[Q.MASKS[market][outcome]].sum())), 4)  # noqa: E731
-    over = {}
-    for n in lines:
-        over[f"Over {n}.5"], over[f"Under {n}.5"] = price(f"over_{n}_5", "yes"), price(f"over_{n}_5", "no")
-    kinds = {"1x2": {k.title(): price("1x2", k) for k in ("home", "draw", "away")}, "over_under": over,
-             "btts": {"Yes": price("btts", "yes"), "No": price("btts", "no")}}
-    return {b: {k: {"update_utc": when.isoformat(), "prices": dict(p)} for k, p in kinds.items() if k not in drop}
-            for b in books}
+    out = {}
+    for i, book in enumerate(books):
+        own = margin if same_feed else margin + i / 1000      # each bookmaker has its own prices
+        price = lambda market, outcome: round(1 / (own * float(g[Q.MASKS[market][outcome]].sum())), 4)  # noqa: E731, B023
+        over = {}
+        for n in lines:
+            over[f"Over {n}.5"], over[f"Under {n}.5"] = price(f"over_{n}_5", "yes"), price(f"over_{n}_5", "no")
+        kinds = {"1x2": {k.title(): price("1x2", k) for k in ("home", "draw", "away")}, "over_under": over,
+                 "btts": {"Yes": price("btts", "yes"), "No": price("btts", "no")}}
+        out[book] = {k: {"update_utc": when.isoformat(), "prices": p} for k, p in kinds.items() if k not in drop}
+    return out
 
 
 def capture(root, seen, other, kickoff=KICK, fid="7"):
@@ -63,6 +67,17 @@ def test_three_bookmakers_are_needed_on_both_main_markets():
     assert Q.consensus(markets(drop=("over_under",))) is None
     assert "btts" not in Q.consensus(markets(drop=("btts",)))["fair"]
     assert Q.consensus({}) is None and Q.consensus(None) is None
+
+
+def test_bookmakers_sharing_one_feed_count_as_one_opinion(tmp_path):
+    shared = markets(same_feed=True)
+    assert Q.consensus(shared) is None and Q.consensus(shared, distinct=False) is not None
+    assert Q.consensus({**shared, **markets(books=("D", "E", "F"))})["bookmakers"]["1x2"] == 6     # all still vote
+    start = V.utc(Q.DISTINCT_FROM_UTC)
+    for at, used in ((start - timedelta(seconds=1), True), (start, False)):      # earlier locks replay unchanged
+        capture(tmp_path, at - timedelta(minutes=5), markets(same_feed=True, when=at - timedelta(minutes=5)), kickoff=at + timedelta(hours=1), fid=str(at.second + 5))
+        got = Q.at_lock(tmp_path, str(at.second + 5), cutoff=at, kickoff=at + timedelta(hours=1))
+        assert (got is not None) is used
 
 
 def test_the_goals_model_recovers_the_match_behind_the_prices():

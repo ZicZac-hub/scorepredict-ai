@@ -600,7 +600,9 @@ def _service(base, doubles):
     cycle = status.get("cycle") or {}
     settled = [d for d in doubles if d.get("estimate") is not None and isinstance(d.get("won5"), bool)]
     missed = [d["day"] for d in doubles if d.get("status") in ("missed_lock", "awaiting_decision")]
+    checks = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("price_checks") or {}
     return {"engine": "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
+            "locking_soon": checks.get("locking_soon"), "freshly_priced": checks.get("priced_within_the_hour"),
             "settled": len(settled), "wins": sum(d["won5"] for d in settled),
             "expected": round(sum(d["estimate"] for d in settled), 2), "since": website_routing.V52_FROM_DAY,
             "missed_days": len(missed)}

@@ -32,6 +32,21 @@ The pool is now the 40 most predictable eligible matches of both lists, big game
 * Leaving out 1xBet's exact-score list, the least accurate of nine: within chance, because the median already resists it.
 * Dropping the team-history rule: looked better on older days only because histories were not collected then; identical picks on the last six days.
 
+## 3. Repairs after the audit of 19 December
+
+| Found | Repair |
+| --- | --- |
+| The search for leagues outside the first list had 400 requests a day. They were gone by 10:05 UTC on 18 December; prices then stood still, and its fixture list expires 12 hours after its last refresh | 800 requests, still only from verified spare room on the shared account, with the last 24 kept for the lists themselves (`v52_coverage`) |
+| Only the official pair was priced again before its lock. On 19 December 25 of 102 matches locked on prices over six hours old | Every match is checked once in the hour before its own lock (`v54_prices`: own allowance of 600 requests, after the official pair) |
+| A match moved to another day and marked "not started" again was asked for a final every few minutes until its new date | Void after two equal answers at least 30 minutes apart (`v47_worldwide.accept_void`) |
+| 1xBet and Marathonbet publish the same over / under list on 68% of matches | A goal market needs three different price lists, from 19 December 09:00 UTC. All bookmakers still vote; no change in accuracy (+0.00014 a game, standard error 0.00021) |
+| Leagues of the second list had no injuries, head-to-head or outside prediction | Its six most predictable matches a day get them |
+| Jobs rebuilding the same summary reports at once stopped without publishing | The copy already on main is kept for those reports and the rest is published; a clash in any evidence file still stops (`scripts/rebase_keep_reports.sh`) |
+
+No accuracy gain is claimed for these. Prices 3 to 24 hours old scored no worse than prices one hour before kickoff on up to 2,015 past matches.
+
+Not repairable here: line-ups are published after the 60-minute lock, and small leagues often have no provider data at all. `V54_PRICE_CHECKS=false` switches the price checks off.
+
 ## Comparison and rollback
 
 The slate arm `P_without_goal_lines` freezes, every day, the pair and five lines V52 would have picked without the term. The shadow protocol was amended before its first day to add it.

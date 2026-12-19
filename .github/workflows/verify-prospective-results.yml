@@ -35,8 +35,8 @@ jobs:
           git commit -m "chore: refresh verified prospective settlement evidence"
           for attempt in 1 2 3 4; do
             git fetch origin main
-            if ! git rebase --autostash origin/main; then
-              git rebase --abort || true
+            git stash push -q --include-untracked || true
+            if ! bash scripts/rebase_keep_reports.sh .; then
               echo "::error::Concurrent ledger conflict requires independent review"
               exit 1
             fi
