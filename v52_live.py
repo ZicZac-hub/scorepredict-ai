@@ -21,6 +21,9 @@ How a V52 prediction is made
    Dixon-Coles grid fitted to the bookmaker scores, weight fitted on settled
    games before the cutoff (``v52_research``, ``data/v47_pro_five/v52/weights_history``)
    and used only when it lowered the log loss of unseen earlier days.
+   Since 19 Dec 2026 (V54, owner's decision) the layer also pools a goals model fitted to
+   every over / under line, win / draw / win and both-teams-to-score (``v54_goals``), while
+   that term improves held-out days; a game without those prices uses the layer without it.
 3. **Low- and high-goal engines** stored with every prediction: 0-0, 1-0, 0-1,
    1-1, failing to score, under 0.5/1.5/2.5, clean sheets, 2-0 to 3-2, four or
    more goals and the folded 10+ tail, all from the same normalised grid.
@@ -57,6 +60,7 @@ import v51_full_evidence as F51
 import v51_model as M
 import v51_sources as S
 import v52_model as L
+import v54_goals
 import v52_xg_totals as XT
 import v52_research as R52
 import website_routing
@@ -119,10 +123,19 @@ E = _load_engine()
 
 def _needed(params):
     need = set()
-    for key, comp in (("w_dc", "dc"), ("w_nb", "nb"), ("w_biv", "biv")):
+    for key, comp in (("w_dc", "dc"), ("w_nb", "nb"), ("w_biv", "biv"), ("w_goals", "goals")):
         if (params or {}).get(key):
             need.add(comp)
     return need
+
+
+def _goal_lines(root, row, cutoff):
+    """The goal-line grid of one game at this cutoff (V54), or None; it never blocks a pick."""
+    try:
+        return v54_goals.at_lock(root, row["forecast"]["fixture_id"], cutoff=cutoff,
+                                 kickoff=row["forecast"]["kickoff_utc"])
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def layer_at(root, cutoff):
@@ -137,9 +150,16 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
     info = {"version": layer.get("version"), "params": layer.get("params") or {}, "groups": layer.get("groups") or [],
             "file_sha256": layer.get("file_sha256"), "fitted_at_utc": layer.get("fitted_at_utc"),
             "measured": bool(layer.get("measured")), "status": "applied"}
-    q52 = q51
+    q52 = plain = q51
     try:
         need = _needed(info["params"])
+        lines = _goal_lines(root, row, cutoff) if "goals" in need else None
+        if "goals" in need:
+            info["goal_lines"] = ({"used": True, **{k: v for k, v in lines.items() if k != "grid"}} if lines
+                                  else {"used": False, "reason": "no_full_goal_lines_at_the_cutoff"})
+            if not lines:            # the layer fitted without that term, not the other with a hole in it
+                info["params"] = layer.get("params_without_goal_lines") or {}
+                need = _needed(info["params"])
         raw = row.get("v48_probs") or row.get("probs")
         comps = {"dc": q51, "nb": q51, "biv": q51}
         if "dc" in need and raw:
@@ -148,21 +168,26 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
             comps["nb"] = L.nb_grid(q51)
         if "biv" in need:
             comps["biv"] = L.biv_grid(q51)
+        if lines:
+            comps["goals"] = lines["grid"]
         if info["params"]:
-            q52 = L.apply(q51, comps, info["params"])
+            q52 = plain = L.apply(q51, comps, info["params"])
         else:
             info["status"] = "no_layer_in_force"
+        if lines:
+            plain = L.apply(q51, comps, layer.get("params_without_goal_lines"))
         chk = L.consistency(q52)
         if not chk["valid"]:
             info.update({"status": "grid_check_failed", "problems": chk["problems"]})
-            q52 = q51
+            q52 = plain = q51
     except Exception as exc:  # noqa: BLE001  the layer never blocks a pick: V51's grid stands in, recorded
         info.update({"status": "layer_error", "error": type(exc).__name__})
-        q52 = q51
+        q52 = plain = q51
     out = dict(model)
     if not backfilled:
         out["_source_context"] = (str(root), V.utc(cutoff).isoformat())
-    out.update({"score_neutral": F51.score_neutral_active(cutoff), "matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51, "v52_layer": info})
+    out.update({"score_neutral": F51.score_neutral_active(cutoff), "matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51,
+                "matrix_without_goal_lines": plain, "v52_layer": info})
     return out
 
 
@@ -288,11 +313,17 @@ def selection_pool(day, majors):
     return "big" if all(majors) else "worldwide_fallback"
 
 
+# Until 20 Dec 2026 the pool was the big games plus the 12 most predictable matches of the first
+# fixture list; leagues found by the second one (``v52_coverage``) could not be picked. This many
+# of the day's most predictable matches of either list now compete, big games aside.
+OFFICIAL_LEGS = 40
+
+
 class _OfficialPairSlates:
     """Expand only the official double, including its historical as-of lock scans."""
 
-    def __init__(self, source):
-        self.source = source
+    def __init__(self, source, day=None):
+        self.source, self.day = source, day          # ``day``: the only Sydney day asked for
         self.weights = source.weights
 
     def rows_at(self, at):
@@ -302,6 +333,10 @@ class _OfficialPairSlates:
             if day >= FALLBACK_FROM_DAY:
                 big[day] = list(big.get(day, [])) + [
                     r for r in rows if F51.v50.league_id(r["forecast"]) not in F51.v50.BIG]
+        for day in [d for d in big if d >= EVERY_LEAGUE_FROM_DAY and self.day in (None, d)]:
+            have = {str(r["forecast"]["fixture_id"]) for r in big[day]}
+            big[day] = list(big[day]) + [r for r in self.source.widest_rows_at(at).get(day, [])
+                                         if str(r["forecast"]["fixture_id"]) not in have]
         return {**pools, "big": big}
 
     def model(self, row, at):
@@ -326,7 +361,7 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
     """V51's decision rule unchanged; a double's preview shows V52's top scores per leg (V51's
     preview builder reads the ``v51_prediction`` field, which in a V52 body holds V51's numbers)."""
     official = universe == "big" and day >= FALLBACK_FROM_DAY
-    view = _OfficialPairSlates(slates) if official else slates
+    view = _OfficialPairSlates(slates, day) if official else slates
     summary = _ORIG["decide_day"](root, view, universe, day, now, observed, minutes, grace, publish=publish)
     prev = summary.get("preview") if isinstance(summary, dict) else None
     if isinstance(prev, dict) and prev.get("fixtures"):
@@ -348,6 +383,7 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
             if m is not None and "v51_matrix" in m:
                 f["top_scores"] = F51._prediction(m)["top_scores"][:5]
                 f["v51_top_scores"] = F51._prediction(_v51_view(m))["top_scores"][:5]
+                f["v52_layer"] = {"goal_lines": m["v52_layer"].get("goal_lines")}
     return summary
 
 
@@ -616,6 +652,25 @@ class Slates(E.Slates):
         super().__init__(root, worldwide)
         self._lead = timedelta(minutes=minutes or E.lock_minutes())
         self._expanded_at = set()
+        self._widest = {}
+
+    def widest_rows_at(self, at):
+        """{Sydney day: the ``OFFICIAL_LEGS`` most predictable eligible matches of every league}
+        among those whose own lock is not before ``at``. Prices only: evidence is checked later."""
+        if at not in self._widest:
+            import v52_coverage as coverage
+            rows = list(super().all_rows_at(at))
+            worldwide = V.worldwide_enabled() if self.worldwide is None else self.worldwide
+            if worldwide:
+                rows += coverage.rows(self.root, at, {str(r["forecast"]["fixture_id"]) for r in rows})
+            days = {}
+            for row in {str(r["forecast"]["fixture_id"]): r for r in rows}.values():
+                kickoff = V.utc(row["forecast"]["kickoff_utc"])
+                if kickoff - at >= self._lead and kickoff - at > V.MIN_LEAD and F51.score_neutral_leg(row):
+                    days.setdefault(V.sydney_day(kickoff), []).append(row)
+            self._widest[at] = {day: sorted(found, key=lambda r: (-F51._concentration(r), str(r["forecast"]["fixture_id"])))
+                                [:OFFICIAL_LEGS] for day, found in days.items()}
+        return self._widest[at]
 
     def rows_at(self, at):
         out = super().rows_at(at)
@@ -627,8 +682,8 @@ class Slates(E.Slates):
         worldwide = V.worldwide_enabled() if self.worldwide is None else self.worldwide
         if worldwide and at not in self._expanded_at:
             import v52_coverage as coverage
-            # Additional leagues only contribute to individual prospective
-            # records. Never widen the official pair or singles policy.
+            # Additional leagues contribute to individual prospective records and, from
+            # EVERY_LEAGUE_FROM_DAY, to the official pair (widest_rows_at); never to the single.
             seen = {str(r["forecast"]["fixture_id"]) for r in rows}
             for row in coverage.rows(self.root, at, seen):
                 try:

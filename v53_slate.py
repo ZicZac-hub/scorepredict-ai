@@ -27,11 +27,11 @@ import v47_pro_five as V
 import v51_full_evidence as F
 import v51_sources as S
 
-VERSION = "v53-shadow-v2"
+VERSION = "v53-shadow-v3"
 SUB = "v53"
 FROM_DAY = "2026-12-20"
 PROTOCOL = Path(__file__).with_name("research") / "v53_shadow_protocol.json"
-PAIR_ARMS = ("K_big_games_first", "M_every_league_reliability", "N_close_kickoffs")
+PAIR_ARMS = ("K_big_games_first", "P_without_goal_lines", "M_every_league_reliability", "N_close_kickoffs")
 WINDOWS = (40, 20)
 WINDOW_GRACE = timedelta(minutes=10)
 ODDS_BEFORE_WINDOW = timedelta(minutes=12)
@@ -164,7 +164,7 @@ def build_slate(root, record, now):
     root, at, day = Path(root), V.utc(record["decision_cutoff_utc"]), record["sydney_date"]
     lead = timedelta(minutes=record.get("lock_minutes_before_kickoff") or F.DEFAULT_LOCK_MINUTES)
     slates = live.Slates(root, None, int(lead.total_seconds() // 60))
-    fixtures, grids, market = {}, {}, {}
+    fixtures, grids, market, plain = {}, {}, {}, {}
     for row in slates.all_rows_at(at):
         f = row["forecast"]
         kickoff = V.utc(f["kickoff_utc"])
@@ -185,11 +185,15 @@ def build_slate(root, record, now):
                          "evidence_label": (model.get("quality") or {}).get("label"),
                          "v52_grid": _round(model["matrix"]), "market_grid": _round(model["market"])}
         grids[fid], market[fid] = np.asarray(model["matrix"]), np.asarray(model["market"])
+        plain[fid] = np.asarray(model["matrix_without_goal_lines"])
+        fixtures[fid]["goal_lines_used"] = bool((model["v52_layer"].get("goal_lines") or {}).get("used"))
     pool = {fid: f for fid, f in fixtures.items() if f["core_evidence"]}
     every = ranked_pairs(pool, grids)
     # The rule before 20 Dec 2026: two big games whenever any such pair qualifies.
     big = ranked_pairs({fid: f for fid, f in pool.items() if f["major"]}, grids)
     arms = {"K_big_games_first": {**_arm(big or every), "big_pair_available": bool(big)},
+            # V52 as it was before the goal-line term (V54): its own pair and its own five lines.
+            "P_without_goal_lines": _arm(ranked_pairs(pool, {fid: plain[fid] for fid in pool})),
             "N_close_kickoffs": _arm(ranked_pairs(pool, grids, close=CLOSE))}
     fit = load_reliability(root, at)
     if fit:
@@ -296,6 +300,10 @@ def window_record(root, rec, minutes, at, now):
     import v52_live as live
     rows = {str(r["forecast"]["fixture_id"]): r for r in V.candidate_rows(root, at)}
     ids = [str(f["fixture_id"]) for f in rec["fixtures"]]
+    missing = set(ids) - set(rows)
+    if missing:                  # a league that only the second fixture list covers
+        import v52_coverage as coverage
+        rows.update({str(r["forecast"]["fixture_id"]): r for r in coverage.rows(root, at, set(), only=missing)})
     if any(i not in rows for i in ids):
         return None
     weights = F.load_weights(root, at)

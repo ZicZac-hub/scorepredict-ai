@@ -416,7 +416,9 @@ def _standing(legs, at, v, *, record=None, waiting=None, diagnosis=None, pool=No
             gone = leg["market"]["withdrawn_but_counted"]
             if gone and match["prices"]["oldest"] is None:
                 match["prices"].update(stale=len(gone), stale_age=max(x["receipt_age_minutes"] for x in gone))
-    return {"engine": "V52.5" if primary else "V52", "waiting_engine": None if primary else "V52.5",
+    import v54_goals
+    return {"engine": v54_goals.engine_name(legs, primary), "goal_lines": v54_goals.used_in(legs),
+            "waiting_engine": None if primary else "V52.5",
             "blockers": _blockers(blockers), "checked_at_lock": record is not None, "matches": matches,
             "pool": POOLS.get((record or {}).get("selection_pool") or pool)}
 

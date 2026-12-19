@@ -571,7 +571,7 @@
         : age(p.oldest) === age(p.newest) ? `prices ${age(p.newest)} old` : `prices ${age(p.newest)} to ${age(p.oldest)} old`,
       p.stale > 0 && `${p.stale} of them up to ${age(p.stale_age)} old`].filter(Boolean).join(' · ');
     return el('section', { cls: 'card panel review pickstatus' }, el('h2', {}, d.locked ? 'Official pick' : 'Preview, not locked yet'),
-      row('Prediction engine', s.engine),
+      row('Prediction engine', s.engine, s.goal_lines > 0 && `All goal prices used for ${s.goal_lines === 2 ? 'both matches' : '1 of 2 matches'}`),
       s.pool && row('Chosen from', s.pool),
       d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row('Locks', stamp(d.locks_at)),
       ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${prices(m.prices)}`)),

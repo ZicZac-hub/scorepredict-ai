@@ -88,6 +88,16 @@ def test_no_invalid_priority(tmp_path, case, monkeypatch):
     assert not F._official_refresh(tmp_path, now, pools, LEAD)
 
 
+def test_a_leg_of_the_second_fixture_list_is_refreshed_before_the_lock(tmp_path, monkeypatch):
+    import v52_coverage
+    pools = prep(tmp_path)
+    moved = pools["world"][DAY].pop(0)
+    fid, asked = str(moved["forecast"]["fixture_id"]), []
+    monkeypatch.setattr(v52_coverage, "rows", lambda root, at, seen, only=None: asked.append(only) or [moved])
+    found = F._official_refresh(tmp_path, NOW, pools, LEAD)
+    assert asked == [{fid}] and fid in {str(m["row"]["forecast"]["fixture_id"]) for m in found[0][1:]}
+
+
 @pytest.mark.parametrize("score", [(2,0), (0,2)])
 def test_single_score_neutral_with_market_checks(score):
     row = dict(forecast={"fixture_id": "12", "league_id": 39}, probs={score: 1.0},

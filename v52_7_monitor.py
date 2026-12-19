@@ -8,6 +8,7 @@ import v52_score_shape as shape
 import v52_double_calibration as double
 import v52_5_strength_shape as strength
 import v47_pro_five as V
+import v54_goals
 
 
 def blockers(meta):
@@ -159,7 +160,7 @@ def public_record(rec, row):
     gate = rec["v52"].get("strength_shape_research") or {}
     used = routing.get("status")=="v525_primary"
     return dict(day=row["day"], digest=row["record_sha256"], lock=row["decision_cutoff_utc"],
-                issued=rec["predicted_at_utc"], engine="V52.5" if used else "V52",
+                issued=rec["predicted_at_utc"], engine=v54_goals.engine_name(rec.get("fixtures") or (), used),
                 requested="V52.5" if routing else "V52", fallback=None if used else routing.get("reason"),
                 matches=gate.get("training_games"), days=gate.get("training_days"),
                 fixtures=[[f["home_team"],f["away_team"]] for f in legs],

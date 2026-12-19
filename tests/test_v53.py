@@ -583,6 +583,7 @@ def test_protocol_is_registered_before_its_first_day():
     assert V.utc(protocol["registered_at_utc"]) < P.day_start(Z.FROM_DAY)
     assert set(Z.PAIR_ARMS) < set(protocol["arms"])
     assert V.utc(protocol["amended_at_utc"]) < P.day_start(Z.FROM_DAY) and live.EVERY_LEAGUE_FROM_DAY == Z.FROM_DAY
+    assert [x["made_before_any_test_day"] for x in protocol["amendments"]] == [True, True]
 
 
 def test_nothing_in_the_shadow_step_can_write_an_official_record():

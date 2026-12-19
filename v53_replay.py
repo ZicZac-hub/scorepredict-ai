@@ -93,7 +93,7 @@ def official_replay(root, day, *, worldwide=True):
         return {"day": day, "status": "no_record"}
     at = V.utc(rec["decision_cutoff_utc"])
     slates = live.Slates(root, worldwide, rec.get("lock_minutes_before_kickoff") or F.DEFAULT_LOCK_MINUTES)
-    view = live._OfficialPairSlates(slates) if day >= live.FALLBACK_FROM_DAY else slates
+    view = live._OfficialPairSlates(slates, day) if day >= live.FALLBACK_FROM_DAY else slates
     walk = live.E.walk_day(view, "big", day, at, F.DEFAULT_LOCK_MINUTES, {})
     out = {"day": day, "cutoff_utc": at.isoformat(), "status": walk["state"], "reproduced": False}
     if walk["state"] != "decided":
