@@ -39,7 +39,7 @@ None of the 52 complete API-Football line-ups in the archive arrived more than 3
 
 `research/v53_shadow_protocol.json`, registered before their first day (20 Dec 2026), reviewed on 13 March 2027, never promoted automatically:
 
-* the best pair under the former big-games-first rule, the best pair of every league with a reliability model, and the best pair with kickoffs at most three hours apart;
+* the best pair under the former big-games-first rule, the best pair without V54's goal-line term, the best pair of every league with a reliability model, and the best pair with kickoffs at most three hours apart;
 * the official pair re-priced 40 and 20 minutes before kickoff.
 
 At each official lock every match that could have been picked is frozen with its grids in `v53/slates/`, so pair selection can be judged later without rebuilding the past.

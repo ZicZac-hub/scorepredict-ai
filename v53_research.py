@@ -67,7 +67,8 @@ def walk_forward(root, rows=None):
         mask = R52.train_mask(ds, day)
         if mask.sum() < MIN_TRAIN:
             continue
-        params = L.select_and_fit(R52.subset(ds, mask))["params"]
+        layer = L.production(R52.subset(ds, mask))
+        params = layer["params"]
         known = [g for g in done if g["known"] < P.day_start(day).timestamp() and max(g["actual"]) < M.G - 1]
         train = [(g["day"], g["grids"]["V52 (production)"], tuple(g["actual"])) for g in known]
         ratios = strength.fit(train)[0] if len(train) >= strength.MIN_FIT else None
@@ -77,7 +78,9 @@ def walk_forward(root, rows=None):
             v52 = L.apply(base, comps, params)
             src = market[meta["fixture_id"]]
             grids = {"Market, smoothed": M.to_matrix(_smooth(src["probs"])), "V51 full evidence": L._norm(base),
-                     "V52 (production)": v52, "Independent Poisson": L._norm(poisson_grid(base)),
+                     "V52 (production)": v52,
+                     "V52 without goal lines": L.apply(base, comps, layer["params_without_goal_lines"]),
+                     "Independent Poisson": L._norm(poisson_grid(base)),
                      "Dixon-Coles": comps["dc"], "Bivariate Poisson": comps["biv"], "Negative binomial": comps["nb"]}
             grids["Model average"] = L._norm(sum(grids[k] for k in (
                 "V52 (production)", "Dixon-Coles", "Bivariate Poisson", "Negative binomial")) / 4)

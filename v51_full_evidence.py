@@ -728,6 +728,11 @@ def _official_refresh(root, now, universes, lead):
                 continue
             rows = {str(r["forecast"]["fixture_id"]): r for pool in ("big", "world")
                     for r in universes[pool].get(day, [])}
+            missing = {str(f["fixture_id"]) for f in legs} - set(rows)
+            if missing:          # a league that only the second fixture list covers
+                import v52_coverage as coverage
+                rows.update({str(r["forecast"]["fixture_id"]): r
+                             for r in coverage.rows(root, now, set(), only=missing)})
             pair = [rows[str(f["fixture_id"])] for f in legs]
             kicks = [V.utc(r["forecast"]["kickoff_utc"]) for r in pair]
             if kicks != [V.utc(f["kickoff_utc"]) for f in legs] or min(kicks) - lead != lock:

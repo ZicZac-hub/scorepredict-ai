@@ -175,15 +175,15 @@ def _as_of(root, date, at):
     return {}
 
 
-def rows(root, at, seen):
-    """Fresh market-only candidates outside the original board, once per ID."""
+def rows(root, at, seen, only=None):
+    """Fresh market-only candidates outside the original board, once per ID (or just ``only``)."""
     at = V.utc(at)
     out = Path(root)/V.OUT_NAME
     known = set(seen)
     for date in _dates(at):
         for fid, f in _as_of(root, date, at).items():
             try:
-                if (fid in known or not fid.isdecimal() or fid != f["fixture_id"]
+                if (fid in known or (only is not None and fid not in only) or not fid.isdecimal() or fid != f["fixture_id"]
                         or not V.utc(f["captured_at_utc"]) <= at < V.utc(f["kickoff_utc"]) <= at + V.EARLY_CAPTURE_HORIZON
                         or not (out/"odds"/fid).is_dir()):
                     continue

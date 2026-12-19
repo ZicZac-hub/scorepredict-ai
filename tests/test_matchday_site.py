@@ -79,7 +79,7 @@ def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(
     # one waiting. Only those two fields may, and only with these names.
     shown = {k: x for k, x in data.items() if k not in ("prediction_archive", "service")}
     details = [data["service"]] + [d["standing"] for d in data["doubles"] if d.get("standing")]
-    assert {x["engine"] for x in details} <= {"V52", "V52.5"}
+    assert {x["engine"] for x in details} <= {"V52", "V52.5", "V54"}
     assert {x.get("waiting_engine") for x in details} <= {None, "V52.5"}
     assert not re.search(r"sha256|unlock|premium|challenger", json.dumps(details), re.I)
     shown["doubles"] = [{k: x for k, x in d.items() if k != "standing"} for d in data["doubles"]]

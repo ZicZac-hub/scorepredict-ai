@@ -29,6 +29,7 @@ import numpy as np
 
 import v52_model as L
 import v51_model as M
+import v54_goals
 
 FINAL_DAYS = 7
 MIN_TRAIN = 500                  # walk-forward starts once this many games are settled before the day
@@ -57,6 +58,7 @@ def build_dataset(root, *, rows=None, last_day=None, base="live"):
     rows = rows if rows is not None else R.settled(root, last_day=last_day)
     rows = sorted(rows, key=lambda r: (r["day"], r["kickoff_utc"], str(r["fixture_id"])))
     full = P.live_base(root, rows) if base == "live" else {}
+    goals = v54_goals.settled(root, rows)
     seen, X, lb, y, meta, bases, comps_all = set(), [], [], [], [], [], []
     for r in rows:
         if r["fixture_id"] in seen:
@@ -65,7 +67,8 @@ def build_dataset(root, *, rows=None, last_day=None, base="live"):
         try:
             held = full.get(str(r["fixture_id"]))
             base = held["grid"] if held else M.to_matrix(C.smooth(r["probs"]))
-            comps = L.components(base, r["probs"])
+            lines = goals.get(str(r["fixture_id"]))
+            comps = L.components(base, r["probs"], goals=lines["grid"] if lines else None)
         except Exception:  # noqa: BLE001  an unusable grid is left out and counted
             continue
         x, l = L.design(base, comps)
@@ -77,7 +80,8 @@ def build_dataset(root, *, rows=None, last_day=None, base="live"):
         meta.append({"fixture_id": str(r["fixture_id"]), "day": r["day"], "league_id": r.get("league_id"),
                      "big": bool(r.get("big")), "n_books": int(r.get("n_books") or 0),
                      "actual": list(r["actual"]), "kickoff_utc": r["kickoff_utc"],
-                     "base": "full_evidence" if held else "market", "core": bool(held and held["core"])})
+                     "base": "full_evidence" if held else "market", "core": bool(held and held["core"]),
+                     "goal_lines": bool(lines)})
     return {"X": np.array(X), "lb": np.array(lb), "y": np.array(y, dtype=int), "meta": meta,
             "days": [m["day"] for m in meta], "bases": bases, "comps": comps_all,
             "known": np.array([P.known_at(m["kickoff_utc"]).timestamp() for m in meta])}
@@ -153,7 +157,7 @@ def day_pairs(games):
 
 def walk_forward(ds, *, min_train=MIN_TRAIN, final_days=FINAL_DAYS, arms=True, arm_pairs=ARM_PAIRS_PER_DAY,
                  selector=None):
-    selector = selector or L.select_and_fit
+    selector = selector or L.production
     days = sorted(set(ds["days"]))
     day_arr = np.array(ds["days"])
     test_days, seen = [], 0
@@ -330,6 +334,7 @@ def _fixed(groups, ridge=L.RIDGE):
 # Every layer variant tried on these settled days is listed here and reported, so the
 # production choice is read with a correction for having looked at several.
 VARIANTS = {
+    "production": lambda d: L.production(d),
     "production_dc_pool": lambda d: L.select_and_fit(d),
     "all_terms_forward_selection": lambda d: L.select_and_fit(d, groups=tuple(L.GROUPS), min_gain=1e-5),
     "conservative_forward_selection": lambda d: L.select_and_fit(d, groups=tuple(L.GROUPS), min_gain=5e-4,
@@ -382,10 +387,12 @@ def variant_comparison(ds):
 # --------------------------------------------------------------- live weights
 
 def fit_live(ds, now):
-    sel = L.select_and_fit(ds)
+    sel = L.production(ds)
     days = sorted(set(ds["days"]))
     body = {"version": "v52-layer-v1", "fitted_at_utc": now.isoformat(), "fitted_through_day": days[-1] if days else None,
             "games": sel["games"], "days": sel["days"], "groups": sel["groups"], "params": sel["params"],
+            "params_without_goal_lines": sel["params_without_goal_lines"], "goal_lines": sel["goal_lines"],
+            "goal_lines_version": v54_goals.VERSION,
             "inner": sel.get("inner"), "reason": sel.get("reason"), "rule": sel["rule"],
             "base_in_research": ("V51 full-evidence grid rebuilt with weights from earlier days, priced 60 minutes "
                                  "before kickoff (market base where a game has no evidence)"),

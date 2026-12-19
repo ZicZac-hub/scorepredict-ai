@@ -50,6 +50,7 @@ GROUPS = {
     "draw": ("bdraw",),
     "high_goal": ("btail",),
     "two_goal_margin": ("bm2",),
+    "goal_lines": ("w_goals",),
 }
 FEATURES = tuple(f for g in GROUPS.values() for f in g)
 # Terms the production layer may switch on (chosen 13 Dec 2026 after the walk-forward
@@ -61,9 +62,17 @@ FEATURES = tuple(f for g in GROUPS.values() for f in g)
 # for a pick. The DC term itself is still switched off at any cutoff where it does not lower
 # the log loss of the inner unseen days.
 PRODUCTION_GROUPS = ("pool_dc",)
+# V54 (owner, 19 Dec 2026): the goal model fitted to every low-margin goal market
+# (``v54_goals``). Full goal lines are only stored since 6 Dec 2026, so the chronological inner
+# split above has no such game to learn from; ``production`` tests this one term on blocks of
+# held-out days instead and uses it only while it lowers their log loss.
+GOAL_GROUP = "goal_lines"
+MIN_GOAL_GAMES = 300
+MIN_GOAL_DAYS = 5
+GOAL_FOLDS = 5
 BOUNDS = {"w_dc": (0.0, 1.0), "w_nb": (0.0, 1.0), "w_biv": (0.0, 1.0), "t": (-0.5, 0.5),
           "b00": (-1.0, 1.0), "b10": (-1.0, 1.0), "bdraw": (-1.0, 1.0), "btail": (-1.0, 1.0),
-          "bm2": (-1.0, 1.0)}
+          "bm2": (-1.0, 1.0), "w_goals": (0.0, 1.0)}
 RIDGE = 20.0                # total penalty, in units of summed log loss (pulls every term to 0)
 NB_SIZE = 12.0              # negative-binomial size (V51 score research: 8-20 chosen walk-forward)
 MIN_TRAIN_GAMES = 400       # no layer at all below this many settled games
@@ -139,15 +148,19 @@ def dc_grid_from_probs(probs):
     return M.to_matrix(C.dc_grid(*C.fit_dc(probs)))
 
 
-def components(base, probs=None):
+def components(base, probs=None, goals=None):
     """Every grid the layer can pool with. ``probs`` (bookmaker scores) gives the DC
-    grid; without it the DC term falls back to the base (contributes nothing)."""
+    grid; without it the DC term falls back to the base (contributes nothing). ``goals`` is
+    the goal-line grid; without it that term is absent and contributes nothing."""
     base = _norm(base)
     try:
         dc = dc_grid_from_probs(probs) if probs else base
     except Exception:  # noqa: BLE001  a failed fit contributes nothing
         dc = base
-    return {"dc": _norm(dc), "nb": nb_grid(base), "biv": biv_grid(base)}
+    out = {"dc": _norm(dc), "nb": nb_grid(base), "biv": biv_grid(base)}
+    if goals is not None:
+        out["goals"] = _norm(goals)
+    return out
 
 
 def _norm(m):
@@ -176,6 +189,8 @@ def _feature(f, lb, comps):
         return np.log(_norm(comps["nb"])) - lb
     if f == "w_biv":
         return np.log(_norm(comps["biv"])) - lb
+    if f == "w_goals":
+        return np.log(_norm(comps["goals"])) - lb if comps.get("goals") is not None else np.zeros_like(lb)
     if f == "t":
         return lb - lb.mean()
     return INDICATORS[f]
@@ -316,6 +331,45 @@ def select_and_fit(data, *, ridge=RIDGE, inner_share=INNER_TEST_SHARE, max_group
     out["groups"] = chosen
     names = [f for c in chosen for f in GROUPS[c]]
     out["params"] = fit(X, lb, y, names, ridge=ridge) if names else {}
+    return out
+
+
+def production(data):
+    """The live layer: ``select_and_fit`` plus the goal-line term while it earns its place.
+
+    The term is judged on games that have goal lines, in ``GOAL_FOLDS`` blocks of consecutive
+    days: both layers are fitted on every other day and scored on the held-out block. Every day
+    in ``data`` is already settled before the decision the layer is used for."""
+    out = select_and_fit(data)
+    out["params_without_goal_lines"] = dict(out["params"])
+    X, lb, y = data["X"], data["lb"], data["y"]
+    note = out["goal_lines"] = {"used": False, "games": 0, "days": 0}
+    if not len(y):
+        return dict(out, goal_lines=dict(note, reason="too_few_games"))
+    has = np.abs(X[:, FEATURES.index("w_goals"), :]).max(axis=1) > 0
+    days = np.array(data["days"])
+    with_lines = sorted(set(days[has].tolist()))
+    note.update(games=int(has.sum()), days=len(with_lines))
+    if note["games"] < MIN_GOAL_GAMES or note["days"] < MIN_GOAL_DAYS or len(y) < MIN_TRAIN_GAMES:
+        note["reason"] = "too_few_games"
+        return out
+    plain = [f for g in out["groups"] for f in GROUPS[g]]
+    names = plain + list(GROUPS[GOAL_GROUP])
+    gain = []
+    for block in np.array_split(np.array(with_lines), GOAL_FOLDS):
+        held = np.isin(days, block)
+        rest, test = ~held, held & has
+        before = log_losses(X[test], lb[test], y[test], fit(X[rest], lb[rest], y[rest], plain))
+        after = log_losses(X[test], lb[test], y[test], fit(X[rest], lb[rest], y[rest], names))
+        gain.append(before - after)
+    note["gain_per_game_held_out"] = round(float(np.concatenate(gain).mean()), 6)
+    note["blocks_better"] = int(sum(float(g.mean()) > 0 for g in gain))
+    if note["gain_per_game_held_out"] <= MIN_GAIN:
+        note["reason"] = "no_gain_on_held_out_days"
+        return out
+    out["params"] = fit(X, lb, y, names)
+    out["groups"] = out["groups"] + [GOAL_GROUP]
+    note["used"] = bool(out["params"].get("w_goals"))
     return out
 
 
