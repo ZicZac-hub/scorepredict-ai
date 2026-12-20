@@ -1,21 +1,21 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 61,
+   "completed": 62,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T15:41:55.860772+00:00",
+   "last_heartbeat": "2026-12-20T15:46:36.316269+00:00",
    "last_result": "50 frozen picks unchanged; official five doubles 0 of 8 won",
-   "last_success": "2026-12-20T15:41:55.860772+00:00",
+   "last_success": "2026-12-20T15:46:36.316269+00:00",
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 20,
+   "completed": 21,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T15:32:45.816450+00:00",
-   "last_result": "Live data 1 min old, 0 finals overdue, 6379 of 7500 requests used",
-   "last_success": "2026-12-20T15:32:45.816450+00:00",
+   "last_heartbeat": "2026-12-20T15:46:36.200560+00:00",
+   "last_result": "Live data 1 min old, 0 finals overdue, 6390 of 7500 requests used",
+   "last_success": "2026-12-20T15:46:36.200560+00:00",
    "unavailable": 0
   },
   "zz-design": {
@@ -46,12 +46,12 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 32,
+   "completed": 33,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T15:41:55.944562+00:00",
-   "last_result": "2927 of 2927 key files readable",
-   "last_success": "2026-12-20T15:41:55.944562+00:00",
+   "last_heartbeat": "2026-12-20T15:46:35.893215+00:00",
+   "last_result": "9 of 10 main jobs passed their last run",
+   "last_success": "2026-12-20T15:46:35.893215+00:00",
    "unavailable": 0
   }
  },
@@ -65,13 +65,13 @@
   "zz-data.freshness|allowance|2026-12-20": {
    "code": "allowance",
    "first_seen": "2026-12-20T15:32:45.816450+00:00",
-   "last_seen": "2026-12-20T15:32:45.816450+00:00",
+   "last_seen": "2026-12-20T15:46:36.200560+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
    "status": "open",
    "subject": "2026-12-20",
-   "text": "API-Football has 1121 of 7500 requests left today"
+   "text": "API-Football has 1110 of 7500 requests left today"
   },
   "zz-data.freshness|finals_overdue|all": {
    "code": "finals_overdue",
@@ -88,13 +88,13 @@
   "zz-data.freshness|prices|locking soon": {
    "code": "prices",
    "first_seen": "2026-12-20T15:18:42.267197+00:00",
-   "last_seen": "2026-12-20T15:32:45.816450+00:00",
+   "last_seen": "2026-12-20T15:46:36.200560+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
    "status": "open",
    "subject": "locking soon",
-   "text": "9 of 15 matches locking soon have prices over an hour old"
+   "text": "8 of 15 matches locking soon have prices over an hour old"
   },
   "zz-update.workflows|job_quiet|prematch-evidence.yml": {
    "code": "job_quiet",
@@ -131,22 +131,22 @@
  ],
  "orchestrator": {
   "executor": "live-loop",
-  "last_tick": "2026-12-20T15:41:55.946593+00:00",
+  "last_tick": "2026-12-20T15:46:36.318226+00:00",
   "left": 0,
-  "ran": 2,
-  "seconds": 0.2
+  "ran": 3,
+  "seconds": 4.7
  },
  "reviews": [],
  "slots": {
   "zz-audit.accuracy": 499383,
-  "zz-audit.settlement": 5992604,
-  "zz-data.freshness": 1997534,
+  "zz-audit.settlement": 5992605,
+  "zz-data.freshness": 1997535,
   "zz-design.website": 499383,
   "zz-pairs.daily_pick": 1997534,
   "zz-scores.compare_models": 499383,
   "zz-update.deployment": 499382,
   "zz-update.integrity": 499383,
-  "zz-update.workflows": 1997534
+  "zz-update.workflows": 1997535
  },
  "version": "zz-agents-v1"
 }
