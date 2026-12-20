@@ -524,6 +524,7 @@ def site_check(root, now):
     archive_bad = sum(1 for r in archive if r["kind"] == "Exact five" and not r.get("recheck")
                       and r["status"] == "verified" and r["hit"] is not None and r.get("lines")
                       and (len(r["lines"]) != 5 or len(set(r["lines"])) != 5 or
+                           len(r["finals"]) != 2 or not all(isinstance(f, str) and f for f in r["finals"]) or
                            r["hit"] != (" & ".join(r["finals"]) in r["lines"])))
     return {"archive_bad": archive_bad, "archives": len(archive), "seconds": took, "megabytes": round(len(text.encode()) / 1e6, 2), "games": len(data["games"]),
             "games_today": sum(g["day"] == data["today"] for g in data["games"]), "doubles": len(shown),

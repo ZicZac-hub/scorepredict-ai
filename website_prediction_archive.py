@@ -204,6 +204,10 @@ def archive(root, *, now=None, finals=None):
             return
         finals = row.get("actual_scores") or ([row["actual_score"]] if row.get("actual_score") else [])
         state = row.get("status", "pending")
+        # Older snapshots may grade an early elimination before the second final arrives.
+        if (kind in ("Exact five", "Exact ten") and state == "verified"
+                and (len(finals) != 2 or not all(isinstance(score, str) and score for score in finals))):
+            state = "pending"
         hit = arm.get("hit")
         # Only explicitly verified graded rows can count as hits or misses.
         hit = hit if state == "verified" and isinstance(hit, bool) else None

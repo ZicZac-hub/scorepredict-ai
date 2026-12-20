@@ -173,3 +173,23 @@ def test_no_retroactive_trial_or_unapproved_fit(tmp_path):
     ctx.o.results["zz-audit.replicate"]["metrics"]["sample_id"] = "other"
     assert "awaiting" in R.issue_trial(ctx)
     assert not (ctx.o.base / "trials").exists()
+
+
+def test_an_early_miss_is_pending_until_the_other_match_finishes(tmp_path):
+    import v49_dc_challenger as v49
+    import website_prediction_archive as archive
+    r = pick(legs=[dict(leg(fid), provider="API-Football") for fid in ("10","11")])
+    save(tmp_path, "v50_big_sets/2026-12-20.json", r)
+    finals = {("API-Football", "10"): final("10", 0, 2)}
+    rows, invalid = v49._grade_dir(tmp_path, "v50_big_sets", NOW, finals)
+    assert not invalid and rows[0]["actual_scores"] == ["0-2", None]
+    assert rows[0]["status"] == "pending" and rows[0]["five"]["hit"] is False
+    rows[0]["status"] = "verified"  # simulate cached output from the old grader
+    save(tmp_path, "status.json", {"v50_record": {"big": {"rows": rows}}})
+    view = archive.archive(tmp_path, now=NOW, finals=finals)
+    assert len(view["rows"]) == 2
+    assert all(row["status"] == "pending" and row["hit"] is None for row in view["rows"])
+    assert all(t["losses"] == 0 and t["pending"] == 1 for t in view["summaries"])
+    finals["API-Football","11"] = final("11", 0, 2)
+    rows, _ = v49._grade_dir(tmp_path, "v50_big_sets", NOW, finals)
+    assert rows[0]["status"] == "verified" and rows[0]["five"]["hit"] is False
