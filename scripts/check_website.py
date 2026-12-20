@@ -26,6 +26,28 @@ SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("A
            ("archive", '#main button:has-text("All prediction records")', "All prediction records"))
 
 
+def archive_winner(frame, device, problems):
+    """The historical win moves down the archive as new matches finish."""
+    pages = 0
+    while True:
+        winning = frame.locator("section.card").filter(has_text="2026-12-10").filter(has_text="Gateshead")
+        if winning.count():
+            if winning.count() != 1 or not all(term in winning.inner_text() for term in
+                                                ("Halifax", "Southampton", "Burnley", "1-1", "Win")):
+                problems.append(f"{device}: archived strong-team result missing or ambiguous")
+                return
+            winning.locator("summary").click()
+            if "1-1 & 1-1 ✓" not in winning.inner_text():
+                problems.append(f"{device}: archived winning line missing")
+            return
+        more = frame.locator("#main .pager button").last
+        if not more.count() or more.is_disabled() or pages >= 50:
+            problems.append(f"{device}: archived strong-team win not found after {pages+1} pages")
+            return
+        more.click()
+        pages += 1
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     env = {k: val for k, val in os.environ.items() if k not in ("ZICZAC_STUDIO", "ZICZAC_ACCESS_PASSWORD")}
@@ -63,6 +85,8 @@ def main():
                         problems.append(f"{device} {name}: '{words}' is missing")
                     if "Gamble responsibly" not in text or "1800 858 858" not in text:
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
+                    if name == "agents" and frame.locator(".agent").count() != 6:
+                        problems.append(f"{device}: expected six independent agent cards")
                     if name == "archive":
                         if "[object HTML" in text:
                             problems.append(f"{device}: a page section was rendered as text")
@@ -77,13 +101,7 @@ def main():
                             page.screenshot(path=OUT / f"{device}-eligibility.png")
                         frame.locator('select[aria-label="Prediction type"]').select_option("Exact five")
                         frame.locator('select[aria-label="Model"]').select_option("V50 Strong Teams")
-                        archive_text = frame.inner_text("#main")
-                        if not all(term in archive_text for term in ("Gateshead", "Halifax", "Southampton", "Burnley", "1-1")):
-                            problems.append(f"{device}: archived strong-team result missing")
-                        winning = frame.locator("section.card").filter(has_text="Gateshead")
-                        winning.locator("summary").click()
-                        if "1-1 & 1-1" not in frame.inner_text("#main"):
-                            problems.append(f"{device}: archived winning line missing")
+                        archive_winner(frame, device, problems)
                     if name == "five-doubles":
                         # The engine's name belongs in this one panel (owner, 18 Dec 2026) and nowhere else.
                         panel = frame.locator(".pickstatus")

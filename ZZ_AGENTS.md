@@ -1,55 +1,39 @@
-# The six agents
+# Six independent ZicZac workers
 
-20 December 2026. Six programs that check the app around the clock, ask each other for help and keep a record of what they really did. They are rule-based checks, not language models. None of them makes or changes a prediction, and none can put a model live.
+The Agents page shows their latest saved results and any problems. Each agent runs in its own Python process with its own time limit, job history and retry state. Each learns a baseline from its own measurements and can ask another agent to investigate an unusual change. The learning runs locally with no new paid AI requests. The separate football forecast panel uses external AI providers.
 
-| Agent | What it does | How often |
+| Worker | Responsibilities | Target interval |
 | --- | --- | --- |
-| `zz-data` | Age of results, evidence and predictions; API-Football allowance; provider faults; duplicates. Fetches overdue finals when asked (3 requests at most) | 15 min |
-| `zz-scores` | Scores bookmaker prices, the earlier model and the live model on the same frozen games | 1 h |
-| `zz-pairs` | The official exact five: exactly five different combinations, two matches, locked before kickoff; missed locks | 15 min |
-| `zz-audit` | Re-derives every result from the raw files, guards frozen picks, works out the four hit rates, reviews claimed improvements | 5 min / 1 h |
-| `zz-design` | Builds the website's data and checks it | 1 h |
-| `zz-update` | Last runs of the main jobs, readable files, website host. Starts a failed or silent job again | 15 min / 1 h |
+| zz-data | Check prices, duplicate games, provider gaps and quota. Request overdue finals in batches when budget allows. | 15 minutes |
+| zz-scores | Compare the frozen grids and fit a new probability model using earlier verified results. | Hourly |
+| zz-pairs | Check the daily lock. Diagnose exact-five misses. Compare pre-registered pairs and five-line alternatives. Freeze approved research trials. | 15 minutes, hourly study |
+| zz-audit | Verify locks and results, reproduce candidate fits independently, grade future trials and compare website totals. | 5 minutes, hourly analysis |
+| zz-design | Build the site, validate archived exact five lines, check payload size and flag discrepancies. | Hourly |
+| zz-update | Check workflow history, website reachability and key files. Recheck eligible jobs before restarting them. | 15 minutes, hourly checks |
 
-## How it runs
+## Operation
 
-`scripts/v47_live_loop.sh` runs `python zz_agents.py --tick` at the end of every cycle, after the lock. Its time comes out of the pause. `.github/workflows/zz-agents.yml` runs the same pass if the loop has been quiet for 50 minutes, after a change to the agents, or by hand for one agent.
+The ZicZac agents workflow schedules a pass every five minutes. GitHub can delay scheduled events. A release tests the agent suite, starts all six, verifies their reports and publishes them. A manual dispatch can run one named agent. If the published heartbeat is over 12 minutes old, the prediction loop can request a pass after its own locks. It cannot write agent records.
 
-Settling a finished match stays where it was: the live loop asks for finals every cycle.
+The queue has a single publisher. Each ready agent can run concurrently with the other five. Work for one agent stays ordered. A task failure can be retried after 4 and 15 minutes. A worker without a required key reports that it could not run. An unrelated success does not clear that problem. Fetching finals uses the existing three-request collector. Maintenance can only restart listed jobs, at most once in 45 minutes and six times a day, and stops after three consecutive failures.
 
-Records are in `data/zz_agents`: `state.json`, `queue.json`, `results.json`, `frozen.json` and one log a day in `runs/`.
+Each agent keeps up to 48 recent measurements. After eight observations it compares the new value with its rolling median and median absolute deviation. A large adverse change can trigger a bounded diagnostic request. No learned rule can change permissions or promote a model.
 
-* A task runs once per period, one pass at a time. A second request for a waiting task joins it.
-* A failed task is tried three times, 4 and 15 minutes apart. A task whose job died goes back in the queue.
-* Every task has a time limit.
-* A check that lacks a key or network is recorded as *could not run*, never as done.
-* Restarting is limited to listed jobs, once in 45 minutes and six times a day. A job that fails three times in a row is reported instead.
+## Research and verification
 
-## Rules it cannot break
+Score research fits a convex combination of the live, earlier and market grids. It evaluates 15 fixed quarter-step weight combinations with log loss. For each test date it trains exclusively on earlier dates whose finals and corrections were known before that day's first cutoff. The report is a historical test. Its games do not count as new wins.
 
-* `frozen.json` keeps the first fingerprint of every frozen pick. A later change is reported for good; the fingerprint is never replaced.
-* `zz-audit` reviews proposals and refuses its own. "Supported" needs 1,000 unseen games over 28 days, a day-resampled 95% range above zero and a gain in both halves. Even then the owner decides.
+An independent implementation must reproduce the fit, sample identity and gain. A trial requires 200 games on at least five days, 100 earlier games per validation fold, 50 validation games across at least two days and an average log loss improvement of at least 0.001. A qualifying trial uses the official pair and exactly five distinct joint scores. Both the fit and its review must predate the official cutoff. The trial must be saved before either kickoff. Missing the window means skipping the trial. A verified trial needs both regulation scores. The same rule applies in the archive, even if the first result already rules out every line. An early elimination stays pending because the remaining fixture can still be void. The official pick remains unchanged.
 
-## Commands
+The independent audit retains the first fingerprint of every official pick. Existing promotion requirements and the sealed timing study remain in force. No worker can merge code, promote a model or rewrite existing predictions.
 
+## Records and controls
+
+State, queue, task results, original fingerprints, daily logs and immutable trials live in `data/zz_agents/`. Set `ZZ_AGENTS_ENABLED=false` to stop the workflow. Turn it on again and manually dispatch the workflow to resume. To run locally, use a disposable checkout because the command saves its results.
+
+```sh
+python zz_agents.py --status
+python zz_agents.py --tick --start-all
+python zz_agents.py --agent zz-audit
+python -m pytest -q tests/test_zz_agent*.py
 ```
-python zz_agents.py --tick                 # everything that is due
-python zz_agents.py --agent zz-audit       # one agent now
-python zz_agents.py --status               # what the website shows
-python -m pytest -q tests/test_zz_agents.py
-```
-
-## Switch off or roll back
-
-Set the repository variable `ZZ_AGENTS_ENABLED=false`, or revert the merge. Predictions and results do not depend on the agents.
-
-## Repairs made with it
-
-| Fault | Effect | Repair |
-| --- | --- | --- |
-| The collector did not know 13 of the 15 summary reports that the hourly back-fill also rebuilds | Any back-fill landing during a capture threw the whole 16-minute capture away (runs 652 and 660) | Both jobs keep the same list, checked by a test |
-| `diagnose-collection-health` pushed once, without taking main first | Failed whenever another job published first (runs 86, 95, 96) | Five tries on the newest main |
-| The research bot pushed once | Same risk | Four tries |
-| The fast results job stopped with an error when the allowance ran out | Finals already received in that run were lost | Keeps them, reports the pause |
-| The website sent every match up to three times | 2.7 MB per refresh | 2.0 MB |
-| The home page led with the win / draw / lose rate only | The exact five record was not visible there | All four records, exact five first |

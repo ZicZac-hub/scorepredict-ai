@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import signal
 
-VERSION = "zz-agents-v1"
+VERSION = "zz-agents-v2"
 DIR = "zz_agents"
 HERE = Path(__file__).resolve().parent
 AGENTS = {
@@ -23,13 +23,15 @@ SCHEDULE = (
     ("zz-scores", "compare_models", 60, 10, 45), ("zz-audit", "accuracy", 60, 25, 45),
     ("zz-design", "website", 60, 20, 60), ("zz-update", "integrity", 60, 40, 45),
     ("zz-update", "deployment", 60, 50, 45),
+    ("zz-scores", "fit", 60, 12, 75), ("zz-pairs", "study", 60, 18, 75),
+    ("zz-audit", "trials", 60, 30, 45),
 )
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
 MAX_ATTEMPTS = 3
 BACKOFF_MINUTES = (4, 15, 45)
 KEEP_CLOSED, KEEP_MESSAGES, KEEP_LOG_DAYS = 120, 60, 14
 REPEAT_AFTER = timedelta(hours=6)      # the same question to the same agent is not asked again sooner
-PUBLISH_LAG = timedelta(minutes=45)    # status-only changes reach GitHub at most every 30 minutes
+PUBLISH_LAG = timedelta(minutes=15)    # scheduler and push delay
 REPO = "ZicZac-hub/scorepredict-ai"
 SITE = "https://ziczacscorepredict-ai.streamlit.app/"
 SECRETS = ("API_FOOTBALL_KEY", "GOAL_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "SPORTMONKS_API_KEY",

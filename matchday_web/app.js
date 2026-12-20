@@ -155,7 +155,7 @@
   }
 
   /* ---------- agents: only what their own records show */
-  const STATUS = { running: 'Running now', completed: 'Just finished', idle: 'Waiting for next run', failed: 'Failed', offline: 'Not running' };
+  const STATUS = { running: 'Running now', completed: 'Just finished', idle: 'Waiting for next run', failed: 'Failed', unavailable: 'Could not run', offline: 'Not running' };
   const ago = iso => {
     if (!iso) return 'never';
     const m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -165,22 +165,44 @@
   const agentName = id => ((data.agents.agents || []).find(a => a.id === id) || { name: id }).name;
   function agentCard(a) {
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
+    const learn = a.learning || {};
     return el('section', { cls: 'card panel agent' },
       el('div', { cls: 'agenthead' }, el('div', {}, el('h2', {}, a.name), el('small', {}, a.id)), el('span', { cls: 'state ' + a.status }, STATUS[a.status] || a.status)),
       el('p', {}, a.last_result || (a.last_success ? 'Finished without a message.' : 'No successful run on record yet.')),
-      a.problem && el('p', { cls: 'agentbad' }, `Failed ${ago(a.problem_at)}: ${a.problem}`),
+      a.problem && el('p', { cls: 'agentbad' }, `Check incomplete ${ago(a.problem_at)} · ${a.problem}`),
       el('details', { cls: 'review' }, el('summary', {}, `Last finished ${ago(a.last_success)}`),
         row('Last heartbeat', clock(a.heartbeat)), row('Last success', clock(a.last_success)), row('Next run due', clock(a.next_run)),
         row('Current task', a.task || 'None'), row('Waiting tasks', String(a.waiting || 0)), row('Completed tasks', String(a.completed || 0)),
+        learn.signal && row(learn.signal, String(learn.value)),
+        learn.signal && row('Recent baseline', learn.baseline == null ? `Learning (${learn.samples}/8)` : Number(learn.baseline.toFixed(4)).toString()),
+        learn.follow_up && row('Asked to investigate', agentName(learn.follow_up)),
         row('Failed tasks', String(a.failed || 0)), row('Could not run', String(a.not_run || 0))));
   }
   function agentsPage() {
     const c = data.agents || { agents: [] }, api = c.api, res = c.research, dep = c.deployment;
+    const fit = c.fit, study = c.pair_study, trials = c.trials;
+    const miss = { both_scores_missing: 'Neither final score appeared', first_leg_score_missing: 'First score missing',
+      second_leg_score_missing: 'Second score missing', both_scores_present_not_on_one_line: 'Scores on different lines' };
     const title = [el('h1', { style: 'font-size:32px' }, 'Agents'), el('div', { cls: 'sub' }, c.available ? `Last pass ${ago(c.last_tick)}. Sydney time.` : 'The agents have not run yet.')];
     const panel = (name, ...kids) => el('section', { cls: 'card panel', style: 'margin-top:12px' }, el('h2', {}, name), ...kids);
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
     if (!c.available) return [...title, ...c.agents.map(a => el('section', { cls: 'card panel agent' }, el('div', { cls: 'agenthead' }, el('h2', {}, a.name), el('span', { cls: 'state offline' }, STATUS.offline))))];
-    return [...title, ...c.agents.map(agentCard),
+    return [...title,
+      c.independent && el('p', {}, 'Independent workers · Times show the latest saved checks.'),
+      ...c.agents.map(agentCard),
+      study && panel('Why the daily five won or missed',
+        row('Official series', `${study.official.wins} wins from ${study.official.verified} settled`),
+        ...study.recent.slice().reverse().map(r => row(shortDay(r.day), r.scores.join(' & '), r.hit ? 'Won' : miss[r.reason]))),
+      fit && panel('Score research',
+        row('Eligible games', String(fit.games)),
+        row('Tested on later dates', `${fit.validation_games} games over ${plural(fit.validation_days, 'day')}`),
+        fit.gain != null && row('Log loss improvement', Number(fit.gain).toFixed(5), 'Positive values favour the new method.'),
+        el('p', {}, fit.status === 'keep_baseline' ? 'Tests did not justify a new trial.' :
+          fit.status === 'collecting' ? 'Collecting verified results.' : 'Ready for independent review.'),
+        c.trial_status && row('Five-line trial', c.trial_status),
+        trials && row('Trial wins', `${trials.wins} of ${trials.verified}`, `${trials.official_wins} official wins on the same days`),
+        el('small', {}, 'Earlier results are used for testing. Only new picks locked before kick-off count as trials.')),
+
       panel('Open problems', ...(c.issues.length ? c.issues.map(i => el('p', { cls: i.level === 'fail' ? 'agentbad' : '' }, i.text, el('small', { style: 'display:block' }, `With ${agentName(i.owner)} since ${clock(i.first_seen)}`))) : [el('p', {}, 'None found.')])),
       c.messages.length > 0 && panel('Asked between agents', ...c.messages.map(m => el('p', {}, el('b', {}, `${agentName(m.from)} asked ${agentName(m.to)}`), ` about ${m.about}. `, m.outcome === 'done' ? m.answer : `Not done: ${m.answer}`, el('small', { style: 'display:block' }, clock(m.at))))),
       res && panel('Model check on unseen games', el('p', {}, `The live model is ${res.verdict} bookmaker prices on ${res.games} games over ${plural(res.days, 'day')}. The penalty measures how far off the stated chances were; lower is better.`),
@@ -191,9 +213,9 @@
         dep && row('Website host', dep.host === 'down' ? 'Down' : 'Answering'))];
   }
   function agentsButton() {
-    const list = (data.agents || {}).agents || [], bad = list.filter(a => a.status === 'failed' || a.status === 'offline').length;
+    const list = (data.agents || {}).agents || [], bad = list.filter(a => ['offline', 'failed', 'unavailable'].includes(a.status)).length;
     return el('button', { cls: 'card nextup tap', on: () => go('agents') }, el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'Agents'),
-      el('small', {}, !(data.agents || {}).available ? 'Not started yet' : bad ? `${bad} of ${list.length} need attention` : `All ${list.length} working`)), icon('right', 24, 2.400));
+      el('small', {}, !(data.agents || {}).available ? 'Not started yet' : bad ? `${bad} of ${list.length} need attention` : `${list.length} active · ${(data.agents.issues || []).length} open issues`)), icon('right', 24, 2.400));
   }
 
   function freshness() {

@@ -301,8 +301,8 @@ def _grade_dir(root, folder, cutoff, finals):
                 row[name] = {"hit": hit, "estimated_coverage": bet["estimated_coverage"],
                              "lines": [f"{p['score1']} & {p['score2']}" for p in bet["lines"]],
                              "money": v48.bet_money(bet, scores, hit)}
-            row["status"] = "void" if void else (
-                "verified" if all(row[n]["hit"] is not None for n in BETS) else "pending")
+            # Early elimination is useful, but the second leg could still be called off.
+            row["status"] = "void" if void else ("pending" if None in scores else "verified")
             rows.append(row)
         except v.BAD:
             invalid += 1

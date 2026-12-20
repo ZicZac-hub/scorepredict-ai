@@ -1,25 +1,13 @@
-"""Six agents over the existing engine: one persistent task queue, real execution records only.
+"""Six independent workers and a single durable publisher for the Agents page.
 
-The agents are ordinary programs that run fixed checks on saved records. They are not language
-models, they never make or change a prediction, and none of them can put a model live.
-
-    zz-data    freshness, coverage, allowance; fetches finals that are overdue
-    zz-scores  scores every frozen grid on the same games: bookmakers, earlier model, live model
-    zz-pairs   the one official exact-five pick: exactly five lines, two matches, locked in time
-    zz-audit   re-derives every result from raw files, guards frozen records, reviews proposals
-    zz-design  builds the website's data and checks it
-    zz-update  scheduled jobs, saved-file integrity, deployed code; restarts a stalled collector
-
-``data/zz_agents`` holds everything: ``state.json`` (agents, issues, messages, reviews),
-``queue.json`` (open and recent tasks), ``results.json`` (newest result of each task),
-``frozen.json`` (first-seen fingerprint of every frozen pick) and ``runs/<UTC day>.jsonl``.
-
-The live loop runs ``--tick`` every cycle. ``.github/workflows/zz-agents.yml`` runs the same tick
-only when the loop has gone quiet. A status is always derived from those records, never asserted.
+Each role has its own work, timeout, retry state, observations and permitted tools.
+Only the scheduler commits queue transitions. Research stays in data/zz_agents.
 """
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from copy import deepcopy
 import fcntl
 import hashlib
 import json
@@ -27,11 +15,13 @@ import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import time
 
 from zz_agent_tasks import HANDLERS
+from zz_agent_learning import observe
 from zz_agent_tools import (AGENTS, BACKOFF_MINUTES, DIR, HERE, KEEP_CLOSED, KEEP_LOG_DAYS, KEEP_MESSAGES,
                             MAX_ATTEMPTS, PUBLISH_LAG, REPEAT_AFTER, SCHEDULE, TIMEOUTS, VERSION, Permanent,
                             Unavailable, read, redact, time_limit, utc, write)
@@ -112,16 +102,20 @@ class Orchestrator:
 
     def ask(self, sender, agent, kind, subject, payload=None):
         key = f"{sender}>{agent}.{kind}:{subject}"
+        if kind in ("fetch_finals", "restart_job"):
+            key = f"recovery:{agent}.{kind}:{subject}"
         for old in reversed(self.queue["closed"]):
             if old["key"] == key and self.now - utc(old["finished_at"]) < REPEAT_AFTER:
                 return None                      # answered recently
         return self.add(agent, kind, key=key, sender=sender, subject=str(subject), payload=payload)
 
-    def schedule_due(self):
+    def schedule_due(self, only=None, force=False):
         minute = int(self.now.timestamp() // 60)
         for agent, kind, every, offset, _ in self.schedule:
+            if only and agent != only:
+                continue
             name, slot = f"{agent}.{kind}", (minute - offset) // every
-            if self.state["slots"].get(name) == slot:
+            if not force and self.state["slots"].get(name) == slot:
                 continue                         # this period's run already exists
             self.state["slots"][name] = slot
             self.add(agent, kind, key=f"schedule:{name}")
@@ -135,6 +129,12 @@ class Orchestrator:
     def close_attempt(self, task, outcome, *, error=None, recoverable=False, summary=None, seconds=None):
         agent, now = self.state["agents"][task["agent"]], self.now.isoformat()
         agent["last_heartbeat"] = now
+        agent["current_task"] = None
+        problems = agent.setdefault("problems", {})
+        if outcome == "done":
+            problems.pop(task["kind"], None)
+        else:
+            problems[task["kind"]] = {"at": now, "reason": error, "outcome": outcome}
         task.pop("lease_until", None)
         if outcome == "failed":
             task["error"] = error
@@ -168,34 +168,88 @@ class Orchestrator:
                  attempt=task["attempts"], seconds=seconds, error=error, summary=summary,
                  asked_by=task["from"], executor=self.executor)
 
-    def run_one(self, task):
-        agent, limit = task["agent"], TIMEOUTS.get((task["agent"], task["kind"]), 60)
-        started, t0 = self.clock(), time.monotonic()
+    def claim(self, task):
+        name = task["agent"]
+        limit = TIMEOUTS.get((name, task["kind"]), 60)
+        started = self.clock()
         task.update(status="running", attempts=task["attempts"] + 1, started_at=started.isoformat(),
                     lease_until=(started + timedelta(seconds=limit + 60)).isoformat())
-        self.state["agents"][agent].update(last_heartbeat=started.isoformat(), current_task=task["kind"])
-        self.save()                              # the claim is on disk before the work starts
-        ctx = Context(self, agent, task)
-        try:
-            with time_limit(limit):
-                out = self.handlers[(agent, task["kind"])](ctx) or {}
-            spent = round(time.monotonic() - t0, 2)
-            self.clock()
-            name = f"{agent}.{task['kind']}"
+        self.state["agents"][name].update(last_heartbeat=started.isoformat(), current_task=task["kind"])
+        self.save()
+        return time.monotonic(), limit
+
+    def finish(self, task, started, reply):
+        self.clock()
+        agent, kind = task["agent"], task["kind"]
+        name, spent = f"{agent}.{kind}", round(time.monotonic() - started, 2)
+        if reply.get("fault"):
+            self.close_attempt(task, "unavailable" if reply["fault"] == "unavailable" else "failed",
+                               error=redact(reply["message"], self.env), recoverable=reply["fault"] == "retry",
+                               seconds=spent)
+        else:
+            for target, work, subject, payload in reply.get("requests", []):
+                self.ask(agent, target, work, subject, payload)
+            for key in ("reviews", "dispatches"):
+                if key in reply:
+                    self.state[key] = reply[key]
+            out = reply["out"]
             self.results[name] = {"at": self.now.isoformat(), "summary": out.get("summary"),
                                   "metrics": out.get("metrics") or {}, "seconds": spent}
-            self.track_issues(name, ctx.found)
+            observe(name, out.get("metrics") or {}, self.state, self.now.isoformat(), self.ask)
+            self.track_issues(name, reply["issues"])
             self.close_attempt(task, "done", summary=out.get("summary"), seconds=spent)
-        except Unavailable as exc:
-            self.clock()
-            self.close_attempt(task, "unavailable", error=redact(exc, self.env))
-        except Exception as exc:  # noqa: BLE001  one agent's failure never stops the others
-            self.clock()
-            self.close_attempt(task, "failed", error=redact(f"{type(exc).__name__}: {exc}", self.env),
-                               recoverable=not isinstance(exc, Permanent), seconds=round(time.monotonic() - t0, 2))
-        finally:
-            self.state["agents"][agent]["current_task"] = None
-            self.save()
+        self.save()
+
+    def run_one(self, task):
+        """In-process adapter for injected handlers in unit tests."""
+        started, limit = self.claim(task)
+        ctx = Context(self, task["agent"], task)
+        try:
+            with time_limit(limit):
+                out = self.handlers[(task["agent"], task["kind"])](ctx) or {}
+            reply = {"out": out, "issues": ctx.found}
+        except Exception as exc:
+            fault = "unavailable" if isinstance(exc, Unavailable) else "permanent" if isinstance(exc, Permanent) else "retry"
+            reply = {"fault": fault, "message": f"{type(exc).__name__}: {exc}"}
+        self.finish(task, started, reply)
+
+    def run_workers(self, only, deadline):
+        """A blocked agent never holds a worker needed by another agent."""
+        from zz_agent_worker import invoke
+        futures, ran = {}, []
+        with ThreadPoolExecutor(max_workers=len(AGENTS)) as pool:
+            while True:
+                self.clock()
+                busy = {t["agent"] for t in self.queue["open"] if t["status"] == "running"}
+                for task in self.ready(only):
+                    if time.monotonic() >= deadline or len(ran) + len(futures) >= 30:
+                        break
+                    agent = task["agent"]
+                    if agent in busy:
+                        continue
+                    busy.add(agent)
+                    started, limit = self.claim(task)
+                    packet = deepcopy({"task": task, "now": self.now.isoformat(), "fixed": self.fixed,
+                                       "root": str(self.root.resolve()), "limit": limit, "results": self.results,
+                                       "state": {k: self.state[k] for k in ("reviews", "dispatches")}})
+                    future = pool.submit(invoke, packet, self.env, limit)
+                    futures[future] = task, started
+                if not futures:
+                    break
+                for future in wait(futures, return_when=FIRST_COMPLETED).done:
+                    task, started = futures.pop(future)
+                    try:
+                        reply = future.result()
+                    except Exception as exc:
+                        reply = {"fault": "retry", "message": f"{type(exc).__name__}: {exc}"}
+                    self.finish(task, started, reply)
+                    ran.append((task["agent"], task["kind"], task["status"]))
+        return ran
+
+    def ready(self, only):
+        return sorted((t for t in self.queue["open"] if t["status"] == "queued"
+                       and utc(t["not_before"]) <= self.now and (only is None or t["agent"] == only)),
+                      key=lambda t: (t["from"] == "schedule", t["id"]))
 
     def track_issues(self, source, found):
         issues, seen, now = self.state["issues"], set(), self.now.isoformat()
@@ -212,7 +266,7 @@ class Orchestrator:
             elif item["status"] == "resolved" and self.now - utc(item["resolved_at"]) > timedelta(days=7):
                 del issues[key]
 
-    def tick(self, *, budget=120, only=None):
+    def tick(self, *, budget=120, only=None, force=False, independent=False):
         """One pass: plan what is due, then work through the queue inside the time budget."""
         lock = Path(tempfile.gettempdir()) / f"zz_agents_{hashlib.sha256(str(self.base.resolve()).encode()).hexdigest()[:16]}.lock"
         with lock.open("w") as handle:
@@ -223,19 +277,22 @@ class Orchestrator:
             self.load()
             self.clock()
             self.recover_abandoned()
-            self.schedule_due()
+            self.schedule_due(only, force)
             t0, ran = time.monotonic(), []
-            while time.monotonic() - t0 < budget and len(ran) < 30:
-                ready = [t for t in self.queue["open"] if t["status"] == "queued" and utc(t["not_before"]) <= self.now
-                         and (only is None or t["agent"] == only)]
-                if not ready:
-                    break
-                task = min(ready, key=lambda t: (t["from"] == "schedule", t["id"]))
-                self.run_one(task)
-                ran.append((task["agent"], task["kind"], task["status"]))
+            if independent:
+                ran = self.run_workers(only, t0 + budget)
+            else:
+                while time.monotonic() - t0 < budget and len(ran) < 30:
+                    ready = self.ready(only)
+                    if not ready:
+                        break
+                    task = ready[0]
+                    self.run_one(task)
+                    ran.append((task["agent"], task["kind"], task["status"]))
             self.clock()
             self.state["orchestrator"] = {"last_tick": self.now.isoformat(), "executor": self.executor,
-                                          "seconds": round(time.monotonic() - t0, 1), "ran": len(ran),
+                                          "independent": independent, "seconds": round(time.monotonic() - t0, 1),
+                                          "agents": sorted({a for a, _, _ in ran}), "ran": len(ran),
                                           "left": len(self.queue["open"])}
             for old in sorted((self.base / "runs").glob("*.jsonl"))[:-KEEP_LOG_DAYS]:
                 old.unlink()
@@ -258,17 +315,21 @@ def next_run(agent, state, now):
 def status_of(agent, state, queue, now):
     """running / completed / idle / failed / offline, from execution records alone."""
     row = state.get("agents", {}).get(agent) or {}
-    if not row.get("last_success") and not row.get("last_failure"):
-        return "offline"                         # no evidence that it ever ran
     for task in queue.get("open", []):
         if task["agent"] == agent and task["status"] == "running" and utc(task["lease_until"]) > now:
             return "running"
+    if not row.get("last_heartbeat"):
+        return "offline"
     every = min(e for a, _, e, _, _ in SCHEDULE if a == agent)
     if now - utc(row["last_heartbeat"]) > timedelta(minutes=2 * every) + PUBLISH_LAG:
         return "offline"
+    if row.get("problems"):
+        return "failed" if any(r["outcome"] == "failed" for r in row["problems"].values()) else "unavailable"
     if row.get("last_failed_task") and (not row.get("last_success") or utc(row["last_failure"]) >= utc(row["last_success"])
                                         or any(t["agent"] == agent and t.get("error") for t in queue.get("open", []))):
         return "failed"
+    if not row.get("last_success"):
+        return "offline"
     return "completed" if now - utc(row["last_success"]) <= timedelta(minutes=15) else "idle"
 
 
@@ -291,19 +352,28 @@ def control_centre(root, now=None):
     agents = []
     for agent, name in AGENTS.items():
         row, due = state["agents"].get(agent) or {}, next_run(agent, state, now)
-        agents.append({"id": agent, "name": name, "status": status_of(agent, state, queue, now),
+        problem = max((row.get("problems") or {}).values(), key=lambda r: r["at"], default={})
+        learning = {k: v for k, v in row.get("learning", {}).items() if k != "samples"}
+        learning["samples"] = len(row.get("learning", {}).get("samples", []))
+        agents.append({"learning": learning, "id": agent, "name": name, "status": status_of(agent, state, queue, now),
                        "heartbeat": row.get("last_heartbeat"), "last_success": row.get("last_success"),
                        "next_run": due.replace(microsecond=0).isoformat() if due else None,
                        "task": row.get("current_task"), "last_result": row.get("last_result"),
                        "completed": row.get("completed", 0), "failed": row.get("failed", 0),
                        "not_run": row.get("unavailable", 0),
-                       "problem": row.get("last_error") if row.get("last_failed_task") else None,
-                       "problem_at": row.get("last_failure") if row.get("last_failed_task") else None,
+                       "problem": problem.get("reason") or (row.get("last_error") if row.get("last_failed_task") else None),
+                       "problem_at": problem.get("at") or (row.get("last_failure") if row.get("last_failed_task") else None),
                        "waiting": sum(t["agent"] == agent for t in queue["open"])})
     metric = lambda name: (results.get(name) or {}).get("metrics") or {}  # noqa: E731
     issues = sorted((i for i in state["issues"].values() if i["status"] == "open"),
                     key=lambda i: (i["level"] != "fail", i["first_seen"]))
-    return plain({"available": True, "agents": agents, "last_tick": (state.get("orchestrator") or {}).get("last_tick"),
+    fit, pairs = metric("zz-scores.fit"), metric("zz-pairs.study")
+    return plain({"available": True, "agents": agents,
+            "independent": bool((state.get("orchestrator") or {}).get("independent")),
+            "fit": {k: fit.get(k) for k in ("games", "validation_games", "validation_days", "gain", "status")} if fit else None,
+            "pair_study": {"official": pairs.get("official"), "recent": pairs.get("recent", [])} if pairs else None,
+            "trials": metric("zz-audit.trials") or None,
+            "trial_status": metric("zz-pairs.daily_pick").get("trial"), "last_tick": (state.get("orchestrator") or {}).get("last_tick"),
             "issues": [{k: i[k] for k in ("text", "owner", "level", "first_seen")} for i in issues[:12]],
             "messages": state["messages"][-8:][::-1], "api": metric("zz-data.freshness").get("allowance"),
             "accuracy": metric("zz-audit.accuracy").get("rates"),
@@ -320,6 +390,7 @@ def main(argv=None):
     p.add_argument("--tick", action="store_true", help="run everything that is due")
     p.add_argument("--agent", choices=tuple(AGENTS), help="run this agent's tasks now")
     p.add_argument("--if-stale", type=int, metavar="MIN", help="do nothing when the last tick is newer than this")
+    p.add_argument("--start-all", action="store_true", help="run all six on release, including already filled slots")
     p.add_argument("--budget", type=int, default=120)
     p.add_argument("--executor", default="manual")
     p.add_argument("--root", default=str(HERE / "data"))
@@ -334,12 +405,18 @@ def main(argv=None):
         if last and orch.now - utc(last) < timedelta(minutes=args.if_stale):
             print(json.dumps({"ran": 0, "skipped": "the live loop is running the agents", "last_tick": last}))
             return 0
-    if args.agent:
-        for agent, kind, *_ in SCHEDULE:
-            if agent == args.agent:
-                orch.add(agent, kind, key=f"schedule:{agent}.{kind}")
-        orch.save()
-    print(json.dumps(orch.tick(budget=args.budget, only=args.agent)))
+    if args.executor == "live-loop":
+        # The old shell may remain resident for five hours after a release.
+        # It may only wake the new publisher, never race it or change the queue.
+        last = (orch.state.get("orchestrator") or {}).get("last_tick")
+        if last and orch.now - utc(last) < timedelta(minutes=12):
+            return 0
+        if os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("GITHUB_REF") == "refs/heads/main":
+            return subprocess.run(["gh", "workflow", "run", "zz-agents.yml", "--ref", "main"], timeout=15).returncode
+        return 0
+    report = orch.tick(budget=args.budget, only=args.agent, force=bool(args.start_all or args.agent),
+                       independent=True)
+    print(json.dumps(report))
     return 0
 
 
