@@ -1,15 +1,15 @@
 {
-  "evaluated_at_utc": "2026-12-20T01:19:13.806540+00:00",
+  "evaluated_at_utc": "2026-12-20T01:58:18.415265+00:00",
   "no_new_external_requests": true,
   "original_frozen_predictions_modified": false,
   "production_model_promoted": false,
   "prospective_comparison": {
     "70_percent_five_double_accuracy_proven": false,
     "abstained_days": 3,
-    "both_policies_verified_same_days": 21,
+    "both_policies_verified_same_days": 20,
     "comparability_warning": "The same-day policies may select DIFFERENT match fixtures. Compare day-level selection success, NOT same-match probability calibration or a controlled same-fixture prediction experiment.",
     "different_fixture_pairs_same_day": 5,
-    "evaluated_at_utc": "2026-12-20T01:19:13.806540+00:00",
+    "evaluated_at_utc": "2026-12-20T01:58:18.415265+00:00",
     "frozen_decision_days": 25,
     "invalid_or_tampered_decisions_excluded": {},
     "invalid_verified_results_excluded": {},
@@ -801,7 +801,7 @@
         "evaluated_pairs": 10,
         "model_mass_is_not_measured_accuracy": true,
         "same_two_fixtures_as_v25": true,
-        "status": "verified_day_comparison",
+        "status": "pending",
         "sydney_date": "2026-12-15",
         "v25_frozen_pair_ids": [
           [
@@ -813,12 +813,7 @@
             "1570487"
           ]
         ],
-        "v25_original_robust_five_hit": false,
-        "v25_pair_status": "verified",
-        "v25_verified_scores": [
-          "2-0",
-          "1-1"
-        ],
+        "v25_pair_status": "pending",
         "v27_frozen_pair_ids": [
           [
             "API-Football",
@@ -830,13 +825,7 @@
           ]
         ],
         "v27_model_rank_score_not_hit_probability": 0.089775429171,
-        "v27_pair_status": "verified",
-        "v27_robust_five_hit": false,
-        "v27_v8_five_hit": false,
-        "v27_verified_scores": [
-          "2-0",
-          "1-1"
-        ]
+        "v27_pair_status": "pending"
       },
       {
         "candidate_fixtures": 3,
@@ -1004,18 +993,18 @@
         "v27_pair_status": "pending"
       }
     ],
-    "same_fixture_pair_comparisons": 16,
+    "same_fixture_pair_comparisons": 15,
     "schema_version": 1,
     "study": "prospective_same_day_pair_selection_policy_vs_original_v25",
     "v25_wilson_95_same_days": [
-      0.008455987809826399,
-      0.22669360074122563
+      0.008881448800795402,
+      0.23613119344674205
     ],
-    "v27_pending_pair_results": 1,
-    "v27_verified_pair_results": 21,
+    "v27_pending_pair_results": 2,
+    "v27_verified_pair_results": 20,
     "v27_wilson_95_same_days": [
-      0.008455987809826399,
-      0.22669360074122563
+      0.008881448800795402,
+      0.23613119344674205
     ],
     "verified_score_conflicts_excluded": 0,
     "version": "v27-frozen-full-slate-pair-quality-v1-research-only",
@@ -1028,7 +1017,9 @@
   "prospective_freeze": {
     "live_predictions_unchanged": true,
     "new_decisions": [],
-    "not_created": {},
+    "not_created": {
+      "not_a_new_v25_freeze": 30
+    },
     "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
   },
   "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
