@@ -63,7 +63,8 @@ jobs:
             mkdir -p "$keep/$(dirname "$file")"; cp "$file" "$keep/$file"
           done
           git commit -q -m 'data: agents [skip ci]'
-          git reset -q --hard HEAD      # anything else this run touched is not published, and would stop the rebase
+          # Anything else this run touched or created is not published, and would stop the rebase.
+          git reset -q --hard HEAD; git clean -qfd -- data
           for attempt in 1 2 3 4; do
             git fetch -q origin main
             if ! git rebase -q origin/main; then
