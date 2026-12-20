@@ -1,3 +1,5 @@
+> **Six agents (20 Dec 2026):** Data, score research, the exact-five pick, independent audit, website and maintenance are checked around the clock by six programs with a shared task queue. They never make or change a prediction. See [The six agents](ZZ_AGENTS.md).
+
 > **V54 (19 Dec 2026, live by the owner's decision, not research-approved):** Every game now also uses the win / draw / win, both-teams-to-score and every over / under price, through one fitted goals model whose weight is learned on earlier days. On unseen days it lowered the log loss by 0.0015 a day (95% range 0.0003 to 0.0028); the hit rate of the five doubles is not shown to change. The official double now chooses among every league the app covers. See [V54](V54_UPGRADE.md).
 
 > **Every league (from 20 Dec 2026, the owner's decision):** The official exact five / ten double is the pair with the best estimated five-line chance from every league, no longer big games first. The estimate is higher; a higher hit rate is not proven. See [V53](V53_UPGRADE.md#the-official-pick-now-comes-from-every-league).

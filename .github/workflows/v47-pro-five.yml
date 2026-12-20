@@ -86,6 +86,8 @@ jobs:
           GOAL_API_ENABLED: ${{ vars.GOAL_API_ENABLED }}
           GOAL_API_DAILY_REQUEST_LIMIT: ${{ vars.GOAL_API_DAILY_REQUEST_LIMIT }}
           GOAL_API_MODE: ${{ vars.GOAL_API_MODE }}
+          ZZ_AGENTS_ENABLED: ${{ vars.ZZ_AGENTS_ENABLED }}
+          GH_TOKEN: ${{ github.token }}   # zz-update reads job history and restarts listed jobs
           LOOP_MINUTES: ${{ github.event_name == 'push' && '20' || vars.V47_LOOP_MINUTES || '290' }}
         run: bash scripts/v47_live_loop.sh
       - name: Keep the live loop going

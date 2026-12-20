@@ -634,6 +634,26 @@ def _service(base, doubles):
             "missed_days": len(missed)}
 
 
+_CODE = None
+
+
+def _agents(root, now):
+    """The agents' own records, and whether this server runs the website code last checked on main."""
+    global _CODE
+    try:
+        import zz_agents
+        import zz_agent_tasks
+        if _CODE is None:          # what this process loaded, not what a later update leaves on disk
+            _CODE = zz_agent_tasks.code_mark()
+        view = zz_agents.control_centre(root, now)
+        newest = view.get("code")
+        view["newest_code"] = None if not newest else newest == _CODE
+        return view
+    except Exception:  # noqa: BLE001  the match screens never depend on the agents
+        LOG.exception("The agents' records could not be read")
+        return {"available": False, "agents": []}
+
+
 def _performance(items, field):
     """Observed hit rate: one trial per locked, verified prediction, never previews."""
     locked = [x for x in items if x.get("locked")]
@@ -824,6 +844,7 @@ def build(root=None, now=None):
             "picks": picks, "highlight_games": all_games, "doubles": doubles,
             "prediction_archive": prediction_archive, "service": _service(base, doubles),
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
+            "agents": _agents(root, cutoff),
             "performance": {"single": _performance(picks, "won"),
                             "exact": _performance(all_games, "won"),
                             "five": _performance(doubles, "won5"),
@@ -976,6 +997,20 @@ font:700 18px/1.4 "DM Sans",system-ui,sans-serif;text-align:center}
 _COMPONENT = None
 
 
+def _compact(data):
+    """The same data with repeated matches sent once: the lists below are rows of ``highlight_games``.
+
+    matchday_web/app.js (``unpack``) puts them back. Anything that is not an exact copy is sent whole."""
+    rows = {g["id"]: g for g in data.get("highlight_games") or []}
+    if not rows:
+        return data
+    games = [g["id"] if rows.get(g["id"]) == g else g for g in data["games"]]
+    results = [[g["id"], g["outcome"], g["correct"]]
+               if rows.get(g["id"]) == {k: v for k, v in g.items() if k not in ("outcome", "correct")} else g
+               for g in data["outcome_results"]]
+    return {**data, "games": games, "outcome_results": results}
+
+
 def _component():
     global _COMPONENT
     if _COMPONENT is None:
@@ -998,7 +1033,7 @@ def render(st):
         waiting.markdown('<div class="zz-loading">Loading today\'s scores</div>', unsafe_allow_html=True)
     data = payload()
     waiting.empty()
-    request = _component()(data=data, view=str(st.query_params.get("view", "")),
+    request = _component()(data=_compact(data), view=str(st.query_params.get("view", "")),
                            chat_reply=st.session_state.get("zz_chat_reply"),
                            key="ziczac_matchday", default=None)
     chat = request.get("chat") if isinstance(request, dict) else None

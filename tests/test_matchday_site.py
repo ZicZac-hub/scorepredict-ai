@@ -83,6 +83,9 @@ def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(
     assert {x.get("waiting_engine") for x in details} <= {None, "V52.5"}
     assert not re.search(r"sha256|unlock|premium|challenger", json.dumps(details), re.I)
     shown["doubles"] = [{k: x for k, x in d.items() if k != "standing"} for d in data["doubles"]]
+    # The agents page (owner, 20 Dec 2026) says "model" and "bookmaker"; it still names no version.
+    agents = json.dumps(shown.pop("agents"), allow_nan=False)
+    assert not re.search(r"\bv\d{1,2}|sha256|unlock|premium|challenger", agents, re.I)
     text = json.dumps(shown, allow_nan=False)
     archive = data["prediction_archive"]
     json.dumps(archive, allow_nan=False)

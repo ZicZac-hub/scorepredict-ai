@@ -1,0 +1,116 @@
+"""Names, limits and small tools shared by the six agents (see ``zz_agents``)."""
+from __future__ import annotations
+
+import contextlib
+import json
+import math
+import os
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import signal
+
+VERSION = "zz-agents-v1"
+DIR = "zz_agents"
+HERE = Path(__file__).resolve().parent
+AGENTS = {
+    "zz-data": "Football data", "zz-scores": "Score research", "zz-pairs": "Exact five pick",
+    "zz-audit": "Independent checks", "zz-design": "Website", "zz-update": "Maintenance",
+}
+# agent, task, every N minutes, offset in minutes, time limit in seconds
+SCHEDULE = (
+    ("zz-update", "workflows", 15, 0, 45), ("zz-data", "freshness", 15, 0, 45),
+    ("zz-audit", "settlement", 5, 0, 45), ("zz-pairs", "daily_pick", 15, 5, 45),
+    ("zz-scores", "compare_models", 60, 10, 45), ("zz-audit", "accuracy", 60, 25, 45),
+    ("zz-design", "website", 60, 20, 60), ("zz-update", "integrity", 60, 40, 45),
+    ("zz-update", "deployment", 60, 50, 45),
+)
+TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
+MAX_ATTEMPTS = 3
+BACKOFF_MINUTES = (4, 15, 45)
+KEEP_CLOSED, KEEP_MESSAGES, KEEP_LOG_DAYS = 120, 60, 14
+REPEAT_AFTER = timedelta(hours=6)      # the same question to the same agent is not asked again sooner
+PUBLISH_LAG = timedelta(minutes=45)    # status-only changes reach GitHub at most every 30 minutes
+REPO = "ZicZac-hub/scorepredict-ai"
+SITE = "https://ziczacscorepredict-ai.streamlit.app/"
+SECRETS = ("API_FOOTBALL_KEY", "GOAL_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "SPORTMONKS_API_KEY",
+           "OPENAI_API_KEY", "DATABASE_URL", "FORECAST_DATABASE_URL", "FOOTBALL_DATA_API_KEY")
+
+
+class Unavailable(RuntimeError):
+    """The check needs something this machine does not have. Recorded as not run, never as passed."""
+
+
+class Permanent(RuntimeError):
+    """Trying again cannot help."""
+
+
+class TaskTimeout(RuntimeError):
+    """The task ran past its limit."""
+
+
+# ------------------------------------------------------------------------------------ small tools
+
+def utc(value):
+    d = value if isinstance(value, datetime) else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    if d.tzinfo is None:
+        raise ValueError("timezone_required")
+    return d.astimezone(timezone.utc)
+
+
+def read(path, default=None):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def write(path, obj):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n",
+                   encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def wilson(wins, n, z=1.959964):
+    if not n:
+        return None
+    p, d = wins / n, 1 + z * z / n
+    mid, half = (p + z * z / (2 * n)) / d, z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(max(0.0, mid - half), 4), round(min(1.0, mid + half), 4)]
+
+
+def at_most(wins, chances):
+    """Chance of ``wins`` or fewer when each pick wins with its own stated chance."""
+    dist = [1.0]
+    for p in chances:
+        dist = [(dist[k] if k < len(dist) else 0) * (1 - p) + (dist[k - 1] * p if k else 0)
+                for k in range(len(dist) + 1)]
+    return min(1.0, sum(dist[:wins + 1]))
+
+
+def redact(text, env):
+    text = str(text)
+    for name in SECRETS:
+        value = env.get(name)
+        if value and len(value) > 5:
+            text = text.replace(value, "[hidden]")
+    return " ".join(text.split())[:240]
+
+
+@contextlib.contextmanager
+def time_limit(seconds):
+    def stop(*_):
+        raise TaskTimeout(f"ran past {seconds} seconds")
+    try:
+        old = signal.signal(signal.SIGALRM, stop)
+    except ValueError:          # not the main thread: the caller's own timeout applies
+        yield
+        return
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)

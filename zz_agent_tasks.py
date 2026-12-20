@@ -1,0 +1,658 @@
+"""What each of the six agents really does (see ``zz_agents``).
+
+Every task reads saved records and returns numbers it worked out itself. Only two tasks act:
+``zz-data.fetch_finals`` asks the provider for finals that are overdue, through the same bounded
+collector the website uses, and ``zz-update.restart_job`` starts an existing GitHub job again.
+Nothing here writes a prediction, a result's score, a model weight or a setting.
+"""
+from __future__ import annotations
+
+from datetime import timedelta
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import random
+import subprocess
+import sys
+
+from zz_agent_tools import HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
+
+OFFICIAL = "v52_sets"
+FROZEN_DIRS = ("v52_sets", "v52_single_sets", "v52_world_sets", "v51_sets", "v51_single_sets", "pair_sets")
+GAME_DIRS = ("v52_game_sets", "v51_game_sets")
+V51_DAY, V52_DAY = "2026-12-12", "2026-12-14"     # website_routing: first Sydney day of each series
+FINISHED, VOID = ("FT", "AET", "PEN"), ("PST", "CANC", "ABD", "AWD", "WO")
+MOVED = timedelta(minutes=30)                     # v51_settle.KICKOFF_CORRECTION
+# file: (longest expected quiet time in hours, what may be started again from here)
+JOBS = {"v47-pro-five.yml": (6, False), "prematch-evidence.yml": (3, True), "backfill-verified-results.yml": (12, True),
+        "verify-prospective-results.yml": (14, True), "fast-website-results.yml": (12, True),
+        "diagnose-collection-health.yml": (14, True), "index-prediction-evidence.yml": (14, True),
+        "v51-research.yml": (12, False), "website-check.yml": (30, False), "prediction-tests.yml": (None, False)}
+JOB_NAMES = {"v47-pro-five.yml": "Live loop", "prematch-evidence.yml": "Pre-match collection",
+             "backfill-verified-results.yml": "Final scores back-fill", "verify-prospective-results.yml": "Result verification",
+             "fast-website-results.yml": "Fast results", "diagnose-collection-health.yml": "Coverage report",
+             "index-prediction-evidence.yml": "Evidence index", "v51-research.yml": "Nightly research",
+             "website-check.yml": "Website check", "prediction-tests.yml": "Regression tests"}
+SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_world_sets": "Worldwide pick",
+          "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
+SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
+              "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py")
+
+
+def sydney_day(value):
+    from zoneinfo import ZoneInfo
+    return utc(value).astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+
+
+def digest(body):
+    """The engine's record fingerprint, worked out here so the engine does not check itself."""
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def minutes(a, b):
+    return round((utc(a) - utc(b)).total_seconds() / 60, 1)
+
+
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 'es' if word.endswith('ch') else 's'}"
+
+
+# ------------------------------------------------------------------------------------ raw results
+
+def raw_finals(root, now):
+    """{fixture: (home, away, kickoff, status)} read straight from result files, 90-minute scores only.
+
+    Deliberately not the engine's own reader: this is the second opinion."""
+    root, out, problems = Path(root), {}, []
+    older = [*(read(root / "prematch" / "verified_results.json") or {}).values(),
+             *(read(root / "v10_prospective" / "verified_results.json") or {}).values(),
+             *(read(p) or {} for p in (root / "prospective_ledger" / "settlements").glob("*.json"))]
+    for row in older:
+        if row.get("provider") == "API-Football" and row.get("score_basis") == "regulation" and \
+                all(type(row.get(k)) is int for k in ("home_goals", "away_goals")) and row.get("verified_at_utc"):
+            out.setdefault(str(row["fixture_id"]), row)
+    for path in (root / "v47_pro_five" / "results").glob("*.json"):
+        row = read(path)
+        if not row or str(row.get("fixture_id")) != path.stem:
+            problems.append(("result_file", path.stem, "a result file is unreadable or names another match"))
+            continue
+        if row.get("score_basis") != "regulation" or row.get("status") not in FINISHED:
+            problems.append(("result_basis", path.stem, "a stored final is not a 90-minute score"))
+            continue
+        old = out.get(path.stem)
+        if old and (old["home_goals"], old["away_goals"]) != (row["home_goals"], row["away_goals"]):
+            problems.append(("result_conflict", path.stem, "two stored finals of one match disagree"))
+        out[path.stem] = row
+    for path in (root / "v47_pro_five" / "result_corrections").glob("*.json"):
+        row = read(path) or {}
+        to = ((row.get("history") or [{}])[-1]).get("to")
+        if to == "void":
+            out.pop(str(row.get("fixture_id")), None)      # the old score no longer counts
+        elif str(row.get("fixture_id")) in out and to:
+            h, a = to.split("-")
+            out[str(row["fixture_id"])] = dict(out[str(row["fixture_id"])], home_goals=int(h), away_goals=int(a))
+    finals = {}
+    for fid, row in out.items():
+        if row.get("verified_at_utc") and utc(row["verified_at_utc"]) > now:
+            continue
+        finals[fid] = (row["home_goals"], row["away_goals"], row["kickoff_utc"], row.get("status"),
+                       str(row.get("home_team_id")), str(row.get("away_team_id")))
+    return finals, problems
+
+
+def leg_final(root, leg, finals):
+    """("verified", "2-1"), ("void", None), ("pending", None) or ("mismatch", None) for one frozen match."""
+    fid = str(leg["fixture_id"])
+    void = read(Path(root) / "v47_pro_five" / "void" / f"{fid}.json") or {}
+    if void.get("status") in VOID and abs(utc(void["original_kickoff_utc"]) - utc(leg["kickoff_utc"])) <= MOVED:
+        return "void", None                      # called off at this kickoff, not at an earlier date
+    if fid in finals:
+        h, a, ko, _, home, away = finals[fid]
+        if abs(utc(ko) - utc(leg["kickoff_utc"])) > MOVED:
+            return "void", None                  # played at another time than the one predicted
+        if (leg.get("home_team_id") and str(leg["home_team_id"]) != home) or \
+                (leg.get("away_team_id") and str(leg["away_team_id"]) != away):
+            return "mismatch", None
+        return "verified", f"{h}-{a}"
+    return "pending", None
+
+
+def frozen(base, folder):
+    for path in sorted((base / folder).glob("*.json" if folder not in GAME_DIRS else "*/*.json")):
+        yield path, read(path)
+
+
+# ------------------------------------------------------------------------------------ zz-data
+
+def data_freshness(ctx):
+    base, now = ctx.base, ctx.now
+    v51 = (read(base / "v51" / "status.json") or {}).get("scan") or {}
+    v52 = read(base / "v52" / "status.json") or {}
+    v47 = (read(base / "status.json") or {}).get("capture") or {}
+    if not v51 or not v52 or not v47:
+        raise RuntimeError("a status file of the live loop is missing or unreadable")
+    ages = {"results": minutes(now, v47["checked_at_utc"]), "evidence": minutes(now, v51["checked_at_utc"]),
+            "predictions": minutes(now, (v52.get("cycle") or {})["checked_at_utc"])}
+    cover = read(ctx.root / "prospective_ledger" / "capture_coverage.json") or {}
+    if cover.get("collector_started_at_utc"):
+        ages["collector"] = minutes(now, cover["collector_started_at_utc"])
+    for name, age in ages.items():
+        limit = 240 if name == "collector" else 60
+        if age > limit:
+            ctx.issue("stale", name, f"{name.capitalize()} were last refreshed {age / 60:.1f} hours ago", "zz-update")
+            if name == "collector":
+                ctx.ask("zz-update", "restart_job", JOB_NAMES["prematch-evidence.yml"], {"job": "prematch-evidence.yml"})
+    for name, why in ((v52.get("cycle") or {}).get("errors") or {}).items():
+        ctx.issue("step_failed", name, f"The live step '{name}' failed in the last cycle", "zz-update", "fail")
+
+    account = v51.get("api_football_account") or {}
+    import v55_collection as C
+    day = now.date().isoformat()
+    tracked = sum(C.ledger_totals(ctx.root, day).values())
+    used, limit = account.get("used_today"), account.get("limit_day")
+    allowance = {"used": used, "limit": limit, "tracked": tracked, "mode": v51.get("account_mode"), "day": day,
+                 "as_of": v51["checked_at_utc"]}
+    if type(used) is int and limit and used >= 0.85 * limit:
+        ctx.issue("allowance", day, f"API-Football has {limit - used} of {limit} requests left today", "zz-data")
+    for provider, row in ((v51.get("collection_health") or {}).get("providers") or {}).items():
+        for path, end in (row.get("endpoints") or {}).items():
+            if end.get("state") not in ("working", None):
+                ctx.issue("provider", f"{provider}{path}", f"{provider} {path} is {end['state']}", "zz-data")
+
+    finals, _ = raw_finals(ctx.root, now)
+    late, days = {}, {}
+    for folder in (*GAME_DIRS, OFFICIAL):
+        for path, rec in frozen(base, folder):
+            for leg in (rec or {}).get("fixtures") or ([rec["fixture"]] if (rec or {}).get("fixture") else []):
+                ko = utc(leg["kickoff_utc"])
+                days.setdefault((folder, str(leg["fixture_id"]), leg["kickoff_utc"]), []).append(path.parent.name)
+                if ko + timedelta(hours=4) < now and leg_final(ctx.root, leg, finals)[0] == "pending":
+                    late[str(leg["fixture_id"])] = (ko, f"{leg.get('home_team')} v {leg.get('away_team')}")
+    twice = [k for k, v in days.items() if k[0] in GAME_DIRS and len(v) > 1]
+    for _, fid, _ in twice[:5]:
+        ctx.issue("duplicate", fid, f"Match {fid} was frozen twice for one kickoff", "zz-audit", "fail")
+    if late:
+        oldest = min(late.values())
+        ctx.issue("finals_overdue", "all", f"{plural(len(late), 'predicted match')} over 4 hours past kickoff without a "
+                  f"verified final; oldest {oldest[1]}", "zz-data")
+
+    plan = ((v52.get("scan") or {}).get("days") or {})
+    nxt = {d: r for d, r in plan.items() if r.get("status") == "preview"}
+    prices = v51.get("price_checks") or {}
+    soon, fresh = prices.get("locking_soon") or 0, prices.get("priced_within_the_hour") or 0
+    if soon and fresh < soon:
+        ctx.issue("prices", "locking soon", f"{soon - fresh} of {soon} matches locking soon have prices over an hour old", "zz-data")
+    quiet = max(ages[k] for k in ("results", "evidence", "predictions"))
+    return {"summary": f"Live data {quiet:.0f} min old, {plural(len(late), 'final')} overdue, "
+                       f"{used} of {limit} requests used",
+            "metrics": {"ages_minutes": ages, "allowance": allowance, "finals_overdue": len(late),
+                        "matches_next_day": {d: r.get("games") for d, r in nxt.items()},
+                        "locking_soon": soon, "freshly_priced": fresh, "duplicates": len(twice)}}
+
+
+def data_fetch_finals(ctx):
+    """Ask for overdue finals: at most three requests, through the website's own bounded collector."""
+    key = ctx.env.get("API_FOOTBALL_KEY")
+    if not key:
+        raise Unavailable("no API-Football key on this machine")
+    import website_fast_results as W
+    out = W.collect(ctx.root, now=ctx.now if ctx.o.fixed else None, key=key)
+    if out.get("paused"):
+        raise Unavailable(f"API-Football refused more requests ({out['paused']}); the matches stay due")
+    return {"summary": f"Checked {plural(out['checked'], 'due match')}: {out['stored']} finals stored, "
+                       f"{out['voided']} void", "metrics": out}
+
+
+# ------------------------------------------------------------------------------------ zz-scores
+
+MODELS = (("prices", "market_grid"), ("earlier", "v51_grid"), ("live", "v52_grid"))
+MODEL_NAMES = {"prices": "Bookmaker prices", "earlier": "Earlier model", "live": "Live model"}
+
+
+def frozen_games(ctx):
+    """Every settled game that froze all three grids at one cutoff: [(day, league, (h, a), {model: grid})]."""
+    finals, _ = raw_finals(ctx.root, ctx.now)
+    rows, seen = [], set()
+    for path, rec in frozen(ctx.base, "v52_game_sets"):
+        if not rec or not all(rec.get(g) for _, g in MODELS):
+            continue
+        body = {k: v for k, v in rec.items() if k != "record_sha256"}
+        leg = rec["fixture"]
+        if digest(body) != rec.get("record_sha256") or not utc(rec["predicted_at_utc"]) < utc(leg["kickoff_utc"]):
+            continue
+        state, score = leg_final(ctx.root, leg, finals)
+        if state != "verified" or leg["fixture_id"] in seen:
+            continue
+        seen.add(leg["fixture_id"])
+        h, a = (min(int(x), 10) for x in score.split("-"))
+        rows.append((rec["sydney_date"], leg.get("competition"), (h, a), {m: rec[g] for m, g in MODELS}))
+    return rows
+
+
+def measure(rows, model):
+    """Proper scores and hit counts of one model on these games."""
+    n = len(rows)
+    loss = brier = top = five = top_p = five_p = wdl = 0.0
+    kinds = {"0-0": [0, 0.0], "draws": [0, 0.0], "0 or 1 goal": [0, 0.0], "5 or more goals": [0, 0.0]}
+    for _, _, (h, a), grids in rows:
+        g = grids[model]
+        cells = sorted(((p, i, j) for i, r in enumerate(g) for j, p in enumerate(r)), reverse=True)
+        p = max(g[h][a], 1e-9)
+        loss -= math.log(p)
+        brier += 1 - 2 * g[h][a] + sum(q * q for q, _, _ in cells)
+        top += cells[0][1:] == (h, a)
+        five += (h, a) in [c[1:] for c in cells[:5]]
+        top_p += cells[0][0]
+        five_p += sum(c[0] for c in cells[:5])
+        sides = [sum(q for q, i, j in cells if (i > j) - (i < j) == s) for s in (1, 0, -1)]
+        wdl += (1, 0, -1)[sides.index(max(sides))] == (h > a) - (h < a)
+        for name, test in (("0-0", lambda i, j: i + j == 0), ("draws", lambda i, j: i == j),
+                           ("0 or 1 goal", lambda i, j: i + j <= 1), ("5 or more goals", lambda i, j: i + j >= 5)):
+            kinds[name][0] += test(h, a)
+            kinds[name][1] += sum(q for q, i, j in cells if test(i, j))
+    return {"games": n, "log_loss": round(loss / n, 4), "brier": round(brier / n, 4),
+            "top_score_hits": int(top), "top_score_expected": round(top_p, 1),
+            "top_five_hits": int(five), "top_five_expected": round(five_p, 1), "win_draw_lose_hits": int(wdl),
+            "kinds": {k: {"happened": c, "expected": round(e, 1)} for k, (c, e) in kinds.items()}}
+
+
+def day_gain(rows, better, worse, draws=2000, seed=20261220):
+    """Log-loss gain of ``better`` over ``worse`` with a 95% range from resampling whole days."""
+    days = {}
+    for day, _, (h, a), g in rows:
+        days.setdefault(day, []).append(math.log(max(g[better][h][a], 1e-9)) - math.log(max(g[worse][h][a], 1e-9)))
+    groups, rng, means = list(days.values()), random.Random(seed), []
+    for _ in range(draws):
+        pick = [groups[rng.randrange(len(groups))] for _ in groups]
+        means.append(sum(map(sum, pick)) / sum(map(len, pick)))
+    means.sort()
+    return {"better": better, "worse": worse, "games": len(rows), "days": len(days),
+            "gain": round(sum(map(sum, groups)) / len(rows), 5),
+            "low": round(means[int(0.025 * draws)], 5), "high": round(means[int(0.975 * draws) - 1], 5)}
+
+
+def scores_compare(ctx):
+    rows = frozen_games(ctx)
+    if len(rows) < 30:
+        return {"summary": f"Only {len(rows)} settled games so far; 30 needed", "metrics": {"games": len(rows)}}
+    models = {m: measure(rows, m) for m, _ in MODELS}
+    gains = [day_gain(rows, "live", "prices"), day_gain(rows, "live", "earlier")]
+    leagues = {}
+    for row in rows:
+        leagues.setdefault(row[1], []).append(row)
+    by_league = [{"league": k, **{x: measure(v, "live")[x] for x in ("games", "log_loss", "top_score_hits", "win_draw_lose_hits")}}
+                 for k, v in leagues.items() if len(v) >= 15]
+    for g in gains:
+        if g["high"] < 0:                        # the live model is clearly behind something simpler
+            ctx.issue("behind", g["worse"], f"The live model is behind {MODEL_NAMES[g['worse']].lower()} on the same games",
+                      "zz-scores")
+            ctx.ask("zz-audit", "review", f"{g['worse']} instead of live", {"better": g["worse"], "worse": "live"})
+        elif g["low"] > 0:
+            ctx.ask("zz-audit", "review", f"live over {g['worse']}", {"better": "live", "worse": g["worse"]})
+    live, first = models["live"], gains[0]
+    verdict = ("better than" if first["low"] > 0 else "worse than" if first["high"] < 0 else "level with")
+    return {"summary": f"{live['games']} games on {plural(first['days'], 'day')}: live model {verdict} bookmaker prices; "
+                       f"top score right {live['top_score_hits']} times, {live['top_score_expected']:.0f} expected",
+            "metrics": {"models": models, "gains": gains, "leagues": sorted(by_league, key=lambda r: -r["games"])[:12],
+                        "website": {"games": live["games"], "days": first["days"], "verdict": verdict,
+                                    "rows": [{"name": MODEL_NAMES[m], "log_loss": v["log_loss"], "top": v["top_score_hits"],
+                                              "five": v["top_five_hits"], "wdl": v["win_draw_lose_hits"]}
+                                             for m, v in models.items()], "kinds": live["kinds"]}}}
+
+
+# ------------------------------------------------------------------------------------ zz-pairs
+
+def pick_faults(rec, day):
+    """Rules of the official pick, checked on the frozen record itself."""
+    out, lines = [], [(x["score1"], x["score2"]) for x in rec["five"]["lines"]]
+    legs = rec["fixtures"]
+    if len(lines) != 5 or len(set(lines)) != 5:
+        out.append("it does not hold exactly five different combinations")
+    if len(legs) != 2 or legs[0]["fixture_id"] == legs[1]["fixture_id"]:
+        out.append("it does not use two different matches")
+    if not utc(rec["predicted_at_utc"]) < min(utc(x["kickoff_utc"]) for x in legs):
+        out.append("it was not locked before the first kickoff")
+    if rec["sydney_date"] != day:
+        out.append("it is filed under another day")
+    return out
+
+
+def pairs_daily(ctx):
+    base, now, today = ctx.base, ctx.now, sydney_day(ctx.now)
+    days = []
+    for path, rec in frozen(base, OFFICIAL):
+        days.append(path.stem)
+        for fault in pick_faults(rec, path.stem) if rec else ["the file is unreadable"]:
+            ctx.issue("pick_rule", path.stem, f"Official pick of {path.stem}: {fault}", "zz-audit", "fail")
+    plan = ((read(base / "v52" / "status.json") or {}).get("scan") or {}).get("days") or {}
+    for day, row in sorted(plan.items()):
+        lock = row.get("locks_at_utc")
+        if row.get("status") == "preview" and lock and utc(lock) + timedelta(minutes=20) < now and day not in days:
+            ctx.issue("missed_lock", day, f"The pick for {day} was due at {utc(lock):%H:%M} UTC and is not saved", "zz-update", "fail")
+            ctx.ask("zz-data", "freshness", f"missed lock {day}")
+    coming = next(((d, r) for d, r in sorted(plan.items()) if r.get("status") == "preview" and d not in days), None)
+    out = {"locked_days": len(days), "today": today, "today_locked": today in days}
+    text = f"Today's pick is {'locked' if today in days else 'not locked'}"
+    if coming:
+        day, row = coming
+        prev = row.get("preview") or {}
+        cover = (prev.get("five") or {}).get("estimated_coverage")
+        out["next"] = {"day": day, "locks_at": row.get("locks_at_utc"), "matches": row.get("games"),
+                       "pairs_compared": row.get("eligible_pairs"), "estimate": cover,
+                       "fixtures": [f"{x.get('home_team')} v {x.get('away_team')}" for x in prev.get("fixtures") or []]}
+        text += f"; next: {row.get('eligible_pairs')} pairs compared for {day}"
+        if cover:
+            text += f", best estimate {100 * cover:.1f}%"
+    return {"summary": text, "metrics": out}
+
+
+# ------------------------------------------------------------------------------------ zz-audit
+
+def audit_settlement(ctx):
+    """Frozen picks unchanged, their fingerprints right, and every final matching the raw result files."""
+    store = ctx.o.base / "frozen.json"
+    known, marks = read(store, {}) if not store.exists() else read(store), {}
+    if not isinstance(known, dict):              # never start again from what is there now
+        raise Permanent("the list of frozen fingerprints cannot be read; restore it from GitHub history")
+    finals, problems = raw_finals(ctx.root, ctx.now)
+    for code, fid, text in problems:
+        ctx.issue(code, fid, f"Match {fid}: {text}", "zz-data", "fail")
+    counts = {"records": 0, "verified": 0, "pending": 0, "void": 0}
+    official = {}
+    for folder in FROZEN_DIRS:
+        for path, rec in frozen(ctx.base, folder):
+            name, label = f"{folder}/{path.name}", f"{SERIES[folder]} of {path.stem}"
+            marks[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            counts["records"] += 1
+            if not rec or digest({k: v for k, v in rec.items() if k != "record_sha256"}) != rec.get("record_sha256"):
+                ctx.issue("fingerprint", name, f"{label}: the record does not match its own fingerprint", "zz-audit", "fail")
+                continue
+            legs = rec.get("fixtures") or [rec["fixture"]]
+            states = [leg_final(ctx.root, leg, finals) for leg in legs]
+            if any(s == "mismatch" for s, _ in states):
+                ctx.issue("teams", name, f"{label}: the stored final belongs to other teams", "zz-data", "fail")
+            state = ("void" if any(s == "void" for s, _ in states) else
+                     "verified" if all(s == "verified" for s, _ in states) else "pending")
+            counts[state] += 1
+            if folder == OFFICIAL:
+                hit = [x for _, x in states] in [[x["score1"], x["score2"]] for x in rec["five"]["lines"]]
+                official[path.stem] = (state, hit if state == "verified" else None)
+    for name, mark in known.items():
+        folder, file = name.split("/")
+        label = f"{SERIES[folder]} of {Path(file).stem}"
+        if name not in marks:
+            ctx.issue("missing", name, f"{label}: the frozen record has disappeared", "zz-update", "fail")
+        elif marks[name] != mark:
+            ctx.issue("changed", name, f"{label}: the frozen record was changed after it was locked", "zz-audit", "fail")
+    from zz_agent_tools import write
+    if set(marks) - set(known):                  # first sight is kept for good; a later value never replaces it
+        write(store, {**marks, **known})
+    shown = ((read(ctx.base / "v52" / "status.json") or {}).get("record") or {}).get("official_five") or []
+    for row in shown:
+        mine = official.get(row["day"])
+        if mine and mine[0] == "verified" and row.get("hit") is not None and bool(row["hit"]) != mine[1]:
+            ctx.issue("settlement", row["day"], f"{row['day']}: the published result of the pick differs from the audit", "zz-data", "fail")
+    wins = sum(h is True for _, h in official.values())
+    done = sum(s == "verified" for s, _ in official.values())
+    return {"summary": f"{counts['records']} frozen picks unchanged; official five doubles {wins} of {done} won",
+            "metrics": {**counts, "official": {"wins": wins, "settled": done}, "new_marks": len(set(marks) - set(known))}}
+
+
+def audit_accuracy(ctx):
+    """The four rates, each on its own, from raw files only. Then the website's numbers against them."""
+    finals, _ = raw_finals(ctx.root, ctx.now)
+    games = {}
+    for folder, last in (("v51_game_sets", V52_DAY), ("v52_game_sets", "9999")):
+        for path, rec in frozen(ctx.base, folder):
+            if not rec or not V51_DAY <= rec["sydney_date"] < last:
+                continue
+            if digest({k: v for k, v in rec.items() if k != "record_sha256"}) != rec.get("record_sha256") or \
+                    not utc(rec["predicted_at_utc"]) < utc(rec["fixture"]["kickoff_utc"]):
+                continue
+            state, score = leg_final(ctx.root, rec["fixture"], finals)
+            games[str(rec["fixture"]["fixture_id"])] = (
+                state, score, rec.get("v52_prediction") or rec["v51_prediction"], rec["fixture"]["kickoff_utc"])
+    late = sum(s == "pending" and utc(k) + timedelta(hours=4) < ctx.now for s, _, _, k in games.values())
+    if late:
+        ctx.ask("zz-data", "fetch_finals", "overdue finals", {"matches": late})
+    settled = [(s, p) for st, s, p, _ in games.values() if st == "verified"]
+    wdl = exact = 0
+    for score, pred in settled:
+        h, a = map(int, score.split("-"))
+        sides = [pred["home_win"], pred["draw"], pred["away_win"]]
+        wdl += (1, 0, -1)[sides.index(max(sides))] == (h > a) - (h < a)
+        exact += pred["top_scores"][0]["score"] == score
+    doubles = {"five": [], "ten": []}
+    for folder, first, last in (("pair_sets", "0000", V51_DAY), ("v51_sets", V51_DAY, V52_DAY), (OFFICIAL, V52_DAY, "9999")):
+        for path, rec in frozen(ctx.base, folder):
+            if not rec or not first <= path.stem < last:
+                continue
+            states = [leg_final(ctx.root, leg, finals) for leg in rec["fixtures"]]
+            if all(s == "verified" for s, _ in states):
+                for name, done in doubles.items():
+                    hit = [x for _, x in states] in [[x["score1"], x["score2"]] for x in rec[name]["lines"]]
+                    done.append((path.stem, hit, rec[name]["estimated_coverage"]))
+    rate = lambda w, n: {"wins": w, "settled": n, "rate": round(100 * w / n, 1) if n else None, "range": wilson(w, n)}  # noqa: E731
+    rates = {"win_draw_lose": rate(wdl, len(settled)), "exact_score": rate(exact, len(settled))}
+    for name, done in doubles.items():
+        wins = sum(h for _, h, _ in done)
+        rates[name] = {**rate(wins, len(done)), "expected": round(sum(e for *_, e in done), 2),
+                       "chance_of_so_few": round(at_most(wins, [e for *_, e in done]), 3)}
+        if len(done) >= 10 and rates[name]["chance_of_so_few"] < 0.05:
+            ctx.issue("too_hopeful", name, f"Exact {name}: {wins} wins where its own estimates expected "
+                      f"{rates[name]['expected']}; such a run has under a 5% chance", "zz-scores")
+    site = ctx.result("zz-design", "website").get("metrics") or {}
+    checked = None
+    if site.get("finals") == len(finals) and site.get("rates"):
+        pairs = {"win_draw_lose": "win_draw_lose", "exact_score": "exact_score", "five": "five", "ten": "ten"}
+        wrong = [k for k in pairs if [rates[k]["wins"], rates[k]["settled"]] != site["rates"][k]]
+        checked = not wrong
+        for k in wrong:
+            ctx.issue("website_differs", k, f"The website shows {site['rates'][k][0]} of {site['rates'][k][1]} for "
+                      f"{k.replace('_', ' ')}; the audit finds {rates[k]['wins']} of {rates[k]['settled']}", "zz-design", "fail")
+        if wrong:
+            ctx.ask("zz-design", "website", f"counts differ {ctx.now:%Y-%m-%d}")
+    return {"summary": f"Win/draw/lose {rates['win_draw_lose']['rate']}%, exact score {rates['exact_score']['rate']}%, "
+                       f"exact five {rates['five']['wins']} of {rates['five']['settled']}",
+            "metrics": {"rates": rates, "games_void": sum(s == "void" for s, *_ in games.values()),
+                        "games_pending": sum(s == "pending" for s, *_ in games.values()),
+                        "after_extra_time": sum(v[3] in ("AET", "PEN") for v in finals.values()),
+                        "website_agrees": checked, "finals": len(finals)}}
+
+
+def audit_review(ctx):
+    """A second look at a claimed improvement. Only zz-audit decides, and never on its own claim."""
+    author = ctx.task["from"]
+    if author in ("zz-audit", "schedule"):
+        raise Permanent("a proposal cannot be reviewed by the agent that made it")
+    better, worse = ctx.payload.get("better"), ctx.payload.get("worse")
+    names = [m for m, _ in MODELS]
+    if better not in names or worse not in names:
+        raise Permanent("the proposal names an unknown model")
+    rows = frozen_games(ctx)
+    gain = day_gain(rows, better, worse, draws=5000, seed=int(digest([better, worse])[:8], 16))
+    days = sorted({r[0] for r in rows})
+    halves = [day_gain(part, better, worse, draws=200)["gain"] for part in
+              ([r for r in rows if r[0] in days[:len(days) // 2]], [r for r in rows if r[0] in days[len(days) // 2:]]) if part]
+    need = []
+    if len(rows) < 1000:
+        need.append(f"{len(rows)} of 1,000 games")
+    if len(days) < 28:
+        need.append(f"{len(days)} of 28 days")
+    if need:
+        decision, why = "more_data", "Needs more unseen games: " + " and ".join(need)
+    elif gain["low"] > 0 and all(h > 0 for h in halves):
+        decision, why = "supported", f"Better on {len(rows)} unseen games and in both halves of the period"
+    else:
+        decision, why = "rejected", "The gain does not hold in a second, separate check"
+    row = {"at": ctx.now.isoformat(), "by": "zz-audit", "from": author, "subject": ctx.task.get("subject"),
+           "decision": decision, "why": why, "gain": gain, "changes_the_live_model": False}
+    ctx.o.state["reviews"] = (ctx.o.state["reviews"] + [row])[-30:]
+    return {"summary": f"{ctx.task.get('subject')}: {why}", "metrics": row}
+
+
+# ------------------------------------------------------------------------------------ zz-design
+
+def site_check(root, now):
+    """Build the website's data as visitors get it. Runs on its own, without keys, so it costs no request."""
+    import time
+    import matchday_site
+    t0 = time.monotonic()
+    data = matchday_site.build(root=root, now=now)
+    took, text = round(time.monotonic() - t0, 1), json.dumps(data, allow_nan=False)
+    perf, summary = data["performance"], data["outcome_summary"]
+    # The page also counts frozen games of the engine used before V51_DAY; the audit starts there.
+    same = [g for g in data["outcome_results"] if g["day"] >= V51_DAY]
+    shown = [d for d in data["doubles"] if d.get("lines")]
+    return {"seconds": took, "megabytes": round(len(text.encode()) / 1e6, 2), "games": len(data["games"]),
+            "games_today": sum(g["day"] == data["today"] for g in data["games"]), "doubles": len(shown),
+            "latest_final": data["latest_verified_at"], "finals": len(raw_finals(root, utc(now))[0]),
+            "shown": {"win_draw_lose": [summary["correct"], summary["total"]],
+                      "exact_score": [perf["exact"]["wins"], perf["exact"]["settled"]]},
+            "rates": {"win_draw_lose": [sum(g["correct"] for g in same), len(same)],
+                      "exact_score": [sum(bool(g["won"]) for g in same), len(same)],
+                      "five": [perf["five"]["wins"], perf["five"]["settled"]],
+                      "ten": [perf["ten"]["wins"], perf["ten"]["settled"]]},
+            "bad_lines": [d["day"] for d in shown if len({(x[0], x[2]) for x in d["lines"][:5]}) != 5]}
+
+
+def design_website(ctx):
+    env = {k: v for k, v in ctx.env.items() if k not in SECRETS}
+    run = subprocess.run([sys.executable, str(HERE / "zz_agent_tasks.py"), "--site-check", str(ctx.root), ctx.now.isoformat()],
+                         cwd=HERE, env=env, capture_output=True, text=True, timeout=55)
+    if run.returncode:
+        raise RuntimeError("the website's data could not be built: " + (run.stderr.strip().splitlines() or ["no message"])[-1])
+    out = json.loads(run.stdout.strip().splitlines()[-1])
+    missing = [f for f in SITE_FILES if not (HERE / f).is_file()]
+    for name in missing:
+        ctx.issue("file", name, f"The website file {name} is missing", "zz-update", "fail")
+    if out["bad_lines"]:
+        ctx.issue("lines", ",".join(out["bad_lines"]), "A five double on the website does not show five different lines", "zz-pairs", "fail")
+    if not out["games"]:
+        ctx.issue("empty", "games", "The website has no games to show", "zz-data", "fail")
+    if out["megabytes"] > 6:
+        ctx.issue("heavy", "data", f"The website sends {out['megabytes']} MB to each phone", "zz-design")
+    if out["seconds"] > 40:                      # the build is stopped at 55
+        ctx.issue("slow", "build", f"The website's data takes {out['seconds']} seconds to build", "zz-design")
+    return {"summary": f"Website data builds in {out['seconds']} s, {out['megabytes']} MB, {out['games_today']} games today",
+            "metrics": out}
+
+
+# ------------------------------------------------------------------------------------ zz-update
+
+def github(ctx, path, body=None):
+    import requests
+    token = ctx.env.get("GH_TOKEN") or ctx.env.get("GITHUB_TOKEN")
+    if not token:
+        raise Unavailable("no GitHub token on this machine, so job history cannot be read")
+    url = f"https://api.github.com/repos/{ctx.env.get('GITHUB_REPOSITORY') or REPO}/actions/workflows/{path}"
+    head = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    r = requests.post(url, headers=head, json=body, timeout=15) if body else requests.get(url, headers=head, timeout=15)
+    if r.status_code in (401, 403, 404):
+        raise Unavailable(f"GitHub answered {r.status_code}, so job history cannot be read")
+    r.raise_for_status()
+    return r.json() if not body else {}
+
+
+def update_workflows(ctx):
+    table, waiting = {}, []
+    for name, (quiet, may_restart) in JOBS.items():
+        runs = github(ctx, f"{name}/runs?branch=main&per_page=8").get("workflow_runs") or []
+        active = [r for r in runs if r["status"] != "completed"]
+        done = [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("cancelled", "skipped")]
+        failed = next((i for i, r in enumerate(done) if r["conclusion"] == "success"), len(done))
+        last = max((utc(r["created_at"]) for r in runs), default=None)
+        row = table[name] = {"last": last.isoformat() if last else None, "active": len(active), "failed_in_a_row": failed,
+                             "result": done[0]["conclusion"] if done else None, "link": done[0]["html_url"] if done else None}
+        label = JOB_NAMES[name]
+        if failed:
+            ctx.issue("job_failed", name, f"'{label}' failed {plural(failed, 'time')} in a row", "zz-update",
+                      "fail" if failed > 2 else "warn")
+        late = quiet and (last is None or ctx.now - last > timedelta(hours=quiet)) and not active
+        if late:
+            ctx.issue("job_quiet", name, f"'{label}' has not started for over {quiet} hours", "zz-update")
+        if may_restart and not active and (late or 0 < failed <= 2):
+            waiting.append(name)
+            ctx.ask("zz-update", "restart_job", label, {"job": name})
+    good = sum(r["result"] == "success" for r in table.values())
+    return {"summary": f"{good} of {len(table)} main jobs passed their last run" +
+                       (f"; restarting {', '.join(JOB_NAMES[w] for w in waiting)}" if waiting else ""), "metrics": {"jobs": table}}
+
+
+def update_restart(ctx):
+    """Start one existing job again: listed jobs only, at most once in 45 minutes and six times a day."""
+    job, now = ctx.payload.get("job"), ctx.now
+    if not JOBS.get(job, (0, False))[1]:
+        raise Permanent(f"{job} may not be started from here")
+    past = [utc(d["at"]) for d in ctx.o.state["dispatches"] if d["job"] == job]
+    if any(now - t < timedelta(minutes=45) for t in past) or sum(now - t < timedelta(days=1) for t in past) >= 6:
+        return {"summary": f"{JOB_NAMES[job]} was started recently; waiting for it", "metrics": {"started": False}}
+    body = {"ref": "main"}
+    if job == "prematch-evidence.yml":
+        body["inputs"] = {"recovery_light": "true"}      # never the request-heavy six-hour pass
+    github(ctx, f"{job}/dispatches", body)
+    ctx.o.state["dispatches"] = (ctx.o.state["dispatches"] + [{"job": job, "at": now.isoformat()}])[-60:]
+    return {"summary": f"Started {JOB_NAMES[job]}; its result is not known yet", "metrics": {"started": True, "job": job}}
+
+
+def update_integrity(ctx):
+    """Saved files the live loop and the website depend on can be read, and today's are being written."""
+    bad, read_ok = [], 0
+    today = sydney_day(ctx.now)
+    paths = [p for p in (ctx.base / "status.json", ctx.base / "v51" / "status.json", ctx.base / "v52" / "status.json",
+                         ctx.base / "v51" / "weights.json", ctx.base / "v52" / "weights.json",
+                         ctx.root / "prematch" / "verified_results.json")]
+    for folder in (*FROZEN_DIRS, "results", "void"):
+        paths += sorted((ctx.base / folder).glob("*.json"))
+    for folder in GAME_DIRS:
+        paths += sorted((ctx.base / folder / today).glob("*.json"))
+    for path in paths:
+        if read(path) is None:
+            bad.append(str(path.relative_to(ctx.root)))
+        else:
+            read_ok += 1
+    for name in bad[:8]:
+        ctx.issue("unreadable", name, f"{name} cannot be read", "zz-update", "fail")
+    return {"summary": f"{read_ok} of {len(paths)} key files readable", "metrics": {"files": len(paths), "unreadable": len(bad), "code": code_mark()}}
+
+
+def code_mark(root=HERE):
+    """Fingerprint of the website's own code, so the running site can say whether it is the newest."""
+    out = hashlib.sha256()
+    for name in SITE_FILES:
+        path = Path(root) / name
+        out.update(name.encode() + b"\0" + (path.read_bytes() if path.is_file() else b"missing"))
+    return out.hexdigest()[:16]
+
+
+def update_deployment(ctx):
+    import requests
+    try:
+        r = requests.get(SITE, timeout=20, allow_redirects=False, headers={"User-Agent": "ZicZac-Health-Check/1.0"})
+        host = ("private" if r.is_redirect and ("share.streamlit.io" in r.headers.get("Location", "") or
+                                                "/-/" in r.headers.get("Location", "")) else
+                "reachable" if r.status_code == 200 else "unclear" if r.is_redirect else "down")
+        code = r.status_code
+    except requests.RequestException:
+        raise Unavailable("the website's address cannot be reached from this machine") from None
+    if host == "down":
+        ctx.issue("site_down", "host", f"The website's host answered {code}", "zz-update", "fail")
+    words = {"private": "the host answers; the site is private, so its pages are not opened from here",
+             "reachable": "the host answers", "unclear": "the host redirects", "down": f"the host answered {code}"}
+    return {"summary": "Website: " + words[host], "metrics": {"host": host, "http": code}}
+
+
+HANDLERS = {
+    ("zz-data", "freshness"): data_freshness, ("zz-data", "fetch_finals"): data_fetch_finals,
+    ("zz-scores", "compare_models"): scores_compare, ("zz-pairs", "daily_pick"): pairs_daily,
+    ("zz-audit", "settlement"): audit_settlement, ("zz-audit", "accuracy"): audit_accuracy,
+    ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,
+    ("zz-update", "workflows"): update_workflows, ("zz-update", "restart_job"): update_restart,
+    ("zz-update", "integrity"): update_integrity, ("zz-update", "deployment"): update_deployment,
+}
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--site-check"]:
+        print(json.dumps(site_check(Path(sys.argv[2]), sys.argv[3])))

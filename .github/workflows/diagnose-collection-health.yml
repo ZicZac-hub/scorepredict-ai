@@ -8,6 +8,9 @@ on:
     - cron: '17 */6 * * *'
 permissions:
   contents: write
+concurrency:
+  group: diagnose-collection-health
+  cancel-in-progress: false
 jobs:
   diagnose:
     if: github.ref == 'refs/heads/main'
@@ -29,4 +32,18 @@ jobs:
           git add data/diagnostics/collection_health.json
           git diff --cached --quiet && exit 0
           git commit -m "chore: refresh prediction data coverage diagnostics"
-          git push
+          # Main gets a commit every few minutes: one plain push lost the race and failed
+          # (runs 86, 95 and 96). Only this one file is written, so take main and add it again.
+          cp data/diagnostics/collection_health.json /tmp/collection_health.json
+          for attempt in 1 2 3 4 5; do
+            git fetch -q --depth=1 origin main
+            git reset -q --hard origin/main
+            cp /tmp/collection_health.json data/diagnostics/collection_health.json
+            git add data/diagnostics/collection_health.json
+            git diff --cached --quiet && exit 0
+            git commit -q -m "chore: refresh prediction data coverage diagnostics"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          echo "::error::Could not publish the diagnostics after five attempts"
+          exit 1

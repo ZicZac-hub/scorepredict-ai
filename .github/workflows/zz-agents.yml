@@ -1,0 +1,82 @@
+name: ZicZac agents (backup)
+
+# The live loop (v47-pro-five.yml) runs the six agents every few minutes. This job runs the same
+# pass when the loop has been quiet for 50 minutes, after a change to the agents, or by hand.
+on:
+  schedule:
+    - cron: '8,38 * * * *'
+  workflow_dispatch:
+    inputs:
+      agent:
+        description: Run one agent now, or every task that is due
+        type: choice
+        default: all
+        options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
+  push:
+    branches: [main]
+    paths: ['zz_agents.py', 'zz_agent_tasks.py', 'zz_agent_tools.py', '.github/workflows/zz-agents.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: zz-agents
+  cancel-in-progress: false
+jobs:
+  agents:
+    if: github.ref == 'refs/heads/main' && vars.ZZ_AGENTS_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Run the agents
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.agent || 'all' }}
+        run: |
+          if [ "$WANTED" != "all" ]; then
+            python zz_agents.py --agent "$WANTED" --budget 240 --executor "$GITHUB_EVENT_NAME"
+          elif [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            python zz_agents.py --tick --if-stale 50 --budget 240 --executor backup
+          else
+            python zz_agents.py --tick --budget 240 --executor "$GITHUB_EVENT_NAME"
+          fi
+      - name: Publish the agents' own records only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for folder in data/zz_agents data/v47_pro_five/results data/v47_pro_five/void data/v47_pro_five/result_receipts; do
+            if [ -d "$folder" ]; then git add -- "$folder/"; fi
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          # New result files cost a provider request: keep a copy in case the loop publishes first.
+          keep=$(mktemp -d)
+          git diff --cached --name-only --diff-filter=A -- data/v47_pro_five | while IFS= read -r file; do
+            mkdir -p "$keep/$(dirname "$file")"; cp "$file" "$keep/$file"
+          done
+          git commit -q -m 'data: agents [skip ci]'
+          for attempt in 1 2 3 4; do
+            git fetch -q origin main
+            if ! git rebase -q origin/main; then
+              # The loop's agent records are newer, so this pass gives way. Finals it fetched are
+              # added to the newest main, never over a result that is already there.
+              git rebase --abort || true
+              git reset -q --hard origin/main
+              (cd "$keep" && find . -type f) | while IFS= read -r file; do
+                if [ ! -e "$file" ]; then mkdir -p "$(dirname "$file")"; cp "$keep/$file" "$file"; git add -- "$file"; fi
+              done
+              if git diff --cached --quiet; then echo '::notice::The live loop published first'; exit 0; fi
+              git commit -q -m 'data: verified finals fetched by the agents [skip ci]'
+            fi
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          echo '::error::Could not publish after four attempts'
+          exit 1

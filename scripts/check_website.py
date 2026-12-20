@@ -20,6 +20,8 @@ HIDDEN = re.compile(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|Upgrade|Traceback|Error
 SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("All prediction highlights")', "Prediction highlights"), ("matches", "#nav button:nth-child(2)", "Matches"),
            ("one-game", "#nav button:nth-child(3)", "1 game"), ("five-doubles", ".modes button:nth-child(2)", "Exact 5 doubles"),
            ("win-draw-lose", ".modes button:nth-child(3)", "Win, draw or lose"),
+           ("agents-home", "#nav button:nth-child(1)", "Real results so far"),
+           ("agents", '#main button:has-text("Agents")', "Football data"),
            ("archive-home", "#nav button:nth-child(1)", "Pick your"),
            ("archive", '#main button:has-text("All prediction records")', "All prediction records"))
 
