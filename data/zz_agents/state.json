@@ -1,21 +1,21 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 19,
+   "completed": 20,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T12:27:38.261105+00:00",
-   "last_result": "Win/draw/lose 51.0%, exact score 11.4%, exact five 0 of 13",
-   "last_success": "2026-12-20T12:27:38.261105+00:00",
+   "last_heartbeat": "2026-12-20T12:33:07.295557+00:00",
+   "last_result": "48 frozen picks unchanged; official five doubles 0 of 7 won",
+   "last_success": "2026-12-20T12:33:07.295557+00:00",
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 7,
+   "completed": 8,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T12:17:28.374800+00:00",
-   "last_result": "Live data 1 min old, 1 final overdue, 5540 of 7500 requests used",
-   "last_success": "2026-12-20T12:17:28.374800+00:00",
+   "last_heartbeat": "2026-12-20T12:33:07.191979+00:00",
+   "last_result": "Live data 2 min old, 1 final overdue, 5620 of 7500 requests used",
+   "last_success": "2026-12-20T12:33:07.191979+00:00",
    "unavailable": 0
   },
   "zz-design": {
@@ -46,12 +46,12 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 11,
+   "completed": 12,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T12:17:28.080634+00:00",
+   "last_heartbeat": "2026-12-20T12:33:06.896787+00:00",
    "last_result": "9 of 10 main jobs passed their last run",
-   "last_success": "2026-12-20T12:17:28.080634+00:00",
+   "last_success": "2026-12-20T12:33:06.896787+00:00",
    "unavailable": 0
   }
  },
@@ -60,7 +60,7 @@
   "zz-data.freshness|finals_overdue|all": {
    "code": "finals_overdue",
    "first_seen": "2026-12-20T10:47:03.141170+00:00",
-   "last_seen": "2026-12-20T12:17:28.374800+00:00",
+   "last_seen": "2026-12-20T12:33:07.191979+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -74,8 +74,9 @@
    "last_seen": "2026-12-20T12:17:28.374800+00:00",
    "level": "warn",
    "owner": "zz-data",
+   "resolved_at": "2026-12-20T12:33:07.191979+00:00",
    "source": "zz-data.freshness",
-   "status": "open",
+   "status": "resolved",
    "subject": "locking soon",
    "text": "1 of 55 matches locking soon have prices over an hour old"
   }
@@ -93,22 +94,22 @@
  ],
  "orchestrator": {
   "executor": "live-loop",
-  "last_tick": "2026-12-20T12:27:38.262482+00:00",
+  "last_tick": "2026-12-20T12:33:07.296963+00:00",
   "left": 0,
-  "ran": 2,
-  "seconds": 0.5
+  "ran": 3,
+  "seconds": 4.7
  },
  "reviews": [],
  "slots": {
   "zz-audit.accuracy": 499380,
-  "zz-audit.settlement": 5992565,
-  "zz-data.freshness": 1997521,
+  "zz-audit.settlement": 5992566,
+  "zz-data.freshness": 1997522,
   "zz-design.website": 499380,
   "zz-pairs.daily_pick": 1997521,
   "zz-scores.compare_models": 499380,
   "zz-update.deployment": 499379,
   "zz-update.integrity": 499379,
-  "zz-update.workflows": 1997521
+  "zz-update.workflows": 1997522
  },
  "version": "zz-agents-v1"
 }
