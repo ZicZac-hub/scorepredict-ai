@@ -1,38 +1,6 @@
 {
  "closed": [
   {
-   "agent": "zz-pairs",
-   "attempts": 1,
-   "created_at": "2026-12-20T13:23:08.458988+00:00",
-   "finished_at": "2026-12-20T13:23:08.571603+00:00",
-   "from": "schedule",
-   "id": 76,
-   "key": "schedule:zz-pairs.daily_pick",
-   "kind": "daily_pick",
-   "not_before": "2026-12-20T13:23:08.458988+00:00",
-   "payload": {},
-   "started_at": "2026-12-20T13:23:08.563683+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "Today's pick is locked; next: 55 pairs compared for 2026-12-22, best estimate 8.5%"
-  },
-  {
-   "agent": "zz-design",
-   "attempts": 1,
-   "created_at": "2026-12-20T13:23:08.458988+00:00",
-   "finished_at": "2026-12-20T13:23:15.912115+00:00",
-   "from": "schedule",
-   "id": 77,
-   "key": "schedule:zz-design.website",
-   "kind": "website",
-   "not_before": "2026-12-20T13:23:08.458988+00:00",
-   "payload": {},
-   "started_at": "2026-12-20T13:23:08.573067+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "Website data builds in 7.2 s, 2.7 MB, 151 games today"
-  },
-  {
    "agent": "zz-audit",
    "attempts": 1,
    "created_at": "2026-12-20T13:27:55.959698+00:00",
@@ -1924,8 +1892,40 @@
    "status": "done",
    "subject": null,
    "summary": "Website data builds in 6.8 s, 2.87 MB, 154 games today"
+  },
+  {
+   "agent": "zz-audit",
+   "attempts": 1,
+   "created_at": "2026-12-20T17:28:58.013952+00:00",
+   "finished_at": "2026-12-20T17:28:58.123883+00:00",
+   "from": "schedule",
+   "id": 196,
+   "key": "schedule:zz-audit.settlement",
+   "kind": "settlement",
+   "not_before": "2026-12-20T17:28:58.013952+00:00",
+   "payload": {},
+   "started_at": "2026-12-20T17:28:58.013991+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "52 frozen picks unchanged; official five doubles 0 of 8 won"
+  },
+  {
+   "agent": "zz-audit",
+   "attempts": 1,
+   "created_at": "2026-12-20T17:28:58.013952+00:00",
+   "finished_at": "2026-12-20T17:28:58.576272+00:00",
+   "from": "schedule",
+   "id": 197,
+   "key": "schedule:zz-audit.accuracy",
+   "kind": "accuracy",
+   "not_before": "2026-12-20T17:28:58.013952+00:00",
+   "payload": {},
+   "started_at": "2026-12-20T17:28:58.126015+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "Win/draw/lose 51.0%, exact score 11.1%, exact five 0 of 14"
   }
  ],
- "next": 196,
+ "next": 198,
  "open": []
 }
