@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-20T02:01:53.490072+00:00. Settled games looked at: 3224 (285 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-20T03:20:21.206043+00:00. Settled games looked at: 3224 (285 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -13,8 +13,8 @@ Written 2026-12-20T02:01:53.490072+00:00. Settled games looked at: 3224 (285 big
 | V50 strong-team double | 10 | 1 | 10% | 2%-40% | 0.81 |  |
 | V50 Champions League Pro | 1 | 0 | 0% | 0%-79% | 0.06 |  |
 | V51 full evidence | 7 | 0 | 0% | 0%-35% | 0.51 |  |
-| V8 (original) | 29 | 1 | 3% | 1%-17% |  | matched pairs |
-| V25 | 29 | 2 | 7% | 2%-22% |  | matched pairs |
+| V8 (original) | 28 | 1 | 4% | 1%-18% |  | matched pairs |
+| V25 | 28 | 2 | 7% | 2%-23% |  | matched pairs |
 | V45 daily selection | 6 | 1 | 17% | 3%-56% |  |  |
 | V47 Exact70 (many lines, a different bet) | 14 | 8 | 57% | 33%-79% | 9.82 | not comparable: covers far more scorelines |
 
@@ -32,12 +32,12 @@ Games with at least one extra source: 3194 (big games 285). Training days 2026-1
 | xg | 21 | 0.000 | too_few_training_games |
 | prediction | 268 | 0.000 | too_few_training_games |
 | goal_api | 0 | 0.000 | too_few_training_games |
-| xg_provider | 479 | 0.000 | too_few_training_games |
+| xg_provider | 496 | 0.000 | too_few_training_games |
 | common | 1905 | 0.000 | kept |
 | similar | 1601 | 0.000 | did_not_help_on_test_days |
 | injuries | 3142 | 0.000 / 0.000 | did_not_help_on_test_days |
 | lineups | 1 | 0.000 / 0.000 | too_few_training_games |
-| players | 458 | 0.000 / 0.000 | too_few_training_games |
+| players | 464 | 0.000 / 0.000 | too_few_training_games |
 | rest | 2071 | 0.000 / 0.000 | did_not_help_on_test_days |
 | draw | 3194 | 0.072 | kept |
 | temperature | 3194 | 0.000 | did_not_help_on_test_days |
@@ -79,12 +79,12 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | xg | too few training games (21) | | | |  |
 | prediction | too few training games (0) | | | |  |
 | goal_api | too few training games (0) | | | |  |
-| xg_provider | too few training games (61) | | | |  |
+| xg_provider | too few training games (76) | | | |  |
 | common | -1e-05 | -0.00023 to 0.0002 | 1.0 | no | 0.0 (-0.0 to 0.0) |
 | similar | -0.00043 | -0.00171 to 0.00078 | 1.0 | no |  |
 | injuries | -0.0014 | -0.00403 to 0.00077 | 1.0 | no |  |
 | lineups | too few training games (0) | | | |  |
-| players | too few training games (33) | | | |  |
+| players | too few training games (38) | | | |  |
 | rest | -0.00091 | -0.00208 to 0.00021 | 1.0 | no |  |
 | draw | 0.00067 | -0.00069 to 0.00182 | 1.0 | no | 0.00058 (-0.00072 to 0.00166) |
 | temperature | -0.00174 | -0.00459 to 0.00033 | 1.0 | no |  |
