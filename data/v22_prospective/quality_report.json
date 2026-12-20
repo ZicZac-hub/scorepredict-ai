@@ -197,7 +197,7 @@
       "verified_evaluated": 0
     }
   },
-  "checked_at_utc": "2026-12-20T03:46:16.461179+00:00",
+  "checked_at_utc": "2026-12-20T08:12:47.620765+00:00",
   "frozen_v22_vs_v8": {
     "baseline_v8": {
       "hit_rate": 0.2857142857142857,
@@ -267,12 +267,13 @@
   "source_capture_daily_attempts_used": 4,
   "source_capture_eligible_legs": 37,
   "source_capture_enabled": true,
-  "source_capture_last_run": "2026-12-20T03:45:31.670259+00:00",
+  "source_capture_last_run": "2026-12-20T08:11:38.038925+00:00",
   "source_capture_reason": "no_new_source_evidence",
   "source_capture_saved_packets": 0,
   "source_capture_skipped_reasons": [
     "1552265:original_preserved",
     "1550240:original_preserved",
+    "1570500:fixed_pair_common_cutoff_budget_reserved",
     "1552261:original_preserved",
     "1552263:original_preserved",
     "1550245:fixed_pair_common_cutoff_budget_reserved",
@@ -288,7 +289,6 @@
     "1570497:fixed_pair_common_cutoff_budget_reserved",
     "1570498:fixed_pair_common_cutoff_budget_reserved",
     "1570499:fixed_pair_common_cutoff_budget_reserved",
-    "1570500:fixed_pair_common_cutoff_budget_reserved",
     "1570501:fixed_pair_common_cutoff_budget_reserved",
     "1570502:fixed_pair_common_cutoff_budget_reserved",
     "1575572:fixed_pair_common_cutoff_budget_reserved",
@@ -311,8 +311,8 @@
   ],
   "source_capture_source_queries": 0,
   "source_completeness": {
-    "packets_checked": 1691,
-    "with_2_market_types": 1687,
+    "packets_checked": 1694,
+    "with_2_market_types": 1690,
     "with_6_per_team": 141,
     "with_both_starting_XIs": 12,
     "with_historical_xg": 159,
@@ -322,7 +322,7 @@
     "with_verified_historical_match_statistics": 159
   },
   "sportmonks_independent_xg": {
-    "attempt_number": 1,
+    "attempt_number": 2,
     "both_sides_xg_packets": 21,
     "discovery_cached_pages": 0,
     "discovery_pages_examined": 0,
@@ -343,7 +343,7 @@
     "frozen_evidence_packets": 21,
     "incremental_accuracy_not_yet_demonstrated": true,
     "last_provider_observation": {
-      "at_utc": "2026-12-20T03:37:19.904427+00:00",
+      "at_utc": "2026-12-20T08:00:02.378975+00:00",
       "captured": 0,
       "http_status_category": "not_reported",
       "matched_future_fixtures": 0,
@@ -357,56 +357,56 @@
         "row_count": 0
       }
     },
-    "last_run_utc": "2026-12-20T03:37:19.904427+00:00",
+    "last_run_utc": "2026-12-20T08:00:02.378975+00:00",
     "matched_future_fixtures_last_run": 0,
     "matched_historical_xg_last_run": 0,
     "provider_error_type": null,
     "provider_subscription_not_assumed": true,
     "reason": "provider_access_or_subscription",
     "requests_limit_per_day": 36,
-    "requests_used_today": 3,
+    "requests_used_today": 5,
     "research_only_not_used_by_v22": true,
-    "selected_forecast_fixture_id": "1570497",
+    "selected_forecast_fixture_id": "1550245",
     "six_xg_for_both_teams_packets": 21,
     "token_present": true,
     "unverified_source_packet_count": 0,
     "unverified_source_packet_reasons": {}
   },
   "v23_early_market_capture_enabled": true,
-  "v23_early_market_last_run": "2026-12-20T03:45:28.601817+00:00",
-  "v23_early_market_new_packets": 0,
+  "v23_early_market_last_run": "2026-12-20T08:11:32.564234+00:00",
+  "v23_early_market_new_packets": 1,
   "v23_market_form_vs_v8": {
     "baseline_v8": {
-      "hit_rate": 0.10344827586206896,
+      "hit_rate": 0.1,
       "hits": 3,
-      "pending": 2,
-      "verified": 29,
+      "pending": 1,
+      "verified": 30,
       "wilson_95": [
-        0.03581489135067707,
-        0.26385081090773804
+        0.03459988874733419,
+        0.25621082579184085
       ]
     },
     "v23_market_form": {
-      "hit_rate": 0.10344827586206896,
+      "hit_rate": 0.1,
       "hits": 3,
-      "pending": 2,
-      "verified": 29,
+      "pending": 1,
+      "verified": 30,
       "wilson_95": [
-        0.03581489135067707,
-        0.26385081090773804
+        0.03459988874733419,
+        0.25621082579184085
       ]
     }
   },
   "v23_not_observed_success_without_verified_pairs": false,
-  "v23_source_qualified_pairs": 58,
+  "v23_source_qualified_pairs": 31,
   "v24_broad_market_collection": {
     "enabled": true,
-    "last_run_utc": "2026-12-20T03:45:21.675031+00:00",
+    "last_run_utc": "2026-12-20T08:11:22.564353+00:00",
     "max_requests_per_day": 8,
-    "new_fixture_markets_last_run": 6,
-    "new_v8_source_bindings_last_run": 4,
+    "new_fixture_markets_last_run": 0,
+    "new_v8_source_bindings_last_run": 2,
     "not_all_external_web_sources": true,
-    "queries_last_run": 2,
+    "queries_last_run": 0,
     "requests_used_today": 6
   }
 }
