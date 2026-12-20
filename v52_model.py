@@ -417,14 +417,37 @@ def consistency(q, tol=1e-6):
 
 # --------------------------------------------------------------- five-line selection arms
 
-def top_cells(q, k=10):
-    flat = np.asarray(q, dtype=float).ravel()
+def top_cells(q, k=10, *, exact_only=False):
+    """The k most likely cells of one grid.
+
+    ``exact_only`` drops the folded overflow row and column (index ``G - 1``
+    is "10 or more goals", not a literal 10). Selection arms must set it:
+    an overflow cell is a bucket of many scorelines, so naming it as an exact
+    line would claim a settled score the grid never predicted. Display and
+    audit callers keep the default so their reported mass still sums with
+    ``markets()["folded_tail_10_plus"]``.
+    """
+    m = np.asarray(q, dtype=float)
+    if exact_only:
+        m = m.copy()
+        m[G - 1, :] = -np.inf
+        m[:, G - 1] = -np.inf
+    flat = m.ravel()
     idx = np.argsort(-flat, kind="stable")[:k]
-    return [((int(i) // G, int(i) % G), float(flat[i])) for i in idx]
+    return [((int(i) // G, int(i) % G), float(flat[i])) for i in idx
+            if np.isfinite(flat[i])]
 
 
 def _joint(qa, qb, k=10):
-    a, b = top_cells(qa, k), top_cells(qb, k)
+    """Joint cells ranked by probability, folded overflow excluded.
+
+    Taking the top ``k >= n`` cells of each leg is exact, not a heuristic: if
+    leg cell ``i`` ranks below ``n`` then ``n`` larger products already exist
+    for every partner cell, so the true top ``n`` joint lines always lie
+    inside the top ``n`` of each leg. ``tests/test_v52_tail_exclusion.py``
+    certifies this against exhaustive enumeration of all cells.
+    """
+    a, b = top_cells(qa, k, exact_only=True), top_cells(qb, k, exact_only=True)
     out = [(pa * pb, sa, sb) for sa, pa in a for sb, pb in b]
     out.sort(key=lambda r: (-r[0], r[1], r[2]))
     return out
