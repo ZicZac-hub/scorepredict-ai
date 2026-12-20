@@ -2,22 +2,22 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-20T11:21:49.681348+00:00",
+      "at_utc": "2026-12-20T14:31:39.439660+00:00",
       "enabled": true,
       "reason": "no_new_source_evidence",
-      "eligible_legs": 36,
+      "eligible_legs": 27,
       "attempted_legs": 0,
       "daily_attempts_limit": 6,
       "daily_attempts_used": 4,
       "new_packets": []
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-20T11:08:09.185762+00:00",
+      "at_utc": "2026-12-20T14:18:15.237366+00:00",
       "enabled": true,
       "reason": "provider_access_or_subscription",
-      "eligible_frozen_forecasts": 35,
+      "eligible_frozen_forecasts": 27,
       "daily_request_limit": 36,
-      "daily_requests_used": 8,
+      "daily_requests_used": 9,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
@@ -25,24 +25,24 @@
   },
   "evidence_shortfall": {
     "training_cases_needed": 0,
-    "holdout_cases_needed": 31,
+    "holdout_cases_needed": 29,
     "paired_days_needed": 17
   },
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 1714,
-    "authenticated_packets": 1714,
+    "packets_seen": 1716,
+    "authenticated_packets": 1716,
     "packets_with_3_xg_rows_each_side": 159,
     "packets_with_6_xg_rows_each_side": 141,
     "packets_with_both_provider_XIs": 12,
-    "unique_fixtures_with_authenticated_packets": 510
+    "unique_fixtures_with_authenticated_packets": 512
   },
   "frozen_history_records": 135,
   "comparison_uses_original_pre_kickoff_probabilities": true,
-  "independently_settled_candidate_cases": 114,
+  "independently_settled_candidate_cases": 116,
   "case_exclusions": {
-    "missing_verified_final": 7
+    "missing_verified_final": 5
   },
   "minimum_evidence": {
     "training_cases": 30,
@@ -53,10 +53,10 @@
   "status": "insufficient_matched_authenticated_evidence",
   "comparison": {
     "cutoff": "2026-12-15",
-    "received_cases": 114,
-    "verified_cases": 114,
+    "received_cases": 116,
+    "verified_cases": 116,
     "training_cases": 95,
-    "holdout_cases": 19,
+    "holdout_cases": 21,
     "factors_from_training_only": [
       1.0811444967924746,
       1.0781801678795406,
@@ -64,59 +64,59 @@
     ],
     "model_metrics": {
       "dynamic_baseline": {
-        "evaluated": 19,
-        "top1_hit_rate": 0.15789473684210525,
-        "score_log_loss": 3.3572380889239017,
-        "outcome_brier": 0.6102968886685414
+        "evaluated": 21,
+        "top1_hit_rate": 0.14285714285714285,
+        "score_log_loss": 3.3077666942512303,
+        "outcome_brier": 0.582909461270859
       },
       "verified_xg": {
-        "evaluated": 19,
-        "top1_hit_rate": 0.15789473684210525,
-        "score_log_loss": 3.349803048494426,
-        "outcome_brier": 0.6070612524144091
+        "evaluated": 21,
+        "top1_hit_rate": 0.14285714285714285,
+        "score_log_loss": 3.310194176302739,
+        "outcome_brier": 0.5852213339651912
       },
       "verified_xg_calibrated": {
-        "evaluated": 19,
-        "top1_hit_rate": 0.15789473684210525,
-        "score_log_loss": 3.3662628809629576,
-        "outcome_brier": 0.606864633112265
+        "evaluated": 21,
+        "top1_hit_rate": 0.14285714285714285,
+        "score_log_loss": 3.3284597788264523,
+        "outcome_brier": 0.585568673068945
       }
     },
     "by_lineup_availability": {
       "unavailable": {
         "dynamic_baseline": {
-          "evaluated": 19,
-          "top1_hit_rate": 0.15789473684210525,
-          "score_log_loss": 3.3572380889239017,
-          "outcome_brier": 0.6102968886685414
+          "evaluated": 21,
+          "top1_hit_rate": 0.14285714285714285,
+          "score_log_loss": 3.3077666942512303,
+          "outcome_brier": 0.582909461270859
         },
         "verified_xg": {
-          "evaluated": 19,
-          "top1_hit_rate": 0.15789473684210525,
-          "score_log_loss": 3.349803048494426,
-          "outcome_brier": 0.6070612524144091
+          "evaluated": 21,
+          "top1_hit_rate": 0.14285714285714285,
+          "score_log_loss": 3.310194176302739,
+          "outcome_brier": 0.5852213339651912
         },
         "verified_xg_calibrated": {
-          "evaluated": 19,
-          "top1_hit_rate": 0.15789473684210525,
-          "score_log_loss": 3.3662628809629576,
-          "outcome_brier": 0.606864633112265
+          "evaluated": 21,
+          "top1_hit_rate": 0.14285714285714285,
+          "score_log_loss": 3.3284597788264523,
+          "outcome_brier": 0.585568673068945
         }
       }
     },
     "paired_differences": {
       "all": {
-        "matched_cases": 19,
+        "matched_cases": 21,
         "exact_score_top1_hit_rate_delta_xg_minus_dc": 0.0,
-        "score_log_loss_delta_xg_minus_dc": -0.007435040429475848,
-        "outcome_brier_delta_xg_minus_dc": -0.003235636254132257
+        "score_log_loss_delta_xg_minus_dc": 0.002427482051508889,
+        "outcome_brier_delta_xg_minus_dc": 0.0023118726943321954
       },
       "by_lineup_availability": {
         "unavailable": {
-          "matched_cases": 19,
+          "matched_cases": 21,
           "exact_score_top1_hit_rate_delta_xg_minus_dc": 0.0,
-          "score_log_loss_delta_xg_minus_dc": -0.007435040429475848,
-          "outcome_brier_delta_xg_minus_dc": -0.003235636254132257
+          "score_log_loss_delta_xg_minus_dc": 0.002427482051508889,
+          "outcome_brier_delta_xg_minus_dc": 0.0023118726943321954
         }
       },
       "five_double": {
