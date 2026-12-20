@@ -1,18 +1,19 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 122,
+   "completed": 125,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T20:20:28.179882+00:00",
-   "last_result": "live over earlier: Needs more unseen games: 876 of 1,000 games and 9 of 28 days",
-   "last_success": "2026-12-20T20:20:28.179882+00:00",
+   "last_heartbeat": "2026-12-20T20:33:58.097130+00:00",
+   "last_result": "Research trials won 0 of 0, official picks won 0 on those days",
+   "last_success": "2026-12-20T20:33:58.097130+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-20T20:05:47.596252+00:00",
+    "at": "2026-12-20T20:33:57.933308+00:00",
     "baseline": null,
     "follow_up": null,
     "samples": [
+     13,
      13
     ],
     "signal": "Unsettled matches",
@@ -22,23 +23,24 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 39,
+   "completed": 40,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T20:20:27.575914+00:00",
-   "last_result": "Live data 2 min old, 0 finals overdue, 6532 of 7500 requests used",
-   "last_success": "2026-12-20T20:20:27.575914+00:00",
+   "last_heartbeat": "2026-12-20T20:33:57.816500+00:00",
+   "last_result": "Live data 6 min old, 0 finals overdue, 6533 of 7500 requests used",
+   "last_success": "2026-12-20T20:33:57.816500+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-20T20:20:27.575914+00:00",
+    "at": "2026-12-20T20:33:57.816500+00:00",
     "baseline": null,
     "follow_up": null,
     "samples": [
      9.1,
-     1.3
+     1.3,
+     5.9
     ],
     "signal": "Evidence age",
-    "value": 1.3
+    "value": 5.9
    },
    "problems": {},
    "unavailable": 0
@@ -110,12 +112,12 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 63,
+   "completed": 64,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T20:20:30.817860+00:00",
+   "last_heartbeat": "2026-12-20T20:34:00.845332+00:00",
    "last_result": "9 of 10 main jobs passed their last run",
-   "last_success": "2026-12-20T20:20:30.817860+00:00",
+   "last_success": "2026-12-20T20:34:00.845332+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-20T20:05:51.114213+00:00",
@@ -145,13 +147,13 @@
   "zz-data.freshness|allowance|2026-12-20": {
    "code": "allowance",
    "first_seen": "2026-12-20T15:32:45.816450+00:00",
-   "last_seen": "2026-12-20T20:20:27.575914+00:00",
+   "last_seen": "2026-12-20T20:33:57.816500+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
    "status": "open",
    "subject": "2026-12-20",
-   "text": "API-Football has 968 of 7500 requests left today"
+   "text": "API-Football has 967 of 7500 requests left today"
   },
   "zz-data.freshness|finals_overdue|all": {
    "code": "finals_overdue",
@@ -180,7 +182,7 @@
   "zz-data.freshness|research_ai|claude": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T20:20:27.575914+00:00",
+   "last_seen": "2026-12-20T20:33:57.816500+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -191,7 +193,7 @@
   "zz-data.freshness|research_ai|deepseek": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T20:20:27.575914+00:00",
+   "last_seen": "2026-12-20T20:33:57.816500+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -202,7 +204,7 @@
   "zz-data.freshness|research_ai|grok": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T20:20:27.575914+00:00",
+   "last_seen": "2026-12-20T20:33:57.816500+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -213,7 +215,7 @@
   "zz-data.freshness|research_ai|mistral": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T20:20:27.575914+00:00",
+   "last_seen": "2026-12-20T20:33:57.816500+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -297,17 +299,14 @@
   "agents": [
    "zz-audit",
    "zz-data",
-   "zz-design",
-   "zz-pairs",
-   "zz-scores",
    "zz-update"
   ],
   "executor": "workflow_dispatch",
   "independent": true,
-  "last_tick": "2026-12-20T20:20:33.648585+00:00",
+  "last_tick": "2026-12-20T20:34:00.848373+00:00",
   "left": 0,
-  "ran": 9,
-  "seconds": 6.9
+  "ran": 5,
+  "seconds": 3.6
  },
  "reviews": [
   {
@@ -348,10 +347,10 @@
   }
  ],
  "slots": {
-  "zz-audit.accuracy": 499387,
-  "zz-audit.settlement": 5992660,
-  "zz-audit.trials": 499387,
-  "zz-data.freshness": 1997553,
+  "zz-audit.accuracy": 499388,
+  "zz-audit.settlement": 5992662,
+  "zz-audit.trials": 499388,
+  "zz-data.freshness": 1997554,
   "zz-design.website": 499388,
   "zz-pairs.daily_pick": 1997553,
   "zz-pairs.study": 499388,
@@ -359,7 +358,7 @@
   "zz-scores.fit": 499388,
   "zz-update.deployment": 499387,
   "zz-update.integrity": 499387,
-  "zz-update.workflows": 1997553
+  "zz-update.workflows": 1997554
  },
  "version": "zz-agents-v2"
 }
