@@ -77,7 +77,7 @@
   "summary": "live over earlier: Needs more unseen games: 876 of 1,000 games and 9 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-20T22:11:05.410450+00:00",
+  "at": "2026-12-20T22:24:26.756543+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -89,7 +89,7 @@
    "verified": 51,
    "void": 1
   },
-  "seconds": 0.44,
+  "seconds": 0.2,
   "summary": "52 frozen picks checked, unchanged. Official five doubles won 0 of 8"
  },
  "zz-audit.trials": {
@@ -117,21 +117,21 @@
   "summary": "Checked 4 due matches: 1 finals stored, 0 void"
  },
  "zz-data.freshness": {
-  "at": "2026-12-20T22:11:05.922028+00:00",
+  "at": "2026-12-20T22:24:27.268631+00:00",
   "metrics": {
    "ages_minutes": {
-    "collector": 117.1,
-    "evidence": 6.1,
-    "predictions": 6.0,
-    "results": 6.4
+    "collector": 8.7,
+    "evidence": 5.9,
+    "predictions": 5.7,
+    "results": 6.1
    },
    "allowance": {
-    "as_of": "2026-12-20T22:04:56.152729+00:00",
+    "as_of": "2026-12-20T22:18:32.524218+00:00",
     "day": "2026-12-20",
     "limit": 7500,
     "mode": "urgent_only",
     "tracked": 5247,
-    "used": 6544
+    "used": 6625
    },
    "duplicates": 0,
    "finals_overdue": 0,
@@ -145,11 +145,11 @@
     "failed": 4
    }
   },
-  "seconds": 0.95,
-  "summary": "Live data 6 min old, 0 finals overdue, 6544 of 7500 requests used"
+  "seconds": 0.77,
+  "summary": "Live data 6 min old, 0 finals overdue, 6625 of 7500 requests used"
  },
  "zz-design.website": {
-  "at": "2026-12-20T21:30:05.784433+00:00",
+  "at": "2026-12-20T22:24:34.106042+00:00",
   "metrics": {
    "archive_bad": 0,
    "archives": 1275,
@@ -178,7 +178,7 @@
      1138
     ]
    },
-   "seconds": 6.1,
+   "seconds": 7.3,
    "shown": {
     "exact_score": [
      132,
@@ -190,11 +190,11 @@
     ]
    }
   },
-  "seconds": 6.41,
-  "summary": "Website data builds in 6.1 s, 2.91 MB, 154 games today"
+  "seconds": 7.51,
+  "summary": "Website data builds in 7.3 s, 2.91 MB, 154 games today"
  },
  "zz-pairs.daily_pick": {
-  "at": "2026-12-20T22:11:05.360036+00:00",
+  "at": "2026-12-20T22:24:26.907897+00:00",
   "metrics": {
    "locked_days": 8,
    "next": {
@@ -212,11 +212,11 @@
    "today_locked": true,
    "trial": "awaiting tested fit"
   },
-  "seconds": 0.38,
+  "seconds": 0.33,
   "summary": "Today's pick is locked; next: 120 pairs compared for 2026-12-22, best estimate 8.5%"
  },
  "zz-pairs.study": {
-  "at": "2026-12-20T21:29:59.843945+00:00",
+  "at": "2026-12-20T22:24:27.466662+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -394,7 +394,7 @@
     }
    }
   },
-  "seconds": 0.28,
+  "seconds": 0.42,
   "summary": "0 of 8 official pairs won. Most common miss: Neither real score was on any line"
  },
  "zz-scores.compare_models": {
@@ -601,9 +601,9 @@
   "summary": "881 games on 9 days: live model level with bookmaker prices; top score right 94 times, 107 expected"
  },
  "zz-scores.fit": {
-  "at": "2026-12-20T21:16:49.728867+00:00",
+  "at": "2026-12-20T22:24:27.495184+00:00",
   "metrics": {
-   "as_of": "2026-12-20T21:16:48.965465+00:00",
+   "as_of": "2026-12-20T22:24:26.601168+00:00",
    "days": 8,
    "folds": [
     {
@@ -695,7 +695,7 @@
     0.25
    ]
   },
-  "seconds": 0.76,
+  "seconds": 0.88,
   "summary": "742 eligible games, tested on 623 later games. No clear gain, keeping the current model"
  },
  "zz-update.deployment": {
@@ -727,7 +727,7 @@
   "summary": "Started Pre-match collection; its result is not known yet"
  },
  "zz-update.workflows": {
-  "at": "2026-12-20T22:11:09.851368+00:00",
+  "at": "2026-12-20T22:24:30.008859+00:00",
   "metrics": {
    "jobs": {
     "backfill-verified-results.yml": {
@@ -766,18 +766,18 @@
      "result": "success"
     },
     "prematch-evidence.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-20T20:12:56+00:00",
+     "last": "2026-12-20T22:14:41+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/50674316249",
      "result": "success"
     },
     "v47-pro-five.yml": {
-     "active": 1,
+     "active": 2,
      "failed_in_a_row": 0,
-     "last": "2026-12-20T20:55:06+00:00",
-     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/50647373751",
-     "result": "success"
+     "last": "2026-12-20T22:18:58+00:00",
+     "link": null,
+     "result": null
     },
     "v51-research.yml": {
      "active": 0,
@@ -802,7 +802,7 @@
     }
    }
   },
-  "seconds": 4.89,
-  "summary": "10 of 10 main jobs passed their last run"
+  "seconds": 3.55,
+  "summary": "9 of 10 main jobs passed their last run"
  }
 }
