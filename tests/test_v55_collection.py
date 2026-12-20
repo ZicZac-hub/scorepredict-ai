@@ -315,6 +315,26 @@ def test_an_entirely_empty_batch_is_a_fault_and_costs_no_match_its_retries(tmp_p
     assert S.fixture_details(tmp_path, api, ids[:20], clock.now, job="live")["games"] == 20 and S._absent(tmp_path) == {}
 
 
+def test_only_a_retry_that_brought_something_new_counts_as_filled(tmp_path):
+    """First live round, 20 Dec 2026: 24 of 24 were reported as filled, 15 had improved."""
+    games = history(tmp_path)
+    first = KO - timedelta(days=3)
+    teams = {side: {"shots_on_target": 4.0} for side in ("home", "away")}
+    before = {"501": {}, "502": teams, "503": teams, "504": {}, "505": {}}
+    for fid, had in before.items():
+        games[fid] = ((first - timedelta(hours=4)).isoformat(), 39)
+        S.store_statistics(tmp_path, fid, {"teams": had, "players": {}}, first, "live")
+    clock = Clock(first + timedelta(hours=30))
+    later = {"501": stat_item("501", None, None),             # empty, now statistics without xG: filled
+             "502": stat_item("502"),                         # xG was missing, now there: filled
+             "503": stat_item("503", None, None),             # the same answer again: not filled
+             "504": stat_item("504", empty=True),             # still empty: not filled
+             "505": stat_item("505")}                         # empty, now complete: filled once
+    api, _ = client(tmp_path, clock, {"/fixtures": list(later.values())})
+    out = S.fixture_details(tmp_path, api, list(before), clock.now, job="live", games=games)
+    assert out["retried"] == 5 and out["filled_by_retry"] == 3
+
+
 def test_single_match_statistics_can_be_stored(tmp_path):
     """The one-match collector called a helper that did not exist and failed on every use."""
     clock = Clock(KO)

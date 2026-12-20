@@ -2301,14 +2301,17 @@ def fixture_details(root, api, fixture_ids, now, job="research", max_requests=No
             teams = item.get("teams") or {}
             hid, aid = str((teams.get("home") or {}).get("id")), str((teams.get("away") or {}).get("id"))
             stats = parse_statistics(item.get("statistics"), hid, aid)
+            earlier = stats_record(root, fid) if fid in again else None
             store_statistics(root, fid, {"teams": stats, "players": _match_players(item),
                                          "source": "api_football_fixtures_ids"}, seen, job)
             found = has_xg({"teams": stats})
             out["games"] += 1
             out["with_xg"] += found
             if fid in again:
+                # Filled only if it brought something new: statistics where there were none, or
+                # xG where it was missing. The same answer again is a retry that changed nothing.
                 out["retried"] += 1
-                out["filled_by_retry"] += bool(stats)
+                out["filled_by_retry"] += bool(stats and not (earlier or {}).get("teams")) or (found and not has_xg(earlier))
             xi = _xi(item)
             had = cached(root, f"lineup_{fid}")
             if xi and not (had or {}).get("teams"):
