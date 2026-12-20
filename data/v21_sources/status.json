@@ -1,5 +1,5 @@
 {
-  "at_utc": "2026-12-20T10:34:02.676803+00:00",
+  "at_utc": "2026-12-20T11:21:49.681348+00:00",
   "attempt_budget_date_utc": "2026-12-20",
   "attempted_legs": 0,
   "calls": 0,
@@ -7,10 +7,10 @@
     8,
     2880
   ],
-  "completed_at_utc": "2026-12-20T10:34:08.148898+00:00",
+  "completed_at_utc": "2026-12-20T11:21:55.181977+00:00",
   "daily_attempts_limit": 6,
   "daily_attempts_used": 4,
-  "eligible_legs": 37,
+  "eligible_legs": 36,
   "enabled": true,
   "maximum_near_refresh_attempts_per_original": 1,
   "near_refresh_window_minutes": [
@@ -25,7 +25,6 @@
     "1575573"
   ],
   "skipped": [
-    "1552265:fixed_pair_common_cutoff_budget_reserved",
     "1550240:fixed_pair_common_cutoff_budget_reserved",
     "1570500:fixed_pair_common_cutoff_budget_reserved",
     "1552261:fixed_pair_common_cutoff_budget_reserved",
@@ -218,26 +217,6 @@
       "xg_fixtures_by_team": {
         "194": 0,
         "410": 0
-      }
-    },
-    "1552265": {
-      "confirmed_xi_team_ids": [],
-      "conflicting_xi_team_ids": [],
-      "fresh_market_types": [
-        "1x2",
-        "over_2_5",
-        "over_3_5"
-      ],
-      "lineups_have_zero_numerical_weight": true,
-      "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "both_identity_matched_starting_XIs_unavailable"
-      ],
-      "source_captured_at_utc": "2026-12-20T02:05:35.004814+00:00",
-      "source_observed_within_3_hours": false,
-      "xg_fixtures_by_team": {
-        "198": 6,
-        "413": 6
       }
     },
     "1552266": {
@@ -448,11 +427,12 @@
       ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
+        "source_not_observed_within_3_hours",
         "fewer_than_6_genuine_xg_fixtures_for_either_team",
         "both_identity_matched_starting_XIs_unavailable"
       ],
       "source_captured_at_utc": "2026-12-20T08:11:37.815873+00:00",
-      "source_observed_within_3_hours": true,
+      "source_observed_within_3_hours": false,
       "xg_fixtures_by_team": {
         "541": 0,
         "544": 0
