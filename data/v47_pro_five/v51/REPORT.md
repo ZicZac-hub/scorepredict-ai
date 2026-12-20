@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-20T03:20:21.206043+00:00. Settled games looked at: 3224 (285 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-20T06:22:18.254398+00:00. Settled games looked at: 3244 (285 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -20,50 +20,50 @@ Written 2026-12-20T03:20:21.206043+00:00. Settled games looked at: 3224 (285 big
 
 ## 2. Sources, weights and the later-days test
 
-Games with at least one extra source: 3194 (big games 285). Training days 2026-11-19 to 2026-12-06, test days 2026-12-07 to 2026-12-19; history half-life 180 days. A source keeps weight only if it was fitted on the training days and made the test days' real scores more likely.
+Games with at least one extra source: 3214 (big games 285). Training days 2026-11-19 to 2026-12-06, test days 2026-12-07 to 2026-12-19; history half-life 180 days. A source keeps weight only if it was fitted on the training days and made the test days' real scores more likely.
 
 | Source | Settled games with it | Weight / coefficients now | Later-days test |
 | --- | --- | --- | --- |
-| history | 1960 | 0.000 | did_not_help_on_test_days |
-| venue | 1959 | 0.000 | did_not_help_on_test_days |
-| form | 1960 | 0.000 | did_not_help_on_test_days |
-| elo | 1960 | 0.000 | did_not_help_on_test_days |
-| h2h | 1665 | 0.079 | kept |
+| history | 1976 | 0.000 | did_not_help_on_test_days |
+| venue | 1975 | 0.000 | did_not_help_on_test_days |
+| form | 1976 | 0.000 | did_not_help_on_test_days |
+| elo | 1976 | 0.000 | did_not_help_on_test_days |
+| h2h | 1673 | 0.077 | kept |
 | xg | 21 | 0.000 | too_few_training_games |
 | prediction | 268 | 0.000 | too_few_training_games |
 | goal_api | 0 | 0.000 | too_few_training_games |
-| xg_provider | 496 | 0.000 | too_few_training_games |
-| common | 1905 | 0.000 | kept |
-| similar | 1601 | 0.000 | did_not_help_on_test_days |
-| injuries | 3142 | 0.000 / 0.000 | did_not_help_on_test_days |
+| xg_provider | 507 | 0.000 | too_few_training_games |
+| common | 1921 | 0.000 | kept |
+| similar | 1609 | 0.000 | did_not_help_on_test_days |
+| injuries | 3162 | 0.000 / 0.000 | did_not_help_on_test_days |
 | lineups | 1 | 0.000 / 0.000 | too_few_training_games |
-| players | 464 | 0.000 / 0.000 | too_few_training_games |
-| rest | 2071 | 0.000 / 0.000 | did_not_help_on_test_days |
-| draw | 3194 | 0.072 | kept |
-| temperature | 3194 | 0.000 | did_not_help_on_test_days |
+| players | 475 | 0.000 / 0.000 | too_few_training_games |
+| rest | 2088 | 0.000 / 0.000 | did_not_help_on_test_days |
+| draw | 3214 | 0.072 | kept |
+| temperature | 3214 | 0.000 | did_not_help_on_test_days |
 
-Test-day gain in log probability of the real score over the market alone: 0.001 (95% range -0.00055 to 0.00264, 1449 games); big games only: 0.00111 (-0.00381 to 0.00592, 142 games).
+Test-day gain in log probability of the real score over the market alone: 0.00104 (95% range -0.00049 to 0.00258, 1469 games); big games only: 0.00111 (-0.00381 to 0.00592, 142 games).
 
 ## 3. Scoring rules on the test days (lower is better)
 
 | | Log loss | Brier (all scores) | RPS home/draw/away |
 | --- | --- | --- | --- |
-| market | 2.9635 | 0.93091 | 0.19929 |
-| v51 | 2.9625 | 0.93079 | 0.19924 |
+| market | 2.9651 | 0.93117 | 0.19897 |
+| v51 | 2.9641 | 0.93104 | 0.19892 |
 
 Most likely score: predicted chance against how often it happened (V51).
 
 | Predicted | Games | Predicted avg | Happened |
 | --- | --- | --- | --- |
-| 8%-10% | 90 | 9.4% | 8.9% |
-| 10%-12% | 344 | 11.1% | 9.9% |
-| 12%-14% | 755 | 13.1% | 13.1% |
-| 14%-17% | 247 | 14.6% | 18.2% |
+| 8%-10% | 91 | 9.4% | 8.8% |
+| 10%-12% | 348 | 11.2% | 9.8% |
+| 12%-14% | 768 | 13.1% | 13.0% |
+| 14%-17% | 249 | 14.6% | 18.1% |
 | 17%-100% | 13 | 18.0% | 15.4% |
 
 ## 4. Walk-forward (fit on all earlier days, score the next day)
 
-13 days: mean daily gain 0.00078 (95% range -0.00117 to 0.0026); better than the market on 8 of 13 days.
+13 days: mean daily gain 0.00086 (95% range -0.00109 to 0.00266); better than the market on 8 of 13 days.
 
 ## 4b. Each source on its own and inside the selected set (v5 ablation)
 
@@ -71,30 +71,30 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 
 | Source | Alone vs market: gain | 95% range | Holm p | Meaningful | Contribution in selected set |
 | --- | --- | --- | --- | --- | --- |
-| history | -9e-05 | -0.00161 to 0.00146 | 1.0 | no |  |
-| venue | -0.00028 | -0.00371 to 0.00278 | 1.0 | no |  |
-| form | -0.0004 | -0.00211 to 0.0007 | 1.0 | no |  |
-| elo | -0.00049 | -0.00131 to 0.00041 | 1.0 | no |  |
-| h2h | 0.00043 | -5e-05 to 0.00096 | 0.4345 | no | 0.00034 (1e-05 to 0.00072) |
+| history | -6e-05 | -0.00153 to 0.00146 | 1.0 | no |  |
+| venue | -0.00021 | -0.00351 to 0.00282 | 1.0 | no |  |
+| form | -0.00037 | -0.00202 to 0.0007 | 1.0 | no |  |
+| elo | -0.0005 | -0.0013 to 0.0004 | 1.0 | no |  |
+| h2h | 0.00047 | -1e-05 to 0.001 | 0.308 | no | 0.00038 (5e-05 to 0.00076) |
 | xg | too few training games (21) | | | |  |
 | prediction | too few training games (0) | | | |  |
 | goal_api | too few training games (0) | | | |  |
-| xg_provider | too few training games (76) | | | |  |
-| common | -1e-05 | -0.00023 to 0.0002 | 1.0 | no | 0.0 (-0.0 to 0.0) |
-| similar | -0.00043 | -0.00171 to 0.00078 | 1.0 | no |  |
-| injuries | -0.0014 | -0.00403 to 0.00077 | 1.0 | no |  |
+| xg_provider | too few training games (86) | | | |  |
+| common | -2e-05 | -0.00024 to 0.00019 | 1.0 | no | 0.0 (-0.0 to 0.0) |
+| similar | -0.00044 | -0.0017 to 0.00077 | 1.0 | no |  |
+| injuries | -0.00138 | -0.00397 to 0.00076 | 1.0 | no |  |
 | lineups | too few training games (0) | | | |  |
-| players | too few training games (38) | | | |  |
-| rest | -0.00091 | -0.00208 to 0.00021 | 1.0 | no |  |
-| draw | 0.00067 | -0.00069 to 0.00182 | 1.0 | no | 0.00058 (-0.00072 to 0.00166) |
-| temperature | -0.00174 | -0.00459 to 0.00033 | 1.0 | no |  |
+| players | too few training games (48) | | | |  |
+| rest | -0.00108 | -0.00214 to -8e-05 | 1.0 | no |  |
+| draw | 0.00067 | -0.00065 to 0.00182 | 1.0 | no | 0.00057 (-0.00071 to 0.00166) |
+| temperature | -0.00181 | -0.0047 to 0.00031 | 1.0 | no |  |
 
 ## 5. By competition (test days, gain over the market)
 
 | Group | Games | Gain | 95% range |
 | --- | --- | --- | --- |
 | big games | 142 | 0.00111 | -0.00386 to 0.00596 |
-| other leagues | 1307 | 0.00099 | -0.00074 to 0.00279 |
+| other leagues | 1327 | 0.00103 | -0.00068 to 0.00265 |
 
 ## 6. Does a later lock help? (market odds only, same games)
 
