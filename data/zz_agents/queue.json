@@ -1,38 +1,6 @@
 {
  "closed": [
   {
-   "agent": "zz-data",
-   "attempts": 1,
-   "created_at": "2026-12-20T13:03:38.609231+00:00",
-   "finished_at": "2026-12-20T13:03:43.125364+00:00",
-   "from": "schedule",
-   "id": 66,
-   "key": "schedule:zz-data.freshness",
-   "kind": "freshness",
-   "not_before": "2026-12-20T13:03:38.609231+00:00",
-   "payload": {},
-   "started_at": "2026-12-20T13:03:42.831333+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "Live data 1 min old, 1 final overdue, 5767 of 7500 requests used"
-  },
-  {
-   "agent": "zz-audit",
-   "attempts": 1,
-   "created_at": "2026-12-20T13:03:38.609231+00:00",
-   "finished_at": "2026-12-20T13:03:43.228946+00:00",
-   "from": "schedule",
-   "id": 67,
-   "key": "schedule:zz-audit.settlement",
-   "kind": "settlement",
-   "not_before": "2026-12-20T13:03:38.609231+00:00",
-   "payload": {},
-   "started_at": "2026-12-20T13:03:43.126990+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "49 frozen picks unchanged; official five doubles 0 of 7 won"
-  },
-  {
    "agent": "zz-audit",
    "attempts": 1,
    "created_at": "2026-12-20T13:08:33.655748+00:00",
@@ -1924,8 +1892,40 @@
    "status": "done",
    "subject": null,
    "summary": "52 frozen picks unchanged; official five doubles 0 of 8 won"
+  },
+  {
+   "agent": "zz-audit",
+   "attempts": 1,
+   "created_at": "2026-12-20T17:06:19.970140+00:00",
+   "finished_at": "2026-12-20T17:06:20.076877+00:00",
+   "from": "schedule",
+   "id": 186,
+   "key": "schedule:zz-audit.settlement",
+   "kind": "settlement",
+   "not_before": "2026-12-20T17:06:19.970140+00:00",
+   "payload": {},
+   "started_at": "2026-12-20T17:06:19.970176+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "52 frozen picks unchanged; official five doubles 0 of 8 won"
+  },
+  {
+   "agent": "zz-pairs",
+   "attempts": 1,
+   "created_at": "2026-12-20T17:06:19.970140+00:00",
+   "finished_at": "2026-12-20T17:06:20.086919+00:00",
+   "from": "schedule",
+   "id": 187,
+   "key": "schedule:zz-pairs.daily_pick",
+   "kind": "daily_pick",
+   "not_before": "2026-12-20T17:06:19.970140+00:00",
+   "payload": {},
+   "started_at": "2026-12-20T17:06:20.078840+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "Today's pick is locked; next: 105 pairs compared for 2026-12-22, best estimate 8.5%"
   }
  ],
- "next": 186,
+ "next": 188,
  "open": []
 }
