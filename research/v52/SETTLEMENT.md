@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-20T06:32:28.742564+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-20T08:59:51.048855+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -14,7 +14,7 @@ Checked 2026-12-20T06:32:28.742564+00:00. A leg is overdue when it is still pend
 | v51_single | 7 | 0 | 0 |
 | v52_single | 5 | 0 | 0 |
 | v51_every_game | 807 | 1 | 7 |
-| v52_every_game | 671 | 3 | 7 |
+| v52_every_game | 671 | 9 | 7 |
 
 ## Time from full time to the verified result
 
@@ -32,13 +32,13 @@ Checked 2026-12-20T06:32:28.742564+00:00. A leg is overdue when it is still pend
 
 ## Overdue legs (3)
 
-* v52_every_game Ethiopia Nigd Bank v Hadiya Hosaena (2026-12-19T12:30:00+00:00, 18.0 h): awaiting_result; provider status at last check: NS
-* v51_every_game Amazulu v Kruger United (2026-12-19T16:00:00+00:00, 14.5 h): awaiting_result; provider status at last check: NS
-* v52_every_game Amazulu v Kruger United (2026-12-19T16:00:00+00:00, 14.5 h): awaiting_result; provider status at last check: NS
+* v52_every_game Ethiopia Nigd Bank v Hadiya Hosaena (2026-12-19T12:30:00+00:00, 20.5 h): awaiting_result; provider status at last check: NS
+* v51_every_game Amazulu v Kruger United (2026-12-19T16:00:00+00:00, 17.0 h): awaiting_result; provider status at last check: NS
+* v52_every_game Amazulu v Kruger United (2026-12-19T16:00:00+00:00, 17.0 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
-Doubles checked: 9; locked games checked: 1486; problems: 3.
+Doubles checked: 9; locked games checked: 1492; problems: 3.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -103,14 +103,14 @@ Identical line sets frozen by more than one series on the same pair and day: 874
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 699; mean share of evidence items from API-Football: 0.9984.
+Legs: 705; mean share of evidence items from API-Football: 0.9984.
 
-* head_to_head: API-Football 544, none 155
-* injuries: API-Football 261, none 438
-* lineups: GOAL API (fallback) 10, none 689
-* odds: API-Football 699
-* outside_prediction: API-Football 260, none 439
-* players: API-Football 188, none 511
-* provider_xg: API-Football 321, none 378
-* results_and_settlement: API-Football 699
-* team_history: API-Football 657, none 42
+* head_to_head: API-Football 550, none 155
+* injuries: API-Football 261, none 444
+* lineups: GOAL API (fallback) 10, none 695
+* odds: API-Football 705
+* outside_prediction: API-Football 260, none 445
+* players: API-Football 188, none 517
+* provider_xg: API-Football 322, none 383
+* results_and_settlement: API-Football 705
+* team_history: API-Football 663, none 42
