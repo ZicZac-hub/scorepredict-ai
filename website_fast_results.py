@@ -24,11 +24,19 @@ def collect(root=V.ROOT, *, now=None, key=None, request=None):
     # oldest due games so a persistent queue cannot starve historical repairs.
     if len(due) > MAX_GROUPS * GROUP_SIZE:
         due = due[:2 * GROUP_SIZE] + due[-GROUP_SIZE:]
+    from api_football import ProviderQuotaError
     stored = voided = 0
+    paused = None
     for start in range(0, len(due), GROUP_SIZE):
         group = dict(due[start:start + GROUP_SIZE])
-        envelope = request(key, "/fixtures", {"ids": "-".join(group)},
-                           with_metadata=True, max_cache_age_seconds=0)
+        try:
+            envelope = request(key, "/fixtures", {"ids": "-".join(group)},
+                               with_metadata=True, max_cache_age_seconds=0)
+        except ProviderQuotaError as exc:
+            # The allowance is used up: expected, and every unanswered game stays due. Stopping
+            # with an error here also threw away the finals of the groups already answered.
+            paused = getattr(exc, "quota_kind", "unknown")
+            break
         for item in envelope["data"] or []:
             try:
                 fixture = item.get("fixture") or {}
@@ -51,8 +59,12 @@ def collect(root=V.ROOT, *, now=None, key=None, request=None):
             except (KeyError, AttributeError, ValueError, TypeError, OverflowError):
                 # A malformed item stays due. Process the remaining fixtures.
                 continue
-    return {"checked": len(due), "stored": stored, "voided": voided}
+    out = {"checked": len(due), "stored": stored, "voided": voided}
+    return {**out, "paused": paused} if paused else out
 
 
 if __name__ == "__main__":
-    print(collect())
+    outcome = collect()
+    print(outcome)
+    if outcome.get("paused"):
+        print(f"::warning::API-Football refused more requests ({outcome['paused']}); the games stay due")

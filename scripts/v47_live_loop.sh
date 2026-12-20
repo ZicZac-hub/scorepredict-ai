@@ -16,6 +16,7 @@ git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
 publish() {
   git add data/v47_pro_five/
+  if [ -d data/zz_agents ]; then git add data/zz_agents/; fi
   if git diff --cached --quiet; then return 0; fi
   local now important
   now=$(date +%s)
@@ -25,6 +26,7 @@ publish() {
     -e '^data/v47_pro_five/v51/requests_v53/' -e '^data/v47_pro_five/v51/requests_prices/' \
     -e '^data/v47_pro_five/v52/decisions/' -e '^data/v47_pro_five/result_waits/' \
     -e '^data/v47_pro_five/v51/collection_log/' -e '^data/v47_pro_five/v51/account_usage/' \
+    -e '^data/zz_agents/' \
     -e '^data/v47_pro_five/v51/stats_absent/' -e '^data/v47_pro_five/v51/league_coverage/checked.json$' || true)
   # Status-only changes are published at most every 30 minutes.
   if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
@@ -52,6 +54,10 @@ publish() {
 
 while :; do
   git pull -q --rebase --autostash origin main || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; }
+  # The agents' backup job may have written their records meanwhile: keep the published copy.
+  if [ -n "$(git diff --name-only --diff-filter=U -- data/zz_agents)" ]; then
+    git reset -q -- data/zz_agents; git checkout -q -- data/zz_agents
+  fi
   if ! python v47_pro_five.py --capture --freeze > /tmp/v47.log 2>&1; then
     echo '::warning::V47 cycle failed'; tail -30 /tmp/v47.log
   fi
@@ -104,9 +110,19 @@ while :; do
     python v48_value_research.py > /dev/null 2>&1 || echo '::warning::V48 money-check research failed'
     last_backtest=$(date +%s)
   fi
+  # Six agents (zz_agents.py): check data, picks, results, the website and the jobs. They never make
+  # or change a prediction. Their time comes out of the pause, so the next lock is never later.
+  agents_from=$(date +%s)
+  if [ "${ZZ_AGENTS_ENABLED:-true}" != "false" ]; then
+    if ! timeout 120 python zz_agents.py --tick --budget 45 --executor live-loop > /tmp/zz.log 2>&1; then
+      echo '::warning::The agents did not finish this cycle'; tail -20 /tmp/zz.log
+    fi
+  fi
   publish
   [ "$(date +%s)" -ge "$end" ] && break
-  sleep "$sleep_for"
+  rest=$(( sleep_for - ( $(date +%s) - agents_from ) ))
+  [ "$rest" -lt 30 ] && rest=30
+  sleep "$rest"
 done
 last_status_push=0
 publish

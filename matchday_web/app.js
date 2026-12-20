@@ -142,6 +142,60 @@
       el('small', {}, p.total ? `${p.correct} correct of ${p.total} verified predictions · Loss rate ${rateText(p.loss_rate)} (${p.incorrect} incorrect)` : 'Awaiting verified final results'));
   }
 
+  /* Each rate on its own, the exact five first: one good number must not stand in for the others. */
+  function realResults() {
+    const perf = data.performance || {}, wdl = data.outcome_summary || {};
+    const line = (name, wins, total, page) => el('button', { cls: 'resultrow', on: () => go(page) }, el('span', {}, name),
+      el('b', { cls: 'num' }, total ? `${wins} of ${total}` : 'None yet'), el('small', {}, total ? rateText(100 * wins / total) : ''));
+    const five = perf.five || {}, ten = perf.ten || {}, exact = perf.exact || {};
+    return el('section', { cls: 'card panel', style: 'margin-top:12px' }, el('h2', {}, 'Real results so far'),
+      line('Exact 5 doubles', five.wins, five.settled, 'five'), line('Exact 10 doubles', ten.wins, ten.settled, 'ten'),
+      line('Exact score, top pick', exact.wins, exact.settled, 'highlights'), line('Win, draw or lose', wdl.correct, wdl.total, 'highlights'),
+      el('small', {}, 'Locked before kick-off, checked against the verified 90-minute score.'));
+  }
+
+  /* ---------- agents: only what their own records show */
+  const STATUS = { running: 'Running now', completed: 'Just finished', idle: 'Waiting for next run', failed: 'Failed', offline: 'Not running' };
+  const ago = iso => {
+    if (!iso) return 'never';
+    const m = Math.round((Date.now() - new Date(iso)) / 60000);
+    return m < 1 ? 'just now' : m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
+  };
+  const clock = iso => iso ? new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'Never';
+  const agentName = id => ((data.agents.agents || []).find(a => a.id === id) || { name: id }).name;
+  function agentCard(a) {
+    const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
+    return el('section', { cls: 'card panel agent' },
+      el('div', { cls: 'agenthead' }, el('div', {}, el('h2', {}, a.name), el('small', {}, a.id)), el('span', { cls: 'state ' + a.status }, STATUS[a.status] || a.status)),
+      el('p', {}, a.last_result || (a.last_success ? 'Finished without a message.' : 'No successful run on record yet.')),
+      a.problem && el('p', { cls: 'agentbad' }, `Failed ${ago(a.problem_at)}: ${a.problem}`),
+      el('details', { cls: 'review' }, el('summary', {}, `Last finished ${ago(a.last_success)}`),
+        row('Last heartbeat', clock(a.heartbeat)), row('Last success', clock(a.last_success)), row('Next run due', clock(a.next_run)),
+        row('Current task', a.task || 'None'), row('Waiting tasks', String(a.waiting || 0)), row('Completed tasks', String(a.completed || 0)),
+        row('Failed tasks', String(a.failed || 0)), row('Could not run', String(a.not_run || 0))));
+  }
+  function agentsPage() {
+    const c = data.agents || { agents: [] }, api = c.api, res = c.research, dep = c.deployment;
+    const title = [el('h1', { style: 'font-size:32px' }, 'Agents'), el('div', { cls: 'sub' }, c.available ? `Last pass ${ago(c.last_tick)}. Sydney time.` : 'The agents have not run yet.')];
+    const panel = (name, ...kids) => el('section', { cls: 'card panel', style: 'margin-top:12px' }, el('h2', {}, name), ...kids);
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    if (!c.available) return [...title, ...c.agents.map(a => el('section', { cls: 'card panel agent' }, el('div', { cls: 'agenthead' }, el('h2', {}, a.name), el('span', { cls: 'state offline' }, STATUS.offline))))];
+    return [...title, ...c.agents.map(agentCard),
+      panel('Open problems', ...(c.issues.length ? c.issues.map(i => el('p', { cls: i.level === 'fail' ? 'agentbad' : '' }, i.text, el('small', { style: 'display:block' }, `With ${agentName(i.owner)} since ${clock(i.first_seen)}`))) : [el('p', {}, 'None found.')])),
+      c.messages.length > 0 && panel('Asked between agents', ...c.messages.map(m => el('p', {}, el('b', {}, `${agentName(m.from)} asked ${agentName(m.to)}`), ` about ${m.about}. `, m.outcome === 'done' ? m.answer : `Not done: ${m.answer}`, el('small', { style: 'display:block' }, clock(m.at))))),
+      res && panel('Model check on unseen games', el('p', {}, `The live model is ${res.verdict} bookmaker prices on ${res.games} games over ${plural(res.days, 'day')}. The penalty measures how far off the stated chances were; lower is better.`),
+        ...res.rows.map(r => row(r.name, `${r.top} exact, ${r.wdl} results`, `penalty ${r.log_loss.toFixed(3)}`))),
+      panel('Verified improvements', ...(c.improvements.length ? c.improvements.map(r => el('p', {}, r.why)) : [el('p', {}, 'None proven yet. A change counts only after a separate check on at least 1,000 unseen games and 28 days.')])),
+      panel('Service', api && row('API-Football today', `${api.used} of ${api.limit}`, `requests used at ${clock(api.as_of)}`),
+        row('Website code', c.newest_code == null ? 'Not checked' : c.newest_code ? 'Newest version' : 'Older version running'),
+        dep && row('Website host', dep.host === 'down' ? 'Down' : 'Answering'))];
+  }
+  function agentsButton() {
+    const list = (data.agents || {}).agents || [], bad = list.filter(a => a.status === 'failed' || a.status === 'offline').length;
+    return el('button', { cls: 'card nextup tap', on: () => go('agents') }, el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'Agents'),
+      el('small', {}, !(data.agents || {}).available ? 'Not started yet' : bad ? `${bad} of ${list.length} need attention` : `All ${list.length} working`)), icon('right', 24, 2.400));
+  }
+
   function freshness() {
     if (!data || data.error) return null;
     const format = value => value ? new Date(value).toLocaleString('en-AU', {
@@ -164,7 +218,7 @@
       const pair = dbl && dbl.lines.length ? [box(dash(dbl.lines[0][0])), '+', box(dash(dbl.lines[0][2]))] : [box('–'), '+', box('–')];
       return [
         el('div', { cls: 'num brand' }, 'ZicZac Predict AI'),
-        ratePanel(),
+        realResults(),
         archiveButton(),
         el('div', { cls: 'hero' },
           el('div', { cls: 'ballshadow' }), el('div', { cls: 'ballbox', 'aria-hidden': 'true' }, el('div', { cls: 'ball' })),
@@ -179,8 +233,11 @@
           el('span', { style: 'flex:1' }, el('b', {}, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
             ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${next.live.finished ? 'FT' : 'Live'} ${dash(next.live.score)} · ${next.live.label}`)
             : el('small', {}, `1 game pick, ${onDay(next.day, { weekday: 'short' })} ${time(next.ko)}`)), icon('right', 24, 2.400)),
+        agentsButton(),
       ];
     },
+
+    agents: () => agentsPage(),
 
     highlights() {
       const entries = bars(), size = 20, at = Math.min(state.hpage || 0, Math.max(0, Math.ceil(entries.length / size) - 1));
@@ -675,7 +732,7 @@
 
   /* ---------- draw */
   function nav() {
-    const active = { home: 'home', highlights: 'home', archive: 'five', efive: 'five', methods: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
+    const active = { home: 'home', agents: 'home', highlights: 'home', archive: 'five', efive: 'five', methods: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
     $('nav').replaceChildren(...[['home', 'Home'], ['matches', 'Matches'], ['score', 'Score'], ['five', 'Doubles']]
       .map(([page, name]) => el('button', { 'aria-current': active === page && 'page', on: () => go(page, page === 'score' ? { game: null } : null) }, icon(page, 25), name)));
   }
@@ -687,8 +744,16 @@
     for (const row of document.querySelectorAll('.chiprow')) row.classList.toggle('fits', row.lastChild.previousSibling.scrollWidth <= row.lastChild.previousSibling.clientWidth + 1);
     if (top) $('main').scrollTop = 0;
   }
+  /* The server sends a match once and names it by id where it repeats (matchday_site._compact). */
+  function unpack(fresh) {
+    if (!fresh || !Array.isArray(fresh.highlight_games)) return fresh;
+    const rows = new Map(fresh.highlight_games.map(g => [g.id, g]));
+    const whole = (list, build) => (list || []).map(x => typeof x === 'string' ? rows.get(x) : Array.isArray(x) ? build(x) : x).filter(Boolean);
+    return { ...fresh, games: whole(fresh.games), outcome_results: whole(fresh.outcome_results, ([id, outcome, correct]) => rows.has(id) && { ...rows.get(id), outcome, correct }) };
+  }
   let signature = '';
-  function receive(fresh, view) {
+  function receive(sent, view) {
+    const fresh = unpack(sent);
     const { now, refreshing, ...rest } = fresh || {}, next = JSON.stringify(rest);
     if (next === signature) return;
     const firstTime = !data;
@@ -696,7 +761,7 @@
     if (!data.error) {
       if (!data.days.includes(state.day) || !gamesOn(state.day).length) Object.assign(state, { day: data.focus, league: 'All', list: 0 });
       if (firstTime) {
-        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', history: 'efive', methods: 'methods', v47: 'five', single50: 'score' }[view];
+        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', agents: 'agents', history: 'efive', methods: 'methods', v47: 'five', single50: 'score' }[view];
         if (wanted) state.page = wanted;
       }
     }

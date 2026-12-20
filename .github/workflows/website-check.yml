@@ -5,10 +5,10 @@ name: Website check
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['app.py', 'matchday_site.py', 'matchday_web/**', 'private_access.py', 'requirements.txt', 'scripts/check_website.py', '.github/workflows/website-check.yml']
+    paths: ['app.py', 'matchday_site.py', 'matchday_web/**', 'zz_agent*.py', 'private_access.py', 'requirements.txt', 'scripts/check_website.py', '.github/workflows/website-check.yml']
   push:
     branches: [main]
-    paths: ['app.py', 'matchday_site.py', 'matchday_web/**', 'private_access.py', 'requirements.txt', 'scripts/check_website.py', '.github/workflows/website-check.yml']
+    paths: ['app.py', 'matchday_site.py', 'matchday_web/**', 'zz_agent*.py', 'private_access.py', 'requirements.txt', 'scripts/check_website.py', '.github/workflows/website-check.yml']
   schedule:
     - cron: '40 14 * * *'
 

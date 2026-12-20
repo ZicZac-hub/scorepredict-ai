@@ -44,6 +44,23 @@ REPORT_EXACT = frozenset((
     "data/llm_research/evaluation.json",
     "data/independent_football/status.json",
     "data/independent_football/evaluation.json",
+    # Summaries the hourly result back-fill also rebuilds from saved evidence. The same list is in
+    # scripts/rebase_keep_reports.sh (tests keep the two equal). Without them, one back-fill landing
+    # during a capture was read as an evidence conflict and the whole capture was lost
+    # (runs 652 and 660, 19 and 20 Dec 2026).
+    "data/benchmark/summary.json",
+    "data/diagnostics/result_backfill.json",
+    "data/accuracy_diagnosis/scoreline_calibration.json",
+    "data/accuracy_diagnosis/v8_v25_matched.json",
+    "data/accuracy_diagnosis/v25_freeze_monitor.json",
+    "data/accuracy_diagnosis/v25_five_double_frontier.json",
+    "data/v25_anchored_challenger/status.json",
+    "data/v26_temporal_calibration/status.json",
+    "data/v27_pair_selection/status.json",
+    "data/v29_pair_sensitivity/status.json",
+    "data/v30_full_slate_ranking/status.json",
+    "data/v32_rank_discrimination/status.json",
+    "data/v33_early_rank_checkpoints/status.json",
 ))
 VERIFIED = "data/prematch/verified_results.json"
 V10_VERIFIED = "data/v10_prospective/verified_results.json"

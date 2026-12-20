@@ -187,3 +187,13 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;strok
 .reviewrow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #dae3de}
 .reviewrow b{font-variant-numeric:tabular-nums;text-align:right}
 .why{margin-top:10px;padding:16px;line-height:1.45}.why small{display:block;margin-top:6px;color:var(--mut)}
+
+/* Real results on the home page, and the agents page. */
+.resultrow{display:flex;align-items:baseline;gap:10px;width:100%;min-height:44px;padding:9px 0;border-top:1px solid var(--line);text-align:left;font-weight:700}
+.resultrow span{flex:1}.resultrow .num{font-size:23px}.resultrow small{flex:none;width:52px;text-align:right;color:var(--mut);font-size:14px}
+.panel h2+.resultrow{margin-top:8px}.resultrow+small{display:block;margin-top:6px;color:var(--mut);font-size:13px}
+.agent{margin-top:12px}.agent p,.panel>p{margin:9px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.panel p small{color:var(--mut);font-size:13px}
+.agenthead{display:flex;align-items:center;justify-content:space-between;gap:10px}.agenthead small{color:var(--mut);font-size:13px}
+.state{flex:none;padding:5px 11px;border-radius:13px;background:var(--tint);color:var(--ink);font-size:14px;font-weight:700}
+.state.running{background:var(--yel)}.state.completed{background:#087a3b;color:#fff}.state.failed{background:#b3141f;color:#fff}.state.offline{background:#43564a;color:#fff}
+.agentbad{color:#b3141f;font-weight:700}
