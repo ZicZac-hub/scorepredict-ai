@@ -77,7 +77,7 @@
   "summary": "live over earlier: Needs more unseen games: 876 of 1,000 games and 9 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-20T21:03:11.001203+00:00",
+  "at": "2026-12-20T21:16:48.279625+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -89,7 +89,7 @@
    "verified": 51,
    "void": 1
   },
-  "seconds": 0.21,
+  "seconds": 0.53,
   "summary": "52 frozen picks checked, unchanged. Official five doubles won 0 of 8"
  },
  "zz-audit.trials": {
@@ -117,21 +117,21 @@
   "summary": "Checked 4 due matches: 1 finals stored, 0 void"
  },
  "zz-data.freshness": {
-  "at": "2026-12-20T21:03:11.288947+00:00",
+  "at": "2026-12-20T21:16:48.722182+00:00",
   "metrics": {
    "ages_minutes": {
-    "collector": 49.2,
-    "evidence": 6.7,
-    "predictions": 6.6,
-    "results": 7.0
+    "collector": 62.8,
+    "evidence": 6.1,
+    "predictions": 5.9,
+    "results": 1.8
    },
    "allowance": {
-    "as_of": "2026-12-20T20:56:25.908376+00:00",
+    "as_of": "2026-12-20T21:10:43.267615+00:00",
     "day": "2026-12-20",
     "limit": 7500,
     "mode": "urgent_only",
-    "tracked": 5238,
-    "used": 6537
+    "tracked": 5242,
+    "used": 6539
    },
    "duplicates": 0,
    "finals_overdue": 0,
@@ -145,8 +145,8 @@
     "failed": 4
    }
   },
-  "seconds": 0.5,
-  "summary": "Live data 7 min old, 0 finals overdue, 6537 of 7500 requests used"
+  "seconds": 0.98,
+  "summary": "Live data 6 min old, 0 finals overdue, 6539 of 7500 requests used"
  },
  "zz-design.website": {
   "at": "2026-12-20T20:20:33.645537+00:00",
@@ -194,7 +194,7 @@
   "summary": "Website data builds in 6.5 s, 2.9 MB, 154 games today"
  },
  "zz-pairs.daily_pick": {
-  "at": "2026-12-20T21:03:10.997649+00:00",
+  "at": "2026-12-20T21:16:48.104278+00:00",
   "metrics": {
    "locked_days": 8,
    "next": {
@@ -212,7 +212,7 @@
    "today_locked": true,
    "trial": "awaiting tested fit"
   },
-  "seconds": 0.2,
+  "seconds": 0.34,
   "summary": "Today's pick is locked; next: 120 pairs compared for 2026-12-22, best estimate 8.5%"
  },
  "zz-pairs.study": {
@@ -398,25 +398,25 @@
   "summary": "0 of 8 official pairs won. Most common miss: Neither real score was on any line"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-20T20:20:27.723983+00:00",
+  "at": "2026-12-20T21:16:48.961404+00:00",
   "metrics": {
    "gains": [
     {
      "better": "live",
      "days": 9,
-     "gain": 0.00209,
-     "games": 876,
-     "high": 0.00509,
+     "gain": 0.00214,
+     "games": 881,
+     "high": 0.00518,
      "low": -0.00172,
      "worse": "prices"
     },
     {
      "better": "live",
      "days": 9,
-     "gain": 0.004,
-     "games": 876,
-     "high": 0.00736,
-     "low": 0.00055,
+     "gain": 0.00401,
+     "games": 881,
+     "high": 0.00735,
+     "low": 0.00057,
      "worse": "earlier"
     }
    ],
@@ -466,144 +466,144 @@
    ],
    "models": {
     "earlier": {
-     "brier": 0.9343,
-     "games": 876,
+     "brier": 0.9344,
+     "games": 881,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 195.3,
+       "expected": 196.2,
        "happened": 187
       },
       "0-0": {
-       "expected": 58.4,
+       "expected": 58.6,
        "happened": 46
       },
       "5 or more goals": {
-       "expected": 151.2,
-       "happened": 156
+       "expected": 152.2,
+       "happened": 157
       },
       "draws": {
-       "expected": 220.5,
+       "expected": 221.7,
        "happened": 209
       }
      },
-     "log_loss": 2.9858,
-     "top_five_expected": 419.9,
-     "top_five_hits": 399,
-     "top_score_expected": 108.8,
+     "log_loss": 2.9873,
+     "top_five_expected": 422.1,
+     "top_five_hits": 402,
+     "top_score_expected": 109.4,
      "top_score_hits": 95,
-     "win_draw_lose_hits": 450
-    },
-    "live": {
-     "brier": 0.9341,
-     "games": 876,
-     "kinds": {
-      "0 or 1 goal": {
-       "expected": 192.6,
-       "happened": 187
-      },
-      "0-0": {
-       "expected": 57.0,
-       "happened": 46
-      },
-      "5 or more goals": {
-       "expected": 152.5,
-       "happened": 156
-      },
-      "draws": {
-       "expected": 214.0,
-       "happened": 209
-      }
-     },
-     "log_loss": 2.9818,
-     "top_five_expected": 415.4,
-     "top_five_hits": 396,
-     "top_score_expected": 106.0,
-     "top_score_hits": 94,
      "win_draw_lose_hits": 451
     },
-    "prices": {
-     "brier": 0.9339,
-     "games": 876,
+    "live": {
+     "brier": 0.9342,
+     "games": 881,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 193.4,
+       "expected": 193.5,
        "happened": 187
       },
       "0-0": {
-       "expected": 55.4,
+       "expected": 57.3,
        "happened": 46
       },
       "5 or more goals": {
-       "expected": 154.4,
-       "happened": 156
+       "expected": 153.5,
+       "happened": 157
       },
       "draws": {
-       "expected": 211.1,
+       "expected": 215.1,
        "happened": 209
       }
      },
-     "log_loss": 2.9839,
-     "top_five_expected": 416.3,
+     "log_loss": 2.9833,
+     "top_five_expected": 417.5,
      "top_five_hits": 399,
-     "top_score_expected": 105.4,
+     "top_score_expected": 106.6,
+     "top_score_hits": 94,
+     "win_draw_lose_hits": 452
+    },
+    "prices": {
+     "brier": 0.934,
+     "games": 881,
+     "kinds": {
+      "0 or 1 goal": {
+       "expected": 194.3,
+       "happened": 187
+      },
+      "0-0": {
+       "expected": 55.7,
+       "happened": 46
+      },
+      "5 or more goals": {
+       "expected": 155.4,
+       "happened": 157
+      },
+      "draws": {
+       "expected": 212.2,
+       "happened": 209
+      }
+     },
+     "log_loss": 2.9855,
+     "top_five_expected": 418.5,
+     "top_five_hits": 402,
+     "top_score_expected": 106.0,
      "top_score_hits": 91,
-     "win_draw_lose_hits": 450
+     "win_draw_lose_hits": 451
     }
    },
    "website": {
     "days": 9,
-    "games": 876,
+    "games": 881,
     "kinds": {
      "0 or 1 goal": {
-      "expected": 192.6,
+      "expected": 193.5,
       "happened": 187
      },
      "0-0": {
-      "expected": 57.0,
+      "expected": 57.3,
       "happened": 46
      },
      "5 or more goals": {
-      "expected": 152.5,
-      "happened": 156
+      "expected": 153.5,
+      "happened": 157
      },
      "draws": {
-      "expected": 214.0,
+      "expected": 215.1,
       "happened": 209
      }
     },
     "rows": [
      {
-      "five": 399,
-      "log_loss": 2.9839,
+      "five": 402,
+      "log_loss": 2.9855,
       "name": "Bookmaker prices",
       "top": 91,
-      "wdl": 450
+      "wdl": 451
+     },
+     {
+      "five": 402,
+      "log_loss": 2.9873,
+      "name": "Earlier model",
+      "top": 95,
+      "wdl": 451
      },
      {
       "five": 399,
-      "log_loss": 2.9858,
-      "name": "Earlier model",
-      "top": 95,
-      "wdl": 450
-     },
-     {
-      "five": 396,
-      "log_loss": 2.9818,
+      "log_loss": 2.9833,
       "name": "Live model",
       "top": 94,
-      "wdl": 451
+      "wdl": 452
      }
     ],
     "verdict": "level with"
    }
   },
-  "seconds": 0.95,
-  "summary": "876 games on 9 days: live model level with bookmaker prices; top score right 94 times, 106 expected"
+  "seconds": 1.19,
+  "summary": "881 games on 9 days: live model level with bookmaker prices; top score right 94 times, 107 expected"
  },
  "zz-scores.fit": {
-  "at": "2026-12-20T20:20:28.366466+00:00",
+  "at": "2026-12-20T21:16:49.728867+00:00",
   "metrics": {
-   "as_of": "2026-12-20T20:20:27.729841+00:00",
+   "as_of": "2026-12-20T21:16:48.965465+00:00",
    "days": 8,
    "folds": [
     {
@@ -695,7 +695,7 @@
     0.25
    ]
   },
-  "seconds": 0.63,
+  "seconds": 0.76,
   "summary": "742 eligible games, tested on 623 later games. No clear gain, keeping the current model"
  },
  "zz-update.deployment": {
@@ -727,7 +727,7 @@
   "summary": "Started Pre-match collection; its result is not known yet"
  },
  "zz-update.workflows": {
-  "at": "2026-12-20T21:03:15.335809+00:00",
+  "at": "2026-12-20T21:16:51.512174+00:00",
   "metrics": {
    "jobs": {
     "backfill-verified-results.yml": {
@@ -802,7 +802,7 @@
     }
    }
   },
-  "seconds": 4.55,
+  "seconds": 3.77,
   "summary": "10 of 10 main jobs passed their last run"
  }
 }
