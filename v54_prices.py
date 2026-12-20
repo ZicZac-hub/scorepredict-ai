@@ -57,6 +57,7 @@ def _client(root, now, env, account, spent=0):
     if S.Ledger(root, now, "live", S.limits("live", env)).blocked(S.ApiFootball.PROVIDER):
         return None, None                                                  # the provider asked for a pause
     ledger = S.Ledger(root, now, JOB, {S.ApiFootball.PROVIDER: DAILY_REQUESTS})
+    ledger.autosave = True
     try:                                                                   # never beyond the account's own room
         room = int(account["limit_day"] * ACCOUNT_SHARE) - int(account["used_today"]) - int(spent)
         ledger.limit[S.ApiFootball.PROVIDER] = min(DAILY_REQUESTS, ledger.used(S.ApiFootball.PROVIDER) + max(0, room))

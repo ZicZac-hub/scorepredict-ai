@@ -1,0 +1,34 @@
+{
+ "name": "V55 line-up timing: are both matches' line-ups known together",
+ "code": [
+  "v55_pairs.py",
+  "v55_collection.py"
+ ],
+ "version": "v55-lineup-timing-v1",
+ "registered_at_utc": "2026-12-20T00:30:00+00:00",
+ "status": "shadow only; never official; never shown as the pick; changes no prediction, no lock and no V53 window",
+ "population": "Every official V52 double whose decision cutoff is after the first live run of this version (data/v47_pro_five/v55/registration.json, written once). One pair per Sydney day. Days are only added going forward.",
+ "question": "How often are both starting elevens confirmed at one common instant, and is that rarer for pairs with different kickoffs?",
+ "snapshots_minutes_before_first_kickoff": [
+  60,
+  40,
+  20
+ ],
+ "rules": [
+  "One common cutoff for both matches, always counted from the earlier kickoff. Answers received after that instant are not used for it, for either match.",
+  "Receipt time is the time the answer arrived, not the time it was asked for.",
+  "API-Football first; GOAL API only where API-Football has none, for a fixture matched on both names and kickoff; its probable elevens (no bench) never count.",
+  "Every snapshot not written within 10 minutes of its instant is kept as missed, with the reason. Days without an official pair are listed."
+ ],
+ "primary": "Share of days with both elevens known at 20 minutes: pairs with the same kickoff against staggered pairs.",
+ "secondary": [
+  "The same at 60 and 40 minutes",
+  "Reasons for every missing eleven",
+  "Share from each source",
+  "Measured xG of the last 20 matches of all four teams, injury feed status and data ages at 60 minutes"
+ ],
+ "accuracy": "Not part of this test. Five-line hits, predicted coverage and calibration of the same official pairs and dates, missing days included, are printed only from the review day, the day V53's own windows open.",
+ "review_day": "2027-03-13",
+ "outcome": "Information for the owner. Nothing is promoted or changed automatically.",
+ "related_registered_tests": "research/v53_shadow_protocol.json and research/v51_shadow_arms_protocol.json are unchanged and keep their own inputs and review dates."
+}

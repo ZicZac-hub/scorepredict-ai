@@ -574,7 +574,7 @@
       row('Prediction engine', s.engine, s.goal_lines > 0 && `All goal prices used for ${s.goal_lines === 2 ? 'both matches' : '1 of 2 matches'}`),
       s.pool && row('Chosen from', s.pool),
       d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row('Locks', stamp(d.locks_at)),
-      ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${prices(m.prices)}`)),
+      ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${prices(m.prices)}`)),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
       run.locking_soon > 0 && row('All matches locking in the next hour', `${run.freshly_priced} of ${run.locking_soon}`, 'have prices from the last hour'),
       run.last_cycle && row('Last update', stamp(run.last_cycle), run.state === 'delayed' && 'Part of the last update failed and is being retried'),
