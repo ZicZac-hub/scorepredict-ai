@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 143,
+   "completed": 145,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T23:27:53.933638+00:00",
-   "last_result": "Win/draw/lose 50.7%, exact score 11.1%, exact five 0 of 14",
-   "last_success": "2026-12-20T23:27:53.933638+00:00",
+   "last_heartbeat": "2026-12-20T23:45:45.105281+00:00",
+   "last_result": "Research trials won 0 of 0, official picks won 0 on those days",
+   "last_success": "2026-12-20T23:45:45.105281+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-20T23:27:53.933638+00:00",
@@ -26,17 +26,17 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 52,
+   "completed": 53,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T23:27:53.671529+00:00",
-   "last_result": "Live data 24 min old, 0 finals overdue, 6631 of 7500 requests used",
-   "last_success": "2026-12-20T23:27:53.671529+00:00",
+   "last_heartbeat": "2026-12-20T23:45:45.223286+00:00",
+   "last_result": "Live data 15 min old, 0 finals overdue, 6632 of 7500 requests used",
+   "last_success": "2026-12-20T23:45:45.223286+00:00",
    "learning": {
-    "anomalous": true,
-    "at": "2026-12-20T23:27:53.671529+00:00",
+    "anomalous": false,
+    "at": "2026-12-20T23:45:45.223286+00:00",
     "baseline": 6.1,
-    "follow_up": "zz-update",
+    "follow_up": null,
     "samples": [
      9.1,
      1.3,
@@ -51,10 +51,11 @@
      6.1,
      6.1,
      1.3,
-     24.1
+     24.1,
+     14.9
     ],
     "signal": "Evidence age",
-    "value": 24.1
+    "value": 14.9
    },
    "problems": {},
    "unavailable": 0
@@ -85,15 +86,15 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 56,
+   "completed": 57,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T23:27:53.444703+00:00",
-   "last_result": "0 of 8 official pairs won. Most common miss: Neither real score was on any line",
-   "last_success": "2026-12-20T23:27:53.444703+00:00",
+   "last_heartbeat": "2026-12-20T23:45:44.853064+00:00",
+   "last_result": "Today's pick is locked; next: 120 pairs compared for 2026-12-22, best estimate 8.5%",
+   "last_success": "2026-12-20T23:45:44.853064+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-20T23:27:52.742095+00:00",
+    "at": "2026-12-20T23:45:44.853064+00:00",
     "baseline": 0.08523440131595815,
     "follow_up": null,
     "samples": [
@@ -108,6 +109,7 @@
      0.08523440131595815,
      0.08523440131595815,
      0.08523440131595815,
+     0.0852732789963865,
      0.0852732789963865,
      0.0852732789963865,
      0.0852732789963865
@@ -144,15 +146,15 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 82,
+   "completed": 84,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T23:27:57.080394+00:00",
+   "last_heartbeat": "2026-12-20T23:45:49.932975+00:00",
    "last_result": "3072 of 3072 key files readable",
-   "last_success": "2026-12-20T23:27:57.080394+00:00",
+   "last_success": "2026-12-20T23:45:49.932975+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-20T23:27:57.080394+00:00",
+    "at": "2026-12-20T23:45:49.932975+00:00",
     "baseline": null,
     "follow_up": null,
     "samples": [
@@ -160,6 +162,7 @@
      3064,
      3064,
      3064,
+     3072,
      3072
     ],
     "signal": "Readable file count",
@@ -183,13 +186,13 @@
   "zz-data.freshness|allowance|2026-12-20": {
    "code": "allowance",
    "first_seen": "2026-12-20T15:32:45.816450+00:00",
-   "last_seen": "2026-12-20T23:27:53.671529+00:00",
+   "last_seen": "2026-12-20T23:45:45.223286+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
    "status": "open",
    "subject": "2026-12-20",
-   "text": "API-Football has 869 of 7500 requests left today"
+   "text": "API-Football has 868 of 7500 requests left today"
   },
   "zz-data.freshness|finals_overdue|all": {
    "code": "finals_overdue",
@@ -218,7 +221,7 @@
   "zz-data.freshness|research_ai|claude": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T23:27:53.671529+00:00",
+   "last_seen": "2026-12-20T23:45:45.223286+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -229,7 +232,7 @@
   "zz-data.freshness|research_ai|deepseek": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T23:27:53.671529+00:00",
+   "last_seen": "2026-12-20T23:45:45.223286+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -240,7 +243,7 @@
   "zz-data.freshness|research_ai|grok": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T23:27:53.671529+00:00",
+   "last_seen": "2026-12-20T23:45:45.223286+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -251,7 +254,7 @@
   "zz-data.freshness|research_ai|mistral": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-20T23:27:53.671529+00:00",
+   "last_seen": "2026-12-20T23:45:45.223286+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -353,16 +356,15 @@
   "agents": [
    "zz-audit",
    "zz-data",
-   "zz-design",
    "zz-pairs",
    "zz-update"
   ],
   "executor": "workflow_dispatch",
   "independent": true,
-  "last_tick": "2026-12-20T23:28:03.762897+00:00",
+  "last_tick": "2026-12-20T23:45:49.945994+00:00",
   "left": 0,
-  "ran": 8,
-  "seconds": 11.4
+  "ran": 6,
+  "seconds": 5.3
  },
  "reviews": [
   {
@@ -404,17 +406,17 @@
  ],
  "slots": {
   "zz-audit.accuracy": 499391,
-  "zz-audit.settlement": 5992697,
-  "zz-audit.trials": 499390,
-  "zz-data.freshness": 1997565,
+  "zz-audit.settlement": 5992701,
+  "zz-audit.trials": 499391,
+  "zz-data.freshness": 1997567,
   "zz-design.website": 499391,
-  "zz-pairs.daily_pick": 1997565,
+  "zz-pairs.daily_pick": 1997566,
   "zz-pairs.study": 499391,
   "zz-scores.compare_models": 499391,
   "zz-scores.fit": 499391,
   "zz-update.deployment": 499390,
-  "zz-update.integrity": 499390,
-  "zz-update.workflows": 1997565
+  "zz-update.integrity": 499391,
+  "zz-update.workflows": 1997567
  },
  "version": "zz-agents-v2"
 }
