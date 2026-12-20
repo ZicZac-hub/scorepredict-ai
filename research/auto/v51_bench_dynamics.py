@@ -362,7 +362,10 @@ def placebo(rows, split, base_names, name, reps, seed=20):
     train, test = [r for r in rows if r["day"] < split], [r for r in rows if r["day"] >= split]
     base = M.fit(train, active=base_names)["params"]
     real = M.day_block_gain(test, M.fit(train, active=base_names + names)["params"], base)
-    moved = ("fin_h", "fin_a", "leak_h", "leak_a")
+    # the idea's own features, whichever idea it is (a leading "-" is only a sign)
+    moved = sorted({f.lstrip("-") for c in names for f in M.EFFECTS.get(c, ())})
+    if name not in M.COMPONENTS and not moved:
+        raise SystemExit(f"no placebo for {name}: it has neither a score grid nor features to shuffle")
     by_day = {}
     for i, r in enumerate(rows):
         if M._has(r, name):
@@ -472,12 +475,12 @@ def main():
                       "walk_forward_vs_v51": B.walk_forward(rows, base_names, names, test_days),
                       "v52_layer": layer,
                       "gain_vs_v52_unseen_all": SH.block_range(test, SH.log_probs(test, grids52[name]) - lp52)})
-    hs, hc = fits["half_state"], fits[CONTROL]
-    rep["half_state_vs_its_control_unseen"] = B.gain_vs(test, hs, hc)
-    rep["half_state_vs_its_control_unseen_over_v52"] = SH.block_range(
-        test, SH.log_probs(test, grids52["half_state"]) - SH.log_probs(test, grids52[CONTROL]))
-    rep["common_scores_unseen_expected_real"] = {n: shape_count(test, g) for n, g in (
-        ("market", grids["market"]), ("v51", grids["v51"]), ("half_state", grids["half_state"]))}
+    if "half_state" in fits and CONTROL in fits:          # both need MIN_ROWS BUILD games
+        rep["half_state_vs_its_control_unseen"] = B.gain_vs(test, fits["half_state"], fits[CONTROL])
+        rep["half_state_vs_its_control_unseen_over_v52"] = SH.block_range(
+            test, SH.log_probs(test, grids52["half_state"]) - SH.log_probs(test, grids52[CONTROL]))
+    rep["common_scores_unseen_expected_real"] = {n: shape_count(test, grids[n])
+                                                  for n in ("market", "v51", "half_state") if n in grids}
     rep["holm_p"] = M.holm({n: rep["methods"][n]["gain_vs_v51_unseen_all"]["p_not_better"] for n in NEW
                             if rep["methods"][n]["status"] == "tested"})
     rep["doubles_unseen_big"] = B.daily_doubles(test, grids, "big")
