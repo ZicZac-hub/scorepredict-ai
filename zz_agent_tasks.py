@@ -39,7 +39,7 @@ JOB_NAMES = {"v47-pro-five.yml": "Live loop", "prematch-evidence.yml": "Pre-matc
 SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_world_sets": "Worldwide pick",
           "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
-              "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py")
+              "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py")
 
 
 def sydney_day(value):
@@ -175,7 +175,7 @@ def data_freshness(ctx):
     for _, fid, _ in twice[:5]:
         ctx.issue("duplicate", fid, f"Match {fid} was frozen twice for one kickoff", "zz-audit", "fail")
     if late:
-        # The same key as the hourly audit. Reuse the existing bounded collector.
+        # Reserve room for a full batch before asking the bounded collector.
         if type(used) is int and limit and used + 3 <= limit and ages["evidence"] <= 60:
             ctx.ask("zz-data", "fetch_finals", "overdue finals", {"matches": len(late)})
         oldest = min(late.values())

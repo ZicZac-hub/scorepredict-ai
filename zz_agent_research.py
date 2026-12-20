@@ -83,12 +83,14 @@ def fit_scores(ctx):
     from zz_agent_tasks import sydney_day
     report = estimate(sample(ctx.root, ctx.now, sydney_day(ctx.now)))
     report["as_of"] = ctx.now.isoformat()
-    if report["status"] == "trial_ready":
+    if report["status"] == "trial_ready" and not (
+            (ctx.result("zz-audit", "replicate").get("metrics") or {}).get("sample_id") == report["sample_id"] and
+            (ctx.result("zz-audit", "replicate").get("metrics") or {}).get("eligible")):
         ctx.ask("zz-audit", "replicate", "check score fit " + report["sample_id"][:12],
                 {"report": report})
     message = {"trial_ready": "Requested an independent check", "collecting": "Waiting for more earlier results",
                "keep_baseline": "No clear gain, keeping the current model"}[report["status"]]
-    return {"summary": f"Trained on {report['games']} eligible games, tested on {report['validation_games']} later games. {message}",
+    return {"summary": f"{report['games']} eligible games, tested on {report['validation_games']} later games. {message}",
             "metrics": report}
 
 
