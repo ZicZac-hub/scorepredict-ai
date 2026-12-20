@@ -1,73 +1,79 @@
 {
- "checked_at_utc": "2026-12-20T08:59:51.048855+00:00",
+ "checked_at_utc": "2026-12-20T19:10:20.279928+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 26
-   },
-   "v51_big": {
-    "verified": 14
-   },
-   "v52_big": {
-    "verified": 14
-   },
-   "v51_world": {
-    "verified": 18
-   },
-   "v52_world": {
-    "verified": 14
-   },
-   "v51_single": {
-    "verified": 7
-   },
-   "v52_single": {
-    "verified": 5
-   },
-   "v51_every_game": {
-    "verified": 807,
-    "void": 7,
+    "verified": 27,
     "pending": 1
    },
+   "v51_big": {
+    "verified": 15,
+    "pending": 1
+   },
+   "v52_big": {
+    "verified": 16
+   },
+   "v51_world": {
+    "verified": 19,
+    "void": 1
+   },
+   "v52_world": {
+    "verified": 15,
+    "void": 1
+   },
+   "v51_single": {
+    "verified": 7,
+    "pending": 1
+   },
+   "v52_single": {
+    "verified": 5,
+    "pending": 1
+   },
+   "v51_every_game": {
+    "verified": 848,
+    "void": 9,
+    "pending": 21
+   },
    "v52_every_game": {
-    "verified": 671,
-    "void": 7,
-    "pending": 9
+    "verified": 833,
+    "void": 11,
+    "pending": 52
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 26,
-    "median_minutes_after_full_time": 12.2,
+    "verified_legs": 27,
+    "median_minutes_after_full_time": 8.2,
     "p90_minutes": 37.5,
-    "within_60_minutes": 25,
+    "within_60_minutes": 26,
     "over_4_hours": 1
    },
    "v51_big": {
-    "verified_legs": 14,
+    "verified_legs": 15,
     "median_minutes_after_full_time": 4.1,
     "p90_minutes": 25.3,
-    "within_60_minutes": 13,
+    "within_60_minutes": 14,
     "over_4_hours": 1
    },
    "v52_big": {
-    "verified_legs": 14,
-    "median_minutes_after_full_time": 7.0,
-    "p90_minutes": 15.3,
-    "within_60_minutes": 13,
+    "verified_legs": 16,
+    "median_minutes_after_full_time": 12.2,
+    "p90_minutes": 18.2,
+    "within_60_minutes": 15,
     "over_4_hours": 0
    },
    "v51_world": {
-    "verified_legs": 18,
-    "median_minutes_after_full_time": 7.3,
+    "verified_legs": 19,
+    "median_minutes_after_full_time": 6.9,
     "p90_minutes": 15.3,
-    "within_60_minutes": 17,
+    "within_60_minutes": 18,
     "over_4_hours": 0
    },
    "v52_world": {
-    "verified_legs": 14,
-    "median_minutes_after_full_time": 7.3,
+    "verified_legs": 15,
+    "median_minutes_after_full_time": 7.0,
     "p90_minutes": 14.9,
-    "within_60_minutes": 14,
+    "within_60_minutes": 15,
     "over_4_hours": 0
    },
    "v51_single": {
@@ -85,59 +91,25 @@
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 807,
+    "verified_legs": 848,
     "median_minutes_after_full_time": 7.0,
     "p90_minutes": 428.5,
-    "within_60_minutes": 617,
+    "within_60_minutes": 658,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 671,
-    "median_minutes_after_full_time": 6.5,
+    "verified_legs": 833,
+    "median_minutes_after_full_time": 6.4,
     "p90_minutes": 428.6,
-    "within_60_minutes": 465,
+    "within_60_minutes": 627,
     "over_4_hours": 171
    }
   },
-  "overdue_pending": [
-   {
-    "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-20T08:31:52.477507+00:00",
-    "series": "v52_every_game",
-    "record": "v52_game_sets/1641385.json",
-    "fixture_id": "1641385",
-    "match": "Ethiopia Nigd Bank v Hadiya Hosaena",
-    "kickoff_utc": "2026-12-19T12:30:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 20.5
-   },
-   {
-    "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-20T08:31:52.477052+00:00",
-    "series": "v51_every_game",
-    "record": "v51_game_sets/1600404.json",
-    "fixture_id": "1600404",
-    "match": "Amazulu v Kruger United",
-    "kickoff_utc": "2026-12-19T16:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 17.0
-   },
-   {
-    "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-20T08:31:52.477052+00:00",
-    "series": "v52_every_game",
-    "record": "v52_game_sets/1600404.json",
-    "fixture_id": "1600404",
-    "match": "Amazulu v Kruger United",
-    "kickoff_utc": "2026-12-19T16:00:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 17.0
-   }
-  ]
+  "overdue_pending": []
  },
  "display": {
-  "doubles_checked": 9,
-  "games_checked": 1492,
+  "doubles_checked": 10,
+  "games_checked": 1764,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -163,91 +135,91 @@
     "wins": 5,
     "losses": 5,
     "settled": 10,
-    "pending": 0,
+    "pending": 1,
     "void": 0,
     "rate": 50.0
    },
    "exact": {
-    "wins": 111,
-    "losses": 883,
-    "settled": 994,
-    "pending": 9,
-    "void": 7,
-    "rate": 11.2
+    "wins": 128,
+    "losses": 1028,
+    "settled": 1156,
+    "pending": 52,
+    "void": 11,
+    "rate": 11.1
    },
    "five": {
     "wins": 0,
-    "losses": 13,
-    "settled": 13,
+    "losses": 14,
+    "settled": 14,
     "pending": 0,
     "void": 0,
     "rate": 0.0
    },
    "ten": {
     "wins": 1,
-    "losses": 12,
-    "settled": 13,
+    "losses": 13,
+    "settled": 14,
     "pending": 0,
     "void": 0,
-    "rate": 7.7
+    "rate": 7.1
    }
   },
   "outcome_summary": {
-   "total": 994,
-   "correct": 508,
-   "incorrect": 486,
-   "accuracy": 51.1,
-   "loss_rate": 48.9,
+   "total": 1156,
+   "correct": 594,
+   "incorrect": 562,
+   "accuracy": 51.4,
+   "loss_rate": 48.6,
    "counts": {
-    "win": 436,
-    "draw": 243,
-    "loss": 315
+    "win": 511,
+    "draw": 282,
+    "loss": 363
    },
    "rates": {
-    "win": 43.9,
+    "win": 44.2,
     "draw": 24.4,
-    "loss": 31.7
+    "loss": 31.4
    }
   }
  },
  "data_sources": {
-  "legs": 705,
+  "legs": 917,
   "by_item": {
    "head_to_head": {
-    "API-Football": 550,
-    "none": 155
+    "API-Football": 697,
+    "none": 220
    },
    "injuries": {
-    "API-Football": 261,
-    "none": 444
+    "API-Football": 322,
+    "none": 595
    },
    "lineups": {
-    "none": 695,
+    "none": 907,
     "GOAL API (fallback)": 10
    },
    "odds": {
-    "API-Football": 705
+    "API-Football": 917
    },
    "outside_prediction": {
-    "API-Football": 260,
-    "none": 445
+    "API-Football": 320,
+    "none": 597
    },
    "players": {
-    "API-Football": 188,
-    "none": 517
+    "API-Football": 227,
+    "none": 690
    },
    "provider_xg": {
-    "API-Football": 322,
-    "none": 383
+    "API-Football": 395,
+    "none": 522
    },
    "results_and_settlement": {
-    "API-Football": 705
+    "API-Football": 917
    },
    "team_history": {
-    "API-Football": 663,
+    "API-Football": 875,
     "none": 42
    }
   },
-  "mean_api_football_share": 0.9984
+  "mean_api_football_share": 0.9988
  }
 }
