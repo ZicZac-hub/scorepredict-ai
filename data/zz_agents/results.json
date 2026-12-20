@@ -53,8 +53,31 @@
   "seconds": 0.43,
   "summary": "Win/draw/lose 50.6%, exact score 11.3%, exact five 0 of 14"
  },
+ "zz-audit.review": {
+  "at": "2026-12-20T16:11:41.140362+00:00",
+  "metrics": {
+   "at": "2026-12-20T16:11:40.767682+00:00",
+   "by": "zz-audit",
+   "changes_the_live_model": false,
+   "decision": "more_data",
+   "from": "zz-scores",
+   "gain": {
+    "better": "live",
+    "days": 9,
+    "gain": 0.00382,
+    "games": 807,
+    "high": 0.00751,
+    "low": 0.00037,
+    "worse": "earlier"
+   },
+   "subject": "live over earlier",
+   "why": "Needs more unseen games: 807 of 1,000 games and 9 of 28 days"
+  },
+  "seconds": 0.37,
+  "summary": "live over earlier: Needs more unseen games: 807 of 1,000 games and 9 of 28 days"
+ },
  "zz-audit.settlement": {
-  "at": "2026-12-20T16:07:06.545277+00:00",
+  "at": "2026-12-20T16:11:40.235389+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -172,25 +195,25 @@
   "summary": "Today's pick is locked; next: 91 pairs compared for 2026-12-22, best estimate 8.5%"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-20T15:13:53.186133+00:00",
+  "at": "2026-12-20T16:11:40.765458+00:00",
   "metrics": {
    "gains": [
     {
      "better": "live",
      "days": 9,
-     "gain": 0.00099,
-     "games": 755,
-     "high": 0.00336,
-     "low": -0.00281,
+     "gain": 0.00201,
+     "games": 807,
+     "high": 0.00579,
+     "low": -0.00178,
      "worse": "prices"
     },
     {
      "better": "live",
      "days": 9,
-     "gain": 0.00305,
-     "games": 755,
-     "high": 0.0066,
-     "low": -0.00075,
+     "gain": 0.00382,
+     "games": 807,
+     "high": 0.00764,
+     "low": 0.00034,
      "worse": "earlier"
     }
    ],
@@ -233,139 +256,139 @@
    ],
    "models": {
     "earlier": {
-     "brier": 0.9356,
-     "games": 755,
+     "brier": 0.9352,
+     "games": 807,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 164.6,
-       "happened": 156
+       "expected": 178.5,
+       "happened": 170
       },
       "0-0": {
-       "expected": 48.7,
-       "happened": 35
+       "expected": 53.1,
+       "happened": 40
       },
       "5 or more goals": {
-       "expected": 133.8,
-       "happened": 138
+       "expected": 140.7,
+       "happened": 145
       },
       "draws": {
-       "expected": 187.8,
-       "happened": 181
+       "expected": 202.2,
+       "happened": 194
       }
      },
-     "log_loss": 3.0065,
-     "top_five_expected": 359.0,
-     "top_five_hits": 336,
-     "top_score_expected": 92.9,
-     "top_score_hits": 86,
-     "win_draw_lose_hits": 385
+     "log_loss": 2.9998,
+     "top_five_expected": 385.7,
+     "top_five_hits": 364,
+     "top_score_expected": 99.9,
+     "top_score_hits": 89,
+     "win_draw_lose_hits": 412
     },
     "live": {
-     "brier": 0.9354,
-     "games": 755,
+     "brier": 0.935,
+     "games": 807,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 162.5,
-       "happened": 156
+       "expected": 176.1,
+       "happened": 170
       },
       "0-0": {
-       "expected": 47.7,
-       "happened": 35
+       "expected": 52.0,
+       "happened": 40
       },
       "5 or more goals": {
-       "expected": 135.1,
-       "happened": 138
+       "expected": 141.9,
+       "happened": 145
       },
       "draws": {
-       "expected": 182.6,
-       "happened": 181
+       "expected": 196.5,
+       "happened": 194
       }
      },
-     "log_loss": 3.0035,
-     "top_five_expected": 355.2,
-     "top_five_hits": 331,
-     "top_score_expected": 90.6,
-     "top_score_hits": 84,
-     "win_draw_lose_hits": 387
+     "log_loss": 2.996,
+     "top_five_expected": 381.5,
+     "top_five_hits": 359,
+     "top_score_expected": 97.4,
+     "top_score_hits": 87,
+     "win_draw_lose_hits": 414
     },
     "prices": {
-     "brier": 0.9353,
-     "games": 755,
+     "brier": 0.9348,
+     "games": 807,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 163.0,
-       "happened": 156
+       "expected": 176.7,
+       "happened": 170
       },
       "0-0": {
-       "expected": 46.3,
-       "happened": 35
+       "expected": 50.5,
+       "happened": 40
       },
       "5 or more goals": {
-       "expected": 136.6,
-       "happened": 138
+       "expected": 143.6,
+       "happened": 145
       },
       "draws": {
-       "expected": 180.2,
-       "happened": 181
+       "expected": 193.8,
+       "happened": 194
       }
      },
-     "log_loss": 3.0045,
-     "top_five_expected": 355.9,
-     "top_five_hits": 334,
-     "top_score_expected": 90.2,
-     "top_score_hits": 83,
-     "win_draw_lose_hits": 387
+     "log_loss": 2.998,
+     "top_five_expected": 382.3,
+     "top_five_hits": 362,
+     "top_score_expected": 96.9,
+     "top_score_hits": 86,
+     "win_draw_lose_hits": 414
     }
    },
    "website": {
     "days": 9,
-    "games": 755,
+    "games": 807,
     "kinds": {
      "0 or 1 goal": {
-      "expected": 162.5,
-      "happened": 156
+      "expected": 176.1,
+      "happened": 170
      },
      "0-0": {
-      "expected": 47.7,
-      "happened": 35
+      "expected": 52.0,
+      "happened": 40
      },
      "5 or more goals": {
-      "expected": 135.1,
-      "happened": 138
+      "expected": 141.9,
+      "happened": 145
      },
      "draws": {
-      "expected": 182.6,
-      "happened": 181
+      "expected": 196.5,
+      "happened": 194
      }
     },
     "rows": [
      {
-      "five": 334,
-      "log_loss": 3.0045,
+      "five": 362,
+      "log_loss": 2.998,
       "name": "Bookmaker prices",
-      "top": 83,
-      "wdl": 387
-     },
-     {
-      "five": 336,
-      "log_loss": 3.0065,
-      "name": "Earlier model",
       "top": 86,
-      "wdl": 385
+      "wdl": 414
      },
      {
-      "five": 331,
-      "log_loss": 3.0035,
+      "five": 364,
+      "log_loss": 2.9998,
+      "name": "Earlier model",
+      "top": 89,
+      "wdl": 412
+     },
+     {
+      "five": 359,
+      "log_loss": 2.996,
       "name": "Live model",
-      "top": 84,
-      "wdl": 387
+      "top": 87,
+      "wdl": 414
      }
     ],
     "verdict": "level with"
    }
   },
-  "seconds": 0.51,
-  "summary": "755 games on 9 days: live model level with bookmaker prices; top score right 84 times, 91 expected"
+  "seconds": 0.53,
+  "summary": "807 games on 9 days: live model level with bookmaker prices; top score right 87 times, 97 expected"
  },
  "zz-update.deployment": {
   "at": "2026-12-20T15:51:08.241527+00:00",
