@@ -1,6 +1,6 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-20T14:32:19.597537+00:00",
+  "evaluated_at_utc": "2026-12-20T15:00:40.113937+00:00",
   "external_requests": 0,
   "invalid_opportunities": 0,
   "limitations": [
@@ -11,9 +11,9 @@
     "Lineup context has zero numerical weight; no player-impact improvement or betting ROI is established."
   ],
   "lineup_coverage": {
-    "both_matches_confirmed_at_decision": 0,
+    "both_matches_confirmed_at_decision": 1,
     "numerical_lineup_weight": 0.0,
-    "some_reported_lineup_at_decision": 2
+    "some_reported_lineup_at_decision": 3
   },
   "methods": {
     "baseline_v8": {
@@ -21,10 +21,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 4,
-      "opportunities": 4,
+      "issued": 5,
+      "opportunities": 5,
       "outcome_brier": 0.40010455181574933,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.003872501071348878,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.760918469417838,
@@ -39,10 +39,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 4,
-      "opportunities": 4,
+      "issued": 5,
+      "opportunities": 5,
       "outcome_brier": 0.3968421139480117,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.003932606326039992,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.7522152544018583,
@@ -57,10 +57,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 4,
-      "opportunities": 4,
+      "issued": 5,
+      "opportunities": 5,
       "outcome_brier": 0.39877790670735597,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.0037175181268187057,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.7665659719764837,
@@ -75,10 +75,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 4,
-      "opportunities": 4,
+      "issued": 5,
+      "opportunities": 5,
       "outcome_brier": 0.3639036041195968,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.003798533817527895,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.8225291628241056,
@@ -92,7 +92,7 @@
   "minimum_review_verified_pairs": 100,
   "model_promoted": false,
   "no_automatic_promotion": true,
-  "opportunities": 4,
+  "opportunities": 5,
   "paired_comparisons": {
     "poisson_marginal": {
       "baseline_only_set_wins": 0,
@@ -233,7 +233,7 @@
       "verified_common_pairs": 4
     }
   },
-  "pending_opportunities": 0,
+  "pending_opportunities": 1,
   "realized_roi": null,
   "result_rejections": {},
   "rows": [
@@ -540,12 +540,58 @@
         "paired_market_used": false,
         "paired_xg_used": false
       }
+    },
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "lineup_context": [
+        {
+          "both_confirmed_xis": true,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 2
+        },
+        {
+          "both_confirmed_xis": true,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 2
+        }
+      ],
+      "methods": {
+        "baseline_v8": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "poisson_marginal": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "unified_core": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "unified_final": {
+          "metrics": null,
+          "status": "pending"
+        }
+      },
+      "status": "pending",
+      "sydney_date": "2026-12-21",
+      "unified_final_evidence": {
+        "paired_market_used": false,
+        "paired_xg_used": false
+      }
     }
   ],
   "single_final_arm": "unified_final",
   "source_rejections": {},
   "target_70_percent_proven": false,
-  "valid_opportunities": 4,
+  "valid_opportunities": 5,
   "verified_opportunities": 4,
   "version": "v41-fixed-pair-unified-ensemble-v2"
 }

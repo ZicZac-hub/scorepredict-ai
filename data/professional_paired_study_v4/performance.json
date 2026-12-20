@@ -1,6 +1,6 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-20T14:32:18.626084+00:00",
+  "evaluated_at_utc": "2026-12-20T15:00:39.341480+00:00",
   "external_requests": 0,
   "invalid_opportunities": 0,
   "limitations": [
@@ -11,9 +11,9 @@
     "Lineup context has zero numerical weight; no player-impact improvement or betting ROI is established."
   ],
   "lineup_coverage": {
-    "both_matches_confirmed_at_decision": 0,
+    "both_matches_confirmed_at_decision": 1,
     "numerical_lineup_weight": 0.0,
-    "some_reported_lineup_at_decision": 2
+    "some_reported_lineup_at_decision": 3
   },
   "methods": {
     "baseline_v8": {
@@ -21,10 +21,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 4,
-      "opportunities": 4,
+      "issued": 5,
+      "opportunities": 5,
       "outcome_brier": 0.40010455181574933,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.003872501071348878,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.760918469417838,
@@ -35,12 +35,12 @@
       ]
     },
     "market_only": {
-      "abstained": 1,
+      "abstained": 2,
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 3,
-      "opportunities": 4,
+      "opportunities": 5,
       "outcome_brier": 0.37104645676417997,
       "pending": 0,
       "set_brier_descriptive": 0.002158973887956821,
@@ -53,12 +53,12 @@
       ]
     },
     "xg_market": {
-      "abstained": 2,
+      "abstained": 3,
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 2,
-      "opportunities": 4,
+      "opportunities": 5,
       "outcome_brier": 0.38794029504120775,
       "pending": 0,
       "set_brier_descriptive": 0.002828794267959697,
@@ -71,12 +71,12 @@
       ]
     },
     "xg_only": {
-      "abstained": 2,
+      "abstained": 3,
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
       "issued": 2,
-      "opportunities": 4,
+      "opportunities": 5,
       "outcome_brier": 0.42399730507770056,
       "pending": 0,
       "set_brier_descriptive": 0.00252709096080192,
@@ -90,7 +90,7 @@
     }
   },
   "model_promoted": false,
-  "opportunities": 4,
+  "opportunities": 5,
   "paired_comparisons": {
     "market_only": {
       "baseline_only_set_wins": 0,
@@ -231,7 +231,7 @@
       "verified_common_pairs": 2
     }
   },
-  "pending_opportunities": 0,
+  "pending_opportunities": 1,
   "realized_roi": null,
   "result_rejections": {},
   "rows": [
@@ -492,11 +492,53 @@
       },
       "status": "verified",
       "sydney_date": "2026-12-20"
+    },
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "lineup_context": [
+        {
+          "both_confirmed_xis": true,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 2
+        },
+        {
+          "both_confirmed_xis": true,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 2
+        }
+      ],
+      "methods": {
+        "baseline_v8": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "market_only": {
+          "metrics": null,
+          "status": "abstained"
+        },
+        "xg_market": {
+          "metrics": null,
+          "status": "abstained"
+        },
+        "xg_only": {
+          "metrics": null,
+          "status": "abstained"
+        }
+      },
+      "status": "pending",
+      "sydney_date": "2026-12-21"
     }
   ],
   "source_rejections": {},
   "target_70_percent_proven": false,
-  "valid_opportunities": 4,
+  "valid_opportunities": 5,
   "verified_opportunities": 4,
   "version": "professional-fixed-pair-ablation-v4"
 }

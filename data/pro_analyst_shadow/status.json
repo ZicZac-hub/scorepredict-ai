@@ -38,7 +38,7 @@
             "as_of_utc": "2026-12-06T17:26:22.829852Z",
             "away_recent_matches_observed": 10.0,
             "away_rest_days": 15.83,
-            "evidence_age_hours_at_decision": 332.88,
+            "evidence_age_hours_at_decision": 333.38,
             "genuine_shot_based_xg_available": false,
             "home_recent_matches_observed": 10.0,
             "home_rest_days": 21.12,
@@ -55,7 +55,7 @@
           "model_version": "ziczac-evidence-ensemble-v8-experimental",
           "provider": "API-Football",
           "v25_probability": {
-            "frozen_at_utc": "2026-12-20T14:19:01.350446+00:00",
+            "frozen_at_utc": "2026-12-20T14:48:59.040574+00:00",
             "score_matrix": [
               [
                 0.12632785237754937,
@@ -389,7 +389,7 @@
             "as_of_utc": "2026-12-06T17:26:23.238478Z",
             "away_recent_matches_observed": 10.0,
             "away_rest_days": 19.82,
-            "evidence_age_hours_at_decision": 332.88,
+            "evidence_age_hours_at_decision": 333.38,
             "genuine_shot_based_xg_available": false,
             "home_recent_matches_observed": 10.0,
             "home_rest_days": 14.81,
@@ -406,7 +406,7 @@
           "model_version": "ziczac-evidence-ensemble-v8-experimental",
           "provider": "API-Football",
           "v25_probability": {
-            "frozen_at_utc": "2026-12-20T14:19:01.350446+00:00",
+            "frozen_at_utc": "2026-12-20T14:48:59.040574+00:00",
             "score_matrix": [
               [
                 0.13359259549186067,
@@ -668,7 +668,7 @@
             "version": "v25-equal-sensitivity-mixture-v1"
           }
         },
-        "selected_at_utc": "2026-12-20T14:19:01.350446+00:00",
+        "selected_at_utc": "2026-12-20T14:48:59.040574+00:00",
         "sensitivity_model_names": [
           "baseline_v8",
           "poisson_marginal",
@@ -676,8 +676,8 @@
           "bivariate_poisson_c012"
         ],
         "source_age_hours": [
-          332.88,
-          332.88
+          333.38,
+          333.38
         ],
         "source_freshness_warning": true,
         "sydney_date": "2026-12-21",
@@ -687,9 +687,9 @@
     "early_frozen_source_allowed_only_for_shadow": true,
     "eligible_fixtures": 26,
     "excluded": {
-      "invalid_source_time": 956,
-      "not_original_v8_model": 2469,
-      "outside_research_freeze_window": 137
+      "invalid_source_time": 958,
+      "not_original_v8_model": 2472,
+      "outside_research_freeze_window": 136
     },
     "next_possible_pair_window_utc": "2026-12-20T20:00:00+00:00",
     "next_possible_sydney_day": "2026-12-22",
@@ -698,12 +698,12 @@
   },
   "conflicting_verified_results_excluded": 0,
   "external_api_requests": 0,
-  "generated_at_utc": "2026-12-20T14:19:01.350446+00:00",
+  "generated_at_utc": "2026-12-20T14:48:59.040574+00:00",
   "model_promotion": false,
   "model_version": "pro-analyst-v25-robust-sensitivity-shadow",
   "never_a_claim_of_70_percent_accuracy": true,
   "new_sets": [],
-  "observed_robust_hit_rate": 0.06896551724137931,
+  "observed_robust_hit_rate": 0.07142857142857142,
   "outcomes": [
     {
       "actual_scores": [
@@ -1006,15 +1006,9 @@
       "sydney_date": "2026-12-14"
     },
     {
-      "actual_scores": [
-        "2-0",
-        "1-1"
-      ],
-      "baseline_hit": false,
       "first": "1557512",
-      "robust_hit": false,
       "second": "1570487",
-      "status": "verified",
+      "status": "pending",
       "sydney_date": "2026-12-15"
     },
     {
@@ -1060,9 +1054,9 @@
       "sydney_date": "2026-12-21"
     }
   ],
-  "pending_sets": 1,
+  "pending_sets": 2,
   "policy": "read_only_validation_of_immutable_source_forecasts_with_strict_provider_identity",
   "robust_wins": 2,
   "total_frozen_sets": 30,
-  "verified_sets": 29
+  "verified_sets": 28
 }
