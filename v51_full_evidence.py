@@ -104,6 +104,8 @@ DAILY_RESERVE = 80                   # of V51's daily API-Football requests, kep
 CYCLE_RESERVE = 16                   # of each cycle's requests, kept for them
 LATE_WINDOW = timedelta(hours=2)     # before a candidate pair's first kickoff: its legs come first
 LIVE_ACCOUNT_SHARE = 0.85            # V51 stops collecting once the API-Football account used this share
+OFFICIAL_STATS_REQUESTS = 4          # per cycle, for the four teams of the official preview, before background work
+URGENT_CALLS = 24                    # a cycle's requests for the official pair once the account is nearly used up
 LIVE_STATS_REQUESTS = 3              # v5: batched match-statistics requests per live cycle (60 games)
 RULE = ("Big games only (UEFA club competitions and the top five European leagues), V49 leg rules; "
         "V49 market probabilities pooled with team history, head-to-head, xG and outside predictions, "
@@ -319,6 +321,9 @@ def evidence_quality(ev, info):
                                      "until it improves settled games"})
     if not ev["lineups"]["found"]:
         warnings.append({"kind": "lineups_unconfirmed", "note": "no confirmed starting XI by the cutoff"})
+    if ev["injuries"].get("status") in ("feed_not_covered", "feed_unknown"):
+        warnings.append({"kind": "injuries_not_covered" if ev["injuries"]["status"] == "feed_not_covered"
+                         else "injuries_unknown", "note": "an empty injury list here does not mean nobody is missing"})
     identity = info.get("fixture_identity")
     if identity and identity != "confirmed":
         warnings.append({"kind": "fixture_identity", "state": identity})
@@ -431,8 +436,8 @@ def leg_profiles(root, model, cutoff, half_life):
         strength = None
     stats, half = {}, {}
     for g in rows:
-        rec = S.cached(root, f"stats_{g[0]}")
-        if rec and rec.get("teams") and V.utc(rec["fetched_at_utc"]) <= V.utc(cutoff):
+        rec = S.stats_record(root, g[0], cutoff)
+        if rec and rec.get("teams"):
             stats[str(g[0])] = rec
     for team in (f["home_team_id"], f["away_team_id"]):
         for season in S.seasons_for(kickoff):
@@ -464,7 +469,7 @@ def _evidence_summary(model):
             "evidence_error": info.get("evidence_error"),
             "api_football_prediction": info["prediction"], "goal_api_prediction": info["goal_api"],
             "goal_api": {k: ev["goal_api"][k] for k in ("checked", "matched")},
-            "injuries": ev["injuries"], "lineups": ev["lineups"],
+            "injuries": ev["injuries"], "lineups": ev["lineups"], "xg_coverage": ev.get("xg_coverage"),
             "features": {k: round(float(v), 4) if not isinstance(v, bool) else v for k, v in feats.items()
                          if k != "rest_detail"},
             "sources_with_weight": model["used"]}
@@ -631,7 +636,9 @@ def _api_clients(root, now, environ):
            if env.get("API_FOOTBALL_KEY") else None)
     goal = None
     if str(env.get("GOAL_API_ENABLED", "")).lower() == "true" and env.get("GOAL_API_KEY"):
-        goal = S.GoalApi(env.get("GOAL_API_KEY"), ledger)
+        goal = S.GoalApi(env.get("GOAL_API_KEY"), ledger,
+                         reserve=min(S.GOAL_RESERVE, ledger.limit.get("goal_api", 0) // 2))
+    ledger.autosave = True
     return ledger, api, goal
 
 
@@ -700,8 +707,10 @@ def _candidates(root, cutoff, worldwide=None, *, score_neutral=False, background
     return out
 
 
-def _official_refresh(root, now, universes, lead):
+def _official_refresh(root, now, universes, lead, horizon=None):
     """Use the last official V52 preview only to schedule evidence collection.
+
+    ``horizon``: how long before its lock a pair is returned (default: the late window).
 
     Re-match both legs against this cycle. Never reuse preview probabilities,
     make selections from stale files or refresh after the shared cutoff.
@@ -721,7 +730,7 @@ def _official_refresh(root, now, universes, lead):
             if (base / "v52_outcomes" / "big" / f"{day}.json").exists():
                 continue
             lock = V.utc(item["locks_at_utc"])
-            if not now < lock <= now + LATE_WINDOW - lead:
+            if not now < lock <= now + (LATE_WINDOW - lead if horizon is None else horizon):
                 continue
             legs = item["preview"]["fixtures"]
             if len(legs) != 2 or len({str(f["fixture_id"]) for f in legs}) != 2:
@@ -744,9 +753,51 @@ def _official_refresh(root, now, universes, lead):
     return pending
 
 
-def collect(root, now, universes, weights, api, goal, report):
+def official_statistics(root, now, pairs, api, report):
+    """Measured xG of the four teams in the official preview, before any background work.
+
+    Their recent matches used to wait behind every other candidate's: in 31 of 413 working
+    cycles of 17 to 20 Dec 2026 the cycle's requests were gone before the statistics step."""
+    if api is None or not api.ready or not pairs:
+        return
+    games = {}
+    for pair in pairs:
+        for m in pair[1:]:
+            f = m["row"]["forecast"]
+            lid = v50.league_id(f)
+            for team in (f["home_team_id"], f["away_team_id"]):
+                for fid, ko, league in S.recent_games(root, team, V.utc(f["kickoff_utc"]), S.STATS_LOOKUP // 2,
+                                                      [lid] if lid is not None else []):
+                    games.setdefault(fid, (ko, league if league is not None else lid))
+    if games:
+        order = sorted(games, key=lambda fid: games[fid][0], reverse=True)
+        report["official_statistics"] = S.fixture_details(root, api, order, now, job="live", games=games,
+                                                          max_requests=OFFICIAL_STATS_REQUESTS)
+
+
+def _urgent_room(api, account):
+    """A few requests only the official pair can reach when the account's counter did not answer.
+
+    Without a verified counter the day's allowance falls back to its base of 800. Once that is
+    spent, one failed status call used to cancel the official pair's refresh for the cycle."""
+    if api is None or getattr(api, "urgent_only", False) or not isinstance(account, dict) or not account.get("error") \
+            or account["error"] == "ProviderQuotaError":
+        return 0
+    ledger = api.ledger
+    extra = min(URGENT_CALLS - (ledger.limit[api.PROVIDER] - ledger.used(api.PROVIDER)),
+                S.MAX_LIMIT - ledger.limit[api.PROVIDER])
+    if extra <= 0:
+        return 0
+    ledger.limit[api.PROVIDER] += extra
+    api.reserve += extra
+    return extra
+
+
+def collect(root, now, universes, weights, api, goal, report, log=None):
     """Evidence, most urgent first, within the request budget.
 
+    0. The official pair: prices of both matches, then line-ups of both matches (API-Football,
+       then the fallback), then the rest of its evidence. Nothing else comes before it.
     1. Late refreshes (prices, injuries, line-ups) for both legs of each day's
        leading pairs whose lock is still ahead and within LATE_WINDOW: these may
        use the reserved requests.
@@ -759,6 +810,26 @@ def collect(root, now, universes, weights, api, goal, report):
     official = _official_refresh(root, now, universes, lead)
     report["v52_priority_fixtures"] = [str(m["row"]["forecast"]["fixture_id"])
                                        for pair in official for m in pair[1:]]
+    report.setdefault("priority_legs", 0)
+    done = set()
+    # 0. Nothing is modelled or collected before the official pair has been asked for.
+    for provider in (api, goal):
+        if provider is not None:
+            provider.priority = True
+    try:
+        for first, a, b in sorted(official, key=lambda x: x[0]):
+            _refresh_pair(root, now, first, (a, b), api, goal, report, done, log=log, cutoff=first - lead)
+    finally:
+        for provider in (api, goal):
+            if provider is not None:
+                provider.priority = False
+    if getattr(api, "urgent_only", False):
+        report["account_reserved_for_urgent_work"] = True
+        api = None                   # from here on exactly as with a paused account
+    try:
+        official_statistics(root, now, _official_refresh(root, now, universes, lead, horizon=COLLECT_HORIZON), api, report)
+    except Exception as exc:  # noqa: BLE001  missing statistics never stop the rest
+        report["errors"].append({"step": "official_statistics", "type": type(exc).__name__})
     urgent, order, seen = [], [], set()
     todo = [(name, day, rows) for name in ("big", "world") for day, rows in sorted(universes[name].items())]
     for name, day, rows in todo:
@@ -788,29 +859,11 @@ def collect(root, now, universes, weights, api, goal, report):
             if fid not in seen and V.utc(r["forecast"]["kickoff_utc"]) - now <= COLLECT_HORIZON:
                 seen.add(fid)
                 order.append(r)
-    report.setdefault("priority_legs", 0)
-    done = set()
     if api is not None:
         api.priority = True
     try:
-        for first, a, b in sorted(official, key=lambda x: x[0]) + sorted(urgent, key=lambda x: x[0]):
-            # Reserve the opportunity to refresh both prices before spending
-            # requests on the first team's history and squad pages.
-            refresh = []
-            for m in (a, b):
-                fid = str(m["row"]["forecast"]["fixture_id"])
-                if fid in done:
-                    continue
-                done.add(fid)
-                if first - now <= ODDS_REFRESH_BEFORE and api is not None:
-                    try:
-                        report["odds_refreshed"] += bool(S.refresh_odds(root, api, m["row"]["forecast"], now))
-                    except Exception as exc:
-                        report["errors"].append({"fixture_id":fid, "step":"late_odds", "type":type(exc).__name__})
-                refresh.append(m)
-            for m in refresh:
-                _collect_one(root, m["row"], now, api, goal, report)
-                report["priority_legs"] += 1
+        for first, a, b in sorted(urgent, key=lambda x: x[0]):
+            _refresh_pair(root, now, first, (a, b), api, goal, report, done, log=log)
     finally:
         if api is not None:
             api.priority = False
@@ -820,19 +873,26 @@ def collect(root, now, universes, weights, api, goal, report):
         if (api is None or not api.ready) and (goal is None or not goal.ready):
             report["stopped"] = "budget_or_provider_pause"
             break
-        _collect_one(root, row, now, api, goal, report)
+        _collect_one(root, row, now, api, goal, report, **({"log": log} if log is not None else {}))
+    if api is not None and api.ready:
+        try:                     # what the provider covers, once a day, if the league search has not asked already
+            S.refresh_league_coverage(root, api, now)
+        except Exception as exc:  # noqa: BLE001
+            report["errors"].append({"step": "league_coverage", "type": type(exc).__name__})
     # v5: provider statistics (xG, shots, formations) of the candidate legs' teams' recent
     # games, 20 games per request, bounded per cycle and outside the late-refresh reserve.
     if api is not None and api.ready and order:
-        ids = []
+        ids, games = [], {}
         for row in order:
             f = row["forecast"]
             lid = v50.league_id(f)
             for team in (f["home_team_id"], f["away_team_id"]):
-                ids += S.recent_game_ids(root, team, V.utc(f["kickoff_utc"]), S.STATS_LOOKUP // 2,
-                                         [lid] if lid is not None else [])
+                for fid, ko, league in S.recent_games(root, team, V.utc(f["kickoff_utc"]), S.STATS_LOOKUP // 2,
+                                                      [lid] if lid is not None else []):
+                    ids.append(fid)
+                    games.setdefault(fid, (ko, league if league is not None else lid))
         try:
-            res = S.fixture_details(root, api, ids, now, job="live", max_requests=LIVE_STATS_REQUESTS)
+            res = S.fixture_details(root, api, ids, now, job="live", max_requests=LIVE_STATS_REQUESTS, games=games)
             report["match_statistics"] = res
         except Exception as exc:  # noqa: BLE001
             report["errors"].append({"step": "match_statistics", "type": type(exc).__name__})
@@ -861,6 +921,36 @@ def collect(root, now, universes, weights, api, goal, report):
             if before is None or api.calls > before:
                 asked += 1
                 attempts.mark(fid)
+
+
+def _refresh_pair(root, now, first, pair, api, goal, report, done, *, log=None, cutoff=None):
+    """One pair's last refresh: both prices, then (official pair) both line-ups, then the rest.
+
+    The slow part (histories, squads) of the first match must never use up the time or the
+    requests that the second match's prices and line-ups need."""
+    refresh = []
+    for m in pair:
+        fid = str(m["row"]["forecast"]["fixture_id"])
+        if fid in done:
+            continue
+        done.add(fid)
+        if first - now <= ODDS_REFRESH_BEFORE and api is not None:
+            try:
+                report["odds_refreshed"] += bool(S.refresh_odds(root, api, m["row"]["forecast"], now))
+            except Exception as exc:  # noqa: BLE001
+                report["errors"].append({"fixture_id": fid, "step": "late_odds", "type": type(exc).__name__})
+        refresh.append(m)
+    for m in refresh if cutoff is not None else ():       # the official pair; others get theirs below
+        f = m["row"]["forecast"]
+        try:
+            got = S.capture_lineups(root, f, now, api=api, goal=goal, log=log, cutoff=cutoff, league_id=v50.league_id(f))
+            for part in got["new_parts"]:
+                report["new_parts"][part] = report["new_parts"].get(part, 0) + 1
+        except Exception as exc:  # noqa: BLE001
+            report["errors"].append({"fixture_id": str(f["fixture_id"]), "step": "lineups", "type": type(exc).__name__})
+    for m in refresh:
+        _collect_one(root, m["row"], now, api, goal, report, **({"log": log} if log is not None else {}))
+        report["priority_legs"] += 1
 
 
 EVENT_SERIES = ("v52_sets", "v52_world_sets", SET_DIR, WORLD_DIR, "v52_single_sets")
@@ -975,10 +1065,10 @@ def provider_health(ledger, report=None):
     return out
 
 
-def _collect_one(root, row, now, api, goal, report):
+def _collect_one(root, row, now, api, goal, report, log=None):
     try:
         res = S.collect_leg(root, row["forecast"], now, api=api, goal=goal, job="live",
-                            league_id=v50.league_id(row["forecast"]))
+                            league_id=v50.league_id(row["forecast"]), **({"log": log} if log is not None else {}))
         report["legs"] += 1
         report["new_lists"] += res["new_lists"]
         for part in res["new_parts"]:
@@ -1003,17 +1093,33 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         ledger, api, goal = _api_clients(root, cutoff, environ)
         account = S.account_status(api)
         out["api_football_account"] = account
+        import v55_collection as collection
+        mode = out["account_mode"] = collection.account_mode(account, share=LIVE_ACCOUNT_SHARE)
+        if publish:
+            collection.note_usage(root, cutoff, account, mode=mode)
+            if ledger.paused.get("api_football") and ledger.refusals.get("api_football", {}).get("daily") \
+                    and (account or {}).get("used_today") is not None and mode != "results_only":
+                ledger.resume("api_football")       # the account answers again and has room
         if api is not None and not S.headroom(account, LIVE_ACCOUNT_SHARE):
-            api = None   # leave the rest of the day's allowance to the official pick
+            # Background work stops. Until 20 Dec 2026 the official pair's own last refresh stopped
+            # with it; it now goes on until only the final results' share is left.
             out["api_football_paused"] = f"account used {LIVE_ACCOUNT_SHARE:.0%} of its daily requests"
+            if mode == "urgent_only":
+                api.urgent_only = True
+                api.max_calls = URGENT_CALLS
+                ledger.limit["api_football"] = max(ledger.limit["api_football"],
+                                                   min(S.MAX_LIMIT, ledger.used("api_football") + URGENT_CALLS))
+            else:
+                api = None
         # Extra collection shares the existing guarded live client and ledger.
         import v52_coverage as coverage
-        expand = (api is not None and publish and score_neutral_active(cutoff)
+        expand = (api is not None and not getattr(api, "urgent_only", False) and publish and score_neutral_active(cutoff)
                   and (V.worldwide_enabled(environ) if worldwide is None else worldwide)
                   and str(os.getenv("V52_ENABLED", "")).lower() != "false")
         if expand:
             out["live_allowance"] = coverage.live_allowance(ledger, account, LIVE_ACCOUNT_SHARE)
             coverage.protect_lock(api, out["live_allowance"])
+        _urgent_room(api, account)
         report = {"legs": 0, "new_lists": 0, "new_parts": {}, "odds_refreshed": 0, "errors": [],
                   "api_football": api is not None, "goal_api": goal is not None}
         if out.get("api_football_paused"):
@@ -1038,8 +1144,11 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                 collection_universes[universe] = merged
             if str(os.getenv("V52_ENABLED", "")).lower() != "false":
                 collection_universes["background"] = background
+        log = collection.Log(root, cutoff, "live") if publish else None
         with coverage.reserve_discovery(api, out.get("live_allowance")):
-            collect(root, cutoff, collection_universes, weights, api, goal, report)
+            collect(root, cutoff, collection_universes, weights, api, goal, report, **({"log": log} if log else {}))
+        if log:
+            log.save()
         if expand and out["live_allowance"]["can_expand"]:
             try:
                 report["additional_leagues"] = coverage.collect_reserved(

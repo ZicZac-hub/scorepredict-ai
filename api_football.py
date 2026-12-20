@@ -33,6 +33,14 @@ TTL = 21600  # six hours: preserve the free daily quota
 # The key is hashed; neither the key nor its value is displayed or persisted.
 _QUOTA_BLOCK_UNTIL = {}
 _QUOTA_PAUSE_SECONDS = 900
+# The provider refuses for two different reasons: too many requests in one minute (over a
+# minute later) and the day's allowance used up (over at 00:00 UTC). Until 20 Dec 2026 both
+# blocked this process for 15 minutes and were recorded as the same error.
+_MINUTE_PAUSE_SECONDS = 65
+_QUOTA_BLOCK_KIND = {}
+# Requests this process really sent, per endpoint. Cached answers cost nothing and are not
+# counted. Jobs without a ledger of their own report these (``network_requests``).
+_NETWORK = {}
 # Dynamic pre-match facts must not lose their stale flag when a caller asks
 # for plain rows. Metadata-aware callers may inspect explicitly dated fallback
 # evidence; historical endpoint compatibility is preserved separately.
@@ -90,6 +98,39 @@ def _with_fields(exc, fields):
     return exc
 
 
+def network_requests():
+    """{endpoint: requests really sent by this process}."""
+    return dict(_NETWORK)
+
+
+def quota_kind(fields=(), headers=None):
+    """Why the provider refused: "per_minute", "daily" or "unknown".
+
+    Read from the names of the error fields (``rateLimit`` / ``requests``) and from the
+    remaining-request counters in the answer's headers, never from the provider's text."""
+    names = {str(f).casefold() for f in fields or ()}
+    if "ratelimit" in names:
+        return "per_minute"
+    if "requests" in names:
+        return "daily"
+    try:
+        left = {str(k).casefold(): int(v) for k, v in dict(headers or {}).items()
+                if str(k).casefold() in ("x-ratelimit-requests-remaining", "x-ratelimit-remaining")}
+    except (TypeError, ValueError):
+        left = {}
+    if left.get("x-ratelimit-requests-remaining") == 0:
+        return "daily"
+    if left.get("x-ratelimit-remaining") == 0:
+        return "per_minute"
+    return "unknown"
+
+
+def _quota_error(message, fields=(), headers=None, kind=None):
+    exc = _with_fields(ProviderQuotaError(message), fields)
+    exc.quota_kind = kind or quota_kind(fields, headers)
+    return exc
+
+
 def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_seconds=None):
     signature=json.dumps([endpoint,params,hashlib.sha256(key.encode()).hexdigest()],sort_keys=True)
     path=CACHE/(hashlib.sha256(signature.encode()).hexdigest()+".json")
@@ -106,11 +147,14 @@ def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_second
     key_fingerprint=hashlib.sha256(key.encode()).hexdigest()
     try:
         if _QUOTA_BLOCK_UNTIL.get(key_fingerprint, 0)>time.time():
-            raise ProviderQuotaError("API-Football quota/rate limit; wait before retrying")
+            raise _quota_error("API-Football quota/rate limit; wait before retrying",
+                               kind=_QUOTA_BLOCK_KIND.get(key_fingerprint, "unknown"))
+        _NETWORK[endpoint] = _NETWORK.get(endpoint, 0) + 1
         response=requests.get(ROOT+endpoint,params=params,
                               headers={"x-apisports-key":key},timeout=25)
         if response.status_code==429:
-            raise ProviderQuotaError("API-Football request quota or rate limit")
+            raise _quota_error("API-Football request quota or rate limit",
+                               headers=getattr(response, "headers", None))
         if response.status_code in (401,403):
             raise ProviderAccessError("API-Football credentials or plan access unavailable")
         response.raise_for_status()
@@ -123,7 +167,8 @@ def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_second
             # Field names only (e.g. "plan", "rateLimit", "requests"), never the vendor's text.
             fields=sorted(str(k)[:40] for k in error_body)[:5] if isinstance(error_body,dict) else []
             if any(word in hint for word in ("rate limit","request limit","quota","too many","reached the limit")):
-                raise _with_fields(ProviderQuotaError("API-Football request quota or rate limit"),fields)
+                raise _quota_error("API-Football request quota or rate limit",fields,
+                                   getattr(response,"headers",None))
             if any(word in hint for word in ("api key","token","subscription","plan access","not authorized","not authorised")):
                 raise _with_fields(ProviderAccessError("API-Football credentials or plan access unavailable"),fields)
             raise _with_fields(ProviderRejectedError("API-Football endpoint or league rejected"),fields)
@@ -139,7 +184,10 @@ def _request(key, endpoint, params, with_metadata=False, *, max_cache_age_second
         return _expose(data, fetched_at, ttl, 'network', with_metadata, payload.get('paging'))
     except (requests.RequestException,RuntimeError) as exc:
         if isinstance(exc, ProviderQuotaError) and _QUOTA_BLOCK_UNTIL.get(key_fingerprint,0)<=time.time():
-            _QUOTA_BLOCK_UNTIL[key_fingerprint]=time.time()+_QUOTA_PAUSE_SECONDS
+            kind=getattr(exc,"quota_kind","unknown")
+            _QUOTA_BLOCK_UNTIL[key_fingerprint]=time.time()+(
+                _MINUTE_PAUSE_SECONDS if kind=="per_minute" else _QUOTA_PAUSE_SECONDS)
+            _QUOTA_BLOCK_KIND[key_fingerprint]=kind
         # Stale data remain useful only with their original fetch time. Fast
         # endpoints never receive a day-old fixture status or lineup fallback.
         stale_limit = min(86400, max(300, ttl*4))

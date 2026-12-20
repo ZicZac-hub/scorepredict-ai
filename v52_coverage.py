@@ -313,6 +313,8 @@ def collect(root, api, now, lead, keep=0):
                     break
                 directory = _fresh(api, "/leagues", {"current": "true"}, now)
                 types = _league_types(directory[0]) if directory else {}
+                if directory:        # the same answer says what each league's feed includes
+                    S.store_league_coverage(root, directory[0], directory[2])
             if missing:
                 if not types:
                     report["failures"] += 1

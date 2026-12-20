@@ -248,11 +248,44 @@ def freeze_slates(root, now=None):
 
 # --------------------------------------------------------------- later decision windows
 
-def capture_for_windows(root, now, environ=None, *, api=None, ledger=None):
-    """Line-ups and prices of the official pair after its lock, from a small separate allowance."""
+GOAL_LATE_CALLS = 6          # fallback requests per cycle for the pair after its lock
+
+
+def _late_clients(root, now, env):
+    """(API-Football client and ledger, fallback client and ledger, reason it stopped)."""
+    live = S.Ledger(root, now, "live", S.limits("live", env))
+    ledger = api = goal = None
+    stopped = None
+    if not env.get("API_FOOTBALL_KEY"):
+        stopped = "no_key"
+    elif live.blocked(S.ApiFootball.PROVIDER):
+        stopped = "provider_paused"
+    else:
+        ledger = S.Ledger(root, now, "v53", {S.ApiFootball.PROVIDER: DAILY_REQUESTS})
+        ledger.autosave = True
+        api = S.ApiFootball(env["API_FOOTBALL_KEY"], ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25)
+    if str(env.get("GOAL_API_ENABLED", "")).lower() == "true" and env.get("GOAL_API_KEY") and S.goal_mode(env) != "off":
+        # One allowance a day for this provider, so its requests are counted in the live ledger.
+        # The live step of the loop has ended and saved it before this step starts.
+        live.limit = {**live.limit, **((S._read(live.path) or {}).get("limits") or {}),
+                      S.GoalApi.PROVIDER: live.limit.get(S.GoalApi.PROVIDER, 0)}
+        live.autosave = True
+        goal = S.GoalApi(env["GOAL_API_KEY"], live, max_calls=GOAL_LATE_CALLS)
+        goal.priority = True
+    return api, ledger, goal, live, stopped
+
+
+def capture_for_windows(root, now, environ=None, *, api=None, ledger=None, goal=None, log=None):
+    """Line-ups and prices of the official pair after its lock, from a small separate allowance.
+
+    API-Football's answers are what the registered 40- and 20-minute windows read. Where it has
+    no line-up, the fallback provider is asked too; its answers are kept apart
+    (``v51_sources.LATE_GOAL_PART``) and read only by the V55 timing report, so the registered
+    windows keep the inputs they were registered with."""
     env = os.environ if environ is None else environ
     now = V.utc(now)
-    report = {"lineup_checks": 0, "lineups_found": 0, "odds": 0, "requests": 0}
+    report = {"lineup_checks": 0, "lineups_found": 0, "odds": 0, "requests": 0, "fallback_checks": 0,
+              "fallback_found": 0, "outcomes": {}}
     due = []
     for rec in _official(root).values():
         lock, first = V.utc(rec["decision_cutoff_utc"]), _first_kickoff(rec)
@@ -260,38 +293,49 @@ def capture_for_windows(root, now, environ=None, *, api=None, ledger=None):
             due.append((rec, first))
     if not due:
         return report
+    live = None
     if api is None:
-        if not env.get("API_FOOTBALL_KEY"):
-            return {**report, "stopped": "no_key"}
-        if S.Ledger(root, now, "live", S.limits("live", env)).blocked(S.ApiFootball.PROVIDER):
-            return {**report, "stopped": "provider_paused"}
-        ledger = S.Ledger(root, now, "v53", {S.ApiFootball.PROVIDER: DAILY_REQUESTS})
-        api = S.ApiFootball(env["API_FOOTBALL_KEY"], ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25)
+        api, ledger, goal, live, stopped = _late_clients(root, now, env)
+        if stopped:
+            report["stopped"] = stopped
+            if goal is None:
+                return report
+        import v55_collection
+        log = v55_collection.Log(root, now, "v53")
+    import v50_big_games as v50
     try:
         for rec, first in due:
-            near = any(first - timedelta(minutes=m) - ODDS_BEFORE_WINDOW <= now < first - timedelta(minutes=m)
-                       for m in WINDOWS)
+            ahead = [first - timedelta(minutes=m) for m in WINDOWS if now < first - timedelta(minutes=m)]
+            # Both line-ups first: the second match must not wait for the first one's prices.
             for leg in rec["fixtures"]:
                 f = {k: leg.get(k) for k in IDENTITY}
-                if near and api.ready:
-                    report["odds"] += bool(S.refresh_odds(root, api, f, now))
-                if V.utc(leg["kickoff_utc"]) - now > S.LINEUP_FROM or not api.ready:
-                    continue
-                have = S.latest_part(root, leg["fixture_id"], "lineups", now)
-                if have and (have.get("teams") or now - V.utc(have["seen_at_utc"]) < S.LINEUP_RETRY):
-                    continue
-                data = api.get("/fixtures/lineups", {"fixture": int(leg["fixture_id"])}, max_age=300)
-                if data is None:
-                    continue
-                teams = S.parse_lineups(data, leg["home_team_id"], leg["away_team_id"])
-                S.save_part(root, "live", leg["fixture_id"], "lineups",
-                            {"teams": teams, "source": "api_football", "captured_by": VERSION}, S.receipt_time(api, now))
-                report["lineup_checks"] += 1
-                report["lineups_found"] += bool(teams)
+                got = S.capture_lineups(root, f, now, api=api, goal=goal, log=log, captured_by=VERSION,
+                                        goal_part=S.LATE_GOAL_PART, cutoff=min(ahead, default=first),
+                                        league_id=v50.league_id(leg))
+                if report.get("stopped") and got["api_football"] == "no_client":
+                    got["api_football"] = report["stopped"]
+                    S.log_request(log, f, "api_football", {"endpoint": "/fixtures/lineups", "requested_at_utc": now.isoformat()},
+                                  report["stopped"], kickoff=V.utc(f["kickoff_utc"]), cutoff=min(ahead, default=first),
+                                  league_id=v50.league_id(leg))
+                report["outcomes"][f["fixture_id"]] = [got["api_football"], got["goal_api"]]
+                report["lineup_checks"] += got["checks"]
+                report["lineups_found"] += got["checks"] and got["api_football"] in ("complete", "late_arrival")
+                asked = got["goal_asked"]
+                report["fallback_checks"] += asked
+                report["fallback_found"] += asked and got["goal_api"] in ("complete", "late_arrival")
+            if api is not None and any(at - ODDS_BEFORE_WINDOW <= now for at in ahead):
+                for leg in rec["fixtures"]:
+                    if api.ready:
+                        report["odds"] += bool(S.refresh_odds(root, api, {k: leg.get(k) for k in IDENTITY}, now))
     finally:
-        report["requests"] = api.calls
+        report["requests"] = getattr(api, "calls", 0)
+        report["fallback_requests"] = getattr(goal, "calls", 0)
         if ledger is not None:
             ledger.save()
+        if live is not None and goal is not None and goal.calls:
+            live.save()
+        if live is not None and log is not None:
+            log.save()
     return report
 
 
@@ -419,11 +463,18 @@ def grade(root, finals, cutoff, official_rows):
             "window_accuracy": "sealed until " + REVIEW_DAY}
 
 
+def _pair_timing(root, now=None):
+    """V55's own prospective record of both line-ups at 60, 40 and 20 minutes (separate protocol)."""
+    import v55_pairs
+    return v55_pairs.freeze(root, now)
+
+
 def cycle(root=V.ROOT, now=None, environ=None):
     out = {"version": VERSION}
     for name, fn in (("slates", lambda: freeze_slates(root, now)),
                      ("capture", lambda: capture_for_windows(root, now or datetime.now(timezone.utc), environ)),
-                     ("windows", lambda: freeze_windows(root, now))):
+                     ("windows", lambda: freeze_windows(root, now)),
+                     ("pair_timing", lambda: _pair_timing(root, now))):
         try:
             out[name] = fn()
         except Exception as exc:  # noqa: BLE001  one shadow step never stops the next

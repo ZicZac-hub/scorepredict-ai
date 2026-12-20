@@ -260,6 +260,8 @@ def _reason_text(reason):
 
 WARNING_TEXT = {
     "lineups_unconfirmed": "Line-ups not confirmed",
+    "injuries_not_covered": "No injury reports for this league",
+    "injuries_unknown": "Injuries unknown",
     "model_disagreement": "Team models and prices disagree on the home win",
     "outside_advice_differs": "Outside tips differ (not used)",
     "fixture_identity": "Fixture identity not confirmed",
@@ -392,6 +394,29 @@ def _prices(leg, at, v):
 POOLS = {"every_league": "Every league", "big": "Big games", "worldwide_fallback": "Every league, as no big games qualified"}
 
 
+INJURY_TEXT = {"none_reported": "injuries: none reported", "feed_not_covered": "no injury reports for this league",
+               "feed_unknown": "injuries unknown", "not_checked": "injuries not checked",
+               "team_mismatch": "injuries unknown"}
+
+
+def _injuries(inj):
+    """Injury wording. "None reported" only where the provider says it covers this league;
+    records from before the status was kept say nothing rather than guess."""
+    inj = inj or {}
+    if inj.get("status") == "reported":
+        n = len(inj.get("home") or []) + len(inj.get("away") or [])
+        return f"{n} players listed injured, suspended or doubtful" if n else None
+    return INJURY_TEXT.get(inj.get("status"))
+
+
+def _measured_xg(cov):
+    """[home, away] recent matches with measured xG, with the number looked at. None if not recorded."""
+    try:
+        return [[cov[s]["measured_xg"], cov[s]["recent_matches"]] for s in ("home", "away")]
+    except (KeyError, TypeError):
+        return None
+
+
 def _standing(legs, at, v, *, record=None, waiting=None, diagnosis=None, pool=None):
     """The facts behind one V52 double: engine, why the other one was not used, evidence, prices."""
     routing = (record or {}).get("v525_primary") or {}
@@ -399,7 +424,8 @@ def _standing(legs, at, v, *, record=None, waiting=None, diagnosis=None, pool=No
     matches = []
     for leg in legs:
         ev = leg.get("v51_evidence") or leg.get("evidence") or {}
-        matches.append({"match": f"{leg['home_team']} v {leg['away_team']}",
+        matches.append({"match": f"{leg['home_team']} v {leg['away_team']}", "injuries": _injuries(ev.get("injuries")),
+                        "measured_xg": _measured_xg(ev.get("xg_coverage")),
                         "lineups": bool((ev.get("lineups") or {}).get("found")),
                         "missing": len((ev.get("evidence_quality") or {}).get("missing") or []),
                         "checks": len((ev.get("evidence_quality") or {}).get("checks") or {}),

@@ -23,7 +23,9 @@ publish() {
     -e '^data/v47_pro_five/v51/status.json$' -e '^data/v47_pro_five/v51/requests_live/' -e '^data/v47_pro_five/v51/decisions/' \
     -e '^data/v47_pro_five/v51/requests_shadow/' -e '^data/v47_pro_five/v52/status.json$' \
     -e '^data/v47_pro_five/v51/requests_v53/' -e '^data/v47_pro_five/v51/requests_prices/' \
-    -e '^data/v47_pro_five/v52/decisions/' -e '^data/v47_pro_five/result_waits/' || true)
+    -e '^data/v47_pro_five/v52/decisions/' -e '^data/v47_pro_five/result_waits/' \
+    -e '^data/v47_pro_five/v51/collection_log/' -e '^data/v47_pro_five/v51/account_usage/' \
+    -e '^data/v47_pro_five/v51/stats_absent/' -e '^data/v47_pro_five/v51/league_coverage/checked.json$' || true)
   # Status-only changes are published at most every 30 minutes.
   if [ -z "$important" ] && [ $(( now - last_status_push )) -lt 1800 ]; then
     git reset -q

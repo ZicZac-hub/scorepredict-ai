@@ -114,7 +114,7 @@ def _match_statistics(root, order, now, api, report, cap, per_team=None):
     report.setdefault("match_statistics_with_xg", 0)
     if api is None or not api.ready or cap <= 0:
         return
-    ids, checked = {}, set()
+    ids, checked, again = {}, set(), {}
     for r in order:
         kickoff = V.utc(r["kickoff_utc"])
         leagues = [r["league_id"]] if r.get("league_id") is not None else []
@@ -122,20 +122,36 @@ def _match_statistics(root, order, now, api, report, cap, per_team=None):
             for fid in S.recent_game_ids(root, team, kickoff, per_team or STATS_GAMES_PER_TEAM, leagues):
                 if fid not in checked:
                     checked.add(fid)
-                    if S.cached(root, f"stats_{fid}") is None:     # only games still missing
+                    rec = S.cached(root, f"stats_{fid}")
+                    if rec is None:                                # games still missing
                         ids[fid] = True
+                    elif not S.has_xg(rec):                        # answered, but empty or without xG
+                        again.setdefault((str(team), r["kickoff_utc"], tuple(leagues)), set()).add(fid)
         if len(ids) >= cap * S.BATCH_IDS:
             break
-    if not ids:
+    # Recent incomplete answers are asked for once or twice more, after the missing games and
+    # only where the league's own record supports it (``S.stats_due``, shared with the live job).
+    games = {}
+    for (team, kickoff, leagues), want in again.items() if len(ids) < cap * S.BATCH_IDS else ():
+        if V.utc(now) - V.utc(kickoff) > S.STATS_RECENT:
+            continue
+        for fid, ko, league in S.recent_games(root, team, V.utc(kickoff), per_team or STATS_GAMES_PER_TEAM, leagues):
+            if fid in want:
+                games.setdefault(fid, (ko, league))
+    if not ids and not games:
         return
     try:
-        res = S.fixture_details(root, api, list(ids), now, job="research", max_requests=cap)
+        res = S.fixture_details(root, api, [*ids, *(f for f in games if f not in ids)], now, job="research",
+                                max_requests=cap, **({"games": games} if games else {}))
     except Exception as exc:  # noqa: BLE001
         report["errors"].append({"step": "match_statistics", "type": type(exc).__name__})
         return
     report["match_statistics"] += res["games"]
     report["match_statistics_requests"] += res["requests"]
     report["match_statistics_with_xg"] += res["with_xg"]
+    for name in ("retried", "filled_by_retry", "absent"):
+        if res.get(name):
+            report["match_statistics_" + name] = report.get("match_statistics_" + name, 0) + res[name]
 
 
 STATS_BACKFILL_GAMES_PER_TEAM = 10   # the xG source needs five per side; ten leaves room
@@ -198,6 +214,7 @@ def backfill(root, rows, now, api, report):
     waits = 0
     for r in order:
         if api is not None and api.ledger.blocked(api.PROVIDER) and waits < RATE_LIMIT_WAITS \
+                and not (api.ledger.refusals.get(api.PROVIDER) or {}).get("daily") \
                 and api.ledger.used(api.PROVIDER) < api.ledger.limit.get(api.PROVIDER, 0):
             import time
             import api_football
@@ -807,12 +824,14 @@ def main():
     report = {"big_games": 0, "leagues": 0, "new_lists": 0, "new_parts": 0, "errors": []}
     if env.get("API_FOOTBALL_KEY") and str(env.get("V51_BACKFILL", "")).lower() != "false":
         ledger = S.Ledger(root, now, "research", S.limits("research", env))
+        ledger.autosave = True
         api = S.ApiFootball(env.get("API_FOOTBALL_KEY"), ledger, min_interval=REQUEST_GAP)
         backfill(root, rows, now, api, report)
         ledger.save()
         report["requests"] = ledger.summary()
         # v5: provider xG for the settled games, on its own budget (V51_STATS_REQUESTS).
         stats_ledger = S.Ledger(root, now, "stats", S.limits("stats", env))
+        stats_ledger.autosave = True
         stats_api = S.ApiFootball(env.get("API_FOOTBALL_KEY"), stats_ledger, min_interval=REQUEST_GAP)
         try:
             statistics_backfill(root, rows, now, stats_api, report)
