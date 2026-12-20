@@ -391,7 +391,7 @@ def test_the_agents_have_their_own_scheduler_and_publisher():
     assert flow.index("python -m pytest") < flow.index("--start-all")
 
 
-def publish_backup(tmp_path, loop_first):
+def publish_backup(tmp_path, loop_first, *, release=False):
     """Run the backup job's own publish step against real repositories."""
     import subprocess
     text = (ROOT / ".github/workflows/zz-agents.yml").read_text()
@@ -409,12 +409,13 @@ def publish_backup(tmp_path, loop_first):
         git checkout -q -B main; git add .; git commit -qm first; git push -q origin main; git clone -q ../o.git ../b""", tmp_path)
     assert made.returncode == 0, made.stderr
     if loop_first:
-        assert sh("""echo loop > data/zz_agents/state.json; echo loop > data/v47_pro_five/results/2.json; echo loop > data/v47_pro_five/odds/7.json
+        queue = "" if loop_first == "finals" else "echo loop > data/zz_agents/state.json;"
+        assert sh(queue + """echo loop > data/v47_pro_five/results/2.json; echo loop > data/v47_pro_five/odds/7.json
             git add .; git commit -qm loop; git push -q origin HEAD:main""", tmp_path / "b").returncode == 0
     sh("""echo backup > data/zz_agents/state.json; echo backup > data/v47_pro_five/results/2.json
         echo backup > data/v47_pro_five/results/3.json; echo backup > data/v47_pro_five/result_waits/9.json
         echo touched > data/v47_pro_five/odds/5.json; echo created > data/v47_pro_five/odds/7.json""", tmp_path / "a")
-    out = sh(script, tmp_path / "a")
+    out = sh(("export GITHUB_EVENT_NAME=push\n" if release else "") + script, tmp_path / "a")
     show = lambda f: sh(f"git show main:data/{f}", tmp_path / "o.git").stdout.strip()  # noqa: E731
     return out, {f: show(f) for f in ("zz_agents/state.json", "v47_pro_five/results/2.json", "v47_pro_five/results/3.json",
                                       "v47_pro_five/result_waits/9.json", "v47_pro_five/odds/5.json", "v47_pro_five/odds/7.json")}
@@ -429,6 +430,18 @@ def test_the_backup_job_publishes_its_records(tmp_path):
 def test_the_backup_job_gives_way_but_keeps_new_finals(tmp_path):
     out, main = publish_backup(tmp_path, loop_first=True)
     assert out.returncode == 0, out.stderr
+    assert list(main.values()) == ["loop", "loop", "backup", "1", "1", "loop"]
+
+
+def test_result_collision_retains_all_agent_reports(tmp_path):
+    out, main = publish_backup(tmp_path, loop_first="finals", release=True)
+    assert out.returncode == 0, out.stderr
+    assert list(main.values()) == ["backup", "loop", "backup", "1", "1", "loop"]
+
+
+def test_concurrent_agent_writer_cannot_claim_a_successful_release(tmp_path):
+    out, main = publish_backup(tmp_path, loop_first=True, release=True)
+    assert out.returncode != 0 and "Another writer" in out.stdout
     assert list(main.values()) == ["loop", "loop", "backup", "1", "1", "loop"]
 
 
