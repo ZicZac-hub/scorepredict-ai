@@ -9,13 +9,15 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import signal
 
-VERSION = "zz-agents-v2"
+VERSION = "zz-agents-v3"
 DIR = "zz_agents"
 HERE = Path(__file__).resolve().parent
 AGENTS = {
     "zz-data": "Football data", "zz-scores": "Score research", "zz-pairs": "Exact five pick",
     "zz-audit": "Independent checks", "zz-design": "Website", "zz-update": "Maintenance",
 }
+FIVE_TASKS = {"zz-data": ("five_inputs", 5), "zz-scores": ("five_fit", 60), "zz-pairs": ("five_select", 5),
+         "zz-audit": ("five_results", 5), "zz-design": ("five_display", 15), "zz-update": ("five_health", 15)}
 # agent, task, every N minutes, offset in minutes, time limit in seconds
 SCHEDULE = (
     ("zz-update", "workflows", 15, 0, 45), ("zz-data", "freshness", 15, 0, 45),
@@ -25,7 +27,7 @@ SCHEDULE = (
     ("zz-update", "deployment", 60, 50, 45),
     ("zz-scores", "fit", 60, 12, 75), ("zz-pairs", "study", 60, 18, 75),
     ("zz-audit", "trials", 60, 30, 45),
-)
+) + tuple((agent, kind, every, 0, 80) for agent, (kind, every) in FIVE_TASKS.items())
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
 MAX_ATTEMPTS = 3
 BACKOFF_MINUTES = (4, 15, 45)

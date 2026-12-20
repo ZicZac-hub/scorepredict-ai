@@ -23,7 +23,7 @@ import time
 from zz_agent_tasks import HANDLERS
 from zz_agent_learning import observe
 from zz_agent_tools import (AGENTS, BACKOFF_MINUTES, DIR, HERE, KEEP_CLOSED, KEEP_LOG_DAYS, KEEP_MESSAGES,
-                            MAX_ATTEMPTS, PUBLISH_LAG, REPEAT_AFTER, SCHEDULE, TIMEOUTS, VERSION, Permanent,
+                            FIVE_TASKS, MAX_ATTEMPTS, PUBLISH_LAG, REPEAT_AFTER, SCHEDULE, TIMEOUTS, VERSION, Permanent,
                             Unavailable, read, redact, time_limit, utc, write)
 
 
@@ -320,7 +320,9 @@ def status_of(agent, state, queue, now):
             return "running"
     if not row.get("last_heartbeat"):
         return "offline"
-    every = min(e for a, _, e, _, _ in SCHEDULE if a == agent)
+    # Research deadlines are monitored individually. A fast secondary study
+    # must not shorten the agent's pre-existing service heartbeat window.
+    every = min(e for a, k, e, _, _ in SCHEDULE if a == agent and k != FIVE_TASKS[a][0])
     if now - utc(row["last_heartbeat"]) > timedelta(minutes=2 * every) + PUBLISH_LAG:
         return "offline"
     if row.get("problems"):
@@ -355,7 +357,9 @@ def control_centre(root, now=None):
         problem = max((row.get("problems") or {}).values(), key=lambda r: r["at"], default={})
         learning = {k: v for k, v in row.get("learning", {}).items() if k != "samples"}
         learning["samples"] = len(row.get("learning", {}).get("samples", []))
-        agents.append({"learning": learning, "id": agent, "name": name, "status": status_of(agent, state, queue, now),
+        study_task = results.get(agent + "." + FIVE_TASKS[agent][0]) or {}
+        agents.append({"study_check": study_task.get("summary"), "study_at": study_task.get("at"),
+                       "learning": learning, "id": agent, "name": name, "status": status_of(agent, state, queue, now),
                        "heartbeat": row.get("last_heartbeat"), "last_success": row.get("last_success"),
                        "next_run": due.replace(microsecond=0).isoformat() if due else None,
                        "task": row.get("current_task"), "last_result": row.get("last_result"),
@@ -368,7 +372,14 @@ def control_centre(root, now=None):
     issues = sorted((i for i in state["issues"].values() if i["status"] == "open"),
                     key=lambda i: (i["level"] != "fail", i["first_seen"]))
     fit, pairs = metric("zz-scores.fit"), metric("zz-pairs.study")
+    study = metric("zz-pairs.five_select")
+    training = metric("zz-scores.five_fit")
     return plain({"available": True, "agents": agents,
+            "five_study": {"slates": study.get("slates", []), "started": study.get("started"),
+                           "checked": (results.get("zz-pairs.five_select") or {}).get("at"),
+                           "results": metric("zz-audit.five_results"),
+                           "training": {k: training.get(k) for k in ("pairs", "days", "validation_pairs",
+                                                                     "wins", "baseline")}} if study else None,
             "independent": bool((state.get("orchestrator") or {}).get("independent")),
             "fit": {k: fit.get(k) for k in ("games", "validation_games", "validation_days", "gain", "status")} if fit else None,
             "pair_study": {"official": pairs.get("official"), "recent": pairs.get("recent", [])} if pairs else None,
