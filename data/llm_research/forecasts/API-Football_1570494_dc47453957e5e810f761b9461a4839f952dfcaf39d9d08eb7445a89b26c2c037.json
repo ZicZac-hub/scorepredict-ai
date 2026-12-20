@@ -1,0 +1,394 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Real Betis",
+  "away_team_id": "543",
+  "baseline_predicted_score": [
+    1,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.32412250116852076,
+    "draw": 0.24916027159953,
+    "home": 0.4267172272319491
+  },
+  "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.3241225011685208,
+      "draw": 0.24916027159953005,
+      "home": 0.4267172272319492
+    },
+    "provider_count": 4,
+    "suggested_score": null
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1570494",
+  "home_team": "Athletic Club",
+  "home_team_id": "531",
+  "input_digest": "dc47453957e5e810f761b9461a4839f952dfcaf39d9d08eb7445a89b26c2c037",
+  "kickoff_utc": "2026-12-21T20:00:00.000000Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "research_as_of_utc": "2026-12-20T22:27:41.958250+00:00",
+  "research_history": [],
+  "research_history_digest": "a3ffaba29edcddc604337a3509b2c47bb9552e30865bf30d599fd0d0d63866da",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (FileNotFoundError).",
+    "API-Football season 2025 history unavailable (FileNotFoundError)."
+  ],
+  "research_league_evidence_digest": "949bdd65ecf4d3451891663a2711997a14229a954360d72318dd117cb5d3e7a6",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-20T03:37:16.212929+00:00",
+      "away": {
+        "finished_matches": 54,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-12T20:00:00+00:00",
+        "rest_days_since_last_kickoff": 9.0
+      },
+      "home": {
+        "finished_matches": 54,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-13T15:15:00+00:00",
+        "rest_days_since_last_kickoff": 8.2
+      },
+      "league_completed_matches": 546,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": -0.8,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Real Betis",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.3641257141423935,
+      "home": 1.5967432259661332
+    },
+    "historical_matches": 546,
+    "home_team": "Athletic Club",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2026-12-21T20:00:00.000000Z",
+    "league": "PD",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.32412250116852076,
+      "draw": 0.24916027159953,
+      "home": 0.4267172272319491
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-20T22:27:41.958250+00:00",
+      "dossier_sha256": "357a584d5c4cde19ac36ee0893be6532a2bafbf1a1dcb7db6004dd84b0dbd7c1",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_1x2": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_totals_btts": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shot_xg_xga": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots_on_target": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-20T14:31:38.950976+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "543",
+        "fixture_id": "1570494",
+        "home_team_id": "531",
+        "kickoff_utc": "2026-12-21T20:00:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [],
+      "history_exclusions": {},
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.3641257141423935,
+        "home": 1.5967432259661332
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "5728ad4bbf3f051702ff7583e8946ed84a9750701b405b8b55374f685187116d",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        1,
+        1,
+        0.1158324022395289
+      ],
+      [
+        2,
+        1,
+        0.089972450061487
+      ],
+      [
+        1,
+        0,
+        0.07956080123423727
+      ],
+      [
+        1,
+        2,
+        0.07688874431509098
+      ],
+      [
+        0,
+        1,
+        0.06756375620617612
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "ddd109835524ee383d93eb082e97ca4d99563485b4711478ecccffd28b9823fd",
+  "shared_prompt_sha256": "cd79ff767a0b58294c24628adc57ffe25eb626e478ff553e3a21af0510d11935",
+  "source_captured_at_utc": "2026-12-20T03:37:16.383946Z",
+  "source_forecast_id": "3500e85fe7ac1f21be05ec4d339f3893acd4d42adaf1469d09cd8ef44e232321",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "5728ad4bbf3f051702ff7583e8946ed84a9750701b405b8b55374f685187116d",
+  "votes": {
+    "cohere": {
+      "away": 0.3241225011685208,
+      "draw": 0.24916027159953005,
+      "factors": [
+        "Home team has a slight advantage in recent form.",
+        "Away team has a strong away record.",
+        "Both teams have a similar number of goals scored and conceded."
+      ],
+      "home": 0.4267172272319492,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Moderate"
+    },
+    "gemini": {
+      "away": 0.3241225011685208,
+      "draw": 0.24916027159953005,
+      "factors": [
+        "Frozen statistical model projects Athletic Club with higher expected goals (1.59 vs 1.36).",
+        "Model gives Athletic Club a 42.7% win probability against Real Betis (32.4%).",
+        "Top exact score option from model output is a 1-1 draw (11.6%), followed closely by 2-1 and 1-0."
+      ],
+      "home": 0.4267172272319492,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Missing features include verified live xG, confirmed starting line-ups, detailed player absences, and independent odds."
+    },
+    "groqcloud": {
+      "away": 0.3241225011685208,
+      "draw": 0.24916027159953005,
+      "factors": [
+        "Home team's expected goals slightly higher (1.597 vs 1.364)",
+        "Home team has 0.8 fewer rest days than Betis",
+        "Historical top score 1-1 suggests balanced attack"
+      ],
+      "home": 0.4267172272319492,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.3241225011685208,
+      "draw": 0.24916027159953005,
+      "factors": [
+        "Home advantage for Athletic Club in historical performance.",
+        "Recent form suggests moderate scoring from both teams.",
+        "Prior match statistics indicate a high likelihood of a close contest."
+      ],
+      "home": 0.4267172272319492,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High due to missing features and unknown player conditions."
+    }
+  }
+}
