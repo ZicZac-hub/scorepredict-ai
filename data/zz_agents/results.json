@@ -54,7 +54,7 @@
   "summary": "Win/draw/lose 50.7%, exact score 11.2%, exact five 0 of 13"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-20T14:06:59.352249+00:00",
+  "at": "2026-12-20T14:11:43.166916+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -66,7 +66,7 @@
    "verified": 46,
    "void": 0
   },
-  "seconds": 0.11,
+  "seconds": 0.1,
   "summary": "49 frozen picks unchanged; official five doubles 0 of 7 won"
  },
  "zz-data.fetch_finals": {
@@ -172,25 +172,25 @@
   "summary": "Today's pick is locked; next: 78 pairs compared for 2026-12-22, best estimate 8.5%"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-20T13:13:23.405493+00:00",
+  "at": "2026-12-20T14:11:43.661771+00:00",
   "metrics": {
    "gains": [
     {
      "better": "live",
      "days": 8,
-     "gain": 0.00067,
-     "games": 709,
-     "high": 0.00319,
+     "gain": 0.0007,
+     "games": 729,
+     "high": 0.00314,
      "low": -0.00302,
      "worse": "prices"
     },
     {
      "better": "live",
      "days": 8,
-     "gain": 0.00311,
-     "games": 709,
-     "high": 0.00711,
-     "low": -0.00038,
+     "gain": 0.00318,
+     "games": 729,
+     "high": 0.00705,
+     "low": -0.00033,
      "worse": "earlier"
     }
    ],
@@ -233,139 +233,139 @@
    ],
    "models": {
     "earlier": {
-     "brier": 0.9363,
-     "games": 709,
+     "brier": 0.9361,
+     "games": 729,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 153.4,
-       "happened": 145
+       "expected": 158.1,
+       "happened": 150
       },
       "0-0": {
-       "expected": 45.1,
-       "happened": 30
+       "expected": 46.6,
+       "happened": 33
       },
       "5 or more goals": {
-       "expected": 126.8,
-       "happened": 130
+       "expected": 130.0,
+       "happened": 133
       },
       "draws": {
-       "expected": 175.7,
-       "happened": 169
+       "expected": 180.9,
+       "happened": 172
       }
      },
-     "log_loss": 3.0209,
-     "top_five_expected": 336.2,
-     "top_five_hits": 313,
-     "top_score_expected": 87.1,
-     "top_score_hits": 79,
-     "win_draw_lose_hits": 362
+     "log_loss": 3.0152,
+     "top_five_expected": 346.0,
+     "top_five_hits": 324,
+     "top_score_expected": 89.6,
+     "top_score_hits": 80,
+     "win_draw_lose_hits": 374
     },
     "live": {
-     "brier": 0.9361,
-     "games": 709,
+     "brier": 0.9359,
+     "games": 729,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 151.5,
-       "happened": 145
+       "expected": 156.1,
+       "happened": 150
+      },
+      "0-0": {
+       "expected": 45.7,
+       "happened": 33
+      },
+      "5 or more goals": {
+       "expected": 131.2,
+       "happened": 133
+      },
+      "draws": {
+       "expected": 175.9,
+       "happened": 172
+      }
+     },
+     "log_loss": 3.012,
+     "top_five_expected": 342.3,
+     "top_five_hits": 319,
+     "top_score_expected": 87.4,
+     "top_score_hits": 79,
+     "win_draw_lose_hits": 376
+    },
+    "prices": {
+     "brier": 0.9358,
+     "games": 729,
+     "kinds": {
+      "0 or 1 goal": {
+       "expected": 156.5,
+       "happened": 150
       },
       "0-0": {
        "expected": 44.3,
-       "happened": 30
+       "happened": 33
       },
       "5 or more goals": {
-       "expected": 127.9,
-       "happened": 130
+       "expected": 132.7,
+       "happened": 133
       },
       "draws": {
-       "expected": 171.0,
-       "happened": 169
+       "expected": 173.6,
+       "happened": 172
       }
      },
-     "log_loss": 3.0178,
-     "top_five_expected": 332.6,
-     "top_five_hits": 309,
-     "top_score_expected": 85.0,
-     "top_score_hits": 78,
-     "win_draw_lose_hits": 364
-    },
-    "prices": {
-     "brier": 0.936,
-     "games": 709,
-     "kinds": {
-      "0 or 1 goal": {
-       "expected": 151.8,
-       "happened": 145
-      },
-      "0-0": {
-       "expected": 43.0,
-       "happened": 30
-      },
-      "5 or more goals": {
-       "expected": 129.5,
-       "happened": 130
-      },
-      "draws": {
-       "expected": 168.7,
-       "happened": 169
-      }
-     },
-     "log_loss": 3.0185,
-     "top_five_expected": 333.2,
-     "top_five_hits": 311,
-     "top_score_expected": 84.5,
-     "top_score_hits": 78,
-     "win_draw_lose_hits": 364
+     "log_loss": 3.0127,
+     "top_five_expected": 343.0,
+     "top_five_hits": 321,
+     "top_score_expected": 87.0,
+     "top_score_hits": 79,
+     "win_draw_lose_hits": 376
     }
    },
    "website": {
     "days": 8,
-    "games": 709,
+    "games": 729,
     "kinds": {
      "0 or 1 goal": {
-      "expected": 151.5,
-      "happened": 145
+      "expected": 156.1,
+      "happened": 150
      },
      "0-0": {
-      "expected": 44.3,
-      "happened": 30
+      "expected": 45.7,
+      "happened": 33
      },
      "5 or more goals": {
-      "expected": 127.9,
-      "happened": 130
+      "expected": 131.2,
+      "happened": 133
      },
      "draws": {
-      "expected": 171.0,
-      "happened": 169
+      "expected": 175.9,
+      "happened": 172
      }
     },
     "rows": [
      {
-      "five": 311,
-      "log_loss": 3.0185,
+      "five": 321,
+      "log_loss": 3.0127,
       "name": "Bookmaker prices",
-      "top": 78,
-      "wdl": 364
-     },
-     {
-      "five": 313,
-      "log_loss": 3.0209,
-      "name": "Earlier model",
       "top": 79,
-      "wdl": 362
+      "wdl": 376
      },
      {
-      "five": 309,
-      "log_loss": 3.0178,
+      "five": 324,
+      "log_loss": 3.0152,
+      "name": "Earlier model",
+      "top": 80,
+      "wdl": 374
+     },
+     {
+      "five": 319,
+      "log_loss": 3.012,
       "name": "Live model",
-      "top": 78,
-      "wdl": 364
+      "top": 79,
+      "wdl": 376
      }
     ],
     "verdict": "level with"
    }
   },
-  "seconds": 0.48,
-  "summary": "709 games on 8 days: live model level with bookmaker prices; top score right 78 times, 85 expected"
+  "seconds": 0.49,
+  "summary": "729 games on 8 days: live model level with bookmaker prices; top score right 79 times, 87 expected"
  },
  "zz-update.deployment": {
   "at": "2026-12-20T13:52:20.554049+00:00",
