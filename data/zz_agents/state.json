@@ -1,21 +1,21 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 51,
+   "completed": 52,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T14:59:37.304780+00:00",
+   "last_heartbeat": "2026-12-20T15:04:34.609358+00:00",
    "last_result": "50 frozen picks unchanged; official five doubles 0 of 7 won",
-   "last_success": "2026-12-20T14:59:37.304780+00:00",
+   "last_success": "2026-12-20T15:04:34.609358+00:00",
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 17,
+   "completed": 18,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T14:45:32.601068+00:00",
-   "last_result": "Live data 1 min old, 1 final overdue, 6242 of 7500 requests used",
-   "last_success": "2026-12-20T14:45:32.601068+00:00",
+   "last_heartbeat": "2026-12-20T15:04:34.492024+00:00",
+   "last_result": "Live data 1 min old, 0 finals overdue, 6356 of 7500 requests used",
+   "last_success": "2026-12-20T15:04:34.492024+00:00",
    "unavailable": 0
   },
   "zz-design": {
@@ -46,12 +46,12 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 28,
+   "completed": 29,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T14:50:16.010755+00:00",
-   "last_result": "Website: the host answers; the site is private, so its pages are not opened from here",
-   "last_success": "2026-12-20T14:50:16.010755+00:00",
+   "last_heartbeat": "2026-12-20T15:04:34.183343+00:00",
+   "last_result": "9 of 10 main jobs passed their last run",
+   "last_success": "2026-12-20T15:04:34.183343+00:00",
    "unavailable": 0
   }
  },
@@ -68,8 +68,9 @@
    "last_seen": "2026-12-20T14:45:32.601068+00:00",
    "level": "warn",
    "owner": "zz-data",
+   "resolved_at": "2026-12-20T15:04:34.492024+00:00",
    "source": "zz-data.freshness",
-   "status": "open",
+   "status": "resolved",
    "subject": "all",
    "text": "1 predicted match over 4 hours past kickoff without a verified final; oldest Ethiopia Nigd Bank v Hadiya Hosaena"
   },
@@ -120,22 +121,22 @@
  ],
  "orchestrator": {
   "executor": "live-loop",
-  "last_tick": "2026-12-20T14:59:37.306837+00:00",
+  "last_tick": "2026-12-20T15:04:34.611430+00:00",
   "left": 0,
-  "ran": 1,
-  "seconds": 0.1
+  "ran": 3,
+  "seconds": 4.8
  },
  "reviews": [],
  "slots": {
   "zz-audit.accuracy": 499382,
-  "zz-audit.settlement": 5992595,
-  "zz-data.freshness": 1997531,
+  "zz-audit.settlement": 5992596,
+  "zz-data.freshness": 1997532,
   "zz-design.website": 499382,
   "zz-pairs.daily_pick": 1997531,
   "zz-scores.compare_models": 499382,
   "zz-update.deployment": 499382,
   "zz-update.integrity": 499382,
-  "zz-update.workflows": 1997531
+  "zz-update.workflows": 1997532
  },
  "version": "zz-agents-v1"
 }
