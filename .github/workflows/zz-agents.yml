@@ -50,7 +50,23 @@ jobs:
           else
             python zz_agents.py --tick --budget 240 --executor "$GITHUB_EVENT_NAME"
           fi
+      - name: Verify the release ran all six agents
+        if: github.event_name == 'push'
+        id: verify
+        run: |
+          python - <<'PYTHON'
+          import json
+          from zz_agent_tools import AGENTS
+          state = json.load(open("data/zz_agents/state.json"))
+          tick = state["orchestrator"]
+          assert tick["executor"] == "release" and tick["independent"]
+          assert set(tick["agents"]) == set(AGENTS), tick
+          for name, row in state["agents"].items():
+              print(name, row["last_heartbeat"], row.get("last_result"))
+          assert not any(row.get("problems") for row in state["agents"].values()), "See worker reports"
+          PYTHON
       - name: Publish the agents' own records only
+        if: ${{ !cancelled() && (success() || steps.verify.outcome == 'failure') }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -85,6 +85,8 @@ def main():
                         problems.append(f"{device} {name}: '{words}' is missing")
                     if "Gamble responsibly" not in text or "1800 858 858" not in text:
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
+                    if name == "agents" and frame.locator(".agent").count() != 6:
+                        problems.append(f"{device}: expected six independent agent cards")
                     if name == "archive":
                         if "[object HTML" in text:
                             problems.append(f"{device}: a page section was rendered as text")

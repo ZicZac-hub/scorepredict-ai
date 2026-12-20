@@ -3,7 +3,7 @@
 Every task reads saved records and returns numbers it worked out itself. Only two tasks act:
 ``zz-data.fetch_finals`` asks the provider for finals that are overdue, through the same bounded
 collector the website uses, and ``zz-update.restart_job`` starts an existing GitHub job again.
-Nothing here writes a prediction, a result's score, a model weight or a setting.
+Research trials stay under data/zz_agents. Official picks, results and model routing are immutable.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ import random
 import subprocess
 import sys
 
+import zz_agent_research as research
 from zz_agent_tools import HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
 
 OFFICIAL = "v52_sets"
@@ -174,6 +175,9 @@ def data_freshness(ctx):
     for _, fid, _ in twice[:5]:
         ctx.issue("duplicate", fid, f"Match {fid} was frozen twice for one kickoff", "zz-audit", "fail")
     if late:
+        # The same key as the hourly audit. Reuse the existing bounded collector.
+        if type(used) is int and limit and used + 3 <= limit and ages["evidence"] <= 60:
+            ctx.ask("zz-data", "fetch_finals", "overdue finals", {"matches": len(late)})
         oldest = min(late.values())
         ctx.issue("finals_overdue", "all", f"{plural(len(late), 'predicted match')} over 4 hours past kickoff without a "
                   f"verified final; oldest {oldest[1]}", "zz-data")
@@ -184,12 +188,19 @@ def data_freshness(ctx):
     soon, fresh = prices.get("locking_soon") or 0, prices.get("priced_within_the_hour") or 0
     if soon and fresh < soon:
         ctx.issue("prices", "locking soon", f"{soon - fresh} of {soon} matches locking soon have prices over an hour old", "zz-data")
+    panel = read(ctx.root / "llm_research" / "status.json") or {}
+    errors = panel.get("last_attempt_errors") or {}
+    # No keys, raw provider responses or repeated connection attempts.
+    for name in ("openai", "claude", "gemini", "grok", "deepseek", "mistral", "cohere", "groqcloud"):
+        if name in errors:
+            ctx.issue("research_ai", name, f"{name.title()} did not supply its latest research forecast", "zz-data")
     quiet = max(ages[k] for k in ("results", "evidence", "predictions"))
     return {"summary": f"Live data {quiet:.0f} min old, {plural(len(late), 'final')} overdue, "
                        f"{used} of {limit} requests used",
             "metrics": {"ages_minutes": ages, "allowance": allowance, "finals_overdue": len(late),
                         "matches_next_day": {d: r.get("games") for d, r in nxt.items()},
-                        "locking_soon": soon, "freshly_priced": fresh, "duplicates": len(twice)}}
+                        "locking_soon": soon, "freshly_priced": fresh, "duplicates": len(twice),
+                        "panel": {"at": panel.get("last_attempt_at_utc"), "failed": len(errors)}}}
 
 
 def data_fetch_finals(ctx):
@@ -334,6 +345,7 @@ def pairs_daily(ctx):
             ctx.ask("zz-data", "freshness", f"missed lock {day}")
     coming = next(((d, r) for d, r in sorted(plan.items()) if r.get("status") == "preview" and d not in days), None)
     out = {"locked_days": len(days), "today": today, "today_locked": today in days}
+    out["trial"] = research.issue_trial(ctx)
     text = f"Today's pick is {'locked' if today in days else 'not locked'}"
     if coming:
         day, row = coming
@@ -396,7 +408,9 @@ def audit_settlement(ctx):
             ctx.issue("settlement", row["day"], f"{row['day']}: the published result of the pick differs from the audit", "zz-data", "fail")
     wins = sum(h is True for _, h in official.values())
     done = sum(s == "verified" for s, _ in official.values())
-    return {"summary": f"{counts['records']} frozen picks unchanged; official five doubles {wins} of {done} won",
+    integrity = sum(i["code"] in ("changed", "missing", "fingerprint") for i in ctx.found)
+    status = f"{integrity} integrity problems" if integrity else "unchanged"
+    return {"summary": f"{counts['records']} frozen picks checked, {status}. Official five doubles won {wins} of {done}",
             "metrics": {**counts, "official": {"wins": wins, "settled": done}, "new_marks": len(set(marks) - set(known))}}
 
 
@@ -416,7 +430,7 @@ def audit_accuracy(ctx):
                 state, score, rec.get("v52_prediction") or rec["v51_prediction"], rec["fixture"]["kickoff_utc"])
     late = sum(s == "pending" and utc(k) + timedelta(hours=4) < ctx.now for s, _, _, k in games.values())
     if late:
-        ctx.ask("zz-data", "fetch_finals", "overdue finals", {"matches": late})
+        ctx.ask("zz-data", "freshness", "check overdue finals", {"matches": late})
     settled = [(s, p) for st, s, p, _ in games.values() if st == "verified"]
     wdl = exact = 0
     for score, pred in settled:
@@ -506,7 +520,12 @@ def site_check(root, now):
     # The page also counts frozen games of the engine used before V51_DAY; the audit starts there.
     same = [g for g in data["outcome_results"] if g["day"] >= V51_DAY]
     shown = [d for d in data["doubles"] if d.get("lines")]
-    return {"seconds": took, "megabytes": round(len(text.encode()) / 1e6, 2), "games": len(data["games"]),
+    archive = data["prediction_archive"]["rows"]
+    archive_bad = sum(1 for r in archive if r["kind"] == "Exact five" and not r.get("recheck")
+                      and r["status"] == "verified" and r["hit"] is not None and r.get("lines")
+                      and (len(r["lines"]) != 5 or len(set(r["lines"])) != 5 or
+                           r["hit"] != (" & ".join(r["finals"]) in r["lines"])))
+    return {"archive_bad": archive_bad, "archives": len(archive), "seconds": took, "megabytes": round(len(text.encode()) / 1e6, 2), "games": len(data["games"]),
             "games_today": sum(g["day"] == data["today"] for g in data["games"]), "doubles": len(shown),
             "latest_final": data["latest_verified_at"], "finals": len(raw_finals(root, utc(now))[0]),
             "shown": {"win_draw_lose": [summary["correct"], summary["total"]],
@@ -528,6 +547,9 @@ def design_website(ctx):
     missing = [f for f in SITE_FILES if not (HERE / f).is_file()]
     for name in missing:
         ctx.issue("file", name, f"The website file {name} is missing", "zz-update", "fail")
+    if out["archive_bad"]:
+        ctx.issue("archive", "five", f"{out['archive_bad']} archived results disagree with their five lines", "zz-audit", "fail")
+        ctx.ask("zz-audit", "accuracy", "archive mismatch")
     if out["bad_lines"]:
         ctx.issue("lines", ",".join(out["bad_lines"]), "A five double on the website does not show five different lines", "zz-pairs", "fail")
     if not out["games"]:
@@ -573,7 +595,7 @@ def update_workflows(ctx):
         late = quiet and (last is None or ctx.now - last > timedelta(hours=quiet)) and not active
         if late:
             ctx.issue("job_quiet", name, f"'{label}' has not started for over {quiet} hours", "zz-update")
-        if may_restart and not active and (late or 0 < failed <= 2):
+        if may_restart and not active and failed < 3 and (late or failed):
             waiting.append(name)
             ctx.ask("zz-update", "restart_job", label, {"job": name})
     good = sum(r["result"] == "success" for r in table.values())
@@ -589,6 +611,14 @@ def update_restart(ctx):
     past = [utc(d["at"]) for d in ctx.o.state["dispatches"] if d["job"] == job]
     if any(now - t < timedelta(minutes=45) for t in past) or sum(now - t < timedelta(days=1) for t in past) >= 6:
         return {"summary": f"{JOB_NAMES[job]} was started recently; waiting for it", "metrics": {"started": False}}
+    # Recheck at execution time, including requests coming from the data agent.
+    runs = github(ctx, f"{job}/runs?branch=main&per_page=8").get("workflow_runs") or []
+    done = [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("cancelled", "skipped")]
+    if (any(r["status"] != "completed" for r in runs)
+            or (len(done) >= 3 and all(r["conclusion"] != "success" for r in done[:3]))
+            or (done and done[0]["conclusion"] == "success" and
+                now - utc(done[0]["created_at"]) < timedelta(hours=JOBS[job][0]))):
+        return {"summary": f"Skipped restart after rechecking {JOB_NAMES[job]}", "metrics": {"started": False}}
     body = {"ref": "main"}
     if job == "prematch-evidence.yml":
         body["inputs"] = {"recovery_light": "true"}      # never the request-heavy six-hour pass
@@ -648,6 +678,8 @@ HANDLERS = {
     ("zz-data", "freshness"): data_freshness, ("zz-data", "fetch_finals"): data_fetch_finals,
     ("zz-scores", "compare_models"): scores_compare, ("zz-pairs", "daily_pick"): pairs_daily,
     ("zz-audit", "settlement"): audit_settlement, ("zz-audit", "accuracy"): audit_accuracy,
+    ("zz-scores", "fit"): research.fit_scores, ("zz-pairs", "study"): research.pair_study,
+    ("zz-audit", "replicate"): research.replicate, ("zz-audit", "trials"): research.inspect_trials,
     ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,
     ("zz-update", "workflows"): update_workflows, ("zz-update", "restart_job"): update_restart,
     ("zz-update", "integrity"): update_integrity, ("zz-update", "deployment"): update_deployment,

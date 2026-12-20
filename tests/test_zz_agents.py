@@ -380,13 +380,15 @@ def test_only_listed_jobs_can_be_started(tmp_path):
 
 # ------------------------------------------------------------------ wiring
 
-def test_the_live_loop_runs_and_publishes_the_agents():
+def test_the_agents_have_their_own_scheduler_and_publisher():
     loop = (ROOT / "scripts/v47_live_loop.sh").read_text()
-    assert "zz_agents.py --tick" in loop and "git add data/zz_agents/" in loop and "'^data/zz_agents/'" in loop
-    assert loop.index("v52_live.py") < loop.index("zz_agents.py --tick")       # the lock never waits for them
+    assert "zz_agents.py --tick --executor live-loop" in loop
+    assert "git add data/zz_agents/" not in loop and "git checkout -q -- data/zz_agents" not in loop
+    assert loop.index("v52_live.py") < loop.index("zz_agents.py --tick")
     flow = (ROOT / ".github/workflows/zz-agents.yml").read_text()
-    stale = int(re.search(r"--if-stale (\d+)", flow).group(1))
-    assert stale > 30 + 10                                                     # the loop may hold records for 30 minutes
+    assert "--if-stale" not in flow and "*/5 * * * *" in flow
+    assert "--start-all" in flow and "cancel-in-progress: false" in flow
+    assert flow.index("python -m pytest") < flow.index("--start-all")
 
 
 def publish_backup(tmp_path, loop_first):
