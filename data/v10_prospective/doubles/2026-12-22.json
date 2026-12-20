@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-20T18:57:06.678695+00:00",
+  "challenger_exclusions": {
+    "v10": "missing_one_or_both_challenger_forecasts",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "missing_one_or_both_challenger_forecasts"
+  },
+  "estimated_coverage": 0.056831740578084294,
+  "first": {
+    "away_team": "Real Betis",
+    "away_team_id": "543",
+    "fixture_id": "1570494",
+    "forecast_id": "3500e85fe7ac1f21be05ec4d339f3893acd4d42adaf1469d09cd8ef44e232321",
+    "home_team": "Athletic Club",
+    "home_team_id": "531",
+    "kickoff_utc": "2026-12-21T20:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.012575684184851868,
+      "score1": "1-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.012222578492685633,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.011136240014211181,
+      "score1": "1-1",
+      "score2": "1-2"
+    },
+    {
+      "joint_probability": 0.011129115189796276,
+      "score1": "1-1",
+      "score2": "0-2"
+    },
+    {
+      "joint_probability": 0.00976812269653934,
+      "score1": "2-1",
+      "score2": "0-1"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "FC Porto",
+    "away_team_id": "212",
+    "fixture_id": "1575576",
+    "forecast_id": "f8bfedb9f8b55ac43875d10a739d157089189d5a353ce360027d212afa2ea9fc",
+    "home_team": "Famalicao",
+    "home_team_id": "242",
+    "kickoff_utc": "2026-12-21T20:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-20T03:37:16.383946Z",
+      "input_digest": "dc47453957e5e810f761b9461a4839f952dfcaf39d9d08eb7445a89b26c2c037",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-20T06:38:20.332659Z",
+      "input_digest": "0975f0fc253c238795a41f538dbf6efefa6b63681131b7a19a7b8968455bc9fe",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-22"
+}
