@@ -1,21 +1,21 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 107,
+   "completed": 108,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T19:12:19.284369+00:00",
+   "last_heartbeat": "2026-12-20T19:16:52.672264+00:00",
    "last_result": "52 frozen picks unchanged; official five doubles 0 of 8 won",
-   "last_success": "2026-12-20T19:12:19.284369+00:00",
+   "last_success": "2026-12-20T19:16:52.672264+00:00",
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 34,
+   "completed": 35,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T19:03:24.408179+00:00",
-   "last_result": "Live data 1 min old, 0 finals overdue, 6502 of 7500 requests used",
-   "last_success": "2026-12-20T19:03:24.408179+00:00",
+   "last_heartbeat": "2026-12-20T19:16:52.556026+00:00",
+   "last_result": "Live data 0 min old, 0 finals overdue, 6506 of 7500 requests used",
+   "last_success": "2026-12-20T19:16:52.556026+00:00",
    "unavailable": 0
   },
   "zz-design": {
@@ -46,12 +46,12 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 54,
+   "completed": 55,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T19:03:24.094520+00:00",
+   "last_heartbeat": "2026-12-20T19:16:52.237259+00:00",
    "last_result": "9 of 10 main jobs passed their last run",
-   "last_success": "2026-12-20T19:03:24.094520+00:00",
+   "last_success": "2026-12-20T19:16:52.237259+00:00",
    "unavailable": 0
   }
  },
@@ -69,13 +69,13 @@
   "zz-data.freshness|allowance|2026-12-20": {
    "code": "allowance",
    "first_seen": "2026-12-20T15:32:45.816450+00:00",
-   "last_seen": "2026-12-20T19:03:24.408179+00:00",
+   "last_seen": "2026-12-20T19:16:52.556026+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
    "status": "open",
    "subject": "2026-12-20",
-   "text": "API-Football has 998 of 7500 requests left today"
+   "text": "API-Football has 994 of 7500 requests left today"
   },
   "zz-data.freshness|finals_overdue|all": {
    "code": "finals_overdue",
@@ -92,7 +92,7 @@
   "zz-data.freshness|prices|locking soon": {
    "code": "prices",
    "first_seen": "2026-12-20T15:18:42.267197+00:00",
-   "last_seen": "2026-12-20T19:03:24.408179+00:00",
+   "last_seen": "2026-12-20T19:16:52.556026+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -103,7 +103,7 @@
   "zz-update.workflows|job_failed|website-check.yml": {
    "code": "job_failed",
    "first_seen": "2026-12-20T19:03:24.094520+00:00",
-   "last_seen": "2026-12-20T19:03:24.094520+00:00",
+   "last_seen": "2026-12-20T19:16:52.237259+00:00",
    "level": "warn",
    "owner": "zz-update",
    "source": "zz-update.workflows",
@@ -164,10 +164,10 @@
  ],
  "orchestrator": {
   "executor": "live-loop",
-  "last_tick": "2026-12-20T19:12:19.834629+00:00",
+  "last_tick": "2026-12-20T19:16:52.674248+00:00",
   "left": 0,
-  "ran": 2,
-  "seconds": 0.7
+  "ran": 3,
+  "seconds": 4.6
  },
  "reviews": [
   {
@@ -191,14 +191,14 @@
  ],
  "slots": {
   "zz-audit.accuracy": 499386,
-  "zz-audit.settlement": 5992646,
-  "zz-data.freshness": 1997548,
+  "zz-audit.settlement": 5992647,
+  "zz-data.freshness": 1997549,
   "zz-design.website": 499386,
   "zz-pairs.daily_pick": 1997548,
   "zz-scores.compare_models": 499387,
   "zz-update.deployment": 499386,
   "zz-update.integrity": 499386,
-  "zz-update.workflows": 1997548
+  "zz-update.workflows": 1997549
  },
  "version": "zz-agents-v1"
 }
