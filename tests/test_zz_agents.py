@@ -250,6 +250,15 @@ def test_wrong_teams_moved_match_and_published_difference(tmp_path):
     assert "settlement" in settle(tmp_path)[1]
 
 
+def test_a_final_later_called_void_no_longer_counts(tmp_path):
+    save(tmp_path, "v52_sets/2026-12-20.json", pick())
+    save(tmp_path, "results/10.json", final("10", 1, 0)); save(tmp_path, "results/11.json", final("11", 0, 0))
+    save(tmp_path, "void/11.json", {"fixture_id": "11", "status": "AWD", "original_kickoff_utc": "2026-12-19T13:00:00+00:00"})
+    assert settle(tmp_path)[0].results["zz-audit.settlement"]["metrics"]["void"] == 1
+    save(tmp_path, "result_corrections/10.json", {"fixture_id": "10", "history": [{"from": "1-0", "to": "void"}]})
+    assert "10" not in T.raw_finals(tmp_path, NOW)[0]
+
+
 def test_official_pick_rules():
     assert T.pick_faults(pick(), "2026-12-20") == []
     assert T.pick_faults(pick(lines=[("1-0", "0-0")] * 5), "2026-12-20")
@@ -315,11 +324,20 @@ def test_scores_are_measured_against_what_happened():
 def test_a_used_up_allowance_keeps_finals_already_received(tmp_path):
     import website_fast_results as W
     from api_football import ProviderQuotaError
-    due = [(str(i), {"fixture_id": str(i)}) for i in range(40)]
+    due = [(str(i), leg(str(i))) for i in range(40)]
     exc = ProviderQuotaError("no"); exc.quota_kind = "daily"
-    with patch.object(W.V, "_results", return_value={}), patch.object(W.W, "due_results", return_value=(due, [])):
-        out = W.collect(tmp_path, now=NOW, key="k", request=lambda *a, **k: (_ for _ in ()).throw(exc))
-    assert out == {"checked": 40, "stored": 0, "voided": 0, "paused": "daily"}
+    answer = {"data": [{"fixture": {"id": 3}, "teams": {"home": {"id": 1}, "away": {"id": 2}}}]}
+    replies = iter([answer, exc])
+
+    def request(*a, **k):
+        reply = next(replies)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+    with patch.object(W.V, "_results", return_value={}), patch.object(W.W, "due_results", return_value=(due, [])), \
+            patch.object(W.W, "accept_result", return_value=True) as kept:
+        out = W.collect(tmp_path, now=NOW, key="k", request=request)
+    assert out == {"checked": 40, "stored": 1, "voided": 0, "paused": "daily"} and kept.call_count == 1
 
 
 def test_fetching_finals_without_key_or_allowance_is_not_a_success(tmp_path):

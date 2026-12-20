@@ -88,7 +88,9 @@ def raw_finals(root, now):
     for path in (root / "v47_pro_five" / "result_corrections").glob("*.json"):
         row = read(path) or {}
         to = ((row.get("history") or [{}])[-1]).get("to")
-        if str(row.get("fixture_id")) in out and to and to != "void":
+        if to == "void":
+            out.pop(str(row.get("fixture_id")), None)      # the old score no longer counts
+        elif str(row.get("fixture_id")) in out and to:
             h, a = to.split("-")
             out[str(row["fixture_id"])] = dict(out[str(row["fixture_id"])], home_goals=int(h), away_goals=int(a))
     finals = {}
@@ -103,6 +105,9 @@ def raw_finals(root, now):
 def leg_final(root, leg, finals):
     """("verified", "2-1"), ("void", None), ("pending", None) or ("mismatch", None) for one frozen match."""
     fid = str(leg["fixture_id"])
+    void = read(Path(root) / "v47_pro_five" / "void" / f"{fid}.json") or {}
+    if void.get("status") in VOID and abs(utc(void["original_kickoff_utc"]) - utc(leg["kickoff_utc"])) <= MOVED:
+        return "void", None                      # called off at this kickoff, not at an earlier date
     if fid in finals:
         h, a, ko, _, home, away = finals[fid]
         if abs(utc(ko) - utc(leg["kickoff_utc"])) > MOVED:
@@ -111,9 +116,6 @@ def leg_final(root, leg, finals):
                 (leg.get("away_team_id") and str(leg["away_team_id"]) != away):
             return "mismatch", None
         return "verified", f"{h}-{a}"
-    void = read(Path(root) / "v47_pro_five" / "void" / f"{fid}.json") or {}
-    if void.get("status") in VOID and abs(utc(void["original_kickoff_utc"]) - utc(leg["kickoff_utc"])) <= MOVED:
-        return "void", None                      # called off at this kickoff, not at an earlier date
     return "pending", None
 
 
@@ -532,7 +534,7 @@ def design_website(ctx):
         ctx.issue("empty", "games", "The website has no games to show", "zz-data", "fail")
     if out["megabytes"] > 6:
         ctx.issue("heavy", "data", f"The website sends {out['megabytes']} MB to each phone", "zz-design")
-    if out["seconds"] > 60:
+    if out["seconds"] > 40:                      # the build is stopped at 55
         ctx.issue("slow", "build", f"The website's data takes {out['seconds']} seconds to build", "zz-design")
     return {"summary": f"Website data builds in {out['seconds']} s, {out['megabytes']} MB, {out['games_today']} games today",
             "metrics": out}
