@@ -52,7 +52,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for folder in data/zz_agents data/v47_pro_five/results data/v47_pro_five/void data/v47_pro_five/result_receipts; do
+          for folder in data/zz_agents data/v47_pro_five/results data/v47_pro_five/void \
+                        data/v47_pro_five/result_receipts data/v47_pro_five/result_waits; do
             if [ -d "$folder" ]; then git add -- "$folder/"; fi
           done
           if git diff --cached --quiet; then exit 0; fi
@@ -62,12 +63,16 @@ jobs:
             mkdir -p "$keep/$(dirname "$file")"; cp "$file" "$keep/$file"
           done
           git commit -q -m 'data: agents [skip ci]'
+          git reset -q --hard HEAD      # anything else this run touched is not published, and would stop the rebase
           for attempt in 1 2 3 4; do
             git fetch -q origin main
             if ! git rebase -q origin/main; then
+              if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
+                echo '::error::Git could not move the records onto main, and not because of a clash'; exit 1
+              fi
               # The loop's agent records are newer, so this pass gives way. Finals it fetched are
               # added to the newest main, never over a result that is already there.
-              git rebase --abort || true
+              git rebase --abort
               git reset -q --hard origin/main
               (cd "$keep" && find . -type f) | while IFS= read -r file; do
                 if [ ! -e "$file" ]; then mkdir -p "$(dirname "$file")"; cp "$keep/$file" "$file"; git add -- "$file"; fi

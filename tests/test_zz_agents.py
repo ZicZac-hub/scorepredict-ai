@@ -389,6 +389,47 @@ def test_the_live_loop_runs_and_publishes_the_agents():
     assert stale > 30 + 10                                                     # the loop may hold records for 30 minutes
 
 
+def publish_backup(tmp_path, loop_first):
+    """Run the backup job's own publish step against real repositories."""
+    import subprocess
+    text = (ROOT / ".github/workflows/zz-agents.yml").read_text()
+    step = text[text.index("- name: Publish the agents"):]
+    script = "\n".join(x[10:] for x in step[step.index("run: |") + 7:].splitlines())
+
+    def sh(code, cwd):
+        return subprocess.run(["bash", "-e", "-c", code], cwd=cwd, capture_output=True, text=True, timeout=60,
+                              env={"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(tmp_path), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+                                   "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"})
+    made = sh("""git init -q --bare -b main o.git; git clone -q o.git a; cd a
+        mkdir -p data/zz_agents data/v47_pro_five/{results,result_waits,odds}
+        echo 1 > data/zz_agents/state.json; echo 1 > data/v47_pro_five/results/1.json
+        echo 1 > data/v47_pro_five/result_waits/9.json; echo 1 > data/v47_pro_five/odds/5.json
+        git checkout -q -B main; git add .; git commit -qm first; git push -q origin main; git clone -q ../o.git ../b""", tmp_path)
+    assert made.returncode == 0, made.stderr
+    if loop_first:
+        assert sh("""echo loop > data/zz_agents/state.json; echo loop > data/v47_pro_five/results/2.json
+            git add .; git commit -qm loop; git push -q origin HEAD:main""", tmp_path / "b").returncode == 0
+    sh("""echo backup > data/zz_agents/state.json; echo backup > data/v47_pro_five/results/2.json
+        echo backup > data/v47_pro_five/results/3.json; echo backup > data/v47_pro_five/result_waits/9.json
+        echo touched > data/v47_pro_five/odds/5.json""", tmp_path / "a")
+    out = sh(script, tmp_path / "a")
+    show = lambda f: sh(f"git show main:data/{f}", tmp_path / "o.git").stdout.strip()  # noqa: E731
+    return out, {f: show(f) for f in ("zz_agents/state.json", "v47_pro_five/results/2.json", "v47_pro_five/results/3.json",
+                                      "v47_pro_five/odds/5.json")}
+
+
+def test_the_backup_job_publishes_its_records(tmp_path):
+    out, main = publish_backup(tmp_path, loop_first=False)
+    assert out.returncode == 0, out.stderr
+    assert list(main.values()) == ["backup", "backup", "backup", "1"]        # an unrelated file is left alone
+
+
+def test_the_backup_job_gives_way_but_keeps_new_finals(tmp_path):
+    out, main = publish_backup(tmp_path, loop_first=True)
+    assert out.returncode == 0, out.stderr
+    assert list(main.values()) == ["loop", "loop", "backup", "1"]
+
+
 def test_both_publishers_keep_the_same_summary_reports():
     import reconcile_capture_conflicts as R
     text = re.search(r"reports='(.+)'", (ROOT / "scripts/rebase_keep_reports.sh").read_text()).group(1)
