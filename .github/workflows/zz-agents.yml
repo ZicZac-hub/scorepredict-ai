@@ -43,9 +43,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           WANTED: ${{ inputs.agent || 'all' }}
         run: |
+          # A release interrupted before its first publish is retried by the next full pass.
+          has_current_state() {
+            python - <<'PYTHON'
+          import sys
+          from zz_agent_tools import DIR, HERE, VERSION, read
+          state = read(HERE / "data" / DIR / "state.json") or {}
+          sys.exit(state.get("version") != VERSION)
+          PYTHON
+          }
           if [ "$WANTED" != "all" ]; then
             python zz_agents.py --agent "$WANTED" --budget 240 --executor "$GITHUB_EVENT_NAME"
-          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] || ! has_current_state; then
             python zz_agents.py --tick --start-all --budget 240 --executor release
           else
             python zz_agents.py --tick --budget 240 --executor "$GITHUB_EVENT_NAME"
@@ -81,6 +90,13 @@ jobs:
             mkdir -p "$keep/$(dirname "$file")"; cp "$file" "$keep/$file"
           done
           git commit -q -m 'data: agents [skip ci]'
+          reports=$(git rev-parse HEAD)
+          check_release() {
+            if [ "${GITHUB_EVENT_NAME:-}" = push ] && ! git diff --quiet "$reports" HEAD -- data/zz_agents; then
+              echo '::error::Another writer published agent state during release. Its work was preserved. Check the next pass.'
+              exit 1
+            fi
+          }
           # Anything else this run touched or created is not published, and would stop the rebase.
           git reset -q --hard HEAD; git clean -qfd -- data
           for attempt in 1 2 3 4; do
@@ -89,17 +105,20 @@ jobs:
               if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
                 echo '::error::Git could not move the records onto main, and not because of a clash'; exit 1
               fi
-              # The loop's agent records are newer, so this pass gives way. Finals it fetched are
-              # added to the newest main, never over a result that is already there.
+              # An overlapping match result need not discard all six independent reports.
+              # Only restore the reports if the queue has not changed since this run started.
               git rebase --abort
               git reset -q --hard origin/main
+              if git diff --quiet "$reports^" HEAD -- data/zz_agents; then
+                git restore --source="$reports" --staged --worktree -- data/zz_agents/
+              fi
               (cd "$keep" && find . -type f) | while IFS= read -r file; do
                 if [ ! -e "$file" ]; then mkdir -p "$(dirname "$file")"; cp "$keep/$file" "$file"; git add -- "$file"; fi
               done
-              if git diff --cached --quiet; then echo '::notice::The live loop published first'; exit 0; fi
-              git commit -q -m 'data: verified finals fetched by the agents [skip ci]'
+              if git diff --cached --quiet; then check_release; echo '::notice::The live loop published first'; exit 0; fi
+              git commit -q -m 'data: keep non-conflicting agent records and finals [skip ci]'
             fi
-            if git push -q origin HEAD:main; then exit 0; fi
+            if git push -q origin HEAD:main; then check_release; exit 0; fi
             sleep "$attempt"
           done
           echo '::error::Could not publish after four attempts'
