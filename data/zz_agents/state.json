@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 145,
+   "completed": 146,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T23:45:45.105281+00:00",
-   "last_result": "Research trials won 0 of 0, official picks won 0 on those days",
-   "last_success": "2026-12-20T23:45:45.105281+00:00",
+   "last_heartbeat": "2026-12-20T23:59:19.164500+00:00",
+   "last_result": "52 frozen picks checked, unchanged. Official five doubles won 0 of 8",
+   "last_success": "2026-12-20T23:59:19.164500+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-20T23:27:53.933638+00:00",
@@ -86,15 +86,15 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 57,
+   "completed": 58,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T23:45:44.853064+00:00",
+   "last_heartbeat": "2026-12-20T23:59:19.149392+00:00",
    "last_result": "Today's pick is locked; next: 120 pairs compared for 2026-12-22, best estimate 8.5%",
-   "last_success": "2026-12-20T23:45:44.853064+00:00",
+   "last_success": "2026-12-20T23:59:19.149392+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-20T23:45:44.853064+00:00",
+    "at": "2026-12-20T23:59:19.149392+00:00",
     "baseline": 0.08523440131595815,
     "follow_up": null,
     "samples": [
@@ -109,6 +109,7 @@
      0.08523440131595815,
      0.08523440131595815,
      0.08523440131595815,
+     0.0852732789963865,
      0.0852732789963865,
      0.0852732789963865,
      0.0852732789963865,
@@ -146,12 +147,12 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 84,
+   "completed": 85,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-20T23:45:49.932975+00:00",
-   "last_result": "3072 of 3072 key files readable",
-   "last_success": "2026-12-20T23:45:49.932975+00:00",
+   "last_heartbeat": "2026-12-20T23:59:19.380378+00:00",
+   "last_result": "Website: the host answers; the site is private, so its pages are not opened from here",
+   "last_success": "2026-12-20T23:59:19.380378+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-20T23:45:49.932975+00:00",
@@ -355,16 +356,15 @@
  "orchestrator": {
   "agents": [
    "zz-audit",
-   "zz-data",
    "zz-pairs",
    "zz-update"
   ],
   "executor": "workflow_dispatch",
   "independent": true,
-  "last_tick": "2026-12-20T23:45:49.945994+00:00",
+  "last_tick": "2026-12-20T23:59:19.384082+00:00",
   "left": 0,
-  "ran": 6,
-  "seconds": 5.3
+  "ran": 3,
+  "seconds": 0.5
  },
  "reviews": [
   {
@@ -406,15 +406,15 @@
  ],
  "slots": {
   "zz-audit.accuracy": 499391,
-  "zz-audit.settlement": 5992701,
+  "zz-audit.settlement": 5992703,
   "zz-audit.trials": 499391,
   "zz-data.freshness": 1997567,
   "zz-design.website": 499391,
-  "zz-pairs.daily_pick": 1997566,
+  "zz-pairs.daily_pick": 1997567,
   "zz-pairs.study": 499391,
   "zz-scores.compare_models": 499391,
   "zz-scores.fit": 499391,
-  "zz-update.deployment": 499390,
+  "zz-update.deployment": 499391,
   "zz-update.integrity": 499391,
   "zz-update.workflows": 1997567
  },
