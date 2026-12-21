@@ -189,7 +189,8 @@ def archive(root, *, now=None, finals=None):
     def add(label, kind, row, arm=None, lines=None, official=False, series=None, folder=None, role=None):
         if not isinstance(row, dict) or not isinstance(row.get("day"), str):
             return
-        if series in (website_routing.V48_DAILY, website_routing.V51_BIG, website_routing.V52_BIG):
+        if series in (website_routing.V48_DAILY, website_routing.V51_BIG, website_routing.V52_BIG,
+                      website_routing.V56_BIG):
             shown = website_routing.shows(series, row["day"])
             role = "website_daily" if shown else "earlier_daily_series"
             official = shown
@@ -266,6 +267,20 @@ def archive(root, *, now=None, finals=None):
         both("V51 Full Evidence", v51, series=website_routing.V51_BIG, folder="v51_sets")
         both("V51 Full Evidence worldwide", v51.get("worldwide", {}) if isinstance(v51, dict) else {},
              folder="v51_world_sets")
+    # V56 five-line decisions: the website's daily exact five from V56_FROM_DAY (owner, 21 Dec
+    # 2026). Read-only, graded with the same rules as the main screen (v56_official).
+    try:
+        from datetime import datetime, timezone
+        import v56_official
+        for row in v56_official.rows(root, now or datetime.now(timezone.utc), finals):
+            if "fixtures" not in row:      # skipped or failed its checks: no lines to list
+                continue
+            graded = {"day": row["day"], "fixtures": row["fixtures"], "status": row["status"],
+                      "actual_scores": row["actual_scores"] or []}
+            add(v56_official.LABEL, "Exact five", graded, {"hit": row["hit"]}, lines=row["lines"],
+                series=website_routing.V56_BIG)
+    except Exception:  # noqa: BLE001  the archive never depends on the V56 records
+        pass
     for row in ((v51.get("single") or {}) if isinstance(v51, dict) else {}).get("rows", []):
         if isinstance(row, dict) and isinstance(row.get("seven"), dict):
             add("V51 Full Evidence single", "Single match seven scores", row, row["seven"])

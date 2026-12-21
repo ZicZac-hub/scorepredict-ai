@@ -232,6 +232,11 @@ STATE_NOTES = {
     "no_pick_insufficient_evidence": "No pick: not enough evidence",
     "no_eligible_pair_yet": "Still checking for two eligible matches. No pick is locked yet.",
     "no_pick_insufficient_evidence_yet": "Waiting for team history and venue form for both matches.",
+    "v56_waiting": "No pick yet. The pick is made 20 to 45 minutes before kick-off, once line-ups are "
+                   "confirmed. If no pair qualifies, there is no pick for this day.",
+    "v56_no_pair": "No pick: no pair qualified before the deadline",
+    "v56_invalid": "No pick: the saved pick failed its checks",
+    "v56_not_recorded": "No pick was recorded for this day",
 }
 
 
@@ -576,6 +581,43 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
     return out
 
 
+def _v56_doubles(root, cutoff, finals, v, big):
+    """The exact five from V56_FROM_DAY: the V56 decision of each Sydney day (owner, 21 Dec 2026).
+
+    No fallback: a day V56 skips, or has not decided yet, shows no lines. V56 makes five
+    lines only, so these days have no exact ten (``ten`` is None).
+    """
+    import v56_official as O
+    out = {}
+    for row in O.rows(root, cutoff, finals):
+        day = row["day"]
+        if row["status"] in (O.SKIPPED, O.INVALID):
+            when = row.get("closed") or O.end_of_day_utc(day).isoformat()
+            out[day] = _no_double(day, row["status"], when)
+            continue
+        graded = {"status": row["status"], "actual_scores": row["actual_scores"] or [None, None],
+                  "five": {"hit": row["hit"]}}
+        item = _double(day, row["fixtures"], row["lines"], True, v, big, graded)
+        item.update(ten=None, won10=None, five_only=True, engine=O.ENGINE, issued=row["issued"],
+                    estimate=row["coverage"], winning_line=row["winning_line"])
+        for game, state in zip(item["games"], row["leg_states"]):
+            game["progress"] = _progress(game["ko"], state, cutoff, v)
+        item["standing"] = {
+            "engine": O.LABEL, "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
+            "pool": POOLS["every_league"],
+            "matches": [{"match": f"{f['home_team']} v {f['away_team']}", "lineups": lineup,
+                         "injuries": None if feed else INJURY_TEXT["feed_not_covered"],
+                         "measured_xg": None, "missing": 0, "checks": 0, "prices": prices}
+                        for f, lineup, feed, prices in zip(row["fixtures"], row["lineups"],
+                                                           row["injury_feeds"], row["prices"])]}
+        out[day] = item
+    for day in O.closed_days(root, cutoff):
+        out.setdefault(day, _no_double(day, O.NOT_RECORDED, O.end_of_day_utc(day).isoformat()))
+    for day in O.open_days(cutoff):
+        out.setdefault(day, _no_double(day, O.WAITING, O.end_of_day_utc(day).isoformat()))
+    return out
+
+
 OUTCOMES = ("win", "draw", "loss")
 
 
@@ -620,17 +662,26 @@ def _outcome_summary(rows):
                       for key, count in counts.items()}}
 
 
-def _service(base, doubles):
+def _service(base, doubles, today=None):
     """What is running now, when it last finished a cycle, and its record against its own estimates."""
     status = _read(base / "v52" / "status.json") or {}
     cycle = status.get("cycle") or {}
-    settled = [d for d in doubles if d.get("estimate") is not None and isinstance(d.get("won5"), bool)]
-    missed = [d["day"] for d in doubles if d.get("status") in ("missed_lock", "awaiting_decision")]
+    if today is None:   # the Sydney date now, never the latest day listed (tomorrow can be listed)
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
+    v56 = website_routing.shows(website_routing.V56_BIG, today)
+    since = website_routing.V56_FROM_DAY if v56 else website_routing.V52_FROM_DAY
+    # Each engine's record against its own estimates, from the day it became the website's pick.
+    settled = [d for d in doubles if d.get("estimate") is not None and isinstance(d.get("won5"), bool)
+               and d["day"] >= since and bool(d.get("five_only")) == v56]
+    # Days that should have a recorded outcome but do not (a V56 skip is a no-pick day, not a miss).
+    failed = ("v56_not_recorded", "v56_invalid") if v56 else ("missed_lock", "awaiting_decision")
+    missed = [d["day"] for d in doubles if d.get("status") in failed]
     checks = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("price_checks") or {}
-    return {"engine": "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
+    return {"engine": "V56" if v56 else "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
             "locking_soon": checks.get("locking_soon"), "freshly_priced": checks.get("priced_within_the_hour"),
             "settled": len(settled), "wins": sum(d["won5"] for d in settled),
-            "expected": round(sum(d["estimate"] for d in settled), 2), "since": website_routing.V52_FROM_DAY,
+            "expected": round(sum(d["estimate"] for d in settled), 2), "since": since,
             "missed_days": len(missed)}
 
 
@@ -819,6 +870,10 @@ def build(root=None, now=None):
     doubles += [d for _, d in sorted(_v51_doubles(root, base, F52.E, cutoff, finals, v, big,
                                                   series=website_routing.V52_BIG, sub="v52",
                                                   outcome_folder=F52.OUTCOME_DIR, reports=reports52).items())]
+    try:   # from V56_FROM_DAY the daily exact five is V56's (owner, 21 Dec 2026), never V52's
+        doubles += [d for _, d in sorted(_v56_doubles(root, cutoff, finals, v, big).items())]
+    except Exception:  # noqa: BLE001  the rest of the page never depends on the V56 records
+        LOG.exception("V56 doubles unavailable")
     _attach_corrections(finals, games, all_games, picks, doubles)
     try:   # live, unofficial scores of games being played (never stored, never graded)
         _attach_live(games, all_games, picks, doubles, cutoff)
@@ -842,13 +897,14 @@ def build(root=None, now=None):
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles,
-            "prediction_archive": prediction_archive, "service": _service(base, doubles),
+            "prediction_archive": prediction_archive, "service": _service(base, doubles, today),
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "agents": _agents(root, cutoff),
             "performance": {"single": _performance(picks, "won"),
                             "exact": _performance(all_games, "won"),
                             "five": _performance(doubles, "won5"),
-                            "ten": _performance(doubles, "won10")}}
+                            # V56 days have five lines only: never a pending exact ten.
+                            "ten": _performance([d for d in doubles if not d.get("five_only")], "won10")}}
 
 
 # ------------------------------------------------------------------ result corrections
