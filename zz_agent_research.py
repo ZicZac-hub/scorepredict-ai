@@ -12,7 +12,7 @@ GRIDS = ("v52_grid", "v51_grid", "market_grid")
 WEIGHTS = [(i / 4, j / 4, (4-i-j) / 4) for i in range(4, -1, -1) for j in range(4-i, -1, -1)]
 
 
-def sample(root, now, day):
+def sample(root, now, day, *, with_records=False):
     """One observed-score likelihood per source. Require first-hand timestamps at every split."""
     import v47_pro_five as V
     import v51_settle
@@ -34,8 +34,11 @@ def sample(root, now, day):
             except (KeyError, ValueError, TypeError, AttributeError):
                 continue
 
+    verified = shape.training_rows(graded(), finals, day, now, utc, with_source=True)
+    if with_records:
+        return verified
     rows = []
-    for (date, q, score), rec, receipt in shape.training_rows(graded(), finals, day, now, utc, with_source=True):
+    for (date, q, score), rec, receipt in verified:
         try:
             p = [float(q[score])] + [float(shape.grid(rec[key])[score]) for key in GRIDS[1:]]
             rows.append((date, utc(rec["cutoff_utc"]), receipt, p, rec["record_sha256"]))

@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 import zz_agent_research as research
-from zz_agent_tools import HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
+from zz_agent_tools import FIVE_TASKS, HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
 
 OFFICIAL = "v52_sets"
 FROZEN_DIRS = ("v52_sets", "v52_single_sets", "v52_world_sets", "v51_sets", "v51_single_sets", "pair_sets")
@@ -39,7 +39,8 @@ JOB_NAMES = {"v47-pro-five.yml": "Live loop", "prematch-evidence.yml": "Pre-matc
 SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_world_sets": "Worldwide pick",
           "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
-              "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py")
+              "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
+              "v56_double.py")
 
 
 def sydney_day(value):
@@ -187,7 +188,12 @@ def data_freshness(ctx):
     prices = v51.get("price_checks") or {}
     soon, fresh = prices.get("locking_soon") or 0, prices.get("priced_within_the_hour") or 0
     if soon and fresh < soon:
-        ctx.issue("prices", "locking soon", f"{soon - fresh} of {soon} matches locking soon have prices over an hour old", "zz-data")
+        ctx.issue("prices", "locking soon", f"{soon - fresh} of {soon} matches have no price download in the last hour", "zz-data")
+    updated = prices.get("provider_fresh")
+    if soon and updated is not None and updated < soon:
+        ctx.issue("price_age", "provider timestamps",
+                  f"{soon - updated} of {soon} matches lack a provider update in the last hour "
+                  f"({prices.get('provider_unknown', 0)} without a usable price list)", "zz-data")
     panel = read(ctx.root / "llm_research" / "status.json") or {}
     errors = panel.get("last_attempt_errors") or {}
     # No keys, raw provider responses or repeated connection attempts.
@@ -199,7 +205,7 @@ def data_freshness(ctx):
                        f"{used} of {limit} requests used",
             "metrics": {"ages_minutes": ages, "allowance": allowance, "finals_overdue": len(late),
                         "matches_next_day": {d: r.get("games") for d, r in nxt.items()},
-                        "locking_soon": soon, "freshly_priced": fresh, "duplicates": len(twice),
+                        "locking_soon": soon, "freshly_priced": fresh, "provider_fresh": updated, "duplicates": len(twice),
                         "panel": {"at": panel.get("last_attempt_at_utc"), "failed": len(errors)}}}
 
 
@@ -675,7 +681,14 @@ def update_deployment(ctx):
     return {"summary": "Website: " + words[host], "metrics": {"host": host, "http": code}}
 
 
+def five_task(ctx):
+    # Keep heavy statistical dependencies out of imports in the web process.
+    from v56_double import JOBS as study
+    return study[ctx.task["kind"]](ctx)
+
+
 HANDLERS = {
+    **{(agent, kind): five_task for agent, (kind, _) in FIVE_TASKS.items()},
     ("zz-data", "freshness"): data_freshness, ("zz-data", "fetch_finals"): data_fetch_finals,
     ("zz-scores", "compare_models"): scores_compare, ("zz-pairs", "daily_pick"): pairs_daily,
     ("zz-audit", "settlement"): audit_settlement, ("zz-audit", "accuracy"): audit_accuracy,

@@ -255,11 +255,21 @@ def _wdw(m):
     return {"home": round(h, 4), "draw": round(d, 4), "away": round(a, 4)}
 
 
+def injury_covered(injury):
+    """A received response may say the provider does not cover this league."""
+    if not injury.get("found"):
+        return False
+    if "status" in injury:
+        return injury["status"] in ("reported", "none_reported")
+    return bool(injury.get("home_missing") or injury.get("away_missing") or injury.get("home") or injury.get("away"))
+
+
 def feats_of(ev, fixture=None):
     inj, lu = ev["injuries"], ev["lineups"]
-    f = M.features(inj["home_missing"] if inj["found"] else 0, inj["away_missing"] if inj["found"] else 0,
+    covered = injury_covered(inj)
+    f = M.features(inj["home_missing"] if covered else 0, inj["away_missing"] if covered else 0,
                    lu.get("home_changes"), lu.get("away_changes"))
-    f["has_injuries"] = bool(inj["found"])
+    f["has_injuries"] = covered
     f["has_lineups"] = lu.get("home_changes") is not None and lu.get("away_changes") is not None
     pl = ev.get("players") or {}
     f["has_players"] = bool(pl.get("found"))
@@ -294,7 +304,7 @@ def evidence_quality(ev, info):
         "history_50_plus_games_each": min(tg.values() or [0]) >= 50,
         "home_and_away_form": bool(info.get("venue")),
         "head_to_head_5_plus": (info.get("head_to_head") or {}).get("meetings_found", 0) >= 5,
-        "injury_list": bool(ev["injuries"]["found"]),
+        "injury_list": injury_covered(ev["injuries"]),
         "confirmed_lineups": bool(ev["lineups"]["found"]),
         "player_statistics": bool((ev.get("players") or {}).get("found")),
         "outside_prediction": bool(ev.get("prediction") or (ev.get("goal_api") or {}).get("prediction")),
@@ -1147,6 +1157,12 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         log = collection.Log(root, cutoff, "live") if publish else None
         with coverage.reserve_discovery(api, out.get("live_allowance")):
             collect(root, cutoff, collection_universes, weights, api, goal, report, **({"log": log} if log else {}))
+        if log and mode == "normal" and api is not None and score_neutral_active(cutoff):
+            try:
+                import v56_double
+                report["late_team_checks"] = v56_double.collect(root, cutoff, api, log, account)
+            except Exception as exc:  # An optional late check cannot prevent a lock.
+                report["errors"].append({"step": "late_team_checks", "type": type(exc).__name__})
         if log:
             log.save()
         if expand and out["live_allowance"]["can_expand"]:
@@ -1538,7 +1554,8 @@ def _compact_evidence(model):
             "head_to_head_meetings": (info.get("head_to_head") or {}).get("meetings_found", 0),
             "team_games": ev["team_games"],
             "injuries_missing": [ev["injuries"].get("home_missing", 0), ev["injuries"].get("away_missing", 0)]
-            if ev["injuries"].get("found") else None,
+            if injury_covered(ev["injuries"]) else None,
+            "injury_status": ev["injuries"].get("status"),
             "lineups_confirmed": bool(ev["lineups"].get("found"))}
 
 

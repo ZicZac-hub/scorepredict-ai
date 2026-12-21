@@ -169,6 +169,7 @@
     return el('section', { cls: 'card panel agent' },
       el('div', { cls: 'agenthead' }, el('div', {}, el('h2', {}, a.name), el('small', {}, a.id)), el('span', { cls: 'state ' + a.status }, STATUS[a.status] || a.status)),
       el('p', {}, a.last_result || (a.last_success ? 'Finished without a message.' : 'No successful run on record yet.')),
+      a.study_check && el('small', {}, 'Double 5 · ' + a.study_check + ' · ' + ago(a.study_at)),
       a.problem && el('p', { cls: 'agentbad' }, `Check incomplete ${ago(a.problem_at)} · ${a.problem}`),
       el('details', { cls: 'review' }, el('summary', {}, `Last finished ${ago(a.last_success)}`),
         row('Last heartbeat', clock(a.heartbeat)), row('Last success', clock(a.last_success)), row('Next run due', clock(a.next_run)),
@@ -177,6 +178,38 @@
         learn.signal && row('Recent baseline', learn.baseline == null ? `Learning (${learn.samples}/8)` : Number(learn.baseline.toFixed(4)).toString()),
         learn.follow_up && row('Asked to investigate', agentName(learn.follow_up)),
         row('Failed tasks', String(a.failed || 0)), row('Could not run', String(a.not_run || 0))));
+  }
+  function fiveStudy() {
+    const study = (data.agents || {}).five_study;
+    if (!study) return [];
+    const r = study.results || {}, fit = study.training || {};
+    const row = (label, value) => el('div', { cls: 'reviewrow' }, el('span', {}, label), el('b', {}, value));
+    const render = (item, index) => {
+      const outcome = item.status === 'verified' ? (item.won ? 'Won' : 'Lost') : item.status === 'void' ? 'Void' : 'Awaiting both finals';
+      return el('details', { cls: 'review', open: index === 0 },
+        el('summary', {}, shortDay(item.day) + ' · ' + outcome),
+        el('p', {}, 'Locked ' + clock(item.issued) + ' Sydney time'),
+        el('b', {}, 'A · ' + item.teams[0]), el('br'), el('b', {}, 'B · ' + item.teams[1]),
+        ...item.lines.map((pair, i) => row('Line ' + (i + 1), 'A  ' + pair[0] + '     /     B  ' + pair[1])),
+        item.scores && row('Final scores', item.scores.join(' / ')),
+        row('Confirmed lineups', item.confirmed + ' of 2 games'), row('Injury coverage', item.injuries + ' of 2 games'));
+    };
+    return [el('section', { cls: 'card panel five-study', style: 'margin-top:14px;overflow-wrap:anywhere' },
+      el('h2', {}, 'Double 5 research'),
+      el('p', {}, 'Separate from the official pick. The study can lock five lines 20–45 minutes before kickoff or skip the day.'),
+      ...(study.slates || []).map(s => el('div', {}, el('b', {}, shortDay(s.day) + ' · ' + s.reason),
+        s.checked != null && el('p', {}, s.eligible + ' of ' + s.checked + ' nearby matches eligible · ' + s.confirmed + ' with confirmed lineups'))),
+      el('small', {}, 'Last checked ' + clock(study.checked) + ' Sydney time'),
+      ...(r.recent || []).map(render),
+      r.verified != null && row('Live study', r.wins + ' wins from ' + r.verified + ' verified'),
+      r.skipped != null && row('Excluded from win rate', r.pending + ' pending · ' + r.skipped + ' skipped · ' + r.void + ' void'),
+      !!r.invalid && el('p', { cls: 'agentbad' }, r.invalid + ' records withheld for review'),
+      r.matched ? row('Same ' + plural(r.matched, 'day'), r.study_wins + ' study wins · ' + r.official_wins + ' official wins') :
+        el('p', {}, 'Comparison starts when both picks have verified scores on the same day.'),
+      fit.pairs != null && el('details', { cls: 'review' }, el('summary', {}, 'Historical tests'),
+        row('Earlier match pairs', String(fit.pairs)), row('Tested on later dates', String(fit.validation_pairs)),
+        !!fit.validation_pairs && row('Replay wins', fit.wins + ' model · ' + fit.baseline + ' baseline'),
+        el('p', {}, 'These test the probability blend only. Historical replays never count as live results.')))];
   }
   function agentsPage() {
     const c = data.agents || { agents: [] }, api = c.api, res = c.research, dep = c.deployment;
@@ -189,6 +222,7 @@
     if (!c.available) return [...title, ...c.agents.map(a => el('section', { cls: 'card panel agent' }, el('div', { cls: 'agenthead' }, el('h2', {}, a.name), el('span', { cls: 'state offline' }, STATUS.offline))))];
     return [...title,
       c.independent && el('p', {}, 'Independent workers · Times show the latest saved checks.'),
+      ...fiveStudy(),
       ...c.agents.map(agentCard),
       study && panel('Why the daily five won or missed',
         row('Official series', `${study.official.wins} wins from ${study.official.verified} settled`),
@@ -329,7 +363,7 @@
     archive: () => archivePage(),
     efive: () => efivePage(),
     methods: () => methodsPage(),
-    five: () => [archiveButton(), ...doublesPage(5)],
+    five: () => [archiveButton(), ...doublesPage(5), ...fiveStudy()],
     ten: () => [archiveButton(), ...doublesPage(10)],
 
     wdl() {

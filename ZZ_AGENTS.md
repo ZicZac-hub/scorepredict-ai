@@ -37,3 +37,13 @@ python zz_agents.py --tick --start-all
 python zz_agents.py --agent zz-audit
 python -m pytest -q tests/test_zz_agent*.py
 ```
+
+## V56 five-line study
+
+This study runs alongside the official daily pick. See Double 5 research on the Agents and Exact 5 doubles screens. Each worker records its own most recent check. The live collector can request up to two extra late team sheets per pass within its existing allowance. It skips the official pair and stops if quota information is missing or the 85% reserve boundary is reached. A recent download and a recent provider update are measured separately. An unavailable injury feed earns no coverage credit.
+
+Every five minutes zz-data checks upcoming frozen games, zz-pairs looks for a qualifying pair and zz-audit independently verifies the five lines and regulation scores. The first eligible decision per Sydney date is final. Games must have four distinct teams and start within 20 minutes of each other. Both lineups must be confirmed 31–45 minutes before the earlier kickoff. At 20–30 minutes at least one must be confirmed. Each game needs core history and at least three usable price lists updated within six hours and received within 90 minutes. The raw mass of the five exact lines must reach 5%. Ranking discounts reflect uncertainty and cannot be read as a win rate.
+
+The study uses frozen expected-goals and totals adjustments when reproducible, plus a bounded adjustment for player contributions when available. Every hour zz-scores tests the market blend on disjoint historical pairs with simultaneous kickoffs. Each test day can use only earlier days with both results received by its first cutoff. After at least 100 training pairs on five days, 50 validation pairs on three days and more validation hits than the baseline, the fit can change the study blend only. The replay does not estimate the full late-selection policy.
+
+Every 15 minutes zz-design checks the study display and zz-update checks for missed jobs. Research records live in data/zz_agents/exact_five. A day that ends without a lock is recorded as skipped, including during downtime. Missing, void and invalid outcomes never enter the win rate. Same-day comparison requires two fully verified picks. It may compare different fixtures. No historical replay counts as a live win, and no official pick or model is replaced by this study.

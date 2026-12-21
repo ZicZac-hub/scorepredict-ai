@@ -100,7 +100,15 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
         ledger.save()
         report["used_today"] = ledger.used(S.ApiFootball.PROVIDER)
     out = Path(root) / V.OUT_NAME
+    import v53_market
+    if soon:
+        report.update(provider_fresh=0, provider_unknown=0)
     for _, f, _ in soon:
         last = V._last_capture(out, f["fixture_id"])
-        report["priced_within_the_hour"] += bool(last and now - last <= timedelta(hours=1))
+        report["priced_within_the_hour"] += bool(last and now - timedelta(hours=1) <= last <= now)
+        books = v53_market.snapshots(V.load_quotes(root, f["fixture_id"]), cutoff=now,
+                                     kickoff=f["kickoff_utc"])["books"]
+        report["provider_unknown"] += int(not books)
+        report["provider_fresh"] += int(any(now - b["provider_update"] <= timedelta(hours=1)
+                                             for b in books.values()))
     return report

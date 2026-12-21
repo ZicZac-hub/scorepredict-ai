@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -65,11 +65,16 @@ jobs:
         run: |
           python - <<'PYTHON'
           import json
-          from zz_agent_tools import AGENTS
+          from zz_agent_tools import AGENTS, FIVE_TASKS
           state = json.load(open("data/zz_agents/state.json"))
           tick = state["orchestrator"]
           assert tick["executor"] == "release" and tick["independent"]
           assert set(tick["agents"]) == set(AGENTS), tick
+          reports = json.load(open("data/zz_agents/results.json"))
+          for name, (kind, _) in FIVE_TASKS.items():
+              result = reports[name + "." + kind]
+              assert result["metrics"]["research_only"] and not result["metrics"]["live_change"]
+              print(name, kind, result["at"], result["summary"])
           for name, row in state["agents"].items():
               print(name, row["last_heartbeat"], row.get("last_result"))
           assert not any(row.get("problems") for row in state["agents"].values()), "See worker reports"
