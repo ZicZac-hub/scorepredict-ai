@@ -168,3 +168,22 @@ def test_prefer_staged_sources_only_accepts_fresh_exact_parent_for_existing_cand
         ("refresh_policy","unknown")]:
         assert prefer_staged_sources(candidates,originals,[dict(stage,**{field:value})],cutoff=now)==candidates
     assert prefer_staged_sources({},originals,[stage],cutoff=now)=={}
+
+
+@pytest.mark.parametrize("error, expected", [
+    ("Your team doesn't have any credits yet.", "billing_or_credit_required"),
+    ("The model sample does not exist or your team does not have access to it.",
+     "model_unavailable_or_access_denied"),
+    ("Unsupported parameter: response_format", "unsupported_request_parameter_or_model_feature"),
+    ("Unknown failure", None),
+    (["billing"], None),
+    ({"message": "Invalid API key"}, "invalid_or_expired_key"),
+])
+def test_safe_provider_error_formats(error, expected):
+    from llm_research_panel import _safe_request_error_detail
+
+    class Reply:
+        def json(self):
+            return {"error": error, "code": "private-value"}
+
+    assert _safe_request_error_detail(Reply()) == expected

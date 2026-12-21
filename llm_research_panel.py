@@ -474,16 +474,21 @@ def _safe_request_error_detail(response):
         if not isinstance(payload, dict):
             return None
         error = payload.get("error", payload)
-        if not isinstance(error, dict):
+        if isinstance(error, str):
+            # Some providers return {"code": "...", "error": "..."}. Keep only a fixed label.
+            fields = [error, payload.get("code"), payload.get("message")]
+        elif isinstance(error, dict):
+            fields = [error.get(k) for k in ("message", "code", "type", "param")]
+        else:
             return None
-        fields = [error.get(k) for k in ("message", "code", "type", "param")]
         message = " ".join(v.casefold() for v in fields if isinstance(v, str))
     except (ValueError, TypeError, AttributeError):
         return None
     if any(x in message for x in ("credit balance", "insufficient credit",
                                    "insufficient balance", "purchase credits",
                                    "out of credits", "no credits", "billing",
-                                   "payment required", "spend limit")):
+                                   "payment required", "spend limit", "doesn't have any credits",
+                                   "does not have any credits")):
         return "billing_or_credit_required"
     if any(x in message for x in ("invalid_api_key", "invalid api key",
                                    "authentication failed", "expired api key")):
@@ -492,6 +497,8 @@ def _safe_request_error_detail(response):
                                    "request too large", "request entity too large",
                                    "token limit", "tokens per minute", "payload too large")):
         return "request_payload_or_context_too_large"
+    if "model" in message and ("does not exist or" in message or "do not have access to the model" in message):
+        return "model_unavailable_or_access_denied"
     if any(x in message for x in ("model_not_found", "model not found", "model does not exist",
                                    "model has been decommissioned", "model is deprecated",
                                    "model is not available", "invalid model")):
