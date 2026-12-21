@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-21T07:17:43.583355+00:00. Settled games looked at: 3610 (302 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-21T09:45:37.455687+00:00. Settled games looked at: 3610 (302 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -15,7 +15,7 @@ Written 2026-12-21T07:17:43.583355+00:00. Settled games looked at: 3610 (302 big
 | V51 full evidence | 8 | 0 | 0% | 0%-32% | 0.59 |  |
 | V8 (original) | 29 | 1 | 3% | 1%-17% |  | matched pairs |
 | V25 | 29 | 2 | 7% | 2%-22% |  | matched pairs |
-| V45 daily selection | 5 | 1 | 20% | 4%-62% |  |  |
+| V45 daily selection | 6 | 1 | 17% | 3%-56% |  |  |
 | V47 Exact70 (many lines, a different bet) | 14 | 8 | 57% | 33%-79% | 9.82 | not comparable: covers far more scorelines |
 
 ## 2. Sources, weights and the later-days test
