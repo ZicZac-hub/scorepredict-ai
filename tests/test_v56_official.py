@@ -76,6 +76,29 @@ def test_graded_with_regulation_scores_and_tampering_excluded(pool):
     assert M._v56_doubles(pool, later, {}, V, big)[DAY]["lines"] == []
 
 
+@pytest.mark.parametrize("first", [0, 1])
+def test_one_verified_final_is_visible_without_grading_the_double(pool, first):
+    rec = decide(pool)
+    finals = finals_for(rec)
+    later = KO + timedelta(hours=3)
+    # The other receipt exists but was not verified at this cutoff.
+    finals["API-Football", str(2 - first)]["verified_at_utc"] = (later + timedelta(minutes=1)).isoformat()
+    expected = [None, None]
+    expected[first] = rec["lines"][0][first]
+
+    item = M._v56_doubles(pool, later, finals, V, big)[DAY]
+    assert item["finals"] == expected
+    assert item["games"][first]["progress"] == "Verified final " + expected[first]
+    assert item["status"] == "pending" and item["won5"] is None and item["winning_line"] is None
+    assert M._performance([item], "won5")["settled"] == 0
+    rows = archive.archive(pool, now=later, finals=finals)["rows"]
+    [saved] = [r for r in rows if r["model"] == O.LABEL]
+    assert saved["finals"] == expected and saved["status"] == "pending" and saved["hit"] is None
+
+    complete = M._v56_doubles(pool, later + timedelta(minutes=1), finals, V, big)[DAY]
+    assert complete["finals"] == rec["lines"][0] and complete["won5"] is True
+
+
 def test_no_fallback_days_show_no_lines(pool):
     early = NOW - timedelta(hours=2)                     # same Sydney day, too early to pick
     assert D.select(context(pool, early))["metrics"]["slates"][0]["status"] == "waiting"

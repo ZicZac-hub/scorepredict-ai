@@ -26,6 +26,20 @@ SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("A
            ("archive", '#main button:has-text("All prediction records")', "All prediction records"))
 
 
+def check_double_dates(frame, device, problems):
+    """An edge selection must not pin the date strip when browsing other days."""
+    days = frame.locator('#main .days button[aria-pressed]')
+    for label, edge in (("Earlier days", days.last), ("Later days", days.first)):
+        arrow = frame.locator(f'#main button[aria-label="{label}"]')
+        if not arrow.count() or not arrow.is_enabled():
+            continue
+        edge.click()
+        before = days.all_text_contents()
+        arrow.click()
+        if days.all_text_contents() == before:
+            problems.append(f"{device}: {label} did not move the doubles dates")
+
+
 def archive_winner(frame, device, problems):
     """The historical win moves down the archive as new matches finish."""
     pages = 0
@@ -115,6 +129,7 @@ def main():
                             if "Prediction engine" not in shown or "Last update" not in shown:
                                 problems.append(f"{device}: the pick details are incomplete")
                             text = text.replace(shown, "")
+                        check_double_dates(frame, device, problems)
                     if name != "archive" and HIDDEN.search(text):
                         problems.append(f"{device} {name}: shows '{HIDDEN.search(text).group()}'")
                     if wide > 1:
