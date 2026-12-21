@@ -138,12 +138,16 @@ def outlook(root, now, day):
     preview = study.read(Path(root) / PREVIEW_FILE) or {}
     games = []
     for g in preview.get("games") or []:
-        try:
+        try:   # a malformed game is skipped, never allowed to drop the whole preview
             ko = V.utc(g["kickoff_utc"])
-            if (g.get("day") == day and g.get("core") is True and ko - timedelta(minutes=20) > now
-                    and len(g["top"]) >= 5):
-                games.append((ko, g))
-        except (KeyError, TypeError, ValueError):
+            top = [(str(score), float(p)) for score, p in g["top"][:5]]
+            if not (g.get("day") == day and g.get("core") is True and ko - timedelta(minutes=20) > now
+                    and len(top) == 5 and all(0 < p <= 1 for _, p in top)
+                    and all(isinstance(g[k], str) and g[k] for k in ("home_team", "away_team"))
+                    and str(g["fixture_id"]).isdecimal()):
+                continue
+            games.append((ko, {**g, "fixture_id": str(g["fixture_id"]), "top": top}))
+        except (KeyError, TypeError, ValueError, AttributeError):
             continue
     games.sort(key=lambda x: (x[0], str(x[1]["fixture_id"])))
     windows, pairs = {}, 0

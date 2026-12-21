@@ -152,6 +152,8 @@ def test_outlook_takes_the_earliest_window_that_can_still_qualify(tmp_path):
         preview_game(5, "H", "I", later), preview_game(6, "J", "K", later, top=thin),
         preview_game(7, "L", "M", later + timedelta(minutes=15)),
         preview_game(8, "N", "O", early, day="2026-12-22"),               # another Sydney day
+        {**preview_game(9, "P", "Q", early), "top": [["1-1", "x"]] * 5},  # malformed: skipped
+        {k: v for k, v in preview_game(10, "R", "S", early).items() if k != "away_team"},
     ])
     o = O.outlook(tmp_path, NOW, DAY)
     assert [f["fixture_id"] for f in o["fixtures"]] == ["1", "2"] and o["pairs"] == 3  # 1-2, 2-4, 5-7 (pairs with 6 miss 5%)
