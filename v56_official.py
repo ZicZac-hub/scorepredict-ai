@@ -1,0 +1,149 @@
+"""V56 five-line decisions as the website's official exact-five double.
+
+Owner's decision, 21 Dec 2026 (Sydney): make V56 the primary pick from Tue 22 Dec 2026,
+with no fallback. From ``website_routing.V56_FROM_DAY`` the website's daily exact five
+is the V56 study's decision for that Sydney day. A day V56 skips has no official pick.
+
+Read-only. Only the zz-pairs worker writes V56 decisions (``v56_double.select``), and the
+study's sealed rules and registration are unchanged. This module reads those decisions,
+checks each one with the study's own validator (``v56_double.validate``), grades it with
+the V51 settlement rules (``v51_settle``) and shapes it for the website and the archive.
+V56 issues five lines only, so V56 days have no exact ten.
+"""
+from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import website_routing
+
+LABEL = "V56 five-line"
+ENGINE = "V56"
+# Day states without lines (matchday_site.STATE_NOTES has the wording).
+WAITING, SKIPPED, INVALID, NOT_RECORDED = ("v56_waiting", "v56_no_pair", "v56_invalid", "v56_not_recorded")
+
+
+def _modules():
+    import v47_pro_five as V
+    import v51_settle as settle
+    import v52_score_shape as shape
+    import v56_double as study
+    return V, settle, shape, study
+
+
+def decisions(root):
+    """{day: record} of every V56 decision file the website routes to V56 (not yet validated)."""
+    _, _, _, study = _modules()
+    out = {}
+    for path in sorted((study.folder(root) / "decisions").glob("*.json")):
+        if website_routing.shows(website_routing.V56_BIG, path.stem):
+            out[path.stem] = study.read(path)
+    return out
+
+
+def _fixture(root, day, leg):
+    """The decision's frozen fixture plus its competition (display only) from the source game record."""
+    V, _, _, study = _modules()
+    f = dict(leg["fixture"])
+    game = study.read(Path(root) / V.OUT_NAME / "v52_game_sets" / day / (str(f["fixture_id"]) + ".json")) or {}
+    for key in ("competition", "league_id"):
+        value = (game.get("fixture") or {}).get(key)
+        if value is not None:
+            f.setdefault(key, value)
+    return f
+
+
+def _lines(rec):
+    """The five lines with each leg's probability and the joint probability, from the frozen grids."""
+    _, _, shape, _ = _modules()
+    qa, qb = (shape.grid(leg["grid"]) for leg in rec["legs"])
+    out = []
+    for first, second in rec["lines"]:
+        h1, a1 = map(int, first.split("-"))
+        h2, a2 = map(int, second.split("-"))
+        p1, p2 = float(qa[h1, a1]), float(qb[h2, a2])
+        out.append({"score1": first, "score2": second, "first_probability": p1,
+                    "second_probability": p2, "joint_probability": p1 * p2})
+    return out
+
+
+def _prices(leg, cutoff, V):
+    """Bookmakers behind one leg and the age of their price lists at the decision (minutes)."""
+    ages = []
+    for book in leg.get("books") or []:
+        try:
+            ages.append(round((V.utc(cutoff) - V.utc(book["receipt_utc"])).total_seconds() / 60, 1))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return {"books": len(leg.get("books") or []) or None,
+            "newest": min(ages) if ages else None, "oldest": max(ages) if ages else None}
+
+
+def rows(root, now, finals=None):
+    """One row per Sydney day that has a V56 decision file and is routed to V56.
+
+    ``status``: locked (frozen, not started), pending, verified, void, ``SKIPPED`` (V56
+    recorded that no pair qualified) or ``INVALID`` (the record failed the study's checks).
+    """
+    V, settle, _, study = _modules()
+    root = Path(root)
+    finals = V._results(root) if finals is None else finals
+    registration = study.read(study.folder(root) / "registration.json") or {}
+    out = []
+    for day, rec in decisions(root).items():
+        try:
+            if not study.validate(root, rec, day, registration, now):
+                raise ValueError("invalid")
+            if rec["status"] == "skipped":
+                out.append({"day": day, "status": SKIPPED, "record": rec, "closed": rec["closed"]})
+                continue
+            fixtures = [_fixture(root, day, leg) for leg in rec["legs"]]
+            states = [settle.leg_state(root, f, rec["issued"], finals, now) for f in fixtures]
+            status = settle.pair_state(states)
+            scores = [s["score"] for s in states] if status == "verified" else None
+            hit = (scores in rec["lines"]) if scores else None
+            if status == "pending" and min(V.utc(f["kickoff_utc"]) for f in fixtures) > now:
+                status = "locked"
+            out.append({"day": day, "status": status, "record": rec, "fixtures": fixtures,
+                        "lines": _lines(rec), "coverage": rec["coverage"], "issued": rec["issued"],
+                        "cutoff": rec["cutoff"], "leg_states": states, "actual_scores": scores, "hit": hit,
+                        "winning_line": rec["lines"].index(scores) + 1 if hit else None,
+                        "lineups": [bool(leg["lineup"]) for leg in rec["legs"]],
+                        "injury_feeds": [bool(leg["injury_feed"]) for leg in rec["legs"]],
+                        "prices": [_prices(leg, rec["cutoff"], V) for leg in rec["legs"]]})
+        except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+            out.append({"day": day, "status": INVALID, "record": rec})
+    return out
+
+
+def end_of_day_utc(day):
+    """Midnight at the end of a Sydney day, in UTC (orders days without a pick on the page)."""
+    end = datetime.combine(date.fromisoformat(day) + timedelta(days=1), time(), ZoneInfo("Australia/Sydney"))
+    return end.astimezone(timezone.utc)
+
+
+def open_days(now):
+    """Sydney days routed to V56 that can still get a decision: today and tomorrow."""
+    V, _, _, _ = _modules()
+    today = date.fromisoformat(V.sydney_day(now))
+    days = [today.isoformat(), (today + timedelta(days=1)).isoformat()]
+    return [d for d in days if website_routing.shows(website_routing.V56_BIG, d)]
+
+
+def closed_days(root, now):
+    """Sydney days routed to V56 that have ended: from V56_FROM_DAY (or the study's first day,
+    if later) up to yesterday. None before the study is registered."""
+    V, _, _, study = _modules()
+    started = (study.read(study.folder(root) / "registration.json") or {}).get("started")
+    if not started:
+        return []
+    first = V.sydney_day(started)
+    if website_routing.V56_FROM_DAY > first:
+        first = website_routing.V56_FROM_DAY
+    today = date.fromisoformat(V.sydney_day(now))
+    d = date.fromisoformat(first)
+    out = []
+    while d < today:
+        if website_routing.shows(website_routing.V56_BIG, d.isoformat()):
+            out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out

@@ -1,4 +1,7 @@
-"""Prospective five-line research. There is no route from here to official picks.
+"""Prospective five-line study. From 22 Dec 2026 its decisions are the website's official
+exact five (owner, 21 Dec 2026, no fallback): ``website_routing`` routes those days to V56
+and ``v56_official`` reads, checks and grades the decisions. Nothing here changed for that:
+the sealed rules, the registration and the decision writer are the same.
 
 Only zz-pairs writes decisions. Its inputs are time-stamped, already frozen matches
 and receipts available at the common cutoff. The other workers can independently

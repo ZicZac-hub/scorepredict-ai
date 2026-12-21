@@ -196,7 +196,7 @@
     };
     return [el('section', { cls: 'card panel five-study', style: 'margin-top:14px;overflow-wrap:anywhere' },
       el('h2', {}, 'Double 5 research'),
-      el('p', {}, 'Separate from the official pick. The study can lock five lines 20–45 minutes before kickoff or skip the day.'),
+      el('p', {}, 'From 22 Dec this study’s pick is the official pick (owner’s decision, 21 Dec). It locks five lines 20–45 minutes before kickoff or skips the day, and a skipped day has no official pick.'),
       ...(study.slates || []).map(s => el('div', {}, el('b', {}, shortDay(s.day) + ' · ' + s.reason),
         s.checked != null && el('p', {}, s.eligible + ' of ' + s.checked + ' nearby matches eligible · ' + s.confirmed + ' with confirmed lineups'))),
       el('small', {}, 'Last checked ' + clock(study.checked) + ' Sydney time'),
@@ -701,6 +701,10 @@
     if (!d.lines.length) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
       none(`${shortDay(d.day)}. ${d.note}`), n === 5 && decisionBox(d)];
+    // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
+    if (n === 10 && d.five_only) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
+      data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
+      none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`)];
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const size = ten ? 28 : 46;
     const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,

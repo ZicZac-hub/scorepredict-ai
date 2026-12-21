@@ -40,6 +40,15 @@ def _v52_switch(monkeypatch, request):
     monkeypatch.setattr(v52_live.E, "WEBSITE_FROM_DAY", day)
 
 
+@pytest.fixture(autouse=True)
+def _v56_switch(monkeypatch, request):
+    """Tests written before V56 describe the V48/V51/V52 website; V56's five lines are the
+    daily double only in tests marked ``v56_site`` (V56 in charge of every day's double)."""
+    import website_routing
+    monkeypatch.setattr(website_routing, "V56_FROM_DAY", "0000" if "v56_site" in request.keywords else "9999-12-31")
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "v51_site: website test with V51 in charge of every day")
     config.addinivalue_line("markers", "v52_site: website test with V52 in charge of every day and game")
+    config.addinivalue_line("markers", "v56_site: website test with V56 in charge of every day's double")

@@ -383,6 +383,27 @@ def _v47_family(root):
 
 # ------------------------------------------------------------------ adapters: earlier research
 
+def _v56(root):
+    """V56 five-line decisions (``zz_agents/exact_five/decisions``): the website's daily exact
+    five from ``website_routing.V56_FROM_DAY`` (owner, 21 Dec 2026), research before that.
+    Five lines only; skipped days have no lines and are listed by ``website_daily``."""
+    base = Path(root) / "zz_agents" / "exact_five" / "decisions"
+    rows = []
+    for path in sorted(base.glob("*.json")):
+        rec = _read(path)
+        if not isinstance(rec, dict) or rec.get("status") != "frozen":
+            continue
+        day = rec.get("day")
+        legs = [_leg_from((leg or {}).get("fixture")) for leg in rec.get("legs") or []]
+        category = DAILY if website_routing.shows(website_routing.V56_BIG, day or "") else RESEARCH
+        rows.append(_row(root, path, series=website_routing.V56_BIG, method="V56 five-line",
+                         version=rec.get("version"), category=category, day=day, legs=legs,
+                         lines=lines_of(rec.get("lines")), predicted_at=rec.get("issued"),
+                         cutoff=rec.get("cutoff"), ten=False, flags=_flags(rec),
+                         coverage5=rec.get("coverage"), rec=rec, integrity_scheme="v47"))
+    return rows
+
+
 def _first_second(rec):
     return [_leg_from(rec.get("first")), _leg_from(rec.get("second"))]
 
@@ -834,8 +855,10 @@ def _role(row, switch):
         return "replay"
     if row["category"] == PRIVATE:
         return "private"
-    if series in (website_routing.V48_DAILY, website_routing.V51_BIG, website_routing.V52_BIG):
-        return "website_daily" if website_routing.shows(series, day, switch) else "earlier_daily_series"
+    if series in (website_routing.V48_DAILY, website_routing.V51_BIG, website_routing.V52_BIG,
+                  website_routing.V56_BIG):
+        return "website_daily" if website_routing.shows(series, day, switch) else (
+            "research" if series == website_routing.V56_BIG else "earlier_daily_series")
     if series == "v50_strong":
         return "comparison"
     return "research"
@@ -851,6 +874,7 @@ _CACHE = {}
 def _fingerprint(root):
     parts = []
     for folder in ("v47_pro_five", "v47_pro_five/results", "v47_pro_five/v51_sets", "v47_pro_five/v52_sets",
+                   "zz_agents/exact_five/decisions",
                    "v47_pro_five/pair_sets", "v47_pro_five/result_receipts", "v47_pro_five/result_corrections",
                    "v47_pro_five/void", "v10_prospective", "prematch", "prospective_ledger/settlements"):
         try:
@@ -868,6 +892,7 @@ def collect(root, now=None, *, include=("v47", "earlier", "legacy", "revisions",
     rows = []
     if "v47" in include:
         rows += _v47_family(root)
+        rows += _v56(root)
     if "earlier" in include:
         rows += _earlier(root)
     if "legacy" in include:
@@ -932,6 +957,13 @@ def website_daily(root, rows, now=None, switch=None):
         for day, rec in outcomes.items():
             if day >= switch and day not in by_day and website_routing.shows(series, day, switch):
                 days.append({"day": day, "series": series, "status": rec.get("status"), "row": None})
+    # V56 days (no fallback): a day V56 recorded as skipped has no official double.
+    for path in sorted((Path(root) / "zz_agents" / "exact_five" / "decisions").glob("*.json")):
+        rec = _read(path)
+        day = path.stem
+        if (isinstance(rec, dict) and rec.get("status") == "skipped" and day not in by_day
+                and website_routing.shows(website_routing.V56_BIG, day, switch)):
+            days.append({"day": day, "series": website_routing.V56_BIG, "status": "no_eligible_pair", "row": None})
     for day, row in by_day.items():
         days.append({"day": day, "series": row["series"], "status": row["settlement"]["status"], "row": row})
     return sorted(days, key=lambda d: d["day"])
@@ -1061,7 +1093,7 @@ def build(root, now=None):
     out = {
         "checked_at": (_utc(now) or datetime.now(timezone.utc)).isoformat(),
         "switch_day": website_routing.switch_day(),
-        "website": {"five": tally(daily_rows, "five"), "ten": tally(daily_rows, "ten"),
+        "website": {"five": tally(daily_rows, "five"), "ten": tally([r for r in daily_rows if r["ten"]], "ten"),
                     "days": [{"day": d["day"], "series": website_routing.LABELS.get(d["series"], d["series"]),
                               "status": d["status"], "row": _public_row(d["row"]) if d["row"] else None}
                              for d in daily]},

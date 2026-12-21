@@ -33,11 +33,18 @@ import website_routing
 PRODUCTION_DECISION = "owner, 11 Dec 2026: V51 for every prediction on the website from 12 Dec 2026"
 PRODUCTION_DECISION_V52 = ("owner, 13 Dec 2026 (Sydney): merge V52 and make it live; V52 predicts every game "
                            "locking from the deployment on, and the double and one-game pick from 14 Dec 2026")
-SERIES_MODEL = {website_routing.V52_BIG: "V52 calibrated ensemble (big games)",
+PRODUCTION_DECISION_V56 = ("owner, 21 Dec 2026 (Sydney): make V56 primary with no fallback; the website's daily "
+                           "exact five is the V56 five-line decision from 22 Dec 2026, and a day V56 skips has "
+                           "no official double")
+SERIES_MODEL = {website_routing.V56_BIG: "V56 five-line study (every league, decided 20-45 min before kickoff)",
+                website_routing.V52_BIG: "V52 calibrated ensemble (big games)",
                 website_routing.V51_BIG: "V51 full evidence (big games)",
                 website_routing.V48_DAILY: "V48 daily pair"}
-SERIES_DECISION = {website_routing.V52_BIG: PRODUCTION_DECISION_V52, website_routing.V51_BIG: PRODUCTION_DECISION}
+SERIES_DECISION = {website_routing.V56_BIG: PRODUCTION_DECISION_V56, website_routing.V52_BIG: PRODUCTION_DECISION_V52,
+                   website_routing.V51_BIG: PRODUCTION_DECISION}
 CHALLENGERS = (
+    {"id": "v52_big_shadow", "folder": "v52_sets", "role": "challenger_from_2026-12-22",
+     "note": "V52 keeps locking its own double every day beside V56 for the side-by-side record"},
     {"id": "v51_big_shadow", "folder": "v51_sets", "role": "shadow_from_2026-12-14",
      "note": "V51 keeps locking its own double every day beside V52 for the side-by-side record"},
     {"id": "v52_world", "folder": "v52_world_sets", "role": "comparison",
@@ -88,11 +95,15 @@ def identity(root, day, version):
     """Status block: the production model on ``day`` and what supports it (``version`` is
     V51's: from V52_FROM_DAY the production version is V52's, and V51 is a shadow)."""
     series = website_routing.daily_series(day)
-    since = website_routing.V52_FROM_DAY if series == website_routing.V52_BIG else website_routing.switch_day()
+    since = {website_routing.V52_BIG: website_routing.V52_FROM_DAY,
+             website_routing.V56_BIG: website_routing.V56_FROM_DAY}.get(series, website_routing.switch_day())
     prod_version = version if series == website_routing.V51_BIG else None
     if series == website_routing.V52_BIG:
         import v52_live
         prod_version = v52_live.VERSION
+    if series == website_routing.V56_BIG:
+        import v56_double
+        prod_version = v56_double.VERSION
     return {"sydney_day": day, "production_series": series, "production_model": SERIES_MODEL.get(series, series),
             "production_version": prod_version,
             "production_since": since, "production_decision": SERIES_DECISION.get(series, PRODUCTION_DECISION),
