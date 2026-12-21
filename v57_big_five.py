@@ -164,14 +164,38 @@ def window_open(root, now):
     return big_five_window_open(root, now)
 
 
+def early_pair(root, now, day):
+    """Reuse the website preview for diagnostics only. Never feed it to rank or validate."""
+    from v56_official import outlook
+    try:
+        preview = outlook(root, now, day)
+        if not preview:
+            return None
+        first = min(V.utc(g["kickoff_utc"]) for g in preview["fixtures"])
+        if first - now <= 60*MINUTE:
+            return None
+        return {"preview_only": True, "pairs": preview["pairs"],
+                "fixture_ids": [g["fixture_id"] for g in preview["fixtures"]],
+                "coverage": preview["coverage"], "as_of": preview["as_of"],
+                "checks_from": (first - 60*MINUTE).isoformat(),
+                "decides_from": preview["decides_from"], "decides_by": preview["decides_by"]}
+    except BAD + (OSError,):
+        return None
+
+
 def inspect_inputs(ctx):
     reports = []
     for day in base.days(ctx.now):
         if not (folder(ctx.root) / "decisions" / (day + ".json")).exists():
-            reports.append(scan(ctx.root, ctx.now, day, 0.)[1])
+            report = scan(ctx.root, ctx.now, day, 0.)[1]
+            if not report["checked"]:
+                report["early_pair"] = early_pair(ctx.root, ctx.now, day)
+            reports.append(report)
     n = sum(s["checked"] for s in reports)
     ready_now = sum(s["eligible"] for s in reports)
-    return reply(f"Checked {n} big-league matches near kickoff, {ready_now} met the history and price rules",
+    previews = sum(s["early_pair"]["pairs"] for s in reports if s.get("early_pair"))
+    return reply(f"Checked {n} big-league matches near kickoff, {ready_now} met the history and price rules"
+                 + (f" · {previews} provisional pair(s) before final checks" if previews else ""),
                  slates=reports, pool="big_leagues")
 
 
@@ -205,6 +229,12 @@ def select(ctx):
         legs, status = scan(root, now, day, weight)
         best, reason = rank(legs, now)
         if not best:
+            if not status["checked"]:
+                early = early_pair(root, now, day)
+                if early:
+                    status["early_pair"] = early
+                    reason = (f"Early eligibility · {early['pairs']} provisional pair(s), "
+                              f"first preview {early['coverage']:.2%}. Final checks from {early['checks_from']}")
             if status["eligible"] < 2 and status["excluded"]:
                 reason = ("Waiting for two eligible big-league matches. Main exclusion — "
                           + max(status["excluded"], key=status["excluded"].get))
