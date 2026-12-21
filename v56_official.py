@@ -121,6 +121,55 @@ def end_of_day_utc(day):
     return end.astimezone(timezone.utc)
 
 
+PREVIEW_FILE = Path("v47_pro_five") / "v52" / "games_preview.json"
+
+
+def outlook(root, now, day):
+    """A preview of the pair V56 is most likely to lock on ``day`` (owner, 21 Dec 2026: "predict
+    the exact double 5 for tomorrow"). Never a pick: V56 decides 20-45 minutes before kickoff.
+
+    V56 locks the first pair that qualifies, so this is the best pair of the earliest kickoff
+    window that can still be decided (first kickoff more than 20 minutes away): two games with
+    core evidence, four different teams, kickoffs within 20 minutes, and five lines worth at
+    least V56's 5% threshold. The numbers are the live per-game preview (five best scores of
+    each game). V56 later adds line-up, injury and price checks. None when nothing qualifies.
+    """
+    V, _, _, study = _modules()
+    preview = study.read(Path(root) / PREVIEW_FILE) or {}
+    games = []
+    for g in preview.get("games") or []:
+        try:
+            ko = V.utc(g["kickoff_utc"])
+            if (g.get("day") == day and g.get("core") is True and ko - timedelta(minutes=20) > now
+                    and len(g["top"]) >= 5):
+                games.append((ko, g))
+        except (KeyError, TypeError, ValueError):
+            continue
+    games.sort(key=lambda x: (x[0], str(x[1]["fixture_id"])))
+    windows, pairs = {}, 0
+    for (ka, a), (kb, b) in ((x, y) for i, x in enumerate(games) for y in games[i + 1:]):
+        teams = {a["home_team"], a["away_team"], b["home_team"], b["away_team"]}
+        if len(teams) < 4 or kb - ka > timedelta(minutes=20) or a["fixture_id"] == b["fixture_id"]:
+            continue
+        joint = sorted(((pa * pb, sa, sb, pa, pb) for sa, pa in a["top"][:5] for sb, pb in b["top"][:5]),
+                       key=lambda t: (-t[0], t[1], t[2]))[:5]
+        mass = sum(t[0] for t in joint)
+        if mass < study.RULES["min_coverage"]:
+            continue
+        pairs += 1
+        best = windows.get(ka)
+        if best is None or mass > best["coverage"]:
+            windows[ka] = {"coverage": mass, "fixtures": [a, b], "lines": [
+                {"score1": sa, "score2": sb, "first_probability": pa, "second_probability": pb,
+                 "joint_probability": p} for p, sa, sb, pa, pb in joint]}
+    if not windows:
+        return None
+    first = min(windows)
+    return {**windows[first], "day": day, "decides_from": (first - timedelta(minutes=45)).isoformat(),
+            "decides_by": (first - timedelta(minutes=20)).isoformat(), "pairs": pairs,
+            "as_of": preview.get("updated_at_utc")}
+
+
 def open_days(now):
     """Sydney days routed to V56 that can still get a decision: today and tomorrow."""
     V, _, _, _ = _modules()

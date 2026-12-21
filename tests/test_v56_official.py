@@ -130,3 +130,49 @@ def test_history_lists_only_validated_skips(pool):
     rec.pop("record_sha256")
     write(path, D.seal(rec))
     assert [d["status"] for d in H.website_daily(pool, [], next_day)] == ["quarantined"]
+
+
+def preview_game(fid, home, away, ko, core=True, day=DAY, top=None):
+    top = top or [["1-1", .14], ["1-0", .12], ["0-0", .10], ["2-1", .09], ["0-1", .08], ["2-0", .07]]
+    return {"fixture_id": str(fid), "home_team": home, "away_team": away, "kickoff_utc": ko.isoformat(),
+            "day": day, "core": core, "top": top, "competition": "Test League", "league_id": 999}
+
+
+def write_preview(root, games):
+    write(root / O.PREVIEW_FILE, {"games": games, "updated_at_utc": NOW.isoformat()})
+
+
+def test_outlook_takes_the_earliest_window_that_can_still_qualify(tmp_path):
+    early, later = KO, KO + timedelta(hours=1)
+    thin = [["1-1", .05], ["1-0", .05], ["0-0", .05], ["2-1", .05], ["0-1", .05]]
+    write_preview(tmp_path, [
+        preview_game(1, "A", "B", early), preview_game(2, "C", "D", early + timedelta(minutes=10)),
+        preview_game(3, "E", "F", early, core=False),                      # no core evidence: never paired
+        preview_game(4, "A", "G", early + timedelta(minutes=5)),           # shares team A with game 1
+        preview_game(5, "H", "I", later), preview_game(6, "J", "K", later, top=thin),
+        preview_game(7, "L", "M", later + timedelta(minutes=15)),
+        preview_game(8, "N", "O", early, day="2026-12-22"),               # another Sydney day
+    ])
+    o = O.outlook(tmp_path, NOW, DAY)
+    assert [f["fixture_id"] for f in o["fixtures"]] == ["1", "2"] and o["pairs"] == 3  # 1-2, 2-4, 5-7 (pairs with 6 miss 5%)
+    assert len(o["lines"]) == 5 and o["lines"][0]["score1"] == "1-1" and o["lines"][0]["score2"] == "1-1"
+    assert abs(o["coverage"] - sum(x["joint_probability"] for x in o["lines"])) < 1e-12
+    assert o["decides_from"] == (early - timedelta(minutes=45)).isoformat()
+    # Once a game can no longer be decided (kickoff 20 minutes away or less), its pairs drop out.
+    o = O.outlook(tmp_path, early - timedelta(minutes=19), DAY)
+    assert [f["fixture_id"] for f in o["fixtures"]] == ["4", "2"] and o["pairs"] == 2
+    o = O.outlook(tmp_path, early - timedelta(minutes=14), DAY)
+    assert [f["fixture_id"] for f in o["fixtures"]] == ["5", "7"] and o["pairs"] == 1
+    assert O.outlook(tmp_path, later, DAY) is None
+
+
+def test_open_day_shows_a_labelled_preview_until_the_decision(pool):
+    write_preview(pool, [preview_game(1, "A", "B", KO + timedelta(hours=2)),
+                         preview_game(2, "C", "D", KO + timedelta(hours=2))])
+    item = M._v56_doubles(pool, NOW, {}, V, big)[DAY]
+    assert item["status"] == "preview" and not item["locked"] and item["preview_only"] and item["five_only"]
+    assert len(item["lines"]) == 5 and item["ten"] is None and item["won5"] is None
+    assert M._performance([item], "won5")["pending"] == 0              # a preview is never a pick
+    rec = decide(pool)                                                   # the real decision replaces it
+    item = M._v56_doubles(pool, NOW, {}, V, big)[DAY]
+    assert item["locked"] and not item.get("preview_only") and item["five"] == round(100 * rec["coverage"], 1)

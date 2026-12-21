@@ -614,7 +614,22 @@ def _v56_doubles(root, cutoff, finals, v, big):
     for day in O.closed_days(root, cutoff):
         out.setdefault(day, _no_double(day, O.NOT_RECORDED, O.end_of_day_utc(day).isoformat()))
     for day in O.open_days(cutoff):
-        out.setdefault(day, _no_double(day, O.WAITING, O.end_of_day_utc(day).isoformat()))
+        if day in out:
+            continue
+        # Before V56 decides: a labelled preview of its likeliest pair (owner, 21 Dec 2026), or
+        # no lines when no kickoff window can still qualify. A preview never counts as a pick.
+        try:
+            preview = O.outlook(root, cutoff, day)
+        except Exception:  # noqa: BLE001  a preview is optional; the day still shows its state
+            LOG.exception("V56 preview unavailable")
+            preview = None
+        if not preview:
+            out[day] = _no_double(day, O.WAITING, O.end_of_day_utc(day).isoformat())
+            continue
+        item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
+        item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
+                    decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"])
+        out[day] = item
     return out
 
 
