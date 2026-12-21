@@ -1,6 +1,6 @@
 {
  "zz-audit.accuracy": {
-  "at": "2026-12-21T00:28:15.604937+00:00",
+  "at": "2026-12-21T01:17:58.652428+00:00",
   "metrics": {
    "after_extra_time": 16,
    "finals": 3103,
@@ -50,13 +50,32 @@
    },
    "website_agrees": true
   },
-  "seconds": 1.04,
+  "seconds": 1.34,
   "summary": "Win/draw/lose 50.7%, exact score 11.1%, exact five 0 of 14"
  },
- "zz-audit.review": {
-  "at": "2026-12-20T20:20:28.179882+00:00",
+ "zz-audit.five_results": {
+  "at": "2026-12-21T01:17:59.850599+00:00",
   "metrics": {
-   "at": "2026-12-20T20:20:27.727004+00:00",
+   "invalid": 0,
+   "live_change": false,
+   "matched": 0,
+   "official_wins": 0,
+   "pending": 0,
+   "recent": [],
+   "research_only": true,
+   "skipped": 0,
+   "study_wins": 0,
+   "verified": 0,
+   "void": 0,
+   "wins": 0
+  },
+  "seconds": 0.2,
+  "summary": "Five-line study · 0 wins from 0 verified, 0 pending, 0 skipped"
+ },
+ "zz-audit.review": {
+  "at": "2026-12-21T01:17:59.359555+00:00",
+  "metrics": {
+   "at": "2026-12-21T01:17:58.656315+00:00",
    "by": "zz-audit",
    "changes_the_live_model": false,
    "decision": "more_data",
@@ -64,20 +83,20 @@
    "gain": {
     "better": "live",
     "days": 9,
-    "gain": 0.004,
-    "games": 876,
-    "high": 0.00725,
-    "low": 0.00054,
+    "gain": 0.00388,
+    "games": 889,
+    "high": 0.00691,
+    "low": 0.00052,
     "worse": "earlier"
    },
    "subject": "live over earlier",
-   "why": "Needs more unseen games: 876 of 1,000 games and 9 of 28 days"
+   "why": "Needs more unseen games: 889 of 1,000 games and 9 of 28 days"
   },
-  "seconds": 0.45,
-  "summary": "live over earlier: Needs more unseen games: 876 of 1,000 games and 9 of 28 days"
+  "seconds": 0.7,
+  "summary": "live over earlier: Needs more unseen games: 889 of 1,000 games and 9 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-21T01:09:16.816028+00:00",
+  "at": "2026-12-21T01:17:57.293060+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -89,11 +108,11 @@
    "verified": 51,
    "void": 1
   },
-  "seconds": 0.28,
+  "seconds": 0.83,
   "summary": "52 frozen picks checked, unchanged. Official five doubles won 0 of 8"
  },
  "zz-audit.trials": {
-  "at": "2026-12-21T00:42:06.193936+00:00",
+  "at": "2026-12-21T01:17:59.637395+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -103,7 +122,7 @@
    "void": 0,
    "wins": 0
   },
-  "seconds": 0.23,
+  "seconds": 0.27,
   "summary": "Research trials won 0 of 0, official picks won 0 on those days"
  },
  "zz-data.fetch_finals": {
@@ -116,22 +135,40 @@
   "seconds": 0.78,
   "summary": "Checked 7 due matches: 6 finals stored, 0 void"
  },
+ "zz-data.five_inputs": {
+  "at": "2026-12-21T01:17:58.147845+00:00",
+  "metrics": {
+   "live_change": false,
+   "research_only": true,
+   "slates": [
+    {
+     "checked": 0,
+     "confirmed": 0,
+     "day": "2026-12-21",
+     "eligible": 0,
+     "excluded": {}
+    }
+   ]
+  },
+  "seconds": 0.32,
+  "summary": "Checked 0 matches near kickoff, 0 met the history and price rules"
+ },
  "zz-data.freshness": {
-  "at": "2026-12-21T01:09:17.147037+00:00",
+  "at": "2026-12-21T01:17:57.805080+00:00",
   "metrics": {
    "ages_minutes": {
-    "collector": 173.6,
-    "evidence": 6.0,
-    "predictions": 5.8,
-    "results": 1.8
+    "collector": 182.2,
+    "evidence": 5.5,
+    "predictions": 5.3,
+    "results": 5.8
    },
    "allowance": {
-    "as_of": "2026-12-21T01:03:14.433802+00:00",
+    "as_of": "2026-12-21T01:12:23.475416+00:00",
     "day": "2026-12-21",
     "limit": 7500,
     "mode": "normal",
-    "tracked": 312,
-    "used": 308
+    "tracked": 314,
+    "used": 311
    },
    "duplicates": 0,
    "finals_overdue": 0,
@@ -143,13 +180,25 @@
    "panel": {
     "at": "2026-12-20T22:27:51.532982+00:00",
     "failed": 4
-   }
+   },
+   "provider_fresh": null
   },
-  "seconds": 0.62,
-  "summary": "Live data 6 min old, 0 finals overdue, 308 of 7500 requests used"
+  "seconds": 1.35,
+  "summary": "Live data 6 min old, 0 finals overdue, 311 of 7500 requests used"
+ },
+ "zz-design.five_display": {
+  "at": "2026-12-21T01:18:09.513439+00:00",
+  "metrics": {
+   "issues": 0,
+   "live_change": false,
+   "research_only": true,
+   "sets": 0
+  },
+  "seconds": 0.13,
+  "summary": "Website study checked · 0 recent sets, 0 display issues"
  },
  "zz-design.website": {
-  "at": "2026-12-21T00:28:25.919735+00:00",
+  "at": "2026-12-21T01:18:09.374226+00:00",
   "metrics": {
    "archive_bad": 0,
    "archives": 1283,
@@ -178,7 +227,7 @@
      1146
     ]
    },
-   "seconds": 11.4,
+   "seconds": 12.4,
    "shown": {
     "exact_score": [
      134,
@@ -190,11 +239,11 @@
     ]
    }
   },
-  "seconds": 11.88,
-  "summary": "Website data builds in 11.4 s, 2.92 MB, 158 games today"
+  "seconds": 12.89,
+  "summary": "Website data builds in 12.4 s, 2.92 MB, 158 games today"
  },
  "zz-pairs.daily_pick": {
-  "at": "2026-12-21T01:09:16.797558+00:00",
+  "at": "2026-12-21T01:17:56.779386+00:00",
   "metrics": {
    "locked_days": 8,
    "next": {
@@ -212,11 +261,32 @@
    "today_locked": true,
    "trial": "awaiting tested fit"
   },
-  "seconds": 0.26,
+  "seconds": 0.31,
   "summary": "Today's pick is locked; next: 210 pairs compared for 2026-12-22, best estimate 10.6%"
  },
+ "zz-pairs.five_select": {
+  "at": "2026-12-21T01:17:57.972816+00:00",
+  "metrics": {
+   "live_change": false,
+   "research_only": true,
+   "slates": [
+    {
+     "checked": 0,
+     "confirmed": 0,
+     "day": "2026-12-21",
+     "eligible": 0,
+     "excluded": {},
+     "reason": "Waiting for two eligible matches",
+     "status": "waiting"
+    }
+   ],
+   "started": "2026-12-21T01:17:57.576649+00:00"
+  },
+  "seconds": 0.39,
+  "summary": "Waiting for two eligible matches"
+ },
  "zz-pairs.study": {
-  "at": "2026-12-21T00:28:15.074410+00:00",
+  "at": "2026-12-21T01:17:57.564279+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -394,11 +464,11 @@
     }
    }
   },
-  "seconds": 0.7,
+  "seconds": 0.77,
   "summary": "0 of 8 official pairs won. Most common miss: Neither real score was on any line"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-21T00:14:08.171270+00:00",
+  "at": "2026-12-21T01:17:58.339193+00:00",
   "metrics": {
    "gains": [
     {
@@ -604,13 +674,13 @@
     "verdict": "level with"
    }
   },
-  "seconds": 1.17,
+  "seconds": 1.87,
   "summary": "889 games on 9 days: live model level with bookmaker prices; top score right 96 times, 108 expected"
  },
  "zz-scores.fit": {
-  "at": "2026-12-21T00:14:08.928920+00:00",
+  "at": "2026-12-21T01:17:59.597240+00:00",
   "metrics": {
-   "as_of": "2026-12-21T00:14:08.175285+00:00",
+   "as_of": "2026-12-21T01:17:58.345774+00:00",
    "days": 8,
    "folds": [
     {
@@ -702,39 +772,67 @@
     0.25
    ]
   },
-  "seconds": 0.75,
+  "seconds": 1.25,
   "summary": "742 eligible games, tested on 623 later games. No clear gain, keeping the current model"
  },
+ "zz-scores.five_fit": {
+  "at": "2026-12-21T01:18:00.682263+00:00",
+  "metrics": {
+   "baseline": 7,
+   "days": 8,
+   "last_receipt": "2026-12-20T14:54:17.152737+00:00",
+   "live_change": false,
+   "pairs": 318,
+   "research_only": true,
+   "through": "2026-12-20",
+   "validation_days": 1,
+   "validation_pairs": 149,
+   "weight": 0.0,
+   "wins": 7
+  },
+  "seconds": 1.07,
+  "summary": "Five-line training used 318 historical pairs, 149 tested on later days"
+ },
  "zz-update.deployment": {
-  "at": "2026-12-21T00:55:27.685977+00:00",
+  "at": "2026-12-21T01:18:04.243715+00:00",
   "metrics": {
    "host": "private",
    "http": 303
   },
-  "seconds": 0.49,
+  "seconds": 0.41,
   "summary": "Website: the host answers; the site is private, so its pages are not opened from here"
  },
- "zz-update.integrity": {
-  "at": "2026-12-21T00:42:10.834939+00:00",
+ "zz-update.five_health": {
+  "at": "2026-12-21T01:18:04.380886+00:00",
   "metrics": {
-   "code": "d25424a51add8464",
+   "live_change": false,
+   "overdue": [],
+   "research_only": true
+  },
+  "seconds": 0.13,
+  "summary": "Five-line schedule checked · 0 overdue"
+ },
+ "zz-update.integrity": {
+  "at": "2026-12-21T01:18:03.823327+00:00",
+  "metrics": {
+   "code": "b35c939b55643d30",
    "files": 3072,
    "unreadable": 0
   },
-  "seconds": 0.17,
+  "seconds": 0.21,
   "summary": "3072 of 3072 key files readable"
  },
  "zz-update.restart_job": {
-  "at": "2026-12-20T18:31:52.658893+00:00",
+  "at": "2026-12-21T01:18:03.600946+00:00",
   "metrics": {
    "job": "prematch-evidence.yml",
    "started": true
   },
-  "seconds": 1.18,
+  "seconds": 1.82,
   "summary": "Started Pre-match collection; its result is not known yet"
  },
  "zz-update.workflows": {
-  "at": "2026-12-21T01:09:21.861650+00:00",
+  "at": "2026-12-21T01:18:01.776890+00:00",
   "metrics": {
    "jobs": {
     "backfill-verified-results.yml": {
@@ -766,9 +864,9 @@
      "result": "success"
     },
     "prediction-tests.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-20T20:04:34+00:00",
+     "last": "2026-12-21T01:16:33+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/50673427713",
      "result": "success"
     },
@@ -782,14 +880,14 @@
     "v47-pro-five.yml": {
      "active": 2,
      "failed_in_a_row": 0,
-     "last": "2026-12-20T22:42:41+00:00",
+     "last": "2026-12-21T01:16:33+00:00",
      "link": null,
      "result": null
     },
     "v51-research.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-20T22:24:51+00:00",
+     "last": "2026-12-21T01:16:33+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/50688266071",
      "result": "success"
     },
@@ -801,15 +899,15 @@
      "result": "success"
     },
     "website-check.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-20T19:59:48+00:00",
+     "last": "2026-12-21T01:16:33+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/50672893876",
      "result": "success"
     }
    }
   },
-  "seconds": 5.34,
-  "summary": "9 of 10 main jobs passed their last run"
+  "seconds": 5.33,
+  "summary": "9 of 10 main jobs passed their last run; restarting Pre-match collection"
  }
 }
