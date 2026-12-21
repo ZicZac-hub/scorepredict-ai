@@ -76,6 +76,26 @@ def _client(root, now, env, account, spent=0, *, priority=False):
     return S.ApiFootball(env["API_FOOTBALL_KEY"], ledger, max_calls=CALLS_PER_CYCLE, min_interval=0.25), ledger
 
 
+def _late_prices(root, now):
+    """Retry unusable correct-score lists after the individual lock, before V57's deadline."""
+    import v57_big_five as five
+    for day in five.base.days(now):
+        if (five.folder(root) / "decisions" / (day + ".json")).exists():
+            continue
+        pool = [(ko, r["fixture"]) for ko, r in five.candidates(root, now, day)
+                if (r.get("evidence") or {}).get("core_evidence")]
+        for ko, f in sorted(pool, key=lambda row: row[0]):
+            try:
+                deadlines = [min(ko, other) - 20*five.MINUTE for other, g in pool
+                             if abs(ko-other) <= 20*five.MINUTE and five.distinct(f, g)]
+                if not deadlines or max(deadlines) <= now + five.MINUTE:
+                    continue
+                if not five.base.prices(root, f, now):
+                    yield max(deadlines), f
+            except five.BAD + (OSError,):
+                continue
+
+
 def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True, api=None, ledger=None):
     """Check what is due, nearest lock first. Returns counts for the status page.
 
@@ -87,6 +107,19 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
     soon = locking_soon(root, now, lead, worldwide=worldwide)
     report = {"status": "ok", "locking_soon": len(soon), "priced_within_the_hour": 0, "asked": 0, "saved": 0}
     due = [(lock, f) for lock, f, age in soon if age > FRESH]
+    # Keep the existing limits, provider pauses and receipt clock. A failed optional
+    # retry must never suppress the usual checks or change a frozen match grid.
+    try:
+        late = list(_late_prices(root, now))
+    except Exception as exc:
+        report["late_price_error"] = type(exc).__name__
+        late = []
+    regular_ids = {str(f["fixture_id"]) for _, f in due}
+    late = [(lock, f) for lock, f in late if str(f["fixture_id"]) not in regular_ids]
+    late_ids = {str(f["fixture_id"]) for _, f in late}
+    if late:
+        due = due + late
+        report.update(late_candidates=len(late), late_asked=0, late_saved=0)
     if due and api is None:
         api, ledger = _client(root, now, env, account, spent)
         if api is None:
@@ -103,15 +136,23 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
         fid = str(f["fixture_id"])
         if not api.ready or S.receipt_time(api, now) >= lock:
             continue
-        if attempts.recent(fid, RETRY):
+        late_check = fid in late_ids
+        if late_check and report["late_asked"] >= 2:
+            continue
+        if attempts.recent(fid, timedelta(minutes=10) if late_check else RETRY):
             continue
         before = api.calls
         try:
-            report["saved"] += bool(S.refresh_odds(root, api, f, now))
+            saved = bool(S.refresh_odds(root, api, f, now))
+            report["saved"] += saved
+            if late_check:
+                report["late_saved"] += saved
         except Exception as exc:  # noqa: BLE001  one bad answer never stops the rest
             report.setdefault("errors", []).append({"fixture_id": fid, "type": type(exc).__name__})
         if api.calls > before:
             report["asked"] += 1
+            if late_check:
+                report["late_asked"] += 1
             attempts.mark(fid)
     if ledger is not None:
         ledger.save()
