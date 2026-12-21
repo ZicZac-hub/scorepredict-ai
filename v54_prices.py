@@ -114,9 +114,11 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
     except Exception as exc:
         report["late_price_error"] = type(exc).__name__
         late = []
+    regular_ids = {str(f["fixture_id"]) for _, f in due}
+    late = [(lock, f) for lock, f in late if str(f["fixture_id"]) not in regular_ids]
     late_ids = {str(f["fixture_id"]) for _, f in late}
     if late:
-        due = late + [(lock, f) for lock, f in due if str(f["fixture_id"]) not in late_ids]
+        due = due + late
         report.update(late_candidates=len(late), late_asked=0, late_saved=0)
     if due and api is None:
         api, ledger = _client(root, now, env, account, spent)
