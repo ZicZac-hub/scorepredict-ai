@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', 'v56_double.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -79,6 +79,15 @@ jobs:
               print(name, row["last_heartbeat"], row.get("last_result"))
           assert not any(row.get("problems") for row in state["agents"].values()), "See worker reports"
           PYTHON
+      - name: Check Claude for Website Repairs
+        if: github.ref == 'refs/heads/main' && (inputs.agent == '' || inputs.agent == 'all' || inputs.agent == 'zz-design' || inputs.agent == 'zz-update')
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          ZZ_CLAUDE_WEBSITE_ENABLED: ${{ vars.ZZ_CLAUDE_WEBSITE_ENABLED }}
+        run: python -IS scripts/claude_website_repair.py
       - name: Publish the agents' own records only
         if: ${{ !cancelled() && (success() || steps.verify.outcome == 'failure') }}
         run: |
