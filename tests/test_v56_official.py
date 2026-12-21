@@ -101,3 +101,32 @@ def test_archive_and_history_mark_the_v56_pick_official(pool):
     [row] = [r for r in collected if r["series"] == R.V56_BIG]
     assert row["role"] == "website_daily" and row["category"] == H.DAILY and not row["validation"]["errors"]
     assert row["integrity"] == "ok" and row["ten"] is False
+
+
+def test_service_follows_the_sydney_date_and_counts_v56_misses(tmp_path):
+    doubles = [{"day": "2026-12-21", "estimate": .1, "won5": False, "status": "verified"},
+               {"day": "2026-12-22", "status": O.WAITING},
+               {"day": "2026-12-23", "status": O.NOT_RECORDED, "five_only": True}]
+    real = dict(V56_FROM_DAY="2026-12-22")
+    with pytest.MonkeyPatch.context() as mp:
+        for k, v in real.items():
+            mp.setattr(R, k, v)
+        mp.setattr(R, "V52_FROM_DAY", "2026-12-14")
+        before = M._service(tmp_path, doubles, "2026-12-21")   # tomorrow listed, today still V52
+        assert before["engine"] == "V52" and before["settled"] == 1 and before["missed_days"] == 0
+        after = M._service(tmp_path, doubles, "2026-12-23")
+        assert after["engine"] == "V56" and after["settled"] == 0 and after["missed_days"] == 1
+
+
+def test_history_lists_only_validated_skips(pool):
+    import exact_five_history as H
+    early, next_day = NOW - timedelta(hours=2), NOW + timedelta(days=1)
+    D.select(context(pool, early))
+    D.select(context(pool, next_day))
+    assert [d["status"] for d in H.website_daily(pool, [], next_day)] == ["no_eligible_pair"]
+    path = D.folder(pool) / "decisions" / (DAY + ".json")
+    rec = read(path)
+    rec["closed"] = early.isoformat()                    # moved before the day ended: fails the checks
+    rec.pop("record_sha256")
+    write(path, D.seal(rec))
+    assert [d["status"] for d in H.website_daily(pool, [], next_day)] == ["quarantined"]

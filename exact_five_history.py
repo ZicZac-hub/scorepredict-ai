@@ -957,13 +957,20 @@ def website_daily(root, rows, now=None, switch=None):
         for day, rec in outcomes.items():
             if day >= switch and day not in by_day and website_routing.shows(series, day, switch):
                 days.append({"day": day, "series": series, "status": rec.get("status"), "row": None})
-    # V56 days (no fallback): a day V56 recorded as skipped has no official double.
-    for path in sorted((Path(root) / "zz_agents" / "exact_five" / "decisions").glob("*.json")):
-        rec = _read(path)
-        day = path.stem
-        if (isinstance(rec, dict) and rec.get("status") == "skipped" and day not in by_day
-                and website_routing.shows(website_routing.V56_BIG, day, switch)):
-            days.append({"day": day, "series": website_routing.V56_BIG, "status": "no_eligible_pair", "row": None})
+    # V56 days (no fallback): a skipped day that passes the study's own checks has no official
+    # double; a skip record that fails them is listed as quarantined, never as a no-pick day.
+    try:
+        import v56_official
+        checked = v56_official.rows(root, _utc(now) or datetime.now(timezone.utc))
+    except Exception:  # noqa: BLE001  the decisions folder is optional
+        checked = []
+    for item in checked:
+        day, rec = item["day"], item.get("record") or {}
+        if day in by_day or rec.get("status") != "skipped" or not website_routing.shows(
+                website_routing.V56_BIG, day, switch):
+            continue
+        status = "no_eligible_pair" if item["status"] == v56_official.SKIPPED else "quarantined"
+        days.append({"day": day, "series": website_routing.V56_BIG, "status": status, "row": None})
     for day, row in by_day.items():
         days.append({"day": day, "series": row["series"], "status": row["settlement"]["status"], "row": row})
     return sorted(days, key=lambda d: d["day"])

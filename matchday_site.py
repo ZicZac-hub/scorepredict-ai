@@ -666,13 +666,17 @@ def _service(base, doubles, today=None):
     """What is running now, when it last finished a cycle, and its record against its own estimates."""
     status = _read(base / "v52" / "status.json") or {}
     cycle = status.get("cycle") or {}
-    today = today or max((d["day"] for d in doubles), default="")
-    v56 = website_routing.shows(website_routing.V56_BIG, today) if today else False
+    if today is None:   # the Sydney date now, never the latest day listed (tomorrow can be listed)
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
+    v56 = website_routing.shows(website_routing.V56_BIG, today)
     since = website_routing.V56_FROM_DAY if v56 else website_routing.V52_FROM_DAY
     # Each engine's record against its own estimates, from the day it became the website's pick.
     settled = [d for d in doubles if d.get("estimate") is not None and isinstance(d.get("won5"), bool)
                and d["day"] >= since and bool(d.get("five_only")) == v56]
-    missed = [d["day"] for d in doubles if d.get("status") in ("missed_lock", "awaiting_decision")]
+    # Days that should have a recorded outcome but do not (a V56 skip is a no-pick day, not a miss).
+    failed = ("v56_not_recorded", "v56_invalid") if v56 else ("missed_lock", "awaiting_decision")
+    missed = [d["day"] for d in doubles if d.get("status") in failed]
     checks = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("price_checks") or {}
     return {"engine": "V56" if v56 else "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
             "locking_soon": checks.get("locking_soon"), "freshly_priced": checks.get("priced_within_the_hour"),
