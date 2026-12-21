@@ -745,7 +745,7 @@
     const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Both finals verified' :
       d.status === 'pending' ? 'Official pick · ' + d.finals.filter(Boolean).length + ' of 2 finals verified' :
       d.locked ? 'Official pick · locked' :
-      d.preview_only ? 'Preview · the pick is made between ' + time(d.locks_at) + ' and ' + time(d.decides_by) + ' Sydney' :
+      d.preview_only ? 'Preview · decision window between ' + time(d.locks_at) + ' and ' + time(d.decides_by) + ' Sydney' :
       d.locks_at ? 'Preview · scheduled lock ' + time(d.locks_at) + ' Sydney' : 'Preview';
     return [
       modes(page),
@@ -757,8 +757,10 @@
       d.eligible_pairs > 0 && el('div', { cls: 'sub' },
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       // The likeliest pair before the 20–45 minute decision (owner, 21 Dec 2026): never a pick yet.
-      d.preview_only && el('div', { cls: 'sub' }, 'Not a pick yet. These are the two earliest matches that can qualify. ' +
-        'The pick waits for confirmed line-ups and fresh prices, so it can be a later pair, other lines, or no pick for the day.'),
+      d.preview_only && el('div', { cls: 'sub' }, 'Early eligibility · ' +
+        plural(d.preview_pairs, 'provisional pair') + '. This pair passes the league, timing, history and 5% coverage checks. ' +
+        'Final checks start at ' + time(new Date(Date.parse(d.ko) - 3600000).toISOString()) +
+        ' Sydney. Fresh prices, line-ups and updated scores can change the selection. Not a pick yet.'),
       d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),
         `Live: ${d.live_lines_possible[ten ? 'ten' : 'five']} of ${n} lines still possible (unofficial)`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
