@@ -1,6 +1,6 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-21T17:10:54.100959+00:00",
+  "evaluated_at_utc": "2026-12-21T18:00:43.747929+00:00",
   "external_requests": 0,
   "incremental_xg_comparison": {
     "poisson_only_wins": 0,
@@ -43,10 +43,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 5,
-      "opportunities": 5,
+      "issued": 6,
+      "opportunities": 6,
       "outcome_brier": 0.40010455181574933,
-      "pending": 1,
+      "pending": 2,
       "set_brier_descriptive": 0.003872501071348878,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.760918469417838,
@@ -61,10 +61,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 5,
-      "opportunities": 5,
+      "issued": 6,
+      "opportunities": 6,
       "outcome_brier": 0.39544149254522176,
-      "pending": 1,
+      "pending": 2,
       "set_brier_descriptive": 0.003827595468005331,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.7818070306681126,
@@ -79,10 +79,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 5,
-      "opportunities": 5,
+      "issued": 6,
+      "opportunities": 6,
       "outcome_brier": 0.3968421139480117,
-      "pending": 1,
+      "pending": 2,
       "set_brier_descriptive": 0.003932606326039992,
       "single_fixtures_evaluated": 8,
       "single_score_log_loss": 2.7522152544018583,
@@ -97,10 +97,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 2,
-      "opportunities": 5,
+      "issued": 3,
+      "opportunities": 6,
       "outcome_brier": 0.42161888197867414,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.0025283739406840953,
       "single_fixtures_evaluated": 4,
       "single_score_log_loss": 2.517633501812984,
@@ -115,10 +115,10 @@
       "hit_rate": 0.0,
       "hits": 0,
       "invalid_opportunities": 0,
-      "issued": 2,
-      "opportunities": 5,
+      "issued": 3,
+      "opportunities": 6,
       "outcome_brier": 0.42399730507770056,
-      "pending": 0,
+      "pending": 1,
       "set_brier_descriptive": 0.00252709096080192,
       "single_fixtures_evaluated": 4,
       "single_score_log_loss": 2.5211359628416954,
@@ -130,7 +130,7 @@
     }
   },
   "model_promoted": false,
-  "opportunities": 5,
+  "opportunities": 6,
   "paired_comparisons": {
     "conditional_margin_125": {
       "baseline_only_set_wins": 0,
@@ -317,7 +317,7 @@
       "verified_common_pairs": 2
     }
   },
-  "pending_opportunities": 1,
+  "pending_opportunities": 2,
   "realized_roi": null,
   "result_rejections": {},
   "rows": [
@@ -670,11 +670,57 @@
       },
       "status": "pending",
       "sydney_date": "2026-12-21"
+    },
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "lineup_context": [
+        {
+          "both_confirmed_xis": false,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 0
+        },
+        {
+          "both_confirmed_xis": false,
+          "missing_does_not_mean_healthy": true,
+          "numerical_ai_weight": 0.0,
+          "numerical_lineup_weight": 0.0,
+          "reported_lineup_teams": 0
+        }
+      ],
+      "methods": {
+        "baseline_v8": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "conditional_margin_125": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "poisson_marginal": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "poisson_xg": {
+          "metrics": null,
+          "status": "pending"
+        },
+        "xg_only": {
+          "metrics": null,
+          "status": "pending"
+        }
+      },
+      "status": "pending",
+      "sydney_date": "2026-12-22"
     }
   ],
   "source_rejections": {},
   "target_70_percent_proven": false,
-  "valid_opportunities": 5,
+  "valid_opportunities": 6,
   "verified_opportunities": 4,
   "version": "v40-fixed-pair-poisson-xg-ablation-v2"
 }

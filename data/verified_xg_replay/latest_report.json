@@ -2,17 +2,20 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-21T17:10:23.014201+00:00",
+      "at_utc": "2026-12-21T18:00:08.064158+00:00",
       "enabled": true,
-      "reason": "no_new_source_evidence",
+      "reason": "partial_or_complete_source_packets",
       "eligible_legs": 7,
-      "attempted_legs": 0,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 4,
-      "new_packets": []
+      "daily_attempts_used": 6,
+      "new_packets": [
+        "1575578",
+        "1557521"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-21T16:59:02.418773+00:00",
+      "at_utc": "2026-12-21T17:50:28.242336+00:00",
       "enabled": true,
       "reason": "eligible_forecasts_already_checked",
       "eligible_frozen_forecasts": 2,
@@ -31,18 +34,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 1747,
-    "authenticated_packets": 1747,
-    "packets_with_3_xg_rows_each_side": 165,
-    "packets_with_6_xg_rows_each_side": 147,
+    "packets_seen": 1753,
+    "authenticated_packets": 1753,
+    "packets_with_3_xg_rows_each_side": 167,
+    "packets_with_6_xg_rows_each_side": 149,
     "packets_with_both_provider_XIs": 14,
     "unique_fixtures_with_authenticated_packets": 517
   },
-  "frozen_history_records": 141,
+  "frozen_history_records": 143,
   "comparison_uses_original_pre_kickoff_probabilities": true,
   "independently_settled_candidate_cases": 118,
   "case_exclusions": {
-    "missing_verified_final": 9
+    "missing_verified_final": 11
   },
   "minimum_evidence": {
     "training_cases": 30,
