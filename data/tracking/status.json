@@ -4,32 +4,32 @@
       "hit": 14,
       "hit_rate": 0.1308411214953271,
       "miss": 93,
-      "pending": 10,
-      "recorded": 117,
+      "pending": 12,
+      "recorded": 119,
       "verified": 107
     },
     "ai_gemini": {
       "hit": 21,
       "hit_rate": 0.1590909090909091,
       "miss": 111,
-      "pending": 10,
-      "recorded": 142,
+      "pending": 12,
+      "recorded": 144,
       "verified": 132
     },
     "ai_groqcloud": {
       "hit": 14,
       "hit_rate": 0.13592233009708737,
       "miss": 89,
-      "pending": 10,
-      "recorded": 113,
+      "pending": 12,
+      "recorded": 115,
       "verified": 103
     },
     "ai_openai": {
       "hit": 17,
       "hit_rate": 0.14782608695652175,
       "miss": 98,
-      "pending": 10,
-      "recorded": 125,
+      "pending": 12,
+      "recorded": 127,
       "verified": 115
     },
     "automatic_five_double": {
@@ -105,7 +105,7 @@
       "verified": 426
     }
   },
-  "checked_at_utc": "2026-12-21T11:08:46.706690+00:00",
+  "checked_at_utc": "2026-12-21T14:13:17.990419+00:00",
   "five_doubles": {
     "hit": 1,
     "hit_rate": 0.03571428571428571,
@@ -16710,6 +16710,122 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:12:01.276937+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1564324', 'cohere')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Leyton Orient",
+          "away_team_id": "1373",
+          "fixture_id": "1564324",
+          "home_team": "Mansfield Town",
+          "home_team_id": "1374",
+          "kickoff_utc": "2026-12-22T19:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "command-r7b-12-2024",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T19:45:00.000000Z",
+      "source": "ai_cohere",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:12:01.276937+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1564324', 'gemini')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Leyton Orient",
+          "away_team_id": "1373",
+          "fixture_id": "1564324",
+          "home_team": "Mansfield Town",
+          "home_team_id": "1374",
+          "kickoff_utc": "2026-12-22T19:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T19:45:00.000000Z",
+      "source": "ai_gemini",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:12:01.276937+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1564324', 'groqcloud')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Leyton Orient",
+          "away_team_id": "1373",
+          "fixture_id": "1564324",
+          "home_team": "Mansfield Town",
+          "home_team_id": "1374",
+          "kickoff_utc": "2026-12-22T19:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T19:45:00.000000Z",
+      "source": "ai_groqcloud",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:12:01.276937+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1564324', 'openai')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Leyton Orient",
+          "away_team_id": "1373",
+          "fixture_id": "1564324",
+          "home_team": "Mansfield Town",
+          "home_team_id": "1374",
+          "kickoff_utc": "2026-12-22T19:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T19:45:00.000000Z",
+      "source": "ai_openai",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:15.096801+00:00",
       "choices": [
         [
@@ -16822,6 +16938,122 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575574', 'cohere')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Academico Viseu",
+          "away_team_id": "238",
+          "fixture_id": "1575574",
+          "home_team": "SC Braga",
+          "home_team_id": "217",
+          "kickoff_utc": "2026-12-22T18:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "command-r7b-12-2024",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
+      "source": "ai_cohere",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
+      "choices": [
+        [
+          "2-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575574', 'gemini')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Academico Viseu",
+          "away_team_id": "238",
+          "fixture_id": "1575574",
+          "home_team": "SC Braga",
+          "home_team_id": "217",
+          "kickoff_utc": "2026-12-22T18:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
+      "source": "ai_gemini",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575574', 'groqcloud')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Academico Viseu",
+          "away_team_id": "238",
+          "fixture_id": "1575574",
+          "home_team": "SC Braga",
+          "home_team_id": "217",
+          "kickoff_utc": "2026-12-22T18:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
+      "source": "ai_groqcloud",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
+      "choices": [
+        [
+          "2-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1575574', 'openai')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Academico Viseu",
+          "away_team_id": "238",
+          "fixture_id": "1575574",
+          "home_team": "SC Braga",
+          "home_team_id": "217",
+          "kickoff_utc": "2026-12-22T18:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
+      "source": "ai_openai",
       "status": "pending"
     },
     {
@@ -17635,6 +17867,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-20T01:53:26.193829+00:00",
+      "choices": [
+        [
+          "0-2"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1575578', 'v8_near')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Benfica",
+          "away_team_id": "211",
+          "fixture_id": "1575578",
+          "home_team": "Rio Ave",
+          "home_team_id": "226",
+          "kickoff_utc": "2026-12-21T18:45:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_near",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
+      "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T18:32:58.643003+00:00",
       "choices": [
         [
@@ -17689,35 +17950,6 @@
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
-    },
-    {
-      "actual_scores": [],
-      "captured_at_utc": "2026-12-20T01:53:26.193829+00:00",
-      "choices": [
-        [
-          "0-2"
-        ]
-      ],
-      "detail": "",
-      "id": "('API-Football', '1575578', 'v8_near')",
-      "kind": "single",
-      "legs": [
-        {
-          "away_team": "Benfica",
-          "away_team_id": "211",
-          "fixture_id": "1575578",
-          "home_team": "Rio Ave",
-          "home_team_id": "226",
-          "kickoff_utc": "2026-12-21T18:45:00.000000Z",
-          "provider": "API-Football"
-        }
-      ],
-      "model": "v8_near",
-      "option_hits": [],
-      "private": false,
-      "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
-      "source": "frozen_v8_near",
       "status": "pending"
     },
     {
@@ -155911,8 +156143,8 @@
     "hit": 496,
     "hit_rate": 0.12611238240528858,
     "miss": 3437,
-    "pending": 827,
-    "recorded": 4760,
+    "pending": 835,
+    "recorded": 4768,
     "verified": 3933
   },
   "unique_verified_single_fixtures": 511
