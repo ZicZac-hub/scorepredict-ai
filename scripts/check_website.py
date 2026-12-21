@@ -29,11 +29,19 @@ SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("A
 def check_double_dates(frame, device, problems):
     """An edge selection must not pin the date strip when browsing other days."""
     days = frame.locator('#main .days button[aria-pressed]')
-    for label, edge in (("Earlier days", days.last), ("Later days", days.first)):
-        arrow = frame.locator(f'#main button[aria-label="{label}"]')
-        if not arrow.count() or not arrow.is_enabled():
-            continue
+    earlier = frame.locator('#main button[aria-label="Earlier days"]')
+    later = frame.locator('#main button[aria-label="Later days"]')
+    if not earlier.count() or not later.count():
+        problems.append(f"{device}: missing doubles date arrows for the saved history")
+        return
+    steps = [("Earlier days", earlier, days.last), ("Later days", later, days.first)]
+    if earlier.is_disabled():
+        steps.reverse()
+    for label, arrow, edge in steps:
         edge.click()
+        if not arrow.count() or arrow.is_disabled():
+            problems.append(f"{device}: {label} unavailable after selecting the edge date")
+            return
         before = days.all_text_contents()
         arrow.click()
         if days.all_text_contents() == before:
