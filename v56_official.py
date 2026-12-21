@@ -107,6 +107,9 @@ def rows(root, now, finals=None):
             hit = (scores in rec["lines"]) if scores else None
             if status == "pending" and min(V.utc(f["kickoff_utc"]) for f in fixtures) > now:
                 status = "locked"
+            elif status == "pending":
+                # Show each verified leg in its original slot while the pair remains ungraded.
+                scores = [s["score"] for s in states]
             out.append({"day": day, "status": status, "record": rec, "fixtures": fixtures,
                         "lines": _lines(rec), "coverage": rec["coverage"], "issued": rec["issued"],
                         "cutoff": rec["cutoff"], "leg_states": states, "actual_scores": scores, "hit": hit,

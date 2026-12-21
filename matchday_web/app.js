@@ -102,7 +102,8 @@
     const span = days.length > 5 ? 4 : days.length, last = days.length - 1;
     let end = state.dwin === null ? last : Math.max(span - 1, Math.min(last, state.dwin));
     const here = days.indexOf(chosen);
-    if (here >= 0 && (here > end || here <= end - span)) end = Math.max(span - 1, here);
+    // Position the initial strip around the pick. Once browsed, respect the user's window.
+    if (state.dwin === null && here >= 0 && here <= end - span) end = Math.max(span - 1, here);
     const step = (by, name, label) => el('button', { cls: 'nudge', 'aria-label': label, disabled: (by < 0 ? end - span < 0 : end >= last) && 'disabled', on: () => set({ dwin: end + by }) }, icon(name, 20, 2.600));
     return el('div', { cls: 'days' }, days.length > span && step(-1, 'left', 'Earlier days'),
       days.slice(end - span + 1, end + 1).map(day => el('button', { 'aria-pressed': String(day === chosen), on: () => pick(day) },
