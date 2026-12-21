@@ -1,41 +1,41 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-20T19:10:20.279928+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-21T00:06:59.133199+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
 | Series | Verified | Pending | Void |
 | --- | --- | --- | --- |
-| v48_daily | 27 | 1 | 0 |
-| v51_big | 15 | 1 | 0 |
+| v48_daily | 28 | 0 | 0 |
+| v51_big | 16 | 0 | 0 |
 | v52_big | 16 | 0 | 0 |
 | v51_world | 19 | 0 | 1 |
 | v52_world | 15 | 0 | 1 |
-| v51_single | 7 | 1 | 0 |
-| v52_single | 5 | 1 | 0 |
-| v51_every_game | 848 | 21 | 9 |
-| v52_every_game | 833 | 52 | 11 |
+| v51_single | 8 | 0 | 0 |
+| v52_single | 6 | 0 | 0 |
+| v51_every_game | 872 | 1 | 9 |
+| v52_every_game | 889 | 1 | 11 |
 
 ## Time from full time to the verified result
 
 | Series | Verified legs | Median minutes | 90th percentile | Within 60 min | Over 4 h |
 | --- | --- | --- | --- | --- | --- |
-| v48_daily | 27 | 8.2 | 37.5 | 26 | 1 |
-| v51_big | 15 | 4.1 | 25.3 | 14 | 1 |
+| v48_daily | 28 | 8.2 | 37.5 | 27 | 1 |
+| v51_big | 16 | 4.1 | 25.3 | 15 | 1 |
 | v52_big | 16 | 12.2 | 18.2 | 15 | 0 |
 | v51_world | 19 | 6.9 | 15.3 | 18 | 0 |
 | v52_world | 15 | 7.0 | 14.9 | 15 | 0 |
-| v51_single | 7 | 4.1 | 12.2 | 7 | 0 |
-| v52_single | 5 | 12.2 | 26.4 | 4 | 0 |
-| v51_every_game | 848 | 7.0 | 428.5 | 658 | 142 |
-| v52_every_game | 833 | 6.4 | 428.6 | 627 | 171 |
+| v51_single | 8 | 4.1 | 12.2 | 8 | 0 |
+| v52_single | 6 | 12.2 | 26.4 | 5 | 0 |
+| v51_every_game | 872 | 7.0 | 428.5 | 672 | 142 |
+| v52_every_game | 889 | 6.9 | 428.5 | 649 | 171 |
 
 ## Overdue legs (0)
 
 
 ## Website against the grader
 
-Doubles checked: 10; locked games checked: 1764; problems: 3.
+Doubles checked: 10; locked games checked: 1773; problems: 3.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -46,13 +46,13 @@ Doubles checked: 10; locked games checked: 1764; problems: 3.
 Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 4, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 29, "smart_double": 26}.
-Identical line sets frozen by more than one series on the same pair and day: 885 (these rows are not independent trials).
+Identical line sets frozen by more than one series on the same pair and day: 889 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
-| legacy_v6_balanced | 105 | 3 | 5.79 | -1.19 | consistent with its own probabilities |
-| legacy_v6_diversified | 105 | 2 | 4.43 | -1.18 | consistent with its own probabilities |
-| legacy_v6_original | 105 | 3 | 5.86 | -1.22 | consistent with its own probabilities |
+| legacy_v6_balanced | 109 | 3 | 6.01 | -1.26 | consistent with its own probabilities |
+| legacy_v6_diversified | 109 | 2 | 4.6 | -1.24 | consistent with its own probabilities |
+| legacy_v6_original | 109 | 3 | 6.08 | -1.29 | consistent with its own probabilities |
 | professional | 29 | 3 | 1.99 | 0.74 | consistent with its own probabilities |
 | smart_double | 26 | 1 | 1.72 | -0.57 | consistent with its own probabilities |
 | v14_robust | 11 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
@@ -92,22 +92,23 @@ Identical line sets frozen by more than one series on the same pair and day: 885
 | v39_conditional_margin_125 | 20 | 1 | 1.57 | -0.47 | consistent with its own probabilities |
 | v39_poisson_marginal | 20 | 1 | 1.57 | -0.47 | consistent with its own probabilities |
 | v47_pro | 15 | 1 | 1.7 | -0.57 | consistent with its own probabilities |
-| v48_bookmaker | 12 | 0 | 1.02 | -1.06 | consistent with its own probabilities |
-| v48_daily | 13 | 0 | 1.12 | -1.11 | consistent with its own probabilities |
+| v48_bookmaker | 13 | 0 | 1.1 | -1.1 | consistent with its own probabilities |
+| v48_daily | 14 | 0 | 1.19 | -1.15 | consistent with its own probabilities |
 | v49 | 12 | 0 | 1.26 | -1.19 | consistent with its own probabilities |
+| v50_big | 10 | 0 | 0.7 | -0.87 | consistent with its own probabilities |
 | v50_strong | 11 | 1 | 0.87 | 0.14 | consistent with its own probabilities |
 | v8_auto | 29 | 1 | 2.41 | -0.95 | consistent with its own probabilities |
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 917; mean share of evidence items from API-Football: 0.9988.
+Legs: 922; mean share of evidence items from API-Football: 0.9988.
 
-* head_to_head: API-Football 697, none 220
-* injuries: API-Football 322, none 595
-* lineups: GOAL API (fallback) 10, none 907
-* odds: API-Football 917
-* outside_prediction: API-Football 320, none 597
-* players: API-Football 227, none 690
-* provider_xg: API-Football 395, none 522
-* results_and_settlement: API-Football 917
-* team_history: API-Football 875, none 42
+* head_to_head: API-Football 702, none 220
+* injuries: API-Football 325, none 597
+* lineups: GOAL API (fallback) 10, none 912
+* odds: API-Football 922
+* outside_prediction: API-Football 323, none 599
+* players: API-Football 229, none 693
+* provider_xg: API-Football 398, none 524
+* results_and_settlement: API-Football 922
+* team_history: API-Football 880, none 42
