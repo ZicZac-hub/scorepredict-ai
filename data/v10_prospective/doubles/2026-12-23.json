@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-21T20:40:08.224169+00:00",
+  "challenger_exclusions": {
+    "v10": "ineligible_or_different_selected_v8_evidence",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "ineligible_or_different_selected_v8_evidence"
+  },
+  "estimated_coverage": 0.06609188240049853,
+  "first": {
+    "away_team": "Leyton Orient",
+    "away_team_id": "1373",
+    "fixture_id": "1564324",
+    "forecast_id": "2eea5f2509ea7768e4541327646d248665bc35c3e0654ce93363c8163a92c5b7",
+    "home_team": "Mansfield Town",
+    "home_team_id": "1374",
+    "kickoff_utc": "2026-12-22T19:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.015399950344914436,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.013396126938200735,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.012713300264125866,
+      "score1": "1-0",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.012546125675294272,
+      "score1": "0-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.012036379177963217,
+      "score1": "1-1",
+      "score2": "2-1"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Academico Viseu",
+    "away_team_id": "238",
+    "fixture_id": "1575574",
+    "forecast_id": "b51ea4fb08c059050bce0dc557952e68ffd4c92ec97a4056789f6e4c26b55356",
+    "home_team": "SC Braga",
+    "home_team_id": "217",
+    "kickoff_utc": "2026-12-22T18:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-21T01:19:20.270363Z",
+      "input_digest": "47c70880e1ee25c68dcf3d22b01dbde59d49f24a7fd5d72d8e665caee66e8cbe",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-20T18:56:29.520032Z",
+      "input_digest": "1fde6a3902f696bdf333be809cbf15d1600dfbbf57fd92cc527ddd4173350a1b",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-23"
+}
