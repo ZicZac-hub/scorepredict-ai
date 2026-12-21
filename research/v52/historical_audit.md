@@ -1,14 +1,14 @@
 # V52 historical audit: V1-V51 frozen records, measured
 
-Generated 2026-12-21T09:52:55.168057+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
+Generated 2026-12-21T22:24:58.732195+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
 
 ## Exact five doubles by series (original prospective records)
 
 | Series | Version | Category | Frozen | Verified | Five hits | Hit rate (95%) | Model-expected hits | Ten hits | Pending | Quarantined |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| legacy_v6_balanced | 6 | frozen_research | 153 | 109 | 3 | 2.8% (1%-8%) | 6.006 | 0/0 | 29 | 0 |
-| legacy_v6_diversified | 6 | frozen_research | 153 | 109 | 2 | 1.8% (0%-6%) | 4.596 | 0/0 | 29 | 0 |
-| legacy_v6_original | 6 | frozen_research | 153 | 109 | 3 | 2.8% (1%-8%) | 6.08 | 0/0 | 29 | 0 |
+| legacy_v6_balanced | 6 | frozen_research | 154 | 110 | 3 | 2.7% (1%-8%) | 6.061 | 0/0 | 28 | 0 |
+| legacy_v6_diversified | 6 | frozen_research | 154 | 110 | 2 | 1.8% (0%-6%) | 4.637 | 0/0 | 28 | 0 |
+| legacy_v6_original | 6 | frozen_research | 154 | 110 | 3 | 2.7% (1%-8%) | 6.134 | 0/0 | 28 | 0 |
 | pro_study1_baseline_v8 | - | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.208 | 0/0 | 0 | 0 |
 | pro_study1_market_only | - | frozen_research | 1 | 1 | 0 | 0.0% (0%-79%) | 0.068 | 0/0 | 0 | 0 |
 | pro_study1_xg_market | - | frozen_research | 1 | 1 | 0 | 0.0% (0%-79%) | 0.069 | 0/0 | 0 | 0 |
@@ -18,12 +18,12 @@ Generated 2026-12-21T09:52:55.168057+00:00. Read-only over every frozen record. 
 | pro_study3_market_only | - | frozen_research | 3 | 3 | 1 | 33.3% (6%-79%) | 0.212 | 0/0 | 0 | 0 |
 | pro_study3_xg_market | - | frozen_research | 1 | 1 | 1 | 100.0% (21%-100%) | 0.064 | 0/0 | 0 | 0 |
 | pro_study3_xg_only | - | frozen_research | 1 | 1 | 1 | 100.0% (21%-100%) | 0.052 | 0/0 | 0 | 0 |
-| pro_study4_baseline_v8 | - | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.231 | 0/0 | 0 | 0 |
-| pro_study4_market_only | - | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.135 | 0/0 | 0 | 0 |
-| pro_study4_xg_market | - | frozen_research | 2 | 2 | 0 | 0.0% (0%-66%) | 0.106 | 0/0 | 0 | 0 |
-| pro_study4_xg_only | - | frozen_research | 2 | 2 | 0 | 0.0% (0%-66%) | 0.101 | 0/0 | 0 | 0 |
-| professional | - | frozen_research | 40 | 29 | 3 | 10.3% (4%-26%) | 1.99 | 0/0 | 10 | 0 |
-| smart_double | - | frozen_research | 36 | 26 | 1 | 3.9% (1%-19%) | 1.721 | 0/0 | 7 | 0 |
+| pro_study4_baseline_v8 | - | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.269 | 0/0 | 0 | 0 |
+| pro_study4_market_only | - | frozen_research | 4 | 4 | 0 | 0.0% (0%-49%) | 0.191 | 0/0 | 0 | 0 |
+| pro_study4_xg_market | - | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.163 | 0/0 | 0 | 0 |
+| pro_study4_xg_only | - | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.139 | 0/0 | 0 | 0 |
+| professional | - | frozen_research | 41 | 30 | 3 | 10.0% (3%-26%) | 2.028 | 0/0 | 10 | 0 |
+| smart_double | - | frozen_research | 37 | 27 | 1 | 3.7% (1%-18%) | 1.766 | 0/0 | 7 | 0 |
 | v14_robust | 14 | frozen_research | 13 | 11 | 1 | 9.1% (2%-38%) | 0.0 | 0/0 | 0 | 0 |
 | v15_AI_assisted | 15 | frozen_research | 14 | 11 | 0 | 0.0% (0%-26%) | 0.0 | 0/0 | 1 | 0 |
 | v15_baseline_V8 | 15 | frozen_research | 14 | 11 | 0 | 0.0% (0%-26%) | 0.97 | 0/0 | 1 | 0 |
@@ -36,14 +36,14 @@ Generated 2026-12-21T09:52:55.168057+00:00. Read-only over every frozen record. 
 | v22_v22_research | 22 | frozen_research | 7 | 7 | 2 | 28.6% (8%-64%) | 0.451 | 0/0 | 0 | 0 |
 | v23_baseline_v8 | 23 | frozen_research | 33 | 31 | 3 | 9.7% (3%-25%) | 2.16 | 0/0 | 2 | 0 |
 | v23_v23_market_form | 23 | frozen_research | 33 | 31 | 3 | 9.7% (3%-25%) | 2.083 | 0/0 | 2 | 0 |
-| v25_analyst_baseline_five | 25 | frozen_research | 31 | 30 | 1 | 3.3% (1%-17%) | 0.0 | 0/0 | 1 | 0 |
-| v25_analyst_robust_five | 25 | frozen_research | 31 | 30 | 2 | 6.7% (2%-21%) | 0.0 | 0/0 | 1 | 0 |
+| v25_analyst_baseline_five | 25 | frozen_research | 32 | 31 | 1 | 3.2% (1%-16%) | 0.0 | 0/0 | 1 | 0 |
+| v25_analyst_robust_five | 25 | frozen_research | 32 | 31 | 2 | 6.5% (2%-21%) | 0.0 | 0/0 | 1 | 0 |
 | v25_anchored_anchored | 25 | frozen_research | 19 | 19 | 1 | 5.3% (1%-25%) | 1.449 | 0/0 | 0 | 0 |
 | v25_anchored_original_V25_robust | 25 | frozen_research | 19 | 19 | 1 | 5.3% (1%-25%) | 0.0 | 0/0 | 0 | 0 |
 | v25_anchored_original_V8_optimal | 25 | frozen_research | 19 | 19 | 1 | 5.3% (1%-25%) | 0.0 | 0/0 | 0 | 0 |
-| v26_calibrated | 26 | frozen_research | 26 | 25 | 1 | 4.0% (1%-20%) | 1.882 | 0/0 | 1 | 0 |
-| v26_original_V25_robust | 26 | frozen_research | 26 | 25 | 1 | 4.0% (1%-20%) | 0.0 | 0/0 | 1 | 0 |
-| v26_original_V8 | 26 | frozen_research | 26 | 25 | 1 | 4.0% (1%-20%) | 0.0 | 0/0 | 1 | 0 |
+| v26_calibrated | 26 | frozen_research | 27 | 26 | 1 | 3.9% (1%-19%) | 1.931 | 0/0 | 1 | 0 |
+| v26_original_V25_robust | 26 | frozen_research | 27 | 26 | 1 | 3.9% (1%-19%) | 0.0 | 0/0 | 1 | 0 |
+| v26_original_V8 | 26 | frozen_research | 27 | 26 | 1 | 3.9% (1%-19%) | 0.0 | 0/0 | 1 | 0 |
 | v27_V8_optimal | 27 | frozen_research | 22 | 22 | 1 | 4.5% (1%-22%) | 0.0 | 0/0 | 0 | 0 |
 | v27_robust | 27 | frozen_research | 22 | 22 | 1 | 4.5% (1%-22%) | 0.0 | 0/0 | 0 | 0 |
 | v28_quality_selection | 28 | frozen_research | 24 | 24 | 1 | 4.2% (1%-20%) | 0.0 | 0/0 | 0 | 0 |
@@ -67,20 +67,20 @@ Generated 2026-12-21T09:52:55.168057+00:00. Read-only over every frozen record. 
 | v40_conditional_margin_125 | 40 | frozen_research | 4 | 4 | 1 | 25.0% (5%-70%) | 0.322 | 0/0 | 0 | 0 |
 | v40_poisson_marginal | 40 | frozen_research | 4 | 4 | 1 | 25.0% (5%-70%) | 0.323 | 0/0 | 0 | 0 |
 | v40_poisson_xg | 40 | frozen_research | 1 | 1 | 1 | 100.0% (21%-100%) | 0.051 | 0/0 | 0 | 0 |
-| v40_v2_baseline_v8 | 40 | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.231 | 0/0 | 0 | 0 |
-| v40_v2_conditional_margin_125 | 40 | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.228 | 0/0 | 0 | 0 |
-| v40_v2_poisson_marginal | 40 | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.233 | 0/0 | 0 | 0 |
-| v40_v2_poisson_xg | 40 | frozen_research | 2 | 2 | 0 | 0.0% (0%-66%) | 0.101 | 0/0 | 0 | 0 |
-| v40_v2_xg_only | 40 | frozen_research | 2 | 2 | 0 | 0.0% (0%-66%) | 0.101 | 0/0 | 0 | 0 |
+| v40_v2_baseline_v8 | 40 | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.269 | 0/0 | 0 | 0 |
+| v40_v2_conditional_margin_125 | 40 | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.267 | 0/0 | 0 | 0 |
+| v40_v2_poisson_marginal | 40 | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.27 | 0/0 | 0 | 0 |
+| v40_v2_poisson_xg | 40 | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.139 | 0/0 | 0 | 0 |
+| v40_v2_xg_only | 40 | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.139 | 0/0 | 0 | 0 |
 | v40_xg_only | 40 | frozen_research | 1 | 1 | 1 | 100.0% (21%-100%) | 0.052 | 0/0 | 0 | 0 |
 | v41_baseline_v8 | 41 | frozen_research | 4 | 4 | 1 | 25.0% (5%-70%) | 0.324 | 0/0 | 0 | 0 |
 | v41_poisson_marginal | 41 | frozen_research | 4 | 4 | 1 | 25.0% (5%-70%) | 0.323 | 0/0 | 0 | 0 |
 | v41_unified_core | 41 | frozen_research | 4 | 4 | 1 | 25.0% (5%-70%) | 0.317 | 0/0 | 0 | 0 |
 | v41_unified_final | 41 | frozen_research | 4 | 4 | 1 | 25.0% (5%-70%) | 0.287 | 0/0 | 0 | 0 |
-| v41_v2_baseline_v8 | 41 | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.231 | 0/0 | 0 | 0 |
-| v41_v2_poisson_marginal | 41 | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.233 | 0/0 | 0 | 0 |
-| v41_v2_unified_core | 41 | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.226 | 0/0 | 0 | 0 |
-| v41_v2_unified_final | 41 | frozen_research | 5 | 4 | 0 | 0.0% (0%-49%) | 0.228 | 0/0 | 0 | 0 |
+| v41_v2_baseline_v8 | 41 | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.269 | 0/0 | 0 | 0 |
+| v41_v2_poisson_marginal | 41 | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.27 | 0/0 | 0 | 0 |
+| v41_v2_unified_core | 41 | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.262 | 0/0 | 0 | 0 |
+| v41_v2_unified_final | 41 | frozen_research | 6 | 5 | 0 | 0.0% (0%-43%) | 0.284 | 0/0 | 0 | 0 |
 | v42_baseline_v8 | 42 | frozen_research | 6 | 6 | 1 | 16.7% (3%-56%) | 0.428 | 0/0 | 0 | 0 |
 | v42_high_goal | 42 | frozen_research | 6 | 6 | 1 | 16.7% (3%-56%) | 0.369 | 0/0 | 0 | 0 |
 | v42_late_baseline_v8 | 42 | frozen_research | 6 | 6 | 1 | 16.7% (3%-56%) | 0.428 | 0/0 | 0 | 0 |
@@ -122,21 +122,21 @@ Generated 2026-12-21T09:52:55.168057+00:00. Read-only over every frozen record. 
 | v44_ratings_original_v8 | 44 | frozen_research | 2 | 2 | 1 | 50.0% (9%-91%) | 0.162 | 0/0 | 0 | 0 |
 | v44_ratings_ratings_blend | 44 | frozen_research | 2 | 2 | 1 | 50.0% (9%-91%) | 0.164 | 0/0 | 0 | 0 |
 | v44_ratings_ratings_only | 44 | frozen_research | 2 | 2 | 1 | 50.0% (9%-91%) | 0.175 | 0/0 | 0 | 0 |
-| v45_daily | 45 | frozen_research | 6 | 6 | 1 | 16.7% (3%-56%) | 0.404 | 0/0 | 0 | 0 |
-| v47_pro | 47 | frozen_research | 17 | 15 | 1 | 6.7% (1%-30%) | 1.704 | 0/0 | 1 | 0 |
-| v48_bookmaker | 48 | frozen_research | 13 | 13 | 0 | 0.0% (0%-23%) | 1.099 | 0/0 | 0 | 0 |
-| v48_daily | 48 | daily | 14 | 14 | 0 | 0.0% (0%-22%) | 1.193 | 1/14 | 0 | 0 |
-| v49 | 49 | frozen_research | 13 | 12 | 0 | 0.0% (0%-24%) | 1.256 | 0/12 | 0 | 0 |
-| v50_big | 50 | frozen_research | 10 | 10 | 0 | 0.0% (0%-28%) | 0.7 | 0/10 | 0 | 0 |
+| v45_daily | 45 | frozen_research | 7 | 7 | 1 | 14.3% (3%-51%) | 0.46 | 0/0 | 0 | 0 |
+| v47_pro | 47 | frozen_research | 18 | 16 | 1 | 6.2% (1%-28%) | 1.793 | 0/0 | 1 | 0 |
+| v48_bookmaker | 48 | frozen_research | 14 | 14 | 0 | 0.0% (0%-22%) | 1.152 | 0/0 | 0 | 0 |
+| v48_daily | 48 | daily | 15 | 15 | 0 | 0.0% (0%-20%) | 1.246 | 1/15 | 0 | 0 |
+| v49 | 49 | frozen_research | 14 | 13 | 0 | 0.0% (0%-23%) | 1.334 | 1/13 | 0 | 0 |
+| v50_big | 50 | frozen_research | 11 | 11 | 0 | 0.0% (0%-26%) | 0.752 | 0/11 | 0 | 0 |
 | v50_cl_pro | 50 | frozen_research | 1 | 1 | 0 | 0.0% (0%-79%) | 0.062 | 0/1 | 0 | 0 |
-| v50_strong | 50 | frozen_research | 11 | 11 | 1 | 9.1% (2%-38%) | 0.873 | 2/11 | 0 | 0 |
-| v51_big | 51 | daily | 8 | 8 | 0 | 0.0% (0%-32%) | 0.591 | 0/8 | 0 | 0 |
-| v51_world | 51 | frozen_research | 10 | 9 | 0 | 0.0% (0%-30%) | 0.985 | 0/9 | 0 | 0 |
-| v52_big | 52 | daily | 8 | 8 | 0 | 0.0% (0%-32%) | 0.773 | 0/8 | 0 | 0 |
-| v52_world | 52 | frozen_research | 8 | 7 | 0 | 0.0% (0%-35%) | 0.777 | 0/7 | 0 | 0 |
-| v8_auto | 8 | frozen_research | 32 | 29 | 1 | 3.5% (1%-17%) | 2.412 | 0/0 | 1 | 0 |
+| v50_strong | 50 | frozen_research | 12 | 11 | 1 | 9.1% (2%-38%) | 0.873 | 2/11 | 1 | 0 |
+| v51_big | 51 | daily | 9 | 9 | 0 | 0.0% (0%-30%) | 0.642 | 0/9 | 0 | 0 |
+| v51_world | 51 | frozen_research | 11 | 9 | 0 | 0.0% (0%-30%) | 0.985 | 0/9 | 1 | 0 |
+| v52_big | 52 | daily | 9 | 9 | 0 | 0.0% (0%-30%) | 0.879 | 0/9 | 0 | 0 |
+| v52_world | 52 | frozen_research | 9 | 8 | 0 | 0.0% (0%-32%) | 0.863 | 0/8 | 0 | 0 |
+| v8_auto | 8 | frozen_research | 33 | 29 | 1 | 3.5% (1%-17%) | 2.412 | 0/0 | 2 | 0 |
 
-All original prospective five doubles: 1572 verified, 101 hits (model expected 89.78).
+All original prospective five doubles: 1604 verified, 101 hits (model expected 91.23).
 
 Read with care: research arms of one study were frozen on the SAME fixture pairs, so their rows are not independent trials, and one lucky pair counts once per arm. Model-expected hits of 0.0 mean the record stored no line probabilities. Only the daily series (one pick a day) is a clean prospective record.
 
@@ -144,22 +144,23 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 
 | Series | Verified | Exact top score | Expected | Top seven | Win/draw/loss correct | 0-1 goals exp/obs | 4+ goals exp/obs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| v51_every_game | 873 | 96 | 105.04 | 506 | 449 (0.5143) | 184.7/174 | 300.3/325 |
-| v52_every_game | 890 | 96 | 107.63 | 525 | 456 (0.5124) | 195.3/190 | 295.9/308 |
+| v51_every_game | 895 | 99 | 107.51 | 518 | 462 (0.5162) | 188.5/177 | 309.2/335 |
+| v52_every_game | 933 | 101 | 112.88 | 546 | 480 (0.5145) | 204.7/200 | 310.4/329 |
 
 ## Failure categories over settled, lost frozen doubles
 
-* attack_overestimated: 1
-* both_scores_predicted_joint_omitted: 5
-* combination_outside_selected_lines: 1471
+* attack_overestimated: 2
+* both_scores_predicted_joint_omitted: 6
+* combination_outside_selected_lines: 1503
 * defence_underestimated: 4
 * draw_underestimated: 3
-* excessive_score_concentration: 330
+* excessive_score_concentration: 340
 * high_scoring_underestimated: 13
-* lineups_missing_at_lock: 32
-* provider_xg_missing: 14
-* score_present_low_probability: 27
-* scoring_rate_error: 12
+* incomplete_evidence: 1
+* lineups_missing_at_lock: 35
+* provider_xg_missing: 15
+* score_present_low_probability: 29
+* scoring_rate_error: 14
 * stale_market: 1
 
 ## Versions
@@ -171,7 +172,7 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 | V3 | unrecoverable | 0 | 0 | 0 | 0 | 0 |
 | V4 | unrecoverable | 0 | 0 | 0 | 0 | 0 |
 | V5 | unrecoverable | 0 | 0 | 0 | 0 | 0 |
-| V6 | recoverable | 327 | 8 | 16.682 | 0 | 0 |
+| V6 | recoverable | 330 | 8 | 16.832 | 0 | 0 |
 | V7 | recoverable | 0 | 0 | 0 | 0 | 0 |
 | V8 | recoverable | 29 | 1 | 2.412 | 2 | 9 |
 | V9 | documented_no_frozen_five_double_archive | 0 | 0 | 0 | 1 | 0 |
@@ -190,8 +191,8 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 | V22 | recoverable | 14 | 4 | 0.904 | 0 | 0 |
 | V23 | recoverable | 62 | 6 | 4.243 | 1 | 4 |
 | V24 | documented_no_frozen_five_double_archive | 0 | 0 | 0 | 1 | 1 |
-| V25 | recoverable | 117 | 6 | 1.449 | 5 | 23 |
-| V26 | recoverable | 75 | 3 | 1.882 | 1 | 1 |
+| V25 | recoverable | 119 | 6 | 1.449 | 5 | 23 |
+| V26 | recoverable | 78 | 3 | 1.931 | 1 | 1 |
 | V27 | recoverable | 44 | 2 | 0.0 | 1 | 1 |
 | V28 | recoverable | 48 | 2 | 0.0 | 1 | 6 |
 | V29 | recoverable | 19 | 2 | 0.0 | 1 | 1 |
@@ -205,19 +206,19 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 | V37 | documented_no_frozen_five_double_archive | 0 | 0 | 0 | 0 | 6 |
 | V38 | recoverable | 40 | 2 | 3.14 | 0 | 5 |
 | V39 | recoverable | 60 | 3 | 4.709 | 0 | 1 |
-| V40 | recoverable | 30 | 5 | 1.966 | 0 | 2 |
-| V41 | recoverable | 32 | 4 | 2.169 | 0 | 6 |
+| V40 | recoverable | 35 | 5 | 2.156 | 0 | 2 |
+| V41 | recoverable | 36 | 4 | 2.336 | 0 | 6 |
 | V42 | recoverable | 105 | 20 | 6.856 | 1 | 11 |
 | V43 | recoverable | 12 | 4 | 0.804 | 0 | 6 |
 | V44 | recoverable | 18 | 6 | 1.311 | 0 | 24 |
-| V45 | recoverable | 6 | 1 | 0.404 | 3 | 64 |
+| V45 | recoverable | 7 | 1 | 0.46 | 3 | 64 |
 | V46 | documented_no_frozen_five_double_archive | 0 | 0 | 0 | 0 | 0 |
-| V47 | recoverable | 15 | 1 | 1.704 | 1 | 15 |
-| V48 | recoverable | 27 | 0 | 2.292 | 1 | 1 |
-| V49 | recoverable | 12 | 0 | 1.256 | 1 | 7 |
-| V50 | recoverable | 22 | 1 | 1.635 | 0 | 3 |
-| V51 | recoverable | 17 | 0 | 1.576 | 5 | 8 |
-| V52 | this version | 15 | 0 | 1.55 | 5 | 0 |
+| V47 | recoverable | 16 | 1 | 1.793 | 1 | 15 |
+| V48 | recoverable | 29 | 0 | 2.398 | 1 | 1 |
+| V49 | recoverable | 13 | 0 | 1.334 | 1 | 7 |
+| V50 | recoverable | 23 | 1 | 1.687 | 0 | 3 |
+| V51 | recoverable | 18 | 0 | 1.627 | 5 | 8 |
+| V52 | this version | 17 | 0 | 1.742 | 5 | 0 |
 
 Versions marked unrecoverable left no document, code, data folder, pull request or frozen record in this repository; no performance is stated for them.
 

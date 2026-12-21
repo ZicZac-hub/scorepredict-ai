@@ -1,110 +1,124 @@
 {
- "checked_at_utc": "2026-12-21T10:03:36.608129+00:00",
+ "checked_at_utc": "2026-12-21T22:32:21.092626+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 28
+    "verified": 30
    },
    "v51_big": {
-    "verified": 16
+    "verified": 18
    },
    "v52_big": {
-    "verified": 16
+    "verified": 18
    },
    "v51_world": {
-    "verified": 19,
-    "void": 1
+    "verified": 20,
+    "void": 1,
+    "pending": 1
    },
    "v52_world": {
-    "verified": 15,
+    "verified": 17,
     "void": 1
    },
    "v51_single": {
-    "verified": 8
+    "verified": 9
    },
    "v52_single": {
-    "verified": 6
+    "verified": 7
    },
    "v51_every_game": {
-    "verified": 873,
-    "void": 9
+    "verified": 895,
+    "void": 11,
+    "pending": 1
    },
    "v52_every_game": {
-    "verified": 890,
-    "void": 11,
-    "pending": 4
+    "verified": 933,
+    "void": 13,
+    "pending": 2
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 28,
-    "median_minutes_after_full_time": 8.2,
+    "verified_legs": 30,
+    "median_minutes_after_full_time": 9.6,
     "p90_minutes": 37.5,
-    "within_60_minutes": 27,
+    "within_60_minutes": 29,
     "over_4_hours": 1
    },
    "v51_big": {
-    "verified_legs": 16,
-    "median_minutes_after_full_time": 4.1,
+    "verified_legs": 18,
+    "median_minutes_after_full_time": 4.9,
     "p90_minutes": 25.3,
-    "within_60_minutes": 15,
+    "within_60_minutes": 17,
     "over_4_hours": 1
    },
    "v52_big": {
-    "verified_legs": 16,
-    "median_minutes_after_full_time": 12.2,
+    "verified_legs": 18,
+    "median_minutes_after_full_time": 7.0,
     "p90_minutes": 18.2,
-    "within_60_minutes": 15,
+    "within_60_minutes": 17,
     "over_4_hours": 0
    },
    "v51_world": {
-    "verified_legs": 19,
+    "verified_legs": 20,
     "median_minutes_after_full_time": 6.9,
     "p90_minutes": 15.3,
-    "within_60_minutes": 18,
+    "within_60_minutes": 19,
     "over_4_hours": 0
    },
    "v52_world": {
-    "verified_legs": 15,
-    "median_minutes_after_full_time": 7.0,
+    "verified_legs": 17,
+    "median_minutes_after_full_time": 6.9,
     "p90_minutes": 14.9,
-    "within_60_minutes": 15,
+    "within_60_minutes": 17,
     "over_4_hours": 0
    },
    "v51_single": {
-    "verified_legs": 8,
+    "verified_legs": 9,
     "median_minutes_after_full_time": 4.1,
     "p90_minutes": 12.2,
-    "within_60_minutes": 8,
+    "within_60_minutes": 9,
     "over_4_hours": 0
    },
    "v52_single": {
-    "verified_legs": 6,
-    "median_minutes_after_full_time": 12.2,
+    "verified_legs": 7,
+    "median_minutes_after_full_time": 9.6,
     "p90_minutes": 26.4,
-    "within_60_minutes": 5,
+    "within_60_minutes": 6,
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 873,
+    "verified_legs": 895,
     "median_minutes_after_full_time": 7.0,
     "p90_minutes": 428.5,
-    "within_60_minutes": 673,
+    "within_60_minutes": 695,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 890,
+    "verified_legs": 933,
     "median_minutes_after_full_time": 6.9,
     "p90_minutes": 428.5,
-    "within_60_minutes": 650,
+    "within_60_minutes": 693,
     "over_4_hours": 171
    }
   },
-  "overdue_pending": []
+  "overdue_pending": [
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-21T22:04:38.267747+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1641385.json",
+    "fixture_id": "1641385",
+    "match": "Ethiopia Nigd Bank v Hadiya Hosaena",
+    "kickoff_utc": "2026-12-21T12:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 10.0
+   }
+  ]
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 1777,
+  "games_checked": 1845,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -123,24 +137,30 @@
     "fixture_id": "1554241",
     "site": "2-3",
     "grader": "void"
+   },
+   {
+    "kind": "game_final_differs",
+    "fixture_id": "1641385",
+    "site": null,
+    "grader": "void"
    }
   ],
   "performance_shown": {
    "single": {
-    "wins": 5,
+    "wins": 6,
     "losses": 6,
-    "settled": 11,
+    "settled": 12,
     "pending": 0,
     "void": 0,
-    "rate": 45.5
+    "rate": 50.0
    },
    "exact": {
-    "wins": 134,
-    "losses": 1079,
-    "settled": 1213,
-    "pending": 4,
-    "void": 11,
-    "rate": 11.0
+    "wins": 139,
+    "losses": 1117,
+    "settled": 1256,
+    "pending": 2,
+    "void": 12,
+    "rate": 11.1
    },
    "five": {
     "wins": 0,
@@ -160,61 +180,61 @@
    }
   },
   "outcome_summary": {
-   "total": 1213,
-   "correct": 619,
-   "incorrect": 594,
-   "accuracy": 51.0,
-   "loss_rate": 49.0,
+   "total": 1256,
+   "correct": 643,
+   "incorrect": 613,
+   "accuracy": 51.2,
+   "loss_rate": 48.8,
    "counts": {
-    "win": 538,
-    "draw": 296,
-    "loss": 379
+    "win": 554,
+    "draw": 305,
+    "loss": 397
    },
    "rates": {
-    "win": 44.4,
-    "draw": 24.4,
-    "loss": 31.2
+    "win": 44.1,
+    "draw": 24.3,
+    "loss": 31.6
    }
   }
  },
  "data_sources": {
-  "legs": 926,
+  "legs": 972,
   "by_item": {
    "head_to_head": {
-    "API-Football": 705,
-    "none": 221
+    "API-Football": 742,
+    "none": 230
    },
    "injuries": {
-    "API-Football": 328,
-    "none": 598
+    "API-Football": 367,
+    "none": 605
    },
    "lineups": {
-    "none": 916,
+    "none": 962,
     "GOAL API (fallback)": 10
    },
    "odds": {
-    "API-Football": 926
+    "API-Football": 972
    },
    "outside_prediction": {
-    "API-Football": 325,
-    "none": 601
+    "API-Football": 364,
+    "none": 608
    },
    "players": {
-    "API-Football": 229,
-    "none": 697
+    "API-Football": 246,
+    "none": 726
    },
    "provider_xg": {
-    "API-Football": 399,
-    "none": 527
+    "API-Football": 415,
+    "none": 557
    },
    "results_and_settlement": {
-    "API-Football": 926
+    "API-Football": 972
    },
    "team_history": {
-    "API-Football": 884,
-    "none": 42
+    "API-Football": 923,
+    "none": 49
    }
   },
-  "mean_api_football_share": 0.9988
+  "mean_api_football_share": 0.9989
  }
 }

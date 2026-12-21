@@ -1,60 +1,62 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-21T10:03:36.608129+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-21T22:32:21.092626+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
 | Series | Verified | Pending | Void |
 | --- | --- | --- | --- |
-| v48_daily | 28 | 0 | 0 |
-| v51_big | 16 | 0 | 0 |
-| v52_big | 16 | 0 | 0 |
-| v51_world | 19 | 0 | 1 |
-| v52_world | 15 | 0 | 1 |
-| v51_single | 8 | 0 | 0 |
-| v52_single | 6 | 0 | 0 |
-| v51_every_game | 873 | 0 | 9 |
-| v52_every_game | 890 | 4 | 11 |
+| v48_daily | 30 | 0 | 0 |
+| v51_big | 18 | 0 | 0 |
+| v52_big | 18 | 0 | 0 |
+| v51_world | 20 | 1 | 1 |
+| v52_world | 17 | 0 | 1 |
+| v51_single | 9 | 0 | 0 |
+| v52_single | 7 | 0 | 0 |
+| v51_every_game | 895 | 1 | 11 |
+| v52_every_game | 933 | 2 | 13 |
 
 ## Time from full time to the verified result
 
 | Series | Verified legs | Median minutes | 90th percentile | Within 60 min | Over 4 h |
 | --- | --- | --- | --- | --- | --- |
-| v48_daily | 28 | 8.2 | 37.5 | 27 | 1 |
-| v51_big | 16 | 4.1 | 25.3 | 15 | 1 |
-| v52_big | 16 | 12.2 | 18.2 | 15 | 0 |
-| v51_world | 19 | 6.9 | 15.3 | 18 | 0 |
-| v52_world | 15 | 7.0 | 14.9 | 15 | 0 |
-| v51_single | 8 | 4.1 | 12.2 | 8 | 0 |
-| v52_single | 6 | 12.2 | 26.4 | 5 | 0 |
-| v51_every_game | 873 | 7.0 | 428.5 | 673 | 142 |
-| v52_every_game | 890 | 6.9 | 428.5 | 650 | 171 |
+| v48_daily | 30 | 9.6 | 37.5 | 29 | 1 |
+| v51_big | 18 | 4.9 | 25.3 | 17 | 1 |
+| v52_big | 18 | 7.0 | 18.2 | 17 | 0 |
+| v51_world | 20 | 6.9 | 15.3 | 19 | 0 |
+| v52_world | 17 | 6.9 | 14.9 | 17 | 0 |
+| v51_single | 9 | 4.1 | 12.2 | 9 | 0 |
+| v52_single | 7 | 9.6 | 26.4 | 6 | 0 |
+| v51_every_game | 895 | 7.0 | 428.5 | 695 | 142 |
+| v52_every_game | 933 | 6.9 | 428.5 | 693 | 171 |
 
-## Overdue legs (0)
+## Overdue legs (1)
 
+* v52_every_game Ethiopia Nigd Bank v Hadiya Hosaena (2026-12-21T12:30:00+00:00, 10.0 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
-Doubles checked: 10; locked games checked: 1777; problems: 3.
+Doubles checked: 10; locked games checked: 1845; problems: 4.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
+* {"kind": "game_final_differs", "fixture_id": "1641385", "site": null, "grader": "void"}
 
 ## Registry validation
 
 Registry totals match a fresh recount.
 
-Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 4, "pro_study4_market_only": 3, "pro_study4_xg_market": 2, "pro_study4_xg_only": 2, "professional": 29, "smart_double": 26}.
-Identical line sets frozen by more than one series on the same pair and day: 893 (these rows are not independent trials).
+Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 5, "pro_study4_market_only": 4, "pro_study4_xg_market": 3, "pro_study4_xg_only": 3, "professional": 30, "smart_double": 27}.
+Identical line sets frozen by more than one series on the same pair and day: 914 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
-| legacy_v6_balanced | 109 | 3 | 6.01 | -1.26 | consistent with its own probabilities |
-| legacy_v6_diversified | 109 | 2 | 4.6 | -1.24 | consistent with its own probabilities |
-| legacy_v6_original | 109 | 3 | 6.08 | -1.29 | consistent with its own probabilities |
-| professional | 29 | 3 | 1.99 | 0.74 | consistent with its own probabilities |
-| smart_double | 26 | 1 | 1.72 | -0.57 | consistent with its own probabilities |
+| legacy_v6_balanced | 110 | 3 | 6.06 | -1.28 | consistent with its own probabilities |
+| legacy_v6_diversified | 110 | 2 | 4.64 | -1.25 | consistent with its own probabilities |
+| legacy_v6_original | 110 | 3 | 6.13 | -1.3 | consistent with its own probabilities |
+| professional | 30 | 3 | 2.03 | 0.71 | consistent with its own probabilities |
+| smart_double | 27 | 1 | 1.77 | -0.6 | consistent with its own probabilities |
 | v14_robust | 11 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
 | v15_AI_assisted | 11 | 0 | - | - | no line probabilities stored: calibration cannot be checked |
 | v15_baseline_V8 | 11 | 0 | 0.97 | -1.04 | consistent with its own probabilities |
@@ -64,14 +66,14 @@ Identical line sets frozen by more than one series on the same pair and day: 893
 | v21_poisson_marginal | 30 | 1 | 2.35 | -0.92 | consistent with its own probabilities |
 | v23_baseline_v8 | 31 | 3 | 2.16 | 0.59 | consistent with its own probabilities |
 | v23_v23_market_form | 31 | 3 | 2.08 | 0.66 | consistent with its own probabilities |
-| v25_analyst_baseline_five | 30 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v25_analyst_robust_five | 30 | 2 | - | - | no line probabilities stored: calibration cannot be checked |
+| v25_analyst_baseline_five | 31 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v25_analyst_robust_five | 31 | 2 | - | - | no line probabilities stored: calibration cannot be checked |
 | v25_anchored_anchored | 19 | 1 | 1.45 | -0.39 | consistent with its own probabilities |
 | v25_anchored_original_V25_robust | 19 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
 | v25_anchored_original_V8_optimal | 19 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v26_calibrated | 25 | 1 | 1.88 | -0.67 | consistent with its own probabilities |
-| v26_original_V25_robust | 25 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
-| v26_original_V8 | 25 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v26_calibrated | 26 | 1 | 1.93 | -0.7 | consistent with its own probabilities |
+| v26_original_V25_robust | 26 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
+| v26_original_V8 | 26 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
 | v27_V8_optimal | 22 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
 | v27_robust | 22 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
 | v28_quality_selection | 24 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
@@ -91,24 +93,24 @@ Identical line sets frozen by more than one series on the same pair and day: 893
 | v39_baseline | 20 | 1 | 1.57 | -0.48 | consistent with its own probabilities |
 | v39_conditional_margin_125 | 20 | 1 | 1.57 | -0.47 | consistent with its own probabilities |
 | v39_poisson_marginal | 20 | 1 | 1.57 | -0.47 | consistent with its own probabilities |
-| v47_pro | 15 | 1 | 1.7 | -0.57 | consistent with its own probabilities |
-| v48_bookmaker | 13 | 0 | 1.1 | -1.1 | consistent with its own probabilities |
-| v48_daily | 14 | 0 | 1.19 | -1.15 | consistent with its own probabilities |
-| v49 | 12 | 0 | 1.26 | -1.19 | consistent with its own probabilities |
-| v50_big | 10 | 0 | 0.7 | -0.87 | consistent with its own probabilities |
+| v47_pro | 16 | 1 | 1.79 | -0.63 | consistent with its own probabilities |
+| v48_bookmaker | 14 | 0 | 1.15 | -1.12 | consistent with its own probabilities |
+| v48_daily | 15 | 0 | 1.25 | -1.17 | consistent with its own probabilities |
+| v49 | 13 | 0 | 1.33 | -1.22 | consistent with its own probabilities |
+| v50_big | 11 | 0 | 0.75 | -0.9 | consistent with its own probabilities |
 | v50_strong | 11 | 1 | 0.87 | 0.14 | consistent with its own probabilities |
 | v8_auto | 29 | 1 | 2.41 | -0.95 | consistent with its own probabilities |
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 926; mean share of evidence items from API-Football: 0.9988.
+Legs: 972; mean share of evidence items from API-Football: 0.9989.
 
-* head_to_head: API-Football 705, none 221
-* injuries: API-Football 328, none 598
-* lineups: GOAL API (fallback) 10, none 916
-* odds: API-Football 926
-* outside_prediction: API-Football 325, none 601
-* players: API-Football 229, none 697
-* provider_xg: API-Football 399, none 527
-* results_and_settlement: API-Football 926
-* team_history: API-Football 884, none 42
+* head_to_head: API-Football 742, none 230
+* injuries: API-Football 367, none 605
+* lineups: GOAL API (fallback) 10, none 962
+* odds: API-Football 972
+* outside_prediction: API-Football 364, none 608
+* players: API-Football 246, none 726
+* provider_xg: API-Football 415, none 557
+* results_and_settlement: API-Football 972
+* team_history: API-Football 923, none 49
