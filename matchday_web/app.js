@@ -290,10 +290,30 @@
             ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${next.live.finished ? 'FT' : 'Live'} ${dash(next.live.score)} · ${next.live.label}`)
             : el('small', {}, `1 game pick, ${onDay(next.day, { weekday: 'short' })} ${time(next.ko)}`)), icon('right', 24, 2.400)),
         agentsButton(),
+        el('button', { cls: 'card nextup tap', on: () => go('how') }, el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'How it works'),
+          el('small', {}, 'What goes into each score, and how every pick is checked')), icon('right', 24, 2.400)),
       ];
     },
 
     agents: () => agentsPage(),
+
+    /* How the scores are made (owner, 21 Dec 2026). Only what the code really does. */
+    how() {
+      const card = (title, text) => el('section', { cls: 'card panel', style: 'margin-top:12px' }, el('h2', {}, title), el('p', {}, text));
+      return [
+        el('h1', { style: 'margin-top:14px' }, 'How it works'),
+        el('div', { cls: 'sub' }, 'Many data signals. One chance for every score. Every pick tracked.'),
+        card('Team strength', 'Every team has a strength rating built from its past results, updated after each game. Beating a stronger side counts for more. Teams are also compared through the opponents they have both played and opponents of a similar strength.'),
+        card('Form at home and away', 'Recent results carry more weight than old ones, and home and away games are counted separately, because many teams play very differently on the road.'),
+        card('Head-to-head and goals', 'Past meetings between the two teams, each side\u2019s goals for and against, and measured expected goals where the data provider has them.'),
+        card('Line-ups and injuries', 'Injury and suspension lists and the confirmed starting line-ups. The daily double waits for confirmed line-ups and adjusts for missing attackers and defenders.'),
+        card('Bookmaker prices', 'Correct-score prices from several bookmakers. A price list counts only if it is recent, and at least three are needed before a pair can be picked.'),
+        card('Chance, not confidence', 'Every line shows its estimated chance of coming in. The five-line total is the chance that one of the five comes in. Most exact-score bets lose.'),
+        card('Full transparency', 'Every pick is locked before kick-off with a fingerprint, and graded against the verified 90-minute score. Wins and losses stay on the records page, and a pick is never changed after the result.'),
+        card('Always current', 'Prices, line-ups and team news are checked again every few minutes, and the models are tested only on days they have not seen.'),
+        el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result'),
+      ];
+    },
 
     highlights() {
       const entries = bars(), size = 20, at = Math.min(state.hpage || 0, Math.max(0, Math.ceil(entries.length / size) - 1));
@@ -723,7 +743,9 @@
     // Results of earlier methods stay on the separate records page (owner: no method names here).
     const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Both finals verified' :
       d.status === 'pending' ? 'Official pick · ' + d.finals.filter(Boolean).length + ' of 2 finals verified' :
-      d.locked ? 'Official pick · locked' : d.locks_at ? 'Preview · scheduled lock ' + time(d.locks_at) + ' Sydney' : 'Preview';
+      d.locked ? 'Official pick · locked' :
+      d.preview_only ? 'Preview · the pick is made between ' + time(d.locks_at) + ' and ' + time(d.decides_by) + ' Sydney' :
+      d.locks_at ? 'Preview · scheduled lock ' + time(d.locks_at) + ' Sydney' : 'Preview';
     return [
       modes(page),
       el('h1', { style: 'margin-top:12px' + (ten ? ';font-size:32px' : '') }, `Exact ${n} doubles`),
@@ -733,6 +755,9 @@
           hour: 'numeric', minute: '2-digit' }) + ' Sydney time'),
       d.eligible_pairs > 0 && el('div', { cls: 'sub' },
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
+      // The likeliest pair before the 20–45 minute decision (owner, 21 Dec 2026): never a pick yet.
+      d.preview_only && el('div', { cls: 'sub' }, 'Not a pick yet. These are the two earliest matches that can qualify. ' +
+        'The pick waits for confirmed line-ups and fresh prices, so it can be a later pair, other lines, or no pick for the day.'),
       d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),
         `Live: ${d.live_lines_possible[ten ? 'ten' : 'five']} of ${n} lines still possible (unofficial)`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
@@ -792,7 +817,7 @@
 
   /* ---------- draw */
   function nav() {
-    const active = { home: 'home', agents: 'home', highlights: 'home', archive: 'five', efive: 'five', methods: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
+    const active = { home: 'home', agents: 'home', how: 'home', highlights: 'home', archive: 'five', efive: 'five', methods: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
     $('nav').replaceChildren(...[['home', 'Home'], ['matches', 'Matches'], ['score', 'Score'], ['five', 'Doubles']]
       .map(([page, name]) => el('button', { 'aria-current': active === page && 'page', on: () => go(page, page === 'score' ? { game: null } : null) }, icon(page, 25), name)));
   }
