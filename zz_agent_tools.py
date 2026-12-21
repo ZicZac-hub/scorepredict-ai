@@ -61,6 +61,63 @@ def utc(value):
     return d.astimezone(timezone.utc)
 
 
+# V57 big-league exact five (owner, 21 Dec 2026). Kept here, import-light, so the live loop can
+# ask cheaply whether a big-league decision is due and wake the agents more often.
+BIG_FIVE_DIR = "exact_five_big"
+BIG_LEAGUE_IDS = frozenset({2, 3, 848, 39, 140, 135, 78, 61})   # = v50_big_games.BIG
+BIG_FIVE_WAKE_MINUTES = (20, 50)        # kickoff this far ahead: a V57 decision may be due
+BIG_FIVE_WAKE_GAP = 5                   # minutes between agent runs while it is (otherwise 12)
+
+
+def big_five_window_open(root, now):
+    """True while a V57 pick may be due: a big-league kickoff 20-50 minutes away whose Sydney
+    day has no V57 decision yet. Reads only the small per-game preview file."""
+    from zoneinfo import ZoneInfo
+    try:
+        now = utc(now)
+        games = (read(Path(root) / "v47_pro_five" / "v52" / "games_preview.json") or {}).get("games") or []
+        for g in games:
+            try:
+                if g.get("big") is not True or int(g.get("league_id")) not in BIG_LEAGUE_IDS:
+                    continue
+                ko = utc(g["kickoff_utc"])
+            except (TypeError, ValueError, KeyError):
+                continue
+            low, high = BIG_FIVE_WAKE_MINUTES
+            day = ko.astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+            if (timedelta(minutes=low) <= ko - now <= timedelta(minutes=high)
+                    and not (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists()):
+                return True
+    except (OSError, TypeError, ValueError, AttributeError):
+        return False
+    return False
+
+
+PRIORITY_RESERVE = 200                  # V57's late prices/line-ups may use the account up to limit - this
+
+
+def big_five_pending(root, fixture):
+    """True for a big-league game whose Sydney day has no V57 decision yet: the official
+    pick's candidates, which get the official pair's priority for prices and line-ups."""
+    from zoneinfo import ZoneInfo
+    try:
+        import v50_big_games                 # league ids from ids, codes (PL, PD...) or UEFA names
+        if v50_big_games.league_id(fixture) not in BIG_LEAGUE_IDS:
+            return False
+        day = utc(fixture["kickoff_utc"]).astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+        return not (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists()
+    except (TypeError, ValueError, KeyError, AttributeError):
+        return False
+
+
+def priority_room(account, spent=0):
+    """Requests the official big-league pick may still use today (None if unknown)."""
+    try:
+        return int(account["limit_day"]) - PRIORITY_RESERVE - int(account["used_today"]) - int(spent)
+    except (TypeError, KeyError, ValueError):
+        return None
+
+
 def read(path, default=None):
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))

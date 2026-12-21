@@ -22,9 +22,9 @@ import time
 
 from zz_agent_tasks import HANDLERS
 from zz_agent_learning import observe
-from zz_agent_tools import (AGENTS, BACKOFF_MINUTES, DIR, HERE, KEEP_CLOSED, KEEP_LOG_DAYS, KEEP_MESSAGES,
+from zz_agent_tools import (AGENTS, BACKOFF_MINUTES, BIG_FIVE_WAKE_GAP, DIR, HERE, KEEP_CLOSED, KEEP_LOG_DAYS, KEEP_MESSAGES,
                             FIVE_TASKS, MAX_ATTEMPTS, PUBLISH_LAG, REPEAT_AFTER, SCHEDULE, TIMEOUTS, VERSION, Permanent,
-                            Unavailable, read, redact, time_limit, utc, write)
+                            Unavailable, big_five_window_open, read, redact, time_limit, utc, write)
 
 
 # ------------------------------------------------------------------------------------ orchestrator
@@ -420,7 +420,10 @@ def main(argv=None):
         # The old shell may remain resident for five hours after a release.
         # It may only wake the new publisher, never race it or change the queue.
         last = (orch.state.get("orchestrator") or {}).get("last_tick")
-        if last and orch.now - utc(last) < timedelta(minutes=12):
+        # While a V57 big-league pick may be due (kickoff 20-50 minutes away), wake every
+        # few minutes so a run falls inside the 20-45 minute decision window.
+        gap = BIG_FIVE_WAKE_GAP if big_five_window_open(args.root, orch.now) else 12
+        if last and orch.now - utc(last) < timedelta(minutes=gap):
             return 0
         if os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("GITHUB_REF") == "refs/heads/main":
             return subprocess.run(["gh", "workflow", "run", "zz-agents.yml", "--ref", "main"], timeout=15).returncode

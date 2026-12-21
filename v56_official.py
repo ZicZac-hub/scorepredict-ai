@@ -1,14 +1,17 @@
-"""V56 five-line decisions as the website's official exact-five double.
+"""The website's official exact-five double from 22 Dec 2026: V57 big-league decisions.
 
-Owner's decision, 21 Dec 2026 (Sydney): make V56 the primary pick from Tue 22 Dec 2026,
-with no fallback. From ``website_routing.V56_FROM_DAY`` the website's daily exact five
-is the V56 study's decision for that Sydney day. A day V56 skips has no official pick.
+Owner's decisions (Sydney): 21 Dec 2026, make the five-line engine primary from Tue 22 Dec 2026
+with no fallback (V56); 21 Dec 2026 20:16, "start predicting big league": the engine is V57,
+the same five-line rules on Champions League, Europa League, Conference League and top-five
+league matches only (``v57_big_five``). From ``website_routing.V56_FROM_DAY`` the website's
+daily exact five is V57's decision for that Sydney day. A day V57 skips has no official pick.
+The series key stays ``website_routing.V56_BIG`` (an internal name); the label says V57.
 
-Read-only. Only the zz-pairs worker writes V56 decisions (``v56_double.select``), and the
-study's sealed rules and registration are unchanged. This module reads those decisions,
-checks each one with the study's own validator (``v56_double.validate``), grades it with
-the V51 settlement rules (``v51_settle``) and shapes it for the website and the archive.
-V56 issues five lines only, so V56 days have no exact ten.
+Read-only. Only the zz-pairs worker writes decisions (``v57_big_five.select``). This module
+reads those decisions, checks each one with the engine's own validator
+(``v57_big_five.validate``), grades it with the V51 settlement rules (``v51_settle``) and
+shapes it for the website and the archive. It issues five lines only, so these days have no
+exact ten. V56's every-league study records (``zz_agents/exact_five``) are kept, not shown.
 """
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
@@ -16,8 +19,9 @@ from zoneinfo import ZoneInfo
 
 import website_routing
 
-LABEL = "V56 five-line"
-ENGINE = "V56"
+LABEL = "V57 big-league five"
+ENGINE = "V57"
+POOL = "big"
 # Day states without lines (matchday_site.STATE_NOTES has the wording).
 WAITING, SKIPPED, INVALID, NOT_RECORDED = ("v56_waiting", "v56_no_pair", "v56_invalid", "v56_not_recorded")
 
@@ -26,12 +30,12 @@ def _modules():
     import v47_pro_five as V
     import v51_settle as settle
     import v52_score_shape as shape
-    import v56_double as study
+    import v57_big_five as study
     return V, settle, shape, study
 
 
 def decisions(root):
-    """{day: record} of every V56 decision file the website routes to V56 (not yet validated)."""
+    """{day: record} of every V57 decision file the website routes to V56 (not yet validated)."""
     _, _, _, study = _modules()
     out = {}
     for path in sorted((study.folder(root) / "decisions").glob("*.json")):
@@ -125,14 +129,14 @@ PREVIEW_FILE = Path("v47_pro_five") / "v52" / "games_preview.json"
 
 
 def outlook(root, now, day):
-    """A preview of the pair V56 is most likely to lock on ``day`` (owner, 21 Dec 2026: "predict
-    the exact double 5 for tomorrow"). Never a pick: V56 decides 20-45 minutes before kickoff.
+    """A preview of the pair V57 is most likely to lock on ``day`` (owner, 21 Dec 2026: "predict
+    the exact double 5 for tomorrow"). Never a pick: V57 decides 20-45 minutes before kickoff.
 
-    V56 locks the first pair that qualifies, so this is the best pair of the earliest kickoff
+    Big-league games only (owner, 21 Dec 2026). V57 locks the first pair that qualifies, so this is the best pair of the earliest kickoff
     window that can still be decided (first kickoff more than 20 minutes away): two games with
     core evidence, four different teams, kickoffs within 20 minutes, and five lines worth at
-    least V56's 5% threshold. The numbers are the live per-game preview (five best scores of
-    each game). V56 later adds line-up, injury and price checks. None when nothing qualifies.
+    least the 5% threshold. The numbers are the live per-game preview (five best scores of
+    each game). V57 later adds line-up, injury and price checks. None when nothing qualifies.
     """
     V, _, _, study = _modules()
     preview = study.read(Path(root) / PREVIEW_FILE) or {}
@@ -142,6 +146,7 @@ def outlook(root, now, day):
             ko = V.utc(g["kickoff_utc"])
             top = [(str(score), float(p)) for score, p in g["top"][:5]]
             if not (g.get("day") == day and g.get("core") is True and ko - timedelta(minutes=20) > now
+                    and g.get("big") is True and study.is_big(g)
                     and len(top) == 5 and all(0 < p <= 1 for _, p in top)
                     and all(isinstance(g[k], str) and g[k] for k in ("home_team", "away_team"))
                     and str(g["fixture_id"]).isdecimal()):

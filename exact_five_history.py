@@ -384,10 +384,13 @@ def _v47_family(root):
 # ------------------------------------------------------------------ adapters: earlier research
 
 def _v56(root):
-    """V56 five-line decisions (``zz_agents/exact_five/decisions``): the website's daily exact
-    five from ``website_routing.V56_FROM_DAY`` (owner, 21 Dec 2026), research before that.
+    """The official five-line decisions: the website's daily exact five from
+    ``website_routing.V56_FROM_DAY`` (owner, 21 Dec 2026), research before that. Since the
+    owner's "start predicting big league" (21 Dec 2026) they are V57's big-league decisions
+    (``zz_agents/exact_five_big/decisions``); V56's every-league study made none.
     Five lines only; skipped days have no lines and are listed by ``website_daily``."""
-    base = Path(root) / "zz_agents" / "exact_five" / "decisions"
+    import v56_official
+    base = Path(root) / "zz_agents" / "exact_five_big" / "decisions"
     rows = []
     for path in sorted(base.glob("*.json")):
         rec = _read(path)
@@ -396,7 +399,7 @@ def _v56(root):
         day = rec.get("day")
         legs = [_leg_from((leg or {}).get("fixture")) for leg in rec.get("legs") or []]
         category = DAILY if website_routing.shows(website_routing.V56_BIG, day or "") else RESEARCH
-        rows.append(_row(root, path, series=website_routing.V56_BIG, method="V56 five-line",
+        rows.append(_row(root, path, series=website_routing.V56_BIG, method=v56_official.LABEL,
                          version=rec.get("version"), category=category, day=day, legs=legs,
                          lines=lines_of(rec.get("lines")), predicted_at=rec.get("issued"),
                          cutoff=rec.get("cutoff"), ten=False, flags=_flags(rec),
@@ -874,7 +877,7 @@ _CACHE = {}
 def _fingerprint(root):
     parts = []
     for folder in ("v47_pro_five", "v47_pro_five/results", "v47_pro_five/v51_sets", "v47_pro_five/v52_sets",
-                   "zz_agents/exact_five/decisions",
+                   "zz_agents/exact_five/decisions", "zz_agents/exact_five_big/decisions",
                    "v47_pro_five/pair_sets", "v47_pro_five/result_receipts", "v47_pro_five/result_corrections",
                    "v47_pro_five/void", "v10_prospective", "prematch", "prospective_ledger/settlements"):
         try:
@@ -957,7 +960,7 @@ def website_daily(root, rows, now=None, switch=None):
         for day, rec in outcomes.items():
             if day >= switch and day not in by_day and website_routing.shows(series, day, switch):
                 days.append({"day": day, "series": series, "status": rec.get("status"), "row": None})
-    # V56 days (no fallback): a skipped day that passes the study's own checks has no official
+    # V56/V57 days (no fallback): a skipped day that passes the engine's own checks has no official
     # double; a skip record that fails them is listed as quarantined, never as a no-pick day.
     try:
         import v56_official

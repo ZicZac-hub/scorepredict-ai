@@ -51,15 +51,25 @@ def locking_soon(root, now, lead, *, worldwide=True):
     return sorted(found, key=lambda x: (x[0], -x[2], str(x[1]["fixture_id"])))
 
 
-def _client(root, now, env, account, spent=0):
-    if not env.get("API_FOOTBALL_KEY") or not S.headroom(account, ACCOUNT_SHARE):
+def _client(root, now, env, account, spent=0, *, priority=False):
+    """``priority``: the official V57 big-league candidates, which may go past the 85% share
+    up to ``zz_agent_tools.PRIORITY_RESERVE`` requests before the account's limit."""
+    from zz_agent_tools import priority_room
+    if not env.get("API_FOOTBALL_KEY"):
+        return None, None
+    if priority:
+        room = priority_room(account, spent)
+        if room is not None and room <= 0:
+            return None, None
+    elif not S.headroom(account, ACCOUNT_SHARE):
         return None, None
     if S.Ledger(root, now, "live", S.limits("live", env)).blocked(S.ApiFootball.PROVIDER):
         return None, None                                                  # the provider asked for a pause
     ledger = S.Ledger(root, now, JOB, {S.ApiFootball.PROVIDER: DAILY_REQUESTS})
     ledger.autosave = True
     try:                                                                   # never beyond the account's own room
-        room = int(account["limit_day"] * ACCOUNT_SHARE) - int(account["used_today"]) - int(spent)
+        room = (priority_room(account, spent) if priority else
+                int(account["limit_day"] * ACCOUNT_SHARE) - int(account["used_today"]) - int(spent))
         ledger.limit[S.ApiFootball.PROVIDER] = min(DAILY_REQUESTS, ledger.used(S.ApiFootball.PROVIDER) + max(0, room))
     except (KeyError, TypeError, ValueError):
         pass
@@ -79,6 +89,13 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
     due = [(lock, f) for lock, f, age in soon if age > FRESH]
     if due and api is None:
         api, ledger = _client(root, now, env, account, spent)
+        if api is None:
+            # Past the 85% share only the official V57 big-league candidates are re-priced.
+            from zz_agent_tools import big_five_pending
+            due = [(lock, f) for lock, f in due if big_five_pending(root, f)]
+            if due:
+                api, ledger = _client(root, now, env, account, spent, priority=True)
+                report["priority_only"] = True
         if api is None:
             report["status"] = "no_client_or_allowance"
     attempts = V._Attempts(S.base(root) / f"requests_{JOB}" / "asked", now)

@@ -1,0 +1,339 @@
+"""V57: the official exact five from big leagues only (owner, 21 Dec 2026, Sydney).
+
+Owner's decision, 21 Dec 2026 20:16 (Sydney): "If everything is in big league then start
+predicting big league ... do deep research and start making big league predictions from now
+and for tomorrow as well." From ``website_routing.V56_FROM_DAY`` (22 Dec 2026) the website's
+daily exact five is this engine's decision for that Sydney day. A day without a qualifying
+big-league pair has no official pick (no fallback, owner 21 Dec 2026).
+
+What is the same as V56 (``v56_double``): one decision per Sydney day, five lines, two
+different fixtures kicking off within 20 minutes of each other, decided 20-45 minutes before
+the first kickoff from frozen V52 match grids, at least three bookmakers with recent prices,
+the same per-match model (frozen V52 grid, half of the xG/totals adjustment, the trained
+market weight, the player-absence tilt once an API-Football line-up is confirmed) and the
+same 5% coverage floor. Write-once, sealed, independently re-validated before it is shown.
+
+What V57 changes:
+
+* Pool: both matches from the Champions League, Europa League, Conference League or the
+  top five leagues (``v50_big_games.BIG``). These are the competitions where API-Football
+  delivers injuries, player statistics, its own prediction and measured xG for every match
+  (19-21 Dec 2026: every big-league game had them; 86% of the other games had no injury feed).
+* Line-ups: it waits for both confirmed line-ups, takes one confirmed line-up from 30 minutes
+  before kickoff (as V56), and from ``LAST_CALL`` minutes before kickoff decides with what it
+  has, so a pick is not lost because the scheduler's next run would be after the 20-minute
+  deadline. A leg without a confirmed line-up keeps V56's 0.80 reliability discount.
+* Late line-ups for big-league candidates are requested by the live loop (``collect``), and
+  ``window_open`` lets the live loop wake the agents every few minutes while a decision is due.
+
+Only the zz-pairs worker writes decisions. Its own registration (``exact_five_big``) is
+sealed at the first run; V56's registration and records are untouched.
+"""
+from datetime import date, timedelta
+from pathlib import Path
+
+import v50_big_games as v50
+import v56_double as base
+from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
+                        shape, slate, sources, strings)
+from zz_agent_tools import (BIG_FIVE_DIR, BIG_LEAGUE_IDS, DIR, FIVE_TASKS, big_five_window_open,
+                            priority_room)
+
+VERSION = "v57-big-five-1"
+FOLDER = BIG_FIVE_DIR
+LAST_CALL = 25            # minutes before the first kickoff: decide with the line-ups known by then
+RULES = {**base.RULES, "version": VERSION, "pool": "big_leagues", "leagues": sorted(v50.BIG),
+         "last_call_minutes": LAST_CALL}
+BIG_IDS = frozenset(v50.BIG)
+if BIG_IDS != BIG_LEAGUE_IDS:          # the live loop's cheap check must use the same leagues
+    raise ImportError("zz_agent_tools.BIG_LEAGUE_IDS differs from v50_big_games.BIG")
+
+
+def folder(root):
+    return Path(root) / DIR / FOLDER
+
+
+def is_big(fixture):
+    """Both the stored flag and the league id must say big (UEFA or a top-five league)."""
+    try:
+        return fixture.get("big") is True and v50.league_id(fixture) in BIG_IDS
+    except BAD:
+        return False
+
+
+def candidates(root, now, day):
+    """V56's frozen, prospective, untampered candidates, big-league games only."""
+    for ko, rec in base.candidates(root, now, day):
+        if is_big(rec["fixture"]):
+            yield ko, rec
+
+
+def ready(a, b, lead):
+    """Line-up rule: both confirmed; or one from 30 minutes; or anything from ``LAST_CALL``."""
+    both, one = a["lineup"] and b["lineup"], a["lineup"] or b["lineup"]
+    return bool(both or (one and lead <= 30*MINUTE) or lead <= LAST_CALL*MINUTE)
+
+
+def scan(root, now, day, weight):
+    blocked, legs = {}, []
+    for ko, rec in candidates(root, now, day):
+        try:
+            item, reason = leg(root, rec, now, weight)
+            if item:
+                item["fixture"]["big"] = True
+                legs.append((ko, item, slate._leg_top(item["grid"])))
+            else:
+                blocked[reason] = blocked.get(reason, 0) + 1
+        except BAD:
+            blocked["incomplete or invalid inputs"] = blocked.get("incomplete or invalid inputs", 0) + 1
+    report = {"day": day, "checked": len(legs)+sum(blocked.values()), "eligible": len(legs),
+              "confirmed": sum(int(x[1]["lineup"]) for x in legs), "excluded": blocked, "pool": "big_leagues"}
+    return legs, report
+
+
+def rank(legs, now):
+    best, skipped = None, {}
+    def skip(why):
+        skipped[why] = skipped.get(why, 0) + 1
+    for i, (ka, a, ta) in enumerate(sorted(legs, key=lambda row: row[0])):
+        for kb, b, tb in sorted(legs, key=lambda row: row[0])[i+1:]:
+            if not distinct(a["fixture"], b["fixture"]) or kb-ka > 20*MINUTE:
+                skip("No two big-league matches close enough together")
+                continue
+            if not 20*MINUTE <= ka-now <= 45*MINUTE:
+                skip("Waiting for the 45-minute decision window")
+                continue
+            if not ready(a, b, ka-now):
+                skip("Waiting for confirmed lineups")
+                continue
+            joint = slate.five_of(ta, tb)
+            if not joint or joint[0] < RULES["min_coverage"]:
+                skip("Five-line coverage below the research threshold")
+                continue
+            mass, lines = joint
+            score = mass*a["reliability"]*b["reliability"]
+            if best is None or score > best["ranking_score"]:
+                best = {"legs": [a, b], "lines": [strings(u, v) for _, u, v, _, _ in lines],
+                        "coverage": mass, "ranking_score": score}
+    why = max(skipped, key=skipped.get) if skipped else "Waiting for two eligible big-league matches"
+    return best, why
+
+
+def collect(root, now, api, log, account):
+    """Late line-ups for big-league candidates (at most four requests a cycle; the shared
+    capture step never asks twice inside its retry interval or once both elevens are stored).
+    These are the official pick's requests: they run with the client's priority flag and may
+    use the account up to ``zz_agent_tools.PRIORITY_RESERVE`` requests before its limit."""
+    report = {"asked": 0, "saved": 0}
+    if not account or not account.get("limit_day") or account.get("used_today") is None:
+        return report
+    room = priority_room(account)          # the official pick: up to the last 200 requests of the day
+    cap = api.calls + room if room is not None else 0
+    before_flag = getattr(api, "priority", False)
+    try:
+        api.priority = True
+        return _collect(root, now, api, log, cap, report)
+    finally:
+        api.priority = before_flag
+
+
+def _collect(root, now, api, log, cap, report):
+    for day in base.days(now):
+        if (folder(root) / "decisions" / (day + ".json")).exists():
+            continue
+        games = sorted(candidates(root, now, day), key=lambda r: r[0])
+        for ko, r in games:
+            if report["asked"] >= 4 or not api.ready or api.calls >= cap:
+                return report
+            f = r["fixture"]
+            if ko - sources.receipt_time(api, now) < 21*MINUTE:
+                continue
+            if not any(abs(ko-t) <= 20*MINUTE and distinct(f, other["fixture"]) for t, other in games):
+                continue
+            before = api.calls
+            receipt = sources.capture_lineups(root, f, now, api=api, log=log, with_goal=False,
+                                              league_id=f.get("league_id"), captured_by="v57",
+                                              cutoff=ko - 20*MINUTE)
+            report["asked"] += api.calls-before
+            report["saved"] += int("lineups" in receipt["new_parts"])
+    return report
+
+
+def window_open(root, now):
+    """True while a big-league pick may be due (see ``zz_agent_tools.big_five_window_open``)."""
+    return big_five_window_open(root, now)
+
+
+def inspect_inputs(ctx):
+    reports = []
+    for day in base.days(ctx.now):
+        if not (folder(ctx.root) / "decisions" / (day + ".json")).exists():
+            reports.append(scan(ctx.root, ctx.now, day, 0.)[1])
+    n = sum(s["checked"] for s in reports)
+    ready_now = sum(s["eligible"] for s in reports)
+    return reply(f"Checked {n} big-league matches near kickoff, {ready_now} met the history and price rules",
+                 slates=reports, pool="big_leagues")
+
+
+def select(ctx):
+    """The only decision writer. Never issues yesterday's pick or replaces an earlier one."""
+    root, now = ctx.root, ctx.now
+    path = folder(root) / "registration.json"
+    V._once(path, seal({**RULES, "started": now.isoformat()}))
+    registration = read(path)
+    if not slate.intact(registration) or any(registration.get(k) != v for k, v in RULES.items()):
+        raise ValueError("V57 registration does not match")
+    started = V.utc(registration["started"])
+    if started > now:
+        raise ValueError("V57 starts after this cutoff")
+    d = date.fromisoformat(V.sydney_day(started))
+    today = date.fromisoformat(V.sydney_day(now))
+    while d < today:
+        p = folder(root) / "decisions" / (d.isoformat() + ".json")
+        if not p.exists():
+            V._once(p, seal({"day": d.isoformat(), "status": "skipped", "version": VERSION,
+                             "closed": now.isoformat(),
+                             "reason": "No qualifying big-league pair locked before the deadline"}))
+        d += timedelta(days=1)
+    slates = []
+    for day in base.days(now):
+        p = folder(root) / "decisions" / (day + ".json")
+        if p.exists():
+            slates.append({"day": day, "status": "saved", "reason": "Decision recorded", "pool": "big_leagues"})
+            continue
+        weight, trained_at = base.prior(ctx, day)
+        legs, status = scan(root, now, day, weight)
+        best, reason = rank(legs, now)
+        if not best:
+            if status["eligible"] < 2 and status["excluded"]:
+                reason = ("Waiting for two eligible big-league matches. Main exclusion — "
+                          + max(status["excluded"], key=status["excluded"].get))
+            slates.append({**status, "status": "waiting", "reason": reason})
+            continue
+        issued = now_at_write(ctx)
+        first = min(V.utc(i["fixture"]["kickoff_utc"]) for i in best["legs"])
+        if issued < now or issued > first-20*MINUTE:
+            slates.append({**status, "status": "waiting", "reason": "The 20-minute deadline passed"})
+            continue
+        lock = seal({**best, "version": VERSION, "status": "frozen", "day": day, "research_only": True,
+                     "pool": "big_leagues", "registration": registration["record_sha256"],
+                     "cutoff": now.isoformat(), "issued": issued.isoformat(), "weight": weight,
+                     "trained_at": trained_at})
+        if V._once(p, lock):
+            ctx.ask("zz-audit", "five_results", "Check V57 big-league five for " + day)
+        slates.append({**status, "status": "saved", "reason": "Five lines recorded"})
+    return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"],
+                 pool="big_leagues", version=VERSION)
+
+
+def now_at_write(ctx):
+    return base.now_at_write(ctx)
+
+
+def validate(root, rec, day, registration, now):
+    """Independently reproduce the five lines and verify dated source references."""
+    if (not slate.intact(rec) or rec["day"] != day or rec["version"] != VERSION
+            or not slate.intact(registration) or any(registration.get(k) != v for k, v in RULES.items())
+            or day < V.sydney_day(registration["started"])):
+        return False
+    if rec["status"] == "skipped":
+        return day < V.sydney_day(rec["closed"]) and V.utc(rec["closed"]) <= now
+    cutoff, issued = V.utc(rec["cutoff"]), V.utc(rec["issued"])
+    if (rec["status"] != "frozen" or rec["research_only"] is not True or len(rec["legs"]) != 2
+            or rec.get("pool") != "big_leagues"
+            or not V.utc(registration["started"]) <= cutoff <= issued <= now
+            or rec["registration"] != registration["record_sha256"] or rec["weight"] not in WEIGHTS
+            or (rec["weight"] and V.utc(rec["trained_at"]) > cutoff)):
+        return False
+    a, b = rec["legs"]
+    fa, fb = a["fixture"], b["fixture"]
+    first, last = (V.utc(f["kickoff_utc"]) for f in (fa, fb))
+    if (not distinct(fa, fb) or not 0 <= (last-first)/MINUTE <= 20 or last > cutoff+60*MINUTE
+            or not first-45*MINUTE <= cutoff <= issued <= first-20*MINUTE
+            or not ready(a, b, first-cutoff)):
+        return False
+    for item in (a, b):
+        f = item["fixture"]
+        fid = str(f["fixture_id"])
+        if not fid.isdecimal() or V.sydney_day(f["kickoff_utc"]) != day:
+            return False
+        r = read(Path(root) / V.OUT_NAME / "v52_game_sets" / day / (fid + ".json"))
+        if (not slate.intact(r) or r["record_sha256"] != item["source"] or r["sydney_date"] != day
+                or r["status"] != "frozen" or r["prospective"] is not True or not is_big(r["fixture"])
+                or any(r["fixture"].get(k) != v for k, v in f.items())
+                or not V.utc(r["cutoff_utc"]) <= V.utc(r["predicted_at_utc"]) <= cutoff
+                or (item["lineup"] and V.utc(item["lineup_at"]) > cutoff)):
+            return False
+        if len({market.book_key(k["bookmaker"]) for k in item["books"]}) < RULES["min_books"]:
+            return False
+        for book in item["books"]:
+            updated, seen = V.utc(book["provider_update_utc"]), V.utc(book["receipt_utc"])
+            if not (cutoff-360*MINUTE <= updated <= seen <= cutoff and seen >= cutoff-90*MINUTE):
+                return False
+    qa, qb = shape.grid(a["grid"]), shape.grid(b["grid"])
+    lines = shape.five_lines(a["grid"], b["grid"])
+    mass = [float(qa[u]*qb[v]) for u, v in lines]
+    tail = max(float(qa[~shape.EXACT].max()*qb.max()), float(qb[~shape.EXACT].max()*qa.max()))
+    return (rec["lines"] == [strings(u, v) for u, v in lines] and mass[-1] > tail
+            and sum(mass) >= RULES["min_coverage"] and abs(sum(mass)-rec["coverage"]) < 1e-8)
+
+
+def audit(ctx):
+    base_dir = folder(ctx.root)
+    registration = read(base_dir / "registration.json")
+    files = sorted((base_dir / "decisions").glob("*.json"))
+    totals = dict(verified=0, wins=0, void=0, skipped=0, pending=0, invalid=0,
+                  matched=0, study_wins=0, official_wins=0)
+    recent = []
+    finals = V._results(ctx.root) if files else {}
+    for path in files:
+        day, rec = path.stem, read(path)
+        try:
+            if not validate(ctx.root, rec, day, registration, ctx.now):
+                raise ValueError("invalid decision")
+            if rec["status"] == "skipped":
+                totals["skipped"] += 1
+                continue
+            fixtures = [item["fixture"] for item in rec["legs"]]
+            states = [settle.leg_state(ctx.root, f, rec["issued"], finals, ctx.now) for f in fixtures]
+            status = settle.pair_state(states)
+            scores = [s["score"] for s in states] if status == "verified" else None
+            won = scores in rec["lines"] if scores else None
+            totals[status] += 1
+            if scores:
+                totals["wins"] += int(won)
+                totals["official_wins"] += int(won)
+            recent.append({"day": day, "issued": rec["issued"], "status": status, "scores": scores,
+                           "won": won, "lines": rec["lines"], "teams": [
+                               f["home_team"] + " v " + f["away_team"] for f in fixtures],
+                           "confirmed": sum(int(i["lineup"]) for i in rec["legs"]),
+                           "injuries": sum(int(i["injury_feed"]) for i in rec["legs"])})
+        except BAD:
+            totals["invalid"] += 1
+            ctx.issue("five_record", day, f"V57 big-league five for {day} failed checks and is excluded",
+                      "zz-pairs", "fail")
+    return reply(f"V57 big-league five · {totals['wins']} wins from {totals['verified']} verified, "
+                 f"{totals['pending']} pending, {totals['skipped']} skipped", **totals,
+                 recent=recent[-7:][::-1], pool="big_leagues")
+
+
+def monitor(ctx):
+    late = []
+    path = folder(ctx.root) / "registration.json"
+    registration = read(path)
+    if path.exists() and not slate.intact(registration):
+        ctx.issue("five_registration", "v57", "V57 registration failed its integrity check", "zz-pairs", "fail")
+    elif registration:
+        for agent, (kind, every) in FIVE_TASKS.items():
+            if agent == "zz-update":
+                continue
+            last = ctx.result(agent, kind).get("at", registration["started"])
+            if ctx.now - V.utc(last) > (every + 15)*MINUTE:
+                late.append(agent)
+                ctx.issue("five_stale", agent, f"The last big-league five check from {agent} is overdue", agent)
+                ctx.ask(agent, kind, "Refresh delayed big-league five check")
+    return reply(f"Big-league five schedule checked · {len(late)} overdue", overdue=late)
+
+
+JOBS = {"five_inputs": inspect_inputs, "five_fit": base.train, "five_select": select,
+        "five_results": audit, "five_display": base.display_check, "five_health": monitor}

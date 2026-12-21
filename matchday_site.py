@@ -232,9 +232,9 @@ STATE_NOTES = {
     "no_pick_insufficient_evidence": "No pick: not enough evidence",
     "no_eligible_pair_yet": "Still checking for two eligible matches. No pick is locked yet.",
     "no_pick_insufficient_evidence_yet": "Waiting for team history and venue form for both matches.",
-    "v56_waiting": "No pick yet. The pick is made 20 to 45 minutes before kick-off, once line-ups are "
-                   "confirmed. If no pair qualifies, there is no pick for this day.",
-    "v56_no_pair": "No pick: no pair qualified before the deadline",
+    "v56_waiting": "No pick yet. The pick is made 20 to 45 minutes before kick-off from two big-league "
+                   "matches, once line-ups are confirmed. If no pair qualifies, there is no pick for this day.",
+    "v56_no_pair": "No pick: no big-league pair qualified before the deadline",
     "v56_invalid": "No pick: the saved pick failed its checks",
     "v56_not_recorded": "No pick was recorded for this day",
 }
@@ -396,7 +396,7 @@ def _prices(leg, at, v):
     return out
 
 
-POOLS = {"every_league": "Every league", "big": "Big games", "worldwide_fallback": "Every league, as no big games qualified"}
+POOLS = {"every_league": "Every league", "big": "Big games", "big_leagues": "Big leagues (UEFA and top five)", "worldwide_fallback": "Every league, as no big games qualified"}
 
 
 INJURY_TEXT = {"none_reported": "injuries: none reported", "feed_not_covered": "no injury reports for this league",
@@ -582,7 +582,8 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
 
 
 def _v56_doubles(root, cutoff, finals, v, big):
-    """The exact five from V56_FROM_DAY: the V56 decision of each Sydney day (owner, 21 Dec 2026).
+    """The exact five from V56_FROM_DAY: the V57 big-league decision of each Sydney day (owner,
+    21 Dec 2026: V56's rules primary with no fallback, then "start predicting big league").
 
     No fallback: a day V56 skips, or has not decided yet, shows no lines. V56 makes five
     lines only, so these days have no exact ten (``ten`` is None).
@@ -604,7 +605,7 @@ def _v56_doubles(root, cutoff, finals, v, big):
             game["progress"] = _progress(game["ko"], state, cutoff, v)
         item["standing"] = {
             "engine": O.LABEL, "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
-            "pool": POOLS["every_league"],
+            "pool": POOLS["big_leagues"],
             "matches": [{"match": f"{f['home_team']} v {f['away_team']}", "lineups": lineup,
                          "injuries": None if feed else INJURY_TEXT["feed_not_covered"],
                          "measured_xg": None, "missing": 0, "checks": 0, "prices": prices}
@@ -693,7 +694,7 @@ def _service(base, doubles, today=None):
     failed = ("v56_not_recorded", "v56_invalid") if v56 else ("missed_lock", "awaiting_decision")
     missed = [d["day"] for d in doubles if d.get("status") in failed]
     checks = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("price_checks") or {}
-    return {"engine": "V56" if v56 else "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
+    return {"engine": "V57" if v56 else "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
             "locking_soon": checks.get("locking_soon"), "freshly_priced": checks.get("priced_within_the_hour"),
             "settled": len(settled), "wins": sum(d["won5"] for d in settled),
             "expected": round(sum(d["estimate"] for d in settled), 2), "since": since,

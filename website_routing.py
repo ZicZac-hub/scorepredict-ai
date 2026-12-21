@@ -7,8 +7,8 @@ the two can never disagree about which record was the day's pick.
     days before V51_FROM_DAY            -> the V48 daily pair series (``pair_sets``)
     V51_FROM_DAY up to V52_FROM_DAY     -> the V51 Big series (``v51_sets``)
     V52_FROM_DAY up to V56_FROM_DAY     -> the V52 Big series (``v52_sets``)
-    V56_FROM_DAY and later              -> the V56 five-line decisions
-                                           (``zz_agents/exact_five/decisions``)
+    V56_FROM_DAY and later              -> the five-line decisions: V57 big leagues
+                                           (``zz_agents/exact_five_big/decisions``)
 
 The V51 switch day comes from ``v51_full_evidence.WEBSITE_FROM_DAY`` (12 December
 2026, Sydney time). The V52 switch (owner, 13 Dec 2026: "make V52 predict onwards
@@ -17,8 +17,10 @@ from now") is ``V52_FROM_DAY`` for the double and the one-game pick, and
 is V52's. The V56 switch (owner, 21 Dec 2026: "make V56 primary", no fallback) is
 ``V56_FROM_DAY`` for the double only: on a day V56 records no pick there is no
 official double, and V52 keeps locking its own double beside it as a challenger.
-The one-game pick and the per-game scores stay V52's. This module only reads; it
-never changes a record.
+The one-game pick and the per-game scores stay V52's. The same evening the owner moved
+the engine to big leagues only ("start predicting big league"): the decisions on these days
+are V57's (``v57_big_five``), under the same series key. This module only reads; it never
+changes a record.
 """
 
 V48_DAILY = "v48_daily"
@@ -29,7 +31,7 @@ V52_FROM_DAY = "2026-12-14"
 V52_START_UTC = "2026-12-12T22:15:00+00:00"   # 13 Dec 2026 09:15 Sydney: V52 deployment
 V56_FROM_DAY = "2026-12-22"
 
-LABELS = {V48_DAILY: "V48 daily series", V51_BIG: "V51 Big", V52_BIG: "V52 Big", V56_BIG: "V56 five-line"}
+LABELS = {V48_DAILY: "V48 daily series", V51_BIG: "V51 Big", V52_BIG: "V52 Big", V56_BIG: "V57 big-league five"}
 
 
 def switch_day():

@@ -1,6 +1,7 @@
-"""V56 five-line decisions as the website's official exact five (owner, 21 Dec 2026).
+"""The website's official exact five from 22 Dec 2026 (owner, 21 Dec 2026): V56's five-line
+rules, big leagues only since the owner's "start predicting big league" (V57).
 
-No fallback: a V56 day without a V56 decision shows no lines, never V52's double.
+No fallback: a day without a decision shows no lines, never V52's double.
 """
 from datetime import timedelta
 from pathlib import Path
@@ -15,7 +16,7 @@ import website_prediction_archive as archive
 import website_routing as R
 from zz_agent_tools import read, write
 
-from test_zz_agent_v56 import D, DAY, KO, NOW, PATH, context, game, pool  # noqa: F401  (fixture)
+from test_zz_agent_v57 import D, DAY, KO, NOW, PATH, context, game, pool  # noqa: F401  (fixture)
 
 pytestmark = pytest.mark.v56_site
 
@@ -53,7 +54,7 @@ def test_locked_decision_is_the_official_five_with_its_own_numbers(pool):
     assert [[x["score1"], x["score2"]] for x in row["lines"]] == rec["lines"]
     assert abs(sum(x["joint_probability"] for x in row["lines"]) - rec["coverage"]) < 1e-9
     item = M._v56_doubles(pool, NOW, {}, V, big)[DAY]
-    assert item["locked"] and item["status"] == "locked" and item["five_only"] and item["engine"] == "V56"
+    assert item["locked"] and item["status"] == "locked" and item["five_only"] and item["engine"] == "V57"
     assert len(item["lines"]) == 5 and item["ten"] is None and item["won10"] is None
     assert item["five"] == round(100 * rec["coverage"], 1) and item["issued"] == rec["issued"]
     assert [g["id"] for g in item["games"]] == ["1", "2"]
@@ -115,7 +116,7 @@ def test_service_follows_the_sydney_date_and_counts_v56_misses(tmp_path):
         before = M._service(tmp_path, doubles, "2026-12-21")   # tomorrow listed, today still V52
         assert before["engine"] == "V52" and before["settled"] == 1 and before["missed_days"] == 0
         after = M._service(tmp_path, doubles, "2026-12-23")
-        assert after["engine"] == "V56" and after["settled"] == 0 and after["missed_days"] == 1
+        assert after["engine"] == "V57" and after["settled"] == 0 and after["missed_days"] == 1
 
 
 def test_history_lists_only_validated_skips(pool):
@@ -132,10 +133,11 @@ def test_history_lists_only_validated_skips(pool):
     assert [d["status"] for d in H.website_daily(pool, [], next_day)] == ["quarantined"]
 
 
-def preview_game(fid, home, away, ko, core=True, day=DAY, top=None):
+def preview_game(fid, home, away, ko, core=True, day=DAY, top=None, big=True):
     top = top or [["1-1", .14], ["1-0", .12], ["0-0", .10], ["2-1", .09], ["0-1", .08], ["2-0", .07]]
     return {"fixture_id": str(fid), "home_team": home, "away_team": away, "kickoff_utc": ko.isoformat(),
-            "day": day, "core": core, "top": top, "competition": "Test League", "league_id": 999}
+            "day": day, "core": core, "top": top, "competition": "Premier League" if big else "Test League",
+            "league_id": 39 if big else 999, "big": big}
 
 
 def write_preview(root, games):
@@ -154,6 +156,7 @@ def test_outlook_takes_the_earliest_window_that_can_still_qualify(tmp_path):
         preview_game(8, "N", "O", early, day="2026-12-22"),               # another Sydney day
         {**preview_game(9, "P", "Q", early), "top": [["1-1", "x"]] * 5},  # malformed: skipped
         {k: v for k, v in preview_game(10, "R", "S", early).items() if k != "away_team"},
+        preview_game(11, "T", "U", early, big=False),                    # not a big league: never paired
     ])
     o = O.outlook(tmp_path, NOW, DAY)
     assert [f["fixture_id"] for f in o["fixtures"]] == ["1", "2"] and o["pairs"] == 3  # 1-2, 2-4, 5-7 (pairs with 6 miss 5%)

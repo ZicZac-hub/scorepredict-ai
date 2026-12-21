@@ -1157,10 +1157,12 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
         log = collection.Log(root, cutoff, "live") if publish else None
         with coverage.reserve_discovery(api, out.get("live_allowance")):
             collect(root, cutoff, collection_universes, weights, api, goal, report, **({"log": log} if log else {}))
-        if log and mode == "normal" and api is not None and score_neutral_active(cutoff):
+        # The official V57 pick's late line-ups: also once only urgent work may run (they are
+        # the official pair's requests now); ``collect`` keeps its own priority room.
+        if log and mode in ("normal", "urgent_only") and api is not None and score_neutral_active(cutoff):
             try:
-                import v56_double
-                report["late_team_checks"] = v56_double.collect(root, cutoff, api, log, account)
+                import v57_big_five   # owner, 21 Dec 2026: the official five is big-league only
+                report["late_team_checks"] = v57_big_five.collect(root, cutoff, api, log, account)
             except Exception as exc:  # An optional late check cannot prevent a lock.
                 report["errors"].append({"step": "late_team_checks", "type": type(exc).__name__})
         if log:

@@ -40,7 +40,7 @@ SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_
           "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
-              "v56_double.py")
+              "v56_double.py", "v57_big_five.py", "v56_official.py")
 
 
 def sydney_day(value):
@@ -683,7 +683,9 @@ def update_deployment(ctx):
 
 def five_task(ctx):
     # Keep heavy statistical dependencies out of imports in the web process.
-    from v56_double import JOBS as study
+    # From 21 Dec 2026 (owner: "start predicting big league") the five-line tasks run V57,
+    # the big-league exact five; V56's every-league study records are kept, not extended.
+    from v57_big_five import JOBS as study
     return study[ctx.task["kind"]](ctx)
 
 
