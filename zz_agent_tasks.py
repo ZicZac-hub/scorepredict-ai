@@ -17,6 +17,7 @@ import random
 import subprocess
 import sys
 
+import website_routing as routing
 import zz_agent_research as research
 from zz_agent_tools import FIVE_TASKS, HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
 
@@ -352,7 +353,9 @@ def pairs_daily(ctx):
     coming = next(((d, r) for d, r in sorted(plan.items()) if r.get("status") == "preview" and d not in days), None)
     out = {"locked_days": len(days), "today": today, "today_locked": today in days}
     out["trial"] = research.issue_trial(ctx)
-    text = f"Today's pick is {'locked' if today in days else 'not locked'}"
+    out["series"] = "v52_sets"
+    role = "V52 challenger" if today >= routing.V56_FROM_DAY else "Today's pick"
+    text = f"{role} is {'locked' if today in days else 'not locked'}"
     if coming:
         day, row = coming
         prev = row.get("preview") or {}
@@ -445,15 +448,33 @@ def audit_accuracy(ctx):
         wdl += (1, 0, -1)[sides.index(max(sides))] == (h > a) - (h < a)
         exact += pred["top_scores"][0]["score"] == score
     doubles = {"five": [], "ten": []}
-    for folder, first, last in (("pair_sets", "0000", V51_DAY), ("v51_sets", V51_DAY, V52_DAY), (OFFICIAL, V52_DAY, "9999")):
+    for folder, series in (("pair_sets", routing.V48_DAILY), ("v51_sets", routing.V51_BIG),
+                           (OFFICIAL, routing.V52_BIG)):
         for path, rec in frozen(ctx.base, folder):
-            if not rec or not first <= path.stem < last:
+            if not rec or not routing.shows(series, path.stem):
                 continue
             states = [leg_final(ctx.root, leg, finals) for leg in rec["fixtures"]]
             if all(s == "verified" for s, _ in states):
                 for name, done in doubles.items():
                     hit = [x for _, x in states] in [[x["score1"], x["score2"]] for x in rec[name]["lines"]]
                     done.append((path.stem, hit, rec[name]["estimated_coverage"]))
+    # Independently settle the routed V57 decisions from raw regulation scores.
+    # No V52 fallback and no ten-line series after the switch.
+    import v56_official
+    import v57_big_five as big
+    registration = read(big.folder(ctx.root) / "registration.json")
+    for day, record in v56_official.decisions(ctx.root).items():
+        try:
+            if not big.validate(ctx.root, record, day, registration, ctx.now):
+                raise ValueError("unverified V57 decision")
+            if record["status"] == "skipped":
+                continue
+            states = [leg_final(ctx.root, leg["fixture"], finals) for leg in record["legs"]]
+            if all(state == "verified" for state, _ in states):
+                scores = [score for _, score in states]
+                doubles["five"].append((day, scores in record["lines"], record["coverage"]))
+        except big.BAD:
+            ctx.issue("five_record", day, f"Invalid V57 record for {day}", "zz-pairs", "fail")
     rate = lambda w, n: {"wins": w, "settled": n, "rate": round(100 * w / n, 1) if n else None, "range": wilson(w, n)}  # noqa: E731
     rates = {"win_draw_lose": rate(wdl, len(settled)), "exact_score": rate(exact, len(settled))}
     for name, done in doubles.items():
@@ -686,7 +707,17 @@ def five_task(ctx):
     # From 21 Dec 2026 (owner: "start predicting big league") the five-line tasks run V57,
     # the big-league exact five; V56's every-league study records are kept, not extended.
     from v57_big_five import JOBS as study
-    return study[ctx.task["kind"]](ctx)
+    kind = ctx.task["kind"]
+    result = study[kind](ctx)
+    if kind in ("five_select", "five_results") and ctx.env.get("ZZ_WORLD_SHADOW", "true") != "false":
+        import v56_double as world
+        try:
+            run = world.select if kind == "five_select" else world.audit
+            shadow = run(ctx, shadow=True)
+            result["metrics"]["world_shadow"] = shadow["metrics"]
+        except world.BAD + (OSError, RuntimeError) as exc:
+            ctx.issue("world_shadow", kind, f"Worldwide study unavailable: {type(exc).__name__}", "zz-pairs")
+    return result
 
 
 HANDLERS = {
