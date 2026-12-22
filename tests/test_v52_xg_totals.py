@@ -147,7 +147,10 @@ def test_lock_and_settlement_use_only_official_fixture_results(monkeypatch, tmp_
 
 
 @pytest.mark.v52_site
-def test_real_freeze_records_the_same_prices_on_game_and_pair(tmp_path):
+@pytest.mark.parametrize("engine", ["V52", "V58"])
+def test_real_freeze_records_the_same_prices_on_game_and_pair(tmp_path, monkeypatch, engine):
+    start = "9999-01-01" if engine == "V52" else "2000-01-01"
+    monkeypatch.setattr(live.website_routing, "V58_START_UTC", start + "T00:00:00+00:00")
     from test_v52 import _pair
     from v50_big_games import _SMOOTH
     _SMOOTH.clear()
@@ -161,8 +164,44 @@ def test_real_freeze_records_the_same_prices_on_game_and_pair(tmp_path):
     arm = record["v52"]["selection_arms"][X.ARM]
     signal = next(s for s in arm["inputs"] if s["fixture_id"] == "17")
     assert signal["totals"]["capture_sha256"] == [digest]
-    assert signal == game["xg_totals"]["inputs"]
-    assert game["xg_totals"]["research_only"]
+    frozen = X.frozen_signal(game)
+    assert signal == frozen["inputs"]
+    assert frozen["research_only"]
+    if engine == "V52":
+        assert frozen == game["xg_totals"] and "v58" not in game
+    else:
+        assert frozen == game["v58"]["xg_totals"] and "xg_totals" not in game
+        raw = game["v58"]["base_grid"]
+        full = X.adjust(raw, signal)
+        assert V.digest(full.round(10).tolist()) == frozen["grid_sha256"]
+        assert np.allclose(game["v52_grid"], .5 * (X.shape.grid(raw) + full), atol=1e-6)
     assert record["v52"]["selection_arm"] == live.L.PRODUCTION_ARM
     assert "_source_context" not in json.dumps([record,game])
     _SMOOTH.clear()
+
+
+def test_v58_research_uses_original_grid_and_frozen_receipt_once(tmp_path, monkeypatch):
+    capture(tmp_path)
+    body = dict(mode="v52_every_game", fixture=leg(), sydney_date=X.FROM_DAY, evidence=EVIDENCE,
+                cutoff_utc=AT.isoformat(), predicted_at_utc=AT.isoformat(), v52_grid=live._round(Q),
+                v52_prediction={"top_scores": [{"score": "1-1"}]})
+    frozen = X.freeze_game(tmp_path, body, AT)
+    raw = body["v52_grid"]
+    full = X.adjust(raw, frozen["inputs"])
+    half = .5 * (X.shape.grid(raw) + full)
+    trace = dict(engine="V58", cutoff_utc=AT.isoformat(), adjusted=True, base_grid=raw, xg_totals=frozen)
+    body.update(v58=trace, v52_grid=live._round(half))
+    samples = [((X.FROM_DAY, half, (1, 1)), body, KO)]
+    monkeypatch.setattr(X, "totals", lambda *a: pytest.fail("re-read mutable prices"))
+    report = X.game_scores(samples)
+    assert report["matched"] == 1 and report["invalid"] == 0
+    assert report[X.ARM]["log_loss"] == pytest.approx(-np.log(full[1, 1]))
+    assert report["v52"]["log_loss"] == pytest.approx(-np.log(half[1, 1]))
+    body["xg_totals"] = frozen
+    assert X.game_scores(samples)["invalid"] == 1
+    del body["xg_totals"]
+    trace["cutoff_utc"] = (AT+timedelta(seconds=1)).isoformat()
+    assert X.game_scores(samples)["invalid"] == 1
+    trace["cutoff_utc"] = AT.isoformat()
+    trace["base_grid"] = live._round(live.M.dc_matrix(2., 1.5))
+    assert X.game_scores(samples)["invalid"] == 1
