@@ -1,78 +1,48 @@
 {
-  "at_utc": "2026-12-22T16:23:12.932609+00:00",
+  "at_utc": "2026-12-22T19:40:34.409561+00:00",
   "attempt_budget_date_utc": "2026-12-22",
-  "attempted_legs": 0,
-  "calls": 0,
+  "attempted_legs": 1,
+  "calls": 16,
   "capture_window_minutes": [
     8,
     2880
   ],
-  "completed_at_utc": "2026-12-22T16:23:17.204947+00:00",
+  "completed_at_utc": "2026-12-22T19:40:40.795531+00:00",
   "daily_attempts_limit": 6,
-  "daily_attempts_used": 3,
-  "eligible_legs": 3,
+  "daily_attempts_used": 4,
+  "eligible_legs": 1,
   "enabled": true,
+  "frozen_history_inputs": [
+    "data/verified_xg_replay/history/1575580_b2d62b5030de72b7_32b2d0d3c36231cd.json"
+  ],
+  "frozen_shadow_ready": 1,
   "maximum_near_refresh_attempts_per_original": 1,
   "near_refresh_window_minutes": [
     8,
     65
   ],
-  "new_packets": [],
-  "provider_blocker": null,
-  "reason": "no_new_source_evidence",
-  "reserved_future_pair_fixture_ids": [],
-  "skipped": [
-    "1575574:original_preserved",
-    "1564324:original_preserved",
-    "1575580:original_preserved"
+  "new_packets": [
+    "1575580"
   ],
+  "provider_blocker": null,
+  "reason": "partial_or_complete_source_packets",
+  "reserved_future_pair_fixture_ids": [],
+  "skipped": [],
   "source_availability": {
-    "1564324": {
-      "confirmed_xi_team_ids": [],
-      "conflicting_xi_team_ids": [],
-      "fresh_market_types": [],
-      "lineups_have_zero_numerical_weight": true,
-      "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "both_identity_matched_starting_XIs_unavailable",
-        "fresh_1x2_and_goal_total_markets_unavailable"
-      ],
-      "source_captured_at_utc": "2026-12-22T00:33:43.422871+00:00",
-      "source_observed_within_3_hours": false,
-      "xg_fixtures_by_team": {
-        "1373": 6,
-        "1374": 6
-      }
-    },
-    "1575574": {
-      "confirmed_xi_team_ids": [],
-      "conflicting_xi_team_ids": [],
-      "fresh_market_types": [],
-      "lineups_have_zero_numerical_weight": true,
-      "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "both_identity_matched_starting_XIs_unavailable",
-        "fresh_1x2_and_goal_total_markets_unavailable"
-      ],
-      "source_captured_at_utc": "2026-12-22T00:33:39.528692+00:00",
-      "source_observed_within_3_hours": false,
-      "xg_fixtures_by_team": {
-        "217": 6,
-        "238": 6
-      }
-    },
     "1575580": {
       "confirmed_xi_team_ids": [],
       "conflicting_xi_team_ids": [],
-      "fresh_market_types": [],
+      "fresh_market_types": [
+        "1x2",
+        "over_2_5",
+        "over_3_5"
+      ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
-        "source_not_observed_within_3_hours",
-        "both_identity_matched_starting_XIs_unavailable",
-        "fresh_1x2_and_goal_total_markets_unavailable"
+        "both_identity_matched_starting_XIs_unavailable"
       ],
-      "source_captured_at_utc": "2026-12-22T03:43:02.191734+00:00",
-      "source_observed_within_3_hours": false,
+      "source_captured_at_utc": "2026-12-22T19:40:40.677958+00:00",
+      "source_observed_within_3_hours": true,
       "xg_fixtures_by_team": {
         "228": 6,
         "230": 6
