@@ -316,8 +316,10 @@ SHADOW_RULES = {**RULES, "version": "v58-world-last-call-1", "minutes_before_fir
 
 
 # V59: the same trial, except that it waits. It locks the first window whose best pair reaches
-# ``wait_for``, or the last window that still has a pair over the floor. The bar was set on 22 Dec
-# 2026 from the estimated chances of 33 earlier days, before this trial had a single result.
+# ``wait_for``, or a weaker one when the live preview shows no later pair over the floor. Waiting
+# is a bet on what is known then: the later pair can still fail its price or line-up checks, and
+# the day then ends without a pick, counted as skipped. The bar was set on 22 Dec 2026 from the
+# estimated chances of 33 earlier days, before this trial had a single result.
 SHADOWS = {"world_shadow": SHADOW_RULES,
            "wait_shadow": {**SHADOW_RULES, "version": "v59-world-wait-1", "wait_for": .10}}
 

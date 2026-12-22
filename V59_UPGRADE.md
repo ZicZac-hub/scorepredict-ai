@@ -99,7 +99,7 @@ How to read it: "gain per match" is the improvement in the log probability of th
 | zz-design | Shows both on the website, with replays labelled as replays |
 | zz-update | Measures the longest gap between checks in each decision window |
 
-`wait_shadow` was registered on 22 December before it had a result: lock the first 20 to 25 minute window whose best pair reaches 10%, or the last window with a pair over 5%. Never official.
+`wait_shadow` was registered on 22 December before it had a result: lock the first 20 to 25 minute window whose best pair reaches 10%, or a weaker one when no later pair over 5% is in the preview. A later pair can still fail its checks, and that day counts as skipped. Never official.
 
 ## Run it
 

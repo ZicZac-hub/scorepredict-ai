@@ -346,12 +346,12 @@ def plain(value):
 
 def misses_view(m):
     from zz_agent_diagnosis import WORDS
-    return m and {**m, "rows": [{**r, "words": WORDS.get(r["reason"])} for r in m.get("rows", [])]}
+    return None if not m.get("rows") else {**m, "rows": [{**r, "words": WORDS.get(r["reason"])} for r in m.get("rows", [])]}
 
 
 def tests_view(m):
     """The forward tests without their list of replayed doubles (the audit keeps those)."""
-    return m and {**m, "policies": [{k: v for k, v in p.items() if k != "picks"} for p in m.get("policies", [])]}
+    return None if not m.get("games") else {**m, "policies": [{k: v for k, v in p.items() if k != "picks"} for p in m.get("policies", [])]}
 
 
 def control_centre(root, now=None):

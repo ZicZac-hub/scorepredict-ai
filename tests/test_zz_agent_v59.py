@@ -139,3 +139,11 @@ def test_live_code_never_imports_the_experiments():
     for name in ("v47_pro_five", "v51_full_evidence", "v52_live", "v56_double", "v57_big_five", "v56_official", "v54_prices"):
         text = (root / (name + ".py")).read_text(encoding="utf-8")
         assert "v59_research" not in text and "v59_run" not in text, name
+
+
+def test_the_agents_page_has_no_empty_panels_before_the_first_reports():
+    """An empty report used to reach the page as {} and stopped the whole Agents screen."""
+    assert Z.misses_view({}) is None and Z.tests_view({}) is None
+    row = {"day": DAY, "reason": "both_scores_not_on_the_lines"}
+    assert Z.misses_view({"settled": 1, "rows": [row]})["rows"][0]["words"] == "Neither real score was on any line"
+    assert Z.tests_view({"games": 1, "policies": [{"name": "A", "picks": [1]}]})["policies"] == [{"name": "A"}]
