@@ -1,4 +1,6 @@
-"""V57: the official exact five from big leagues only (owner, 21 Dec 2026, Sydney).
+"""Official daily five. V58 uses the worldwide last-call rules from 23 Dec 2026.
+Keep the same writer and directory to prevent duplicate official picks.
+The following historical description applies to V57 only.
 
 Owner's decision, 21 Dec 2026 20:16 (Sydney): "If everything is in big league then start
 predicting big league ... do deep research and start making big league predictions from now
@@ -35,6 +37,7 @@ from pathlib import Path
 import v50_big_games as v50
 import v56_double as base
 import v59_owner_pair as owner
+import website_routing as routing
 from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
                         shape, slate, sources, strings)
 from zz_agent_tools import (BIG_FIVE_DIR, BIG_LEAGUE_IDS, DIR, FIVE_TASKS, big_five_window_open,
@@ -45,6 +48,21 @@ FOLDER = BIG_FIVE_DIR
 LAST_CALL = 25            # minutes before the first kickoff: decide with the line-ups known by then
 RULES = {**base.RULES, "version": VERSION, "pool": "big_leagues", "leagues": sorted(v50.BIG),
          "last_call_minutes": LAST_CALL}
+PRIMARY = {**base.SHADOW_RULES, "version": "v58-primary-1", "pool": "every_league",
+           "research_only": False, "live_change": True, "from_day": routing.V58_FROM_DAY,
+           "named_pair_override": True}
+
+
+def primary_registration(root, *, start=None):
+    path = folder(root) / "v58_registration.json"
+    if start is not None:
+        V._once(path, seal({**PRIMARY, "started": start.isoformat()}))
+    saved = read(path)
+    if not saved or not slate.intact(saved) or any(saved.get(k) != v for k, v in PRIMARY.items()):
+        raise ValueError("V58 registration failed validation")
+    return saved
+
+
 BIG_IDS = frozenset(v50.BIG)
 if BIG_IDS != BIG_LEAGUE_IDS:          # the live loop's cheap check must use the same leagues
     raise ImportError("zz_agent_tools.BIG_LEAGUE_IDS differs from v50_big_games.BIG")
@@ -63,12 +81,12 @@ def is_big(fixture):
 
 
 def pool_of(day):
-    return owner.POOL if owner.pair(day) else "big_leagues"
+    return owner.POOL if owner.pair(day) else ("every_league" if routing.v58(day) else "big_leagues")
 
 
 def allowed(fixture, day):
-    """Big-league games; on a day with an owner-named pair (``v59_owner_pair``), those two only."""
-    return owner.matches(fixture, day) if owner.pair(day) else is_big(fixture)
+    """Before V58 only big games. An explicitly named pair always takes priority."""
+    return owner.matches(fixture, day) if owner.pair(day) else (routing.v58(day) or is_big(fixture))
 
 
 def floor(day):
@@ -209,9 +227,9 @@ def inspect_inputs(ctx):
     n = sum(s["checked"] for s in reports)
     ready_now = sum(s["eligible"] for s in reports)
     previews = sum(s["early_pair"]["pairs"] for s in reports if s.get("early_pair"))
-    return reply(f"Checked {n} big-league matches near kickoff, {ready_now} met the history and price rules"
+    return reply(f"Checked {n} candidate matches near kickoff, {ready_now} met the history and price rules"
                  + (f" · {previews} provisional pair(s) before final checks" if previews else ""),
-                 slates=reports, pool="big_leagues")
+                 slates=reports, pool=pool_of(V.sydney_day(ctx.now)))
 
 
 def select(ctx):
@@ -225,16 +243,19 @@ def select(ctx):
     started = V.utc(registration["started"])
     if started > now:
         raise ValueError("V57 starts after this cutoff")
+    if now >= V.utc(routing.V58_START_UTC):
+        primary_registration(root, start=now)
     d = date.fromisoformat(V.sydney_day(started))
     today = date.fromisoformat(V.sydney_day(now))
     while d < today:
         p = folder(root) / "decisions" / (d.isoformat() + ".json")
         if not p.exists():
-            V._once(p, seal({"day": d.isoformat(), "status": "skipped", "version": VERSION,
+            V._once(p, seal({"day": d.isoformat(), "status": "skipped",
+                             "version": PRIMARY["version"] if routing.v58(d) else VERSION,
                              "closed": now.isoformat(),
                              "reason": ("The owner's pair did not pass the checks before the deadline"
                                         if owner.pair(d.isoformat()) else
-                                        "No qualifying big-league pair locked before the deadline")}))
+                                        "No qualifying pair locked before the deadline")}))
         d += timedelta(days=1)
     slates = []
     for day in base.days(now):
@@ -242,9 +263,14 @@ def select(ctx):
         if p.exists():
             slates.append({"day": day, "status": "saved", "reason": "Decision recorded", "pool": pool_of(day)})
             continue
-        weight, trained_at = base.prior(ctx, day)
+        primary = routing.v58(day)
+        active = primary_registration(root, start=now) if primary else registration
+        weight, trained_at = (0., None) if primary else base.prior(ctx, day)
         legs, status = scan(root, now, day, weight)
-        best, reason = rank(legs, now, floor(day))
+        if primary:
+            best, reason = base.rank(legs, now, shadow=True, least=floor(day))
+        else:
+            best, reason = rank(legs, now, floor(day))
         if not best:
             if not status["checked"]:
                 early = early_pair(root, now, day)
@@ -253,7 +279,7 @@ def select(ctx):
                     reason = (f"Early eligibility · {early['pairs']} provisional pair(s), "
                               f"first preview {early['coverage']:.2%}. Final checks from {early['checks_from']}")
             if status["eligible"] < 2 and status["excluded"]:
-                reason = (f"Waiting for {'both named' if owner.pair(day) else 'two eligible big-league'} matches. Main exclusion — "
+                reason = (f"Waiting for {'both named' if owner.pair(day) else 'two eligible'} matches. Main exclusion — "
                           + max(status["excluded"], key=status["excluded"].get))
             slates.append({**status, "status": "waiting", "reason": reason})
             continue
@@ -262,16 +288,16 @@ def select(ctx):
         if issued < now or issued > first-20*MINUTE:
             slates.append({**status, "status": "waiting", "reason": "The 20-minute deadline passed"})
             continue
-        lock = seal({**best, "version": VERSION, "status": "frozen", "day": day, "research_only": True,
-                     "pool": pool_of(day), "registration": registration["record_sha256"],
+        lock = seal({**best, "version": active["version"], "status": "frozen", "day": day,
+                     "research_only": not primary, "pool": pool_of(day), "registration": active["record_sha256"],
                      **({"owner_pair": owner.record(day)} if owner.pair(day) else {}),
                      "cutoff": now.isoformat(), "issued": issued.isoformat(), "weight": weight,
                      "trained_at": trained_at})
         if V._once(p, lock):
-            ctx.ask("zz-audit", "five_results", "Check V57 big-league five for " + day)
+            ctx.ask("zz-audit", "five_results", "Check official five for " + day)
         slates.append({**status, "status": "saved", "reason": "Five lines recorded"})
     return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"],
-                 pool="big_leagues", version=VERSION)
+                 pool=pool_of(V.sydney_day(now)), version=PRIMARY["version"] if now >= V.utc(routing.V58_START_UTC) else VERSION)
 
 
 def now_at_write(ctx):
@@ -280,24 +306,31 @@ def now_at_write(ctx):
 
 def validate(root, rec, day, registration, now):
     """Independently reproduce the five lines and verify dated source references."""
-    if (not slate.intact(rec) or rec["day"] != day or rec["version"] != VERSION
-            or not slate.intact(registration) or any(registration.get(k) != v for k, v in RULES.items())
+    primary = routing.v58(day)
+    rules = PRIMARY if primary else RULES
+    if primary:
+        try:
+            registration = primary_registration(root)
+        except BAD:
+            return False
+    if (not slate.intact(rec) or rec["day"] != day or rec["version"] != rules["version"]
+            or not slate.intact(registration) or any(registration.get(k) != v for k, v in rules.items())
             or day < V.sydney_day(registration["started"])):
         return False
     if rec["status"] == "skipped":
         return day < V.sydney_day(rec["closed"]) and V.utc(rec["closed"]) <= now
     cutoff, issued = V.utc(rec["cutoff"]), V.utc(rec["issued"])
-    if (rec["status"] != "frozen" or rec["research_only"] is not True or len(rec["legs"]) != 2
+    if (rec["status"] != "frozen" or rec["research_only"] is not (not primary) or len(rec["legs"]) != 2
             or rec.get("pool") != pool_of(day) or rec.get("owner_pair") != owner.record(day)
             or not V.utc(registration["started"]) <= cutoff <= issued <= now
-            or rec["registration"] != registration["record_sha256"] or rec["weight"] not in WEIGHTS
+            or rec["registration"] != registration["record_sha256"] or rec["weight"] not in rules["market_weights"]
             or (rec["weight"] and V.utc(rec["trained_at"]) > cutoff)):
         return False
     a, b = rec["legs"]
     fa, fb = a["fixture"], b["fixture"]
     first, last = (V.utc(f["kickoff_utc"]) for f in (fa, fb))
     if (not distinct(fa, fb) or not 0 <= (last-first)/MINUTE <= 20 or last > cutoff+60*MINUTE
-            or not first-45*MINUTE <= cutoff <= issued <= first-20*MINUTE
+            or not first-rules["minutes_before_first"][1]*MINUTE <= cutoff <= issued <= first-20*MINUTE
             or not ready(a, b, first-cutoff)):
         return False
     for item in (a, b):
@@ -358,11 +391,11 @@ def audit(ctx):
                            "injuries": sum(int(i["injury_feed"]) for i in rec["legs"])})
         except BAD:
             totals["invalid"] += 1
-            ctx.issue("five_record", day, f"V57 big-league five for {day} failed checks and is excluded",
+            ctx.issue("five_record", day, f"Official five for {day} failed checks and is excluded",
                       "zz-pairs", "fail")
-    return reply(f"V57 big-league five · {totals['wins']} wins from {totals['verified']} verified, "
+    return reply(f"Official five · {totals['wins']} wins from {totals['verified']} verified, "
                  f"{totals['pending']} pending, {totals['skipped']} skipped", **totals,
-                 recent=recent[-7:][::-1], pool="big_leagues")
+                 recent=recent[-7:][::-1], pool=pool_of(V.sydney_day(ctx.now)))
 
 
 def monitor(ctx):
@@ -378,9 +411,9 @@ def monitor(ctx):
             last = ctx.result(agent, kind).get("at", registration["started"])
             if ctx.now - V.utc(last) > (every + 15)*MINUTE:
                 late.append(agent)
-                ctx.issue("five_stale", agent, f"The last big-league five check from {agent} is overdue", agent)
-                ctx.ask(agent, kind, "Refresh delayed big-league five check")
-    return reply(f"Big-league five schedule checked · {len(late)} overdue", overdue=late)
+                ctx.issue("five_stale", agent, f"The last official five check from {agent} is overdue", agent)
+                ctx.ask(agent, kind, "Refresh delayed official five check")
+    return reply(f"Official five schedule checked · {len(late)} overdue", overdue=late)
 
 
 JOBS = {"five_inputs": inspect_inputs, "five_fit": base.train, "five_select": select,

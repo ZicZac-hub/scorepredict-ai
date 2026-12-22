@@ -7,7 +7,7 @@ from private_access import require_access
 # Visitors get the website in matchday_site.py. The research pages below run
 # only where ZICZAC_STUDIO=1 is set, which is how the GitHub checks use them.
 _studio = matchday_site.studio_enabled()
-st.set_page_config(page_title='ZicZac Predict AI', page_icon='app/static/icon.svg', layout='wide',
+st.set_page_config(page_title='ZicZac Predict AI · V58', page_icon='app/static/icon.svg', layout='wide',
                    initial_sidebar_state='auto' if _studio else 'collapsed')
 _access_gate_enabled = require_access(st)  # Optional secret-backed password, before any data or private UI
 if not _studio:

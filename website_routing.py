@@ -30,6 +30,23 @@ V56_BIG = "v56_five"
 V52_FROM_DAY = "2026-12-14"
 V52_START_UTC = "2026-12-12T22:15:00+00:00"   # 13 Dec 2026 09:15 Sydney: V52 deployment
 V56_FROM_DAY = "2026-12-22"
+# First open Sydney slate after the owner's 22 Dec evening instruction.
+# The official five-only series keeps its path and older immutable decisions.
+V58_FROM_DAY = "2026-12-23"
+V58_START_UTC = "2026-12-22T11:23:00+00:00"
+
+
+def v58(day):
+    return str(day) >= V58_FROM_DAY
+
+
+def five_engine(day):
+    return "V58" if v58(day) else "V57"
+
+
+def five_label(day):
+    return "V58 worldwide five" if v58(day) else "V57 big-league five"
+
 
 LABELS = {V48_DAILY: "V48 daily series", V51_BIG: "V51 Big", V52_BIG: "V52 Big", V56_BIG: "V57 big-league five"}
 

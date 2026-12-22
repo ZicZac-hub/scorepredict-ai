@@ -171,13 +171,14 @@ def window_gaps(ctx):
             except (KeyError, ValueError, TypeError):
                 continue
             seen.add(ko)
-            start, end = ko - timedelta(minutes=45), ko - timedelta(minutes=20)
+            primary = routing.v58(path.parent.name)
+            start, end = ko - timedelta(minutes=25 if primary else 45), ko - timedelta(minutes=20)
             if not end < ctx.now < end + timedelta(days=1):
                 continue
-            marks = [start, *sorted(r for r in runs if start < r < end), end]
+            marks = [start, *sorted(r for r in runs if start <= r <= end), end]
             gap = max((b - a).total_seconds() / 60 for a, b in zip(marks, marks[1:]))
             out.append({"kickoff": ko.isoformat(), "checks": len(marks) - 2, "longest_gap": round(gap, 1)})
-            if gap > 12:
+            if (primary and len(marks) == 2) or gap > 12:
                 ctx.issue("slow_window", ko.isoformat(), f"The pick was not checked for {gap:.0f} minutes before the "
                           f"{ko:%H:%M} UTC kickoff", "zz-update")
     return sorted(out, key=lambda r: r["kickoff"])[-6:]

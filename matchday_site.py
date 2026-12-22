@@ -238,6 +238,9 @@ STATE_NOTES = {
     "owner_waiting": "No pick yet. The two matches are chosen by the owner. The five scores are locked 20 to 45 "
                      "minutes before the first kick-off, once line-ups and prices are in.",
     "owner_no_pair": "No pick: the chosen matches did not pass the price and evidence checks before the deadline",
+    "world_waiting": "Waiting for two matches with enough history and recent prices. The five scores lock 20 to 25 minutes before the first kick-off.",
+    "world_owner_waiting": "The two matches are chosen. The five scores lock 20 to 25 minutes before the first kick-off if the evidence and prices qualify.",
+    "world_skipped": "No pair qualified before the deadline.",
     "v56_invalid": "No pick: the saved pick failed its checks",
     "v56_not_recorded": "No pick was recorded for this day",
 }
@@ -612,20 +615,20 @@ def _v56_doubles(root, cutoff, finals, v, big):
         if row["status"] in (O.SKIPPED, O.INVALID):
             when = row.get("closed") or O.end_of_day_utc(day).isoformat()
             out[day] = _no_double(day, "owner_no_pair" if row["status"] == O.SKIPPED and O.owner_day(day)
-                                  else row["status"], when)
+                                  else "world_skipped" if row["status"] == O.SKIPPED and website_routing.v58(day) else row["status"], when)
             continue
         graded = {"status": row["status"], "actual_scores": row["actual_scores"] or [None, None],
                   "five": {"hit": row["hit"]}}
         item = _double(day, row["fixtures"], row["lines"], True, v, big, graded)
-        item.update(ten=None, won10=None, five_only=True, engine=O.ENGINE, issued=row["issued"],
+        item.update(ten=None, won10=None, five_only=True, engine=website_routing.five_engine(day), issued=row["issued"],
                     estimate=row["coverage"], winning_line=row["winning_line"])
         for game, state in zip(item["games"], row["leg_states"]):
             game["progress"] = _progress(game["ko"], state, cutoff, v)
         if row["hit"] is False:
             item.update(_v57_miss(row))
         item["standing"] = {
-            "engine": O.LABEL, "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
-            "pool": POOLS[O.owner_day(day) or "big_leagues"],
+            "engine": website_routing.five_label(day), "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
+            "pool": POOLS[O.owner_day(day) or ("every_league" if website_routing.v58(day) else "big_leagues")],
             "matches": [{"match": f"{f['home_team']} v {f['away_team']}", "lineups": lineup,
                          "injuries": None if feed else INJURY_TEXT["feed_not_covered"],
                          "measured_xg": None, "missing": 0, "checks": 0, "prices": prices}
@@ -645,13 +648,15 @@ def _v56_doubles(root, cutoff, finals, v, big):
             LOG.exception("V56 preview unavailable")
             preview = None
         if not preview:
-            out[day] = _no_double(day, "owner_waiting" if O.owner_day(day) else O.WAITING,
-                                  O.end_of_day_utc(day).isoformat())
+            waiting = "owner_waiting" if O.owner_day(day) else O.WAITING
+            if website_routing.v58(day):
+                waiting = "world_owner_waiting" if O.owner_day(day) else "world_waiting"
+            out[day] = _no_double(day, waiting, O.end_of_day_utc(day).isoformat())
             continue
         item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
                     decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"],
-                    owner_pair=bool(O.owner_day(day)))
+                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day))
         out[day] = item
     return out
 
@@ -709,6 +714,8 @@ def _service(base, doubles, today=None):
         today = datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
     v56 = website_routing.shows(website_routing.V56_BIG, today)
     since = website_routing.V56_FROM_DAY if v56 else website_routing.V52_FROM_DAY
+    if v56 and website_routing.v58(today):
+        since = website_routing.V58_FROM_DAY
     # Each engine's record against its own estimates, from the day it became the website's pick.
     settled = [d for d in doubles if d.get("estimate") is not None and isinstance(d.get("won5"), bool)
                and d["day"] >= since and bool(d.get("five_only")) == v56]
@@ -716,7 +723,7 @@ def _service(base, doubles, today=None):
     failed = ("v56_not_recorded", "v56_invalid") if v56 else ("missed_lock", "awaiting_decision")
     missed = [d["day"] for d in doubles if d.get("status") in failed]
     checks = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("price_checks") or {}
-    return {"engine": "V57" if v56 else "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
+    return {"engine": website_routing.five_engine(today) if v56 else "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
             "locking_soon": checks.get("locking_soon"), "freshly_priced": checks.get("priced_within_the_hour"),
             "settled": len(settled), "wins": sum(d["won5"] for d in settled),
             "expected": round(sum(d["estimate"] for d in settled), 2), "since": since,
