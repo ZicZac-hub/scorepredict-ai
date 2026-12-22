@@ -631,3 +631,21 @@ def test_market_quality_is_frozen_with_the_leg():
     assert "market_quality" not in V._leg(deepcopy(row))
     row["market"]["quality"] = {"books": []}
     assert V._leg(row)["market_quality"] == {"books": []}
+
+
+def test_a_confirmed_starter_is_never_missing(tmp_path):
+    """Provider lists keep players as "Inactive" who then start (62 of 519 matches to 22 Dec 2026)."""
+    kick, seen = datetime(2026, 12, 22, 19, 45, tzinfo=timezone.utc), datetime(2026, 12, 22, 18, 50, tzinfo=timezone.utc)
+    fixture = {"fixture_id": "5", "kickoff_utc": kick.isoformat(), "home_team_id": "1", "away_team_id": "2"}
+    squad = [{"id": str(i), "name": f"P{i}", "pos": "Attacker" if i > 8 else "Defender", "minutes": 1000,
+              "goals": 5 if i > 8 else 0, "assists": 0, "apps": 12} for i in range(1, 13)]
+    S.save_part(tmp_path, "live", "5", "players", {"teams": {s: {"season": 2026, "players": squad} for s in ("home", "away")}}, seen)
+    row = lambda i: {"id": str(i), "name": f"P{i}", "type": "Missing Fixture", "reason": "Inactive"}  # noqa: E731
+    S.save_part(tmp_path, "live", "5", "injuries", {"teams": {"home": [row(9), row(12)], "away": []}, "rows": 2}, seen)
+    before = S.evidence(tmp_path, fixture, seen + timedelta(minutes=1))["players"]["home"]
+    assert {p["name"] for p in before["missing_players"]} == {"P9", "P12"}
+    eleven = {"ids": [str(i) for i in range(1, 12)], "names": [f"P{i}" for i in range(1, 12)], "formation": "4-4-2"}
+    S.save_part(tmp_path, "live", "5", "lineups", {"teams": {"home": eleven, "away": eleven}, "source": "api_football"}, seen)
+    after = S.evidence(tmp_path, fixture, seen + timedelta(minutes=1))["players"]["home"]
+    assert {p["name"] for p in after["missing_players"]} == {"P12"}
+    assert after["attack_share_missing"] < before["attack_share_missing"]
