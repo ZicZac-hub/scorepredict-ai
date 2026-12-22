@@ -1844,6 +1844,13 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
         rows = ((inj or {}).get("teams") or {}).get(side) or []
         return len([r for r in rows if str(r.get("type") or "").lower().startswith("missing")])
 
+    def present(out, lineup):
+        """A player in the confirmed eleven is not missing, whatever the injury list says.
+
+        Until 22 Dec 2026 a listed player who started still counted as absent: 108 players in
+        62 of 519 matches with both lists (12%)."""
+        return out - {str(i) for i in lineup.get("ids") or ()}
+
     def missing_ids(side):
         out = {str(r.get("id")) for r in ((inj or {}).get("teams") or {}).get(side) or []
                if str(r.get("type") or "").lower().startswith("missing")}
@@ -1851,7 +1858,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
         team_players_ = (((squad or {}).get("teams") or {}).get(side) or {}).get("players") or []
         if lineup.get("ids"):   # regulars not in the confirmed XI count as missing too
             out |= {i for i in regulars(team_players_) if i not in set(lineup["ids"])}
-        return out
+        return present(out, lineup)
 
     def missing_ids_from(side, players):
         out = {str(r.get("id")) for r in ((inj or {}).get("teams") or {}).get(side) or []
@@ -1859,7 +1866,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
         lineup = xi.get(side) or {}
         if lineup.get("ids"):
             out |= {i for i in regulars(players) if i not in set(lineup["ids"])}
-        return out
+        return present(out, lineup)
 
     # v5: provider match statistics (xG, shots) of both teams' recent games, only records
     # received by the cutoff (research reconstructions: any stored record of a game that was
