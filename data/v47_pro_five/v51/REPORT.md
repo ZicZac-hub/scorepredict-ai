@@ -1,18 +1,18 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-21T16:57:59.185064+00:00. Settled games looked at: 3847 (318 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-22T01:27:24.621991+00:00. Settled games looked at: 3847 (318 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
 | Version | Verified | Hits | Hit rate | 95% range | Model expected hits | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| V47 pro five (sets) | 15 | 1 | 7% | 1%-30% | 1.7 |  |
-| Official daily pair (V48, big games from 11 Dec) | 14 | 0 | 0% | 0%-22% | 1.19 |  |
-| V49 challenger | 12 | 0 | 0% | 0%-24% | 1.26 |  |
-| V50 big-game double | 10 | 0 | 0% | 0%-28% | 0.7 |  |
-| V50 strong-team double | 11 | 1 | 9% | 2%-38% | 0.87 |  |
+| V47 pro five (sets) | 16 | 1 | 6% | 1%-28% | 1.79 |  |
+| Official daily pair (V48, big games from 11 Dec) | 15 | 0 | 0% | 0%-20% | 1.25 |  |
+| V49 challenger | 13 | 0 | 0% | 0%-23% | 1.33 |  |
+| V50 big-game double | 11 | 0 | 0% | 0%-26% | 0.75 |  |
+| V50 strong-team double | 12 | 1 | 8% | 1%-35% | 0.95 |  |
 | V50 Champions League Pro | 1 | 0 | 0% | 0%-79% | 0.06 |  |
-| V51 full evidence | 8 | 0 | 0% | 0%-32% | 0.59 |  |
+| V51 full evidence | 9 | 0 | 0% | 0%-30% | 0.64 |  |
 | V8 (original) | 29 | 1 | 3% | 1%-17% |  | matched pairs |
 | V25 | 29 | 2 | 7% | 2%-22% |  | matched pairs |
 | V45 daily selection | 5 | 1 | 20% | 4%-62% |  |  |
@@ -35,9 +35,9 @@ Games with at least one extra source: 2654 (big games 318). Training days 2026-1
 | xg_provider | 677 | 0.000 | too_few_training_games |
 | common | 2496 | 0.000 | did_not_help_on_test_days |
 | similar | 2111 | 0.065 | kept |
-| injuries | 545 | 0.000 / 0.000 | did_not_help_on_test_days |
+| injuries | 550 | 0.000 / 0.000 | did_not_help_on_test_days |
 | lineups | 9 | 0.000 / 0.000 | too_few_training_games |
-| players | 631 | 0.000 / 0.000 | too_few_training_games |
+| players | 650 | 0.000 / 0.000 | too_few_training_games |
 | rest | 2557 | -0.118 / 0.011 | kept |
 | draw | 2654 | 0.000 | did_not_help_on_test_days |
 | temperature | 2654 | 0.000 | did_not_help_on_test_days |
@@ -83,7 +83,7 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | xg_provider | too few training games (91) | | | |  |
 | common | 6e-05 | -0.00027 to 0.00035 | 1.0 | no |  |
 | similar | 0.00064 | -0.00092 to 0.00184 | 1.0 | no | 4e-05 (-0.00096 to 0.00102) |
-| injuries | -0.00016 | -0.00216 to 0.00117 | 1.0 | no |  |
+| injuries | -0.00011 | -0.00209 to 0.00117 | 1.0 | no |  |
 | lineups | too few training games (0) | | | |  |
 | players | too few training games (47) | | | |  |
 | rest | 0.00012 | -0.00159 to 0.00165 | 1.0 | no | 3e-05 (-0.00137 to 0.00129) |
