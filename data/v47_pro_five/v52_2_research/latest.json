@@ -115,7 +115,7 @@
   {
    "endpoint": "lineups",
    "league": "unknown",
-   "missing": 58,
+   "missing": 59,
    "priority": 2,
    "status": "advisory_only"
   },
@@ -136,7 +136,7 @@
   {
    "endpoint": "lineups",
    "league": "931",
-   "missing": 23,
+   "missing": 24,
    "priority": 2,
    "status": "advisory_only"
   },
@@ -192,7 +192,7 @@
   {
    "endpoint": "lineups",
    "league": "140",
-   "missing": 18,
+   "missing": 19,
    "priority": 2,
    "status": "advisory_only"
   },
@@ -226,6 +226,13 @@
   },
   {
    "endpoint": "lineups",
+   "league": "39",
+   "missing": 17,
+   "priority": 2,
+   "status": "advisory_only"
+  },
+  {
+   "endpoint": "lineups",
    "league": "51",
    "missing": 17,
    "priority": 2,
@@ -241,13 +248,6 @@
   {
    "endpoint": "lineups",
    "league": "382",
-   "missing": 16,
-   "priority": 2,
-   "status": "advisory_only"
-  },
-  {
-   "endpoint": "lineups",
-   "league": "39",
    "missing": 16,
    "priority": 2,
    "status": "advisory_only"
@@ -713,81 +713,81 @@
   "day_block_gain": {
    "conditional": {
     "ci95": [
-     -0.019384688106785047,
-     0.002715239920145508
+     -0.019107928968250417,
+     0.0032687581972147676
     ],
     "days": 5,
-    "mean": -0.006406012192789271
+    "mean": -0.006129253054254652
    },
    "market_transfer": {
     "ci95": [
-     -0.007407933982959703,
-     0.001561116337322839
+     -0.007550907381350569,
+     0.0012751695405410703
     ],
     "days": 5,
-    "mean": -0.0023098914053760965
+    "mean": -0.002452864803766966
    },
    "temperature": {
     "ci95": [
-     -0.012388039927747826,
-     0.0022124302946597636
+     -0.012293543702227794,
+     0.002306926520179709
     ],
     "days": 5,
-    "mean": -0.004144914580544444
+    "mean": -0.004050418355024461
    },
    "v51_transfer": {
     "ci95": [
-     -0.008069135108116842,
-     0.002076569061516064
+     -0.007860825076301252,
+     0.0024931891251472786
     ],
     "days": 5,
-    "mean": -0.002492275033633443
+    "mean": -0.002283965001817847
    }
   },
   "metrics": {
    "conditional": {
-    "draw_expected_excluding_ambiguous_tail": 164.92617719307802,
+    "draw_expected_excluding_ambiguous_tail": 166.13073489997242,
     "draw_observed": 169,
     "exact_top1_hits": 77,
-    "games": 702,
-    "log_loss_folded_category": 2.960027118022232,
-    "zero_zero_expected": 42.57417066877018,
+    "games": 707,
+    "log_loss_folded_category": 2.963211804423593,
+    "zero_zero_expected": 42.89573372104994,
     "zero_zero_observed": 36
    },
    "market_transfer": {
-    "draw_expected_excluding_ambiguous_tail": 174.66512892075778,
+    "draw_expected_excluding_ambiguous_tail": 175.9102031719465,
     "draw_observed": 169,
     "exact_top1_hits": 79,
-    "games": 702,
-    "log_loss_folded_category": 2.957586440482746,
-    "zero_zero_expected": 46.0563087617901,
+    "games": 707,
+    "log_loss_folded_category": 2.9608879465479987,
+    "zero_zero_expected": 46.39489743408606,
     "zero_zero_observed": 36
    },
    "temperature": {
-    "draw_expected_excluding_ambiguous_tail": 169.75581225987085,
+    "draw_expected_excluding_ambiguous_tail": 170.99030527281062,
     "draw_observed": 169,
     "exact_top1_hits": 79,
-    "games": 702,
-    "log_loss_folded_category": 2.958501018036571,
-    "zero_zero_expected": 45.78117626353178,
+    "games": 707,
+    "log_loss_folded_category": 2.961761486301606,
+    "zero_zero_expected": 46.12782872508917,
     "zero_zero_observed": 36
    },
    "v51_transfer": {
-    "draw_expected_excluding_ambiguous_tail": 172.4018214376264,
+    "draw_expected_excluding_ambiguous_tail": 173.6155412319524,
     "draw_observed": 169,
     "exact_top1_hits": 79,
-    "games": 702,
-    "log_loss_folded_category": 2.95788372974467,
-    "zero_zero_expected": 45.29631231356285,
+    "games": 707,
+    "log_loss_folded_category": 2.9611032251195852,
+    "zero_zero_expected": 45.62468274147236,
     "zero_zero_observed": 36
    },
    "v52": {
-    "draw_expected_excluding_ambiguous_tail": 173.37407455511834,
+    "draw_expected_excluding_ambiguous_tail": 174.6119663935964,
     "draw_observed": 169,
     "exact_top1_hits": 79,
-    "games": 702,
-    "log_loss_folded_category": 2.956214355774853,
-    "zero_zero_expected": 46.501010900379775,
+    "games": 707,
+    "log_loss_folded_category": 2.959515660612828,
+    "zero_zero_expected": 46.848413475699076,
     "zero_zero_observed": 36
    }
   },
@@ -796,34 +796,34 @@
  },
  "evidence_coverage": {
   "all": {
-   "common:not_recorded": 1196,
-   "formations:not_recorded": 1196,
-   "games": 1196,
+   "common:not_recorded": 1201,
+   "formations:not_recorded": 1201,
+   "games": 1201,
    "h2h:empty_or_unknown": 315,
-   "h2h:observed": 881,
+   "h2h:observed": 886,
    "history:explicitly_unavailable": 46,
    "history:not_recorded": 24,
-   "history:observed": 1126,
+   "history:observed": 1131,
    "injuries:explicitly_unavailable": 597,
    "injuries:not_recorded": 193,
-   "injuries:observed": 406,
-   "lineups:explicitly_unavailable": 1187,
+   "injuries:observed": 411,
+   "lineups:explicitly_unavailable": 1192,
    "lineups:observed": 9,
-   "match_statistics:not_recorded": 1196,
-   "players:explicitly_unavailable": 706,
+   "match_statistics:not_recorded": 1201,
+   "players:explicitly_unavailable": 708,
    "players:not_recorded": 268,
-   "players:observed": 222,
+   "players:observed": 225,
    "prediction:explicitly_unavailable": 599,
    "prediction:not_recorded": 268,
-   "prediction:observed": 329,
-   "referee:not_recorded": 1196,
-   "similar:not_recorded": 1196,
+   "prediction:observed": 334,
+   "referee:not_recorded": 1201,
+   "similar:not_recorded": 1201,
    "venue:not_recorded": 70,
-   "venue:observed": 1126,
-   "venue_context:not_recorded": 1196,
-   "xg:explicitly_unavailable": 538,
+   "venue:observed": 1131,
+   "venue_context:not_recorded": 1201,
+   "xg:explicitly_unavailable": 540,
    "xg:not_recorded": 268,
-   "xg:observed": 390
+   "xg:observed": 393
   },
   "league:100": {
    "common:not_recorded": 9,
@@ -1038,28 +1038,28 @@
    "xg:explicitly_unavailable": 9
   },
   "league:140": {
-   "common:not_recorded": 19,
-   "formations:not_recorded": 19,
-   "games": 19,
-   "h2h:observed": 19,
-   "history:observed": 19,
+   "common:not_recorded": 20,
+   "formations:not_recorded": 20,
+   "games": 20,
+   "h2h:observed": 20,
+   "history:observed": 20,
    "injuries:explicitly_unavailable": 1,
-   "injuries:observed": 18,
-   "lineups:explicitly_unavailable": 18,
+   "injuries:observed": 19,
+   "lineups:explicitly_unavailable": 19,
    "lineups:observed": 1,
-   "match_statistics:not_recorded": 19,
+   "match_statistics:not_recorded": 20,
    "players:explicitly_unavailable": 1,
    "players:not_recorded": 5,
-   "players:observed": 13,
+   "players:observed": 14,
    "prediction:explicitly_unavailable": 1,
    "prediction:not_recorded": 5,
-   "prediction:observed": 13,
-   "referee:not_recorded": 19,
-   "similar:not_recorded": 19,
-   "venue:observed": 19,
-   "venue_context:not_recorded": 19,
+   "prediction:observed": 14,
+   "referee:not_recorded": 20,
+   "similar:not_recorded": 20,
+   "venue:observed": 20,
+   "venue_context:not_recorded": 20,
    "xg:not_recorded": 5,
-   "xg:observed": 14
+   "xg:observed": 15
   },
   "league:141": {
    "common:not_recorded": 8,
@@ -2254,25 +2254,25 @@
    "xg:observed": 9
   },
   "league:39": {
-   "common:not_recorded": 19,
-   "formations:not_recorded": 19,
-   "games": 19,
-   "h2h:observed": 19,
-   "history:observed": 19,
-   "injuries:observed": 19,
-   "lineups:explicitly_unavailable": 16,
+   "common:not_recorded": 20,
+   "formations:not_recorded": 20,
+   "games": 20,
+   "h2h:observed": 20,
+   "history:observed": 20,
+   "injuries:observed": 20,
+   "lineups:explicitly_unavailable": 17,
    "lineups:observed": 3,
-   "match_statistics:not_recorded": 19,
+   "match_statistics:not_recorded": 20,
    "players:not_recorded": 4,
-   "players:observed": 15,
+   "players:observed": 16,
    "prediction:not_recorded": 4,
-   "prediction:observed": 15,
-   "referee:not_recorded": 19,
-   "similar:not_recorded": 19,
-   "venue:observed": 19,
-   "venue_context:not_recorded": 19,
+   "prediction:observed": 16,
+   "referee:not_recorded": 20,
+   "similar:not_recorded": 20,
+   "venue:observed": 20,
+   "venue_context:not_recorded": 20,
    "xg:not_recorded": 4,
-   "xg:observed": 15
+   "xg:observed": 16
   },
   "league:398": {
    "common:not_recorded": 1,
@@ -3251,6 +3251,23 @@
    "xg:explicitly_unavailable": 22,
    "xg:not_recorded": 3
   },
+  "league:762": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:explicitly_unavailable": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:explicitly_unavailable": 1
+  },
   "league:78": {
    "common:not_recorded": 18,
    "formations:not_recorded": 18,
@@ -3541,27 +3558,27 @@
    "xg:explicitly_unavailable": 1
   },
   "league:931": {
-   "common:not_recorded": 23,
-   "formations:not_recorded": 23,
-   "games": 23,
+   "common:not_recorded": 24,
+   "formations:not_recorded": 24,
+   "games": 24,
    "h2h:empty_or_unknown": 2,
-   "h2h:observed": 21,
-   "history:observed": 23,
+   "h2h:observed": 22,
+   "history:observed": 24,
    "injuries:explicitly_unavailable": 13,
    "injuries:not_recorded": 8,
-   "injuries:observed": 2,
-   "lineups:explicitly_unavailable": 23,
-   "match_statistics:not_recorded": 23,
-   "players:explicitly_unavailable": 15,
+   "injuries:observed": 3,
+   "lineups:explicitly_unavailable": 24,
+   "match_statistics:not_recorded": 24,
+   "players:explicitly_unavailable": 16,
    "players:not_recorded": 8,
    "prediction:explicitly_unavailable": 13,
    "prediction:not_recorded": 8,
-   "prediction:observed": 2,
-   "referee:not_recorded": 23,
-   "similar:not_recorded": 23,
-   "venue:observed": 23,
-   "venue_context:not_recorded": 23,
-   "xg:explicitly_unavailable": 15,
+   "prediction:observed": 3,
+   "referee:not_recorded": 24,
+   "similar:not_recorded": 24,
+   "venue:observed": 24,
+   "venue_context:not_recorded": 24,
+   "xg:explicitly_unavailable": 16,
    "xg:not_recorded": 8
   },
   "league:94": {
@@ -3688,63 +3705,63 @@
    "xg:not_recorded": 7
   },
   "league:unknown": {
-   "common:not_recorded": 58,
-   "formations:not_recorded": 58,
-   "games": 58,
+   "common:not_recorded": 59,
+   "formations:not_recorded": 59,
+   "games": 59,
    "h2h:empty_or_unknown": 20,
-   "h2h:observed": 38,
+   "h2h:observed": 39,
    "history:explicitly_unavailable": 3,
    "history:not_recorded": 13,
-   "history:observed": 42,
+   "history:observed": 43,
    "injuries:explicitly_unavailable": 27,
    "injuries:not_recorded": 13,
-   "injuries:observed": 18,
-   "lineups:explicitly_unavailable": 58,
-   "match_statistics:not_recorded": 58,
+   "injuries:observed": 19,
+   "lineups:explicitly_unavailable": 59,
+   "match_statistics:not_recorded": 59,
    "players:explicitly_unavailable": 27,
    "players:not_recorded": 14,
-   "players:observed": 17,
+   "players:observed": 18,
    "prediction:explicitly_unavailable": 27,
    "prediction:not_recorded": 14,
-   "prediction:observed": 17,
-   "referee:not_recorded": 58,
-   "similar:not_recorded": 58,
+   "prediction:observed": 18,
+   "referee:not_recorded": 59,
+   "similar:not_recorded": 59,
    "venue:not_recorded": 16,
-   "venue:observed": 42,
-   "venue_context:not_recorded": 58,
+   "venue:observed": 43,
+   "venue_context:not_recorded": 59,
    "xg:explicitly_unavailable": 3,
    "xg:not_recorded": 14,
-   "xg:observed": 41
+   "xg:observed": 42
   },
   "season_start:2026": {
-   "common:not_recorded": 1196,
-   "formations:not_recorded": 1196,
-   "games": 1196,
+   "common:not_recorded": 1201,
+   "formations:not_recorded": 1201,
+   "games": 1201,
    "h2h:empty_or_unknown": 315,
-   "h2h:observed": 881,
+   "h2h:observed": 886,
    "history:explicitly_unavailable": 46,
    "history:not_recorded": 24,
-   "history:observed": 1126,
+   "history:observed": 1131,
    "injuries:explicitly_unavailable": 597,
    "injuries:not_recorded": 193,
-   "injuries:observed": 406,
-   "lineups:explicitly_unavailable": 1187,
+   "injuries:observed": 411,
+   "lineups:explicitly_unavailable": 1192,
    "lineups:observed": 9,
-   "match_statistics:not_recorded": 1196,
-   "players:explicitly_unavailable": 706,
+   "match_statistics:not_recorded": 1201,
+   "players:explicitly_unavailable": 708,
    "players:not_recorded": 268,
-   "players:observed": 222,
+   "players:observed": 225,
    "prediction:explicitly_unavailable": 599,
    "prediction:not_recorded": 268,
-   "prediction:observed": 329,
-   "referee:not_recorded": 1196,
-   "similar:not_recorded": 1196,
+   "prediction:observed": 334,
+   "referee:not_recorded": 1201,
+   "similar:not_recorded": 1201,
    "venue:not_recorded": 70,
-   "venue:observed": 1126,
-   "venue_context:not_recorded": 1196,
-   "xg:explicitly_unavailable": 538,
+   "venue:observed": 1131,
+   "venue_context:not_recorded": 1201,
+   "xg:explicitly_unavailable": 540,
    "xg:not_recorded": 268,
-   "xg:observed": 390
+   "xg:observed": 393
   },
   "team:1001": {
    "common:not_recorded": 1,
@@ -8192,6 +8209,23 @@
    "venue_context:not_recorded": 1,
    "xg:explicitly_unavailable": 1
   },
+  "team:15521": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:explicitly_unavailable": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:explicitly_unavailable": 1
+  },
   "team:15528": {
    "common:not_recorded": 1,
    "formations:not_recorded": 1,
@@ -8672,6 +8706,23 @@
    "venue:observed": 1,
    "venue_context:not_recorded": 1,
    "xg:observed": 1
+  },
+  "team:16169": {
+   "common:not_recorded": 1,
+   "formations:not_recorded": 1,
+   "games": 1,
+   "h2h:observed": 1,
+   "history:observed": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 1,
+   "match_statistics:not_recorded": 1,
+   "players:explicitly_unavailable": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 1,
+   "similar:not_recorded": 1,
+   "venue:observed": 1,
+   "venue_context:not_recorded": 1,
+   "xg:explicitly_unavailable": 1
   },
   "team:162": {
    "common:not_recorded": 2,
@@ -12051,21 +12102,24 @@
    "xg:observed": 1
   },
   "team:212": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
    "injuries:explicitly_unavailable": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:explicitly_unavailable": 1,
+   "players:observed": 1,
    "prediction:explicitly_unavailable": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:213": {
    "common:not_recorded": 1,
@@ -13664,21 +13718,21 @@
    "xg:observed": 2
   },
   "team:242": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:2438": {
    "common:not_recorded": 1,
@@ -22705,21 +22759,24 @@
    "xg:observed": 2
   },
   "team:49": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:not_recorded": 1,
+   "players:observed": 1,
    "prediction:not_recorded": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:not_recorded": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:490": {
    "common:not_recorded": 2,
@@ -23873,21 +23930,21 @@
    "xg:observed": 2
   },
   "team:531": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:532": {
    "common:not_recorded": 2,
@@ -24511,21 +24568,24 @@
    "xg:observed": 1
   },
   "team:543": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
    "players:not_recorded": 1,
+   "players:observed": 1,
    "prediction:not_recorded": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:not_recorded": 1
+   "prediction:observed": 1,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:not_recorded": 1,
+   "xg:observed": 1
   },
   "team:544": {
    "common:not_recorded": 2,
@@ -27022,21 +27082,21 @@
    "xg:not_recorded": 1
   },
   "team:66": {
-   "common:not_recorded": 1,
-   "formations:not_recorded": 1,
-   "games": 1,
-   "h2h:observed": 1,
-   "history:observed": 1,
-   "injuries:observed": 1,
-   "lineups:explicitly_unavailable": 1,
-   "match_statistics:not_recorded": 1,
-   "players:observed": 1,
-   "prediction:observed": 1,
-   "referee:not_recorded": 1,
-   "similar:not_recorded": 1,
-   "venue:observed": 1,
-   "venue_context:not_recorded": 1,
-   "xg:observed": 1
+   "common:not_recorded": 2,
+   "formations:not_recorded": 2,
+   "games": 2,
+   "h2h:observed": 2,
+   "history:observed": 2,
+   "injuries:observed": 2,
+   "lineups:explicitly_unavailable": 2,
+   "match_statistics:not_recorded": 2,
+   "players:observed": 2,
+   "prediction:observed": 2,
+   "referee:not_recorded": 2,
+   "similar:not_recorded": 2,
+   "venue:observed": 2,
+   "venue_context:not_recorded": 2,
+   "xg:observed": 2
   },
   "team:660": {
    "common:not_recorded": 2,
@@ -30276,24 +30336,26 @@
    "xg:explicitly_unavailable": 1
   },
   "team:7741": {
-   "common:not_recorded": 2,
-   "formations:not_recorded": 2,
-   "games": 2,
-   "h2h:observed": 2,
-   "history:observed": 2,
+   "common:not_recorded": 3,
+   "formations:not_recorded": 3,
+   "games": 3,
+   "h2h:observed": 3,
+   "history:observed": 3,
    "injuries:explicitly_unavailable": 1,
    "injuries:not_recorded": 1,
-   "lineups:explicitly_unavailable": 2,
-   "match_statistics:not_recorded": 2,
-   "players:explicitly_unavailable": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 3,
+   "match_statistics:not_recorded": 3,
+   "players:explicitly_unavailable": 2,
    "players:not_recorded": 1,
    "prediction:explicitly_unavailable": 1,
    "prediction:not_recorded": 1,
-   "referee:not_recorded": 2,
-   "similar:not_recorded": 2,
-   "venue:observed": 2,
-   "venue_context:not_recorded": 2,
-   "xg:explicitly_unavailable": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 3,
+   "similar:not_recorded": 3,
+   "venue:observed": 3,
+   "venue_context:not_recorded": 3,
+   "xg:explicitly_unavailable": 2,
    "xg:not_recorded": 1
   },
   "team:7743": {
@@ -32027,24 +32089,26 @@
    "xg:not_recorded": 1
   },
   "team:9010": {
-   "common:not_recorded": 2,
-   "formations:not_recorded": 2,
-   "games": 2,
-   "h2h:observed": 2,
-   "history:observed": 2,
+   "common:not_recorded": 3,
+   "formations:not_recorded": 3,
+   "games": 3,
+   "h2h:observed": 3,
+   "history:observed": 3,
    "injuries:explicitly_unavailable": 1,
    "injuries:not_recorded": 1,
-   "lineups:explicitly_unavailable": 2,
-   "match_statistics:not_recorded": 2,
-   "players:explicitly_unavailable": 1,
+   "injuries:observed": 1,
+   "lineups:explicitly_unavailable": 3,
+   "match_statistics:not_recorded": 3,
+   "players:explicitly_unavailable": 2,
    "players:not_recorded": 1,
    "prediction:explicitly_unavailable": 1,
    "prediction:not_recorded": 1,
-   "referee:not_recorded": 2,
-   "similar:not_recorded": 2,
-   "venue:observed": 2,
-   "venue_context:not_recorded": 2,
-   "xg:explicitly_unavailable": 1,
+   "prediction:observed": 1,
+   "referee:not_recorded": 3,
+   "similar:not_recorded": 3,
+   "venue:observed": 3,
+   "venue_context:not_recorded": 3,
+   "xg:explicitly_unavailable": 2,
    "xg:not_recorded": 1
   },
   "team:902": {
@@ -35694,6 +35758,90 @@
   {
    "cause_not_proven": "Ordinary statistical uncertainty remains possible; not proof of a model bug.",
    "classification": "one_or_both_scores_not_covered",
+   "day": "2026-12-22",
+   "individual_leg_coverage": [
+    false,
+    true
+   ],
+   "legs": [
+    {
+     "actual": "0-2",
+     "evidence_quality": {
+      "checks": {
+       "confirmed_lineups": false,
+       "head_to_head_5_plus": true,
+       "history_50_plus_games_each": true,
+       "home_and_away_form": true,
+       "injury_list": true,
+       "outside_prediction": true,
+       "player_statistics": true,
+       "provider_xg": true
+      },
+      "label": "high",
+      "missing": [
+       "confirmed_lineups"
+      ],
+      "model_spread_home_win": 0.054,
+      "note": "evidence completeness only; it is not the chance of the pick winning",
+      "outside_advice_spread_home_win": 0.0541,
+      "score": 0.875,
+      "warnings": [
+       {
+        "kind": "lineups_unconfirmed",
+        "note": "no confirmed starting XI by the cutoff"
+       }
+      ]
+     },
+     "exact_rank": {
+      "v51": 10,
+      "v52": null
+     },
+     "fixture_id": "1557521",
+     "v52_1_rank": null,
+     "v52_2_rank": null
+    },
+    {
+     "actual": "2-1",
+     "evidence_quality": {
+      "checks": {
+       "confirmed_lineups": false,
+       "head_to_head_5_plus": true,
+       "history_50_plus_games_each": true,
+       "home_and_away_form": true,
+       "injury_list": true,
+       "outside_prediction": true,
+       "player_statistics": true,
+       "provider_xg": true
+      },
+      "label": "high",
+      "missing": [
+       "confirmed_lineups"
+      ],
+      "model_spread_home_win": 0.1209,
+      "note": "evidence completeness only; it is not the chance of the pick winning",
+      "outside_advice_spread_home_win": 0.074,
+      "score": 0.875,
+      "warnings": [
+       {
+        "kind": "lineups_unconfirmed",
+        "note": "no confirmed starting XI by the cutoff"
+       }
+      ]
+     },
+     "exact_rank": {
+      "v51": 2,
+      "v52": null
+     },
+     "fixture_id": "1570494",
+     "v52_1_rank": null,
+     "v52_2_rank": null
+    }
+   ],
+   "series": "v51"
+  },
+  {
+   "cause_not_proven": "Ordinary statistical uncertainty remains possible; not proof of a model bug.",
+   "classification": "one_or_both_scores_not_covered",
    "day": "2026-12-14",
    "individual_leg_coverage": [
     false,
@@ -36569,7 +36717,7 @@
    "series": "v52"
   }
  ],
- "generated_at_utc": "2026-12-21T21:49:21.351571+00:00",
+ "generated_at_utc": "2026-12-22T07:54:26.775038+00:00",
  "one_pair_per_day": {
   "conditional": {
    "days": 1,
@@ -36577,8 +36725,8 @@
    "hits": 0,
    "ideal_issued": 1,
    "issuance_rate": 1.0,
-   "joint_event_brier": 0.005395378396090472,
-   "joint_event_log_loss": 0.07629076450410155,
+   "joint_event_brier": 0.0056896339962944605,
+   "joint_event_log_loss": 0.0784261494652066,
    "paired_daily_hit_gain": {
     "ci95": null,
     "days": 1,
@@ -36605,7 +36753,7 @@
     },
     {
      "days": 1,
-     "expected": 0.07345323952073504,
+     "expected": 0.07542966257576962,
      "hits": 0,
      "range": [
       0.07,
@@ -36645,8 +36793,8 @@
    "hits": 0,
    "ideal_issued": 1,
    "issuance_rate": 1.0,
-   "joint_event_brier": 0.004451602392642294,
-   "joint_event_log_loss": 0.06905036922590534,
+   "joint_event_brier": 0.004736021127125441,
+   "joint_event_log_loss": 0.07130134356822324,
    "paired_daily_hit_gain": {
     "ci95": null,
     "days": 1,
@@ -36664,7 +36812,7 @@
     },
     {
      "days": 1,
-     "expected": 0.06672032968025783,
+     "expected": 0.0688187556348227,
      "hits": 0,
      "range": [
       0.05,
@@ -36713,8 +36861,8 @@
    "hits": 0,
    "ideal_issued": 1,
    "issuance_rate": 1.0,
-   "joint_event_brier": 0.005948822750063836,
-   "joint_event_log_loss": 0.08026539519278986,
+   "joint_event_brier": 0.006323052179177191,
+   "joint_event_log_loss": 0.08285742223521553,
    "paired_daily_hit_gain": {
     "ci95": null,
     "days": 1,
@@ -36741,7 +36889,7 @@
     },
     {
      "days": 1,
-     "expected": 0.07712861174728763,
+     "expected": 0.07951762181540134,
      "hits": 0,
      "range": [
       0.07,
@@ -36781,8 +36929,8 @@
    "hits": 0,
    "ideal_issued": 1,
    "issuance_rate": 1.0,
-   "joint_event_brier": 0.005083895870640166,
-   "joint_event_log_loss": 0.07397107471684836,
+   "joint_event_brier": 0.005361445975610752,
+   "joint_event_log_loss": 0.07604111150428323,
    "paired_daily_hit_gain": {
     "ci95": null,
     "days": 1,
@@ -36809,7 +36957,7 @@
     },
     {
      "days": 1,
-     "expected": 0.07130144367851303,
+     "expected": 0.0732218954658424,
      "hits": 0,
      "range": [
       0.07,
@@ -36849,8 +36997,8 @@
    "hits": 0,
    "ideal_issued": 1,
    "issuance_rate": 1.0,
-   "joint_event_brier": 0.006358304614588515,
-   "joint_event_log_loss": 0.08309792962895464,
+   "joint_event_brier": 0.006946059978757504,
+   "joint_event_log_loss": 0.08702195083701755,
    "paired_daily_hit_gain": {
     "ci95": null,
     "days": 1,
@@ -36877,7 +37025,7 @@
     },
     {
      "days": 1,
-     "expected": 0.07973897801319324,
+     "expected": 0.08334302597552781,
      "hits": 0,
      "range": [
       0.07,
@@ -36917,8 +37065,8 @@
    "hits": 0,
    "ideal_issued": 1,
    "issuance_rate": 1.0,
-   "joint_event_brier": 0.005948822750063836,
-   "joint_event_log_loss": 0.08026539519278986,
+   "joint_event_brier": 0.006323052179177191,
+   "joint_event_log_loss": 0.08285742223521553,
    "paired_daily_hit_gain": {
     "ci95": null,
     "days": 1,
@@ -36945,7 +37093,7 @@
     },
     {
      "days": 1,
-     "expected": 0.07712861174728763,
+     "expected": 0.07951762181540134,
      "hits": 0,
      "range": [
       0.07,
@@ -36989,12 +37137,12 @@
   },
   "input_parity": {
    "cutoffs_checked": 8,
-   "cutoffs_total": 211,
-   "frozen_eligible": 929,
+   "cutoffs_total": 215,
+   "frozen_eligible": 934,
    "parity_passed": 0,
    "rejections": {
-    "frozen_grid_mismatch": 1,
-    "shared_application_mismatch": 22
+    "frozen_grid_mismatch": 2,
+    "shared_application_mismatch": 11
    },
    "scope": "bounded most recent cutoffs; not a complete archive"
   }
@@ -37066,65 +37214,65 @@
    {
     "category": "frozen_research",
     "days": 32,
-    "expected_five_hits": 6.006,
-    "five_hit_rate": 0.0275,
+    "expected_five_hits": 6.061,
+    "five_hit_rate": 0.0273,
     "five_hit_rate_95": [
-     0.0094,
-     0.0778
+     0.0093,
+     0.0771
     ],
     "five_hits": 3,
-    "frozen": 153,
+    "frozen": 154,
     "method": "Legacy V6 balanced",
-    "pending": 29,
+    "pending": 28,
     "quarantined": 0,
     "series": "legacy_v6_balanced",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 109,
+    "verified": 110,
     "version": 6,
-    "void": 15
+    "void": 16
    },
    {
     "category": "frozen_research",
     "days": 32,
-    "expected_five_hits": 4.596,
-    "five_hit_rate": 0.0183,
+    "expected_five_hits": 4.637,
+    "five_hit_rate": 0.0182,
     "five_hit_rate_95": [
      0.005,
-     0.0644
+     0.0639
     ],
     "five_hits": 2,
-    "frozen": 153,
+    "frozen": 154,
     "method": "Legacy V6 diversified",
-    "pending": 29,
+    "pending": 28,
     "quarantined": 0,
     "series": "legacy_v6_diversified",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 109,
+    "verified": 110,
     "version": 6,
-    "void": 15
+    "void": 16
    },
    {
     "category": "frozen_research",
     "days": 32,
-    "expected_five_hits": 6.08,
-    "five_hit_rate": 0.0275,
+    "expected_five_hits": 6.134,
+    "five_hit_rate": 0.0273,
     "five_hit_rate_95": [
-     0.0094,
-     0.0778
+     0.0093,
+     0.0771
     ],
     "five_hits": 3,
-    "frozen": 153,
+    "frozen": 154,
     "method": "Legacy V6 original",
-    "pending": 29,
+    "pending": 28,
     "quarantined": 0,
     "series": "legacy_v6_original",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 109,
+    "verified": 110,
     "version": 6,
-    "void": 15
+    "void": 16
    },
    {
     "category": "frozen_research",
@@ -37317,29 +37465,50 @@
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.231,
+    "days": 6,
+    "expected_five_hits": 0.269,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "Professional study 4 \u00b7 baseline V8",
     "pending": 0,
     "quarantined": 0,
     "series": "pro_study4_baseline_v8",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": null,
     "void": 1
    },
    {
     "category": "frozen_research",
+    "days": 4,
+    "expected_five_hits": 0.191,
+    "five_hit_rate": 0.0,
+    "five_hit_rate_95": [
+     0.0,
+     0.4899
+    ],
+    "five_hits": 0,
+    "frozen": 4,
+    "method": "Professional study 4 \u00b7 market only",
+    "pending": 0,
+    "quarantined": 0,
+    "series": "pro_study4_market_only",
+    "ten_hits": 0,
+    "ten_verified": 0,
+    "verified": 4,
+    "version": null,
+    "void": 0
+   },
+   {
+    "category": "frozen_research",
     "days": 3,
-    "expected_five_hits": 0.135,
+    "expected_five_hits": 0.163,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
@@ -37347,10 +37516,10 @@
     ],
     "five_hits": 0,
     "frozen": 3,
-    "method": "Professional study 4 \u00b7 market only",
+    "method": "Professional study 4 \u00b7 xg market",
     "pending": 0,
     "quarantined": 0,
-    "series": "pro_study4_market_only",
+    "series": "pro_study4_xg_market",
     "ten_hits": 0,
     "ten_verified": 0,
     "verified": 3,
@@ -37359,85 +37528,64 @@
    },
    {
     "category": "frozen_research",
-    "days": 2,
-    "expected_five_hits": 0.106,
+    "days": 3,
+    "expected_five_hits": 0.139,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.6576
+     0.5615
     ],
     "five_hits": 0,
-    "frozen": 2,
-    "method": "Professional study 4 \u00b7 xg market",
-    "pending": 0,
-    "quarantined": 0,
-    "series": "pro_study4_xg_market",
-    "ten_hits": 0,
-    "ten_verified": 0,
-    "verified": 2,
-    "version": null,
-    "void": 0
-   },
-   {
-    "category": "frozen_research",
-    "days": 2,
-    "expected_five_hits": 0.101,
-    "five_hit_rate": 0.0,
-    "five_hit_rate_95": [
-     0.0,
-     0.6576
-    ],
-    "five_hits": 0,
-    "frozen": 2,
+    "frozen": 3,
     "method": "Professional study 4 \u00b7 xg only",
     "pending": 0,
     "quarantined": 0,
     "series": "pro_study4_xg_only",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 2,
+    "verified": 3,
     "version": null,
     "void": 0
    },
    {
     "category": "frozen_research",
-    "days": 40,
-    "expected_five_hits": 1.99,
-    "five_hit_rate": 0.1034,
+    "days": 41,
+    "expected_five_hits": 2.028,
+    "five_hit_rate": 0.1,
     "five_hit_rate_95": [
-     0.0358,
-     0.2639
+     0.0346,
+     0.2562
     ],
     "five_hits": 3,
-    "frozen": 40,
+    "frozen": 41,
     "method": "Professional optimizer",
     "pending": 10,
     "quarantined": 0,
     "series": "professional",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 29,
+    "verified": 30,
     "version": null,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 32,
-    "expected_five_hits": 1.721,
-    "five_hit_rate": 0.0385,
+    "days": 33,
+    "expected_five_hits": 1.766,
+    "five_hit_rate": 0.037,
     "five_hit_rate_95": [
-     0.0068,
-     0.1889
+     0.0066,
+     0.1828
     ],
     "five_hits": 1,
-    "frozen": 36,
+    "frozen": 37,
     "method": "Smart Double",
     "pending": 7,
     "quarantined": 0,
     "series": "smart_double",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 26,
+    "verified": 27,
     "version": null,
     "void": 3
    },
@@ -37695,43 +37843,43 @@
    },
    {
     "category": "frozen_research",
-    "days": 31,
+    "days": 32,
     "expected_five_hits": 0.0,
-    "five_hit_rate": 0.0333,
+    "five_hit_rate": 0.0323,
     "five_hit_rate_95": [
-     0.0059,
-     0.1667
+     0.0057,
+     0.1619
     ],
     "five_hits": 1,
-    "frozen": 31,
+    "frozen": 32,
     "method": "V25 analyst \u00b7 baseline five",
     "pending": 1,
     "quarantined": 0,
     "series": "v25_analyst_baseline_five",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 30,
+    "verified": 31,
     "version": 25,
     "void": 0
    },
    {
     "category": "frozen_research",
-    "days": 31,
+    "days": 32,
     "expected_five_hits": 0.0,
-    "five_hit_rate": 0.0667,
+    "five_hit_rate": 0.0645,
     "five_hit_rate_95": [
-     0.0185,
-     0.2132
+     0.0179,
+     0.2072
     ],
     "five_hits": 2,
-    "frozen": 31,
+    "frozen": 32,
     "method": "V25 analyst \u00b7 robust five",
     "pending": 1,
     "quarantined": 0,
     "series": "v25_analyst_robust_five",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 30,
+    "verified": 31,
     "version": 25,
     "void": 0
    },
@@ -37800,64 +37948,64 @@
    },
    {
     "category": "frozen_research",
-    "days": 26,
-    "expected_five_hits": 1.882,
-    "five_hit_rate": 0.04,
+    "days": 27,
+    "expected_five_hits": 1.931,
+    "five_hit_rate": 0.0385,
     "five_hit_rate_95": [
-     0.0071,
-     0.1954
+     0.0068,
+     0.1889
     ],
     "five_hits": 1,
-    "frozen": 26,
+    "frozen": 27,
     "method": "V26 \u00b7 calibrated",
     "pending": 1,
     "quarantined": 0,
     "series": "v26_calibrated",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 25,
+    "verified": 26,
     "version": 26,
     "void": 0
    },
    {
     "category": "frozen_research",
-    "days": 26,
+    "days": 27,
     "expected_five_hits": 0.0,
-    "five_hit_rate": 0.04,
+    "five_hit_rate": 0.0385,
     "five_hit_rate_95": [
-     0.0071,
-     0.1954
+     0.0068,
+     0.1889
     ],
     "five_hits": 1,
-    "frozen": 26,
+    "frozen": 27,
     "method": "V26 \u00b7 original V25 robust",
     "pending": 1,
     "quarantined": 0,
     "series": "v26_original_V25_robust",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 25,
+    "verified": 26,
     "version": 26,
     "void": 0
    },
    {
     "category": "frozen_research",
-    "days": 26,
+    "days": 27,
     "expected_five_hits": 0.0,
-    "five_hit_rate": 0.04,
+    "five_hit_rate": 0.0385,
     "five_hit_rate_95": [
-     0.0071,
-     0.1954
+     0.0068,
+     0.1889
     ],
     "five_hits": 1,
-    "frozen": 26,
+    "frozen": 27,
     "method": "V26 \u00b7 original V8",
     "pending": 1,
     "quarantined": 0,
     "series": "v26_original_V8",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 25,
+    "verified": 26,
     "version": 26,
     "void": 0
    },
@@ -37909,18 +38057,18 @@
     "expected_five_hits": 0.0,
     "five_hit_rate": 0.0391,
     "five_hit_rate_95": [
-     0.0316,
+     0.0315,
      0.0484
     ],
     "five_hits": 80,
     "frozen": 2069,
     "method": "V28 unselected candidate",
-    "pending": 25,
+    "pending": 22,
     "quarantined": 0,
     "series": "v28_candidate",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 2044,
+    "verified": 2047,
     "version": 28,
     "void": 0
    },
@@ -38367,106 +38515,106 @@
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.231,
+    "days": 6,
+    "expected_five_hits": 0.269,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "V40 v2 \u00b7 baseline V8",
     "pending": 0,
     "quarantined": 0,
     "series": "v40_v2_baseline_v8",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": 40,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.228,
+    "days": 6,
+    "expected_five_hits": 0.267,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "V40 v2 \u00b7 conditional margin 125",
     "pending": 0,
     "quarantined": 0,
     "series": "v40_v2_conditional_margin_125",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": 40,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.233,
+    "days": 6,
+    "expected_five_hits": 0.27,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "V40 v2 \u00b7 poisson marginal",
     "pending": 0,
     "quarantined": 0,
     "series": "v40_v2_poisson_marginal",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": 40,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 2,
-    "expected_five_hits": 0.101,
+    "days": 3,
+    "expected_five_hits": 0.139,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.6576
+     0.5615
     ],
     "five_hits": 0,
-    "frozen": 2,
+    "frozen": 3,
     "method": "V40 v2 \u00b7 poisson xg",
     "pending": 0,
     "quarantined": 0,
     "series": "v40_v2_poisson_xg",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 2,
+    "verified": 3,
     "version": 40,
     "void": 0
    },
    {
     "category": "frozen_research",
-    "days": 2,
-    "expected_five_hits": 0.101,
+    "days": 3,
+    "expected_five_hits": 0.139,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.6576
+     0.5615
     ],
     "five_hits": 0,
-    "frozen": 2,
+    "frozen": 3,
     "method": "V40 v2 \u00b7 xg only",
     "pending": 0,
     "quarantined": 0,
     "series": "v40_v2_xg_only",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 2,
+    "verified": 3,
     "version": 40,
     "void": 0
    },
@@ -38577,85 +38725,85 @@
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.231,
+    "days": 6,
+    "expected_five_hits": 0.269,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "V41 v2 \u00b7 baseline V8",
     "pending": 0,
     "quarantined": 0,
     "series": "v41_v2_baseline_v8",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": 41,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.233,
+    "days": 6,
+    "expected_five_hits": 0.27,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "V41 v2 \u00b7 poisson marginal",
     "pending": 0,
     "quarantined": 0,
     "series": "v41_v2_poisson_marginal",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": 41,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.226,
+    "days": 6,
+    "expected_five_hits": 0.262,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "V41 v2 \u00b7 unified core",
     "pending": 0,
     "quarantined": 0,
     "series": "v41_v2_unified_core",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": 41,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 5,
-    "expected_five_hits": 0.228,
+    "days": 6,
+    "expected_five_hits": 0.284,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.4899
+     0.4345
     ],
     "five_hits": 0,
-    "frozen": 5,
+    "frozen": 6,
     "method": "V41 v2 \u00b7 unified final",
     "pending": 0,
     "quarantined": 0,
     "series": "v41_v2_unified_final",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 4,
+    "verified": 5,
     "version": 41,
     "void": 1
    },
@@ -39522,22 +39670,22 @@
    },
    {
     "category": "frozen_research",
-    "days": 6,
-    "expected_five_hits": 0.404,
-    "five_hit_rate": 0.1667,
+    "days": 7,
+    "expected_five_hits": 0.46,
+    "five_hit_rate": 0.1429,
     "five_hit_rate_95": [
-     0.0301,
-     0.5635
+     0.0257,
+     0.5131
     ],
     "five_hits": 1,
-    "frozen": 6,
+    "frozen": 7,
     "method": "V45 daily",
     "pending": 0,
     "quarantined": 0,
     "series": "v45_daily",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 6,
+    "verified": 7,
     "version": 45,
     "void": 0
    },
@@ -39564,50 +39712,29 @@
    },
    {
     "category": "frozen_research",
-    "days": 17,
-    "expected_five_hits": 1.704,
-    "five_hit_rate": 0.0667,
+    "days": 18,
+    "expected_five_hits": 1.793,
+    "five_hit_rate": 0.0625,
     "five_hit_rate_95": [
-     0.0119,
-     0.2982
+     0.0111,
+     0.2833
     ],
     "five_hits": 1,
-    "frozen": 17,
+    "frozen": 18,
     "method": "V47 Pro v4",
     "pending": 1,
     "quarantined": 0,
     "series": "v47_pro",
     "ten_hits": 0,
     "ten_verified": 0,
-    "verified": 15,
+    "verified": 16,
     "version": 47,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 13,
-    "expected_five_hits": 1.099,
-    "five_hit_rate": 0.0,
-    "five_hit_rate_95": [
-     0.0,
-     0.2281
-    ],
-    "five_hits": 0,
-    "frozen": 13,
-    "method": "V48 bookmaker lower quartile",
-    "pending": 0,
-    "quarantined": 0,
-    "series": "v48_bookmaker",
-    "ten_hits": 0,
-    "ten_verified": 0,
-    "verified": 13,
-    "version": 48,
-    "void": 0
-   },
-   {
-    "category": "daily",
     "days": 14,
-    "expected_five_hits": 1.193,
+    "expected_five_hits": 1.152,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
@@ -39615,55 +39742,76 @@
     ],
     "five_hits": 0,
     "frozen": 14,
-    "method": "V48 daily",
+    "method": "V48 bookmaker lower quartile",
     "pending": 0,
     "quarantined": 0,
-    "series": "v48_daily",
-    "ten_hits": 1,
-    "ten_verified": 14,
+    "series": "v48_bookmaker",
+    "ten_hits": 0,
+    "ten_verified": 0,
     "verified": 14,
     "version": 48,
     "void": 0
    },
    {
-    "category": "frozen_research",
-    "days": 13,
-    "expected_five_hits": 1.256,
+    "category": "daily",
+    "days": 15,
+    "expected_five_hits": 1.246,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.2425
+     0.2039
     ],
     "five_hits": 0,
-    "frozen": 13,
+    "frozen": 15,
+    "method": "V48 daily",
+    "pending": 0,
+    "quarantined": 0,
+    "series": "v48_daily",
+    "ten_hits": 1,
+    "ten_verified": 15,
+    "verified": 15,
+    "version": 48,
+    "void": 0
+   },
+   {
+    "category": "frozen_research",
+    "days": 14,
+    "expected_five_hits": 1.334,
+    "five_hit_rate": 0.0,
+    "five_hit_rate_95": [
+     0.0,
+     0.2281
+    ],
+    "five_hits": 0,
+    "frozen": 14,
     "method": "V49",
     "pending": 0,
     "quarantined": 0,
     "series": "v49",
-    "ten_hits": 0,
-    "ten_verified": 12,
-    "verified": 12,
+    "ten_hits": 1,
+    "ten_verified": 13,
+    "verified": 13,
     "version": 49,
     "void": 1
    },
    {
     "category": "frozen_research",
-    "days": 10,
-    "expected_five_hits": 0.7,
+    "days": 11,
+    "expected_five_hits": 0.752,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.2775
+     0.2588
     ],
     "five_hits": 0,
-    "frozen": 10,
+    "frozen": 11,
     "method": "V50 Big Games",
     "pending": 0,
     "quarantined": 0,
     "series": "v50_big",
     "ten_hits": 0,
-    "ten_verified": 10,
-    "verified": 10,
+    "ten_verified": 11,
+    "verified": 11,
     "version": 50,
     "void": 0
    },
@@ -39690,7 +39838,7 @@
    },
    {
     "category": "frozen_research",
-    "days": 11,
+    "days": 12,
     "expected_five_hits": 0.873,
     "five_hit_rate": 0.0909,
     "five_hit_rate_95": [
@@ -39698,9 +39846,9 @@
      0.3774
     ],
     "five_hits": 1,
-    "frozen": 11,
+    "frozen": 12,
     "method": "V50 Strong Teams",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v50_strong",
     "ten_hits": 2,
@@ -39711,28 +39859,28 @@
    },
    {
     "category": "daily",
-    "days": 8,
-    "expected_five_hits": 0.591,
+    "days": 9,
+    "expected_five_hits": 0.642,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
-     0.3244
+     0.2992
     ],
     "five_hits": 0,
-    "frozen": 8,
+    "frozen": 9,
     "method": "V51 Big",
     "pending": 0,
     "quarantined": 0,
     "series": "v51_big",
     "ten_hits": 0,
-    "ten_verified": 8,
-    "verified": 8,
+    "ten_verified": 9,
+    "verified": 9,
     "version": 51,
     "void": 0
    },
    {
     "category": "frozen_research",
-    "days": 10,
+    "days": 11,
     "expected_five_hits": 0.985,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
@@ -39740,9 +39888,9 @@
      0.2992
     ],
     "five_hits": 0,
-    "frozen": 10,
+    "frozen": 11,
     "method": "V51 Worldwide",
-    "pending": 0,
+    "pending": 1,
     "quarantined": 0,
     "series": "v51_world",
     "ten_hits": 0,
@@ -39753,43 +39901,43 @@
    },
    {
     "category": "daily",
-    "days": 8,
-    "expected_five_hits": 0.773,
+    "days": 9,
+    "expected_five_hits": 0.879,
+    "five_hit_rate": 0.0,
+    "five_hit_rate_95": [
+     0.0,
+     0.2992
+    ],
+    "five_hits": 0,
+    "frozen": 9,
+    "method": "V52 Big",
+    "pending": 0,
+    "quarantined": 0,
+    "series": "v52_big",
+    "ten_hits": 0,
+    "ten_verified": 9,
+    "verified": 9,
+    "version": 52,
+    "void": 0
+   },
+   {
+    "category": "frozen_research",
+    "days": 9,
+    "expected_five_hits": 0.863,
     "five_hit_rate": 0.0,
     "five_hit_rate_95": [
      0.0,
      0.3244
     ],
     "five_hits": 0,
-    "frozen": 8,
-    "method": "V52 Big",
-    "pending": 0,
-    "quarantined": 0,
-    "series": "v52_big",
-    "ten_hits": 0,
-    "ten_verified": 8,
-    "verified": 8,
-    "version": 52,
-    "void": 0
-   },
-   {
-    "category": "frozen_research",
-    "days": 8,
-    "expected_five_hits": 0.777,
-    "five_hit_rate": 0.0,
-    "five_hit_rate_95": [
-     0.0,
-     0.3543
-    ],
-    "five_hits": 0,
-    "frozen": 8,
+    "frozen": 9,
     "method": "V52 Worldwide",
     "pending": 0,
     "quarantined": 0,
     "series": "v52_world",
     "ten_hits": 0,
-    "ten_verified": 7,
-    "verified": 7,
+    "ten_verified": 8,
+    "verified": 8,
     "version": 52,
     "void": 1
    },
@@ -39805,18 +39953,18 @@
     "five_hits": 6,
     "frozen": 176,
     "method": "V7 revision (first pre-kickoff update)",
-    "pending": 26,
+    "pending": 25,
     "quarantined": 0,
     "series": "v7_revision",
     "ten_hits": 0,
     "ten_verified": 0,
     "verified": 133,
     "version": 7,
-    "void": 17
+    "void": 18
    },
    {
     "category": "frozen_research",
-    "days": 32,
+    "days": 33,
     "expected_five_hits": 2.412,
     "five_hit_rate": 0.0345,
     "five_hit_rate_95": [
@@ -39824,9 +39972,9 @@
      0.1718
     ],
     "five_hits": 1,
-    "frozen": 32,
+    "frozen": 33,
     "method": "V8 automatic",
-    "pending": 1,
+    "pending": 2,
     "quarantined": 0,
     "series": "v8_auto",
     "ten_hits": 0,
@@ -39896,8 +40044,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 8,
-     "model_expected_hits": 16.682,
-     "verified": 327
+     "model_expected_hits": 16.832,
+     "verified": 330
     },
     "status": "recoverable",
     "version": 6
@@ -40087,7 +40235,7 @@
     "original": {
      "hits": 6,
      "model_expected_hits": 1.449,
-     "verified": 117
+     "verified": 119
     },
     "status": "recoverable",
     "version": 25
@@ -40096,8 +40244,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 3,
-     "model_expected_hits": 1.882,
-     "verified": 75
+     "model_expected_hits": 1.931,
+     "verified": 78
     },
     "status": "recoverable",
     "version": 26
@@ -40236,8 +40384,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 5,
-     "model_expected_hits": 1.966,
-     "verified": 30
+     "model_expected_hits": 2.156,
+     "verified": 35
     },
     "status": "recoverable",
     "version": 40
@@ -40246,8 +40394,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 4,
-     "model_expected_hits": 2.169,
-     "verified": 32
+     "model_expected_hits": 2.336,
+     "verified": 36
     },
     "status": "recoverable",
     "version": 41
@@ -40286,8 +40434,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 1,
-     "model_expected_hits": 0.404,
-     "verified": 6
+     "model_expected_hits": 0.46,
+     "verified": 7
     },
     "status": "recoverable",
     "version": 45
@@ -40306,8 +40454,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 1,
-     "model_expected_hits": 1.704,
-     "verified": 15
+     "model_expected_hits": 1.793,
+     "verified": 16
     },
     "status": "recoverable",
     "version": 47
@@ -40316,8 +40464,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 0,
-     "model_expected_hits": 2.292,
-     "verified": 27
+     "model_expected_hits": 2.398,
+     "verified": 29
     },
     "status": "recoverable",
     "version": 48
@@ -40326,8 +40474,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 0,
-     "model_expected_hits": 1.256,
-     "verified": 12
+     "model_expected_hits": 1.334,
+     "verified": 13
     },
     "status": "recoverable",
     "version": 49
@@ -40336,8 +40484,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 1,
-     "model_expected_hits": 1.635,
-     "verified": 22
+     "model_expected_hits": 1.687,
+     "verified": 23
     },
     "status": "recoverable",
     "version": 50
@@ -40346,8 +40494,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 0,
-     "model_expected_hits": 1.576,
-     "verified": 17
+     "model_expected_hits": 1.627,
+     "verified": 18
     },
     "status": "recoverable",
     "version": 51
@@ -40356,8 +40504,8 @@
     "evidence_class": "original prospective frozen records",
     "original": {
      "hits": 0,
-     "model_expected_hits": 1.55,
-     "verified": 15
+     "model_expected_hits": 1.742,
+     "verified": 17
     },
     "status": "this version",
     "version": 52
@@ -40444,27 +40592,27 @@
       [
        "1-1",
        "1-1",
-       0.01736767237153225
+       0.017687393468005762
       ],
       [
        "1-1",
        "1-0",
-       0.015490852727822454
+       0.016062259867823094
       ],
       [
        "0-1",
        "1-1",
-       0.015246898037084088
+       0.015527577845751303
       ],
       [
        "0-1",
        "1-0",
-       0.0135992576895759
+       0.014100890045074041
       ],
       [
-       "1-2",
        "1-1",
-       0.011748558694720352
+       "0-1",
+       0.01205154134911542
       ]
      ],
      "fixture_ids": [
@@ -40490,28 +40638,28 @@
        "0-2",
        "0-2"
       ],
-      "coverage": 0.07345323952073504,
+      "coverage": 0.07542966257576962,
       "event_scores": {
-       "brier": 0.005395378396090472,
-       "log_loss": 0.07629076450410155
+       "brier": 0.0056896339962944605,
+       "log_loss": 0.0784261494652066
       },
       "folded_tail_in_lines": false,
       "hit": false,
       "status": "verified"
      },
      "line_metrics": {
-      "coverage": 0.07345323952073504,
+      "coverage": 0.07542966257576962,
       "distinct_scores": [
-       3,
-       2
+       2,
+       3
       ],
       "leg_coverage": [
-       0.33509271201691404,
-       0.2504745680801178
+       0.24635108186423757,
+       0.3491341872946728
       ],
       "tail_mass": [
-       7.557437825412709e-06,
-       4.01120647005818e-06
+       7.5574378254127415e-06,
+       3.252079499626491e-06
       ]
      },
      "method": "conditional",
@@ -40519,292 +40667,292 @@
      "selected_grids": [
       [
        [
-        0.0823955101626337,
+        0.08239551016263369,
         0.1151660064643095,
-        0.0863790697260789,
-        0.042550970815752265,
-        0.01601298967920028,
-        0.004966016649710919,
-        0.0013742480410594358,
-        0.00037478430035192044,
-        8.427365757781417e-05,
-        2.0901991341928227e-05,
-        4.876931004431054e-06
+        0.08637906972607887,
+        0.04255097081575227,
+        0.016012989679200295,
+        0.0049660166497109215,
+        0.0013742480410594386,
+        0.0003747843003519209,
+        8.427365757781441e-05,
+        2.0901991341928288e-05,
+        4.876931004431077e-06
        ],
        [
-        0.08080797381906189,
-        0.13118507539992816,
-        0.08874163015267639,
-        0.04366296526461266,
-        0.01646465372421129,
-        0.0050900111775459755,
-        0.0013994528513470732,
-        0.00038038647090448535,
-        4.9640002734033464e-05,
-        8.654780715464218e-06,
-        1.369871661699211e-06
+        0.08080797381906187,
+        0.13118507539992807,
+        0.08874163015267637,
+        0.04366296526461267,
+        0.0164646537242113,
+        0.005090011177545975,
+        0.0013994528513470734,
+        0.00038038647090448584,
+        4.9640002734033614e-05,
+        8.654780715464242e-06,
+        1.3698716616992151e-06
        ],
        [
-        0.044109226838039785,
-        0.06337523020919913,
-        0.048399154267295824,
-        0.022982352817273493,
-        0.008633823015626443,
-        0.0027052486609238607,
-        0.0008021852421054887,
-        0.00013499719447004072,
-        2.634591383792048e-05,
-        4.594957915074822e-06,
-        7.283390998861139e-07
+        0.04410922683803978,
+        0.06337523020919912,
+        0.04839915426729582,
+        0.022982352817273486,
+        0.008633823015626449,
+        0.0027052486609238625,
+        0.0008021852421054897,
+        0.0001349971944700411,
+        2.6345913837920557e-05,
+        4.594957915074835e-06,
+        7.283390998861161e-07
        ],
        [
-        0.01574290347271204,
-        0.022432801050698347,
-        0.016541565232304396,
-        0.008577194347885267,
-        0.0031591307107555937,
-        0.0009557924255035941,
-        0.00021932273197836232,
-        4.863912669228066e-05,
-        9.495553249037179e-06,
-        1.6566890473066134e-06,
-        2.6324060972761565e-07
+        0.015742903472712032,
+        0.02243280105069836,
+        0.016541565232304392,
+        0.008577194347885272,
+        0.0031591307107555963,
+        0.0009557924255035953,
+        0.00021932273197836294,
+        4.863912669228081e-05,
+        9.495553249037206e-06,
+        1.6566890473066182e-06,
+        2.6324060972761634e-07
        ],
        [
-        0.004274223164110503,
-        0.006138335390034693,
-        0.00444937813049406,
-        0.0022921963477202365,
-        0.0009990432107561174,
-        0.00023361995208425926,
-        6.004814508745827e-05,
-        1.3321406748576027e-05,
-        2.6015901176215158e-06,
-        4.54066983934468e-07,
-        7.244081165473739e-08
+        0.004274223164110505,
+        0.006138335390034698,
+        0.004449378130494063,
+        0.0022921963477202387,
+        0.0009990432107561194,
+        0.00023361995208425954,
+        6.0048145087458444e-05,
+        1.3321406748576044e-05,
+        2.601590117621523e-06,
+        4.540669839344702e-07,
+        7.244081165473762e-08
        ],
        [
-        0.001061025464483917,
-        0.0014465167515432832,
-        0.0010985456811145912,
-        0.0005529555399642962,
-        0.0001689441084208703,
-        5.425844514099677e-05,
-        1.3294545904980534e-05,
-        2.950397083060695e-06,
-        5.764094950964508e-07,
-        1.0064205659111649e-07,
-        1.61653590885381e-08
+        0.001061025464483919,
+        0.0014465167515432837,
+        0.0010985456811145925,
+        0.0005529555399642964,
+        0.00016894410842087048,
+        5.4258445140996934e-05,
+        1.3294545904980571e-05,
+        2.9503970830607037e-06,
+        5.764094950964524e-07,
+        1.0064205659111678e-07,
+        1.61653590885382e-08
        ],
        [
-        0.0002499659840398855,
-        0.00033382654096153724,
-        0.0002583716736303625,
-        8.294899223009322e-05,
-        3.1431899723206756e-05,
-        9.62308996662652e-06,
-        2.601369717580428e-06,
-        5.495219370236869e-07,
-        1.0739996929564039e-07,
-        1.8759692356415832e-08,
-        3.048322775669619e-09
+        0.00024996598403988625,
+        0.0003338265409615382,
+        0.0002583716736303633,
+        8.294899223009345e-05,
+        3.143189972320679e-05,
+        9.623089966626547e-06,
+        2.6013697175804403e-06,
+        5.495219370236885e-07,
+        1.073999692956411e-07,
+        1.875969235641595e-08,
+        3.048322775669628e-09
        ],
        [
-        4.784368274289272e-05,
-        6.344649819308001e-05,
-        2.6707328728428678e-05,
-        1.3328621220923783e-05,
-        5.0524545690239865e-06,
-        1.5474196015284648e-06,
-        3.9817475329770017e-07,
-        9.309019688704265e-08,
-        1.7290483574707682e-08,
-        3.0213865044703365e-09,
-        5.244424850260172e-10
+        4.7843682742892863e-05,
+        6.34464981930802e-05,
+        2.6707328728428755e-05,
+        1.3328621220923823e-05,
+        5.052454569024001e-06,
+        1.5474196015284694e-06,
+        3.981747532977021e-07,
+        9.309019688704292e-08,
+        1.729048357470779e-08,
+        3.0213865044703456e-09,
+        5.244424850260187e-10
        ],
        [
-        1.0031960645286916e-05,
-        5.138710855207052e-06,
-        3.7805497852210105e-06,
-        1.8874305676870108e-06,
-        7.157360264061014e-07,
-        2.192939431946314e-07,
-        5.644995812157748e-08,
-        1.2542342635638765e-08,
-        2.5869041556932057e-09,
-        4.561717673637107e-10,
-        8.261556099376415e-11
+        1.0031960645286944e-05,
+        5.138710855207067e-06,
+        3.7805497852210215e-06,
+        1.8874305676870163e-06,
+        7.157360264061036e-07,
+        2.1929394319463243e-07,
+        5.644995812157785e-08,
+        1.2542342635638758e-08,
+        2.5869041556932223e-09,
+        4.5617176736371367e-10,
+        8.261556099376468e-11
        ],
        [
-        1.952786196193557e-06,
-        6.505914046351598e-07,
-        4.78821861676336e-07,
-        2.3914300442090624e-07,
-        9.072144460966336e-08,
-        2.780716062885944e-08,
-        7.160921849032621e-09,
-        1.6150086902303704e-09,
-        3.3716119079003594e-10,
-        6.845435789254428e-11,
-        1.1985791345353482e-11
+        1.9527861961935624e-06,
+        6.505914046351618e-07,
+        4.788218616763382e-07,
+        2.391430044209069e-07,
+        9.072144460966397e-08,
+        2.780716062885952e-08,
+        7.160921849032643e-09,
+        1.6150086902303753e-09,
+        3.3716119079003687e-10,
+        6.845435789254472e-11,
+        1.1985791345353519e-11
        ],
        [
-        5.283098560635978e-08,
-        7.542647177897114e-08,
-        5.560235801927655e-08,
-        2.785872546794553e-08,
-        1.0622921306580965e-08,
-        3.282093325597718e-09,
-        8.873916707433001e-10,
-        2.1231394577630237e-10,
-        4.5562017090897795e-11,
-        8.895927240341732e-12,
-        4.1932468222293835e-12
+        5.2830985606360126e-08,
+        7.542647177897163e-08,
+        5.5602358019276914e-08,
+        2.785872546794561e-08,
+        1.0622921306580994e-08,
+        3.2820933255977273e-09,
+        8.873916707433059e-10,
+        2.1231394577630377e-10,
+        4.55620170908981e-11,
+        8.895927240341788e-12,
+        4.193246822229425e-12
        ]
       ],
       [
        [
-        0.0869798916898916,
-        0.08941209522564252,
-        0.0486617397997906,
-        0.017523963288631494,
-        0.004699718996157108,
-        0.0012366664675507939,
-        0.00021477675250054966,
-        4.629143677584343e-05,
-        9.642748391425151e-06,
-        1.8823707028827534e-06,
-        5.3903200336748636e-08
+        0.09170759514293406,
+        0.0918667105413885,
+        0.04864092465370379,
+        0.0169523272629186,
+        0.004386964405463532,
+        0.0011190105722658579,
+        0.00018570808227298926,
+        3.867142971347526e-05,
+        7.880847459951627e-06,
+        1.5121924400970092e-06,
+        4.317428965514619e-08
        ],
        [
-        0.11808395643023684,
-        0.132390611649881,
-        0.06567314454726204,
-        0.02346113924396573,
-        0.0064882186943634795,
-        0.0015871952044719394,
-        0.00027729242306695744,
-        5.869243956740906e-05,
-        5.028069188296065e-06,
-        6.344539600268091e-07,
-        7.237985005233642e-08
+        0.1224396892623343,
+        0.13482778749095004,
+        0.06477870290374592,
+        0.022371554550751606,
+        0.005975919490057849,
+        0.0014157196706272516,
+        0.00023659708569791668,
+        4.842316181963728e-05,
+        4.169153381093882e-06,
+        5.114849530988538e-07,
+        5.6733104679261604e-08
        ],
        [
-        0.08264808912366996,
-        0.08592830397579798,
-        0.04740898286992562,
-        0.016315136762835792,
-        0.004383716093169863,
-        0.001156351021913384,
-        0.0002006684173741841,
-        2.4628227962371882e-05,
-        3.478366680237248e-06,
-        4.3890874052385487e-07,
-        5.007163770312693e-08
+        0.08394014336322274,
+        0.08549023354492769,
+        0.04584882981423604,
+        0.015244025594798575,
+        0.003948083269729659,
+        0.001014752965117585,
+        0.0001678595997883161,
+        2.055426219945617e-05,
+        2.822475700419621e-06,
+        3.462702662364051e-07,
+        3.840775206129867e-08
        ],
        [
-        0.03861081515313315,
-        0.03970598613136264,
-        0.021200731983605187,
-        0.008001365001753441,
-        0.0022634427606758223,
-        0.0005745992742060413,
-        7.202637248525799e-05,
-        1.1559022560277267e-05,
-        1.6325380368903722e-06,
-        2.0599760735402573e-07,
-        2.3500642869018265e-08
+        0.038232915862600324,
+        0.03845658807348555,
+        0.019961962745455517,
+        0.007299898959466389,
+        0.002002232006527967,
+        0.0004935670469964754,
+        6.050376071141903e-05,
+        9.440566600809703e-06,
+        1.2963622615305257e-06,
+        1.5904183174093114e-07,
+        1.7640669258936856e-08
        ],
        [
-        0.013707342708554457,
-        0.014131029851518375,
-        0.007588630826728915,
-        0.0028199605316171633,
-        0.0009491623693658439,
-        0.00013802304704364231,
-        2.5670637187625146e-05,
-        4.119705937560363e-06,
-        5.818464847523462e-07,
-        7.341880005113957e-08,
-        8.375772039470625e-09
+        0.013200245855366024,
+        0.013311088132072818,
+        0.00695198722285836,
+        0.0025055747498031068,
+        0.0008245808544657828,
+        0.0001166983021783235,
+        2.1102586904279424e-05,
+        3.292694119782621e-06,
+        4.521470560128851e-07,
+        5.547083414759282e-08,
+        6.152737477954961e-09
        ],
        [
-        0.003959556769677081,
-        0.004064004328515612,
-        0.002344982132432316,
-        0.0009138517853961372,
-        0.00017944258145693754,
-        4.130412455216498e-05,
-        7.390215862174333e-06,
-        1.186005471727405e-06,
-        1.6750543001869938e-07,
-        2.113624125315036e-08,
-        2.411267119379921e-09
+        0.0037026540482121804,
+        0.003716411560369986,
+        0.002094552132963368,
+        0.0007938687772487845,
+        0.00015270755891846953,
+        3.4196066243097524e-05,
+        5.945171597268504e-06,
+        9.276413194372354e-07,
+        1.2738209999510835e-07,
+        1.5627639831407833e-08,
+        1.7333931742733065e-09
        ],
        [
-        0.0011024032536747028,
-        0.0011280064197046699,
-        0.0006416810794412563,
-        0.000158275332787693,
-        4.338947984672838e-05,
-        9.60795635393596e-06,
-        1.857536665766777e-06,
-        2.867778656314928e-07,
-        4.050305909000814e-08,
-        5.110774189955803e-09,
-        5.830479322797856e-10
+        0.001002374340811347,
+        0.0010054985837382377,
+        0.000558584604513806,
+        0.00013557211193228826,
+        3.613496945413429e-05,
+        7.779655959201514e-06,
+        1.463236300038105e-06,
+        2.1950642770836107e-07,
+        3.0142242629811286e-08,
+        3.697945877385333e-09,
+        4.101703271794966e-10
        ],
        [
-        0.00021841384723552,
-        0.00022368341079583,
-        9.147504938872857e-05,
-        3.302301346468437e-05,
-        9.052903898336165e-06,
-        2.0046312110411015e-06,
-        3.7283744719354253e-07,
-        6.219714214131024e-08,
-        8.450672901028631e-09,
-        1.0663263941214415e-09,
-        1.2164877103154514e-10
+        0.0001911955704534818,
+        0.000191820983549244,
+        7.886455888196331e-05,
+        2.7681017468083263e-05,
+        7.3780123833146635e-06,
+        1.5884446250265031e-06,
+        2.872388896544169e-07,
+        4.661673419717833e-08,
+        6.154421679141037e-09,
+        7.550439612466595e-10,
+        8.374828591012727e-11
        ],
        [
-        5.286293796931358e-05,
-        3.15659255635947e-05,
-        1.679649819576321e-05,
-        6.063631446878245e-06,
-        1.6622793320246886e-06,
-        3.680870876203255e-07,
-        6.845979915776833e-08,
-        1.098664746858745e-08,
-        1.6129790343876852e-09,
-        1.9579709958770893e-10,
-        2.2336947362172497e-11
+        4.485329703147849e-05,
+        2.7391754687161467e-05,
+        1.4171185895687937e-05,
+        4.974006700641119e-06,
+        1.3257562903652018e-06,
+        2.854278827571693e-07,
+        5.161400456009765e-08,
+        8.053473732123476e-09,
+        1.1502559304603725e-09,
+        1.3567397682725214e-10,
+        1.50487436296187e-11
        ],
        [
-        1.2420934188261083e-05,
-        5.178348715448656e-06,
-        2.7554435139509682e-06,
-        9.947307912969754e-07,
-        2.7269474567963975e-07,
-        6.038420427469595e-08,
-        1.123074032200601e-08,
-        1.8023451170924023e-09,
-        2.545541324029031e-10,
-        3.338876493531373e-11,
-        3.7949100626936314e-12
+        1.0336944009600088e-05,
+        4.3974492905725726e-06,
+        2.2750302810200407e-06,
+        7.985228579492721e-07,
+        2.1283580132495462e-07,
+        4.5822352561022285e-08,
+        8.28606894040243e-09,
+        1.2928979086750562e-09,
+        1.7753850247445298e-10,
+        2.2654811698161426e-11,
+        2.9499928758235787e-12
        ],
        [
-        2.424200081696415e-06,
-        7.680380868084671e-07,
-        4.0867961604249523e-07,
-        1.475356674142039e-07,
-        4.0445316115866475e-08,
-        8.956014991078254e-09,
-        1.665711751822191e-09,
-        2.6731874803458214e-10,
-        3.7754751482196383e-11,
-        4.766979645975693e-12,
-        2.936077852432737e-12
+        1.964387757906549e-06,
+        6.382642590175456e-07,
+        3.302074499575791e-07,
+        1.1590096134370735e-07,
+        3.0891882099995606e-08,
+        6.650848701428364e-09,
+        1.2026748469282791e-09,
+        1.8765663254717646e-10,
+        2.5768683898612277e-11,
+        3.4371221077667427e-12,
+        2.9396577374321832e-12
        ]
       ]
      ],
@@ -40823,27 +40971,27 @@
       [
        "1-1",
        "1-1",
-       0.013957446646890347
+       0.01431894369207658
       ],
       [
        "2-0",
        "1-1",
-       0.013869934323675696
+       0.01422916480485063
       ],
       [
        "2-1",
        "1-1",
-       0.013439093150405543
+       0.013787164870596324
       ],
       [
        "1-0",
        "1-1",
-       0.012999903202051674
+       0.0133365999284759
       ],
       [
        "1-1",
        "1-0",
-       0.012453952357234569
+       0.013146882338823279
       ]
      ],
      "fixture_ids": [
@@ -40869,28 +41017,28 @@
        "3-2",
        "0-2"
       ],
-      "coverage": 0.06672032968025783,
+      "coverage": 0.0688187556348227,
       "event_scores": {
-       "brier": 0.004451602392642294,
-       "log_loss": 0.06905036922590534
+       "brier": 0.004736021127125441,
+       "log_loss": 0.07130134356822324
       },
       "folded_tail_in_lines": false,
       "hit": false,
       "status": "verified"
      },
      "line_metrics": {
-      "coverage": 0.06672032968025783,
+      "coverage": 0.0688187556348227,
       "distinct_scores": [
        4,
        2
       ],
       "leg_coverage": [
        0.4022482268888164,
-       0.2552831333003908
+       0.2654748476881702
       ],
       "tail_mass": [
        5.698254826733638e-05,
-       6.686085228009795e-06
+       5.0688395829428835e-06
       ]
      },
      "method": "early_eligible",
@@ -40957,7 +41105,7 @@
         0.0014222776281635186,
         0.0002182709307359841,
         3.520508457646758e-05,
-        4.871555791148953e-06,
+        4.871555791148954e-06,
         5.904073006874102e-07,
         6.366677482712318e-08,
         6.252495148587232e-09
@@ -40984,7 +41132,7 @@
         3.053937208369962e-05,
         5.073272710777588e-06,
         6.799156825998727e-07,
-        8.228730486977457e-08,
+        8.228730486977458e-08,
         8.860144900961435e-09,
         8.733517919224519e-10
        ],
@@ -40995,7 +41143,7 @@
         0.0001920858280207426,
         4.632466903876495e-05,
         8.944088355499532e-06,
-        1.4401350006084796e-06,
+        1.4401350006084798e-06,
         2.0510603860131948e-07,
         2.405839659223753e-08,
         2.588707104503417e-09,
@@ -41016,7 +41164,7 @@
        ],
        [
         0.00012216012366623392,
-        7.273391900817625e-05,
+        7.273391900817626e-05,
         3.501123884387272e-05,
         1.1242504687596166e-05,
         2.709307619540976e-06,
@@ -41043,147 +41191,147 @@
       ],
       [
        [
-        0.09477347547523435,
-        0.09240028607968806,
-        0.04876642227341141,
-        0.017215271877156213,
-        0.004538817776259039,
-        0.0012390544148701873,
-        0.00022866891123106325,
-        7.490755045688754e-05,
-        2.092208742298793e-05,
-        5.546510042741871e-06,
-        3.092875529816435e-08
+        0.10202582617702192,
+        0.09607868738072306,
+        0.048520702072989565,
+        0.016271508945873907,
+        0.004055417611549603,
+        0.0010524351626317184,
+        0.00018116385267833948,
+        5.7861160319087846e-05,
+        1.5792812705421092e-05,
+        4.101142399326646e-06,
+        2.1864242784359594e-08
        ],
        [
-        0.12037544770847203,
-        0.1349076855919188,
-        0.06670538515268928,
-        0.023098762751039684,
-        0.006253216590237579,
-        0.0015726203126687941,
-        0.0003259976854225726,
-        9.046326966167365e-05,
-        3.347999810895718e-06,
-        3.946882556635316e-07,
-        4.187602902084385e-08
+        0.12707306099393717,
+        0.13840178669423306,
+        0.06524269725410849,
+        0.02141010349120231,
+        0.005487397829429976,
+        0.0013117366055445093,
+        0.00025590482300810264,
+        6.876880821150704e-05,
+        2.499052680625644e-06,
+        2.8206586852118316e-07,
+        2.8652872875101582e-08
        ],
        [
-        0.08012903836036332,
-        0.08610324086317966,
-        0.04715172521778064,
-        0.01585405030754291,
-        0.004196982213271428,
-        0.001097043042815011,
-        0.00019861799590846892,
-        1.7089807754438737e-05,
-        2.266514379438511e-06,
-        2.6719434211006227e-07,
-        2.8349052356766272e-08
+        0.08186765390367336,
+        0.08543456671464675,
+        0.044726327712468636,
+        0.0142648715239986,
+        0.003567936978932433,
+        0.0008895841691428729,
+        0.00015023990445794832,
+        1.2895895308025147e-05,
+        1.6374918507896084e-06,
+        1.8482225871833134e-07,
+        1.8774652570726703e-08
        ],
        [
-        0.035847756425466844,
-        0.03759866880979942,
-        0.020150682803366387,
-        0.0075286732159515575,
-        0.0021835948135993464,
-        0.0005384044771977421,
-        5.088686825619297e-05,
-        7.712922581659687e-06,
-        1.0229167109435287e-06,
-        1.2058937728056882e-07,
-        1.2794412273851652e-08
+        0.03521396219596819,
+        0.03575240065410296,
+        0.018357731044589067,
+        0.006524299388005447,
+        0.001806203417554711,
+        0.0004220557330777047,
+        3.881900328318853e-05,
+        5.633314212552058e-06,
+        7.153055988482508e-07,
+        8.073591107598617e-08,
+        8.201331868488766e-09
        ],
        [
-        0.01218492646024917,
-        0.01277875611970981,
-        0.006897440022847902,
-        0.0025807516766722474,
-        0.0008765041457336556,
-        9.740668065007163e-05,
-        1.7224585594644522e-05,
-        2.6107304250639565e-06,
-        3.4624485741849166e-07,
-        4.081803659672572e-08,
-        4.330752842454765e-09
+        0.011462812923068218,
+        0.011638171709199984,
+        0.006020458948689581,
+        0.0021487967917334745,
+        0.000699511995900945,
+        7.511933514591168e-05,
+        1.2717979501753167e-05,
+        1.8456005724701074e-06,
+        2.343502195889992e-07,
+        2.645090227147685e-08,
+        2.6869409765522385e-09
        ],
        [
-        0.0033004139608075753,
-        0.003501584323150395,
-        0.0021300872422626302,
-        0.0008055352601249045,
-        0.0001243026837165774,
-        2.7455879010231794e-05,
-        4.6642500758907075e-06,
-        7.069603803426684e-07,
-        9.375973625705661e-08,
-        1.105312689515056e-08,
-        1.1727257043771224e-09
+        0.0029617501148879056,
+        0.003043829873903053,
+        0.0017882703386310802,
+        0.0006443947502371572,
+        9.690982998881866e-05,
+        2.049410825823382e-05,
+        3.333357148344122e-06,
+        4.837282416112709e-07,
+        6.142272674486715e-08,
+        6.93272890985749e-09,
+        7.04241889219471e-10
        ],
        [
-        0.000990999909772695,
-        0.0010084951892585258,
-        0.0006010506134515417,
-        0.0001057501537267995,
-        2.804996375542847e-05,
-        5.9521461781588845e-06,
-        1.095587805190118e-06,
-        1.5953165653567576e-07,
-        2.1157686423935426e-08,
-        2.4942326225236334e-09,
-        2.6463558564705884e-10
+        0.0008522485941783576,
+        0.0008424939018355074,
+        0.00048481145369437366,
+        8.33475174775325e-05,
+        2.11665615132703e-05,
+        4.300291980893867e-06,
+        7.57840642590315e-07,
+        1.0565350886439883e-07,
+        1.34156454934244e-08,
+        1.51421205611708e-09,
+        1.5381699947369105e-10
        ],
        [
-        0.00020285003661108,
-        0.00025152685665620015,
-        5.7835698261386386e-05,
-        2.0454365726886117e-05,
-        5.425469345053412e-06,
-        1.151273738121251e-06,
-        2.0358165284755804e-07,
-        3.211925382554891e-08,
-        4.092353919106194e-09,
-        4.824385069059189e-10,
-        5.118624287920893e-11
+        0.00016419266826939917,
+        0.00020056540889701866,
+        4.6082070042564295e-05,
+        1.5603727617165514e-05,
+        3.962652643302525e-06,
+        8.050699861844911e-07,
+        1.3630130727173082e-07,
+        2.0588901686738406e-08,
+        2.5115814414541624e-09,
+        2.8347997868860337e-10,
+        2.8796521303998486e-11
        ],
        [
-        6.849635202332185e-05,
-        1.8451333267219922e-05,
-        9.788339990917454e-06,
-        3.461776931065474e-06,
-        9.182276717689284e-07,
-        1.9484607448526285e-07,
-        3.445495591630574e-08,
-        5.222337641197293e-09,
-        7.209411441299876e-10,
-        8.16497815754483e-11,
-        8.662960130523487e-12
+        5.409618160631333e-05,
+        1.4862370535772781e-05,
+        7.548761851563277e-06,
+        2.5560662459356925e-06,
+        6.491271133681439e-07,
+        1.3187952698163714e-07,
+        2.232768857173047e-08,
+        3.2401369104455145e-09,
+        4.282571013553991e-10,
+        4.643721184464867e-11,
+        4.717194372487359e-12
        ],
        [
-        2.0556241281305056e-05,
-        2.7758007787128035e-06,
-        1.4725484264795483e-06,
-        5.207863823072893e-07,
-        1.3813728522588597e-07,
-        2.9312455498605624e-08,
-        5.183370333075501e-09,
-        7.856434373168083e-10,
-        1.0419497828040519e-10,
-        1.2785836027229549e-11,
-        1.3490953413967979e-12
+        1.5925329534512068e-05,
+        2.164109875573658e-06,
+        1.0991752649418355e-06,
+        3.721888235887868e-07,
+        9.451940342635126e-08,
+        1.9202978827637196e-08,
+        3.251134885953267e-09,
+        4.717963577363653e-10,
+        5.99076429028353e-11,
+        7.03835100736869e-12,
+        1.0007177757997553e-12
        ],
        [
-        5.8970930917007845e-06,
-        3.7582991247099145e-07,
-        1.99375888384086e-07,
-        7.051194090715526e-08,
-        1.8703115948940506e-08,
-        3.968763777586143e-09,
-        7.01803109763467e-10,
-        1.063722967961364e-10,
-        1.4107492824179063e-11,
-        1.6697208410805241e-12,
-        1.0008195698533393e-12
+        4.495940652091142e-06,
+        2.83604448432676e-07,
+        1.4404582607527576e-07,
+        4.877497543821535e-08,
+        1.2386673882632796e-08,
+        2.5165312908304963e-09,
+        4.2605799572288233e-10,
+        6.182844379511888e-11,
+        7.850837064294898e-12,
+        1.1233403785729872e-12,
+        1.0007177757997553e-12
        ]
       ]
      ],
@@ -41202,27 +41350,27 @@
       [
        "1-1",
        "1-1",
-       0.01790285337358133
+       0.018204087511686808
       ],
       [
        "1-1",
        "1-0",
-       0.01616997531657478
+       0.01676451495844902
       ],
       [
        "0-1",
        "1-1",
-       0.015860871791290743
+       0.016127747464344148
       ],
       [
        "0-1",
        "1-0",
-       0.014325644075429507
+       0.014852371119316414
       ],
       [
        "1-1",
        "0-0",
-       0.012869267190411279
+       0.013568900761604942
       ]
      ],
      "fixture_ids": [
@@ -41248,28 +41396,28 @@
        "0-2",
        "0-2"
       ],
-      "coverage": 0.07712861174728763,
+      "coverage": 0.07951762181540134,
       "event_scores": {
-       "brier": 0.005948822750063836,
-       "log_loss": 0.08026539519278986
+       "brier": 0.006323052179177191,
+       "log_loss": 0.08285742223521553
       },
       "folded_tail_in_lines": false,
       "hit": false,
       "status": "verified"
      },
      "line_metrics": {
-      "coverage": 0.07712861174728763,
+      "coverage": 0.07951762181540134,
       "distinct_scores": [
        2,
        3
       ],
       "leg_coverage": [
        0.25160052683956624,
-       0.3518673998110462
+       0.363826214724745
       ],
       "tail_mass": [
        4.774275535523562e-06,
-       2.4463911815712116e-06
+       1.9622498073313233e-06
       ]
      },
      "method": "exact_safe",
@@ -41310,7 +41458,7 @@
         0.00788282034430611,
         0.0023438856978077786,
         0.0006579217053010798,
-        0.00010216212618570677,
+        0.00010216212618570678,
         1.8520306680400935e-05,
         2.985262564587447e-06,
         4.354384389992634e-07
@@ -41352,12 +41500,12 @@
         1.8788707847417938e-06,
         3.409872624830543e-07,
         5.502680456955457e-08,
-        8.138268270164951e-09
+        8.138268270164953e-09
        ],
        [
         0.00019450151079700333,
         0.0002631685784647167,
-        0.0002013424378548598,
+        0.00020134243785485982,
         6.140857820444312e-05,
         2.2272331335398706e-05,
         6.4640730243699536e-06,
@@ -41422,147 +41570,147 @@
       ],
       [
        [
-        0.09646513430684281,
-        0.09063144197109549,
-        0.04798930536013748,
-        0.016503196594336196,
-        0.004170697306546438,
-        0.0010332790399584359,
-        0.00016581951189573047,
-        3.334765564901297e-05,
-        6.47162187239949e-06,
-        1.1735251674263062e-06,
-        2.862530675521881e-08
+        0.10170943030382536,
+        0.09307047393516955,
+        0.04788400888594108,
+        0.015913114328345523,
+        0.0038742813553885517,
+        0.0009291367790210213,
+        0.0001421898712418664,
+        2.75847709762768e-05,
+        5.232028838485194e-06,
+        9.318414758461381e-07,
+        2.265949548839123e-08
        ],
        [
-        0.12120650053904658,
-        0.13419576496515687,
-        0.06564801329398391,
-        0.02238744575410136,
-        0.0058423014963683165,
-        0.001341180735892156,
-        0.00021656807255936492,
-        4.2736571405820364e-05,
-        3.2767899592458897e-06,
-        3.765898178235073e-07,
-        3.895211575565329e-08
+        0.1256630360632195,
+        0.13645374835770016,
+        0.0646007319853637,
+        0.02126471770590543,
+        0.005351691926618288,
+        0.0011880459495590124,
+        0.0001831448759409238,
+        3.489318257243822e-05,
+        2.6894492841404077e-06,
+        3.0013603653026e-07,
+        3.014501030369739e-08
        ],
        [
-        0.08347825704908694,
-        0.08694403239099585,
-        0.04587868632635732,
-        0.01531529294172694,
-        0.0038780616523242505,
-        0.0009632485757528779,
-        0.0001544526807028038,
-        1.724356345733593e-05,
-        2.2294591092240133e-06,
-        2.5622380751583205e-07,
-        2.6502201964441844e-08
+        0.08469437876844545,
+        0.0863296707013385,
+        0.04419666322298467,
+        0.014241093407633179,
+        0.003470140364844986,
+        0.0008388583191741661,
+        0.00012793906882042512,
+        1.424922543407178e-05,
+        1.788951488863007e-06,
+        1.9964266014551814e-07,
+        2.00516742898264e-08
        ],
        [
-        0.037681694149544954,
-        0.03879946393661135,
-        0.0201381848582483,
-        0.007145565854076688,
-        0.0019434974608166448,
-        0.0004637717717809138,
-        5.293247840205392e-05,
-        7.821439092032865e-06,
-        1.0112514547307792e-06,
-        1.1621953370440113e-07,
-        1.2021027961099833e-08
+        0.03723113694650497,
+        0.03745881002423183,
+        0.01887698798693368,
+        0.006476757359105934,
+        0.0017067317992452116,
+        0.0003949532431502013,
+        4.4038847986408815e-05,
+        6.3188086388163565e-06,
+        7.933092345652328e-07,
+        8.853139221079032e-08,
+        8.891900357076517e-09
        ],
        [
-        0.012766556028275726,
-        0.013179260552328785,
-        0.006881656510974515,
-        0.00244549597217046,
-        0.0007698807358891634,
-        0.00010445564427746432,
-        1.800707363227225e-05,
-        2.6607714940304662e-06,
-        3.440171319348794e-07,
-        3.953666565596317e-08,
-        4.0894275530980925e-09
+        0.012251909468195663,
+        0.012359452632858363,
+        0.0062684631065366,
+        0.002157517588161677,
+        0.0006630171956497973,
+        8.74973934973814e-05,
+        1.4646746294432941e-05,
+        2.1015533159354387e-06,
+        2.638443016332701e-07,
+        2.9444386038539476e-08,
+        2.9573300519957074e-09
        ],
        [
-        0.003486775307953938,
-        0.0035829599100993714,
-        0.002016730041327788,
-        0.0007532007504062909,
-        0.0001374201240373285,
-        2.908226338720994e-05,
-        4.900653974071131e-06,
-        7.241332302293806e-07,
-        9.362481429207552e-08,
-        1.075996697881932e-08,
-        1.1129442684039933e-09
+        0.00324500777818148,
+        0.0032576101539240738,
+        0.0017890632997220551,
+        0.0006490300412732157,
+        0.00011589455248236464,
+        2.381637746463829e-05,
+        3.897053384860412e-06,
+        5.591593722384411e-07,
+        7.020093801630763e-08,
+        7.834254923924045e-09,
+        7.868555143649727e-10
        ],
        [
-        0.0009163314675703888,
-        0.000938585321998438,
-        0.0005205027343544062,
-        0.00012052510020599432,
-        3.116592265968964e-05,
-        6.447219598703597e-06,
-        1.1370225661281175e-06,
-        1.6422835015422972e-07,
-        2.1233452827200353e-08,
-        2.4402852277415046e-09,
-        2.5240797326163014e-10
+        0.0008281664371285866,
+        0.0008308644035361864,
+        0.0004494840854755746,
+        0.00010233864696391997,
+        2.5696677437155897e-05,
+        5.161836712905036e-06,
+        8.839662789160649e-07,
+        1.2397940814828434e-07,
+        1.5565277412545593e-08,
+        1.737047319555074e-09,
+        1.7446525232806696e-10
        ],
        [
-        0.0001687554140449318,
-        0.00017301296986957327,
-        6.7954643747121e-05,
-        2.342935668193917e-05,
-        6.058468460657468e-06,
-        1.2533008255263213e-06,
-        2.1605611075158566e-07,
-        3.266001542616143e-08,
-        4.127655890991446e-09,
-        4.7437681369859e-10,
-        4.906659629242902e-11
+        0.00014658399048567865,
+        0.00014708515608269875,
+        5.809393474049596e-05,
+        1.9449427905869066e-05,
+        4.88364552455475e-06,
+        9.810054557874842e-07,
+        1.6421675492314905e-07,
+        2.4104721166762202e-08,
+        2.958176112850996e-09,
+        3.3012530078378556e-10,
+        3.315706673775254e-11
        ],
        [
-        3.831053040052233e-05,
-        2.2350002331699058e-05,
-        1.1558728313406874e-05,
-        3.985210627432841e-06,
-        1.0305136937025147e-06,
-        2.1317989379998873e-07,
-        3.675001069716786e-08,
-        5.430276060686058e-09,
-        7.182568772607237e-10,
-        8.068900674582584e-11,
-        8.345970555276922e-12
+        3.220924797966717e-05,
+        1.9237060384235795e-05,
+        9.660642390690903e-06,
+        3.2343129888075657e-06,
+        8.12118393880008e-07,
+        1.6313480803140272e-07,
+        2.730817512979382e-08,
+        3.9182481107068195e-09,
+        5.032509833610381e-10,
+        5.489768405665033e-11,
+        5.513803909281661e-12
        ],
        [
-        8.431980847789992e-06,
-        3.379216103382384e-06,
-        1.7476258065480521e-06,
-        6.025452582835541e-07,
-        1.5580886376806345e-07,
-        3.2231805587982e-08,
-        5.556430200958455e-09,
-        8.210324114398963e-10,
-        1.0615312740790205e-10,
-        1.248067734005605e-11,
-        1.3088999735201385e-12
+        6.947162673113957e-06,
+        2.8435534713507145e-06,
+        1.4280016102688064e-06,
+        4.780845796115024e-07,
+        1.200444367247333e-07,
+        2.4114003928373886e-08,
+        4.0365967895080375e-09,
+        5.79181423474873e-10,
+        7.271465207994071e-11,
+        8.30160580387759e-12,
+        1.0042202685285823e-12
        ],
        [
-        1.5286733633992919e-06,
-        4.5982954155878423e-07,
-        2.3780958330452124e-07,
-        8.199182929070994e-08,
-        2.120181610331191e-08,
-        4.385968796816091e-09,
-        7.560956961150543e-10,
-        1.117226438934816e-10,
-        1.4444871951855578e-11,
-        1.6611880343920054e-12,
-        1.0010197831271182e-12
+        1.2248721286596382e-06,
+        3.78291514640724e-07,
+        1.8997388215153877e-07,
+        6.360187756965278e-08,
+        1.597008540557558e-08,
+        3.208001242819551e-09,
+        5.370077717481904e-10,
+        7.705127409965882e-11,
+        9.673577848644357e-12,
+        1.1781455580431957e-12,
+        1.0005435238542984e-12
        ]
       ]
      ],
@@ -41581,27 +41729,27 @@
       [
        "1-1",
        "1-1",
-       0.016664122593718644
+       0.016983357062895596
       ],
       [
        "1-1",
        "1-0",
-       0.015017357625433377
+       0.015567881079038682
       ],
       [
        "0-1",
        "1-1",
-       0.014806780166002856
+       0.015090820076392565
       ],
       [
        "0-1",
        "1-0",
-       0.013357590883356755
+       0.013847198133888895
       ],
       [
-       "1-2",
        "1-1",
-       0.0114555924100014
+       "0-1",
+       0.011732639113626672
       ]
      ],
      "fixture_ids": [
@@ -41627,28 +41775,28 @@
        "0-2",
        "0-2"
       ],
-      "coverage": 0.07130144367851303,
+      "coverage": 0.0732218954658424,
       "event_scores": {
-       "brier": 0.005083895870640166,
-       "log_loss": 0.07397107471684836
+       "brier": 0.005361445975610752,
+       "log_loss": 0.07604111150428323
       },
       "folded_tail_in_lines": false,
       "hit": false,
       "status": "verified"
      },
      "line_metrics": {
-      "coverage": 0.07130144367851303,
+      "coverage": 0.0732218954658424,
       "distinct_scores": [
-       3,
-       2
+       2,
+       3
       ],
       "leg_coverage": [
-       0.3308040742637972,
-       0.24671458221815046
+       0.24249647912849853,
+       0.3448948450462756
       ],
       "tail_mass": [
-       9.079705905391355e-06,
-       4.894375196835849e-06
+       9.079705905391358e-06,
+       3.985829319667227e-06
       ]
      },
      "method": "posterior",
@@ -41656,292 +41804,292 @@
      "selected_grids": [
       [
        [
-        0.08152277192690967,
+        0.08152277192690965,
         0.11413440862199806,
         0.08599316314166824,
-        0.042840597881080744,
-        0.016379709913172683,
+        0.04284059788108075,
+        0.016379709913172686,
         0.005179714750346201,
         0.0014652827085595412,
-        0.0004088825315756475,
-        9.447570441423882e-05,
-        2.4055564971610784e-05,
-        5.7737203294017975e-06
+        0.0004088825315756476,
+        9.44757044142388e-05,
+        2.405556497161079e-05,
+        5.773720329401798e-06
        ],
        [
         0.08053164909350201,
         0.12836207050650045,
-        0.08830759513529876,
-        0.04394198044044577,
-        0.016834031224294565,
-        0.0053068364851699594,
-        0.0014916857597171392,
-        0.0004148841062799463,
-        5.620122429209628e-05,
-        1.013159346558899e-05,
-        1.6635203372488191e-06
+        0.08830759513529875,
+        0.043941980440445776,
+        0.01683403122429456,
+        0.005306836485169959,
+        0.001491685759717139,
+        0.00041488410627994624,
+        5.6201224292096275e-05,
+        1.0131593465588989e-05,
+        1.663520337248819e-06
        ],
        [
-        0.044383859291050896,
-        0.06340211396651985,
+        0.0443838592910509,
+        0.06340211396651987,
         0.04811844293167011,
         0.02337023509982963,
         0.008922230272890614,
-        0.002850943570815777,
-        0.0008634193356810814,
-        0.00015003080578293072,
-        3.0187279015246966e-05,
+        0.0028509435708157773,
+        0.0008634193356810812,
+        0.0001500308057829308,
+        3.0187279015246983e-05,
         5.4463012019448046e-06,
-        8.959570821960298e-07
+        8.959570821960304e-07
        ],
        [
         0.016107936973350674,
-        0.02282039902018846,
-        0.016911375186590787,
+        0.022820399020188464,
+        0.016911375186590777,
         0.008774703977049778,
         0.0033204585386171002,
         0.0010255898560262435,
-        0.0002415992803286571,
-        5.508910279441524e-05,
-        1.109577762491802e-05,
-        2.0040898811768296e-06,
+        0.00024159928032865718,
+        5.508910279441527e-05,
+        1.1095777624918018e-05,
+        2.00408988117683e-06,
         3.307478387025472e-07
        ],
        [
         0.004469472866974414,
-        0.006379678726160883,
+        0.00637967872616088,
         0.0046494670279841185,
         0.002422519763326325,
         0.0010607762621773638,
-        0.0002570542813185988,
-        6.774330612447808e-05,
-        1.546455578982563e-05,
-        3.1186960083808025e-06,
-        5.640479964597327e-07,
-        9.355484703286036e-08
+        0.00025705428131859873,
+        6.77433061244781e-05,
+        1.5464555789825624e-05,
+        3.118696008380802e-06,
+        5.640479964597323e-07,
+        9.355484703286029e-08
        ],
        [
-        0.0011364267303032877,
-        0.001540965597702363,
-        0.0011758985204628834,
-        0.0005990933406617675,
-        0.00018698933038297392,
-        6.077409943077545e-05,
+        0.001136426730303288,
+        0.0015409655977023631,
+        0.0011758985204628832,
+        0.0005990933406617678,
+        0.00018698933038297403,
+        6.0774099430775426e-05,
         1.5433975190145398e-05,
-        3.527950640443925e-06,
-        7.124918340715433e-07,
+        3.5279506404439275e-06,
+        7.124918340715432e-07,
         1.2905938301231163e-07,
-        2.157512564367356e-08
+        2.1575125643673565e-08
        ],
        [
-        0.00027470356228436686,
-        0.00036495534987021004,
-        0.0002837714025639488,
-        9.301799202390781e-05,
-        3.589433910248885e-05,
-        1.1241889047520573e-05,
-        3.092715994769798e-06,
-        6.799279537473803e-07,
-        1.375337675112528e-07,
+        0.0002747035622843669,
+        0.0003649553498702101,
+        0.00028377140256394875,
+        9.301799202390787e-05,
+        3.5894339102488845e-05,
+        1.1241889047520567e-05,
+        3.092715994769799e-06,
+        6.799279537473805e-07,
+        1.3753376751125272e-07,
         2.4954936678891177e-08,
-        4.225096591627769e-09
+        4.225096591627765e-09
        ],
        [
-        5.420494787155005e-05,
-        7.150365170601731e-05,
-        3.059346092144077e-05,
+        5.420494787155008e-05,
+        7.15036517060173e-05,
+        3.0593460921440775e-05,
         1.547276914175037e-05,
-        5.9773473849924e-06,
-        1.874492169967839e-06,
-        4.959715935392605e-07,
+        5.977347384992404e-06,
+        1.8744921699678386e-06,
+        4.959715935392607e-07,
         1.1870223040012408e-07,
-        2.3042248698734613e-08,
-        4.188617869709586e-09,
-        7.574986825450682e-10
+        2.3042248698734606e-08,
+        4.188617869709588e-09,
+        7.574986825450679e-10
        ],
        [
-        1.1710062721896434e-05,
-        6.077364067978642e-06,
+        1.1710062721896438e-05,
+        6.077364067978643e-06,
         4.498353442675358e-06,
         2.2772161408171404e-06,
-        8.807698193267961e-07,
+        8.80769819326796e-07,
         2.7659307596054775e-07,
-        7.329791196247153e-08,
-        1.6834763241249226e-08,
-        3.5769164045811464e-09,
-        6.610859666659048e-10,
-        1.2480093865788053e-10
+        7.329791196247146e-08,
+        1.6834763241249206e-08,
+        3.5769164045811485e-09,
+        6.610859666659047e-10,
+        1.2480093865788058e-10
        ],
        [
-        2.3544535378782046e-06,
-        8.021795169543486e-07,
-        5.941435188215457e-07,
-        3.010780340260562e-07,
-        1.165970728753015e-07,
-        3.666974144323509e-08,
-        9.733663805449975e-09,
-        2.2716591059519766e-09,
-        4.921684869662725e-10,
-        1.0337784061455854e-10,
-        1.900625636376439e-11
+        2.354453537878205e-06,
+        8.021795169543491e-07,
+        5.941435188215458e-07,
+        3.010780340260563e-07,
+        1.1659707287530146e-07,
+        3.66697414432351e-08,
+        9.733663805449977e-09,
+        2.2716591059519757e-09,
+        4.921684869662719e-10,
+        1.033778406145585e-10,
+        1.9006256363764398e-11
        ],
        [
-        6.869761656092226e-08,
-        9.732584552902765e-08,
-        7.222105359886729e-08,
-        3.673624194002644e-08,
-        1.4311646072640466e-08,
-        4.5413843224339456e-09,
-        1.2658523588727982e-09,
-        3.1340379367105346e-10,
-        6.985144007540011e-11,
-        1.421486379074942e-11,
-        6.8322161054706045e-12
+        6.869761656092228e-08,
+        9.732584552902761e-08,
+        7.222105359886725e-08,
+        3.673624194002646e-08,
+        1.4311646072640454e-08,
+        4.541384322433948e-09,
+        1.2658523588727971e-09,
+        3.1340379367105325e-10,
+        6.985144007540016e-11,
+        1.4214863790749426e-11,
+        6.832216105470597e-12
        ]
       ],
       [
        [
-        0.0861232769127699,
-        0.0889693550072002,
-        0.04889074696872131,
-        0.017899970668933167,
-        0.0049068760257273535,
-        0.001321115846598498,
-        0.00023670258600863705,
-        5.2483972342666526e-05,
-        1.1265627886114053e-05,
-        2.271505138953525e-06,
-        7.007141076746677e-08
+        0.09082567511457666,
+        0.09140368157178701,
+        0.04888685134484747,
+        0.01733150568354059,
+        0.004587304866121108,
+        0.0011979493675625147,
+        0.00020528526535340275,
+        4.4010312558809686e-05,
+        9.247160201374594e-06,
+        1.8336426748087232e-06,
+        5.642085230648401e-08
        ],
        [
-        0.11698697787187984,
-        0.12972760434627056,
-        0.0656677294192092,
-        0.02385062458484392,
-        0.006737522680138194,
-        0.0016882405155848371,
-        0.0003041904930911269,
-        6.624854037196468e-05,
-        5.949736025762493e-06,
-        7.827867035399027e-07,
-        9.349116152381023e-08
+        0.12127426215239408,
+        0.1322169013220945,
+        0.06480948142835567,
+        0.022768440321511315,
+        0.006216312911116849,
+        0.0015093868175513271,
+        0.00026039069347348967,
+        5.4875531628086265e-05,
+        4.953672700712049e-06,
+        6.34150290378762e-07,
+        7.370004882858742e-08
        ],
        [
-        0.0823409669524613,
-        0.08555641601529364,
-        0.047225133624666835,
-        0.0166847541265637,
-        0.004582336813420131,
-        0.001236764231102479,
-        0.00022142711154718697,
-        2.825827947315561e-05,
-        4.146129724327213e-06,
-        5.456737949629282e-07,
-        6.519504454294229e-08
+        0.08363602507806535,
+        0.08515589556284171,
+        0.04574495390681572,
+        0.01561220968618792,
+        0.0041357671076126794,
+        0.0010881982947152096,
+        0.0001858975110371256,
+        2.367463873837987e-05,
+        3.3797340149806405e-06,
+        4.3281548556310836e-07,
+        5.03204232117809e-08
        ],
        [
-        0.038936725957917695,
-        0.040023140728834006,
-        0.02158829760388234,
-        0.008208572537012198,
-        0.002392832134522207,
-        0.0006221708104074137,
-        8.098930232693986e-05,
-        1.3456963732620005e-05,
-        1.9756984053431013e-06,
-        2.6020102221446786e-07,
-        3.1110630723226596e-08
+        0.03857495350108101,
+        0.03879698516957522,
+        0.02035392113287994,
+        0.007508922597057952,
+        0.0021219274290669265,
+        0.0005360739317095369,
+        6.82803942483733e-05,
+        1.1038328874434333e-05,
+        1.576854335369757e-06,
+        2.0208003944598847e-07,
+        2.3512420257682233e-08
        ],
        [
-        0.01405809567383053,
-        0.014485357152365746,
-        0.007859571913686261,
-        0.002969944635513829,
-        0.0010104101590799387,
-        0.00015334537098057535,
-        2.943108380568807e-05,
-        4.894116307475074e-06,
-        7.19164537610279e-07,
-        9.480395974515668e-08,
-        1.1346538094935382e-08
+        0.013551167313722716,
+        0.01366307085426061,
+        0.007213304856243103,
+        0.0026451353058958467,
+        0.0008810089715467378,
+        0.0001301028368026139,
+        2.4293963517117934e-05,
+        3.9306825586649005e-06,
+        5.62019229937468e-07,
+        7.209550555027223e-08,
+        8.397212631146954e-09
        ],
        [
-        0.004146105300911308,
-        0.004253594349576716,
-        0.002477525243130804,
-        0.000981438156572315,
-        0.0001984088727858782,
-        4.658476363484201e-05,
-        8.678934114139569e-06,
-        1.4446422888323996e-06,
-        2.1250954195901784e-07,
-        2.804632617695762e-08,
-        3.360814305313149e-09
+        0.003882902680393057,
+        0.003897084164165116,
+        0.0022180421261828154,
+        0.0008550074826659326,
+        0.00016940996751296485,
+        3.875486973958758e-05,
+        7.014559034850376e-06,
+        1.136085611540648e-06,
+        1.6262018696325627e-07,
+        2.0885631581923133e-08,
+        2.435699065718417e-09
        ],
        [
-        0.0011800496552798478,
-        0.0012069716915249678,
-        0.0006934478133082498,
-        0.0001754057280349717,
-        4.925373864992056e-05,
-        1.1225769834636085e-05,
-        2.227515155526675e-06,
-        3.5972141272312175e-07,
-        5.2980950187828134e-08,
-        7.001518101901643e-09,
-        8.401787907888671e-10
+        0.0010751549821949081,
+        0.0010784472446340372,
+        0.0006053566981525941,
+        0.00015072870075296028,
+        4.1176402672036116e-05,
+        9.13073194768103e-06,
+        1.7655521540750297e-06,
+        2.770095201977273e-07,
+        3.970185171547695e-08,
+        5.105953852065439e-09,
+        5.963242147456404e-10
        ],
        [
-        0.00024063763298178733,
-        0.00024633682638126533,
-        0.00010240295022066033,
-        3.767988233147428e-05,
-        1.0589518577708495e-05,
-        2.4159748941892475e-06,
-        4.651089738822283e-07,
-        8.015775233508288e-08,
-        1.1445704963194751e-08,
-        1.5148018478310476e-09,
-        1.8206011828637152e-10
+        0.00021123917818110139,
+        0.00021191755543710126,
+        8.856277921802215e-05,
+        3.170276373931807e-05,
+        8.6683220195541e-06,
+        1.92418578711924e-06,
+        3.6043889212582767e-07,
+        6.054335304167326e-08,
+        8.399458982640126e-09,
+        1.081875492845498e-09,
+        1.2655573483216782e-10
        ],
        [
-        5.97854658529317e-05,
-        3.60481194503278e-05,
-        1.9413884136150934e-05,
-        7.148704226106111e-06,
-        2.01095710175118e-06,
-        4.5930590250540493e-07,
-        8.853421747110736e-08,
-        1.4792817261296042e-08,
-        2.259425664620991e-09,
-        2.896466241074491e-10,
-        3.4871214292916766e-11
+        5.090319819143147e-05,
+        3.137774201525622e-05,
+        1.6439614272951186e-05,
+        5.8893724629166075e-06,
+        1.6118735332916614e-06,
+        3.5821393432987413e-07,
+        6.718797772434254e-08,
+        1.092447761267513e-08,
+        1.6265657433729348e-09,
+        2.0260543299152678e-10,
+        2.3741896347505667e-11
        ],
        [
-        1.4440273971676418e-05,
-        6.12400301501734e-06,
-        3.2997212266419066e-06,
-        1.2160110301613372e-06,
-        3.4241805777220083e-07,
-        7.830315953830469e-08,
-        1.5114016323477595e-08,
-        2.5291279457900325e-09,
-        3.7417958062103276e-10,
-        5.1445579823844614e-11,
-        6.2007232551649256e-12
+        1.2065104394173182e-05,
+        5.219411654196961e-06,
+        2.735999964900818e-06,
+        9.80964848544411e-07,
+        2.6876654410857787e-07,
+        5.980363111318243e-08,
+        1.123276335807694e-08,
+        1.8292212398568427e-09,
+        2.6338789684950775e-10,
+        3.530787421336759e-11,
+        4.854540440063641e-12
        ],
        [
-        2.91050272062623e-06,
-        9.43880464203702e-07,
-        5.088466848997846e-07,
-        1.8768016961000245e-07,
-        5.290706827605998e-08,
-        1.2114266281988555e-08,
-        2.3416942611235437e-09,
-        3.924785082173773e-10,
-        5.816672893504332e-11,
-        7.742860495355806e-12,
-        4.829774991691943e-12
+        2.369402737956422e-06,
+        7.877167012930181e-07,
+        4.131483779367521e-07,
+        1.482620500036984e-07,
+        4.066725844827445e-08,
+        9.061002392991203e-09,
+        1.704460652647946e-09,
+        2.7802339893978253e-10,
+        4.0103373178237955e-11,
+        5.633544909103538e-12,
+        4.83797862883961e-12
        ]
       ]
      ],
@@ -41960,27 +42108,27 @@
       [
        "1-1",
        "1-1",
-       0.019378718636175237
+       0.020065287185924405
       ],
       [
        "1-1",
        "1-0",
-       0.016630445280608856
+       0.017474333381386334
       ],
       [
        "0-1",
        "1-1",
-       0.0162265057540155
+       0.016801394565406476
       ],
       [
        "0-1",
        "1-0",
-       0.013925276541963377
+       0.014631894733810637
       ],
       [
        "1-1",
        "0-0",
-       0.013578031800430265
+       0.01437011610899997
       ]
      ],
      "fixture_ids": [
@@ -42006,28 +42154,28 @@
        "0-2",
        "0-2"
       ],
-      "coverage": 0.07973897801319324,
+      "coverage": 0.08334302597552781,
       "event_scores": {
-       "brier": 0.006358304614588515,
-       "log_loss": 0.08309792962895464
+       "brier": 0.006946059978757504,
+       "log_loss": 0.08702195083701755
       },
       "folded_tail_in_lines": false,
       "hit": false,
       "status": "verified"
      },
      "line_metrics": {
-      "coverage": 0.07973897801319324,
+      "coverage": 0.08334302597552781,
       "distinct_scores": [
        2,
        3
       ],
       "leg_coverage": [
        0.25646104739669046,
-       0.3552522251725809
+       0.37189135613854124
       ],
       "tail_mass": [
        5.0987284608263855e-05,
-       1.5706808741234807e-05
+       1.0570400774153763e-05
       ]
      },
      "method": "v51",
@@ -42132,10 +42280,10 @@
         8.320241154877526e-06,
         3.0839798659406866e-06,
         9.152733967458544e-07,
-        2.265740959294976e-07,
+        2.2657409592949799e-07,
         5.4373600006824405e-08,
-        8.952959168407489e-09,
-        1.4822493645164952e-09,
+        8.95295916840749e-09,
+        1.4822493645164954e-09,
         3.01405508877211e-10
        ],
        [
@@ -42152,7 +42300,7 @@
         5.8057438345701763e-11
        ],
        [
-        3.068832563213797e-05,
+        3.0688325632137975e-05,
         3.712761182300574e-07,
         2.754845479510439e-07,
         1.363799598873183e-07,
@@ -42168,7 +42316,7 @@
         2.840366876786317e-08,
         4.2067538454264744e-08,
         3.138140133872856e-08,
-        1.5699975522242144e-08,
+        1.5699975522242204e-08,
         5.934036603064126e-09,
         1.8127906850096912e-09,
         5.28483810814735e-10,
@@ -42180,147 +42328,147 @@
       ],
       [
        [
-        0.09727563619598636,
-        0.08858055481722137,
-        0.04652756106572099,
-        0.01623608402418071,
-        0.003984345740414055,
-        0.0014871970153896637,
-        0.00020862068149445336,
-        8.333532080328207e-05,
-        3.969011037586216e-05,
-        1.967548679220319e-05,
-        2.1584364604869206e-08
+        0.10295028081086598,
+        0.09153303764356759,
+        0.04610998938962282,
+        0.015227888629869893,
+        0.0035021550976793497,
+        0.001243812267173412,
+        0.0001583354983705873,
+        5.952366753965472e-05,
+        2.7806273109945515e-05,
+        1.373249507283495e-05,
+        1.5730399353688733e-08
        ],
        [
-        0.11914371454355427,
-        0.13883287443304032,
-        0.06504192664656307,
-        0.022103262980809325,
-        0.006003332430765309,
-        0.0017609939219866853,
-        0.000251910882641544,
-        9.478103729911584e-05,
-        2.3974887033819675e-06,
-        2.811506353009194e-07,
-        2.967317912978934e-08
+        0.12518949150798514,
+        0.1437515838196901,
+        0.06425917395806746,
+        0.02059138095591019,
+        0.005258780160353235,
+        0.0014630704388619768,
+        0.0001905973983163283,
+        6.76704668251612e-05,
+        1.8351190856356323e-06,
+        2.0679436181095975e-07,
+        2.0972762787103304e-08
        ],
        [
-        0.08021192538009608,
-        0.08652852309361046,
-        0.04866056681668999,
-        0.01545760687151258,
-        0.0038168142892038436,
-        0.0014362700840583862,
-        0.00020094816916608796,
-        1.2491550887359634e-05,
-        1.647977901120409e-06,
-        1.9325639916813454e-07,
-        2.039665229408566e-08
+        0.08176090488566608,
+        0.08687980121362919,
+        0.04682072882975899,
+        0.014024634055602421,
+        0.003234071508433795,
+        0.0011778342459296993,
+        0.00014833613752641492,
+        9.649908349520508e-06,
+        1.2233483843528955e-06,
+        1.3785565764910624e-07,
+        1.3981106551530792e-08
        ],
        [
-        0.036198971077720785,
-        0.037661971218952386,
-        0.020101842585066212,
-        0.00774413732360841,
-        0.002397205409187524,
-        0.0007947468568054172,
-        3.7965834258839216e-05,
-        5.724267448142929e-06,
-        7.551877536830353e-07,
-        8.855996544215316e-08,
-        9.346789188224111e-09
+        0.035347049745816615,
+        0.036044754317254034,
+        0.018480197254997027,
+        0.006750923395117214,
+        0.001993916247212714,
+        0.0006325657474868582,
+        2.9600491287882834e-05,
+        4.288622604365571e-06,
+        5.436817992588107e-07,
+        6.126595902467977e-08,
+        6.213498348294421e-09
        ],
        [
-        0.012281238618256854,
-        0.012882363599224197,
-        0.007007613537302622,
-        0.0027126025127310114,
-        0.0013331200220801918,
-        7.417951802385307e-05,
-        1.304841515372071e-05,
-        1.967364067521008e-06,
-        2.5954923739803783e-07,
-        3.043702891420946e-08,
-        3.212382608288447e-09
+        0.011393158953368138,
+        0.011715508972148193,
+        0.006129471781902851,
+        0.002261543398523292,
+        0.001085886014549442,
+        5.8369923428548e-05,
+        9.866311531641228e-06,
+        1.4294656884168117e-06,
+        1.8121773565854662e-07,
+        2.042091234714396e-08,
+        2.0710571932536274e-09
        ],
        [
-        0.0034147796911706677,
-        0.003530175768134919,
-        0.002434618789397669,
-        0.0011027811776683604,
-        9.662373204174643e-05,
-        2.1917262070388526e-05,
-        3.5876706801817935e-06,
-        5.409280973310919e-07,
-        7.136324052434541e-08,
-        8.368681938834325e-09,
-        8.832467975236099e-10
+        0.002994477792095779,
+        0.0030322278616183203,
+        0.002040243933566371,
+        0.0008889535369717504,
+        7.673404084004164e-05,
+        1.6725630709985347e-05,
+        2.6308780430072224e-06,
+        3.811708033774602e-07,
+        4.8322188106323534e-08,
+        5.445290242455913e-09,
+        5.522528736366348e-10
        ],
        [
-        0.0012466240493795755,
-        0.0012757153928146146,
-        0.0008394201692319169,
-        8.390587089617801e-05,
-        2.2138967732355127e-05,
-        4.673178522735143e-06,
-        8.833516381897204e-07,
-        1.2394045892538284e-07,
-        1.6351143201156585e-08,
-        1.9174790239539565e-09,
-        2.0237442641557963e-10
+        0.0010379662350680865,
+        0.0010489815318399287,
+        0.0006729884944126789,
+        6.725053678085835e-05,
+        1.705111230860891e-05,
+        3.4585946209850436e-06,
+        6.282215795065109e-07,
+        8.470016834771218e-08,
+        1.0737699297189761e-08,
+        1.2100008609039362e-09,
+        1.2271640679994595e-10
        ],
        [
-        0.0002063714775778169,
-        0.00021180279725931125,
-        4.683983589799033e-05,
-        1.647855474964383e-05,
-        4.347945953980071e-06,
-        9.177811673874016e-07,
-        1.6144065115772789e-07,
-        2.6156965385727643e-08,
-        3.2112557271817635e-09,
-        3.7658012174876515e-10,
-        3.9744990785487596e-11
+        0.00015788194669278042,
+        0.0001596385064623105,
+        3.788941632517869e-05,
+        1.2808952393911535e-05,
+        3.24766011215505e-06,
+        6.587452825007833e-07,
+        1.1134820461273707e-07,
+        1.7336028724152243e-08,
+        2.0451684953240235e-09,
+        2.3046423368210048e-10,
+        2.337332440593683e-11
        ],
        [
-        8.832315351798337e-05,
-        1.5252996626479363e-05,
-        8.049153093308266e-06,
-        2.831743694090021e-06,
-        7.471691980568492e-07,
-        1.5771535021055294e-07,
-        2.774263597938186e-08,
-        4.182873132189407e-09,
-        5.930034262039081e-10,
-        6.471310143899414e-11,
-        6.829945267554662e-12
+        6.34886343341502e-05,
+        1.2452509138805994e-05,
+        6.314570619462913e-06,
+        2.1347131282923367e-06,
+        5.41248219561196e-07,
+        1.0978510650281547e-07,
+        1.8557058133151902e-08,
+        2.68861142223472e-09,
+        3.662709639575717e-10,
+        3.8408685590623685e-11,
+        3.895349200056822e-12
        ],
        [
-        4.421064507114325e-05,
-        2.329901036386181e-06,
-        1.229511196611245e-06,
-        4.325499263657281e-07,
-        1.1413037919948017e-07,
-        2.4091079733910145e-08,
-        4.237698198151744e-09,
-        6.389354619564649e-10,
-        8.42930978740124e-11,
-        1.0622384134316406e-11,
-        1.0491879865780126e-12
+        3.105265667999953e-05,
+        1.8447191496350939e-06,
+        9.354427460041436e-07,
+        3.1623716496351836e-07,
+        8.018070448299834e-08,
+        1.6263604872960664e-08,
+        2.7490492171121875e-09,
+        3.982918559816936e-10,
+        5.0492676289545563e-11,
+        6.114350350990229e-12,
+        5.803280580729996e-13
        ],
        [
-        1.5052979796550765e-05,
-        3.203039425667087e-07,
-        1.6902747264979507e-07,
-        5.9464949200923194e-08,
-        1.5690112950431668e-08,
-        3.3119294334617247e-09,
-        5.825790104721246e-10,
-        8.783787135773205e-11,
-        1.1588222486086929e-11,
-        1.3617601126124215e-12,
-        5.578450574340652e-13
+        1.0084611397261837e-05,
+        2.459496180880575e-07,
+        1.2471914012952814e-07,
+        4.216273786902085e-08,
+        1.069019836950562e-08,
+        2.1683666091019888e-09,
+        3.6652061924318486e-10,
+        5.310278796946335e-11,
+        6.732002783249795e-12,
+        7.601862555919367e-13,
+        5.57714489451708e-13
        ]
       ]
      ],
@@ -42358,7 +42506,7 @@
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.07712861174728763
+        "v52_coverage": 0.07951762181540134
        },
        "B3_diversified_cap3": {
         "lines": [
@@ -42384,7 +42532,7 @@
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.07712861174728763
+        "v52_coverage": 0.07951762181540134
        },
        "B_v13_diversified_cap2": {
         "lines": [
@@ -42410,7 +42558,7 @@
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.073085279409645
+        "v52_coverage": 0.0752544750158276
        },
        "C_balanced_marginal": {
         "lines": [
@@ -42427,16 +42575,16 @@
           "1-1"
          ],
          [
-          "0-1",
-          "1-0"
-         ],
-         [
           "1-1",
           "0-0"
+         ],
+         [
+          "0-1",
+          "1-0"
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.07712861174728763
+        "v52_coverage": 0.07951762181540134
        },
        "D_uncertainty_adjusted": {
         "lines": [
@@ -42462,7 +42610,7 @@
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.07712861174728763
+        "v52_coverage": 0.07951762181540134
        },
        "E_v52_calibrated_joint": {
         "lines": [
@@ -42488,7 +42636,7 @@
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.07712861174728763
+        "v52_coverage": 0.07951762181540134
        },
        "F_bayesian_model_average": {
         "lines": [
@@ -42514,7 +42662,7 @@
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.07712861174728763
+        "v52_coverage": 0.07951762181540134
        },
        "G_scenario_robust": {
         "lines": [
@@ -42540,7 +42688,7 @@
          ]
         ],
         "status": "research_only",
-        "v52_coverage": 0.07361148581683985
+        "v52_coverage": 0.07489541113990322
        }
       },
       "protocol": "v522-canonical-fixed-pair-arms-v1"
@@ -42552,27 +42700,27 @@
       [
        "1-1",
        "1-1",
-       0.01790285337358133
+       0.018204087511686808
       ],
       [
        "1-1",
        "1-0",
-       0.01616997531657478
+       0.01676451495844902
       ],
       [
        "0-1",
        "1-1",
-       0.015860871791290743
+       0.016127747464344148
       ],
       [
        "0-1",
        "1-0",
-       0.014325644075429507
+       0.014852371119316414
       ],
       [
        "1-1",
        "0-0",
-       0.012869267190411279
+       0.013568900761604942
       ]
      ],
      "fixture_ids": [
@@ -42598,28 +42746,28 @@
        "0-2",
        "0-2"
       ],
-      "coverage": 0.07712861174728763,
+      "coverage": 0.07951762181540134,
       "event_scores": {
-       "brier": 0.005948822750063836,
-       "log_loss": 0.08026539519278986
+       "brier": 0.006323052179177191,
+       "log_loss": 0.08285742223521553
       },
       "folded_tail_in_lines": false,
       "hit": false,
       "status": "verified"
      },
      "line_metrics": {
-      "coverage": 0.07712861174728763,
+      "coverage": 0.07951762181540134,
       "distinct_scores": [
        2,
        3
       ],
       "leg_coverage": [
        0.25160052683956624,
-       0.3518673998110462
+       0.363826214724745
       ],
       "tail_mass": [
        4.774275535523562e-06,
-       2.4463911815712116e-06
+       1.9622498073313233e-06
       ]
      },
      "method": "v52",
@@ -42660,7 +42808,7 @@
         0.00788282034430611,
         0.0023438856978077786,
         0.0006579217053010798,
-        0.00010216212618570677,
+        0.00010216212618570678,
         1.8520306680400935e-05,
         2.985262564587447e-06,
         4.354384389992634e-07
@@ -42702,12 +42850,12 @@
         1.8788707847417938e-06,
         3.409872624830543e-07,
         5.502680456955457e-08,
-        8.138268270164951e-09
+        8.138268270164953e-09
        ],
        [
         0.00019450151079700333,
         0.0002631685784647167,
-        0.0002013424378548598,
+        0.00020134243785485982,
         6.140857820444312e-05,
         2.2272331335398706e-05,
         6.4640730243699536e-06,
@@ -42772,147 +42920,147 @@
       ],
       [
        [
-        0.09646513430684281,
-        0.09063144197109549,
-        0.04798930536013748,
-        0.016503196594336196,
-        0.004170697306546438,
-        0.0010332790399584359,
-        0.00016581951189573047,
-        3.334765564901297e-05,
-        6.47162187239949e-06,
-        1.1735251674263062e-06,
-        2.862530675521881e-08
+        0.10170943030382536,
+        0.09307047393516955,
+        0.04788400888594108,
+        0.015913114328345523,
+        0.0038742813553885517,
+        0.0009291367790210213,
+        0.0001421898712418664,
+        2.75847709762768e-05,
+        5.232028838485194e-06,
+        9.318414758461381e-07,
+        2.265949548839123e-08
        ],
        [
-        0.12120650053904658,
-        0.13419576496515687,
-        0.06564801329398391,
-        0.02238744575410136,
-        0.0058423014963683165,
-        0.001341180735892156,
-        0.00021656807255936492,
-        4.2736571405820364e-05,
-        3.2767899592458897e-06,
-        3.765898178235073e-07,
-        3.895211575565329e-08
+        0.1256630360632195,
+        0.13645374835770016,
+        0.0646007319853637,
+        0.02126471770590543,
+        0.005351691926618288,
+        0.0011880459495590124,
+        0.0001831448759409238,
+        3.489318257243822e-05,
+        2.6894492841404077e-06,
+        3.0013603653026e-07,
+        3.014501030369739e-08
        ],
        [
-        0.08347825704908694,
-        0.08694403239099585,
-        0.04587868632635732,
-        0.01531529294172694,
-        0.0038780616523242505,
-        0.0009632485757528779,
-        0.0001544526807028038,
-        1.724356345733593e-05,
-        2.2294591092240133e-06,
-        2.5622380751583205e-07,
-        2.6502201964441844e-08
+        0.08469437876844545,
+        0.0863296707013385,
+        0.04419666322298467,
+        0.014241093407633179,
+        0.003470140364844986,
+        0.0008388583191741661,
+        0.00012793906882042512,
+        1.424922543407178e-05,
+        1.788951488863007e-06,
+        1.9964266014551814e-07,
+        2.00516742898264e-08
        ],
        [
-        0.037681694149544954,
-        0.03879946393661135,
-        0.0201381848582483,
-        0.007145565854076688,
-        0.0019434974608166448,
-        0.0004637717717809138,
-        5.293247840205392e-05,
-        7.821439092032865e-06,
-        1.0112514547307792e-06,
-        1.1621953370440113e-07,
-        1.2021027961099833e-08
+        0.03723113694650497,
+        0.03745881002423183,
+        0.01887698798693368,
+        0.006476757359105934,
+        0.0017067317992452116,
+        0.0003949532431502013,
+        4.4038847986408815e-05,
+        6.3188086388163565e-06,
+        7.933092345652328e-07,
+        8.853139221079032e-08,
+        8.891900357076517e-09
        ],
        [
-        0.012766556028275726,
-        0.013179260552328785,
-        0.006881656510974515,
-        0.00244549597217046,
-        0.0007698807358891634,
-        0.00010445564427746432,
-        1.800707363227225e-05,
-        2.6607714940304662e-06,
-        3.440171319348794e-07,
-        3.953666565596317e-08,
-        4.0894275530980925e-09
+        0.012251909468195663,
+        0.012359452632858363,
+        0.0062684631065366,
+        0.002157517588161677,
+        0.0006630171956497973,
+        8.74973934973814e-05,
+        1.4646746294432941e-05,
+        2.1015533159354387e-06,
+        2.638443016332701e-07,
+        2.9444386038539476e-08,
+        2.9573300519957074e-09
        ],
        [
-        0.003486775307953938,
-        0.0035829599100993714,
-        0.002016730041327788,
-        0.0007532007504062909,
-        0.0001374201240373285,
-        2.908226338720994e-05,
-        4.900653974071131e-06,
-        7.241332302293806e-07,
-        9.362481429207552e-08,
-        1.075996697881932e-08,
-        1.1129442684039933e-09
+        0.00324500777818148,
+        0.0032576101539240738,
+        0.0017890632997220551,
+        0.0006490300412732157,
+        0.00011589455248236464,
+        2.381637746463829e-05,
+        3.897053384860412e-06,
+        5.591593722384411e-07,
+        7.020093801630763e-08,
+        7.834254923924045e-09,
+        7.868555143649727e-10
        ],
        [
-        0.0009163314675703888,
-        0.000938585321998438,
-        0.0005205027343544062,
-        0.00012052510020599432,
-        3.116592265968964e-05,
-        6.447219598703597e-06,
-        1.1370225661281175e-06,
-        1.6422835015422972e-07,
-        2.1233452827200353e-08,
-        2.4402852277415046e-09,
-        2.5240797326163014e-10
+        0.0008281664371285866,
+        0.0008308644035361864,
+        0.0004494840854755746,
+        0.00010233864696391997,
+        2.5696677437155897e-05,
+        5.161836712905036e-06,
+        8.839662789160649e-07,
+        1.2397940814828434e-07,
+        1.5565277412545593e-08,
+        1.737047319555074e-09,
+        1.7446525232806696e-10
        ],
        [
-        0.0001687554140449318,
-        0.00017301296986957327,
-        6.7954643747121e-05,
-        2.342935668193917e-05,
-        6.058468460657468e-06,
-        1.2533008255263213e-06,
-        2.1605611075158566e-07,
-        3.266001542616143e-08,
-        4.127655890991446e-09,
-        4.7437681369859e-10,
-        4.906659629242902e-11
+        0.00014658399048567865,
+        0.00014708515608269875,
+        5.809393474049596e-05,
+        1.9449427905869066e-05,
+        4.88364552455475e-06,
+        9.810054557874842e-07,
+        1.6421675492314905e-07,
+        2.4104721166762202e-08,
+        2.958176112850996e-09,
+        3.3012530078378556e-10,
+        3.315706673775254e-11
        ],
        [
-        3.831053040052233e-05,
-        2.2350002331699058e-05,
-        1.1558728313406874e-05,
-        3.985210627432841e-06,
-        1.0305136937025147e-06,
-        2.1317989379998873e-07,
-        3.675001069716786e-08,
-        5.430276060686058e-09,
-        7.182568772607237e-10,
-        8.068900674582584e-11,
-        8.345970555276922e-12
+        3.220924797966717e-05,
+        1.9237060384235795e-05,
+        9.660642390690903e-06,
+        3.2343129888075657e-06,
+        8.12118393880008e-07,
+        1.6313480803140272e-07,
+        2.730817512979382e-08,
+        3.9182481107068195e-09,
+        5.032509833610381e-10,
+        5.489768405665033e-11,
+        5.513803909281661e-12
        ],
        [
-        8.431980847789992e-06,
-        3.379216103382384e-06,
-        1.7476258065480521e-06,
-        6.025452582835541e-07,
-        1.5580886376806345e-07,
-        3.2231805587982e-08,
-        5.556430200958455e-09,
-        8.210324114398963e-10,
-        1.0615312740790205e-10,
-        1.248067734005605e-11,
-        1.3088999735201385e-12
+        6.947162673113957e-06,
+        2.8435534713507145e-06,
+        1.4280016102688064e-06,
+        4.780845796115024e-07,
+        1.200444367247333e-07,
+        2.4114003928373886e-08,
+        4.0365967895080375e-09,
+        5.79181423474873e-10,
+        7.271465207994071e-11,
+        8.30160580387759e-12,
+        1.0042202685285823e-12
        ],
        [
-        1.5286733633992919e-06,
-        4.5982954155878423e-07,
-        2.3780958330452124e-07,
-        8.199182929070994e-08,
-        2.120181610331191e-08,
-        4.385968796816091e-09,
-        7.560956961150543e-10,
-        1.117226438934816e-10,
-        1.4444871951855578e-11,
-        1.6611880343920054e-12,
-        1.0010197831271182e-12
+        1.2248721286596382e-06,
+        3.78291514640724e-07,
+        1.8997388215153877e-07,
+        6.360187756965278e-08,
+        1.597008540557558e-08,
+        3.208001242819551e-09,
+        5.370077717481904e-10,
+        7.705127409965882e-11,
+        9.673577848644357e-12,
+        1.1781455580431957e-12,
+        1.0005435238542984e-12
        ]
       ]
      ],
@@ -43040,8 +43188,8 @@
   }
  ],
  "training_inventory": {
-  "market": 1196,
-  "v51": 1196,
-  "v52": 929
+  "market": 1201,
+  "v51": 1201,
+  "v52": 934
  }
 }
