@@ -139,7 +139,7 @@ def test_service_follows_the_sydney_date_and_counts_v56_misses(tmp_path):
         before = M._service(tmp_path, doubles, "2026-12-21")   # tomorrow listed, today still V52
         assert before["engine"] == "V52" and before["settled"] == 1 and before["missed_days"] == 0
         after = M._service(tmp_path, doubles, "2026-12-23")
-        assert M._service(tmp_path, doubles, "2026-12-22")["engine"] == "V57"
+        assert M._service(tmp_path, doubles, "2026-12-22")["engine"] == "V58"
         assert after["engine"] == "V58" and after["settled"] == 0 and after["missed_days"] == 1
 
 

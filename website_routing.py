@@ -30,9 +30,9 @@ V56_BIG = "v56_five"
 V52_FROM_DAY = "2026-12-14"
 V52_START_UTC = "2026-12-12T22:15:00+00:00"   # 13 Dec 2026 09:15 Sydney: V52 deployment
 V56_FROM_DAY = "2026-12-22"
-# First open Sydney slate after the owner's 22 Dec evening instruction.
+# First partial slate starts only at V58_START_UTC.
 # The official five-only series keeps its path and older immutable decisions.
-V58_FROM_DAY = "2026-12-23"
+V58_FROM_DAY = "2026-12-22"
 V58_START_UTC = "2026-12-22T11:23:00+00:00"
 
 

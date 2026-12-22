@@ -155,7 +155,7 @@ def outlook(root, now, day):
             ko = V.utc(g["kickoff_utc"])
             top = [(str(score), float(p)) for score, p in g["top"][:5]]
             if not (g.get("day") == day and g.get("core") is True and ko - timedelta(minutes=20) > now
-                    and (study.owner.matches(g, day) if study.owner.pair(day) else website_routing.v58(day) or study.is_big(g))
+                    and (study.owner.matches(g, day) if study.owner.pair(day) else (website_routing.v58(day) and now >= V.utc(website_routing.V58_START_UTC)) or study.is_big(g))
                     and len(top) == 5 and all(0 < p <= 1 for _, p in top)
                     and all(isinstance(g[k], str) and g[k] for k in ("home_team", "away_team"))
                     and str(g["fixture_id"]).isdecimal()):
@@ -183,7 +183,7 @@ def outlook(root, now, day):
     if not windows:
         return None
     first = min(windows)
-    return {**windows[first], "day": day, "decides_from": (first - timedelta(minutes=25 if website_routing.v58(day) else 45)).isoformat(),
+    return {**windows[first], "day": day, "decides_from": (first - timedelta(minutes=25 if website_routing.v58(day) and now >= V.utc(website_routing.V58_START_UTC) else 45)).isoformat(),
             "decides_by": (first - timedelta(minutes=20)).isoformat(), "pairs": pairs,
             "as_of": preview.get("updated_at_utc")}
 
