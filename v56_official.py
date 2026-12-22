@@ -34,6 +34,12 @@ def _modules():
     return V, settle, shape, study
 
 
+def owner_day(day):
+    """The pool name on a day whose two matches the owner named (``v59_owner_pair``), else None."""
+    import v59_owner_pair
+    return v59_owner_pair.POOL if v59_owner_pair.pair(day) else None
+
+
 def decisions(root):
     """{day: record} of every V57 decision file the website routes to V56 (not yet validated)."""
     _, _, _, study = _modules()
@@ -149,7 +155,7 @@ def outlook(root, now, day):
             ko = V.utc(g["kickoff_utc"])
             top = [(str(score), float(p)) for score, p in g["top"][:5]]
             if not (g.get("day") == day and g.get("core") is True and ko - timedelta(minutes=20) > now
-                    and g.get("big") is True and study.is_big(g)
+                    and (study.owner.matches(g, day) if study.owner.pair(day) else g.get("big") is True and study.is_big(g))
                     and len(top) == 5 and all(0 < p <= 1 for _, p in top)
                     and all(isinstance(g[k], str) and g[k] for k in ("home_team", "away_team"))
                     and str(g["fixture_id"]).isdecimal()):
@@ -166,7 +172,7 @@ def outlook(root, now, day):
         joint = sorted(((pa * pb, sa, sb, pa, pb) for sa, pa in a["top"][:5] for sb, pb in b["top"][:5]),
                        key=lambda t: (-t[0], t[1], t[2]))[:5]
         mass = sum(t[0] for t in joint)
-        if mass < study.RULES["min_coverage"]:
+        if mass < study.floor(day):
             continue
         pairs += 1
         best = windows.get(ka)

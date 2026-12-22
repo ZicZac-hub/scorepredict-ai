@@ -34,6 +34,7 @@ from pathlib import Path
 
 import v50_big_games as v50
 import v56_double as base
+import v59_owner_pair as owner
 from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
                         shape, slate, sources, strings)
 from zz_agent_tools import (BIG_FIVE_DIR, BIG_LEAGUE_IDS, DIR, FIVE_TASKS, big_five_window_open,
@@ -61,10 +62,24 @@ def is_big(fixture):
         return False
 
 
+def pool_of(day):
+    return owner.POOL if owner.pair(day) else "big_leagues"
+
+
+def allowed(fixture, day):
+    """Big-league games; on a day with an owner-named pair (``v59_owner_pair``), those two only."""
+    return owner.matches(fixture, day) if owner.pair(day) else is_big(fixture)
+
+
+def floor(day):
+    """V57's 5% floor chooses between pairs. An owner-named pair is not chosen by it."""
+    return 0. if owner.pair(day) else RULES["min_coverage"]
+
+
 def candidates(root, now, day):
-    """V56's frozen, prospective, untampered candidates, big-league games only."""
+    """V56's frozen, prospective, untampered candidates, limited to the day's pool."""
     for ko, rec in base.candidates(root, now, day):
-        if is_big(rec["fixture"]):
+        if allowed(rec["fixture"], day):
             yield ko, rec
 
 
@@ -80,18 +95,18 @@ def scan(root, now, day, weight):
         try:
             item, reason = leg(root, rec, now, weight)
             if item:
-                item["fixture"]["big"] = True
+                item["fixture"]["big"] = rec["fixture"].get("big")
                 legs.append((ko, item, slate._leg_top(item["grid"])))
             else:
                 blocked[reason] = blocked.get(reason, 0) + 1
         except BAD:
             blocked["incomplete or invalid inputs"] = blocked.get("incomplete or invalid inputs", 0) + 1
     report = {"day": day, "checked": len(legs)+sum(blocked.values()), "eligible": len(legs),
-              "confirmed": sum(int(x[1]["lineup"]) for x in legs), "excluded": blocked, "pool": "big_leagues"}
+              "confirmed": sum(int(x[1]["lineup"]) for x in legs), "excluded": blocked, "pool": pool_of(day)}
     return legs, report
 
 
-def rank(legs, now):
+def rank(legs, now, least=RULES["min_coverage"]):
     best, skipped = None, {}
     def skip(why):
         skipped[why] = skipped.get(why, 0) + 1
@@ -107,7 +122,7 @@ def rank(legs, now):
                 skip("Waiting for confirmed lineups")
                 continue
             joint = slate.five_of(ta, tb)
-            if not joint or joint[0] < RULES["min_coverage"]:
+            if not joint or joint[0] < least:
                 skip("Five-line coverage below the research threshold")
                 continue
             mass, lines = joint
@@ -217,17 +232,19 @@ def select(ctx):
         if not p.exists():
             V._once(p, seal({"day": d.isoformat(), "status": "skipped", "version": VERSION,
                              "closed": now.isoformat(),
-                             "reason": "No qualifying big-league pair locked before the deadline"}))
+                             "reason": ("The owner's pair did not pass the checks before the deadline"
+                                        if owner.pair(d.isoformat()) else
+                                        "No qualifying big-league pair locked before the deadline")}))
         d += timedelta(days=1)
     slates = []
     for day in base.days(now):
         p = folder(root) / "decisions" / (day + ".json")
         if p.exists():
-            slates.append({"day": day, "status": "saved", "reason": "Decision recorded", "pool": "big_leagues"})
+            slates.append({"day": day, "status": "saved", "reason": "Decision recorded", "pool": pool_of(day)})
             continue
         weight, trained_at = base.prior(ctx, day)
         legs, status = scan(root, now, day, weight)
-        best, reason = rank(legs, now)
+        best, reason = rank(legs, now, floor(day))
         if not best:
             if not status["checked"]:
                 early = early_pair(root, now, day)
@@ -236,7 +253,7 @@ def select(ctx):
                     reason = (f"Early eligibility · {early['pairs']} provisional pair(s), "
                               f"first preview {early['coverage']:.2%}. Final checks from {early['checks_from']}")
             if status["eligible"] < 2 and status["excluded"]:
-                reason = ("Waiting for two eligible big-league matches. Main exclusion — "
+                reason = (f"Waiting for {'both named' if owner.pair(day) else 'two eligible big-league'} matches. Main exclusion — "
                           + max(status["excluded"], key=status["excluded"].get))
             slates.append({**status, "status": "waiting", "reason": reason})
             continue
@@ -246,7 +263,8 @@ def select(ctx):
             slates.append({**status, "status": "waiting", "reason": "The 20-minute deadline passed"})
             continue
         lock = seal({**best, "version": VERSION, "status": "frozen", "day": day, "research_only": True,
-                     "pool": "big_leagues", "registration": registration["record_sha256"],
+                     "pool": pool_of(day), "registration": registration["record_sha256"],
+                     **({"owner_pair": owner.record(day)} if owner.pair(day) else {}),
                      "cutoff": now.isoformat(), "issued": issued.isoformat(), "weight": weight,
                      "trained_at": trained_at})
         if V._once(p, lock):
@@ -270,7 +288,7 @@ def validate(root, rec, day, registration, now):
         return day < V.sydney_day(rec["closed"]) and V.utc(rec["closed"]) <= now
     cutoff, issued = V.utc(rec["cutoff"]), V.utc(rec["issued"])
     if (rec["status"] != "frozen" or rec["research_only"] is not True or len(rec["legs"]) != 2
-            or rec.get("pool") != "big_leagues"
+            or rec.get("pool") != pool_of(day) or rec.get("owner_pair") != owner.record(day)
             or not V.utc(registration["started"]) <= cutoff <= issued <= now
             or rec["registration"] != registration["record_sha256"] or rec["weight"] not in WEIGHTS
             or (rec["weight"] and V.utc(rec["trained_at"]) > cutoff)):
@@ -289,7 +307,7 @@ def validate(root, rec, day, registration, now):
             return False
         r = read(Path(root) / V.OUT_NAME / "v52_game_sets" / day / (fid + ".json"))
         if (not slate.intact(r) or r["record_sha256"] != item["source"] or r["sydney_date"] != day
-                or r["status"] != "frozen" or r["prospective"] is not True or not is_big(r["fixture"])
+                or r["status"] != "frozen" or r["prospective"] is not True or not allowed(r["fixture"], day)
                 or any(r["fixture"].get(k) != v for k, v in f.items())
                 or not V.utc(r["cutoff_utc"]) <= V.utc(r["predicted_at_utc"]) <= cutoff
                 or (item["lineup"] and V.utc(item["lineup_at"]) > cutoff)):
@@ -305,7 +323,7 @@ def validate(root, rec, day, registration, now):
     mass = [float(qa[u]*qb[v]) for u, v in lines]
     tail = max(float(qa[~shape.EXACT].max()*qb.max()), float(qb[~shape.EXACT].max()*qa.max()))
     return (rec["lines"] == [strings(u, v) for u, v in lines] and mass[-1] > tail
-            and sum(mass) >= RULES["min_coverage"] and abs(sum(mass)-rec["coverage"]) < 1e-8)
+            and sum(mass) >= floor(day) and abs(sum(mass)-rec["coverage"]) < 1e-8)
 
 
 def audit(ctx):

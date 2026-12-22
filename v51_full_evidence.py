@@ -1155,6 +1155,13 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
             if str(os.getenv("V52_ENABLED", "")).lower() != "false":
                 collection_universes["background"] = background
         log = collection.Log(root, cutoff, "live") if publish else None
+        if log and mode in ("normal", "urgent_only") and api is not None and score_neutral_active(cutoff):
+            try:
+                import v59_owner_pair     # owner, 22 Dec 2026: a pair named for one day comes first
+                report["owner_pair"] = v59_owner_pair.prepare(root, cutoff, api, log)
+                report["odds_refreshed"] += report["owner_pair"]["prices"]
+            except Exception as exc:  # noqa: BLE001  it can never stop the day's other work
+                report["errors"].append({"step": "owner_pair", "type": type(exc).__name__})
         with coverage.reserve_discovery(api, out.get("live_allowance")):
             collect(root, cutoff, collection_universes, weights, api, goal, report, **({"log": log} if log else {}))
         # The official V57 pick's late line-ups: also once only urgent work may run (they are

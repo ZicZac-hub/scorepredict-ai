@@ -70,15 +70,26 @@ BIG_FIVE_WAKE_GAP = 5                   # minutes between agent runs while it is
 
 
 def big_five_window_open(root, now):
-    """True while a V57 pick may be due: a big-league kickoff 20-50 minutes away whose Sydney
-    day has no V57 decision yet. Reads only the small per-game preview file."""
+    """True while a V57 pick may be due: a big-league (or owner-named) kickoff 20-50 minutes
+    away whose Sydney day has no V57 decision yet.
+
+    Reads the frozen match records of today and tomorrow. Until 22 Dec 2026 this read only the
+    preview file, which drops a match at its own lock 60 minutes before kickoff, so the answer was
+    never yes: on 21 Dec the agents ran 14 minutes apart through the whole decision window. The
+    preview is still read, for a match whose own lock is late."""
     from zoneinfo import ZoneInfo
+    import v59_owner_pair as owner
     try:
         now = utc(now)
-        games = (read(Path(root) / "v47_pro_five" / "v52" / "games_preview.json") or {}).get("games") or []
+        games = list((read(Path(root) / "v47_pro_five" / "v52" / "games_preview.json") or {}).get("games") or [])
+        zone = ZoneInfo("Australia/Sydney")
+        for day in sorted({(now + timedelta(minutes=m)).astimezone(zone).date().isoformat() for m in (0, 60)}):
+            for path in (Path(root) / "v47_pro_five" / "v52_game_sets" / day).glob("*.json"):
+                games.append((read(path) or {}).get("fixture") or {})
         for g in games:
             try:
-                if g.get("big") is not True or int(g.get("league_id")) not in BIG_LEAGUE_IDS:
+                if not owner.matches(g) and (
+                        g.get("big") is not True or int(g.get("league_id")) not in BIG_LEAGUE_IDS):
                     continue
                 ko = utc(g["kickoff_utc"])
             except (TypeError, ValueError, KeyError):
@@ -102,7 +113,8 @@ def big_five_pending(root, fixture):
     from zoneinfo import ZoneInfo
     try:
         import v50_big_games                 # league ids from ids, codes (PL, PD...) or UEFA names
-        if v50_big_games.league_id(fixture) not in BIG_LEAGUE_IDS:
+        import v59_owner_pair
+        if not v59_owner_pair.matches(fixture) and v50_big_games.league_id(fixture) not in BIG_LEAGUE_IDS:
             return False
         day = utc(fixture["kickoff_utc"]).astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
         return not (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists()

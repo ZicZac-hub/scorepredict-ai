@@ -235,6 +235,9 @@ STATE_NOTES = {
     "v56_waiting": "No pick yet. The pick is made 20 to 45 minutes before kick-off from two big-league "
                    "matches, once line-ups are confirmed. If no pair qualifies, there is no pick for this day.",
     "v56_no_pair": "No pick: no big-league pair qualified before the deadline",
+    "owner_waiting": "No pick yet. The two matches are chosen by the owner. The five scores are locked 20 to 45 "
+                     "minutes before the first kick-off, once line-ups and prices are in.",
+    "owner_no_pair": "No pick: the chosen matches did not pass the price and evidence checks before the deadline",
     "v56_invalid": "No pick: the saved pick failed its checks",
     "v56_not_recorded": "No pick was recorded for this day",
 }
@@ -396,7 +399,7 @@ def _prices(leg, at, v):
     return out
 
 
-POOLS = {"every_league": "Every league", "big": "Big games", "big_leagues": "Big leagues (UEFA and top five)", "worldwide_fallback": "Every league, as no big games qualified"}
+POOLS = {"every_league": "Every league", "big": "Big games", "big_leagues": "Big leagues (UEFA and top five)", "owner_pair": "Two matches chosen by the owner", "worldwide_fallback": "Every league, as no big games qualified"}
 
 
 INJURY_TEXT = {"none_reported": "injuries: none reported", "feed_not_covered": "no injury reports for this league",
@@ -594,7 +597,8 @@ def _v56_doubles(root, cutoff, finals, v, big):
         day = row["day"]
         if row["status"] in (O.SKIPPED, O.INVALID):
             when = row.get("closed") or O.end_of_day_utc(day).isoformat()
-            out[day] = _no_double(day, row["status"], when)
+            out[day] = _no_double(day, "owner_no_pair" if row["status"] == O.SKIPPED and O.owner_day(day)
+                                  else row["status"], when)
             continue
         graded = {"status": row["status"], "actual_scores": row["actual_scores"] or [None, None],
                   "five": {"hit": row["hit"]}}
@@ -605,7 +609,7 @@ def _v56_doubles(root, cutoff, finals, v, big):
             game["progress"] = _progress(game["ko"], state, cutoff, v)
         item["standing"] = {
             "engine": O.LABEL, "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
-            "pool": POOLS["big_leagues"],
+            "pool": POOLS[O.owner_day(day) or "big_leagues"],
             "matches": [{"match": f"{f['home_team']} v {f['away_team']}", "lineups": lineup,
                          "injuries": None if feed else INJURY_TEXT["feed_not_covered"],
                          "measured_xg": None, "missing": 0, "checks": 0, "prices": prices}
@@ -625,7 +629,8 @@ def _v56_doubles(root, cutoff, finals, v, big):
             LOG.exception("V56 preview unavailable")
             preview = None
         if not preview:
-            out[day] = _no_double(day, O.WAITING, O.end_of_day_utc(day).isoformat())
+            out[day] = _no_double(day, "owner_waiting" if O.owner_day(day) else O.WAITING,
+                                  O.end_of_day_utc(day).isoformat())
             continue
         item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
