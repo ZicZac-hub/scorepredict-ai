@@ -1,16 +1,16 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 430,
+   "completed": 434,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T01:24:34.709273+00:00",
+   "last_heartbeat": "2026-12-22T01:38:22.427548+00:00",
    "last_result": "V57 big-league five · 0 wins from 0 verified, 0 pending, 1 skipped",
-   "last_success": "2026-12-22T01:24:34.709273+00:00",
+   "last_success": "2026-12-22T01:38:22.427548+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-22T00:26:43.062390+00:00",
-    "baseline": 5.0,
+    "at": "2026-12-22T01:38:21.964138+00:00",
+    "baseline": 4,
     "follow_up": null,
     "samples": [
      13,
@@ -47,6 +47,7 @@
      6,
      2,
      1,
+     1,
      1
     ],
     "signal": "Unsettled matches",
@@ -56,20 +57,18 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 269,
+   "completed": 272,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T01:24:34.826068+00:00",
-   "last_result": "Checked 0 big-league matches near kickoff, 0 met the history and price rules",
-   "last_success": "2026-12-22T01:24:34.826068+00:00",
+   "last_heartbeat": "2026-12-22T01:38:22.464882+00:00",
+   "last_result": "Live data 16 min old, 1 final overdue, 141 of 7500 requests used",
+   "last_success": "2026-12-22T01:38:22.464882+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-22T01:24:34.487209+00:00",
+    "at": "2026-12-22T01:38:22.464882+00:00",
     "baseline": 1.7,
     "follow_up": null,
     "samples": [
-     6.7,
-     1.7,
      1.7,
      2.0,
      1.6,
@@ -115,21 +114,23 @@
      6.1,
      6.0,
      6.2,
-     1.6
+     1.6,
+     15.4,
+     15.4
     ],
     "signal": "Evidence age",
-    "value": 1.6
+    "value": 15.4
    },
    "problems": {},
    "unavailable": 0
   },
   "zz-design": {
-   "completed": 149,
+   "completed": 150,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T01:24:43.721422+00:00",
+   "last_heartbeat": "2026-12-22T01:38:20.985151+00:00",
    "last_result": "Website study checked · 0 recent sets, 0 display issues",
-   "last_success": "2026-12-22T01:24:43.721422+00:00",
+   "last_success": "2026-12-22T01:38:20.985151+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-22T01:24:43.599710+00:00",
@@ -183,19 +184,18 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 293,
+   "completed": 295,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T01:24:35.135012+00:00",
+   "last_heartbeat": "2026-12-22T01:38:21.319854+00:00",
    "last_result": "Waiting for two eligible big-league matches",
-   "last_success": "2026-12-22T01:24:35.135012+00:00",
+   "last_success": "2026-12-22T01:38:21.319854+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-22T01:24:34.049283+00:00",
+    "at": "2026-12-22T01:38:20.786160+00:00",
     "baseline": 0.10066111169666712,
     "follow_up": null,
     "samples": [
-     0.09155266171870835,
      0.09155266171870835,
      0.09155266171870835,
      0.09155266171870835,
@@ -231,6 +231,7 @@
      0.11660008445256084,
      0.11660008445256084,
      0.11660008445256084,
+     0.11678406318598086,
      0.11678406318598086,
      0.11678406318598086,
      0.11678406318598086,
@@ -306,12 +307,12 @@
    "unavailable": 0
   },
   "zz-update": {
-   "completed": 352,
+   "completed": 354,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T01:24:38.934408+00:00",
+   "last_heartbeat": "2026-12-22T01:38:25.264155+00:00",
    "last_result": "Big-league five schedule checked · 0 overdue",
-   "last_success": "2026-12-22T01:24:38.934408+00:00",
+   "last_success": "2026-12-22T01:38:25.264155+00:00",
    "learning": {
     "anomalous": true,
     "at": "2026-12-22T00:42:41.310287+00:00",
@@ -388,7 +389,7 @@
   "zz-audit.accuracy|website_differs|five": {
    "code": "website_differs",
    "first_seen": "2026-12-22T00:26:43.062390+00:00",
-   "last_seen": "2026-12-22T00:26:43.062390+00:00",
+   "last_seen": "2026-12-22T01:38:21.964138+00:00",
    "level": "fail",
    "owner": "zz-design",
    "source": "zz-audit.accuracy",
@@ -399,7 +400,7 @@
   "zz-audit.accuracy|website_differs|ten": {
    "code": "website_differs",
    "first_seen": "2026-12-22T00:26:43.062390+00:00",
-   "last_seen": "2026-12-22T00:26:43.062390+00:00",
+   "last_seen": "2026-12-22T01:38:21.964138+00:00",
    "level": "fail",
    "owner": "zz-design",
    "source": "zz-audit.accuracy",
@@ -422,7 +423,7 @@
   "zz-data.freshness|finals_overdue|all": {
    "code": "finals_overdue",
    "first_seen": "2026-12-21T16:42:25.013286+00:00",
-   "last_seen": "2026-12-22T01:24:34.487209+00:00",
+   "last_seen": "2026-12-22T01:38:22.464882+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -457,7 +458,7 @@
   "zz-data.freshness|research_ai|claude": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-22T01:24:34.487209+00:00",
+   "last_seen": "2026-12-22T01:38:22.464882+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -468,7 +469,7 @@
   "zz-data.freshness|research_ai|deepseek": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-22T01:24:34.487209+00:00",
+   "last_seen": "2026-12-22T01:38:22.464882+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -479,7 +480,7 @@
   "zz-data.freshness|research_ai|grok": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-22T01:24:34.487209+00:00",
+   "last_seen": "2026-12-22T01:38:22.464882+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -490,7 +491,7 @@
   "zz-data.freshness|research_ai|mistral": {
    "code": "research_ai",
    "first_seen": "2026-12-20T20:05:47.206841+00:00",
-   "last_seen": "2026-12-22T01:24:34.487209+00:00",
+   "last_seen": "2026-12-22T01:38:22.464882+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.freshness",
@@ -811,6 +812,15 @@
    "outcome": "done",
    "task": "fetch_finals",
    "to": "zz-data"
+  },
+  {
+   "about": "check overdue finals",
+   "answer": "Live data 16 min old, 1 final overdue, 141 of 7500 requests used",
+   "at": "2026-12-22T01:38:22.464882+00:00",
+   "from": "zz-audit",
+   "outcome": "done",
+   "task": "freshness",
+   "to": "zz-data"
   }
  ],
  "orchestrator": {
@@ -819,15 +829,14 @@
    "zz-data",
    "zz-design",
    "zz-pairs",
-   "zz-scores",
    "zz-update"
   ],
   "executor": "workflow_dispatch",
   "independent": true,
-  "last_tick": "2026-12-22T01:24:43.725629+00:00",
+  "last_tick": "2026-12-22T01:38:25.270279+00:00",
   "left": 0,
   "ran": 12,
-  "seconds": 10.3
+  "seconds": 4.9
  },
  "reviews": [
   {
@@ -994,24 +1003,24 @@
   }
  ],
  "slots": {
-  "zz-audit.accuracy": 499416,
-  "zz-audit.five_results": 5993008,
-  "zz-audit.settlement": 5993008,
-  "zz-audit.trials": 499416,
-  "zz-data.five_inputs": 5993008,
-  "zz-data.freshness": 1997669,
-  "zz-design.five_display": 1997669,
+  "zz-audit.accuracy": 499417,
+  "zz-audit.five_results": 5993011,
+  "zz-audit.settlement": 5993011,
+  "zz-audit.trials": 499417,
+  "zz-data.five_inputs": 5993011,
+  "zz-data.freshness": 1997670,
+  "zz-design.five_display": 1997670,
   "zz-design.website": 499417,
-  "zz-pairs.daily_pick": 1997669,
-  "zz-pairs.five_select": 5993008,
+  "zz-pairs.daily_pick": 1997670,
+  "zz-pairs.five_select": 5993011,
   "zz-pairs.study": 499417,
   "zz-scores.compare_models": 499417,
   "zz-scores.fit": 499417,
   "zz-scores.five_fit": 499417,
   "zz-update.deployment": 499416,
-  "zz-update.five_health": 1997669,
+  "zz-update.five_health": 1997670,
   "zz-update.integrity": 499416,
-  "zz-update.workflows": 1997669
+  "zz-update.workflows": 1997670
  },
  "version": "zz-agents-v3"
 }
