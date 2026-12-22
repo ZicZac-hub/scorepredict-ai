@@ -1172,6 +1172,12 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                 report["late_team_checks"] = v57_big_five.collect(root, cutoff, api, log, account)
             except Exception as exc:  # An optional late check cannot prevent a lock.
                 report["errors"].append({"step": "late_team_checks", "type": type(exc).__name__})
+        if log and mode == "normal" and api is not None:
+            try:
+                import v60_ahead          # big-league matches of the coming days, for the agents' research
+                report["ahead"] = v60_ahead.collect(root, cutoff, api, account, log)
+            except Exception as exc:  # noqa: BLE001
+                report["errors"].append({"step": "ahead", "type": type(exc).__name__})
         if log:
             log.save()
         if expand and out["live_allowance"]["can_expand"]:

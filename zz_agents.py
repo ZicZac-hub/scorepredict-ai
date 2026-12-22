@@ -344,6 +344,11 @@ def plain(value):
     return re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value) if isinstance(value, str) else value
 
 
+def match_research(root, now):
+    from zz_agent_matches import shown
+    return shown(root, now)
+
+
 def misses_view(m):
     from zz_agent_diagnosis import WORDS
     return None if not m.get("rows") else {**m, "rows": [{**r, "words": WORDS.get(r["reason"])} for r in m.get("rows", [])]}
@@ -393,7 +398,7 @@ def control_centre(root, now=None):
             "independent": bool((state.get("orchestrator") or {}).get("independent")),
             "fit": {k: fit.get(k) for k in ("games", "validation_games", "validation_days", "gain", "status")} if fit else None,
             "misses": misses_view(metric("zz-audit.misses")), "tests": tests_view(metric("zz-scores.ideas")),
-            "named_pair": metric("zz-data.five_inputs").get("named_pair"),
+            "named_pair": metric("zz-data.five_inputs").get("named_pair"), "matches": match_research(root, now),
             "pair_study": {"official": pairs.get("official"), "recent": pairs.get("recent", [])} if pairs else None,
             "trials": metric("zz-audit.trials") or None,
             "trial_status": metric("zz-pairs.daily_pick").get("trial"), "last_tick": (state.get("orchestrator") or {}).get("last_tick"),
