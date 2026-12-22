@@ -53,13 +53,41 @@ def _void_record(root, fixture_id, kickoff, now):
     return None
 
 
+def _known_steps(row, now):
+    return [s for s in ((row or {}).get("score_history") or {}).get("steps") or () if V.utc(s["at"]) <= V.utc(now)]
+
+
+def _restored(row, void, now):
+    """A score confirmed after the match was recorded as void counts again."""
+    known = _known_steps(row, now) if isinstance(row, dict) else []
+    return bool(known) and known[-1]["to"] != "void" and V.utc(known[-1]["at"]) > V.utc(void["recorded_at_utc"])
+
+
+def _as_known(row, now):
+    """The final as it stood at ``now``: later corrections taken back, earlier ones in force. None when
+    it had been voided by then. Rows without a stored correction history are returned as they are."""
+    history = row.get("score_history")
+    if not history:
+        return row
+    known = _known_steps(row, now)
+    if known and known[-1]["to"] == "void":
+        return None
+    home, away, status = history["first"]
+    row = {k: v for k, v in row.items() if k != "corrected_at_utc"}
+    row.update(home_goals=home, away_goals=away, status=status)
+    if known:
+        row.update(home_goals=known[-1]["goals"][0], away_goals=known[-1]["goals"][1], corrected_at_utc=known[-1]["at"],
+                   status=known[-1]["status"] or status)
+    return row
+
+
 def leg_state(root, leg, predicted_at, finals, now):
     """{"state": verified | pending | void, "score": "h-a" | None, "reason": ...} for one frozen leg."""
     fid = str(leg["fixture_id"])
     void = _void_record(root, fid, leg["kickoff_utc"], now)
-    if void is not None:
-        return {"state": "void", "score": None, "reason": "provider_" + void["status"]}
     row = finals.get(("API-Football", fid))
+    if void is not None and not _restored(row, void, now):
+        return {"state": "void", "score": None, "reason": "provider_" + void["status"]}
     if not isinstance(row, dict):
         return {"state": "pending", "score": None, "reason": "awaiting_result"}
     try:
@@ -67,6 +95,9 @@ def leg_state(root, leg, predicted_at, finals, now):
                 or str(row["home_team_id"]) != str(leg["home_team_id"])
                 or str(row["away_team_id"]) != str(leg["away_team_id"])):
             return {"state": "pending", "score": None, "reason": "identity_mismatch"}
+        row = _as_known(row, now)
+        if row is None:
+            return {"state": "void", "score": None, "reason": "provider_void_correction"}
         if row.get("score_basis") != "regulation" or row.get("status") not in FINISHED:
             return {"state": "pending", "score": None, "reason": "no_regulation_final"}
         frozen, actual = V.utc(leg["kickoff_utc"]), V.utc(row["kickoff_utc"])
@@ -83,6 +114,10 @@ def leg_state(root, leg, predicted_at, finals, now):
         corrected = row.get("corrected_at_utc")
         if corrected and V.utc(corrected) > V.utc(now):
             return {"state": "pending", "score": None, "reason": "later_correction"}
+        # Two stored finals disagree: neither counts until a correction confirmed after both of them.
+        rivals = [V.utc(d["at"]) for d in row.get("disputed_by") or () if V.utc(d["at"]) <= V.utc(now)]
+        if rivals and not (corrected and V.utc(corrected) >= max(*rivals, V.utc(verified))):
+            return {"state": "pending", "score": None, "reason": "disputed_result"}
         goals = (row["home_goals"], row["away_goals"])
         if not all(type(g) is int and g >= 0 for g in goals):
             return {"state": "pending", "score": None, "reason": "no_regulation_final"}

@@ -28,12 +28,14 @@ def test_v58_is_official_and_preserves_named_matches(tmp_path, monkeypatch, name
                     world.seal({"fixture": f, "sydney_date": day, "status": "frozen", "prospective": True,
                                 "cutoff_utc": (ko-60*daily.MINUTE).isoformat(),
                                 "predicted_at_utc": (ko-59*daily.MINUTE).isoformat(),
-                                "v52_grid": GRID, "market_grid": GRID, "evidence": {"core_evidence": True}}))
+                                "v52_grid": GRID, "market_grid": GRID, "evidence": {"core_evidence": True},
+                                "prediction_engine": "V58", "v58": {
+                                    "engine": "V58", "cutoff_utc": (ko-60*daily.MINUTE).isoformat(), "adjusted": False}}))
     def prices(root, fid):
         shift = now - NOW
         return [{**q, **{key: (daily.V.utc(q[key])+shift).isoformat()
                         for key in ("updated_at_utc", "observed_at_utc")}, "kickoff_utc": ko.isoformat()}
-                for q in quotes()]
+                for q in [*quotes(), *quotes(ages=(40, 50, 100), seen=39)]]      # also a list from before the match forecast
     monkeypatch.setattr(world.V, "load_quotes", prices)
     lineups(monkeypatch, (), at=now-daily.MINUTE)
     assert tools.big_five_window_open(tmp_path, now)

@@ -123,7 +123,8 @@ def test_audit_grades_replayed_doubles_again(tmp_path):
     for fid, goals in (("1", (1, 0)), ("2", (0, 0)), ("3", (4, 4))):
         write(tmp_path / f"v47_pro_five/results/{fid}.json", {
             "provider": "API-Football", "fixture_id": fid, "home_goals": goals[0], "away_goals": goals[1], "status": "FT",
-            "score_basis": "regulation", "kickoff_utc": START.isoformat(), "verified_at_utc": START.isoformat()})
+            "score_basis": "regulation", "home_team_id": "10", "away_team_id": "11",
+            "kickoff_utc": (START - timedelta(hours=2)).isoformat(), "verified_at_utc": START.isoformat()})
     pick = {"day": "2026-11-20", "lines": lines, "mass": .1}
     policies = [{"name": "A", "picks": [{**pick, "fixtures": ["1", "2"], "hit": True}, {**pick, "fixtures": ["1", "3"], "hit": True}]}]
     write(tmp_path / "zz_agents" / X.REPORT, {"made_at": "x", "policies": policies})

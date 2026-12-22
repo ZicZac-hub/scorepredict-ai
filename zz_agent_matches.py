@@ -51,7 +51,8 @@ def targets(root, now):
             return
 
     for day in owner.days_ahead(now):
-        lock = read(root / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")) or {}
+        lock = read(root / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json"))
+        lock = lock if isinstance(lock, dict) else {}
         for leg in lock.get("legs") or []:
             add("official", leg["fixture"])
         if not lock:

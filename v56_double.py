@@ -21,6 +21,7 @@ import v52_score_shape as shape
 import v52_xg_totals as xg
 import v53_market as market
 import v53_slate as slate
+import v62_prices as pricing
 from zz_agent_tools import DIR, FIVE_TASKS, read
 
 VERSION = "v56-exact-five-1"
@@ -97,18 +98,8 @@ def collect(root, now, api, log, account):
 
 
 def prices(root, f, now):
-    """Evaluate age *after* coherent list selection. Never revive a withdrawn book."""
-    def combine(fair, snap, cutoff):
-        good = {k: p for k, p in fair.items()
-                if cutoff-snap["books"][k]["provider_update"] <= RULES["max_provider_minutes"]*MINUTE
-                and cutoff-snap["books"][k]["receipt"] <= RULES["max_receipt_minutes"]*MINUTE}
-        snap["books"] = {k: snap["books"][k] for k in good}
-        if len(good) < RULES["min_books"]:
-            return {}
-        return {s: median(p.get(s, 0.) for p in good.values()) for s in sorted(set().union(*good.values()))}
-
-    return market.distribution(V.load_quotes(root, f["fixture_id"]), cutoff=now,
-                               kickoff=f["kickoff_utc"], combine=combine)
+    """The accepted price lists' consensus, or None: the check every page and agent shares."""
+    return pricing.consensus(pricing.for_fixture(root, f, now))
 
 
 def base_grid(rec):
@@ -136,12 +127,20 @@ def tilt(q, impact):
     return shape.grid(out/out.sum())
 
 
-def leg(root, rec, now, weight):
+def reliability(age, gap, injury, lineup):
+    """These discounts select among candidates. They are not fitted probabilities."""
+    return (1-.12*min(age/360, 1)) * (1-gap) * (1 if injury else .90) * (1 if lineup else .80)
+
+
+def leg(root, rec, now, weight, *, proof=False):
+    """One priced leg or the reason there is none. ``proof`` also keeps what a later check needs to
+    reproduce it: the accepted prices' grid and fingerprint, and the player inputs if they were used."""
     f = rec["fixture"]
     evidence = rec["evidence"]
     if not evidence.get("core_evidence"):
         return None, "limited history"
-    offered = prices(root, f, now)
+    checked = pricing.for_fixture(root, f, now)
+    offered = pricing.consensus(checked)
     if not offered:
         return None, "fewer than three recent price lists"
     books = offered["quality"]["books"]
@@ -163,14 +162,24 @@ def leg(root, rec, now, weight):
     q = (1-weight)*q + weight*m
     if used:
         q = tilt(q, impact)
-    # These discounts select among candidates. They are not fitted probabilities.
-    reliability = (1-.12*min(age/360, 1)) * (1-gap) * (1 if injury else .90) * (1 if confirmed else .80)
     keys = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team", "kickoff_utc", "provider")
     return {"fixture": {k: f[k] for k in keys}, "source": rec["record_sha256"],
             "grid": shape.grid(q).round(12).tolist(), "books": books, "lineup": confirmed,
             "lineup_at": xi.get("seen_at_utc") if confirmed else None, "injury_feed": injury,
             "xg_totals": used_xg, "player_adjustment": bool(used),
-            "gap": round(gap, 5), "reliability": round(reliability, 6)}, None
+            "gap": round(gap, 5), "reliability": round(reliability(age, gap, injury, confirmed), 6),
+            **(_proof(checked, m) if proof else {}),
+            **({"player_inputs": _player_inputs(impact, xi)} if proof and used else {})}, None
+
+
+def _proof(checked, m):
+    return {"market_grid": m.round(12).tolist(), "prices_sha256": pricing.digest(checked),
+            "prices_expire": checked["expires"].isoformat()}
+
+
+def _player_inputs(impact, xi):
+    return {**{side: {part + "_share_missing": float(impact[side][part + "_share_missing"]) for part in ("attack", "defence")}
+               for side in ("home", "away")}, "lineup_source": xi.get("source")}
 
 
 def scan(root, now, day, weight):
@@ -447,7 +456,7 @@ def validate(root, rec, day, registration, now, *, shadow=False):
                 or not V.utc(r["cutoff_utc"]) <= V.utc(r["predicted_at_utc"]) <= cutoff
                 or (item["lineup"] and V.utc(item["lineup_at"]) > cutoff)):
             return False
-        if len({market.book_key(k["bookmaker"]) for k in item["books"]}) < RULES["min_books"]:
+        if len({market.book_key(k["bookmaker"]) for k in item["books"]} - {None}) < RULES["min_books"]:
             return False
         for book in item["books"]:
             updated, seen = V.utc(book["provider_update_utc"]), V.utc(book["receipt_utc"])

@@ -65,7 +65,7 @@ def misses(ctx):
     finals, _ = raw_finals(ctx.root, ctx.now)
     rows, waiting = [], 0
     for day, legs, grids, lines, estimate in daily_doubles(ctx.root, ctx.now):
-        states = [leg_final(ctx.root, leg, finals) for leg in legs]
+        states = [leg_final(ctx.root, leg, finals, ctx.now) for leg in legs]
         if any(s != "verified" for s, _ in states):
             waiting += any(s == "pending" for s, _ in states)
             continue
@@ -79,7 +79,9 @@ def misses(ctx):
     reasons = Counter(r["reason"] for r in lost)
     ranked = [r for r in lost if r["ranks"]]
     legs_ranked = [k for r in ranked for k in r["ranks"]]
-    out = {"settled": len(rows), "wins": len(rows) - len(lost), "expected": round(sum(r["estimate"] for r in rows), 2),
+    import v62_late_locks
+    late = v62_late_locks.report(ctx.root, ctx.now)         # its own report: never part of any count below
+    out = {"unofficial": late, "settled": len(rows), "wins": len(rows) - len(lost), "expected": round(sum(r["estimate"] for r in rows), 2),
            "range": wilson(len(rows) - len(lost), len(rows)), "waiting": waiting,
            "reasons": {WORDS[k]: n for k, n in reasons.most_common()},
            "with_grids": len(ranked), "median_joint_rank": median(r["joint_rank"] for r in ranked) if ranked else None,
@@ -98,16 +100,25 @@ def named_readiness(ctx, day, first):
     """A pair that locks at midnight: is it saved, and would the lock accept its prices right now?"""
     import v59_owner_pair as owner
     rows, opens = owner.readiness(ctx.root, ctx.now, day), owner.lock_opens(day, first)
+    closes = first - owner.LAST_LOCK if first else None
+    if closes and ctx.now > closes:
+        ctx.issue("named_closed", day, f"The named pair of {day} was not locked before its deadline", "zz-pairs", "fail")
+        return {"day": day, "decided": False, "state": "EXPIRED", "matches": rows, "first_kickoff": first.isoformat(),
+                "opens": opens.isoformat(), "closes": closes.isoformat(),
+                "summary": f"named pair of {day}: the deadline passed without a lock. No further try"}
     near = ctx.now >= opens - timedelta(hours=3)
     for r in rows:
-        if r["state"] == "ready" or not near and r["state"] != "off":
+        wrong = r["state"] in ("off", "ambiguous", "swapped", "moved")       # no price update can repair these
+        if r["state"] == "ready" or not near and not wrong:
             continue
-        late = ctx.now >= opens and r["state"] != "ageing" or r["state"] == "off"
+        late = ctx.now >= opens and r["state"] != "ageing" or wrong
         ctx.issue("named_ready", r["match"], f"Named pair of {day} not locked yet. {r['text']}", "zz-data",
                   "fail" if late else "warn")
     ready = sum(r["state"] in ("ready", "ageing") for r in rows)
+    soonest = min((r["good_until"] for r in rows if r.get("good_until")), default=None) if ready == len(rows) else None
     return {"day": day, "decided": False, "matches": rows, "first_kickoff": first.isoformat() if first else None,
-            "opens": opens.isoformat(),
+            "state": ("REQUESTED" if ctx.now < opens else "ELIGIBLE") if ready == len(rows) else "WAITING_FOR_DATA",
+            "opens": opens.isoformat(), "closes": closes.isoformat() if closes else None, "prices_good_until": soonest,
             "summary": f"named pair of {day}: saved, not locked, {ready} of 2 matches have prices the lock accepts"}
 
 
@@ -122,13 +133,19 @@ def named_pair(ctx):
         found = owner.pair(day)
         if not found:
             continue
-        done = (ctx.root / "zz_agents" / "exact_five_big" / "decisions" / (day + ".json")).exists()
+        import v62_official
+        done = v62_official.state(ctx.root, day, ctx.now)
         games = owner.fixtures(ctx.root, ctx.now, day)
         started = owner.first_kickoff(ctx.root, day)
         if done or (started and started < ctx.now):
             # Keep looking: the next day may have a pair too, and that one still needs its checks.
-            last_word = last_word or {"day": day, "decided": done,
-                                      "summary": f"named pair of {day} {'is locked' if done else 'has kicked off'}"}
+            said = {"INVALID": "has a saved decision that failed its checks. It is not a pick",
+                    "SKIPPED": "was closed without a pick"}
+            if done and done["state"] == "INVALID":
+                ctx.issue("named_decision", day, f"The named pair of {day} {said['INVALID']}", "zz-pairs", "fail")
+            text = "has kicked off" if not done else said.get(done["state"], "is locked")
+            last_word = last_word or {"day": day, "decided": bool(done) and done["state"] in v62_official.LOCKED,
+                                      "state": done["state"] if done else None, "summary": f"named pair of {day} {text}"}
             continue
         if owner.early(day):
             return named_readiness(ctx, day, started)

@@ -521,10 +521,16 @@ def latest_forecasts(root, cutoff, *, horizon=timedelta(hours=30)):
     return best
 
 
-def candidate(root, forecast, cutoff):
+STORED = object()
+
+
+def candidate(root, forecast, cutoff, *, market=STORED):
+    """One priced candidate. ``market``: a consensus already worked out by the caller (the official
+    lock passes the accepted lists only, ``v62_prices.consensus``); otherwise the stored quotes."""
     model = grid_probs(forecast["score_matrix"]) if forecast.get("score_matrix") else None
-    market = market_distribution(load_quotes(root, forecast["fixture_id"]), cutoff=cutoff,
-                                 kickoff=forecast["kickoff_utc"])
+    if market is STORED:
+        market = market_distribution(load_quotes(root, forecast["fixture_id"]), cutoff=cutoff,
+                                     kickoff=forecast["kickoff_utc"])
     if model is None and (market is None or len(market["bookmakers"]) < _world().MIN_BOOKS_WORLD):
         return None  # a market-only leg needs real, reasonably deep prices
     prices = market["probs"] if market else None
@@ -1123,13 +1129,27 @@ def _first_receipt(saved, other):
     return saved
 
 
+def _disputes(saved, other):
+    """Two stored regulation finals of one match that cannot both be true. The first stays as stored
+    and carries the mark: ``v51_settle`` counts neither until a confirmed correction settles it."""
+    try:
+        same = (all(str(saved[k]) == str(other[k]) for k in ("home_team_id", "away_team_id", "home_goals", "away_goals")))
+        if same or saved["score_basis"] != "regulation" or other["score_basis"] != "regulation" or \
+                not utc(other["kickoff_utc"]) < utc(other["verified_at_utc"]):
+            return saved
+        told = {"at": other["verified_at_utc"], "score": f"{other['home_goals']}-{other['away_goals']}"}
+        return dict(saved, disputed_by=[*(saved.get("disputed_by") or ()), told])
+    except BAD:
+        return saved
+
+
 def _results(root):
     finals, conflicts, _ = _result_index(root / "v10_prospective", root / "prematch")
     for key, row in _world().result_records(root).items():
         if key not in finals and key not in conflicts:
             finals[key] = row
         elif key in finals:
-            finals[key] = _first_receipt(finals[key], row)
+            finals[key] = _disputes(_first_receipt(finals[key], row), row)
     for path in (root / "prospective_ledger" / "settlements").glob("*.json"):
         try:
             row = json.loads(path.read_text(encoding="utf-8"))
@@ -1137,7 +1157,7 @@ def _results(root):
             if key not in finals and key not in conflicts:
                 finals[key] = row
             elif key in finals:
-                finals[key] = _first_receipt(finals[key], row)
+                finals[key] = _disputes(_first_receipt(finals[key], row), row)
         except BAD:
             continue
     # Provider corrections confirmed by a re-check replace the stored score everywhere

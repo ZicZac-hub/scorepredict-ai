@@ -87,9 +87,12 @@ def big_five_window_open(root, now):
         now = utc(now)
         for day in sorted({owner.sydney_day(now), owner.sydney_day(now + timedelta(minutes=60))}):
             if owner.early(day) and not (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists():
-                opens = owner.lock_opens(day, owner.first_kickoff(root, day))
-                if opens <= now <= opens + NAMED_LOCK_WAKE:      # the midnight lock of a named pair
-                    return True
+                first = owner.first_kickoff(root, day)
+                opens, closes = owner.lock_opens(day, first), first - owner.LAST_LOCK if first else None
+                if opens <= now <= opens + NAMED_LOCK_WAKE and (closes is None or now <= closes):
+                    return True                                  # the midnight lock of a named pair
+                if closes and closes - timedelta(minutes=BIG_FIVE_WAKE_MINUTES[1] - BIG_FIVE_WAKE_MINUTES[0]) <= now <= closes:
+                    return True                                  # its last chance, whatever the preview holds
         games = list((read(Path(root) / "v47_pro_five" / "v52" / "games_preview.json") or {}).get("games") or [])
         zone = ZoneInfo("Australia/Sydney")
         for day in sorted({(now + timedelta(minutes=m)).astimezone(zone).date().isoformat() for m in (0, 60)}):
@@ -99,6 +102,8 @@ def big_five_window_open(root, now):
             try:
                 ko = utc(g["kickoff_utc"])
                 day = ko.astimezone(zone).date().isoformat()
+                if owner.early(day):
+                    continue                     # settled above: only the pair's first kickoff counts
                 if owner.pair(day):
                     if not owner.matches(g):
                         continue

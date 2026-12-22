@@ -17,6 +17,8 @@ The owner named Mansfield Town v Leyton Orient and Inter v Lazio at 20:31 Sydney
 * **Agents**: a run stays awake through the 20 minutes after midnight, then every 5 minutes until 00:45, and again before the last chance.
 * The two kickoffs of a named pair may be any distance apart.
 
+Version 2 of this lock, its price check and its decision states are described in `V62_REPAIR.md`.
+
 Unchanged: the model, the five-line calculation, days without a named pair, and every earlier record. 23 December stays without an official pick.
 
 ## Checked

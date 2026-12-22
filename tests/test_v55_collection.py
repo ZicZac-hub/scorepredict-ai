@@ -741,3 +741,64 @@ def test_registered_protocols_are_unchanged():
     slate = json.loads((REAL / V.OUT_NAME / "v53" / "slates" / "2026-12-20.json").read_text())
     assert Z._sha(Z.PROTOCOL) == slate["protocol_sha256"] and Z.VERSION == slate["version"]
     assert Z.REVIEW_DAY == P.REVIEW_DAY == json.loads((root / "research" / "v55_lineup_timing_protocol.json").read_text())["review_day"]
+
+
+# --------------------------------------------------------------- 23 Dec 2026: an answer is fixed at its own instant
+
+@pytest.mark.parametrize("stats, answer", [(4, (False, "league_not_covered")), (5, (True, "empty_answer")), (6, (True, "empty_answer"))])
+def test_the_five_percent_line_itself_counts_as_covered(tmp_path, stats, answer):
+    """100 answered matches: 4% is below the line, exactly 5% and 6% are not."""
+    late, played = KO + timedelta(days=4), KO - timedelta(days=3)
+    games = history(tmp_path, n=100, league=202, stats=stats, xg=0, played=played)
+    monkey = "1099"                                   # an empty one, asked about as a recent match
+    seen = S.observed_statistics(tmp_path, 202, late)
+    since = sum(V.utc(ko) >= late - S.OBSERVED_DAYS for ko, _ in games.values())
+    assert since < 100 and seen["answered"] == since  # the half-year window limits which matches count
+    dense = tmp_path / "dense"
+    rows = [[str(5000 + i), (played - timedelta(hours=i)).isoformat(), "1", "2", 1, 0, 202] for i in range(100)]
+    S._write(S.base(dense) / "cache_live" / "league_202_2026.json",
+             {"key": "league_202_2026", "fetched_at_utc": (played + timedelta(hours=5)).isoformat(), "games": rows, "names": {}})
+    for i, g in enumerate(rows):
+        teams = {s: {"shots": 9.0, "xg": None} for s in ("home", "away")} if i < stats else {}
+        S.store_statistics(dense, g[0], {"teams": teams, "players": {}, "source": "test"}, played + timedelta(hours=6), "research")
+    assert S.observed_statistics(dense, 202, late) == {"answered": 100, "with_statistics": stats, "with_xg": 0}
+    assert S.stats_due(dense, "5099", late, kickoff=rows[99][1], league_id=202) == answer
+    assert monkey in games
+
+
+def test_nothing_stored_later_changes_an_earlier_answer(tmp_path):
+    """New answers, retries, versions, matches and coverage statements, in both jobs' folders."""
+    late, played = KO + timedelta(days=1), KO - timedelta(days=3)
+    history(tmp_path, n=25, league=202, stats=1, xg=0, played=played)
+    fid, kickoff = "1024", (KO - timedelta(days=20)).isoformat()
+    def ask_all(at, memo=None):
+        return (S.observed_statistics(tmp_path, 202, at, memo), S.stats_history(tmp_path, fid, at), S.stats_record(tmp_path, fid, at),
+                S.stats_due(tmp_path, fid, at, kickoff=kickoff, league_id=202, memo=memo), S.league_coverage(tmp_path, 202, at))
+    before = ask_all(late)
+    assert before[0] == {"answered": 25, "with_statistics": 1, "with_xg": 0} and before[3] == (False, "league_not_covered")
+    after = late + timedelta(seconds=1)
+    full = {s: {"shots": 9.0, "xg": 1.0} for s in ("home", "away")}
+    for i, job in ((24, "live"), (23, "research"), (22, "live"), (21, "research")):
+        S.store_statistics(tmp_path, str(1000 + i), {"teams": full, "players": {}, "source": "test"}, after, job)
+    S.store_statistics(tmp_path, fid, {"teams": {}, "players": {}}, after + timedelta(hours=1), "research")
+    key = S.base(tmp_path) / "cache_research" / "league_202_2026.json"
+    S._write(key, {"key": "league_202_2026", "fetched_at_utc": after.isoformat(), "names": {}, "games": [
+        ["7000", (played - timedelta(days=1)).isoformat(), "1", "2", 1, 0, 202]]})
+    S.store_statistics(tmp_path, "7000", {"teams": full, "players": {}}, played, "live")
+    S.store_league_coverage(tmp_path, [{"league": {"id": 202}, "seasons": [{"year": 2026, "current": True, "coverage": {
+        "fixtures": {"statistics_fixtures": True}}}]}], late + timedelta(milliseconds=400))
+    memo = {}
+    assert ask_all(late) == before == ask_all(late, memo) == ask_all(late, memo)
+    now = ask_all(after + timedelta(hours=2), memo)                    # the same memo, a later instant: its own answer
+    assert now[0] == {"answered": 26, "with_statistics": 6, "with_xg": 5} and now[1][0] == 2 and now[4]["statistics"] is True
+    other = tmp_path / "other"
+    history(other, n=12, league=202, stats=12, xg=12, played=played)
+    assert S.observed_statistics(other, 202, late, memo)["with_xg"] == 12      # and another data folder has its own
+
+
+def test_an_answer_of_this_very_cycle_is_not_asked_for_twice(tmp_path):
+    clock = Clock(KO)
+    api, feed = client(tmp_path, clock, {"/fixtures": lambda p: [stat_item(f) for f in p["ids"].split("-")]}, takes=timedelta(seconds=5))
+    for _ in range(2):                                                 # both calls carry the cycle's start as ``now``
+        S.fixture_details(tmp_path, api, ["1", "2"], KO, job="live")
+    assert len(feed.calls) == 1

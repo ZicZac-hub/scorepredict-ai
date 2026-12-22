@@ -47,7 +47,8 @@ def run(root, start, *, lock_at=None, cost=20, fail=0):
             return True
         return go
     out = W.watch(root, clock=clock, sleep=clock.sleep, ask=ask, refresh=count("refreshed"),
-                  confirm=count("confirmed"), publish=count("published"))
+                  confirm=count("confirmed"), publish=count("published"),
+                  state=lambda *_: "OFFICIALLY_LOCKED")          # the stub file stands for a valid lock
     return out, seen
 
 
@@ -74,7 +75,7 @@ def test_a_lock_is_published_even_when_other_steps_fail(pool, v58):
         assert sent == [1]                                    # the lock is already on its way
         raise RuntimeError("the audit is busy")
     out = W.watch(pool, clock=clock, sleep=clock.sleep, refresh=lambda: None, ask=ask, confirm=confirm,
-                  publish=lambda _: sent.append(1) or True)
+                  publish=lambda _: sent.append(1) or True, state=lambda *_: "LOCALLY_SAVED")
     assert out["locked"] and out["published"] and sent == [1] and out["failed"] == 2 and out["checks"] == 0
 
 
