@@ -50,6 +50,11 @@ def sydney_day(value):
     return _utc(value).astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
 
 
+def days_ahead(now):
+    """Every Sydney day from now to ``AHEAD``: up to three, and the middle one must not be lost."""
+    return sorted({sydney_day(_utc(now) + timedelta(hours=h)) for h in range(0, int(AHEAD.total_seconds()//3600) + 1, 6)})
+
+
 def pair(day):
     return PAIRS.get(str(day))
 
@@ -118,7 +123,7 @@ def prepare(root, now, api, log=None):
     report, before = {"named": 0, "prices": 0, "evidence": 0}, getattr(api, "priority", False)
     try:
         api.priority = True
-        for day in sorted({V.sydney_day(now), V.sydney_day(now + AHEAD)}):
+        for day in days_ahead(now):
             if not pair(day) or (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists():
                 continue
             games = [f for f in fixtures(root, now, day) if V.utc(f["kickoff_utc"]) - now > DEADLINE]

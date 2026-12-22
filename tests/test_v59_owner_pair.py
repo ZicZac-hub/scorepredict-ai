@@ -127,6 +127,19 @@ def test_prices_and_evidence_come_first_until_the_decision(tmp_path, monkeypatch
     assert O.prepare(tmp_path, NOW, api)["named"] == 0
 
 
+def test_a_named_day_is_prepared_from_the_evening_before(tmp_path, monkeypatch):
+    """22 Dec 21:17 Sydney: thirty hours ahead is already the 24th. The 23rd is the day that matters."""
+    import v51_sources as S
+    from datetime import datetime, timezone
+    at = datetime(2026, 12, 22, 10, 17, tzinfo=timezone.utc)
+    assert O.days_ahead(at) == ["2026-12-22", "2026-12-23", "2026-12-24"]
+    monkeypatch.setattr(O, "fixtures", lambda root, now, day: [
+        {"fixture_id": "1", "kickoff_utc": "2026-12-22T20:00:00+00:00"}] if day == "2026-12-23" else [])
+    monkeypatch.setattr(S, "refresh_odds", lambda *a: True)
+    monkeypatch.setattr(S, "collect_leg", lambda *a, **kw: {"new_lists": 0, "new_parts": []})
+    assert O.prepare(tmp_path, at, SimpleNamespace(ready=True, calls=0, priority=False))["prices"] == 1
+
+
 def test_the_real_entry():
     found = O.PAIRS["2026-12-23"]
     inter = {"home_team_id": 505, "away_team_id": 487, "kickoff_utc": "2026-12-22T20:00:00Z"}
