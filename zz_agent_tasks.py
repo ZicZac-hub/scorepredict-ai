@@ -42,7 +42,7 @@ SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_
           "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
-              "zz_agent_diagnosis.py", "v59_owner_pair.py",
+              "zz_agent_diagnosis.py", "zz_agent_watch.py", "v59_owner_pair.py",
               "v56_double.py", "v57_big_five.py", "v56_official.py")
 
 

@@ -161,8 +161,10 @@ def test_real_freeze_records_the_same_prices_on_game_and_pair(tmp_path):
     arm = record["v52"]["selection_arms"][X.ARM]
     signal = next(s for s in arm["inputs"] if s["fixture_id"] == "17")
     assert signal["totals"]["capture_sha256"] == [digest]
-    assert signal == game["xg_totals"]["inputs"]
-    assert game["xg_totals"]["research_only"]
+    # From V58 on the match grid already holds the adjustment; its inputs are kept in the V58 trace.
+    frozen = game["v58"]["xg_totals"] if "v58" in game else game["xg_totals"]
+    assert signal == frozen["inputs"]
+    assert frozen["research_only"] and not ("v58" in game and "xg_totals" in game)
     assert record["v52"]["selection_arm"] == live.L.PRODUCTION_ARM
     assert "_source_context" not in json.dumps([record,game])
     _SMOOTH.clear()
