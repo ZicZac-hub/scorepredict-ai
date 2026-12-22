@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-21T22:32:21.092626+00:00",
+ "checked_at_utc": "2026-12-22T09:46:08.964370+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
@@ -12,9 +12,8 @@
     "verified": 18
    },
    "v51_world": {
-    "verified": 20,
-    "void": 1,
-    "pending": 1
+    "verified": 21,
+    "void": 1
    },
    "v52_world": {
     "verified": 17,
@@ -27,14 +26,13 @@
     "verified": 7
    },
    "v51_every_game": {
-    "verified": 895,
-    "void": 11,
-    "pending": 1
+    "verified": 896,
+    "void": 11
    },
    "v52_every_game": {
-    "verified": 933,
+    "verified": 935,
     "void": 13,
-    "pending": 2
+    "pending": 4
    }
   },
   "latency": {
@@ -60,10 +58,10 @@
     "over_4_hours": 0
    },
    "v51_world": {
-    "verified_legs": 20,
-    "median_minutes_after_full_time": 6.9,
+    "verified_legs": 21,
+    "median_minutes_after_full_time": 6.6,
     "p90_minutes": 15.3,
-    "within_60_minutes": 19,
+    "within_60_minutes": 20,
     "over_4_hours": 0
    },
    "v52_world": {
@@ -88,37 +86,25 @@
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 895,
+    "verified_legs": 896,
     "median_minutes_after_full_time": 7.0,
     "p90_minutes": 428.5,
-    "within_60_minutes": 695,
+    "within_60_minutes": 696,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 933,
+    "verified_legs": 935,
     "median_minutes_after_full_time": 6.9,
     "p90_minutes": 428.5,
-    "within_60_minutes": 693,
-    "over_4_hours": 171
+    "within_60_minutes": 694,
+    "over_4_hours": 172
    }
   },
-  "overdue_pending": [
-   {
-    "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-21T22:04:38.267747+00:00",
-    "series": "v52_every_game",
-    "record": "v52_game_sets/1641385.json",
-    "fixture_id": "1641385",
-    "match": "Ethiopia Nigd Bank v Hadiya Hosaena",
-    "kickoff_utc": "2026-12-21T12:30:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 10.0
-   }
-  ]
+  "overdue_pending": []
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 1845,
+  "games_checked": 1849,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -141,7 +127,7 @@
    {
     "kind": "game_final_differs",
     "fixture_id": "1641385",
-    "site": null,
+    "site": "0-0",
     "grader": "void"
    }
   ],
@@ -155,10 +141,10 @@
     "rate": 50.0
    },
    "exact": {
-    "wins": 139,
-    "losses": 1117,
-    "settled": 1256,
-    "pending": 2,
+    "wins": 140,
+    "losses": 1118,
+    "settled": 1258,
+    "pending": 4,
     "void": 12,
     "rate": 11.1
    },
@@ -180,58 +166,58 @@
    }
   },
   "outcome_summary": {
-   "total": 1256,
-   "correct": 643,
-   "incorrect": 613,
+   "total": 1258,
+   "correct": 644,
+   "incorrect": 614,
    "accuracy": 51.2,
    "loss_rate": 48.8,
    "counts": {
     "win": 554,
-    "draw": 305,
-    "loss": 397
+    "draw": 306,
+    "loss": 398
    },
    "rates": {
-    "win": 44.1,
+    "win": 44.0,
     "draw": 24.3,
     "loss": 31.6
    }
   }
  },
  "data_sources": {
-  "legs": 972,
+  "legs": 976,
   "by_item": {
    "head_to_head": {
-    "API-Football": 742,
-    "none": 230
+    "API-Football": 745,
+    "none": 231
    },
    "injuries": {
-    "API-Football": 367,
-    "none": 605
+    "API-Football": 370,
+    "none": 606
    },
    "lineups": {
-    "none": 962,
+    "none": 966,
     "GOAL API (fallback)": 10
    },
    "odds": {
-    "API-Football": 972
+    "API-Football": 976
    },
    "outside_prediction": {
-    "API-Football": 364,
-    "none": 608
+    "API-Football": 367,
+    "none": 609
    },
    "players": {
     "API-Football": 246,
-    "none": 726
+    "none": 730
    },
    "provider_xg": {
     "API-Football": 415,
-    "none": 557
+    "none": 561
    },
    "results_and_settlement": {
-    "API-Football": 972
+    "API-Football": 976
    },
    "team_history": {
-    "API-Football": 923,
+    "API-Football": 927,
     "none": 49
    }
   },
