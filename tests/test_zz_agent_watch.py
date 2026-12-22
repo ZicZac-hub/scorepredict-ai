@@ -65,6 +65,19 @@ def test_a_run_before_the_window_stays_and_locks(pool, v58):
     assert seen["asked"][0] >= KO - 25*D.MINUTE and out["checks"] <= 3
 
 
+def test_a_lock_is_published_even_when_other_steps_fail(pool, v58):
+    clock, sent = Clock(KO - 24*D.MINUTE), []
+    def ask(_):
+        write(D.folder(pool) / "decisions" / (DAY + ".json"), {"status": "frozen"})
+        raise RuntimeError("the worker died after writing")
+    def confirm(_):
+        assert sent == [1]                                    # the lock is already on its way
+        raise RuntimeError("the audit is busy")
+    out = W.watch(pool, clock=clock, sleep=clock.sleep, refresh=lambda: None, ask=ask, confirm=confirm,
+                  publish=lambda _: sent.append(1) or True)
+    assert out["locked"] and out["published"] and sent == [1] and out["failed"] == 2 and out["checks"] == 0
+
+
 def test_every_part_of_the_window_is_checked_until_the_deadline(pool, v58):
     out, seen = run(pool, KO - 26*D.MINUTE, fail=1)
     gaps = [b - a for a, b in zip(seen["asked"], seen["asked"][1:])]

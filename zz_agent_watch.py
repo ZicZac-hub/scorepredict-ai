@@ -146,9 +146,15 @@ def watch(root, *, clock=None, sleep=time.sleep, refresh=refresh, ask=ask, confi
             report["locked"] = True
             break
         sleep(max(0, min(EVERY, (closes - clock()).total_seconds())))
+    # The lock is sent first. The audit's own check follows and can never hold it back.
+    report["published"] = publish(root) if report["checks"] or report["locked"] else False
     if report["locked"]:
-        confirm(root)
-    report["published"] = publish(root) if report["checks"] else False
+        try:
+            confirm(root)
+            report["confirmed"] = publish(root)
+        except Exception as exc:  # noqa: BLE001
+            report["failed"] += 1
+            print(f"::warning::The audit's check of the lock failed: {type(exc).__name__}")
     return report
 
 
@@ -166,7 +172,7 @@ def main(argv=None):
         return 0
     report = watch(args.root)
     print(json.dumps(report))
-    return 1 if report["watched"] and report["checks"] and not report["published"] else 0
+    return 1 if report["watched"] and (report["checks"] or report["locked"]) and not report["published"] else 0
 
 
 if __name__ == "__main__":
