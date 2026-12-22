@@ -18,6 +18,7 @@ import subprocess
 import sys
 
 import website_routing as routing
+import zz_agent_diagnosis as diagnosis
 import zz_agent_research as research
 from zz_agent_tools import FIVE_TASKS, HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
 
@@ -41,6 +42,7 @@ SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_
           "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
+              "zz_agent_diagnosis.py", "v59_owner_pair.py",
               "v56_double.py", "v57_big_five.py", "v56_official.py")
 
 
@@ -711,12 +713,18 @@ def five_task(ctx):
     result = study[kind](ctx)
     if kind in ("five_select", "five_results") and ctx.env.get("ZZ_WORLD_SHADOW", "true") != "false":
         import v56_double as world
-        try:
-            run = world.select if kind == "five_select" else world.audit
-            shadow = run(ctx, shadow=True)
-            result["metrics"]["world_shadow"] = shadow["metrics"]
-        except world.BAD + (OSError, RuntimeError) as exc:
-            ctx.issue("world_shadow", kind, f"Worldwide study unavailable: {type(exc).__name__}", "zz-pairs")
+        for name in world.SHADOWS:
+            try:
+                run = world.select if kind == "five_select" else world.audit
+                result["metrics"][name] = run(ctx, shadow=name)["metrics"]
+            except world.BAD + (OSError, RuntimeError) as exc:
+                ctx.issue(name, kind, f"Worldwide study unavailable: {type(exc).__name__}", "zz-pairs")
+    if kind == "five_inputs":
+        result["metrics"]["named_pair"] = diagnosis.named_pair(ctx)
+        if result["metrics"]["named_pair"]:
+            result["summary"] += " · " + result["metrics"]["named_pair"]["summary"]
+    if kind == "five_health":
+        result["metrics"]["windows"] = diagnosis.window_gaps(ctx)
     return result
 
 
@@ -726,6 +734,8 @@ HANDLERS = {
     ("zz-scores", "compare_models"): scores_compare, ("zz-pairs", "daily_pick"): pairs_daily,
     ("zz-audit", "settlement"): audit_settlement, ("zz-audit", "accuracy"): audit_accuracy,
     ("zz-scores", "fit"): research.fit_scores, ("zz-pairs", "study"): research.pair_study,
+    ("zz-audit", "misses"): diagnosis.misses, ("zz-scores", "ideas"): diagnosis.ideas,
+    ("zz-audit", "ideas_check"): diagnosis.ideas_check,
     ("zz-audit", "replicate"): research.replicate, ("zz-audit", "trials"): research.inspect_trials,
     ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,
     ("zz-update", "workflows"): update_workflows, ("zz-update", "restart_job"): update_restart,

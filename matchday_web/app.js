@@ -212,6 +212,34 @@
         !!fit.validation_pairs && row('Replay wins', fit.wins + ' model · ' + fit.baseline + ' baseline'),
         el('p', {}, 'These test the probability blend only. Historical replays never count as live results.')))];
   }
+  const pc = (x, digits = 1) => (100 * x).toFixed(digits) + '%';
+  /* Every settled daily double, from raw finals and the grids frozen with it. */
+  function missPanel(m) {
+    if (!m || !m.settled) return [];
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    return [el('section', { cls: 'card panel', style: 'margin-top:12px;overflow-wrap:anywhere' }, el('h2', {}, 'Every daily five, checked again'),
+      row('Won', `${m.wins} of ${m.settled}`, `${m.expected.toFixed(1)} expected from their own estimates. The true rate is likely between ${pc(m.range[0])} and ${pc(m.range[1])}.`),
+      ...Object.entries(m.reasons).map(([why, n]) => row(why, String(n))),
+      m.scores_ranked > 0 && row('Real scores outside a match’s five likeliest', `${m.scores_outside_top_five} of ${m.scores_ranked}`),
+      ...m.rows.slice().reverse().map(r => el('details', { cls: 'review' },
+        el('summary', {}, shortDay(r.day) + ' · ' + (r.hit ? 'Won' : 'Lost') + ' · ' + r.scores.map(dash).join(' and ')),
+        el('p', {}, r.teams.join(' + ')),
+        ...r.lines.map((x, i) => row('Line ' + (i + 1), x.map(dash).join(' + '))),
+        row('Estimated chance', pc(r.estimate)),
+        r.reason && row('Why it lost', r.words),
+        r.ranks && row('Place of the real scores', r.ranks.join(' and '), `Chances ${r.chances.map(x => pc(x)).join(' and ')}. Together number ${r.joint_rank} of all score pairs.`))))];
+  }
+  /* Forward tests of the improvement ideas: replays, never counted as live wins. */
+  function testsPanel(t) {
+    if (!t) return [];
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    return [el('section', { cls: 'card panel', style: 'margin-top:12px;overflow-wrap:anywhere' }, el('h2', {}, 'Improvement tests'),
+      el('p', {}, `${t.games.toLocaleString('en-AU')} settled matches over ${plural(t.days, 'day')}. Each day is tested with settings learned from earlier days only. These are replays, not live wins.`),
+      el('details', { cls: 'review' }, el('summary', {}, 'Score ideas'),
+        ...t.ideas.filter(r => r.games).map(r => row(r.name, r.strict_low > 0 ? 'Better' : r.high < 0 ? 'Worse' : 'Not proven', `${r.games.toLocaleString('en-AU')} matches`))),
+      el('details', { cls: 'review' }, el('summary', {}, 'Ways of choosing the pair'),
+        ...t.policies.map(p => row(p.name, `${p.hits} of ${p.count}`, p.count ? `${p.expected.toFixed(1)} expected · likely range ${pc(p.range[0])} to ${pc(p.range[1])}` : 'No double'))))];
+  }
   function agentsPage() {
     const c = data.agents || { agents: [] }, api = c.api, res = c.research, dep = c.deployment;
     const fit = c.fit, study = c.pair_study, trials = c.trials;
@@ -225,7 +253,9 @@
       c.independent && el('p', {}, 'Independent workers · Times show the latest saved checks.'),
       ...fiveStudy(),
       ...c.agents.map(agentCard),
-      study && panel('Why the daily five won or missed',
+      ...missPanel(c.misses),
+      ...testsPanel(c.tests),
+      study && !c.misses && panel('Why the daily five won or missed',
         row('Official series', `${study.official.wins} wins from ${study.official.verified} settled`),
         ...study.recent.slice().reverse().map(r => row(shortDay(r.day), r.scores.join(' & '), r.hit ? 'Won' : miss[r.reason]))),
       fit && panel('Score research',
@@ -757,7 +787,9 @@
       d.eligible_pairs > 0 && el('div', { cls: 'sub' },
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       // The likeliest pair before the 20–45 minute decision (owner, 21 Dec 2026): never a pick yet.
-      d.preview_only && el('div', { cls: 'sub' }, 'Early eligibility · ' +
+      d.preview_only && d.owner_pair && el('div', { cls: 'sub' }, 'These two matches are chosen by the owner. The five scores are an estimate until the lock: ' +
+        'fresh prices and line-ups can change them. Not locked yet.'),
+      d.preview_only && !d.owner_pair && el('div', { cls: 'sub' }, 'Early eligibility · ' +
         plural(d.preview_pairs, 'provisional pair') + '. This pair passes the league, timing, history and 5% coverage checks. ' +
         'Final checks start at ' + time(new Date(Date.parse(d.ko) - 3600000).toISOString()) +
         ' Sydney. Fresh prices, line-ups and updated scores can change the selection. Not a pick yet.'),

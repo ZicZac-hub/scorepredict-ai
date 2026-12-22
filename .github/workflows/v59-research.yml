@@ -1,0 +1,43 @@
+name: V59 forward tests
+
+# Once a day: every improvement idea and pair policy on all settled matches, earlier days only.
+# Reads stored files. No provider request, no pick, no model weight. The agents check the report.
+on:
+  schedule:
+    - cron: '43 15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: v59-research
+  cancel-in-progress: false
+jobs:
+  tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test on earlier days only
+        run: timeout 35m python v59_run.py --report "$GITHUB_STEP_SUMMARY"
+      - name: Publish the report only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/zz_agents/research/v59.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m 'data: V59 forward tests [skip ci]'
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            if git rebase -q origin/main && git push -q origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $(( attempt * 5 ))
+          done
+          echo '::error::The forward tests were not published'; exit 1

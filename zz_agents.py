@@ -344,6 +344,16 @@ def plain(value):
     return re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value) if isinstance(value, str) else value
 
 
+def misses_view(m):
+    from zz_agent_diagnosis import WORDS
+    return None if not m.get("rows") else {**m, "rows": [{**r, "words": WORDS.get(r["reason"])} for r in m.get("rows", [])]}
+
+
+def tests_view(m):
+    """The forward tests without their list of replayed doubles (the audit keeps those)."""
+    return None if not m.get("games") else {**m, "policies": [{k: v for k, v in p.items() if k != "picks"} for p in m.get("policies", [])]}
+
+
 def control_centre(root, now=None):
     """Everything the website's agents page shows. Read-only."""
     base, now = Path(root) / DIR, utc(now or datetime.now(timezone.utc))
@@ -382,6 +392,8 @@ def control_centre(root, now=None):
                                                                      "wins", "baseline")}} if study else None,
             "independent": bool((state.get("orchestrator") or {}).get("independent")),
             "fit": {k: fit.get(k) for k in ("games", "validation_games", "validation_days", "gain", "status")} if fit else None,
+            "misses": misses_view(metric("zz-audit.misses")), "tests": tests_view(metric("zz-scores.ideas")),
+            "named_pair": metric("zz-data.five_inputs").get("named_pair"),
             "pair_study": {"official": pairs.get("official"), "recent": pairs.get("recent", [])} if pairs else None,
             "trials": metric("zz-audit.trials") or None,
             "trial_status": metric("zz-pairs.daily_pick").get("trial"), "last_tick": (state.get("orchestrator") or {}).get("last_tick"),

@@ -584,6 +584,20 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
     return out
 
 
+def _v57_miss(row):
+    """Why five lines lost: where both real scores stood in the grids frozen with the pick."""
+    try:
+        from zz_agent_diagnosis import WORDS, explain
+        got = explain([leg["grid"] for leg in row["record"]["legs"]], row["record"]["lines"], row["actual_scores"])
+        reasons = [WORDS[got["reason"]]]
+        for f, score, rank, chance in zip(row["fixtures"], row["actual_scores"], got["ranks"], got["chances"]):
+            reasons.append(f"{f['home_team']} v {f['away_team']} ended {score}: number {rank} on the list, {100*chance:.1f}% chance")
+        return {"reasons": reasons, "combination_rank": got["joint_rank"]}
+    except (KeyError, TypeError, ValueError, IndexError):
+        LOG.exception("Miss diagnosis unavailable")
+        return {}
+
+
 def _v56_doubles(root, cutoff, finals, v, big):
     """The exact five from V56_FROM_DAY: the V57 big-league decision of each Sydney day (owner,
     21 Dec 2026: V56's rules primary with no fallback, then "start predicting big league").
@@ -607,6 +621,8 @@ def _v56_doubles(root, cutoff, finals, v, big):
                     estimate=row["coverage"], winning_line=row["winning_line"])
         for game, state in zip(item["games"], row["leg_states"]):
             game["progress"] = _progress(game["ko"], state, cutoff, v)
+        if row["hit"] is False:
+            item.update(_v57_miss(row))
         item["standing"] = {
             "engine": O.LABEL, "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
             "pool": POOLS[O.owner_day(day) or "big_leagues"],
@@ -634,7 +650,8 @@ def _v56_doubles(root, cutoff, finals, v, big):
             continue
         item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
-                    decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"])
+                    decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"],
+                    owner_pair=bool(O.owner_day(day)))
         out[day] = item
     return out
 

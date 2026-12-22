@@ -27,6 +27,7 @@ SCHEDULE = (
     ("zz-update", "deployment", 60, 50, 45),
     ("zz-scores", "fit", 60, 12, 75), ("zz-pairs", "study", 60, 18, 75),
     ("zz-audit", "trials", 60, 30, 45),
+    ("zz-audit", "misses", 60, 35, 60), ("zz-scores", "ideas", 60, 45, 30),
 ) + tuple((agent, kind, every, 0, 80) for agent, (kind, every) in FIVE_TASKS.items())
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
 MAX_ATTEMPTS = 3
@@ -152,6 +153,10 @@ def wilson(wins, n, z=1.959964):
     p, d = wins / n, 1 + z * z / n
     mid, half = (p + z * z / (2 * n)) / d, z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
     return [round(max(0.0, mid - half), 4), round(min(1.0, mid + half), 4)]
+
+
+def plural_days(n):
+    return f"{n} day{'' if n == 1 else 's'}"
 
 
 def at_most(wins, chances):

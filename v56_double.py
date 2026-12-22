@@ -315,14 +315,52 @@ SHADOW_RULES = {**RULES, "version": "v58-world-last-call-1", "minutes_before_fir
                 "market_weights": [0.], "confirmed_lineups_required": 0}
 
 
-def shadow_folder(root):
-    return Path(root) / DIR / "world_shadow"
+# V59: the same trial, except that it waits. It locks the first window whose best pair reaches
+# ``wait_for``, or a weaker one when the live preview shows no later pair over the floor. Waiting
+# is a bet on what is known then: the later pair can still fail its price or line-up checks, and
+# the day then ends without a pick, counted as skipped. The bar was set on 22 Dec 2026 from the
+# estimated chances of 33 earlier days, before this trial had a single result.
+SHADOWS = {"world_shadow": SHADOW_RULES,
+           "wait_shadow": {**SHADOW_RULES, "version": "v59-world-wait-1", "wait_for": .10}}
+
+
+def shadow_name(shadow):
+    return "world_shadow" if shadow is True else shadow
+
+
+def rules_of(shadow):
+    return SHADOWS[shadow_name(shadow)] if shadow else RULES
+
+
+def shadow_folder(root, shadow=True):
+    return Path(root) / DIR / shadow_name(shadow)
+
+
+def later_pair(root, now, day, after):
+    """Best estimated five-line chance of a pair that kicks off after ``after`` on this day, from the
+    live match preview as it stands now. None when no later pair reaches the floor."""
+    games = []
+    for g in (read(Path(root) / V.OUT_NAME / "v52" / "games_preview.json") or {}).get("games") or []:
+        try:
+            ko = V.utc(g["kickoff_utc"])
+            top = [(float(p), tuple(map(int, s.split("-")))) for s, p in g["top"][:5]]
+            if g["day"] == day and g.get("core") is True and ko > after and len(top) == 5:
+                games.append((ko, {g["home_team"], g["away_team"]}, top))
+        except BAD:
+            continue
+    best = None
+    for (ka, ta, a), (kb, tb, b) in combinations(sorted(games, key=lambda g: g[0]), 2):
+        if kb-ka <= 20*MINUTE and len(ta | tb) == 4:
+            mass = sum(sorted((p*q for p, _ in a for q, _ in b), reverse=True)[:5])
+            if mass >= RULES["min_coverage"] and (best is None or mass > best):
+                best = mass
+    return best
 
 
 def select(ctx, *, shadow=False):
     """The only decision writer. Never issue yesterday's pick or replace an earlier one."""
-    base, now = (shadow_folder if shadow else folder)(ctx.root), ctx.now
-    rules = SHADOW_RULES if shadow else RULES
+    base, now = shadow_folder(ctx.root, shadow) if shadow else folder(ctx.root), ctx.now
+    rules = rules_of(shadow)
     path = base / "registration.json"
     V._once(path, seal({**rules, "started": now.isoformat()}))
     registration = read(path)
@@ -353,6 +391,13 @@ def select(ctx, *, shadow=False):
                 reason = "Waiting for two eligible matches. Main exclusion — " + max(status["excluded"], key=status["excluded"].get)
             slates.append({**status, "status": "waiting", "reason": reason})
             continue
+        if best["coverage"] < rules.get("wait_for", 0):
+            first = min(V.utc(i["fixture"]["kickoff_utc"]) for i in best["legs"])
+            later = later_pair(ctx.root, now, day, first)
+            if later:
+                slates.append({**status, "status": "waiting", "reason": f"Best pair now {best['coverage']:.1%}, below "
+                               f"{rules['wait_for']:.0%}. A later pair is estimated at {later:.1%}"})
+                continue
         issued = now_at_write(ctx)
         first = min(V.utc(i["fixture"]["kickoff_utc"]) for i in best["legs"])
         if issued < now or issued > first-20*MINUTE:
@@ -369,7 +414,7 @@ def select(ctx, *, shadow=False):
 
 def validate(root, rec, day, registration, now, *, shadow=False):
     """Independently reproduce the five lines and verify dated source references."""
-    rules = SHADOW_RULES if shadow else RULES
+    rules = rules_of(shadow)
     if (not slate.intact(rec) or rec["day"] != day or rec["version"] != rules["version"]
             or not slate.intact(registration) or any(registration.get(k) != v for k, v in rules.items())
             or day < V.sydney_day(registration["started"])):
@@ -417,7 +462,7 @@ def validate(root, rec, day, registration, now, *, shadow=False):
 
 
 def audit(ctx, *, shadow=False):
-    base = (shadow_folder if shadow else folder)(ctx.root)
+    base = shadow_folder(ctx.root, shadow) if shadow else folder(ctx.root)
     registration = read(base / "registration.json")
     files = sorted((base / "decisions").glob("*.json"))
     totals = dict(verified=0, wins=0, void=0, skipped=0, pending=0, invalid=0,
