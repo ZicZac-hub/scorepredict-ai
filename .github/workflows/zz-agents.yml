@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -24,7 +24,7 @@ jobs:
   agents:
     if: github.ref == 'refs/heads/main' && vars.ZZ_AGENTS_ENABLED != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45      # a run may stay for up to 25 minutes, see zz_agent_watch.py
     steps:
       - uses: actions/checkout@v4
         with:
@@ -138,3 +138,9 @@ jobs:
           done
           echo '::error::Could not publish after four attempts'
           exit 1
+      - name: Stay through the pick's decision window
+        if: ${{ success() && github.ref == 'refs/heads/main' }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python zz_agent_watch.py

@@ -213,6 +213,32 @@
         el('p', {}, 'These test the probability blend only. Historical replays never count as live results.')))];
   }
   const pc = (x, digits = 1) => (100 * x).toFixed(digits) + '%';
+  /* What the agents found out about one match. Facts to read; it never changes a chance. */
+  function researchCard(m, open) {
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    const wdl = r => r.matches ? `${r.won}-${r.drawn}-${r.lost}` : 'No matches';
+    const per = r => r.matches ? `${r.matches} matches · ${r.scored.toFixed(1)} scored, ${r.conceded.toFixed(1)} conceded a match` : null;
+    const team = (name, v, where, gone) => [
+      row(`${name}, all stored matches`, wdl(v.all), per(v.all)), row(`${name}, last ${v.venue_last_10.matches} ${where}`, wdl(v.venue_last_10), per(v.venue_last_10)),
+      v.usual.length > 0 && row(`Most common scores ${where}`, v.usual.map(([s, n]) => `${dash(s)} (${n})`).join(', ')),
+      gone.out.length > 0 && row(`${name}, listed as out`, gone.out.slice(0, 6).join(', '))];
+    return el('details', { cls: 'review', open },
+      el('summary', {}, `${m.home} v ${m.away} · ${shortDay(m.day)} ${time(m.kickoff)}`),
+      el('ul', { style: 'margin:6px 0 10px;padding-left:18px' }, ...m.notes.map(n => el('li', {}, n))),
+      el('p', {}, el('small', {}, 'Won, drawn and lost:')),
+      ...team(m.home, m.home_view, 'at home', m.absences.home), ...team(m.away, m.away_view, 'away', m.absences.away),
+      m.rest && row('Days since the last match', `${m.rest.home_rest_days} and ${m.rest.away_rest_days}`),
+      row('Line-ups', m.lineups ? 'Confirmed' : 'Not out yet'),
+      m.sources.length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What each source expects'),
+        ...m.sources.map(([name, hda, goals]) => row(name[0].toUpperCase() + name.slice(1), hda.map(x => Math.round(100 * x) + '%').join(' / '), `${goals[0].toFixed(1)} and ${goals[1].toFixed(1)} goals`))),
+      el('small', {}, 'Updated ' + ago(m.made_at)));
+  }
+  function matchResearch(rows, title) {
+    if (!rows || !rows.length) return null;
+    return el('section', { cls: 'card panel', style: 'margin-top:12px;overflow-wrap:anywhere' }, el('h2', {}, title),
+      el('p', {}, 'Background facts only. The chances come from prices and the score model, not from this list.'),
+      ...rows.map((m, i) => researchCard(m, i === 0)));
+  }
   /* Every settled daily double, from raw finals and the grids frozen with it. */
   function missPanel(m) {
     if (!m || !m.settled) return [];
@@ -253,6 +279,7 @@
       c.independent && el('p', {}, 'Independent workers · Times show the latest saved checks.'),
       ...fiveStudy(),
       ...c.agents.map(agentCard),
+      matchResearch(c.matches, 'Match research'),
       ...missPanel(c.misses),
       ...testsPanel(c.tests),
       study && !c.misses && panel('Why the daily five won or missed',
@@ -807,7 +834,9 @@
         won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total' }, 'No line left · waiting for the other final before grading') :
         won === null ? el('div', { cls: 'total' }, d.locked ? (d.status === 'locked' ? 'Locked before kickoff' : 'Original estimate at lock') : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
           : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
-      why, !ten && standingBox(d), !ten && decisionBox(d), record,
+      why, !ten && standingBox(d),
+      !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
+      !ten && decisionBox(d), record,
       n === 5 && el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result, and how earlier methods did'),
     ];
   }

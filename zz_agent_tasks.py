@@ -19,6 +19,7 @@ import sys
 
 import website_routing as routing
 import zz_agent_diagnosis as diagnosis
+import zz_agent_matches as matches
 import zz_agent_research as research
 from zz_agent_tools import FIVE_TASKS, HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
 
@@ -42,7 +43,7 @@ SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_
           "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
-              "zz_agent_diagnosis.py", "v59_owner_pair.py",
+              "zz_agent_diagnosis.py", "zz_agent_watch.py", "zz_agent_matches.py", "v60_ahead.py", "v59_owner_pair.py",
               "v56_double.py", "v57_big_five.py", "v56_official.py")
 
 
@@ -736,6 +737,7 @@ HANDLERS = {
     ("zz-scores", "fit"): research.fit_scores, ("zz-pairs", "study"): research.pair_study,
     ("zz-audit", "misses"): diagnosis.misses, ("zz-scores", "ideas"): diagnosis.ideas,
     ("zz-audit", "ideas_check"): diagnosis.ideas_check,
+    ("zz-scores", "matches"): matches.research, ("zz-audit", "matches_check"): matches.check,
     ("zz-audit", "replicate"): research.replicate, ("zz-audit", "trials"): research.inspect_trials,
     ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,
     ("zz-update", "workflows"): update_workflows, ("zz-update", "restart_job"): update_restart,

@@ -1,0 +1,136 @@
+"""Match research: facts only, checked against verified finals, and never a way into the pick."""
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+import v47_pro_five as V
+import v51_sources as S
+import v59_owner_pair as owner
+import v60_ahead as ahead
+import zz_agent_matches as X
+import zz_agents as Z
+from zz_agent_tools import read, write
+
+NOW = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+KO = NOW + timedelta(hours=8)
+
+
+def past(i, days, home, away, hg, ag):
+    return {"fixture_id": str(i), "kickoff_utc": (KO - timedelta(days=days)).isoformat(), "home_id": home, "away_id": away,
+            "hg": hg, "ag": ag, "league_id": 39}
+
+
+GAMES = [past(1, 3, "1", "9", 2, 0), past(2, 10, "8", "1", 1, 1), past(3, 17, "1", "7", 0, 3),
+         past(4, 4, "9", "2", 1, 2), past(5, 11, "2", "8", 0, 0), past(6, 200, "1", "2", 2, 2)]
+
+
+def test_records_are_counted_from_the_teams_own_side():
+    view = X.team_view(GAMES, "1", True)
+    assert (view["all"]["won"], view["all"]["drawn"], view["all"]["lost"]) == (1, 2, 1)
+    assert view["venue"]["matches"] == 3 and view["venue"]["scored"] == round(4/3, 2) and view["venue"]["conceded"] == round(5/3, 2)
+    assert X.team_view(GAMES, "2", False)["venue"] == {**X.team_view(GAMES, "2", False)["venue"], "matches": 2, "won": 1, "drawn": 1}
+    assert [g["score"] for g in view["latest"]] == ["2-0", "1-1", "0-3", "2-2"]
+    assert X.record([], "1") == {"matches": 0}
+
+
+def test_a_listed_player_who_just_played_is_pointed_out(tmp_path):
+    row = lambda i, n: {"id": str(i), "name": n, "type": "Missing Fixture", "reason": "Inactive"}  # noqa: E731
+    S.save_part(tmp_path, "live", "50", "injuries", {"teams": {"home": [row(11, "O&apos;Neill"), row(12, "Gone")], "away": []}}, NOW)
+    cache = S.base(tmp_path) / "cache_live" / "stats_1.json"
+    write(cache, {"key": "stats_1", "fetched_at_utc": NOW.isoformat(), "teams": {}, "players": {"1": [["11", "x", "Attacker", 90, 0, 0]]}})
+    out = X.absences(tmp_path, {"games": GAMES}, "50", NOW, {"home": "1", "away": "2"})
+    assert out["home"] == {"out": ["Gone"], "listed_but_played": ["O'Neill"]} and out["away"]["out"] == []
+
+
+def report(**change):
+    ten = {"matches": 10, "won": 2, "drawn": 3, "lost": 5, "scored": 1.0, "conceded": 1.4}
+    view = {"all": ten, "last_10": ten, "venue": ten, "venue_last_10": ten, "usual_scores": [["1-1", 3]],
+            "latest": [{"day": "2026-12-19", "score": "2-0", "home": True, "fixture_id": "1"}]}
+    none = {"out": [], "listed_but_played": []}
+    d = {"fixture_id": "50", "why": "official", "made_at": NOW.isoformat(), "kickoff": KO.isoformat(), "day": "2026-12-23",
+         "home": "A", "away": "B", "competition": "X", "home_view": view, "away_view": view, "meetings": {"matches": 0, "home_side": {}},
+         "rest": None, "absences": {"home": none, "away": none}, "injury_feed": "reported", "lineups": False, "prices": [],
+         "sources": {"prices": {"hda": [.5, .25, .25], "goals": [1.6, 1.1], "top": "1-1"},
+                     "form": {"hda": [.3, .3, .4], "goals": [1.1, 1.4], "top": "1-1"}},
+         "scores": [["1-1", .12], ["1-0", .1], ["2-1", .1], ["2-0", .07], ["0-0", .06]]}
+    return {"notes": ["A note"], **d, **change}
+
+
+def test_notes_only_say_what_the_numbers_say():
+    text = " ".join(X.notes(report()))
+    assert "Bookmakers give A 50% to win. Clearly lower: the last ten matches." in text
+    assert "A won 2, drew 3 and lost 5" in text and "hold 45%" in text and "0.1" not in text
+    assert "no injury list" in " ".join(X.notes(report(injury_feed="feed_not_covered")))
+
+
+def test_audit_finds_a_wrong_score_and_an_old_report(tmp_path):
+    write(X.folder(tmp_path) / "50.json", report(made_at=(NOW - timedelta(hours=2)).isoformat()))
+    write(tmp_path / "v47_pro_five/results/1.json", {
+        "provider": "API-Football", "fixture_id": "1", "home_goals": 2, "away_goals": 1, "status": "FT", "score_basis": "regulation",
+        "kickoff_utc": NOW.isoformat(), "verified_at_utc": (NOW - timedelta(days=1)).isoformat()})
+    c = Z.Context(Z.Orchestrator(tmp_path, now=NOW, env={}), "zz-audit", {"kind": "matches_check"})
+    out = X.check(c)["metrics"]
+    assert out["compared"] == 2 and out["wrong"] == 2
+    assert {i["code"] for i in c.found} == {"dossier_score", "dossier_old"}
+
+
+def test_the_named_pair_comes_first_and_finished_matches_leave(tmp_path, monkeypatch):
+    names = [{"fixture_id": str(i), "home_team": h, "away_team": a, "home_team_id": str(i*2), "away_team_id": str(i*2+1),
+              "kickoff_utc": KO.isoformat()} for i, h, a in ((1, "C", "D"), (2, "E", "F"))]
+    monkeypatch.setattr(owner, "PAIRS", {"2026-12-23": {"asked": "x", "games": ()}})
+    monkeypatch.setattr(owner, "fixtures", lambda root, now, day: names if day == "2026-12-23" else [])
+    monkeypatch.setattr(ahead, "fixtures", lambda root, now: [{**names[0], "fixture_id": "9", "kickoff_utc": (KO + timedelta(days=4)).isoformat()}])
+    assert [(why, f["fixture_id"]) for why, f in X.targets(tmp_path, NOW)] == [("official", "1"), ("official", "2"), ("coming", "9")]
+    write(X.folder(tmp_path) / "77.json", report(fixture_id="77", kickoff=(NOW - timedelta(days=4)).isoformat()))
+    monkeypatch.setattr(X, "dossier", lambda root, f, now, why: report(fixture_id=f["fixture_id"], why=why))
+    c = Z.Context(Z.Orchestrator(tmp_path, now=NOW, env={}), "zz-scores", {"kind": "matches"})
+    assert X.research(c)["metrics"]["by_reason"] == {"official": 2, "coming": 1}
+    assert {p.stem for p in X.folder(tmp_path).glob("*.json")} == {"1", "2", "9"}
+    assert X.research(c)["metrics"]["updated"] == []                                # fresh: nothing to do
+    assert [d["why"] for d in X.shown(tmp_path, NOW)] == ["official", "official", "coming"]
+
+
+def api_item(fid, league, ko):
+    return {"fixture": {"id": fid, "date": ko.isoformat(), "status": {"short": "NS"}},
+            "league": {"id": league, "name": "L", "country": "C", "season": 2026},
+            "teams": {"home": {"id": fid*2, "name": f"H{fid}"}, "away": {"id": fid*2+1, "name": f"A{fid}"}},
+            "goals": {"home": None, "away": None}, "score": {"fulltime": {"home": None, "away": None}}}
+
+
+def test_looking_ahead_is_bounded_and_reaches_no_candidate_list(tmp_path, monkeypatch):
+    import v47_worldwide as W
+    day = NOW + timedelta(days=4)
+    api = SimpleNamespace(calls=0, ready=True, priority=False, urgent_only=False)
+    def get(endpoint, params, max_age=0):
+        api.calls += 1
+        return [api_item(7, 39, day), api_item(8, 999, day)] if params["date"] == day.date().isoformat() else []
+    api.get = get
+    seen = []
+    def leg(root, f, now, **kw):
+        api.calls += 5
+        seen.append(f["fixture_id"])
+        return {"new_lists": 0, "new_parts": []}
+    monkeypatch.setattr(S, "collect_leg", leg)
+    monkeypatch.setattr(S, "refresh_odds", lambda *a: True)
+    account = {"active": True, "used_today": 1000, "limit_day": 7500}
+    for step in range(9):
+        assert ahead.collect(tmp_path, NOW + step*timedelta(minutes=5), api, account)["requests"] <= 6
+    assert seen == ["7"] and [f["fixture_id"] for f in ahead.fixtures(tmp_path, NOW)] == ["7"]   # big leagues, once per 12 hours
+    assert W.world_fixture_index(tmp_path) == {}
+    before = api.calls
+    assert ahead.collect(tmp_path, NOW, api, {**account, "used_today": 5000})["status"] == "no room"
+    write(tmp_path / V.OUT_NAME / "ahead" / "requests.json", {NOW.date().isoformat(): ahead.DAILY})
+    assert ahead.collect(tmp_path, NOW, api, account)["status"] == "daily limit" and api.calls == before
+
+
+@pytest.mark.parametrize("name", ["v52_live", "v56_double", "v57_big_five", "v56_official"])
+def test_the_pick_never_reads_the_research(name):
+    text = (Path(X.__file__).parent / (name + ".py")).read_text(encoding="utf-8")
+    assert "zz_agent_matches" not in text and "v60_ahead" not in text
+
+
+def test_an_empty_store_shows_nothing(tmp_path):
+    assert X.shown(tmp_path, NOW) == [] and X.targets(tmp_path, NOW) == []
+    assert read(X.folder(tmp_path) / "1.json") is None
