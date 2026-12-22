@@ -4,31 +4,31 @@
   "hits": 1,
   "invalid_details": [
     {
-      "day": "2026-12-19",
+      "day": "2026-12-22",
       "reason": "daily_probability_grid_changed",
       "replay_numeric_details": {
         "choices_equal": true,
         "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
+          "different_cells": 1,
+          "l1": 6.938893903907228e-18,
+          "max_abs": 6.938893903907228e-18,
           "shape": [
             1
           ]
         },
         "first_probability_delta": {
           "different_cells": 5,
-          "l1": 8.326672684688674e-17,
-          "max_abs": 2.7755575615628914e-17,
+          "l1": 6.938893903907228e-17,
+          "max_abs": 1.3877787807814457e-17,
           "shape": [
             5
           ]
         },
         "grid_deltas": [
           {
-            "different_cells": 297,
-            "l1": 4.120515031163869e-16,
-            "max_abs": 4.85722573273506e-17,
+            "different_cells": 275,
+            "l1": 3.680561429585335e-16,
+            "max_abs": 5.551115123125783e-17,
             "shape": [
               18,
               18
@@ -36,17 +36,17 @@
           },
           {
             "different_cells": 1,
-            "l1": 2.117582368135751e-22,
-            "max_abs": 2.117582368135751e-22,
+            "l1": 8.470329472543003e-22,
+            "max_abs": 8.470329472543003e-22,
             "shape": [
-              18,
-              18
+              21,
+              21
             ]
           }
         ],
         "joint_probability_delta": {
-          "different_cells": 3,
-          "l1": 5.204170427930421e-18,
+          "different_cells": 5,
+          "l1": 8.673617379884035e-18,
           "max_abs": 1.734723475976807e-18,
           "shape": [
             5
@@ -72,9 +72,7 @@
   "invalid_records": 1,
   "pending_pairs": 0,
   "replay_modes": {
-    "exact_digest": 3,
-    "v45-dec04-authenticated-tail-roundoff-v1": 1,
-    "v45-grid-only-binary64-2ulp-v1": 2
+    "exact_digest": 6
   },
   "replay_policy": "v45-grid-only-binary64-2ulp-v1",
   "research_only": true,
@@ -190,65 +188,7 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 1,
-            "l1": 8.470329472543003e-22,
-            "max_abs": 8.470329472543003e-22,
-            "shape": [
-              16,
-              16
-            ]
-          },
-          {
-            "different_cells": 1,
-            "l1": 2.6469779601696886e-23,
-            "max_abs": 2.6469779601696886e-23,
-            "shape": [
-              15,
-              15
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -361,65 +301,7 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 11,
-            "l1": 1.9119239265952643e-17,
-            "max_abs": 6.938893903907228e-18,
-            "shape": [
-              16,
-              16
-            ]
-          },
-          {
-            "different_cells": 1,
-            "l1": 4.1359030627651384e-25,
-            "max_abs": 4.1359030627651384e-25,
-            "shape": [
-              17,
-              17
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -533,65 +415,7 @@
           }
         }
       ],
-      "replay_mode": "v45-dec04-authenticated-tail-roundoff-v1",
-      "replay_numeric_details": {
-        "choices_equal": true,
-        "coverage_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            1
-          ]
-        },
-        "first_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "grid_deltas": [
-          {
-            "different_cells": 1,
-            "l1": 1.3234889800848443e-23,
-            "max_abs": 1.3234889800848443e-23,
-            "shape": [
-              15,
-              15
-            ]
-          },
-          {
-            "different_cells": 6,
-            "l1": 1.432676820941844e-21,
-            "max_abs": 8.470329472543003e-22,
-            "shape": [
-              15,
-              15
-            ]
-          }
-        ],
-        "joint_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        },
-        "machine": "x86_64",
-        "numpy_version": "2.4.6",
-        "python_version": "3.11.18",
-        "second_probability_delta": {
-          "different_cells": 0,
-          "l1": 0.0,
-          "max_abs": 0.0,
-          "shape": [
-            5
-          ]
-        }
-      },
+      "replay_mode": "exact_digest",
       "status": "verified"
     },
     {
@@ -823,96 +647,78 @@
     },
     {
       "actual_scores": [
-        "0-2",
-        "2-5"
+        "2-6",
+        "2-0"
       ],
-      "day": "2026-12-22",
-      "estimated_coverage": 0.05539869591534376,
+      "day": "2026-12-19",
+      "estimated_coverage": 0.04903303607753684,
       "five_doubles": [
         {
-          "first_probability": 0.11904152235760858,
-          "joint_probability": 0.012833547288383245,
+          "first_probability": 0.100242169576008,
+          "joint_probability": 0.011204261573603894,
           "score1": "1-1",
-          "score2": "0-3",
-          "second_probability": 0.10780731827194232
+          "score2": "1-1",
+          "second_probability": 0.11177193810742825
         },
         {
-          "first_probability": 0.11904152235760858,
-          "joint_probability": 0.011838154016179535,
+          "first_probability": 0.100242169576008,
+          "joint_probability": 0.010209144316717187,
           "score1": "1-1",
-          "score2": "0-2",
-          "second_probability": 0.09944558656278722
+          "score2": "2-0",
+          "second_probability": 0.10184480603221749
         },
         {
-          "first_probability": 0.11904152235760858,
-          "joint_probability": 0.011453861208319753,
+          "first_probability": 0.100242169576008,
+          "joint_probability": 0.009566126264948282,
           "score1": "1-1",
-          "score2": "0-4",
-          "second_probability": 0.09621736165227793
+          "score2": "1-0",
+          "second_probability": 0.09543015983602417
         },
         {
-          "first_probability": 0.11904152235760858,
-          "joint_probability": 0.00994728781891231,
-          "score1": "1-1",
-          "score2": "1-3",
-          "second_probability": 0.08356149704663555
+          "first_probability": 0.08294987747844054,
+          "joint_probability": 0.009271468571539012,
+          "score1": "1-2",
+          "score2": "1-1",
+          "second_probability": 0.11177193810742825
         },
         {
-          "first_probability": 0.08650475434352806,
-          "joint_probability": 0.009325845583548913,
-          "score1": "2-1",
-          "score2": "0-3",
-          "second_probability": 0.10780731827194232
+          "first_probability": 0.100242169576008,
+          "joint_probability": 0.008782035350728468,
+          "score1": "1-1",
+          "score2": "2-1",
+          "second_probability": 0.08760819311746385
         }
       ],
       "fixtures": [
         {
-          "away_team": "Aston Villa",
-          "away_team_id": "66",
-          "fixture_id": "1557521",
-          "forecast_id": "5048b0e0ac93b5645acce4b3b7e456bd310b58fe5fea275e0a60847c04a56e1d",
-          "home_team": "Chelsea",
-          "home_team_id": "49",
-          "input_digest": "5846e66c5ba006faa6ed7b397753d2aeb3563bef0825a031f8d6ca4bcfc2970a",
-          "kickoff_utc": "2026-12-21T20:00:00.000000Z",
+          "away_team": "Lazio",
+          "away_team_id": "487",
+          "fixture_id": "1550241",
+          "forecast_id": "b2e14a2711504f2b8ad4484f8d5c860296c4c08c9971845a41e77dfd68a6de00",
+          "home_team": "Frosinone",
+          "home_team_id": "512",
+          "input_digest": "299fe9ee3e83b081c7b11f3fd918823f80ab921ecdd431ce0fadcf84e3f5d1e8",
+          "kickoff_utc": "2026-12-18T17:30:00.000000Z",
           "provider": "API-Football"
         },
         {
-          "away_team": "Benfica",
-          "away_team_id": "211",
-          "fixture_id": "1575578",
-          "forecast_id": "9cd102a7b2540e9a09f7285989ed35b840a2032d0b0a60bdf2e1f71077821dd8",
-          "home_team": "Rio Ave",
-          "home_team_id": "226",
-          "input_digest": "7aac8a53b276acb3f6ffc3ac955aa5d6fdcbc2f94547e219fbb608a66d09c97d",
-          "kickoff_utc": "2026-12-21T18:45:00.000000Z",
+          "away_team": "Willem II",
+          "away_team_id": "195",
+          "fixture_id": "1552268",
+          "forecast_id": "218448b3155df301208bda568a0cd978d99c4908d1564f9cb7c44fba151b5db9",
+          "home_team": "Telstar",
+          "home_team_id": "427",
+          "input_digest": "6a4a00f5f7eed835691b3ed75a6f853d5c8a20007cfc8892c9d516119ad53af6",
+          "kickoff_utc": "2026-12-18T19:00:00.000000Z",
           "provider": "API-Football"
         }
       ],
       "hit": false,
-      "predicted_at_utc": "2026-12-21T18:02:47.261773+00:00",
+      "predicted_at_utc": "2026-12-18T16:32:08.226994+00:00",
       "quality": [
         {
           "evidence_captured_utc": {
-            "market": "2026-12-21T18:00:04.036027+00:00"
-          },
-          "points": {
-            "history": 35,
-            "lineup": 0,
-            "market": 20,
-            "xg": 0
-          },
-          "score": 55,
-          "statuses": {
-            "history": "ready",
-            "lineup": "window_not_open",
-            "market": "qualified",
-            "xg": "missing_or_stale"
-          }
-        },
-        {
-          "evidence_captured_utc": {
-            "market": "2026-12-21T17:10:18.139444+00:00"
+            "market": "2026-12-18T14:54:41.602934+00:00"
           },
           "points": {
             "history": 35,
@@ -927,6 +733,24 @@
             "market": "qualified",
             "xg": "missing_or_stale"
           }
+        },
+        {
+          "evidence_captured_utc": {
+            "market": "2026-12-18T16:05:45.600180+00:00"
+          },
+          "points": {
+            "history": 35,
+            "lineup": 0,
+            "market": 20,
+            "xg": 0
+          },
+          "score": 55,
+          "statuses": {
+            "history": "ready",
+            "lineup": "window_not_open",
+            "market": "qualified",
+            "xg": "missing_or_stale"
+          }
         }
       ],
       "replay_mode": "exact_digest",
@@ -934,7 +758,7 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-22T09:23:37.276372+00:00",
+    "checked_at_utc": "2026-12-22T09:36:27.714344+00:00",
     "days": {
       "2026-12-23": {
         "blocker": "fewer_than_two_qualified_fixtures",
