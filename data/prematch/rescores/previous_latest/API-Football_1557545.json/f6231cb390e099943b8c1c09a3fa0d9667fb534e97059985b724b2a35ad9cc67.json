@@ -1,0 +1,146 @@
+{
+  "actual_score": null,
+  "away_team": "Nottingham Forest",
+  "away_team_id": 65,
+  "changed": false,
+  "comparison_context": null,
+  "competition": "PL",
+  "excluded_from_original_accuracy": true,
+  "fallback_reason": null,
+  "fixture_id": 1557545,
+  "history_as_of_utc": "2026-12-21T05:06:48.268897+00:00",
+  "history_availability_policy": "shared two-season as-of policy; final-whistle timestamp when supplied, otherwise kickoff plus three hours",
+  "history_count": 539,
+  "history_warnings": [],
+  "history_window_start_utc": "2024-12-21T05:06:48.268897+00:00",
+  "home_team": "Newcastle",
+  "home_team_id": 34,
+  "input_digest": "89e0222ad022d9ca07ed8b2523b30cee5100c4cc4ed42d40ba9a4cf305a672f4",
+  "kickoff_utc": "2026-12-30T19:30:00Z",
+  "label": "Upcoming forecast revision",
+  "mode": "upcoming",
+  "model_sources": [
+    "Time-decayed fitted opponent attack/defence with fitted Dixon-Coles dependence"
+  ],
+  "original_captured_at_utc": "2026-12-16T20:03:42.396410+00:00",
+  "original_kickoff_utc": "2026-12-30T19:30:00Z",
+  "original_model": "reference-informed-v7-v6-retained",
+  "original_provider": "API-Football",
+  "original_score": [
+    1,
+    1
+  ],
+  "original_score_probability": 0.11995597825150424,
+  "original_source": "permanent_snapshot",
+  "policy_version": "two-season-asof-v1",
+  "provenance": {
+    "history_days": 730,
+    "provider": "API-Football",
+    "requested_as_of_utc": "2026-12-21T05:06:48.268897+00:00",
+    "result_availability_policy": "finishedAt, otherwise kickoff plus three hours",
+    "seasons": [
+      2026,
+      2025
+    ],
+    "sources": [
+      {
+        "age_seconds": 0.004708051681518555,
+        "cache_status": "network",
+        "endpoint": "/fixtures",
+        "fetched_at_utc": "2026-12-21T05:06:49.893526+00:00",
+        "freshness_known": true,
+        "provider": "API-Football",
+        "retrieved_at_utc": "2026-12-21T05:06:49.898234+00:00",
+        "season": 2026,
+        "source_season_mismatches": 0,
+        "stale": false,
+        "ttl_seconds": 900
+      },
+      {
+        "age_seconds": 0.0052683353424072266,
+        "cache_status": "network",
+        "endpoint": "/fixtures",
+        "fetched_at_utc": "2026-12-21T05:06:50.107239+00:00",
+        "freshness_known": true,
+        "provider": "API-Football",
+        "retrieved_at_utc": "2026-12-21T05:06:50.112508+00:00",
+        "season": 2025,
+        "source_season_mismatches": 0,
+        "stale": false,
+        "ttl_seconds": 900
+      }
+    ]
+  },
+  "provider": "API-Football",
+  "rescored_at_utc": "2026-12-21T05:06:48.268897+00:00",
+  "revision_id": "20261221T050648268897Z-bba61f50-e0049ca9a5fc",
+  "run_id": "20261221T050648268897Z-bba61f50",
+  "source_ref": null,
+  "updated_expected_goals": {
+    "away": 1.1034399799774586,
+    "home": 1.5244535708740987
+  },
+  "updated_model": "reference-informed-v7",
+  "updated_outcome_probabilities": {
+    "away": 0.2638934676642509,
+    "draw": 0.2773235999883986,
+    "home": 0.45878293234735046
+  },
+  "updated_score": [
+    1,
+    1
+  ],
+  "updated_score_probability": 0.13243712581323447,
+  "updated_top10_scores": [
+    [
+      1,
+      1,
+      0.13243712581323447
+    ],
+    [
+      1,
+      0,
+      0.09917679475975039
+    ],
+    [
+      2,
+      1,
+      0.09261204100048137
+    ],
+    [
+      2,
+      0,
+      0.08393029315674286
+    ],
+    [
+      0,
+      0,
+      0.08316562739344284
+    ],
+    [
+      0,
+      1,
+      0.06876679283674972
+    ],
+    [
+      1,
+      2,
+      0.06703505479623388
+    ],
+    [
+      2,
+      2,
+      0.0510959143336781
+    ],
+    [
+      3,
+      1,
+      0.047060918874080745
+    ],
+    [
+      0,
+      2,
+      0.04397316918715175
+    ]
+  ]
+}
