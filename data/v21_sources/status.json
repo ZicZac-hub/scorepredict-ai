@@ -1,35 +1,30 @@
 {
-  "at_utc": "2026-12-22T03:42:54.061581+00:00",
+  "at_utc": "2026-12-22T06:51:42.745125+00:00",
   "attempt_budget_date_utc": "2026-12-22",
-  "attempted_legs": 1,
-  "calls": 16,
+  "attempted_legs": 0,
+  "calls": 0,
   "capture_window_minutes": [
     8,
     2880
   ],
-  "completed_at_utc": "2026-12-22T03:43:02.344105+00:00",
+  "completed_at_utc": "2026-12-22T06:51:48.299476+00:00",
   "daily_attempts_limit": 6,
   "daily_attempts_used": 3,
   "eligible_legs": 3,
   "enabled": true,
-  "frozen_history_inputs": [
-    "data/verified_xg_replay/history/1575580_390a3d41f5e0f0a2_4410068bbacb9e60.json"
-  ],
-  "frozen_shadow_ready": 1,
   "maximum_near_refresh_attempts_per_original": 1,
   "near_refresh_window_minutes": [
     8,
     65
   ],
-  "new_packets": [
-    "1575580"
-  ],
+  "new_packets": [],
   "provider_blocker": null,
-  "reason": "partial_or_complete_source_packets",
+  "reason": "no_new_source_evidence",
   "reserved_future_pair_fixture_ids": [],
   "skipped": [
     "1575574:original_preserved",
-    "1564324:original_preserved"
+    "1564324:original_preserved",
+    "1575580:original_preserved"
   ],
   "source_availability": {
     "1564324": {
@@ -82,10 +77,11 @@
       ],
       "lineups_have_zero_numerical_weight": true,
       "refresh_reasons": [
+        "source_not_observed_within_3_hours",
         "both_identity_matched_starting_XIs_unavailable"
       ],
       "source_captured_at_utc": "2026-12-22T03:43:02.191734+00:00",
-      "source_observed_within_3_hours": true,
+      "source_observed_within_3_hours": false,
       "xg_fixtures_by_team": {
         "228": 6,
         "230": 6
