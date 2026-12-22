@@ -160,7 +160,7 @@ def named_pair(ctx):
         return {"day": day, "decided": False, "matches": rows, "first_kickoff": first.isoformat() if first else None,
                 "summary": f"named pair of {day}: {ready} of 2 matches have three or more price lists"
                            + (f" ({'; '.join(sorted(set(short)))})" if short else "")}
-    return None
+    return last_word
 
 
 # ------------------------------------------------------------------ did the agents run when it mattered

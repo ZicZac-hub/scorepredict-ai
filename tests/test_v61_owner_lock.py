@@ -195,3 +195,12 @@ def test_prices_are_asked_for_often_before_midnight(named, monkeypatch):
     assert O.prepare(named["root"], MIDNIGHT - 30*MIN, api)["prices"] == 2
     monkeypatch.setattr(base.V, "_last_capture", lambda *a: MIDNIGHT - timedelta(hours=4, minutes=15))
     assert O.prepare(named["root"], MIDNIGHT - timedelta(hours=4), api)["prices"] == 0
+
+
+def test_a_finished_pair_is_reported_and_does_not_hide_the_next_one(named, monkeypatch):
+    named["run"](MIDNIGHT)
+    done = diagnosis.named_pair(context(named["root"], MIDNIGHT + 60*MIN, agent="zz-data"))
+    assert done["decided"] and "is locked" in done["summary"]
+    monkeypatch.setattr(O, "PAIRS", {**O.PAIRS, "2026-12-27": O.PAIRS[DAY]})
+    after = diagnosis.named_pair(context(named["root"], MIDNIGHT + 60*MIN, agent="zz-data"))
+    assert after["day"] == "2026-12-27" and not after["decided"]
