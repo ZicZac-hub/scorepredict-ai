@@ -37,6 +37,7 @@ from pathlib import Path
 import v50_big_games as v50
 import v56_double as base
 import v59_owner_pair as owner
+import v61_owner_lock as midnight
 import website_routing as routing
 from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
                         shape, slate, sources, strings)
@@ -265,6 +266,9 @@ def select(ctx):
         if p.exists():
             slates.append({"day": day, "status": "saved", "reason": "Decision recorded", "pool": pool_of(day)})
             continue
+        if owner.early(day):          # a named pair locks at midnight Sydney (owner, 23 Dec 2026)
+            slates.append(midnight.decide(ctx, day, folder(root)))
+            continue
         primary = routing.v58(day) and now >= V.utc(routing.V58_START_UTC)
         active = primary_registration(root, start=now) if primary else registration
         weight, trained_at = (0., None) if primary else base.prior(ctx, day)
@@ -308,6 +312,10 @@ def now_at_write(ctx):
 
 def validate(root, rec, day, registration, now):
     """Independently reproduce the five lines and verify dated source references."""
+    if midnight.is_lock(rec):
+        return midnight.validate(rec, day, folder(root), now)
+    if owner.early(day) and rec.get("status") != "skipped":
+        return False                  # a named day has one way to lock, and this is not it
     primary = routing.v58(day) and (day > routing.V58_FROM_DAY or V.utc(rec.get("cutoff") or rec["closed"]) >= V.utc(routing.V58_START_UTC))
     rules = PRIMARY if primary else RULES
     if primary:

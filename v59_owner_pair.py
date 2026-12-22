@@ -15,6 +15,11 @@ calculation, at least three bookmakers with recent prices are needed, the decisi
 minutes before the first kickoff, it is written once, sealed and re-checked. The scores are never
 typed in here. A named pair can fail those checks, and then the day has no pick.
 
+From ``LOCK_FROM`` (owner, 23 Dec 2026: "fix everything", after a pair named the evening before was
+never locked) a named pair no longer waits for the last minutes before kickoff. Its five scores lock
+at midnight Sydney, or on the first run after the pair is named if that is later, and the app keeps
+trying until 20 minutes before the first kickoff. ``v61_owner_lock`` makes and checks that lock.
+
 Entries must be committed before the day's decision and never edited or removed afterwards: the
 validator reads them again for every later check. This module imports nothing heavy, because the
 live loop and the fixture list use it too.
@@ -38,6 +43,12 @@ LIST_RETRY = timedelta(minutes=30)       # while a named match is missing from t
 PRICES_EARLY, PRICES_LATE = timedelta(minutes=60), timedelta(minutes=12)
 LATE = timedelta(minutes=100)            # before kickoff: from here prices are asked for every cycle or two
 DEADLINE = timedelta(minutes=21)         # before kickoff: nothing received later can enter the decision
+LOCK_FROM = "2026-12-24"                 # first Sydney day whose named pair locks at midnight
+LAST_LOCK = timedelta(minutes=20)        # before the first kickoff: no lock after this
+EARLIEST = timedelta(minutes=60)         # a pair kicking off just after midnight locks this long before
+PRICE_LIMIT = timedelta(minutes=360)     # v56_double.RULES["max_provider_minutes"]
+PRICE_WARNING = timedelta(minutes=270)   # say so while there is still time to act
+PRICE_LISTS = 3                          # v56_double.RULES["min_books"]
 
 
 def _utc(value):
@@ -70,6 +81,78 @@ def _is(game, fixture):
     if all(i is not None for i in ids):
         return [str(i) for i in ids] == [game["home_team_id"], game["away_team_id"]]
     return [fixture.get(k) for k in ("home_team", "away_team")] == [game["home_team"], game["away_team"]]
+
+
+def early(day):
+    """True when this day's named pair locks at midnight Sydney instead of just before kickoff."""
+    return str(day) >= LOCK_FROM and pair(day) is not None
+
+
+def midnight(day):
+    """The start of a Sydney day, in UTC."""
+    from zoneinfo import ZoneInfo
+    return datetime.fromisoformat(str(day)).replace(tzinfo=ZoneInfo("Australia/Sydney")).astimezone(timezone.utc)
+
+
+def lock_opens(day, first=None):
+    """When the lock may first be made: midnight, or an hour before a kickoff just after midnight,
+    and never before the pair was named."""
+    start = midnight(day) if first is None else min(midnight(day), _utc(first) - EARLIEST)
+    return max(start, _utc(pair(day)["asked"]))
+
+
+def listed(root, day):
+    """The named matches in the stored fixture lists, whatever their status (so also after kickoff)."""
+    import v47_worldwide as W
+    return sorted((f for f in W.world_fixture_index(root).values() if matches(f, day)),
+                  key=lambda f: _utc(f["kickoff_utc"]))
+
+
+def first_kickoff(root, day):
+    """The earlier kickoff of the two, or None while a match is missing from the fixture lists."""
+    games = listed(root, day)
+    return _utc(games[0]["kickoff_utc"]) if len(games) == 2 else None
+
+
+def readiness(root, now, day):
+    """What still stands between a named pair and its lock, in plain words. Reads stored files only.
+
+    A price list counts only while the lock rules would accept it. Until 23 Dec 2026 the check counted
+    every stored list, so it said "2 of 2 matches ready" while one match's prices were already too old."""
+    import v47_pro_five as V
+    import v53_market
+    now, games = _utc(now), listed(root, day)
+    rows = []
+    for game in pair(day)["games"]:
+        name = f"{game['home_team']} v {game['away_team']}"
+        f = next((x for x in games if _is(game, x)), None)
+        row = {"match": name, "found": f is not None, "usable": 0, "price_minutes": None, "good_until": None}
+        if f is None:
+            rows.append({**row, "state": "missing", "text": f"{name} is not in the fixture list yet"})
+            continue
+        if f.get("status") in ("PST", "CANC", "ABD", "AWD", "WO"):
+            rows.append({**row, "state": "off", "text": f"{name} is postponed or called off"})
+            continue
+        books = v53_market.snapshots(V.load_quotes(root, str(f["fixture_id"])), cutoff=now,
+                                     kickoff=f["kickoff_utc"])["books"].values()
+        updates = sorted((b["provider_update"] for b in books), reverse=True)
+        row["usable"] = sum(now - u <= PRICE_LIMIT for u in updates)
+        if len(updates) < PRICE_LISTS:
+            rows.append({**row, "state": "no_prices",
+                         "text": f"{name} has prices from {len(updates)} bookmakers; three are needed"})
+            continue
+        needed = updates[PRICE_LISTS - 1]          # the pair stays lockable as long as this list is accepted
+        age = now - needed
+        row.update(price_minutes=round(age.total_seconds() / 60), good_until=(needed + PRICE_LIMIT).isoformat())
+        hours = f"{row['price_minutes'] // 60} h {row['price_minutes'] % 60:02d} min"
+        if age > PRICE_LIMIT:
+            rows.append({**row, "state": "too_old", "text": f"{name}: prices are {hours} old and the limit is 6 hours. "
+                                                            "Waiting for the bookmakers' next update"})
+        elif age >= PRICE_WARNING:
+            rows.append({**row, "state": "ageing", "text": f"{name}: prices are {hours} old, close to the 6-hour limit"})
+        else:
+            rows.append({**row, "state": "ready", "text": f"{name}: prices are {hours} old"})
+    return rows
 
 
 def matches(fixture, day=None):
@@ -130,7 +213,8 @@ def prepare(root, now, api, log=None):
             report["named"] += len(games)
             for f in games:
                 last = V._last_capture(Path(root) / V.OUT_NAME, f["fixture_id"])
-                wait = PRICES_LATE if V.utc(f["kickoff_utc"]) - now <= LATE else PRICES_EARLY
+                due = V.utc(f["kickoff_utc"]) if not early(day) else lock_opens(day, min(V.utc(g["kickoff_utc"]) for g in games))
+                wait = PRICES_LATE if due - now <= LATE else PRICES_EARLY
                 if api.ready and (last is None or now - last >= wait):
                     report["prices"] += bool(S.refresh_odds(root, api, f, now))
             # The match with the least stored evidence first, one per cycle.

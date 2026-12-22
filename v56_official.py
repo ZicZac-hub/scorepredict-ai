@@ -54,7 +54,8 @@ def _fixture(root, day, leg):
     """The decision's frozen fixture plus its competition (display only) from the source game record."""
     V, _, _, study = _modules()
     f = dict(leg["fixture"])
-    game = study.read(Path(root) / V.OUT_NAME / "v52_game_sets" / day / (str(f["fixture_id"]) + ".json")) or {}
+    game = leg.get("game") or study.read(
+        Path(root) / V.OUT_NAME / "v52_game_sets" / day / (str(f["fixture_id"]) + ".json")) or {}
     for key in ("competition", "league_id"):
         value = (game.get("fixture") or {}).get(key)
         if value is not None:
@@ -106,7 +107,9 @@ def rows(root, now, finals=None):
             if rec["status"] == "skipped":
                 out.append({"day": day, "status": SKIPPED, "record": rec, "closed": rec["closed"]})
                 continue
-            fixtures = [_fixture(root, day, leg) for leg in rec["legs"]]
+            # A midnight lock carries its own match records; the hour-before records come later.
+            own = rec.get("games") or [None, None]
+            fixtures = [_fixture(root, day, {**leg, "game": game}) for leg, game in zip(rec["legs"], own)]
             states = [settle.leg_state(root, f, rec["issued"], finals, now) for f in fixtures]
             status = settle.pair_state(states)
             scores = [s["score"] for s in states] if status == "verified" else None
@@ -167,7 +170,7 @@ def outlook(root, now, day):
     windows, pairs = {}, 0
     for (ka, a), (kb, b) in ((x, y) for i, x in enumerate(games) for y in games[i + 1:]):
         teams = {a["home_team"], a["away_team"], b["home_team"], b["away_team"]}
-        if len(teams) < 4 or kb - ka > timedelta(minutes=20) or a["fixture_id"] == b["fixture_id"]:
+        if len(teams) < 4 or (kb - ka > timedelta(minutes=20) and not study.owner.early(day)) or a["fixture_id"] == b["fixture_id"]:
             continue
         joint = sorted(((pa * pb, sa, sb, pa, pb) for sa, pa in a["top"][:5] for sb, pb in b["top"][:5]),
                        key=lambda t: (-t[0], t[1], t[2]))[:5]
@@ -183,9 +186,36 @@ def outlook(root, now, day):
     if not windows:
         return None
     first = min(windows)
+    if study.owner.early(day):
+        return {**windows[first], "day": day, "pairs": pairs, "as_of": preview.get("updated_at_utc"),
+                "decides_from": study.owner.lock_opens(day, first).isoformat(),
+                "decides_by": (first - study.owner.LAST_LOCK).isoformat()}
     return {**windows[first], "day": day, "decides_from": (first - timedelta(minutes=25 if website_routing.v58(day) and now >= V.utc(website_routing.V58_START_UTC) else 45)).isoformat(),
             "decides_by": (first - timedelta(minutes=20)).isoformat(), "pairs": pairs,
             "as_of": preview.get("updated_at_utc")}
+
+
+def owner_status(root, now, day):
+    """What the website says about a pair the owner named that has no decision yet, or None.
+
+    ``state``: saved (waiting for midnight), trying (midnight has passed, a check is not met yet) or
+    closed (the deadline passed). A named day of the old rule is only ever saved or closed."""
+    _, _, _, study = _modules()
+    owner = study.owner
+    if not owner.pair(day):
+        return None
+    now, first = owner._utc(now), owner.first_kickoff(root, day)
+    closes = first - owner.LAST_LOCK if first else None
+    names = [f"{g['home_team']} v {g['away_team']}" for g in owner.pair(day)["games"]]
+    out = {"teams": names, "closes": closes.isoformat() if closes else None, "opens": None, "problems": []}
+    if closes and now > closes:
+        return {**out, "state": "closed"}
+    if not owner.early(day):
+        return {**out, "state": "saved"}
+    opens = owner.lock_opens(day, first)
+    rows = owner.readiness(root, now, day)
+    return {**out, "opens": opens.isoformat(), "state": "saved" if now < opens else "trying",
+            "problems": [r["text"] for r in rows if r["state"] != "ready"]}
 
 
 def open_days(now):

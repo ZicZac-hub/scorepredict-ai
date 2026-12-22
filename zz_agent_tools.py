@@ -68,6 +68,7 @@ def utc(value):
 BIG_FIVE_DIR = "exact_five_big"
 BIG_LEAGUE_IDS = frozenset({2, 3, 848, 39, 140, 135, 78, 61})   # = v50_big_games.BIG
 BIG_FIVE_WAKE_MINUTES = (20, 50)        # kickoff this far ahead: a V57 decision may be due
+NAMED_LOCK_WAKE = timedelta(minutes=45)  # after midnight: a named pair may still be waiting for a check
 BIG_FIVE_WAKE_GAP = 5                   # minutes between agent runs while it is (otherwise 12)
 
 
@@ -84,6 +85,11 @@ def big_five_window_open(root, now):
     import website_routing as routing
     try:
         now = utc(now)
+        for day in sorted({owner.sydney_day(now), owner.sydney_day(now + timedelta(minutes=60))}):
+            if owner.early(day) and not (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists():
+                opens = owner.lock_opens(day, owner.first_kickoff(root, day))
+                if opens <= now <= opens + NAMED_LOCK_WAKE:      # the midnight lock of a named pair
+                    return True
         games = list((read(Path(root) / "v47_pro_five" / "v52" / "games_preview.json") or {}).get("games") or [])
         zone = ZoneInfo("Australia/Sydney")
         for day in sorted({(now + timedelta(minutes=m)).astimezone(zone).date().isoformat() for m in (0, 60)}):

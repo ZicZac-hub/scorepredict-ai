@@ -601,6 +601,26 @@ def _v57_miss(row):
         return {}
 
 
+def _named_pair(O, root, cutoff, day):
+    """A named pair without a lock, in the words the page shows. It must never look locked."""
+    try:
+        named = O.owner_status(root, cutoff, day)
+    except Exception:  # noqa: BLE001  the day still shows its ordinary state
+        LOG.exception("Named pair status unavailable")
+        return None
+    if not named:
+        return None
+    if named["state"] == "closed":
+        note = STATE_NOTES["owner_no_pair"]
+    elif named["state"] == "trying":
+        note = "Your two matches are saved, but the five scores are not locked yet. The app tries again on every run until the last chance."
+    elif named["opens"]:
+        note = "Your two matches are saved. The five scores are not locked yet."
+    else:
+        note = STATE_NOTES["world_owner_waiting"]
+    return {**named, "note": note}
+
+
 def _v56_doubles(root, cutoff, finals, v, big):
     """The exact five from V56_FROM_DAY: the V57 big-league decision of each Sydney day (owner,
     21 Dec 2026: V56's rules primary with no fallback, then "start predicting big league").
@@ -640,6 +660,10 @@ def _v56_doubles(root, cutoff, finals, v, big):
     for day in O.open_days(cutoff):
         if day in out:
             continue
+        named = _named_pair(O, root, cutoff, day)
+        if named and named["state"] == "closed":     # its deadline passed: never "still waiting"
+            out[day] = {**_no_double(day, "owner_no_pair", named["closes"]), "named": named}
+            continue
         # Before V56 decides: a labelled preview of its likeliest pair (owner, 21 Dec 2026), or
         # no lines when no kickoff window can still qualify. A preview never counts as a pick.
         try:
@@ -652,11 +676,13 @@ def _v56_doubles(root, cutoff, finals, v, big):
             if website_routing.v58(day):
                 waiting = "world_owner_waiting" if O.owner_day(day) else "world_waiting"
             out[day] = _no_double(day, waiting, O.end_of_day_utc(day).isoformat())
+            if named:
+                out[day].update(named=named, note=named["note"])
             continue
         item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
                     decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"],
-                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day))
+                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day), named=named)
         out[day] = item
     return out
 

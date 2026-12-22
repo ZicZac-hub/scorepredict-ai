@@ -28,6 +28,7 @@ from zz_agent_tools import BIG_FIVE_DIR, DIR, HERE, big_five_pending, read, utc
 AHEAD = timedelta(minutes=20)           # a run this long before a window opens stays for it
 EVERY = 45                              # seconds between two checks inside the window
 GAP = timedelta(minutes=20)             # the two kickoffs of a pair
+STAY = timedelta(minutes=20)            # after midnight, for the lock of a pair the owner named
 FRESH = ("data/v47_pro_five", "data/v10_prospective", "data/prematch")   # what the live loop writes
 
 
@@ -37,7 +38,29 @@ def limits(day):
     return (25 if routing.v58(day) else 45), 20
 
 
+def midnight_window(root, now):
+    """(open, close, first kickoff, day) of the next midnight lock of a named pair, or None. After its
+    first ``STAY`` the normal runs keep trying, and the last minutes before kickoff are watched again."""
+    import v59_owner_pair as owner
+    now = utc(now)
+    for day in owner.days_ahead(now):
+        if not owner.early(day) or decided(root, day):
+            continue
+        first = owner.first_kickoff(root, day)
+        opens = owner.lock_opens(day, first)
+        closes = min(opens + STAY, first - owner.LAST_LOCK) if first else opens + STAY
+        if closes > now:
+            return opens, closes, first or opens, day
+    return None
+
+
 def next_window(root, now):
+    """The sooner of the next midnight lock and the next window before a kickoff."""
+    found = [w for w in (midnight_window(root, now), kickoff_window(root, now)) if w]
+    return min(found, key=lambda w: w[0]) if found else None
+
+
+def kickoff_window(root, now):
     """(open, close, first kickoff, Sydney day) of the next undecided window with two possible
     matches, or None. Reads the frozen matches and the live preview only."""
     import v59_owner_pair as owner
@@ -59,7 +82,7 @@ def next_window(root, now):
     for i, (ko, teams) in enumerate(rows):
         day = owner.sydney_day(ko)
         opens, closes = (ko - timedelta(minutes=m) for m in limits(day))
-        if closes > now and any(k - ko <= GAP and owner.sydney_day(k) == day and len(teams | other) == 4
+        if closes > now and any((k - ko <= GAP or owner.early(day)) and owner.sydney_day(k) == day and len(teams | other) == 4
                                 for k, other in rows[i + 1:]):
             return opens, closes, ko, day
     return None

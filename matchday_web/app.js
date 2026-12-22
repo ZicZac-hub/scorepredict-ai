@@ -709,8 +709,23 @@
     const list = data.doubles;
     return list.find(d => d.day === state.dday) || list.find(d => d.day === data.focus) || list.find(d => !started(d.ko)) || list[list.length - 1] || null;
   }
+  /* Two matches the owner named: saved is not locked, and the page must say which it is. */
+  function namedBox(d) {
+    const n = d.named;
+    if (d.locked || !n || !n.opens && n.state !== 'closed') return null;
+    const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
+    const title = n.state === 'closed' ? 'Not locked · no official pick' : 'Saved, not locked yet';
+    return el('section', { cls: 'card panel review namedpair', role: 'status' }, el('h2', {}, title),
+      ...n.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))),
+      n.state === 'saved' && row('Locks', stamp(n.opens)),
+      n.state === 'trying' && row('Lock was due', stamp(n.opens)),
+      n.closes && row(n.state === 'closed' ? 'Deadline passed' : 'Last chance to lock', stamp(n.closes)),
+      n.state !== 'closed' && n.problems.map(p => el('p', { cls: 'warn' }, p)));
+  }
   function doubleLabel(d) {
     const when = shortDay(d.day);
+    if (d.named && d.named.opens && !d.locked) return when + ' · Saved, not locked yet';
     if (d.status === 'verified') return when + (d.won5 ? ' · Verified win' : ' · Verified loss');
     if (d.status === 'void') return when + ' · Void';
     if (d.status === 'pending') return when + ' · ' + d.finals.filter(Boolean).length + '/2 final';
@@ -763,10 +778,10 @@
       p.oldest == null ? p.newest != null && `newest price ${age(p.newest)} old`
         : age(p.oldest) === age(p.newest) ? `prices ${age(p.newest)} old` : `prices ${age(p.newest)} to ${age(p.oldest)} old`,
       p.stale > 0 && `${p.stale} of them up to ${age(p.stale_age)} old`].filter(Boolean).join(' · ');
-    return el('section', { cls: 'card panel review pickstatus' }, el('h2', {}, d.locked ? 'Official pick' : 'Preview, not locked yet'),
+    return el('section', { cls: 'card panel review pickstatus' }, el('h2', {}, d.locked ? 'Official pick · locked' : 'Preview, not locked yet'),
       row('Prediction engine', s.engine, s.goal_lines > 0 && `All goal prices used for ${s.goal_lines === 2 ? 'both matches' : '1 of 2 matches'}`),
       s.pool && row('Chosen from', s.pool),
-      d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row(d.decides_by ? 'Decision window' : 'Locks', stamp(d.locks_at) + (d.decides_by ? ' – ' + time(d.decides_by) : '')),
+      d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && !(d.named && d.named.opens) && row(d.decides_by ? 'Decision window' : 'Locks', stamp(d.locks_at) + (d.decides_by ? ' – ' + time(d.decides_by) : '')),
       ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${prices(m.prices)}`)),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
       run.locking_soon > 0 && row('All matches locking in the next hour', `${run.freshly_priced} of ${run.locking_soon}`, 'have prices from the last hour'),
@@ -780,7 +795,7 @@
     if (!d) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`), none('The next doubles come out about a day before kick-off.')];
     if (!d.lines.length) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
-      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && decisionBox(d)];
+      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && decisionBox(d)];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
     if (n === 10 && d.five_only) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
@@ -804,6 +819,7 @@
     const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Both finals verified' :
       d.status === 'pending' ? 'Official pick · ' + d.finals.filter(Boolean).length + ' of 2 finals verified' :
       d.locked ? 'Official pick · locked' :
+      d.named && d.named.opens ? 'Saved, not locked yet' :
       d.preview_only ? 'Preview · decision window between ' + time(d.locks_at) + ' and ' + time(d.decides_by) + ' Sydney' :
       d.locks_at ? 'Preview · scheduled lock ' + time(d.locks_at) + ' Sydney' : 'Preview';
     return [
@@ -817,7 +833,8 @@
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       // The pair can change until the decision is locked.
       d.preview_only && d.owner_pair && el('div', { cls: 'sub' }, 'These two matches are chosen by the owner. The five scores are an estimate until the lock: ' +
-        'fresh prices and line-ups can change them. Not locked yet.'),
+        'fresh prices ' + (d.named && d.named.opens ? '' : 'and line-ups ') + 'can change them. Not locked yet.'),
+      !ten && namedBox(d),
       d.preview_only && !d.owner_pair && el('div', { cls: 'sub' }, 'Early eligibility · ' +
         plural(d.preview_pairs, 'provisional pair') + '. This pair passes the preliminary timing, history and 5% coverage checks. ' +
         'Final checks start at ' + time(new Date(Date.parse(d.ko) - 3600000).toISOString()) +

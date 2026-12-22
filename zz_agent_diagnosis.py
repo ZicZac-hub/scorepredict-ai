@@ -94,20 +94,44 @@ def misses(ctx):
 
 # ------------------------------------------------------------------ is the named pair ready
 
+def named_readiness(ctx, day, first):
+    """A pair that locks at midnight: is it saved, and would the lock accept its prices right now?"""
+    import v59_owner_pair as owner
+    rows, opens = owner.readiness(ctx.root, ctx.now, day), owner.lock_opens(day, first)
+    near = ctx.now >= opens - timedelta(hours=3)
+    for r in rows:
+        if r["state"] == "ready" or not near and r["state"] != "off":
+            continue
+        late = ctx.now >= opens and r["state"] != "ageing" or r["state"] == "off"
+        ctx.issue("named_ready", r["match"], f"Named pair of {day} not locked yet. {r['text']}", "zz-data",
+                  "fail" if late else "warn")
+    ready = sum(r["state"] in ("ready", "ageing") for r in rows)
+    return {"day": day, "decided": False, "matches": rows, "first_kickoff": first.isoformat() if first else None,
+            "opens": opens.isoformat(),
+            "summary": f"named pair of {day}: saved, not locked, {ready} of 2 matches have prices the lock accepts"}
+
+
 def named_pair(ctx):
     """For a pair the owner named: what is stored for both matches, from a day ahead of the lock."""
     import v47_pro_five as V
     import v51_sources as S
     import v53_market
     import v59_owner_pair as owner
+    last_word = None
     for day in owner.days_ahead(ctx.now):
         found = owner.pair(day)
         if not found:
             continue
         done = (ctx.root / "zz_agents" / "exact_five_big" / "decisions" / (day + ".json")).exists()
         games = owner.fixtures(ctx.root, ctx.now, day)
-        if done or (games and max(utc(f["kickoff_utc"]) for f in games) < ctx.now):
-            return {"day": day, "decided": done, "summary": f"named pair of {day} {'is locked' if done else 'has kicked off'}"}
+        started = owner.first_kickoff(ctx.root, day)
+        if done or (started and started < ctx.now):
+            # Keep looking: the next day may have a pair too, and that one still needs its checks.
+            last_word = last_word or {"day": day, "decided": done,
+                                      "summary": f"named pair of {day} {'is locked' if done else 'has kicked off'}"}
+            continue
+        if owner.early(day):
+            return named_readiness(ctx, day, started)
         rows, short = [], []
         first = min((utc(f["kickoff_utc"]) for f in games), default=None)
         close = first is not None and first - ctx.now <= timedelta(hours=3)
@@ -166,7 +190,7 @@ def window_gaps(ctx):
             f = (read(path) or {}).get("fixture") or {}
             try:
                 ko = utc(f["kickoff_utc"])
-                if ko in seen or not big.allowed(f, path.parent.name):
+                if ko in seen or big.owner.early(path.parent.name) or not big.allowed(f, path.parent.name):
                     continue
             except (KeyError, ValueError, TypeError):
                 continue
