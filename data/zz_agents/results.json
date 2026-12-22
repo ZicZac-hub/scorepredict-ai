@@ -1230,20 +1230,22 @@
   "summary": "V52 challenger is locked; next: 210 pairs compared for 2026-12-24, best estimate 14.3%"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-22T19:00:37.267667+00:00",
+  "at": "2026-12-22T19:24:50.804328+00:00",
   "metrics": {
    "live_change": false,
    "pool": "owner_pair",
    "research_only": true,
    "slates": [
     {
-     "checked": 1,
+     "checked": 2,
      "confirmed": 0,
      "day": "2026-12-23",
      "eligible": 1,
-     "excluded": {},
+     "excluded": {
+      "fewer than three recent price lists": 1
+     },
      "pool": "owner_pair",
-     "reason": "Waiting for two eligible matches",
+     "reason": "Waiting for both named matches. Main exclusion — fewer than three recent price lists",
      "status": "waiting"
     }
    ],
@@ -1254,12 +1256,14 @@
     "research_only": true,
     "slates": [
      {
-      "checked": 3,
+      "checked": 4,
       "confirmed": 1,
       "day": "2026-12-23",
       "eligible": 3,
-      "excluded": {},
-      "reason": "Waiting for the 25-minute decision window",
+      "excluded": {
+       "fewer than three recent price lists": 1
+      },
+      "reason": "Best pair now 6.2%, below 10%. A later pair is estimated at 10.0%",
       "status": "waiting"
      }
     ],
@@ -1278,8 +1282,8 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 0.81,
-  "summary": "Waiting for two eligible matches"
+  "seconds": 0.36,
+  "summary": "Waiting for both named matches. Main exclusion — fewer than three recent price lists"
  },
  "zz-pairs.study": {
   "at": "2026-12-22T18:22:46.186305+00:00",
