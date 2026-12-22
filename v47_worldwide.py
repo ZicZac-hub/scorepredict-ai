@@ -219,6 +219,7 @@ def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None):
     """One ``/fixtures?date`` per UTC date in the next 30 hours, every 6 hours.
 
     ``clock``: the time after each reply, so a list is never stamped as received before it was."""
+    import v59_owner_pair as owner        # a pair the owner named is kept whatever its league
     v = _v47()
     out = Path(root) / v.OUT_NAME / "fixtures"
     first, last = now.date(), (now + timedelta(hours=30)).date()
@@ -228,7 +229,9 @@ def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None):
         path = out / f"{day.isoformat()}.json"
         old = _read(path, {}) or {}
         try:
-            if old and now - v.utc(old["fetched_at_utc"]) < FIXTURE_LIST_REFRESH:
+            age = now - v.utc(old["fetched_at_utc"]) if old else None
+            if old and age < FIXTURE_LIST_REFRESH and not (
+                    age >= owner.LIST_RETRY and owner.missing(world_fixture_index(root).values(), now, day)):
                 continue
         except v.BAD:
             pass
@@ -239,7 +242,8 @@ def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None):
         for item in raw:
             try:
                 rec = _compact(item)
-                if str(rec["league_id"]) in keep_leagues and rec["home_team_id"] != rec["away_team_id"]:
+                if ((str(rec["league_id"]) in keep_leagues or owner.matches(rec))
+                        and rec["home_team_id"] != rec["away_team_id"]):
                     rows.append(rec)
             except (KeyError, TypeError, ValueError):
                 continue

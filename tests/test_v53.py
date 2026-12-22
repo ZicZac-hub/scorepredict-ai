@@ -264,6 +264,15 @@ def test_worldwide_locks_replay_exactly_from_received_inputs(day, live_settings)
     assert out["eligible_pairs"] == {"2026-12-17": 21, "2026-12-18": 153}[day]
 
 
+def test_a_rule_switched_off_later_does_not_change_an_older_lock(tmp_path):
+    path = tmp_path / V.OUT_NAME / V.EXACT_RULES
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"temper_off": True, "decisions": {"temper_off": {"decided_at_utc": NOW.isoformat()}}}))
+    assert V.exact_temper(tmp_path, NOW - timedelta(seconds=1)) == V.EXACT_TEMPER_AT
+    assert V.exact_temper(tmp_path, NOW) is None and V.exact_temper(tmp_path) is None
+    assert V.multi_market_on(tmp_path, NOW)
+
+
 def test_prices_received_after_the_lock_change_nothing():
     lock = datetime(2026, 12, 14, 19, tzinfo=timezone.utc)
     for fid in ("1557512", "1570487"):

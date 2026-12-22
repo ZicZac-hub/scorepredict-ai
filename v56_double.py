@@ -1,7 +1,4 @@
-"""Prospective five-line study. From 22 Dec 2026 its decisions are the website's official
-exact five (owner, 21 Dec 2026, no fallback): ``website_routing`` routes those days to V56
-and ``v56_official`` reads, checks and grades the decisions. Nothing here changed for that:
-the sealed rules, the registration and the decision writer are the same.
+"""Worldwide five-line study. V57 remains the website official from 22 Dec 2026.
 
 Only zz-pairs writes decisions. Its inputs are time-stamped, already frozen matches
 and receipts available at the common cutoff. The other workers can independently
@@ -196,17 +193,17 @@ def strings(a, b):
     return [f"{a[0]}-{a[1]}", f"{b[0]}-{b[1]}"]
 
 
-def rank(legs, now):
+def rank(legs, now, *, shadow=False):
     best = None
     skipped = Counter()
     for (ka, a, ta), (kb, b, tb) in combinations(sorted(legs, key=lambda row: row[0]), 2):
         if not distinct(a["fixture"], b["fixture"]) or kb-ka > 20*MINUTE:
             skipped["No two independent fixtures close enough together"] += 1
             continue
-        if not 20*MINUTE <= ka-now <= 45*MINUTE:
+        if not 20*MINUTE <= ka-now <= (25 if shadow else 45)*MINUTE:
             skipped["Waiting for the 45-minute decision window"] += 1
             continue
-        if not (a["lineup"] or b["lineup"]) or (ka-now > 30*MINUTE and not (a["lineup"] and b["lineup"])):
+        if not shadow and (not (a["lineup"] or b["lineup"]) or (ka-now > 30*MINUTE and not (a["lineup"] and b["lineup"]))):
             skipped["Waiting for confirmed lineups"] += 1
             continue
         joint = slate.five_of(ta, tb)
@@ -314,13 +311,22 @@ def now_at_write(ctx):
     return ctx.now if ctx.o.fixed else datetime.now(timezone.utc)
 
 
-def select(ctx):
+SHADOW_RULES = {**RULES, "version": "v58-world-last-call-1", "minutes_before_first": [20, 25],
+                "market_weights": [0.], "confirmed_lineups_required": 0}
+
+
+def shadow_folder(root):
+    return Path(root) / DIR / "world_shadow"
+
+
+def select(ctx, *, shadow=False):
     """The only decision writer. Never issue yesterday's pick or replace an earlier one."""
-    base, now = folder(ctx.root), ctx.now
+    base, now = (shadow_folder if shadow else folder)(ctx.root), ctx.now
+    rules = SHADOW_RULES if shadow else RULES
     path = base / "registration.json"
-    V._once(path, seal({**RULES, "started": now.isoformat()}))
+    V._once(path, seal({**rules, "started": now.isoformat()}))
     registration = read(path)
-    if not slate.intact(registration) or any(registration.get(k) != v for k, v in RULES.items()):
+    if not slate.intact(registration) or any(registration.get(k) != v for k, v in rules.items()):
         raise ValueError("Five-line study registration does not match")
     started = V.utc(registration["started"])
     if started > now:
@@ -330,7 +336,7 @@ def select(ctx):
     while d < today:
         p = base / "decisions" / (d.isoformat() + ".json")
         if not p.exists():
-            V._once(p, seal({"day": d.isoformat(), "status": "skipped", "version": VERSION,
+            V._once(p, seal({"day": d.isoformat(), "status": "skipped", "version": rules["version"],
                              "closed": now.isoformat(), "reason": "No qualifying pair locked before the deadline"}))
         d += timedelta(days=1)
     slates = []
@@ -339,9 +345,9 @@ def select(ctx):
         if p.exists():
             slates.append({"day": day, "status": "saved", "reason": "Decision recorded"})
             continue
-        weight, trained_at = prior(ctx, day)
+        weight, trained_at = (0., None) if shadow else prior(ctx, day)
         legs, status = scan(ctx.root, now, day, weight)
-        best, reason = rank(legs, now)
+        best, reason = rank(legs, now, shadow=True) if shadow else rank(legs, now)
         if not best:
             if status["eligible"] < 2 and status["excluded"]:
                 reason = "Waiting for two eligible matches. Main exclusion — " + max(status["excluded"], key=status["excluded"].get)
@@ -352,7 +358,7 @@ def select(ctx):
         if issued < now or issued > first-20*MINUTE:
             slates.append({**status, "status": "waiting", "reason": "The 20-minute deadline passed"})
             continue
-        lock = seal({**best, "version": VERSION, "status": "frozen", "day": day, "research_only": True,
+        lock = seal({**best, "version": rules["version"], "status": "frozen", "day": day, "research_only": True,
                      "registration": registration["record_sha256"], "cutoff": now.isoformat(),
                      "issued": issued.isoformat(), "weight": weight, "trained_at": trained_at})
         if V._once(p, lock):
@@ -361,10 +367,11 @@ def select(ctx):
     return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"])
 
 
-def validate(root, rec, day, registration, now):
+def validate(root, rec, day, registration, now, *, shadow=False):
     """Independently reproduce the five lines and verify dated source references."""
-    if (not slate.intact(rec) or rec["day"] != day or rec["version"] != VERSION
-            or not slate.intact(registration) or any(registration.get(k) != v for k, v in RULES.items())
+    rules = SHADOW_RULES if shadow else RULES
+    if (not slate.intact(rec) or rec["day"] != day or rec["version"] != rules["version"]
+            or not slate.intact(registration) or any(registration.get(k) != v for k, v in rules.items())
             or day < V.sydney_day(registration["started"])):
         return False
     if rec["status"] == "skipped":
@@ -372,15 +379,15 @@ def validate(root, rec, day, registration, now):
     cutoff, issued = V.utc(rec["cutoff"]), V.utc(rec["issued"])
     if (rec["status"] != "frozen" or rec["research_only"] is not True or len(rec["legs"]) != 2
             or not V.utc(registration["started"]) <= cutoff <= issued <= now
-            or rec["registration"] != registration["record_sha256"] or rec["weight"] not in WEIGHTS
+            or rec["registration"] != registration["record_sha256"] or rec["weight"] not in rules["market_weights"]
             or (rec["weight"] and V.utc(rec["trained_at"]) > cutoff)):
         return False
     a, b = rec["legs"]
     fa, fb = a["fixture"], b["fixture"]
     first, last = (V.utc(f["kickoff_utc"]) for f in (fa, fb))
     if (not distinct(fa, fb) or not 0 <= (last-first)/MINUTE <= 20 or last > cutoff+60*MINUTE
-            or not first-45*MINUTE <= cutoff <= issued <= first-20*MINUTE
-            or (not a["lineup"] and not b["lineup"])
+            or not first-rules["minutes_before_first"][1]*MINUTE <= cutoff <= issued <= first-20*MINUTE
+            or (not shadow and not a["lineup"] and not b["lineup"])
             or (first-cutoff > 30*MINUTE and not (a["lineup"] and b["lineup"]))):
         return False
     for item in (a, b):
@@ -409,8 +416,8 @@ def validate(root, rec, day, registration, now):
             and sum(mass) >= RULES["min_coverage"] and abs(sum(mass)-rec["coverage"]) < 1e-8)
 
 
-def audit(ctx):
-    base = folder(ctx.root)
+def audit(ctx, *, shadow=False):
+    base = (shadow_folder if shadow else folder)(ctx.root)
     registration = read(base / "registration.json")
     files = sorted((base / "decisions").glob("*.json"))
     totals = dict(verified=0, wins=0, void=0, skipped=0, pending=0, invalid=0,
@@ -418,14 +425,18 @@ def audit(ctx):
     recent = []
     finals = V._results(ctx.root) if files else {}
     official = {}
-    if files:
+    if files and shadow:
+        import v56_official
+        official = {r["day"]: r["hit"] for r in v56_official.rows(ctx.root, ctx.now, finals)
+                    if r["status"] == "verified"}
+    elif files:
         for r in settle.grade_pair_dir(ctx.root, "v52_sets", ctx.now, finals)[0]:
             if r["status"] == "verified" and len(set(r["five"]["lines"])) == 5:
                 official[r["day"]] = r["five"]["hit"]
     for path in files:
         day, rec = path.stem, read(path)
         try:
-            if not validate(ctx.root, rec, day, registration, ctx.now):
+            if not validate(ctx.root, rec, day, registration, ctx.now, shadow=shadow):
                 raise ValueError("invalid decision")
             if rec["status"] == "skipped":
                 totals["skipped"] += 1

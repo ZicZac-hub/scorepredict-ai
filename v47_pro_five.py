@@ -294,9 +294,24 @@ def to_grid(probs, size=MAX_GOALS + 1):
     return grid
 
 
-def exact_temper(root=ROOT):
+def _switched_off(root, name, as_of=None):
+    """Whether the daily check had switched a rule off, now or at ``as_of``.
+
+    A replay of an earlier lock must use the rule that lock used. The concentration rule was
+    switched off on 22 Dec 2026 at 02:20 UTC; until this check knew the date, every replay of an
+    older pick silently used today's rule and no longer reproduced the frozen record."""
+    rules = _rules(root)
+    if not rules.get(name):
+        return False
+    try:
+        return as_of is None or utc(as_of) >= utc(rules["decisions"][name]["decided_at_utc"])
+    except (KeyError, *BAD):
+        return True
+
+
+def exact_temper(root=ROOT, as_of=None):
     """The active concentration rule: 13%, unless the daily check switched it off."""
-    return None if _rules(root).get("temper_off") else EXACT_TEMPER_AT
+    return None if _switched_off(root, "temper_off", as_of) else EXACT_TEMPER_AT
 
 
 def _rules(root):
@@ -306,8 +321,8 @@ def _rules(root):
         return {}
 
 
-def multi_market_on(root=ROOT):
-    return not _rules(root).get("multi_market_off")
+def multi_market_on(root=ROOT, as_of=None):
+    return not _switched_off(root, "multi_market_off", as_of)
 
 
 def _fair(prices):
@@ -513,9 +528,9 @@ def candidate(root, forecast, cutoff):
     if model is None and (market is None or len(market["bookmakers"]) < _world().MIN_BOOKS_WORLD):
         return None  # a market-only leg needs real, reasonably deep prices
     prices = market["probs"] if market else None
-    probs = exact_calibrated(model, prices, root)
+    probs = exact_calibrated(model, prices, root, temper_at=exact_temper(root, cutoff))
     others = None
-    if multi_market_on(root):
+    if multi_market_on(root, cutoff):
         others = other_market_consensus(load_other_markets(root, forecast["fixture_id"]),
                                         cutoff=cutoff, kickoff=forecast["kickoff_utc"])
         if others:

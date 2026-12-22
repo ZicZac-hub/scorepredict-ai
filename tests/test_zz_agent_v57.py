@@ -196,3 +196,49 @@ def test_price_checks_past_the_share_only_for_pending_big_league_games(tmp_path,
     write(D.folder(tmp_path) / "decisions" / (DAY + ".json"), {"status": "frozen"})
     assert not tools.big_five_pending(tmp_path, big_game)                 # decided: no more priority
     assert tools.priority_room({"used_today": 7300, "limit_day": 7500}) == 0
+
+
+def test_worldwide_last_call_stays_separate(pool, monkeypatch):
+    for i in (1, 2):
+        save(pool, i, big=False)
+    lineups(monkeypatch, confirmed=())
+    path = base.shadow_folder(pool) / "decisions" / (DAY + ".json")
+    T.five_task(context(pool))
+    assert not path.exists()
+    now = KO - 25*D.MINUTE
+    result = T.five_task(context(pool, now))
+    record = read(path)
+    assert record["research_only"] and len(record["lines"]) == 5
+    assert result["metrics"]["world_shadow"]["slates"][0]["status"] == "saved"
+    assert not decision(pool) and not (base.folder(pool) / "decisions").exists()
+    assert T.five_task(context(pool, now, "zz-audit"))["metrics"]["world_shadow"]["pending"] == 1
+    T.five_task(context(pool, now+D.MINUTE))
+    assert record == read(path)
+    assert not base.validate(pool, record, DAY, read(path.parents[1] / "registration.json"), now)
+    import v58_replay
+    replay = v58_replay.picks(pool, DAY)
+    assert list(replay) == ["world_last_call"]
+    assert replay["world_last_call"][1]["lines"] == record["lines"]
+
+
+def test_official_audit_switch_and_no_fallback(pool, monkeypatch):
+    import website_routing as routing
+    monkeypatch.setattr(routing, "V56_FROM_DAY", DAY)
+    for path in (pool / PATH).glob("*.json"):
+        rec = read(path)
+        rec.pop("record_sha256")
+        rec["v52_prediction"] = {"home_win": .4, "draw": .3, "away_win": .3, "top_scores": [{"score": "0-0"}]}
+        write(path, base.seal(rec))
+    c = context(pool)
+    D.select(c)
+    lock = decision(pool)
+    # A V52 record on the switch day must never be graded, even if V57 is missing.
+    write(c.base / "v52_sets" / (DAY + ".json"), {"wrong_series": True})
+    check = context(pool, KO+150*D.MINUTE, "zz-audit")
+    assert T.audit_accuracy(check)["metrics"]["rates"]["five"]["settled"] == 0
+    monkeypatch.setattr(T, "leg_final", lambda root, f, finals: ("verified", lock["lines"][0][int(f["fixture_id"])-1]))
+    rates = T.audit_accuracy(check)["metrics"]["rates"]
+    assert rates["five"]["wins"] == rates["five"]["settled"] == 1
+    assert rates["ten"]["settled"] == 0
+    write(D.folder(pool) / "decisions" / (DAY + ".json"), {**lock, "lines": []})
+    assert T.audit_accuracy(check)["metrics"]["rates"]["five"]["settled"] == 0
