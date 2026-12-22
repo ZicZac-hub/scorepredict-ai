@@ -724,7 +724,9 @@
 
   /* The facts behind one double: which engine, which evidence, how old the prices were. */
   function standingBox(d) {
-    const s = d.standing, run = data.service || {};
+    const run = data.service || {};
+    const s = d.standing || (d.preview_only && d.engine ?
+      { engine: d.engine, matches: [], pool: d.owner_pair ? 'Two matches chosen by the owner' : 'Eligible matches' } : null);
     if (!s) return null;
     const age = m => m == null ? null : m < 90 ? Math.round(m) + ' min' : Math.round(m / 60) + ' h';
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -737,7 +739,7 @@
     return el('section', { cls: 'card panel review pickstatus' }, el('h2', {}, d.locked ? 'Official pick' : 'Preview, not locked yet'),
       row('Prediction engine', s.engine, s.goal_lines > 0 && `All goal prices used for ${s.goal_lines === 2 ? 'both matches' : '1 of 2 matches'}`),
       s.pool && row('Chosen from', s.pool),
-      d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row('Locks', stamp(d.locks_at)),
+      d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && row(d.decides_by ? 'Decision window' : 'Locks', stamp(d.locks_at) + (d.decides_by ? ' – ' + time(d.decides_by) : '')),
       ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${prices(m.prices)}`)),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
       run.locking_soon > 0 && row('All matches locking in the next hour', `${run.freshly_priced} of ${run.locking_soon}`, 'have prices from the last hour'),
@@ -786,8 +788,7 @@
           hour: 'numeric', minute: '2-digit' }) + ' Sydney time'),
       d.eligible_pairs > 0 && el('div', { cls: 'sub' },
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
-      // The likeliest pair before the 20–45 minute decision (owner, 21 Dec 2026): never a pick yet.
-      d.five_only && d.engine && el('div', { cls: 'sub' }, d.engine + (d.locked ? ' · Official five' : ' · Preview')),
+      // The pair can change until the decision is locked.
       d.preview_only && d.owner_pair && el('div', { cls: 'sub' }, 'These two matches are chosen by the owner. The five scores are an estimate until the lock: ' +
         'fresh prices and line-ups can change them. Not locked yet.'),
       d.preview_only && !d.owner_pair && el('div', { cls: 'sub' }, 'Early eligibility · ' +
