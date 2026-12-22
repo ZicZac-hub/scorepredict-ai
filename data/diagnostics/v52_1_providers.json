@@ -3,16 +3,12 @@
   "claude": {
    "configured_model": "claude-haiku-4-5-20251001",
    "configured_model_listed": true,
-   "fix": "add credit or billing at the provider (account has no usable balance)",
+   "fix": "none needed if live calls succeed",
    "key_present": true,
-   "last_live_call_error": {
-    "http_status": 400,
-    "reason": "billing_or_credit_required",
-    "type": "HTTPError"
-   },
+   "last_live_call_error": null,
    "list_models": "ok",
    "model_present": true,
-   "models_listed": 14,
+   "models_listed": 16,
    "similar_models": [
     "claude-fable-5",
     "claude-fable-5-1",
@@ -25,9 +21,9 @@
     "claude-opus-4-8",
     "claude-opus-5",
     "claude-opus-5-5",
-    "claude-sonnet-4-6"
+    "claude-opus-5-6"
    ],
-   "state": "key_ok_billing_or_credit_required"
+   "state": "working_or_untested"
   },
   "cohere": {
    "configured_model": "command-r7b-12-2024",
@@ -56,11 +52,7 @@
    "configured_model": "deepseek-flash",
    "fix": "replace the API key secret (the provider refuses it)",
    "key_present": true,
-   "last_live_call_error": {
-    "http_status": 401,
-    "reason": "invalid_or_expired_key",
-    "type": "HTTPError"
-   },
+   "last_live_call_error": null,
    "list_models": "invalid_or_expired_key",
    "model_present": true,
    "state": "key_rejected"
@@ -92,16 +84,12 @@
   },
   "grok": {
    "configured_model": "grok-4.3",
-   "fix": "set the model variable to a model the key can use (see listed models)",
+   "fix": "check the provider dashboard",
    "key_present": true,
-   "last_live_call_error": {
-    "http_status": 400,
-    "reason": "invalid_request_or_model",
-    "type": "HTTPError"
-   },
+   "last_live_call_error": null,
    "list_models": "bad_request",
    "model_present": true,
-   "state": "invalid_request_or_model"
+   "state": "bad_request"
   },
   "groqcloud": {
    "configured_model": "openai/gpt-oss-20b",
@@ -122,16 +110,12 @@
   "mistral": {
    "configured_model": "mistral-small-latest",
    "configured_model_listed": true,
-   "fix": "add billing at the provider (402 Payment Required)",
+   "fix": "none needed if live calls succeed",
    "key_present": true,
-   "last_live_call_error": {
-    "http_status": 402,
-    "reason": "billing_required",
-    "type": "HTTPError"
-   },
+   "last_live_call_error": null,
    "list_models": "ok",
    "model_present": true,
-   "models_listed": 51,
+   "models_listed": 55,
    "similar_models": [
     "mistral-code-fim-latest",
     "mistral-code-latest",
@@ -146,7 +130,7 @@
     "mistral-moderation-2603",
     "mistral-ocr-2512"
    ],
-   "state": "key_ok_billing_required"
+   "state": "working_or_untested"
   },
   "openai": {
    "configured_model": "gpt-4o-mini",
@@ -190,7 +174,7 @@
    "state": "not_configured"
   }
  },
- "checked_at_utc": "2026-12-21T13:31:11.038112+00:00",
+ "checked_at_utc": "2026-12-22T12:58:16.835916+00:00",
  "keys_or_messages_written": false,
  "paid_model_calls": 0,
  "sportmonks": {
@@ -278,10 +262,7 @@
    "mentions_expected_goals": false,
    "names": [
     "enrichment",
-    "fixture",
-    "fixture",
-    "fixture",
-    "fixture",
+    "enrichment",
     "fixture",
     "fixture",
     "fixture",
@@ -300,7 +281,10 @@
     "fixture",
     "fixture",
     "league",
+    "league",
     "resource",
+    "resource",
+    "usage",
     "usage"
    ],
    "status": "ok"
@@ -308,16 +292,16 @@
  },
  "summary": {
   "ai_needing_owner_action": {
-   "claude": "add credit or billing at the provider (account has no usable balance)",
    "deepseek": "replace the API key secret (the provider refuses it)",
-   "grok": "set the model variable to a model the key can use (see listed models)",
-   "mistral": "add billing at the provider (402 Payment Required)",
+   "grok": "check the provider dashboard",
    "perplexity": "add both the key secret and the model variable, or leave the provider off",
    "qwen": "add both the key secret and the model variable, or leave the provider off"
   },
   "ai_working_or_untested": [
    "openai",
+   "claude",
    "gemini",
+   "mistral",
    "groqcloud",
    "cohere"
   ]
