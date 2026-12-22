@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -42,6 +42,7 @@ jobs:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           GH_TOKEN: ${{ github.token }}
           WANTED: ${{ inputs.agent || 'all' }}
+          ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
         run: |
           # A release interrupted before its first publish is retried by the next full pass.
           has_current_state() {
