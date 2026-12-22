@@ -182,6 +182,18 @@ def test_a_frozen_forecast_is_judged_at_its_own_cutoff(tmp_path, monkeypatch):
         assert why is None if words is None else words in why
 
 
+def test_a_frozen_forecast_that_names_its_lists_is_judged_by_them(tmp_path, monkeypatch):
+    monkeypatch.setattr(V, "load_quotes", lambda *_: pytest.fail("the archive is not needed"))
+    def named(*ages, name=None):
+        rows = [{"bookmaker": name or f"b{i}", "provider_update_utc": (NOW - p*MIN).isoformat(), "receipt_utc": (NOW - r*MIN).isoformat()}
+                for i, (p, r) in enumerate(ages)]
+        return P.frozen_grid_problem(tmp_path, {"fixture": {"fixture_id": "5", "kickoff_utc": KO.isoformat()}, "cutoff_utc": NOW.isoformat(),
+                                                "v51_inputs": {"odds": {"used": {"books": rows}}}})
+    assert named((360, 90), (10, 5), (10, 5)) is None
+    assert "outside the limits" in named((361, 5), (10, 5), (10, 5), (10, 5)) and "without three" in named((361, 5), (10, 5), (10, 5))
+    assert "without three" in named((10, 91), (10, 5), (10, 5)) and "without three" in named((10, 5), (10, 5), (10, 5), name=" ")
+
+
 def test_the_limits_are_the_registered_ones():
     assert (P.PROVIDER_LIMIT/MIN, P.RECEIPT_LIMIT/MIN, P.MIN_BOOKS) == tuple(
         base.RULES[k] for k in ("max_provider_minutes", "max_receipt_minutes", "min_books")) == tuple(

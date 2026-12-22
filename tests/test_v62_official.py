@@ -303,6 +303,23 @@ def test_a_record_that_does_not_follow_from_its_evidence_is_refused(named):
     assert not L.validate(with_leg(rec, 0, prices_sha256="x"), DAY, folder, KO, root=named["root"])
 
 
+def test_a_price_file_published_after_the_lock_does_not_undo_it(named, monkeypatch):
+    """The live loop received it a minute before the lock and sent it to GitHub a minute after."""
+    named["run"](MIDNIGHT)
+    rec, folder, stored = decision(named["root"]), D.folder(named["root"]), base.V.load_quotes
+    def archive(root, fid):
+        late = [dict(q, observed_at_utc=(MIDNIGHT - MIN).isoformat(), updated_at_utc=(MIDNIGHT - 2*MIN).isoformat(),
+                     decimal_odds=q["decimal_odds"]*1.01) for q in stored(root, fid)]
+        return stored(root, fid) + late
+    named["clock"]["now"] = MIDNIGHT
+    monkeypatch.setattr(base.V, "load_quotes", archive)
+    assert L.validate(rec, DAY, folder, KO, root=named["root"])
+    monkeypatch.setattr(base.V, "load_quotes", lambda root, fid: [dict(q, decimal_odds=q["decimal_odds"]*1.01) for q in stored(root, fid)])
+    assert not L.validate(rec, DAY, folder, KO, root=named["root"])      # other prices at the recorded times
+    monkeypatch.setattr(base.V, "load_quotes", lambda root, fid: [])
+    assert not L.validate(rec, DAY, folder, KO, root=named["root"])
+
+
 def test_a_player_adjustment_needs_its_line_up_and_inputs_and_happens_once(named, monkeypatch):
     impact = {"found": True, "home": {"attack_share_missing": .4, "defence_share_missing": .1},
               "away": {"attack_share_missing": 0., "defence_share_missing": .5}}

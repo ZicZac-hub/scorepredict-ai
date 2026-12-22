@@ -399,8 +399,8 @@ def validate(root, rec, day, registration, now, *, archive=False):
             return False
         if not 0 <= float(item["gap"]) <= official.MAX_GAP or item["player_adjustment"] and not item["lineup"]:
             return False
-        if strict and (official.check_leg(item, r, cutoff, rec["weight"]) or archive and (
-                official.sources_problem(root, item, cutoff) or pricing.frozen_grid_problem(root, r))):
+        if strict and (official.check_leg(item, r, cutoff, rec["weight"]) or pricing.frozen_grid_problem(root, r)
+                       or archive and official.sources_problem(root, item, cutoff)):
             return False
         for book in item["books"]:
             updated, seen = V.utc(book["provider_update_utc"]), V.utc(book["receipt_utc"])

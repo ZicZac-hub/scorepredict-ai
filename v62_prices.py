@@ -176,6 +176,21 @@ def _state(lists, accepted, cutoff, ok):
     return INSUFFICIENT
 
 
+def recorded(root, fixture, cutoff, books):
+    """``evaluate`` on exactly the captures a record names. The live loop can publish a price file minutes
+    after its receipt: one that reached the archive after a lock was no part of it."""
+    V = _v()
+    fid, want = str(fixture["fixture_id"]), {(market.book_key(b["bookmaker"]), V.utc(b["receipt_utc"])) for b in books}
+    quotes = []
+    for q in V.load_quotes(root, fid):
+        try:
+            if (market.book_key(q.get("bookmaker")), V.utc(q["observed_at_utc"])) in want:
+                quotes.append(q)
+        except V.BAD:
+            continue
+    return evaluate(quotes, cutoff=cutoff, kickoff=fixture["kickoff_utc"], fixture_id=fid)
+
+
 def for_fixture(root, fixture, cutoff):
     """``evaluate`` on the stored quotes of one fixture. Reads files, writes nothing."""
     fid = str(fixture["fixture_id"])
@@ -229,10 +244,22 @@ def frozen_grid_problem(root, game):
 
     Judged at the forecast's OWN cutoff: it must have had three acceptable lists then, and no refused
     list may have been among those its market input was made from. The forecast itself is not touched,
-    re-dated or recomputed."""
+    re-dated or recomputed.
+
+    Every forecast since 20 Dec 2026 names the lists it used, so its own sealed record is the evidence. A
+    price file that reached the archive after the forecast, with an earlier receipt, cannot change the
+    answer. Only a record without that list is compared with the archive."""
     V = _v()
     try:
         f, cutoff = game["fixture"], V.utc(game["cutoff_utc"])
+        used = (((game.get("v51_inputs") or {}).get("odds") or {}).get("used") or {}).get("books")
+        if used:
+            fine = {market.book_key(b["bookmaker"]) for b in used
+                    if cutoff - PROVIDER_LIMIT <= V.utc(b["provider_update_utc"]) <= V.utc(b["receipt_utc"]) <= cutoff
+                    and V.utc(b["receipt_utc"]) >= cutoff - RECEIPT_LIMIT} - {None}
+            if len(fine) < MIN_BOOKS:
+                return "the saved match forecast was made without three recent price lists"
+            return None if len(fine) == len(used) else "the saved match forecast also used prices outside the limits"
         quotes = V.load_quotes(root, str(f["fixture_id"]))
         ev = evaluate(quotes, cutoff=cutoff, kickoff=f["kickoff_utc"], fixture_id=f["fixture_id"])
         if not ev["ok"]:

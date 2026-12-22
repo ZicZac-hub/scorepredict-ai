@@ -182,9 +182,9 @@ def _leg_problem(leg, game, cutoff, weight):
 
 
 def sources_problem(root, leg, cutoff):
-    """Why the accepted prices are not the archive's own, or None. For the writer and the audit: the
-    website validates the record's content and does not reread the price archive."""
-    ev = prices.for_fixture(root, leg["fixture"], cutoff)
+    """Why the accepted prices are not the archive's own, or None: every list the leg names must be there,
+    price for price. For the writer and the audit; the website validates the record's content only."""
+    ev = prices.recorded(root, leg["fixture"], cutoff, leg["books"])
     if not ev["ok"] or prices.digest(ev) != leg.get("prices_sha256"):
         return "the recorded prices differ from the price archive"
     return None
