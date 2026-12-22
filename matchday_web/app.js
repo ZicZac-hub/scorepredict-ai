@@ -197,7 +197,7 @@
     };
     return [el('section', { cls: 'card panel five-study', style: 'margin-top:14px;overflow-wrap:anywhere' },
       el('h2', {}, 'Double 5 research'),
-      el('p', {}, 'From 23 December, five lines lock 20–25 minutes before the first kick-off. Worldwide matches are eligible unless a pair was chosen in advance. Skipped days have no official pick.'),
+      el('p', {}, 'From the evening of 22 December, five lines lock 20–25 minutes before the first kick-off. Worldwide matches are eligible unless a pair was chosen in advance. Skipped days have no official pick.'),
       ...(study.slates || []).map(s => el('div', {}, el('b', {}, shortDay(s.day) + ' · ' + s.reason),
         s.checked != null && el('p', {}, s.eligible + ' of ' + s.checked + ' nearby matches eligible · ' + s.confirmed + ' with confirmed lineups'))),
       el('small', {}, 'Last checked ' + clock(study.checked) + ' Sydney time'),

@@ -1,4 +1,4 @@
-"""Official daily five. V58 uses the worldwide last-call rules from 23 Dec 2026.
+"""Official daily five. V58 uses the worldwide last-call rules from the evening of 22 Dec 2026.
 Keep the same writer and directory to prevent duplicate official picks.
 The following historical description applies to V57 only.
 
@@ -54,8 +54,10 @@ PRIMARY = {**base.SHADOW_RULES, "version": "v58-primary-1", "pool": "every_leagu
 
 
 def primary_registration(root, *, start=None):
-    path = folder(root) / "v58_registration.json"
+    path = folder(root) / "v58_live_registration.json"
     if start is not None:
+        if start < V.utc(routing.V58_START_UTC):
+            raise ValueError("Before V58 deployment")
         V._once(path, seal({**PRIMARY, "started": start.isoformat()}))
     saved = read(path)
     if not saved or not slate.intact(saved) or any(saved.get(k) != v for k, v in PRIMARY.items()):
@@ -263,7 +265,7 @@ def select(ctx):
         if p.exists():
             slates.append({"day": day, "status": "saved", "reason": "Decision recorded", "pool": pool_of(day)})
             continue
-        primary = routing.v58(day)
+        primary = routing.v58(day) and now >= V.utc(routing.V58_START_UTC)
         active = primary_registration(root, start=now) if primary else registration
         weight, trained_at = (0., None) if primary else base.prior(ctx, day)
         legs, status = scan(root, now, day, weight)
@@ -306,7 +308,7 @@ def now_at_write(ctx):
 
 def validate(root, rec, day, registration, now):
     """Independently reproduce the five lines and verify dated source references."""
-    primary = routing.v58(day)
+    primary = routing.v58(day) and (day > routing.V58_FROM_DAY or V.utc(rec.get("cutoff") or rec["closed"]) >= V.utc(routing.V58_START_UTC))
     rules = PRIMARY if primary else RULES
     if primary:
         try:
