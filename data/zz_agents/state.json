@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 470,
+   "completed": 472,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T05:00:55.246800+00:00",
+   "last_heartbeat": "2026-12-22T05:14:47.627335+00:00",
    "last_result": "V57 big-league five · 0 wins from 0 verified, 0 pending, 1 skipped",
-   "last_success": "2026-12-22T05:00:55.246800+00:00",
+   "last_success": "2026-12-22T05:14:47.627335+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-22T04:33:29.956808+00:00",
@@ -60,12 +60,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 302,
+   "completed": 303,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T05:00:55.752090+00:00",
+   "last_heartbeat": "2026-12-22T05:14:47.405972+00:00",
    "last_result": "Checked 0 big-league matches near kickoff, 0 met the history and price rules",
-   "last_success": "2026-12-22T05:00:55.752090+00:00",
+   "last_success": "2026-12-22T05:14:47.405972+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-22T05:00:55.589920+00:00",
@@ -191,19 +191,18 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 325,
+   "completed": 327,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T05:00:54.981064+00:00",
+   "last_heartbeat": "2026-12-22T05:14:47.398555+00:00",
    "last_result": "Waiting for two eligible big-league matches",
-   "last_success": "2026-12-22T05:00:54.981064+00:00",
+   "last_success": "2026-12-22T05:14:47.398555+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-22T05:00:54.580347+00:00",
+    "at": "2026-12-22T05:14:47.124906+00:00",
     "baseline": 0.11678406318598086,
     "follow_up": null,
     "samples": [
-     0.09155266171870835,
      0.10037498685122694,
      0.10066111169666712,
      0.10066111169666712,
@@ -250,6 +249,7 @@
      0.1258012461748536,
      0.1258012461748536,
      0.1258012461748536,
+     0.1258012461748536,
      0.1258012461748536
     ],
     "signal": "Next pair coverage",
@@ -259,15 +259,15 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 119,
+   "completed": 121,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-22T05:00:56.003193+00:00",
-   "last_result": "Five-line training used 385 historical pairs, 216 tested on later days",
-   "last_success": "2026-12-22T05:00:56.003193+00:00",
+   "last_heartbeat": "2026-12-22T05:14:48.993190+00:00",
+   "last_result": "904 eligible games, tested on 785 later games. No clear gain, keeping the current model",
+   "last_success": "2026-12-22T05:14:48.993190+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-22T04:19:45.255298+00:00",
+    "at": "2026-12-22T05:14:48.138540+00:00",
     "baseline": 2.9782,
     "follow_up": null,
     "samples": [
@@ -303,6 +303,7 @@
      2.9779,
      2.981,
      2.9802,
+     2.9833,
      2.9833,
      2.9833,
      2.9833,
@@ -899,17 +900,15 @@
   "agents": [
    "zz-audit",
    "zz-data",
-   "zz-design",
    "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-scores"
   ],
   "executor": "workflow_dispatch",
   "independent": true,
-  "last_tick": "2026-12-22T05:00:59.772107+00:00",
+  "last_tick": "2026-12-22T05:14:48.998004+00:00",
   "left": 0,
-  "ran": 11,
-  "seconds": 5.6
+  "ran": 7,
+  "seconds": 2.2
  },
  "reviews": [
   {
@@ -1077,18 +1076,18 @@
  ],
  "slots": {
   "zz-audit.accuracy": 499420,
-  "zz-audit.five_results": 5993052,
-  "zz-audit.settlement": 5993052,
+  "zz-audit.five_results": 5993054,
+  "zz-audit.settlement": 5993054,
   "zz-audit.trials": 499420,
-  "zz-data.five_inputs": 5993052,
+  "zz-data.five_inputs": 5993054,
   "zz-data.freshness": 1997684,
   "zz-design.five_display": 1997684,
   "zz-design.website": 499420,
-  "zz-pairs.daily_pick": 1997683,
-  "zz-pairs.five_select": 5993052,
+  "zz-pairs.daily_pick": 1997684,
+  "zz-pairs.five_select": 5993054,
   "zz-pairs.study": 499420,
-  "zz-scores.compare_models": 499420,
-  "zz-scores.fit": 499420,
+  "zz-scores.compare_models": 499421,
+  "zz-scores.fit": 499421,
   "zz-scores.five_fit": 499421,
   "zz-update.deployment": 499420,
   "zz-update.five_health": 1997684,
