@@ -8,7 +8,7 @@ import v47_worldwide as W
 import v57_big_five as D
 import v59_owner_pair as O
 import zz_agent_tools as tools
-from tests.test_zz_agent_v57 import DAY, KO, NOW, PATH, base, context, decision, game, lineups, quotes, save, write
+from test_zz_agent_v57 import DAY, KO, NOW, PATH, base, context, decision, game, lineups, quotes, save, write
 from zz_agent_tools import read
 
 NAMED = {DAY: {"asked": "2026-12-20T09:00:00+00:00", "games": (
