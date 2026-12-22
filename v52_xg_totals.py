@@ -155,6 +155,27 @@ def verified_as_of(rec, row, finals, cutoff):
         return False
 
 
+def source_grid(record):
+    """Full-strength research adjustments always start on the pre-adjustment grid."""
+    trace = record.get("v58")
+    return trace["base_grid"] if trace else record["v52_grid"]
+
+
+def frozen_signal(record):
+    """V58 nests the receipt to keep old readers from adjusting its published grid again."""
+    trace = record.get("v58")
+    if not trace:
+        return record.get("xg_totals")
+    if record.get("xg_totals") or trace.get("engine") != "V58":
+        raise ValueError("ambiguous_goal_snapshot")
+    if V.utc(trace["cutoff_utc"]) != V.utc(record["cutoff_utc"]):
+        raise ValueError("goal_cutoff_mismatch")
+    frozen = trace.get("xg_totals")
+    if trace["adjusted"] is not bool(frozen):
+        raise ValueError("missing_or_unexpected_goal_snapshot")
+    return frozen
+
+
 def pair(root, legs, cutoff):
     """Freeze five predictions on the official two fixtures at one shared cutoff."""
     cutoff = V.utc(cutoff)
@@ -165,7 +186,7 @@ def pair(root, legs, cutoff):
     signals = [inputs(root, f, cutoff, f["v51_evidence"]) for f in legs]
     if not any(available(s) for s in signals):
         return None
-    grids = [adjust(f["v52_grid"], s) for f, s in zip(legs, signals)]
+    grids = [adjust(source_grid(f), s) for f, s in zip(legs, signals)]
     choice = strength.exact_five(*grids)
     if choice is None:
         return None
@@ -199,7 +220,7 @@ def game_scores(samples, *, replay_root=None):
                 continue
             stats["eligible"] += 1
             if replay_root is None:
-                frozen = rec.get("xg_totals")
+                frozen = frozen_signal(rec)
                 if not frozen:
                     continue
                 s = frozen["inputs"]
@@ -210,7 +231,7 @@ def game_scores(samples, *, replay_root=None):
                 s = inputs(replay_root, rec["fixture"], rec["cutoff_utc"], rec["evidence"])
             if not available(s):
                 continue
-            p = adjust(rec["v52_grid"], s)
+            p = adjust(source_grid(rec), s)
             if replay_root is None and V.digest(p.round(10).tolist()) != frozen["grid_sha256"]:
                 raise ValueError("source_replay_mismatch")
             published = rec["v52_prediction"]["top_scores"][0]["score"]
