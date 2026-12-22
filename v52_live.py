@@ -1,4 +1,6 @@
-"""V52 live predictions: every game, the one-game pick and the exact five / ten double.
+"""V58 uses the existing V52 storage schema and its calibrated base distribution.
+For new forecasts the V58 half-strength goal adjustment below feeds the game,
+outcome, market, single and pair predictions. The original V52 description follows.
 
 Owner, 13 Dec 2026 (Sydney): "Merge and make it live and make V52 predict onwards
 from now." V52 makes every prediction the website shows from:
@@ -188,7 +190,37 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
         out["_source_context"] = (str(root), V.utc(cutoff).isoformat())
     out.update({"score_neutral": F51.score_neutral_active(cutoff), "matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51,
                 "matrix_without_goal_lines": plain, "v52_layer": info})
+    if V.utc(cutoff) >= V.utc(website_routing.V58_START_UTC) and not backfilled:
+        _apply_v58(root, out, cutoff)
     return out
+
+
+def _apply_v58(root, model, cutoff):
+    """Run the same half-strength goal adjustment as a V58 leg, once.
+    Keep the source grid and inputs for independent reconstruction. Late lineup
+    evidence can still enter at the daily double lock, never at an earlier cutoff.
+    """
+    import v56_double as five
+    fixture = model["row"]["forecast"]
+    raw = _round(model["matrix"])
+    trace = {"engine": "V58", "cutoff_utc": V.utc(cutoff).isoformat(),
+             "base_grid": raw, "adjusted": False}
+    model["v58"] = trace
+    try:
+        evidence = {"win_draw_win": model["info"].get("win_draw_win") or {},
+                    "sources_with_weight": model["used"]}
+        snapshot = XT.freeze_game(root, {"fixture": fixture, "v52_grid": raw, "evidence": evidence}, cutoff)
+        if not snapshot:
+            trace["reason"] = "no_eligible_xg_or_totals"
+            return
+        q, _ = five.base_grid({"v52_grid": raw, "xg_totals": snapshot})
+        if not L.consistency(q)["valid"]:
+            raise ValueError("invalid_v58_grid")
+        trace.update(adjusted=True, xg_totals=snapshot)
+        model.update(matrix=q, probs=M.to_probs(q))
+    except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError) as exc:
+        trace["reason"] = type(exc).__name__
+
 
 
 def _round(m):
@@ -231,6 +263,8 @@ def _relabel_leg(leg, model):
     leg["v51_grid"] = _round(model["v51_matrix"])
     leg["v52_markets"] = L.markets(model["matrix"])
     leg["v52_layer"] = model["v52_layer"]
+    if "v58" in model:
+        leg.update(prediction_engine="V58", v58=model["v58"])
     leg["data_sources"] = data_sources(model)
     ev = leg.get("v51_evidence")
     if isinstance(ev, dict) and isinstance(ev.get("win_draw_win"), dict):
@@ -255,7 +289,7 @@ def _arms(first, second):
                    "concentration": L.concentration(lines)} for name, lines in arms.items()}
 
 
-_ORIG = {name: getattr(E, name) for name in ("_body", "_single_body", "_game_body", "_compact_evidence",
+_ORIG = {name: getattr(E, name) for name in ("_body", "_single_body", "_game_body", "_compact_evidence", "_preview_entry",
                                              "decide_day")}
 
 
@@ -361,7 +395,8 @@ def decide_day(root, slates, universe, day, now, observed, minutes, grace, *, pu
     """V51's decision rule unchanged; a double's preview shows V52's top scores per leg (V51's
     preview builder reads the ``v51_prediction`` field, which in a V52 body holds V51's numbers)."""
     official = universe == "big" and day >= FALLBACK_FROM_DAY
-    view = _OfficialPairSlates(slates, day) if official else slates
+    world_single = universe == E.SINGLE_UNIVERSE and website_routing.v58(day)
+    view = _OfficialPairSlates(slates, day) if official or world_single else slates
     summary = _ORIG["decide_day"](root, view, universe, day, now, observed, minutes, grace, publish=publish)
     prev = summary.get("preview") if isinstance(summary, dict) else None
     if isinstance(prev, dict) and prev.get("fixtures"):
@@ -592,6 +627,8 @@ def _single_body(root, day, res, at, weights, minutes):
     body["v52_markets"] = L.markets(m["matrix"])
     body["v52_layer"] = m["v52_layer"]
     body["data_sources"] = data_sources(m)
+    if "v58" in m:
+        body.update(prediction_engine="V58", v58=m["v58"])
     return body
 
 
@@ -613,7 +650,11 @@ def _game_body(model, minutes):
     body["v52_markets"] = L.markets(model["matrix"])
     body["v52_layer"] = model["v52_layer"]
     body["data_sources"] = data_sources(model)
-    if body["sydney_date"] >= XT.FROM_DAY and "_source_context" in model:
+    if "v58" in model:
+        # The published grid is already adjusted. A second top-level xg_totals
+        # would cause double selection and historical training to apply it twice.
+        body.update(prediction_engine="V58", v58=model["v58"])
+    elif body["sydney_date"] >= XT.FROM_DAY and "_source_context" in model:
         try:
             root, cutoff = model["_source_context"]
             frozen = XT.freeze_game(root, body, cutoff)
@@ -739,6 +780,26 @@ def _big_game(model):
     return F51.v50.is_big(row)
 
 
+def _rank_single(models):
+    """Use the worldwide candidate list from the same instant as the daily single."""
+    rows = []
+    for model in models:
+        if not model.get("core_evidence"):
+            continue
+        if "v58" not in model and not _big_game(model):
+            continue
+        top = E._top_list(model["matrix"])
+        rows.append((sum(item["probability"] for item in top), model, top))
+    return sorted(rows, key=lambda item: (-item[0], str(item[1]["row"]["forecast"]["fixture_id"])))
+
+
+def _preview_entry(model):
+    item = _ORIG["_preview_entry"](model)
+    if "v58" in model:
+        item["prediction_engine"] = "V58"
+    return item
+
+
 def _configure(engine):
     engine.VERSION = VERSION
     engine.SET_DIR, engine.WORLD_DIR = SET_DIR, WORLD_DIR
@@ -755,12 +816,14 @@ def _configure(engine):
     engine.load_weights = F51.load_weights          # V51's evidence weights, as of each cutoff
     engine._big_game = _big_game
     engine.rank_pairs = certified_pairs
+    engine.rank_single = _rank_single
     engine.leg_model = leg_model
     engine._candidates = _candidates
     engine._body = _body
     engine._freeze_pair_body = _freeze_pair_body
     engine._single_body = _single_body
     engine._game_body = _game_body
+    engine._preview_entry = _preview_entry
     engine._compact_evidence = _compact_evidence
     engine._open_days = _open_days
     engine.decide_day = decide_day

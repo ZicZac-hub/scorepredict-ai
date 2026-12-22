@@ -193,7 +193,7 @@ def strings(a, b):
     return [f"{a[0]}-{a[1]}", f"{b[0]}-{b[1]}"]
 
 
-def rank(legs, now, *, shadow=False):
+def rank(legs, now, *, shadow=False, least=RULES["min_coverage"]):
     best = None
     skipped = Counter()
     for (ka, a, ta), (kb, b, tb) in combinations(sorted(legs, key=lambda row: row[0]), 2):
@@ -201,13 +201,13 @@ def rank(legs, now, *, shadow=False):
             skipped["No two independent fixtures close enough together"] += 1
             continue
         if not 20*MINUTE <= ka-now <= (25 if shadow else 45)*MINUTE:
-            skipped["Waiting for the 45-minute decision window"] += 1
+            skipped["Waiting for the 25-minute decision window" if shadow else "Waiting for the 45-minute decision window"] += 1
             continue
         if not shadow and (not (a["lineup"] or b["lineup"]) or (ka-now > 30*MINUTE and not (a["lineup"] and b["lineup"]))):
             skipped["Waiting for confirmed lineups"] += 1
             continue
         joint = slate.five_of(ta, tb)
-        if not joint or joint[0] < RULES["min_coverage"]:
+        if not joint or joint[0] < least:
             skipped["Five-line coverage below the research threshold"] += 1
             continue
         mass, lines = joint

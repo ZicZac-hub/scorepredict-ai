@@ -80,6 +80,7 @@ def big_five_window_open(root, now):
     preview is still read, for a match whose own lock is late."""
     from zoneinfo import ZoneInfo
     import v59_owner_pair as owner
+    import website_routing as routing
     try:
         now = utc(now)
         games = list((read(Path(root) / "v47_pro_five" / "v52" / "games_preview.json") or {}).get("games") or [])
@@ -89,10 +90,13 @@ def big_five_window_open(root, now):
                 games.append((read(path) or {}).get("fixture") or {})
         for g in games:
             try:
-                if not owner.matches(g) and (
-                        g.get("big") is not True or int(g.get("league_id")) not in BIG_LEAGUE_IDS):
-                    continue
                 ko = utc(g["kickoff_utc"])
+                day = ko.astimezone(zone).date().isoformat()
+                if owner.pair(day):
+                    if not owner.matches(g):
+                        continue
+                elif not routing.v58(day) and (g.get("big") is not True or int(g.get("league_id")) not in BIG_LEAGUE_IDS):
+                    continue
             except (TypeError, ValueError, KeyError):
                 continue
             low, high = BIG_FIVE_WAKE_MINUTES
@@ -115,9 +119,13 @@ def big_five_pending(root, fixture):
     try:
         import v50_big_games                 # league ids from ids, codes (PL, PD...) or UEFA names
         import v59_owner_pair
-        if not v59_owner_pair.matches(fixture) and v50_big_games.league_id(fixture) not in BIG_LEAGUE_IDS:
-            return False
+        import website_routing
         day = utc(fixture["kickoff_utc"]).astimezone(ZoneInfo("Australia/Sydney")).date().isoformat()
+        if v59_owner_pair.pair(day):
+            if not v59_owner_pair.matches(fixture):
+                return False
+        elif not website_routing.v58(day) and v50_big_games.league_id(fixture) not in BIG_LEAGUE_IDS:
+            return False
         return not (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists()
     except (TypeError, ValueError, KeyError, AttributeError):
         return False

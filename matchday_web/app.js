@@ -197,7 +197,7 @@
     };
     return [el('section', { cls: 'card panel five-study', style: 'margin-top:14px;overflow-wrap:anywhere' },
       el('h2', {}, 'Double 5 research'),
-      el('p', {}, 'From 22 Dec this study’s pick is the official pick (owner’s decision, 21 Dec). It locks five lines 20–45 minutes before kickoff or skips the day, and a skipped day has no official pick.'),
+      el('p', {}, 'From 23 December, five lines lock 20–25 minutes before the first kick-off. Worldwide matches are eligible unless a pair was chosen in advance. Skipped days have no official pick.'),
       ...(study.slates || []).map(s => el('div', {}, el('b', {}, shortDay(s.day) + ' · ' + s.reason),
         s.checked != null && el('p', {}, s.eligible + ' of ' + s.checked + ' nearby matches eligible · ' + s.confirmed + ' with confirmed lineups'))),
       el('small', {}, 'Last checked ' + clock(study.checked) + ' Sydney time'),
@@ -787,10 +787,11 @@
       d.eligible_pairs > 0 && el('div', { cls: 'sub' },
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       // The likeliest pair before the 20–45 minute decision (owner, 21 Dec 2026): never a pick yet.
+      d.five_only && d.engine && el('div', { cls: 'sub' }, d.engine + (d.locked ? ' · Official five' : ' · Preview')),
       d.preview_only && d.owner_pair && el('div', { cls: 'sub' }, 'These two matches are chosen by the owner. The five scores are an estimate until the lock: ' +
         'fresh prices and line-ups can change them. Not locked yet.'),
       d.preview_only && !d.owner_pair && el('div', { cls: 'sub' }, 'Early eligibility · ' +
-        plural(d.preview_pairs, 'provisional pair') + '. This pair passes the league, timing, history and 5% coverage checks. ' +
+        plural(d.preview_pairs, 'provisional pair') + '. This pair passes the preliminary timing, history and 5% coverage checks. ' +
         'Final checks start at ' + time(new Date(Date.parse(d.ko) - 3600000).toISOString()) +
         ' Sydney. Fresh prices, line-ups and updated scores can change the selection. Not a pick yet.'),
       d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),

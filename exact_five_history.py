@@ -399,7 +399,7 @@ def _v56(root):
         day = rec.get("day")
         legs = [_leg_from((leg or {}).get("fixture")) for leg in rec.get("legs") or []]
         category = DAILY if website_routing.shows(website_routing.V56_BIG, day or "") else RESEARCH
-        rows.append(_row(root, path, series=website_routing.V56_BIG, method=v56_official.LABEL,
+        rows.append(_row(root, path, series=website_routing.V56_BIG, method=website_routing.five_label(day),
                          version=rec.get("version"), category=category, day=day, legs=legs,
                          lines=lines_of(rec.get("lines")), predicted_at=rec.get("issued"),
                          cutoff=rec.get("cutoff"), ten=False, flags=_flags(rec),
