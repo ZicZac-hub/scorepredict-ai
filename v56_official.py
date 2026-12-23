@@ -190,13 +190,17 @@ def outlook(root, now, day, *, saved=True):
         import v63_double as hybrid
         view = study.read(study.folder(root) / "v63_preview.json") or {}
         try:
-            if (view.get("day") == day and view.get("prediction_engine") == "V63"
+            windows[first]["blend"] = "waiting" if hybrid.active(study.folder(root), day, now) else None
+            if (view.get("day") == day and view.get("fixtures")
                     and hybrid.slate.intact(view) and hybrid.active(study.folder(root), day, V.utc(view["as_of"]))
-                    and V.utc(view["as_of"]) <= now <= V.utc(view["expires"])
+                    and V.utc(view["as_of"]) <= now
                     and all(a[k] == b[k] for a, b in zip(view["fixtures"], windows[first]["fixtures"])
                             for k in ("fixture_id", "home_team", "away_team", "kickoff_utc"))):
-                windows[first].update(lines=view["lines"], coverage=view["coverage"], prediction_engine="V63")
-                preview = {"updated_at_utc": view["as_of"]}
+                # Shown with its own check time, also when the lines themselves have expired.
+                windows[first].update(readiness=view.get("readiness") or [], readiness_at=view["as_of"])
+                if view.get("prediction_engine") == "V63" and now <= V.utc(view["expires"]):
+                    windows[first].update(lines=view["lines"], coverage=view["coverage"], prediction_engine="V63", blend="shown")
+                    preview = {"updated_at_utc": view["as_of"]}
         except study.BAD:
             pass
     if study.owner.early(day):

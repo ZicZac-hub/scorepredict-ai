@@ -683,7 +683,8 @@ def _v56_doubles(root, cutoff, finals, v, big):
         item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
                     decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"],
-                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day, preview), named=named)
+                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day, preview), named=named,
+                    blend=preview.get("blend"), readiness=preview.get("readiness") or [], readiness_at=preview.get("readiness_at"))
         out[day] = item
     return out
 

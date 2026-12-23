@@ -29,7 +29,7 @@ class LatePrices(unittest.TestCase):
             return True
         with patch.object(prices, "locking_soon", return_value=[]), \
              patch.object(five, "candidates", return_value=self.games), \
-             patch.object(five.base, "prices", return_value=fresh), \
+             patch.object(prices, "_refresh_needed", return_value=not fresh), \
              patch.object(prices.S, "refresh_odds", side_effect=refresh):
             return prices.run(self.root, self.now + timedelta(minutes=minutes),
                               timedelta(hours=1), environ={}, api=self.api)

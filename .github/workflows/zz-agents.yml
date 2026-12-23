@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'v62_prices.py', 'v62_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'v62_prices.py', 'v62_official.py', 'v63_double.py', 'v54_prices.py', 'v56_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -36,7 +36,7 @@ jobs:
       - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
       - name: Test agent changes before starting the workers
         if: github.event_name == 'push'
-        run: python -m pytest -q tests/test_zz_agent*.py tests/test_v61_owner_lock.py tests/test_v62_*.py
+        run: python -m pytest -q tests/test_zz_agent*.py tests/test_v57_late_prices.py tests/test_v61_owner_lock.py tests/test_v62_*.py tests/test_v63_*.py
       - name: Run the agents
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}

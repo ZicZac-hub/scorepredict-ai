@@ -1729,10 +1729,13 @@ def refresh_odds(root, api, fixture, now):
     if last is not None and V.utc(now) - last < timedelta(minutes=10):
         return False
     data = api.get("/odds", {"fixture": int(fixture["fixture_id"])}, max_age=300)
-    if not data:
+    went = getattr(api, "last", None) or {}
+    # After a provider error the client can answer with an older download. That is not a new receipt.
+    if not data or went.get("outcome") == "stale_cache_after_provider_error":
         return False
     query = {"fixture": int(fixture["fixture_id"])}
-    received = receipt_time(api, now)
+    # A cached answer was received when it was downloaded, not when it was read again.
+    received = receipt_time(api, now) - timedelta(seconds=float(went.get("cache_age_seconds") or 0))
     return bool(V._save_quotes(out, fixture, data, received, received.isoformat(), "late", query))
 
 

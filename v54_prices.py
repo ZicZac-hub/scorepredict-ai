@@ -77,7 +77,8 @@ def _client(root, now, env, account, spent=0, *, priority=False):
 
 
 def _late_prices(root, now):
-    """Retry unusable correct-score lists after the individual lock, before V57's deadline."""
+    """After the individual lock, ask again for lists that are unusable or would expire before the
+    official deadline. Until 23 Dec 2026 this waited until fewer than three were left."""
     import v57_big_five as five
     for day in five.base.days(now):
         if (five.folder(root) / "decisions" / (day + ".json")).exists():
@@ -90,7 +91,7 @@ def _late_prices(root, now):
                              if abs(ko-other) <= 20*five.MINUTE and five.distinct(f, g)]
                 if not deadlines or max(deadlines) <= now + five.MINUTE:
                     continue
-                if not five.base.prices(root, f, now):
+                if _refresh_needed(root, f, now, max(deadlines)):
                     yield max(deadlines), f
             except five.BAD + (OSError,):
                 continue
@@ -126,6 +127,17 @@ def _preview_prices(root, now, lead):
                 and _refresh_needed(root, f, now, now + timedelta(minutes=10))):
             due.append((lock, f))
     return due
+
+
+def next_refresh(root, fixture_id, now, expires, lock):
+    """When the background check of the provisional pair may next ask for prices (the live loop's own
+    cycle and the request limits come on top). For the website only."""
+    now, due = V.utc(now), V.utc(expires) - timedelta(minutes=10) if expires else V.utc(now)
+    if V.utc(lock) > now + WINDOW:
+        row = V._Attempts(S.base(root) / f"requests_{JOB}" / "preview", now).rows.get(str(fixture_id))
+        if row:
+            due = max(due, V.utc(row[0]) + timedelta(hours=1))
+    return max(now, due)
 
 
 def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True, api=None, ledger=None):
