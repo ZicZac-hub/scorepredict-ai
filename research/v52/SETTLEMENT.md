@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-23T01:04:18.528085+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-23T09:21:01.515558+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,8 +13,8 @@ Checked 2026-12-23T01:04:18.528085+00:00. A leg is overdue when it is still pend
 | v52_world | 19 | 0 | 1 |
 | v51_single | 9 | 0 | 0 |
 | v52_single | 8 | 0 | 0 |
-| v51_every_game | 927 | 0 | 12 |
-| v52_every_game | 986 | 0 | 14 |
+| v51_every_game | 927 | 1 | 12 |
+| v52_every_game | 986 | 1 | 14 |
 
 ## Time from full time to the verified result
 
@@ -35,7 +35,7 @@ Checked 2026-12-23T01:04:18.528085+00:00. A leg is overdue when it is still pend
 
 ## Website against the grader
 
-Doubles checked: 10; locked games checked: 1929; problems: 4.
+Doubles checked: 10; locked games checked: 1931; problems: 4.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -104,14 +104,14 @@ Identical line sets frozen by more than one series on the same pair and day: 940
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 1027; mean share of evidence items from API-Football: 0.9989.
+Legs: 1028; mean share of evidence items from API-Football: 0.9989.
 
-* head_to_head: API-Football 777, none 250
-* injuries: API-Football 404, none 623
-* lineups: API-Football 1, GOAL API (fallback) 10, none 1016
-* odds: API-Football 1027
-* outside_prediction: API-Football 401, none 626
-* players: API-Football 261, none 766
-* provider_xg: API-Football 425, none 602
-* results_and_settlement: API-Football 1027
-* team_history: API-Football 963, none 64
+* head_to_head: API-Football 778, none 250
+* injuries: API-Football 405, none 623
+* lineups: API-Football 1, GOAL API (fallback) 10, none 1017
+* odds: API-Football 1028
+* outside_prediction: API-Football 402, none 626
+* players: API-Football 261, none 767
+* provider_xg: API-Football 425, none 603
+* results_and_settlement: API-Football 1028
+* team_history: API-Football 964, none 64
