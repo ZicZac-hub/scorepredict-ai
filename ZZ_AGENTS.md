@@ -27,6 +27,14 @@ An independent implementation must reproduce the fit, sample identity and gain. 
 
 The independent audit retains the first fingerprint of every official pick. Existing promotion requirements and the sealed timing study remain in force. No worker can merge code, promote a model or rewrite existing predictions.
 
+## Continuous running
+
+From 23 December 2026 the agents no longer wait between runs. One run works pass after pass for 290 minutes and then starts the next. Each pass checks the pick and does everything else that is due. The score research runs again as soon as a new final arrives. A pass starts at most 30 seconds after the last one, or straight away if that one took longer.
+
+The run stops early when `main` has newer code, so a release is never held up. Results are published every four minutes and a lock at once. Set `ZZ_CONTINUOUS=false` to go back to single runs.
+
+This does not raise the limits on provider requests, promote a model or change a locked pick. A bookmaker's price changes only when the bookmaker updates it.
+
 ## Records and controls
 
 State, queue, task results, original fingerprints, daily logs and immutable trials live in `data/zz_agents/`. Set `ZZ_AGENTS_ENABLED=false` to stop the workflow. Turn it on again and manually dispatch the workflow to resume. To run locally, use a disposable checkout because the command saves its results.

@@ -24,7 +24,7 @@ jobs:
   agents:
     if: github.ref == 'refs/heads/main' && vars.ZZ_AGENTS_ENABLED != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 45      # a run may stay for up to 25 minutes, see zz_agent_watch.py
+    timeout-minutes: 335     # a run works pass after pass for 290 minutes, see zz_agent_watch.keep_working
     steps:
       - uses: actions/checkout@v4
         with:
@@ -146,9 +146,29 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           if [ -s "$RUNNER_TEMP/new_records.json" ]; then python zz_agent_watch.py --verify "$RUNNER_TEMP/new_records.json"; fi
-      - name: Stay through the pick's decision window
+      # Pass after pass, through every decision window, until newer code or the time limit.
+      # ZZ_CONTINUOUS=false goes back to one pass, plus the next window when it is close.
+      - name: Keep all six agents working
+        id: working
         if: ${{ success() && github.ref == 'refs/heads/main' }}
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
+          MINUTES: ${{ (vars.ZZ_CONTINUOUS == 'false' || (inputs.agent || 'all') != 'all') && '0' || '290' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python zz_agent_watch.py
+          python zz_agent_watch.py --continuous "$MINUTES"
+      # Only after a good run: a failing one is restarted by cron or the live loop, never in a tight circle.
+      - name: Start the next run
+        if: ${{ success() && github.ref == 'refs/heads/main' && vars.ZZ_CONTINUOUS != 'false' && (inputs.agent || 'all') == 'all' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A second waiting run would cancel the first, which can be a release that still has to be verified.
+          waiting=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/zz-agents.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status == "pending" or .status == "queued" or .status == "waiting")] | length' || echo 0)
+          if [ "$waiting" = "0" ]; then
+            gh workflow run zz-agents.yml --ref main || echo '::warning::Could not start the next run; cron or the live loop will'
+          fi
