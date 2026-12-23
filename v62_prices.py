@@ -74,6 +74,8 @@ def _faults(quotes, cutoff, kickoff, fid):
         at = (key, seen)
         try:
             if q.get("suspended"):
+                if abs((V.utc(q["kickoff_utc"]) - kickoff).total_seconds()) > 300:
+                    continue
                 suspended[at] = True
                 continue
             price = q["decimal_odds"]
@@ -118,8 +120,16 @@ def evaluate(quotes, *, cutoff, kickoff, fixture_id=None):
             clean.append(q)
     snap = market.snapshots(clean, cutoff=cutoff, kickoff=kickoff)
     oldest = _oldest_updates(clean, snap["books"], cutoff, kickoff, fid)
+    # A later explicit suspension supersedes a valid capture, even when
+    # the update contains fewer than FULL_CAPTURE_BOOKS complete lists.
+    stopped = {}
+    for key, at in suspended:
+        if key not in stopped or at > stopped[key]:
+            stopped[key] = at
     lists, accepted, fair = [], {}, {}
     for key, b in snap["books"].items():
+        if key in stopped and b["receipt"] <= stopped[key]:
+            continue
         row = {"key": key, "bookmaker": b["bookmaker"], "prices": len(b["prices"]), "margin": round(b["margin"], 4),
                "provider_update": oldest[key], "receipt": b["receipt"]}
         by_provider, by_receipt = row["provider_update"] + PROVIDER_LIMIT, row["receipt"] + RECEIPT_LIMIT

@@ -17,7 +17,7 @@ their prices and weather. Too little data gives "insufficient", never a verdict.
 """
 import argparse
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 
@@ -105,9 +105,14 @@ def single(rows, name):
     n, loss, exact, five, mass, sides, real, ranks = 0, 0., 0, 0, 0., np.zeros(3), np.zeros(3), []
     for r in rows:
         q, s = r[name], r["score"]
-        order = np.sort(q.ravel())[::-1]
+        # Grade exactly the published number of exact cells, even at ties.
+        top = slate._leg_top(q)[0]
         rank = int((q > q[s] + 1e-15).sum()) + 1
-        n, loss, exact, five, mass = n+1, loss - np.log(max(q[s], 1e-12)), exact + (rank == 1), five + (rank <= 5), mass + order[:5].sum()
+        n += 1
+        loss -= np.log(max(q[s], 1e-12))
+        exact += int(s == top[0][1])
+        five += int(any(s == cell for _, cell in top))
+        mass += sum(p for p, _ in top)
         for i, m in enumerate(shape.OUTCOMES):
             sides[i] += q[m].sum()
             real[i] += bool(m[s])
@@ -136,7 +141,14 @@ def doubles(rows, name):
             "hits_per_calendar_day": round(hits/len({r["day"] for r in out}), 2) if n else None}
 
 
-def compare(rows):
+def _minimum(days, games):
+    if days >= MIN_DAYS and games >= MIN_GAMES:
+        return "ready for review"
+    return f"insufficient: {days} of {MIN_DAYS} unseen days and {games} of {MIN_GAMES} matches"
+
+
+def compare(rows, *, registered_through=None):
+    """Keep archive results for exploration. In report(), only new data can count towards review."""
     chosen = recalibrate(rows)
     held = [r for r in rows if "recalibrated" in r]
     out = {"engine": "V58 rule on frozen inputs", "from": rows[0]["day"] if rows else None, "to": rows[-1]["day"] if rows else None,
@@ -148,36 +160,67 @@ def compare(rows):
             return lambda r: float(np.log(max(r[better][r["score"]], 1e-12)) - np.log(max(r[worse][r["score"]], 1e-12)))
         out["paired_gain_per_match"] = {"recalibrated over v58": interval(held, gain("recalibrated", "v58")),
                                         "v58 over market": interval(held, gain("v58", "market"))}
-        days = len({r["day"] for r in held})
-        out["verdict"] = "ready for review" if days >= MIN_DAYS and len(held) >= MIN_GAMES else (
-            f"insufficient: {days} of {MIN_DAYS} unseen days and {len(held)} of {MIN_GAMES} matches")
+    forward = [r for r in held if registered_through is None or
+               (r["day"] > registered_through and V.sydney_day(r["cutoff"]) > registered_through)]
+    days = len({r["day"] for r in forward})
+    out["forward"] = {"after_sydney_date": registered_through, "days": days, "matches": len(forward),
+                      "excluded_archive_matches": len(held) - len(forward)}
+    if forward:
+        out["forward"]["metrics"] = {k: {"single": single(forward, k), "doubles": doubles(forward, k)}
+                                     for k in ("v58", "market", "recalibrated")}
+        out["forward"]["paired_gain_per_match"] = {
+            "recalibrated over v58": interval(forward, gain("recalibrated", "v58")),
+            "v58 over market": interval(forward, gain("v58", "market"))}
+    out["verdict"] = _minimum(days, len(forward))
     return out
+
+
+def _later_grid(leg, late, day, early_cutoff):
+    """Require the same regulation fixture, with a genuine hour-before forecast."""
+    if not slate.intact(late) or late.get("prospective") is not True or late.get("status") != "frozen":
+        return None
+    f, other = leg["fixture"], late.get("fixture") or {}
+    if any(str(f[k]) != str(other.get(k)) for k in ("fixture_id", "provider", "home_team_id", "away_team_id")):
+        return None
+    ko, cutoff = V.utc(f["kickoff_utc"]), V.utc(late["cutoff_utc"])
+    if not (V.utc(other["kickoff_utc"]) == ko and late["sydney_date"] == day == V.sydney_day(ko)
+            and early_cutoff < cutoff == ko - timedelta(minutes=60)
+            and cutoff <= V.utc(late["predicted_at_utc"]) < ko):
+        return None
+    return base.base_grid(late)[0]
 
 
 def timing(root, now, finals):
     """Every match of a midnight lock: its grid in the lock against its grid frozen an hour before kickoff."""
     import v57_big_five as five
     import v61_owner_lock as midnight
-    rows, seen = [], set()
+    rows, seen, missing = [], set(), 0
     for path in sorted((five.folder(root) / "decisions").glob("*.json")):
         rec = read(path)
         if not midnight.is_lock(rec) or not midnight.validate(rec, path.stem, five.folder(root), now):
             continue
-        for leg, game in zip(rec["legs"], rec["games"]):
+        # Timing must keep the same V58 model on both sides, even for V63 decisions.
+        for leg in rec.get("v58_reference", rec)["legs"]:
             fid = str(leg["fixture"]["fixture_id"])
             late = read(Path(root) / V.OUT_NAME / "v52_game_sets" / path.stem / f"{fid}.json")
             got = settle.leg_state(root, leg["fixture"], rec["issued"], finals, now)
-            if (fid in seen or not slate.intact(late) or late.get("prospective") is not True or got["state"] != "verified"
-                    or not V.utc(rec["cutoff"]) < V.utc(late["cutoff_utc"]) < V.utc(leg["fixture"]["kickoff_utc"])):
+            if fid in seen:
                 continue
             seen.add(fid)
-            rows.append({"day": path.stem, "early": base.base_grid(game)[0], "late": base.base_grid(late)[0],
+            try:
+                q = _later_grid(leg, late, path.stem, V.utc(rec["cutoff"]))
+            except base.BAD:
+                q = None
+            if q is None or got["state"] != "verified":
+                missing += 1
+                continue
+            rows.append({"day": path.stem, "early": shape.grid(leg["grid"]), "late": q,
                          "score": tuple(min(int(x), 10) for x in got["score"].split("-"))})
-    out = {"matches": len(rows), "days": len({r["day"] for r in rows})}
+    out = {"matches": len(rows), "excluded_or_pending": missing, "days": len({r["day"] for r in rows})}
     if rows:
         out.update({k: single(rows, k) for k in ("early", "late")}, late_over_early=interval(
-            rows, lambda r: float(np.log(r["late"][r["score"]]) - np.log(r["early"][r["score"]]))))
-    out["verdict"] = "ready for review" if out["days"] >= MIN_DAYS else f"insufficient: {out['days']} of {MIN_DAYS} days with a midnight lock"
+            rows, lambda r: float(np.log(max(1e-12, r["late"][r["score"]])) - np.log(max(1e-12, r["early"][r["score"]])))))
+    out["verdict"] = _minimum(out["days"], out["matches"])
     return out
 
 
@@ -200,9 +243,9 @@ def kinds(root, now, finals):
             row[state] += 1
     for path in sorted((five.folder(root) / "decisions").glob("*.json")):
         day, rec = path.stem, read(path)
-        engine = routing.five_engine(day)
+        engine = routing.five_engine(day, rec)
         kind = f"official {engine}, " + ("owner-named pair" if owner.pair(day) else "chosen by the app")
-        cutoff = "midnight Sydney" if owner.early(day) else "20 to 25 minutes before the first kickoff" if engine == "V58" else "20 to 45 minutes before the first kickoff"
+        cutoff = "midnight Sydney" if owner.early(day) else "20 to 25 minutes before the first kickoff" if engine in ("V58", "V63") else "20 to 45 minutes before the first kickoff"
         try:
             if not five.validate(root, rec, day, registration, now):
                 raise ValueError
@@ -243,8 +286,15 @@ def kinds(root, now, finals):
 def report(root, now=None):
     root, now = Path(root), V.utc(now or datetime.now(timezone.utc))
     finals = V._results(root)
-    return {"research_only": True, "live_change": False, "as_of": now.isoformat(), "protocol": (read(PROTOCOL) or {}).get("version"),
-            "kinds_of_pick": kinds(root, now, finals), "same_matches": compare(games(root, now, finals)), "midnight_or_later": timing(root, now, finals)}
+    protocol = read(PROTOCOL)
+    if not protocol or not protocol.get("registered"):
+        raise ValueError("Missing study registration date")
+    from datetime import date
+    last_seen = date.fromisoformat(protocol["registered"]).isoformat()
+    result = compare(games(root, now, finals), registered_through=last_seen)
+    result["scope"] = "Historical and held_out metrics are descriptive. Only forward metrics count toward review."
+    return {"research_only": True, "live_change": False, "as_of": now.isoformat(), "protocol": protocol["version"],
+            "kinds_of_pick": kinds(root, now, finals), "same_matches": result, "midnight_or_later": timing(root, now, finals)}
 
 
 def main(argv=None):

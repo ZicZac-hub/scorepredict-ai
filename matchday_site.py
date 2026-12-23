@@ -641,14 +641,14 @@ def _v56_doubles(root, cutoff, finals, v, big):
         graded = {"status": row["status"], "actual_scores": row["actual_scores"] or [None, None],
                   "five": {"hit": row["hit"]}}
         item = _double(day, row["fixtures"], row["lines"], True, v, big, graded)
-        item.update(ten=None, won10=None, five_only=True, engine=website_routing.five_engine(day), issued=row["issued"],
+        item.update(ten=None, won10=None, five_only=True, engine=website_routing.five_engine(day, row.get("record")), issued=row["issued"],
                     estimate=row["coverage"], winning_line=row["winning_line"])
         for game, state in zip(item["games"], row["leg_states"]):
             game["progress"] = _progress(game["ko"], state, cutoff, v)
         if row["hit"] is False:
             item.update(_v57_miss(row))
         item["standing"] = {
-            "engine": website_routing.five_label(day), "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
+            "engine": website_routing.five_label(day, row.get("record")), "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
             "pool": POOLS[O.owner_day(day) or ("every_league" if website_routing.v58(day) else "big_leagues")],
             "matches": [{"match": f"{f['home_team']} v {f['away_team']}", "lineups": lineup,
                          "injuries": None if feed else INJURY_TEXT["feed_not_covered"],
@@ -683,7 +683,7 @@ def _v56_doubles(root, cutoff, finals, v, big):
         item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
                     decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"],
-                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day), named=named)
+                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day, preview), named=named)
         out[day] = item
     return out
 
@@ -743,14 +743,25 @@ def _service(base, doubles, today=None):
     since = website_routing.V56_FROM_DAY if v56 else website_routing.V52_FROM_DAY
     if v56 and website_routing.v58(today):
         since = website_routing.V58_FROM_DAY
+    engine = website_routing.five_engine(today) if v56 else "V52"
+    if v56:
+        import v63_double as hybrid
+        import v57_big_five as daily
+        try:
+            reg = hybrid.registration(daily.folder(base.parent))
+            if reg and today >= max(hybrid.FIRST, hybrid.V.sydney_day(reg["started"])):
+                engine, since = "V63", max(hybrid.FIRST, hybrid.V.sydney_day(reg["started"]))
+        except hybrid.base.BAD:
+            engine = "unverified"
     # Each engine's record against its own estimates, from the day it became the website's pick.
     settled = [d for d in doubles if d.get("estimate") is not None and isinstance(d.get("won5"), bool)
-               and d["day"] >= since and bool(d.get("five_only")) == v56]
+               and d["day"] >= since and bool(d.get("five_only")) == v56
+               and (engine != "V63" or d.get("engine") == engine)]
     # Days that should have a recorded outcome but do not (a V56 skip is a no-pick day, not a miss).
     failed = ("v56_not_recorded", "v56_invalid") if v56 else ("missed_lock", "awaiting_decision")
     missed = [d["day"] for d in doubles if d.get("status") in failed]
     checks = ((_read(base / "v51" / "status.json") or {}).get("scan") or {}).get("price_checks") or {}
-    return {"engine": website_routing.five_engine(today) if v56 else "V52", "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
+    return {"engine": engine, "last_cycle": cycle.get("checked_at_utc"), "state": cycle.get("state"),
             "locking_soon": checks.get("locking_soon"), "freshly_priced": checks.get("priced_within_the_hour"),
             "settled": len(settled), "wins": sum(d["won5"] for d in settled),
             "expected": round(sum(d["estimate"] for d in settled), 2), "since": since,

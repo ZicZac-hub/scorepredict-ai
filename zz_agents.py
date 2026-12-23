@@ -390,7 +390,8 @@ def control_centre(root, now=None):
     study = metric("zz-pairs.five_select")
     training = metric("zz-scores.five_fit")
     return plain({"available": True, "agents": agents,
-            "five_study": {"slates": study.get("slates", []), "started": study.get("started"),
+            "five_study": {"engine": study.get("official_engine"), "from_day": study.get("v63_from_day"),
+                           "preview": study.get("v63_preview"), "slates": study.get("slates", []), "started": study.get("started"),
                            "checked": (results.get("zz-pairs.five_select") or {}).get("at"),
                            "results": metric("zz-audit.five_results"),
                            "training": {k: training.get(k) for k in ("pairs", "days", "validation_pairs",

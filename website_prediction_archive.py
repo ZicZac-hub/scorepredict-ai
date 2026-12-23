@@ -277,7 +277,7 @@ def archive(root, *, now=None, finals=None):
                 continue
             graded = {"day": row["day"], "fixtures": row["fixtures"], "status": row["status"],
                       "actual_scores": row["actual_scores"] or []}
-            add(website_routing.five_label(row["day"]), "Exact five", graded, {"hit": row["hit"]}, lines=row["lines"],
+            add(website_routing.five_label(row["day"], row.get("record")), "Exact five", graded, {"hit": row["hit"]}, lines=row["lines"],
                 series=website_routing.V56_BIG)
     except Exception:  # noqa: BLE001  the archive never depends on the V56 records
         pass

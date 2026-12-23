@@ -44,7 +44,7 @@ SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
               "zz_agent_diagnosis.py", "zz_agent_watch.py", "zz_agent_matches.py", "v60_ahead.py", "v59_owner_pair.py",
-              "v61_owner_lock.py", "v62_prices.py", "v62_official.py", "v62_late_locks.py", "v53_market.py", "v51_settle.py",
+              "v61_owner_lock.py", "v63_double.py", "v54_prices.py", "v62_prices.py", "v62_official.py", "v62_late_locks.py", "v53_market.py", "v51_settle.py",
               "v56_double.py", "v57_big_five.py", "v56_official.py")
 
 
@@ -477,7 +477,7 @@ def audit_settlement(ctx):
     done = sum(s == "verified" for s, _ in official.values())
     integrity = sum(i["code"] in ("changed", "missing", "fingerprint") for i in ctx.found)
     status = f"{integrity} integrity problems" if integrity else "unchanged"
-    return {"summary": f"{counts['records']} frozen picks checked, {status}. Official five doubles won {wins} of {done}",
+    return {"summary": f"{counts['records']} frozen picks checked, {status}. V52 series (includes challenger days) won {wins} of {done}",
             "metrics": {**counts, "official": {"wins": wins, "settled": done}, "new_marks": len(set(marks) - set(known))}}
 
 
@@ -766,7 +766,31 @@ def five_task(ctx):
     # the big-league exact five; V56's every-league study records are kept, not extended.
     from v57_big_five import JOBS as study
     kind = ctx.task["kind"]
+    if kind == "five_select":
+        import v57_big_five as daily
+        import v63_double as hybrid
+        directory = daily.folder(ctx.root)
+        reg = hybrid.registration(directory, ctx.now)
     result = study[kind](ctx)
+    if kind == "five_select":
+        # Never spend any of the lock window producing a speculative preview before a decision.
+        # The outer research flags are the worker's read-only training contract. The
+        # separately registered official decision has its own engine and live status.
+        if daily.V.sydney_day(ctx.now + daily.owner.AHEAD) >= hybrid.FIRST:
+            result["metrics"].update(version=hybrid.VERSION, official_engine="V63",
+                                     v63_started=reg["started"], v63_from_day=hybrid.FIRST)
+            result["summary"] = "V63 Exact Five Double · " + result["summary"]
+        for day in daily.owner.days_ahead(ctx.now):
+            if not hybrid.active(directory, day, ctx.now) or (directory / "decisions" / (day+".json")).exists():
+                continue
+            try:
+                from zz_agent_tools import write
+                view = hybrid.preview(ctx.root, ctx.now, day)
+                write(directory / "v63_preview.json", hybrid.seal(view))
+                result["metrics"]["v63_preview"] = view
+            except daily.BAD + (OSError, RuntimeError) as exc:
+                ctx.issue("v63_preview", day, f"V63 preview unavailable: {type(exc).__name__}", "zz-pairs")
+            break
     if kind in ("five_select", "five_results") and ctx.env.get("ZZ_WORLD_SHADOW", "true") != "false":
         import v56_double as world
         for name in world.SHADOWS:

@@ -40,11 +40,15 @@ def v58(day):
     return str(day) >= V58_FROM_DAY
 
 
-def five_engine(day):
+def five_engine(day, record=None):
+    if isinstance(record, dict) and record.get("prediction_engine") == "V63":
+        return "V63"
     return "V58" if v58(day) else "V57"
 
 
-def five_label(day):
+def five_label(day, record=None):
+    if five_engine(day, record) == "V63":
+        return "V63 Exact Five Double"
     return "V58 worldwide five" if v58(day) else "V57 big-league five"
 
 

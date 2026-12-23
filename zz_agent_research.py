@@ -247,7 +247,7 @@ def pair_study(ctx):
     won = len(good) - sum(reasons.values())
     if invalid or shadows["invalid_records"]:
         ctx.issue("invalid_pairs", "history", "Some pairs failed integrity checks", "zz-audit", "fail")
-    msg = f"{won} of {len(good)} official pairs won"
+    msg = f"{won} of {len(good)} V52 pairs won (includes challenger days)"
     if reasons:
         msg += ". Most common miss: " + history.MISS_LABELS[reasons.most_common(1)[0][0]]
     return {"summary": msg, "metrics": {"official": {"wins": won, "verified": len(good)},

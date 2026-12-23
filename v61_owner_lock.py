@@ -31,6 +31,7 @@ import v56_double as base
 import v59_owner_pair as owner
 import v62_official as official
 import v62_prices as pricing
+import v63_double as hybrid
 import website_routing as routing
 from v56_double import BAD, V, distinct, read, seal, shape, slate, strings
 
@@ -167,6 +168,9 @@ def decide(ctx, day, folder):
                  "input_rules": official.VERSION,
                  "registration": active["record_sha256"], "owner_pair": owner.record(day), "cutoff": now.isoformat(),
                  "issued": issued.isoformat(), "weight": 0., "trained_at": None})
+    lock = hybrid.promote(lock, hybrid.active(folder, day, now), named=True)
+    if lock is None:
+        return {**status, "reason": "A folded score could outrank a V63 line"}
     return {**status, **publishable(ctx, folder, day, lock, lambda rec: validate(rec, day, folder, issued, root=root))}
 
 
@@ -188,7 +192,7 @@ def publishable(ctx, folder, day, lock, valid):
 
 
 def is_lock(rec):
-    return isinstance(rec, dict) and rec.get("version") in (VERSION, FIRST["version"])
+    return isinstance(rec, dict) and rec.get("version") in (VERSION, FIRST["version"], hybrid.NAMED)
 
 
 def _made_before_second(folder, rec):
@@ -202,6 +206,7 @@ def validate(rec, day, folder, now, root=None):
 
     ``root``: also compare the accepted prices with the stored price archive (writer and audit)."""
     try:
+        rec = hybrid.unwrap(rec, folder, day, VERSION, named=True)
         first_version = rec.get("version") == FIRST["version"]
         active = registration(folder, version=rec.get("version")) if is_lock(rec) else {}
         if not (slate.intact(rec) and is_lock(rec) and rec["status"] == "frozen" and rec["day"] == day

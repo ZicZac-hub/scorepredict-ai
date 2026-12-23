@@ -197,7 +197,17 @@
     };
     return [el('section', { cls: 'card panel five-study', style: 'margin-top:14px;overflow-wrap:anywhere' },
       el('h2', {}, 'Double 5 research'),
-      el('p', {}, 'From the evening of 22 December, five lines lock 20–25 minutes before the first kick-off. Worldwide matches are eligible unless a pair was chosen in advance. Skipped days have no official pick.'),
+      el('p', {}, 'Automatic picks lock 20–25 minutes before the first kick-off. Named pairs have their own earlier window. Skipped days have no official pick.'),
+      study.engine === 'V63' && el('div', {},
+        row('Exact Five Double', 'V63 from ' + shortDay(study.from_day)),
+        el('p', {}, 'Each match combines V58 and accepted correct-score prices equally. A preview can change until the official lock.'),
+        ...(study.preview?.readiness || []).map((p, i) => row(
+          (study.preview.fixtures?.[i]?.home_team || 'Match ' + (i + 1)) + ' · ' + p.books + ' accepted',
+          (p.reason || p.prices || 'waiting').replaceAll('_', ' ').toLowerCase())),
+        r.v63 && row('Same matches, same cutoff', r.v63.v63_hits + ' V63 hits · ' + r.v63.v58_hits + ' V58 hits from ' + r.v63.settled),
+        r.v63 && row('Five-line sets changed', r.v63.changed + ' · ' + r.v63.gained + ' gained · ' + r.v63.lost + ' lost'),
+        r.v63?.evidence === 'insufficient' && el('small', {}, 'Too few verified doubles to establish an improvement.')),
+
       ...(study.slates || []).map(s => el('div', {}, el('b', {}, shortDay(s.day) + ' · ' + s.reason),
         s.checked != null && el('p', {}, s.eligible + ' of ' + s.checked + ' nearby matches eligible · ' + s.confirmed + ' with confirmed lineups'))),
       el('small', {}, 'Last checked ' + clock(study.checked) + ' Sydney time'),
@@ -379,7 +389,7 @@
         card('Team strength', 'Every team has a strength rating built from its past results, updated after each game. Beating a stronger side counts for more. Teams are also compared through the opponents they have both played and opponents of a similar strength.'),
         card('Form at home and away', 'Recent results carry more weight than old ones, and home and away games are counted separately, because many teams play very differently on the road.'),
         card('Head-to-head and goals', 'Past meetings between the two teams, each side\u2019s goals for and against, and measured expected goals where the data provider has them.'),
-        card('Line-ups and injuries', 'Injury and suspension lists and the confirmed starting line-ups. The daily double waits for confirmed line-ups and adjusts for missing attackers and defenders.'),
+        card('Line-ups and injuries', 'Injury and suspension lists and the confirmed starting line-ups. The daily double uses confirmed line-ups when available and discounts uncertain team news.'),
         card('Bookmaker prices', 'Correct-score prices from several bookmakers. A price list counts only if it is recent, and at least three are needed before a pair can be picked.'),
         card('Chance, not confidence', 'Every line shows its estimated chance of coming in. The five-line total is the chance that one of the five comes in. Most exact-score bets lose.'),
         card('Full transparency', 'Every pick is locked before kick-off with a fingerprint, and graded against the verified 90-minute score. Wins and losses stay on the records page, and a pick is never changed after the result.'),
