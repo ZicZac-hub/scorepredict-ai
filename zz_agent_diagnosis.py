@@ -185,7 +185,9 @@ def named_pair(ctx):
 def window_gaps(ctx):
     """The longest time without a pick check inside each finished decision window of the last day.
 
-    The window is 25 minutes long. A gap over 12 minutes means the wake-up did not work."""
+    V57's window is 25 minutes long. A gap over 12 minutes means the wake-up did not work. V58's and
+    V63's is five minutes and needs one check, but only while a pick was still possible: not after the
+    day's decision, and not for a kickoff that no other match follows within 20 minutes."""
     import json
     import v57_big_five as big
     runs = []
@@ -198,7 +200,17 @@ def window_gaps(ctx):
                     runs.append(utc(row["at"]))
             except (ValueError, KeyError):
                 continue
-    out, seen = [], set()
+    out, seen, slates = [], set(), {}
+    def needed(day, ko, start):
+        if day not in slates:
+            rec = read(big.folder(ctx.root) / "decisions" / f"{day}.json") or {}
+            games = [(read(p) or {}).get("fixture") or {} for p in (ctx.base / "v52_game_sets" / day).glob("*.json")]
+            slates[day] = (rec.get("issued") or rec.get("closed"),
+                           [(utc(g["kickoff_utc"]), {g["home_team"], g["away_team"]}) for g in games
+                            if g.get("kickoff_utc") and g.get("home_team") and g.get("away_team") and big.allowed(g, day)])
+        done, games = slates[day]
+        return not (done and utc(done) <= start) and any(
+            k == ko and ko <= other <= ko + timedelta(minutes=20) and len(a | b) == 4 for k, a in games for other, b in games)
     for d in (0, 1):
         day = (ctx.now - timedelta(days=d)).date().isoformat()
         for path in (ctx.base / "v52_game_sets").glob("*/*.json"):
@@ -215,6 +227,8 @@ def window_gaps(ctx):
             primary = routing.v58(path.parent.name)
             start, end = ko - timedelta(minutes=25 if primary else 45), ko - timedelta(minutes=20)
             if not end < ctx.now < end + timedelta(days=1):
+                continue
+            if primary and not needed(path.parent.name, ko, start):
                 continue
             marks = [start, *sorted(r for r in runs if start <= r <= end), end]
             gap = max((b - a).total_seconds() / 60 for a, b in zip(marks, marks[1:]))

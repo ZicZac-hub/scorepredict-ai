@@ -214,16 +214,14 @@ UNLIKELY = .25                    # a home win, draw or away win the model gave 
 def diagnose(rec, scores):
     """Where the real scores stood in the locked V63 grids. One match cannot prove a wrong probability,
     so ``unexpected`` only names results the model called unlikely; calibration needs many matches."""
-    from v59_research import why_missed
-    goals = [tuple(map(int, s.split("-"))) for s in scores]
-    found = why_missed([x["grid"] for x in rec["legs"]], [tuple(x) for x in rec["lines"]], goals)
-    chances = []
+    from zz_agent_diagnosis import explain              # the audit's own reading of every daily double
+    found = explain([x["grid"] for x in rec["legs"]], rec["lines"], scores)
+    goals, chances = [tuple(map(int, s.split("-"))) for s in scores], []
     for leg, (h, a) in zip(rec["legs"], goals):
         q = shape.grid(leg["grid"])
         chances.append(round(float(q[shape.H > shape.A if h > a else shape.H < shape.A if h < a else shape.H == shape.A].sum()), 5))
-    return dict(miss=MISSES.get(found["reason"]), score_ranks=[x["rank"] for x in found["legs"]],
-                score_chances=[round(x["chance"], 5) for x in found["legs"]], joint_rank=found["joint_rank"],
-                joint_chance=round(found["joint_chance"], 6), result_chances=chances,
+    return dict(miss=MISSES.get(found["reason"]), score_ranks=found["ranks"], score_chances=found["chances"],
+                joint_rank=found["joint_rank"], joint_chance=found["joint_chance"], result_chances=chances,
                 unexpected=[p < UNLIKELY for p in chances],
                 lineups_confirmed=sum(x["lineup"] for x in rec["legs"]),
                 books=[len(x["books"]) for x in rec["legs"]])
