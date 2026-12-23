@@ -146,6 +146,15 @@ class Live(TestCase):
         self.assertTrue(np.allclose(h.blend(ref["legs"][0])["grid"], (np.array(GRID)+q)/2))
         self.assertIsNone(h.rank(rows, KO-19*M, .05)[0])
 
+    def test_worker_page_distinguishes_both_models(self):
+        o = agents.Orchestrator(self.root, now=NOW, env={})
+        o.load()
+        o.results["zz-pairs.five_select"] = {"at":NOW.isoformat(), "metrics": self.tick(NOW)}
+        o.save()
+        view = agents.control_centre(self.root, NOW)["five_study"]
+        self.assertEqual(view["engine"], "Blended model")
+        self.assertEqual(view["reference_engine"], "Match model")
+
     def test_invalid_registration_fails_closed(self):
         write(self.dir / h.FILE, {})
         with self.assertRaises(ValueError):

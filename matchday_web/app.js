@@ -201,10 +201,12 @@
       study.engine && study.reference_engine && el('div', {},
         row('Exact Five Double', study.engine + ' from ' + shortDay(study.from_day)),
         el('p', {}, 'Each match combines the match model and accepted correct-score prices equally. A preview can change until the official lock.'),
+        study.preview?.state === 'waiting for inputs' && el('small', {}, 'The blended preview is waiting for current inputs. Any early lines shown are from the match model.'),
         ...(study.preview?.readiness || []).map((p, i) => row(
           (study.preview.fixtures?.[i]?.home_team || 'Match ' + (i + 1)) + ' · ' + p.books + ' accepted',
           p.usable_until && Date.now() > Date.parse(p.usable_until) ? 'refresh due' : (p.reason || p.prices || 'waiting').replaceAll('_', ' ').toLowerCase())),
-        r.v63 && row('Same matches, same cutoff', r.v63.v63_hits + ' ' + study.engine + ' hits · ' + r.v63.v58_hits + ' ' + study.reference_engine + ' hits from ' + r.v63.settled),
+        r.v63 && row(study.engine, r.v63.v63_hits + ' hits from ' + r.v63.settled),
+        r.v63 && row(study.reference_engine + ' on the same matches', r.v63.v58_hits + ' hits from ' + r.v63.settled),
         r.v63 && row('Five-line sets changed', r.v63.changed + ' · ' + r.v63.gained + ' gained · ' + r.v63.lost + ' lost'),
         r.v63?.evidence === 'insufficient' && el('small', {}, 'Too few verified doubles to establish an improvement.')),
 
