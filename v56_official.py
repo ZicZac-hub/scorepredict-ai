@@ -140,7 +140,7 @@ def end_of_day_utc(day):
 PREVIEW_FILE = Path("v47_pro_five") / "v52" / "games_preview.json"
 
 
-def outlook(root, now, day):
+def outlook(root, now, day, *, saved=True):
     """A preview of the pair V57 is most likely to lock on ``day`` (owner, 21 Dec 2026: "predict
     the exact double 5 for tomorrow"). Never a pick: V57 decides 20-45 minutes before kickoff.
 
@@ -186,6 +186,19 @@ def outlook(root, now, day):
     if not windows:
         return None
     first = min(windows)
+    if saved:
+        import v63_double as hybrid
+        view = study.read(study.folder(root) / "v63_preview.json") or {}
+        try:
+            if (view.get("day") == day and view.get("prediction_engine") == "V63"
+                    and hybrid.slate.intact(view) and hybrid.active(study.folder(root), day, V.utc(view["as_of"]))
+                    and V.utc(view["as_of"]) <= now <= V.utc(view["expires"])
+                    and all(a[k] == b[k] for a, b in zip(view["fixtures"], windows[first]["fixtures"])
+                            for k in ("fixture_id", "home_team", "away_team", "kickoff_utc"))):
+                windows[first].update(lines=view["lines"], coverage=view["coverage"], prediction_engine="V63")
+                preview = {"updated_at_utc": view["as_of"]}
+        except study.BAD:
+            pass
     if study.owner.early(day):
         return {**windows[first], "day": day, "pairs": pairs, "as_of": preview.get("updated_at_utc"),
                 "decides_from": study.owner.lock_opens(day, first).isoformat(),

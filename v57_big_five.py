@@ -40,6 +40,7 @@ import v59_owner_pair as owner
 import v61_owner_lock as midnight
 import v62_official as official
 import v62_prices as pricing
+import v63_double as hybrid
 import website_routing as routing
 from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
                         shape, slate, sources, strings)
@@ -293,7 +294,10 @@ def select(ctx):
         inputs = official.registration(folder(root), start=now) if primary else None
         weight, trained_at = (0., None) if primary else base.prior(ctx, day)
         legs, status = scan(root, now, day, weight)
-        if primary:
+        protocol = hybrid.active(folder(root), day, now) if primary else None
+        if protocol:
+            best, reason = hybrid.rank(legs, now, floor(day))
+        elif primary:
             best, reason = base.rank(legs, now, shadow=True, least=floor(day))
         else:
             best, reason = rank(legs, now, floor(day))
@@ -309,6 +313,12 @@ def select(ctx):
                           + max(status["excluded"], key=status["excluded"].get))
             slates.append({**status, "status": "waiting", "reason": reason})
             continue
+        trial = None
+        if protocol:
+            try:
+                trial, _ = hybrid.shadow_rank(legs, now, floor(day))
+            except BAD:
+                ctx.issue("v63_selector", day, "Could not rank the research pairs", "zz-pairs")
         issued = now_at_write(ctx)
         first = min(V.utc(i["fixture"]["kickoff_utc"]) for i in best["legs"])
         if issued < now or issued > first-20*MINUTE:
@@ -320,8 +330,14 @@ def select(ctx):
                      **({"input_rules": inputs["version"]} if inputs else {}),
                      "cutoff": now.isoformat(), "issued": issued.isoformat(), "weight": weight,
                      "trained_at": trained_at})
+        lock = hybrid.promote(lock, protocol)
         slates.append({**status, **midnight.publishable(ctx, folder(root), day, lock, lambda rec, day=day: validate(
             root, rec, day, registration, issued, archive=True))})
+        if trial and slates[-1]["status"] == "saved" and read(p) == lock:
+            try:
+                hybrid.save_trial(folder(root), lock, trial)
+            except (ValueError, OSError):
+                ctx.issue("v63_selector", day, "Could not save the research pair", "zz-pairs")
     return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"],
                  pool=pool_of(V.sydney_day(now)), version=PRIMARY["version"] if now >= V.utc(routing.V58_START_UTC) else VERSION)
 
@@ -350,6 +366,10 @@ def validate(root, rec, day, registration, now, *, archive=False):
         return False
     if midnight.is_lock(rec):
         return midnight.validate(rec, day, folder(root), now, root=root if archive else None)
+    try:
+        rec = hybrid.unwrap(rec, folder(root), day, PRIMARY["version"], least=floor(day))
+    except BAD:
+        return False
     if owner.early(day) and rec.get("status") != "skipped":
         return False                  # a named day has one way to lock, and this is not it
     primary = routing.v58(day) and (day > routing.V58_FROM_DAY or V.utc(rec.get("cutoff") or rec["closed"]) >= V.utc(routing.V58_START_UTC))
@@ -420,7 +440,7 @@ def audit(ctx):
     files = sorted((base_dir / "decisions").glob("*.json"))
     totals = dict(verified=0, wins=0, void=0, skipped=0, pending=0, invalid=0,
                   matched=0, study_wins=0, official_wins=0)
-    recent = []
+    recent, comparisons = [], []
     finals = V._results(ctx.root) if files else {}
     for path in files:
         day, rec = path.stem, read(path)
@@ -439,6 +459,11 @@ def audit(ctx):
             if scores:
                 totals["wins"] += int(won)
                 totals["official_wins"] += int(won)
+                if rec["version"] in (hybrid.VERSION, hybrid.NAMED):
+                    observation = hybrid.compare(rec, scores)
+                    if rec["version"] == hybrid.VERSION:
+                        observation["trial"] = hybrid.grade_trial(ctx.root, rec, ctx.now, finals)
+                    comparisons.append(observation)
             recent.append({"day": day, "issued": rec["issued"], "status": status, "scores": scores,
                            "won": won, "lines": rec["lines"], "teams": [
                                f["home_team"] + " v " + f["away_team"] for f in fixtures],
@@ -450,7 +475,7 @@ def audit(ctx):
                       "zz-pairs", "fail")
     return reply(f"Official five · {totals['wins']} wins from {totals['verified']} verified, "
                  f"{totals['pending']} pending, {totals['skipped']} skipped", **totals,
-                 recent=recent[-7:][::-1], pool=pool_of(V.sydney_day(ctx.now)))
+                 v63=hybrid.report(comparisons), recent=recent[-7:][::-1], pool=pool_of(V.sydney_day(ctx.now)))
 
 
 def monitor(ctx):

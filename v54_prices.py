@@ -96,6 +96,38 @@ def _late_prices(root, now):
                 continue
 
 
+def _refresh_needed(root, f, now, lock):
+    """A recent download can carry old provider data. Test the third accepted expiry."""
+    import v62_prices as pricing
+    try:
+        ev = pricing.for_fixture(root, f, now)
+        return not ev["ok"] or ev["expires"] < lock
+    except V.BAD + (OSError,):
+        return True
+
+
+def _preview_prices(root, now, lead):
+    """At most two non-priority refreshes per hour, only for the current provisional pair."""
+    import v57_big_five as daily
+    import v63_double as hybrid
+    directory = daily.folder(root)
+    view = daily.read(directory / "v63_preview.json") or {}
+    if not (view.get("preview_only") and hybrid.slate.intact(view) and len(view["fixtures"]) == 2
+            and now - timedelta(minutes=30) <= V.utc(view["as_of"]) <= now
+            and hybrid.active(directory, view["day"], now)
+            and not (directory / "decisions" / (view["day"]+".json")).exists()):
+        return []
+    due = []
+    for f in view["fixtures"]:
+        lock = V.utc(f["kickoff_utc"]) - lead
+        if (lock > now + WINDOW and str(f["fixture_id"]).isdecimal()
+                and f.get("home_team_id") and f.get("away_team_id")
+                and not daily.owner.pair(view["day"])
+                and _refresh_needed(root, f, now, now + timedelta(minutes=10))):
+            due.append((lock, f))
+    return due
+
+
 def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True, api=None, ledger=None):
     """Check what is due, nearest lock first. Returns counts for the status page.
 
@@ -106,7 +138,8 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
         return {"status": "disabled"}
     soon = locking_soon(root, now, lead, worldwide=worldwide)
     report = {"status": "ok", "locking_soon": len(soon), "priced_within_the_hour": 0, "asked": 0, "saved": 0}
-    due = [(lock, f) for lock, f, age in soon if age > FRESH]
+    due = [(lock, f) for lock, f, age in soon if age > FRESH or
+           (V.sydney_day(lock + lead) >= "2026-12-24" and _refresh_needed(root, f, now, lock))]
     # Keep the existing limits, provider pauses and receipt clock. A failed optional
     # retry must never suppress the usual checks or change a frozen match grid.
     try:
@@ -120,18 +153,28 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
     if late:
         due = due + late
         report.update(late_candidates=len(late), late_asked=0, late_saved=0)
+    due.sort(key=lambda item: item[0])
+    preview_ids = set()
+    try:
+        extra = [(lock, f) for lock, f in _preview_prices(root, now, lead)
+                 if str(f["fixture_id"]) not in regular_ids | late_ids]
+        preview_ids = {str(f["fixture_id"]) for _, f in extra}
+        due.extend(extra)
+    except (KeyError, TypeError, AttributeError, ValueError, OSError):
+        report["preview_error"] = "invalid preview"
     if due and api is None:
         api, ledger = _client(root, now, env, account, spent)
         if api is None:
             # Past the 85% share only the official V57 big-league candidates are re-priced.
             from zz_agent_tools import big_five_pending
-            due = [(lock, f) for lock, f in due if big_five_pending(root, f)]
+            due = [(lock, f) for lock, f in due if str(f["fixture_id"]) not in preview_ids and big_five_pending(root, f)]
             if due:
                 api, ledger = _client(root, now, env, account, spent, priority=True)
                 report["priority_only"] = True
         if api is None:
             report["status"] = "no_client_or_allowance"
     attempts = V._Attempts(S.base(root) / f"requests_{JOB}" / "asked", now)
+    background = V._Attempts(S.base(root) / f"requests_{JOB}" / "preview", now)
     for lock, f in due if api is not None else ():
         fid = str(f["fixture_id"])
         if not api.ready or S.receipt_time(api, now) >= lock:
@@ -139,7 +182,9 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
         late_check = fid in late_ids
         if late_check and report["late_asked"] >= 2:
             continue
-        if attempts.recent(fid, timedelta(minutes=10) if late_check else RETRY):
+        tracker = background if fid in preview_ids else attempts
+        wait = timedelta(hours=1) if fid in preview_ids else timedelta(minutes=10) if late_check else RETRY
+        if tracker.recent(fid, wait):
             continue
         before = api.calls
         try:
@@ -153,7 +198,7 @@ def run(root, now, lead, *, account=None, spent=0, environ=None, worldwide=True,
             report["asked"] += 1
             if late_check:
                 report["late_asked"] += 1
-            attempts.mark(fid)
+            tracker.mark(fid)
     if ledger is not None:
         ledger.save()
         report["used_today"] = ledger.used(S.ApiFootball.PROVIDER)

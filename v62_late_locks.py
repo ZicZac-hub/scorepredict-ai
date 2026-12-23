@@ -30,6 +30,8 @@ def _set(root, path, now, finals):
             or len({tuple(x) for x in rec.get("lines") or []}) != 5):
         return {"day": path.stem, "status": "invalid", "official": False}
     saved, grids, legs, missing = V.utc(rec["locked_at_utc"]), [], [], []
+    if saved > now:
+        return None
     for f in rec["fixtures"]:
         name = f"{f['home_team']} v {f['away_team']}"
         game = read(Path(root) / V.OUT_NAME / "v52_game_sets" / rec["day"] / f"{f['fixture_id']}.json")
@@ -73,7 +75,9 @@ def report(root, now=None, finals=None):
     rows = []
     for path in files:
         try:
-            rows.append(_set(root, path, now, finals))
+            row = _set(root, path, now, finals)
+            if row is not None:
+                rows.append(row)
         except (KeyError, TypeError, IndexError, *V.BAD):
             rows.append({"day": path.stem, "status": "invalid", "official": False})
     done = [r for r in rows if r["status"] == "verified"]
