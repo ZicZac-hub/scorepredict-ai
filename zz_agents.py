@@ -159,7 +159,10 @@ class Orchestrator:
             task["error"] = error
         task.update(status=outcome, finished_at=now, summary=summary)
         self.queue["open"].remove(task)
-        self.queue["closed"] = (self.queue["closed"] + [task])[-KEEP_CLOSED:]
+        # Kept apart: the many scheduled checks must not push out the answers ``ask`` looks up.
+        closed = self.queue["closed"] + [task]
+        self.queue["closed"] = sorted([t for t in closed if t["from"] == "schedule"][-KEEP_CLOSED:]
+                                      + [t for t in closed if t["from"] != "schedule"][-KEEP_CLOSED:], key=lambda t: t["finished_at"])
         if task["from"] != "schedule":
             self.state["messages"] = (self.state["messages"] + [{
                 "at": now, "from": task["from"], "to": task["agent"], "about": task.get("subject"),
@@ -266,8 +269,8 @@ class Orchestrator:
             elif item["status"] == "resolved" and self.now - utc(item["resolved_at"]) > timedelta(days=7):
                 del issues[key]
 
-    def tick(self, *, budget=120, only=None, force=False, independent=False):
-        """One pass: plan what is due, then work through the queue inside the time budget."""
+    def tick(self, *, budget=120, only=None, force=False, independent=False, also=()):
+        """One pass: plan what is due and ``also`` these tasks, then work through the queue inside the budget."""
         lock = Path(tempfile.gettempdir()) / f"zz_agents_{hashlib.sha256(str(self.base.resolve()).encode()).hexdigest()[:16]}.lock"
         with lock.open("w") as handle:
             try:
@@ -278,6 +281,8 @@ class Orchestrator:
             self.clock()
             self.recover_abandoned()
             self.schedule_due(only, force)
+            for agent, kind in also:
+                self.add(agent, kind, key=f"schedule:{agent}.{kind}")
             t0, ran = time.monotonic(), []
             if independent:
                 ran = self.run_workers(only, t0 + budget)

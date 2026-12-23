@@ -6,6 +6,12 @@ practice they ran every ten to fifteen minutes and could miss the window complet
 starts shortly before a window now stays, refreshes the saved data and asks zz-pairs again every
 ``EVERY`` seconds until the pick is locked or the deadline has passed.
 
+From 23 Dec 2026 (owner: "make all run 24/7", no waiting between runs) a run no longer ends after its
+pass: ``keep_working`` starts the next one straight away for almost five hours, and the workflow then
+starts its successor. The pick is checked in every pass, everything else as soon as it is due, and the
+score research again as soon as a new final arrives. It ends early when main has newer code. More passes
+cannot make a bookmaker update a price, and they make no extra provider requests: those keep their limits.
+
 It changes no rule. zz-pairs is still the only writer of a decision, through the same queue and
 the same checks. The live loop cannot start a second publisher meanwhile: both use the workflow's
 one concurrency group.
@@ -32,6 +38,12 @@ GAP = timedelta(minutes=20)             # the two kickoffs of a pair
 STAY = timedelta(minutes=20)            # after midnight, for the lock of a pair the owner named
 LAST = timedelta(minutes=10)            # and again this long before a named pair's deadline
 LOCKED = ("LOCALLY_SAVED", "OFFICIALLY_LOCKED")       # v62_official: a valid, frozen decision
+PASS = 30                               # seconds from the start of one pass to the next, if it took less
+PUBLISH_EVERY = timedelta(minutes=4)    # the live loop counts agents as asleep after 12 minutes
+PICK = (("zz-data", "five_inputs"), ("zz-pairs", "five_select"))
+LEARN = (("zz-audit", "settlement"), ("zz-audit", "five_results"), ("zz-audit", "accuracy"), ("zz-audit", "misses"),
+         ("zz-scores", "compare_models"), ("zz-scores", "fit"), ("zz-scores", "five_fit"), ("zz-pairs", "study"))
+FINALS = tuple("data/v47_pro_five/" + name for name in ("results", "void", "result_receipts", "result_waits"))
 FRESH = ("data/v47_pro_five", "data/v10_prospective", "data/prematch")   # what the live loop writes
 
 
@@ -166,7 +178,8 @@ def publish(root):
             clash = [name for name, data in theirs.items() if data != ours[name]]
             for name in clash:
                 (source / name).write_bytes(theirs[name])
-            git("add", "--", "data/" + DIR)
+            # New finals this run fetched. After the reset only files that main does not have are left here.
+            git("add", "--", "data/" + DIR, *(name for name in FINALS if (HERE / name).is_dir()))
             sent = git("diff", "--cached", "--quiet", check=False).returncode == 0
             if not sent:
                 git("commit", "-q", "-m", "data: agents, decision window [skip ci]")
@@ -244,12 +257,81 @@ def watch(root, *, clock=None, sleep=time.sleep, refresh=refresh, ask=ask, confi
     return report
 
 
+# ------------------------------------------------------------------ pass after pass
+
+def code_of(ref):
+    """Everything on main except the data: when it changes, a newer release is waiting to run."""
+    return [line for line in git("ls-tree", ref).stdout.splitlines() if not line.endswith("\tdata")]
+
+
+def work(root, also):
+    """One pass of all six agents: the pick's own checks and whatever else is due."""
+    from zz_agents import Orchestrator
+    return Orchestrator(root, executor="continuous").tick(budget=240, independent=True, also=also)
+
+
+def finals(root):
+    return sum(1 for _ in (Path(root) / "v47_pro_five" / "results").glob("*.json"))
+
+
+def keep_working(root, until, *, clock=None, sleep=time.sleep, refresh=refresh, code=code_of, work=work, publish=publish,
+                 watch=watch):
+    """Passes without a pause until ``until`` or until main has newer code. A decision window is still
+    handled by ``watch``, which sends a lock the moment it is made."""
+    clock = clock or (lambda: datetime.now(timezone.utc))
+    report = {"passes": 0, "failed": 0, "published": 0, "windows": 0, "ended": "time"}
+    mine, sent, known = code("HEAD"), clock(), finals(root)
+
+    def send():
+        try:
+            ok = publish(root)
+        except Conflict as exc:
+            print(f"::error::GitHub already holds a different record, which was kept: {exc}")
+            ok = False
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"::warning::Could not publish this pass: {type(exc).__name__}")
+            ok = False
+        report["published" if ok else "failed"] += 1
+
+    while clock() < until:
+        began = clock()
+        found = next_window(root, began)
+        if found and (found[0] - began).total_seconds() <= PASS:
+            seen = watch(root)
+            report["windows"] += 1
+            sent = clock()
+            if seen.get("state") == "INVALID":
+                print(f"::error::The decision file of {seen['day']} failed its checks. It is kept and is not a pick")
+        else:
+            try:
+                refresh()
+                if code("FETCH_HEAD") != mine:
+                    report["ended"] = "newer code"
+                    break
+            except (OSError, subprocess.SubprocessError):
+                report["failed"] += 1                # the data already here is still usable
+            now_known = finals(root)
+            try:
+                work(root, PICK + (LEARN if now_known > known else ()))
+                report["passes"], known = report["passes"] + 1, now_known
+            except Exception as exc:  # noqa: BLE001  one failed pass must not end the run
+                report["failed"] += 1
+                print(f"::warning::A pass failed: {type(exc).__name__}")
+            if clock() - sent >= PUBLISH_EVERY:
+                send()
+                sent = clock()
+        sleep(max(0, PASS - (clock() - began).total_seconds()))
+    send()
+    return report
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--root", default=str(HERE / "data"))
     p.add_argument("--show", action="store_true", help="only print the next window")
     p.add_argument("--remember", metavar="FILE", help="before publishing: note this run's new write-once records")
     p.add_argument("--verify", metavar="FILE", help="after publishing: check that GitHub holds them unchanged")
+    p.add_argument("--continuous", type=int, metavar="MINUTES", default=0, help="work pass after pass for this long")
     args = p.parse_args(argv)
     if args.remember:
         Path(args.remember).write_text(json.dumps(new_records(args.root)), encoding="utf-8")
@@ -266,6 +348,10 @@ def main(argv=None):
     if os.getenv("GITHUB_ACTIONS") != "true" or os.getenv("GITHUB_REF") != "refs/heads/main":
         print("The watch publishes to main, so it only runs in the agents' own job.")
         return 0
+    if args.continuous > 0:
+        report = keep_working(args.root, datetime.now(timezone.utc) + timedelta(minutes=args.continuous))
+        print(json.dumps(report))
+        return 1 if not report["published"] and not report["windows"] else 0
     report = watch(args.root)
     print(json.dumps(report))
     if report.get("state") == "INVALID":

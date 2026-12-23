@@ -48,7 +48,7 @@ PAIRS = {
 AHEAD = timedelta(hours=30)              # the fixture list's own horizon
 LIST_RETRY = timedelta(minutes=30)       # while a named match is missing from the list
 PRICES_EARLY, PRICES_LATE = timedelta(minutes=60), timedelta(minutes=12)
-LATE = timedelta(minutes=100)            # before kickoff: from here prices are asked for every cycle or two
+LATE = timedelta(hours=8)                # before the lock: from here prices are asked for every ``PRICES_LATE``
 DEADLINE = timedelta(minutes=21)         # before kickoff: nothing received later can enter the decision
 LOCK_FROM = "2026-12-24"                 # first Sydney day whose named pair locks at midnight
 LAST_LOCK = timedelta(minutes=20)        # before the first kickoff: no lock after this

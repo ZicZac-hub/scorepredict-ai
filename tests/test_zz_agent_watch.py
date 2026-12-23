@@ -143,7 +143,106 @@ def test_publish_keeps_the_live_loops_work_and_sends_only_agent_files(tmp_path, 
     assert read(mine / "data/v47_pro_five/a.json") == {"v": 2}
     assert read(mine / "data/zz_agents/exact_five_big/decisions/x.json") == {"locked": True}
     write(mine / "data/v47_pro_five/b.json", {"stray": True})
+    write(mine / "data/v47_pro_five/results/9.json", {"final": "fetched here"})
+    before = W.code_of("HEAD")
     assert W.publish(mine / "data")
     names = sh(hub, "git", "ls-tree", "-r", "--name-only", "main").split()
     assert "data/zz_agents/exact_five_big/decisions/x.json" in names and "data/v47_pro_five/b.json" not in names
     assert '"v": 2' in sh(hub, "git", "show", "main:data/v47_pro_five/a.json")
+    assert "data/v47_pro_five/results/9.json" in names                    # a final cost a request: it is kept
+    assert W.code_of("HEAD") == before                                    # data alone is never a release
+    sh(loop, "git", "pull", "-q", "--rebase", "origin", "main")
+    (loop / "engine.py").write_text("x = 1\n")
+    sh(loop, "git", "add", "-A"); sh(loop, "git", "commit", "-qm", "code"); sh(loop, "git", "push", "-q", "origin", "main")
+    W.refresh()
+    assert W.code_of("FETCH_HEAD") != before
+
+
+# ------------------------------------------------------------------ pass after pass (owner, 23 Dec 2026)
+
+def keep(root, clock, minutes, *, cost=12, newer_after=None, arrive=None, fail_pass=None, **extra):
+    seen = {"work": [], "published": [], "refreshed": 0}
+    def refresh():
+        seen["refreshed"] += 1
+        if arrive == seen["refreshed"]:
+            write(root / "v47_pro_five/results/77.json", {})
+    def code(ref):
+        return ["new"] if ref != "HEAD" and newer_after and seen["refreshed"] > newer_after else ["old"]
+    def work(_, also):
+        seen["work"].append((clock.now, also))
+        clock.now += timedelta(seconds=cost)
+        if fail_pass == len(seen["work"]):
+            raise RuntimeError("a worker died")
+    def publish(_):
+        seen["published"].append(clock.now)
+        return True
+    calls = {"publish": publish, "watch": lambda _: pytest.fail("no window is near"), **extra}
+    out = W.keep_working(root, clock.now + timedelta(minutes=minutes), clock=clock, sleep=clock.sleep, refresh=refresh,
+                         code=code, work=work, **calls)
+    return out, seen
+
+
+def test_one_pass_follows_the_other_without_a_gap(tmp_path):
+    out, seen = keep(tmp_path, Clock(NOW), 30, fail_pass=3)
+    starts = [at for at, _ in seen["work"]]
+    assert max(b - a for a, b in zip(starts, starts[1:])) <= timedelta(seconds=W.PASS + 1) and out["passes"] >= 55
+    assert out["failed"] == 1 and out["ended"] == "time"                  # one failed pass does not end the run
+    sent = seen["published"]
+    assert max(b - a for a, b in zip([NOW, *sent], sent)) <= timedelta(minutes=5)      # well inside the live loop's 12
+    assert all(also == W.PICK for _, also in seen["work"])
+
+
+def test_a_slow_pass_is_followed_at_once(tmp_path):
+    clock = Clock(NOW)
+    keep(tmp_path, clock, 10, cost=95)
+    assert max(clock.slept) == 0
+
+
+def test_a_new_final_starts_the_research_in_the_same_pass(tmp_path):
+    _, seen = keep(tmp_path, Clock(NOW), 5, arrive=4)
+    assert [i for i, (_, also) in enumerate(seen["work"], 1) if also == W.PICK + W.LEARN] == [4]
+    from zz_agent_tasks import HANDLERS
+    assert set(W.PICK + W.LEARN) <= set(HANDLERS)
+
+
+def test_newer_code_ends_the_run_so_the_release_can_start(tmp_path):
+    out, seen = keep(tmp_path, Clock(NOW), 290, newer_after=2)
+    assert out["ended"] == "newer code" and len(seen["work"]) == 2 and len(seen["published"]) == 1
+
+
+def test_a_decision_window_goes_to_the_watch(pool, v58):
+    clock, windows = Clock(KO - 27*D.MINUTE), []
+    def watch(_):
+        windows.append(clock.now)
+        clock.now = KO - 20*D.MINUTE
+        return {"state": "OFFICIALLY_LOCKED", "day": DAY}
+    out, seen = keep(pool, clock, 12, watch=watch)
+    assert out["windows"] == 1 and abs(windows[0] - (KO - 25*D.MINUTE)) <= timedelta(seconds=W.PASS + 1)
+    assert any(at > windows[0] for at, _ in seen["work"])                 # and the work goes on afterwards
+
+
+def test_scheduled_checks_do_not_push_out_the_answers_agents_look_up(tmp_path):
+    import zz_agents as Z
+    handlers = {("zz-data", "five_inputs"): lambda c: {"summary": "ok"}, ("zz-audit", "five_results"): lambda c: {"summary": "ok"}}
+    o = Z.Orchestrator(tmp_path, now=NOW, env={}, handlers=handlers, schedule=())
+    o.ask("zz-pairs", "zz-audit", "five_results", "once")
+    o.save()
+    for _ in range(3*Z.KEEP_CLOSED):
+        o.tick(also=[("zz-data", "five_inputs")])
+    assert o.ask("zz-pairs", "zz-audit", "five_results", "once") is None and len(o.queue["closed"]) == Z.KEEP_CLOSED + 1
+
+
+def test_the_workflow_hands_over_and_never_overlaps():
+    from pathlib import Path
+    text = (Path(W.__file__).parent / ".github/workflows/zz-agents.yml").read_text(encoding="utf-8")
+    assert "cancel-in-progress: false" in text and "group: zz-agents" in text
+    after = text.split("- name: Start the next run")[1]
+    assert "success()" in after and "waiting" in after and "vars.ZZ_CONTINUOUS != 'false'" in after
+    limit = int(text.split("timeout-minutes: ")[1].split()[0])
+    assert "'290'" in text and 290 + 25 < limit <= 360
+
+
+def test_a_named_pairs_prices_are_asked_for_often_from_eight_hours_before_the_lock():
+    lock = owner.midnight("2026-12-24")
+    assert owner._price_wait(lock, lock - timedelta(hours=7)) == owner.PRICES_LATE == timedelta(minutes=12)
+    assert owner._price_wait(lock, lock - timedelta(hours=9)) == owner.PRICES_EARLY
