@@ -99,11 +99,11 @@ Bet 1 pair rate: share of every same-day pair of eligible games (4+ bookmakers) 
 | cell_recalibration_by_total_ml | 2387 | 2.94587 | 0.19872 | 0.4835 / 0.4955 | 0.06657 / 0.06939 | 191818 |
 | league_total_hierarchical | 2387 | 2.94742 | 0.19857 | 0.4851 / 0.5026 | 0.06897 / 0.07051 | 191818 |
 | subset_v51_base | 1449 | 2.94651 | 0.19852 | 0.4865 / 0.4851 | 0.07057 / 0.06435 | 79652 |
-| v51_pooled_bugfix | 1449 | 2.94752 | 0.19848 | 0.4886 / 0.4856 | 0.07016 / 0.06429 | 79652 |
-| history_poisson_only | 1378 | 2.99796 | 0.20886 | 0.4528 / 0.4887 | 0.06328 / 0.06473 | 75525 |
+| v51_pooled_bugfix | 1449 | 2.94747 | 0.19849 | 0.4886 / 0.4856 | 0.07036 / 0.06432 | 79652 |
+| history_poisson_only | 1378 | 2.99887 | 0.20856 | 0.4492 / 0.492 | 0.06113 / 0.06579 | 75525 |
 | elo_only | 1378 | 3.00365 | 0.21243 | 0.4514 / 0.4742 | 0.05864 / 0.06165 | 75525 |
-| venue_only | 1378 | 3.02543 | 0.21028 | 0.4673 / 0.5015 | 0.05695 / 0.06938 | 75525 |
-| form_only | 1378 | 3.06933 | 0.21648 | 0.439 / 0.5033 | 0.057 / 0.0699 | 75525 |
+| venue_only | 1378 | 3.01732 | 0.20919 | 0.4623 / 0.5014 | 0.05607 / 0.0695 | 75525 |
+| form_only | 1378 | 3.06232 | 0.21529 | 0.4398 / 0.5023 | 0.05762 / 0.06954 | 75525 |
 
 Paired against the V51 market base (development): log-loss gain (positive = better) and Bet 1 pair-rate gain in percentage points, mean (95% range):
 
@@ -115,11 +115,11 @@ Paired against the V51 market base (development): log-loss gain (positive = bett
 * cell_recalibration: log loss -0.0027 (-0.0085 to +0.0025), 19 days; Bet 1 -0.13 (-0.43 to +0.20), 19 days
 * cell_recalibration_by_total_ml: log loss -0.0044 (-0.0086 to -0.0003), 19 days; Bet 1 -0.15 (-0.43 to +0.13), 19 days
 * league_total_hierarchical: log loss -0.0075 (-0.0147 to -0.0005), 19 days; Bet 1 +0.04 (-0.32 to +0.44), 19 days
-* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0023 (-0.0062 to +0.0013), 19 days; Bet 1 +0.07 (-0.19 to +0.35), 19 days
-* history_poisson_only (games with V51 evidence only): log loss -0.0719 (-0.1095 to -0.0370), 19 days; Bet 1 +1.22 (-0.18 to +2.87), 7 days
+* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0022 (-0.0060 to +0.0012), 19 days; Bet 1 +0.08 (-0.18 to +0.37), 19 days
+* history_poisson_only (games with V51 evidence only): log loss -0.0707 (-0.1065 to -0.0372), 19 days; Bet 1 +1.42 (-0.07 to +3.37), 7 days
 * elo_only (games with V51 evidence only): log loss -0.0760 (-0.1180 to -0.0388), 19 days; Bet 1 +0.19 (-1.20 to +1.96), 7 days
-* venue_only (games with V51 evidence only): log loss -0.0995 (-0.1415 to -0.0624), 19 days; Bet 1 +0.92 (-0.46 to +2.40), 7 days
-* form_only (games with V51 evidence only): log loss -0.1626 (-0.2172 to -0.1124), 19 days; Bet 1 -0.63 (-1.71 to +0.54), 7 days
+* venue_only (games with V51 evidence only): log loss -0.0897 (-0.1291 to -0.0549), 19 days; Bet 1 +0.86 (-0.58 to +2.36), 7 days
+* form_only (games with V51 evidence only): log loss -0.1547 (-0.2069 to -0.1074), 19 days; Bet 1 -0.39 (-1.56 to +0.77), 7 days
 
 ### Final
 
@@ -135,11 +135,11 @@ Paired against the V51 market base (development): log-loss gain (positive = bett
 | cell_recalibration_by_total_ml | 975 | 2.94896 | 0.20611 | 0.48 / 0.4973 | 0.05486 / 0.06837 | 80006 |
 | league_total_hierarchical | 975 | 2.96477 | 0.20612 | 0.4738 / 0.5002 | 0.05452 / 0.06619 | 80006 |
 | subset_v51_base | 945 | 2.95546 | 0.20723 | 0.4646 / 0.4948 | 0.05448 / 0.0654 | 78915 |
-| v51_pooled_bugfix | 945 | 2.95572 | 0.20737 | 0.4688 / 0.4944 | 0.05524 / 0.06492 | 78915 |
-| history_poisson_only | 945 | 3.00041 | 0.21263 | 0.4497 / 0.4998 | 0.04842 / 0.06582 | 78915 |
+| v51_pooled_bugfix | 945 | 2.95597 | 0.20743 | 0.4667 / 0.4935 | 0.05448 / 0.06623 | 78915 |
+| history_poisson_only | 945 | 3.00016 | 0.21275 | 0.4635 / 0.5052 | 0.04985 / 0.06747 | 78915 |
 | elo_only | 945 | 2.99866 | 0.21556 | 0.4582 / 0.4876 | 0.04994 / 0.06335 | 78915 |
-| venue_only | 943 | 3.03751 | 0.21521 | 0.4571 / 0.5123 | 0.04924 / 0.07064 | 78593 |
-| form_only | 945 | 3.07037 | 0.22047 | 0.4434 / 0.5055 | 0.04232 / 0.06902 | 78915 |
+| venue_only | 943 | 3.02983 | 0.21502 | 0.4592 / 0.5144 | 0.04965 / 0.071 | 78593 |
+| form_only | 945 | 3.06002 | 0.21942 | 0.4402 / 0.5045 | 0.04353 / 0.06865 | 78915 |
 
 Paired against the V51 market base (final): log-loss gain (positive = better) and Bet 1 pair-rate gain in percentage points, mean (95% range):
 
@@ -151,11 +151,11 @@ Paired against the V51 market base (final): log-loss gain (positive = better) an
 * cell_recalibration: log loss +0.0009 (-0.0006 to +0.0021), 7 days; Bet 1 +0.32 (-0.24 to +0.95), 7 days
 * cell_recalibration_by_total_ml: log loss -0.0010 (-0.0059 to +0.0044), 7 days; Bet 1 -0.02 (-0.86 to +0.64), 7 days
 * league_total_hierarchical: log loss -0.0204 (-0.0449 to +0.0010), 7 days; Bet 1 -0.11 (-0.79 to +0.53), 7 days
-* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0016 (-0.0047 to +0.0012), 7 days; Bet 1 +0.26 (+0.13 to +0.39), 7 days
-* history_poisson_only (games with V51 evidence only): log loss -0.0563 (-0.1026 to -0.0151), 7 days; Bet 1 +0.25 (-0.96 to +1.82), 7 days
+* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0022 (-0.0056 to +0.0008), 7 days; Bet 1 +0.28 (+0.09 to +0.48), 7 days
+* history_poisson_only (games with V51 evidence only): log loss -0.0601 (-0.1058 to -0.0168), 7 days; Bet 1 +0.15 (-0.67 to +1.24), 7 days
 * elo_only (games with V51 evidence only): log loss -0.0501 (-0.0980 to -0.0131), 7 days; Bet 1 +0.98 (-0.49 to +2.70), 7 days
-* venue_only (games with V51 evidence only): log loss -0.0897 (-0.1426 to -0.0373), 7 days; Bet 1 -0.21 (-1.83 to +1.47), 6 days
-* form_only (games with V51 evidence only): log loss -0.1240 (-0.1790 to -0.0820), 7 days; Bet 1 -0.49 (-2.21 to +1.90), 7 days
+* venue_only (games with V51 evidence only): log loss -0.0907 (-0.1452 to -0.0370), 7 days; Bet 1 -0.36 (-1.89 to +1.00), 6 days
+* form_only (games with V51 evidence only): log loss -0.1153 (-0.1667 to -0.0766), 7 days; Bet 1 -0.26 (-1.83 to +1.93), 7 days
 
 ### All
 
@@ -171,11 +171,11 @@ Paired against the V51 market base (final): log-loss gain (positive = better) an
 | cell_recalibration_by_total_ml | 3362 | 2.94676 | 0.20086 | 0.4825 / 0.496 | 0.06312 / 0.06909 | 271824 |
 | league_total_hierarchical | 3362 | 2.95245 | 0.20076 | 0.4819 / 0.5019 | 0.06472 / 0.06924 | 271824 |
 | subset_v51_base | 2394 | 2.95004 | 0.20196 | 0.4779 / 0.4889 | 0.06256 / 0.06488 | 158567 |
-| v51_pooled_bugfix | 2394 | 2.95076 | 0.20199 | 0.4808 / 0.4891 | 0.06273 / 0.0646 | 158567 |
-| history_poisson_only | 2323 | 2.99896 | 0.21039 | 0.4516 / 0.4932 | 0.05569 / 0.06529 | 154440 |
+| v51_pooled_bugfix | 2394 | 2.95083 | 0.20202 | 0.4799 / 0.4887 | 0.06245 / 0.06527 | 158567 |
+| history_poisson_only | 2323 | 2.99939 | 0.21026 | 0.455 / 0.4974 | 0.05537 / 0.06665 | 154440 |
 | elo_only | 2323 | 3.00162 | 0.2137 | 0.4542 / 0.4797 | 0.0542 / 0.06252 | 154440 |
-| venue_only | 2321 | 3.03034 | 0.21229 | 0.4632 / 0.5059 | 0.05302 / 0.07002 | 154118 |
-| form_only | 2323 | 3.06975 | 0.2181 | 0.4408 / 0.5042 | 0.0495 / 0.06945 | 154440 |
+| venue_only | 2321 | 3.0224 | 0.21156 | 0.461 / 0.5067 | 0.0528 / 0.07026 | 154118 |
+| form_only | 2323 | 3.06138 | 0.21697 | 0.4399 / 0.5032 | 0.05042 / 0.06908 | 154440 |
 
 Paired against the V51 market base (all): log-loss gain (positive = better) and Bet 1 pair-rate gain in percentage points, mean (95% range):
 
@@ -187,11 +187,11 @@ Paired against the V51 market base (all): log-loss gain (positive = better) and 
 * cell_recalibration: log loss -0.0017 (-0.0058 to +0.0021), 26 days; Bet 1 -0.01 (-0.29 to +0.29), 26 days
 * cell_recalibration_by_total_ml: log loss -0.0035 (-0.0069 to -0.0001), 26 days; Bet 1 -0.11 (-0.40 to +0.16), 26 days
 * league_total_hierarchical: log loss -0.0110 (-0.0196 to -0.0029), 26 days; Bet 1 -0.00 (-0.31 to +0.33), 26 days
-* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0021 (-0.0052 to +0.0006), 26 days; Bet 1 +0.12 (-0.08 to +0.34), 26 days
-* history_poisson_only (games with V51 evidence only): log loss -0.0677 (-0.0988 to -0.0385), 26 days; Bet 1 +0.73 (-0.25 to +1.84), 14 days
+* v51_pooled_bugfix (games with V51 evidence only): log loss -0.0022 (-0.0052 to +0.0005), 26 days; Bet 1 +0.13 (-0.07 to +0.36), 26 days
+* history_poisson_only (games with V51 evidence only): log loss -0.0678 (-0.0974 to -0.0395), 26 days; Bet 1 +0.79 (-0.14 to +1.91), 14 days
 * elo_only (games with V51 evidence only): log loss -0.0690 (-0.1021 to -0.0394), 26 days; Bet 1 +0.58 (-0.52 to +1.79), 14 days
-* venue_only (games with V51 evidence only): log loss -0.0968 (-0.1334 to -0.0653), 26 days; Bet 1 +0.40 (-0.65 to +1.55), 13 days
-* form_only (games with V51 evidence only): log loss -0.1522 (-0.1953 to -0.1130), 26 days; Bet 1 -0.56 (-1.63 to +0.77), 14 days
+* venue_only (games with V51 evidence only): log loss -0.0899 (-0.1242 to -0.0599), 26 days; Bet 1 +0.30 (-0.74 to +1.42), 13 days
+* form_only (games with V51 evidence only): log loss -0.1441 (-0.1855 to -0.1068), 26 days; Bet 1 -0.32 (-1.36 to +0.90), 14 days
 
 ## 3. Five-line selection methods on the same pairs
 
