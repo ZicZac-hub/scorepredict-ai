@@ -344,6 +344,14 @@ def plain(value):
     return re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value) if isinstance(value, str) else value
 
 
+def unversioned(value):
+    """The same report with ``blend`` and ``match`` in its field names instead of engine versions. ``plain``
+    cleans texts only, so the first V63 report put version names in the page's data (23 Dec 2026)."""
+    if isinstance(value, dict):
+        return {k.replace("v63", "blend").replace("v58", "match"): unversioned(v) for k, v in value.items()}
+    return [unversioned(v) for v in value] if isinstance(value, list) else value
+
+
 def match_research(root, now):
     from zz_agent_matches import shown
     return shown(root, now)
@@ -395,7 +403,7 @@ def control_centre(root, now=None):
                            "from_day": study.get("v63_from_day"),
                            "preview": study.get("v63_preview"), "slates": study.get("slates", []), "started": study.get("started"),
                            "checked": (results.get("zz-pairs.five_select") or {}).get("at"),
-                           "results": metric("zz-audit.five_results"),
+                           "results": unversioned(metric("zz-audit.five_results")),
                            "training": {k: training.get(k) for k in ("pairs", "days", "validation_pairs",
                                                                      "wins", "baseline")}} if study else None,
             "independent": bool((state.get("orchestrator") or {}).get("independent")),

@@ -45,46 +45,89 @@ def blend(leg):
     return {**leg, "grid": ((q + m) / 2).round(12).tolist()}
 
 
+NONE_PASSED = "No pair passed V63 exact-score and coverage checks"
+
+
 def rank(legs, now, least):
-    """Hold fixture selection constant. A score-model comparison must not change the pair."""
+    """V58's best pair among those that reach the coverage floor on both models.
+
+    Fixture selection stays V58's. Normally its leading pair passes both checks and nothing else is
+    looked at. Until 23 Dec 2026 a leading pair below V63's floor also blocked every other pair."""
     best, reason = base.rank(legs, now, shadow=True, least=least)
     if best:
         joint = slate.five_of(*(slate._leg_top(blend(x)["grid"]) for x in best["legs"]))
         if not joint or joint[0] < least:
-            return None, "The leading pair did not pass the V63 exact-score and coverage checks"
+            return _best(legs, now, least, lambda ref, joint: ref["ranking_score"])
     return best, reason
 
 
 def shadow_rank(legs, now, least):
     """Which pair would hybrid ranking choose in this same window? Diagnostic only."""
-    rows = sorted(legs, key=lambda x: (x[0], str(x[1]["fixture"]["fixture_id"])))
-    candidate, reason = base.rank(rows, now, shadow=True, least=least)
+    candidate, reason = base.rank(legs, now, shadow=True, least=least)
     if not candidate:
         return None, reason
+    return _best(legs, now, least, lambda ref, joint:
+                 joint[0]*ref["legs"][0]["reliability"]*ref["legs"][1]["reliability"])
+
+
+def _best(legs, now, least, score):
+    """The highest ``score`` among pairs that pass both models' floors. The earliest pair wins a tie."""
+    rows = sorted(legs, key=lambda x: (x[0], str(x[1]["fixture"]["fixture_id"])))
     tops = [slate._leg_top(blend(leg)["grid"]) for _, leg, _ in rows]
-    best, score = None, -1.
+    best, high = None, -1.
     for i, j in combinations(range(len(rows)), 2):
         ref, _ = base.rank((rows[i], rows[j]), now, shadow=True, least=least)
-        if not ref:
-            continue
-        joint = slate.five_of(tops[i], tops[j])
-        if joint and joint[0] >= least:
-            value = joint[0]*rows[i][1]["reliability"]*rows[j][1]["reliability"]
-            if value > score:
-                best, score = ref, value
-    return best, "No pair passed V63 exact-score and coverage checks"
+        joint = slate.five_of(tops[i], tops[j]) if ref else None
+        if joint and joint[0] >= least and score(ref, joint) > high:
+            best, high = ref, score(ref, joint)
+    return best, NONE_PASSED
+
+
+def checks_file(folder, day):
+    return folder.parent / "v63_selector" / "checks" / (day + ".json")
+
+
+def note_check(folder, status, reason, now):
+    """Why a decision window ended without a lock. A research log, never read by a decision.
+
+    One row for every five minutes. It lets the audit say whether prices or history cost a day its pick."""
+    if not status["checked"]:
+        return
+    from zz_agent_tools import write
+    path = checks_file(folder, status["day"])
+    old = read(path) or {}
+    rows = dict(old["checks"]) if isinstance(old.get("checks"), dict) else {}
+    rows[now.replace(minute=now.minute//5*5, second=0, microsecond=0).isoformat()] = {
+        "reason": reason, **{k: status[k] for k in ("checked", "eligible", "confirmed", "excluded")}}
+    write(path, {"day": status["day"], "research_only": True, "checks": rows})
+
+
+PRICE_REASONS = ("fewer than three recent price lists", "the saved match forecast was made without three recent price lists",
+                 "the saved match forecast also used prices outside the limits")
+
+
+def skipped_why(folder, day):
+    """What stood between a skipped day and its pick: match checks refused for prices, and for all else."""
+    try:
+        rows = read(checks_file(folder, day))["checks"].values()
+        refused = [(why, n) for r in rows for why, n in r["excluded"].items()]
+        prices = sum(n for why, n in refused if why in PRICE_REASONS)
+        return {"day": day, "checks": len(rows), "eligible_at_most": max(r["eligible"] for r in rows),
+                "refused_for_prices": prices, "refused_for_other_reasons": sum(n for _, n in refused) - prices}
+    except base.BAD:
+        return {"day": day, "checks": 0}
 
 
 def trial_file(folder, day):
     return folder.parent / "v63_selector" / "decisions" / (day + ".json")
 
 
-def save_trial(folder, lock, alternative):
+def save_trial(folder, lock, alternative, eligibility=None):
     """Store the challenger outside all official readers. Bind it to one immutable lock."""
     V._once(trial_file(folder, lock["day"]), seal(dict(
         version="v63-selector-study-1", research_only=True, day=lock["day"],
         cutoff=lock["cutoff"], issued=lock["issued"], official_sha=lock["record_sha256"],
-        alternative=alternative)))
+        alternative=alternative, eligibility=eligibility)))
 
 
 def grade_trial(root, rec, now, finals):
@@ -162,6 +205,30 @@ def unwrap(rec, folder, day, base_version, *, named=False, least=0.):
     return ref
 
 
+MISSES = {"first_score_not_on_the_lines": "match A's score missing", "second_score_not_on_the_lines": "match B's score missing",
+          "both_scores_not_on_the_lines": "both scores missing",
+          "both_scores_on_the_lines_but_not_together": "both scores picked, never on one line"}
+UNLIKELY = .25                    # a home win, draw or away win the model gave less than this
+
+
+def diagnose(rec, scores):
+    """Where the real scores stood in the locked V63 grids. One match cannot prove a wrong probability,
+    so ``unexpected`` only names results the model called unlikely; calibration needs many matches."""
+    from v59_research import why_missed
+    goals = [tuple(map(int, s.split("-"))) for s in scores]
+    found = why_missed([x["grid"] for x in rec["legs"]], [tuple(x) for x in rec["lines"]], goals)
+    chances = []
+    for leg, (h, a) in zip(rec["legs"], goals):
+        q = shape.grid(leg["grid"])
+        chances.append(round(float(q[shape.H > shape.A if h > a else shape.H < shape.A if h < a else shape.H == shape.A].sum()), 5))
+    return dict(miss=MISSES.get(found["reason"]), score_ranks=[x["rank"] for x in found["legs"]],
+                score_chances=[round(x["chance"], 5) for x in found["legs"]], joint_rank=found["joint_rank"],
+                joint_chance=round(found["joint_chance"], 6), result_chances=chances,
+                unexpected=[p < UNLIKELY for p in chances],
+                lineups_confirmed=sum(x["lineup"] for x in rec["legs"]),
+                books=[len(x["books"]) for x in rec["legs"]])
+
+
 def compare(rec, scores):
     """A single matched observation. Only call after both results have been verified."""
     ref = rec["v58_reference"]
@@ -181,10 +248,20 @@ def compare(rec, scores):
                 v63_expected=rec["coverage"], v58_expected=ref["coverage"],
                 v63_log_loss=loss(rec), v58_log_loss=loss(ref),
                 reason="hit" if won else "missing score" if missing else "missing combination",
-                missing_legs=missing, risk=rec["risk"])
+                missing_legs=missing, diagnosis=diagnose(rec, scores), risk=rec["risk"])
 
 
-def report(rows):
+def misses(rows):
+    """Counts over verified doubles. A lost double can be in more than one of the last three."""
+    lost = [r["diagnosis"] for r in rows if not r["v63_hit"]]
+    kinds = {name: sum(d["miss"] == name for d in lost) for name in MISSES.values()}
+    return {**{k: n for k, n in kinds.items() if n}, "lost": len(lost),
+            "joint_rank_6_to_10": sum(5 < d["joint_rank"] <= 10 for d in lost),
+            "with_a_result_called_unlikely": sum(any(d["unexpected"]) for d in lost),
+            "with_a_lineup_missing": sum(d["lineups_confirmed"] < 2 for d in lost)}
+
+
+def report(rows, skipped=()):
     from v62_shadow import interval
     n = len(rows)
     cells = {score: {"expected": round(sum(r["calibration"][score][0] for r in rows), 5),
@@ -201,7 +278,7 @@ def report(rows):
     selector = dict(verified=len(paired), changed=sum(r["trial"]["changed"] for r in paired),
                     alternative_hits=sum(r["trial"]["hit"] for r in paired),
                     official_hits=sum(r["v63_hit"] for r in paired))
-    return dict(calibration=cells, by_lineup=groups, settled=n, selector_research=selector,
+    return dict(misses=misses(rows), skipped_days=list(skipped)[-7:][::-1], calibration=cells, by_lineup=groups, settled=n, selector_research=selector,
                 paired_hit_difference=interval(rows, lambda r: int(r["v63_hit"])-int(r["v58_hit"])),
                 changed=sum(r["changed"] for r in rows),
                 gained=sum(r["v63_hit"] and not r["v58_hit"] for r in rows),
@@ -225,6 +302,7 @@ def preview(root, now, day):
     import v62_official as official
     import v47_worldwide as world
     import v52_coverage as coverage
+    import v54_prices as fetch
     from v59_owner_pair import AHEAD
     early = site.outlook(root, now, day, saved=False)
     if not early or not early["as_of"] or V.utc(early["as_of"]) > now:
@@ -250,10 +328,19 @@ def preview(root, now, day):
             g.update({k: f[k] for k in ("home_team_id", "away_team_id")})
         checked = pricing.for_fixture(root, g, now)
         offered = pricing.consensus(checked)
-        step = {"id": fid, "books": len(checked["books"]), "prices": checked["state"]}
+        refused = {}
+        for row in checked["lists"]:
+            if row["key"] not in checked["books"]:
+                refused[row["state"]] = refused.get(row["state"], 0) + 1
+        step = {"id": fid, "match": f"{g['home_team']} v {g['away_team']}", "books": len(checked["books"]),
+                "stored": checked["stored"], "refused": refused, "prices": checked["state"], "lineup": None,
+                "next_refresh": fetch.next_refresh(root, fid, now, checked["expires"], V.utc(g["kickoff_utc"]) - 60*base.MINUTE).isoformat()}
         state["readiness"].append(step)
         if checked["expires"]:
             step["usable_until"] = checked["expires"].isoformat()
+        if matches(f):
+            found = base.sources.evidence(root, f, now, league_id=f.get("league_id"))["lineups"]
+            step["lineup"] = bool(found.get("found"))
         if not matches(f) or not offered:
             step["reason"] = checked["state"] if not offered else "waiting for current forecast"
             continue

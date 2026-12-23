@@ -82,6 +82,8 @@ def _faults(quotes, cutoff, kickoff, fid):
             if isinstance(price, bool) or not math.isfinite(float(price)) or float(price) <= 1:
                 faults[at] = "invalid_price"
             V._score_key(q["score"])
+            if q.get("timestamp_basis") == "api_response_fetched_at":
+                faults[at] = "no_provider_time"          # our download time says nothing about the price's age
             if V.utc(q["updated_at_utc"]) > seen:
                 faults[at] = "updated_after_receipt"
             if abs((V.utc(q["kickoff_utc"]) - kickoff).total_seconds()) > 300:

@@ -205,10 +205,13 @@
         ...(study.preview?.readiness || []).map((p, i) => row(
           (study.preview.fixtures?.[i]?.home_team || 'Match ' + (i + 1)) + ' · ' + p.books + ' accepted',
           p.usable_until && Date.now() > Date.parse(p.usable_until) ? 'refresh due' : (p.reason || p.prices || 'waiting').replaceAll('_', ' ').toLowerCase())),
-        r.v63 && row(study.engine, r.v63.v63_hits + ' hits from ' + r.v63.settled),
-        r.v63 && row(study.reference_engine + ' on the same matches', r.v63.v58_hits + ' hits from ' + r.v63.settled),
-        r.v63 && row('Five-line sets changed', r.v63.changed + ' · ' + r.v63.gained + ' gained · ' + r.v63.lost + ' lost'),
-        r.v63?.evidence === 'insufficient' && el('small', {}, 'Too few verified doubles to establish an improvement.')),
+        r.blend && row(study.engine, r.blend.blend_hits + ' hits from ' + r.blend.settled),
+        r.blend && row(study.reference_engine + ' on the same matches', r.blend.match_hits + ' hits from ' + r.blend.settled),
+        r.blend && row('Five-line sets changed', r.blend.changed + ' · ' + r.blend.gained + ' gained · ' + r.blend.lost + ' lost'),
+        ...Object.entries(r.blend?.settled ? { ...r.blend.expected } : {}).map(([k, x]) => row('Expected hits, ' + (k === 'blend' ? study.engine : study.reference_engine).toLowerCase(), x.toFixed(2))),
+        ...Object.entries(r.blend?.settled ? r.blend.misses || {} : {}).filter(([, n]) => n > 0).map(([k, n]) => row((k[0].toUpperCase() + k.slice(1)).replaceAll('_', ' '), String(n))),
+        ...(r.blend?.skipped_days || []).filter(s => s.checks).map(s => row(shortDay(s.day) + ' · no pick', s.refused_for_prices + ' match checks refused for prices, ' + s.refused_for_other_reasons + ' for other reasons')),
+        r.blend?.evidence === 'insufficient' && el('small', {}, 'Too few verified doubles to establish an improvement.')),
 
       ...(study.slates || []).map(s => el('div', {}, el('b', {}, shortDay(s.day) + ' · ' + s.reason),
         s.checked != null && el('p', {}, s.eligible + ' of ' + s.checked + ' nearby matches eligible · ' + s.confirmed + ' with confirmed lineups'))),
@@ -761,6 +764,22 @@
         row('Next request', p.next_retry ? 'from ' + stamp(p.next_retry) : p.no_retry))),
       n.state !== 'closed' && n.problems.map(p => el('p', { cls: 'warn' }, p)));
   }
+  /* Prices and line-ups of the provisional pair, from the lock's own price check. */
+  function readyBox(d) {
+    if (d.locked || d.owner_pair || !d.preview_only || !(d.readiness || []).length) return null;
+    const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
+    return el('section', { cls: 'card panel review readybox' }, el('h2', {}, 'Are the prices ready?'),
+      ...d.readiness.map(p => {
+        const usable = p.usable_until && Date.now() <= Date.parse(p.usable_until);
+        return el('details', { open: !usable }, el('summary', {}, `${p.match || 'Match'}: ${p.books}${p.stored == null ? '' : ' of ' + p.stored} bookmakers accepted`),
+          row('Status', usable ? 'Ready · usable until ' + time(p.usable_until) : 'Not ready · at least three are needed'),
+          ...Object.entries(p.refused || {}).map(([why, count]) => row('Refused', `${count} · ${REFUSED[why] || why}`)),
+          p.reason && !REFUSED[p.reason] && row('Waiting for', String(p.reason).replaceAll('_', ' ').toLowerCase()),
+          row('Line-ups', p.lineup == null ? 'Not checked yet' : p.lineup ? 'Confirmed' : 'Not out yet'),
+          p.next_refresh && row('Next price request', 'from ' + time(p.next_refresh)));
+      }),
+      el('small', {}, 'Checked ' + time(d.readiness_at) + ' Sydney. At least three bookmakers must still be accepted when the scores lock.'));
+  }
   function doubleLabel(d) {
     const when = shortDay(d.day);
     if (d.named && d.named.opens && !d.locked) return when + ' · Saved, not locked yet';
@@ -877,6 +896,8 @@
         plural(d.preview_pairs, 'provisional pair') + '. This pair passes the preliminary timing, history and 5% coverage checks. ' +
         'Final checks start at ' + time(new Date(Date.parse(d.ko) - 3600000).toISOString()) +
         ' Sydney. Fresh prices, line-ups and updated scores can change the selection. Not a pick yet.'),
+      !ten && d.preview_only && d.blend === 'waiting' && el('div', { cls: 'sub' }, 'The blend of match model and bookmaker prices is waiting for ' +
+        'current prices. These lines come from the match model alone.'),
       d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),
         `Live: ${d.live_lines_possible[ten ? 'ten' : 'five']} of ${n} lines still possible (unofficial)`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
@@ -889,7 +910,7 @@
         won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total' }, 'No line left · waiting for the other final before grading') :
         won === null ? el('div', { cls: 'total' }, d.locked ? (d.status === 'locked' ? 'Locked before kickoff' : 'Original estimate at lock') : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
           : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
-      why, !ten && standingBox(d),
+      why, !ten && standingBox(d), !ten && readyBox(d),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d), record,
       n === 5 && el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result, and how earlier methods did'),

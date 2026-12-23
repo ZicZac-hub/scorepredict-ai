@@ -732,6 +732,8 @@ def _fixture_identity(forecast):
 
 def _save_quotes(out, forecast, raw, observed, fetched_at, phase, query):
     from correct_score_market import parse_correct_score_quotes
+    if fetched_at:                   # an answer read from the cache keeps the time it was downloaded
+        observed = min(utc(observed), utc(fetched_at))
     parsed = parse_correct_score_quotes(raw, _fixture_identity(forecast), observed_at=observed,
                                         verified_provider_fetched_at=fetched_at, max_age_hours=48)
     if not parsed.get("ready"):
@@ -807,6 +809,8 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         report["requests"] += 1
         try:
             envelope = request(key, endpoint, params, with_metadata=True, max_cache_age_seconds=0 if endpoint == "/fixtures" and "ids" in params else 600)
+            if endpoint == "/odds" and (envelope["metadata"] or {}).get("stale"):
+                raise RuntimeError("the provider failed and only an older download is left")
             return envelope["data"], envelope["metadata"]
         except Exception as exc:  # provider faults are reported, never fatal
             report["errors"].append({"endpoint": endpoint, "params": dict(params),

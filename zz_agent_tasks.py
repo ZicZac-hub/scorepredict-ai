@@ -780,17 +780,23 @@ def five_task(ctx):
             result["metrics"].update(version=hybrid.VERSION, official_engine="V63", reference_engine="V58",
                                      v63_started=reg["started"], v63_from_day=hybrid.FIRST)
             result["summary"] = "V63 Exact Five Double · " + result["summary"]
+        shown = None
         for day in daily.owner.days_ahead(ctx.now):
             if not hybrid.active(directory, day, ctx.now) or (directory / "decisions" / (day+".json")).exists():
                 continue
             try:
                 from zz_agent_tools import write
                 view = hybrid.preview(ctx.root, ctx.now, day)
-                write(directory / "v63_preview.json", hybrid.seal(view))
-                result["metrics"]["v63_preview"] = view
+                # A day whose last window has passed has nothing to preview: look at the next one.
+                if shown is None or view.get("fixtures"):
+                    shown = view
+                    write(directory / "v63_preview.json", hybrid.seal(view))
+                    result["metrics"]["v63_preview"] = view
             except daily.BAD + (OSError, RuntimeError) as exc:
                 ctx.issue("v63_preview", day, f"V63 preview unavailable: {type(exc).__name__}", "zz-pairs")
-            break
+                break
+            if view.get("fixtures"):
+                break
     if kind in ("five_select", "five_results") and ctx.env.get("ZZ_WORLD_SHADOW", "true") != "false":
         import v56_double as world
         for name in world.SHADOWS:

@@ -311,6 +311,11 @@ def select(ctx):
             if status["eligible"] < 2 and status["excluded"]:
                 reason = (f"Waiting for {'both named' if owner.pair(day) else 'two eligible'} matches. Main exclusion — "
                           + max(status["excluded"], key=status["excluded"].get))
+            if protocol:
+                try:
+                    hybrid.note_check(folder(root), status, reason, now)
+                except (*BAD, OSError):
+                    ctx.issue("v63_selector", day, "Could not save why no pair qualified", "zz-pairs")
             slates.append({**status, "status": "waiting", "reason": reason})
             continue
         trial = None
@@ -335,7 +340,7 @@ def select(ctx):
             root, rec, day, registration, issued, archive=True))})
         if trial and slates[-1]["status"] == "saved" and read(p) == lock:
             try:
-                hybrid.save_trial(folder(root), lock, trial)
+                hybrid.save_trial(folder(root), lock, trial, {k: status[k] for k in ("checked", "eligible", "confirmed", "excluded")})
             except (ValueError, OSError):
                 ctx.issue("v63_selector", day, "Could not save the research pair", "zz-pairs")
     return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"],
@@ -440,7 +445,7 @@ def audit(ctx):
     files = sorted((base_dir / "decisions").glob("*.json"))
     totals = dict(verified=0, wins=0, void=0, skipped=0, pending=0, invalid=0,
                   matched=0, study_wins=0, official_wins=0)
-    recent, comparisons = [], []
+    recent, comparisons, skipped = [], [], []
     finals = V._results(ctx.root) if files else {}
     for path in files:
         day, rec = path.stem, read(path)
@@ -449,6 +454,8 @@ def audit(ctx):
                 raise ValueError("invalid decision")
             if rec["status"] == "skipped":
                 totals["skipped"] += 1
+                if hybrid.active(base_dir, day, V.utc(rec["closed"])):
+                    skipped.append(hybrid.skipped_why(base_dir, day))
                 continue
             fixtures = [item["fixture"] for item in rec["legs"]]
             states = [settle.leg_state(ctx.root, f, rec["issued"], finals, ctx.now) for f in fixtures]
@@ -475,7 +482,7 @@ def audit(ctx):
                       "zz-pairs", "fail")
     return reply(f"Official five · {totals['wins']} wins from {totals['verified']} verified, "
                  f"{totals['pending']} pending, {totals['skipped']} skipped", **totals,
-                 v63=hybrid.report(comparisons), recent=recent[-7:][::-1], pool=pool_of(V.sydney_day(ctx.now)))
+                 v63=hybrid.report(comparisons, skipped), recent=recent[-7:][::-1], pool=pool_of(V.sydney_day(ctx.now)))
 
 
 def monitor(ctx):
