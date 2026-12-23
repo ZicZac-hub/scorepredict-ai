@@ -1,0 +1,1786 @@
+{
+ "generated_for": "auto research 2026-12-23",
+ "written_at_utc": "2026-12-23T10:00:15.749941+00:00",
+ "half_life": 365,
+ "v51_sources": [
+  "history",
+  "similar",
+  "rest",
+  "draw",
+  "temperature"
+ ],
+ "games": 2698,
+ "build_days": "2026-11-19 to 2026-12-08",
+ "n_build_days": 20,
+ "unseen_days": "2026-12-09 to 2026-12-22",
+ "n_unseen_days": 14,
+ "build_games": 1064,
+ "unseen_games": 1634,
+ "unseen_big_games": 159,
+ "v51_build_fit": {
+  "w_history": 0.019863,
+  "w_similar": 0.018596,
+  "c_rest": -0.101573,
+  "c_cong": -0.049139,
+  "c_draw": 0.090412,
+  "c_temp": -0.003703
+ },
+ "v52_layer_build_fit": {
+  "w_dc": 0.073877
+ },
+ "v51_vs_market_unseen": {
+  "games": 1634,
+  "days": 14,
+  "mean": 0.0009,
+  "low_95": -0.00106,
+  "high_95": 0.0025,
+  "p_not_better": 0.2025,
+  "game_low_95": -0.00145,
+  "game_high_95": 0.00326
+ },
+ "v52_vs_v51_unseen": {
+  "games": 1634,
+  "days": 14,
+  "mean": 0.00036,
+  "low_95": 6e-05,
+  "high_95": 0.00056
+ },
+ "v52_note": "V52's Dixon-Coles pool only; its goal-line term (V54) has no BUILD days to be fitted on",
+ "similar_weight_per_game_with_history": {
+  "games": 2595,
+  "with_it": 2364,
+  "median_time_weighted_games": 15.11755099386793
+ },
+ "methods": {
+  "similar_scores": {
+   "build_games_with_it": 896,
+   "unseen_games_with_it": 1468,
+   "status": "tested",
+   "fit": {
+    "w_history": 0.042274,
+    "c_rest": -0.02877,
+    "c_cong": -0.011901,
+    "c_draw": 0.095879,
+    "c_temp": -0.004239
+   },
+   "own_params": {
+    "w_similar_scores": 0.0
+   },
+   "gain_vs_v51_unseen_all": {
+    "games": 1634,
+    "days": 14,
+    "mean": -0.00021,
+    "low_95": -0.00128,
+    "high_95": 0.00095,
+    "p_not_better": 0.6095,
+    "game_low_95": -0.00124,
+    "game_high_95": 0.00076
+   },
+   "gain_vs_v51_unseen_with_it": {
+    "games": 1468,
+    "days": 14,
+    "mean": -0.00057,
+    "low_95": -0.0018,
+    "high_95": 0.0007,
+    "p_not_better": 0.7735,
+    "game_low_95": -0.00165,
+    "game_high_95": 0.00053
+   },
+   "gain_vs_v51_unseen_big": {
+    "games": 159,
+    "days": 12,
+    "mean": -0.00298,
+    "low_95": -0.00624,
+    "high_95": 0.00082,
+    "p_not_better": 0.937,
+    "game_low_95": -0.00641,
+    "game_high_95": 0.00059
+   },
+   "gain_vs_v51_build": {
+    "games": 1064,
+    "days": 20,
+    "mean": -7e-05,
+    "low_95": -0.00077,
+    "high_95": 0.00059,
+    "p_not_better": 0.588,
+    "game_low_95": -0.00071,
+    "game_high_95": 0.00062
+   },
+   "walk_forward_vs_v51": {
+    "days": 14,
+    "mean_daily_gain": 0.00023,
+    "low_95": -0.00012,
+    "high_95": 0.00072,
+    "days_better": 6
+   },
+   "v52_layer": {
+    "w_dc": 0.076754
+   },
+   "gain_vs_v52_unseen_all": {
+    "games": 1634,
+    "days": 14,
+    "mean": -0.0002,
+    "low_95": -0.00119,
+    "high_95": 0.00087
+   }
+  }
+ },
+ "doubles_unseen_big": {
+  "market": {
+   "days": 12,
+   "five": 0,
+   "ten": 0,
+   "expected_five": 0.833,
+   "expected_ten": 1.493,
+   "per_day": [
+    {
+     "day": "2026-12-09",
+     "pair": [
+      "1635608",
+      "1635633"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0539
+    },
+    {
+     "day": "2026-12-10",
+     "pair": [
+      "1635610",
+      "1635732"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.062
+    },
+    {
+     "day": "2026-12-11",
+     "pair": [
+      "1636284",
+      "1636433"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0765
+    },
+    {
+     "day": "2026-12-12",
+     "pair": [
+      "1552847",
+      "1570486"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0684
+    },
+    {
+     "day": "2026-12-13",
+     "pair": [
+      "1550228",
+      "1550229"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0742
+    },
+    {
+     "day": "2026-12-14",
+     "pair": [
+      "1552850",
+      "1557516"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0942
+    },
+    {
+     "day": "2026-12-15",
+     "pair": [
+      "1557512",
+      "1570487"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0757
+    },
+    {
+     "day": "2026-12-18",
+     "pair": [
+      "1636455",
+      "1636458"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0721
+    },
+    {
+     "day": "2026-12-19",
+     "pair": [
+      "1550241",
+      "1557519"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0457
+    },
+    {
+     "day": "2026-12-20",
+     "pair": [
+      "1557522",
+      "1570502"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0776
+    },
+    {
+     "day": "2026-12-21",
+     "pair": [
+      "1550242",
+      "1570496"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0819
+    },
+    {
+     "day": "2026-12-22",
+     "pair": [
+      "1557521",
+      "1570494"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0509
+    }
+   ]
+  },
+  "v51": {
+   "days": 12,
+   "five": 0,
+   "ten": 1,
+   "expected_five": 0.873,
+   "expected_ten": 1.543,
+   "per_day": [
+    {
+     "day": "2026-12-09",
+     "pair": [
+      "1635608",
+      "1635633"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0565
+    },
+    {
+     "day": "2026-12-10",
+     "pair": [
+      "1635610",
+      "1635732"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0659
+    },
+    {
+     "day": "2026-12-11",
+     "pair": [
+      "1636284",
+      "1636433"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0803
+    },
+    {
+     "day": "2026-12-12",
+     "pair": [
+      "1552847",
+      "1570486"
+     ],
+     "five": false,
+     "ten": true,
+     "five_cov": 0.072
+    },
+    {
+     "day": "2026-12-13",
+     "pair": [
+      "1550228",
+      "1552849"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0783
+    },
+    {
+     "day": "2026-12-14",
+     "pair": [
+      "1552850",
+      "1557516"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0989
+    },
+    {
+     "day": "2026-12-15",
+     "pair": [
+      "1557512",
+      "1570487"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0798
+    },
+    {
+     "day": "2026-12-18",
+     "pair": [
+      "1636458",
+      "1636481"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0729
+    },
+    {
+     "day": "2026-12-19",
+     "pair": [
+      "1550241",
+      "1557519"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0488
+    },
+    {
+     "day": "2026-12-20",
+     "pair": [
+      "1557522",
+      "1570502"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0808
+    },
+    {
+     "day": "2026-12-21",
+     "pair": [
+      "1550242",
+      "1570496"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0856
+    },
+    {
+     "day": "2026-12-22",
+     "pair": [
+      "1557521",
+      "1570494"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0531
+    }
+   ]
+  },
+  "similar_scores": {
+   "days": 12,
+   "five": 0,
+   "ten": 1,
+   "expected_five": 0.876,
+   "expected_ten": 1.55,
+   "per_day": [
+    {
+     "day": "2026-12-09",
+     "pair": [
+      "1635608",
+      "1635633"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0564
+    },
+    {
+     "day": "2026-12-10",
+     "pair": [
+      "1635610",
+      "1635732"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0661
+    },
+    {
+     "day": "2026-12-11",
+     "pair": [
+      "1636209",
+      "1636433"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0805
+    },
+    {
+     "day": "2026-12-12",
+     "pair": [
+      "1552847",
+      "1570486"
+     ],
+     "five": false,
+     "ten": true,
+     "five_cov": 0.0722
+    },
+    {
+     "day": "2026-12-13",
+     "pair": [
+      "1550228",
+      "1552849"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0787
+    },
+    {
+     "day": "2026-12-14",
+     "pair": [
+      "1552850",
+      "1557516"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0994
+    },
+    {
+     "day": "2026-12-15",
+     "pair": [
+      "1557512",
+      "1570487"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0801
+    },
+    {
+     "day": "2026-12-18",
+     "pair": [
+      "1636458",
+      "1636481"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0727
+    },
+    {
+     "day": "2026-12-19",
+     "pair": [
+      "1550241",
+      "1557519"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.049
+    },
+    {
+     "day": "2026-12-20",
+     "pair": [
+      "1557522",
+      "1570502"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0813
+    },
+    {
+     "day": "2026-12-21",
+     "pair": [
+      "1550242",
+      "1570496"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0857
+    },
+    {
+     "day": "2026-12-22",
+     "pair": [
+      "1557521",
+      "1570494"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0534
+    }
+   ]
+  }
+ },
+ "doubles_unseen_all": {
+  "market": {
+   "days": 14,
+   "five": 0,
+   "ten": 1,
+   "expected_five": 1.79,
+   "expected_ten": 3.163,
+   "per_day": [
+    {
+     "day": "2026-12-09",
+     "pair": [
+      "1612289",
+      "1558579"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1112
+    },
+    {
+     "day": "2026-12-10",
+     "pair": [
+      "1601648",
+      "1612295"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0859
+    },
+    {
+     "day": "2026-12-11",
+     "pair": [
+      "1611423",
+      "1594938"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1586
+    },
+    {
+     "day": "2026-12-12",
+     "pair": [
+      "1611450",
+      "1641375"
+     ],
+     "five": false,
+     "ten": true,
+     "five_cov": 0.1343
+    },
+    {
+     "day": "2026-12-13",
+     "pair": [
+      "1600846",
+      "1641249"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1195
+    },
+    {
+     "day": "2026-12-14",
+     "pair": [
+      "1557516",
+      "1581582"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1028
+    },
+    {
+     "day": "2026-12-15",
+     "pair": [
+      "1611475",
+      "1629172"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1392
+    },
+    {
+     "day": "2026-12-16",
+     "pair": [
+      "1600398",
+      "1611482"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1391
+    },
+    {
+     "day": "2026-12-17",
+     "pair": [
+      "1594942",
+      "1594943"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1331
+    },
+    {
+     "day": "2026-12-18",
+     "pair": [
+      "1594945",
+      "1594948"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1279
+    },
+    {
+     "day": "2026-12-19",
+     "pair": [
+      "1611480",
+      "1641392"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.152
+    },
+    {
+     "day": "2026-12-20",
+     "pair": [
+      "1607496",
+      "1611478"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1323
+    },
+    {
+     "day": "2026-12-21",
+     "pair": [
+      "1607495",
+      "1641385"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1422
+    },
+    {
+     "day": "2026-12-22",
+     "pair": [
+      "1641390",
+      "1633975"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1119
+    }
+   ]
+  },
+  "v51": {
+   "days": 14,
+   "five": 0,
+   "ten": 1,
+   "expected_five": 1.839,
+   "expected_ten": 3.284,
+   "per_day": [
+    {
+     "day": "2026-12-09",
+     "pair": [
+      "1612289",
+      "1612291"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1184
+    },
+    {
+     "day": "2026-12-10",
+     "pair": [
+      "1601648",
+      "1612295"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.093
+    },
+    {
+     "day": "2026-12-11",
+     "pair": [
+      "1611423",
+      "1594938"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1575
+    },
+    {
+     "day": "2026-12-12",
+     "pair": [
+      "1611450",
+      "1641375"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1345
+    },
+    {
+     "day": "2026-12-13",
+     "pair": [
+      "1600846",
+      "1641249"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1201
+    },
+    {
+     "day": "2026-12-14",
+     "pair": [
+      "1557516",
+      "1581582"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1025
+    },
+    {
+     "day": "2026-12-15",
+     "pair": [
+      "1611475",
+      "1629172"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.143
+    },
+    {
+     "day": "2026-12-16",
+     "pair": [
+      "1600398",
+      "1611482"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1401
+    },
+    {
+     "day": "2026-12-17",
+     "pair": [
+      "1594943",
+      "1629170"
+     ],
+     "five": false,
+     "ten": true,
+     "five_cov": 0.1388
+    },
+    {
+     "day": "2026-12-18",
+     "pair": [
+      "1594945",
+      "1594948"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1334
+    },
+    {
+     "day": "2026-12-19",
+     "pair": [
+      "1611480",
+      "1641392"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1582
+    },
+    {
+     "day": "2026-12-20",
+     "pair": [
+      "1607496",
+      "1654482"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1368
+    },
+    {
+     "day": "2026-12-21",
+     "pair": [
+      "1607494",
+      "1641385"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.147
+    },
+    {
+     "day": "2026-12-22",
+     "pair": [
+      "1641390",
+      "1633975"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1162
+    }
+   ]
+  },
+  "similar_scores": {
+   "days": 14,
+   "five": 0,
+   "ten": 1,
+   "expected_five": 1.846,
+   "expected_ten": 3.295,
+   "per_day": [
+    {
+     "day": "2026-12-09",
+     "pair": [
+      "1612289",
+      "1612291"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1194
+    },
+    {
+     "day": "2026-12-10",
+     "pair": [
+      "1601648",
+      "1612295"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.0934
+    },
+    {
+     "day": "2026-12-11",
+     "pair": [
+      "1611423",
+      "1594938"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1575
+    },
+    {
+     "day": "2026-12-12",
+     "pair": [
+      "1611450",
+      "1641375"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1348
+    },
+    {
+     "day": "2026-12-13",
+     "pair": [
+      "1600846",
+      "1641249"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1202
+    },
+    {
+     "day": "2026-12-14",
+     "pair": [
+      "1557516",
+      "1581582"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1029
+    },
+    {
+     "day": "2026-12-15",
+     "pair": [
+      "1611475",
+      "1629172"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1425
+    },
+    {
+     "day": "2026-12-16",
+     "pair": [
+      "1600398",
+      "1611482"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1395
+    },
+    {
+     "day": "2026-12-17",
+     "pair": [
+      "1594943",
+      "1629170"
+     ],
+     "five": false,
+     "ten": true,
+     "five_cov": 0.1402
+    },
+    {
+     "day": "2026-12-18",
+     "pair": [
+      "1594945",
+      "1594948"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1341
+    },
+    {
+     "day": "2026-12-19",
+     "pair": [
+      "1611480",
+      "1641392"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1599
+    },
+    {
+     "day": "2026-12-20",
+     "pair": [
+      "1607496",
+      "1654482"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1371
+    },
+    {
+     "day": "2026-12-21",
+     "pair": [
+      "1607494",
+      "1641385"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.1472
+    },
+    {
+     "day": "2026-12-22",
+     "pair": [
+      "1641390",
+      "1633975"
+     ],
+     "five": false,
+     "ten": false,
+     "five_cov": 0.117
+    }
+   ]
+  }
+ },
+ "round_correlation": {
+  "window_minutes": 20,
+  "s_grid": [
+   0.0,
+   0.4,
+   0.01
+  ],
+  "same_league": {
+   "build_rounds": 155,
+   "build_games": 495,
+   "unseen_rounds": 261,
+   "unseen_games": 917,
+   "unseen_big_rounds": 18,
+   "s_shared_build": 0.0,
+   "s_separate_build": 0.0,
+   "gain_shared_vs_v51_unseen": {
+    "games": 917,
+    "days": 14,
+    "mean": 0.0,
+    "low_95": 0.0,
+    "high_95": 0.0
+   },
+   "gain_separate_vs_v51_unseen": {
+    "games": 917,
+    "days": 14,
+    "mean": 0.0,
+    "low_95": 0.0,
+    "high_95": 0.0
+   },
+   "gain_shared_vs_separate_unseen": {
+    "games": 917,
+    "days": 14,
+    "mean": -0.0,
+    "low_95": -0.0,
+    "high_95": -0.0
+   },
+   "gain_shared_vs_v51_build": {
+    "games": 495,
+    "days": 20,
+    "mean": 0.0,
+    "low_95": 0.0,
+    "high_95": 0.0
+   },
+   "s_shared_unseen_best": 0.0,
+   "residual_corr_build": {
+    "pairs": 795,
+    "days": 20,
+    "corr": 0.0105,
+    "low_95": -0.0473,
+    "high_95": 0.072
+   },
+   "residual_corr_unseen": {
+    "pairs": 1866,
+    "days": 14,
+    "corr": -0.0372,
+    "low_95": -0.0967,
+    "high_95": -0.0075
+   },
+   "gain_shared_vs_v51_unseen_big": {
+    "games": 99,
+    "days": 8,
+    "mean": -0.0,
+    "low_95": -0.0,
+    "high_95": -0.0
+   }
+  },
+  "cross_league": {
+   "build_rounds": 157,
+   "build_games": 599,
+   "unseen_rounds": 167,
+   "unseen_games": 891,
+   "unseen_big_rounds": 56,
+   "s_shared_build": 0.09,
+   "s_separate_build": 0.19,
+   "gain_shared_vs_v51_unseen": {
+    "games": 891,
+    "days": 14,
+    "mean": -0.00211,
+    "low_95": -0.00373,
+    "high_95": 0.0001
+   },
+   "gain_separate_vs_v51_unseen": {
+    "games": 891,
+    "days": 14,
+    "mean": -0.00386,
+    "low_95": -0.00694,
+    "high_95": 0.00091
+   },
+   "gain_shared_vs_separate_unseen": {
+    "games": 891,
+    "days": 14,
+    "mean": 0.00175,
+    "low_95": -0.00182,
+    "high_95": 0.00418
+   },
+   "gain_shared_vs_v51_build": {
+    "games": 599,
+    "days": 18,
+    "mean": 0.00041,
+    "low_95": -0.00261,
+    "high_95": 0.00345
+   },
+   "s_shared_unseen_best": 0.0,
+   "residual_corr_build": {
+    "pairs": 1289,
+    "days": 18,
+    "corr": -0.0064,
+    "low_95": -0.0525,
+    "high_95": 0.0391
+   },
+   "residual_corr_unseen": {
+    "pairs": 3965,
+    "days": 14,
+    "corr": -0.0162,
+    "low_95": -0.0418,
+    "high_95": -0.0019
+   },
+   "gain_shared_vs_v51_unseen_big": {
+    "games": 411,
+    "days": 12,
+    "mean": -0.00391,
+    "low_95": -0.00527,
+    "high_95": -0.00233
+   }
+  },
+  "s_used_for_doubles": 0.0,
+  "doubles_unseen_big": {
+   "v51_window": {
+    "days": 11,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.808,
+    "expected_ten": 1.424,
+    "same_league_pairs": 3,
+    "per_day": [
+     {
+      "day": "2026-12-09",
+      "pair": [
+       "1635608",
+       "1635633"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0565
+     },
+     {
+      "day": "2026-12-10",
+      "pair": [
+       "1635637",
+       "1635732"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0611
+     },
+     {
+      "day": "2026-12-11",
+      "pair": [
+       "1636284",
+       "1636451"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0762
+     },
+     {
+      "day": "2026-12-12",
+      "pair": [
+       "1552847",
+       "1570486"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": true,
+      "five_cov": 0.072
+     },
+     {
+      "day": "2026-12-13",
+      "pair": [
+       "1550229",
+       "1552849"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0752
+     },
+     {
+      "day": "2026-12-14",
+      "pair": [
+       "1552850",
+       "1557516"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0989
+     },
+     {
+      "day": "2026-12-15",
+      "pair": [
+       "1557512",
+       "1570487"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0798
+     },
+     {
+      "day": "2026-12-18",
+      "pair": [
+       "1636458",
+       "1636481"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0729
+     },
+     {
+      "day": "2026-12-20",
+      "pair": [
+       "1557522",
+       "1570502"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0808
+     },
+     {
+      "day": "2026-12-21",
+      "pair": [
+       "1550245",
+       "1557525"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0818
+     },
+     {
+      "day": "2026-12-22",
+      "pair": [
+       "1557521",
+       "1570494"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0531
+     }
+    ]
+   },
+   "round_correlation": {
+    "days": 11,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.808,
+    "expected_ten": 1.424,
+    "same_league_pairs": 3,
+    "per_day": [
+     {
+      "day": "2026-12-09",
+      "pair": [
+       "1635608",
+       "1635633"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0565
+     },
+     {
+      "day": "2026-12-10",
+      "pair": [
+       "1635637",
+       "1635732"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0611
+     },
+     {
+      "day": "2026-12-11",
+      "pair": [
+       "1636284",
+       "1636451"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0762
+     },
+     {
+      "day": "2026-12-12",
+      "pair": [
+       "1552847",
+       "1570486"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": true,
+      "five_cov": 0.072
+     },
+     {
+      "day": "2026-12-13",
+      "pair": [
+       "1550229",
+       "1552849"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0752
+     },
+     {
+      "day": "2026-12-14",
+      "pair": [
+       "1552850",
+       "1557516"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0989
+     },
+     {
+      "day": "2026-12-15",
+      "pair": [
+       "1557512",
+       "1570487"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0798
+     },
+     {
+      "day": "2026-12-18",
+      "pair": [
+       "1636458",
+       "1636481"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0729
+     },
+     {
+      "day": "2026-12-20",
+      "pair": [
+       "1557522",
+       "1570502"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0808
+     },
+     {
+      "day": "2026-12-21",
+      "pair": [
+       "1550245",
+       "1557525"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0818
+     },
+     {
+      "day": "2026-12-22",
+      "pair": [
+       "1557521",
+       "1570494"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0531
+     }
+    ]
+   },
+   "days_with_a_different_pair": 0
+  },
+  "doubles_unseen_all": {
+   "v51_window": {
+    "days": 14,
+    "five": 0,
+    "ten": 2,
+    "expected_five": 1.721,
+    "expected_ten": 3.078,
+    "same_league_pairs": 8,
+    "per_day": [
+     {
+      "day": "2026-12-09",
+      "pair": [
+       "1612291",
+       "1612292"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1109
+     },
+     {
+      "day": "2026-12-10",
+      "pair": [
+       "1563319",
+       "1563321"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0876
+     },
+     {
+      "day": "2026-12-11",
+      "pair": [
+       "1594936",
+       "1594938"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1481
+     },
+     {
+      "day": "2026-12-12",
+      "pair": [
+       "1630684",
+       "1641375"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.133
+     },
+     {
+      "day": "2026-12-13",
+      "pair": [
+       "1600846",
+       "1627797"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1132
+     },
+     {
+      "day": "2026-12-14",
+      "pair": [
+       "1557516",
+       "1581582"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1025
+     },
+     {
+      "day": "2026-12-15",
+      "pair": [
+       "1604094",
+       "1629172"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1148
+     },
+     {
+      "day": "2026-12-16",
+      "pair": [
+       "1600395",
+       "1600398"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": true,
+      "five_cov": 0.1254
+     },
+     {
+      "day": "2026-12-17",
+      "pair": [
+       "1594942",
+       "1594943"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1355
+     },
+     {
+      "day": "2026-12-18",
+      "pair": [
+       "1594945",
+       "1594948"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1334
+     },
+     {
+      "day": "2026-12-19",
+      "pair": [
+       "1611476",
+       "1611481"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.128
+     },
+     {
+      "day": "2026-12-20",
+      "pair": [
+       "1607496",
+       "1611479"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": true,
+      "five_cov": 0.1355
+     },
+     {
+      "day": "2026-12-21",
+      "pair": [
+       "1607494",
+       "1607498"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1442
+     },
+     {
+      "day": "2026-12-22",
+      "pair": [
+       "1637027",
+       "1641390"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1087
+     }
+    ]
+   },
+   "round_correlation": {
+    "days": 14,
+    "five": 0,
+    "ten": 2,
+    "expected_five": 1.721,
+    "expected_ten": 3.078,
+    "same_league_pairs": 8,
+    "per_day": [
+     {
+      "day": "2026-12-09",
+      "pair": [
+       "1612291",
+       "1612292"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1109
+     },
+     {
+      "day": "2026-12-10",
+      "pair": [
+       "1563319",
+       "1563321"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.0876
+     },
+     {
+      "day": "2026-12-11",
+      "pair": [
+       "1594936",
+       "1594938"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1481
+     },
+     {
+      "day": "2026-12-12",
+      "pair": [
+       "1630684",
+       "1641375"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.133
+     },
+     {
+      "day": "2026-12-13",
+      "pair": [
+       "1600846",
+       "1627797"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1132
+     },
+     {
+      "day": "2026-12-14",
+      "pair": [
+       "1557516",
+       "1581582"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1025
+     },
+     {
+      "day": "2026-12-15",
+      "pair": [
+       "1604094",
+       "1629172"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1148
+     },
+     {
+      "day": "2026-12-16",
+      "pair": [
+       "1600395",
+       "1600398"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": true,
+      "five_cov": 0.1254
+     },
+     {
+      "day": "2026-12-17",
+      "pair": [
+       "1594942",
+       "1594943"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1355
+     },
+     {
+      "day": "2026-12-18",
+      "pair": [
+       "1594945",
+       "1594948"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1334
+     },
+     {
+      "day": "2026-12-19",
+      "pair": [
+       "1611476",
+       "1611481"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.128
+     },
+     {
+      "day": "2026-12-20",
+      "pair": [
+       "1607496",
+       "1611479"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": true,
+      "five_cov": 0.1355
+     },
+     {
+      "day": "2026-12-21",
+      "pair": [
+       "1607494",
+       "1607498"
+      ],
+      "same_league": true,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1442
+     },
+     {
+      "day": "2026-12-22",
+      "pair": [
+       "1637027",
+       "1641390"
+      ],
+      "same_league": false,
+      "five": false,
+      "ten": false,
+      "five_cov": 0.1087
+     }
+    ]
+   },
+   "days_with_a_different_pair": 0
+  }
+ },
+ "frozen_league_shape": {
+  "half_life": 365,
+  "own_params": {
+   "w_league_shape": 0.156712
+  },
+  "from_day": "2026-12-18",
+  "through_day": "2026-12-22",
+  "games": 858,
+  "games_with_it": 855,
+  "per_day": {
+   "2026-12-18": {
+    "games": 60,
+    "mean_gain": 0.00052
+   },
+   "2026-12-19": {
+    "games": 159,
+    "mean_gain": -0.00026
+   },
+   "2026-12-20": {
+    "games": 364,
+    "mean_gain": 0.0023
+   },
+   "2026-12-21": {
+    "games": 231,
+    "mean_gain": -0.00108
+   },
+   "2026-12-22": {
+    "games": 41,
+    "mean_gain": -0.00097
+   }
+  },
+  "mean_gain_games_with_it": 0.00063,
+  "game_low_95": -0.00034,
+  "game_high_95": 0.00164,
+  "note": "too few days for a day range; the game range ignores that games of one day belong together"
+ },
+ "frozen_missing_regulars": {
+  "half_life": 180,
+  "own_params": {
+   "a_reg": -0.094296,
+   "d_reg": 0.091512
+  },
+  "from_day": "2026-12-19",
+  "through_day": "2026-12-22",
+  "games": 796,
+  "games_with_it": 178,
+  "per_day": {
+   "2026-12-19": {
+    "games": 50,
+    "mean_gain": 0.00078
+   },
+   "2026-12-20": {
+    "games": 52,
+    "mean_gain": 0.0018
+   },
+   "2026-12-21": {
+    "games": 50,
+    "mean_gain": -0.00286
+   },
+   "2026-12-22": {
+    "games": 26,
+    "mean_gain": 0.00084
+   }
+  },
+  "mean_gain_games_with_it": 7e-05,
+  "game_low_95": -0.00284,
+  "game_high_95": 0.00308,
+  "note": "too few days for a day range; the game range ignores that games of one day belong together"
+ },
+ "frozen_half_state": {
+  "half_life": 180,
+  "own_params": {
+   "w_half_state": 0.449246
+  },
+  "from_day": "2026-12-20",
+  "through_day": "2026-12-22",
+  "games": 637,
+  "games_with_it": 637,
+  "per_day": {
+   "2026-12-20": {
+    "games": 365,
+    "mean_gain": 0.00335
+   },
+   "2026-12-21": {
+    "games": 231,
+    "mean_gain": 0.00282
+   },
+   "2026-12-22": {
+    "games": 41,
+    "mean_gain": 0.0015
+   }
+  },
+  "mean_gain_games_with_it": 0.00304,
+  "game_low_95": 0.00045,
+  "game_high_95": 0.00604,
+  "note": "too few days for a day range; the game range ignores that games of one day belong together"
+ }
+}
