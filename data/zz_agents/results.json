@@ -1,20 +1,20 @@
 {
  "zz-audit.accuracy": {
-  "at": "2026-12-23T14:51:55.158282+00:00",
+  "at": "2026-12-23T15:00:55.153417+00:00",
   "metrics": {
    "after_extra_time": 16,
-   "finals": 3216,
-   "games_pending": 15,
+   "finals": 3223,
+   "games_pending": 8,
    "games_void": 13,
    "rates": {
     "exact_score": {
      "range": [
-      0.0945,
-      0.1292
+      0.0947,
+      0.1294
      ],
      "rate": 11.1,
-     "settled": 1256,
-     "wins": 139
+     "settled": 1263,
+     "wins": 140
     },
     "five": {
      "chance_of_so_few": 0.234,
@@ -40,21 +40,21 @@
     },
     "win_draw_lose": {
      "range": [
-      0.4772,
-      0.5324
+      0.4776,
+      0.5327
      ],
      "rate": 50.5,
-     "settled": 1256,
-     "wins": 634
+     "settled": 1263,
+     "wins": 638
     }
    },
    "website_agrees": null
   },
-  "seconds": 0.89,
+  "seconds": 0.87,
   "summary": "Win/draw/lose 50.5%, exact score 11.1%, exact five 0 of 15"
  },
  "zz-audit.five_results": {
-  "at": "2026-12-23T14:55:24.159175+00:00",
+  "at": "2026-12-23T15:00:54.265578+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -181,7 +181,7 @@
     "live_change": false,
     "matched": 1,
     "official_wins": 0,
-    "pending": 1,
+    "pending": 0,
     "recent": [
      {
       "confirmed": 0,
@@ -210,13 +210,16 @@
         "1-1"
        ]
       ],
-      "scores": null,
-      "status": "pending",
+      "scores": [
+       "0-1",
+       "1-0"
+      ],
+      "status": "verified",
       "teams": [
        "AS Marsa v Club Africain",
        "Sidama Bunna v Ethiopian Medhin"
       ],
-      "won": null
+      "won": true
      },
      {
       "confirmed": 0,
@@ -298,9 +301,9 @@
     "research_only": true,
     "skipped": 0,
     "study_wins": 0,
-    "verified": 2,
+    "verified": 3,
     "void": 0,
-    "wins": 0
+    "wins": 1
    },
    "wins": 0,
    "world_shadow": {
@@ -308,7 +311,7 @@
     "live_change": false,
     "matched": 1,
     "official_wins": 0,
-    "pending": 1,
+    "pending": 0,
     "recent": [
      {
       "confirmed": 0,
@@ -337,13 +340,16 @@
         "1-1"
        ]
       ],
-      "scores": null,
-      "status": "pending",
+      "scores": [
+       "0-1",
+       "1-0"
+      ],
+      "status": "verified",
       "teams": [
        "AS Marsa v Club Africain",
        "Sidama Bunna v Ethiopian Medhin"
       ],
-      "won": null
+      "won": true
      },
      {
       "confirmed": 0,
@@ -425,12 +431,12 @@
     "research_only": true,
     "skipped": 0,
     "study_wins": 0,
-    "verified": 2,
+    "verified": 3,
     "void": 0,
-    "wins": 0
+    "wins": 1
    }
   },
-  "seconds": 0.68,
+  "seconds": 0.67,
   "summary": "Official five · 0 wins from 1 verified, 1 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -474,18 +480,18 @@
   "summary": "589 replayed doubles graded again, 0 differences"
  },
  "zz-audit.matches_check": {
-  "at": "2026-12-23T14:00:24.982985+00:00",
+  "at": "2026-12-23T15:00:24.866802+00:00",
   "metrics": {
    "compared": 257,
    "live_change": false,
    "reports": 28,
    "wrong": 0
   },
-  "seconds": 0.2,
+  "seconds": 0.21,
   "summary": "28 match reports checked, 257 recent scores compared with verified finals, 0 wrong"
  },
  "zz-audit.misses": {
-  "at": "2026-12-23T14:51:55.470909+00:00",
+  "at": "2026-12-23T15:00:55.445236+00:00",
   "metrics": {
    "expected": 1.38,
    "median_joint_rank": 63,
@@ -1272,7 +1278,7 @@
    "wins": 0,
    "with_grids": 11
   },
-  "seconds": 0.3,
+  "seconds": 0.28,
   "summary": "0 of 15 daily doubles won, 1.38 expected. Most common miss: the second match's real score was on no line (6 of 15)"
  },
  "zz-audit.review": {
@@ -1299,19 +1305,19 @@
   "summary": "live over earlier: Needs more unseen games: 988 of 1,000 games and 11 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-23T14:55:23.469572+00:00",
+  "at": "2026-12-23T15:00:53.581570+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
     "settled": 10,
     "wins": 0
    },
-   "pending": 3,
+   "pending": 2,
    "records": 65,
-   "verified": 61,
+   "verified": 62,
    "void": 1
   },
-  "seconds": 0.28,
+  "seconds": 0.27,
   "summary": "65 frozen picks checked, unchanged. V52 series (includes challenger days) won 0 of 10"
  },
  "zz-audit.trials": {
@@ -1339,7 +1345,7 @@
   "summary": "Checked 2 due matches: 1 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2026-12-23T14:56:23.855604+00:00",
+  "at": "2026-12-23T15:00:54.428887+00:00",
   "metrics": {
    "live_change": false,
    "named_pair": {
@@ -1352,25 +1358,25 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 0.69,
+  "seconds": 1.13,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-24 is locked"
  },
  "zz-data.freshness": {
-  "at": "2026-12-23T14:45:23.919026+00:00",
+  "at": "2026-12-23T15:00:23.972733+00:00",
   "metrics": {
    "ages_minutes": {
-    "collector": 43.8,
-    "evidence": 3.0,
-    "predictions": 2.7,
-    "results": 3.2
+    "collector": 58.8,
+    "evidence": 4.2,
+    "predictions": 4.0,
+    "results": 4.4
    },
    "allowance": {
-    "as_of": "2026-12-23T14:42:25.835068+00:00",
+    "as_of": "2026-12-23T14:56:10.622471+00:00",
     "day": "2026-12-23",
     "limit": 7500,
     "mode": "normal",
-    "tracked": 1608,
-    "used": 1781
+    "tracked": 1614,
+    "used": 1791
    },
    "duplicates": 0,
    "finals_overdue": 0,
@@ -1385,18 +1391,18 @@
    },
    "provider_fresh": 0
   },
-  "seconds": 0.63,
-  "summary": "Live data 3 min old, 0 finals overdue, 1781 of 7500 requests used"
+  "seconds": 0.72,
+  "summary": "Live data 4 min old, 0 finals overdue, 1791 of 7500 requests used"
  },
  "zz-design.five_display": {
-  "at": "2026-12-23T14:45:23.524119+00:00",
+  "at": "2026-12-23T15:00:23.664996+00:00",
   "metrics": {
    "issues": 0,
    "live_change": false,
    "research_only": true,
    "sets": 2
   },
-  "seconds": 0.19,
+  "seconds": 0.35,
   "summary": "Website study checked · 2 recent sets, 0 display issues"
  },
  "zz-design.website": {
@@ -1468,7 +1474,7 @@
   "summary": "V52 challenger is locked; next: 15 pairs compared for 2026-12-25, best estimate 10.6%"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-23T14:56:24.157845+00:00",
+  "at": "2026-12-23T15:00:54.657404+00:00",
   "metrics": {
    "live_change": false,
    "official_engine": "V63",
@@ -1488,7 +1494,7 @@
    "started": "2026-12-21T09:47:03.396317+00:00",
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2026-12-23T14:56:23.163304+00:00",
+    "as_of": "2026-12-23T15:00:53.298432+00:00",
     "coverage": 0.08922296178364325,
     "day": "2026-12-25",
     "expires": "2026-12-23T15:58:30.940074+00:00",
@@ -1672,11 +1678,11 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 0.93,
+  "seconds": 1.35,
   "summary": "V63 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
-  "at": "2026-12-23T14:51:54.959128+00:00",
+  "at": "2026-12-23T15:00:54.938987+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -1854,29 +1860,29 @@
     }
    }
   },
-  "seconds": 0.29,
+  "seconds": 0.27,
   "summary": "0 of 10 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-23T14:51:54.327567+00:00",
+  "at": "2026-12-23T15:00:54.383095+00:00",
   "metrics": {
    "gains": [
     {
      "better": "live",
      "days": 12,
-     "gain": 0.00216,
-     "games": 999,
-     "high": 0.00481,
-     "low": -0.00123,
+     "gain": 0.00224,
+     "games": 1006,
+     "high": 0.00489,
+     "low": -0.0011,
      "worse": "prices"
     },
     {
      "better": "live",
      "days": 12,
-     "gain": 0.00338,
-     "games": 999,
-     "high": 0.00595,
-     "low": 0.00023,
+     "gain": 0.00343,
+     "games": 1006,
+     "high": 0.00599,
+     "low": 0.00026,
      "worse": "earlier"
     }
    ],
@@ -1947,144 +1953,144 @@
    ],
    "models": {
     "earlier": {
-     "brier": 0.9332,
-     "games": 999,
+     "brier": 0.9329,
+     "games": 1006,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 223.6,
-       "happened": 217
+       "expected": 226.1,
+       "happened": 220
       },
       "0-0": {
-       "expected": 66.8,
+       "expected": 67.7,
        "happened": 53
       },
       "5 or more goals": {
-       "expected": 172.4,
-       "happened": 181
+       "expected": 173.0,
+       "happened": 183
       },
       "draws": {
-       "expected": 250.3,
-       "happened": 243
+       "expected": 252.5,
+       "happened": 244
       }
      },
-     "log_loss": 2.9824,
-     "top_five_expected": 480.1,
-     "top_five_hits": 462,
-     "top_score_expected": 123.9,
-     "top_score_hits": 111,
-     "win_draw_lose_hits": 507
+     "log_loss": 2.9817,
+     "top_five_expected": 484.2,
+     "top_five_hits": 467,
+     "top_score_expected": 125.0,
+     "top_score_hits": 113,
+     "win_draw_lose_hits": 511
     },
     "live": {
-     "brier": 0.933,
-     "games": 999,
+     "brier": 0.9328,
+     "games": 1006,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 220.3,
-       "happened": 217
+       "expected": 222.7,
+       "happened": 220
       },
       "0-0": {
-       "expected": 65.4,
+       "expected": 66.2,
        "happened": 53
       },
       "5 or more goals": {
-       "expected": 173.7,
-       "happened": 181
+       "expected": 174.3,
+       "happened": 183
       },
       "draws": {
-       "expected": 243.4,
-       "happened": 243
+       "expected": 245.5,
+       "happened": 244
       }
      },
-     "log_loss": 2.979,
-     "top_five_expected": 475.2,
-     "top_five_hits": 460,
-     "top_score_expected": 121.0,
-     "top_score_hits": 108,
-     "win_draw_lose_hits": 509
+     "log_loss": 2.9783,
+     "top_five_expected": 479.3,
+     "top_five_hits": 465,
+     "top_score_expected": 122.0,
+     "top_score_hits": 109,
+     "win_draw_lose_hits": 513
     },
     "prices": {
-     "brier": 0.9329,
-     "games": 999,
+     "brier": 0.9327,
+     "games": 1006,
      "kinds": {
       "0 or 1 goal": {
-       "expected": 221.7,
-       "happened": 217
+       "expected": 224.1,
+       "happened": 220
       },
       "0-0": {
-       "expected": 63.7,
+       "expected": 64.5,
        "happened": 53
       },
       "5 or more goals": {
-       "expected": 175.7,
-       "happened": 181
+       "expected": 176.3,
+       "happened": 183
       },
       "draws": {
-       "expected": 240.5,
-       "happened": 243
+       "expected": 242.6,
+       "happened": 244
       }
      },
-     "log_loss": 2.9812,
-     "top_five_expected": 476.5,
-     "top_five_hits": 463,
-     "top_score_expected": 120.6,
-     "top_score_hits": 104,
-     "win_draw_lose_hits": 508
+     "log_loss": 2.9805,
+     "top_five_expected": 480.7,
+     "top_five_hits": 468,
+     "top_score_expected": 121.6,
+     "top_score_hits": 106,
+     "win_draw_lose_hits": 512
     }
    },
    "website": {
     "days": 12,
-    "games": 999,
+    "games": 1006,
     "kinds": {
      "0 or 1 goal": {
-      "expected": 220.3,
-      "happened": 217
+      "expected": 222.7,
+      "happened": 220
      },
      "0-0": {
-      "expected": 65.4,
+      "expected": 66.2,
       "happened": 53
      },
      "5 or more goals": {
-      "expected": 173.7,
-      "happened": 181
+      "expected": 174.3,
+      "happened": 183
      },
      "draws": {
-      "expected": 243.4,
-      "happened": 243
+      "expected": 245.5,
+      "happened": 244
      }
     },
     "rows": [
      {
-      "five": 463,
-      "log_loss": 2.9812,
+      "five": 468,
+      "log_loss": 2.9805,
       "name": "Bookmaker prices",
-      "top": 104,
-      "wdl": 508
+      "top": 106,
+      "wdl": 512
      },
      {
-      "five": 462,
-      "log_loss": 2.9824,
+      "five": 467,
+      "log_loss": 2.9817,
       "name": "Earlier model",
-      "top": 111,
-      "wdl": 507
+      "top": 113,
+      "wdl": 511
      },
      {
-      "five": 460,
-      "log_loss": 2.979,
+      "five": 465,
+      "log_loss": 2.9783,
       "name": "Live model",
-      "top": 108,
-      "wdl": 509
+      "top": 109,
+      "wdl": 513
      }
     ],
     "verdict": "level with"
    }
   },
-  "seconds": 1.09,
-  "summary": "999 games on 12 days: live model level with bookmaker prices; top score right 108 times, 121 expected"
+  "seconds": 1.07,
+  "summary": "1006 games on 12 days: live model level with bookmaker prices; top score right 109 times, 122 expected"
  },
  "zz-scores.fit": {
-  "at": "2026-12-23T14:51:55.243624+00:00",
+  "at": "2026-12-23T15:00:55.235006+00:00",
   "metrics": {
-   "as_of": "2026-12-23T14:51:54.335408+00:00",
+   "as_of": "2026-12-23T15:00:54.390278+00:00",
    "days": 11,
    "folds": [
     {
@@ -2212,11 +2218,11 @@
     0.0
    ]
   },
-  "seconds": 0.9,
+  "seconds": 0.84,
   "summary": "998 eligible games, tested on 879 later games. No clear gain, keeping the current model"
  },
  "zz-scores.five_fit": {
-  "at": "2026-12-23T14:51:56.051421+00:00",
+  "at": "2026-12-23T15:00:55.994156+00:00",
   "metrics": {
    "baseline": 11,
    "days": 11,
@@ -2230,7 +2236,7 @@
    "weight": 0.0,
    "wins": 11
   },
-  "seconds": 0.79,
+  "seconds": 0.75,
   "summary": "Five-line training used 416 historical pairs, 247 tested on later days"
  },
  "zz-scores.ideas": {
@@ -2481,7 +2487,7 @@
   "summary": "9 ideas on 3896 settled matches, 34 days: none proven better than the live method"
  },
  "zz-scores.matches": {
-  "at": "2026-12-23T14:50:24.896681+00:00",
+  "at": "2026-12-23T15:00:24.645773+00:00",
   "metrics": {
    "by_reason": {
     "coming": 7,
@@ -2492,12 +2498,12 @@
    "followed": 16,
    "live_change": false,
    "updated": [
-    "Arbroath v Inverness CT",
-    "Ayr Utd v Morton"
+    "Dinamo Tirana v Tirana",
+    "Teuta Durrës v Egnatia Rrogozhinë"
    ],
    "waiting": 0
   },
-  "seconds": 1.58,
+  "seconds": 1.37,
   "summary": "16 matches followed (4 official, 5 most predictable, 7 of the coming days); 2 updated"
  },
  "zz-update.deployment": {
@@ -2510,7 +2516,7 @@
   "summary": "Website: the host answers; the site is private, so its pages are not opened from here"
  },
  "zz-update.five_health": {
-  "at": "2026-12-23T14:45:28.021172+00:00",
+  "at": "2026-12-23T15:00:27.978353+00:00",
   "metrics": {
    "live_change": false,
    "overdue": [],
@@ -2523,7 +2529,7 @@
     }
    ]
   },
-  "seconds": 0.17,
+  "seconds": 0.15,
   "summary": "Official five schedule checked · 0 overdue"
  },
  "zz-update.integrity": {
@@ -2546,7 +2552,7 @@
   "summary": "Started Pre-match collection; its result is not known yet"
  },
  "zz-update.workflows": {
-  "at": "2026-12-23T14:45:27.839610+00:00",
+  "at": "2026-12-23T15:00:27.821699+00:00",
   "metrics": {
    "jobs": {
     "backfill-verified-results.yml": {
@@ -2564,9 +2570,9 @@
      "result": "success"
     },
     "fast-website-results.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-23T07:20:03+00:00",
+     "last": "2026-12-23T14:59:19+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/51274802681",
      "result": "success"
     },
@@ -2585,9 +2591,9 @@
      "result": "success"
     },
     "prematch-evidence.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-23T14:00:29+00:00",
+     "last": "2026-12-23T14:57:14+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/51350326516",
      "result": "success"
     },
@@ -2599,9 +2605,9 @@
      "result": "success"
     },
     "v51-research.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-23T07:16:29+00:00",
+     "last": "2026-12-23T14:58:09+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/51274200347",
      "result": "success"
     },
@@ -2621,7 +2627,7 @@
     }
    }
   },
-  "seconds": 4.61,
+  "seconds": 4.57,
   "summary": "10 of 10 main jobs passed their last run"
  }
 }
