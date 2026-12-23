@@ -26,6 +26,7 @@ The estimate is a probability. It is not a hit rate, and most exact-score double
 | The first V63 report put engine names in the page's data, so the website check failed on `main` | Yes | Renamed in the page's data |
 | A change to `v63_double.py` alone did not run the agents' release checks | Yes | Added to both workflows |
 | The preview did not show refused prices, line-ups or the next request | Yes | Shown under the five lines |
+| "The pick was not checked" was raised for windows after the day's lock, and for kickoffs without a possible partner | Yes, twice on 22 December | Raised only while a pick was still possible |
 | Records did not say why a day had no pick, or where the real scores ranked | Yes | Saved as research, outside the official folders |
 
 Unchanged: the 50/50 blend, the price limits, the decision window, the request limits, every registration and every earlier record.

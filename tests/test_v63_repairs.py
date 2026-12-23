@@ -216,3 +216,25 @@ def test_a_change_to_the_engine_runs_the_release_checks():
     for flow in ("zz-agents.yml", "v47-pro-five.yml"):
         text = (flows / flow).read_text(encoding="utf-8")
         assert all(f"'{name}'" in text for name in ("v63_double.py", "v54_prices.py", "v62_prices.py"))
+
+
+# ------------------------------------------------------------------ no alarm for a window nobody needed
+
+@pytest.mark.parametrize("gap, teams, issued, alarm", [
+    (10, "CD", None, True), (10, "CD", -300, False), (10, "CD", -22, True), (25, "CD", None, False), (10, "AD", None, False)])
+def test_a_window_is_missed_only_while_a_pick_was_possible(tmp_path, gap, teams, issued, alarm):
+    """22 Dec 2026: locked at 11:36 UTC, and the 12:45 window still raised "the pick was not checked"."""
+    import zz_agent_diagnosis
+    for fid, ko, (home, away) in (("5", KO, "AB"), ("6", KO + gap*M, teams)):
+        write(tmp_path / V.OUT_NAME / "v52_game_sets" / DAY / f"{fid}.json",
+              {"fixture": {**FIXTURE, "fixture_id": fid, "home_team": home, "away_team": away, "kickoff_utc": ko.isoformat()}})
+    if issued:
+        write(daily.folder(tmp_path) / "decisions" / f"{DAY}.json", {"issued": (KO + issued*M).isoformat()})
+    ctx = zz_agents.Context(zz_agents.Orchestrator(tmp_path, now=KO - 10*M, env={}), "zz-update", {"kind": "five_health"})
+    rows = zz_agent_diagnosis.window_gaps(ctx)
+    assert bool(ctx.found) is alarm and [r["kickoff"] for r in rows] == [KO.isoformat()]*alarm
+
+
+def test_the_live_engine_does_not_import_the_experiments():
+    text = Path(h.__file__).read_text(encoding="utf-8")
+    assert "v59_research" not in text and "v59_run" not in text
