@@ -15,6 +15,8 @@ from test_zz_agent_v57 import context, game, quotes, lineups, NOW, GRID
 @pytest.mark.v56_site
 @pytest.mark.parametrize("named", [True, False])
 def test_v58_is_official_and_preserves_named_matches(tmp_path, monkeypatch, named):
+    # The automatic case needs a day without a named pair, whatever the owner names later.
+    monkeypatch.setattr(daily.owner, "PAIRS", {k: v for k, v in daily.owner.PAIRS.items() if k == "2026-12-23"})
     day = "2026-12-23" if named else "2026-12-24"
     ko = daily.V.utc("2026-12-22T19:45:00+00:00") + timedelta(days=int(not named))
     now = ko - 25*daily.MINUTE
