@@ -54,7 +54,7 @@
   "summary": "Win/draw/lose 50.7%, exact score 11.0%, exact five 0 of 15"
  },
  "zz-audit.five_results": {
-  "at": "2026-12-23T05:58:27.281425+00:00",
+  "at": "2026-12-23T06:15:05.620699+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -287,7 +287,7 @@
     "wins": 0
    }
   },
-  "seconds": 0.52,
+  "seconds": 0.57,
   "summary": "Official five · 0 wins from 1 verified, 0 pending, 1 skipped"
  },
  "zz-audit.ideas_check": {
@@ -331,15 +331,15 @@
   "summary": "589 replayed doubles graded again, 0 differences"
  },
  "zz-audit.matches_check": {
-  "at": "2026-12-23T05:07:49.553099+00:00",
+  "at": "2026-12-23T06:15:09.935106+00:00",
   "metrics": {
-   "compared": 197,
+   "compared": 213,
    "live_change": false,
-   "reports": 21,
+   "reports": 23,
    "wrong": 0
   },
-  "seconds": 0.16,
-  "summary": "21 match reports checked, 197 recent scores compared with verified finals, 0 wrong"
+  "seconds": 0.13,
+  "summary": "23 match reports checked, 213 recent scores compared with verified finals, 0 wrong"
  },
  "zz-audit.misses": {
   "at": "2026-12-23T05:58:26.730494+00:00",
@@ -1156,7 +1156,7 @@
   "summary": "live over earlier: Needs more unseen games: 986 of 1,000 games and 11 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-23T05:58:24.783072+00:00",
+  "at": "2026-12-23T06:15:05.024059+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -1168,7 +1168,7 @@
    "verified": 61,
    "void": 1
   },
-  "seconds": 0.28,
+  "seconds": 0.38,
   "summary": "62 frozen picks checked, unchanged. V52 series (includes challenger days) won 0 of 10"
  },
  "zz-audit.trials": {
@@ -1196,7 +1196,7 @@
   "summary": "Checked 2 due matches: 1 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2026-12-23T05:58:27.950415+00:00",
+  "at": "2026-12-23T06:15:08.029020+00:00",
   "metrics": {
    "live_change": false,
    "named_pair": {
@@ -1207,163 +1207,203 @@
     "matches": [
      {
       "found": true,
-      "good_until": null,
-      "last_attempt": "2026-12-22T13:32:22.803209+00:00",
-      "last_outcome": null,
+      "good_until": "2026-12-23T07:28:51.240127+00:00",
+      "last_attempt": "2026-12-23T05:58:51.250029+00:00",
+      "last_outcome": "new_prices",
       "match": "Arbroath v Inverness CT",
-      "next_retry": "2026-12-23T05:58:25.289074+00:00",
+      "next_retry": "2026-12-23T06:58:51.250029+00:00",
       "no_retry": null,
-      "price_minutes": 1303,
-      "price_state": "PROVIDER_EXPIRED",
+      "price_minutes": 250,
+      "price_state": "READY",
       "prices": {
-       "accepted": 0,
+       "accepted": 7,
        "books": [
         {
          "bookmaker": "1xBet",
-         "expires": "2026-12-22T14:15:13+00:00",
-         "provider_minutes": 1303.2,
-         "provider_update": "2026-12-22T08:15:13+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T13:32:22.803209+00:00",
-         "receipt_minutes": 986.0,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.240127+00:00",
+         "provider_minutes": 249.8,
+         "provider_update": "2026-12-23T02:05:15+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.240127+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "Bet365",
-         "expires": "2026-12-22T14:15:13+00:00",
-         "provider_minutes": 1303.2,
-         "provider_update": "2026-12-22T08:15:13+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T13:32:22.803209+00:00",
-         "receipt_minutes": 986.0,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.240127+00:00",
+         "provider_minutes": 249.8,
+         "provider_update": "2026-12-23T02:05:15+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.240127+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Betano",
+         "expires": "2026-12-23T07:28:51.240127+00:00",
+         "provider_minutes": 249.8,
+         "provider_update": "2026-12-23T02:05:15+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.240127+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Betfair",
+         "expires": "2026-12-23T07:28:51.240127+00:00",
+         "provider_minutes": 249.8,
+         "provider_update": "2026-12-23T02:05:15+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.240127+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "BetVictor",
-         "expires": "2026-12-22T14:15:13+00:00",
-         "provider_minutes": 1303.2,
-         "provider_update": "2026-12-22T08:15:13+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T13:32:22.803209+00:00",
-         "receipt_minutes": 986.0,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.240127+00:00",
+         "provider_minutes": 249.8,
+         "provider_update": "2026-12-23T02:05:15+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.240127+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "Marathonbet",
-         "expires": "2026-12-22T14:15:13+00:00",
-         "provider_minutes": 1303.2,
-         "provider_update": "2026-12-22T08:15:13+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T13:32:22.803209+00:00",
-         "receipt_minutes": 986.0,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.240127+00:00",
+         "provider_minutes": 249.8,
+         "provider_update": "2026-12-23T02:05:15+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.240127+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "William Hill",
-         "expires": "2026-12-22T14:15:13+00:00",
-         "provider_minutes": 1303.2,
-         "provider_update": "2026-12-22T08:15:13+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T13:32:22.803209+00:00",
-         "receipt_minutes": 986.0,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.240127+00:00",
+         "provider_minutes": 249.8,
+         "provider_update": "2026-12-23T02:05:15+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.240127+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         }
        ],
-       "checked_at": "2026-12-23T05:58:25.289074+00:00",
-       "expires": null,
-       "rejected": 5,
-       "state": "PROVIDER_EXPIRED",
-       "stored": 5,
+       "checked_at": "2026-12-23T06:15:05.883901+00:00",
+       "expires": "2026-12-23T07:28:51.240127+00:00",
+       "rejected": 0,
+       "state": "READY",
+       "stored": 7,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 986,
-      "state": "too_old",
-      "stored": 5,
-      "text": "Arbroath v Inverness CT: prices are 21 h 43 min old and the limit is 6 hours. 0 of 5 price lists accepted. Waiting for the bookmakers' next update",
-      "usable": 0
+      "receipt_minutes": 16,
+      "state": "ready",
+      "stored": 7,
+      "text": "Arbroath v Inverness CT: 7 of 7 price lists accepted, good until 18:28 Sydney time",
+      "usable": 7
      },
      {
       "found": true,
-      "good_until": null,
-      "last_attempt": "2026-12-22T21:36:35.446428+00:00",
-      "last_outcome": null,
+      "good_until": "2026-12-23T07:28:51.490257+00:00",
+      "last_attempt": "2026-12-23T05:58:51.498974+00:00",
+      "last_outcome": "new_prices",
       "match": "Ayr Utd v Morton",
-      "next_retry": "2026-12-23T05:58:25.289074+00:00",
+      "next_retry": "2026-12-23T06:58:51.498974+00:00",
       "no_retry": null,
-      "price_minutes": 823,
-      "price_state": "PROVIDER_EXPIRED",
+      "price_minutes": 133,
+      "price_state": "READY",
       "prices": {
-       "accepted": 0,
+       "accepted": 7,
        "books": [
         {
          "bookmaker": "1xBet",
-         "expires": "2026-12-22T22:15:12+00:00",
-         "provider_minutes": 823.2,
-         "provider_update": "2026-12-22T16:15:12+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T21:36:35.446428+00:00",
-         "receipt_minutes": 501.8,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.490257+00:00",
+         "provider_minutes": 132.9,
+         "provider_update": "2026-12-23T04:02:14+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.490257+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "Bet365",
-         "expires": "2026-12-22T22:15:12+00:00",
-         "provider_minutes": 823.2,
-         "provider_update": "2026-12-22T16:15:12+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T21:36:35.446428+00:00",
-         "receipt_minutes": 501.8,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.490257+00:00",
+         "provider_minutes": 132.9,
+         "provider_update": "2026-12-23T04:02:14+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.490257+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Betano",
+         "expires": "2026-12-23T07:28:51.490257+00:00",
+         "provider_minutes": 132.9,
+         "provider_update": "2026-12-23T04:02:14+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.490257+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Betfair",
+         "expires": "2026-12-23T07:28:51.490257+00:00",
+         "provider_minutes": 132.9,
+         "provider_update": "2026-12-23T04:02:14+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.490257+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "BetVictor",
-         "expires": "2026-12-22T22:15:12+00:00",
-         "provider_minutes": 823.2,
-         "provider_update": "2026-12-22T16:15:12+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T21:36:35.446428+00:00",
-         "receipt_minutes": 501.8,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.490257+00:00",
+         "provider_minutes": 132.9,
+         "provider_update": "2026-12-23T04:02:14+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.490257+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "Marathonbet",
-         "expires": "2026-12-22T22:15:12+00:00",
-         "provider_minutes": 823.2,
-         "provider_update": "2026-12-22T16:15:12+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T21:36:35.446428+00:00",
-         "receipt_minutes": 501.8,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.490257+00:00",
+         "provider_minutes": 132.9,
+         "provider_update": "2026-12-23T04:02:14+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.490257+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         },
         {
          "bookmaker": "William Hill",
-         "expires": "2026-12-22T22:15:12+00:00",
-         "provider_minutes": 823.2,
-         "provider_update": "2026-12-22T16:15:12+00:00",
-         "reason": "provider_and_receipt_expired",
-         "receipt": "2026-12-22T21:36:35.446428+00:00",
-         "receipt_minutes": 501.8,
-         "state": "PROVIDER_EXPIRED"
+         "expires": "2026-12-23T07:28:51.490257+00:00",
+         "provider_minutes": 132.9,
+         "provider_update": "2026-12-23T04:02:14+00:00",
+         "reason": null,
+         "receipt": "2026-12-23T05:58:51.490257+00:00",
+         "receipt_minutes": 16.2,
+         "state": "READY"
         }
        ],
-       "checked_at": "2026-12-23T05:58:25.289074+00:00",
-       "expires": null,
-       "rejected": 5,
-       "state": "PROVIDER_EXPIRED",
-       "stored": 5,
+       "checked_at": "2026-12-23T06:15:05.883901+00:00",
+       "expires": "2026-12-23T07:28:51.490257+00:00",
+       "rejected": 0,
+       "state": "READY",
+       "stored": 7,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 502,
-      "state": "too_old",
-      "stored": 5,
-      "text": "Ayr Utd v Morton: prices are 13 h 43 min old and the limit is 6 hours. 0 of 5 price lists accepted. Waiting for the bookmakers' next update",
-      "usable": 0
+      "receipt_minutes": 16,
+      "state": "ready",
+      "stored": 7,
+      "text": "Ayr Utd v Morton: 7 of 7 price lists accepted, good until 18:28 Sydney time",
+      "usable": 7
      }
     ],
     "opens": "2026-12-23T13:00:00+00:00",
-    "prices_good_until": null,
-    "state": "WAITING_FOR_DATA",
-    "summary": "named pair of 2026-12-24: saved, not locked, 0 of 2 matches have prices the lock accepts"
+    "prices_good_until": "2026-12-23T07:28:51.240127+00:00",
+    "state": "REQUESTED",
+    "summary": "named pair of 2026-12-24: saved, not locked, 2 of 2 matches have prices the lock accepts"
    },
    "pool": "owner_pair",
    "research_only": true,
@@ -1379,32 +1419,32 @@
     }
    ]
   },
-  "seconds": 2.65,
-  "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-24: saved, not locked, 0 of 2 matches have prices the lock accepts"
+  "seconds": 2.14,
+  "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-24: saved, not locked, 2 of 2 matches have prices the lock accepts"
  },
  "zz-data.freshness": {
-  "at": "2026-12-23T05:58:25.270078+00:00",
+  "at": "2026-12-23T06:15:05.871755+00:00",
   "metrics": {
    "ages_minutes": {
-    "collector": 51.5,
-    "evidence": 4.4,
-    "predictions": 4.1,
-    "results": 4.8
+    "collector": 68.1,
+    "evidence": 1.7,
+    "predictions": 1.3,
+    "results": 2.1
    },
    "allowance": {
-    "as_of": "2026-12-23T05:53:58.836022+00:00",
+    "as_of": "2026-12-23T06:13:22.823771+00:00",
     "day": "2026-12-23",
     "limit": 7500,
     "mode": "normal",
-    "tracked": 525,
-    "used": 606
+    "tracked": 555,
+    "used": 634
    },
    "duplicates": 0,
    "finals_overdue": 0,
    "freshly_priced": 0,
    "locking_soon": 0,
    "matches_next_day": {
-    "2026-12-24": 24
+    "2026-12-24": 26
    },
    "panel": {
     "at": "2026-12-21T20:51:43.181590+00:00",
@@ -1412,18 +1452,18 @@
    },
    "provider_fresh": null
   },
-  "seconds": 0.77,
-  "summary": "Live data 5 min old, 0 finals overdue, 606 of 7500 requests used"
+  "seconds": 1.24,
+  "summary": "Live data 2 min old, 0 finals overdue, 634 of 7500 requests used"
  },
  "zz-design.five_display": {
-  "at": "2026-12-23T05:58:33.804222+00:00",
+  "at": "2026-12-23T06:15:05.185286+00:00",
   "metrics": {
    "issues": 0,
    "live_change": false,
    "research_only": true,
    "sets": 1
   },
-  "seconds": 0.1,
+  "seconds": 0.4,
   "summary": "Website study checked · 1 recent sets, 0 display issues"
  },
  "zz-design.website": {
@@ -1472,7 +1512,7 @@
   "summary": "Website data builds in 8.8 s, 2.98 MB, 47 games today"
  },
  "zz-pairs.daily_pick": {
-  "at": "2026-12-23T05:58:24.714417+00:00",
+  "at": "2026-12-23T06:15:05.056992+00:00",
   "metrics": {
    "locked_days": 10,
    "next": {
@@ -1483,19 +1523,19 @@
      "Sidama Bunna v Ethiopian Medhin"
     ],
     "locks_at": "2026-12-23T12:00:00+00:00",
-    "matches": 24,
-    "pairs_compared": 276
+    "matches": 26,
+    "pairs_compared": 325
    },
    "series": "v52_sets",
    "today": "2026-12-23",
    "today_locked": true,
    "trial": "awaiting tested fit"
   },
-  "seconds": 0.2,
-  "summary": "V52 challenger is locked; next: 276 pairs compared for 2026-12-24, best estimate 14.4%"
+  "seconds": 0.31,
+  "summary": "V52 challenger is locked; next: 325 pairs compared for 2026-12-24, best estimate 14.4%"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-23T05:58:26.907863+00:00",
+  "at": "2026-12-23T06:15:06.978274+00:00",
   "metrics": {
    "live_change": false,
    "official_engine": "V63",
@@ -1517,8 +1557,10 @@
    "started": "2026-12-21T09:47:03.396317+00:00",
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2026-12-23T05:58:25.152657+00:00",
+    "as_of": "2026-12-23T06:15:05.073231+00:00",
+    "coverage": 0.06522146034361574,
     "day": "2026-12-24",
+    "expires": "2026-12-23T07:28:51.240127+00:00",
     "fixtures": [
      {
       "away_team": "Inverness CT",
@@ -1529,9 +1571,9 @@
       "day": "2026-12-24",
       "fixture_id": "1556921",
       "hda": [
-       0.2141,
-       0.2483,
-       0.5376
+       0.2228,
+       0.2582,
+       0.519
       ],
       "home_team": "Arbroath",
       "home_team_id": "4249",
@@ -1543,23 +1585,23 @@
       "top": [
        [
         "1-1",
-        0.1199
+        0.1241
        ],
        [
         "0-1",
-        0.1056
+        0.1051
        ],
        [
         "1-2",
-        0.0999
+        0.0981
        ],
        [
         "0-2",
-        0.0978
+        0.0948
        ],
        [
         "0-0",
-        0.0661
+        0.0718
        ]
       ]
      },
@@ -1572,9 +1614,9 @@
       "day": "2026-12-24",
       "fixture_id": "1556922",
       "hda": [
-       0.5655,
-       0.2467,
-       0.1879
+       0.5538,
+       0.253,
+       0.1933
       ],
       "home_team": "Ayr Utd",
       "home_team_id": "1387",
@@ -1586,57 +1628,91 @@
       "top": [
        [
         "1-1",
-        0.1183
+        0.1216
        ],
        [
         "1-0",
-        0.1092
+        0.1118
        ],
        [
         "2-0",
-        0.1052
+        0.1042
        ],
        [
         "2-1",
-        0.0998
+        0.0987
        ],
        [
         "0-0",
-        0.07
+        0.0744
        ]
       ]
      }
     ],
+    "lines": [
+     {
+      "first_probability": 0.12059032114851764,
+      "joint_probability": 0.014319898956358759,
+      "score1": "1-1",
+      "score2": "1-1",
+      "second_probability": 0.11874832756040625
+     },
+     {
+      "first_probability": 0.12059032114851764,
+      "joint_probability": 0.013847453688219978,
+      "score1": "1-1",
+      "score2": "1-0",
+      "second_probability": 0.11483055651842584
+     },
+     {
+      "first_probability": 0.1068018284475728,
+      "joint_probability": 0.012682538508542689,
+      "score1": "0-1",
+      "score2": "1-1",
+      "second_probability": 0.11874832756040625
+     },
+     {
+      "first_probability": 0.1068018284475728,
+      "joint_probability": 0.01226411339782023,
+      "score1": "0-1",
+      "score2": "1-0",
+      "second_probability": 0.11483055651842584
+     },
+     {
+      "first_probability": 0.12059032114851764,
+      "joint_probability": 0.012107455792674094,
+      "score1": "1-1",
+      "score2": "2-0",
+      "second_probability": 0.100401555260498
+     }
+    ],
+    "prediction_engine": "V63",
     "preview_only": true,
     "readiness": [
      {
-      "books": 0,
+      "books": 7,
       "id": "1556921",
       "lineup": false,
       "match": "Arbroath v Inverness CT",
-      "next_refresh": "2026-12-23T05:58:25.152657+00:00",
-      "prices": "PROVIDER_EXPIRED",
-      "reason": "PROVIDER_EXPIRED",
-      "refused": {
-       "PROVIDER_EXPIRED": 5
-      },
-      "stored": 5
+      "next_refresh": "2026-12-23T07:18:51.240127+00:00",
+      "prices": "READY",
+      "refused": {},
+      "stored": 7,
+      "usable_until": "2026-12-23T07:28:51.240127+00:00"
      },
      {
-      "books": 0,
+      "books": 7,
       "id": "1556922",
       "lineup": false,
       "match": "Ayr Utd v Morton",
-      "next_refresh": "2026-12-23T05:58:25.152657+00:00",
-      "prices": "PROVIDER_EXPIRED",
-      "reason": "PROVIDER_EXPIRED",
-      "refused": {
-       "PROVIDER_EXPIRED": 5
-      },
-      "stored": 5
+      "next_refresh": "2026-12-23T07:18:51.490257+00:00",
+      "prices": "READY",
+      "refused": {},
+      "stored": 7,
+      "usable_until": "2026-12-23T07:28:51.490257+00:00"
      }
     ],
-    "state": "waiting for inputs"
+    "state": "preview only"
    },
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "version": "v63-double-1",
@@ -1669,7 +1745,7 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 1.74,
+  "seconds": 1.89,
   "summary": "V63 Exact Five Double · Waiting for two eligible matches"
  },
  "zz-pairs.study": {
@@ -1855,7 +1931,7 @@
   "summary": "0 of 10 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-23T05:58:26.096267+00:00",
+  "at": "2026-12-23T06:15:06.179712+00:00",
   "metrics": {
    "gains": [
     {
@@ -2075,13 +2151,13 @@
     "verdict": "level with"
    }
   },
-  "seconds": 1.57,
+  "seconds": 1.41,
   "summary": "986 games on 11 days: live model level with bookmaker prices; top score right 106 times, 119 expected"
  },
  "zz-scores.fit": {
-  "at": "2026-12-23T05:58:27.267077+00:00",
+  "at": "2026-12-23T06:15:07.282529+00:00",
   "metrics": {
-   "as_of": "2026-12-23T05:58:26.103126+00:00",
+   "as_of": "2026-12-23T06:15:06.216963+00:00",
    "days": 10,
    "folds": [
     {
@@ -2197,11 +2273,11 @@
     0.0
    ]
   },
-  "seconds": 1.16,
+  "seconds": 0.97,
   "summary": "951 eligible games, tested on 832 later games. No clear gain, keeping the current model"
  },
  "zz-scores.five_fit": {
-  "at": "2026-12-23T05:58:30.639277+00:00",
+  "at": "2026-12-23T06:15:10.677010+00:00",
   "metrics": {
    "baseline": 11,
    "days": 10,
@@ -2215,7 +2291,7 @@
    "weight": 0.0,
    "wins": 11
   },
-  "seconds": 0.74,
+  "seconds": 0.86,
   "summary": "Five-line training used 400 historical pairs, 231 tested on later days"
  },
  "zz-scores.ideas": {
@@ -2466,7 +2542,7 @@
   "summary": "9 ideas on 3896 settled matches, 34 days: none proven better than the live method"
  },
  "zz-scores.matches": {
-  "at": "2026-12-23T05:58:29.881322+00:00",
+  "at": "2026-12-23T06:15:09.794929+00:00",
   "metrics": {
    "by_reason": {
     "coming": 12,
@@ -2482,7 +2558,7 @@
    ],
    "waiting": 0
   },
-  "seconds": 2.53,
+  "seconds": 2.5,
   "summary": "16 matches followed (2 official, 2 most predictable, 12 of the coming days); 2 updated"
  },
  "zz-update.deployment": {
@@ -2495,7 +2571,7 @@
   "summary": "Website: the host answers; the site is private, so its pages are not opened from here"
  },
  "zz-update.five_health": {
-  "at": "2026-12-23T05:58:28.971876+00:00",
+  "at": "2026-12-23T06:15:09.581421+00:00",
   "metrics": {
    "live_change": false,
    "overdue": [],
@@ -2523,7 +2599,7 @@
     }
    ]
   },
-  "seconds": 0.19,
+  "seconds": 0.15,
   "summary": "Official five schedule checked · 0 overdue"
  },
  "zz-update.integrity": {
@@ -2546,7 +2622,7 @@
   "summary": "Started Pre-match collection; its result is not known yet"
  },
  "zz-update.workflows": {
-  "at": "2026-12-23T05:58:28.048165+00:00",
+  "at": "2026-12-23T06:15:09.417010+00:00",
   "metrics": {
    "jobs": {
     "backfill-verified-results.yml": {
@@ -2557,10 +2633,10 @@
      "result": "success"
     },
     "diagnose-collection-health.yml": {
-     "active": 1,
+     "active": 0,
      "failed_in_a_row": 0,
      "last": "2026-12-23T05:58:14+00:00",
-     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/51193337649",
+     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/51261125008",
      "result": "success"
     },
     "fast-website-results.yml": {
@@ -2621,7 +2697,7 @@
     }
    }
   },
-  "seconds": 3.56,
+  "seconds": 4.8,
   "summary": "9 of 10 main jobs passed their last run"
  }
 }
