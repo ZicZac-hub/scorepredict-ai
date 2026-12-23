@@ -243,7 +243,7 @@ def test_wrong_teams_moved_match_and_published_difference(tmp_path):
     save(tmp_path, "results/10.json", final("10", 1, 0))
     save(tmp_path, "results/11.json", {**final("11", 0, 0), "home_team_id": "99"})
     assert "teams" in settle(tmp_path)[1]
-    save(tmp_path, "results/11.json", final("11", 0, 0, ko="2026-12-21T13:00:00+00:00"))
+    save(tmp_path, "results/11.json", {**final("11", 0, 0, ko="2026-12-19T16:00:00+00:00"), "verified_at_utc": "2026-12-19T18:00:00+00:00"})
     assert settle(tmp_path)[0].results["zz-audit.settlement"]["metrics"]["void"] == 1
     save(tmp_path, "results/11.json", final("11", 0, 0))
     save(tmp_path, "v52/status.json", {"record": {"official_five": [{"day": "2026-12-20", "hit": False}]}})
@@ -253,9 +253,11 @@ def test_wrong_teams_moved_match_and_published_difference(tmp_path):
 def test_a_final_later_called_void_no_longer_counts(tmp_path):
     save(tmp_path, "v52_sets/2026-12-20.json", pick())
     save(tmp_path, "results/10.json", final("10", 1, 0)); save(tmp_path, "results/11.json", final("11", 0, 0))
-    save(tmp_path, "void/11.json", {"fixture_id": "11", "status": "AWD", "original_kickoff_utc": "2026-12-19T13:00:00+00:00"})
+    save(tmp_path, "void/11.json", {"provider": "API-Football", "fixture_id": "11", "status": "AWD", "original_kickoff_utc": "2026-12-19T13:00:00+00:00",
+                                    "recorded_at_utc": "2026-12-19T18:00:00+00:00"})
     assert settle(tmp_path)[0].results["zz-audit.settlement"]["metrics"]["void"] == 1
-    save(tmp_path, "result_corrections/10.json", {"fixture_id": "10", "history": [{"from": "1-0", "to": "void"}]})
+    save(tmp_path, "result_corrections/10.json", {"fixture_id": "10", "history": [
+        {"from": "1-0", "to": "void", "confirmed_at_utc": "2026-12-19T20:00:00+00:00"}]})
     assert "10" not in T.raw_finals(tmp_path, NOW)[0]
 
 

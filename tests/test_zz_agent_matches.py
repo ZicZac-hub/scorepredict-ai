@@ -69,7 +69,8 @@ def test_audit_finds_a_wrong_score_and_an_old_report(tmp_path):
     write(X.folder(tmp_path) / "50.json", report(made_at=(NOW - timedelta(hours=2)).isoformat()))
     write(tmp_path / "v47_pro_five/results/1.json", {
         "provider": "API-Football", "fixture_id": "1", "home_goals": 2, "away_goals": 1, "status": "FT", "score_basis": "regulation",
-        "kickoff_utc": NOW.isoformat(), "verified_at_utc": (NOW - timedelta(days=1)).isoformat()})
+        "home_team_id": "10", "away_team_id": "11",
+        "kickoff_utc": (NOW - timedelta(days=2)).isoformat(), "verified_at_utc": (NOW - timedelta(days=1)).isoformat()})
     c = Z.Context(Z.Orchestrator(tmp_path, now=NOW, env={}), "zz-audit", {"kind": "matches_check"})
     out = X.check(c)["metrics"]
     assert out["compared"] == 2 and out["wrong"] == 2

@@ -321,6 +321,7 @@ def _progress(kickoff, state, cutoff, v):
                "missing_receipt": "Missing confirmation time",
                "no_regulation_final": "Waiting for a regulation score",
                "later_correction": "Waiting for the corrected score",
+               "disputed_result": "Two saved results differ. Not counted until one is confirmed",
                "not_yet_verified": "Waiting for score confirmation",
                "unreadable_result": "Final needs a data check"}
     return reasons.get(state.get("reason"), "Waiting for full time" if

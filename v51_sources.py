@@ -796,14 +796,19 @@ _COVERAGE_MEMO = {}
 
 def league_coverage(root, league_id, cutoff):
     """What the provider declared for this league by ``cutoff``; {} when unknown."""
-    cut = _stamp(cutoff)
-    path = next((p for p in reversed(_coverage_files(root)) if p.stem <= cut), None)
-    if path is None or league_id is None:
-        return {}
-    key = str(path)
-    if key not in _COVERAGE_MEMO:
-        _COVERAGE_MEMO[key] = (_read(path) or {}).get("leagues") or {}
-    return dict(_COVERAGE_MEMO[key].get(str(league_id)) or {})
+    cut, limit = _stamp(cutoff), V.utc(cutoff)
+    for path in reversed(_coverage_files(root)) if league_id is not None else ():
+        if path.stem > cut:
+            continue
+        key = str(path)
+        if key not in _COVERAGE_MEMO:
+            rec = _read(path) or {}
+            _COVERAGE_MEMO[key] = (rec.get("received_at_utc"), rec.get("leagues") or {})
+        received, leagues = _COVERAGE_MEMO[key]
+        if received and V.utc(received) > limit:      # the file name has whole seconds only
+            continue
+        return dict(leagues.get(str(league_id)) or {})
+    return {}
 
 
 def injury_status(rec, coverage):
@@ -2037,18 +2042,22 @@ def stats_record(root, fixture_id, cutoff=None):
             elif empty is None or at > empty[0]:
                 empty = (at, obs)
     found = best or empty
-    return None if found is None else {k: v for k, v in found[1].items() if k != "versions"}
+    # Later versions and retries are other events (``stats_history``), not part of this answer.
+    return None if found is None else {k: v for k, v in found[1].items() if k not in ("versions", "retries")}
 
 
-def stats_history(root, fixture_id):
-    """(number of retries, time of the latest answer) over both jobs' files."""
+def stats_history(root, fixture_id, cutoff=None):
+    """(number of retries, time of the latest answer) over both jobs' files, as known at ``cutoff``
+    (everything without one). A retry or version received later did not exist yet at that time."""
+    cut = None if cutoff is None else V.utc(cutoff)
     retries, latest = 0, None
     for rec in _stats_files(root, fixture_id):
-        tries = rec.get("retries") or []
+        tries = [V.utc(t["at"]) for t in rec.get("retries") or [] if t.get("at")]
+        answers = [V.utc(o["fetched_at_utc"]) for o in [rec, *(rec.get("versions") or ())] if o.get("fetched_at_utc")]
+        if cut is not None:
+            tries, answers = [t for t in tries if t <= cut], [t for t in answers if t <= cut]
         retries += len(tries)
-        for at in [rec.get("fetched_at_utc"), *(t.get("at") for t in tries)]:
-            if at and (latest is None or V.utc(at) > latest):
-                latest = V.utc(at)
+        latest = max([*tries, *answers, *([latest] if latest else [])], default=None)
     return retries, latest
 
 
@@ -2082,37 +2091,42 @@ def store_statistics(root, fixture_id, obs, received, job):
 
 
 def observed_statistics(root, league_id, now, memo=None):
-    """What API-Football really delivered for this league's finished matches of the last
-    half year: {"answered", "with_statistics", "with_xg"}."""
-    key = str(league_id)
+    """What API-Football had really delivered by ``now`` for this league's finished matches of the
+    half year before it: {"answered", "with_statistics", "with_xg"}.
+
+    Matches count from the receipt of their final and answers from their own receipt, so the result
+    for an instant never changes when more data is stored later. (Until 23 Dec 2026 it did: ten
+    answers of 20-22 Dec moved a Tunisian league from 2 of 70 to 4 of 80, over the 5% line, in a
+    question asked as of 20 Dec 00:10 UTC.) ``memo`` holds one entry per data folder, league and instant."""
+    now = V.utc(now)
+    key = (str(Path(root).resolve()), str(league_id), now.isoformat())
     if memo is not None and key in memo:
         return memo[key]
     out = {"answered": 0, "with_statistics": 0, "with_xg": 0}
-    since, seen = (V.utc(now) - OBSERVED_DAYS).isoformat(), set()
+    since, seen = (now - OBSERVED_DAYS).isoformat(), set()
     for season in seasons_for(now, 2) if league_id is not None else ():
-        for lst in _cache_records(root, f"league_{league_id}_{season}"):
-            for g in lst.get("games") or ():
-                if g[0] in seen or g[1] < since:
-                    continue
-                seen.add(g[0])
-                rec = stats_record(root, g[0])
-                if rec:
-                    out["answered"] += 1
-                    out["with_statistics"] += bool(rec.get("teams"))
-                    out["with_xg"] += has_xg(rec)
+        for g in received_games(root, f"league_{league_id}_{season}", now, now)[0]:
+            if g[0] in seen or g[1] < since:
+                continue
+            seen.add(g[0])
+            rec = stats_record(root, g[0], now)
+            if rec:
+                out["answered"] += 1
+                out["with_statistics"] += bool(rec.get("teams"))
+                out["with_xg"] += has_xg(rec)
     if memo is not None:
         memo[key] = out
     return out
 
 
 def stats_due(root, fixture_id, now, *, kickoff=None, league_id=None, memo=None, environ=None):
-    """(ask the provider for this finished match's statistics, reason code).
+    """(ask the provider for this finished match's statistics, reason code), as known at ``now``.
 
     Never asked: yes. Complete: no. Otherwise at most STATS_MAX_RETRIES more requests for a
     recent match, after the configured waits, and only where the league's own record (or, with
     too little record, the provider's statement) says the missing part exists."""
     now = V.utc(now)
-    rec = stats_record(root, fixture_id)
+    rec = stats_record(root, fixture_id, now)
     if rec is None:
         return True, "never_asked"
     if has_xg(rec):
@@ -2121,7 +2135,7 @@ def stats_due(root, fixture_id, now, *, kickoff=None, league_id=None, memo=None,
         return False, "already_answered"
     if now - V.utc(kickoff) > STATS_RECENT:
         return False, "too_old"
-    retries, latest = stats_history(root, fixture_id)
+    retries, latest = stats_history(root, fixture_id, now)
     if retries >= STATS_MAX_RETRIES:
         return False, "retries_used"
     if now - latest < timedelta(hours=stats_retry_hours(environ)[retries]):
@@ -2268,9 +2282,10 @@ def fixture_details(root, api, fixture_ids, now, job="research", max_requests=No
     memo, skipped = {}, {}
     absent = _absent(root)
     todo, again = [], set()
+    asked_at = receipt_time(api, now)          # the real clock: answers of this very cycle are known already
     for f in dict.fromkeys(str(x) for x in fixture_ids if x not in (None, "", "None")):
         ko, league = games.get(f) or (None, None)
-        due, why = stats_due(root, f, now, kickoff=ko, league_id=league, memo=memo, environ=environ)
+        due, why = stats_due(root, f, asked_at, kickoff=ko, league_id=league, memo=memo, environ=environ)
         if due and not _absent_due(absent.get(f), now, environ):
             due, why = False, "absent_from_earlier_batches"
         if due:

@@ -49,6 +49,7 @@ def named(tmp_path, monkeypatch):
     def forecast(root, row, now):
         return base.seal({"fixture": row["forecast"], "sydney_date": DAY, "status": "frozen", "prospective": True,
                           "cutoff_utc": now.isoformat(), "predicted_at_utc": now.isoformat(), "v52_grid": GRID,
+                          "prediction_engine": "V58", "v58": {"engine": "V58", "cutoff_utc": now.isoformat(), "adjusted": False},
                           "evidence": {"core_evidence": True}})
     monkeypatch.setattr(L, "forecast", forecast)
 

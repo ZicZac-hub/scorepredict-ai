@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'v62_prices.py', 'v62_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -36,7 +36,7 @@ jobs:
       - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
       - name: Test agent changes before starting the workers
         if: github.event_name == 'push'
-        run: python -m pytest -q tests/test_zz_agent*.py
+        run: python -m pytest -q tests/test_zz_agent*.py tests/test_v61_owner_lock.py tests/test_v62_*.py
       - name: Run the agents
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
@@ -89,6 +89,10 @@ jobs:
           ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
           ZZ_CLAUDE_WEBSITE_ENABLED: ${{ vars.ZZ_CLAUDE_WEBSITE_ENABLED }}
         run: python -IS scripts/claude_website_repair.py
+      # A decision made in this run counts only once GitHub holds it: noted here, checked after publishing.
+      - name: Note this run's new decisions
+        if: ${{ !cancelled() }}
+        run: python zz_agent_watch.py --remember "$RUNNER_TEMP/new_records.json"
       - name: Publish the agents' own records only
         if: ${{ !cancelled() && (success() || steps.verify.outcome == 'failure') }}
         run: |
@@ -138,6 +142,10 @@ jobs:
           done
           echo '::error::Could not publish after four attempts'
           exit 1
+      - name: Check that GitHub holds every new decision unchanged
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -s "$RUNNER_TEMP/new_records.json" ]; then python zz_agent_watch.py --verify "$RUNNER_TEMP/new_records.json"; fi
       - name: Stay through the pick's decision window
         if: ${{ success() && github.ref == 'refs/heads/main' }}
         run: |

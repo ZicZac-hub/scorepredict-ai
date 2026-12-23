@@ -240,6 +240,20 @@
       ...rows.map((m, i) => researchCard(m, i === 0)));
   }
   /* Every settled daily double, from raw finals and the grids frozen with it. */
+  /* Sets the owner asked for after a deadline. Shown apart, never in an official count. */
+  function latePanel(u) {
+    if (!u || !u.sets) return [];
+    return [el('section', { cls: 'card panel' }, el('h2', {}, 'Unofficial late sets'),
+      el('p', {}, `${u.hits} won of ${u.settled} settled` + (u.pending ? `, ${u.pending} waiting` : '') + (u.void ? `, ${u.void} void` : '') +
+        (u.invalid ? `, ${u.invalid} withheld for review` : '') + '. Saved after the deadline, so they never count as official picks.'),
+      ...u.rows.map(r => el('details', {}, el('summary', {}, shortDay(r.day) + ' · ' + (r.status !== 'verified' ? r.status : r.hit ? 'won' : 'lost') + ' · unofficial'),
+        ...(r.teams || []).map((t, i) => el('div', { cls: 'reviewrow' }, el('span', {}, t), el('b', {}, ((r.scores || [])[i] || 'waiting') +
+          (r.ranks ? ` · number ${r.ranks[i]} on its list, ${(100 * r.chances[i]).toFixed(1)}%` : '')))),
+        r.joint_rank && el('div', { cls: 'reviewrow' }, el('span', {}, 'The real pair of scores'), el('b', {}, `number ${r.joint_rank}`)),
+        r.estimated_coverage && el('div', { cls: 'reviewrow' }, el('span', {}, 'Estimated chance of the five lines'), el('b', {}, (100 * r.estimated_coverage).toFixed(1) + '%')),
+        r.why_missed && el('p', {}, r.why_missed),
+        ...(r.missing_evidence || []).map(m => el('small', { style: 'display:block' }, m)))))];
+  }
   function missPanel(m) {
     if (!m || !m.settled) return [];
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
@@ -281,6 +295,7 @@
       ...c.agents.map(agentCard),
       matchResearch(c.matches, 'Match research'),
       ...missPanel(c.misses),
+      ...latePanel(c.unofficial),
       ...testsPanel(c.tests),
       study && !c.misses && panel('Why the daily five won or missed',
         row('Official series', `${study.official.wins} wins from ${study.official.verified} settled`),
@@ -709,6 +724,10 @@
     const list = data.doubles;
     return list.find(d => d.day === state.dday) || list.find(d => d.day === data.focus) || list.find(d => !started(d.ko)) || list[list.length - 1] || null;
   }
+  const REFUSED = { PROVIDER_EXPIRED: 'not updated by the bookmaker for 6 hours', RECEIPT_EXPIRED: 'downloaded over 90 minutes ago',
+    WITHDRAWN: 'withdrawn by the bookmaker', SUSPENDED: 'suspended', INVALID: 'incomplete or faulty' };
+  const ASKED = { new_prices: 'new prices', same_prices_again: 'same prices as before', no_usable_answer: 'no usable answer' };
+  const minutesAgo = m => (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min ago';
   /* Two matches the owner named: saved is not locked, and the page must say which it is. */
   function namedBox(d) {
     const n = d.named;
@@ -721,6 +740,13 @@
       n.state === 'saved' && row('Locks', stamp(n.opens)),
       n.state === 'trying' && row('Lock was due', stamp(n.opens)),
       n.closes && row(n.state === 'closed' ? 'Deadline passed' : 'Last chance to lock', stamp(n.closes)),
+      n.state !== 'closed' && n.prices_good_until && row('Prices usable until', stamp(n.prices_good_until)),
+      n.state !== 'closed' && (n.prices || []).map(p => el('details', {}, el('summary', {}, `${p.match}: ${p.accepted} of ${p.stored} price lists accepted`),
+        ...Object.entries(p.refused).map(([why, count]) => row('Refused', `${count} · ${REFUSED[why] || why}`)),
+        p.provider_minutes != null && row('Bookmakers updated', minutesAgo(p.provider_minutes)),
+        p.receipt_minutes != null && row('Downloaded', minutesAgo(p.receipt_minutes)),
+        p.last_attempt && row('Last request', stamp(p.last_attempt) + (ASKED[p.last_outcome] ? ' · ' + ASKED[p.last_outcome] : '')),
+        row('Next request', p.next_retry ? 'from ' + stamp(p.next_retry) : p.no_retry))),
       n.state !== 'closed' && n.problems.map(p => el('p', { cls: 'warn' }, p)));
   }
   function doubleLabel(d) {

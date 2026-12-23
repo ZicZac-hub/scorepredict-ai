@@ -82,6 +82,8 @@ def parse_correct_score_quotes(raw,fixture,*,observed_at,
                            "observed_at_utc":clock.isoformat(),"timestamp_basis":basis,
                            "source":"API-Football-prematch-odds",
                            "fair_probability":None,"executable_double_quote":False}
+                    if value.get("suspended") is True or bet.get("suspended") is True:
+                        quote["suspended"]=True
                     previous=seen.get(key)
                     if previous is None or when>utc(previous["updated_at_utc"]):
                         seen[key]=quote

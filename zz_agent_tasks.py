@@ -7,7 +7,7 @@ Research trials stay under data/zz_agents. Official picks, results and model rou
 """
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import math
@@ -44,7 +44,7 @@ SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
               "zz_agent_diagnosis.py", "zz_agent_watch.py", "zz_agent_matches.py", "v60_ahead.py", "v59_owner_pair.py",
-              "v61_owner_lock.py",
+              "v61_owner_lock.py", "v62_prices.py", "v62_official.py", "v62_late_locks.py", "v53_market.py", "v51_settle.py",
               "v56_double.py", "v57_big_five.py", "v56_official.py")
 
 
@@ -68,52 +68,106 @@ def plural(n, word):
 
 # ------------------------------------------------------------------------------------ raw results
 
-def raw_finals(root, now):
-    """{fixture: (home, away, kickoff, status)} read straight from result files, 90-minute scores only.
+def _raw_final(row, now):
+    """A stored final this audit may count at ``now``: (home, away, kickoff, status, home id, away id,
+    receipt), None when it was not received yet, or the word for what is wrong with it."""
+    try:
+        goals = [row["home_goals"], row["away_goals"]]
+        kickoff, seen = utc(row["kickoff_utc"]), utc(row["verified_at_utc"])
+        ids = [str(row[k]) for k in ("home_team_id", "away_team_id")]
+        if row.get("provider") != "API-Football" or row["home_team_id"] is None or row["away_team_id"] is None:
+            return "identity"
+        if row.get("score_basis") != "regulation" or row.get("status") not in (*FINISHED, "FINISHED"):
+            return "basis"
+        if not all(type(g) is int and g >= 0 for g in goals) or seen <= kickoff:
+            return "values"
+    except (KeyError, TypeError, ValueError):
+        return "values"
+    return None if seen > now else (*goals, row["kickoff_utc"], row.get("status"), *ids, seen)
 
-    Deliberately not the engine's own reader: this is the second opinion."""
-    root, out, problems = Path(root), {}, []
-    older = [*(read(root / "prematch" / "verified_results.json") or {}).values(),
-             *(read(root / "v10_prospective" / "verified_results.json") or {}).values(),
-             *(read(p) or {} for p in (root / "prospective_ledger" / "settlements").glob("*.json"))]
-    for row in older:
-        if row.get("provider") == "API-Football" and row.get("score_basis") == "regulation" and \
-                all(type(row.get(k)) is int for k in ("home_goals", "away_goals")) and row.get("verified_at_utc"):
-            out.setdefault(str(row["fixture_id"]), row)
+
+def _raw_corrections(root, now, only="*"):
+    """{fixture: [(confirmed, "2-1" or "void")]} oldest first, as confirmed by ``now``. An entry that
+    cannot be read is skipped by itself: it hides neither the score before it nor the one after it."""
+    out = {}
+    for path in (root / "v47_pro_five" / "result_corrections").glob(f"{only}.json"):
+        row = read(path) or {}
+        steps = []
+        for item in row.get("history") or []:
+            try:
+                at, to = utc(item["confirmed_at_utc"]), str(item["to"])
+                if at <= now and (to == "void" or all(p.isdecimal() for p in to.split("-")) and len(to.split("-")) == 2):
+                    steps.append((at, to))
+            except (KeyError, TypeError, ValueError):
+                continue
+        if steps and str(row.get("fixture_id")) == path.stem:
+            out[path.stem] = sorted(steps, key=lambda s: s[0])
+    return out
+
+
+def raw_finals(root, now):
+    """{fixture: (home, away, kickoff, status, home id, away id)} read straight from result files,
+    90-minute scores only, as known at ``now``.
+
+    Deliberately not the engine's own reader: this is the second opinion. Two stored finals that
+    disagree are kept out until a confirmed correction settles them."""
+    root, now, out, problems = Path(root), utc(now), {}, []
+    rows = [(str(r.get("fixture_id")), r, False) for r in (
+        *(read(root / "prematch" / "verified_results.json") or {}).values(),
+        *(read(root / "v10_prospective" / "verified_results.json") or {}).values(),
+        *(read(p) or {} for p in (root / "prospective_ledger" / "settlements").glob("*.json"))) if isinstance(r, dict)]
     for path in (root / "v47_pro_five" / "results").glob("*.json"):
         row = read(path)
-        if not row or str(row.get("fixture_id")) != path.stem:
+        if not isinstance(row, dict) or str(row.get("fixture_id")) != path.stem:
             problems.append(("result_file", path.stem, "a result file is unreadable or names another match"))
             continue
-        if row.get("score_basis") != "regulation" or row.get("status") not in FINISHED:
-            problems.append(("result_basis", path.stem, "a stored final is not a 90-minute score"))
+        rows.append((path.stem, row, True))
+    for fid, row, own in rows:
+        got = _raw_final(row, now)
+        if isinstance(got, str) and own:
+            problems.append(("result_basis", fid, {"basis": "a stored final is not a 90-minute score",
+                                                   "identity": "a stored final does not name its provider and teams"}.get(
+                                                       got, "a stored final has impossible goals or times")))
+        if isinstance(got, tuple):
+            out.setdefault(fid, []).append(got)
+    fixes, finals = _raw_corrections(root, now), {}
+    for fid, found in out.items():
+        found.sort(key=lambda r: r[6])
+        first, steps = found[0], fixes.get(fid)
+        last = steps[-1] if steps else None
+        disputed = len({(r[0], r[1], r[4], r[5]) for r in found}) > 1
+        if disputed and not (last and last[0] >= max(r[6] for r in found)):
+            problems.append(("result_conflict", fid, "two stored finals of one match disagree"))
             continue
-        old = out.get(path.stem)
-        if old and (old["home_goals"], old["away_goals"]) != (row["home_goals"], row["away_goals"]):
-            problems.append(("result_conflict", path.stem, "two stored finals of one match disagree"))
-        out[path.stem] = row
-    for path in (root / "v47_pro_five" / "result_corrections").glob("*.json"):
-        row = read(path) or {}
-        to = ((row.get("history") or [{}])[-1]).get("to")
-        if to == "void":
-            out.pop(str(row.get("fixture_id")), None)      # the old score no longer counts
-        elif str(row.get("fixture_id")) in out and to:
-            h, a = to.split("-")
-            out[str(row["fixture_id"])] = dict(out[str(row["fixture_id"])], home_goals=int(h), away_goals=int(a))
-    finals = {}
-    for fid, row in out.items():
-        if row.get("verified_at_utc") and utc(row["verified_at_utc"]) > now:
-            continue
-        finals[fid] = (row["home_goals"], row["away_goals"], row["kickoff_utc"], row.get("status"),
-                       str(row.get("home_team_id")), str(row.get("away_team_id")))
+        if last and last[1] == "void":
+            continue                              # the old score no longer counts
+        if last:
+            first = (*map(int, last[1].split("-")), *first[2:])
+        finals[fid] = first[:6]
     return finals, problems
 
 
-def leg_final(root, leg, finals):
-    """("verified", "2-1"), ("void", None), ("pending", None) or ("mismatch", None) for one frozen match."""
+def _raw_void(root, leg, now):
+    """When this match was called off at this kickoff, as recorded by ``now``, or None."""
     fid = str(leg["fixture_id"])
     void = read(Path(root) / "v47_pro_five" / "void" / f"{fid}.json") or {}
-    if void.get("status") in VOID and abs(utc(void["original_kickoff_utc"]) - utc(leg["kickoff_utc"])) <= MOVED:
+    try:
+        at = utc(void["recorded_at_utc"])
+        if (void.get("provider") == "API-Football" and str(void["fixture_id"]) == fid and void.get("status") in VOID
+                and at <= now and abs(utc(void["original_kickoff_utc"]) - utc(leg["kickoff_utc"])) <= MOVED):
+            return at
+    except (KeyError, TypeError, ValueError):
+        pass
+    return None
+
+
+def leg_final(root, leg, finals, now=None):
+    """("verified", "2-1"), ("void", None), ("pending", None) or ("mismatch", None) for one frozen match."""
+    fid = str(leg["fixture_id"])
+    now = utc(now or datetime.now(timezone.utc))
+    called_off = _raw_void(root, leg, now)
+    steps = _raw_corrections(Path(root), now, fid).get(fid)
+    if steps and steps[-1][1] == "void" or called_off and not (steps and steps[-1][0] > called_off):
         return "void", None                      # called off at this kickoff, not at an earlier date
     if fid in finals:
         h, a, ko, _, home, away = finals[fid]
@@ -175,7 +229,7 @@ def data_freshness(ctx):
             for leg in (rec or {}).get("fixtures") or ([rec["fixture"]] if (rec or {}).get("fixture") else []):
                 ko = utc(leg["kickoff_utc"])
                 days.setdefault((folder, str(leg["fixture_id"]), leg["kickoff_utc"]), []).append(path.parent.name)
-                if ko + timedelta(hours=4) < now and leg_final(ctx.root, leg, finals)[0] == "pending":
+                if ko + timedelta(hours=4) < now and leg_final(ctx.root, leg, finals, now)[0] == "pending":
                     late[str(leg["fixture_id"])] = (ko, f"{leg.get('home_team')} v {leg.get('away_team')}")
     twice = [k for k, v in days.items() if k[0] in GAME_DIRS and len(v) > 1]
     for _, fid, _ in twice[:5]:
@@ -244,7 +298,7 @@ def frozen_games(ctx):
         leg = rec["fixture"]
         if digest(body) != rec.get("record_sha256") or not utc(rec["predicted_at_utc"]) < utc(leg["kickoff_utc"]):
             continue
-        state, score = leg_final(ctx.root, leg, finals)
+        state, score = leg_final(ctx.root, leg, finals, ctx.now)
         if state != "verified" or leg["fixture_id"] in seen:
             continue
         seen.add(leg["fixture_id"])
@@ -395,7 +449,7 @@ def audit_settlement(ctx):
                 ctx.issue("fingerprint", name, f"{label}: the record does not match its own fingerprint", "zz-audit", "fail")
                 continue
             legs = rec.get("fixtures") or [rec["fixture"]]
-            states = [leg_final(ctx.root, leg, finals) for leg in legs]
+            states = [leg_final(ctx.root, leg, finals, ctx.now) for leg in legs]
             if any(s == "mismatch" for s, _ in states):
                 ctx.issue("teams", name, f"{label}: the stored final belongs to other teams", "zz-data", "fail")
             state = ("void" if any(s == "void" for s, _ in states) else
@@ -438,7 +492,7 @@ def audit_accuracy(ctx):
             if digest({k: v for k, v in rec.items() if k != "record_sha256"}) != rec.get("record_sha256") or \
                     not utc(rec["predicted_at_utc"]) < utc(rec["fixture"]["kickoff_utc"]):
                 continue
-            state, score = leg_final(ctx.root, rec["fixture"], finals)
+            state, score = leg_final(ctx.root, rec["fixture"], finals, ctx.now)
             games[str(rec["fixture"]["fixture_id"])] = (
                 state, score, rec.get("v52_prediction") or rec["v51_prediction"], rec["fixture"]["kickoff_utc"])
     late = sum(s == "pending" and utc(k) + timedelta(hours=4) < ctx.now for s, _, _, k in games.values())
@@ -457,7 +511,7 @@ def audit_accuracy(ctx):
         for path, rec in frozen(ctx.base, folder):
             if not rec or not routing.shows(series, path.stem):
                 continue
-            states = [leg_final(ctx.root, leg, finals) for leg in rec["fixtures"]]
+            states = [leg_final(ctx.root, leg, finals, ctx.now) for leg in rec["fixtures"]]
             if all(s == "verified" for s, _ in states):
                 for name, done in doubles.items():
                     hit = [x for _, x in states] in [[x["score1"], x["score2"]] for x in rec[name]["lines"]]
@@ -473,7 +527,7 @@ def audit_accuracy(ctx):
                 raise ValueError("unverified V57 decision")
             if record["status"] == "skipped":
                 continue
-            states = [leg_final(ctx.root, leg["fixture"], finals) for leg in record["legs"]]
+            states = [leg_final(ctx.root, leg["fixture"], finals, ctx.now) for leg in record["legs"]]
             if all(state == "verified" for state, _ in states):
                 scores = [score for _, score in states]
                 doubles["five"].append((day, scores in record["lines"], record["coverage"]))

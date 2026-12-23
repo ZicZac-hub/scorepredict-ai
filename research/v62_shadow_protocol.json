@@ -1,0 +1,18 @@
+{
+ "version": "v62-shadow-1",
+ "registered": "2026-12-23",
+ "status": "research only; never official; never promoted automatically",
+ "made_before": "the first midnight lock of a named pair, and before any result of a match locked at midnight",
+ "code": ["v62_shadow.py", "tests/test_v62_shadow.py"],
+ "comparisons": {
+  "recalibration": "V58 raised to one power (0.80 to 1.20 in steps of 0.05) learned on earlier Sydney days, against unchanged V58 and the bookmaker grid frozen at the same cutoff. At least 200 matches on 5 earlier days whose finals and corrections were received before the held-out day's first cutoff.",
+  "lock_timing": "For every match of a midnight lock: the grid saved in the lock against the same match's grid frozen 60 minutes before kickoff. Both are frozen before the result. A match without both is left out and counted as such."
+ },
+ "unit": "One Sydney day. A fixture counts once. Ranges come from resampling whole days.",
+ "primary": "Log loss of the real 90-minute score on the full grid, per match, paired",
+ "secondary": ["exact-five hits per settled set", "exact-five hits per calendar day", "Brier score of the five-line event", "expected against observed five-line hits", "top-five hits per match", "home, draw and away expected against observed"],
+ "enough_evidence": {"unseen_days": 28, "matches": 1000},
+ "seen_before_registration": "The 986 settled matches of 13 to 23 December 2026 had been looked at when this was written. They can suggest an idea and cannot confirm one.",
+ "decision": "Ranges that include zero change nothing. A range above zero is a reason for an owner-approved prospective trial, not for a change of the official pick.",
+ "stop": "None. Reports are read-only and may be run on any day; the verdict stays 'insufficient' until both minimums are met."
+}

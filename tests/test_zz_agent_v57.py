@@ -236,7 +236,7 @@ def test_official_audit_switch_and_no_fallback(pool, monkeypatch):
     write(c.base / "v52_sets" / (DAY + ".json"), {"wrong_series": True})
     check = context(pool, KO+150*D.MINUTE, "zz-audit")
     assert T.audit_accuracy(check)["metrics"]["rates"]["five"]["settled"] == 0
-    monkeypatch.setattr(T, "leg_final", lambda root, f, finals: ("verified", lock["lines"][0][int(f["fixture_id"])-1]))
+    monkeypatch.setattr(T, "leg_final", lambda root, f, finals, now=None: ("verified", lock["lines"][0][int(f["fixture_id"])-1]))
     rates = T.audit_accuracy(check)["metrics"]["rates"]
     assert rates["five"]["wins"] == rates["five"]["settled"] == 1
     assert rates["ten"]["settled"] == 0

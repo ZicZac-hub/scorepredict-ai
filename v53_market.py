@@ -67,7 +67,7 @@ def eligible_quotes(quotes, *, cutoff, kickoff=None, publication_only=False):
     ko_want = V.utc(kickoff) if kickoff is not None else None
     for q in quotes or ():
         try:
-            if q.get("market") != "correct_score_90min":
+            if q.get("market") != "correct_score_90min" or q.get("suspended"):
                 continue
             updated = V.utc(q["updated_at_utc"])
             observed = updated if publication_only else V.utc(q["observed_at_utc"])

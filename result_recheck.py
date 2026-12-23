@@ -86,25 +86,49 @@ def corrections(root):
     return out
 
 
+def steps(rec):
+    """The readable corrections of one match, oldest first: {"at", "to", "goals", "status"}. One that
+    cannot be read is left out by itself; the score before it and the ones after it still count."""
+    out = []
+    for item in rec.get("history") or []:
+        try:
+            to = str(item["to"])
+            goals = None if to == "void" else tuple(int(x) if x.isdecimal() else None for x in to.split("-"))
+            if goals is not None and (len(goals) != 2 or None in goals):
+                continue
+            if datetime.fromisoformat(str(item["confirmed_at_utc"]).replace("Z", "+00:00")).tzinfo is None:
+                continue
+            out.append({"at": item["confirmed_at_utc"], "to": to, "goals": goals, "status": item.get("provider_status"),
+                        "source": item.get("source")})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return sorted(out, key=lambda s: _utc(s["at"]))
+
+
 def apply(root, finals):
-    """Lay the newest confirmed correction over the stored finals (in place; returns finals)."""
+    """Lay the newest confirmed correction over the stored finals (in place; returns finals).
+    ``score_history`` keeps what was known before it, so an earlier instant can still be graded
+    with the score of that time (``v51_settle.leg_state``)."""
     for fid, rec in corrections(root).items():
         key = ("API-Football", fid)
         if key not in finals:
             continue
-        last = rec["history"][-1]
-        if last.get("to") == "void":
-            continue           # handled by the void record graders already read
-        try:
-            h, a = (int(x) for x in str(last["to"]).split("-"))
-        except (KeyError, TypeError, ValueError):
+        good = steps(rec)
+        if not good:
             continue
-        row = dict(finals[key])
+        history = {"score_history": {"first": [finals[key].get("home_goals"), finals[key].get("away_goals"),
+                                               finals[key].get("status")], "steps": good}}
+        last = good[-1]
+        if last["to"] == "void":
+            finals[key] = dict(finals[key], **history)
+            continue           # handled by the void record graders already read
+        h, a = last["goals"]
+        row = dict(finals[key], **history)
         row.update(home_goals=h, away_goals=a, corrected_from=rec["history"][0]["from"],
-                   corrected_at_utc=last["confirmed_at_utc"], correction_count=len(rec["history"]),
+                   corrected_at_utc=last["at"], correction_count=len(rec["history"]),
                    correction_source=last.get("source"))
-        if last.get("provider_status"):
-            row["status"] = last["provider_status"]
+        if last["status"]:
+            row["status"] = last["status"]
         finals[key] = row
     return finals
 

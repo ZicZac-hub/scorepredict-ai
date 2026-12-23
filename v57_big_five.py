@@ -38,6 +38,8 @@ import v50_big_games as v50
 import v56_double as base
 import v59_owner_pair as owner
 import v61_owner_lock as midnight
+import v62_official as official
+import v62_prices as pricing
 import website_routing as routing
 from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
                         shape, slate, sources, strings)
@@ -111,10 +113,18 @@ def ready(a, b, lead):
 
 
 def scan(root, now, day, weight):
+    """Priced legs and the reasons for every other match. For V58's official days a match forecast must
+    also have been made from accepted prices at its own cutoff, and the match must still stand as listed."""
     blocked, legs = {}, []
+    strict = routing.v58(day) and now >= V.utc(routing.V58_START_UTC)
+    listed = official.newest_rows(root) if strict else None
     for ko, rec in candidates(root, now, day):
         try:
-            item, reason = leg(root, rec, now, weight)
+            reason = strict and (official.fixture_problem(root, rec["fixture"], now, listed) or official.engine_problem(rec)
+                                 or pricing.frozen_grid_problem(root, rec))
+            item = None
+            if not reason:
+                item, reason = leg(root, rec, now, weight, proof=bool(strict))
             if item:
                 item["fixture"]["big"] = rec["fixture"].get("big")
                 legs.append((ko, item, slate._leg_top(item["grid"])))
@@ -175,8 +185,12 @@ def collect(root, now, api, log, account):
 
 def _collect(root, now, api, log, cap, report):
     for day in base.days(now):
-        if (folder(root) / "decisions" / (day + ".json")).exists():
+        if official.path_of(root, day).exists():
             continue
+        if owner.early(day):
+            first = owner.first_kickoff(root, day)
+            if first is None or sources.receipt_time(api, now) > first - 20*MINUTE:
+                continue                  # the named pair is closed; its later match needs no late line-up
         games = sorted(candidates(root, now, day), key=lambda r: r[0])
         for ko, r in games:
             if report["asked"] >= 4 or not api.ready or api.calls >= cap:
@@ -264,13 +278,19 @@ def select(ctx):
     for day in base.days(now):
         p = folder(root) / "decisions" / (day + ".json")
         if p.exists():
-            slates.append({"day": day, "status": "saved", "reason": "Decision recorded", "pool": pool_of(day)})
+            found = official.state(root, day, now)
+            if found["state"] == official.INVALID:
+                ctx.issue("five_record", day, f"The saved official five for {day} failed its checks. It is kept, "
+                          "not replaced, and is not a pick", "zz-pairs", "fail")
+            slates.append({"day": day, "status": {official.INVALID: "invalid", official.SKIPPED: "skipped"}.get(found["state"], "saved"),
+                           "phase": found["state"], "retry": False, "reason": found["reason"], "pool": pool_of(day)})
             continue
         if owner.early(day):          # a named pair locks at midnight Sydney (owner, 23 Dec 2026)
             slates.append(midnight.decide(ctx, day, folder(root)))
             continue
         primary = routing.v58(day) and now >= V.utc(routing.V58_START_UTC)
         active = primary_registration(root, start=now) if primary else registration
+        inputs = official.registration(folder(root), start=now) if primary else None
         weight, trained_at = (0., None) if primary else base.prior(ctx, day)
         legs, status = scan(root, now, day, weight)
         if primary:
@@ -297,11 +317,11 @@ def select(ctx):
         lock = seal({**best, "version": active["version"], "status": "frozen", "day": day,
                      "research_only": not primary, "pool": pool_of(day), "registration": active["record_sha256"],
                      **({"owner_pair": owner.record(day)} if owner.pair(day) else {}),
+                     **({"input_rules": inputs["version"]} if inputs else {}),
                      "cutoff": now.isoformat(), "issued": issued.isoformat(), "weight": weight,
                      "trained_at": trained_at})
-        if V._once(p, lock):
-            ctx.ask("zz-audit", "five_results", "Check official five for " + day)
-        slates.append({**status, "status": "saved", "reason": "Five lines recorded"})
+        slates.append({**status, **midnight.publishable(ctx, folder(root), day, lock, lambda rec, day=day: validate(
+            root, rec, day, registration, issued, archive=True))})
     return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"],
                  pool=pool_of(V.sydney_day(now)), version=PRIMARY["version"] if now >= V.utc(routing.V58_START_UTC) else VERSION)
 
@@ -310,10 +330,26 @@ def now_at_write(ctx):
     return base.now_at_write(ctx)
 
 
-def validate(root, rec, day, registration, now):
-    """Independently reproduce the five lines and verify dated source references."""
+def input_rules(root, rec):
+    """True when the record was made under the V62 input rules, False for an earlier one. A record that
+    names other rules, or none although they were already in force, is refused."""
+    inputs = official.registration(folder(root))
+    if rec.get("input_rules") is None:
+        if inputs and V.utc(rec["cutoff"]) >= V.utc(inputs["started"]):
+            raise ValueError("made after the input rules without them")
+        return False
+    if not inputs or rec["input_rules"] != inputs["version"] or V.utc(rec["cutoff"]) < V.utc(inputs["started"]):
+        raise ValueError("unknown input rules")
+    return True
+
+
+def validate(root, rec, day, registration, now, *, archive=False):
+    """Independently reproduce the five lines and verify dated source references. ``archive``: also
+    compare the prices with the stored price files (the writer and the audit do)."""
+    if not isinstance(rec, dict):
+        return False
     if midnight.is_lock(rec):
-        return midnight.validate(rec, day, folder(root), now)
+        return midnight.validate(rec, day, folder(root), now, root=root if archive else None)
     if owner.early(day) and rec.get("status") != "skipped":
         return False                  # a named day has one way to lock, and this is not it
     primary = routing.v58(day) and (day > routing.V58_FROM_DAY or V.utc(rec.get("cutoff") or rec["closed"]) >= V.utc(routing.V58_START_UTC))
@@ -336,6 +372,10 @@ def validate(root, rec, day, registration, now):
             or rec["registration"] != registration["record_sha256"] or rec["weight"] not in rules["market_weights"]
             or (rec["weight"] and V.utc(rec["trained_at"]) > cutoff)):
         return False
+    try:
+        strict = primary and input_rules(root, rec)
+    except BAD:
+        return False
     a, b = rec["legs"]
     fa, fb = a["fixture"], b["fixture"]
     first, last = (V.utc(f["kickoff_utc"]) for f in (fa, fb))
@@ -355,7 +395,12 @@ def validate(root, rec, day, registration, now):
                 or not V.utc(r["cutoff_utc"]) <= V.utc(r["predicted_at_utc"]) <= cutoff
                 or (item["lineup"] and V.utc(item["lineup_at"]) > cutoff)):
             return False
-        if len({market.book_key(k["bookmaker"]) for k in item["books"]}) < RULES["min_books"]:
+        if len({market.book_key(k["bookmaker"]) for k in item["books"]} - {None}) < RULES["min_books"]:
+            return False
+        if not 0 <= float(item["gap"]) <= official.MAX_GAP or item["player_adjustment"] and not item["lineup"]:
+            return False
+        if strict and (official.check_leg(item, r, cutoff, rec["weight"]) or pricing.frozen_grid_problem(root, r)
+                       or archive and official.sources_problem(root, item, cutoff)):
             return False
         for book in item["books"]:
             updated, seen = V.utc(book["provider_update_utc"]), V.utc(book["receipt_utc"])
@@ -380,7 +425,7 @@ def audit(ctx):
     for path in files:
         day, rec = path.stem, read(path)
         try:
-            if not validate(ctx.root, rec, day, registration, ctx.now):
+            if not validate(ctx.root, rec, day, registration, ctx.now, archive=True):
                 raise ValueError("invalid decision")
             if rec["status"] == "skipped":
                 totals["skipped"] += 1

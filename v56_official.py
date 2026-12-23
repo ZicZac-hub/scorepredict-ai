@@ -195,6 +195,18 @@ def outlook(root, now, day):
             "as_of": preview.get("updated_at_utc")}
 
 
+def _price_line(r):
+    """One named match's prices for the page: counts, both ages, expiry and the next request."""
+    refused = {}
+    for b in r["prices"]["books"]:
+        if b["state"] not in ("READY", "AGEING"):
+            refused[b["state"]] = refused.get(b["state"], 0) + 1
+    return {"match": r["match"], "state": r["price_state"], "stored": r["stored"], "accepted": r["usable"], "refused": refused,
+            "provider_minutes": r["price_minutes"], "receipt_minutes": r.get("receipt_minutes"), "good_until": r["good_until"],
+            "last_attempt": r["last_attempt"], "last_outcome": r["last_outcome"],
+            "next_retry": r["next_retry"], "no_retry": r["no_retry"]}
+
+
 def owner_status(root, now, day):
     """What the website says about a pair the owner named that has no decision yet, or None.
 
@@ -209,13 +221,17 @@ def owner_status(root, now, day):
     names = [f"{g['home_team']} v {g['away_team']}" for g in owner.pair(day)["games"]]
     out = {"teams": names, "closes": closes.isoformat() if closes else None, "opens": None, "problems": []}
     if closes and now > closes:
-        return {**out, "state": "closed"}
+        return {**out, "state": "closed", "retry": False}
     if not owner.early(day):
         return {**out, "state": "saved"}
     opens = owner.lock_opens(day, first)
     rows = owner.readiness(root, now, day)
-    return {**out, "opens": opens.isoformat(), "state": "saved" if now < opens else "trying",
-            "problems": [r["text"] for r in rows if r["state"] != "ready"]}
+    ready = all(r["state"] in ("ready", "ageing") for r in rows)
+    return {**out, "opens": opens.isoformat(), "state": "saved" if now < opens else "trying", "retry": True,
+            "problems": [r["text"] for r in rows if r["state"] != "ready"],
+            # Shown apart from the lock deadline: when the first of the two matches runs out of prices.
+            "prices_good_until": min(r["good_until"] for r in rows) if ready else None,
+            "prices": [_price_line(r) for r in rows if r.get("prices")]}
 
 
 def open_days(now):

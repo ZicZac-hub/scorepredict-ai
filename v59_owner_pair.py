@@ -46,9 +46,8 @@ DEADLINE = timedelta(minutes=21)         # before kickoff: nothing received late
 LOCK_FROM = "2026-12-24"                 # first Sydney day whose named pair locks at midnight
 LAST_LOCK = timedelta(minutes=20)        # before the first kickoff: no lock after this
 EARLIEST = timedelta(minutes=60)         # a pair kicking off just after midnight locks this long before
-PRICE_LIMIT = timedelta(minutes=360)     # v56_double.RULES["max_provider_minutes"]
-PRICE_WARNING = timedelta(minutes=270)   # say so while there is still time to act
-PRICE_LISTS = 3                          # v56_double.RULES["min_books"]
+ATTEMPTS = "owner_price_attempts"         # data/v47_pro_five/<this>/<fixture>.json: the last price request
+QUIET = timedelta(minutes=30)            # an unchanged refusal is not written down again sooner
 
 
 def _utc(value):
@@ -102,56 +101,169 @@ def lock_opens(day, first=None):
 
 
 def listed(root, day):
-    """The named matches in the stored fixture lists, whatever their status (so also after kickoff)."""
-    import v47_worldwide as W
-    return sorted((f for f in W.world_fixture_index(root).values() if matches(f, day)),
+    """The named matches in the stored fixture lists, whatever their status (so also after kickoff).
+    Each fixture as the list received last has it, not as the list of the latest date has it."""
+    import v62_official
+    return sorted((f for f, _ in v62_official.newest_rows(root).values() if matches(f, day)),
                   key=lambda f: _utc(f["kickoff_utc"]))
 
 
+OFF = ("PST", "CANC", "ABD", "AWD", "WO")
+
+
+def resolve(root, now, day):
+    """[(named game, its one active fixture or None, why not)] from the newest stored lists.
+
+    Exactly one fixture with these two teams, in this order, on this Sydney day, not yet started and
+    not called off. Anything else is named and refused; no other match is ever taken instead."""
+    import v47_worldwide as W
+    now, games, everything = _utc(now), listed(root, day), None
+    out = []
+    for game in pair(day)["games"]:
+        name = f"{game['home_team']} v {game['away_team']}"
+        same = [f for f in games if _is(game, f) and f.get("provider") in (None, "API-Football")]
+        void = [f for f in same if f.get("status") in OFF
+                or W.is_void(root, str(f["fixture_id"]), kickoff=f["kickoff_utc"], as_of=now)]
+        active = [f for f in same if f.get("status") in (None, "NS", "TBD") and f not in void]
+        if len(active) == 1:
+            out.append((game, active[0], None))
+            continue
+        if len(active) > 1:
+            why = ("ambiguous", f"{name} is listed {len(active)} times for this day")
+        elif void:
+            why = ("off", f"{name} is postponed or called off")
+        elif same:
+            why = ("started", f"{name} has already started")
+        else:
+            if everything is None:
+                import v62_official
+                everything = [f for f, _ in v62_official.newest_rows(root).values()]
+            other = {"home_team_id": game["away_team_id"], "away_team_id": game["home_team_id"],
+                     "home_team": game["away_team"], "away_team": game["home_team"]}
+            if any(_is(other, f) and sydney_day(f["kickoff_utc"]) == str(day) for f in everything):
+                why = ("swapped", f"{name} is listed with home and away the other way round")
+            elif any(_is(game, f) and f.get("status") in (None, "NS", "TBD", "PST") and _utc(f["kickoff_utc"]) > now
+                     for f in everything):
+                why = ("moved", f"{name} has moved to another day")
+            else:
+                why = ("missing", f"{name} is not in the fixture list yet")
+        out.append((game, None, why))
+    return out
+
+
 def first_kickoff(root, day):
-    """The earlier kickoff of the two, or None while a match is missing from the fixture lists."""
-    games = listed(root, day)
-    return _utc(games[0]["kickoff_utc"]) if len(games) == 2 else None
+    """The earlier kickoff of the two, or None while a match is missing from the fixture lists.
+    A called-off match, or a second fixture of the same teams, does not hide the pair's own times."""
+    times = []
+    for game in pair(day)["games"]:
+        same = [f for f in listed(root, day) if _is(game, f)]
+        same = [f for f in same if f.get("status") not in OFF] or same
+        if not same:
+            return None
+        times.append(min(_utc(f["kickoff_utc"]) for f in same))
+    return min(times)
+
+
+def _hours(minutes):
+    return f"{int(minutes) // 60} h {int(minutes) % 60:02d} min"
+
+
+def _clock(value):
+    from zoneinfo import ZoneInfo
+    return _utc(value).astimezone(ZoneInfo("Australia/Sydney")).strftime("%H:%M")
+
+
+def attempt(root, fixture_id):
+    """The last price request made for a named match, and how it ended, or None."""
+    from zz_agent_tools import read
+    return read(_attempt_path(root, fixture_id))
+
+
+def _attempt_path(root, fixture_id):
+    from pathlib import Path
+    return Path(root) / "v47_pro_five" / ATTEMPTS / f"{fixture_id}.json"
+
+
+def _price_wait(due, now, failed=False):
+    """How long after the last request the next one follows. A failed one is tried again sooner than an
+    hour, but never on every cycle."""
+    return PRICES_LATE if failed or due - now <= LATE else PRICES_EARLY
+
+
+def _last_request(root, fixture_id):
+    """(time, did it fail?) of the last request that really went out, stored prices included."""
+    from pathlib import Path
+    import v47_pro_five as V
+    last, note = V._last_capture(Path(root) / V.OUT_NAME, fixture_id), attempt(root, fixture_id) or {}
+    if note.get("at") and not str(note.get("outcome")).startswith("not_asked") and (last is None or _utc(note["at"]) > last):
+        return _utc(note["at"]), note["outcome"] == "no_usable_answer"
+    return last, False
+
+
+def next_retry(root, now, day, fixture_id):
+    """(time of the next price request, None) or (None, why there is none). Given in UTC; the live
+    loop's own cycle and GitHub's delays come on top."""
+    first = first_kickoff(root, day)
+    if first is None:
+        return None, "a named match is missing from the fixture list"
+    if first - _utc(now) <= DEADLINE:
+        return None, "too close to the deadline for new prices to count"
+    last, failed = _last_request(root, fixture_id)
+    if last is None:
+        return _utc(now), None
+    due = lock_opens(day, first) if early(day) else first
+    return max(_utc(now), last + _price_wait(due, _utc(now), failed)), None
 
 
 def readiness(root, now, day):
     """What still stands between a named pair and its lock, in plain words. Reads stored files only.
 
-    A price list counts only while the lock rules would accept it. Until 23 Dec 2026 the check counted
-    every stored list, so it said "2 of 2 matches ready" while one match's prices were already too old."""
-    import v47_pro_five as V
-    import v53_market
-    now, games = _utc(now), listed(root, day)
+    The prices are judged by ``v62_prices.evaluate``, the lock's own check, so this can never say
+    ready where the lock would refuse. Until 23 Dec 2026 it counted every stored list, and then, until
+    V62, only the provider's age: lists received 91 minutes ago still looked fine here."""
+    import v62_prices as P
+    now = _utc(now)
     rows = []
-    for game in pair(day)["games"]:
+    for game, f, why in resolve(root, now, day):
         name = f"{game['home_team']} v {game['away_team']}"
-        f = next((x for x in games if _is(game, x)), None)
-        row = {"match": name, "found": f is not None, "usable": 0, "price_minutes": None, "good_until": None}
+        row = {"match": name, "found": why is None or why[0] not in ("missing", "moved", "swapped"), "usable": 0,
+               "price_minutes": None, "good_until": None}
         if f is None:
-            rows.append({**row, "state": "missing", "text": f"{name} is not in the fixture list yet"})
+            rows.append({**row, "state": why[0], "text": why[1]})
             continue
-        if f.get("status") in ("PST", "CANC", "ABD", "AWD", "WO"):
-            rows.append({**row, "state": "off", "text": f"{name} is postponed or called off"})
-            continue
-        books = v53_market.snapshots(V.load_quotes(root, str(f["fixture_id"])), cutoff=now,
-                                     kickoff=f["kickoff_utc"])["books"].values()
-        updates = sorted((b["provider_update"] for b in books), reverse=True)
-        row["usable"] = sum(now - u <= PRICE_LIMIT for u in updates)
-        if len(updates) < PRICE_LISTS:
-            rows.append({**row, "state": "no_prices",
-                         "text": f"{name} has prices from {len(updates)} bookmakers; three are needed"})
-            continue
-        needed = updates[PRICE_LISTS - 1]          # the pair stays lockable as long as this list is accepted
-        age = now - needed
-        row.update(price_minutes=round(age.total_seconds() / 60), good_until=(needed + PRICE_LIMIT).isoformat())
-        hours = f"{row['price_minutes'] // 60} h {row['price_minutes'] % 60:02d} min"
-        if age > PRICE_LIMIT:
-            rows.append({**row, "state": "too_old", "text": f"{name}: prices are {hours} old and the limit is 6 hours. "
-                                                            "Waiting for the bookmakers' next update"})
-        elif age >= PRICE_WARNING:
-            rows.append({**row, "state": "ageing", "text": f"{name}: prices are {hours} old, close to the 6-hour limit"})
+        fid = str(f["fixture_id"])
+        ev = P.for_fixture(root, f, now)
+        seen = P.view(ev)
+        last, (again, none) = attempt(root, fid) or {}, next_retry(root, now, day, fid)
+        asked = _last_request(root, fid)[0]
+        row.update(usable=ev["accepted"], stored=ev["stored"], good_until=seen["expires"], prices=seen,
+                   last_attempt=last.get("at") or (asked.isoformat() if asked else None), last_outcome=last.get("outcome"),
+                   next_retry=again.isoformat() if again else None, no_retry=none)
+        ages = sorted(b["provider_minutes"] for b in seen["books"] if b["provider_minutes"] is not None)
+        got = sorted(b["receipt_minutes"] for b in seen["books"] if b["receipt_minutes"] is not None)
+        # The age that decides: of the third newest list (or of the newest ones, when there are fewer).
+        third = P.MIN_BOOKS - 1
+        if ages:
+            row["price_minutes"], row["receipt_minutes"] = round(ages[min(third, len(ages)-1)]), round(got[min(third, len(got)-1)])
+        counts = f"{ev['accepted']} of {ev['stored']} price lists accepted"
+        if ev["state"] == P.READY:
+            state, text = "ready", f"{name}: {counts}, good until {_clock(ev['expires'])} Sydney time"
+        elif ev["state"] == P.AGEING:
+            state, text = "ageing", (f"{name}: prices are {_hours(row['price_minutes'])} old, close to the 6-hour limit. "
+                                     f"{counts}, good until {_clock(ev['expires'])} Sydney time")
+        elif ev["state"] == P.RECEIPT_EXPIRED:
+            state, text = "not_refreshed", (f"{name}: the prices were last downloaded {_hours(row['receipt_minutes'])} ago and the "
+                                            f"limit is 90 minutes. {counts}. Waiting for the app's next download")
+        elif ev["state"] == P.PROVIDER_EXPIRED:
+            state, text = "too_old", (f"{name}: prices are {_hours(row['price_minutes'])} old and the limit is 6 hours. "
+                                      f"{counts}. Waiting for the bookmakers' next update")
         else:
-            rows.append({**row, "state": "ready", "text": f"{name}: prices are {hours} old"})
+            state = "no_prices"
+            words = {P.SUSPENDED: "suspended", P.WITHDRAWN: "withdrawn by the bookmaker", P.INVALID: "incomplete or faulty"}
+            bad = sum(b["state"] == ev["state"] for b in seen["books"])
+            text = (f"{name} has usable prices from {ev['accepted']} bookmakers; three are needed"
+                    + (f" ({bad} {words[ev['state']]})" if ev["state"] in words else ""))
+        rows.append({**row, "state": state, "price_state": ev["state"], "text": text})
     return rows
 
 
@@ -192,6 +304,28 @@ def fixtures(root, now, day):
     return sorted((f for f in pool.values() if matches(f, day)), key=lambda f: _utc(f["kickoff_utc"]))
 
 
+def _blocked(api):
+    ledger = getattr(api, "ledger", None)
+    return ledger.why_blocked("api_football") if hasattr(ledger, "why_blocked") else None
+
+
+def _newest_update(root, f, now):
+    """The bookmakers' newest own update time, so an unchanged answer is not taken for a new price."""
+    import v62_prices as P
+    return max((r["provider_update"] for r in P.for_fixture(root, f, now)["lists"] if r["provider_update"]), default=None)
+
+
+def _note(root, f, at, outcome, provider_update=None):
+    """Keep the last price request of a named match, so a failed or repeated one can be seen."""
+    from zz_agent_tools import write
+    old = attempt(root, f["fixture_id"]) or {}
+    if outcome.startswith("not_asked") and old.get("outcome") == outcome and _utc(at) - _utc(old["at"]) < QUIET:
+        return
+    write(_attempt_path(root, f["fixture_id"]), {
+        "fixture_id": str(f["fixture_id"]), "at": _utc(at).isoformat(), "outcome": outcome,
+        "provider_update": provider_update.isoformat() if provider_update else None})
+
+
 def prepare(root, now, api, log=None):
     """Prices and match evidence of a named pair, before the cycle's other requests.
 
@@ -203,20 +337,35 @@ def prepare(root, now, api, log=None):
     from zz_agent_tools import BIG_FIVE_DIR, DIR
     from pathlib import Path
     now = V.utc(now)
+    record = getattr(api, "receipt_clock", None)
     report, before = {"named": 0, "prices": 0, "evidence": 0}, getattr(api, "priority", False)
     try:
         api.priority = True
         for day in days_ahead(now):
             if not pair(day) or (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists():
                 continue
+            start = first_kickoff(root, day) if early(day) else None
+            if start and start - now <= DEADLINE:
+                continue                  # the pair is closed: nothing for its later match can count either
             games = [f for f in fixtures(root, now, day) if V.utc(f["kickoff_utc"]) - now > DEADLINE]
             report["named"] += len(games)
             for f in games:
-                last = V._last_capture(Path(root) / V.OUT_NAME, f["fixture_id"])
+                last, failed = _last_request(root, f["fixture_id"])
                 due = V.utc(f["kickoff_utc"]) if not early(day) else lock_opens(day, min(V.utc(g["kickoff_utc"]) for g in games))
-                wait = PRICES_LATE if due - now <= LATE else PRICES_EARLY
-                if api.ready and (last is None or now - last >= wait):
-                    report["prices"] += bool(S.refresh_odds(root, api, f, now))
+                wait = _price_wait(due, now, failed)
+                if last is not None and now - last < wait:
+                    continue
+                if not api.ready:
+                    _note(root, f, now, "not_asked: " + (_blocked(api) or "the data provider is paused"))
+                    continue
+                before_prices, calls = _newest_update(root, f, now), getattr(api, "calls", None)
+                got = bool(S.refresh_odds(root, api, f, now))
+                report["prices"] += got
+                seen = S.receipt_time(api, now) if record else now
+                after = _newest_update(root, f, seen)
+                if got or calls != getattr(api, "calls", None):
+                    _note(root, f, seen, "no_usable_answer" if not got else "new_prices" if after != before_prices
+                          else "same_prices_again", provider_update=after)
             # The match with the least stored evidence first, one per cycle.
             parts = ("injuries", "players", "prediction")
             order = sorted(games, key=lambda f: sum(S.latest_part(root, str(f["fixture_id"]), p, now) is not None
