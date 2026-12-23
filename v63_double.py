@@ -15,7 +15,8 @@ NAMED = "v63-owner-1"
 FIRST = "2026-12-24"
 RULES = dict(version=VERSION, named_version=NAMED, from_day=FIRST,
              market_share=.5, comparator="V58 on identical fixtures and cutoff",
-             selector="first eligible window, maximum reliability-weighted coverage",
+             selector="V58 first eligible window, maximum reliability-weighted coverage",
+             selector_shadow="rank by hybrid on the same window, research only",
              reference_floor=True, minimum_paired_days=28, minimum_settled_doubles=1000)
 
 
@@ -45,7 +46,17 @@ def blend(leg):
 
 
 def rank(legs, now, least):
-    """Return the unblended reference on the winning pair. Keep both floors and all gates."""
+    """Hold fixture selection constant. A score-model comparison must not change the pair."""
+    best, reason = base.rank(legs, now, shadow=True, least=least)
+    if best:
+        joint = slate.five_of(*(slate._leg_top(blend(x)["grid"]) for x in best["legs"]))
+        if not joint or joint[0] < least:
+            return None, "The leading pair did not pass the V63 exact-score and coverage checks"
+    return best, reason
+
+
+def shadow_rank(legs, now, least):
+    """Which pair would hybrid ranking choose in this same window? Diagnostic only."""
     rows = sorted(legs, key=lambda x: (x[0], str(x[1]["fixture"]["fixture_id"])))
     candidate, reason = base.rank(rows, now, shadow=True, least=least)
     if not candidate:
@@ -62,6 +73,47 @@ def rank(legs, now, least):
             if value > score:
                 best, score = ref, value
     return best, "No pair passed V63 exact-score and coverage checks"
+
+
+def trial_file(folder, day):
+    return folder.parent / "v63_selector" / "decisions" / (day + ".json")
+
+
+def save_trial(folder, lock, alternative):
+    """Store the challenger outside all official readers. Bind it to one immutable lock."""
+    V._once(trial_file(folder, lock["day"]), seal(dict(
+        version="v63-selector-study-1", research_only=True, day=lock["day"],
+        cutoff=lock["cutoff"], issued=lock["issued"], official_sha=lock["record_sha256"],
+        alternative=alternative)))
+
+
+def grade_trial(root, rec, now, finals):
+    """Apply identical model weights and timing, varying only which pair was selected."""
+    import v57_big_five as daily
+    day, folder = rec["day"], daily.folder(root)
+    try:
+        study = read(trial_file(folder, day))
+        if not study:
+            return {"state": "missing"}
+        if (not slate.intact(study) or study["official_sha"] != rec["record_sha256"]
+                or study["research_only"] is not True or study["day"] != day
+                or study["issued"] != rec["issued"] or study["cutoff"] != rec["cutoff"]):
+            return {"state": "invalid"}
+        alt = study["alternative"]
+        if set(alt) != {"legs","lines","coverage","ranking_score"}:
+            return {"state": "invalid"}
+        ref = seal({**{k:v for k,v in rec["v58_reference"].items() if k!="record_sha256"}, **alt})
+        candidate = promote(ref, registration(folder))
+        if not daily.validate(root, candidate, day, None, now, archive=True):
+            return {"state": "invalid"}
+        states = [base.settle.leg_state(root, x["fixture"], rec["issued"], finals, now) for x in alt["legs"]]
+        state = base.settle.pair_state(states)
+        if state != "verified":
+            return {"state": state}
+        return dict(state=state, changed={x["source"] for x in rec["legs"]} != {x["source"] for x in alt["legs"]},
+                    hit=[r["score"] for r in states] in candidate["lines"])
+    except base.BAD + (OSError,):
+        return {"state": "invalid"}
 
 
 def risk(leg, lines, index):
@@ -145,7 +197,13 @@ def report(rows):
         bucket["verified"] += 1
         bucket["v63"] += int(r["v63_hit"])
         bucket["v58"] += int(r["v58_hit"])
-    return dict(calibration=cells, by_lineup=groups, settled=n, paired_hit_difference=interval(rows, lambda r: int(r["v63_hit"])-int(r["v58_hit"])), changed=sum(r["changed"] for r in rows),
+    paired = [r for r in rows if (r.get("trial") or {}).get("state") == "verified"]
+    selector = dict(verified=len(paired), changed=sum(r["trial"]["changed"] for r in paired),
+                    alternative_hits=sum(r["trial"]["hit"] for r in paired),
+                    official_hits=sum(r["v63_hit"] for r in paired))
+    return dict(calibration=cells, by_lineup=groups, settled=n, selector_research=selector,
+                paired_hit_difference=interval(rows, lambda r: int(r["v63_hit"])-int(r["v58_hit"])),
+                changed=sum(r["changed"] for r in rows),
                 gained=sum(r["v63_hit"] and not r["v58_hit"] for r in rows),
                 lost=sum(r["v58_hit"] and not r["v63_hit"] for r in rows),
                 v63_hits=sum(r["v63_hit"] for r in rows), v58_hits=sum(r["v58_hit"] for r in rows),
@@ -194,6 +252,8 @@ def preview(root, now, day):
         offered = pricing.consensus(checked)
         step = {"id": fid, "books": len(checked["books"]), "prices": checked["state"]}
         state["readiness"].append(step)
+        if checked["expires"]:
+            step["usable_until"] = checked["expires"].isoformat()
         if not matches(f) or not offered:
             step["reason"] = checked["state"] if not offered else "waiting for current forecast"
             continue

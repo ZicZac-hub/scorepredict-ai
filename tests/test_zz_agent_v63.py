@@ -16,6 +16,15 @@ import zz_agent_tasks as tasks
 import zz_agents as agents
 from zz_agent_tools import write
 
+# Use the daily five route under pytest's historical website fixtures.
+# This suite is also runnable with the standard-library unittest runner.
+try:
+    import pytest
+except ModuleNotFoundError:
+    pass
+else:
+    pytestmark = pytest.mark.v56_site
+
 V, base, M = h.V, h.base, h.base.MINUTE
 DAY = "2026-12-26"
 KO = daily.owner.midnight(DAY) + 420*M
@@ -67,6 +76,10 @@ class Live(TestCase):
         self.tick(NOW)
         rec = site.decisions(self.root)[DAY]
         self.assertEqual(rec["version"], h.VERSION)
+        trial = h.read(h.trial_file(self.dir, DAY))
+        self.assertTrue(trial["research_only"])
+        self.assertEqual(trial["official_sha"], rec["record_sha256"])
+        self.assertEqual(h.grade_trial(self.root, rec, NOW, {})["state"], "pending")
         self.assertEqual(len(set(map(tuple, rec["lines"]))), 5)
         self.assertEqual(routing.five_engine(DAY, rec), "V63")
         self.assertEqual(site.rows(self.root, NOW, {})[0]["status"], "locked")
@@ -127,6 +140,8 @@ class Live(TestCase):
             leg = dict(fixture=fixture(i), grid=GRID, market_grid=GRID if i==1 else q.tolist(), reliability=1.)
             rows.append((KO, leg, h.slate._leg_top(GRID)))
         ref, _ = h.rank(rows, NOW, .05)
+        self.assertEqual([x["fixture"]["fixture_id"] for x in ref["legs"]], ["1","2"])
+        ref, _ = h.shadow_rank(rows, NOW, .05)
         self.assertEqual([x["fixture"]["fixture_id"] for x in ref["legs"]], ["2","3"])
         self.assertTrue(np.allclose(h.blend(ref["legs"][0])["grid"], (np.array(GRID)+q)/2))
         self.assertIsNone(h.rank(rows, KO-19*M, .05)[0])

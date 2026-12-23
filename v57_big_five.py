@@ -313,6 +313,12 @@ def select(ctx):
                           + max(status["excluded"], key=status["excluded"].get))
             slates.append({**status, "status": "waiting", "reason": reason})
             continue
+        trial = None
+        if protocol:
+            try:
+                trial, _ = hybrid.shadow_rank(legs, now, floor(day))
+            except BAD:
+                ctx.issue("v63_selector", day, "Could not rank the research pairs", "zz-pairs")
         issued = now_at_write(ctx)
         first = min(V.utc(i["fixture"]["kickoff_utc"]) for i in best["legs"])
         if issued < now or issued > first-20*MINUTE:
@@ -327,6 +333,11 @@ def select(ctx):
         lock = hybrid.promote(lock, protocol)
         slates.append({**status, **midnight.publishable(ctx, folder(root), day, lock, lambda rec, day=day: validate(
             root, rec, day, registration, issued, archive=True))})
+        if trial and slates[-1]["status"] == "saved" and read(p) == lock:
+            try:
+                hybrid.save_trial(folder(root), lock, trial)
+            except (ValueError, OSError):
+                ctx.issue("v63_selector", day, "Could not save the research pair", "zz-pairs")
     return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"],
                  pool=pool_of(V.sydney_day(now)), version=PRIMARY["version"] if now >= V.utc(routing.V58_START_UTC) else VERSION)
 
@@ -449,7 +460,10 @@ def audit(ctx):
                 totals["wins"] += int(won)
                 totals["official_wins"] += int(won)
                 if rec["version"] in (hybrid.VERSION, hybrid.NAMED):
-                    comparisons.append(hybrid.compare(rec, scores))
+                    observation = hybrid.compare(rec, scores)
+                    if rec["version"] == hybrid.VERSION:
+                        observation["trial"] = hybrid.grade_trial(ctx.root, rec, ctx.now, finals)
+                    comparisons.append(observation)
             recent.append({"day": day, "issued": rec["issued"], "status": status, "scores": scores,
                            "won": won, "lines": rec["lines"], "teams": [
                                f["home_team"] + " v " + f["away_team"] for f in fixtures],

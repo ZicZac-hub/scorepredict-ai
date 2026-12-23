@@ -198,13 +198,13 @@
     return [el('section', { cls: 'card panel five-study', style: 'margin-top:14px;overflow-wrap:anywhere' },
       el('h2', {}, 'Double 5 research'),
       el('p', {}, 'Automatic picks lock 20–25 minutes before the first kick-off. Named pairs have their own earlier window. Skipped days have no official pick.'),
-      study.engine === 'V63' && el('div', {},
-        row('Exact Five Double', 'V63 from ' + shortDay(study.from_day)),
-        el('p', {}, 'Each match combines V58 and accepted correct-score prices equally. A preview can change until the official lock.'),
+      study.engine && study.reference_engine && el('div', {},
+        row('Exact Five Double', study.engine + ' from ' + shortDay(study.from_day)),
+        el('p', {}, 'Each match combines the match model and accepted correct-score prices equally. A preview can change until the official lock.'),
         ...(study.preview?.readiness || []).map((p, i) => row(
           (study.preview.fixtures?.[i]?.home_team || 'Match ' + (i + 1)) + ' · ' + p.books + ' accepted',
-          (p.reason || p.prices || 'waiting').replaceAll('_', ' ').toLowerCase())),
-        r.v63 && row('Same matches, same cutoff', r.v63.v63_hits + ' V63 hits · ' + r.v63.v58_hits + ' V58 hits from ' + r.v63.settled),
+          p.usable_until && Date.now() > Date.parse(p.usable_until) ? 'refresh due' : (p.reason || p.prices || 'waiting').replaceAll('_', ' ').toLowerCase())),
+        r.v63 && row('Same matches, same cutoff', r.v63.v63_hits + ' ' + study.engine + ' hits · ' + r.v63.v58_hits + ' ' + study.reference_engine + ' hits from ' + r.v63.settled),
         r.v63 && row('Five-line sets changed', r.v63.changed + ' · ' + r.v63.gained + ' gained · ' + r.v63.lost + ' lost'),
         r.v63?.evidence === 'insufficient' && el('small', {}, 'Too few verified doubles to establish an improvement.')),
 

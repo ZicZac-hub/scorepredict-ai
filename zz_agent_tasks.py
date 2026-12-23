@@ -777,7 +777,7 @@ def five_task(ctx):
         # The outer research flags are the worker's read-only training contract. The
         # separately registered official decision has its own engine and live status.
         if daily.V.sydney_day(ctx.now + daily.owner.AHEAD) >= hybrid.FIRST:
-            result["metrics"].update(version=hybrid.VERSION, official_engine="V63",
+            result["metrics"].update(version=hybrid.VERSION, official_engine="V63", reference_engine="V58",
                                      v63_started=reg["started"], v63_from_day=hybrid.FIRST)
             result["summary"] = "V63 Exact Five Double · " + result["summary"]
         for day in daily.owner.days_ahead(ctx.now):
