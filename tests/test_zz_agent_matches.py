@@ -135,3 +135,43 @@ def test_the_pick_never_reads_the_research(name):
 def test_an_empty_store_shows_nothing(tmp_path):
     assert X.shown(tmp_path, NOW) == [] and X.targets(tmp_path, NOW) == []
     assert read(X.folder(tmp_path) / "1.json") is None
+
+
+def test_one_teams_player_data_is_shown_when_the_other_has_none(tmp_path):
+    rows = [{"id": "1", "name": "A", "pos": None, "minutes": 270, "goals": 3, "assists": 1, "apps": 3},
+            {"id": "2", "name": "B", "pos": None, "minutes": 90, "goals": 0, "assists": 0, "apps": 1}]
+    for team, players in (("1", []), ("2", rows)):
+        write(S.base(tmp_path) / "cache_live" / f"players_{team}_2026.json",
+              {"key": f"players_{team}_2026", "fetched_at_utc": NOW.isoformat(), "season": 2026, "players": players})
+    assert X.squad(tmp_path, "1", KO) is None
+    assert X.squad(tmp_path, "2", KO) == {"season": 2026, "players": 2, "matches": 3, "best": [["A", 3, 1]]}
+    # The score model still gets nothing for a match with only one team's data.
+    assert S.latest_part(tmp_path, "50", "players", NOW) is None
+
+
+def test_every_gap_is_named_with_its_reason():
+    none = {"home": None, "away": {"players": 2}}
+    found = " ".join(X.gaps(report(injury_feed="feed_not_covered", squads=none),
+                            {"player_statistics": False, "statistics": False}))
+    assert "Injury list" in found and "none stored for A" in found and "expected goals" in found and "90 minutes" in found
+    full = report(squads={"home": {}, "away": {}}, lineups=True)
+    full["squads"] = {"home": {"players": 1}, "away": {"players": 1}}
+    full["sources"]["xg_provider"] = full["sources"]["form"]
+    assert X.gaps(full, {}) == []
+
+
+def test_press_news_names_its_sources_and_never_appears_early():
+    import press_news as T
+    for fid, found in T.NEWS.items():
+        assert T.of(fid, found["checked"]) and T.of(fid, "2026-12-24T00:00:00+00:00") is None
+        for side in ("home", "away"):
+            assert found[side]["out"] or found[side]["unknown"]
+            for x in found[side]["out"]:
+                assert x["name"] and x["why"] and len(x["sources"]) >= 2 and all(u.startswith("https://") for _, u in x["sources"])
+    assert T.of("0", NOW) is None
+
+
+def test_no_model_or_lock_reads_the_press_news():
+    root = Path(X.__file__).parent
+    readers = {p.name for p in root.glob("*.py") if "press_news" in p.read_text(encoding="utf-8")}
+    assert readers == {"zz_agent_matches.py"}

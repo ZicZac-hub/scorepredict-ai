@@ -139,6 +139,38 @@ def absences(root, ev, fid, now, games):
     return out
 
 
+def squad(root, team, kickoff):
+    """What is stored of one team's season statistics, also when its opponent has none. For reading only:
+    the score model still needs both teams, or it would move one side alone."""
+    import v51_sources as S
+    for season in (utc(kickoff).year, utc(kickoff).year - 1):
+        players = (S.cached(root, f"players_{team}_{season}") or {}).get("players") or []
+        if players:
+            best = sorted((p for p in players if p["goals"] + p["assists"]), key=lambda p: (-p["goals"], -p["assists"], p["name"]))
+            return {"season": season, "players": len(players), "matches": max(p["apps"] for p in players),
+                    "best": [[unescape(p["name"]), p["goals"], p["assists"]] for p in best[:3]]}
+    return None
+
+
+def gaps(d, declared):
+    """What is missing for this match and why, in plain words."""
+    out = []
+    if d["injury_feed"] == "feed_not_covered":
+        out.append("Injury list: our data provider has none for this competition.")
+    elif d["injury_feed"] in ("feed_unknown", "not_checked"):
+        out.append("Injury list: not answered yet.")
+    empty = [d[side] for side in ("home", "away") if not d["squads"][side]]
+    if empty:
+        out.append(f"Player statistics: none stored for {' or '.join(empty)}"
+                   + (", because our data provider has none for this competition." if declared.get("player_statistics") is False else "."))
+    if "xg_provider" not in d["sources"]:
+        out.append("Measured expected goals: " + ("our data provider has none for this competition."
+                                                  if declared.get("statistics") is False else "too few matches with a measurement."))
+    if not d["lineups"]:
+        out.append("Line-ups: not out yet. The app asks for them from 90 minutes before kick-off.")
+    return out
+
+
 def dossier(root, fixture, now, why="official"):
     import numpy as np
     import v47_pro_five as V
@@ -147,6 +179,7 @@ def dossier(root, fixture, now, why="official"):
     import v51_full_evidence as F
     import v51_model as M
     import v51_sources as S
+    import press_news
     root, now = Path(root), utc(now)
     fid, hid, aid = (str(fixture[k]) for k in ("fixture_id", "home_team_id", "away_team_id"))
     ko, lid = utc(fixture["kickoff_utc"]), v50.league_id(fixture)
@@ -190,6 +223,9 @@ def dossier(root, fixture, now, why="official"):
            "injury_feed": ev["injuries"].get("status"), "lineups": bool(xi["found"]),
            "formations": (ev.get("formations") or {}).get("confirmed"), "prices": moves, "sources": sources,
            "scores": scores, "scores_locked": bool(pred), "changes_the_chances": False}
+    out["squads"] = {"home": squad(root, hid, ko), "away": squad(root, aid, ko)}
+    out["news"] = press_news.of(fid, now)
+    out["missing"] = gaps(out, S.league_coverage(root, lid, now) or {})
     out["notes"] = notes(out)
     return out
 
@@ -251,6 +287,7 @@ def brief(d):
                           "usual": d["home_view"]["usual_scores"][:3]},
             "away_view": {"all": small(d["away_view"]["all"]), "venue_last_10": small(d["away_view"]["venue_last_10"]),
                           "usual": d["away_view"]["usual_scores"][:3]},
+            **{k: d.get(k) for k in ("squads", "news", "missing")},
             "sources": [[SOURCE_WORDS.get(k, "bookmakers"), v["hda"], v["goals"]] for k, v in d["sources"].items()
                         if k == "prices" or k in SOURCE_WORDS]}
 
