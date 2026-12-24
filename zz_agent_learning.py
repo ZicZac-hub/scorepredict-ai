@@ -12,6 +12,7 @@ SIGNALS = {
     "zz-scores.compare_models": ("models.live.log_loss", 1, .015, "zz-pairs", "study", "Score prediction loss"),
     "zz-pairs.daily_pick": ("next.estimate", -1, .015, "zz-data", "freshness", "Next pair coverage"),
     "zz-audit.accuracy": ("games_pending", 1, 20, "zz-data", "freshness", "Unsettled matches"),
+    "zz-news.search": ("failing", 1, 1, "zz-update", "integrity", "AI services that cannot search"),
     "zz-design.website": ("seconds", 1, 4, "zz-update", "integrity", "Website build time"),
     "zz-update.integrity": ("files", -1, 10, "zz-audit", "settlement", "Readable file count"),
 }

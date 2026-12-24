@@ -14,8 +14,8 @@ import zz_agent_worker as worker
 from zz_agent_tools import Permanent
 
 
-def test_all_six_start_before_any_finish_and_survive_a_dead_worker(tmp_path):
-    barrier = Barrier(6, timeout=8)
+def test_all_seven_start_before_any_finish_and_survive_a_dead_worker(tmp_path):
+    barrier = Barrier(7, timeout=8)
     def invoke(packet, env, limit):
         barrier.wait()
         if packet["task"]["agent"] == "zz-scores":
@@ -25,7 +25,7 @@ def test_all_six_start_before_any_finish_and_survive_a_dead_worker(tmp_path):
     with patch.object(worker, "invoke", invoke):
         o = orch(tmp_path, schedule=tuple(tasks.values()))
         report = o.tick(independent=True)
-    assert report["ran"] == 6 and len(o.results) == 5
+    assert report["ran"] == 7 and len(o.results) == 6
     assert len(o.queue["open"]) == 1 and o.queue["open"][0]["agent"] == "zz-scores"
     assert o.queue["open"][0]["attempts"] == 1
     assert Z.status_of("zz-scores", o.state, o.queue, NOW) == "failed"
@@ -46,7 +46,8 @@ def test_worker_access_is_task_specific():
     for agent, kind in Z.HANDLERS:
         passed = set(worker.worker_env(agent, kind, keys)) & set(keys)
         assert passed == ({"API_FOOTBALL_KEY"} if kind == "fetch_finals" else
-                          {"GH_TOKEN"} if kind in ("restart_job", "workflows") else set())
+                          {"GH_TOKEN"} if kind in ("restart_job", "workflows") else
+                          {"OPENAI_API_KEY"} if (agent, kind) == ("zz-news", "search") else set())
 
 
 def test_old_live_loop_only_signals_late_scheduler(tmp_path, monkeypatch):

@@ -32,6 +32,17 @@ NEWS = {
         "home": {"out": [], "unknown": "The coach named 22 players on 23 December. No report of who is injured was found."},
         "away": {"out": [], "unknown": "No report of injured or suspended players was found."},
     },
+    "1607500": {                                               # CA Bizertin v Progrès Sakiet Eddaïer, 25 Dec 2026
+        "checked": "2026-12-24T23:21:00+00:00",
+        "home": {"out": [], "unknown": "One match preview says there are no injuries or suspensions. No club report was found."},
+        "away": {"out": [], "unknown": "One match preview says everybody is available. No club report was found."},
+    },
+    "1607505": {                                               # Stade Tunisien v Jeunesse Sportive Omrane, 25 Dec 2026
+        "checked": "2026-12-24T23:21:00+00:00",
+        "home": {"out": [], "unknown": "No report of injured or suspended players was found."},
+        "away": {"out": [], "unknown": "One match preview says Samer Marouani came off in the first half on 20 December and could "
+                                       "miss this match. No second source was found."},
+    },
 }
 
 

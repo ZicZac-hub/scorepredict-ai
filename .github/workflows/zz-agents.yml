@@ -1,6 +1,6 @@
 name: ZicZac agents
 
-# A single publisher for six isolated processes. The prediction loop can wake it if cron is late.
+# A single publisher for seven isolated processes. The prediction loop can wake it if cron is late.
 on:
   schedule:
     - cron: '*/5 * * * *'
@@ -10,7 +10,7 @@ on:
         description: Run one agent now, or every task that is due
         type: choice
         default: all
-        options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update]
+        options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update, zz-news]
   push:
     branches: [main]
     paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'v62_prices.py', 'v62_official.py', 'v63_double.py', 'v54_prices.py', 'v56_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
@@ -41,6 +41,10 @@ jobs:
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           WANTED: ${{ inputs.agent || 'all' }}
           ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
         run: |
@@ -60,7 +64,7 @@ jobs:
           else
             python zz_agents.py --tick --budget 240 --executor "$GITHUB_EVENT_NAME"
           fi
-      - name: Verify the release ran all six agents
+      - name: Verify the release ran all seven agents
         if: github.event_name == 'push'
         id: verify
         run: |
@@ -124,7 +128,7 @@ jobs:
               if [ -z "$(git diff --name-only --diff-filter=U)" ]; then
                 echo '::error::Git could not move the records onto main, and not because of a clash'; exit 1
               fi
-              # An overlapping match result need not discard all six independent reports.
+              # An overlapping match result need not discard all seven independent reports.
               # Only restore the reports if the queue has not changed since this run started.
               git rebase --abort
               git reset -q --hard origin/main
@@ -148,12 +152,16 @@ jobs:
           if [ -s "$RUNNER_TEMP/new_records.json" ]; then python zz_agent_watch.py --verify "$RUNNER_TEMP/new_records.json"; fi
       # Pass after pass, through every decision window, until newer code or the time limit.
       # ZZ_CONTINUOUS=false goes back to one pass, plus the next window when it is close.
-      - name: Keep all six agents working
+      - name: Keep all seven agents working
         id: working
         if: ${{ success() && github.ref == 'refs/heads/main' }}
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
           MINUTES: ${{ (vars.ZZ_CONTINUOUS == 'false' || (inputs.agent || 'all') != 'all') && '0' || '290' }}
         run: |

@@ -1,4 +1,4 @@
-"""The six agents: queue, recovery, limits, checks on frozen picks, and how they are wired in."""
+"""The seven agents: queue, recovery, limits, checks on frozen picks, and how they are wired in."""
 from datetime import datetime, timedelta, timezone
 import fcntl
 import hashlib
@@ -58,7 +58,7 @@ def save(root, name, obj):
 # ------------------------------------------------------------------ queue
 
 def test_every_agent_has_a_schedule_and_a_handler():
-    assert {a for a, *_ in Z.SCHEDULE} == set(Z.AGENTS) and len(Z.AGENTS) == 6
+    assert {a for a, *_ in Z.SCHEDULE} == set(Z.AGENTS) and len(Z.AGENTS) == 7
     assert all((a, k) in Z.HANDLERS for a, k, *_ in Z.SCHEDULE)
 
 

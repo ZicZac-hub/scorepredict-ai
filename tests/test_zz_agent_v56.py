@@ -178,10 +178,10 @@ def test_adjustment_keeps_valid_mass_and_respects_folded_tail():
 
 def test_six_tasks_publish_to_website_without_official_changes(tmp_path):
     schedule = tuple(row for row in Z.SCHEDULE if row[1].startswith("five_"))
-    assert {a for a, *_ in schedule} == set(Z.AGENTS)
+    assert {a for a, *_ in schedule} == set(Z.AGENTS) - {"zz-news"}      # news has no part in the pick
     o = Z.Orchestrator(tmp_path, now=NOW, env={}, schedule=schedule)
     assert o.tick(independent=True, force=True)["ran"] == 6
     centre = Z.control_centre(tmp_path, NOW)
-    assert all(a.get("study_check") for a in centre["agents"])
+    assert all(a.get("study_check") for a in centre["agents"] if a["id"] != "zz-news")
     assert centre["five_study"]["results"]["verified"] == 0
     assert centre["five_study"]["slates"][0]["status"] == "waiting"
