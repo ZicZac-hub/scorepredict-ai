@@ -1,4 +1,4 @@
-"""Names, limits and small tools shared by the six agents (see ``zz_agents``)."""
+"""Names, limits and small tools shared by the seven agents (see ``zz_agents``)."""
 from __future__ import annotations
 
 import contextlib
@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 AGENTS = {
     "zz-data": "Football data", "zz-scores": "Score research", "zz-pairs": "Exact five pick",
     "zz-audit": "Independent checks", "zz-design": "Website", "zz-update": "Maintenance",
+    "zz-news": "News search",
 }
 FIVE_TASKS = {"zz-data": ("five_inputs", 5), "zz-scores": ("five_fit", 60), "zz-pairs": ("five_select", 5),
          "zz-audit": ("five_results", 5), "zz-design": ("five_display", 15), "zz-update": ("five_health", 15)}
@@ -28,7 +29,7 @@ SCHEDULE = (
     ("zz-scores", "fit", 60, 12, 75), ("zz-pairs", "study", 60, 18, 75),
     ("zz-audit", "trials", 60, 30, 45),
     ("zz-audit", "misses", 60, 35, 60), ("zz-scores", "ideas", 60, 45, 30),
-    ("zz-scores", "matches", 10, 0, 75),
+    ("zz-scores", "matches", 10, 0, 75), ("zz-news", "search", 5, 0, 75),
 ) + tuple((agent, kind, every, 0, 80) for agent, (kind, every) in FIVE_TASKS.items())
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
 MAX_ATTEMPTS = 3
@@ -39,7 +40,7 @@ PUBLISH_LAG = timedelta(minutes=15)    # scheduler and push delay
 REPO = "ZicZac-hub/scorepredict-ai"
 SITE = "https://ziczacscorepredict-ai.streamlit.app/"
 SECRETS = ("API_FOOTBALL_KEY", "GOAL_API_KEY", "GH_TOKEN", "GITHUB_TOKEN", "SPORTMONKS_API_KEY",
-           "OPENAI_API_KEY", "DATABASE_URL", "FORECAST_DATABASE_URL", "FOOTBALL_DATA_API_KEY")
+           "OPENAI_API_KEY", "GEMINI_API_KEY", "DATABASE_URL", "FORECAST_DATABASE_URL", "FOOTBALL_DATA_API_KEY")
 
 
 class Unavailable(RuntimeError):

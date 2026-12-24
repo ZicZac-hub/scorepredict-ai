@@ -1,4 +1,4 @@
-"""Six independent workers and a single durable publisher for the Agents page.
+"""Seven independent workers and a single durable publisher for the Agents page.
 
 Each role has its own work, timeout, retry state, observations and permitted tools.
 Only the scheduler commits queue transitions. Research stays in data/zz_agents.
@@ -385,7 +385,7 @@ def control_centre(root, now=None):
         problem = max((row.get("problems") or {}).values(), key=lambda r: r["at"], default={})
         learning = {k: v for k, v in row.get("learning", {}).items() if k != "samples"}
         learning["samples"] = len(row.get("learning", {}).get("samples", []))
-        study_task = results.get(agent + "." + FIVE_TASKS[agent][0]) or {}
+        study_task = results.get(agent + "." + FIVE_TASKS.get(agent, ("",))[0]) or {}
         agents.append({"study_check": study_task.get("summary"), "study_at": study_task.get("at"),
                        "learning": learning, "id": agent, "name": name, "status": status_of(agent, state, queue, now),
                        "heartbeat": row.get("last_heartbeat"), "last_success": row.get("last_success"),
@@ -435,7 +435,7 @@ def main(argv=None):
     p.add_argument("--tick", action="store_true", help="run everything that is due")
     p.add_argument("--agent", choices=tuple(AGENTS), help="run this agent's tasks now")
     p.add_argument("--if-stale", type=int, metavar="MIN", help="do nothing when the last tick is newer than this")
-    p.add_argument("--start-all", action="store_true", help="run all six on release, including already filled slots")
+    p.add_argument("--start-all", action="store_true", help="run all seven on release, including already filled slots")
     p.add_argument("--budget", type=int, default=120)
     p.add_argument("--executor", default="manual")
     p.add_argument("--root", default=str(HERE / "data"))

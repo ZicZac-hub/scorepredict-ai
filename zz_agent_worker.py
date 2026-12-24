@@ -23,6 +23,8 @@ def worker_env(agent, kind, env):
         allowed.add("API_FOOTBALL_KEY")
     if agent == "zz-update" and kind in ("workflows", "restart_job"):
         allowed.update(("GH_TOKEN", "GITHUB_TOKEN"))
+    if (agent, kind) == ("zz-news", "search"):           # the only task that may spend on the AI accounts
+        allowed.update(("GEMINI_API_KEY", "GEMINI_MODEL", "OPENAI_API_KEY", "OPENAI_MODEL"))
     return {**{k: v for k, v in env.items() if k in allowed}, "OPENBLAS_NUM_THREADS": "1",
             "OMP_NUM_THREADS": "1", "PYTHONIOENCODING": "utf-8"}
 

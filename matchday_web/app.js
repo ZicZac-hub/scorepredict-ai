@@ -240,6 +240,19 @@
       el('p', {}, el('small', {}, 'For reading only. It does not change the scores. Checked ' + ago(m.news.checked) + '.')),
       ...side(m.home, m.news.home), ...side(m.away, m.news.away));
   }
+  // Found by AI services that searched the web. Each name carries the page it came from. Never part of the scores.
+  function aiNews(m) {
+    const n = m.ai_news;
+    if (!n) return null;
+    const when = Object.entries(n.searched).map(([name, at]) => `${name} ${ago(at)}`).join(', ');
+    const side = (name, rows) => rows.length > 0 && [el('p', {}, el('b', {}, name)),
+      ...rows.map(x => el('p', {}, `${x.player}: ${x.why} (reported ${x.said}). `, el('small', {}, `Found by ${x.services.length > 1 ? 'both services' : 'one service'}. Source: `, ...x.sources.flatMap(([title, url], i) =>
+        [i ? ', ' : null, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;text-decoration:underline' }, title)]).filter(Boolean))))];
+    return el('details', { cls: 'review' }, el('summary', {}, 'Team news found by AI search'),
+      el('p', {}, el('small', {}, 'Not checked by a person, and it does not change the scores.' + (when ? ` Last search: ${when}.` : ''))),
+      ...(side(m.home, n.home) || []), ...(side(m.away, n.away) || []),
+      !n.home.length && !n.away.length && el('p', {}, 'No reported absences found.'));
+  }
   function squadRows(m) {
     return ['home', 'away'].map(k => [m[k], (m.squads || {})[k]]).filter(([, s]) => s).map(([name, s]) =>
       el('div', { cls: 'reviewrow' }, el('span', {}, `${name}, player data`), el('b', {}, `${s.players} players`,
@@ -261,7 +274,7 @@
       ...team(m.home, m.home_view, 'at home', m.absences.home), ...team(m.away, m.away_view, 'away', m.absences.away),
       m.rest && row('Days since the last match', `${m.rest.home_rest_days} and ${m.rest.away_rest_days}`),
       row('Line-ups', m.lineups ? 'Confirmed' : 'Not out yet'),
-      ...squadRows(m), teamNews(m),
+      ...squadRows(m), teamNews(m), aiNews(m),
       (m.missing || []).length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What is missing'), ...m.missing.map(t => el('p', {}, t))),
       m.sources.length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What each source expects'),
         ...m.sources.map(([name, hda, goals]) => row(name[0].toUpperCase() + name.slice(1), hda.map(x => Math.round(100 * x) + '%').join(' / '), `${goals[0].toFixed(1)} and ${goals[1].toFixed(1)} goals`))),

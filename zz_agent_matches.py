@@ -180,6 +180,7 @@ def dossier(root, fixture, now, why="official"):
     import v51_model as M
     import v51_sources as S
     import press_news
+    import zz_agent_news
     root, now = Path(root), utc(now)
     fid, hid, aid = (str(fixture[k]) for k in ("fixture_id", "home_team_id", "away_team_id"))
     ko, lid = utc(fixture["kickoff_utc"]), v50.league_id(fixture)
@@ -225,6 +226,7 @@ def dossier(root, fixture, now, why="official"):
            "scores": scores, "scores_locked": bool(pred), "changes_the_chances": False}
     out["squads"] = {"home": squad(root, hid, ko), "away": squad(root, aid, ko)}
     out["news"] = press_news.of(fid, now)
+    out["ai_news"] = zz_agent_news.of(root, fid)
     out["missing"] = gaps(out, S.league_coverage(root, lid, now) or {})
     out["notes"] = notes(out)
     return out
@@ -287,7 +289,7 @@ def brief(d):
                           "usual": d["home_view"]["usual_scores"][:3]},
             "away_view": {"all": small(d["away_view"]["all"]), "venue_last_10": small(d["away_view"]["venue_last_10"]),
                           "usual": d["away_view"]["usual_scores"][:3]},
-            **{k: d.get(k) for k in ("squads", "news", "missing")},
+            **{k: d.get(k) for k in ("squads", "news", "ai_news", "missing")},
             "sources": [[SOURCE_WORDS.get(k, "bookmakers"), v["hda"], v["goals"]] for k, v in d["sources"].items()
                         if k == "prices" or k in SOURCE_WORDS]}
 

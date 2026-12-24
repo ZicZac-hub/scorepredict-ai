@@ -1,4 +1,4 @@
-# Six independent ZicZac workers
+# Seven independent ZicZac workers
 
 The Agents page shows their latest saved results and any problems. Each agent runs in its own Python process with its own time limit, job history and retry state. Each learns a baseline from its own measurements and can ask another agent to investigate an unusual change. The learning runs locally with no new paid AI requests. The separate football forecast panel uses external AI providers.
 
@@ -10,12 +10,13 @@ The Agents page shows their latest saved results and any problems. Each agent ru
 | zz-audit | Verify locks and results, reproduce candidate fits independently, grade future trials and compare website totals. | 5 minutes, hourly analysis |
 | zz-design | Build the site, validate archived exact five lines, check payload size and flag discrepancies. | Hourly |
 | zz-update | Check workflow history, website reachability and key files. Recheck eligible jobs before restarting them. | 15 minutes, hourly checks |
+| zz-news | Search the web for injuries and suspensions in the official matches with two AI services. | Every 3 hours, hourly from 6 hours before kick-off, every 30 minutes in the last 2 |
 
 ## Operation
 
-The ZicZac agents workflow schedules a pass every five minutes. GitHub can delay scheduled events. A release tests the agent suite, starts all six, verifies their reports and publishes them. A manual dispatch can run one named agent. If the published heartbeat is over 12 minutes old, the prediction loop can request a pass after its own locks. It cannot write agent records.
+The ZicZac agents workflow schedules a pass every five minutes. GitHub can delay scheduled events. A release tests the agent suite, starts all seven, verifies their reports and publishes them. A manual dispatch can run one named agent. If the published heartbeat is over 12 minutes old, the prediction loop can request a pass after its own locks. It cannot write agent records.
 
-The queue has a single publisher. Each ready agent can run concurrently with the other five. Work for one agent stays ordered. A task failure can be retried after 4 and 15 minutes. A worker without a required key reports that it could not run. An unrelated success does not clear that problem. Fetching finals uses the existing three-request collector. Maintenance can only restart listed jobs, at most once in 45 minutes and six times a day, and stops after three consecutive failures.
+The queue has a single publisher. Each ready agent can run concurrently with the other six. Work for one agent stays ordered. A task failure can be retried after 4 and 15 minutes. A worker without a required key reports that it could not run. An unrelated success does not clear that problem. Fetching finals uses the existing three-request collector. Maintenance can only restart listed jobs, at most once in 45 minutes and six times a day, and stops after three consecutive failures.
 
 Each agent keeps up to 48 recent measurements. After eight observations it compares the new value with its rolling median and median absolute deviation. A large adverse change can trigger a bounded diagnostic request. No learned rule can change permissions or promote a model.
 
@@ -60,8 +61,16 @@ Every 15 minutes zz-design checks the study display and zz-update checks for mis
 
 ## Claude and Website Repairs
 
-A separate step on main connects Website Repairs to the existing ANTHROPIC_API_KEY secret and ANTHROPIC_MODEL variable. The six workers receive no additional credentials. Set ZZ_CLAUDE_WEBSITE_ENABLED=false to disable the advisor. A model lookup checks access at release and once a day. It does not generate a message or verify billing.
+A separate step on main connects Website Repairs to the existing ANTHROPIC_API_KEY secret and ANTHROPIC_MODEL variable. It gives the workers no additional credentials. Set ZZ_CLAUDE_WEBSITE_ENABLED=false to disable the advisor. A model lookup checks access at release and once a day. It does not generate a message or verify billing.
 
 The advisor considers only repeated, recent website faults from Website, Maintenance and Independent checks. It excludes transient, recovered and non-website failures. It pauses generation on a reported billing or provider error and when the existing provider check is stale. During normal operation it limits reviews to one request per 24 hours with up to 180 output tokens, reusing the diagnosis for the same open symptoms. A review uses the configured API account and can incur normal usage charges. Healthy checks do not generate messages.
 
 Only predefined symptom labels go to the model. The saved result in data/zz_agents/claude_website.json contains access status and, when available, a suggested cause and two checks. Website Repairs must verify the symptoms and test any fix independently. No raw replies, prompts from users, code, logs, secrets or football records are passed into the repair prompt. Claude cannot run commands, edit files, merge PRs, change predictions or deploy the website. If the advisor is unavailable the existing checks and repair process continue.
+
+## News search
+
+`zz-news` (25 December 2026) asks Gemini with Google Search and OpenAI with web search who is injured or suspended for the official matches. It keeps a name only if the service attached a web page to that line. The match card labels it as found by AI and not checked by a person. No score, price, lock or grade reads it.
+
+Only this worker receives the two AI keys. Each search is charged to the owner's accounts, so at most 48 run in a day. A service that reports a billing, key or model problem is tried again after six hours.
+
+The AI services are not asked for scores. On 79 finished matches the earlier panel's four working services hit 8 to 10 exact scores each, and the app's own model 10.
