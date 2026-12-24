@@ -12,6 +12,10 @@ import tempfile
 
 REMOTE = "https://github.com/ZicZac-hub/scorepredict-ai.git"
 _MIRROR = None
+# Research archives no page opens: 275,000 of 331,000 files. Copying them too ran past the time limit, so
+# the site kept its first data for hours (24 Dec 2026: 10:50 am scores still shown at 5:43 pm).
+UNUSED = ("data/prematch/rescores", "data/v47_pro_five/v51/cache_research", "data/v47_pro_five/v51/cache_live",
+          "data/v47_pro_five/v51/evidence", "data/v47_pro_five/v51/evidence_research")
 
 
 def _git(*args, cwd=None, timeout=45):
@@ -36,7 +40,7 @@ def snapshot():
         try:
             _git("clone", "--depth=1", "--single-branch", "--branch", "main",
                  "--filter=blob:none", "--sparse", REMOTE, str(folder), timeout=90)
-            _git("sparse-checkout", "set", "data", cwd=folder, timeout=120)
+            _git("sparse-checkout", "set", "--no-cone", "/data/", *(f"!/{name}/" for name in UNUSED), cwd=folder, timeout=300)
             if not (folder / "data" / "v47_pro_five").is_dir():
                 raise RuntimeError("published data not present")
         except Exception:

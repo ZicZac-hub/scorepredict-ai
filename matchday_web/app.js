@@ -808,7 +808,7 @@
       ...d.readiness.map(p => {
         const usable = p.usable_until && Date.now() <= Date.parse(p.usable_until);
         return el('details', { open: !usable }, el('summary', {}, `${p.match || 'Match'}: ${p.books}${p.stored == null ? '' : ' of ' + p.stored} bookmakers accepted`),
-          row('Status', usable ? 'Ready · usable until ' + time(p.usable_until) : 'Not ready · at least three are needed'),
+          row('Status', usable ? 'Ready · usable until ' + time(p.usable_until) : p.books >= 3 ? 'Prices expired · new ones are needed' : 'Not ready · at least three are needed'),
           ...Object.entries(p.refused || {}).map(([why, count]) => row('Refused', `${count} · ${REFUSED[why] || why}`)),
           p.reason && !REFUSED[p.reason] && row('Waiting for', String(p.reason).replaceAll('_', ' ').toLowerCase()),
           row('Line-ups', p.lineup == null ? 'Not checked yet' : p.lineup ? 'Confirmed' : 'Not out yet'),
