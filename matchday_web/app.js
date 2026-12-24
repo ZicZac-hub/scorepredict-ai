@@ -229,6 +229,23 @@
   }
   const pc = (x, digits = 1) => (100 * x).toFixed(digits) + '%';
   /* What the agents found out about one match. Facts to read; it never changes a chance. */
+  // Read in the press because the data provider has no injury list. Never part of the scores.
+  function teamNews(m) {
+    if (!m.news) return null;
+    const side = (name, n) => [el('p', {}, el('b', {}, name)),
+      ...n.out.map(x => el('p', {}, `${x.name}: ${x.why}. `, el('small', {}, 'Source: ', ...x.sources.flatMap(([title, url], i) =>
+        [i ? ', ' : null, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;text-decoration:underline' }, title)]).filter(Boolean)))),
+      n.unknown && el('p', {}, n.unknown)];
+    return el('details', { cls: 'review', open: true }, el('summary', {}, 'Team news from the press'),
+      el('p', {}, el('small', {}, 'For reading only. It does not change the scores. Checked ' + ago(m.news.checked) + '.')),
+      ...side(m.home, m.news.home), ...side(m.away, m.news.away));
+  }
+  function squadRows(m) {
+    return ['home', 'away'].map(k => [m[k], (m.squads || {})[k]]).filter(([, s]) => s).map(([name, s]) =>
+      el('div', { cls: 'reviewrow' }, el('span', {}, `${name}, player data`), el('b', {}, `${s.players} players`,
+        el('small', { style: 'display:block;font-weight:400' }, `up to ${s.matches} ${s.matches === 1 ? 'match' : 'matches'}` +
+          (s.best.length ? ' · ' + s.best.map(([p, g, a]) => `${p} ${plural(g, 'goal')}, ${plural(a, 'assist')}`).join(' · ') : '')))));
+  }
   function researchCard(m, open) {
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
     const wdl = r => r.matches ? `${r.won}-${r.drawn}-${r.lost}` : 'No matches';
@@ -244,6 +261,8 @@
       ...team(m.home, m.home_view, 'at home', m.absences.home), ...team(m.away, m.away_view, 'away', m.absences.away),
       m.rest && row('Days since the last match', `${m.rest.home_rest_days} and ${m.rest.away_rest_days}`),
       row('Line-ups', m.lineups ? 'Confirmed' : 'Not out yet'),
+      ...squadRows(m), teamNews(m),
+      (m.missing || []).length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What is missing'), ...m.missing.map(t => el('p', {}, t))),
       m.sources.length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What each source expects'),
         ...m.sources.map(([name, hda, goals]) => row(name[0].toUpperCase() + name.slice(1), hda.map(x => Math.round(100 * x) + '%').join(' / '), `${goals[0].toFixed(1)} and ${goals[1].toFixed(1)} goals`))),
       el('small', {}, 'Updated ' + ago(m.made_at)));
