@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from pathlib import Path
 
 import matchday_site as site
@@ -75,3 +77,36 @@ def test_snapshot_fetches_new_data_only_into_mirror(monkeypatch, tmp_path):
     assert checked
     assert ("fetch", "--depth=1", "origin", "main") in calls
     assert ("reset", "--hard", "FETCH_HEAD") in calls
+
+
+def test_the_copy_leaves_out_only_archives_no_page_opens(monkeypatch, tmp_path):
+    """Opens every file the real page opens and compares it with the list left out of the copy."""
+    calls = []
+    monkeypatch.setattr(sync, "_MIRROR", None)
+    monkeypatch.setattr(sync.tempfile, "mkdtemp", lambda prefix: str(tmp_path))
+
+    def git(*args, cwd=None, timeout=45):
+        calls.append(args)
+        (tmp_path / "data" / "v47_pro_five").mkdir(parents=True, exist_ok=True)
+        return ""
+    monkeypatch.setattr(sync, "_git", git)
+    sync.snapshot()
+    assert ("sparse-checkout", "set", "--no-cone", "/data/", *(f"!/{x}/" for x in sync.UNUSED)) in calls
+
+    code = """
+import os, sys
+seen, root = [], os.path.abspath("data") + os.sep
+def hook(event, args):
+    if event in ("open", "os.listdir", "os.scandir") and args and isinstance(args[0], (str, os.PathLike)):
+        path = os.path.abspath(args[0])
+        if path.startswith(root):
+            seen.append(path[len(root) - 5:].replace(os.sep, "/"))
+sys.addaudithook(hook)
+import datetime, matchday_site, website_data_sync
+matchday_site.build(now=datetime.datetime.now(datetime.timezone.utc))
+assert len(seen) > 100, len(seen)
+print(sorted({p for p in seen for x in website_data_sync.UNUSED if p == x or p.startswith(x + "/")})[:5])
+"""
+    done = subprocess.run([sys.executable, "-c", code], cwd=Path(sync.__file__).parent, capture_output=True, text=True, timeout=600)
+    assert done.returncode == 0, done.stderr[-800:]
+    assert done.stdout.strip().splitlines()[-1] == "[]"
