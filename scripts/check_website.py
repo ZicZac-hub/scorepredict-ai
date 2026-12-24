@@ -107,8 +107,8 @@ def main():
                         problems.append(f"{device} {name}: '{words}' is missing")
                     if "Gamble responsibly" not in text or "1800 858 858" not in text:
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
-                    if name == "agents" and frame.locator(".agent").count() != 6:
-                        problems.append(f"{device}: expected six independent agent cards")
+                    if name == "agents" and frame.locator(".agent").count() != 7:
+                        problems.append(f"{device}: expected seven independent agent cards")
                     if name in ("agents", "five-doubles") and Path("data/zz_agents/exact_five/registration.json").exists():
                         if frame.locator(".five-study").count() != 1 or "Double 5 research" not in text:
                             problems.append(f"{device} {name} missing the five-line study")
