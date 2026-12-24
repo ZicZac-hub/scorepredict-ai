@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-24T01:04:55.237099+00:00",
+ "checked_at_utc": "2026-12-24T09:47:42.069290+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
@@ -28,12 +28,13 @@
    },
    "v51_every_game": {
     "verified": 944,
-    "void": 13
+    "void": 13,
+    "pending": 1
    },
    "v52_every_game": {
-    "verified": 1032,
-    "void": 15,
-    "pending": 1
+    "verified": 1033,
+    "void": 16,
+    "pending": 2
    }
   },
   "latency": {
@@ -94,30 +95,18 @@
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 1032,
+    "verified_legs": 1033,
     "median_minutes_after_full_time": 6.5,
     "p90_minutes": 428.5,
-    "within_60_minutes": 791,
+    "within_60_minutes": 792,
     "over_4_hours": 172
    }
   },
-  "overdue_pending": [
-   {
-    "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-24T00:42:55.183219+00:00",
-    "series": "v52_every_game",
-    "record": "v52_game_sets/1578855.json",
-    "fixture_id": "1578855",
-    "match": "Musselburgh Athletic v Berwick Rangers",
-    "kickoff_utc": "2026-12-23T19:45:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 5.3
-   }
-  ]
+  "overdue_pending": []
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 1995,
+  "games_checked": 1999,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -155,10 +144,10 @@
    },
    "exact": {
     "wins": 151,
-    "losses": 1204,
-    "settled": 1355,
-    "pending": 1,
-    "void": 14,
+    "losses": 1205,
+    "settled": 1356,
+    "pending": 2,
+    "void": 15,
     "rate": 11.1
    },
    "five": {
@@ -179,59 +168,59 @@
    }
   },
   "outcome_summary": {
-   "total": 1355,
-   "correct": 689,
+   "total": 1356,
+   "correct": 690,
    "incorrect": 666,
-   "accuracy": 50.8,
-   "loss_rate": 49.2,
+   "accuracy": 50.9,
+   "loss_rate": 49.1,
    "counts": {
-    "win": 596,
+    "win": 597,
     "draw": 334,
     "loss": 425
    },
    "rates": {
     "win": 44.0,
     "draw": 24.6,
-    "loss": 31.4
+    "loss": 31.3
    }
   }
  },
  "data_sources": {
-  "legs": 1078,
+  "legs": 1081,
   "by_item": {
    "head_to_head": {
-    "API-Football": 819,
+    "API-Football": 822,
     "none": 259
    },
    "injuries": {
-    "API-Football": 450,
+    "API-Football": 453,
     "none": 628
    },
    "lineups": {
-    "none": 1067,
+    "none": 1070,
     "GOAL API (fallback)": 10,
     "API-Football": 1
    },
    "odds": {
-    "API-Football": 1078
+    "API-Football": 1081
    },
    "outside_prediction": {
-    "API-Football": 447,
+    "API-Football": 450,
     "none": 631
    },
    "players": {
-    "API-Football": 277,
-    "none": 801
+    "API-Football": 278,
+    "none": 803
    },
    "provider_xg": {
     "API-Football": 430,
-    "none": 648
+    "none": 651
    },
    "results_and_settlement": {
-    "API-Football": 1078
+    "API-Football": 1081
    },
    "team_history": {
-    "API-Football": 1014,
+    "API-Football": 1017,
     "none": 64
    }
   },

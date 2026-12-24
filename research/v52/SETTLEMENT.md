@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-24T01:04:55.237099+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-24T09:47:42.069290+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,8 +13,8 @@ Checked 2026-12-24T01:04:55.237099+00:00. A leg is overdue when it is still pend
 | v52_world | 20 | 0 | 2 |
 | v51_single | 9 | 0 | 0 |
 | v52_single | 9 | 0 | 0 |
-| v51_every_game | 944 | 0 | 13 |
-| v52_every_game | 1032 | 1 | 15 |
+| v51_every_game | 944 | 1 | 13 |
+| v52_every_game | 1033 | 2 | 16 |
 
 ## Time from full time to the verified result
 
@@ -28,15 +28,14 @@ Checked 2026-12-24T01:04:55.237099+00:00. A leg is overdue when it is still pend
 | v51_single | 9 | 4.1 | 12.2 | 9 | 0 |
 | v52_single | 9 | 9.6 | 26.4 | 8 | 0 |
 | v51_every_game | 944 | 7.0 | 428.5 | 744 | 142 |
-| v52_every_game | 1032 | 6.5 | 428.5 | 791 | 172 |
+| v52_every_game | 1033 | 6.5 | 428.5 | 792 | 172 |
 
-## Overdue legs (1)
+## Overdue legs (0)
 
-* v52_every_game Musselburgh Athletic v Berwick Rangers (2026-12-23T19:45:00+00:00, 5.3 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
-Doubles checked: 10; locked games checked: 1995; problems: 4.
+Doubles checked: 10; locked games checked: 1999; problems: 4.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -105,14 +104,14 @@ Identical line sets frozen by more than one series on the same pair and day: 944
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 1078; mean share of evidence items from API-Football: 0.999.
+Legs: 1081; mean share of evidence items from API-Football: 0.999.
 
-* head_to_head: API-Football 819, none 259
-* injuries: API-Football 450, none 628
-* lineups: API-Football 1, GOAL API (fallback) 10, none 1067
-* odds: API-Football 1078
-* outside_prediction: API-Football 447, none 631
-* players: API-Football 277, none 801
-* provider_xg: API-Football 430, none 648
-* results_and_settlement: API-Football 1078
-* team_history: API-Football 1014, none 64
+* head_to_head: API-Football 822, none 259
+* injuries: API-Football 453, none 628
+* lineups: API-Football 1, GOAL API (fallback) 10, none 1070
+* odds: API-Football 1081
+* outside_prediction: API-Football 450, none 631
+* players: API-Football 278, none 803
+* provider_xg: API-Football 430, none 651
+* results_and_settlement: API-Football 1081
+* team_history: API-Football 1017, none 64

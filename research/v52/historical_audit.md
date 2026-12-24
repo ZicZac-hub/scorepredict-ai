@@ -1,6 +1,6 @@
 # V52 historical audit: V1-V51 frozen records, measured
 
-Generated 2026-12-24T00:57:26.043521+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
+Generated 2026-12-24T09:35:25.141483+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
 
 ## Exact five doubles by series (original prospective records)
 
@@ -146,7 +146,7 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 | Series | Verified | Exact top score | Expected | Top seven | Win/draw/loss correct | 0-1 goals exp/obs | 4+ goals exp/obs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | v51_every_game | 944 | 106 | 113.61 | 546 | 486 (0.5148) | 200.0/189 | 325.0/351 |
-| v52_every_game | 1032 | 113 | 125.63 | 611 | 526 (0.5097) | 230.0/231 | 339.0/358 |
+| v52_every_game | 1033 | 113 | 125.78 | 612 | 527 (0.5102) | 230.2/232 | 339.3/358 |
 
 ## Failure categories over settled, lost frozen doubles
 
