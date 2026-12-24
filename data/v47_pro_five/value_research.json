@@ -72,7 +72,7 @@
    "sets": 1080
   }
  },
- "fixtures_with_3plus_price_lists": 5553,
+ "fixtures_with_3plus_price_lists": 5556,
  "league_record": {
   "100": {
    "games": 30,
@@ -491,12 +491,12 @@
    "top5_predicted": 0.4523
   },
   "274": {
-   "games": 37,
-   "mean_goals": 3.162,
-   "top1_actual": 0.0811,
-   "top1_predicted": 0.1216,
-   "top5_actual": 0.4054,
-   "top5_predicted": 0.4843
+   "games": 38,
+   "mean_goals": 3.184,
+   "top1_actual": 0.0789,
+   "top1_predicted": 0.1214,
+   "top5_actual": 0.3947,
+   "top5_predicted": 0.4846
   },
   "275": {
    "games": 25,
@@ -587,12 +587,12 @@
    "top5_predicted": 0.4812
   },
   "296": {
-   "games": 25,
-   "mean_goals": 3.04,
-   "top1_actual": 0.2,
-   "top1_predicted": 0.1229,
-   "top5_actual": 0.36,
-   "top5_predicted": 0.4853
+   "games": 26,
+   "mean_goals": 3,
+   "top1_actual": 0.2308,
+   "top1_predicted": 0.123,
+   "top5_actual": 0.3846,
+   "top5_predicted": 0.4845
   },
   "297": {
    "games": 37,
@@ -979,12 +979,12 @@
    "top5_predicted": 0.4926
   },
   "418": {
-   "games": 8,
-   "mean_goals": 2,
-   "top1_actual": 0.125,
-   "top1_predicted": 0.1272,
-   "top5_actual": 0.625,
-   "top5_predicted": 0.4851
+   "games": 9,
+   "mean_goals": 2.222,
+   "top1_actual": 0.1111,
+   "top1_predicted": 0.1288,
+   "top5_actual": 0.5556,
+   "top5_predicted": 0.4861
   },
   "419": {
    "games": 16,
@@ -1557,14 +1557,14 @@
  },
  "match_winner_margin": {
   "median_margin": 0.0982,
-  "p10": 0.0519,
+  "p10": 0.0521,
   "p90": 0.1242,
-  "quotes": 38867
+  "quotes": 40172
  },
  "price_evidence_scope": "archive rows use retrospective publication-only diagnostics; live rows require actual receipt",
  "priced_rows_by_source": {
   "archive": 2477,
-  "live": 3076
+  "live": 3079
  },
  "result_five": {
   "days": 36,
@@ -1897,68 +1897,68 @@
  "rule": "prices as they stood 20 minutes before kickoff; doubles priced at one bookmaker; flat 1 unit per line unless stated",
  "shared_cutoff": {
   "bookmaker_challenger": {
-   "baseline_hits": 3,
-   "challenger_hits": 3,
-   "eligible_days": 34,
+   "baseline_hits": 4,
+   "challenger_hits": 4,
+   "eligible_days": 35,
    "gained_hits": 0,
    "lost_hits": 0,
    "pending_days": 2,
-   "verified_sets": 31,
+   "verified_sets": 32,
    "void_days": 1
   },
-  "days": 35,
+  "days": 36,
   "exact_five": {
-   "days": 31,
-   "hit_rate": 0.0967741935483871,
-   "hits": 3,
-   "mean_estimated_hit": 0.1112326700978555,
+   "days": 32,
+   "hit_rate": 0.125,
+   "hits": 4,
+   "mean_estimated_hit": 0.11232629643877089,
    "wilson_95": [
-    0.03346464416319736,
-    0.24899938443392836
+    0.04970134387480073,
+    0.2806830548165022
    ]
   },
   "five_diagnostics": {
    "actual_joint_best_rank": {
     "max": 614,
-    "median": 35,
+    "median": 31.0,
     "min": 2,
-    "n": 31
+    "n": 32
    },
    "actual_joint_score_unrepresented": 0,
    "classifications": {
     "both_leg_scores_outside_selected_options": 11,
-    "hit": 3,
+    "hit": 4,
     "leg_scores_present_but_not_in_same_combination": 1,
     "one_leg_score_outside_selected_options": 16
    },
    "estimated_five_coverage": {
     "max": 0.15563333817912173,
-    "median": 0.10611549526164643,
+    "median": 0.10618655337685547,
     "min": 0.07132147810949879,
-    "n": 34
+    "n": 35
    },
    "five_line_dependence_bound": {
     "max": 0.6827246545682016,
-    "median": 0.5802722709629566,
+    "median": 0.5820139473480935,
     "min": 0.4783577203728832,
-    "n": 34
+    "n": 35
    },
    "lines_for_50_pct": {
     "max": 66,
-    "median": 43.0,
+    "median": 43,
     "min": 26,
-    "n": 34
+    "n": 35
    },
    "lines_for_70_pct": {
     "max": 132,
-    "median": 89.5,
+    "median": 88,
     "min": 54,
-    "n": 34
+    "n": 35
    },
-   "selected_days": 34,
-   "settled_days": 31
+   "selected_days": 35,
+   "settled_days": 32
   },
-  "fixtures": 2260,
+  "fixtures": 2306,
   "limits": "Uses saved captures and available historical fixture identities, applies current calibration retrospectively, and approximates poll timing without sibling locks, custom picks or optional Sportmonks promotion. The prospective daily record measures live performance.",
   "no_pair_days": 1,
   "pending_days": 2,
@@ -7070,17 +7070,168 @@
       ]
      ]
     }
+   },
+   {
+    "actual_scores": [
+     "0-1",
+     "1-0"
+    ],
+    "bookmaker_challenger": {
+     "bookmaker_counts": [
+      7,
+      7
+     ],
+     "estimated_coverage": 0.14622871300714804,
+     "hit": true,
+     "lines": [
+      {
+       "first_probability": 0.17306534869766535,
+       "joint_probability": 0.03071151171667455,
+       "score1": "0-0",
+       "score2": "1-0",
+       "second_probability": 0.17745615715555918
+      },
+      {
+       "first_probability": 0.1682416251786699,
+       "joint_probability": 0.029855512277812725,
+       "score1": "0-1",
+       "score2": "1-0",
+       "second_probability": 0.17745615715555918
+      },
+      {
+       "first_probability": 0.17306534869766535,
+       "joint_probability": 0.030517738563383613,
+       "score1": "0-0",
+       "score2": "2-0",
+       "second_probability": 0.17633650406064966
+      },
+      {
+       "first_probability": 0.1682416251786699,
+       "joint_probability": 0.02966714002148882,
+       "score1": "0-1",
+       "score2": "2-0",
+       "second_probability": 0.17633650406064966
+      },
+      {
+       "first_probability": 0.1435667876288745,
+       "joint_probability": 0.025476810427788345,
+       "score1": "1-1",
+       "score2": "1-0",
+       "second_probability": 0.17745615715555918
+      }
+     ],
+     "method": "bookmaker_lower_quartile"
+    },
+    "cutoff_utc": "2026-12-23T12:40:00+00:00",
+    "day": "2026-12-24",
+    "exact_five": {
+     "estimated_coverage": 0.14622871300714804,
+     "hit": true,
+     "lines": [
+      [
+       "0-0",
+       "1-0"
+      ],
+      [
+       "0-0",
+       "2-0"
+      ],
+      [
+       "0-1",
+       "1-0"
+      ],
+      [
+       "0-1",
+       "2-0"
+      ],
+      [
+       "1-1",
+       "1-0"
+      ]
+     ]
+    },
+    "five_diagnostics": {
+     "actual_joint_probability": 0.029855512277812725,
+     "actual_joint_rank": [
+      3,
+      3
+     ],
+     "classification": "hit",
+     "estimated_five_coverage": 0.14622871300714804,
+     "five_line_dependence_bound": 0.6327505587135744,
+     "leg_scores_covered": [
+      true,
+      true
+     ],
+     "lines_for_50_pct": 30,
+     "lines_for_70_pct": 61
+    },
+    "fixture_ids": [
+     "1607491",
+     "1657499"
+    ],
+    "kickoffs_utc": [
+     "2026-12-23T13:00:00+00:00",
+     "2026-12-23T18:00:00+00:00"
+    ],
+    "status": "settled",
+    "ten_with_five": {
+     "estimated_coverage": 0.2510480669899231,
+     "hit": true,
+     "lines": [
+      [
+       "0-0",
+       "1-0"
+      ],
+      [
+       "0-0",
+       "2-0"
+      ],
+      [
+       "0-1",
+       "1-0"
+      ],
+      [
+       "0-1",
+       "2-0"
+      ],
+      [
+       "1-1",
+       "1-0"
+      ],
+      [
+       "1-1",
+       "2-0"
+      ],
+      [
+       "1-0",
+       "1-0"
+      ],
+      [
+       "1-0",
+       "2-0"
+      ],
+      [
+       "0-0",
+       "3-0"
+      ],
+      [
+       "0-1",
+       "3-0"
+      ]
+     ]
+    }
    }
   ],
   "rule": "One replayed pair per Sydney day, selected from live-captured prices at a common cutoff. Rankings use both legs' data as of the same scheduled lock event.",
   "ten_with_five": {
-   "days": 31,
-   "hit_rate": 0.16129032258064516,
-   "hits": 5,
-   "mean_estimated_hit": 0.19433855650224027,
+   "days": 32,
+   "hit_rate": 0.1875,
+   "hits": 6,
+   "mean_estimated_hit": 0.19611072870498036,
    "wilson_95": [
-    0.070926244433653,
-    0.3263435395879326
+    0.08889544689565954,
+    0.3530915520137596
    ]
   },
   "void_days": 1
@@ -7088,60 +7239,60 @@
  "single_score_value": {
   "all_top_scores": {
    "best": {
-    "bets": 27023,
-    "return_per_unit": 0.8626
+    "bets": 27041,
+    "return_per_unit": 0.8623
    },
    "median": {
-    "bets": 27023,
-    "return_per_unit": 0.7619
+    "bets": 27041,
+    "return_per_unit": 0.7617
    }
   },
   "by_model_ev": [
    {
-    "bets": 2681,
+    "bets": 2683,
     "ci95": [
-     0.6939,
-     0.8948
+     0.697,
+     0.9032
     ],
-    "fixtures": 1814,
+    "fixtures": 1816,
     "model_ev_at_best_price": "<0.80",
-    "return_per_unit": 0.7955
+    "return_per_unit": 0.7949
    },
    {
-    "bets": 14617,
+    "bets": 14627,
     "ci95": [
-     0.8057,
-     0.8811
+     0.8049,
+     0.8815
     ],
-    "fixtures": 4397,
+    "fixtures": 4400,
     "model_ev_at_best_price": "0.80-0.90",
-    "return_per_unit": 0.8448
+    "return_per_unit": 0.8442
    },
    {
-    "bets": 8883,
+    "bets": 8888,
     "ci95": [
-     0.8479,
-     0.9459
+     0.8493,
+     0.9466
     ],
-    "fixtures": 3972,
+    "fixtures": 3975,
     "model_ev_at_best_price": "0.90-1.00",
-    "return_per_unit": 0.8966
+    "return_per_unit": 0.897
    },
    {
-    "bets": 789,
+    "bets": 790,
     "ci95": [
-     0.8294,
-     1.248
+     0.8247,
+     1.2599
     ],
-    "fixtures": 580,
+    "fixtures": 581,
     "model_ev_at_best_price": "1.00-1.10",
-    "return_per_unit": 1.032
+    "return_per_unit": 1.0307
    },
    {
     "bets": 53,
     "ci95": [
-     0.1415,
-     2.1
+     0.1316,
+     2.0294
     ],
     "fixtures": 42,
     "model_ev_at_best_price": ">=1.10",
@@ -7152,10 +7303,10 @@
  "sources": {
   "archive": 2477,
   "archive_rejected_late_or_short_lists": 241,
-  "exact_pool": 4505,
-  "live": 3076,
+  "exact_pool": 4508,
+  "live": 3079,
   "not_exact_pool": 1048,
-  "with_other_markets": 4475
+  "with_other_markets": 4478
  },
  "ten_with_five": {
   "top_1_per_day": {
