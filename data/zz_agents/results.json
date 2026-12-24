@@ -54,7 +54,7 @@
   "summary": "Win/draw/lose 50.6%, exact score 11.2%, exact five 1 of 16"
  },
  "zz-audit.five_results": {
-  "at": "2026-12-24T14:05:03.317925+00:00",
+  "at": "2026-12-24T14:10:03.683500+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -687,7 +687,7 @@
     "wins": 1
    }
   },
-  "seconds": 1.01,
+  "seconds": 1.27,
   "summary": "Official five · 1 wins from 2 verified, 1 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -1602,7 +1602,7 @@
   "summary": "live over earlier: Needs more unseen games: 12 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-24T14:05:02.286756+00:00",
+  "at": "2026-12-24T14:10:02.391880+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -1614,7 +1614,7 @@
    "verified": 63,
    "void": 3
   },
-  "seconds": 0.34,
+  "seconds": 0.37,
   "summary": "70 frozen picks checked, unchanged. V52 series (includes challenger days) won 1 of 11"
  },
  "zz-audit.trials": {
@@ -1642,7 +1642,7 @@
   "summary": "Checked 2 due matches: 0 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2026-12-24T14:06:02.784324+00:00",
+  "at": "2026-12-24T14:10:33.149709+00:00",
   "metrics": {
    "live_change": false,
    "named_pair": {
@@ -1655,7 +1655,7 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 0.88,
+  "seconds": 0.89,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-25 is locked"
  },
  "zz-data.freshness": {
@@ -1771,7 +1771,7 @@
   "summary": "V52 challenger is locked; next: 28 pairs compared for 2026-12-26, best estimate 14.3%"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-24T14:06:03.354554+00:00",
+  "at": "2026-12-24T14:10:33.665798+00:00",
   "metrics": {
    "live_change": false,
    "official_engine": "V63",
@@ -1797,7 +1797,7 @@
    ],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2026-12-24T14:06:01.902971+00:00",
+    "as_of": "2026-12-24T14:10:32.266341+00:00",
     "coverage": 0.14225527279576594,
     "day": "2026-12-26",
     "expires": "2026-12-24T15:01:13.587110+00:00",
@@ -1964,9 +1964,11 @@
       "checked": 1,
       "confirmed": 0,
       "day": "2026-12-25",
-      "eligible": 1,
-      "excluded": {},
-      "reason": "Waiting for two eligible matches",
+      "eligible": 0,
+      "excluded": {
+       "fewer than three recent price lists": 1
+      },
+      "reason": "Waiting for two eligible matches. Main exclusion — fewer than three recent price lists",
       "status": "waiting"
      }
     ],
@@ -2171,7 +2173,7 @@
   "summary": "1 of 11 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-24T14:00:06.109652+00:00",
+  "at": "2026-12-24T14:10:03.486035+00:00",
   "metrics": {
    "gains": [
     {
@@ -2405,7 +2407,7 @@
     "verdict": "level with"
    }
   },
-  "seconds": 0.92,
+  "seconds": 1.46,
   "summary": "1038 games on 12 days: live model level with bookmaker prices; top score right 114 times, 126 expected"
  },
  "zz-scores.fit": {
@@ -2820,23 +2822,23 @@
   "summary": "9 ideas on 3896 settled matches, 34 days: none proven better than the live method"
  },
  "zz-scores.matches": {
-  "at": "2026-12-24T14:00:03.815823+00:00",
+  "at": "2026-12-24T14:10:04.522473+00:00",
   "metrics": {
    "by_reason": {
-    "coming": 12,
+    "coming": 13,
     "official": 1,
-    "predictable": 3
+    "predictable": 2
    },
    "failed": 0,
    "followed": 16,
    "live_change": false,
    "updated": [
-    "Al Ittihad v Masr"
+    "Everton v Manchester City"
    ],
    "waiting": 0
   },
-  "seconds": 1.87,
-  "summary": "16 matches followed (1 official, 3 most predictable, 12 of the coming days); 1 updated"
+  "seconds": 1.02,
+  "summary": "16 matches followed (1 official, 2 most predictable, 13 of the coming days); 1 updated"
  },
  "zz-update.deployment": {
   "at": "2026-12-24T13:50:02.463062+00:00",
