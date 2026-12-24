@@ -3,6 +3,7 @@
 V58 supplies the match model including any confirmed player adjustment. The other half
 comes from the V62 accepted price consensus at this exact cutoff. No fit on results.
 """
+import math
 from itertools import combinations
 from math import log
 
@@ -188,6 +189,22 @@ def promote(ref, reg, *, named=False):
                  "risk": [risk(x, lines, i) for i, x in enumerate(legs)]})
 
 
+def _same(saved, rebuilt, top=True):
+    """Equal in every field; two decimals may differ by rounding only (one part in 10**12).
+
+    Python 3.12 adds decimals more exactly than 3.11, so the same lock can end in another 17th digit on
+    another machine (25 Dec 2026: 0.10674773744766401 and ...403). The seal of the saved record covers
+    its exact digits and is checked by the caller, so the rebuilt copy's own seal is not compared."""
+    if isinstance(saved, dict) and isinstance(rebuilt, dict):
+        return saved.keys() == rebuilt.keys() and all(_same(saved[k], rebuilt[k], False) for k in saved
+                                                      if not (top and k == "record_sha256"))
+    if isinstance(saved, (list, tuple)) and isinstance(rebuilt, (list, tuple)):
+        return len(saved) == len(rebuilt) and all(_same(a, b, False) for a, b in zip(saved, rebuilt))
+    if type(saved) is float and type(rebuilt) is float:
+        return math.isclose(saved, rebuilt, rel_tol=1e-12, abs_tol=1e-15)
+    return type(saved) is type(rebuilt) and saved == rebuilt
+
+
 def unwrap(rec, folder, day, base_version, *, named=False, least=0.):
     """Rebuild every V63 field before the old validator checks all reference inputs."""
     if rec.get("status") == "skipped":
@@ -200,7 +217,7 @@ def unwrap(rec, folder, day, base_version, *, named=False, least=0.):
     ref = rec["v58_reference"]
     if (ref["version"] != base_version or "v58_reference" in ref or "prediction_engine" in ref
             or not slate.intact(ref) or not slate.intact(rec) or rec["coverage"] < least
-            or rec != promote(ref, reg, named=named)):
+            or not _same(rec, promote(ref, reg, named=named))):
         raise ValueError("V63 cannot reproduce this lock")
     return ref
 

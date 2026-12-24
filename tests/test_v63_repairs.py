@@ -14,6 +14,7 @@ import v51_sources as S
 import v54_prices as fetch
 import v56_official as site
 import v57_big_five as daily
+import v62_official as official
 import v62_prices as P
 import v63_double as h
 import zz_agents
@@ -238,3 +239,20 @@ def test_a_window_is_missed_only_while_a_pick_was_possible(tmp_path, gap, teams,
 def test_the_live_engine_does_not_import_the_experiments():
     text = Path(h.__file__).read_text(encoding="utf-8")
     assert "v59_research" not in text and "v59_run" not in text
+
+
+def test_the_official_locks_of_december_stay_valid_on_every_python():
+    """25 Dec 2026: a different 17th digit made the website call a sound lock invalid and hide its loss."""
+    root = Path(__file__).resolve().parent.parent / "data"
+    now = V.utc("2026-12-26T00:00:00Z")
+    for day in ("2026-12-24", "2026-12-25"):
+        assert official.state(root, day, now)["state"] != official.INVALID
+
+
+def test_only_rounding_is_forgiven():
+    same = h._same
+    row = {"coverage": 0.10674773744766401, "lines": [["0-1", "1-1"]], "ok": True, "record_sha256": "a"}
+    assert same(row, {**row, "coverage": 0.10674773744766403, "record_sha256": "b"})
+    for change in ({"coverage": 0.1067477375}, {"lines": [["0-1", "1-0"]]}, {"ok": 1}, {"coverage": None}, {"new": 1}):
+        assert not same(row, {**row, **change})
+    assert not same({"leg": row}, {"leg": {**row, "record_sha256": "b"}})      # an inner seal still has to match
