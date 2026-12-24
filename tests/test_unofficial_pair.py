@@ -126,3 +126,9 @@ def test_the_two_pairs_of_christmas_day():
     assert names(O.extra("2026-12-25")) == ["Göztepe", "Beşiktaş"]
     first = O._utc("2026-12-24T13:00:00Z")
     assert O.lock_opens("2026-12-25", first).isoformat() == "2026-12-24T12:00:00+00:00"
+
+
+def test_the_named_pair_of_boxing_day():
+    day = "2026-12-26"
+    assert [g["home_team"] for g in O.pair(day)["games"]] == ["CA Bizertin", "Stade Tunisien"] and O.extra(day) is None
+    assert O.lock_opens(day, O._utc("2026-12-25T13:00:00Z")).isoformat() == "2026-12-25T12:00:00+00:00"
