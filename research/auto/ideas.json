@@ -1770,6 +1770,46 @@
     "game_low_95": -0.00034,
     "game_high_95": 0.00164,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2026-12-24": {
+    "half_life": 365,
+    "own_params": {
+     "w_league_shape": 0.156712
+    },
+    "from_day": "2026-12-18",
+    "through_day": "2026-12-23",
+    "games": 893,
+    "games_with_it": 890,
+    "per_day": {
+     "2026-12-18": {
+      "games": 60,
+      "mean_gain": 0.00052
+     },
+     "2026-12-19": {
+      "games": 159,
+      "mean_gain": -0.00026
+     },
+     "2026-12-20": {
+      "games": 364,
+      "mean_gain": 0.0023
+     },
+     "2026-12-21": {
+      "games": 231,
+      "mean_gain": -0.00108
+     },
+     "2026-12-22": {
+      "games": 41,
+      "mean_gain": -0.00097
+     },
+     "2026-12-23": {
+      "games": 35,
+      "mean_gain": 0.00375
+     }
+    },
+    "mean_gain_games_with_it": 0.00075,
+    "game_low_95": -0.00019,
+    "game_high_95": 0.0017,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together"
    }
   }
  },
@@ -2273,6 +2313,43 @@
     "game_low_95": -0.00284,
     "game_high_95": 0.00308,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2026-12-24": {
+    "half_life": 180,
+    "own_params": {
+     "a_reg": -0.094296,
+     "d_reg": 0.091512
+    },
+    "from_day": "2026-12-19",
+    "through_day": "2026-12-23",
+    "games": 831,
+    "games_with_it": 203,
+    "per_day": {
+     "2026-12-19": {
+      "games": 50,
+      "mean_gain": 0.00078
+     },
+     "2026-12-20": {
+      "games": 52,
+      "mean_gain": 0.0018
+     },
+     "2026-12-21": {
+      "games": 50,
+      "mean_gain": -0.00286
+     },
+     "2026-12-22": {
+      "games": 26,
+      "mean_gain": 0.00084
+     },
+     "2026-12-23": {
+      "games": 25,
+      "mean_gain": -0.00067
+     }
+    },
+    "mean_gain_games_with_it": -2e-05,
+    "game_low_95": -0.00263,
+    "game_high_95": 0.00258,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together"
    }
   }
  },
@@ -2756,6 +2833,38 @@
     "mean_gain_games_with_it": 0.00304,
     "game_low_95": 0.00045,
     "game_high_95": 0.00604,
+    "note": "too few days for a day range; the game range ignores that games of one day belong together"
+   },
+   "2026-12-24": {
+    "half_life": 180,
+    "own_params": {
+     "w_half_state": 0.449246
+    },
+    "from_day": "2026-12-20",
+    "through_day": "2026-12-23",
+    "games": 672,
+    "games_with_it": 672,
+    "per_day": {
+     "2026-12-20": {
+      "games": 365,
+      "mean_gain": 0.00335
+     },
+     "2026-12-21": {
+      "games": 231,
+      "mean_gain": 0.00282
+     },
+     "2026-12-22": {
+      "games": 41,
+      "mean_gain": 0.0015
+     },
+     "2026-12-23": {
+      "games": 35,
+      "mean_gain": 0.00148
+     }
+    },
+    "mean_gain_games_with_it": 0.00296,
+    "game_low_95": 0.00051,
+    "game_high_95": 0.00607,
     "note": "too few days for a day range; the game range ignores that games of one day belong together"
    }
   }
@@ -3877,5 +3986,227 @@
    "promoted": false
   },
   "verdict": "No gain: the BUILD fit chose s = 0 (no shared level), and the separate-tilt control also chose 0, so V51's grids are not too sharp for these games. Real-minus-expected total goals between games of one league round: BUILD +0.011 (95% range -0.047 to +0.072, 795 pairs), UNSEEN -0.037 (-0.097 to -0.008, 1,866 pairs): no sign of a shared scoring level; if anything slightly opposite on unseen days, too small to use. The cross-league control learnt s = 0.09 on BUILD and was worse on UNSEEN (-0.00211 per game, -0.00373 to +0.00010; big games -0.00391, -0.00527 to -0.00233). The 20-minute-window double was the same with and without it: every league 0 Five / 2 Ten of 14 days (expected 1.72 / 3.08), big games 0 / 1 of 11 (0.81 / 1.42). Treating the two legs as independent stays right."
+ },
+ "v51_history_depth": {
+  "tested_on": "2026-12-24",
+  "bench": "research/auto/v51_bench_depth.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-24.json",
+  "baseline": "current V51 (live sources ['history', 'form', 'injuries', 'rest', 'draw', 'temperature'], half-life 365 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-09",
+  "unseen_days": "2026-12-10 to 2026-12-23",
+  "n_unseen_days": 14,
+  "build_games": 1120,
+  "unseen_games": 1613,
+  "question": "Owner's brief 'opponent-adjusted team strength': V51 gives its team-history source one weight for every game. Are the fitted strengths worth more when both sides have a long record? The same history grid enters V51's pool a second time, only for games in which both sides have at least 50 stored games (the threshold of V51's own evidence-quality check 'history_50_plus_games_each'); its weight is fitted on BUILD days, so deep games get the sum of the two weights. Pre-specified, not tuned. (First run counted 0 deep games because the code read the team-game counts under the wrong keys; fixed before any result was seen, no setting changed.)",
+  "status": "tested",
+  "games_with_it": {
+   "build": 253,
+   "unseen": 820
+  },
+  "own_params_build": {
+   "w_history_depth": 0.045794
+  },
+  "fit_build": {
+   "w_history": 0.045166,
+   "w_history_depth": 0.045794,
+   "a_miss": 0.036326,
+   "d_miss": -0.055232,
+   "c_rest": -0.064318,
+   "c_cong": -0.011593,
+   "c_draw": 0.099651,
+   "c_temp": -0.012013
+  },
+  "gain_vs_v51_unseen_all": {
+   "games": 1613,
+   "days": 14,
+   "mean": -0.00047,
+   "low_95": -0.00082,
+   "high_95": -0.00015,
+   "p_not_better": 0.996,
+   "game_low_95": -0.0009,
+   "game_high_95": -4e-05
+  },
+  "gain_vs_v51_unseen_with_it": {
+   "games": 820,
+   "days": 14,
+   "mean": -0.00066,
+   "low_95": -0.0014,
+   "high_95": 0.00015,
+   "p_not_better": 0.9545,
+   "game_low_95": -0.00148,
+   "game_high_95": 0.00013
+  },
+  "gain_vs_v51_unseen_history_but_shallow": {
+   "games": 790,
+   "days": 14,
+   "mean": -0.00027,
+   "low_95": -0.00063,
+   "high_95": 6e-05,
+   "p_not_better": 0.9575,
+   "game_low_95": -0.00064,
+   "game_high_95": 8e-05
+  },
+  "gain_vs_v51_unseen_big": {
+   "games": 150,
+   "days": 11,
+   "mean": -0.00315,
+   "low_95": -0.00584,
+   "high_95": -0.00054,
+   "p_not_better": 0.991,
+   "game_low_95": -0.00603,
+   "game_high_95": -0.00052
+  },
+  "gain_vs_v51_build": {
+   "games": 1120,
+   "days": 21,
+   "mean": 4e-05,
+   "low_95": -0.00054,
+   "high_95": 0.00054,
+   "p_not_better": 0.4465,
+   "game_low_95": -0.00047,
+   "game_high_95": 0.00056
+  },
+  "walk_forward_vs_v51": {
+   "days": 14,
+   "mean_daily_gain": -0.00011,
+   "low_95": -0.00058,
+   "high_95": 0.00018,
+   "days_better": 9
+  },
+  "gain_vs_v52_unseen_all": {
+   "games": 1613,
+   "days": 14,
+   "mean": -0.00042,
+   "low_95": -0.00074,
+   "high_95": -0.00013
+  },
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 11,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.824,
+    "expected_ten": 1.463
+   },
+   "history_depth": {
+    "days": 11,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.823,
+    "expected_ten": 1.461
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 14,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.84,
+    "expected_ten": 3.284
+   },
+   "history_depth": {
+    "days": 14,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.842,
+    "expected_ten": 3.289
+   }
+  },
+  "promotion": {
+   "min_fitted_games": 150,
+   "fitted_games_build": 253,
+   "unseen_gain_low_95": -0.00082,
+   "promoted": false
+  },
+  "verdict": "Worse. BUILD fit gave deep games a second history weight of 0.046 (total 0.091 v 0.045), but on UNSEEN days it lost -0.00047 per game (95% range -0.00082 to -0.00015), -0.00066 on the 820 deep games and -0.00315 on big games; walk-forward -0.00011 a day (-0.00058 to +0.00018), better on 9 of 14 days. Same double hits as V51. Weight 0."
+ },
+ "v51_league_coverage": {
+  "tested_on": "2026-12-24",
+  "bench": "research/auto/v51_bench_depth.py (V51's own data, split and fit; measures of v51_bench.py); numbers: research/auto/v51_bench_2026-12-24.json",
+  "baseline": "current V51 (live sources ['history', 'form', 'injuries', 'rest', 'draw', 'temperature'], half-life 365 days) refitted on BUILD days only",
+  "build_days": "2026-11-19 to 2026-12-09",
+  "unseen_days": "2026-12-10 to 2026-12-23",
+  "n_unseen_days": 14,
+  "build_games": 1120,
+  "unseen_games": 1613,
+  "question": "Owner's brief 'worldwide pair selection': do some leagues deliver fewer (or more) hits among V51's five likeliest scores than V51 says, steadily enough to pick pairs by? Per league: real top-5 hits H and V51's expected top-5 hits E on BUILD games; on UNSEEN games each game's top-5 chance p becomes p x (H + 10) / (E + 10), capped at 0.99. Measured by the log score of the real top-5 hit (yes/no) per game, and by the daily double when pairs are ranked by five-line coverage times both legs' league factors (lines stay V51's). Pre-specified, not tuned.",
+  "status": "tested",
+  "build_leagues": 107,
+  "top5_hits_build": {
+   "real": 565,
+   "v51_expected": 539.4
+  },
+  "top5_hits_unseen": {
+   "real": 757,
+   "v51_expected": 797.1,
+   "adjusted_expected": 808.3
+  },
+  "factor_range": [
+   0.747,
+   1.296
+  ],
+  "factor_quartiles": [
+   0.954,
+   1.016,
+   1.092
+  ],
+  "gain_log_score_unseen": {
+   "games": 1613,
+   "days": 14,
+   "mean": -0.00358,
+   "low_95": -0.0069,
+   "high_95": 3e-05
+  },
+  "gain_log_score_unseen_build_leagues": {
+   "games": 1049,
+   "days": 14,
+   "mean": -0.0055,
+   "low_95": -0.01099,
+   "high_95": 5e-05
+  },
+  "gain_log_score_unseen_big": {
+   "games": 150,
+   "days": 11,
+   "mean": -0.00603,
+   "low_95": -0.02079,
+   "high_95": 0.00538
+  },
+  "leagues_with_20_games_both_sides": 3,
+  "doubles_unseen_big": {
+   "v51": {
+    "days": 11,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.824,
+    "expected_ten": 1.463
+   },
+   "league_coverage": {
+    "days": 11,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 0.807,
+    "expected_ten": 1.429
+   }
+  },
+  "doubles_unseen_all": {
+   "v51": {
+    "days": 14,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.84,
+    "expected_ten": 3.284
+   },
+   "league_coverage": {
+    "days": 14,
+    "five": 0,
+    "ten": 1,
+    "expected_five": 1.761,
+    "expected_ten": 3.138
+   }
+  },
+  "promotion": {
+   "promoted": false,
+   "note": "a selection rule, not a V51 source; its unseen range is not above zero"
+  },
+  "verdict": "Worse. V51 gave more top-5 hits than it said on BUILD days (565 real v 539.4 expected) and fewer on UNSEEN days (757 v 797.1), so the league factors pushed the wrong way (adjusted expected 808.3): log score -0.00358 per game (95% range -0.0069 to +0.00003). Only 3 leagues had 20+ games on both sides of the split, too few to check whether a league's surplus carries over. As pair ranking it changed 6 of 14 days (every league) and 2 of 11 (big games) with the same hits (0 Five, 1 Ten) and lower expected Five (1.76 v 1.84; 0.81 v 0.82). Not used."
  }
 }
