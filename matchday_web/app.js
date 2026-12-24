@@ -234,7 +234,7 @@
     if (!m.news) return null;
     const side = (name, n) => [el('p', {}, el('b', {}, name)),
       ...n.out.map(x => el('p', {}, `${x.name}: ${x.why}. `, el('small', {}, 'Source: ', ...x.sources.flatMap(([title, url], i) =>
-        [i ? ', ' : null, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, title)]).filter(Boolean)))),
+        [i ? ', ' : null, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;text-decoration:underline' }, title)]).filter(Boolean)))),
       n.unknown && el('p', {}, n.unknown)];
     return el('details', { cls: 'review', open: true }, el('summary', {}, 'Team news from the press'),
       el('p', {}, el('small', {}, 'For reading only. It does not change the scores. Checked ' + ago(m.news.checked) + '.')),
@@ -243,8 +243,8 @@
   function squadRows(m) {
     return ['home', 'away'].map(k => [m[k], (m.squads || {})[k]]).filter(([, s]) => s).map(([name, s]) =>
       el('div', { cls: 'reviewrow' }, el('span', {}, `${name}, player data`), el('b', {}, `${s.players} players`,
-        el('small', { style: 'display:block;font-weight:400' }, `up to ${s.matches} matches` +
-          (s.best.length ? ' · ' + s.best.map(([p, g, a]) => `${p} ${g} goals, ${a} assists`).join(' · ') : '')))));
+        el('small', { style: 'display:block;font-weight:400' }, `up to ${s.matches} ${s.matches === 1 ? 'match' : 'matches'}` +
+          (s.best.length ? ' · ' + s.best.map(([p, g, a]) => `${p} ${plural(g, 'goal')}, ${plural(a, 'assist')}`).join(' · ') : '')))));
   }
   function researchCard(m, open) {
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
