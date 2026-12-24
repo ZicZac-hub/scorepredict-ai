@@ -9,7 +9,7 @@ from zz_agent_tools import utc
 
 NEWS = {
     "1607497": {                                               # Olympique Béja v CS Sfaxien, 24 Dec 2026
-        "checked": "2026-12-24T06:35:00+00:00",
+        "checked": "2026-12-24T06:22:00+00:00",
         "home": {"out": [], "unknown": "No team news for this match was found. Older reports (28 November and 5 December) name "
                                        "injured players without saying whether they are back."},
         "away": {"out": [
@@ -28,7 +28,7 @@ NEWS = {
         ], "unknown": None},
     },
     "1612316": {                                               # Al Ittihad v Masr (ZED), 24 Dec 2026
-        "checked": "2026-12-24T06:35:00+00:00",
+        "checked": "2026-12-24T06:22:00+00:00",
         "home": {"out": [], "unknown": "The coach named 22 players on 23 December. No report of who is injured was found."},
         "away": {"out": [], "unknown": "No report of injured or suspended players was found."},
     },
