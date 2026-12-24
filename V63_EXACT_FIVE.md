@@ -37,3 +37,10 @@ Unchanged: the 50/50 blend, the price limits, the decision window, the request l
 python -m pytest -q tests/test_v63_repairs.py tests/test_zz_agent_v63.py tests/test_v57_late_prices.py
 python zz_agents.py --status
 ```
+
+## Unofficial pick (24 Dec 2026)
+
+`v59_owner_pair.EXTRAS` names a second pair the owner follows beside the official one. `unofficial_pair.py`
+locks it with the same grids, price limits and lock times, once, in `data/zz_agents/unofficial_pairs/decisions/`.
+It runs after the official decision of the same check. It is marked `official: false`, shown as "Unofficial pick",
+graded apart, and never added to the official results.

@@ -33,6 +33,7 @@ def named(tmp_path, monkeypatch):
     fixtures = [{**g, "fixture_id": str(5 + i), "kickoff_utc": (KO + i*60*MIN).isoformat(), "status": "NS",
                  "provider": "API-Football", "league_id": 41, "big": False} for i, g in enumerate(GAMES)]
     monkeypatch.setattr(O, "PAIRS", {DAY: {"asked": state["asked"].isoformat(), "games": GAMES}})
+    monkeypatch.setattr(O, "EXTRAS", {})
     monkeypatch.setattr(O, "listed", lambda root, day: fixtures if day == DAY else [])
     lineups(monkeypatch, confirmed=())
     clock = {}

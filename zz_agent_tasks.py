@@ -772,6 +772,13 @@ def five_task(ctx):
         directory = daily.folder(ctx.root)
         reg = hybrid.registration(directory, ctx.now)
     result = study[kind](ctx)
+    if kind in ("five_select", "five_results"):
+        # After the official work of this run, which it can never stop, delay or change.
+        import unofficial_pair
+        try:
+            result["metrics"]["unofficial"] = (unofficial_pair.lock if kind == "five_select" else unofficial_pair.grade)(ctx)
+        except unofficial_pair.BAD + (OSError, RuntimeError) as exc:
+            ctx.issue("unofficial_pair", kind, f"Unofficial pick unavailable: {type(exc).__name__}", "zz-pairs")
     if kind == "five_select":
         # Never spend any of the lock window producing a speculative preview before a decision.
         # The outer research flags are the worker's read-only training contract. The

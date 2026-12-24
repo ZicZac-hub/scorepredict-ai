@@ -765,6 +765,23 @@
       n.state !== 'closed' && n.problems.map(p => el('p', { cls: 'warn' }, p)));
   }
   /* Prices and line-ups of the provisional pair, from the lock's own price check. */
+  // A second pair the owner follows. It is never the official pick and never counts in the record.
+  function unofficialBox(day) {
+    const u = (data.unofficial || []).find(x => x.day === day);
+    if (!u) return null;
+    const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
+    const state = u.state === 'locked' ? 'Locked ' + stamp(u.issued) : u.state === 'verified' ? (u.won ? 'Hit' : 'Missed') :
+      u.state === 'void' ? 'Void' : u.state === 'closed' ? 'Not locked in time' : u.state === 'invalid' ? 'Record failed its checks' : 'Not locked yet';
+    return el('section', { cls: 'card panel review unofficial' }, el('h2', {}, 'Unofficial pick'),
+      el('p', {}, 'Not the official pick. It never counts in the official record.'),
+      ...u.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))),
+      row('Status', state),
+      u.state === 'waiting' && u.opens && row('Locks', stamp(u.opens) + ' – ' + time(u.closes)),
+      ...u.lines.map(([a, b, p], i) => row(`${i + 1}. ${dash(a)} + ${dash(b)}`, p.toFixed(2) + '%')),
+      u.coverage != null && row('Estimate, not a guarantee', u.coverage.toFixed(1) + '%'),
+      u.scores && row('Final', u.scores.map(dash).join(' and ')));
+  }
   function readyBox(d) {
     if (d.locked || d.owner_pair || !d.preview_only || !(d.readiness || []).length) return null;
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
@@ -852,7 +869,7 @@
     if (!d) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`), none('The next doubles come out about a day before kick-off.')];
     if (!d.lines.length) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
-      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && decisionBox(d)];
+      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), n === 5 && decisionBox(d)];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
     if (n === 10 && d.five_only) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
       data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
@@ -910,7 +927,7 @@
         won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total' }, 'No line left · waiting for the other final before grading') :
         won === null ? el('div', { cls: 'total' }, d.locked ? (d.status === 'locked' ? 'Locked before kickoff' : 'Original estimate at lock') : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
           : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
-      why, !ten && standingBox(d), !ten && readyBox(d),
+      why, !ten && unofficialBox(d.day), !ten && standingBox(d), !ten && readyBox(d),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d), record,
       n === 5 && el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result, and how earlier methods did'),

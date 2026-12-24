@@ -44,6 +44,18 @@ PAIRS = {
             {"home_team_id": "1387", "away_team_id": "1383", "home_team": "Ayr Utd", "away_team": "Morton"},
         ),
     },
+    # Changed by the owner at 16:07 Sydney on 24 Dec, before any lock: the first choice is now unofficial.
+    "2026-12-25": {
+        "asked": "2026-12-24T05:07:00+00:00",
+        "games": (
+            {"home_team_id": "10625", "away_team_id": "983", "home_team": "Olympique Béja", "away_team": "CS Sfaxien"},
+            {"home_team_id": "1572", "away_team_id": "7520", "home_team": "Al Ittihad", "away_team": "Masr"},
+        ),
+    },
+}
+# A second pair the owner wants followed beside the official one. ``unofficial_pair`` locks and grades it
+# in its own folder. It is never the official pick and never counts in the official results.
+EXTRAS = {
     "2026-12-25": {
         "asked": "2026-12-24T04:08:00+00:00",
         "games": (
@@ -83,6 +95,15 @@ def pair(day):
     return PAIRS.get(str(day))
 
 
+def extra(day):
+    return EXTRAS.get(str(day))
+
+
+def _other(found):
+    """The extra argument that asks for an unofficial pair. Nothing for the official one."""
+    return (found,) if found else ()
+
+
 def record(day):
     """What a decision stores about the owner's choice, in plain JSON types."""
     found = pair(day)
@@ -107,33 +128,33 @@ def midnight(day):
     return datetime.fromisoformat(str(day)).replace(tzinfo=ZoneInfo("Australia/Sydney")).astimezone(timezone.utc)
 
 
-def lock_opens(day, first=None):
+def lock_opens(day, first=None, found=None):
     """When the lock may first be made: midnight, or an hour before a kickoff just after midnight,
     and never before the pair was named."""
     start = midnight(day) if first is None else min(midnight(day), _utc(first) - EARLIEST)
-    return max(start, _utc(pair(day)["asked"]))
+    return max(start, _utc((found or pair(day))["asked"]))
 
 
-def listed(root, day):
+def listed(root, day, found=None):
     """The named matches in the stored fixture lists, whatever their status (so also after kickoff).
     Each fixture as the list received last has it, not as the list of the latest date has it."""
     import v62_official
-    return sorted((f for f, _ in v62_official.newest_rows(root).values() if matches(f, day)),
+    return sorted((f for f, _ in v62_official.newest_rows(root).values() if matches(f, day, found)),
                   key=lambda f: _utc(f["kickoff_utc"]))
 
 
 OFF = ("PST", "CANC", "ABD", "AWD", "WO")
 
 
-def resolve(root, now, day):
+def resolve(root, now, day, found=None):
     """[(named game, its one active fixture or None, why not)] from the newest stored lists.
 
     Exactly one fixture with these two teams, in this order, on this Sydney day, not yet started and
     not called off. Anything else is named and refused; no other match is ever taken instead."""
     import v47_worldwide as W
-    now, games, everything = _utc(now), listed(root, day), None
+    now, games, everything = _utc(now), listed(root, day, *_other(found)), None
     out = []
-    for game in pair(day)["games"]:
+    for game in (found or pair(day))["games"]:
         name = f"{game['home_team']} v {game['away_team']}"
         same = [f for f in games if _is(game, f) and f.get("provider") in (None, "API-Football")]
         void = [f for f in same if f.get("status") in OFF
@@ -165,12 +186,12 @@ def resolve(root, now, day):
     return out
 
 
-def first_kickoff(root, day):
+def first_kickoff(root, day, found=None):
     """The earlier kickoff of the two, or None while a match is missing from the fixture lists.
     A called-off match, or a second fixture of the same teams, does not hide the pair's own times."""
     times = []
-    for game in pair(day)["games"]:
-        same = [f for f in listed(root, day) if _is(game, f)]
+    for game in (found or pair(day))["games"]:
+        same = [f for f in listed(root, day, *_other(found)) if _is(game, f)]
         same = [f for f in same if f.get("status") not in OFF] or same
         if not same:
             return None
@@ -281,14 +302,24 @@ def readiness(root, now, day):
     return rows
 
 
-def matches(fixture, day=None):
-    """True when this fixture is one of the matches named for its own Sydney day."""
+def matches(fixture, day=None, found=None):
+    """True when this fixture is one of the matches named for its own Sydney day. ``found``: of this
+    pair (an unofficial one) instead of the official pair."""
     try:
         own = sydney_day(fixture["kickoff_utc"])
     except (KeyError, TypeError, ValueError):
         return False
-    found = pair(own) if day in (None, own) else None
+    found = (found or pair(own)) if day in (None, own) else None
     return bool(found) and any(_is(g, fixture) for g in found["games"])
+
+
+def wanted(fixture):
+    """True for a match of either pair: the fixture lists keep it whatever its league."""
+    try:
+        own = extra(sydney_day(fixture["kickoff_utc"]))
+    except (KeyError, TypeError, ValueError):
+        return False
+    return matches(fixture) or bool(own) and matches(fixture, found=own)
 
 
 def missing(fixtures, now, date):
@@ -297,25 +328,25 @@ def missing(fixtures, now, date):
     A named match may fall on the UTC date before its Sydney day, so a day's list is only short
     when neither date of the pair holds the match; ``fixtures`` are the rows of all known lists."""
     now = _utc(now)
-    for day, found in PAIRS.items():
+    for day, found in (*PAIRS.items(), *EXTRAS.items()):
         first = datetime.fromisoformat(day).date() - timedelta(days=1)
         if date not in (first, first + timedelta(days=1)) or not first <= (now + AHEAD).date():
             continue
         if now.date() > first + timedelta(days=1):
             continue
         for game in found["games"]:
-            if not any(_is(game, f) and matches(f, day) for f in fixtures):
+            if not any(_is(game, f) and matches(f, day, found) for f in fixtures):
                 return True
     return False
 
 
-def fixtures(root, now, day):
+def fixtures(root, now, day, found=None):
     """The named matches as the app knows them (its own forecast first, then the fixture list)."""
     import v47_pro_five as V
     import v47_worldwide as W
     pool = {str(k): v for k, v in W.world_fixture_index(root).items() if v.get("status") in (None, "NS", "TBD")}
     pool.update({str(k): v for k, v in V.latest_forecasts(root, now).items()})
-    return sorted((f for f in pool.values() if matches(f, day)), key=lambda f: _utc(f["kickoff_utc"]))
+    return sorted((f for f in pool.values() if matches(f, day, found)), key=lambda f: _utc(f["kickoff_utc"]))
 
 
 def _blocked(api):
@@ -348,24 +379,27 @@ def prepare(root, now, api, log=None):
     import v47_pro_five as V
     import v50_big_games as v50
     import v51_sources as S
-    from zz_agent_tools import BIG_FIVE_DIR, DIR
+    from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR
     from pathlib import Path
     now = V.utc(now)
     record = getattr(api, "receipt_clock", None)
     report, before = {"named": 0, "prices": 0, "evidence": 0}, getattr(api, "priority", False)
     try:
         api.priority = True
-        for day in days_ahead(now):
-            if not pair(day) or (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists():
+        saved = Path(root) / DIR
+        for day, name in [(d, name) for d in days_ahead(now) for name in (BIG_FIVE_DIR, UNOFFICIAL_DIR)]:     # the official pair first
+            found = extra(day) if name == UNOFFICIAL_DIR else None
+            if not (found or name == BIG_FIVE_DIR and pair(day)) or (saved / name / "decisions" / (day + ".json")).exists():
                 continue
-            start = first_kickoff(root, day) if early(day) else None
+            soon = bool(found) or early(day)
+            start = first_kickoff(root, day, found) if soon else None
             if start and start - now <= DEADLINE:
                 continue                  # the pair is closed: nothing for its later match can count either
-            games = [f for f in fixtures(root, now, day) if V.utc(f["kickoff_utc"]) - now > DEADLINE]
+            games = [f for f in fixtures(root, now, day, *_other(found)) if V.utc(f["kickoff_utc"]) - now > DEADLINE]
             report["named"] += len(games)
             for f in games:
                 last, failed = _last_request(root, f["fixture_id"])
-                due = V.utc(f["kickoff_utc"]) if not early(day) else lock_opens(day, min(V.utc(g["kickoff_utc"]) for g in games))
+                due = V.utc(f["kickoff_utc"]) if not soon else lock_opens(day, min(V.utc(g["kickoff_utc"]) for g in games), found)
                 wait = _price_wait(due, now, failed)
                 if last is not None and now - last < wait:
                     continue
