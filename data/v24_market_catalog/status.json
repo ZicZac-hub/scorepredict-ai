@@ -1,7 +1,18 @@
 {
   "all_supported_odds_not_guaranteed": true,
-  "at_utc": "2026-12-23T20:44:05.241777+00:00",
-  "attempts": [],
+  "at_utc": "2026-12-24T01:10:12.970447+00:00",
+  "attempts": [
+    {
+      "date": "2026-12-26",
+      "league": 39,
+      "page": 1
+    },
+    {
+      "date": "2026-12-26",
+      "league": 40,
+      "page": 1
+    }
+  ],
   "binding": {
     "catalog_snapshot_rejections": {
       "source_kickoff_mismatch": 3
@@ -13,8 +24,10 @@
     "v8_checked": 159,
     "v8_with_catalog": 0
   },
-  "catalog_rejection_counts": {},
-  "completed_at_utc": "2026-12-23T20:44:12.645248+00:00",
+  "catalog_rejection_counts": {
+    "no_supported_timestamped_market": 17
+  },
+  "completed_at_utc": "2026-12-24T01:10:24.755814+00:00",
   "coverage_health": {
     "catalog_snapshot_rejections": {
       "source_kickoff_mismatch": 3
@@ -32,16 +45,16 @@
   "empty_pages": 0,
   "enabled": true,
   "forecast_priority_dates": [
-    "2027-01-06",
     "2026-12-26",
-    "2026-12-27",
-    "2026-12-29",
-    "2026-12-30",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
     "2027-01-04",
-    "2027-01-05"
+    "2027-01-05",
+    "2027-01-06",
+    "2026-12-27",
+    "2026-12-29",
+    "2026-12-30"
   ],
   "league_queries_planned": 3,
   "league_targets": [
@@ -65,12 +78,14 @@
   "new_source_bindings": [],
   "note": "Date pages capped by quota, market availability, original fixture identity and kickoff",
   "provider_errors": [],
-  "provider_fixture_rows": 0,
-  "queries": 0,
-  "quote_diagnostics": {},
-  "request_budget_date_utc": "2026-12-23",
+  "provider_fixture_rows": 17,
+  "queries": 2,
+  "quote_diagnostics": {
+    "stale_source_timestamp": 4550
+  },
+  "request_budget_date_utc": "2026-12-24",
   "request_budget_per_run": 2,
-  "requests_used_today": 6,
+  "requests_used_today": 2,
   "skipped_stale": 0,
   "v45_candidate_market": {
     "conflicting_fixture_identities": 0,
