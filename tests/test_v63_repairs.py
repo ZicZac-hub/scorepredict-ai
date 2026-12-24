@@ -29,6 +29,12 @@ FIXTURE = dict(provider="API-Football", fixture_id="5", home_team_id="1", away_t
                kickoff_utc=KO.isoformat())
 
 
+@pytest.fixture(autouse=True)
+def no_named_pair(monkeypatch):
+    """These cases need a day without a named pair, whatever the owner names later."""
+    monkeypatch.setattr(daily.owner, "PAIRS", {k: v for k, v in daily.owner.PAIRS.items() if k != DAY})
+
+
 def quotes(at, provider=100, receipt=2, **extra):
     return [dict(market="correct_score_90min", fixture_id="5", kickoff_utc=KO.isoformat(), bookmaker=name, score=list(s),
                  observed_at_utc=(at-receipt*M).isoformat(), updated_at_utc=(at-provider*M).isoformat(), decimal_odds=.9/p, **extra)

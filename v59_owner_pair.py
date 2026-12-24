@@ -52,6 +52,14 @@ PAIRS = {
             {"home_team_id": "1572", "away_team_id": "7520", "home_team": "Al Ittihad", "away_team": "Masr"},
         ),
     },
+    # The app's own preview for the day, approved by the owner at 10:08 Sydney on 25 Dec. Both start at midnight.
+    "2026-12-26": {
+        "asked": "2026-12-24T23:08:00+00:00",
+        "games": (
+            {"home_team_id": "981", "away_team_id": "13358", "home_team": "CA Bizertin", "away_team": "Progrès Sakiet Eddaïer"},
+            {"home_team_id": "991", "away_team_id": "18284", "home_team": "Stade Tunisien", "away_team": "Jeunesse Sportive Omrane"},
+        ),
+    },
 }
 # A second pair the owner wants followed beside the official one. ``unofficial_pair`` locks and grades it
 # in its own folder. It is never the official pick and never counts in the official results.

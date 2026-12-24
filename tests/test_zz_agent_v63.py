@@ -56,6 +56,8 @@ class Live(TestCase):
     def setUp(self):
         stack = ExitStack()
         self.addCleanup(stack.close)
+        # These cases need a day without a named pair, whatever the owner names later.
+        stack.enter_context(patch.object(daily.owner, "PAIRS", {k: v for k, v in daily.owner.PAIRS.items() if k != DAY}))
         self.root = Path(stack.enter_context(TemporaryDirectory()))
         self.dir = daily.folder(self.root)
         self.quotes = prices(KO-60*M) + prices(NOW)
