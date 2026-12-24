@@ -1,10 +1,10 @@
 {
- "checked_at_utc": "2026-12-23T20:25:01.304556+00:00",
+ "checked_at_utc": "2026-12-24T01:04:55.237099+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
     "verified": 33,
-    "pending": 1
+    "void": 1
    },
    "v51_big": {
     "verified": 18
@@ -14,13 +14,11 @@
    },
    "v51_world": {
     "verified": 24,
-    "void": 1,
-    "pending": 1
+    "void": 2
    },
    "v52_world": {
     "verified": 20,
-    "void": 1,
-    "pending": 1
+    "void": 2
    },
    "v51_single": {
     "verified": 9
@@ -29,14 +27,13 @@
     "verified": 9
    },
    "v51_every_game": {
-    "verified": 939,
-    "void": 12,
-    "pending": 6
+    "verified": 944,
+    "void": 13
    },
    "v52_every_game": {
-    "verified": 1023,
-    "void": 14,
-    "pending": 11
+    "verified": 1032,
+    "void": 15,
+    "pending": 1
    }
   },
   "latency": {
@@ -90,21 +87,33 @@
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 939,
+    "verified_legs": 944,
     "median_minutes_after_full_time": 7.0,
     "p90_minutes": 428.5,
-    "within_60_minutes": 739,
+    "within_60_minutes": 744,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 1023,
+    "verified_legs": 1032,
     "median_minutes_after_full_time": 6.5,
     "p90_minutes": 428.5,
-    "within_60_minutes": 782,
+    "within_60_minutes": 791,
     "over_4_hours": 172
    }
   },
-  "overdue_pending": []
+  "overdue_pending": [
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-24T00:42:55.183219+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1578855.json",
+    "fixture_id": "1578855",
+    "match": "Musselburgh Athletic v Berwick Rangers",
+    "kickoff_utc": "2026-12-23T19:45:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 5.3
+   }
+  ]
  },
  "display": {
   "doubles_checked": 10,
@@ -145,20 +154,20 @@
     "rate": 57.1
    },
    "exact": {
-    "wins": 150,
-    "losses": 1196,
-    "settled": 1346,
-    "pending": 11,
-    "void": 13,
+    "wins": 151,
+    "losses": 1204,
+    "settled": 1355,
+    "pending": 1,
+    "void": 14,
     "rate": 11.1
    },
    "five": {
-    "wins": 0,
+    "wins": 1,
     "losses": 15,
-    "settled": 15,
-    "pending": 1,
+    "settled": 16,
+    "pending": 0,
     "void": 0,
-    "rate": 0.0
+    "rate": 6.2
    },
    "ten": {
     "wins": 1,
@@ -170,20 +179,20 @@
    }
   },
   "outcome_summary": {
-   "total": 1346,
-   "correct": 685,
-   "incorrect": 661,
-   "accuracy": 50.9,
-   "loss_rate": 49.1,
+   "total": 1355,
+   "correct": 689,
+   "incorrect": 666,
+   "accuracy": 50.8,
+   "loss_rate": 49.2,
    "counts": {
-    "win": 593,
-    "draw": 332,
-    "loss": 421
+    "win": 596,
+    "draw": 334,
+    "loss": 425
    },
    "rates": {
-    "win": 44.1,
-    "draw": 24.7,
-    "loss": 31.3
+    "win": 44.0,
+    "draw": 24.6,
+    "loss": 31.4
    }
   }
  },

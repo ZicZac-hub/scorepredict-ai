@@ -1,20 +1,20 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-23T20:25:01.304556+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-24T01:04:55.237099+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
 | Series | Verified | Pending | Void |
 | --- | --- | --- | --- |
-| v48_daily | 33 | 1 | 0 |
+| v48_daily | 33 | 0 | 1 |
 | v51_big | 18 | 0 | 0 |
 | v52_big | 22 | 0 | 0 |
-| v51_world | 24 | 1 | 1 |
-| v52_world | 20 | 1 | 1 |
+| v51_world | 24 | 0 | 2 |
+| v52_world | 20 | 0 | 2 |
 | v51_single | 9 | 0 | 0 |
 | v52_single | 9 | 0 | 0 |
-| v51_every_game | 939 | 6 | 12 |
-| v52_every_game | 1023 | 11 | 14 |
+| v51_every_game | 944 | 0 | 13 |
+| v52_every_game | 1032 | 1 | 15 |
 
 ## Time from full time to the verified result
 
@@ -27,11 +27,12 @@ Checked 2026-12-23T20:25:01.304556+00:00. A leg is overdue when it is still pend
 | v52_world | 20 | 7.0 | 14.9 | 20 | 0 |
 | v51_single | 9 | 4.1 | 12.2 | 9 | 0 |
 | v52_single | 9 | 9.6 | 26.4 | 8 | 0 |
-| v51_every_game | 939 | 7.0 | 428.5 | 739 | 142 |
-| v52_every_game | 1023 | 6.5 | 428.5 | 782 | 172 |
+| v51_every_game | 944 | 7.0 | 428.5 | 744 | 142 |
+| v52_every_game | 1032 | 6.5 | 428.5 | 791 | 172 |
 
-## Overdue legs (0)
+## Overdue legs (1)
 
+* v52_every_game Musselburgh Athletic v Berwick Rangers (2026-12-23T19:45:00+00:00, 5.3 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
