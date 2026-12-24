@@ -44,6 +44,13 @@ PAIRS = {
             {"home_team_id": "1387", "away_team_id": "1383", "home_team": "Ayr Utd", "away_team": "Morton"},
         ),
     },
+    "2026-12-25": {
+        "asked": "2026-12-24T04:08:00+00:00",
+        "games": (
+            {"home_team_id": "994", "away_team_id": "6343", "home_team": "Göztepe", "away_team": "Çorum FK"},
+            {"home_team_id": "549", "away_team_id": "3572", "home_team": "Beşiktaş", "away_team": "Eskişehirspor"},
+        ),
+    },
 }
 AHEAD = timedelta(hours=30)              # the fixture list's own horizon
 LIST_RETRY = timedelta(minutes=30)       # while a named match is missing from the list
