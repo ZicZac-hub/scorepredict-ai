@@ -242,7 +242,7 @@ def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None):
         for item in raw:
             try:
                 rec = _compact(item)
-                if ((str(rec["league_id"]) in keep_leagues or owner.matches(rec))
+                if ((str(rec["league_id"]) in keep_leagues or owner.wanted(rec))
                         and rec["home_team_id"] != rec["away_team_id"]):
                     rows.append(rec)
             except (KeyError, TypeError, ValueError):

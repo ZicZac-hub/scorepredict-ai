@@ -66,6 +66,7 @@ def utc(value):
 # V57 big-league exact five (owner, 21 Dec 2026). Kept here, import-light, so the live loop can
 # ask cheaply whether a big-league decision is due and wake the agents more often.
 BIG_FIVE_DIR = "exact_five_big"
+UNOFFICIAL_DIR = "unofficial_pairs"      # a second pair the owner follows, never the official pick
 BIG_LEAGUE_IDS = frozenset({2, 3, 848, 39, 140, 135, 78, 61})   # = v50_big_games.BIG
 BIG_FIVE_WAKE_MINUTES = (20, 50)        # kickoff this far ahead: a V57 decision may be due
 NAMED_LOCK_WAKE = timedelta(minutes=45)  # after midnight: a named pair may still be waiting for a check

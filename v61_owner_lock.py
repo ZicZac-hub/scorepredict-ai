@@ -62,11 +62,11 @@ def registration(folder, start=None, version=VERSION):
     return saved
 
 
-def rows(root, now, day):
+def rows(root, now, day, found=None):
     """The named matches as priced candidates: the listed fixture, the newest forecast of that same
     fixture at its current kickoff, and only the price lists the lock accepts."""
     import v47_worldwide as W
-    listed = {str(f["fixture_id"]): f for _, f, why in owner.resolve(root, now, day) if f is not None}
+    listed = {str(f["fixture_id"]): f for _, f, why in owner.resolve(root, now, day, *owner._other(found)) if f is not None}
     known, plain = V.latest_forecasts(root, now, horizon=owner.AHEAD), None
     out = []
     for fid, f in listed.items():
@@ -93,17 +93,17 @@ def forecast(root, row, now):
     return live.E._locked({**live._game_body(model, None), "locked_for": owner.POOL}, now, now)
 
 
-def scan(root, now, day):
-    """(games, legs, why not) for the named pair at ``now``."""
+def scan(root, now, day, found=None):
+    """(games, legs, why not) for the named pair at ``now``, or for the unofficial pair ``found``."""
     games, legs, blocked = [], [], {}
     fixtures = {}
-    for game, f, why in owner.resolve(root, now, day):
+    for game, f, why in owner.resolve(root, now, day, *owner._other(found)):
         name = f"{game['home_team']} v {game['away_team']}"
         if f is None:
             blocked[name] = why[1]
         else:
             fixtures[str(f["fixture_id"])] = name
-    for row in rows(root, now, day) if not blocked else ():
+    for row in rows(root, now, day, *owner._other(found)) if not blocked else ():
         name = fixtures.pop(str(row["forecast"]["fixture_id"]), None)
         if name is None:
             continue                              # not one of the two listed fixtures

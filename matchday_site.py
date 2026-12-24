@@ -689,6 +689,19 @@ def _v56_doubles(root, cutoff, finals, v, big):
     return out
 
 
+def _unofficial(root, cutoff, finals):
+    """The second pair the owner follows, by day. Never part of the official picks or their record."""
+    try:
+        import unofficial_pair
+        import v59_owner_pair as owner
+        rows = [unofficial_pair.view(root, cutoff, day, finals) for day in sorted(owner.EXTRAS)[-7:]]
+        return [{**r, "lines": [[a, b, round(100*p, 2)] for (a, b), p in zip(r.get("lines") or [], r.get("chances") or [])],
+                 "coverage": round(100*r["coverage"], 1) if r.get("coverage") else None} for r in rows]
+    except Exception:  # noqa: BLE001  the page never depends on it
+        LOG.exception("Unofficial pick unavailable")
+        return []
+
+
 OUTCOMES = ("win", "draw", "loss")
 
 
@@ -980,7 +993,7 @@ def build(root=None, now=None):
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
-            "picks": picks, "highlight_games": all_games, "doubles": doubles,
+            "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": _unofficial(root, cutoff, finals),
             "prediction_archive": prediction_archive, "service": _service(base, doubles, today),
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "agents": _agents(root, cutoff),
