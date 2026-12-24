@@ -44,6 +44,7 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -279,16 +280,23 @@ def main():
     half_life = int(live.get("half_life") or M.DEFAULT_HALF_LIFE)
     base_groups = list(live.get("validated_sources") or [])
     par = json.loads((ROOT / "research/auto" / FROZEN_HALF).read_text())["half_time_state"]
+    # The cache is a local scratch file written by this script (pickle: never point it at a file
+    # from elsewhere). It is reused only when the settings and the settled games are unchanged.
     cache = Path(args.cache) if args.cache else None
-    if cache and cache.exists():
-        rows, rows_shape = pickle.loads(cache.read_bytes())
+    raw = R.settled(V.ROOT)
+    hl = json.loads((ROOT / "research/auto" / FROZEN_SHAPE).read_text())["half_life"]
+    key = hashlib.sha256(json.dumps(
+        [half_life, hl, par, FROZEN_SHAPE_FROM, FROZEN_REG_FROM, FROZEN_HALF_FROM, DEPTH_MIN_GAMES,
+         sorted((str(r["fixture_id"]), r["day"], list(r["actual"])) for r in raw)],
+        sort_keys=True, default=str).encode()).hexdigest()
+    cached = pickle.loads(cache.read_bytes()) if cache and cache.exists() else None
+    if isinstance(cached, dict) and cached.get("key") == key:
+        rows, rows_shape = cached["rows"], cached["rows_shape"]
     else:
-        raw = R.settled(V.ROOT)
         rows = build(raw, half_life, par, ("half_state", "regulars"))
-        hl = json.loads((ROOT / "research/auto" / FROZEN_SHAPE).read_text())["half_life"]
         rows_shape = build([r for r in raw if r["day"] >= FROZEN_SHAPE_FROM], hl, par, ("league_shape",))
         if cache:
-            cache.write_bytes(pickle.dumps((rows, rows_shape)))
+            cache.write_bytes(pickle.dumps({"key": key, "rows": rows, "rows_shape": rows_shape}))
     if args.build_only:
         print(json.dumps({"rows": len(rows), "rows_shape": len(rows_shape),
                           "days": [min(r["day"] for r in rows), max(r["day"] for r in rows)]}))

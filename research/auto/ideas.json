@@ -3996,7 +3996,7 @@
   "n_unseen_days": 14,
   "build_games": 1120,
   "unseen_games": 1613,
-  "question": "Owner's brief 'opponent-adjusted team strength': V51 gives its team-history source one weight for every game. Are the fitted strengths worth more when both sides have a long record? The same history grid enters V51's pool a second time, only for games in which both sides have at least 50 stored games (the threshold of V51's own evidence-quality check 'history_50_plus_games_each'); its weight is fitted on BUILD days, so deep games get the sum of the two weights. Pre-specified, not tuned. (First run counted 0 deep games because the code read the team-game counts under the wrong keys; fixed before any result was seen, no setting changed.)",
+  "question": "Owner's brief 'opponent-adjusted team strength': V51 gives its team-history source one weight for every game. Are the fitted strengths worth more when both sides have a long record? The same history grid enters V51's pool a second time, only for games in which both sides have at least 50 stored games (the threshold of V51's own evidence-quality check 'history_50_plus_games_each'); its weight is fitted on BUILD days, so deep games get the sum of the two weights. Pre-specified, not tuned. (The first run counted 0 deep games because the code read the team-game counts under the wrong keys, so it could not test the idea. After seeing that count the key lookup was fixed and the bench run again; no setting changed, and the first run had no accuracy number for this idea.)",
   "status": "tested",
   "games_with_it": {
    "build": 253,
