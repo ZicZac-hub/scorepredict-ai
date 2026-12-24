@@ -71,22 +71,22 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-24T15:05:39.635684+00:00",
+  "checked_at_utc": "2026-12-24T15:10:19.619545+00:00",
   "daily_limit": 600,
   "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
-  "live_requests_used_today": 54,
+  "live_requests_used_today": 55,
   "requests": 1,
   "requests_used_today": 113,
   "result_rechecks": {
-   "asked": 5,
+   "asked": 0,
    "corrected": 0,
    "pending": 0,
-   "same": 5
+   "same": 0
   },
-  "results_stored": 0,
+  "results_stored": 1,
   "skipped_recent_attempts": 1,
   "status": "ok",
   "void_legs": 0,
@@ -94,13 +94,13 @@
   "worldwide": true
  },
  "exact70_record": {
-  "expected_hits_from_model": 11.226819636542256,
-  "hit_rate": 0.625,
+  "expected_hits_from_model": 11.927978591978814,
+  "hit_rate": 0.5882352941176471,
   "hits": 10,
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "exact_double_70",
-  "pending_sets": 1,
+  "pending_sets": 0,
   "rows": [
    {
     "actual_scores": [
@@ -563,7 +563,7 @@
    },
    {
     "actual_scores": [
-     null,
+     "2-3",
      null
     ],
     "day": "2026-12-25",
@@ -584,13 +584,13 @@
       "kickoff_utc": "2026-12-25T12:30:00+00:00"
      }
     ],
-    "hit": null,
+    "hit": false,
     "line_count": 67,
-    "status": "pending"
+    "status": "verified"
    }
   ],
   "target": 0.7,
-  "verified_sets": 16,
+  "verified_sets": 17,
   "void_sets": 1,
   "weekly": [
    {
@@ -606,19 +606,19 @@
     "within_limit": false
    },
    {
-    "losses": 0,
+    "losses": 1,
     "week": "2026-W52",
     "wins": 2,
     "within_limit": true
    }
   ],
   "wilson_95": [
-   0.38641040545502714,
-   0.8151876744113636
+   0.3600544264299978,
+   0.7838894320978518
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-24T15:05:50.332651+00:00",
+  "checked_at_utc": "2026-12-24T15:10:30.350292+00:00",
   "days": {
    "2026-12-25": {
     "fixtures": 11,
@@ -1908,7 +1908,7 @@
    },
    {
     "actual_scores": [
-     null,
+     "2-3",
      null
     ],
     "bookmaker_challenger": {
@@ -1917,7 +1917,7 @@
     "day": "2026-12-25",
     "five": {
      "estimated_coverage": 0.1092932450820429,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1 & 1-1",
       "0-1 & 0-1",
@@ -1925,7 +1925,11 @@
       "0-0 & 1-1",
       "1-1 & 1-1"
      ],
-     "money": null
+     "money": {
+      "profit": -5.0,
+      "returned": 0.0,
+      "staked": 5
+     }
     },
     "fixtures": [
      {
@@ -1948,7 +1952,7 @@
     "target_eligible": true,
     "ten": {
      "estimated_coverage": 0.20404158153463128,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1 & 1-1",
       "0-1 & 0-1",
@@ -1961,7 +1965,11 @@
       "1-1 & 0-0",
       "0-1 & 1-0"
      ],
-     "money": null
+     "money": {
+      "profit": -10.0,
+      "returned": 0.0,
+      "staked": 10
+     }
     }
    }
   ],
@@ -2023,7 +2031,7 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-24T15:05:47.233387+00:00",
+  "checked_at_utc": "2026-12-24T15:10:27.211362+00:00",
   "days": {
    "2026-12-25": {
     "fixtures": 11,
@@ -5128,7 +5136,7 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-24T15:05:49.307030+00:00",
+  "checked_at_utc": "2026-12-24T15:10:29.304362+00:00",
   "days": {
    "2026-12-25": {
     "fixtures": 11,
@@ -5142,7 +5150,7 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-24T15:05:48.266240+00:00",
+  "checked_at_utc": "2026-12-24T15:10:28.243390+00:00",
   "days": {
    "2026-12-25": {
     "fixtures": 11,
@@ -6175,13 +6183,13 @@
    },
    {
     "actual_scores": [
-     null,
+     "2-3",
      null
     ],
     "day": "2026-12-25",
     "five": {
      "estimated_coverage": 0.1092932450820429,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1 & 1-1",
       "0-1 & 0-1",
@@ -6189,7 +6197,11 @@
       "0-0 & 1-1",
       "1-1 & 1-1"
      ],
-     "money": null
+     "money": {
+      "profit": -5.0,
+      "returned": 0.0,
+      "staked": 5
+     }
     },
     "fixtures": [
      {
@@ -6210,7 +6222,7 @@
     "status": "pending",
     "ten": {
      "estimated_coverage": 0.20404158153463128,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1 & 1-1",
       "0-1 & 0-1",
@@ -6223,7 +6235,11 @@
       "1-1 & 0-0",
       "0-1 & 1-0"
      ],
-     "money": null
+     "money": {
+      "profit": -10.0,
+      "returned": 0.0,
+      "staked": 10
+     }
     }
    }
   ],
@@ -6267,7 +6283,7 @@
   "void_sets": 2
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-24T15:05:51.382445+00:00",
+  "checked_at_utc": "2026-12-24T15:10:31.406533+00:00",
   "days": {
    "2026-12-25": {
     "fixtures": 11,
@@ -6285,7 +6301,7 @@
   "invalid_records": 0,
   "mode": "v49_single_match_top_seven",
   "official": false,
-  "pending_sets": 1,
+  "pending_sets": 0,
   "registered_from_day": "2026-12-09",
   "rows": [
    {
@@ -6769,7 +6785,7 @@
     "status": "verified"
    },
    {
-    "actual_score": null,
+    "actual_score": "2-3",
     "day": "2026-12-25",
     "fixture": {
      "away_team": "CS Sfaxien",
@@ -6780,7 +6796,7 @@
     },
     "seven": {
      "estimated_coverage": 0.7644557275829708,
-     "hit": null,
+     "hit": false,
      "lines": [
       "0-1",
       "0-0",
@@ -6790,22 +6806,26 @@
       "1-2",
       "2-1"
      ],
-     "money": null
+     "money": {
+      "profit": -7.0,
+      "returned": 0.0,
+      "staked": 7
+     }
     },
-    "status": "pending"
+    "status": "verified"
    }
   ],
   "seven": {
-   "expected_hits_from_model": 11.912853857044231,
-   "hit_rate": 0.75,
+   "expected_hits_from_model": 12.677309584627203,
+   "hit_rate": 0.7058823529411765,
    "hits": 12,
    "money": {
-    "profit": -14.9,
+    "profit": -21.9,
     "returned": 97.1,
-    "sets": 16,
-    "staked": 112
+    "sets": 17,
+    "staked": 119
    },
-   "verified_sets": 16,
+   "verified_sets": 17,
    "weekly": [
     {
      "losses": 1,
@@ -6820,22 +6840,22 @@
      "within_limit": false
     },
     {
-     "losses": 0,
+     "losses": 1,
      "week": "2026-W52",
      "wins": 4,
      "within_limit": true
     }
    ],
    "wilson_95": [
-    0.5050168346449122,
-    0.8981793250878696
+    0.4686688993346016,
+    0.8672001038970478
    ]
   },
   "version": "v49-single-seven-v1",
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-24T15:05:52.430359+00:00",
+  "checked_at_utc": "2026-12-24T15:10:32.460527+00:00",
   "days": {
    "2026-12-25": {
     "fixtures": 11,
@@ -6862,7 +6882,7 @@
        "rho": -0.0704
       },
       "fixture_id": "1611466",
-      "forecast_captured_at_utc": "2026-12-24T15:05:52.430359+00:00",
+      "forecast_captured_at_utc": "2026-12-24T15:10:32.460527+00:00",
       "forecast_id": null,
       "home_team": "USM Alger",
       "home_team_id": "910",
@@ -6875,43 +6895,43 @@
          "bookmaker": "1xBet",
          "margin": 1.3758,
          "prices": 121,
-         "provider_update_age_minutes": 410.7,
+         "provider_update_age_minutes": 415.4,
          "provider_update_utc": "2026-12-24T08:15:10+00:00",
-         "receipt_age_minutes": 241.8,
+         "receipt_age_minutes": 246.5,
          "receipt_utc": "2026-12-24T11:04:02.895761+00:00"
         },
         {
          "bookmaker": "Bet365",
          "margin": 0.3569,
          "prices": 29,
-         "provider_update_age_minutes": 410.7,
+         "provider_update_age_minutes": 415.4,
          "provider_update_utc": "2026-12-24T08:15:10+00:00",
-         "receipt_age_minutes": 241.8,
+         "receipt_age_minutes": 246.5,
          "receipt_utc": "2026-12-24T11:04:02.895761+00:00"
         },
         {
          "bookmaker": "Marathonbet",
          "margin": 0.4152,
          "prices": 21,
-         "provider_update_age_minutes": 410.7,
+         "provider_update_age_minutes": 415.4,
          "provider_update_utc": "2026-12-24T08:15:10+00:00",
-         "receipt_age_minutes": 241.8,
+         "receipt_age_minutes": 246.5,
          "receipt_utc": "2026-12-24T11:04:02.895761+00:00"
         },
         {
          "bookmaker": "William Hill",
          "margin": 0.5343,
          "prices": 46,
-         "provider_update_age_minutes": 410.7,
+         "provider_update_age_minutes": 415.4,
          "provider_update_utc": "2026-12-24T08:15:10+00:00",
-         "receipt_age_minutes": 241.8,
+         "receipt_age_minutes": 246.5,
          "receipt_utc": "2026-12-24T11:04:02.895761+00:00"
         }
        ],
        "left_out": [],
-       "newest_receipt_age_minutes": 241.8,
-       "oldest_provider_update_age_minutes": 410.7,
-       "oldest_receipt_age_minutes": 241.8,
+       "newest_receipt_age_minutes": 246.5,
+       "oldest_provider_update_age_minutes": 415.4,
+       "oldest_receipt_age_minutes": 246.5,
        "selector": "coherent_snapshot_v1"
       },
       "model_key": "market_only",
@@ -6947,7 +6967,7 @@
      },
      "freezes_at_utc": "2026-12-25T13:00:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-24T15:05:52.430359+00:00",
+     "observed_at_utc": "2026-12-24T15:10:32.460527+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -7044,7 +7064,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-24T15:05:52.430359+00:00",
+       "prices_as_of_utc": "2026-12-24T15:10:32.460527+00:00",
        "stake_per_line": 1
       }
      },
@@ -10370,7 +10390,7 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-24T15:05:53.475144+00:00",
+  "checked_at_utc": "2026-12-24T15:10:33.514509+00:00",
   "cl_pro": {
    "days": {
     "2026-12-25": {
