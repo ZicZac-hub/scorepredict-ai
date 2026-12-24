@@ -1,40 +1,40 @@
 # V52 research: calibration layer, low/high-goal engines and five-line selection
 
-Generated 2026-12-24T09:19:02.663799+00:00. Settled games: 3930 (2026-11-19 to 2026-12-23). Walk-forward test days: 2026-11-27 to 2026-12-23; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
+Generated 2026-12-24T20:14:14.100113+00:00. Settled games: 3981 (2026-11-19 to 2026-12-24). Walk-forward test days: 2026-11-27 to 2026-12-24; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
 
 **Base in research:** V51's full-evidence grid, rebuilt with evidence weights from earlier days and prices usable 60 minutes before kickoff, as at the live lock. **Base live:** the same grid. (Until 18 Dec 2026 research used the market base and prices 20 minutes before kickoff.)
 
 ## 1. Layer in force for new predictions
 
-* Fitted 2026-12-24T09:19:02.663799+00:00 on 3930 games through 2026-12-23.
+* Fitted 2026-12-24T20:14:14.100113+00:00 on 3981 games through 2026-12-24.
 * Terms switched on: pool_dc, goal_lines.
-* Parameters: {"w_dc": 0.350675, "w_goals": 0.280824}.
-* Inner split gain: 0.001683 nats per game.
+* Parameters: {"w_dc": 0.338425, "w_goals": 0.263149}.
+* Inner split gain: 0.001475 nats per game.
 
 ## 2. V52 against its base, walk-forward
 
 | Segment | Games | Log loss base / V52 | Brier base / V52 | RPS base / V52 | Top-1 hits | Top-5 hits | W/D/L correct |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| development | 2441 | 2.93953 / 2.93754 | 0.93013 / 0.93011 | 0.19921 / 0.19921 | 311 / 311 | 1185 / 1188 | 1260 / 1259 |
-| final | 955 | 2.94691 / 2.94494 | 0.93072 / 0.93067 | 0.20457 / 0.20438 | 109 / 106 | 459 / 456 | 474 / 472 |
-| all | 3396 | 2.9416 / 2.93962 | 0.9303 / 0.93027 | 0.20072 / 0.20067 | 420 / 417 | 1644 / 1644 | 1734 / 1731 |
+| development | 2481 | 2.93916 / 2.9372 | 0.93024 / 0.93022 | 0.19896 / 0.19895 | 311 / 313 | 1202 / 1205 | 1283 / 1283 |
+| final | 966 | 2.95302 / 2.95161 | 0.92967 / 0.92963 | 0.20673 / 0.20665 | 115 / 114 | 470 / 468 | 482 / 478 |
+| all | 3447 | 2.94304 / 2.94124 | 0.93008 / 0.93005 | 0.20114 / 0.20111 | 426 / 427 | 1672 / 1673 | 1765 / 1761 |
 
 Log-loss gain per game (positive = V52 better), mean of daily means with 95% day-bootstrap range:
 
-* development: +0.00197 (+0.00048 to +0.00357), 20 days; big games only (223): +0.00252 (+0.00068 to +0.00458), 19 days
-* final: +0.00072 (-0.00347 to +0.00349), 7 days; big games only (57): +0.01121 (-0.00413 to +0.03247), 5 days
-* all: +0.00165 (+0.00014 to +0.00315), 27 days; big games only (280): +0.00433 (+0.00067 to +0.00939), 24 days
+* development: +0.00189 (+0.00054 to +0.00337), 21 days; big games only (223): +0.00211 (+0.00039 to +0.00407), 19 days
+* final: -0.00031 (-0.00368 to +0.00227), 7 days; big games only (57): +0.00847 (-0.00577 to +0.02581), 5 days
+* all: +0.00134 (-0.00001 to +0.00275), 28 days; big games only (280): +0.00344 (+0.00016 to +0.00757), 24 days
 
 ## 3. Exact five double on every same-day pair (Bet 1 = five most likely lines)
 
 | Segment | Pairs | Hits base / V52 | Expected base / V52 | V52 - base, points per day |
 | --- | --- | --- | --- | --- |
-| development, all leagues | 192380 | 13790 / 13782 | 12837.6 / 12644.8 | +0.067 (-0.002 to +0.142), 20 days |
-| development, big games | 2261 | 103 / 106 | 135.8 / 134.2 | +0.057 (+0.000 to +0.152), 17 days |
-| final, all leagues | 79292 | 4246 / 4255 | 5428.9 / 5167.3 | -0.374 (-1.397 to +0.197), 7 days |
-| final, big games | 416 | 13 / 16 | 25.0 / 24.2 | +0.480 (+0.000 to +1.147), 5 days |
-| all, all leagues | 271672 | 18036 / 18037 | 18266.5 / 17812.1 | -0.047 (-0.323 to +0.124), 27 days |
-| all, big games | 2677 | 116 / 122 | 160.8 / 158.5 | +0.153 (+0.014 to +0.338), 22 days |
+| development, all leagues | 192908 | 13811 / 13824 | 12874.4 / 12682.8 | +0.061 (-0.002 to +0.129), 21 days |
+| development, big games | 2261 | 107 / 106 | 135.2 / 133.9 | +0.004 (-0.079 to +0.106), 17 days |
+| final, all leagues | 79845 | 4363 / 4377 | 5481.5 / 5225.9 | -0.158 (-1.005 to +0.448), 7 days |
+| final, big games | 416 | 14 / 16 | 25.1 / 24.2 | +0.333 (+0.000 to +1.000), 5 days |
+| all, all leagues | 272753 | 18174 / 18201 | 18355.8 / 17908.7 | +0.007 (-0.217 to +0.174), 28 days |
+| all, big games | 2677 | 121 / 122 | 160.2 / 158.1 | +0.079 (-0.047 to +0.267), 22 days |
 
 ## 4. Five-line selection arms (same sampled pairs, V52 grids)
 
@@ -42,69 +42,69 @@ Production arm: E (the five most likely lines of the V52 grid). An arm replaces 
 
 | Arm | Segment | Pairs | Hits | Hit rate | Mean V52 coverage | Lines leaning 4+ times on one leg score | Arm - E, points per day |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A_v51_max_probability | development | 6000 | 397 | 0.06617 | 0.06559 | 0.3665 | -0.117 (-0.267 to +0.017), 20 days |
-| B_v13_diversified_cap2 | development | 6000 | 384 | 0.064 | 0.0616 | 0.0 | -0.333 (-0.933 to +0.217), 20 days |
-| B3_diversified_cap3 | development | 6000 | 407 | 0.06783 | 0.06524 | 0.0 | +0.050 (-0.267 to +0.333), 20 days |
-| C_balanced_marginal | development | 6000 | 408 | 0.068 | 0.06547 | 0.4715 | +0.067 (-0.133 to +0.250), 20 days |
-| D_uncertainty_adjusted | development | 6000 | 385 | 0.06417 | 0.06521 | 0.3667 | -0.317 (-0.683 to +0.017), 20 days |
-| E_v52_calibrated_joint | development | 6000 | 404 | 0.06733 | 0.06562 | 0.374 | +0.000 (+0.000 to +0.000), 20 days |
-| F_bayesian_model_average | development | 6000 | 391 | 0.06517 | 0.06542 | 0.3545 | -0.217 (-0.533 to +0.083), 20 days |
-| G_scenario_robust | development | 6000 | 408 | 0.068 | 0.06254 | 0.3358 | +0.067 (-0.683 to +0.833), 20 days |
-| A_v51_max_probability | final | 2100 | 135 | 0.06429 | 0.07004 | 0.4162 | +0.286 (-0.381 to +1.333), 7 days |
-| B_v13_diversified_cap2 | final | 2100 | 110 | 0.05238 | 0.06569 | 0.0 | -0.905 (-1.524 to -0.286), 7 days |
-| B3_diversified_cap3 | final | 2100 | 127 | 0.06048 | 0.06972 | 0.0 | -0.095 (-0.333 to +0.143), 7 days |
-| C_balanced_marginal | final | 2100 | 134 | 0.06381 | 0.06999 | 0.4933 | +0.238 (-0.238 to +0.571), 7 days |
-| D_uncertainty_adjusted | final | 2100 | 124 | 0.05905 | 0.06987 | 0.361 | -0.238 (-0.667 to +0.095), 7 days |
-| E_v52_calibrated_joint | final | 2100 | 129 | 0.06143 | 0.07016 | 0.4081 | +0.000 (+0.000 to +0.000), 7 days |
-| F_bayesian_model_average | final | 2100 | 130 | 0.0619 | 0.06989 | 0.3429 | +0.048 (-0.286 to +0.476), 7 days |
-| G_scenario_robust | final | 2100 | 135 | 0.06429 | 0.06695 | 0.3733 | +0.286 (-0.952 to +1.952), 7 days |
-| A_v51_max_probability | all | 8100 | 532 | 0.06568 | 0.06675 | 0.3794 | -0.012 (-0.235 to +0.296), 27 days |
-| B_v13_diversified_cap2 | all | 8100 | 494 | 0.06099 | 0.06266 | 0.0 | -0.481 (-0.963 to -0.012), 27 days |
-| B3_diversified_cap3 | all | 8100 | 534 | 0.06593 | 0.0664 | 0.0 | +0.012 (-0.235 to +0.247), 27 days |
-| C_balanced_marginal | all | 8100 | 542 | 0.06691 | 0.06664 | 0.4772 | +0.111 (-0.074 to +0.284), 27 days |
-| D_uncertainty_adjusted | all | 8100 | 509 | 0.06284 | 0.06642 | 0.3652 | -0.296 (-0.605 to -0.025), 27 days |
-| E_v52_calibrated_joint | all | 8100 | 533 | 0.0658 | 0.06679 | 0.3828 | +0.000 (+0.000 to +0.000), 27 days |
-| F_bayesian_model_average | all | 8100 | 521 | 0.06432 | 0.06658 | 0.3515 | -0.148 (-0.407 to +0.099), 27 days |
-| G_scenario_robust | all | 8100 | 543 | 0.06704 | 0.06368 | 0.3456 | +0.123 (-0.506 to +0.802), 27 days |
+| A_v51_max_probability | development | 6300 | 408 | 0.06476 | 0.06614 | 0.3665 | -0.127 (-0.254 to +0.016), 21 days |
+| B_v13_diversified_cap2 | development | 6300 | 391 | 0.06206 | 0.06213 | 0.0 | -0.397 (-0.952 to +0.111), 21 days |
+| B3_diversified_cap3 | development | 6300 | 414 | 0.06571 | 0.06579 | 0.0 | -0.032 (-0.333 to +0.254), 21 days |
+| C_balanced_marginal | development | 6300 | 418 | 0.06635 | 0.06601 | 0.471 | +0.032 (-0.159 to +0.190), 21 days |
+| D_uncertainty_adjusted | development | 6300 | 398 | 0.06317 | 0.06577 | 0.3663 | -0.286 (-0.619 to +0.016), 21 days |
+| E_v52_calibrated_joint | development | 6300 | 416 | 0.06603 | 0.06616 | 0.376 | +0.000 (+0.000 to +0.000), 21 days |
+| F_bayesian_model_average | development | 6300 | 401 | 0.06365 | 0.06596 | 0.3535 | -0.238 (-0.540 to +0.048), 21 days |
+| G_scenario_robust | development | 6300 | 417 | 0.06619 | 0.06307 | 0.3343 | +0.016 (-0.698 to +0.762), 21 days |
+| A_v51_max_probability | final | 2100 | 159 | 0.07571 | 0.07137 | 0.3957 | +0.238 (-0.333 to +1.095), 7 days |
+| B_v13_diversified_cap2 | final | 2100 | 138 | 0.06571 | 0.06698 | 0.0 | -0.762 (-1.619 to +0.238), 7 days |
+| B3_diversified_cap3 | final | 2100 | 156 | 0.07429 | 0.07107 | 0.0 | +0.095 (-0.238 to +0.524), 7 days |
+| C_balanced_marginal | final | 2100 | 161 | 0.07667 | 0.07131 | 0.4771 | +0.333 (-0.190 to +0.714), 7 days |
+| D_uncertainty_adjusted | final | 2100 | 151 | 0.0719 | 0.0712 | 0.3405 | -0.143 (-0.571 to +0.286), 7 days |
+| E_v52_calibrated_joint | final | 2100 | 154 | 0.07333 | 0.07148 | 0.3848 | +0.000 (+0.000 to +0.000), 7 days |
+| F_bayesian_model_average | final | 2100 | 156 | 0.07429 | 0.07121 | 0.3195 | +0.095 (-0.190 to +0.429), 7 days |
+| G_scenario_robust | final | 2100 | 157 | 0.07476 | 0.06823 | 0.3752 | +0.143 (-1.048 to +1.619), 7 days |
+| A_v51_max_probability | all | 8400 | 567 | 0.0675 | 0.06744 | 0.3738 | -0.036 (-0.226 to +0.202), 28 days |
+| B_v13_diversified_cap2 | all | 8400 | 529 | 0.06298 | 0.06334 | 0.0 | -0.488 (-0.976 to -0.024), 28 days |
+| B3_diversified_cap3 | all | 8400 | 570 | 0.06786 | 0.06711 | 0.0 | -0.000 (-0.250 to +0.226), 28 days |
+| C_balanced_marginal | all | 8400 | 579 | 0.06893 | 0.06733 | 0.4725 | +0.107 (-0.083 to +0.286), 28 days |
+| D_uncertainty_adjusted | all | 8400 | 549 | 0.06536 | 0.06713 | 0.3599 | -0.250 (-0.536 to +0.012), 28 days |
+| E_v52_calibrated_joint | all | 8400 | 570 | 0.06786 | 0.06749 | 0.3782 | +0.000 (+0.000 to +0.000), 28 days |
+| F_bayesian_model_average | all | 8400 | 557 | 0.06631 | 0.06727 | 0.345 | -0.155 (-0.417 to +0.071), 28 days |
+| G_scenario_robust | all | 8400 | 574 | 0.06833 | 0.06436 | 0.3445 | +0.048 (-0.571 to +0.690), 28 days |
 
 ## 5. Low-goal and high-goal engines: predicted against observed (walk-forward)
 
 | Outcome | Games | Base expected / observed (z) | V52 expected / observed (z) |
 | --- | --- | --- | --- |
-| 0-0 | 3396 | 236.7 / 241 (0.29) | 234.8 / 241 (0.42) |
-| 1-1 | 3396 | 393.4 / 397 (0.2) | 387.8 / 397 (0.5) |
-| draw | 3396 | 843.0 / 899 (2.24) | 832.5 / 899 (2.67) |
-| under_1_5 | 3396 | 804.0 / 815 (0.45) | 795.9 / 815 (0.78) |
-| under_2_5 | 3396 | 1611.5 / 1590 (-0.76) | 1602.0 / 1590 (-0.42) |
-| four_plus | 3396 | 1058.7 / 1117 (2.21) | 1064.2 / 1117 (2.0) |
-| both_score | 3396 | 1807.0 / 1826 (0.66) | 1806.3 / 1826 (0.69) |
+| 0-0 | 3447 | 241.5 / 244 (0.17) | 239.7 / 244 (0.29) |
+| 1-1 | 3447 | 399.5 / 402 (0.13) | 393.9 / 402 (0.43) |
+| draw | 3447 | 856.7 / 909 (2.07) | 846.1 / 909 (2.5) |
+| under_1_5 | 3447 | 818.4 / 835 (0.67) | 810.7 / 835 (0.99) |
+| under_2_5 | 3447 | 1638.5 / 1620 (-0.65) | 1629.5 / 1620 (-0.33) |
+| four_plus | 3447 | 1072.8 / 1133 (2.26) | 1077.6 / 1133 (2.08) |
+| both_score | 3447 | 1831.4 / 1845 (0.47) | 1830.4 / 1845 (0.51) |
 
 0-0 by V52's predicted chance:
 
 | Band | Games | V52 mean | Base mean | Observed |
 | --- | --- | --- | --- | --- |
-| 0.00-0.05 | 909 | 0.0383 | 0.0383 | 0.0407 |
-| 0.05-0.08 | 1483 | 0.064 | 0.0643 | 0.0688 |
-| 0.08-0.11 | 718 | 0.0921 | 0.0934 | 0.0836 |
-| 0.11-0.15 | 216 | 0.1269 | 0.1284 | 0.1389 |
-| 0.15-1.00 | 70 | 0.1656 | 0.168 | 0.1714 |
+| 0.00-0.05 | 914 | 0.0382 | 0.0382 | 0.0416 |
+| 0.05-0.08 | 1497 | 0.064 | 0.0642 | 0.0681 |
+| 0.08-0.11 | 736 | 0.0923 | 0.0935 | 0.0829 |
+| 0.11-0.15 | 224 | 0.1274 | 0.1289 | 0.1339 |
+| 0.15-1.00 | 76 | 0.1658 | 0.1681 | 0.1711 |
 
 ## 6. Terms chosen across the walk-forward days
 
-* goal_lines: 13 of 27 days
-* pool_dc: 26 of 27 days
+* goal_lines: 14 of 28 days
+* pool_dc: 27 of 28 days
 
 ## 7. Every layer variant tried (Holm correction over all of them)
 
 | Variant | Log-loss gain per game, all test days | Final 7 days | Five-double points per day | Big-pair hits base / variant | Sign-test p | Significant after Holm |
 | --- | --- | --- | --- | --- | --- | --- |
-| production | +0.00165 (+0.00014 to +0.00315), 27 days | +0.00072 (-0.00347 to +0.00349), 7 days | -0.047 (-0.323 to +0.124), 27 days | 116 / 122 of 2677 | 0.00958 | yes |
-| production_dc_pool | +0.00125 (+0.00028 to +0.00223), 27 days | +0.00074 (-0.00178 to +0.00271), 7 days | -0.063 (-0.324 to +0.101), 27 days | 116 / 121 of 2677 | 0.02612 | no |
-| all_terms_forward_selection | +0.00012 (-0.00435 to +0.00418), 27 days | +0.00240 (-0.00184 to +0.00723), 7 days | +0.030 (-0.326 to +0.317), 27 days | 116 / 145 of 2677 | 0.35055 | no |
-| conservative_forward_selection | -0.00081 (-0.00407 to +0.00192), 27 days | +0.00090 (-0.00240 to +0.00438), 7 days | +0.058 (-0.175 to +0.308), 27 days | 116 / 121 of 2677 | 0.87611 | no |
-| low_goal_and_draw_fixed | -0.00060 (-0.00364 to +0.00254), 27 days | +0.00135 (-0.00223 to +0.00495), 7 days | +0.007 (-0.247 to +0.248), 27 days | 116 / 107 of 2677 | 0.87611 | no |
+| production | +0.00134 (-0.00001 to +0.00275), 28 days | -0.00031 (-0.00368 to +0.00227), 7 days | +0.007 (-0.217 to +0.174), 28 days | 121 / 122 of 2677 | 0.01785 | no |
+| production_dc_pool | +0.00104 (+0.00012 to +0.00199), 28 days | +0.00012 (-0.00199 to +0.00194), 7 days | -0.039 (-0.318 to +0.165), 28 days | 121 / 120 of 2677 | 0.09247 | no |
+| all_terms_forward_selection | -0.00105 (-0.00562 to +0.00314), 28 days | -0.00146 (-0.01091 to +0.00629), 7 days | +0.046 (-0.295 to +0.323), 28 days | 121 / 146 of 2677 | 0.42528 | no |
+| conservative_forward_selection | -0.00194 (-0.00572 to +0.00130), 28 days | -0.00250 (-0.01278 to +0.00462), 7 days | +0.096 (-0.110 to +0.323), 28 days | 121 / 121 of 2677 | 0.90753 | no |
+| low_goal_and_draw_fixed | -0.00042 (-0.00337 to +0.00264), 28 days | +0.00248 (-0.00109 to +0.00555), 7 days | -0.038 (-0.283 to +0.190), 28 days | 121 / 106 of 2677 | 0.82754 | no |
 
 ## 8. Reading
 
-The V52 layer lowers the log loss of the real score on unseen days (95% range above zero). Its effect on the five-double hit rate is not distinguishable from zero on these days. At least one layer variant stays significant after a Holm correction for every variant tried. No 70% five-double rate is implied: five exact-score lines on two games cover about 6-12% of outcomes by the model's own numbers. V52 is not research-approved until its prospective locked picks beat V51 and the market on predeclared metrics with an adequate sample.
+The V52 layer lowers the log loss on average on unseen days, but the 95% range includes zero. Its effect on the five-double hit rate is not distinguishable from zero on these days. After a Holm correction for every layer variant tried, none is significant: the gain is small and could come from having looked at several variants. No 70% five-double rate is implied: five exact-score lines on two games cover about 6-12% of outcomes by the model's own numbers. V52 is not research-approved until its prospective locked picks beat V51 and the market on predeclared metrics with an adequate sample.
 

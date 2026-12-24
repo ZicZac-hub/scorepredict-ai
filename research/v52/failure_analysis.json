@@ -1,18 +1,18 @@
 {
- "settled_lost_frozen_doubles": 1560,
+ "settled_lost_frozen_doubles": 1569,
  "category_counts": {
   "attack_overestimated": 2,
   "both_scores_predicted_joint_omitted": 9,
-  "combination_outside_selected_lines": 1560,
+  "combination_outside_selected_lines": 1569,
   "defence_underestimated": 4,
   "draw_underestimated": 3,
-  "excessive_score_concentration": 357,
-  "high_scoring_underestimated": 13,
+  "excessive_score_concentration": 358,
+  "high_scoring_underestimated": 16,
   "incomplete_evidence": 1,
-  "lineups_missing_at_lock": 39,
-  "provider_xg_missing": 18,
-  "score_present_low_probability": 30,
-  "scoring_rate_error": 15,
+  "lineups_missing_at_lock": 42,
+  "provider_xg_missing": 21,
+  "score_present_low_probability": 33,
+  "scoring_rate_error": 18,
   "stale_market": 2
  },
  "rows": [
@@ -238,6 +238,20 @@
    "actual": [
     "1-1",
     "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v47_pro",
+   "day": "2026-12-24",
+   "path": "v47_pro_five/sets/2026-12-24.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "0-0",
+    "0-1"
    ],
    "combination": null,
    "legs": []
@@ -686,6 +700,34 @@
    "legs": []
   },
   {
+   "series": "v48_daily",
+   "day": "2026-12-25",
+   "path": "v47_pro_five/pair_sets/2026-12-25.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-3",
+    "2-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v48_bookmaker",
+   "day": "2026-12-25",
+   "path": "v47_pro_five/pair_sets/2026-12-25.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-3",
+    "2-0"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
    "series": "v49",
    "day": "2026-12-09",
    "path": "v47_pro_five/v49_sets/2026-12-09.json",
@@ -879,6 +921,20 @@
    "actual": [
     "1-1",
     "1-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v49",
+   "day": "2026-12-25",
+   "path": "v47_pro_five/v49_sets/2026-12-25.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-3",
+    "2-0"
    ],
    "combination": null,
    "legs": []
@@ -1190,6 +1246,21 @@
    "actual": [
     "0-4",
     "3-4"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v50_strong",
+   "day": "2026-12-24",
+   "path": "v47_pro_five/v50_strong_sets/2026-12-24.json",
+   "categories": [
+    "combination_outside_selected_lines",
+    "excessive_score_concentration"
+   ],
+   "actual": [
+    "0-0",
+    "4-0"
    ],
    "combination": null,
    "legs": []
@@ -2877,6 +2948,93 @@
    ]
   },
   {
+   "series": "v51_world",
+   "day": "2026-12-25",
+   "path": "v47_pro_five/v51_world_sets/2026-12-25.json",
+   "categories": [
+    "score_present_low_probability",
+    "combination_outside_selected_lines",
+    "scoring_rate_error",
+    "high_scoring_underestimated",
+    "lineups_missing_at_lock",
+    "provider_xg_missing"
+   ],
+   "actual": [
+    "2-3",
+    "2-0"
+   ],
+   "combination": {
+    "rank": 195,
+    "probability": 0.00072
+   },
+   "legs": [
+    {
+     "match": "Olympique B\u00e9ja v CS Sfaxien",
+     "actual": "2-3",
+     "grid": "v51_grid",
+     "rank": 13,
+     "probability": 0.013991,
+     "expected_goals": [
+      0.73,
+      1.33
+     ],
+     "goal_error": [
+      1.27,
+      1.67
+     ],
+     "draw_chance": 0.3143,
+     "four_plus_chance": 0.1579,
+     "top_five": [
+      "0-1",
+      "0-0",
+      "1-1",
+      "0-2",
+      "1-2"
+     ],
+     "evidence_label": "medium",
+     "evidence_missing": [
+      "injury_list",
+      "confirmed_lineups",
+      "player_statistics",
+      "provider_xg"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Al Ittihad v Masr",
+     "actual": "2-0",
+     "grid": "v51_grid",
+     "rank": 8,
+     "probability": 0.051451,
+     "expected_goals": [
+      0.92,
+      1.11
+     ],
+     "goal_error": [
+      1.08,
+      -1.11
+     ],
+     "draw_chance": 0.3412,
+     "four_plus_chance": 0.1517,
+     "top_five": [
+      "1-1",
+      "0-0",
+      "0-1",
+      "1-0",
+      "0-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "injury_list",
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
    "series": "v52_big",
    "day": "2026-12-14",
    "path": "v47_pro_five/v52_sets/2026-12-14.json",
@@ -3722,6 +3880,93 @@
    ]
   },
   {
+   "series": "v52_big",
+   "day": "2026-12-25",
+   "path": "v47_pro_five/v52_sets/2026-12-25.json",
+   "categories": [
+    "score_present_low_probability",
+    "combination_outside_selected_lines",
+    "scoring_rate_error",
+    "high_scoring_underestimated",
+    "lineups_missing_at_lock",
+    "provider_xg_missing"
+   ],
+   "actual": [
+    "2-3",
+    "2-0"
+   ],
+   "combination": {
+    "rank": 195,
+    "probability": 0.000762
+   },
+   "legs": [
+    {
+     "match": "Olympique B\u00e9ja v CS Sfaxien",
+     "actual": "2-3",
+     "grid": "v52_grid",
+     "rank": 13,
+     "probability": 0.013883,
+     "expected_goals": [
+      0.77,
+      1.29
+     ],
+     "goal_error": [
+      1.23,
+      1.71
+     ],
+     "draw_chance": 0.311,
+     "four_plus_chance": 0.1562,
+     "top_five": [
+      "0-1",
+      "1-1",
+      "0-0",
+      "0-2",
+      "1-0"
+     ],
+     "evidence_label": "medium",
+     "evidence_missing": [
+      "injury_list",
+      "confirmed_lineups",
+      "player_statistics",
+      "provider_xg"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Al Ittihad v Masr",
+     "actual": "2-0",
+     "grid": "v52_grid",
+     "rank": 8,
+     "probability": 0.054908,
+     "expected_goals": [
+      0.93,
+      1.13
+     ],
+     "goal_error": [
+      1.07,
+      -1.13
+     ],
+     "draw_chance": 0.3279,
+     "four_plus_chance": 0.1508,
+     "top_five": [
+      "1-1",
+      "0-0",
+      "0-1",
+      "1-0",
+      "0-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "injury_list",
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
    "series": "v52_world",
    "day": "2026-12-14",
    "path": "v47_pro_five/v52_world_sets/2026-12-14.json",
@@ -4486,6 +4731,93 @@
    ]
   },
   {
+   "series": "v52_world",
+   "day": "2026-12-25",
+   "path": "v47_pro_five/v52_world_sets/2026-12-25.json",
+   "categories": [
+    "score_present_low_probability",
+    "combination_outside_selected_lines",
+    "scoring_rate_error",
+    "high_scoring_underestimated",
+    "lineups_missing_at_lock",
+    "provider_xg_missing"
+   ],
+   "actual": [
+    "2-3",
+    "2-0"
+   ],
+   "combination": {
+    "rank": 195,
+    "probability": 0.000762
+   },
+   "legs": [
+    {
+     "match": "Olympique B\u00e9ja v CS Sfaxien",
+     "actual": "2-3",
+     "grid": "v52_grid",
+     "rank": 13,
+     "probability": 0.013883,
+     "expected_goals": [
+      0.77,
+      1.29
+     ],
+     "goal_error": [
+      1.23,
+      1.71
+     ],
+     "draw_chance": 0.311,
+     "four_plus_chance": 0.1562,
+     "top_five": [
+      "0-1",
+      "1-1",
+      "0-0",
+      "0-2",
+      "1-0"
+     ],
+     "evidence_label": "medium",
+     "evidence_missing": [
+      "injury_list",
+      "confirmed_lineups",
+      "player_statistics",
+      "provider_xg"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    },
+    {
+     "match": "Al Ittihad v Masr",
+     "actual": "2-0",
+     "grid": "v52_grid",
+     "rank": 8,
+     "probability": 0.054908,
+     "expected_goals": [
+      0.93,
+      1.13
+     ],
+     "goal_error": [
+      1.07,
+      -1.13
+     ],
+     "draw_chance": 0.3279,
+     "four_plus_chance": 0.1508,
+     "top_five": [
+      "1-1",
+      "0-0",
+      "0-1",
+      "1-0",
+      "0-2"
+     ],
+     "evidence_label": "high",
+     "evidence_missing": [
+      "injury_list",
+      "confirmed_lineups"
+     ],
+     "lineups_at_lock": false,
+     "injuries_at_lock": true
+    }
+   ]
+  },
+  {
    "series": "v56_five",
    "day": "2026-12-22",
    "path": "zz_agents/exact_five_big/decisions/2026-12-22.json",
@@ -4495,6 +4827,20 @@
    "actual": [
     "0-1",
     "2-1"
+   ],
+   "combination": null,
+   "legs": []
+  },
+  {
+   "series": "v56_five",
+   "day": "2026-12-25",
+   "path": "zz_agents/exact_five_big/decisions/2026-12-25.json",
+   "categories": [
+    "combination_outside_selected_lines"
+   ],
+   "actual": [
+    "2-3",
+    "2-0"
    ],
    "combination": null,
    "legs": []
