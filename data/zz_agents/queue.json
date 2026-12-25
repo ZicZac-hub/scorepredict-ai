@@ -1436,22 +1436,6 @@
    "summary": "Official five · 1 wins from 3 verified, 0 pending, 2 skipped"
   },
   {
-   "agent": "zz-pairs",
-   "attempts": 1,
-   "created_at": "2026-12-25T12:37:59.651412+00:00",
-   "finished_at": "2026-12-25T12:38:02.189065+00:00",
-   "from": "schedule",
-   "id": 20167,
-   "key": "schedule:zz-pairs.five_select",
-   "kind": "five_select",
-   "not_before": "2026-12-25T12:37:59.651412+00:00",
-   "payload": {},
-   "started_at": "2026-12-25T12:37:59.662491+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "V63 Exact Five Double · Decision recorded · The named pair is saved. It locks at midnight Sydney"
-  },
-  {
    "agent": "zz-data",
    "attempts": 1,
    "created_at": "2026-12-25T12:37:59.651412+00:00",
@@ -3372,22 +3356,40 @@
    "status": "done",
    "subject": null,
    "summary": "V63 Exact Five Double · Five lines recorded"
-  }
- ],
- "next": 20288,
- "open": [
+  },
   {
    "agent": "zz-audit",
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-25T13:00:07.494157+00:00",
+   "finished_at": "2026-12-25T13:00:14.027352+00:00",
    "from": "zz-pairs",
    "id": 20287,
    "key": "zz-pairs>zz-audit.five_results:Check official five for 2026-12-26",
    "kind": "five_results",
    "not_before": "2026-12-25T13:00:07.494157+00:00",
    "payload": {},
-   "status": "queued",
-   "subject": "Check official five for 2026-12-26"
+   "started_at": "2026-12-25T13:00:12.728825+00:00",
+   "status": "done",
+   "subject": "Check official five for 2026-12-26",
+   "summary": "Official five · 1 wins from 3 verified, 1 pending, 2 skipped"
+  },
+  {
+   "agent": "zz-audit",
+   "attempts": 1,
+   "created_at": "2026-12-25T13:00:12.726722+00:00",
+   "finished_at": "2026-12-25T13:00:15.352120+00:00",
+   "from": "schedule",
+   "id": 20288,
+   "key": "window:five_results",
+   "kind": "five_results",
+   "not_before": "2026-12-25T13:00:12.726722+00:00",
+   "payload": {},
+   "started_at": "2026-12-25T13:00:14.036605+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "Official five · 1 wins from 3 verified, 1 pending, 2 skipped"
   }
- ]
+ ],
+ "next": 20289,
+ "open": []
 }
