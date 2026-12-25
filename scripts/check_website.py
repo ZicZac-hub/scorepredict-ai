@@ -88,6 +88,9 @@ def main():
             for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2 if width < 500 else 1)
                 page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
+                page.on("response", lambda r: r.status >= 400 and "ziczac_matchday" in r.url and problems.append(f"missing page file: {r.url}"))
+                page.on("request", lambda r: re.match(r"https?://(?!localhost)", r.url) and "ziczac_matchday" in (r.frame.url if r.frame else "") and
+                        problems.append(f"the page asked another website for {r.url}"))
                 page.goto(f"http://localhost:{PORT}/", wait_until="domcontentloaded")
                 handle = page.wait_for_selector('iframe[title*="ziczac_matchday"]', timeout=90000)
                 frame = handle.content_frame()
@@ -96,6 +99,7 @@ def main():
                 print(device, "site area", box)
                 if not box or box["x"] or box["y"] or abs(box["width"] - width) > 1 or abs(box["height"] - height) > 1:
                     problems.append(f"{device}: the site does not fill the screen: {box}")
+                frame.wait_for_selector("#splash", state="detached", timeout=15000)   # the opening screen always leaves
                 for name, tap, words in SCREENS:
                     if tap:
                         frame.click(tap, timeout=15000)

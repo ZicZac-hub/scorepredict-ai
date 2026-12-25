@@ -43,6 +43,7 @@ JOB_NAMES = {"v47-pro-five.yml": "Live loop", "prematch-evidence.yml": "Pre-matc
 SERIES = {"v52_sets": "Official pick", "v52_single_sets": "One-game pick", "v52_world_sets": "Worldwide pick",
           "v51_sets": "Earlier model's pick", "v51_single_sets": "Earlier model's one-game pick", "pair_sets": "First daily series"}
 SITE_FILES = ("app.py", "matchday_site.py", "matchday_web/index.html", "matchday_web/app.js", "matchday_web/app.css",
+              "matchday_web/motion.js", "matchday_web/ball.js", "matchday_web/vendor/three-ball.min.js",
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
               "zz_agent_diagnosis.py", "zz_agent_watch.py", "zz_agent_matches.py", "v60_ahead.py", "v59_owner_pair.py",
               "v61_owner_lock.py", "v63_double.py", "v54_prices.py", "v62_prices.py", "v62_official.py", "v62_late_locks.py", "v53_market.py", "v51_settle.py",

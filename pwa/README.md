@@ -1,6 +1,6 @@
 # ZicZac Predict AI iPhone PWA
 
-This is the installable **Matchday Studio 2.0 launch page** for the existing Streamlit app. It does not copy API keys, replace the prediction engine, or invent match results. Every navigation item and feature card opens the matching section of the live website. Auto Select and Manual Select open `?view=doubles&mode=auto` and `?view=doubles&mode=manual`. Navigation uses the same browser window on iPhone and MacBook.
+This is the installable **launch page**, in the same design as the website, for the existing Streamlit app. It does not copy API keys, replace the prediction engine, or invent match results. Every card opens the matching screen of the live website (`?view=score`, `doubles`, `matches`, `wdl`, `archive`). Navigation uses the same browser window on iPhone and MacBook.
 
 The service worker refreshes the shell from the network and removes older ZicZac shell caches. An offline copy is only a launch page; it contains no live forecasts or private records. Account access and prediction history remain on the existing website.
 

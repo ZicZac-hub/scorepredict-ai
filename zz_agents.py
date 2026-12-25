@@ -327,7 +327,7 @@ def status_of(agent, state, queue, now):
         return "offline"
     # Research deadlines are monitored individually. A fast secondary study
     # must not shorten the agent's pre-existing service heartbeat window.
-    every = min(e for a, k, e, _, _ in SCHEDULE if a == agent and k != FIVE_TASKS[a][0])
+    every = min(e for a, k, e, _, _ in SCHEDULE if a == agent and k != FIVE_TASKS.get(a, ("",))[0])
     if now - utc(row["last_heartbeat"]) > timedelta(minutes=2 * every) + PUBLISH_LAG:
         return "offline"
     if row.get("problems"):
