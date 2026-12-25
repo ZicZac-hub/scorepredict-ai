@@ -146,3 +146,18 @@ def test_the_agents_page_can_show_every_agent_after_it_has_run(tmp_path, minutes
     assert o.tick(force=True)["ran"] == len(Z.AGENTS)
     seen = Z.control_centre(tmp_path, NOW + timedelta(minutes=minutes))["agents"]
     assert [a["id"] for a in seen] == list(Z.AGENTS) and all(a["status"] for a in seen)
+
+
+def test_a_code_fault_is_shown_as_failed_but_in_plain_words(tmp_path):
+    def broken(ctx):
+        raise KeyError("zz-news")
+    o = Z.Orchestrator(tmp_path, now=NOW, env={}, handlers={("zz-news", "search"): broken}, schedule=(("zz-news", "search", 5, 0, 75),))
+    for minutes in (0, 5, 25):
+        o.now = NOW + timedelta(minutes=minutes)
+        o.fixed = True
+        o.tick(force=True)
+    card = next(a for a in Z.control_centre(tmp_path, o.now)["agents"] if a["id"] == "zz-news")
+    assert card["status"] == "failed" and card["problem"] and "Error" not in card["problem"]
+    assert "KeyError" in str(o.state["agents"]["zz-news"])                      # the record keeps the exact fault
+    assert Z.in_words("no AI service is connected") == "no AI service is connected" and Z.in_words(None) is None
+    assert Z.in_words("RuntimeError: worker stopped with exit code 1") == "worker stopped with exit code 1"
