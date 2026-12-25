@@ -108,6 +108,14 @@ def test_identity(tmp_path, change, why):
     assert not found["accepted"] and found["rejected"] == {why: 1}
 
 
+def test_an_answer_without_exact_scores_has_no_identity(tmp_path):
+    rec = capture(tmp_path)
+    rec["correct_score_market_quotes"] = []
+    rec["record_sha256"] = V.digest({k: v for k, v in rec.items() if k != "record_sha256"})
+    write(next((tmp_path / V.OUT_NAME / "odds" / "5").glob("*.json")), rec)
+    assert I.gather(tmp_path, F, CUT)["rejected"] == {"capture_no_exact_scores": 1}
+
+
 def test_a_capture_changed_after_saving_is_refused(tmp_path):
     rec = capture(tmp_path)
     rec["other_markets"]["alpha"]["1x2"]["prices"]["Home"] = 1.2

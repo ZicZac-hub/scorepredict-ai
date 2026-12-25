@@ -38,6 +38,7 @@ FROM_DAY = inputs.FROM_DAY
 SHORTLIST = 12            # pairs, best by bookmaker prices alone, whose matches get the full model
 AFTER_LOCK = 2*MINUTE    # the run that saves a lock does nothing else that takes time
 SECONDS = 25              # the whole comparison; the pick itself is saved long before it starts
+TOO_SLOW = "not every match could be looked at in time"      # never a choice from half a list: tried again next run
 
 
 def path_of(root, day):
@@ -78,8 +79,7 @@ def pool(root, now, day, *, strict=True, clock=None):
     listed = official.newest_rows(root)
     for fid, f in sorted(_known_matches(root, now, day).items()):
         if clock() - start > SECONDS:
-            refused["not looked at in time"] += 1
-            continue
+            return [], {"refused": {TOO_SLOW: 1}, "complete": False}
         try:
             why = official.fixture_problem(root, f, now, listed)
             exact = None if why else pricing.for_fixture(root, f, now)
@@ -102,8 +102,7 @@ def pool(root, now, day, *, strict=True, clock=None):
         if str(f["fixture_id"]) not in wanted:
             continue
         if clock() - start > SECONDS:
-            refused["not looked at in time"] += 1
-            continue
+            return [], {"refused": {TOO_SLOW: 1}, "complete": False}
         try:
             leg, why = _leg(root, f, now, exact, strict)
         except (*base.BAD, OSError):
@@ -113,7 +112,7 @@ def pool(root, now, day, *, strict=True, clock=None):
         else:
             refused[why] += 1
     return legs, {"matches": len(priced) + sum(refused.values()), "priced": len(priced), "pairs_close_enough": len(found),
-                  "modelled": len(legs), "refused": dict(sorted(refused.items())), "shortlist": SHORTLIST}
+                  "modelled": len(legs), "complete": True, "refused": dict(sorted(refused.items())), "shortlist": SHORTLIST}
 
 
 def choose(legs):
@@ -175,6 +174,8 @@ def build(root, lock, at, *, clock=None):
         body["original_v63"] = {"state": "impossible", "reason": type(exc).__name__}
     legs, report = pool(root, now, day, strict=strict, clock=clock)
     body["pool"] = {**report, "named_on_shortlist": sum(str(x["fixture"]["fixture_id"]) in body["official_fixture_ids"] for _, x in legs)}
+    if not report["complete"]:
+        return seal({**body, "state": "impossible", "reason": TOO_SLOW})
     best = choose(legs)
     if best is None:
         why = max(report["refused"], key=report["refused"].get) if report["refused"] and len(legs) < 2 else None
@@ -203,6 +204,8 @@ def record(ctx, day):
     if at - V.utc(lock["issued"]) < AFTER_LOCK:
         return {"day": str(day), "state": "waiting", "reason": "worked out in the next run, never beside a lock being saved"}
     made = build(ctx.root, lock, at)
+    if made.get("reason") == TOO_SLOW:
+        return {"day": str(day), "state": "waiting", "reason": TOO_SLOW}
     if made["state"] == "recorded" and base.now_at_write(ctx) >= min(
             V.utc(x["fixture"]["kickoff_utc"]) for x in (*lock["legs"], *made["alternative"]["legs"])):
         made = seal({**{k: v for k, v in made.items() if k not in ("alternative", "same_pair", "record_sha256")},

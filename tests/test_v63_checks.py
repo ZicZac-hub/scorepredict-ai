@@ -344,9 +344,23 @@ def test_a_comparison_that_is_late_or_impossible_says_why(monkeypatch):
     late = study.build(DATA, rec, V.utc(rec["legs"][0]["fixture"]["kickoff_utc"]))
     assert late["state"] == "impossible" and "before the named pair kicked off" in late["reason"] and late["official"] is False
     monkeypatch.setattr(study, "_original", lambda *a: {"state": "impossible", "reason": "x"})
-    monkeypatch.setattr(study, "pool", lambda *a, **k: ([], {"refused": {"fewer than three recent price lists": 4}}))
+    monkeypatch.setattr(study, "pool", lambda *a, **k: ([], {"complete": True, "refused": {"fewer than three recent price lists": 4}}))
     none = study.build(DATA, rec, V.utc(rec["issued"]))
     assert none["state"] == "impossible" and "fewer than three recent price lists" in none["reason"]
+
+
+def test_a_slow_machine_never_chooses_from_half_a_list(tmp_path, monkeypatch):
+    """The stored choice may depend on the inputs, not on how fast this computer was."""
+    rec, ticks = named_lock(), iter(range(0, 10**6, study.SECONDS + 1))
+    monkeypatch.setattr(study, "_original", lambda *a: {"state": "impossible", "reason": "x"})
+    monkeypatch.setattr(study, "_known_matches", lambda *a: {"5": {}, "6": {}})
+    slow = study.build(DATA, rec, V.utc(rec["issued"]), clock=lambda: next(ticks))
+    assert slow["state"] == "impossible" and slow["reason"] == study.TOO_SLOW and "alternative" not in slow
+    monkeypatch.setattr(study, "FROM_DAY", "2026-12-26")
+    write(five.folder(tmp_path) / "decisions" / "2026-12-26.json", rec)
+    monkeypatch.setattr(study, "build", lambda *a, **k: slow)
+    assert study.record(context(tmp_path, V.utc(rec["issued"]) + 3*MIN), "2026-12-26")["state"] == "waiting"
+    assert not study.path_of(tmp_path, "2026-12-26").exists()                               # tried again on the next run
 
 
 def test_the_automatic_choice_uses_both_floors_and_the_kickoff_gap():

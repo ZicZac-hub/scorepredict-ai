@@ -140,7 +140,9 @@ def _capture(rec, fid, cutoff, kickoff):
         if v.digest(body) != rec["record_sha256"]:
             return "changed_after_saving"
         rows = rec["correct_score_market_quotes"]       # the same answer's exact scores carry its identity
-        if str(rec["fixture_id"]) != fid or not rows or any(str(r["fixture_id"]) != fid for r in rows):
+        if not rows:
+            return "no_exact_scores"                   # nothing to check its identity against
+        if str(rec["fixture_id"]) != fid or any(str(r["fixture_id"]) != fid for r in rows):
             return "other_fixture"
         if any(r["provider"] != "API-Football" for r in rows):
             return "other_provider"
