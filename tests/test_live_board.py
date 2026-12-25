@@ -166,3 +166,15 @@ def test_live_scores_are_laid_over_the_page_and_never_stored_in_it(monkeypatch):
     assert shown["games"][0]["live"]["score"] == "1-0" == shown["doubles"][0]["games"][0]["live"]["score"]
     assert live["games"] == {"1": entry} and live["doubles"] == {"d": {"five": 1, "ten": 1}}
     assert "live" not in row and "live" not in data["doubles"][0]["games"][0] and "live_lines_possible" not in data["doubles"][0]
+
+
+def test_an_unanswered_question_never_keeps_an_old_minute_live():
+    game, lists = [{"id": "11", "ko": (NOW - timedelta(minutes=75)).isoformat()}], [[_match(11, "2H", 75, 1, 0)]]
+
+    def down(key, ids):
+        raise RuntimeError("down")
+    run = lambda t: L.scores(game, NOW, key="k", fetch=lambda k: lists.pop(0) if lists else [], fetch_ids=down, clock=lambda: t)["11"]
+    run(0.0)
+    assert [run(16.0 * i)["finished"] for i in range(1, 18)] == [False] * 17      # up to 272 seconds
+    late = run(304.0)
+    assert late["finished"] is True and late["last_seen"] is True and late["score"] == "1-0"   # shown as unverified full time

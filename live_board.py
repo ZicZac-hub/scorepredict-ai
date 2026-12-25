@@ -164,13 +164,14 @@ def scores(games, now=None, *, key=None, fetch=None, clock=None, fetch_ids=None)
             if gone and fetch_ids:
                 try:
                     got.update({fid: x for fid, x in parse(fetch_ids(key, gone)).items() if fid in gone})
-                except Exception:  # noqa: BLE001  not known to be over: keep the last seen entry, ask again next round
-                    got.update({fid: _STATE["seen"][fid] for fid in gone})
+                except Exception:  # noqa: BLE001  not known to be over: keep the last seen entry and ask again,
+                    # but only while the provider itself reported it in the last minutes.
+                    got.update({fid: _STATE["seen"][fid] for fid in gone if t - _STATE["seen"][fid]["heard"] <= MAX_AGE})
             with _LOCK:
                 _STATE["scores"], _STATE["ok"] = got, t
                 _STATE["fail"] = 0
                 for fid, entry in got.items():
-                    _STATE["seen"][fid] = dict(entry, seen_at=now.isoformat())
+                    _STATE["seen"][fid] = {"heard": t, **entry, "seen_at": now.isoformat()}
         except Exception:  # noqa: BLE001  the page keeps working without live scores
             with _LOCK:
                 _STATE["fail"] += 1
