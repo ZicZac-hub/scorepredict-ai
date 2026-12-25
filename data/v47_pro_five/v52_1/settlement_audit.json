@@ -1,47 +1,47 @@
 {
- "checked_at_utc": "2026-12-25T09:45:24.154749+00:00",
+ "checked_at_utc": "2026-12-25T20:20:45.423053+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 35,
+    "verified": 37,
     "void": 1
    },
    "v51_big": {
     "verified": 18
    },
    "v52_big": {
-    "verified": 24
+    "verified": 26
    },
    "v51_world": {
-    "verified": 26,
+    "verified": 28,
     "void": 2
    },
    "v52_world": {
-    "verified": 22,
+    "verified": 24,
     "void": 2
    },
    "v51_single": {
     "verified": 9
    },
    "v52_single": {
-    "verified": 10
+    "verified": 11
    },
    "v51_every_game": {
-    "verified": 958,
+    "verified": 968,
     "void": 13
    },
    "v52_every_game": {
-    "verified": 1067,
+    "verified": 1118,
     "void": 16,
-    "pending": 5
+    "pending": 2
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 35,
+    "verified_legs": 37,
     "median_minutes_after_full_time": 9.6,
     "p90_minutes": 37.5,
-    "within_60_minutes": 34,
+    "within_60_minutes": 36,
     "over_4_hours": 1
    },
    "v51_big": {
@@ -52,24 +52,24 @@
     "over_4_hours": 1
    },
    "v52_big": {
-    "verified_legs": 24,
-    "median_minutes_after_full_time": 8.4,
-    "p90_minutes": 18.2,
-    "within_60_minutes": 23,
-    "over_4_hours": 0
-   },
-   "v51_world": {
     "verified_legs": 26,
-    "median_minutes_after_full_time": 7.3,
-    "p90_minutes": 15.3,
+    "median_minutes_after_full_time": 8.9,
+    "p90_minutes": 18.2,
     "within_60_minutes": 25,
     "over_4_hours": 0
    },
-   "v52_world": {
-    "verified_legs": 22,
-    "median_minutes_after_full_time": 7.3,
+   "v51_world": {
+    "verified_legs": 28,
+    "median_minutes_after_full_time": 7.4,
     "p90_minutes": 15.3,
-    "within_60_minutes": 22,
+    "within_60_minutes": 27,
+    "over_4_hours": 0
+   },
+   "v52_world": {
+    "verified_legs": 24,
+    "median_minutes_after_full_time": 8.8,
+    "p90_minutes": 15.3,
+    "within_60_minutes": 24,
     "over_4_hours": 0
    },
    "v51_single": {
@@ -80,32 +80,44 @@
     "over_4_hours": 0
    },
    "v52_single": {
-    "verified_legs": 10,
-    "median_minutes_after_full_time": 10.7,
+    "verified_legs": 11,
+    "median_minutes_after_full_time": 9.6,
     "p90_minutes": 26.4,
-    "within_60_minutes": 9,
+    "within_60_minutes": 10,
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 958,
+    "verified_legs": 968,
     "median_minutes_after_full_time": 7.0,
     "p90_minutes": 428.5,
-    "within_60_minutes": 758,
+    "within_60_minutes": 767,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 1067,
-    "median_minutes_after_full_time": 6.5,
+    "verified_legs": 1118,
+    "median_minutes_after_full_time": 6.4,
     "p90_minutes": 428.5,
-    "within_60_minutes": 826,
+    "within_60_minutes": 876,
     "over_4_hours": 172
    }
   },
-  "overdue_pending": []
+  "overdue_pending": [
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-25T19:50:19.098069+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1640149.json",
+    "fixture_id": "1640149",
+    "match": "Dhaka Wanderers v Bangladesh Police",
+    "kickoff_utc": "2026-12-25T08:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 11.8
+   }
+  ]
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 2049,
+  "games_checked": 2107,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -134,28 +146,28 @@
   ],
   "performance_shown": {
    "single": {
-    "wins": 8,
+    "wins": 9,
     "losses": 7,
-    "settled": 15,
+    "settled": 16,
     "pending": 0,
     "void": 0,
-    "rate": 53.3
+    "rate": 56.2
    },
    "exact": {
-    "wins": 156,
-    "losses": 1234,
-    "settled": 1390,
-    "pending": 5,
+    "wins": 169,
+    "losses": 1272,
+    "settled": 1441,
+    "pending": 2,
     "void": 15,
-    "rate": 11.2
+    "rate": 11.7
    },
    "five": {
     "wins": 1,
-    "losses": 16,
-    "settled": 17,
+    "losses": 17,
+    "settled": 18,
     "pending": 0,
     "void": 0,
-    "rate": 5.9
+    "rate": 5.6
    },
    "ten": {
     "wins": 1,
@@ -167,62 +179,62 @@
    }
   },
   "outcome_summary": {
-   "total": 1390,
-   "correct": 708,
-   "incorrect": 682,
+   "total": 1441,
+   "correct": 734,
+   "incorrect": 707,
    "accuracy": 50.9,
    "loss_rate": 49.1,
    "counts": {
-    "win": 609,
-    "draw": 342,
-    "loss": 439
+    "win": 631,
+    "draw": 359,
+    "loss": 451
    },
    "rates": {
     "win": 43.8,
-    "draw": 24.6,
-    "loss": 31.6
+    "draw": 24.9,
+    "loss": 31.3
    }
   }
  },
  "data_sources": {
-  "legs": 1121,
+  "legs": 1172,
   "by_item": {
    "head_to_head": {
-    "API-Football": 856,
-    "none": 265
+    "API-Football": 889,
+    "none": 283
    },
    "injuries": {
-    "API-Football": 488,
-    "none": 633
+    "API-Football": 525,
+    "none": 647
    },
    "lineups": {
-    "none": 1110,
+    "none": 1161,
     "GOAL API (fallback)": 10,
     "API-Football": 1
    },
    "odds": {
-    "API-Football": 1121
+    "API-Football": 1172
    },
    "outside_prediction": {
-    "API-Football": 485,
-    "none": 636
+    "API-Football": 522,
+    "none": 650
    },
    "players": {
-    "API-Football": 288,
-    "none": 833
+    "API-Football": 292,
+    "none": 880
    },
    "provider_xg": {
-    "API-Football": 435,
-    "none": 686
+    "API-Football": 436,
+    "none": 736
    },
    "results_and_settlement": {
-    "API-Football": 1121
+    "API-Football": 1172
    },
    "team_history": {
-    "API-Football": 1057,
+    "API-Football": 1108,
     "none": 64
    }
   },
-  "mean_api_football_share": 0.999
+  "mean_api_football_share": 0.9991
  }
 }
