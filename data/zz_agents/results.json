@@ -54,7 +54,7 @@
   "summary": "Win/draw/lose 50.6%, exact score 11.3%, exact five 1 of 17"
  },
  "zz-audit.five_results": {
-  "at": "2026-12-25T06:51:15.135282+00:00",
+  "at": "2026-12-25T06:55:08.810377+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -811,7 +811,7 @@
     "wins": 1
    }
   },
-  "seconds": 2.91,
+  "seconds": 1.96,
   "summary": "Official five · 1 wins from 3 verified, 0 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -1772,7 +1772,7 @@
   "summary": "live over earlier: Needs more unseen games: 12 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-25T06:51:07.074397+00:00",
+  "at": "2026-12-25T06:55:06.823861+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -1784,7 +1784,7 @@
    "verified": 67,
    "void": 3
   },
-  "seconds": 0.98,
+  "seconds": 0.53,
   "summary": "70 frozen picks checked, unchanged. V52 series (includes challenger days) won 1 of 12"
  },
  "zz-audit.trials": {
@@ -1812,45 +1812,211 @@
   "summary": "Checked 2 due matches: 0 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2026-12-25T06:51:17.634940+00:00",
+  "at": "2026-12-25T06:55:38.654058+00:00",
   "metrics": {
    "live_change": false,
    "named_pair": {
-    "closes": null,
+    "closes": "2026-12-25T15:25:00+00:00",
     "day": "2026-12-26",
     "decided": false,
-    "first_kickoff": null,
+    "first_kickoff": "2026-12-25T15:45:00+00:00",
     "matches": [
      {
-      "found": false,
-      "good_until": null,
+      "found": true,
+      "good_until": "2026-12-25T08:24:17.714765+00:00",
+      "last_attempt": "2026-12-25T06:54:17.722224+00:00",
+      "last_outcome": "new_prices",
       "match": "Al Nasr v Fanja",
-      "price_minutes": null,
-      "state": "missing",
-      "text": "Al Nasr v Fanja is not in the fixture list yet",
-      "usable": 0
+      "next_retry": "2026-12-25T07:06:17.722224+00:00",
+      "no_retry": null,
+      "price_minutes": 152,
+      "price_state": "READY",
+      "prices": {
+       "accepted": 6,
+       "books": [
+        {
+         "bookmaker": "1xBet",
+         "expires": "2026-12-25T08:24:17.714765+00:00",
+         "provider_minutes": 152.4,
+         "provider_update": "2026-12-25T04:23:13+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.714765+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Bet365",
+         "expires": "2026-12-25T08:24:17.714765+00:00",
+         "provider_minutes": 152.4,
+         "provider_update": "2026-12-25T04:23:13+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.714765+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Betfair",
+         "expires": "2026-12-25T08:24:17.714765+00:00",
+         "provider_minutes": 152.4,
+         "provider_update": "2026-12-25T04:23:13+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.714765+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "BetVictor",
+         "expires": "2026-12-25T08:24:17.714765+00:00",
+         "provider_minutes": 152.4,
+         "provider_update": "2026-12-25T04:23:13+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.714765+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "SBO",
+         "expires": "2026-12-25T08:24:17.714765+00:00",
+         "provider_minutes": 152.4,
+         "provider_update": "2026-12-25T04:23:13+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.714765+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "William Hill",
+         "expires": "2026-12-25T08:24:17.714765+00:00",
+         "provider_minutes": 152.4,
+         "provider_update": "2026-12-25T04:23:13+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.714765+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        }
+       ],
+       "checked_at": "2026-12-25T06:55:36.250055+00:00",
+       "expires": "2026-12-25T08:24:17.714765+00:00",
+       "rejected": 0,
+       "state": "READY",
+       "stored": 6,
+       "version": "v62-prices-1"
+      },
+      "receipt_minutes": 1,
+      "state": "ready",
+      "stored": 6,
+      "text": "Al Nasr v Fanja: 6 of 6 price lists accepted, good until 19:24 Sydney time",
+      "usable": 6
      },
      {
-      "found": false,
-      "good_until": null,
+      "found": true,
+      "good_until": "2026-12-25T08:24:17.966751+00:00",
+      "last_attempt": "2026-12-25T06:54:17.973875+00:00",
+      "last_outcome": "new_prices",
       "match": "Kawkab Marrakech v FUS Rabat",
-      "price_minutes": null,
-      "state": "missing",
-      "text": "Kawkab Marrakech v FUS Rabat is not in the fixture list yet",
-      "usable": 0
+      "next_retry": "2026-12-25T07:06:17.973875+00:00",
+      "no_retry": null,
+      "price_minutes": 155,
+      "price_state": "READY",
+      "prices": {
+       "accepted": 7,
+       "books": [
+        {
+         "bookmaker": "1xBet",
+         "expires": "2026-12-25T08:24:17.966751+00:00",
+         "provider_minutes": 155.3,
+         "provider_update": "2026-12-25T04:20:17+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.966751+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Bet365",
+         "expires": "2026-12-25T08:24:17.966751+00:00",
+         "provider_minutes": 155.3,
+         "provider_update": "2026-12-25T04:20:17+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.966751+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Betfair",
+         "expires": "2026-12-25T08:24:17.966751+00:00",
+         "provider_minutes": 155.3,
+         "provider_update": "2026-12-25T04:20:17+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.966751+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "BetVictor",
+         "expires": "2026-12-25T08:24:17.966751+00:00",
+         "provider_minutes": 155.3,
+         "provider_update": "2026-12-25T04:20:17+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.966751+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "Marathonbet",
+         "expires": "2026-12-25T08:24:17.966751+00:00",
+         "provider_minutes": 155.3,
+         "provider_update": "2026-12-25T04:20:17+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.966751+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "SBO",
+         "expires": "2026-12-25T08:24:17.966751+00:00",
+         "provider_minutes": 155.3,
+         "provider_update": "2026-12-25T04:20:17+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.966751+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "William Hill",
+         "expires": "2026-12-25T08:24:17.966751+00:00",
+         "provider_minutes": 155.3,
+         "provider_update": "2026-12-25T04:20:17+00:00",
+         "reason": null,
+         "receipt": "2026-12-25T06:54:17.966751+00:00",
+         "receipt_minutes": 1.3,
+         "state": "READY"
+        }
+       ],
+       "checked_at": "2026-12-25T06:55:36.250055+00:00",
+       "expires": "2026-12-25T08:24:17.966751+00:00",
+       "rejected": 0,
+       "state": "READY",
+       "stored": 7,
+       "version": "v62-prices-1"
+      },
+      "receipt_minutes": 1,
+      "state": "ready",
+      "stored": 7,
+      "text": "Kawkab Marrakech v FUS Rabat: 7 of 7 price lists accepted, good until 19:24 Sydney time",
+      "usable": 7
      }
     ],
     "opens": "2026-12-25T13:00:00+00:00",
-    "prices_good_until": null,
-    "state": "WAITING_FOR_DATA",
-    "summary": "named pair of 2026-12-26: saved, not locked, 0 of 2 matches have prices the lock accepts"
+    "prices_good_until": "2026-12-25T08:24:17.714765+00:00",
+    "state": "REQUESTED",
+    "summary": "named pair of 2026-12-26: saved, not locked, 2 of 2 matches have prices the lock accepts"
    },
    "pool": "owner_pair",
    "research_only": true,
    "slates": []
   },
-  "seconds": 4.4,
-  "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-26: saved, not locked, 0 of 2 matches have prices the lock accepts"
+  "seconds": 2.4,
+  "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-26: saved, not locked, 2 of 2 matches have prices the lock accepts"
  },
  "zz-data.freshness": {
   "at": "2026-12-25T06:51:07.793386+00:00",
@@ -1954,22 +2120,22 @@
   "summary": "Website data builds in 18.4 s, 3.14 MB, 46 games today"
  },
  "zz-news.search": {
-  "at": "2026-12-25T06:51:16.811771+00:00",
+  "at": "2026-12-25T06:55:17.248006+00:00",
   "metrics": {
    "failing": 1,
    "limit": 48,
    "live_change": false,
-   "matches": 2,
+   "matches": 4,
    "named": 0,
-   "searched_now": 0,
-   "searches_today": 10,
+   "searched_now": 2,
+   "searches_today": 12,
    "services": {
     "gemini": "quota_or_rate_limit",
     "openai": "working"
    }
   },
-  "seconds": 10.59,
-  "summary": "2 official matches followed, 0 reported absences with a source, 10 of 48 searches used today"
+  "seconds": 10.94,
+  "summary": "4 official matches followed, 0 reported absences with a source, 12 of 48 searches used today"
  },
  "zz-pairs.daily_pick": {
   "at": "2026-12-25T06:51:06.507064+00:00",
@@ -1995,7 +2161,7 @@
   "summary": "V52 challenger is locked; next: 820 pairs compared for 2026-12-26, best estimate 14.0%"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-25T06:51:08.023384+00:00",
+  "at": "2026-12-25T06:55:37.912684+00:00",
   "metrics": {
    "live_change": false,
    "official_engine": "V63",
@@ -2021,8 +2187,162 @@
    ],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
+    "as_of": "2026-12-25T06:55:36.261215+00:00",
+    "coverage": 0.08977306278439605,
     "day": "2026-12-26",
-    "state": "waiting for a provisional pair"
+    "expires": "2026-12-25T08:24:17.714765+00:00",
+    "fixtures": [
+     {
+      "away_team": "Fanja",
+      "away_team_id": "7506",
+      "big": false,
+      "competition": "Oman · Sultan Cup",
+      "core": true,
+      "day": "2026-12-26",
+      "fixture_id": "1654618",
+      "hda": [
+       0.3942,
+       0.3065,
+       0.2993
+      ],
+      "home_team": "Al Nasr",
+      "home_team_id": "2878",
+      "kickoff_utc": "2026-12-25T15:45:00+00:00",
+      "league_id": 726,
+      "locks_at_utc": "2026-12-25T14:45:00+00:00",
+      "prediction_engine": "V58",
+      "quality": "low",
+      "top": [
+       [
+        "1-1",
+        0.1416
+       ],
+       [
+        "1-0",
+        0.1264
+       ],
+       [
+        "0-0",
+        0.1174
+       ],
+       [
+        "0-1",
+        0.1055
+       ],
+       [
+        "2-1",
+        0.0789
+       ]
+      ]
+     },
+     {
+      "away_team": "FUS Rabat",
+      "away_team_id": "977",
+      "big": false,
+      "competition": "Morocco · Botola Pro",
+      "core": true,
+      "day": "2026-12-26",
+      "fixture_id": "1657502",
+      "hda": [
+       0.3492,
+       0.3164,
+       0.3344
+      ],
+      "home_team": "Kawkab Marrakech",
+      "home_team_id": "971",
+      "kickoff_utc": "2026-12-25T16:00:00+00:00",
+      "league_id": 200,
+      "locks_at_utc": "2026-12-25T15:00:00+00:00",
+      "prediction_engine": "V58",
+      "quality": "medium",
+      "top": [
+       [
+        "1-1",
+        0.1463
+       ],
+       [
+        "0-0",
+        0.1253
+       ],
+       [
+        "1-0",
+        0.1235
+       ],
+       [
+        "0-1",
+        0.1203
+       ],
+       [
+        "2-1",
+        0.0725
+       ]
+      ]
+     }
+    ],
+    "lines": [
+     {
+      "first_probability": 0.13963850504258107,
+      "joint_probability": 0.020246116030012272,
+      "score1": "1-1",
+      "score2": "1-1",
+      "second_probability": 0.14498949286114501
+     },
+     {
+      "first_probability": 0.1260991372766217,
+      "joint_probability": 0.018283049963965285,
+      "score1": "1-0",
+      "score2": "1-1",
+      "second_probability": 0.14498949286114501
+     },
+     {
+      "first_probability": 0.13963850504258107,
+      "joint_probability": 0.017348943515844827,
+      "score1": "1-1",
+      "score2": "1-0",
+      "second_probability": 0.12424183079412426
+     },
+     {
+      "first_probability": 0.13963850504258107,
+      "joint_probability": 0.0171228701326291,
+      "score1": "1-1",
+      "score2": "0-1",
+      "second_probability": 0.12262284050812265
+     },
+     {
+      "first_probability": 0.13963850504258107,
+      "joint_probability": 0.01677208314194456,
+      "score1": "1-1",
+      "score2": "0-0",
+      "second_probability": 0.12011073261512013
+     }
+    ],
+    "prediction_engine": "V63",
+    "preview_only": true,
+    "readiness": [
+     {
+      "books": 6,
+      "id": "1654618",
+      "lineup": false,
+      "match": "Al Nasr v Fanja",
+      "next_refresh": "2026-12-25T08:14:17.714765+00:00",
+      "prices": "READY",
+      "refused": {},
+      "stored": 6,
+      "usable_until": "2026-12-25T08:24:17.714765+00:00"
+     },
+     {
+      "books": 7,
+      "id": "1657502",
+      "lineup": false,
+      "match": "Kawkab Marrakech v FUS Rabat",
+      "next_refresh": "2026-12-25T08:14:17.966751+00:00",
+      "prices": "READY",
+      "refused": {},
+      "stored": 7,
+      "usable_until": "2026-12-25T08:24:17.966751+00:00"
+     }
+    ],
+    "state": "preview only"
    },
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "version": "v63-double-1",
@@ -2051,7 +2371,7 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 0.45,
+  "seconds": 1.64,
   "summary": "V63 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
