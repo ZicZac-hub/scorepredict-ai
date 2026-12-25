@@ -327,7 +327,7 @@ def status_of(agent, state, queue, now):
         return "offline"
     # Research deadlines are monitored individually. A fast secondary study
     # must not shorten the agent's pre-existing service heartbeat window.
-    every = min(e for a, k, e, _, _ in SCHEDULE if a == agent and k != FIVE_TASKS[a][0])
+    every = min(e for a, k, e, _, _ in SCHEDULE if a == agent and k != FIVE_TASKS.get(a, ("",))[0])
     if now - utc(row["last_heartbeat"]) > timedelta(minutes=2 * every) + PUBLISH_LAG:
         return "offline"
     if row.get("problems"):
@@ -338,6 +338,17 @@ def status_of(agent, state, queue, now):
     if not row.get("last_success"):
         return "offline"
     return "completed" if now - utc(row["last_success"]) <= timedelta(minutes=15) else "idle"
+
+
+def in_words(reason):
+    """A code fault such as "KeyError: 'x'" means nothing to a visitor. The status still says the check
+    failed, and the exact error stays in the agents' records on GitHub."""
+    found = re.match(r"([A-Za-z_]+)(Error|Exception|Timeout)\b:?\s*(.*)", str(reason or ""))
+    if not found:
+        return reason
+    if found.group(1) in ("Runtime", "Value") and " " in found.group(3):
+        return found.group(3)                       # written by us, already a sentence
+    return "One check stopped on a fault in the code. It will run again."
 
 
 def plain(value):
@@ -393,7 +404,7 @@ def control_centre(root, now=None):
                        "task": row.get("current_task"), "last_result": row.get("last_result"),
                        "completed": row.get("completed", 0), "failed": row.get("failed", 0),
                        "not_run": row.get("unavailable", 0),
-                       "problem": problem.get("reason") or (row.get("last_error") if row.get("last_failed_task") else None),
+                       "problem": in_words(problem.get("reason") or (row.get("last_error") if row.get("last_failed_task") else None)),
                        "problem_at": problem.get("at") or (row.get("last_failure") if row.get("last_failed_task") else None),
                        "waiting": sum(t["agent"] == agent for t in queue["open"])})
     metric = lambda name: (results.get(name) or {}).get("metrics") or {}  # noqa: E731
