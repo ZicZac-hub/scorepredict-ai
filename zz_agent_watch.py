@@ -44,7 +44,8 @@ PICK = (("zz-data", "five_inputs"), ("zz-pairs", "five_select"))
 LEARN = (("zz-audit", "settlement"), ("zz-audit", "five_results"), ("zz-audit", "accuracy"), ("zz-audit", "misses"),
          ("zz-scores", "compare_models"), ("zz-scores", "fit"), ("zz-scores", "five_fit"), ("zz-pairs", "study"))
 FINALS = tuple("data/v47_pro_five/" + name for name in ("results", "void", "result_receipts", "result_waits"))
-FRESH = ("data/v47_pro_five", "data/v10_prospective", "data/prematch")   # what the live loop writes
+NIGHTLY = "research"                       # in the agents' folder, but written only by v59-research.yml
+FRESH = ("data/v47_pro_five", "data/v10_prospective", "data/prematch", "data/" + DIR + "/" + NIGHTLY)   # what other jobs write
 
 
 def limits(day):
@@ -168,7 +169,8 @@ def publish(root):
     ``Conflict`` is raised. True only after main was read back and holds every record of ours."""
     source = Path(root) / DIR
     with tempfile.TemporaryDirectory() as keep:
-        shutil.copytree(source, Path(keep) / DIR)
+        # The nightly tests have their own job. Sending our copy of their report would put an old one back.
+        shutil.copytree(source, Path(keep) / DIR, ignore=lambda at, names: {NIGHTLY} & set(names) if Path(at) == source else ())
         ours = {name: (Path(keep) / DIR / name).read_bytes() for name in write_once(Path(keep) / DIR)}
         for attempt in range(1, 6):
             git("fetch", "-q", "--depth=1", "origin", "main")
