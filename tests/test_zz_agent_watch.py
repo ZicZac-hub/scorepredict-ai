@@ -246,3 +246,31 @@ def test_a_named_pairs_prices_are_asked_for_often_from_eight_hours_before_the_lo
     lock = owner.midnight("2026-12-24")
     assert owner._price_wait(lock, lock - timedelta(hours=7)) == owner.PRICES_LATE == timedelta(minutes=12)
     assert owner._price_wait(lock, lock - timedelta(hours=9)) == owner.PRICES_EARLY
+
+
+def test_the_agents_never_put_an_old_nightly_report_back(tmp_path, monkeypatch):
+    """24 and 25 Dec 2026: the nightly tests were replaced by the agents' older copy minutes after they were saved."""
+    hub, mine, night = tmp_path / "hub.git", tmp_path / "mine", tmp_path / "night"
+    sh(tmp_path, "git", "init", "-q", "--bare", "-b", "main", str(hub))
+    for place in (mine, night):
+        sh(tmp_path, "git", "clone", "-q", str(hub), str(place))
+        sh(place, "git", "config", "user.name", "t")
+        sh(place, "git", "config", "user.email", "t@example.com")
+    report = "data/zz_agents/research/v59.json"
+    write(night / report, {"night": 1})
+    write(night / "data/zz_agents/state.json", {"v": 1})
+    sh(night, "git", "checkout", "-q", "-B", "main"); sh(night, "git", "add", "-A"); sh(night, "git", "commit", "-qm", "one")
+    sh(night, "git", "push", "-q", "origin", "main")
+    sh(mine, "git", "fetch", "-q"); sh(mine, "git", "checkout", "-q", "-B", "main", "origin/main")
+    write(night / report, {"night": 2})
+    sh(night, "git", "commit", "-qam", "two"); sh(night, "git", "push", "-q", "origin", "main")
+    monkeypatch.setattr(W, "HERE", mine)
+    write(mine / "data/zz_agents/state.json", {"v": 2})
+    assert W.publish(mine / "data")
+    assert '"night": 2' in sh(hub, "git", "show", "main:" + report)
+    assert '"v": 2' in sh(hub, "git", "show", "main:data/zz_agents/state.json")
+    write(night / report, {"night": 3})
+    sh(night, "git", "pull", "-q", "--rebase", "--autostash", "origin", "main")
+    sh(night, "git", "commit", "-qam", "three"); sh(night, "git", "push", "-q", "origin", "main")
+    W.refresh()
+    assert read(mine / report) == {"night": 3}                            # the agents read the newest one
