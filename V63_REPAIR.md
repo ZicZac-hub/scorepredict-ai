@@ -84,6 +84,6 @@ python zz_agents.py --status
 
 ## Release and undo
 
-Merging the pull request is the release. The two loops restart by themselves, and the first lock under the rule is the one for 28 December. After it, check that the decision file has `"input_policy": "v63-inputs-1"`.
+Merging the pull request is the release. The two loops start again by themselves, and the first lock under the rule is the one for 28 December. After it, check that the decision file has `"input_policy": "v63-inputs-1"`.
 
-To go back, set `V63_INPUT_POLICY=off` first. **Do not revert the merge once a lock carries `input_policy`.** Older code cannot read that lock and would show it as failed. Before the first such lock a plain revert is safe. Never delete decision or registration files.
+To go back, set `V63_INPUT_POLICY=off`. That is enough for the forecasts and needs no code change. Reverting the merge also works for named pairs: the older code accepted a test lock made under the new rule. An automatic pick whose clean forecast differs from V58's would show as failed under the older code, so prefer the switch. Never delete decision or registration files.
