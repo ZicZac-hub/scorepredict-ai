@@ -135,3 +135,14 @@ def test_no_model_price_or_lock_reads_the_news():
     readers = {p.name for p in root.glob("*.py") if "zz_agent_news" in p.read_text(encoding="utf-8")}
     assert readers == {"zz_agent_matches.py", "zz_agent_tasks.py"}
     assert read(root / "data" / "zz_agents" / "news" / "nothing.json") is None
+
+
+@pytest.mark.parametrize("minutes", [0, 3, 30, 600])
+def test_the_agents_page_can_show_every_agent_after_it_has_run(tmp_path, minutes):
+    """25 Dec 2026: the page's status check knew only agents with a five-line task and failed on this one."""
+    tasks = tuple({a: (a, k, m, o, t) for a, k, m, o, t in Z.SCHEDULE}.values())
+    done = {(a, k): lambda ctx: {"summary": "done"} for a, k, *_ in tasks}
+    o = Z.Orchestrator(tmp_path, now=NOW, env={}, handlers=done, schedule=tasks)
+    assert o.tick(force=True)["ran"] == len(Z.AGENTS)
+    seen = Z.control_centre(tmp_path, NOW + timedelta(minutes=minutes))["agents"]
+    assert [a["id"] for a in seen] == list(Z.AGENTS) and all(a["status"] for a in seen)
