@@ -69,12 +69,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 6907,
+   "completed": 6916,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-25T10:30:42.373101+00:00",
+   "last_heartbeat": "2026-12-25T10:35:02.384922+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-26: saved, not locked, 2 of 2 matches have prices the lock accepts",
-   "last_success": "2026-12-25T10:30:42.373101+00:00",
+   "last_success": "2026-12-25T10:35:02.384922+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-25T10:30:38.099368+00:00",
@@ -276,12 +276,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 7035,
+   "completed": 7044,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-25T10:30:40.788354+00:00",
+   "last_heartbeat": "2026-12-25T10:35:01.911653+00:00",
    "last_result": "V63 Exact Five Double · Decision recorded",
-   "last_success": "2026-12-25T10:30:40.788354+00:00",
+   "last_success": "2026-12-25T10:35:01.911653+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-25T10:20:02.993392+00:00",
@@ -700,8 +700,9 @@
    "last_seen": "2026-12-25T10:30:42.373101+00:00",
    "level": "warn",
    "owner": "zz-data",
+   "resolved_at": "2026-12-25T10:31:02.530729+00:00",
    "source": "zz-data.five_inputs",
-   "status": "open",
+   "status": "resolved",
    "subject": "Kawkab Marrakech v FUS Rabat",
    "text": "Named pair of 2026-12-26 not locked yet. Kawkab Marrakech v FUS Rabat: prices are 4 h 30 min old, close to the 6-hour limit. 7 of 7 price lists accepted, good until 22:46 Sydney time"
   },
@@ -1568,20 +1569,15 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
    "zz-data",
-   "zz-design",
-   "zz-news",
-   "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-pairs"
   ],
-  "executor": "workflow_dispatch",
+  "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-25T10:30:48.355488+00:00",
+  "last_tick": "2026-12-25T10:35:02.394607+00:00",
   "left": 0,
-  "ran": 11,
-  "seconds": 12.8
+  "ran": 2,
+  "seconds": 2.7
  },
  "reviews": [
   {
