@@ -1,6 +1,6 @@
 # V52 historical audit: V1-V51 frozen records, measured
 
-Generated 2026-12-25T00:54:21.585424+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
+Generated 2026-12-25T09:39:05.914127+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
 
 ## Exact five doubles by series (original prospective records)
 
@@ -28,14 +28,14 @@ Generated 2026-12-25T00:54:21.585424+00:00. Read-only over every frozen record. 
 | v15_AI_assisted | 15 | frozen_research | 15 | 13 | 0 | 0.0% (0%-23%) | 0.0 | 0/0 | 0 | 0 |
 | v15_baseline_V8 | 15 | frozen_research | 15 | 13 | 0 | 0.0% (0%-23%) | 1.093 | 0/0 | 0 | 0 |
 | v19 | 19 | frozen_research | 1 | 1 | 0 | 0.0% (0%-79%) | 0.093 | 0/0 | 0 | 0 |
-| v21_baseline_v8 | 21 | frozen_research | 31 | 31 | 1 | 3.2% (1%-16%) | 2.423 | 0/0 | 0 | 0 |
-| v21_bivariate_poisson_c012 | 21 | frozen_research | 31 | 31 | 1 | 3.2% (1%-16%) | 2.529 | 0/0 | 0 | 0 |
-| v21_negative_binomial_r3 | 21 | frozen_research | 31 | 31 | 0 | 0.0% (0%-11%) | 2.567 | 0/0 | 0 | 0 |
-| v21_poisson_marginal | 21 | frozen_research | 31 | 31 | 1 | 3.2% (1%-16%) | 2.414 | 0/0 | 0 | 0 |
+| v21_baseline_v8 | 21 | frozen_research | 33 | 31 | 1 | 3.2% (1%-16%) | 2.423 | 0/0 | 2 | 0 |
+| v21_bivariate_poisson_c012 | 21 | frozen_research | 33 | 31 | 1 | 3.2% (1%-16%) | 2.529 | 0/0 | 2 | 0 |
+| v21_negative_binomial_r3 | 21 | frozen_research | 33 | 31 | 0 | 0.0% (0%-11%) | 2.567 | 0/0 | 2 | 0 |
+| v21_poisson_marginal | 21 | frozen_research | 33 | 31 | 1 | 3.2% (1%-16%) | 2.414 | 0/0 | 2 | 0 |
 | v22_baseline_v8 | 22 | frozen_research | 7 | 7 | 2 | 28.6% (8%-64%) | 0.453 | 0/0 | 0 | 0 |
 | v22_v22_research | 22 | frozen_research | 7 | 7 | 2 | 28.6% (8%-64%) | 0.451 | 0/0 | 0 | 0 |
-| v23_baseline_v8 | 23 | frozen_research | 33 | 33 | 3 | 9.1% (3%-24%) | 2.283 | 0/0 | 0 | 0 |
-| v23_v23_market_form | 23 | frozen_research | 33 | 33 | 3 | 9.1% (3%-24%) | 2.218 | 0/0 | 0 | 0 |
+| v23_baseline_v8 | 23 | frozen_research | 34 | 33 | 3 | 9.1% (3%-24%) | 2.283 | 0/0 | 1 | 0 |
+| v23_v23_market_form | 23 | frozen_research | 34 | 33 | 3 | 9.1% (3%-24%) | 2.218 | 0/0 | 1 | 0 |
 | v25_analyst_baseline_five | 25 | frozen_research | 32 | 32 | 1 | 3.1% (1%-16%) | 0.0 | 0/0 | 0 | 0 |
 | v25_analyst_robust_five | 25 | frozen_research | 32 | 32 | 2 | 6.2% (2%-20%) | 0.0 | 0/0 | 0 | 0 |
 | v25_anchored_anchored | 25 | frozen_research | 20 | 20 | 1 | 5.0% (1%-24%) | 1.514 | 0/0 | 0 | 0 |
