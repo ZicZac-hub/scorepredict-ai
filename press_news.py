@@ -43,6 +43,18 @@ NEWS = {
         "away": {"out": [], "unknown": "One match preview says Samer Marouani came off in the first half on 20 December and could "
                                        "miss this match. No second source was found."},
     },
+    "1607499": {                                               # US Ben Guerdane v ES Tunis, 26 Dec 2026
+        "checked": "2026-12-25T21:45:00+00:00",
+        "home": {"out": [], "unknown": "No absence report was found."},
+        "away": {"out": [], "unknown": "Erem News reported on 25 December that Youcef Belaïli misses this match for family reasons. "
+                                       "No second source was found."},
+    },
+    "1607503": {                                               # ES Hammam-Sousse v AS Marsa, 26 Dec 2026
+        "checked": "2026-12-25T21:45:00+00:00",
+        "home": {"out": [], "unknown": "No absence report was found."},
+        "away": {"out": [], "unknown": "No player absence report was found. Erem News reported that coach Chokri Khatoui, sent off in "
+                                       "the last match, is absent for the next two league matches."},
+    },
     "1657502": {                                               # Kawkab Marrakech v FUS Rabat, 25 Dec 2026
         "checked": "2026-12-25T06:24:00+00:00",
         "home": {"out": [], "unknown": "Barlamane Sport reported on 21 December that Hamza Rafaa is suspended for this match after a "
