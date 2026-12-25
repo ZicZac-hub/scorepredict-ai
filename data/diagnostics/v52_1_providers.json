@@ -3,9 +3,13 @@
   "claude": {
    "configured_model": "claude-haiku-4-5-20251001",
    "configured_model_listed": true,
-   "fix": "none needed if live calls succeed",
+   "fix": "add credit or billing at the provider (account has no usable balance)",
    "key_present": true,
-   "last_live_call_error": null,
+   "last_live_call_error": {
+    "http_status": 400,
+    "reason": "billing_or_credit_required",
+    "type": "HTTPError"
+   },
    "list_models": "ok",
    "model_present": true,
    "models_listed": 16,
@@ -23,7 +27,7 @@
     "claude-opus-5-5",
     "claude-opus-5-6"
    ],
-   "state": "working_or_untested"
+   "state": "key_ok_billing_or_credit_required"
   },
   "cohere": {
    "configured_model": "command-r7b-12-2024",
@@ -52,7 +56,11 @@
    "configured_model": "deepseek-flash",
    "fix": "replace the API key secret (the provider refuses it)",
    "key_present": true,
-   "last_live_call_error": null,
+   "last_live_call_error": {
+    "http_status": 401,
+    "reason": "invalid_or_expired_key",
+    "type": "HTTPError"
+   },
    "list_models": "invalid_or_expired_key",
    "model_present": true,
    "state": "key_rejected"
@@ -62,7 +70,11 @@
    "configured_model_listed": true,
    "fix": "none needed if live calls succeed",
    "key_present": true,
-   "last_live_call_error": null,
+   "last_live_call_error": {
+    "http_status": 503,
+    "reason": "provider_server_error",
+    "type": "HTTPError"
+   },
    "list_models": "ok",
    "model_present": true,
    "models_listed": 75,
@@ -84,12 +96,16 @@
   },
   "grok": {
    "configured_model": "grok-4.3",
-   "fix": "check the provider dashboard",
+   "fix": "set the model variable to a model the key can use (see listed models)",
    "key_present": true,
-   "last_live_call_error": null,
+   "last_live_call_error": {
+    "http_status": 400,
+    "reason": "invalid_request_or_model",
+    "type": "HTTPError"
+   },
    "list_models": "bad_request",
    "model_present": true,
-   "state": "bad_request"
+   "state": "invalid_request_or_model"
   },
   "groqcloud": {
    "configured_model": "openai/gpt-oss-20b",
@@ -110,9 +126,13 @@
   "mistral": {
    "configured_model": "mistral-small-latest",
    "configured_model_listed": true,
-   "fix": "none needed if live calls succeed",
+   "fix": "add billing at the provider (402 Payment Required)",
    "key_present": true,
-   "last_live_call_error": null,
+   "last_live_call_error": {
+    "http_status": 402,
+    "reason": "billing_required",
+    "type": "HTTPError"
+   },
    "list_models": "ok",
    "model_present": true,
    "models_listed": 55,
@@ -130,7 +150,7 @@
     "mistral-moderation-2603",
     "mistral-ocr-2512"
    ],
-   "state": "working_or_untested"
+   "state": "key_ok_billing_required"
   },
   "openai": {
    "configured_model": "gpt-4o-mini",
@@ -174,7 +194,7 @@
    "state": "not_configured"
   }
  },
- "checked_at_utc": "2026-12-24T12:47:09.715974+00:00",
+ "checked_at_utc": "2026-12-25T12:36:32.898903+00:00",
  "keys_or_messages_written": false,
  "paid_model_calls": 0,
  "sportmonks": {
@@ -292,16 +312,16 @@
  },
  "summary": {
   "ai_needing_owner_action": {
+   "claude": "add credit or billing at the provider (account has no usable balance)",
    "deepseek": "replace the API key secret (the provider refuses it)",
-   "grok": "check the provider dashboard",
+   "grok": "set the model variable to a model the key can use (see listed models)",
+   "mistral": "add billing at the provider (402 Payment Required)",
    "perplexity": "add both the key secret and the model variable, or leave the provider off",
    "qwen": "add both the key secret and the model variable, or leave the provider off"
   },
   "ai_working_or_untested": [
    "openai",
-   "claude",
    "gemini",
-   "mistral",
    "groqcloud",
    "cohere"
   ]
