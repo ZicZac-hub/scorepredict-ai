@@ -1,0 +1,139 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-25T14:06:56.030693+00:00",
+  "challenger_exclusions": {
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair"
+  },
+  "estimated_coverage": 0.06358273924447688,
+  "first": {
+    "away_team": "Leeds",
+    "away_team_id": "63",
+    "fixture_id": "1557527",
+    "forecast_id": "7929d0eb900e04d55936334a20b151c46dc8f25b6a806d0b87551b7788c5878e",
+    "home_team": "Aston Villa",
+    "home_team_id": "66",
+    "kickoff_utc": "2026-12-26T12:30:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.01607306683043472,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.012754540379989809,
+      "score1": "1-0",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.011866831140114218,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.011770233509533767,
+      "score1": "1-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.01111806738440436,
+      "score1": "2-1",
+      "score2": "1-1"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {
+    "v10": [
+      {
+        "joint_probability": 0.019738695133204347,
+        "score1": "1-1",
+        "score2": "1-1"
+      },
+      {
+        "joint_probability": 0.019298999126641073,
+        "score1": "1-1",
+        "score2": "0-1"
+      },
+      {
+        "joint_probability": 0.019207610563212858,
+        "score1": "1-0",
+        "score2": "1-1"
+      },
+      {
+        "joint_probability": 0.018779744911341052,
+        "score1": "1-0",
+        "score2": "0-1"
+      },
+      {
+        "joint_probability": 0.015553836858003725,
+        "score1": "1-1",
+        "score2": "1-0"
+      }
+    ],
+    "v9": [
+      {
+        "joint_probability": 0.01589043561240396,
+        "score1": "1-1",
+        "score2": "1-1"
+      },
+      {
+        "joint_probability": 0.012541428361167714,
+        "score1": "1-0",
+        "score2": "1-1"
+      },
+      {
+        "joint_probability": 0.012414258899710099,
+        "score1": "1-1",
+        "score2": "0-1"
+      },
+      {
+        "joint_probability": 0.011548609616605495,
+        "score1": "2-1",
+        "score2": "1-1"
+      },
+      {
+        "joint_probability": 0.01144744743810986,
+        "score1": "1-1",
+        "score2": "1-2"
+      }
+    ]
+  },
+  "second": {
+    "away_team": "Middlesbrough",
+    "away_team_id": "70",
+    "fixture_id": "1563355",
+    "forecast_id": "32daed53713f46ca4fdccdf2e09075821f259c774713279de0cef2f484cbcb40",
+    "home_team": "Sheffield Utd",
+    "home_team_id": "62",
+    "kickoff_utc": "2026-12-26T12:30:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-24T14:01:36.471645Z",
+      "input_digest": "f8939b38c195ec07bd7189c6351def8f64233491d00d10f3c8519b4f49d5a368",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-24T14:01:55.502960Z",
+      "input_digest": "0133500078c43455784bc8bc0bced74ebc311a27cacb598f24a2271caada3570",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-26"
+}
