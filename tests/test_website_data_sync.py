@@ -59,6 +59,7 @@ def test_first_render_can_use_bundled_data_without_blocking_on_git(monkeypatch):
 def test_snapshot_fetches_new_data_only_into_mirror(monkeypatch, tmp_path):
     mirror = tmp_path / "mirror"
     (mirror / "data" / "v47_pro_five").mkdir(parents=True)
+    (mirror / "website_build.py").write_text("")
     monkeypatch.setattr(sync, "_MIRROR", mirror)
     calls = []
 
@@ -91,7 +92,7 @@ def test_the_copy_leaves_out_only_archives_no_page_opens(monkeypatch, tmp_path):
         return ""
     monkeypatch.setattr(sync, "_git", git)
     sync.snapshot()
-    assert ("sparse-checkout", "set", "--no-cone", "/data/", *(f"!/{x}/" for x in sync.UNUSED)) in calls
+    assert ("sparse-checkout", "set", "--no-cone", *sync.CODE, "/data/", *(f"!/{x}/" for x in sync.UNUSED)) in calls
 
     code = """
 import os, sys
@@ -110,3 +111,48 @@ print(sorted({p for p in seen for x in website_data_sync.UNUSED if p == x or p.s
     done = subprocess.run([sys.executable, "-c", code], cwd=Path(sync.__file__).parent, capture_output=True, text=True, timeout=600)
     assert done.returncode == 0, done.stderr[-800:]
     assert done.stdout.strip().splitlines()[-1] == "[]"
+
+
+def test_a_new_save_rebuilds_at_once_and_an_old_one_only_moves_the_check_time(monkeypatch):
+    now = site.datetime.now(site.timezone.utc).timestamp()
+    monkeypatch.setattr(site, "_STATE", {"payload": {"games": []}, "built": now, "busy": True, "sync_enabled": True})
+    builds = []
+    monkeypatch.setattr(sync, "snapshot", lambda: (Path("/nowhere/data"), "later"))
+    monkeypatch.setattr(site, "build", lambda root: builds.append(1) or {"games": [1]})
+    monkeypatch.setattr(sync, "changed", lambda: False)
+    site._refresh(only_if_changed=True)
+    assert not builds and site._STATE["source_checked_at"] and site._STATE["busy"] is False
+    monkeypatch.setattr(sync, "changed", lambda: True)
+    site._refresh(only_if_changed=True)
+    assert builds and site._STATE["payload"]["games"] == [1] and site._STATE["version"]
+
+
+def test_the_page_is_built_by_the_code_saved_with_the_data(monkeypatch, tmp_path):
+    """26 Dec 2026: the site still held yesterday's pair in memory and refused today's sound lock."""
+    (tmp_path / "data").mkdir()
+    (tmp_path / "website_build.py").write_text(
+        "import json, os, sys\nassert not os.environ.get('API_FOOTBALL_KEY')\n"
+        "json.dump({'games': ['newest code'], 'prediction_archive': {}, 'latest_verified_at': None}, open(sys.argv[2], 'w'))\n")
+    monkeypatch.setenv("API_FOOTBALL_KEY", "private")
+    monkeypatch.setattr(site, "build", lambda root: {"games": ["old code"]})
+    monkeypatch.setattr(site, "_HISTORY", {"view": "last good", "busy": True})
+    got = site._build_from(tmp_path / "data")
+    assert got["games"] == ["newest code"] and got["prediction_archive"]["exact_five"] == "last good"
+    (tmp_path / "website_build.py").write_text("raise SystemExit(1)")
+    assert site._build_from(tmp_path / "data")["games"] == ["old code"]       # a broken build never empties the page
+
+
+def test_an_open_page_gets_only_what_changed(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+    sent = []
+    monkeypatch.delenv("ZICZAC_STUDIO", raising=False)
+    monkeypatch.delenv("ZICZAC_ACCESS_PASSWORD", raising=False)
+    monkeypatch.setattr(site, "payload", lambda: {"games": [], "version": "v-now", "source_checked_at": "t"})
+    monkeypatch.setattr(site, "_component", lambda: lambda **kw: sent.append(kw["data"]))
+    app = AppTest.from_file(str(Path(site.__file__).with_name("app.py")), default_timeout=60)
+    for have in (None, "older", "v-now"):
+        app.session_state["ziczac_matchday"] = {"at": 1, "have": have}
+        app.run()
+        assert not app.exception
+    assert [("games" in x, x.get("same")) for x in sent] == [(True, None), (True, None), (False, True)]
+    assert all("live" in x for x in sent)

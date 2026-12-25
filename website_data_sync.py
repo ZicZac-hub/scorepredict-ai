@@ -18,6 +18,31 @@ UNUSED = ("data/prematch/rescores", "data/v47_pro_five/v51/cache_research", "dat
           "data/v47_pro_five/v51/evidence", "data/v47_pro_five/v51/evidence_research")
 
 
+# The code goes with the data, so ``website_build`` reads a lock with the code that made it.
+# The method list on the records page also looks for each method's own notes.
+CODE = ("/*.py", "/*.md", "/research/*.json")
+_CHOSEN = False           # the running code has applied its own list of files to the copy
+
+
+def _choose_files(folder):
+    global _CHOSEN
+    _git("sparse-checkout", "set", "--no-cone", *CODE, "/data/", *(f"!/{name}/" for name in UNUSED), cwd=folder, timeout=300)
+    _CHOSEN = True
+
+
+def _remote_sha():
+    remote = _git("ls-remote", REMOTE, "refs/heads/main", cwd=_MIRROR, timeout=20)
+    sha = remote.split()[0] if remote else ""
+    if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
+        raise RuntimeError("invalid remote revision")
+    return sha
+
+
+def changed():
+    """Is there something newer on main than in the copy? One small question to GitHub, no download."""
+    return _MIRROR is None or _remote_sha() != _git("rev-parse", "HEAD", cwd=_MIRROR)
+
+
 def _git(*args, cwd=None, timeout=45):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     # Do not inherit repository-specific environment from the hosting process.
@@ -40,7 +65,7 @@ def snapshot():
         try:
             _git("clone", "--depth=1", "--single-branch", "--branch", "main",
                  "--filter=blob:none", "--sparse", REMOTE, str(folder), timeout=90)
-            _git("sparse-checkout", "set", "--no-cone", "/data/", *(f"!/{name}/" for name in UNUSED), cwd=folder, timeout=300)
+            _choose_files(folder)
             if not (folder / "data" / "v47_pro_five").is_dir():
                 raise RuntimeError("published data not present")
         except Exception:
@@ -48,10 +73,7 @@ def snapshot():
             raise
         _MIRROR = folder
     else:
-        remote = _git("ls-remote", REMOTE, "refs/heads/main", cwd=_MIRROR)
-        sha = remote.split()[0] if remote else ""
-        if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
-            raise RuntimeError("invalid remote revision")
+        sha = _remote_sha()
         if sha != _git("rev-parse", "HEAD", cwd=_MIRROR):
             try:
                 _git("fetch", "--depth=1", "origin", "main", cwd=_MIRROR, timeout=90)
@@ -61,6 +83,8 @@ def snapshot():
                 shutil.rmtree(_MIRROR, ignore_errors=True)
                 _MIRROR = None
                 raise
+    if not _CHOSEN:      # a copy taken over from the code that ran before this
+        _choose_files(_MIRROR)
     if not (_MIRROR / "data" / "v47_pro_five").is_dir():
         raise RuntimeError("published data not present")
     return _MIRROR / "data", datetime.now(timezone.utc).isoformat()

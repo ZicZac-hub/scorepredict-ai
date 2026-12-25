@@ -63,6 +63,7 @@
   const link = (title, note, run) => el('button', { cls: 'card row tilt', on: run }, el('span', { cls: 'grow' }, el('b', { cls: 'h' }, title), note && el('small', {}, note)), chev());
   const bar = (value, cls) => el('span', { cls: 'bar ' + (cls || ''), 'aria-hidden': 'true' }, el('i', { 'data-w': Math.max(0, Math.min(100, value)) }));
   const num = (text, cls) => el('span', { cls: 'num ' + (cls || '') }, text);
+  const liveText = L => L.finished ? `FT ${dash(L.score)}` : `Live ${dash(L.score)} · ${L.label}`;
   const dash = score => String(score).replace('-', '–');
   const pct = value => (value >= 10 ? Math.round(value) : value.toFixed(1)) + '%';
   const time = iso => new Intl.DateTimeFormat('en-AU', { timeZone: ZONE, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(iso)).replace(/ /g, ' ').toLowerCase();
@@ -428,13 +429,37 @@
     const format = value => value ? new Date(value).toLocaleString('en-AU', {
       timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'
     }) : 'Not yet available';
+    const clock = value => new Date(value).toLocaleTimeString('en-AU', { timeZone: ZONE, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    const trouble = { no_key: 'Live scores are off: this website has no API-Football key', allowance: 'Live scores paused: today\'s API-Football allowance is nearly used',
+      provider: 'Live scores delayed: API-Football is not answering' }[(data.live || {}).problem];
     const status = data.source_stale ? 'Update delayed · showing last saved scores'
-      : data.source_checked_at ? 'Results source checked: ' + format(data.source_checked_at)
+      : data.source_checked_at ? 'Checked for updates: ' + clock(data.source_checked_at)
       : 'Showing bundled results · checking for updates';
     const playing = data.games.filter(g => g.live && !g.live.finished && g.state !== 'done').length;
     return el('div', { cls: 'top' }, el('div', {}, state.page === 'home' && el('div', { cls: 'brand-inline' }, el('span', { cls: 'mark' }, 'Z'), 'ZicZac Predict AI'),
-      el('p', { cls: 'meta', role: 'status' }, status, ' · Latest verified result: ', el('b', {}, format(data.latest_verified_at)), ' · Sydney time')),
+      el('p', { cls: 'meta', role: 'status' }, status, ' · Latest verified result: ', el('b', {}, format(data.latest_verified_at)), ' · Sydney time'),
+      trouble && el('p', { cls: 'meta warnline', role: 'status' }, trouble)),
       data.source_stale ? el('span', { cls: 'live late' }, 'Delayed') : playing ? el('span', { cls: 'live' }, el('i'), playing + ' live') : null);
+  }
+
+  /* The check time and the live badge, without redrawing what is being read. */
+  function head() {
+    const old = $('main').querySelector('.page > .top'), fresh = freshness();
+    if (old && fresh) old.replaceWith(fresh);
+  }
+  const playing = g => g.state === 'live' && Date.now() - Date.parse(g.ko) < 125 * 60000;   // kicked off, no live score received
+  /* Every game being played now, the official double first. */
+  function liveNow() {
+    const mine = new Set(data.doubles.filter(d => d.locked).flatMap(d => d.games.map(g => g.id)));
+    const rows = new Map();
+    for (const g of [...data.games, ...(data.highlight_games || [])]) if (g.live && g.state === 'live' && g.top) rows.set(g.id, g);
+    for (const d of data.doubles) d.games.forEach((g, i) => { if (g.live && !d.finals[i] && !rows.has(g.id)) rows.set(g.id, { ...g, state: 'live', only: true }); });
+    const list = [...rows.values()].sort((a, b) => mine.has(b.id) - mine.has(a.id) || a.live.finished - b.live.finished || (b.big || 0) - (a.big || 0) || Date.parse(a.ko) - Date.parse(b.ko));
+    if (!list.length) return null;
+    return el('section', { cls: 'livenow' }, el('h2', {}, el('i', { cls: 'dot' }), 'Live now'),
+      list.slice(0, 6).map(g => g.only ? el('div', { cls: 'card row match' }, kits(g.home, g.away), el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${g.home} v ${g.away}`), el('small', {}, 'Exact 5 doubles')),
+        el('span', { cls: 'end livetag' }, chip(dash(g.live.score), 'hotlive'), el('b', {}, el('i', { cls: 'dot' }), g.live.finished ? 'FT' : g.live.label))) : matchRow(g)),
+      list.length > 6 && link(`All ${list.length} live and just finished games`, null, () => go('matches')));
   }
 
   /* ---------- pages */
@@ -446,7 +471,7 @@
         el('span', { cls: 'pic' }, pic), el('span', {}, el('span', { cls: 'num name' }, name), el('small', {}, note)));
       const pair = dbl && dbl.lines.length ? [chip(dash(dbl.lines[0][0])), '+', chip(dash(dbl.lines[0][2]))] : [chip('–'), '+', chip('–')];
       return [
-        ticker(),
+        ticker(), liveNow(),
         el('div', { cls: 'home-grid' },
           el('div', { cls: 'col' }, realResults(), archiveButton(), nextKickoff()),
           el('div', { cls: 'col first' },
@@ -458,7 +483,7 @@
         link('All prediction highlights', plural(bars().length, 'finished match') + ' · Win / Draw / Loss', () => go('highlights', { hpage: 0 })),
         next && el('button', { cls: 'card row tilt', on: () => go('score', { game: next.id }) }, kits(next.home, next.away),
           el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
-            ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${next.live.finished ? 'FT' : 'Live'} ${dash(next.live.score)} · ${next.live.label}`)
+            ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), liveText(next.live))
             : el('small', {}, `1 game pick · ${onDay(next.day, { weekday: 'short' })}`)), num(time(next.ko), 'time')),
         agentsButton(),
         link('How it works', 'What goes into each score, and how every pick is checked', () => go('how')),
@@ -528,7 +553,7 @@
       const at = Math.max(0, all.findIndex(g => g.id === state.game)), g = all[at];
       const step = (by, name, label) => el('button', { cls: 'round tap', 'aria-label': label, on: () => set({ game: all[(at + by + all.length) % all.length].id }) }, icon(name, 22, 2.600));
       const top = g.top.slice(0, 7), rest = 100 - top.reduce((sum, x) => sum + x[1], 0);
-      const label = g.state === 'void' ? 'Void' : g.state === 'done' ? 'Finished' : g.live ? (g.live.finished ? 'Full time · awaiting verified result' : `Live · ${g.live.label}`) : g.state === 'live' ? 'Awaiting verified result' : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
+      const label = g.state === 'void' ? 'Void' : g.state === 'done' ? 'Finished' : g.live ? (g.live.finished ? 'Full time · awaiting verified result' : `Live · ${g.live.label}`) : g.state === 'live' ? (playing(g) ? 'Being played · no live score received' : 'Awaiting verified result') : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
       const locked = g.state === 'done' || g.state === 'void' || g.locked || g.state === 'live';
       const board = el('section', { cls: 'card panel' },
         el('div', { cls: 'row flat headline' }, kits(g.home, g.away), el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${g.home} v ${g.away}`), el('small', {}, `AI top pick ${dash(top[0][0])} · ${pct(top[0][1])} chance`, g.league && ` · ${g.league}`)),
@@ -606,7 +631,7 @@
       over ? el('span', { cls: 'end' }, chip(dash(g.final), g.won ? 'won' : 'lost'), el('b', { cls: g.won ? 'good' : 'bad' }, g.won ? 'HIT' : 'LOSS'))
         : live ? el('span', { cls: 'end livetag' }, chip(dash(g.live.score), 'hotlive'), el('b', {}, el('i', { cls: 'dot' }), g.live.finished ? 'FT' : g.live.label))
         : g.state === 'void' ? el('span', { cls: 'tag' }, 'Void')
-        : el('span', { cls: 'end' }, num(time(g.ko), 'time'), g.state === 'live' && el('small', {}, 'awaiting result')));
+        : el('span', { cls: 'end' }, num(time(g.ko), 'time'), g.state === 'live' && el('small', {}, playing(g) ? 'being played' : 'awaiting result')));
   }
   function winRow(g) {
     const best = ['win','draw','loss'].includes(g.outcome_pick) ? ['win','draw','loss'].indexOf(g.outcome_pick) : g.hda.indexOf(Math.max(...g.hda));
@@ -624,7 +649,7 @@
       el('h2', {}, el('i', { cls: 'dot' }), L.finished ? 'Full time (unofficial)' : `Live · ${L.label}`),
       el('div', { cls: 'num livescore' }, dash(L.score)),
       el('div', {}, verdict),
-      el('small', {}, 'Live score from API-Football, updated about every minute. The prediction is graded only on the verified final.'));
+      el('small', {}, 'Live score from API-Football, updated every 15 to 20 seconds. The prediction is graded only on the verified final.'));
   }
   function split(g) {
     const best = g.hda.indexOf(Math.max(...g.hda));
@@ -844,7 +869,9 @@
   }
   function doubleOf() {
     const list = data.doubles;
-    return list.find(d => d.day === state.dday) || list.find(d => d.day === data.focus) || list.find(d => !started(d.ko)) || list[list.length - 1] || null;
+    // Open on the locked pick that is still running, not on tomorrow's preview.
+    const running = d => d.locked && ['locked', 'pending'].includes(d.status) && Date.now() - Date.parse(d.ko) < 24 * 3600000;
+    return list.find(d => d.day === state.dday) || list.find(running) || list.find(d => d.day === data.focus) || list.find(d => !started(d.ko)) || list[list.length - 1] || null;
   }
   const REFUSED = { PROVIDER_EXPIRED: 'not updated by the bookmaker for 6 hours', RECEIPT_EXPIRED: 'downloaded over 90 minutes ago',
     WITHDRAWN: 'withdrawn by the bookmaker', SUSPENDED: 'suspended', INVALID: 'incomplete or faulty' };
@@ -984,7 +1011,7 @@
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
     const head = g => el('div', {}, kits(g.home, g.away), el('b', { cls: 'h' }, `${g.home} v ${g.away}`),
       g.league && el('small', { cls: 'ev', style: 'display:block' }, g.league, el('br'), time(g.ko)),
-      g.live && el('small', { cls: 'livetag', style: 'display:block' }, el('i', { cls: 'dot' }), `${g.live.finished ? 'FT' : 'Live'} ${dash(g.live.score)} · ${g.live.label}`),
+      g.live && el('small', { cls: 'livetag', style: 'display:block' }, el('i', { cls: 'dot' }), liveText(g.live)),
       g.corrected_from && el('small', { style: 'display:block' }, `Result corrected (was ${dash(g.corrected_from)})`),
       g.progress && !g.live && el('small', { cls: 'leg-progress' }, g.progress),
       g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`),
@@ -1126,6 +1153,10 @@
     const side = nav();
     const body = !data ? [none("Loading today's scores")] : data.error ? [none('The scores are being refreshed. Please look again in a few minutes.')] : pages[state.page]();
     const page = el('div', { cls: 'page' }, freshness(), body, care());
+    if (!top) {                                  // an update must not close what the reader opened
+      const open = new Set([...$('main').querySelectorAll('details[open] > summary')].map(x => x.textContent.split(':')[0]));
+      for (const x of page.querySelectorAll('details > summary')) if (open.has(x.textContent.split(':')[0])) x.parentNode.open = true;
+    }
     $('main').replaceChildren(page);
     shown = ''; tick();
     for (const row of document.querySelectorAll('.chiprow')) row.classList.toggle('fits', row.lastChild.previousSibling.scrollWidth <= row.lastChild.previousSibling.clientWidth + 1);
@@ -1139,35 +1170,63 @@
     const whole = (list, build) => (list || []).map(x => typeof x === 'string' ? rows.get(x) : Array.isArray(x) ? build(x) : x).filter(Boolean);
     return { ...fresh, games: whole(fresh.games), outcome_results: whole(fresh.outcome_results, ([id, outcome, correct]) => rows.has(id) && { ...rows.get(id), outcome, correct }) };
   }
-  let signature = '';
+  /* Live scores travel apart from the page data, so a goal needs one small message.
+     This lays them over the last page data; a verified final is never touched. */
+  function withLive(base, live) {
+    const now = live && live.games || {};
+    if (!base || base.error || !Object.keys(now).length) return base;
+    const over = g => g.final || g.status === 'void' || ['done', 'void'].includes(g.state);
+    const mark = g => !g || over(g) || !now[g.id] ? g : { ...g, live: now[g.id], ...(g.state ? { state: 'live' } : {}) };
+    return { ...base, games: base.games.map(mark), highlight_games: (base.highlight_games || []).map(mark),
+      picks: (base.picks || []).map(mark), pick: mark(base.pick),
+      doubles: base.doubles.map(d => d.games.some(g => now[g.id])
+        ? { ...d, games: d.games.map((g, i) => d.finals[i] ? g : mark(g)), live_lines_possible: (live.doubles || {})[d.day] } : d) };
+  }
+  let base = null, version = null, signature = '', liveSignature = '';
+  const showsLive = () => ['home', 'matches', 'score', 'five', 'ten', 'wdl'].includes(state.page);
   function receive(sent, view) {
+    if (sent && sent.same) {                    // nothing new was saved: only live scores and the check time
+      if (!base || sent.version !== version) { version = null; ask(); return; }
+      Object.assign(base, { source_checked_at: sent.source_checked_at, source_stale: sent.source_stale, live: sent.live });
+      const next = JSON.stringify(sent.live);
+      data = withLive(base, sent.live);
+      if (next !== liveSignature && showsLive()) draw(); else head();
+      liveSignature = next;
+      return;
+    }
     const fresh = unpack(sent);
-    const { now, refreshing, ...rest } = fresh || {}, next = JSON.stringify(rest);
-    if (next === signature) return;
+    const { now, refreshing, live, answers, source_checked_at, version: name, ...rest } = fresh || {}, next = JSON.stringify(rest);
+    const nextLive = JSON.stringify(live), same = next === signature;
     const firstTime = !data;
-    signature = next; data = fresh;
-    if (!data.error) {
+    version = name || null; base = fresh; data = withLive(fresh, live);
+    if (same && nextLive === liveSignature) { head(); return; }
+    signature = next; liveSignature = nextLive;
+    if (data && !data.error) {
       if (!data.days.includes(state.day) || !gamesOn(state.day).length) Object.assign(state, { day: data.focus, league: 'All', list: 0 });
       if (firstTime) {
         const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', agents: 'agents', history: 'efive', methods: 'methods', v47: 'five', single50: 'score', score: 'score', wdl: 'wdl', highlights: 'highlights', how: 'how' }[view];
         if (wanted) state.page = wanted;
       }
     }
-    draw(firstTime); strip();
+    draw(firstTime);
+    if (!same) strip();
   }
 
   /* ---------- talk to the page that holds this one */
   const tell = (type, extra) => parent.postMessage({ isStreamlitMessage: true, type: 'streamlit:' + type, ...extra }, '*');
-  let asked = 0;
-  function ask() { asked = Date.now(); tell('setComponentValue', { value: { at: asked }, dataType: 'json' }); }
+  let asked = 0, waiting = false;
+  function ask() { asked = Date.now(); waiting = true; tell('setComponentValue', { value: { at: asked, have: version }, dataType: 'json' }); }
+  /* Every 5 seconds while a game is being played or an update is loading, else every 10. A lost answer is asked for again. */
+  const due = () => Date.now() - asked >= (waiting ? 30000 : !data || data.refreshing || Object.keys((data.live || {}).games || {}).length ? 5000 : 10000);
   addEventListener('message', event => {
     if (event.source !== parent || !event.data || event.data.type !== 'streamlit:render') return;
     const args = event.data.args || {};
+    waiting = false;
+    if (args.data && args.data.same && base) base.refreshing = args.data.refreshing;
     receive(args.data, args.view);
-    if (args.data && args.data.refreshing) setTimeout(ask, 5000);
   });
-  setInterval(() => { if (!document.hidden && Date.now() - asked > 59000) ask(); }, 10000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 59000) ask(); });
+  setInterval(() => { if (!document.hidden && due()) ask(); }, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 2000) ask(); });
   addEventListener('wheel', event => {
     const row = event.target.closest && event.target.closest('.chips');
     if (!row || row.scrollWidth <= row.clientWidth + 1) return;

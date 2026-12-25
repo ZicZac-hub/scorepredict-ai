@@ -70,6 +70,16 @@ def archive_winner(frame, device, problems):
         pages += 1
 
 
+def locked_and_running():
+    """The day of an official double that is locked and not settled yet, from the saved records."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from datetime import datetime, timedelta, timezone
+    import matchday_site
+    after = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    return next((d["day"] for d in matchday_site.build(history=False)["doubles"]
+                 if d["locked"] and d["status"] in ("locked", "pending") and d["ko"] > after), None)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     env = {k: val for k, val in os.environ.items() if k not in ("ZICZAC_STUDIO", "ZICZAC_ACCESS_PASSWORD")}
@@ -134,6 +144,9 @@ def main():
                         frame.locator('select[aria-label="Model"]').select_option("V50 Strong Teams")
                         archive_winner(frame, device, problems)
                     if name == "five-doubles":
+                        running = locked_and_running()
+                        if running and "Locked" not in frame.locator("#main .dbl .tag").first.inner_text():
+                            problems.append(f"{device}: the doubles page does not open on the locked pick of {running}")
                         # The engine's name belongs in this one panel (owner, 18 Dec 2026) and nowhere else.
                         panel = frame.locator(".pickstatus")
                         if panel.count():
