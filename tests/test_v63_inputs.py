@@ -359,6 +359,7 @@ def test_stale_side_markets_still_lock_with_the_fallback(lockable):
 def test_the_automatic_route_reads_the_clean_forecast(world, monkeypatch):
     """The match forecast frozen an hour before kickoff keeps V58's numbers and holds the clean ones beside them."""
     monkeypatch.setattr(I, "FROM_DAY", "2026-12-26")
+    monkeypatch.setattr(owner, "PAIRS", {})
     at = V.utc("2026-12-25T15:00:00Z")
     f = real_row()
     row = V.candidate(world, f, at, market=P.consensus(P.for_fixture(world, f, at)))
@@ -370,6 +371,9 @@ def test_the_automatic_route_reads_the_clean_forecast(world, monkeypatch):
     assert why is None and official.engine_problem(game) is None and I.problem(game, at) is None and I.archive_problem(world, game, at) is None
     assert np.array_equal(game["v52_grid"], own["v52_grid"])
     assert I.repaired({"v52_grid": body["v52_grid"]})[1] and I.repaired({"v63_inputs": {"version": I.VERSION, "ready": False}})[1]
+    monkeypatch.setattr(owner, "PAIRS", {"2026-12-26": {"asked": "2026-12-25T00:00:00+00:00", "games": ()}})
+    assert "v63_inputs" not in live._game_body(model, 60)                                   # a named day does not need it
+    monkeypatch.setattr(owner, "PAIRS", {})
     monkeypatch.setenv(I.SWITCH, "off")
     assert "v63_inputs" not in live._game_body(model, 60)
 

@@ -679,8 +679,10 @@ def _game_body(model, minutes):
     if "support" in model:                   # made from accepted prices only (``v63_inputs``)
         body["support"] = model["support"]
     elif "v58" in model and "_source_context" in model:
+        import v59_owner_pair as owner
         import v63_inputs
-        if v63_inputs.wanted(body["sydney_date"]):
+        # A named day locks from its own forecasts at midnight, never from this record.
+        if v63_inputs.wanted(body["sydney_date"]) and not owner.early(body["sydney_date"]):
             root, _, cutoff = _context(model)
             try:
                 body["v63_inputs"] = json.loads(json.dumps(v63_inputs.beside(root, model, cutoff), allow_nan=False))
