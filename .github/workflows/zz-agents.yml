@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update, zz-news]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'v62_prices.py', 'v62_official.py', 'v63_double.py', 'v54_prices.py', 'v56_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'v62_prices.py', 'v62_official.py', 'v63_double.py', 'v63_inputs.py', 'v63_evidence.py', 'v54_prices.py', 'v56_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -47,6 +47,7 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           WANTED: ${{ inputs.agent || 'all' }}
           ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
+          V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
         run: |
           # A release interrupted before its first publish is retried by the next full pass.
           has_current_state() {
@@ -163,6 +164,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
+          V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
           MINUTES: ${{ (vars.ZZ_CONTINUOUS == 'false' || (inputs.agent || 'all') != 'all') && '0' || '290' }}
         run: |
           git config user.name 'github-actions[bot]'

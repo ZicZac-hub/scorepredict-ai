@@ -18,7 +18,7 @@ from zz_agent_tools import HERE, DIR, Permanent, Unavailable, redact, time_limit
 
 def worker_env(agent, kind, env):
     allowed = {"PATH", "LANG", "LC_ALL", "TZ", "SYSTEMROOT", "VIRTUAL_ENV", "SSL_CERT_FILE",
-               "REQUESTS_CA_BUNDLE", "GITHUB_REPOSITORY", "ZZ_WORLD_SHADOW"}
+               "REQUESTS_CA_BUNDLE", "GITHUB_REPOSITORY", "ZZ_WORLD_SHADOW", "V63_INPUT_POLICY"}
     if (agent, kind) in (("zz-data", "fetch_finals"), ("zz-data", "players")):
         allowed.add("API_FOOTBALL_KEY")
     if agent == "zz-update" and kind in ("workflows", "restart_job"):

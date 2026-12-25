@@ -172,6 +172,40 @@ def risk(leg, lines, index):
             "player_adjusted": leg["player_adjustment"]}
 
 
+REPEATED = 4                      # of five lines: the same score of one match this often is worth saying
+
+
+def concentration(legs, lines):
+    """What the five lines need together, worked out from any lock or preview and never stored in a lock.
+
+    For each match: how much of its score distribution the lines hold, what they leave out by result, a
+    score used on four or five lines, and a team that must score the same number of goals on all of them."""
+    out = {"matches": []}
+    for i, leg in enumerate(legs):
+        q, f = shape.grid(leg["grid"]), leg["fixture"]
+        picked = [tuple(map(int, row[i].split("-"))) for row in lines]
+        distinct = sorted(set(picked), key=lambda s: (-float(q[s]), s))
+        covered = sum(float(q[s]) for s in distinct)
+        left = {name: float(q[mask].sum()) - sum(float(q[s]) for s in distinct if mask[s]) for name, mask in
+                (("home", shape.H > shape.A), ("draw", shape.H == shape.A), ("away", shape.H < shape.A))}
+        fixed = []
+        for side, axis in (("home", 0), ("away", 1)):
+            goals = {s[axis] for s in picked}
+            if len(goals) == 1:
+                n, by_goals = goals.pop(), q.sum(axis=1 - axis)
+                fixed.append({"team": f[side + "_team"], "goals": n, "chance": round(float(by_goals[n]), 6),
+                              "no_goal_chance": round(float(by_goals[0]), 6)})
+        out["matches"].append({
+            "match": f"{f['home_team']} v {f['away_team']}", "scores": [f"{h}-{a}" for h, a in distinct],
+            "covered": round(covered, 6), "left_out": round(1 - covered, 6),
+            "left_out_by_result": {k: round(max(p, 0.), 6) for k, p in left.items()},
+            "repeated": [{"score": f"{h}-{a}", "lines": picked.count((h, a))} for h, a in distinct if picked.count((h, a)) >= REPEATED],
+            "same_goals_on_every_line": fixed})
+    a, b = (shape.grid(leg["grid"]) for leg in legs)
+    mass = sum(float(a[tuple(map(int, x.split("-")))] * b[tuple(map(int, y.split("-")))]) for x, y in lines)
+    return {**out, "any_line": round(mass, 6), "no_line": round(1 - mass, 6)}
+
+
 def promote(ref, reg, *, named=False):
     if not reg:
         return ref
@@ -318,6 +352,7 @@ def preview(root, now, day):
     import v47_worldwide as world
     import v52_coverage as coverage
     import v54_prices as fetch
+    import v63_inputs as inputs
     from v59_owner_pair import AHEAD
     early = site.outlook(root, now, day, saved=False)
     if not early or not early["as_of"] or V.utc(early["as_of"]) > now:
@@ -363,10 +398,14 @@ def preview(root, now, day):
         if problem:
             step["reason"] = problem
             continue
-        row = V.candidate(root, f, now, market=offered)
+        support = {"support": inputs.gather(root, f, now)} if inputs.wanted(day) else {}
+        row = V.candidate(root, f, now, market=offered, **support)
         if not row or not row.get("probs"):
             step["reason"] = "waiting for model inputs"
             continue
+        if support:                       # the same rule as the lock this previews
+            row.update(support)
+            step["support"] = inputs.view(support["support"])
         game = midnight.forecast(root, row, now)
         leg, why = base.leg(root, game, now, 0., proof=True)
         if leg:
@@ -383,4 +422,5 @@ def preview(root, now, day):
                          lines=[dict(score1=strings(a,b)[0], score2=strings(a,b)[1],
                                      joint_probability=p, first_probability=pa, second_probability=pb)
                                 for p,a,b,pa,pb in joint[1]])
+            state["risk"] = concentration(legs, [strings(a, b) for _, a, b, _, _ in joint[1]])
     return state

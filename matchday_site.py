@@ -417,6 +417,23 @@ POOLS = {"every_league": "Every league", "big": "Big games", "big_leagues": "Big
 INJURY_TEXT = {"none_reported": "injuries: none reported", "feed_not_covered": "no injury reports for this league",
                "feed_unknown": "injuries unknown", "not_checked": "injuries not checked",
                "team_mismatch": "injuries unknown"}
+# The same for an official five, by what was really known at the lock (``v63_evidence``).
+KNOWN_INJURIES = {"none_reported": INJURY_TEXT["none_reported"], "unsupported": INJURY_TEXT["feed_not_covered"],
+                  "unknown": INJURY_TEXT["feed_unknown"], "not_checked": INJURY_TEXT["not_checked"],
+                  "failed": "the injury request failed", "stale": "the injury report was too old"}
+
+
+def _known_words(known):
+    """(injury wording, goal-adjustment wording) of one official match."""
+    if not known:
+        return None, None
+    goals, used = known["goals"], []
+    if goals["totals_prices"]:
+        used.append("over/under prices")
+    if goals["measured_xg"]:
+        used.append("measured expected goals")
+    text = f"goals adjusted once, from {' and '.join(used)}" if used else "no goal adjustment"
+    return KNOWN_INJURIES.get(known["inputs"]["inputs"]["injuries"]["state"]), text
 
 
 def _injuries(inj):
@@ -596,6 +613,21 @@ def _v51_doubles(root, base, F, cutoff, finals, v, big, *, series=website_routin
     return out
 
 
+def _risk_view(risk):
+    """``v63_double.concentration`` in percent, for the page. Not a win rate and not a past result."""
+    if not risk:
+        return None
+    pct = lambda p: round(100*p, 1)  # noqa: E731
+    try:
+        return {"any": pct(risk["any_line"]), "none": pct(risk["no_line"]), "matches": [
+            {"match": m["match"], "scores": m["scores"], "covered": pct(m["covered"]), "left_out": pct(m["left_out"]),
+             "by_result": {k: pct(p) for k, p in m["left_out_by_result"].items()}, "repeated": m["repeated"],
+             "fixed": [{"team": t["team"], "goals": t["goals"], "chance": pct(t["chance"]), "no_goal": pct(t["no_goal_chance"])}
+                       for t in m["same_goals_on_every_line"]]} for m in risk["matches"]]}
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def _v57_miss(row):
     """Why five lines lost: where both real scores stood in the grids frozen with the pick."""
     try:
@@ -659,10 +691,10 @@ def _v56_doubles(root, cutoff, finals, v, big):
             "engine": website_routing.five_label(day, row.get("record")), "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
             "pool": POOLS[O.owner_day(day) or ("every_league" if website_routing.v58(day) else "big_leagues")],
             "matches": [{"match": f"{f['home_team']} v {f['away_team']}", "lineups": lineup,
-                         "injuries": None if feed else INJURY_TEXT["feed_not_covered"],
+                         "injuries": _known_words(known)[0], "goals": _known_words(known)[1],
                          "measured_xg": None, "missing": 0, "checks": 0, "prices": prices}
-                        for f, lineup, feed, prices in zip(row["fixtures"], row["lineups"],
-                                                           row["injury_feeds"], row["prices"])]}
+                        for f, lineup, known, prices in zip(row["fixtures"], row["lineups"], row["known"], row["prices"])]}
+        item["risk"] = _risk_view(row["risk"])
         out[day] = item
     for day in O.closed_days(root, cutoff):
         out.setdefault(day, _no_double(day, O.NOT_RECORDED, O.end_of_day_utc(day).isoformat()))
@@ -692,7 +724,7 @@ def _v56_doubles(root, cutoff, finals, v, big):
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
                     decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"],
                     owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day, preview), named=named,
-                    blend=preview.get("blend"), readiness=preview.get("readiness") or [], readiness_at=preview.get("readiness_at"))
+                    risk=_risk_view(preview.get("risk")), blend=preview.get("blend"), readiness=preview.get("readiness") or [], readiness_at=preview.get("readiness_at"))
         out[day] = item
     return out
 

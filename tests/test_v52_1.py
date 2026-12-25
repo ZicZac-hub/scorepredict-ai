@@ -278,10 +278,13 @@ def test_goal_api_is_only_a_line_up_fallback_by_default(tmp_path, monkeypatch, m
 
 def test_v52_records_name_api_football_as_the_main_source():
     import v52_live
-    model = {"evidence": {"games": [1], "h2h": [1], "injuries": {"found": True}, "players": {"found": False},
+    model = {"evidence": {"games": [1], "h2h": [1], "injuries": {"found": True, "status": "reported"}, "players": {"found": False},
                           "lineups": {"found": True, "source": "goal_api"}, "prediction": {"home": 0.5}},
              "info": {"xg_provider": {"expected_goals": [1.2, 1.0]}}}
     src = v52_live.data_sources(model)
     assert src["main_source"] == "API-Football" and src["odds"] == "API-Football"
     assert src["lineups"] == "GOAL API (fallback)" and src["players"] is None
     assert src["api_football_share"] == round(7 / 8, 4)
+    # An answer that says "no injury feed for this league" supplied nothing (26 Dec 2026).
+    model["evidence"]["injuries"]["status"] = "feed_not_covered"
+    assert v52_live.data_sources(model)["injuries"] is None

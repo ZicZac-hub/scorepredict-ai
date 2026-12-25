@@ -34,15 +34,21 @@ def _fair_under(prices, line):
     return V.devig_power({"under": 1/a, "over": 1/b})["under"]
 
 
-def totals(root, fixture, cutoff):
-    """Require both lines in the same latest capture from each distinct book."""
+def totals(root, fixture, cutoff, support=None):
+    """Require both lines in the same latest capture from each distinct book.
+
+    ``support``: only the lists accepted by the official input rule (``v63_inputs.gather``)."""
     fid = str(fixture["fixture_id"])
     ko = V.utc(fixture["kickoff_utc"])
     cutoff = V.utc(cutoff)
     if not fid.isascii() or not fid.isdecimal() or fixture.get("provider") != "API-Football" or ko <= cutoff:
         return None
     captures = defaultdict(list)
-    for path in sorted((Path(root)/V.OUT_NAME/"odds"/fid).glob("*.json")):
+    for seen, digest, books in support["captures"] if support is not None else ():
+        for book, markets in books.items():
+            if "over_under" in markets:
+                captures[book.strip().casefold()].append((seen, digest, markets["over_under"]))
+    for path in sorted((Path(root)/V.OUT_NAME/"odds"/fid).glob("*.json")) if support is None else ():
         try:
             snap = json.loads(path.read_text(encoding="utf-8"))
             seen = V.utc(snap["observed_at_utc"])
@@ -99,9 +105,9 @@ def _relative_xg(evidence):
         return None
 
 
-def inputs(root, fixture, cutoff, evidence):
+def inputs(root, fixture, cutoff, evidence, support=None):
     return {"fixture_id": str(fixture["fixture_id"]), "cutoff_utc": V.utc(cutoff).isoformat(),
-            "relative_xg": _relative_xg(evidence), "totals": totals(root, fixture, cutoff)}
+            "relative_xg": _relative_xg(evidence), "totals": totals(root, fixture, cutoff, support)}
 
 
 def available(signal):
@@ -198,8 +204,8 @@ def pair(root, legs, cutoff):
             "five": [[f"{a}-{b}", f"{c}-{d}"] for (a,b),(c,d) in lines]}
 
 
-def freeze_game(root, body, cutoff):
-    signal = inputs(root, body["fixture"], cutoff, body["evidence"])
+def freeze_game(root, body, cutoff, support=None):
+    signal = inputs(root, body["fixture"], cutoff, body["evidence"], support)
     if not available(signal):
         return None
     q = adjust(body["v52_grid"], signal)

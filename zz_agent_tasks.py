@@ -808,6 +808,15 @@ def five_task(ctx):
                 break
             if view.get("fixtures"):
                 break
+    if kind in ("five_select", "five_results"):
+        # What the automatic rule would have chosen beside a named pair. Research, after the official work.
+        import v63_study
+        try:
+            result["metrics"]["named_study"] = (
+                [r for r in (v63_study.record(ctx, day) for day in daily.base.days(ctx.now)) if r] if kind == "five_select"
+                else v63_study.grade(ctx.root, ctx.now, daily.V._results(ctx.root)))
+        except daily.BAD + (OSError, RuntimeError) as exc:
+            ctx.issue("named_study", kind, f"Named pair study unavailable: {type(exc).__name__}", "zz-pairs")
     if kind in ("five_select", "five_results") and ctx.env.get("ZZ_WORLD_SHADOW", "true") != "false":
         import v56_double as world
         for name in world.SHADOWS:

@@ -463,7 +463,10 @@ def validate(root, rec, day, registration, now, *, shadow=False):
             if not (cutoff-360*MINUTE <= updated <= seen <= cutoff and seen >= cutoff-90*MINUTE):
                 return False
     qa, qb = shape.grid(a["grid"]), shape.grid(b["grid"])
-    lines = shape.five_lines(a["grid"], b["grid"])
+    try:
+        lines = shape.five_lines(a["grid"], b["grid"])
+    except BAD:
+        return False
     mass = [float(qa[u]*qb[v]) for u, v in lines]
     tail = max(float(qa[~shape.EXACT].max()*qb.max()), float(qb[~shape.EXACT].max()*qa.max()))
     return (rec["lines"] == [strings(u, v) for u, v in lines] and mass[-1] > tail

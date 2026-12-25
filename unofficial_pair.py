@@ -18,6 +18,7 @@ import v59_owner_pair as owner
 import v61_owner_lock as midnight
 import v62_official as official
 import v63_double as hybrid
+import v63_inputs as inputs
 from v56_double import settle
 from zz_agent_tools import DIR, UNOFFICIAL_DIR
 
@@ -41,6 +42,9 @@ def valid(rec, day):
         return bool(slate.intact(rec) and rec["version"] == VERSION and rec["official"] is False and rec["day"] == str(day)
                     and rec["pair"] == _plain(found) and len(rec["legs"]) == 2
                     and all(owner.matches(x["fixture"], str(day), found) for x in rec["legs"])
+                    and (rec.get("input_policy") is None or len(rec["games"]) == 2 and all(
+                        x["source"] == g["record_sha256"] and not inputs.problem(g, V.utc(rec["cutoff"]))
+                        for x, g in zip(rec["legs"], rec["games"])))
                     and owner.lock_opens(day, first, found) <= V.utc(rec["cutoff"]) <= V.utc(rec["issued"]) <= first - owner.LAST_LOCK
                     and midnight.same_lines(rec))
     except (*BAD, StopIteration):
@@ -68,7 +72,7 @@ def lock(ctx):
         if now < owner.lock_opens(day, first, found):
             out.append({"day": day, "state": "waiting", "reason": "It locks when its window opens"})
             continue
-        _, legs, blocked = midnight.scan(root, now, day, found)
+        games, legs, blocked = midnight.scan(root, now, day, found)
         if len(legs) != 2 or not base.distinct(legs[0]["fixture"], legs[1]["fixture"]):
             out.append({"day": day, "state": "waiting", "reason": "; ".join(f"{k}: {v}" for k, v in blocked.items())
                         or "Two different matches with prices are needed"})
@@ -83,7 +87,8 @@ def lock(ctx):
             out.append({"day": day, "state": "waiting", "reason": "The five most likely lines are not exact scores"})
             continue
         mass, lines = joint
-        rec = hybrid.seal({"version": VERSION, "official": False, "research_only": True, "day": day, "pair": _plain(found), "legs": legs,
+        policy = {"input_policy": inputs.VERSION, "games": games} if inputs.wanted(day) else {}
+        rec = hybrid.seal({**policy, "version": VERSION, "official": False, "research_only": True, "day": day, "pair": _plain(found), "legs": legs,
                            "lines": [base.strings(u, v) for _, u, v, _, _ in lines],
                            "chances": [round(float(p), 6) for p, *_ in lines], "coverage": mass,
                            "ranking_score": mass * legs[0]["reliability"] * legs[1]["reliability"],

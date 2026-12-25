@@ -140,7 +140,10 @@ def calibrate(rows, *, available=None):
 
 def exact_five(qa,qb):
     qa,qb = S.grid(qa), S.grid(qb)
-    lines = S.five_lines(qa,qb)
+    try:
+        lines = S.five_lines(qa,qb)
+    except ValueError:                 # fewer than five possible exact outcomes
+        return None
     probabilities = [float(qa[a]*qb[b]) for a,b in lines]
     # Any exact outcome hidden in an overflow cell cannot exceed its folded mass.
     bound = max(float(qa[~EXACT].max()*qb.max()),float(qb[~EXACT].max()*qa.max()))

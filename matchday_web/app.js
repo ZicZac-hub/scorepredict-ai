@@ -978,11 +978,13 @@
     const s = d.standing || (d.preview_only && d.engine ?
       { engine: d.engine, matches: [], pool: d.owner_pair ? 'Two matches chosen by the owner' : 'Eligible matches' } : null);
     if (!s) return null;
-    const age = m => m == null ? null : m < 90 ? Math.round(m) + ' min' : Math.round(m / 60) + ' h';
+    const age = m => m == null ? null : m < 90 ? Math.round(m) + ' min' : Math.floor(Math.round(m) / 60) + ' h' + (Math.round(m) % 60 ? ' ' + Math.round(m) % 60 + ' min' : '');
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
     // Without the age of every list only the newest is known; say so instead of implying all are fresh.
+    const span = (a, b) => age(a) === age(b) ? age(a) : `${age(a)} to ${age(b)}`;
     const prices = p => [p.books ? plural(p.books, 'bookmaker') : 'Bookmakers not recorded',
+      p.updated_oldest != null ? `prices downloaded ${span(p.newest, p.oldest)} before, last changed by the bookmakers ${span(p.updated_newest, p.updated_oldest)} before` :
       p.oldest == null ? p.newest != null && `newest price ${age(p.newest)} old`
         : age(p.oldest) === age(p.newest) ? `prices ${age(p.newest)} old` : `prices ${age(p.newest)} to ${age(p.oldest)} old`,
       p.stale > 0 && `${p.stale} of them up to ${age(p.stale_age)} old`].filter(Boolean).join(' · ');
@@ -990,12 +992,32 @@
       row('Prediction engine', s.engine, s.goal_lines > 0 && `All goal prices used for ${s.goal_lines === 2 ? 'both matches' : '1 of 2 matches'}`),
       s.pool && row('Chosen from', s.pool),
       d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && !(d.named && d.named.opens) && row(d.decides_by ? 'Decision window' : 'Locks', stamp(d.locks_at) + (d.decides_by ? ' – ' + time(d.decides_by) : '')),
-      ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${prices(m.prices)}`)),
+      ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${m.goals ? `${m.goals} · ` : ''}${prices(m.prices)}`)),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
       run.locking_soon > 0 && row('All matches locking in the next hour', `${run.freshly_priced} of ${run.locking_soon}`, 'have prices from the last hour'),
       run.last_cycle && row('Last update', stamp(run.last_cycle), run.state === 'delayed' && 'Part of the last update failed and is being retried'),
       s.waiting_engine && s.blockers.length > 0 && el('details', {}, el('summary', {}, `Why ${s.waiting_engine} ${s.checked_at_lock ? 'was' : 'is'} not used`),
         ...s.blockers.map(b => el('p', {}, b[0].toUpperCase() + b.slice(1)))));
+  }
+
+  /* What the five lines need together. Three different numbers are kept apart: the chance that a line
+     comes in, the chance that none does, and what really happened on earlier days. */
+  function riskBox(d) {
+    const r = d.risk;
+    if (!r) return null;
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name, note && el('small', { style: 'display:block' }, note)), el('b', {}, value));
+    const run = data.service || {}, results = { home: 'home wins', draw: 'draws', away: 'away wins' };
+    const goals = n => n === 0 ? 'no goal' : n === 1 ? 'exactly 1 goal' : `exactly ${n} goals`;
+    return el('section', { cls: 'card panel review riskbox' }, el('h2', {}, 'What these five lines need'),
+      row('At least one line comes in', r.any.toFixed(1) + '%', 'Estimated for this pair'),
+      row('No line comes in', r.none.toFixed(1) + '%', 'Estimated for this pair'),
+      run.settled > 0 && row('Really won so far', `${run.wins} of ${run.settled}`, 'Settled official picks since ' + shortDay(run.since)),
+      ...r.matches.map(m => el('div', {}, el('div', { cls: 'reviewrow' }, el('b', { style: 'text-align:left' }, m.match)),
+        row(`${plural(m.scores.length, 'score')} used: ${m.scores.map(dash).join(', ')}`, m.covered.toFixed(1) + '%', 'of all chances in this match'),
+        row('Every other score', m.left_out.toFixed(1) + '%', Object.entries(m.by_result).map(([k, p]) => `${results[k]} ${p.toFixed(1)}%`).join(' · ')),
+        ...m.repeated.map(x => el('p', { cls: 'warn' }, `${x.lines} of 5 lines need ${dash(x.score)}.`)),
+        ...m.fixed.map(t => el('p', { cls: 'warn' }, `All 5 lines need ${t.team} to score ${goals(t.goals)} (${t.chance.toFixed(1)}%).` +
+          (t.goals ? ` The chance of no goal is ${t.no_goal.toFixed(1)}%.` : ''))))));
   }
 
   function doublesPage(n) {
@@ -1068,7 +1090,7 @@
       days(), slip,
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
-      why, !ten && unofficialBox(d.day), !ten && standingBox(d), !ten && readyBox(d),
+      why, !ten && unofficialBox(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && readyBox(d),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),
       link(n === 5 ? 'Every locked result, and how earlier methods did' : 'All prediction records', null, () => go('archive')),

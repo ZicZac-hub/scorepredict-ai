@@ -52,10 +52,8 @@ def decisions(root):
 
 def _fixture(root, day, leg):
     """The decision's frozen fixture plus its competition (display only) from the source game record."""
-    V, _, _, study = _modules()
     f = dict(leg["fixture"])
-    game = leg.get("game") or study.read(
-        Path(root) / V.OUT_NAME / "v52_game_sets" / day / (str(f["fixture_id"]) + ".json")) or {}
+    game = _source_game(root, day, leg)
     for key in ("competition", "league_id"):
         value = (game.get("fixture") or {}).get(key)
         if value is not None:
@@ -78,15 +76,50 @@ def _lines(rec):
 
 
 def _prices(leg, cutoff, V):
-    """Bookmakers behind one leg and the age of their price lists at the decision (minutes)."""
-    ages = []
-    for book in leg.get("books") or []:
+    """Bookmakers behind one leg and both ages of their price lists at the decision (minutes).
+
+    ``newest``/``oldest``: since the app received them. ``updated_*``: since the bookmaker itself last
+    changed them. A download 12 minutes old can hold prices from almost five hours before."""
+    def ages(key):
+        out = []
+        for book in leg.get("books") or []:
+            try:
+                out.append(round((V.utc(cutoff) - V.utc(book[key])).total_seconds() / 60, 1))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return (min(out), max(out)) if out else (None, None)
+    received, updated = ages("receipt_utc"), ages("provider_update_utc")
+    return {"books": len(leg.get("books") or []) or None, "newest": received[0], "oldest": received[1],
+            "updated_newest": updated[0], "updated_oldest": updated[1]}
+
+
+def _source_game(root, day, leg):
+    """The match forecast behind one leg: inside a midnight lock, else the frozen match record."""
+    V, _, _, study = _modules()
+    return leg.get("game") or study.read(
+        Path(root) / V.OUT_NAME / "v52_game_sets" / day / (str(leg["fixture"]["fixture_id"]) + ".json")) or {}
+
+
+def _known(root, day, legs, own):
+    """What was really known about each match, and where its goal adjustment was made. Display only."""
+    import v63_evidence
+    out = []
+    for leg, game in zip(legs, own):
         try:
-            ages.append(round((V.utc(cutoff) - V.utc(book["receipt_utc"])).total_seconds() / 60, 1))
-        except (KeyError, TypeError, ValueError):
-            continue
-    return {"books": len(leg.get("books") or []) or None,
-            "newest": min(ages) if ages else None, "oldest": max(ages) if ages else None}
+            game = game or _source_game(root, day, leg)
+            out.append({"inputs": v63_evidence.of_record(leg, game), "goals": v63_evidence.goal_stage(leg, game)})
+        except (KeyError, TypeError, ValueError, AttributeError):
+            out.append(None)
+    return out
+
+
+def _risk(rec):
+    """What the five lines need together (``v63_double.concentration``), from the lock's own grids."""
+    import v63_double
+    try:
+        return v63_double.concentration(rec["legs"], rec["lines"])
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
 
 
 def rows(root, now, finals=None):
@@ -125,6 +158,7 @@ def rows(root, now, finals=None):
                         "winning_line": rec["lines"].index(scores) + 1 if hit else None,
                         "lineups": [bool(leg["lineup"]) for leg in rec["legs"]],
                         "injury_feeds": [bool(leg["injury_feed"]) for leg in rec["legs"]],
+                        "known": _known(root, day, rec["legs"], own), "risk": _risk(rec),
                         "prices": [_prices(leg, rec["cutoff"], V) for leg in rec["legs"]]})
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
             out.append({"day": day, "status": INVALID, "record": rec})
@@ -199,7 +233,8 @@ def outlook(root, now, day, *, saved=True):
                 # Shown with its own check time, also when the lines themselves have expired.
                 windows[first].update(readiness=view.get("readiness") or [], readiness_at=view["as_of"])
                 if view.get("prediction_engine") == "V63" and now <= V.utc(view["expires"]):
-                    windows[first].update(lines=view["lines"], coverage=view["coverage"], prediction_engine="V63", blend="shown")
+                    windows[first].update(lines=view["lines"], coverage=view["coverage"], prediction_engine="V63", blend="shown",
+                                          risk=view.get("risk"))
                     preview = {"updated_at_utc": view["as_of"]}
         except study.BAD:
             pass

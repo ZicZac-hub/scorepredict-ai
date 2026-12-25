@@ -108,14 +108,25 @@ def _leg_top(q):
 
 
 def five_of(top_a, top_b):
-    """The five likeliest joint exact scores, or None if a folded tail cell could outrank one."""
+    """The five likeliest joint exact scores, or None if a folded tail cell could outrank one.
+
+    Also None when fewer than five have a chance above zero: a sparse grid is never padded with
+    impossible lines."""
     (a, tail_a, max_a), (b, tail_b, max_b) = top_a, top_b
     joint = sorted(((pa * pb, sa, sb, pa, pb) for pa, sa in a for pb, sb in b),
                    key=lambda x: (-x[0], x[1], x[2]))[:5]
+    if not whole_five(joint):
+        return None
     bound = max(tail_a * max_b, tail_b * max_a)
     if bound > 0 and bound >= joint[-1][0]:
         return None
     return sum(x[0] for x in joint), joint
+
+
+def whole_five(joint):
+    """Five different joint scores ``(chance, score, score, ...)``, each with a finite chance above zero."""
+    return (len(joint) == 5 and len({(x[1], x[2]) for x in joint}) == 5
+            and all(math.isfinite(x[0]) and x[0] > 0 for x in joint))
 
 
 def ranked_pairs(legs, grids, *, close=None):
