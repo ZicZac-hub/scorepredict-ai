@@ -29,7 +29,7 @@ def test_parse_labels_and_skips_unusable_rows():
     assert "4" not in got and got["5"]["finished"] is True and got["5"]["label"] == "FT"
 
 
-def test_only_games_in_their_live_window_cost_a_request_and_one_request_serves_a_minute():
+def test_only_games_in_their_live_window_cost_a_request_and_one_request_serves_every_visitor():
     calls = []
 
     def fetch(key):
@@ -40,13 +40,18 @@ def test_only_games_in_their_live_window_cost_a_request_and_one_request_serves_a
              {"id": "12", "ko": (NOW + timedelta(hours=5)).isoformat()}]
     out = L.scores(games, NOW, key="k", fetch=fetch, clock=lambda: t[0])
     assert out == {"11": {"score": "1-0", "status": "1H", "minute": 20, "label": "20'", "finished": False}}
-    t[0] += 30
+    t[0] += 14
     L.scores(games, NOW, key="k", fetch=fetch, clock=lambda: t[0])
-    assert len(calls) == 1                                   # cached for a minute, shared by every visitor
+    assert len(calls) == 1                                   # kept 15 seconds, shared by every visitor
+    assert L.scores([games[1]], NOW, key="k", fetch=fetch, clock=lambda: t[0] + 1) == {}
+    assert len(calls) == 1
     assert L.scores([games[1]], NOW, key="k", fetch=fetch, clock=lambda: t[0] + 999) == {}
     assert len(calls) == 1                                   # nothing live to show: no request
-    assert L.scores(games, NOW, key=None, fetch=fetch, clock=lambda: t[0] + 999) == out   # no key: last known only
+    assert L.scores(games, NOW, key=None, fetch=fetch, clock=lambda: t[0] + 99) == out   # no key: last known only
+    assert L.scores(games, NOW, key=None, fetch=fetch, clock=lambda: t[0] + 999) == {}   # and never an old minute as live
     assert len(calls) == 1
+    L.scores(games, NOW, key="k", fetch=fetch, clock=lambda: t[0] + 2)
+    assert len(calls) == 2
 
 
 def test_a_game_that_left_the_live_list_keeps_its_last_score_as_unverified_full_time():
@@ -110,3 +115,54 @@ def test_website_marks_live_games_picks_and_doubles_without_touching_verified_on
     assert picks[0]["live"]["lines_possible"] == 2                         # 1-0 and 2-0, not 0-0
     assert doubles[0]["live_lines_possible"] == {"five": 2, "ten": 2}
     assert doubles[0]["games"][1]["live"]["label"] == "10'"
+
+
+def test_a_finished_game_shows_the_providers_own_final_at_once():
+    lists, asked = [[_match(11, "2H", 90, 2, 1)], [], []], []
+    game = [{"id": "11", "ko": (NOW - timedelta(minutes=110)).isoformat()}]
+
+    def one(key, ids):
+        asked.append(ids)
+        if len(asked) == 1:
+            raise RuntimeError("busy")
+        return [_match(11, "FT", 90, 3, 1)]
+    run = lambda t: L.scores(game, NOW, key="k", fetch=lambda k: lists.pop(0), fetch_ids=one, clock=lambda: t)["11"]
+    run(0.0)
+    assert run(16.0)["finished"] is False                    # no answer: not called finished on a guess
+    assert (run(32.0)["score"], run(33.0)["label"]) == ("3-1", "FT") and asked == [["11"], ["11"]]
+
+
+def test_live_requests_slow_down_and_leave_the_allowance_for_the_picks(monkeypatch):
+    game, calls = [{"id": "11", "ko": NOW.isoformat()}], []
+    monkeypatch.setattr(L, "FAST_REQUESTS", 2)
+    ask = lambda t: L.scores(game, NOW, key="k", fetch=lambda k: (calls.append(t), [])[1], clock=lambda: t)
+    for t in (100.0, 115.0, 130.0, 160.0, 175.0):
+        ask(t)
+    assert calls == [100.0, 115.0, 175.0]                    # every 15 seconds, then once a minute
+    assert L.status(game, NOW, key="k") is None
+    L._STATE["left"] = L.KEEP_FOR_PICKS - 1
+    ask(900.0)
+    assert len(calls) == 3 and L.status(game, NOW, key="k") == "allowance"
+
+
+def test_the_page_says_why_no_live_score_is_shown(monkeypatch):
+    monkeypatch.delenv("API_FOOTBALL_KEY", raising=False)
+    monkeypatch.setitem(L._KEY, "value", None)
+    assert L.status([{"id": "1", "ko": NOW.isoformat()}], NOW) == "no_key"
+    assert L.status([{"id": "1", "ko": (NOW + timedelta(hours=2)).isoformat()}], NOW) is None
+
+
+def test_live_scores_are_laid_over_the_page_and_never_stored_in_it(monkeypatch):
+    now = datetime.now(timezone.utc)
+    ko = (now - timedelta(minutes=30)).isoformat()
+    entry = {"score": "1-0", "status": "1H", "minute": 30, "label": "30'", "finished": False}
+    monkeypatch.setattr(L, "scores", lambda games, at: {"1": entry})
+    monkeypatch.setattr(L, "status", lambda games, at: None)
+    row = {"id": "1", "ko": ko, "state": "live", "top": [["1-0", 10]], "final": None}
+    data = {"games": [row], "highlight_games": [row], "picks": [], "pick": None,
+            "doubles": [{"day": "d", "games": [{"id": "1", "ko": ko}, {"id": "2", "ko": ko}], "finals": [None, None],
+                         "lines": [["1-0", 1, "0-0", 1, 1], ["0-0", 1, "0-0", 1, 1]]}]}
+    shown, live = matchday_site._with_live(data, now)
+    assert shown["games"][0]["live"]["score"] == "1-0" == shown["doubles"][0]["games"][0]["live"]["score"]
+    assert live["games"] == {"1": entry} and live["doubles"] == {"d": {"five": 1, "ten": 1}}
+    assert "live" not in row and "live" not in data["doubles"][0]["games"][0] and "live_lines_possible" not in data["doubles"][0]

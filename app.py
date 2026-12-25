@@ -1,5 +1,7 @@
 """ZicZac Predict AI Worldwide: free Streamlit UI, live API, walk-forward validation."""
 import streamlit as st
+import site_reload
+site_reload.apply()  # a merged update is used straight away, without a reboot
 import matchday_site
 from private_access import require_access
 

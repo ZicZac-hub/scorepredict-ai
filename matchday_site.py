@@ -10,16 +10,24 @@ Ordinary prediction screens hide internal model labels. A separate read-only
 archive exposes selected model names and published results, not raw diagnostics.
 """
 from datetime import date, datetime, timedelta, timezone
+import hashlib
 import json
 import logging
 import os
 from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
 import threading
 
 import website_routing
 
 WEB = Path(__file__).with_name("matchday_web")
-REFRESH_SECONDS = 60
+REFRESH_SECONDS = 60      # the page is rebuilt at least this often while somebody looks at it
+CHECK_SECONDS = 10        # GitHub is asked this often whether anything new was saved; if so, rebuild at once
+HISTORY_SECONDS = 300     # the slow Exact Five history, or sooner when a new result is verified
+BUILD_LIMIT = 150         # seconds one build may take
 SCORES = 7
 LOG = logging.getLogger(__name__)
 LEAGUE_NAMES = {"DED": "Eredivisie", "PPL": "Primeira Liga", "BSA": "Brazil Serie A", "ELC": "Championship",
@@ -787,12 +795,10 @@ _CODE = None
 
 def _agents(root, now):
     """The agents' own records, and whether this server runs the website code last checked on main."""
-    global _CODE
     try:
         import zz_agents
-        import zz_agent_tasks
         if _CODE is None:          # what this process loaded, not what a later update leaves on disk
-            _CODE = zz_agent_tasks.code_mark()
+            _served_code()
         view = zz_agents.control_centre(root, now)
         newest = view.get("code")
         view["newest_code"] = None if not newest else newest == _CODE
@@ -831,7 +837,7 @@ def _history_job(root, now):
             _HISTORY["busy"] = False
 
 
-def _history(root, now, *, wait):
+def _history(root, now, *, wait, build_view=True):
     """Exact Five history and the method catalogue for the records pages (read-only).
 
     Built apart from the match screens so they never wait for it or fail with it:
@@ -843,6 +849,8 @@ def _history(root, now, *, wait):
     except Exception:  # noqa: BLE001
         LOG.exception("The method list could not be built")
         registry = None
+    if not build_view:
+        return {"exact_five": None, "registry": registry}
     if wait:
         _history_job(root, now)
     else:
@@ -855,8 +863,10 @@ def _history(root, now, *, wait):
         return {"exact_five": _HISTORY["view"], "registry": registry}
 
 
-def build(root=None, now=None):
-    """Everything the website shows, from the saved records at ``now``."""
+def build(root=None, now=None, *, history=True):
+    """Everything the website shows, from the saved records at ``now``.
+
+    ``history=False`` leaves out the slow Exact Five history; the caller adds its last good copy."""
     import v47_pro_five as v
     import v48_daily_pair as pair
     import v49_single_seven as seven
@@ -972,13 +982,10 @@ def build(root=None, now=None):
     except Exception:  # noqa: BLE001  the rest of the page never depends on the V56 records
         LOG.exception("V56 doubles unavailable")
     _attach_corrections(finals, games, all_games, picks, doubles)
-    try:   # live, unofficial scores of games being played (never stored, never graded)
-        _attach_live(games, all_games, picks, doubles, cutoff)
-    except Exception:  # noqa: BLE001  the page never fails because of live scores
-        LOG.exception("Live scores could not be attached")
+    # Live scores are not part of this data: ``_with_live`` lays them over it at every visit.
     from website_prediction_archive import archive
     prediction_archive = archive(root, now=cutoff, finals=finals)
-    prediction_archive.update(_history(root, cutoff, wait=now is not None))
+    prediction_archive.update(_history(root, cutoff, wait=now is not None, build_view=history))
     outcome_results = _outcome_results(all_games)
     verified_times = []
     for row in finals.values():
@@ -1076,25 +1083,138 @@ def _attach_live(games, all_games, picks, doubles, cutoff):
     return live
 
 
+def _with_live(data, now=None):
+    """(the page data with live scores on it, the live part alone).
+
+    The stored page data is never changed: only copies of the rows being played are marked. The
+    live part is what an open page needs to update itself without receiving everything again."""
+    import live_board
+    now = now or datetime.now(timezone.utc)
+    lists = {k: data.get(k) or [] for k in ("games", "highlight_games", "picks", "doubles")}
+    rows = {}
+    for g in [*lists["games"], *lists["highlight_games"], *lists["picks"], *(x for d in lists["doubles"] for x in d.get("games") or [])]:
+        if g.get("ko") and not g.get("final") and "void" not in (g.get("state"), g.get("status")) \
+                and live_board.in_window(live_board._utc(g["ko"]), now):
+            rows[str(g["id"])] = g
+    if not rows:
+        return data, {"games": {}, "doubles": {}, "problem": None}
+
+    def copies(items):
+        return [dict(x) if str(x.get("id")) in rows else x for x in items]
+    marked = {k: copies(lists[k]) for k in ("games", "highlight_games", "picks")}
+    marked["doubles"] = [dict(d, games=copies(d["games"])) if any(str(x.get("id")) in rows for x in d.get("games") or []) else d
+                         for d in lists["doubles"]]
+    live = _attach_live(marked["games"], marked["highlight_games"], marked["picks"], marked["doubles"], now)
+    pick = data.get("pick")
+    if pick:
+        marked["pick"] = next((p for p in marked["picks"] if p.get("id") == pick.get("id") and p.get("day") == pick.get("day")), pick)
+    return {**data, **marked}, {
+        "games": live, "problem": live_board.status(list(rows.values()), now),
+        "doubles": {d["day"]: d["live_lines_possible"] for d in marked["doubles"] if d.get("live_lines_possible")}}
+
+
 # ------------------------------------------------------------------ cache
 
 _LOCK = threading.Lock()
 _STATE = {"payload": None, "built": 0.0, "busy": False}
 
 
-def _refresh():
+def _version(data):
+    """Names one state of the page. Two builds that show the same thing have the same name."""
+    shown = {k: x for k, x in data.items() if k not in ("now", "source_checked_at")}
+    return hashlib.sha256(json.dumps(shown, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+SECRET = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|DATABASE|CREDENTIAL|DSN", re.I)
+
+
+def _build_beside(code, what):
+    """Run ``website_build`` of the repository copy in ``code``. It gets no key or password."""
+    with tempfile.TemporaryDirectory(prefix="ziczac-build-") as folder:
+        out = Path(folder) / "out.json"
+        env = {k: x for k, x in os.environ.items() if not SECRET.search(k)}
+        done = subprocess.run([sys.executable, str(code / "website_build.py"), what, str(out)], cwd=code, env=env,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=BUILD_LIMIT)
+        if done.returncode:
+            raise RuntimeError(done.stderr[-1500:])
+        return json.loads(out.read_text(encoding="utf-8"))
+
+
+def _build_from(root):
+    """The page from the repository copy, read by the code saved with it (see ``website_build``)."""
+    code = Path(root).parent
+    if not (code / "website_build.py").is_file():
+        return build(root=root)
+    try:
+        fresh = _build_beside(code, "payload")
+    except Exception:  # noqa: BLE001  this process can still read the same data itself
+        LOG.exception("The separate website build failed")
+        return build(root=root)
+    agents = fresh.get("agents") or {}
+    if agents.get("code"):           # the build says which code is newest; the page is served by this one
+        agents["newest_code"] = agents["code"] == _served_code()
+    with _LOCK:
+        view = _HISTORY["view"]
+        due = (not _HISTORY["busy"] and (_HISTORY.get("results") != fresh.get("latest_verified_at") or
+                                         datetime.now(timezone.utc).timestamp() - _HISTORY.get("built", 0) > HISTORY_SECONDS))
+        if due:
+            _HISTORY.update(busy=True, results=fresh.get("latest_verified_at"), built=datetime.now(timezone.utc).timestamp())
+    fresh["prediction_archive"]["exact_five"] = view
+    if due:
+        threading.Thread(target=_history_beside, args=(code,), daemon=True).start()
+    return fresh
+
+
+def _history_beside(code):
+    view = None
+    try:
+        view = _build_beside(code, "history")
+    except Exception:  # noqa: BLE001  keep the last good history
+        LOG.exception("The Exact Five history could not be built")
+    with _LOCK:
+        _HISTORY["busy"] = False
+        if view is not None:
+            _HISTORY["view"] = view
+            current = _STATE["payload"]
+            if current and current.get("prediction_archive"):   # show it now, not at the next build
+                new = {**current, "prediction_archive": {**current["prediction_archive"], "exact_five": view}}
+                _STATE.update(payload=new, version=_version(new))
+
+
+def _served_code():
+    """The fingerprint of the code this process loaded, taken once."""
+    global _CODE
+    if _CODE is None:
+        import zz_agent_tasks
+        _CODE = zz_agent_tasks.code_mark()
+    return _CODE
+
+
+def _refresh(only_if_changed=False):
     try:
         with _LOCK:
             use_remote = _STATE.get("sync_enabled", False) and _STATE["payload"] is not None
+        checked = None
         if use_remote:
             import website_data_sync
+            if only_if_changed:
+                try:
+                    newer = website_data_sync.changed()
+                except Exception:  # noqa: BLE001  one missed look: the full refresh reports a real outage
+                    return
+                if not newer:
+                    with _LOCK:
+                        _STATE["source_checked_at"] = datetime.now(timezone.utc).isoformat()
+                    return
             root, checked = website_data_sync.snapshot()
-            fresh = build(root=root)
+            fresh = _build_from(root)
             fresh["source_checked_at"] = checked
         else:
             fresh = build()
         with _LOCK:
-            _STATE.update(payload=fresh, built=datetime.now(timezone.utc).timestamp(), sync_error=False)
+            _STATE.update(payload=fresh, version=_version(fresh), built=datetime.now(timezone.utc).timestamp(), sync_error=False)
+            if checked:
+                _STATE["source_checked_at"] = checked
             # Serve the bundled scores immediately; then trigger the first remote
             # sync without waiting for the normal one-minute refresh interval.
             if _STATE.get("sync_enabled") and not use_remote:
@@ -1110,13 +1230,14 @@ def _refresh():
 
 
 def payload():
-    """Refresh the shared data mirror and website payload, not the application code."""
+    """The shared page data. Every call also looks, at most every ``CHECK_SECONDS``, for a new save."""
     now = datetime.now(timezone.utc).timestamp()
     with _LOCK:
         current, stale = _STATE["payload"], now - _STATE["built"] > REFRESH_SECONDS
-        start = stale and not _STATE["busy"]
+        look = bool(_STATE.get("sync_enabled")) and now - _STATE.get("looked", 0.0) >= CHECK_SECONDS
+        start = (stale or look) and not _STATE["busy"]
         if start:
-            _STATE["busy"] = True
+            _STATE.update(busy=True, looked=now)
     if current is None:
         if start:
             _refresh()
@@ -1127,10 +1248,15 @@ def payload():
             return dict(current, refreshing=_STATE.get("sync_enabled", False) and not _STATE.get("source_checked_at"),
                         source_stale=_STATE.get("sync_error", False))
     if start:
-        threading.Thread(target=_refresh, daemon=True).start()
+        threading.Thread(target=_refresh, kwargs={"only_if_changed": not stale}, daemon=True).start()
     with _LOCK:
-        return dict(_STATE["payload"], refreshing=_STATE["busy"],
-                    source_stale=_STATE.get("sync_error", False))
+        out = dict(_STATE["payload"], refreshing=stale and _STATE["busy"],
+                   source_stale=_STATE.get("sync_error", False))
+        if _STATE.get("source_checked_at"):
+            out["source_checked_at"] = _STATE["source_checked_at"]
+        if _STATE.get("version"):
+            out["version"] = _STATE["version"]
+        return out
 
 
 # ------------------------------------------------------------------ page
@@ -1185,8 +1311,24 @@ def render(st):
     if _STATE["payload"] is None:
         waiting.markdown('<div class="zz-loading">Loading today\'s scores</div>', unsafe_allow_html=True)
     data = payload()
+    try:   # live, unofficial scores of games being played (never stored, never graded)
+        shown, live = _with_live(data)
+    except Exception:  # noqa: BLE001  the page never fails because of live scores
+        LOG.exception("Live scores could not be attached")
+        shown, live = data, {"games": {}, "doubles": {}, "problem": "provider"}
     waiting.empty()
-    request = _component()(data=_compact(data), view=str(st.query_params.get("view", "")),
+    # An open page says which version it holds. When that is still the newest, only the live part and
+    # the check time are sent (about 1 KB instead of 1.5 MB), so it can ask every few seconds.
+    asked = st.session_state.get("ziczac_matchday")
+    asked = asked if isinstance(asked, dict) else {}
+    held = asked.get("have")
+    if held and held == data.get("version"):
+        sent = {k: data.get(k) for k in ("version", "now", "source_checked_at", "source_stale", "refreshing")}
+        sent["same"] = True
+    else:
+        sent = _compact(data)
+    # ``answers``: Streamlit passes nothing on when all is identical, and the page would wait for a reply.
+    request = _component()(data={**sent, "live": live, "answers": asked.get("at")}, view=str(st.query_params.get("view", "")),
                            chat_reply=st.session_state.get("zz_chat_reply"),
                            key="ziczac_matchday", default=None)
     chat = request.get("chat") if isinstance(request, dict) else None
@@ -1194,6 +1336,6 @@ def render(st):
         previous = st.session_state.get("zz_chat_reply") or {}
         if chat["id"] != previous.get("id"):
             import ziczac_chatbot
-            answer = ziczac_chatbot.respond(st, chat, data)
+            answer = ziczac_chatbot.respond(st, chat, shown)
             st.session_state["zz_chat_reply"] = {"id": chat["id"], "answer": answer}
             st.rerun()
