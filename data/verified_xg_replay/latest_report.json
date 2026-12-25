@@ -2,26 +2,29 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-24T21:42:42.474171+00:00",
+      "at_utc": "2026-12-25T00:02:01.701503+00:00",
       "enabled": true,
-      "reason": "no_new_source_evidence",
+      "reason": "partial_or_complete_source_packets",
       "eligible_legs": 31,
-      "attempted_legs": 0,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 4,
-      "new_packets": []
+      "daily_attempts_used": 2,
+      "new_packets": [
+        "1557531",
+        "1557533"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-24T21:31:14.456449+00:00",
+      "at_utc": "2026-12-24T23:48:31.826175+00:00",
       "enabled": true,
-      "reason": "provider_access_or_subscription",
+      "reason": "provider_access_subscription_or_network_error",
       "eligible_frozen_forecasts": 31,
       "daily_request_limit": 36,
-      "daily_requests_used": 10,
+      "daily_requests_used": 12,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
-    "sportmonks_last_provider_reason": "provider_access_or_subscription"
+    "sportmonks_last_provider_reason": "provider_access_subscription_or_network_error"
   },
   "evidence_shortfall": {
     "training_cases_needed": 0,
@@ -31,18 +34,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 1786,
-    "authenticated_packets": 1786,
-    "packets_with_3_xg_rows_each_side": 175,
-    "packets_with_6_xg_rows_each_side": 157,
+    "packets_seen": 1820,
+    "authenticated_packets": 1820,
+    "packets_with_3_xg_rows_each_side": 177,
+    "packets_with_6_xg_rows_each_side": 159,
     "packets_with_both_provider_XIs": 14,
-    "unique_fixtures_with_authenticated_packets": 523
+    "unique_fixtures_with_authenticated_packets": 536
   },
-  "frozen_history_records": 151,
+  "frozen_history_records": 153,
   "comparison_uses_original_pre_kickoff_probabilities": true,
   "independently_settled_candidate_cases": 120,
   "case_exclusions": {
-    "missing_verified_final": 16
+    "missing_verified_final": 18
   },
   "minimum_evidence": {
     "training_cases": 30,
