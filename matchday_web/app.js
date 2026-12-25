@@ -278,17 +278,31 @@
       el('p', {}, el('small', {}, 'For reading only. It does not change the scores. Checked ' + ago(m.news.checked) + '.')),
       ...side(m.home, m.news.home), ...side(m.away, m.news.away));
   }
+  // Counted from the provider's match records. Never part of the scores.
+  function playerFacts(m) {
+    const rows = ['home', 'away'].map(k => [m[k], (m.player_facts || {})[k]]).filter(([, p]) => p);
+    if (!rows.length) return null;
+    return el('details', { cls: 'review' }, el('summary', {}, 'Players this season'),
+      el('p', {}, el('small', {}, 'Counted from match records. For reading only, it does not change the scores.')),
+      ...rows.flatMap(([name, p]) => [el('p', {}, el('b', {}, name), el('small', {}, ` · ${p.matches} of ${p.of} matches, ${p.goals_named} of ${p.goals} goals named`)),
+        p.scorers.length > 0 && el('p', {}, 'Scorers: ' + p.scorers.map(([who, g, a]) => `${who} ${g}` + (a ? ` (${plural(a, 'assist')})` : '')).join(', ')),
+        p.regulars != null && el('p', {}, `${plural(p.regulars, 'player')} started at least two in three matches; ${p.players_started} have started`),
+        el('p', {}, p.sent_off_last.length ? 'Sent off in the last match: ' + p.sent_off_last.join(', ') : p.last_known ? 'Nobody was sent off in the last match.' : 'The last match has no record yet.')].filter(Boolean)));
+  }
   // Found by AI services that searched the web. Each name carries the page it came from. Never part of the scores.
   function aiNews(m) {
     const n = m.ai_news;
     if (!n) return null;
     const when = Object.entries(n.searched).map(([name, at]) => `${name} ${ago(at)}`).join(', ');
-    const side = (name, rows) => rows.length > 0 && [el('p', {}, el('b', {}, name)),
-      ...rows.map(x => el('p', {}, `${x.player}: ${x.why} (reported ${x.said}). `, el('small', {}, `Found by ${x.services.length > 1 ? 'both services' : 'one service'}. Source: `, ...x.sources.flatMap(([title, url], i) =>
-        [i ? ', ' : null, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;text-decoration:underline' }, title)]).filter(Boolean))))];
+    const links = sources => sources.flatMap(([title, url], i) =>
+      [i ? ', ' : null, el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', style: 'color:inherit;text-decoration:underline' }, title)]).filter(Boolean);
+    const extra = k => (n.notes || {})[k] || [];
+    const side = (name, rows, k) => rows.length + extra(k).length > 0 && [el('p', {}, el('b', {}, name)),
+      ...extra(k).map(x => el('p', {}, `${x.text} (${x.said}). `, el('small', {}, 'Source: ', ...links(x.sources)))),
+      ...rows.map(x => el('p', {}, `${x.player}: ${x.why} (reported ${x.said}). `, el('small', {}, `Found by ${x.services.length > 1 ? 'both services' : 'one service'}. Source: `, ...links(x.sources))))];
     return el('details', { cls: 'review' }, el('summary', {}, 'Team news found by AI search'),
       el('p', {}, el('small', {}, 'Not checked by a person, and it does not change the scores.' + (when ? ` Last search: ${when}.` : ''))),
-      ...(side(m.home, n.home) || []), ...(side(m.away, n.away) || []),
+      ...(side(m.home, n.home, 'home') || []), ...(side(m.away, n.away, 'away') || []),
       !n.home.length && !n.away.length && el('p', {}, 'No reported absences found.'));
   }
   function squadRows(m) {
@@ -312,7 +326,7 @@
       ...team(m.home, m.home_view, 'at home', m.absences.home), ...team(m.away, m.away_view, 'away', m.absences.away),
       m.rest && row('Days since the last match', `${m.rest.home_rest_days} and ${m.rest.away_rest_days}`),
       row('Line-ups', m.lineups ? 'Confirmed' : 'Not out yet'),
-      ...squadRows(m), teamNews(m), aiNews(m),
+      ...squadRows(m), playerFacts(m), teamNews(m), aiNews(m),
       (m.missing || []).length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What is missing'), ...m.missing.map(t => el('p', {}, t))),
       m.sources.length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What each source expects'),
         ...m.sources.map(([name, hda, goals]) => row(name[0].toUpperCase() + name.slice(1), hda.map(x => Math.round(100 * x) + '%').join(' / '), `${goals[0].toFixed(1)} and ${goals[1].toFixed(1)} goals`))),
