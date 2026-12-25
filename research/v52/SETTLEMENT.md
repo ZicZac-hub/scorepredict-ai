@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-24T20:35:19.667452+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-25T01:02:19.118577+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -14,7 +14,7 @@ Checked 2026-12-24T20:35:19.667452+00:00. A leg is overdue when it is still pend
 | v51_single | 9 | 0 | 0 |
 | v52_single | 10 | 0 | 0 |
 | v51_every_game | 958 | 0 | 13 |
-| v52_every_game | 1063 | 4 | 16 |
+| v52_every_game | 1067 | 0 | 16 |
 
 ## Time from full time to the verified result
 
@@ -28,7 +28,7 @@ Checked 2026-12-24T20:35:19.667452+00:00. A leg is overdue when it is still pend
 | v51_single | 9 | 4.1 | 12.2 | 9 | 0 |
 | v52_single | 10 | 10.7 | 26.4 | 9 | 0 |
 | v51_every_game | 958 | 7.0 | 428.5 | 758 | 142 |
-| v52_every_game | 1063 | 6.5 | 428.5 | 822 | 172 |
+| v52_every_game | 1067 | 6.5 | 428.5 | 826 | 172 |
 
 ## Overdue legs (0)
 
