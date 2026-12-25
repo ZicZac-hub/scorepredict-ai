@@ -4,6 +4,7 @@
 (() => {
   const ZONE = 'Australia/Sydney';
   const $ = id => document.getElementById(id);
+  const motion = window.zzMotion;
   let data = null;
   const state = { page: 'home', day: null, league: 'All', list: 0, game: null, dday: null, dwin: null };
   try { Object.assign(state, JSON.parse(sessionStorage.getItem('zz') || '{}')); } catch (e) { /* storage off */ }
@@ -34,18 +35,33 @@
     svg.setAttribute('aria-hidden', 'true'); if (width) svg.style.strokeWidth = width;
     path.setAttribute('d', ICONS[name]); svg.append(path); return svg;
   }
-  function kit(team, size, cls) {
-    const [body, sleeve, trim, pattern, other] = kitOf(team).split(',');
-    let paint = body;
-    if (pattern === 'stripes') paint = `repeating-linear-gradient(90deg,${other} 0 6.2%,${body} 6.2% 12.4%)`;
-    if (pattern === 'hoops') paint = `repeating-linear-gradient(0deg,${other} 0 9%,${body} 9% 18%)`;
-    if (pattern === 'halves') paint = `linear-gradient(90deg,${body} 50%,${other} 50%)`;
-    if (pattern === 'centre') paint = `linear-gradient(90deg,${body} 38%,${other} 38% 62%,${body} 62%)`;
-    if (pattern === 'diagonal') paint = `linear-gradient(135deg,${body} 50%,${other} 50%)`;
-    const part = (name, fill) => el('u', { style: `--m:url(img/kit-${name}.webp);background:${fill}` });
-    return el('span', { cls: 'kit ' + (cls || ''), style: `--s:${size}px`, 'aria-hidden': 'true' },
-      part('body', paint), part('sleeve', sleeve), part('trim', trim), el('img', { src: 'img/kit-shade.webp', alt: '' }));
+  /* A flat shirt in the team's colours. Unknown teams: white at home, dark away. */
+  function svg(tag, attrs, ...kids) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    node.append(...kids); return node;
   }
+  function kit(team, away) {
+    const known = kitOf(team) !== PLAIN;
+    const [body, sleeve, , pattern, other] = (known ? kitOf(team) : away ? '#0A1F15,#0A1F15' : '#FFFFFF,#FFFFFF').split(',');
+    const line = { stroke: body.toLowerCase() === '#0a1f15' ? '#5d7568' : '#0A1F15', 'stroke-width': 1.2, 'stroke-linejoin': 'round' };
+    const band = (x, y, width, height) => svg('rect', { x, y, width, height, fill: other });
+    const marks = { stripes: [band(8, 3, 1.8, 18), band(11.1, 3, 1.8, 18), band(14.2, 3, 1.8, 18)], hoops: [band(6, 8.5, 12, 2.6), band(6, 14, 12, 2.6)],
+      halves: [band(12, 3, 6, 18)], centre: [band(10.3, 3, 3.4, 18)], diagonal: [svg('path', { d: 'M18 9v12H8z', fill: other })] }[pattern] || [];
+    return el('span', { cls: 'kit', 'aria-hidden': 'true' }, svg('svg', { viewBox: '0 0 24 24', class: 'shirt' },
+      svg('path', { d: 'M8 3 4 5 2 9l3 2 1-1V21h12V10l1 1 3-2-2-4-4-2z', fill: sleeve }),
+      svg('path', { d: 'M8 3 6.500 9.500V21h11V9.500L16 3z', fill: body }), ...marks,
+      svg('path', { d: 'M8 3 4 5 2 9l3 2 1-1v11h12V10l1 1 3-2-2-4-4-2c-.500 1.500-2 2.500-4 2.500S8.500 4.500 8 3z', fill: 'none', ...line }),
+      svg('path', { d: 'M8 3c.500 1.500 2 2.500 4 2.500S15.500 4.500 16 3z', fill: '#eef3ef', ...line })));
+  }
+  const kits = (home, away) => el('span', { cls: 'kits' }, kit(home), kit(away, true));
+  /* Stadium-board digits: "2-1" becomes three tiles. */
+  const flaps = (score, cls) => el('span', { cls: 'digits ' + (cls || ''), role: 'img', 'aria-label': String(score).replace('-', ' to ') },
+    [...String(score)].map((c, i) => el('span', { cls: 'flap num' + (c === '-' ? ' sep' : ''), style: `--d:${i * 90}ms` }, c)));
+  const chip = (text, cls) => num(text, 'chip ' + (cls || ''));
+  const chev = () => el('span', { cls: 'chev' }, icon('right', 18, 2.600));
+  const link = (title, note, run) => el('button', { cls: 'card row tilt', on: run }, el('span', { cls: 'grow' }, el('b', { cls: 'h' }, title), note && el('small', {}, note)), chev());
+  const bar = (value, cls) => el('span', { cls: 'bar ' + (cls || ''), 'aria-hidden': 'true' }, el('i', { 'data-w': Math.max(0, Math.min(100, value)) }));
   const num = (text, cls) => el('span', { cls: 'num ' + (cls || '') }, text);
   const dash = score => String(score).replace('-', '–');
   const pct = value => (value >= 10 ? Math.round(value) : value.toFixed(1)) + '%';
@@ -53,7 +69,7 @@
   const onDay = (day, options) => new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', ...options }).format(new Date(day + 'T12:00:00Z'));
   const longDay = day => `${onDay(day, { weekday: 'long' })} ${onDay(day, { day: 'numeric', month: 'short' })}`;
   const shortDay = day => `${onDay(day, { weekday: 'short' })} ${onDay(day, { day: 'numeric', month: 'short' })}`;
-  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const plural = (n, word) => `${n.toLocaleString('en-AU')} ${word}${n === 1 ? '' : /ch$/.test(word) ? 'es' : 's'}`;
   const started = iso => new Date(iso) <= new Date();
 
   function go(page, extra) {
@@ -94,7 +110,7 @@
       .map(([page, name]) => el('button', { 'aria-current': active === page && 'page', on: () => go(page) }, name)));
   }
   function dayStrip() {
-    return el('div', { cls: 'days' }, data.days.map(day => el('button', { 'aria-pressed': String(day === state.day), on: () => set({ day, league: 'All', list: 0 }) },
+    return el('div', { cls: 'days', role: 'group', 'aria-label': 'Pick a day' }, data.days.map(day => el('button', { 'aria-pressed': String(day === state.day), on: () => set({ day, league: 'All', list: 0 }) },
       el('span', {}, onDay(day, { weekday: 'short' })), num(onDay(day, { day: 'numeric' })))));
   }
   /* Days to pick from, newest first on screen, so tomorrow is always one tap away. */
@@ -127,7 +143,6 @@
   }
   const none = text => el('p', { cls: 'empty' }, text);
   const noGames = () => none(state.day < data.today ? 'No games to show for this day.' : `Scores for ${onDay(state.day, { weekday: 'long' })} come out about a day before kick-off.`);
-  const fits = (used, row, least) => Math.max(least, Math.floor((innerHeight - used) / row));
 
   const outcomeLabel = key => ({win:'Win', draw:'Draw', loss:'Loss'}[key] || '—');
   const outcomeColor = key => ({win:'#087a3b', draw:'#906500', loss:'#b3141f'}[key]);
@@ -137,7 +152,7 @@
   const resultTag = correct => correct == null ? null : el('b', {style:'color:' + (correct ? '#087a3b' : '#b3141f')}, correct ? 'HIT' : 'LOSS');
   function ratePanel() {
     const p = data.outcome_summary || {};
-    return el('section', { cls: 'card panel outcome-panel', style: 'margin-top:12px' },
+    return el('section', { cls: 'card panel outcome-panel' },
       el('h2', {}, 'Win rate · Win / Loss / Draw'),
       el('div', { cls: 'num', style: 'font-size:38px;color:#087a3b' }, rateText(p.accuracy)),
       el('small', {}, p.total ? `${p.correct} correct of ${p.total} verified predictions · Loss rate ${rateText(p.loss_rate)} (${p.incorrect} incorrect)` : 'Awaiting verified final results'));
@@ -146,13 +161,36 @@
   /* Each rate on its own, the exact five first: one good number must not stand in for the others. */
   function realResults() {
     const perf = data.performance || {}, wdl = data.outcome_summary || {};
-    const line = (name, wins, total, page) => el('button', { cls: 'resultrow', on: () => go(page) }, el('span', {}, name),
-      el('b', { cls: 'num' }, total ? `${wins} of ${total}` : 'None yet'), el('small', {}, total ? rateText(100 * wins / total) : ''));
+    const line = (name, wins, total, page, cls) => el('button', { cls: 'stat', on: () => go(page) }, el('span', { cls: 'label' }, name),
+      el('b', { cls: 'num', 'data-count': total ? wins : null, 'data-tail': total ? ` of ${total}` : null }, total ? `${wins} of ${total}` : 'None yet'),
+      el('small', {}, total ? rateText(100 * wins / total) : ''), bar(total ? 100 * wins / total : 0, cls));
     const five = perf.five || {}, ten = perf.ten || {}, exact = perf.exact || {};
-    return el('section', { cls: 'card panel', style: 'margin-top:12px' }, el('h2', {}, 'Real results so far'),
+    return el('section', { cls: 'card panel' }, el('h2', {}, 'Real results so far'),
       line('Exact 5 doubles', five.wins, five.settled, 'five'), line('Exact 10 doubles', ten.wins, ten.settled, 'ten'),
-      line('Exact score, top pick', exact.wins, exact.settled, 'highlights'), line('Win, draw or lose', wdl.correct, wdl.total, 'highlights'),
-      el('small', {}, 'Locked before kick-off, checked against the verified 90-minute score.'));
+      line('Exact score, top pick', exact.wins, exact.settled, 'highlights'), line('Win, draw or lose', wdl.correct, wdl.total, 'highlights', 'gold'),
+      el('small', { cls: 'note' }, 'Locked before kick-off, checked against the verified 90-minute score.'));
+  }
+  /* The last verified results, passing by. Hits and misses alike. */
+  function ticker() {
+    const list = bars().slice(0, 12);
+    if (list.length < 4) return null;
+    const one = (g, copy) => el('span', { 'aria-hidden': copy && 'true' }, el('b', { cls: g.correct ? '' : 'miss' }, g.correct ? 'HIT' : 'MISS'), `${g.home} ${dash(g.final)} ${g.away}`);
+    return el('div', { cls: 'ticker', role: 'group', 'aria-label': 'Latest win, draw or lose results' }, el('div', { cls: 'track' }, list.map(g => one(g)), list.map(g => one(g, true))));
+  }
+  const soonest = () => data.games.filter(g => g.state === 'next' && !started(g.ko)).sort((a, b) => a.ko.localeCompare(b.ko))[0];
+  function nextKickoff() {
+    const g = soonest();
+    return g && el('button', { cls: 'glass nextko', on: () => go('score', { game: g.id }) },
+      el('span', { cls: 'grow' }, el('small', {}, 'Next kick-off'), el('b', {}, `${g.home} v ${g.away}`)), el('span', { cls: 'clock num', id: 'clock', 'data-ko': g.ko }));
+  }
+  let shown = '';
+  function tick() {
+    const box = $('clock');
+    if (!box) return;
+    const left = Math.floor((Date.parse(box.dataset.ko) - Date.now()) / 1000);
+    if (left < 0) return draw();
+    const two = n => String(n).padStart(2, '0'), text = `${two(Math.floor(left / 3600))}:${two(Math.floor(left % 3600 / 60))}:${two(left % 60)}`;
+    box.replaceChildren(...[...text].map((c, i) => el('span', { cls: shown && shown[i] !== c && 'tick' }, c))); shown = text;
   }
 
   /* ---------- agents: only what their own records show */
@@ -195,7 +233,7 @@
         item.scores && row('Final scores', item.scores.join(' / ')),
         row('Confirmed lineups', item.confirmed + ' of 2 games'), row('Injury coverage', item.injuries + ' of 2 games'));
     };
-    return [el('section', { cls: 'card panel five-study', style: 'margin-top:14px;overflow-wrap:anywhere' },
+    return [el('section', { cls: 'card panel five-study', style: 'overflow-wrap:anywhere' },
       el('h2', {}, 'Double 5 research'),
       el('p', {}, 'Automatic picks lock 20–25 minutes before the first kick-off. Named pairs have their own earlier window. Skipped days have no official pick.'),
       study.engine && study.reference_engine && el('div', {},
@@ -282,7 +320,7 @@
   }
   function matchResearch(rows, title) {
     if (!rows || !rows.length) return null;
-    return el('section', { cls: 'card panel', style: 'margin-top:12px;overflow-wrap:anywhere' }, el('h2', {}, title),
+    return el('section', { cls: 'card panel', style: 'overflow-wrap:anywhere' }, el('h2', {}, title),
       el('p', {}, 'Background facts only. The chances come from prices and the score model, not from this list.'),
       ...rows.map((m, i) => researchCard(m, i === 0)));
   }
@@ -304,7 +342,7 @@
   function missPanel(m) {
     if (!m || !m.settled) return [];
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
-    return [el('section', { cls: 'card panel', style: 'margin-top:12px;overflow-wrap:anywhere' }, el('h2', {}, 'Every daily five, checked again'),
+    return [el('section', { cls: 'card panel', style: 'overflow-wrap:anywhere' }, el('h2', {}, 'Every daily five, checked again'),
       row('Won', `${m.wins} of ${m.settled}`, `${m.expected.toFixed(1)} expected from their own estimates. The true rate is likely between ${pc(m.range[0])} and ${pc(m.range[1])}.`),
       ...Object.entries(m.reasons).map(([why, n]) => row(why, String(n))),
       m.scores_ranked > 0 && row('Real scores outside a match’s five likeliest', `${m.scores_outside_top_five} of ${m.scores_ranked}`),
@@ -320,7 +358,7 @@
   function testsPanel(t) {
     if (!t) return [];
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
-    return [el('section', { cls: 'card panel', style: 'margin-top:12px;overflow-wrap:anywhere' }, el('h2', {}, 'Improvement tests'),
+    return [el('section', { cls: 'card panel', style: 'overflow-wrap:anywhere' }, el('h2', {}, 'Improvement tests'),
       el('p', {}, `${t.games.toLocaleString('en-AU')} settled matches over ${plural(t.days, 'day')}. Each day is tested with settings learned from earlier days only. These are replays, not live wins.`),
       el('details', { cls: 'review' }, el('summary', {}, 'Score ideas'),
         ...t.ideas.filter(r => r.games).map(r => row(r.name, r.strict_low > 0 ? 'Better' : r.high < 0 ? 'Worse' : 'Not proven', `${r.games.toLocaleString('en-AU')} matches`))),
@@ -332,8 +370,8 @@
     const fit = c.fit, study = c.pair_study, trials = c.trials;
     const miss = { both_scores_missing: 'Neither final score appeared', first_leg_score_missing: 'First score missing',
       second_leg_score_missing: 'Second score missing', both_scores_present_not_on_one_line: 'Scores on different lines' };
-    const title = [el('h1', { style: 'font-size:32px' }, 'Agents'), el('div', { cls: 'sub' }, c.available ? `Last pass ${ago(c.last_tick)}. Sydney time.` : 'The agents have not run yet.')];
-    const panel = (name, ...kids) => el('section', { cls: 'card panel', style: 'margin-top:12px' }, el('h2', {}, name), ...kids);
+    const title = [el('h1', { cls: 'long' }, 'Agents'), el('div', { cls: 'sub' }, c.available ? `Last pass ${ago(c.last_tick)}. Sydney time.` : 'The agents have not run yet.')];
+    const panel = (name, ...kids) => el('section', { cls: 'card panel' }, el('h2', {}, name), ...kids);
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
     if (!c.available) return [...title, ...c.agents.map(a => el('section', { cls: 'card panel agent' }, el('div', { cls: 'agenthead' }, el('h2', {}, a.name), el('span', { cls: 'state offline' }, STATUS.offline))))];
     return [...title,
@@ -368,8 +406,7 @@
   }
   function agentsButton() {
     const list = (data.agents || {}).agents || [], bad = list.filter(a => ['offline', 'failed', 'unavailable'].includes(a.status)).length;
-    return el('button', { cls: 'card nextup tap', on: () => go('agents') }, el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'Agents'),
-      el('small', {}, !(data.agents || {}).available ? 'Not started yet' : bad ? `${bad} of ${list.length} need attention` : `${list.length} active · ${(data.agents.issues || []).length} open issues`)), icon('right', 24, 2.400));
+    return link('Agents', !(data.agents || {}).available ? 'Not started yet' : bad ? `${bad} of ${list.length} need attention` : `${list.length} active · ${plural((data.agents.issues || []).length, 'open issue')}`, () => go('agents'));
   }
 
   function freshness() {
@@ -380,8 +417,10 @@
     const status = data.source_stale ? 'Update delayed · showing last saved scores'
       : data.source_checked_at ? 'Results source checked: ' + format(data.source_checked_at)
       : 'Showing bundled results · checking for updates';
-    return el('div', { cls: 'sub', style: 'margin:8px 0;line-height:1.5', role: 'status' },
-      status, el('br'), 'Latest verified result: ' + format(data.latest_verified_at) + ' · Sydney time');
+    const playing = data.games.filter(g => g.live && !g.live.finished && g.state !== 'done').length;
+    return el('div', { cls: 'top' }, el('div', {}, state.page === 'home' && el('div', { cls: 'brand-inline' }, el('span', { cls: 'mark' }, 'Z'), 'ZicZac Predict AI'),
+      el('p', { cls: 'meta', role: 'status' }, status, ' · Latest verified result: ', el('b', {}, format(data.latest_verified_at)), ' · Sydney time')),
+      data.source_stale ? el('span', { cls: 'live late' }, 'Delayed') : playing ? el('span', { cls: 'live' }, el('i'), playing + ' live') : null);
   }
 
   /* ---------- pages */
@@ -389,29 +428,26 @@
     home() {
       const pick = data.pick, dbl = doubleOf(), next = pick && gameOf(pick);
       const count = gamesOn(data.focus).length;
-      const tile = (page, name, note, pic, hot) => el('button', { cls: 'tile tap' + (hot ? ' hot' : ''), on: () => go(page) }, el('span', { cls: 'pic' }, pic), el('span', {}, el('span', { cls: 'num name', style: 'display:block' }, name), el('small', {}, note)));
-      const box = (text, cls) => num(text, 'sb ' + (cls || ''));
-      const pair = dbl && dbl.lines.length ? [box(dash(dbl.lines[0][0])), '+', box(dash(dbl.lines[0][2]))] : [box('–'), '+', box('–')];
+      const tile = (page, name, note, pic, cls, mark) => el('button', { cls: 'card tile tilt ' + (cls || ''), on: () => go(page) }, mark && el('span', { cls: 'wm num', 'aria-hidden': 'true' }, mark),
+        el('span', { cls: 'pic' }, pic), el('span', {}, el('span', { cls: 'num name' }, name), el('small', {}, note)));
+      const pair = dbl && dbl.lines.length ? [chip(dash(dbl.lines[0][0])), '+', chip(dash(dbl.lines[0][2]))] : [chip('–'), '+', chip('–')];
       return [
-        el('div', { cls: 'num brand' }, 'ZicZac Predict AI'),
-        realResults(),
-        archiveButton(),
-        el('div', { cls: 'hero' },
-          el('div', { cls: 'ballshadow' }), el('div', { cls: 'ballbox', 'aria-hidden': 'true' }, el('div', { cls: 'ball' })),
-          el('h1', {}, 'Pick your', el('br'), 'prediction'), el('div', { cls: 'sub' }, `${longDay(data.focus)}, ${plural(count, 'game')}`)),
-        el('div', { cls: 'tiles' },
-          tile('score', '1 game', 'Correct score', pick ? [box(dash(pick.top[0][0])), num(pct(pick.top[0][1]), 'name')] : [box('–')], true),
-          tile('five', '5 doubles', dbl ? (dbl.lines.length ? doubleLabel(dbl) : dbl.note) : 'Coming soon', pair),
-          tile('wdl', 'Win / Loss / Draw', 'Match result', [box('W', 'y'), box('D', 'l'), box('L', 'l')])),
-        el('button', { cls: 'card nextup tap', on: () => go('highlights', { hpage: 0 }) },
-          el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'All prediction highlights'), el('small', {}, plural(bars().length, 'finished match') + ' · Win / Loss / Draw')), icon('right', 24, 2.400)),
-        next && el('button', { cls: 'card nextup tap', on: () => go('score', { game: next.id }) }, kit(next.home, 44), kit(next.away, 44),
-          el('span', { style: 'flex:1' }, el('b', {}, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
+        ticker(),
+        el('div', { cls: 'home-grid' },
+          el('div', { cls: 'col' }, realResults(), archiveButton(), nextKickoff()),
+          el('div', { cls: 'col first' },
+            el('div', { cls: 'hero' }, el('div', {}, el('h1', {}, 'Pick your prediction'), el('div', { cls: 'sub' }, `${longDay(data.focus)} · ${plural(count, 'game')}`)), motion.ballBox()),
+            el('div', { cls: 'tiles' },
+              tile('score', '1 game', 'Correct score', pick ? [chip(dash(pick.top[0][0])), num(pct(pick.top[0][1]), 'name')] : [chip('–')], 'hot', '1'),
+              tile('five', '5 doubles', dbl ? (dbl.lines.length ? doubleLabel(dbl) : dbl.note) : 'Coming soon', pair, '', '5'),
+              tile('wdl', 'Win / Draw / Loss', 'Match result', [chip('W', 'on'), chip('D', 'soft'), chip('L', 'soft')], 'wide')))),
+        link('All prediction highlights', plural(bars().length, 'finished match') + ' · Win / Draw / Loss', () => go('highlights', { hpage: 0 })),
+        next && el('button', { cls: 'card row tilt', on: () => go('score', { game: next.id }) }, kits(next.home, next.away),
+          el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
             ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${next.live.finished ? 'FT' : 'Live'} ${dash(next.live.score)} · ${next.live.label}`)
-            : el('small', {}, `1 game pick, ${onDay(next.day, { weekday: 'short' })} ${time(next.ko)}`)), icon('right', 24, 2.400)),
+            : el('small', {}, `1 game pick · ${onDay(next.day, { weekday: 'short' })}`)), num(time(next.ko), 'time')),
         agentsButton(),
-        el('button', { cls: 'card nextup tap', on: () => go('how') }, el('span', { style: 'flex:1;text-align:left' }, el('b', {}, 'How it works'),
-          el('small', {}, 'What goes into each score, and how every pick is checked')), icon('right', 24, 2.400)),
+        link('How it works', 'What goes into each score, and how every pick is checked', () => go('how')),
       ];
     },
 
@@ -419,9 +455,9 @@
 
     /* How the scores are made (owner, 21 Dec 2026). Only what the code really does. */
     how() {
-      const card = (title, text) => el('section', { cls: 'card panel', style: 'margin-top:12px' }, el('h2', {}, title), el('p', {}, text));
+      const card = (title, text) => el('section', { cls: 'card panel' }, el('h2', {}, title), el('p', {}, text));
       return [
-        el('h1', { style: 'margin-top:14px' }, 'How it works'),
+        el('h1', {}, 'How it works'),
         el('div', { cls: 'sub' }, 'Many data signals. One chance for every score. Every pick tracked.'),
         card('Team strength', 'Every team has a strength rating built from its past results, updated after each game. Beating a stronger side counts for more. Teams are also compared through the opponents they have both played and opponents of a similar strength.'),
         card('Form at home and away', 'Recent results carry more weight than old ones, and home and away games are counted separately, because many teams play very differently on the road.'),
@@ -431,19 +467,19 @@
         card('Chance, not confidence', 'Every line shows its estimated chance of coming in. The five-line total is the chance that one of the five comes in. Most exact-score bets lose.'),
         card('Full transparency', 'Every pick is locked before kick-off with a fingerprint, and graded against the verified 90-minute score. Wins and losses stay on the records page, and a pick is never changed after the result.'),
         card('Always current', 'Prices, line-ups and team news are checked again every few minutes, and the models are tested only on days they have not seen.'),
-        el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result'),
+        link('Every locked result', null, () => go('archive')),
       ];
     },
 
     highlights() {
       const entries = bars(), size = 20, at = Math.min(state.hpage || 0, Math.max(0, Math.ceil(entries.length / size) - 1));
       return [
-        el('h1', { style: 'font-size:32px' }, 'Prediction highlights'),
+        el('h1', { cls: 'long' }, 'Prediction highlights'),
         el('div', { cls: 'sub' }, plural(entries.length, 'finished match') + ' · Sydney time'),
         ratePanel(),
         !entries.length && none('No verified finished matches yet.'),
         ...entries.slice(at * size, (at + 1) * size).map(item =>
-          el('div', { cls: 'card panel outcome-history', style: 'margin-top:8px' },
+          el('div', { cls: 'card panel outcome-history' },
             el('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap' },
               el('small', {}, shortDay(item.day) + ' · ' + time(item.ko)),
               el('b', { style: 'color:' + outcomeColor(item.outcome) }, outcomeLabel(item.outcome))),
@@ -459,10 +495,10 @@
     },
 
     matches() {
-      const list = filtered(), size = fits(432, 98, 3), at = Math.min(state.list, Math.max(0, Math.ceil(list.length / size) - 1));
+      const list = filtered(), size = 24, at = Math.min(state.list, Math.max(0, Math.ceil(list.length / size) - 1));
       return [
-        el('h1', { style: 'font-size:34px' }, 'Matches'), dayStrip(), chips(),
-        list.length ? el('div', { cls: 'card list' }, list.slice(at * size, (at + 1) * size).map(matchRow)) : noGames(),
+        el('h1', {}, 'Matches'), dayStrip(), chips(),
+        list.length ? el('div', { cls: 'match-grid' }, list.slice(at * size, (at + 1) * size).map(matchRow)) : noGames(),
         pager(list.length, size),
       ];
     },
@@ -479,61 +515,90 @@
       const step = (by, name, label) => el('button', { cls: 'round tap', 'aria-label': label, on: () => set({ game: all[(at + by + all.length) % all.length].id }) }, icon(name, 22, 2.600));
       const top = g.top.slice(0, 7), rest = 100 - top.reduce((sum, x) => sum + x[1], 0);
       const label = g.state === 'void' ? 'Void' : g.state === 'done' ? 'Finished' : g.live ? (g.live.finished ? 'Full time · awaiting verified result' : `Live · ${g.live.label}`) : g.state === 'live' ? 'Awaiting verified result' : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
+      const locked = g.state === 'done' || g.state === 'void' || g.locked || g.state === 'live';
+      const board = el('section', { cls: 'card panel' },
+        el('div', { cls: 'row flat headline' }, kits(g.home, g.away), el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${g.home} v ${g.away}`), el('small', {}, `AI top pick ${dash(top[0][0])} · ${pct(top[0][1])} chance`, g.league && ` · ${g.league}`)),
+          el('span', { cls: 'tag' }, `${onDay(g.day, { weekday: 'short' })} ${time(g.ko)}`)),
+        picker(g, top),
+        el('div', { cls: 'status' + (locked ? ' on' : '') }, locked && g.state !== 'void' && icon('tick', 20, 3), locked ? label : label + ' · not locked yet'));
+      if (g.state === 'done' && g.won) motion.cheer(board, 'game-' + g.id);
       return [
-        modes('score'),
-        el('div', { cls: 'when' }, el('span', { cls: 'pill' + (g.live ? ' live' : g.pick ? ' y' : '') }, g.live && !g.live.finished && el('i', { cls: 'dot' }), label), el('span', {}, `${shortDay(g.day)}, ${time(g.ko)}`)),
+        modes('score'), el('h1', {}, 'Correct score'),
         g.live && g.state !== 'done' && livePanel(g, top),
-        g.corrected_from && g.state === 'done' && el('div', { cls: 'sub', style: 'margin-top:6px' },
+        g.corrected_from && g.state === 'done' && el('div', { cls: 'sub' },
           `Result corrected by the provider: now ${dash(g.final)} (first shown as ${dash(g.corrected_from)}). Graded on ${dash(g.final)}.`),
-        el('div', { cls: 'duel' }, el('div', { cls: 'side' }, kit(g.home, 112, 'big'), g.home),
-          el('div', { cls: 'mid' }, el('h1', { cls: 'num', 'aria-label': `Most likely score ${top[0][0]}` }, dash(top[0][0])), el('span', { cls: 'chance' }, `${pct(top[0][1])} chance`)),
-          el('div', { cls: 'side' }, kit(g.away, 112, 'big b'), g.away)),
-        all.length > 1 && el('div', { cls: 'pager', style: 'margin:0' }, step(-1, 'left', 'Previous game'), el('span', {}, `Game ${at + 1} of ${all.length}`), step(1, 'right', 'Next game')),
-        g.state === 'done' && el('div', { cls: 'card panel', style: 'margin-top:8px' },
-          el('h2', {}, 'Full time · ', dash(g.final)),
-          el('div', {}, 'Predicted: ', dash(top[0][0]), ' · ', g.pick ? 'Seven-score pick: ' : 'Exact score: ', resultTag(g.won)),
-          correctOutcome(g) !== null && el('div', {}, 'Win / Draw / Loss: ', resultTag(correctOutcome(g)))),
-        el('div', { cls: 'grow' }),
-        el('div', { cls: 'card panel' }, el('h2', {}, 'Most likely scores', g.pick && el('small', {}, `${top.reduce((sum, x) => sum + x[1], 0).toFixed(0)}% one of these 7`)),
-          el('div', { cls: 'grid8' }, top.map(([s, p], i) => el('div', { cls: 'opt' + (i ? '' : ' y') }, num(dash(s)), pct(p))), el('div', { cls: 'opt word' }, num('Other'), pct(Math.max(0, rest)))),
-          g.hda && el('h2', {}, 'Who wins'), g.hda && split(g)),
+        g.state === 'done' && el('div', { cls: 'card panel fulltime' }, flaps(g.final),
+          el('div', { cls: 'grow' }, el('h2', {}, 'Full time'),
+            el('div', {}, 'Predicted ', dash(top[0][0]), ' · ', g.pick ? 'Seven-score pick: ' : 'Exact score: ', resultTag(g.won)),
+            correctOutcome(g) !== null && el('div', {}, 'Win / Draw / Loss: ', resultTag(correctOutcome(g))))),
+        el('div', { cls: 'side-grid' }, board,
+          el('div', { cls: 'card panel' }, el('h2', {}, 'Most likely scores', g.pick && el('small', {}, `${top.reduce((sum, x) => sum + x[1], 0).toFixed(0)}% one of these ${top.length}`)),
+            el('div', { cls: 'grid8' }, top.map(([s, p], i) => el('button', { cls: 'opt' + (i ? '' : ' y'), 'data-score': s, 'aria-label': `Show ${dash(s)}, ${pct(p)}`, on: () => showScore(s) }, num(dash(s)), pct(p))), el('div', { cls: 'opt word' }, num('Other'), pct(Math.max(0, rest)))),
+            g.hda && el('h2', {}, 'Who wins'), g.hda && split(g))),
+        all.length > 1 && el('div', { cls: 'pager' }, step(-1, 'left', 'Previous game'), el('span', {}, `Game ${at + 1} of ${all.length}`), step(1, 'right', 'Next game')),
       ];
     },
 
     archive: () => archivePage(),
     efive: () => efivePage(),
     methods: () => methodsPage(),
-    five: () => [archiveButton(), ...doublesPage(5), ...fiveStudy()],
-    ten: () => [archiveButton(), ...doublesPage(10)],
+    five: () => [...doublesPage(5), ...fiveStudy()],
+    ten: () => doublesPage(10),
 
     wdl() {
-      const list = filtered().filter(g => g.hda), size = fits(400, 116, 3), at = Math.min(state.list, Math.max(0, Math.ceil(list.length / size) - 1));
+      const list = filtered().filter(g => g.hda), size = 24, at = Math.min(state.list, Math.max(0, Math.ceil(list.length / size) - 1));
       return [
-        modes('wdl'), el('h1', { style: 'margin-top:14px' }, 'Win, draw or lose'), el('div', { cls: 'sub' }, `${shortDay(state.day)}, yellow is the pick`),
+        modes('wdl'), el('h1', {}, 'Win, draw or lose'), el('div', { cls: 'sub' }, `${shortDay(state.day)}, yellow is the pick`),
         dayStrip(), chips(),
-        list.length ? el('div', { cls: 'card list' }, list.slice(at * size, (at + 1) * size).map(winRow)) : noGames(),
+        list.length ? el('div', { cls: 'match-grid' }, list.slice(at * size, (at + 1) * size).map(winRow)) : noGames(),
         pager(list.length, size),
       ];
     },
   };
 
+  /* The score board of one match. The steps only look up a chance; they never change or save a pick. */
+  let showScore = () => {};
+  function picker(g, top) {
+    const now = top[0][0].split('-').map(Number), chance = new Map(top), tiles = [];
+    const read = el('div', { cls: 'readout', 'aria-live': 'polite' });
+    const say = () => {
+      const s = now.join('-'), p = chance.get(s);
+      read.replaceChildren(el('b', {}, dash(s)), p === undefined ? ` is outside the ${top.length} likeliest scores` : ` · ${pct(p)} chance${s === top[0][0] ? ' · AI pick' : ''}`);
+      document.querySelectorAll('[data-score]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.score === s)));
+    };
+    const turnTo = (i, value) => {
+      if (now[i] === value) return;
+      now[i] = value; const t = tiles[i];
+      if (motion.still) t.textContent = value;
+      else { t.classList.remove('flip'); void t.offsetWidth; t.classList.add('flip'); setTimeout(() => { t.textContent = now[i]; }, 220); }
+      say();
+    };
+    showScore = s => { s.split('-').forEach((n, i) => turnTo(i, +n)); read.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    const side = (i, name) => {
+      const by = (d, sign, word) => el('button', { 'aria-label': `${word} goal for ${name}`, on: () => turnTo(i, Math.max(0, Math.min(9, now[i] + d))) }, sign);
+      tiles[i] = el('span', { cls: 'big num' }, String(now[i]));
+      return el('div', { cls: 'stepper' }, by(1, '+', 'One more'), el('div', { cls: 'val' }, tiles[i]), by(-1, '−', 'One less'));
+    };
+    const box = el('div', {}, el('div', { cls: 'picker' }, side(0, g.home), num(':', 'colon'), side(1, g.away)), read);
+    say(); return box;
+  }
+
   function matchRow(g) {
-    const over = g.state === 'done', live = g.state === 'live';
-    const clock = time(g.ko).split(' ');
-    const line = team => el('span', {}, kit(team, 36), el('em', {}, team));
-    return el('button', { cls: 'row', on: () => go('score', { game: g.id }) },
-      g.live ? el('span', { cls: 't livetag' }, el('i', { cls: 'dot' }), el('small', {}, g.live.finished ? 'FT' : g.live.label))
-        : el('span', { cls: 't' }, num(clock[0]), el('small', {}, live ? 'live' : clock[1])),
-      el('span', { cls: 'teams' }, line(g.home), line(g.away)),
-      over ? el('span', { cls: 'pickbox ' + (g.won ? 'won' : 'lost') }, num(dash(g.final)), el('b', {}, g.won ? 'HIT' : `LOSS · Pick ${dash(g.top[0][0])}`))
-        : g.live ? el('span', { cls: 'pickbox live' }, num(dash(g.live.score)), el('b', {}, `Pick ${dash(g.top[0][0])}`))
-        : el('span', { cls: 'pickbox' + (live ? ' wait' : '') }, num(dash(g.top[0][0])), el('b', {}, pct(g.top[0][1]))));
+    const over = g.state === 'done', live = g.live && !over;
+    const [pick, chance] = g.top[0];
+    return el('button', { cls: 'card row match tilt', on: () => go('score', { game: g.id }) }, kits(g.home, g.away),
+      el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${g.home} v ${g.away}`),
+        el('small', {}, 'AI pick ', el('b', {}, dash(pick)), ` · ${pct(chance)}`, state.league === 'All' && g.league && ` · ${g.league}`), !over && bar(chance, 'thin')),
+      over ? el('span', { cls: 'end' }, chip(dash(g.final), g.won ? 'won' : 'lost'), el('b', { cls: g.won ? 'good' : 'bad' }, g.won ? 'HIT' : 'LOSS'))
+        : live ? el('span', { cls: 'end livetag' }, chip(dash(g.live.score), 'hotlive'), el('b', {}, el('i', { cls: 'dot' }), g.live.finished ? 'FT' : g.live.label))
+        : g.state === 'void' ? el('span', { cls: 'tag' }, 'Void')
+        : el('span', { cls: 'end' }, num(time(g.ko), 'time'), g.state === 'live' && el('small', {}, 'awaiting result')));
   }
   function winRow(g) {
     const best = ['win','draw','loss'].includes(g.outcome_pick) ? ['win','draw','loss'].indexOf(g.outcome_pick) : g.hda.indexOf(Math.max(...g.hda));
-    return el('div', { cls: 'wrow' }, el('div', { cls: 'wtop' }, kit(g.home, 32), kit(g.away, 32), el('span', {}, `${g.home} v ${g.away}`), g.live && g.state !== 'done' ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${dash(g.live.score)} · ${g.live.label}`) : el('small', {}, g.state === 'done' ? dash(g.final) : time(g.ko))),
-      el('div', { cls: 'three' }, [g.home, 'Draw', g.away].map((name, i) => el('div', { cls: i === best && 'y' }, el('em', {}, name), el('b', {}, g.hda[i] + '%')))),
-      g.state === 'done' && el('div', {}, 'Full time: ', dash(g.final), ' · Predicted ', outcomeLabel(g.outcome_pick), ' · ', resultTag(correctOutcome(g))));
+    return el('div', { cls: 'card wrow' }, el('div', { cls: 'row flat' }, kits(g.home, g.away), el('b', { cls: 'h grow' }, `${g.home} v ${g.away}`), g.live && g.state !== 'done' ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${dash(g.live.score)} · ${g.live.label}`) : num(g.state === 'done' ? dash(g.final) : time(g.ko), 'time')),
+      el('div', { cls: 'three' }, [g.home, 'Draw', g.away].map((name, i) => el('div', { cls: i === best && 'y' }, el('em', {}, name), el('b', { cls: 'num' }, g.hda[i] + '%'), bar(g.hda[i], 'thin')))),
+      g.state === 'done' && el('small', { cls: 'note' }, 'Full time: ', dash(g.final), ' · Predicted ', outcomeLabel(g.outcome_pick), ' · ', resultTag(correctOutcome(g))));
   }
   /* Live, unofficial score of a game being played; the pick counts only when the result is verified. */
   function livePanel(g, top) {
@@ -541,7 +606,7 @@
     const possible = picks.filter(s => { const [ph, pa] = s.split('-').map(Number), [lh, la] = L.score.split('-').map(Number); return ph >= lh && pa >= la; });
     const verdict = g.pick ? (possible.length ? `${possible.length} of ${picks.length} picked scores still possible` : 'None of the picked scores can happen now')
       : (possible.length ? `Pick ${dash(top[0][0])} still possible` : `Pick ${dash(top[0][0])} can no longer happen`);
-    return el('div', { cls: 'card panel livepanel', style: 'margin-top:8px' },
+    return el('div', { cls: 'card panel livepanel' },
       el('h2', {}, el('i', { cls: 'dot' }), L.finished ? 'Full time (unofficial)' : `Live · ${L.label}`),
       el('div', { cls: 'num livescore' }, dash(L.score)),
       el('div', {}, verdict),
@@ -551,11 +616,7 @@
     const best = g.hda.indexOf(Math.max(...g.hda));
     return el('div', { cls: 'split' }, ['Home', 'Draw', 'Away'].map((name, i) => el('span', { cls: i === best && 'y', style: `flex:${g.hda[i]} 1 0` }, `${name} ${g.hda[i]}%`)));
   }
-  function archiveButton() {
-    return el('button', {cls:'card nextup tap', on: () => go('archive')},
-      el('span', {style:'flex:1;text-align:left'}, el('b', {}, 'All prediction records'),
-        el('small', {}, 'Official and research results · available records')), icon('right', 24, 2.4));
-  }
+  const archiveButton = () => link('All prediction records', 'Official and research results', () => go('archive'));
   function archivePage() {
     const a = data.prediction_archive || {rows:[], summaries:[]};
     const kinds = ['All', ...new Set(a.rows.map(r => r.kind))];
@@ -571,16 +632,16 @@
       select.addEventListener('change',()=>set({[key]:select.value,apage:0}));
       return el('label',{style:'display:block;margin:6px 0'},label,select);
     };
-    return [el('h1',{style:'font-size:30px'},'All prediction records'),
+    return [el('h1', { cls: 'long' },'All prediction records'),
       el('div',{cls:'sub'},'Saved results · Sydney dates · research is not the official daily pick'),
-      el('button',{cls:'tile tap',on:()=>go('five')},'Back to daily doubles'),
+      link('Back to daily doubles', null, () => go('five')),
       ...(data.doubles || []).filter(d => d.review).slice(0,1).map(d => decisionBox(d, true)),
       el('div',{style:'display:flex;gap:8px;margin-top:8px'},
         el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('efive',{eview:'daily',epage:0})},el('b',{},'Exact Five history')),
         el('button',{cls:'card nextup tap',style:'flex:1',on:()=>go('methods',{msection:'All'})},el('b',{},'All methods'))),
       el('div',{cls:'card panel'},filter('Prediction type',kinds,kind,'akind'),filter('Model',models,model,'amodel'),
         el('small',{},'Only verified settled results count toward each separate hit rate.')),
-      ...summaries.map(s=>el('div',{cls:'card panel',style:'margin-top:6px'},
+      ...summaries.map(s=>el('div',{cls:'card panel'},
         el('b',{},s.model+' · '+s.kind),el('div',{},rateText(s.rate)+' · '+s.wins+' wins / '+s.losses+' losses'),
         el('small',{},(s.pending==null?'Pending count not reported':s.pending+' pending')+(s.void==null?'':' · '+s.void+' void')),
         s.recheck&&el('small',{},'Re-checked after the matches · not locked before kick-off · kept apart from real results'),
@@ -592,7 +653,7 @@
         const lines = el('details',{},el('summary',{},(r.recheck?'Re-check combinations (':'Original recorded combinations (')+r.line_count+')'),
           ...r.lines.map((line,i)=>el('div',{style:'padding:5px 0;'+(r.hit===true && line===final?'color:#087a3b;font-weight:800':'')},
             (i+1)+'. '+line+(r.hit===true&&line===final?' ✓':''))));
-        return el('section',{cls:'card panel',style:'margin-top:8px'},
+        return el('section',{cls:'card panel'},
           el('b',{},r.model+' · '+r.kind),el('small',{},' '+r.day+' · '+(r.recheck?'Re-checked after the match · not a locked prediction · not in any win rate':r.role_text||(r.official?'Daily-pair record':'Research record'))),
           r.note&&el('small',{},r.note),
           ...r.teams.map((t,i)=>el('div',{},t+(r.finals[i]?' — '+r.finals[i]:''))),
@@ -641,7 +702,7 @@
     const [text, color] = setResult(r);
     const why = r.miss_reason && (h.miss_labels || {})[r.miss_reason] || r.miss_reason;
     const prov = r.provenance;
-    return el('section', { cls: 'card panel', style: 'margin-top:8px' },
+    return el('section', { cls: 'card panel' },
       el('b', {}, r.method), el('small', {}, ` · ${r.day_label || r.day || ''} · ${(h.roles || {})[r.role] || (h.categories || {})[r.category] || ''}`),
       ...(r.teams || []).map((t, i) => el('div', {}, t + (r.finals && r.finals[i] ? ' — ' + r.finals[i] : ''))),
       el('b', { style: 'color:' + color }, text),
@@ -673,7 +734,7 @@
   }
   function efivePage() {
     const h = (data.prediction_archive || {}).exact_five;
-    if (!h) return [el('h1', { style: 'font-size:30px' }, 'Exact Five history'), none('The history is being rebuilt. Please look again in a minute.')];
+    if (!h) return [el('h1', { cls: 'long' }, 'Exact Five history'), none('The history is being rebuilt. Please look again in a minute.')];
     const w = h.website, all = historyRows(h);
     const views = [['daily', 'Website daily pick'], ['wins', 'Winning pairs'], ['frozen_research', 'Frozen research'],
       ['private_manual', 'Private manual picks'], ['revision', 'Revisions'], ['retrospective', 'Re-checks (not counted)'], ['quarantine', 'Quarantined']];
@@ -685,7 +746,7 @@
       return el('label', { style: 'display:block;margin:6px 0' }, label, select);
     };
     const tallyText = t => `${t.hits} won of ${t.settled} settled · ${t.pending} pending · ${t.void} void` + (t.expected_hits != null ? ` · model expected ${t.expected_hits} wins` : '');
-    const head = [el('h1', { style: 'font-size:30px' }, 'Exact Five history'),
+    const head = [el('h1', { cls: 'long' }, 'Exact Five history'),
       el('div', { cls: 'sub' }, 'Locked before kick-off · Sydney dates · re-checks never counted'),
       el('button', { cls: 'card nextup tap', on: () => go('archive') }, el('b', {}, 'Back to all records')),
       el('section', { cls: 'card panel' }, el('h2', {}, 'Website daily pick'),
@@ -697,20 +758,20 @@
       el('div', { cls: 'card panel' }, pick('View', views, view, 'eview'))];
     if (view === 'daily') {
       return [...head, ...w.days.map(d => d.row ? setCard(h, d.row) :
-        el('section', { cls: 'card panel', style: 'margin-top:8px' }, el('b', {}, d.series), el('small', {}, ' · ' + d.day), el('div', {}, 'No pick: ' + String(d.status).replace(/_/g, ' '))))];
+        el('section', { cls: 'card panel' }, el('b', {}, d.series), el('small', {}, ' · ' + d.day), el('div', {}, 'No pick: ' + String(d.status).replace(/_/g, ' '))))];
     }
     if (view === 'wins') {
-      return [...head, ...h.wins.map(x => el('section', { cls: 'card panel', style: 'margin-top:8px' },
+      return [...head, ...h.wins.map(x => el('section', { cls: 'card panel' },
         el('b', {}, (x.day_labels.length ? x.day_labels.join(', ') : x.days.join(', '))),
         ...x.legs.map((l, i) => el('div', {}, `${l.home_team || '?'} v ${l.away_team || '?'} — ${x.finals[i]}`)),
         el('small', { style: 'display:block' }, `${x.distinct_sets} different line set${x.distinct_sets === 1 ? '' : 's'} · ${x.appearances.length} method row${x.appearances.length === 1 ? '' : 's'}`),
         el('details', {}, el('summary', {}, 'Which methods won'),
           ...x.appearances.map(a => el('div', { style: 'padding:3px 0' }, `${a.method} · line ${a.line}` + (a.category === 'revision' ? ' · revision' : '')))))),
-        el('section', { cls: 'card panel', style: 'margin-top:8px' }, el('b', {}, 'Unselected candidate pairs'),
+        el('section', { cls: 'card panel' }, el('b', {}, 'Unselected candidate pairs'),
           el('div', {}, tallyText(h.unselected)), el('small', {}, 'Every eligible pair the research trial did not choose. Kept apart from frozen picks.'))];
     }
     if (view === 'retrospective') {
-      return [...head, ...h.retrospective.map(r => el('section', { cls: 'card panel', style: 'margin-top:8px' },
+      return [...head, ...h.retrospective.map(r => el('section', { cls: 'card panel' },
         el('b', {}, r.method), el('small', {}, ' · ' + r.day), ...(r.teams || []).map((t, i) => el('div', {}, t + (r.finals[i] ? ' — ' + r.finals[i] : ''))),
         el('b', {}, r.five_hit ? 'Would have won' : 'Would have lost'), el('small', { style: 'display:block' }, 'Made after the match. Never a locked prediction and never in a win rate.')))];
     }
@@ -722,7 +783,7 @@
     const stats = (h.methods || []).filter(m => m.category === view && (method === 'All' || m.method === method));
     return [...head,
       el('div', { cls: 'card panel' }, pick('Method', methods.map(m => [m, m]), method, 'emethod'),
-        view !== 'private_manual' && el('button', { cls: 'card nextup tap', style: 'margin-top:6px;width:100%', on: () => download(h, list) }, el('b', {}, 'Download these rows (CSV)'))),
+        view !== 'private_manual' && el('button', { cls: 'card nextup tap', on: () => download(h, list) }, el('b', {}, 'Download these rows (CSV)'))),
       ...stats.slice(0, method === 'All' ? 0 : 1).map(m => el('div', { cls: 'card panel' }, el('b', {}, m.method),
         el('div', {}, tallyText(m)), m.interval_95 && el('small', {}, `95% range ${m.interval_95[0]}–${m.interval_95[1]}% · ${m.first_day} to ${m.last_day}` + (m.no_pick ? ` · ${m.no_pick} no-pick days` : '')))),
       !list.length && none('No records in this view.'),
@@ -734,7 +795,7 @@
   }
   function methodsPage() {
     const a = data.prediction_archive || {}, reg = a.registry, h = a.exact_five || {};
-    if (!reg) return [el('h1', { style: 'font-size:30px' }, 'All methods'), none('The method list is being rebuilt.')];
+    if (!reg) return [el('h1', { cls: 'long' }, 'All methods'), none('The method list is being rebuilt.')];
     const sections = ['All', ...reg.sections];
     const section = sections.includes(state.msection) ? state.msection : 'All';
     const select = el('select', { style: 'width:100%;padding:8px;border-radius:8px;color:#151515;background:white', 'aria-label': 'Group' },
@@ -743,13 +804,13 @@
     const results = (series, prefixes) => (h.methods || []).filter(m => (m.series || []).some(s => series.includes(s) || (prefixes || []).some(p => s.startsWith(p))));
     const items = section === 'Branch-only experiments' ? [] : reg.methods.filter(m => section === 'All' || m.section === section);
     const ai = { none: 'No AI', commentary: 'AI text only, no numerical weight', numerical: 'AI can change numbers (bounded)', unverified: 'AI adapters configured; check each record' };
-    return [el('h1', { style: 'font-size:30px' }, 'All methods'),
+    return [el('h1', { cls: 'long' }, 'All methods'),
       el('div', { cls: 'sub' }, 'What each version does · code shows what it can do, frozen records show what it did'),
       el('button', { cls: 'card nextup tap', on: () => go('archive') }, el('b', {}, 'Back to all records')),
       el('div', { cls: 'card panel' }, el('label', { style: 'display:block' }, 'Group', select)),
       ...items.map(m => {
         const res = results(m.series, m.series_prefixes);
-        return el('section', { cls: 'card panel', style: 'margin-top:8px' },
+        return el('section', { cls: 'card panel' },
           el('b', {}, m.id), el('small', {}, ' · ' + m.stages.join(', ')),
           el('div', {}, m.summary),
           el('small', { style: 'display:block' }, ai[m.ai] || m.ai),
@@ -761,7 +822,7 @@
             ...m.sources_present.map(p => el('div', {}, el('a', { href: 'https://github.com/ZicZac-hub/scorepredict-ai/blob/main/' + p, target: '_blank', rel: 'noopener', style: 'color:#0b5d2a' }, p))),
             ...m.sources_missing.map(p => el('div', { style: 'color:#906500' }, p + ' (not in this checkout)'))));
       }),
-      (section === 'All' || section === 'Branch-only experiments') && el('section', { cls: 'card panel', style: 'margin-top:8px' },
+      (section === 'All' || section === 'Branch-only experiments') && el('section', { cls: 'card panel' },
         el('b', {}, 'Branch-only experiments'),
         el('div', {}, `${reg.branches.length} branch names look like experiments` + (reg.branches_captured_at ? ` (list taken ${reg.branches_captured_at.slice(0, 10)})` : '') + '.'),
         el('small', { style: 'display:block' }, 'Not reviewed. They have no frozen record on the main line and never count in a result.'),
@@ -898,17 +959,16 @@
 
   function doublesPage(n) {
     const d = doubleOf(), page = n === 5 ? 'five' : 'ten';
-    if (!d) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`), none('The next doubles come out about a day before kick-off.')];
-    if (!d.lines.length) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
-      data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
-      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), n === 5 && decisionBox(d)];
+    const title = el('h1', {}, `Exact ${n} doubles`);
+    const days = () => data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day }));
+    if (!d) return [modes(page), title, none('The next doubles come out about a day before kick-off.'), archiveButton()];
+    if (!d.lines.length) return [modes(page), title, days(),
+      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), n === 5 && decisionBox(d), archiveButton()];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
-    if (n === 10 && d.five_only) return [modes(page), el('h1', { style: 'margin-top:14px' }, `Exact ${n} doubles`),
-      data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
-      none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`)];
+    if (n === 10 && d.five_only) return [modes(page), title, days(),
+      none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`), archiveButton()];
     const won = n === 5 ? d.won5 : d.won10, done = d.finals.every(Boolean), ten = n === 10;
-    const size = ten ? 28 : 46;
-    const head = g => el('div', {}, el('div', { cls: 'kits' }, kit(g.home, size), kit(g.away, size)), g.home, el('br'), `v ${g.away}`,
+    const head = g => el('div', {}, kits(g.home, g.away), el('b', { cls: 'h' }, `${g.home} v ${g.away}`),
       g.league && el('small', { cls: 'ev', style: 'display:block' }, g.league, el('br'), time(g.ko)),
       g.live && el('small', { cls: 'livetag', style: 'display:block' }, el('i', { cls: 'dot' }), `${g.live.finished ? 'FT' : 'Live'} ${dash(g.live.score)} · ${g.live.label}`),
       g.corrected_from && el('small', { style: 'display:block' }, `Result corrected (was ${dash(g.corrected_from)})`),
@@ -916,7 +976,7 @@
       g.evidence && el('small', { cls: 'ev' }, el('br'), `Evidence: ${g.evidence}`),
       (g.warnings || []).length > 0 && el('small', { cls: 'ev', style: 'display:block;color:#906500' }, g.warnings.join(' · ')));
     const perf = (data.performance || {})[page] || {};
-    const record = el('div', { cls: 'sub' }, perf.settled
+    const record = el('p', {}, perf.settled
       ? `Live record, exact ${n} doubles: ${perf.wins} won, ${perf.losses} lost${perf.rate !== null && perf.rate !== undefined ? ` (${perf.rate}%)` : ''}, ${perf.pending} pending`
       : `Live record, exact ${n} doubles: no settled pick yet${perf.pending ? `, ${perf.pending} pending` : ''}`);
     const why = won === false && (d.reasons || []).length ? el('div', { cls: 'card why' }, el('b', {}, 'Why it lost'),
@@ -928,41 +988,49 @@
       d.named && d.named.opens ? 'Saved, not locked yet' :
       d.preview_only ? 'Preview · decision window between ' + time(d.locks_at) + ' and ' + time(d.decides_by) + ' Sydney' :
       d.locks_at ? 'Preview · scheduled lock ' + time(d.locks_at) + ' Sydney' : 'Preview';
-    return [
-      modes(page),
-      el('h1', { style: 'margin-top:12px' + (ten ? ';font-size:32px' : '') }, `Exact ${n} doubles`),
-      el('div', { cls: 'sub' }, `${shortDay(d.day)}, ${time(d.ko)}. ${lock}`),
-      d.locked && d.issued && el('div', { cls: 'sub' }, 'Issued ' +
+    const total = ten ? d.ten : d.five, final = d.finals.filter(Boolean).length, dead = won === null && (ten ? d.eliminated10 : d.eliminated5);
+    const saved = d.named && d.named.opens && !d.locked;
+    const slip = el('section', { cls: 'card panel dbl' + (ten ? ' ten' : '') },
+      el('div', { cls: 'row flat' }, el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${n} doubles slip`), el('small', {}, `${shortDay(d.day)} · first kick-off ${time(d.ko)}`)),
+        el('span', { cls: 'tag' + (d.locked ? ' gold' : '') }, d.status === 'void' ? 'Void' : done ? 'Final' : d.locked ? 'Locked' : saved ? 'Saved' : 'Preview')),
+      el('div', { cls: 'ring' }, svg('svg', { viewBox: '0 0 84 84', 'aria-hidden': 'true' }, svg('circle', { class: 'trk', cx: 42, cy: 42, r: 36 }), svg('circle', { class: 'val', cx: 42, cy: 42, r: 36, 'data-ring': total / 100 })),
+        el('div', {}, num(total.toFixed(1) + '%'), el('small', {}, d.locked ? `estimated chance at lock that one of these ${n} comes in` : `estimated chance that one of these ${n} comes in`), final > 0 && el('small', {}, `${final} of 2 finals verified`))),
+      el('div', { cls: 'dhead' }, head(d.games[0]), head(d.games[1])),
+      el('div', { cls: 'dlines' }, d.lines.slice(0, n).map(([a, pa, b, pb, p], i) => el('div', { cls: 'dline' + (done && d.finals[0] === a && d.finals[1] === b ? ' hit' : i ? '' : ' y') },
+        el('i', {}, String(i + 1)), el('span', { cls: 'cell' }, chip(dash(a)), pct(pa)), el('b', {}, '+'), el('span', { cls: 'cell' }, chip(dash(b)), pct(pb)), num(p.toFixed(1) + '%', 'ch')))),
+      won === null || d.status === 'void'
+        ? el('div', { cls: 'status' + (d.locked && !dead && d.status !== 'void' ? ' on' : '') }, d.locked && !dead && d.status !== 'void' && icon('tick', 20, 3),
+          d.status === 'void' ? 'Void · excluded from win rate' : dead ? 'No line left · waiting for the other final before grading' : d.locked ? 'Locked before kick-off' : saved ? 'Saved, not locked yet' : 'Preview, not locked yet')
+        : el('div', { cls: 'status ' + (won ? 'won' : 'lost') }, `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')} · ${won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'}`));
+    if (won) motion.cheer(slip, page + d.day);
+    const facts = [
+      el('p', {}, `${shortDay(d.day)}, ${time(d.ko)}. ${lock}`),
+      d.locked && d.issued && el('p', {}, 'Issued ' +
         new Date(d.issued).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short',
           hour: 'numeric', minute: '2-digit' }) + ' Sydney time'),
-      d.eligible_pairs > 0 && el('div', { cls: 'sub' },
+      d.eligible_pairs > 0 && el('p', {},
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       // The pair can change until the decision is locked.
-      d.preview_only && d.owner_pair && el('div', { cls: 'sub' }, 'These two matches are chosen by the owner. The five scores are an estimate until the lock: ' +
+      d.preview_only && d.owner_pair && el('p', {}, 'These two matches are chosen by the owner. The five scores are an estimate until the lock: ' +
         'fresh prices ' + (d.named && d.named.opens ? '' : 'and line-ups ') + 'can change them. Not locked yet.'),
-      !ten && namedBox(d),
-      d.preview_only && !d.owner_pair && el('div', { cls: 'sub' }, 'Early eligibility · ' +
+      d.preview_only && !d.owner_pair && el('p', {}, 'Early eligibility · ' +
         plural(d.preview_pairs, 'provisional pair') + '. This pair passes the preliminary timing, history and 5% coverage checks. ' +
         'Final checks start at ' + time(new Date(Date.parse(d.ko) - 3600000).toISOString()) +
         ' Sydney. Fresh prices, line-ups and updated scores can change the selection. Not a pick yet.'),
-      !ten && d.preview_only && d.blend === 'waiting' && el('div', { cls: 'sub' }, 'The blend of match model and bookmaker prices is waiting for ' +
+      !ten && d.preview_only && d.blend === 'waiting' && el('p', {}, 'The blend of match model and bookmaker prices is waiting for ' +
         'current prices. These lines come from the match model alone.'),
+      record];
+    return [
+      modes(page), title,
       d.live_lines_possible && won === null && el('div', { cls: 'sub livetag' }, el('i', { cls: 'dot' }),
         `Live: ${d.live_lines_possible[ten ? 'ten' : 'five']} of ${n} lines still possible (unofficial)`),
-      data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day })),
-      el('div', { cls: 'grow' }),
-      el('div', { cls: 'card dbl' + (ten ? ' ten' : '') },
-        el('div', { cls: 'dhead' }, head(d.games[0]), el('span', { cls: 'sp' }), head(d.games[1]), el('span', { cls: 'ch' }, 'Chance')),
-        d.lines.slice(0, n).map(([a, pa, b, pb, p], i) => el('div', { cls: 'dline' + (done && d.finals[0] === a && d.finals[1] === b ? ' hit' : i ? '' : ' y') },
-          el('i', {}, String(i + 1)), el('span', { cls: 'cell' }, num(dash(a)), pct(pa)), el('b', {}, '+'), el('span', { cls: 'cell' }, num(dash(b)), pct(pb)), num(p.toFixed(1) + '%', 'ch'))),
-        d.status === 'void' ? el('div', { cls: 'total' }, 'Void · excluded from win rate') :
-        won === null && (ten ? d.eliminated10 : d.eliminated5) ? el('div', { cls: 'total' }, 'No line left · waiting for the other final before grading') :
-        won === null ? el('div', { cls: 'total' }, d.locked ? (d.status === 'locked' ? 'Locked before kickoff' : 'Original estimate at lock') : 'Preview estimate', num((ten ? d.ten : d.five).toFixed(1) + '%'))
-          : el('div', { cls: 'total ' + (won ? 'won' : 'lost') }, d.finals.some(Boolean) ? `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')}` : 'Final', num(won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'))),
+      days(), slip,
+      el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
+      !ten && namedBox(d),
       why, !ten && unofficialBox(d.day), !ten && standingBox(d), !ten && readyBox(d),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
-      !ten && decisionBox(d), record,
-      n === 5 && el('button', { cls: 'card tap', on: () => go('archive') }, 'Every locked result, and how earlier methods did'),
+      !ten && decisionBox(d),
+      link(n === 5 ? 'Every locked result, and how earlier methods did' : 'All prediction records', null, () => go('archive')),
     ];
   }
 
@@ -981,13 +1049,17 @@
   function bars() {
     return data.outcome_results || [];
   }
-  function bar(item) {
+  const lead = g => {
+    if (!g.issued) return '';
+    const m = Math.floor((new Date(g.ko) - new Date(g.issued)) / 60000);
+    return m <= 0 ? '' : ` · Locked ${m < 120 ? m + ' min' : Math.floor(m / 60) + ' h'} before kick-off`;
+  };
+  function strike(item) {
     const cls = item.correct ? 'win' : 'lose';
     return el('button', { cls: 'res ' + cls, on: () => go('highlights', { hpage: Math.floor(bars().findIndex(g => g.id === item.id) / 20) }),
       'aria-label': item.home + ' v ' + item.away + ', ' + outcomeLabel(item.outcome) + ', final ' + item.final },
-      el('span', { cls: 'kits' }, kit(item.home, 30), num(dash(item.final)), kit(item.away, 30)),
-      el('span', { cls: 'txt' }, el('b', {}, item.home + ' v ' + item.away),
-        el('b', {}, 'Predicted ' + outcomeLabel(item.outcome_pick))),
+      flaps(item.final),
+      el('span', { cls: 'txt' }, el('b', {}, item.home + ' v ' + item.away), el('small', {}, 'Predicted ' + outcomeLabel(item.outcome_pick).toLowerCase() + lead(item))),
       el('span', { cls: 'badge num' }, item.correct ? 'HIT' : 'LOSS'));
   }
   function strip() {
@@ -997,7 +1069,7 @@
     if (!list.length) return;
     const show = () => {
       const old = box.querySelector('.res:not(.out)');
-      const next = () => box.replaceChildren(bar(list[turn % list.length]));
+      const next = () => box.replaceChildren(strike(list[turn % list.length]));
       if (!old) return next();
       old.classList.add('out'); setTimeout(next, 320);
     };
@@ -1007,18 +1079,44 @@
   }
 
   /* ---------- draw */
+  const TABS = [['home', 'Home'], ['matches', 'Matches'], ['score', 'Score'], ['five', 'Doubles']];
+  let tab = null;
   function nav() {
     const active = { home: 'home', agents: 'home', how: 'home', highlights: 'home', archive: 'five', efive: 'five', methods: 'five', matches: 'matches', score: 'score', five: 'five', ten: 'five', wdl: 'score' }[state.page];
-    $('nav').replaceChildren(...[['home', 'Home'], ['matches', 'Matches'], ['score', 'Score'], ['five', 'Doubles']]
-      .map(([page, name]) => el('button', { 'aria-current': active === page && 'page', on: () => go(page, page === 'score' ? { game: null } : null) }, icon(page, 25), name)));
+    const box = $('nav');
+    if (!box.children.length) {
+      box.append(...TABS.map(([page, name], i) => {
+        const b = el('button', { 'data-tab': page, style: `--n:${i}`, on: () => go(page, page === 'score' ? { game: null } : null) }, icon(page, 22), el('span', {}, name), el('span', { cls: 'count', hidden: 'hidden' }));
+        b.addEventListener('pointerdown', motion.ripple); return b;
+      }), el('span', { cls: 'pill', id: 'pill', 'aria-hidden': 'true' }));
+      new ResizeObserver(() => place(false)).observe(box);
+    }
+    const known = data && !data.error, counts = known ? { matches: gamesOn(data.focus).length, five: data.doubles.filter(d => d.lines.length && !['verified', 'void'].includes(d.status)).length } : {};
+    for (const b of box.querySelectorAll('[data-tab]')) {
+      const on = b.dataset.tab === active, n = counts[b.dataset.tab], badge = b.querySelector('.count');
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (on && tab && tab !== active && !motion.still) { const s = b.querySelector('svg'); s.classList.remove('bounce'); void s.getBoundingClientRect(); s.classList.add('bounce'); }
+      badge.hidden = !n; badge.textContent = n || '';
+    }
+    const moved = tab !== null && tab !== active, side = moved ? Math.sign(order(active) - order(tab)) : 0;
+    tab = active; place(moved);
+    const wdl = known && data.outcome_summary || {}, foot = $('railfoot');
+    foot.hidden = !wdl.total;
+    if (wdl.total) foot.replaceChildren('Win / draw / lose accuracy', num(rateText(wdl.accuracy)), `across ${wdl.total.toLocaleString('en-AU')} verified matches`);
+    return side;
   }
+  const order = page => TABS.findIndex(t => t[0] === page);
+  const place = move => { const on = $('nav').querySelector('[aria-current]'); if (on) motion.pill($('nav'), $('pill'), on, move); };
   function draw(top) {
     if (!pages[state.page]) state.page = 'home';
-    nav();
+    const side = nav();
     const body = !data ? [none("Loading today's scores")] : data.error ? [none('The scores are being refreshed. Please look again in a few minutes.')] : pages[state.page]();
-    $('main').replaceChildren(el('div', { cls: 'page' }, freshness(), body, care()));
+    const page = el('div', { cls: 'page' }, freshness(), body, care());
+    $('main').replaceChildren(page);
+    shown = ''; tick();
     for (const row of document.querySelectorAll('.chiprow')) row.classList.toggle('fits', row.lastChild.previousSibling.scrollWidth <= row.lastChild.previousSibling.clientWidth + 1);
     if (top) $('main').scrollTop = 0;
+    if (top && data) motion.enter(page, side); else motion.settled(page);
   }
   /* The server sends a match once and names it by id where it repeats (matchday_site._compact). */
   function unpack(fresh) {
@@ -1037,7 +1135,7 @@
     if (!data.error) {
       if (!data.days.includes(state.day) || !gamesOn(state.day).length) Object.assign(state, { day: data.focus, league: 'All', list: 0 });
       if (firstTime) {
-        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', agents: 'agents', history: 'efive', methods: 'methods', v47: 'five', single50: 'score' }[view];
+        const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', agents: 'agents', history: 'efive', methods: 'methods', v47: 'five', single50: 'score', score: 'score', wdl: 'wdl', highlights: 'highlights', how: 'how' }[view];
         if (wanted) state.page = wanted;
       }
     }
@@ -1064,6 +1162,7 @@
     row.scrollLeft += by;
     event.preventDefault();
   }, { passive: false });
+  setInterval(tick, 1000);
   let wide = innerHeight;
   addEventListener('resize', () => { if (Math.abs(innerHeight - wide) > 60) { wide = innerHeight; draw(); } });
   asked = Date.now();

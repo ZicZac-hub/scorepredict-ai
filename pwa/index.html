@@ -2,51 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1424"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ZicZac Predict">
-<meta name="description" content="ZicZac Matchday Studio 2.0. Live match research, five score doubles and recorded prediction history.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./studio.css">
-<title>ZicZac Predict AI · Matchday Studio 2.0</title>
+<meta name="theme-color" content="#0a1f15"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ZicZac">
+<meta name="description" content="ZicZac Predict AI: exact scores, five doubles and recorded results.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="stylesheet" href="./app.css">
+<title>ZicZac Predict AI</title>
 </head>
 <body>
+<div class="scene" aria-hidden="true"><img src="./img/stadium-night.webp" alt=""></div>
 <main class="shell">
-<header><a class="brand" href="https://ziczacscorepredict-ai.streamlit.app/?view=home"><img src="./icon.svg" alt=""><span><strong>ZicZac Predict AI</strong><small>FOOTBALL INTELLIGENCE</small></span></a><span class="version">VERSION 2.0</span></header>
-<nav aria-label="Main navigation">
-<a href="https://ziczacscorepredict-ai.streamlit.app/?view=home">Matchday Studio</a>
-<a href="https://ziczacscorepredict-ai.streamlit.app/?view=predict">Matches</a>
-<a href="https://ziczacscorepredict-ai.streamlit.app/?view=deep">Deep Research</a>
-<a href="https://ziczacscorepredict-ai.streamlit.app/?view=doubles">Five Doubles</a>
-<a href="https://ziczacscorepredict-ai.streamlit.app/?view=archive">History</a>
-<a href="https://ziczacscorepredict-ai.streamlit.app/?view=finished">Performance</a>
-<a href="https://ziczacscorepredict-ai.streamlit.app/?view=more">Settings</a>
-</nav>
-<section class="intro"><div><span class="eyebrow">YOUR MATCHDAY STUDIO · 2.0</span><h1>Make every match an informed one.</h1><p>Open live research, build your five doubles and check your real results.</p></div><p class="connection" role="status"><span class="dot"></span><span id="connection">Ready to open your live workspace.</span></p></section>
-<div class="top-grid">
-<section class="builder"><div class="builder-head"><span class="eyebrow">YOUR EXACT-SCORE WORKSPACE</span><h2>Two matches.<br><span>Five score doubles.</span></h2><p>Let Auto Select rank researched fixtures, or choose your own two matches.</p></div><div class="choices">
-<a class="choice" href="https://ziczacscorepredict-ai.streamlit.app/?view=doubles&amp;mode=auto"><span class="choice-icon" aria-hidden="true">✧</span><span><b>AI Auto Select</b><small>Rank model-ready fixtures and build five score combinations.</small></span><span class="arrow" aria-hidden="true">↗</span></a>
-<a class="choice manual" href="https://ziczacscorepredict-ai.streamlit.app/?view=doubles&amp;mode=manual"><span class="choice-icon" aria-hidden="true">⊞</span><span><b>Manual Select</b><small>Choose two matches yourself and generate your five doubles.</small></span><span class="arrow" aria-hidden="true">↗</span></a>
-</div><div class="builder-foot">Record before kickoff. Compare against verified final scores.</div></section>
-<section class="research"><span class="eyebrow">DEEP RESEARCH AI</span><h2>See the match.<br><span>From every angle.</span></h2><ul><li>Last 10 matches &amp; recent form</li><li>Home / away performance</li><li>Head-to-head results</li><li>Available injuries &amp; formations</li><li>Exact-score probabilities</li></ul><a class="button" href="https://ziczacscorepredict-ai.streamlit.app/?view=deep">Open Deep Research <span aria-hidden="true">↗</span></a></section>
+<header><img src="./icon.svg" alt="">ZicZac Predict AI<span id="connection" role="status">Ready</span></header>
+<div class="hero" style="--i:1"><div><h1>Pick your prediction</h1><p>Opens your live scores. Sign in if asked.</p></div><div class="ball" aria-hidden="true"><img src="./img/ball-photo.webp" alt=""></div></div>
+<div class="tiles">
+<a class="card tile hot" style="--i:2" href="https://ziczacscorepredict-ai.streamlit.app/?view=score"><span class="badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l3.8 2.8-1.4 4.4H9.6l-1.4-4.4zM12 8V3.2M15.8 10.8l4.6-1.5M14.4 15.2l2.8 3.8M9.6 15.2l-2.8 3.8M8.2 10.8 3.6 9.300"/></svg></span><span><span class="num">1 game</span><small>Correct score</small></span></a>
+<a class="card tile " style="--i:3" href="https://ziczacscorepredict-ai.streamlit.app/?view=doubles"><span class="badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h6A2.5 2.5 0 0 1 14.5 6v6a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 12V6A2.5 2.5 0 0 1 6 3.5zM18 9.5a2.5 2.5 0 0 1 2.5 2.5v6a2.5 2.5 0 0 1-2.5 2.5h-6A2.5 2.5 0 0 1 9.5 18"/></svg></span><span><span class="num">5 doubles</span><small>Two matches, five score lines</small></span></a>
+<a class="card tile " style="--i:4" href="https://ziczacscorepredict-ai.streamlit.app/?view=matches"><span class="badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.500v-10A2.5 2.5 0 0 1 6.5 5zM4 10h16M8.5 3v4M15.5 3v4"/></svg></span><span><span class="num">Matches</span><small>Every game and its likely score</small></span></a>
+<a class="card tile " style="--i:5" href="https://ziczacscorepredict-ai.streamlit.app/?view=wdl"><span class="badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span><span class="num">Win / Draw / Loss</span><small>Match result</small></span></a>
 </div>
-<div class="workspaces">
-<a class="card" href="https://ziczacscorepredict-ai.streamlit.app/?view=predict"><div class="card-top"><span aria-hidden="true">◎</span><span aria-hidden="true">↗</span></div><h2>Live match research</h2><p>Choose your competition and fixture. View the evidence behind the forecast.</p><small>Open matches →</small></a>
-<a class="card" href="https://ziczacscorepredict-ai.streamlit.app/?view=archive"><div class="card-top"><span aria-hidden="true">◷</span><span aria-hidden="true">↗</span></div><h2>Prediction history</h2><p>Your saved predictions and timestamps. Original records stay intact.</p><small>Open your archive →</small></a>
-<a class="card" href="https://ziczacscorepredict-ai.streamlit.app/?view=finished"><div class="card-top"><span aria-hidden="true">▥</span><span aria-hidden="true">↗</span></div><h2>Real performance</h2><p>Wins, losses and hit rates from saved forecasts and verified results.</p><small>Check finished results →</small></a>
-</div>
-<section class="access"><div><h2>Your workspace, on both devices.</h2><p>Open your existing website on iPhone or MacBook. Sign in when prompted.</p></div><a class="button" href="https://ziczacscorepredict-ai.streamlit.app/?view=home">Open live workspace <span aria-hidden="true">↗</span></a></section>
-<footer><span>ZicZac Predict AI · Matchday Studio 2.0</span><span>Forecasts and records load on your live website. Probability estimates never guarantee results.</span></footer>
+<a class="card row" style="--i:6" href="https://ziczacscorepredict-ai.streamlit.app/?view=home"><span><b>Open home</b><small>Live results and the next kick-off</small></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>
+<a class="card row" style="--i:7" href="https://ziczacscorepredict-ai.streamlit.app/?view=archive"><span><b>All prediction records</b><small>Every locked pick, won or lost</small></span><span class="chev"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span></a>
+<footer style="--i:8"><b>18+ only. Gamble responsibly.</b> Most exact-score bets lose. Free help, 24 hours a day: <a href="tel:1800858858">1800 858 858</a>.</footer>
 </main>
 <script>
 const connection = document.getElementById('connection');
 function updateConnection() {
   document.body.classList.toggle('offline', !navigator.onLine);
-  connection.textContent = navigator.onLine ? 'Ready to open your live workspace.' : 'You are offline. Reconnect to load live matches.';
+  connection.textContent = navigator.onLine ? 'Ready' : 'Offline';
 }
-window.addEventListener('online', updateConnection);
-window.addEventListener('offline', updateConnection);
+addEventListener('online', updateConnection);
+addEventListener('offline', updateConnection);
 updateConnection();
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'})
-    .then(registration => registration.update()).catch(() => {});
+  navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
 }
 </script>
 </body>

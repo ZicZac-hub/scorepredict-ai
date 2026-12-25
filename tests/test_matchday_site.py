@@ -123,7 +123,7 @@ def test_main_screens_hide_internal_labels_and_archive_exposes_safe_model_names(
 
 
 def test_page_files_carry_no_version_or_sales_wording():
-    for name in ("index.html", "app.js", "app.css", "teams.js"):
+    for name in ("index.html", "app.js", "app.css", "teams.js", "motion.js", "ball.js"):
         text = (REPO / "matchday_web" / name).read_text(encoding="utf-8")
         assert not re.search(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|free left|Upgrade", text), name
 
@@ -351,3 +351,12 @@ def test_v51_double_states_and_previews_expire_at_their_lock(tmp_path):
     # A recorded outcome is shown as such.
     F._write_outcome(base, "big", day, {"status": "missed_lock", "decision_cutoff_utc": lock.isoformat()}, NOW)
     assert at(NOW)[day]["status"] == "missed_lock"
+
+
+def test_every_agent_with_a_heartbeat_has_a_status():
+    """An agent without a five-line task (the news search) must not take the agents page down."""
+    import zz_agents
+    now = datetime(2026, 12, 25, tzinfo=timezone.utc)
+    for agent in {a for a, *_ in zz_agents.SCHEDULE}:
+        state = {"agents": {agent: {"last_heartbeat": now.isoformat(), "last_success": now.isoformat()}}}
+        assert zz_agents.status_of(agent, state, {}, now) in ("completed", "idle")

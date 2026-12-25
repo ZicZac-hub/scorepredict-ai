@@ -1,5 +1,5 @@
-const CACHE = 'ziczac-shell-v2';
-const ASSETS = ['./', './index.html', './studio.css', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'ziczac-shell-v3';
+const ASSETS = ['./', './index.html', './app.css', './manifest.webmanifest', './icon.svg', './icon-180.png', './img/stadium-night.webp', './img/ball-photo.webp', './fonts/anton.woff', './fonts/dmsans.woff'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
   self.skipWaiting();
