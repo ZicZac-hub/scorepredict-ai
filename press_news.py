@@ -43,6 +43,16 @@ NEWS = {
         "away": {"out": [], "unknown": "One match preview says Samer Marouani came off in the first half on 20 December and could "
                                        "miss this match. No second source was found."},
     },
+    "1657502": {                                               # Kawkab Marrakech v FUS Rabat, 25 Dec 2026
+        "checked": "2026-12-25T06:24:00+00:00",
+        "home": {"out": [], "unknown": "Barlamane Sport reported on 21 December that Hamza Rafaa is suspended for this match after a "
+                                       "fourth yellow card. No second source was found, and one preview still lists him."},
+        "away": {"out": [
+            {"name": "Hilal Ferdaoussi", "why": "died in a road accident on 23 December", "reported": "2026-12-24",
+             "sources": [["Al Jazeera", "https://www.aljazeera.net/sport/2026/12/24/%D9%88%D9%81%D8%A7%D8%A9-%D9%87%D9%84%D8%A7%D9%84-%D8%A7%D9%84%D9%81%D8%B1%D8%AF%D9%88%D8%B3%D9%8A-%D9%84%D8%A7%D8%B9%D8%A8-%D8%A7%D9%84%D9%81%D8%AA%D8%AD"],
+                         ["Sky News Arabia", "https://www.skynewsarabia.com/sport/1913268-%D9%88%D9%81%D8%A7%D8%A9-%D9%84%D8%A7%D8%B9%D8%A8-%D8%A7%D9%84%D9%81%D8%AA%D8%AD-%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%D9%8A-%D9%87%D9%84%D8%A7%D9%84-%D8%A7%D9%84%D9%81%D8%B1%D8%AF%D9%88%D8%B3%D9%8A"]]},
+        ], "unknown": "No newer report on the players injured in November was found."},
+    },
 }
 
 
