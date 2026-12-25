@@ -12,7 +12,7 @@ import sys
 import time
 from urllib.request import urlopen
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 PORT = 8599
 OUT = Path(os.environ.get("SHOTS", "website-shots"))
@@ -70,6 +70,22 @@ def archive_winner(frame, device, problems):
         pages += 1
 
 
+def check_outcome_highlight(browser):
+    """A narrower lead than the displayed precision must survive on both screens."""
+    page = browser.new_page(offline=True, reduced_motion="reduce")
+    page.goto(Path("matchday_web/index.html").resolve().as_uri())
+    game = {"id": "1", "day": "2026-12-20", "ko": "2026-12-19T15:00:00Z",
+            "home": "North", "away": "South", "top": [["1-1", 12]], "hda": [37, 26, 37],
+            "locked": True, "outcome_pick": "loss", "state": "done", "final": "3-4", "won": False}
+    data = {"days": [game["day"]], "focus": game["day"], "games": [game], "doubles": []}
+    page.evaluate("args => window.postMessage({type: 'streamlit:render', args}, '*')",
+                  {"data": data, "view": "score"})
+    expect(page.locator("#main .split .y")).to_have_text("Away 37%")
+    page.get_by_role("button", name="Win/draw", exact=True).click()
+    expect(page.locator("#main .wrow .three .y em")).to_have_text("South")
+    page.close()
+
+
 def locked_and_running():
     """The day of an official double that is locked and not settled yet, from the saved records."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -95,6 +111,7 @@ def main():
                 time.sleep(1)
         with sync_playwright() as p:
             browser = p.chromium.launch()
+            check_outcome_highlight(browser)
             for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2 if width < 500 else 1)
                 page.on("pageerror", lambda e: problems.append(f"script error: {e}"))

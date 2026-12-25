@@ -633,8 +633,13 @@
         : g.state === 'void' ? el('span', { cls: 'tag' }, 'Void')
         : el('span', { cls: 'end' }, num(time(g.ko), 'time'), g.state === 'live' && el('small', {}, playing(g) ? 'being played' : 'awaiting result')));
   }
+  function outcomeIndex(g) {
+    // A locked pick can be unique even when the displayed percentages tie.
+    const pick = ['win', 'draw', 'loss'].indexOf(g.outcome_pick);
+    return pick >= 0 ? pick : g.hda.indexOf(Math.max(...g.hda));
+  }
   function winRow(g) {
-    const best = ['win','draw','loss'].includes(g.outcome_pick) ? ['win','draw','loss'].indexOf(g.outcome_pick) : g.hda.indexOf(Math.max(...g.hda));
+    const best = outcomeIndex(g);
     return el('div', { cls: 'card wrow' }, el('div', { cls: 'row flat' }, kits(g.home, g.away), el('b', { cls: 'h grow' }, `${g.home} v ${g.away}`), g.live && g.state !== 'done' ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${dash(g.live.score)} · ${g.live.label}`) : num(g.state === 'done' ? dash(g.final) : time(g.ko), 'time')),
       el('div', { cls: 'three' }, [g.home, 'Draw', g.away].map((name, i) => el('div', { cls: i === best && 'y' }, el('em', {}, name), el('b', { cls: 'num' }, g.hda[i] + '%'), bar(g.hda[i], 'thin')))),
       g.state === 'done' && el('small', { cls: 'note' }, 'Full time: ', dash(g.final), ' · Predicted ', outcomeLabel(g.outcome_pick), ' · ', resultTag(correctOutcome(g))));
@@ -652,7 +657,7 @@
       el('small', {}, 'Live score from API-Football, updated every 15 to 20 seconds. The prediction is graded only on the verified final.'));
   }
   function split(g) {
-    const best = g.hda.indexOf(Math.max(...g.hda));
+    const best = outcomeIndex(g);
     return el('div', { cls: 'split' }, ['Home', 'Draw', 'Away'].map((name, i) => el('span', { cls: i === best && 'y', style: `flex:${g.hda[i]} 1 0` }, `${name} ${g.hda[i]}%`)));
   }
   const archiveButton = () => link('All prediction records', 'Official and research results', () => go('archive'));
