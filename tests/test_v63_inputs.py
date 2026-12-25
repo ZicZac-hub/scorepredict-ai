@@ -337,6 +337,22 @@ def test_the_lock_under_the_rule(lockable, monkeypatch):
     assert (folder / "decisions" / (day + ".json")).read_bytes() == before                 # one lock a day, never replaced
 
 
+def test_the_preview_shows_what_the_lock_then_saves(lockable, monkeypatch):
+    """Same instant, same prices: the page's preview and the official lock may not disagree. The preview writes nothing."""
+    import v56_official as site
+    root, folder, day = lockable
+    fixtures = [{**real_row(i), "core": True} for i in (0, 1)]
+    monkeypatch.setattr(site, "outlook", lambda *a, **k: {"as_of": AT.isoformat(), "fixtures": fixtures})
+    before = sorted(p.name for p in folder.rglob("*"))
+    view = h.preview(root, AT, day)
+    assert view["state"] == "preview only" and view["preview_only"] and sorted(p.name for p in folder.rglob("*")) == before
+    assert all(step["support"]["accepted"] >= 20 for step in view["readiness"])
+    assert L.decide(context(root, AT), day, folder)["status"] == "saved"
+    rec = read(folder / "decisions" / (day + ".json"))
+    assert [[x["score1"], x["score2"]] for x in view["lines"]] == rec["lines"] and view["coverage"] == pytest.approx(rec["coverage"], abs=1e-12)
+    assert view["risk"] == h.concentration(rec["legs"], rec["lines"])
+
+
 def test_switched_off_the_lock_says_so_and_can_be_checked(lockable, monkeypatch):
     root, folder, day = lockable
     I.registration(folder, start=AT - 60*MIN)
