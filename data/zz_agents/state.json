@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 2885,
+   "completed": 2887,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-25T20:00:11.074368+00:00",
-   "last_result": "42 match reports checked, 329 recent scores compared with verified finals, 0 wrong",
-   "last_success": "2026-12-25T20:00:11.074368+00:00",
+   "last_heartbeat": "2026-12-25T20:05:09.888194+00:00",
+   "last_result": "Official five · 1 wins from 4 verified, 0 pending, 2 skipped",
+   "last_success": "2026-12-25T20:05:09.888194+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-25T19:25:15.385220+00:00",
@@ -69,12 +69,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 8124,
+   "completed": 8134,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-25T20:00:39.087900+00:00",
+   "last_heartbeat": "2026-12-25T20:05:10.584761+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-26 is locked",
-   "last_success": "2026-12-25T20:00:39.087900+00:00",
+   "last_success": "2026-12-25T20:05:10.584761+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-25T20:00:09.306424+00:00",
@@ -208,15 +208,15 @@
    "unavailable": 0
   },
   "zz-news": {
-   "completed": 243,
+   "completed": 244,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-25T20:00:11.206930+00:00",
+   "last_heartbeat": "2026-12-25T20:05:10.478547+00:00",
    "last_result": "0 official matches followed, 0 reported absences with a source, 48 of 48 searches used today",
-   "last_success": "2026-12-25T20:00:11.206930+00:00",
+   "last_success": "2026-12-25T20:05:10.478547+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-25T20:00:11.206930+00:00",
+    "at": "2026-12-25T20:05:10.478547+00:00",
     "baseline": 0.0,
     "follow_up": null,
     "samples": [
@@ -276,19 +276,18 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 8245,
+   "completed": 8255,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-25T20:00:39.383710+00:00",
+   "last_heartbeat": "2026-12-25T20:05:10.093153+00:00",
    "last_result": "V63 Exact Five Double · Decision recorded",
-   "last_success": "2026-12-25T20:00:39.383710+00:00",
+   "last_success": "2026-12-25T20:05:10.093153+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-25T19:50:13.419695+00:00",
+    "at": "2026-12-25T20:05:08.500730+00:00",
     "baseline": 0.13760182079678565,
     "follow_up": null,
     "samples": [
-     0.14350584050026546,
      0.14350584050026546,
      0.14350584050026546,
      0.14350584050026546,
@@ -335,6 +334,7 @@
      0.13760182079678565,
      0.14056354284462225,
      0.14056354284462225,
+     0.14178165169164786,
      0.14178165169164786
     ],
     "signal": "Next pair coverage",
@@ -1586,15 +1586,17 @@
  ],
  "orchestrator": {
   "agents": [
+   "zz-audit",
    "zz-data",
+   "zz-news",
    "zz-pairs"
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-25T20:00:39.391143+00:00",
+  "last_tick": "2026-12-25T20:05:10.591512+00:00",
   "left": 0,
-  "ran": 2,
-  "seconds": 1.0
+  "ran": 7,
+  "seconds": 2.2
  },
  "reviews": [
   {
@@ -1924,18 +1926,18 @@
  ],
  "slots": {
   "zz-audit.accuracy": 499507,
-  "zz-audit.five_results": 5994096,
+  "zz-audit.five_results": 5994097,
   "zz-audit.misses": 499507,
-  "zz-audit.settlement": 5994096,
+  "zz-audit.settlement": 5994097,
   "zz-audit.trials": 499507,
-  "zz-data.five_inputs": 5994096,
+  "zz-data.five_inputs": 5994097,
   "zz-data.freshness": 1998032,
-  "zz-data.players": 1998031,
+  "zz-data.players": 1998032,
   "zz-design.five_display": 1998032,
   "zz-design.website": 499507,
-  "zz-news.search": 5994096,
-  "zz-pairs.daily_pick": 1998031,
-  "zz-pairs.five_select": 5994096,
+  "zz-news.search": 5994097,
+  "zz-pairs.daily_pick": 1998032,
+  "zz-pairs.five_select": 5994097,
   "zz-pairs.study": 499507,
   "zz-scores.compare_models": 499507,
   "zz-scores.fit": 499507,
