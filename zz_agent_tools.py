@@ -30,6 +30,7 @@ SCHEDULE = (
     ("zz-audit", "trials", 60, 30, 45),
     ("zz-audit", "misses", 60, 35, 60), ("zz-scores", "ideas", 60, 45, 30),
     ("zz-scores", "matches", 10, 0, 75), ("zz-news", "search", 5, 0, 75),
+    ("zz-data", "players", 15, 5, 75),
 ) + tuple((agent, kind, every, 0, 80) for agent, (kind, every) in FIVE_TASKS.items())
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
 MAX_ATTEMPTS = 3

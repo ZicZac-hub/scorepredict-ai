@@ -45,7 +45,7 @@ def test_worker_access_is_task_specific():
     keys = {"GH_TOKEN": "a", "API_FOOTBALL_KEY": "b", "OPENAI_API_KEY": "c", "DATABASE_URL": "d"}
     for agent, kind in Z.HANDLERS:
         passed = set(worker.worker_env(agent, kind, keys)) & set(keys)
-        assert passed == ({"API_FOOTBALL_KEY"} if kind == "fetch_finals" else
+        assert passed == ({"API_FOOTBALL_KEY"} if (agent, kind) in (("zz-data", "fetch_finals"), ("zz-data", "players")) else
                           {"GH_TOKEN"} if kind in ("restart_job", "workflows") else
                           {"OPENAI_API_KEY"} if (agent, kind) == ("zz-news", "search") else set())
 

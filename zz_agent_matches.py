@@ -160,7 +160,11 @@ def gaps(d, declared):
     elif d["injury_feed"] in ("feed_unknown", "not_checked"):
         out.append("Injury list: not answered yet.")
     empty = [d[side] for side in ("home", "away") if not d["squads"][side]]
-    if empty:
+    facts = d.get("player_facts") or {}
+    if empty and all(facts.get(side) for side in ("home", "away") if not d["squads"][side]):
+        out.append("Player minutes, shots and ratings: our data provider has none for this competition. "
+                   "Goals, starts and cards are counted from its match records instead.")
+    elif empty:
         out.append(f"Player statistics: none stored for {' or '.join(empty)}"
                    + (", because our data provider has none for this competition." if declared.get("player_statistics") is False else "."))
     if "xg_provider" not in d["sources"]:
@@ -181,6 +185,7 @@ def dossier(root, fixture, now, why="official"):
     import v51_sources as S
     import press_news
     import zz_agent_news
+    import zz_agent_players
     root, now = Path(root), utc(now)
     fid, hid, aid = (str(fixture[k]) for k in ("fixture_id", "home_team_id", "away_team_id"))
     ko, lid = utc(fixture["kickoff_utc"]), v50.league_id(fixture)
@@ -224,6 +229,7 @@ def dossier(root, fixture, now, why="official"):
            "injury_feed": ev["injuries"].get("status"), "lineups": bool(xi["found"]),
            "formations": (ev.get("formations") or {}).get("confirmed"), "prices": moves, "sources": sources,
            "scores": scores, "scores_locked": bool(pred), "changes_the_chances": False}
+    out["player_facts"] = {"home": zz_agent_players.team_facts(root, hid, ko), "away": zz_agent_players.team_facts(root, aid, ko)}
     out["squads"] = {"home": squad(root, hid, ko), "away": squad(root, aid, ko)}
     out["news"] = press_news.of(fid, now)
     out["ai_news"] = zz_agent_news.of(root, fid)
@@ -289,7 +295,7 @@ def brief(d):
                           "usual": d["home_view"]["usual_scores"][:3]},
             "away_view": {"all": small(d["away_view"]["all"]), "venue_last_10": small(d["away_view"]["venue_last_10"]),
                           "usual": d["away_view"]["usual_scores"][:3]},
-            **{k: d.get(k) for k in ("squads", "news", "ai_news", "missing")},
+            **{k: d.get(k) for k in ("squads", "player_facts", "news", "ai_news", "missing")},
             "sources": [[SOURCE_WORDS.get(k, "bookmakers"), v["hda"], v["goals"]] for k, v in d["sources"].items()
                         if k == "prices" or k in SOURCE_WORDS]}
 

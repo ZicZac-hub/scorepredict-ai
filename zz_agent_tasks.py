@@ -21,6 +21,7 @@ import website_routing as routing
 import zz_agent_diagnosis as diagnosis
 import zz_agent_matches as matches
 import zz_agent_news as news
+import zz_agent_players as players
 import zz_agent_research as research
 from zz_agent_tools import FIVE_TASKS, HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
 
@@ -831,7 +832,7 @@ HANDLERS = {
     ("zz-scores", "fit"): research.fit_scores, ("zz-pairs", "study"): research.pair_study,
     ("zz-audit", "misses"): diagnosis.misses, ("zz-scores", "ideas"): diagnosis.ideas,
     ("zz-audit", "ideas_check"): diagnosis.ideas_check,
-    ("zz-news", "search"): news.search,
+    ("zz-news", "search"): news.search, ("zz-data", "players"): players.collect,
     ("zz-scores", "matches"): matches.research, ("zz-audit", "matches_check"): matches.check,
     ("zz-audit", "replicate"): research.replicate, ("zz-audit", "trials"): research.inspect_trials,
     ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,

@@ -74,3 +74,9 @@ Only predefined symptom labels go to the model. The saved result in data/zz_agen
 Only this worker receives the two AI keys. Each search is charged to the owner's accounts, so at most 48 run in a day. A service that reports a billing, key or model problem is tried again after six hours.
 
 The AI services are not asked for scores. On 79 finished matches the earlier panel's four working services hit 8 to 10 exact scores each, and the app's own model 10.
+
+It also notes up to three other dated facts per team, such as a new coach or a changed venue, under the same source rule.
+
+## Player facts
+
+The provider has no player statistics for some leagues, but it has line-ups, goals and cards for each match. Every 15 minutes `zz-data` checks whether a finished match of the official teams is missing from `data/zz_agents/player_games/`. It fetches up to 20 in one request, with at most 30 requests a day. The match card shows scorers, regular starters and anyone sent off in the last match. Minutes, shots, ratings and expected goals are not in these records and are not estimated. No score, price, lock or grade reads any of it.
