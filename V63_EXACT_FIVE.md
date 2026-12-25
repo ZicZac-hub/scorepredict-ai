@@ -31,6 +31,10 @@ The estimate is a probability. It is not a hit rate, and most exact-score double
 
 Unchanged: the 50/50 blend, the price limits, the decision window, the request limits, every registration and every earlier record.
 
+## Repair of 26 December 2026
+
+One age limit for every price behind a pick, stricter grid checks, clearer reporting and turns for both matches: `V63_REPAIR.md`. The blend, the limits, the timing and every earlier record are unchanged.
+
 ## Check it
 
 ```

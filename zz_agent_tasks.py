@@ -810,6 +810,7 @@ def five_task(ctx):
                 break
     if kind in ("five_select", "five_results"):
         # What the automatic rule would have chosen beside a named pair. Research, after the official work.
+        import v57_big_five as daily
         import v63_study
         try:
             result["metrics"]["named_study"] = (

@@ -206,6 +206,24 @@ def concentration(legs, lines):
     return {**out, "any_line": round(mass, 6), "no_line": round(1 - mass, 6)}
 
 
+def pattern(fixtures, lines):
+    """The same warning for a preview that only holds the five likeliest scores of each match, not its grid:
+    what the lines hold and repeat. The chance of a team's goal count is not known there and is left out."""
+    out = {"matches": []}
+    for i, (f, score, chance) in enumerate(zip(fixtures, ("score1", "score2"), ("first_probability", "second_probability"))):
+        picked = [row[score] for row in lines]
+        known = {row[score]: float(row[chance]) for row in lines}
+        goals = [tuple(map(int, s.split("-"))) for s in picked]
+        out["matches"].append({
+            "match": f"{f['home_team']} v {f['away_team']}", "scores": sorted(known, key=lambda s: (-known[s], s)),
+            "covered": round(sum(known.values()), 6), "left_out": round(1 - sum(known.values()), 6), "left_out_by_result": {},
+            "repeated": [{"score": s, "lines": picked.count(s)} for s in known if picked.count(s) >= REPEATED],
+            "same_goals_on_every_line": [{"team": f[side + "_team"], "goals": goals[0][axis], "chance": None, "no_goal_chance": None}
+                                         for side, axis in (("home", 0), ("away", 1)) if len({g[axis] for g in goals}) == 1]})
+    mass = sum(float(row["joint_probability"]) for row in lines)
+    return {**out, "any_line": round(mass, 6), "no_line": round(1 - mass, 6)}
+
+
 def promote(ref, reg, *, named=False):
     if not reg:
         return ref

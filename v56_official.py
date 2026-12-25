@@ -220,8 +220,9 @@ def outlook(root, now, day, *, saved=True):
     if not windows:
         return None
     first = min(windows)
+    import v63_double as hybrid
+    windows[first]["risk"] = hybrid.pattern(windows[first]["fixtures"], windows[first]["lines"])
     if saved:
-        import v63_double as hybrid
         view = study.read(study.folder(root) / "v63_preview.json") or {}
         try:
             windows[first]["blend"] = "waiting" if hybrid.active(study.folder(root), day, now) else None
@@ -234,7 +235,7 @@ def outlook(root, now, day, *, saved=True):
                 windows[first].update(readiness=view.get("readiness") or [], readiness_at=view["as_of"])
                 if view.get("prediction_engine") == "V63" and now <= V.utc(view["expires"]):
                     windows[first].update(lines=view["lines"], coverage=view["coverage"], prediction_engine="V63", blend="shown",
-                                          risk=view.get("risk"))
+                                          risk=view.get("risk") or hybrid.pattern(view["fixtures"], view["lines"]))
                     preview = {"updated_at_utc": view["as_of"]}
         except study.BAD:
             pass

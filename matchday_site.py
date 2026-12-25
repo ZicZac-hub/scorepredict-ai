@@ -617,7 +617,7 @@ def _risk_view(risk):
     """``v63_double.concentration`` in percent, for the page. Not a win rate and not a past result."""
     if not risk:
         return None
-    pct = lambda p: round(100*p, 1)  # noqa: E731
+    pct = lambda p: None if p is None else round(100*p, 1)  # noqa: E731
     try:
         return {"any": pct(risk["any_line"]), "none": pct(risk["no_line"]), "matches": [
             {"match": m["match"], "scores": m["scores"], "covered": pct(m["covered"]), "left_out": pct(m["left_out"]),

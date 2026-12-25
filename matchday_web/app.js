@@ -981,6 +981,8 @@
     const age = m => m == null ? null : m < 90 ? Math.round(m) + ' min' : Math.floor(Math.round(m) / 60) + ' h' + (Math.round(m) % 60 ? ' ' + Math.round(m) % 60 + ' min' : '');
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    // A match's facts need the whole width of a phone, so they stand under its name.
+    const wide = (name, value, note) => el('div', { cls: 'reviewrow', style: 'display:block' }, el('b', { style: 'display:block;text-align:left' }, name), el('span', {}, value), note && el('small', { style: 'display:block' }, note));
     // Without the age of every list only the newest is known; say so instead of implying all are fresh.
     const span = (a, b) => age(a) === age(b) ? age(a) : `${age(a)} to ${age(b)}`;
     const prices = p => [p.books ? plural(p.books, 'bookmaker') : 'Bookmakers not recorded',
@@ -992,7 +994,7 @@
       row('Prediction engine', s.engine, s.goal_lines > 0 && `All goal prices used for ${s.goal_lines === 2 ? 'both matches' : '1 of 2 matches'}`),
       s.pool && row('Chosen from', s.pool),
       d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && !(d.named && d.named.opens) && row(d.decides_by ? 'Decision window' : 'Locks', stamp(d.locks_at) + (d.decides_by ? ' – ' + time(d.decides_by) : '')),
-      ...s.matches.map(m => row(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${m.goals ? `${m.goals} · ` : ''}${prices(m.prices)}`)),
+      ...s.matches.map(m => wide(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${m.goals ? `${m.goals} · ` : ''}${prices(m.prices)}`)),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
       run.locking_soon > 0 && row('All matches locking in the next hour', `${run.freshly_priced} of ${run.locking_soon}`, 'have prices from the last hour'),
       run.last_cycle && row('Last update', stamp(run.last_cycle), run.state === 'delayed' && 'Part of the last update failed and is being retried'),
@@ -1014,10 +1016,10 @@
       run.settled > 0 && row('Really won so far', `${run.wins} of ${run.settled}`, 'Settled official picks since ' + shortDay(run.since)),
       ...r.matches.map(m => el('div', {}, el('div', { cls: 'reviewrow' }, el('b', { style: 'text-align:left' }, m.match)),
         row(`${plural(m.scores.length, 'score')} used: ${m.scores.map(dash).join(', ')}`, m.covered.toFixed(1) + '%', 'of all chances in this match'),
-        row('Every other score', m.left_out.toFixed(1) + '%', Object.entries(m.by_result).map(([k, p]) => `${results[k]} ${p.toFixed(1)}%`).join(' · ')),
+        row('Every other score', m.left_out.toFixed(1) + '%', Object.entries(m.by_result).map(([k, p]) => `${results[k]} ${p.toFixed(1)}%`).join(' · ') || 'not on any line'),
         ...m.repeated.map(x => el('p', { cls: 'warn' }, `${x.lines} of 5 lines need ${dash(x.score)}.`)),
-        ...m.fixed.map(t => el('p', { cls: 'warn' }, `All 5 lines need ${t.team} to score ${goals(t.goals)} (${t.chance.toFixed(1)}%).` +
-          (t.goals ? ` The chance of no goal is ${t.no_goal.toFixed(1)}%.` : ''))))));
+        ...m.fixed.map(t => el('p', { cls: 'warn' }, `All 5 lines need ${t.team} to score ${goals(t.goals)}${t.chance == null ? '' : ` (${t.chance.toFixed(1)}%)`}.` +
+          (t.goals && t.no_goal != null ? ` The chance of no goal is ${t.no_goal.toFixed(1)}%.` : ''))))));
   }
 
   function doublesPage(n) {

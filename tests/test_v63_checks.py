@@ -180,6 +180,13 @@ def test_the_page_keeps_chance_miss_and_record_apart():
 def test_the_preview_carries_the_same_warning_before_the_lock():
     text = Path(h.__file__).read_text(encoding="utf-8")
     assert 'state["risk"] = concentration(' in text
+    # Without a grid only what the lines themselves show is said.
+    lines = [dict(score1="0-1", score2=s, first_probability=.18, second_probability=.1, joint_probability=.018) for s in ("0-0", "0-1", "1-1", "1-0")]
+    lines.append(dict(score1="0-0", score2="0-0", first_probability=.14, second_probability=.1, joint_probability=.014))
+    fixtures = [{"home_team": a, "away_team": b} for a, b in (("A", "B"), ("C", "D"))]
+    first, second = (view := M._risk_view(h.pattern(fixtures, lines)))["matches"]
+    assert (view["any"], view["none"], first["covered"], first["left_out"]) == (8.6, 91.4, 32., 68.) and second["fixed"] == []
+    assert first["repeated"] == [{"score": "0-1", "lines": 4}] and first["fixed"] == [{"team": "A", "goals": 0, "chance": None, "no_goal": None}]
     assert M._risk_view(None) is None and M._risk_view({"any_line": .1}) is None
 
 
