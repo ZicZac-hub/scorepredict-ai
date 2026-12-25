@@ -52,12 +52,12 @@ PAIRS = {
             {"home_team_id": "1572", "away_team_id": "7520", "home_team": "Al Ittihad", "away_team": "Masr"},
         ),
     },
-    # The app's own preview for the day, approved by the owner at 10:08 Sydney on 25 Dec. Both start at midnight.
+    # Changed by the owner at 17:19 Sydney on 25 Dec, before any lock: the first choice is now unofficial.
     "2026-12-26": {
-        "asked": "2026-12-24T23:08:00+00:00",
+        "asked": "2026-12-25T06:19:00+00:00",
         "games": (
-            {"home_team_id": "981", "away_team_id": "13358", "home_team": "CA Bizertin", "away_team": "Progrès Sakiet Eddaïer"},
-            {"home_team_id": "991", "away_team_id": "18284", "home_team": "Stade Tunisien", "away_team": "Jeunesse Sportive Omrane"},
+            {"home_team_id": "2878", "away_team_id": "7506", "home_team": "Al Nasr", "away_team": "Fanja"},
+            {"home_team_id": "971", "away_team_id": "977", "home_team": "Kawkab Marrakech", "away_team": "FUS Rabat"},
         ),
     },
 }
@@ -69,6 +69,14 @@ EXTRAS = {
         "games": (
             {"home_team_id": "994", "away_team_id": "6343", "home_team": "Göztepe", "away_team": "Çorum FK"},
             {"home_team_id": "549", "away_team_id": "3572", "home_team": "Beşiktaş", "away_team": "Eskişehirspor"},
+        ),
+    },
+    # The app's own preview for the day, the official choice from 10:08 to 17:19 Sydney on 25 Dec. Both start at midnight.
+    "2026-12-26": {
+        "asked": "2026-12-24T23:08:00+00:00",
+        "games": (
+            {"home_team_id": "981", "away_team_id": "13358", "home_team": "CA Bizertin", "away_team": "Progrès Sakiet Eddaïer"},
+            {"home_team_id": "991", "away_team_id": "18284", "home_team": "Stade Tunisien", "away_team": "Jeunesse Sportive Omrane"},
         ),
     },
 }

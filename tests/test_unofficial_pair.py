@@ -128,7 +128,9 @@ def test_the_two_pairs_of_christmas_day():
     assert O.lock_opens("2026-12-25", first).isoformat() == "2026-12-24T12:00:00+00:00"
 
 
-def test_the_named_pair_of_boxing_day():
-    day = "2026-12-26"
-    assert [g["home_team"] for g in O.pair(day)["games"]] == ["CA Bizertin", "Stade Tunisien"] and O.extra(day) is None
-    assert O.lock_opens(day, O._utc("2026-12-25T13:00:00Z")).isoformat() == "2026-12-25T12:00:00+00:00"
+def test_the_two_pairs_of_boxing_day():
+    """The owner changed the official choice at 17:19 Sydney on 25 Dec, before any lock. The first one stays, unofficial."""
+    day, names = "2026-12-26", lambda found: [g["home_team"] for g in found["games"]]             # noqa: E731
+    assert names(O.pair(day)) == ["Al Nasr", "Kawkab Marrakech"] and names(O.extra(day)) == ["CA Bizertin", "Stade Tunisien"]
+    assert O.lock_opens(day, O._utc("2026-12-25T15:45:00Z")).isoformat() == "2026-12-25T13:00:00+00:00"
+    assert O.lock_opens(day, O._utc("2026-12-25T13:00:00Z"), O.extra(day)).isoformat() == "2026-12-25T12:00:00+00:00"
