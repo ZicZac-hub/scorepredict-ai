@@ -10,10 +10,10 @@
     "verified_miss_attribution": {
       "both_leg_scores_outside_selected_options": 11,
       "leg_scores_present_but_not_in_same_combination": 2,
-      "one_leg_score_outside_selected_options": 14
+      "one_leg_score_outside_selected_options": 16
     }
   },
-  "evaluated_at_utc": "2026-12-25T14:16:11.253386+00:00",
+  "evaluated_at_utc": "2026-12-25T15:30:41.647658+00:00",
   "evidence_policy": "original_archived_v8_source_ids_before_selection_and_both_kickoffs_identity_matched_verified_regulation_results",
   "external_requests_performed": 0,
   "limitations": [
@@ -27,20 +27,20 @@
   ],
   "model_updated_or_promoted": false,
   "observed": {
-    "hit_rate": 0.03571428571428571,
+    "hit_rate": 0.03333333333333333,
     "hits": 1,
     "independence_of_repeated_sets_not_established": true,
     "minimum_100_sets_and_lower_interval_at_target": false,
-    "misses": 27,
-    "pending_sets": 6,
-    "verified_sets": 28,
+    "misses": 29,
+    "pending_sets": 5,
+    "verified_sets": 30,
     "wilson_95": [
-      0.0063325198490377516,
-      0.1771219774335332
+      0.005908590381612455,
+      0.16670390991409173
     ]
   },
   "original_forecasts_or_doubles_modified": false,
-  "original_set_files": 34,
+  "original_set_files": 35,
   "prediction_type": "five_exact_score_combinations_on_the_same_two_matches",
   "result_source_rejections": {},
   "schema_version": 1,
@@ -2684,10 +2684,42 @@
         "v8_near",
         "v8_near"
       ],
-      "status": "pending",
+      "status": "miss",
       "sydney_date": "2026-12-15",
       "target_model_mass_reached_by_five": false,
-      "verified_result_attribution": null
+      "verified_result_attribution": {
+        "actual_joint_model_probability": 0.011885833819175745,
+        "actual_joint_score_rank_max": 17,
+        "actual_joint_score_rank_min": 17,
+        "classification": "one_leg_score_outside_selected_options",
+        "legs": [
+          {
+            "actual_leg_score_covered": false,
+            "actual_model_probability": 0.08737373048012041,
+            "actual_score": "2-0",
+            "actual_score_rank_min": 5,
+            "fixture_id": "1557512",
+            "match": "Hull City vs Tottenham",
+            "selected_leg_scores": [
+              "1-0",
+              "1-1"
+            ]
+          },
+          {
+            "actual_leg_score_covered": true,
+            "actual_model_probability": 0.13603440935694114,
+            "actual_score": "1-1",
+            "actual_score_rank_min": 2,
+            "fixture_id": "1570487",
+            "match": "Espanyol vs Celta Vigo",
+            "selected_leg_scores": [
+              "0-0",
+              "1-0",
+              "1-1"
+            ]
+          }
+        ]
+      }
     },
     {
       "captured_at_utc": "2026-12-15T00:38:00.343291+00:00",
@@ -3191,10 +3223,43 @@
         "v8_near",
         "v8_near"
       ],
-      "status": "pending",
+      "status": "miss",
       "sydney_date": "2026-12-23",
       "target_model_mass_reached_by_five": false,
-      "verified_result_attribution": null
+      "verified_result_attribution": {
+        "actual_joint_model_probability": 0.0036569898064263,
+        "actual_joint_score_rank_max": 82,
+        "actual_joint_score_rank_min": 82,
+        "classification": "one_leg_score_outside_selected_options",
+        "legs": [
+          {
+            "actual_leg_score_covered": true,
+            "actual_model_probability": 0.13145033982221335,
+            "actual_score": "1-1",
+            "actual_score_rank_min": 1,
+            "fixture_id": "1564324",
+            "match": "Mansfield Town vs Leyton Orient",
+            "selected_leg_scores": [
+              "0-1",
+              "1-0",
+              "1-1"
+            ]
+          },
+          {
+            "actual_leg_score_covered": false,
+            "actual_model_probability": 0.02782031458703249,
+            "actual_score": "3-2",
+            "actual_score_rank_min": 13,
+            "fixture_id": "1575574",
+            "match": "SC Braga vs Academico Viseu",
+            "selected_leg_scores": [
+              "1-0",
+              "1-1",
+              "2-1"
+            ]
+          }
+        ]
+      }
     },
     {
       "captured_at_utc": "2026-12-25T14:06:56.030693+00:00",
@@ -3263,10 +3328,78 @@
       "sydney_date": "2026-12-26",
       "target_model_mass_reached_by_five": false,
       "verified_result_attribution": null
+    },
+    {
+      "captured_at_utc": "2026-12-25T15:16:58.858597+00:00",
+      "full_grid_diagnosis": {
+        "coverage_cells_examined": 92,
+        "full_joint_support_cells": 50625,
+        "minimum_combinations_for_target_model_coverage": 92,
+        "optimal_five": [
+          {
+            "joint_probability": 0.019324842450879336,
+            "score1": "0-1",
+            "score2": "1-0"
+          },
+          {
+            "joint_probability": 0.019002747297983645,
+            "score1": "1-1",
+            "score2": "1-0"
+          },
+          {
+            "joint_probability": 0.01745683223641072,
+            "score1": "0-1",
+            "score2": "1-1"
+          },
+          {
+            "joint_probability": 0.01716587198343307,
+            "score1": "1-1",
+            "score2": "1-1"
+          },
+          {
+            "joint_probability": 0.015554048996157888,
+            "score1": "0-1",
+            "score2": "0-0"
+          }
+        ],
+        "optimal_five_model_coverage": 0.08850434296486466,
+        "target_computation_status": "exact",
+        "target_model_coverage": 0.7
+      },
+      "model_coverage_shortfall_to_target": 0.6114956570351353,
+      "selected_five_are_probability_optimal": true,
+      "selected_five_model_coverage": 0.08850434296486466,
+      "source_feature_gaps": [
+        {
+          "fixture_id": "1557531",
+          "market_used": false,
+          "validated_lineup_adjustments_applied": false,
+          "verified_shot_xg_available": false
+        },
+        {
+          "fixture_id": "1563356",
+          "market_used": false,
+          "validated_lineup_adjustments_applied": false,
+          "verified_shot_xg_available": false
+        }
+      ],
+      "source_file": "data/v10_prospective/doubles/2026-12-27.json",
+      "source_forecast_ids": [
+        "546389932098188166b70fa99788eb2421c47bda93e3d8c8c199356c71036dc0",
+        "fbfeb260db16a05481aac2f346a5ef624e2ad2a63f488c9f307cfcbdb04e5e7a"
+      ],
+      "source_model_keys": [
+        "v8_near",
+        "v8_near"
+      ],
+      "status": "pending",
+      "sydney_date": "2026-12-27",
+      "target_model_mass_reached_by_five": false,
+      "verified_result_attribution": null
     }
   ],
   "source_rejections": {},
-  "source_valid_sets": 34,
+  "source_valid_sets": 35,
   "target": 0.7,
   "target_70_percent_proven": false
 }

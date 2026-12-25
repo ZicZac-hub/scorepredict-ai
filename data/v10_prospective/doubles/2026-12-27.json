@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-25T15:16:58.858597+00:00",
+  "challenger_exclusions": {
+    "v10": "ineligible_or_different_selected_v8_evidence",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "ineligible_or_different_selected_v8_evidence"
+  },
+  "estimated_coverage": 0.08850434296486466,
+  "first": {
+    "away_team": "Brighton",
+    "away_team_id": "51",
+    "fixture_id": "1557531",
+    "forecast_id": "546389932098188166b70fa99788eb2421c47bda93e3d8c8c199356c71036dc0",
+    "home_team": "Fulham",
+    "home_team_id": "36",
+    "kickoff_utc": "2026-12-26T15:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.019324842450879336,
+      "score1": "0-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.019002747297983645,
+      "score1": "1-1",
+      "score2": "1-0"
+    },
+    {
+      "joint_probability": 0.01745683223641072,
+      "score1": "0-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.01716587198343307,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.015554048996157888,
+      "score1": "0-1",
+      "score2": "0-0"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Wrexham",
+    "away_team_id": "1837",
+    "fixture_id": "1563356",
+    "forecast_id": "fbfeb260db16a05481aac2f346a5ef624e2ad2a63f488c9f307cfcbdb04e5e7a",
+    "home_team": "Stoke City",
+    "home_team_id": "75",
+    "kickoff_utc": "2026-12-26T15:00:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-24T15:04:04.258593Z",
+      "input_digest": "e594a25f1a9422a98cfa89624aa51e96598af59dde15493595b35cf1094e2b2a",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-24T21:31:09.180061Z",
+      "input_digest": "5a0f723f6e364f6b77678905b73c9b08b992427d9baabd3939a8f83df82e6347",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-27"
+}
