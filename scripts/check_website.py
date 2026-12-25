@@ -33,7 +33,7 @@ def check_code_status(browser):
     value = page.locator("#main .reviewrow").filter(has_text="Website code").locator("b")
     agents = {"available": True, "agents": [], "issues": [], "messages": [], "improvements": []}
     for match, label in ((False, "Differs from last check"), (True, "Matches last check"), (None, "Not checked")):
-        data = {"days": [], "games": [], "agents": {**agents, "newest_code": match}}
+        data = {"days": [], "games": [], "doubles": [], "agents": {**agents, "newest_code": match}}
         page.evaluate("args => window.postMessage({type: 'streamlit:render', args}, '*')",
                       {"data": data, "view": "agents"})
         expect(value).to_have_text(label)
