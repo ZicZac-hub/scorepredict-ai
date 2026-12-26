@@ -1,5 +1,6 @@
 """V64's reports in plain Markdown: the study of ``v64_train`` and the private record of the shadow run."""
 
+MIN_DAYS = 10
 NOTE = "A replay is a test on stored data, not a live result. Nothing here changes V63."
 
 
@@ -8,7 +9,10 @@ def _range(x, digits=4):
 
 
 def _verdict(x):
-    return "not enough days" if not x else "better" if x["low"] > 0 else "worse" if x["high"] < 0 else "not proven"
+    """A range from a few days is too narrow to trust, so it can never say more than which side is ahead."""
+    if not x or x["days"] < MIN_DAYS:
+        return "too few days" + (" to judge" if not x else f" to judge ({x['days']})")
+    return "better" if x["low"] > 0 else "worse" if x["high"] < 0 else "not proven"
 
 
 def _table(head, rows):
@@ -16,7 +20,7 @@ def _table(head, rows):
 
 
 def _periods(rep):
-    return [(name, rep[key]) for name, key in (("13 to 21 December (walk-forward)", "walk_forward"), ("22 to 26 December (final, scored once)", "final"),
+    return [(name, rep[key]) for name, key in (("13 to 21 December (walk-forward)", "walk_forward"), ("22 to 26 December (final)", "final"),
                                                ("both", "both")) if rep.get(key)]
 
 
@@ -28,7 +32,9 @@ def study(rep):
         "Everton v Sunderland and Fulham v Brighton are left out everywhere.", "", "## V64 against V63, same matches, same moment", ""]
     lines += _table(("Period", "Matches", "V63 log loss", "V64 log loss", "Gain (range)", "Verdict"),
                     [(n, x["matches"], x["v63"]["log_loss"], x["v64"]["log_loss"], _range(x["gain"]), _verdict(x["gain"])) for n, x in _periods(rep)])
-    lines += ["The same matches as doubles (same kick-off, paired by fixture number, each match once):", ""]
+    lines += ["This is a repeated run, so the final period has been scored more than once. The first run held a few postponed matches under their original "
+              "kick-off. They made the training for 15 and 16 December use far too few matches. Those rows are now left out. No setting was changed. First run: +0.0033 (-0.0032 to +0.0099), final +0.0052 (+0.0035 to +0.0067), both +0.0037 (-0.0012 to +0.0087).", "",
+              "The same matches as doubles (same kick-off, paired by fixture number, each match once):", ""]
     lines += _table(("Period", "Doubles", "V63 hits (expected)", "V64 hits (expected)", "Gained / lost by V64", "Middle rank of the real pair, V63 / V64"),
                     [(n, d["doubles"], f"{d['v63']['hits']} ({d['v63']['expected']:.1f})", f"{d['v64']['hits']} ({d['v64']['expected']:.1f})",
                       f"{d['gained']} / {d['lost']}", f"{d['v63']['median_rank']:.0f} / {d['v64']['median_rank']:.0f}")

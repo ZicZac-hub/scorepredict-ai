@@ -301,7 +301,9 @@ def priced(root, h, settings, *, leads=(60,), last_day=None):
     for r in rows:
         kickoff, fid = V.utc(r["kickoff_utc"]), str(r["fixture_id"])
         live = V.load_quotes(root, fid) if r["source"] == "live" else None
-        if live is None and fid not in cache:
+        # A postponed match can still carry its first kickoff here. Its prices belong to another day, and it would
+        # date a whole day's fold back by weeks.
+        if live is None and fid not in cache or V.sydney_day(kickoff) != r["day"]:
             continue
         row = {"id": fid, "day": r["day"], "kickoff": kickoff, "teams": r["teams"], "league": int(r["league_id"] or 0),
                "score": tuple(min(int(n), CELLS) for n in r["actual"]), "at": {}, "usable": {}, "v63": None}
@@ -347,10 +349,13 @@ class Table:
         n, even = int(m.sum()), 1/len(NAMES)
 
         def cost(w):
-            w = np.maximum(np.abs(w), 1e-6)
             return -_picked(self.mix(dict(zip(NAMES, w)), m), self.score[m]).mean() + RIDGE*float(((w - even)**2).sum())/n
-        got = minimize(cost, np.full(len(NAMES), even), method="Powell", options={"xtol": 1e-3, "ftol": 1e-8}).x
-        return {k: round(max(abs(float(x)), 1e-6), 5) for k, x in zip(NAMES, got)}
+        # Two different starts must agree.
+        found = [minimize(cost, start, method="L-BFGS-B", bounds=[(1e-6, 3.)]*len(NAMES), options={"ftol": 1e-12, "gtol": 1e-7})
+                 for start in (np.full(len(NAMES), even), np.array([.1, .1, .8]))]
+        if abs(found[0].fun - found[1].fun) > 1e-5:
+            raise RuntimeError("the mixture's weights did not settle")
+        return {k: round(float(x), 5) for k, x in zip(NAMES, min(found, key=lambda f: f.fun).x)}
 
 
 def walk(table, first):
@@ -602,7 +607,7 @@ def fit(root, log=print):
     table = Table(priced(root, h, studied))
     days = sorted(set(table.day))
     body = {"version": config.VERSION, **studied, "mixture": table.fit(np.ones(len(table.rows), dtype=bool)), "matches": len(table.rows),
-            "from_day": days[0], "through_day": days[-1], "fitted_at": datetime.now(timezone.utc).isoformat(), "never_used": sorted(SKIP)}
+            "from_day": str(days[0]), "through_day": str(days[-1]), "fitted_at": datetime.now(timezone.utc).isoformat(), "never_used": sorted(SKIP)}
     log(body)
     return {**body, "record_sha256": V.digest(body)}
 
