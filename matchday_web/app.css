@@ -122,6 +122,25 @@ button.card:hover .chev{transform:translateX(5px);background:var(--gold)}
 .modes{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(10,31,21,.72);border:1px solid rgba(255,255,255,.12)}
 .modes button{flex:1;height:42px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;transition:background .3s var(--ease),color .3s}
 .modes button[aria-current]{background:var(--gold);color:var(--ink);font-weight:700}
+.prediction-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.prediction-heading+.sub{margin-top:-6px}
+.history-link,.result-tabs button,.result-filters select{min-height:42px;padding:0 14px;border-radius:999px;font:700 14px "DM Sans",system-ui,sans-serif}
+.history-link{display:flex;align-items:center;gap:8px;background:white;color:var(--pitch)}
+.history-link:hover{background:var(--gold)}
+.result-tabs,.result-filters,.picked-lines{display:flex;flex-wrap:wrap;gap:8px}
+.result-tabs button,.result-filters select{background:rgba(10,31,21,.86);color:white;border:1px solid #ffffff55}
+.result-tabs button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.result-filters select{margin:0;flex:1;max-width:260px;text-overflow:ellipsis;cursor:pointer}
+.result-filters option{background:var(--ink)}
+.result-card{display:flex;flex-direction:column;gap:10px;padding:16px;overflow-wrap:anywhere}
+.result-card .row{gap:10px}.result-card .end{color:var(--mut);font-weight:700}
+.result-card .good,.result-card .bad{font-size:13px}
+.result-pick,.picked-lines{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.picked-lines{gap:5px}.picked-lines .tag{padding:5px 8px}
+@media(max-width:599px){
+  .result-tabs button{flex:1 0 auto;font-size:13px;padding:0 8px}
+  .result-filters select{padding:0 9px;font-size:13px}
+}
 .days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 2px}
 .days button[aria-pressed]{flex:1 0 auto;min-width:58px;padding:10px 12px;border-radius:16px;background:rgba(10,31,21,.66);border:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.3;transition:background .35s var(--ease),color .35s,transform .35s var(--spring)}
 .days button span{display:block}.days .num{font-size:22px;margin-top:3px}

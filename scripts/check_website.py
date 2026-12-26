@@ -18,8 +18,12 @@ PORT = 8599
 OUT = Path(os.environ.get("SHOTS", "website-shots"))
 HIDDEN = re.compile(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|Upgrade|Traceback|Error", re.I)
 SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("All prediction highlights")', "Prediction highlights"), ("matches", "#nav button:nth-child(2)", "Matches"),
-           ("one-game", "#nav button:nth-child(3)", "1 game"), ("five-doubles", ".modes button:nth-child(2)", "Exact 5 doubles"),
+           ("one-game", "#nav button:nth-child(3)", "1 game"),
+           ("one-game-results", '#main button:has-text("Finished matches")', "Top exact score"),
+           ("daily-results", '#main button:has-text("Daily pick")', "Daily pick · 7 scores"),
+           ("five-doubles", ".modes button:nth-child(2)", "Exact 5 doubles"),
            ("win-draw-lose", ".modes button:nth-child(3)", "Win, draw or lose"),
+           ("win-draw-results", '#main button:has-text("Finished matches")', "Finished matches"),
            ("agents-home", "#nav button:nth-child(1)", "Real results so far"),
            ("agents", '#main button:has-text("Agents")', "Football data"),
            ("archive-home", "#nav button:nth-child(1)", "Pick your"),
@@ -86,6 +90,56 @@ def check_outcome_highlight(browser):
     page.close()
 
 
+def check_finished_matches(browser):
+    """One fixture can miss the top score but hit both the daily seven and the away pick."""
+    page = browser.new_page(offline=True, reduced_motion="reduce", viewport={"width": 390, "height": 844})
+    page.goto(Path("matchday_web/index.html").resolve().as_uri())
+    scores = [[s, 10] for s in ("1-1", "0-1", "1-2", "1-0", "0-0", "2-1", "2-0")]
+    game = dict(id="a", day="2026-12-20", ko="2026-12-19T15:00:00Z", league="League A",
+                home="North", away="South", top=scores, hda=[37, 26, 37], locked=True,
+                outcome_pick="loss", state="done", final="0-1", won=False)
+    earlier = dict(game, id="b", day="2026-12-19", ko="2026-12-18T15:00:00Z", league="League B",
+                   home="East", final="1-1", won=True, corrected_from="1-0")
+    live = dict(game, id="c", state="live", final=None, won=None, live={"finished": True, "score": "1-1"})
+    rows = [live, game, earlier, dict(game, id="d", state="void", final="void"), dict(game, id="e", locked=False)]
+    data = dict(days=["2026-12-27"], focus="2026-12-27", games=[], highlight_games=rows, doubles=[],
+                results=[dict(game, status="verified", won=True)], outcome_results=[["a", "loss", True], ["b", "draw", False]])
+    page.evaluate("args => window.postMessage({type: 'streamlit:render', args}, '*')",
+                  {"data": data, "view": "score"})
+    def tap(name):
+        page.get_by_role("button", name=name, exact=True).click(timeout=5000)
+
+    cards = page.locator("#main .result-card")
+    tap("Finished matches")
+    expect(cards).to_have_count(2)
+    expect(cards.first).to_contain_text("MISS")
+    expect(cards.first).to_contain_text("Predicted 1–1")
+    expect(cards.first.locator(".chip")).to_have_text("0–1")
+    page.get_by_label("All dates").select_option("2026-12-19")
+    expect(cards).to_have_count(1)
+    expect(cards).to_contain_text("Corrected from 1–0")
+    tap("Daily pick · 7 scores")
+    expect(cards).to_have_count(1)
+    expect(cards).to_contain_text("HIT")
+    expect(cards.locator(".tag")).to_have_count(7)
+    expect(cards.locator(".gold")).to_have_text("0–1")
+    tap("Predictions")
+    tap("Win/draw")
+    tap("Finished matches")
+    expect(cards).to_have_count(2)
+    expect(cards.first).to_contain_text("HIT")
+    expect(cards.first).to_contain_text("Predicted South · Result South")
+    page.get_by_label("All leagues").select_option("League B")
+    expect(cards).to_have_count(1)
+    expect(cards).to_contain_text("MISS")
+    expect(cards).to_contain_text("Predicted South · Result Draw")
+    tap("Predictions")
+    expect(page.locator("#main h1")).to_have_text("Win, draw or lose")
+    tap("5 doubles")
+    expect(page.locator("#main .history-link")).to_have_count(0)
+    page.close()
+
+
 def locked_and_running():
     """The day of an official double that is locked and not settled yet, from the saved records."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -112,6 +166,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             check_outcome_highlight(browser)
+            check_finished_matches(browser)
             for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2 if width < 500 else 1)
                 page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
@@ -140,6 +195,8 @@ def main():
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
                     if name == "agents" and frame.locator(".agent").count() != 7:
                         problems.append(f"{device}: expected seven independent agent cards")
+                    if name.endswith("-results") and not frame.locator("#main .result-card .chip").count():
+                        problems.append(f"{device} {name}: no verified scores in the saved history")
                     if name in ("agents", "five-doubles") and Path("data/zz_agents/exact_five/registration.json").exists():
                         if frame.locator(".five-study").count() != 1 or "Double 5 research" not in text:
                             problems.append(f"{device} {name} missing the five-line study")
