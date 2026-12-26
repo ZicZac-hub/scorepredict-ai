@@ -84,3 +84,14 @@ From 28 December 2026 `zz-pairs` notes, after a named pair is locked and before 
 ## Player facts
 
 The provider has no player statistics for some leagues, but it has line-ups, goals and cards for each match. Every 15 minutes `zz-data` checks whether a finished match of the official teams is missing from `data/zz_agents/player_games/`. It fetches up to 20 in one request, with at most 30 requests a day. The match card shows scorers, regular starters and anyone sent off in the last match. Minutes, shots, ratings and expected goals are not in these records and are not estimated. No score, price, lock or grade reads any of it.
+
+## The permanent hit/miss record (27 Dec 2026)
+
+`data/zz_agents/hit_miss/` keeps every official and unofficial exact five double for good (`hit_miss.py`, run by
+zz-audit with `five_results`). No clean-up removes it.
+
+* `record.csv`: one row per pick with its result, final scores, five lines and winning line.
+* `official/<day>.json` and `unofficial/<day>.json`: the same with each line's chance. A corrected final replaces the
+  grade and the earlier grade stays in the file.
+* `all_versions_2026-12-27.csv`: every frozen set of every version up to 27 Dec 2026, from
+  `python exact_five_history.py --csv <file>`. Private manual picks are left out.
