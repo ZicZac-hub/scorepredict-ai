@@ -3,76 +3,76 @@
     "v8": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.2212278694562575,
-          "expected_events": 192.06433399609864,
+          "brier": 0.22103812438339263,
+          "expected_events": 192.4045245440911,
           "observed_events": 194,
-          "observed_rate": 0.34954954954954953,
-          "predicted_rate": 0.3460618630560336,
-          "rate_gap_observed_minus_predicted": 0.003487686493515965
+          "observed_rate": 0.3489208633093525,
+          "predicted_rate": 0.34605130313685445,
+          "rate_gap_observed_minus_predicted": 0.0028695601724980416
         },
         "exact_0_3": {
-          "brier": 0.017887185657388054,
-          "expected_events": 12.87542409987521,
+          "brier": 0.017856764602768842,
+          "expected_events": 12.906618318716307,
           "observed_events": 10,
-          "observed_rate": 0.018018018018018018,
-          "predicted_rate": 0.023198962342117494,
-          "rate_gap_observed_minus_predicted": -0.005180944324099476
+          "observed_rate": 0.017985611510791366,
+          "predicted_rate": 0.023213342299849473,
+          "rate_gap_observed_minus_predicted": -0.005227730789058105
         },
         "exact_3_0": {
-          "brier": 0.03472310765714497,
-          "expected_events": 21.93081006067316,
+          "brier": 0.03466181359963472,
+          "expected_events": 21.95617956365285,
           "observed_events": 20,
-          "observed_rate": 0.036036036036036036,
-          "predicted_rate": 0.03951497308229398,
-          "rate_gap_observed_minus_predicted": -0.003478937046257946
+          "observed_rate": 0.03597122302158273,
+          "predicted_rate": 0.039489531589303684,
+          "rate_gap_observed_minus_predicted": -0.0035183085677209522
         },
         "winning_margin_at_least_three": {
-          "brier": 0.14988800445616313,
-          "expected_events": 94.5999756369807,
+          "brier": 0.14965299769832194,
+          "expected_events": 94.73862716815313,
           "observed_events": 102,
-          "observed_rate": 0.1837837837837838,
-          "predicted_rate": 0.17045040655311838,
-          "rate_gap_observed_minus_predicted": 0.013333377230665402
+          "observed_rate": 0.18345323741007194,
+          "predicted_rate": 0.17039321433121066,
+          "rate_gap_observed_minus_predicted": 0.013060023078861277
         }
       },
-      "verified_fixtures": 555
+      "verified_fixtures": 556
     },
     "v8_near": {
       "events": {
         "at_least_four_total_goals": {
-          "brier": 0.22090891702559104,
-          "expected_events": 165.184887697338,
+          "brier": 0.2206897934670865,
+          "expected_events": 165.52507824533046,
           "observed_events": 166,
-          "observed_rate": 0.3465553235908142,
-          "predicted_rate": 0.3448536277606222,
-          "rate_gap_observed_minus_predicted": 0.00170169583019204
+          "observed_rate": 0.3458333333333333,
+          "predicted_rate": 0.3448439130111051,
+          "rate_gap_observed_minus_predicted": 0.0009894203222282035
         },
         "exact_0_3": {
-          "brier": 0.012715177688676568,
-          "expected_events": 10.951642897909238,
+          "brier": 0.012690714983677463,
+          "expected_events": 10.982837116750336,
           "observed_events": 6,
-          "observed_rate": 0.012526096033402923,
-          "predicted_rate": 0.0228635551104577,
-          "rate_gap_observed_minus_predicted": -0.010337459077054778
+          "observed_rate": 0.0125,
+          "predicted_rate": 0.022880910659896534,
+          "rate_gap_observed_minus_predicted": -0.010380910659896532
         },
         "exact_3_0": {
-          "brier": 0.036193932130471694,
-          "expected_events": 19.134419324378676,
+          "brier": 0.03611986896286954,
+          "expected_events": 19.159788827358366,
           "observed_events": 18,
-          "observed_rate": 0.037578288100208766,
-          "predicted_rate": 0.03994659566676133,
-          "rate_gap_observed_minus_predicted": -0.00236830756655256
+          "observed_rate": 0.0375,
+          "predicted_rate": 0.03991622672366326,
+          "rate_gap_observed_minus_predicted": -0.0024162267236632617
         },
         "winning_margin_at_least_three": {
-          "brier": 0.14916096288101865,
-          "expected_events": 81.6610881441251,
+          "brier": 0.14889026138980083,
+          "expected_events": 81.79973967529753,
           "observed_events": 88,
-          "observed_rate": 0.1837160751565762,
-          "predicted_rate": 0.17048243871424865,
-          "rate_gap_observed_minus_predicted": 0.013233636442327553
+          "observed_rate": 0.18333333333333332,
+          "predicted_rate": 0.17041612432353653,
+          "rate_gap_observed_minus_predicted": 0.012917209009796812
         }
       },
-      "verified_fixtures": 479
+      "verified_fixtures": 480
     }
   },
   "focus": {
@@ -7078,6 +7078,35 @@
           "winning_margin_at_least_three": {
             "observed": 0,
             "predicted_probability": 0.1905157131560527
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
+        "actual_score": "1-2",
+        "captured_at_utc": "2026-12-26T18:48:14.777478+00:00",
+        "fixture_id": "1557535",
+        "fixture_name": "Newcastle vs Manchester City",
+        "forecast_id": "27baab6514483e13c251c75a3506508a3396ca454e32e0c698f603ea1077fdf6",
+        "kickoff_utc": "2026-12-26T20:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.08623180141443425,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.3401905479924457
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.03119421884109771
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.025369502979690463
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.13865153117242732
           }
         },
         "provider": "API-Football"
@@ -22194,6 +22223,35 @@
         "provider": "API-Football"
       },
       {
+        "actual_score": "1-2",
+        "captured_at_utc": "2026-12-26T18:31:29.362149+00:00",
+        "fixture_id": "1557535",
+        "fixture_name": "Newcastle vs Manchester City",
+        "forecast_id": "677dae16f01c1a57978d08e43db4c73a1f6c3001fcfdb6d1ce7799c852a5bebb",
+        "kickoff_utc": "2026-12-26T20:00:00+00:00",
+        "metrics": {
+          "actual_exact_score_probability": 0.08623180141443425,
+          "actual_exact_score_rank_min": 2,
+          "at_least_four_total_goals": {
+            "observed": 0,
+            "predicted_probability": 0.3401905479924457
+          },
+          "exact_0_3": {
+            "observed": 0,
+            "predicted_probability": 0.03119421884109771
+          },
+          "exact_3_0": {
+            "observed": 0,
+            "predicted_probability": 0.025369502979690463
+          },
+          "winning_margin_at_least_three": {
+            "observed": 0,
+            "predicted_probability": 0.13865153117242732
+          }
+        },
+        "provider": "API-Football"
+      },
+      {
         "actual_score": "1-0",
         "captured_at_utc": "2026-12-25T21:36:37.795164+00:00",
         "fixture_id": "1557536",
@@ -30288,7 +30346,7 @@
   },
   "production_model_promoted": false,
   "result_conflicts_excluded": 0,
-  "result_cutoff_utc": "2026-12-26T20:15:36.725952+00:00",
+  "result_cutoff_utc": "2026-12-26T23:50:28.647011+00:00",
   "result_source_rejections": {},
   "schema_version": 1,
   "source_rejections": {},
