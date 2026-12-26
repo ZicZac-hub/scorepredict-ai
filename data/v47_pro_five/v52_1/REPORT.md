@@ -1,6 +1,6 @@
 # V52.1 research: every new component tested separately
 
-Generated 2026-12-25T20:14:41.819890+00:00. 3495 test games on 29 walk-forward days (2026-11-27 to 2026-12-25); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
+Generated 2026-12-26T00:48:40.558992+00:00. 3495 test games on 29 walk-forward days (2026-11-27 to 2026-12-25); every parameter fitted on earlier days only. Gains are in nats of log loss per game (positive = better than the reference), daily means with 95% day-bootstrap ranges.
 
 ## 1. Baselines on the same games
 

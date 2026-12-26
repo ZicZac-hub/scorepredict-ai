@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-25T20:20:45.423053+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-26T00:59:00.655695+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -14,7 +14,7 @@ Checked 2026-12-25T20:20:45.423053+00:00. A leg is overdue when it is still pend
 | v51_single | 9 | 0 | 0 |
 | v52_single | 11 | 0 | 0 |
 | v51_every_game | 968 | 0 | 13 |
-| v52_every_game | 1118 | 2 | 16 |
+| v52_every_game | 1119 | 1 | 16 |
 
 ## Time from full time to the verified result
 
@@ -28,11 +28,11 @@ Checked 2026-12-25T20:20:45.423053+00:00. A leg is overdue when it is still pend
 | v51_single | 9 | 4.1 | 12.2 | 9 | 0 |
 | v52_single | 11 | 9.6 | 26.4 | 10 | 0 |
 | v51_every_game | 968 | 7.0 | 428.5 | 767 | 142 |
-| v52_every_game | 1118 | 6.4 | 428.5 | 876 | 172 |
+| v52_every_game | 1119 | 6.4 | 428.5 | 877 | 172 |
 
 ## Overdue legs (1)
 
-* v52_every_game Dhaka Wanderers v Bangladesh Police (2026-12-25T08:30:00+00:00, 11.8 h): awaiting_result; provider status at last check: NS
+* v52_every_game Dhaka Wanderers v Bangladesh Police (2026-12-25T08:30:00+00:00, 16.5 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 

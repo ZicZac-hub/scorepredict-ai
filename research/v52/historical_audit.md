@@ -1,6 +1,6 @@
 # V52 historical audit: V1-V51 frozen records, measured
 
-Generated 2026-12-25T20:14:35.659933+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
+Generated 2026-12-26T00:48:31.596925+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
 
 ## Exact five doubles by series (original prospective records)
 
@@ -22,7 +22,7 @@ Generated 2026-12-25T20:14:35.659933+00:00. Read-only over every frozen record. 
 | pro_study4_market_only | - | frozen_research | 4 | 4 | 0 | 0.0% (0%-49%) | 0.191 | 0/0 | 0 | 0 |
 | pro_study4_xg_market | - | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.163 | 0/0 | 0 | 0 |
 | pro_study4_xg_only | - | frozen_research | 3 | 3 | 0 | 0.0% (0%-56%) | 0.139 | 0/0 | 0 | 0 |
-| professional | - | frozen_research | 44 | 31 | 3 | 9.7% (3%-25%) | 2.081 | 0/0 | 12 | 0 |
+| professional | - | frozen_research | 45 | 31 | 3 | 9.7% (3%-25%) | 2.081 | 0/0 | 13 | 0 |
 | smart_double | - | frozen_research | 40 | 28 | 1 | 3.6% (1%-18%) | 1.824 | 0/0 | 9 | 0 |
 | v14_robust | 14 | frozen_research | 13 | 11 | 1 | 9.1% (2%-38%) | 0.0 | 0/0 | 0 | 0 |
 | v15_AI_assisted | 15 | frozen_research | 15 | 13 | 0 | 0.0% (0%-23%) | 0.0 | 0/0 | 0 | 0 |
@@ -146,7 +146,7 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 | Series | Verified | Exact top score | Expected | Top seven | Win/draw/loss correct | 0-1 goals exp/obs | 4+ goals exp/obs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | v51_every_game | 968 | 109 | 117.21 | 564 | 501 (0.5176) | 208.3/199 | 329.9/356 |
-| v52_every_game | 1118 | 131 | 137.57 | 674 | 571 (0.5107) | 254.6/259 | 361.0/380 |
+| v52_every_game | 1119 | 131 | 137.71 | 675 | 572 (0.5112) | 254.9/259 | 361.2/380 |
 
 ## Failure categories over settled, lost frozen doubles
 
