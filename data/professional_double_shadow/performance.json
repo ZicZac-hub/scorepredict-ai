@@ -1,11 +1,11 @@
 {
   "conflicting_result_identities": 0,
-  "evaluated_at_utc": "2026-12-26T14:04:25.013581+00:00",
+  "evaluated_at_utc": "2026-12-26T15:29:28.150281+00:00",
   "external_requests": 0,
-  "frozen_set_files": 45,
+  "frozen_set_files": 46,
   "hits": 3,
   "note": "Only raw-policy prospective calibration bootstrap; premium still requires independent calibration evidence.",
-  "observed_hit_rate": 0.10344827586206896,
+  "observed_hit_rate": 0.1,
   "pending_sets": 16,
   "policy_id": "professional-probability-five-v1",
   "premium_release_approved": false,
@@ -510,12 +510,18 @@
     },
     {
       "actual_scores": [
-        null,
-        null
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ]
       ],
       "estimated_coverage": 0.061611285552749556,
-      "hit": null,
-      "status": "pending",
+      "hit": false,
+      "status": "verified",
       "sydney_date": "2026-12-26"
     },
     {
@@ -637,12 +643,22 @@
       "hit": null,
       "status": "pending",
       "sydney_date": "2027-01-09"
+    },
+    {
+      "actual_scores": [
+        null,
+        null
+      ],
+      "estimated_coverage": 0.061277823079130635,
+      "hit": null,
+      "status": "pending",
+      "sydney_date": "2027-01-10"
     }
   ],
   "schema_version": 1,
   "selection_scope": "auto_max_raw_coverage_same_day_v1",
   "source_rejections": {},
-  "source_valid_sets": 45,
+  "source_valid_sets": 46,
   "target_70_percent_proven": false,
   "trials": [
     {
@@ -1775,11 +1791,50 @@
       "source_record_sha256": "03101caa7626cd4818c6a14ee9817919f1076b5693d066b88b3fc4a1260d22c5",
       "verification_status": "verified",
       "verified_at_utc": "2026-12-19T17:21:21.603870+00:00"
+    },
+    {
+      "estimated_coverage": 0.061611285552749556,
+      "fixture_identities": [
+        [
+          "API-Football",
+          "1557527"
+        ],
+        [
+          "API-Football",
+          "1563355"
+        ]
+      ],
+      "fixture_team_names": [
+        [
+          "Aston Villa",
+          "Leeds"
+        ],
+        [
+          "Sheffield Utd",
+          "Middlesbrough"
+        ]
+      ],
+      "hit": false,
+      "kickoffs_utc": [
+        "2026-12-26T12:30:00.000000Z",
+        "2026-12-26T12:30:00.000000Z"
+      ],
+      "model_versions": [
+        "ziczac-evidence-ensemble-v8-experimental",
+        "ziczac-evidence-ensemble-v8-experimental"
+      ],
+      "policy_id": "professional-probability-five-v1",
+      "predicted_at_utc": "2026-12-12T15:18:28.493676+00:00",
+      "prospective": true,
+      "selection_scope": "auto_max_raw_coverage_same_day_v1",
+      "source_record_sha256": "ce3b756686ecd81c44aa198521f51261c102d9ed3d62473cbe41e6de51303b36",
+      "verification_status": "verified",
+      "verified_at_utc": "2026-12-26T15:16:39.800945+00:00"
     }
   ],
-  "verified_sets": 29,
+  "verified_sets": 30,
   "wilson_95": [
-    0.03581489135067707,
-    0.26385081090773804
+    0.03459988874733419,
+    0.25621082579184085
   ]
 }
