@@ -783,6 +783,15 @@ def five_task(ctx):
             result["metrics"]["unofficial"] = (unofficial_pair.lock if kind == "five_select" else unofficial_pair.grade)(ctx)
         except unofficial_pair.BAD + (OSError, RuntimeError) as exc:
             ctx.issue("unofficial_pair", kind, f"Unofficial pick unavailable: {type(exc).__name__}", "zz-pairs")
+    if kind == "five_results":
+        # The permanent copy of every hit and miss. It only reads the decisions and finals above.
+        import hit_miss
+        try:
+            result["metrics"]["hit_miss"] = kept = hit_miss.update(ctx)
+            for name in kept["not_saved"]:
+                ctx.issue("hit_miss", name, f"The {name} pick failed its checks and was not added to the hit/miss record", "zz-audit")
+        except hit_miss.base.BAD + (OSError, RuntimeError) as exc:
+            ctx.issue("hit_miss", kind, f"Hit/miss record unavailable: {type(exc).__name__}", "zz-audit")
     if kind == "five_select":
         # Never spend any of the lock window producing a speculative preview before a decision.
         # The outer research flags are the worker's read-only training contract. The
