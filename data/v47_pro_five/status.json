@@ -71,21 +71,21 @@
   "archive_fixtures_stored": 0,
   "archive_requests": 0,
   "archive_results_stored": 0,
-  "checked_at_utc": "2026-12-26T12:38:17.961913+00:00",
+  "checked_at_utc": "2026-12-26T12:45:34.870016+00:00",
   "daily_limit": 600,
   "dossier_fixtures": 0,
   "early_fixtures_priced": 0,
   "errors": [],
   "late_fixtures_priced": 0,
   "live_limit": 60,
-  "live_requests_used_today": 35,
+  "live_requests_used_today": 36,
   "requests": 2,
-  "requests_used_today": 141,
+  "requests_used_today": 142,
   "result_rechecks": {
-   "asked": 4,
+   "asked": 1,
    "corrected": 0,
    "pending": 0,
-   "same": 4
+   "same": 1
   },
   "results_stored": 0,
   "skipped_recent_attempts": 9,
@@ -101,7 +101,7 @@
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "exact_double_70",
-  "pending_sets": 0,
+  "pending_sets": 1,
   "rows": [
    {
     "actual_scores": [
@@ -615,6 +615,33 @@
     "hit": true,
     "line_count": 52,
     "status": "verified"
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-27",
+    "estimated_coverage": 0.7037962736275376,
+    "fixtures": [
+     {
+      "away_team": "ES Tunis",
+      "competition": "Tunisia \u00b7 Ligue 1",
+      "fixture_id": "1607499",
+      "home_team": "US Ben Guerdane",
+      "kickoff_utc": "2026-12-26T13:00:00+00:00"
+     },
+     {
+      "away_team": "Olympique Akbou",
+      "competition": "Algeria \u00b7 Ligue 1",
+      "fixture_id": "1611421",
+      "home_team": "CR Belouizdad",
+      "kickoff_utc": "2026-12-26T17:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "line_count": 57,
+    "status": "pending"
    }
   ],
   "target": 0.7,
@@ -646,770 +673,11 @@
   ]
  },
  "exact70_scan": {
-  "checked_at_utc": "2026-12-26T12:39:25.048305+00:00",
+  "checked_at_utc": "2026-12-26T12:46:42.410550+00:00",
   "days": {
-   "2026-12-26": {
-    "fixtures": 1,
-    "status": "already_frozen"
-   },
    "2026-12-27": {
-    "eligible_pairs": 1006,
     "fixtures": 159,
-    "preview": {
-     "eligible_pairs": 1006,
-     "estimated_coverage": 0.7037962736275376,
-     "fixtures": [
-      {
-       "away_team": "ES Tunis",
-       "away_team_id": "980",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "Tunisia \u00b7 Ligue 1",
-       "fixture_id": "1607499",
-       "forecast_captured_at_utc": "2026-12-26T12:39:25.048305+00:00",
-       "forecast_id": null,
-       "home_team": "US Ben Guerdane",
-       "home_team_id": "986",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-26T13:00:00+00:00",
-       "league_id": 202,
-       "market_quality": {
-        "books": [
-         {
-          "bookmaker": "1xBet",
-          "margin": 1.514,
-          "prices": 121,
-          "provider_update_age_minutes": 253.2,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Bet365",
-          "margin": 0.3177,
-          "prices": 21,
-          "provider_update_age_minutes": 253.2,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Betano",
-          "margin": 0.3279,
-          "prices": 28,
-          "provider_update_age_minutes": 253.2,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Betfair",
-          "margin": 0.5147,
-          "prices": 21,
-          "provider_update_age_minutes": 253.2,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Marathonbet",
-          "margin": 0.4155,
-          "prices": 18,
-          "provider_update_age_minutes": 253.2,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "SBO",
-          "margin": 0.3636,
-          "prices": 25,
-          "provider_update_age_minutes": 253.2,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "William Hill",
-          "margin": 0.5002,
-          "prices": 45,
-          "provider_update_age_minutes": 253.2,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         }
-        ],
-        "left_out": [],
-        "newest_receipt_age_minutes": 8.3,
-        "oldest_provider_update_age_minutes": 253.2,
-        "oldest_receipt_age_minutes": 8.3,
-        "selector": "coherent_snapshot_v1"
-       },
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-26T12:31:07.177822+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.18942563059351678,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.1355370357526882,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.1314178683751618,
-         "score": "0-2"
-        },
-        {
-         "probability": 0.1295632348628535,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.08627499411018812,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.07948966310269358,
-         "score": "1-0"
-        }
-       ]
-      },
-      {
-       "away_team": "Olympique Akbou",
-       "away_team_id": "10780",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "Marathonbet",
-        "William Hill"
-       ],
-       "competition": "Algeria \u00b7 Ligue 1",
-       "fixture_id": "1611421",
-       "forecast_captured_at_utc": "2026-12-26T12:39:25.048305+00:00",
-       "forecast_id": null,
-       "home_team": "CR Belouizdad",
-       "home_team_id": "904",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-26T17:00:00+00:00",
-       "league_id": 186,
-       "market_quality": {
-        "books": [
-         {
-          "bookmaker": "1xBet",
-          "margin": 1.3266,
-          "prices": 121,
-          "provider_update_age_minutes": 38.6,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         },
-         {
-          "bookmaker": "Bet365",
-          "margin": 0.3181,
-          "prices": 24,
-          "provider_update_age_minutes": 38.6,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         },
-         {
-          "bookmaker": "Marathonbet",
-          "margin": 0.4151,
-          "prices": 18,
-          "provider_update_age_minutes": 38.6,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         },
-         {
-          "bookmaker": "William Hill",
-          "margin": 0.494,
-          "prices": 44,
-          "provider_update_age_minutes": 38.6,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.3,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         }
-        ],
-        "left_out": [],
-        "newest_receipt_age_minutes": 8.3,
-        "oldest_provider_update_age_minutes": 38.6,
-        "oldest_receipt_age_minutes": 8.3,
-        "selector": "coherent_snapshot_v1"
-       },
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-26T12:31:07.524010+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.20306000831683266,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.14650839203672059,
-         "score": "2-0"
-        },
-        {
-         "probability": 0.13225422391981606,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.11000433914704359,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.08487840709259258,
-         "score": "2-1"
-        },
-        {
-         "probability": 0.07095110346678114,
-         "score": "3-0"
-        }
-       ]
-      }
-     ],
-     "freezes_at_utc": "2026-12-26T12:40:00+00:00",
-     "groups": [
-      {
-       "chance": 0.16545881192483364,
-       "score1": "0-1",
-       "scores2": [
-        "1-0",
-        "2-0",
-        "0-0",
-        "1-1",
-        "2-1",
-        "3-0",
-        "0-1",
-        "3-1",
-        "1-2"
-       ]
-      },
-      {
-       "chance": 0.1147837710720616,
-       "score1": "0-0",
-       "scores2": [
-        "1-0",
-        "2-0",
-        "0-0",
-        "1-1",
-        "2-1",
-        "3-0",
-        "0-1",
-        "3-1"
-       ]
-      },
-      {
-       "chance": 0.1112953255512947,
-       "score1": "0-2",
-       "scores2": [
-        "1-0",
-        "2-0",
-        "0-0",
-        "1-1",
-        "2-1",
-        "3-0",
-        "0-1",
-        "3-1"
-       ]
-      },
-      {
-       "chance": 0.10972467124771519,
-       "score1": "1-1",
-       "scores2": [
-        "1-0",
-        "2-0",
-        "0-0",
-        "1-1",
-        "2-1",
-        "3-0",
-        "0-1",
-        "3-1"
-       ]
-      },
-      {
-       "chance": 0.06991943781234278,
-       "score1": "1-2",
-       "scores2": [
-        "1-0",
-        "2-0",
-        "0-0",
-        "1-1",
-        "2-1",
-        "3-0",
-        "0-1"
-       ]
-      },
-      {
-       "chance": 0.06442043390851461,
-       "score1": "1-0",
-       "scores2": [
-        "1-0",
-        "2-0",
-        "0-0",
-        "1-1",
-        "2-1",
-        "3-0",
-        "0-1"
-       ]
-      },
-      {
-       "chance": 0.039030997668755285,
-       "score1": "0-3",
-       "scores2": [
-        "1-0",
-        "2-0",
-        "0-0",
-        "1-1",
-        "2-1"
-       ]
-      },
-      {
-       "chance": 0.012094544081625852,
-       "score1": "1-3",
-       "scores2": [
-        "1-0",
-        "2-0"
-       ]
-      },
-      {
-       "chance": 0.012090947190794935,
-       "score1": "2-1",
-       "scores2": [
-        "1-0",
-        "2-0"
-       ]
-      },
-      {
-       "chance": 0.0049773331695989135,
-       "score1": "2-2",
-       "scores2": [
-        "1-0"
-       ]
-      }
-     ],
-     "line_count": 57,
-     "lines": [
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.038464770123740784,
-       "score1": "0-1",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.02775244454879797,
-       "score1": "0-1",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.027522151607179707,
-       "score1": "0-0",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.026685713445240778,
-       "score1": "0-2",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.026309111548806777,
-       "score1": "1-1",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.025052339764667326,
-       "score1": "0-1",
-       "score2": "0-0",
-       "second_probability": 0.13225422391981606
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.020837641310951817,
-       "score1": "0-1",
-       "score2": "1-1",
-       "second_probability": 0.11000433914704359
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.019857313169549855,
-       "score1": "0-0",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.01925382058053835,
-       "score1": "0-2",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.018982101206832646,
-       "score1": "1-1",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.01792534547586414,
-       "score1": "0-0",
-       "score2": "0-0",
-       "second_probability": 0.13225422391981606
-      },
-      {
-       "first_probability": 0.08627499411018812,
-       "joint_probability": 0.017519001021549487,
-       "score1": "1-2",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.017380568191153564,
-       "score1": "0-2",
-       "score2": "0-0",
-       "second_probability": 0.13225422391981606
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.017135285075327546,
-       "score1": "1-1",
-       "score2": "0-0",
-       "second_probability": 0.13225422391981606
-      },
-      {
-       "first_probability": 0.07948966310269358,
-       "joint_probability": 0.016141171650735184,
-       "score1": "1-0",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.016078145787287574,
-       "score1": "0-1",
-       "score2": "2-1",
-       "second_probability": 0.08487840709259258
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.014909662047923685,
-       "score1": "0-0",
-       "score2": "1-1",
-       "second_probability": 0.11000433914704359
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.014456535762722834,
-       "score1": "0-2",
-       "score2": "1-1",
-       "second_probability": 0.11000433914704359
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.0142525180288414,
-       "score1": "1-1",
-       "score2": "1-1",
-       "second_probability": 0.11000433914704359
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.013439957515500872,
-       "score1": "0-1",
-       "score2": "3-0",
-       "second_probability": 0.07095110346678114
-      },
-      {
-       "first_probability": 0.08627499411018812,
-       "joint_probability": 0.0126400106600612,
-       "score1": "1-2",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.011890024073059266,
-       "score1": "0-1",
-       "score2": "0-1",
-       "second_probability": 0.06276882402769317
-      },
-      {
-       "first_probability": 0.05767797828937897,
-       "joint_probability": 0.011712090751139386,
-       "score1": "0-3",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.07948966310269358,
-       "joint_probability": 0.011645902724716274,
-       "score1": "1-0",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.011504167696739943,
-       "score1": "0-0",
-       "score2": "2-1",
-       "second_probability": 0.08487840709259258
-      },
-      {
-       "first_probability": 0.08627499411018812,
-       "joint_probability": 0.011410232389729632,
-       "score1": "1-2",
-       "score2": "0-0",
-       "second_probability": 0.13225422391981606
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.011154539331187732,
-       "score1": "0-2",
-       "score2": "2-1",
-       "second_probability": 0.08487840709259258
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.010997120992922464,
-       "score1": "1-1",
-       "score2": "2-1",
-       "second_probability": 0.08487840709259258
-      },
-      {
-       "first_probability": 0.07948966310269358,
-       "joint_probability": 0.010512843703294377,
-       "score1": "1-0",
-       "score2": "0-0",
-       "second_probability": 0.13225422391981606
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.009616502247269794,
-       "score1": "0-0",
-       "score2": "3-0",
-       "second_probability": 0.07095110346678114
-      },
-      {
-       "first_probability": 0.08627499411018812,
-       "joint_probability": 0.009490623712006322,
-       "score1": "1-2",
-       "score2": "1-1",
-       "second_probability": 0.11000433914704359
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.009324242776469932,
-       "score1": "0-2",
-       "score2": "3-0",
-       "second_probability": 0.07095110346678114
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.009192654482245185,
-       "score1": "1-1",
-       "score2": "3-0",
-       "second_probability": 0.07095110346678114
-      },
-      {
-       "first_probability": 0.07948966310269358,
-       "joint_probability": 0.008744207858632941,
-       "score1": "1-0",
-       "score2": "1-1",
-       "second_probability": 0.11000433914704359
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.008507500346395643,
-       "score1": "0-0",
-       "score2": "0-1",
-       "second_probability": 0.06276882402769317
-      },
-      {
-       "first_probability": 0.05767797828937897,
-       "joint_probability": 0.008450307855105792,
-       "score1": "0-3",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.008248945054135075,
-       "score1": "0-2",
-       "score2": "0-1",
-       "second_probability": 0.06276882402769317
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.008132531889565132,
-       "score1": "1-1",
-       "score2": "0-1",
-       "second_probability": 0.06276882402769317
-      },
-      {
-       "first_probability": 0.05767797828937897,
-       "joint_probability": 0.007628156255925816,
-       "score1": "0-3",
-       "score2": "0-0",
-       "second_probability": 0.13225422391981606
-      },
-      {
-       "first_probability": 0.08627499411018812,
-       "joint_probability": 0.0073228840719955736,
-       "score1": "1-2",
-       "score2": "2-1",
-       "second_probability": 0.08487840709259258
-      },
-      {
-       "first_probability": 0.03459850509769601,
-       "joint_probability": 0.007025572732888129,
-       "score1": "1-3",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.0345882155783136,
-       "joint_probability": 0.00702348334299676,
-       "score1": "2-1",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.006905687240284435,
-       "score1": "0-1",
-       "score2": "3-1",
-       "second_probability": 0.036455928475186965
-      },
-      {
-       "first_probability": 0.07948966310269358,
-       "joint_probability": 0.006746955984483461,
-       "score1": "1-0",
-       "score2": "2-1",
-       "second_probability": 0.08487840709259258
-      },
-      {
-       "first_probability": 0.05767797828937897,
-       "joint_probability": 0.006344827885060662,
-       "score1": "0-3",
-       "score2": "1-1",
-       "second_probability": 0.11000433914704359
-      },
-      {
-       "first_probability": 0.08627499411018812,
-       "joint_probability": 0.006121306033707891,
-       "score1": "1-2",
-       "score2": "3-0",
-       "second_probability": 0.07095110346678114
-      },
-      {
-       "first_probability": 0.07948966310269358,
-       "joint_probability": 0.005639879311338788,
-       "score1": "1-0",
-       "score2": "3-0",
-       "second_probability": 0.07095110346678114
-      },
-      {
-       "first_probability": 0.08627499411018812,
-       "joint_probability": 0.0054153799232926625,
-       "score1": "1-2",
-       "score2": "0-1",
-       "second_probability": 0.06276882402769317
-      },
-      {
-       "first_probability": 0.03459850509769601,
-       "joint_probability": 0.005068971348737723,
-       "score1": "1-3",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.0345882155783136,
-       "joint_probability": 0.005067463847798175,
-       "score1": "2-1",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.005037801560543593,
-       "score1": "0-1",
-       "score2": "1-2",
-       "second_probability": 0.026595142086944256
-      },
-      {
-       "first_probability": 0.07948966310269358,
-       "joint_probability": 0.004989472675313588,
-       "score1": "1-0",
-       "score2": "0-1",
-       "second_probability": 0.06276882402769317
-      },
-      {
-       "first_probability": 0.024511636785874775,
-       "joint_probability": 0.0049773331695989135,
-       "score1": "2-2",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.004941128481138859,
-       "score1": "0-0",
-       "score2": "3-1",
-       "second_probability": 0.036455928475186965
-      },
-      {
-       "first_probability": 0.05767797828937897,
-       "joint_probability": 0.004895614921523624,
-       "score1": "0-3",
-       "score2": "2-1",
-       "second_probability": 0.08487840709259258
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.004790960409846434,
-       "score1": "0-2",
-       "score2": "3-1",
-       "second_probability": 0.036455928475186965
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.004723348023174038,
-       "score1": "1-1",
-       "score2": "3-1",
-       "second_probability": 0.036455928475186965
-      }
-     ],
-     "max_lines": 120,
-     "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-26T12:39:25.048305+00:00",
-     "official_frozen": false,
-     "status": "provisional_preview",
-     "sydney_date": "2026-12-27",
-     "target": 0.7,
-     "version": "v47-market-calibrated-five-v6-exact70"
-    },
-    "status": "preview"
+    "status": "already_frozen"
    },
    "2026-12-28": {
     "eligible_pairs": 11,
@@ -1431,7 +699,7 @@
        ],
        "competition": "Tunisia \u00b7 Ligue 1",
        "fixture_id": "1607501",
-       "forecast_captured_at_utc": "2026-12-26T12:39:25.048305+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:42.410550+00:00",
        "forecast_id": null,
        "home_team": "Club Africain",
        "home_team_id": "988",
@@ -1444,61 +712,61 @@
           "bookmaker": "1xBet",
           "margin": 1.4838,
           "prices": 121,
-          "provider_update_age_minutes": 253.2,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.9,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3194,
           "prices": 21,
-          "provider_update_age_minutes": 253.2,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.9,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.332,
           "prices": 27,
-          "provider_update_age_minutes": 253.2,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.9,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.4892,
           "prices": 21,
-          "provider_update_age_minutes": 253.2,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.9,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.3858,
           "prices": 17,
-          "provider_update_age_minutes": 253.2,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.9,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.4904,
           "prices": 44,
-          "provider_update_age_minutes": 253.2,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.9,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 36.9,
-        "oldest_provider_update_age_minutes": 253.2,
-        "oldest_receipt_age_minutes": 36.9,
+        "newest_receipt_age_minutes": 44.2,
+        "oldest_provider_update_age_minutes": 260.5,
+        "oldest_receipt_age_minutes": 44.2,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -1546,7 +814,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612320",
-       "forecast_captured_at_utc": "2026-12-26T12:39:25.048305+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:42.410550+00:00",
        "forecast_id": null,
        "home_team": "Enppi",
        "home_team_id": "1037",
@@ -1559,70 +827,70 @@
           "bookmaker": "1xBet",
           "margin": 1.3696,
           "prices": 121,
-          "provider_update_age_minutes": 595.2,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.0,
+          "receipt_age_minutes": 222.3,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3372,
           "prices": 25,
-          "provider_update_age_minutes": 595.2,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.0,
+          "receipt_age_minutes": 222.3,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.3353,
           "prices": 32,
-          "provider_update_age_minutes": 595.2,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.0,
+          "receipt_age_minutes": 222.3,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.305,
           "prices": 21,
-          "provider_update_age_minutes": 595.2,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.0,
+          "receipt_age_minutes": 222.3,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.3927,
           "prices": 32,
-          "provider_update_age_minutes": 595.2,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.0,
+          "receipt_age_minutes": 222.3,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.4162,
           "prices": 20,
-          "provider_update_age_minutes": 595.2,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.0,
+          "receipt_age_minutes": 222.3,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5223,
           "prices": 46,
-          "provider_update_age_minutes": 595.2,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.0,
+          "receipt_age_minutes": 222.3,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 215.0,
-        "oldest_provider_update_age_minutes": 595.2,
-        "oldest_receipt_age_minutes": 215.0,
+        "newest_receipt_age_minutes": 222.3,
+        "oldest_provider_update_age_minutes": 602.5,
+        "oldest_receipt_age_minutes": 222.3,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -2239,7 +1507,7 @@
      ],
      "max_lines": 120,
      "mode": "exact_double_70",
-     "observed_at_utc": "2026-12-26T12:39:25.048305+00:00",
+     "observed_at_utc": "2026-12-26T12:46:42.410550+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "sydney_date": "2026-12-28",
@@ -2256,7 +1524,7 @@
   "bookmaker_challenger": {
    "baseline_hits": 1,
    "challenger_hits": 1,
-   "frozen_sets": 17,
+   "frozen_sets": 18,
    "gained_hits": 0,
    "lost_hits": 0,
    "verified_sets": 17
@@ -2300,7 +1568,7 @@
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "daily_five_plus_ten",
-  "pending_sets": 0,
+  "pending_sets": 1,
   "rows": [
    {
     "actual_scores": [
@@ -3670,6 +2938,64 @@
       "staked": 10
      }
     }
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "bookmaker_challenger": {
+     "hit": null
+    },
+    "day": "2026-12-27",
+    "five": {
+     "estimated_coverage": 0.0765595538598175,
+     "hit": null,
+     "lines": [
+      "1-0 & 1-1",
+      "1-1 & 1-1",
+      "1-0 & 0-1",
+      "1-1 & 0-1",
+      "1-0 & 1-2"
+     ],
+     "money": null
+    },
+    "fixtures": [
+     {
+      "away_team": "Sunderland",
+      "competition": "PL",
+      "fixture_id": "1557530",
+      "home_team": "Everton",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00"
+     },
+     {
+      "away_team": "Brighton",
+      "competition": "PL",
+      "fixture_id": "1557531",
+      "home_team": "Fulham",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00"
+     }
+    ],
+    "predicted_at_utc": "2026-12-26T12:46:33.601264+00:00",
+    "status": "pending",
+    "target_eligible": true,
+    "ten": {
+     "estimated_coverage": 0.1385358025434833,
+     "hit": null,
+     "lines": [
+      "1-0 & 1-1",
+      "1-1 & 1-1",
+      "1-0 & 0-1",
+      "1-1 & 0-1",
+      "1-0 & 1-2",
+      "1-1 & 1-2",
+      "1-0 & 0-2",
+      "1-1 & 0-2",
+      "0-0 & 1-1",
+      "2-0 & 1-1"
+     ],
+     "money": null
+    }
    }
   ],
   "target_review": {
@@ -3677,7 +3003,7 @@
    "complete": false,
    "hit_rate": 0.05555555555555555,
    "hits": 1,
-   "issued": 18,
+   "issued": 19,
    "met": false,
    "status": "collecting",
    "target_hits": 70,
@@ -3730,17 +3056,12 @@
    "five": 5,
    "ten": 10
   },
-  "checked_at_utc": "2026-12-26T12:39:09.817469+00:00",
+  "checked_at_utc": "2026-12-26T12:46:27.811963+00:00",
   "days": {
-   "2026-12-26": {
-    "fixtures": 1,
-    "status": "already_frozen"
-   },
    "2026-12-27": {
     "eligible_pairs": 15,
     "fixtures": 159,
-    "policy": "big_games_researched",
-    "preview": {
+    "frozen": {
      "bookmaker_challenger": {
       "bookmaker_counts": [
        8,
@@ -3791,8 +3112,9 @@
       "lines_for_50_pct": 59,
       "lines_for_70_pct": 115
      },
+     "cutoff_utc": "2026-12-26T12:46:27.811963+00:00",
      "dossier": {
-      "built_at_utc": "2026-12-26T12:39:09.817469+00:00",
+      "built_at_utc": "2026-12-26T12:46:27.811963+00:00",
       "history_check": {
        "five_chance_bookmakers": 0.0766,
        "five_chance_history": 0.0601,
@@ -5384,7 +4706,7 @@
         66.5
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-26T12:39:09.817469+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:27.811963+00:00",
        "stake_per_line": 1
       }
      },
@@ -5417,79 +4739,79 @@
           "bookmaker": "1xBet",
           "margin": 1.3606,
           "prices": 121,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.2287,
           "prices": 34,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.2388,
           "prices": 34,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.3391,
           "prices": 25,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.4412,
           "prices": 38,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.308,
           "prices": 21,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          },
          {
           "bookmaker": "SBO",
           "margin": 0.288,
           "prices": 25,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5515,
           "prices": 46,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.4,
+          "receipt_age_minutes": 13.7,
           "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 6.4,
-        "oldest_provider_update_age_minutes": 273.8,
-        "oldest_receipt_age_minutes": 6.4,
+        "newest_receipt_age_minutes": 13.7,
+        "oldest_provider_update_age_minutes": 281.1,
+        "oldest_receipt_age_minutes": 13.7,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "v8_near",
@@ -5735,88 +5057,88 @@
           "bookmaker": "1xBet",
           "margin": 1.3346,
           "prices": 121,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.2493,
           "prices": 38,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.2527,
           "prices": 40,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.3665,
           "prices": 29,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.4825,
           "prices": 41,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.3133,
           "prices": 24,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "Pinnacle",
           "margin": 0.8287,
           "prices": 80,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "SBO",
           "margin": 0.2711,
           "prices": 25,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.567,
           "prices": 46,
-          "provider_update_age_minutes": 273.8,
+          "provider_update_age_minutes": 281.1,
           "provider_update_utc": "2026-12-26T08:05:23+00:00",
-          "receipt_age_minutes": 6.3,
+          "receipt_age_minutes": 13.6,
           "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 6.3,
-        "oldest_provider_update_age_minutes": 273.8,
-        "oldest_receipt_age_minutes": 6.3,
+        "newest_receipt_age_minutes": 13.6,
+        "oldest_provider_update_age_minutes": 281.1,
+        "oldest_receipt_age_minutes": 13.6,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "v8_near",
@@ -6034,10 +5356,9 @@
        ]
       }
      ],
-     "freezes_at_utc": "2026-12-26T13:00:00+00:00",
+     "locked_by": "joint_daily_lock",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-26T12:39:09.817469+00:00",
-     "official_frozen": false,
+     "official_frozen": true,
      "policy": {
       "big_candidates": [
        {
@@ -6093,11 +5414,11 @@
         "kickoff_utc": "2026-12-26T15:00:00+00:00",
         "league": "Premier League",
         "market_expected_goals": [
-         1.1,
+         1.11,
          1.95
         ],
         "match": "Ipswich v Brentford",
-        "top_five_chance": 0.4508,
+        "top_five_chance": 0.4493,
         "top_scores": [
          "1-1",
          "1-2",
@@ -6165,7 +5486,10 @@
        "rule": "pair in V49's top 3; all five lines in V49's top ten; V49 rates the five at least 90% of its own best five"
       }
      },
-     "status": "provisional_preview",
+     "predicted_at_utc": "2026-12-26T12:46:33.601264+00:00",
+     "prospective": true,
+     "record_sha256": "b466cc08305b982b747474bdf4c5544c6749a41f3f3d929136884d016bb0490f",
+     "status": "frozen",
      "sydney_date": "2026-12-27",
      "ten": {
       "estimated_coverage": 0.1385358025434833,
@@ -6353,13 +5677,14 @@
         70.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-26T12:39:09.817469+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:27.811963+00:00",
        "stake_per_line": 1
       }
      },
      "version": "v47-market-calibrated-five-v6-daily-pair"
     },
-    "status": "preview"
+    "policy": "big_games_researched",
+    "status": "frozen"
    },
    "2026-12-28": {
     "eligible_pairs": 1,
@@ -6417,7 +5742,7 @@
       "lines_for_70_pct": 192
      },
      "dossier": {
-      "built_at_utc": "2026-12-26T12:39:09.817469+00:00",
+      "built_at_utc": "2026-12-26T12:46:27.811963+00:00",
       "history_check": {
        "games": [
         [
@@ -6909,7 +6234,7 @@
         88.0
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-26T12:39:09.817469+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:27.811963+00:00",
        "stake_per_line": 1
       }
      },
@@ -6942,79 +6267,79 @@
           "bookmaker": "1xBet",
           "margin": 1.3765,
           "prices": 121,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.2644,
           "prices": 40,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.2521,
           "prices": 42,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.4296,
           "prices": 32,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.5231,
           "prices": 46,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.2886,
           "prices": 25,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "SBO",
           "margin": 0.2252,
           "prices": 25,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5591,
           "prices": 46,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 597.6,
-        "oldest_provider_update_age_minutes": 994.8,
-        "oldest_receipt_age_minutes": 597.6,
+        "newest_receipt_age_minutes": 604.9,
+        "oldest_provider_update_age_minutes": 1002.1,
+        "oldest_receipt_age_minutes": 604.9,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "v8_near",
@@ -7100,88 +6425,88 @@
           "bookmaker": "1xBet",
           "margin": 1.3712,
           "prices": 121,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.2632,
           "prices": 41,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.2589,
           "prices": 41,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.4017,
           "prices": 30,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.485,
           "prices": 41,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.3049,
           "prices": 27,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "Pinnacle",
           "margin": 0.8577,
           "prices": 80,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "SBO",
           "margin": 0.256,
           "prices": 25,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5776,
           "prices": 47,
-          "provider_update_age_minutes": 994.8,
+          "provider_update_age_minutes": 1002.1,
           "provider_update_utc": "2026-12-25T20:04:19+00:00",
-          "receipt_age_minutes": 597.6,
+          "receipt_age_minutes": 604.9,
           "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 597.6,
-        "oldest_provider_update_age_minutes": 994.8,
-        "oldest_receipt_age_minutes": 597.6,
+        "newest_receipt_age_minutes": 604.9,
+        "oldest_provider_update_age_minutes": 1002.1,
+        "oldest_receipt_age_minutes": 604.9,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "v8_near",
@@ -7241,7 +6566,7 @@
      ],
      "freezes_at_utc": "2026-12-27T13:00:00+00:00",
      "mode": "daily_five_plus_ten",
-     "observed_at_utc": "2026-12-26T12:39:09.817469+00:00",
+     "observed_at_utc": "2026-12-26T12:46:27.811963+00:00",
      "official_frozen": false,
      "policy": {
       "big_candidates": [
@@ -7494,7 +6819,7 @@
         104.5
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-26T12:39:09.817469+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:27.811963+00:00",
        "stake_per_line": 1
       }
      },
@@ -7509,7 +6834,7 @@
   "hit_rate": 0.1,
   "hits": 2,
   "invalid_records": 0,
-  "pending_sets": 1,
+  "pending_sets": 2,
   "rows": [
    {
     "actual_scores": [
@@ -9227,6 +8552,84 @@
     "predicted_at_utc": "2026-12-25T12:41:07.664842+00:00",
     "status": "verified",
     "strong_day": true
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-27",
+    "estimated_coverage": 0.14673419127376602,
+    "five_doubles": [
+     {
+      "first_probability": 0.18942563059351678,
+      "joint_probability": 0.038464770123740784,
+      "score1": "0-1",
+      "score2": "1-0",
+      "second_probability": 0.20306000831683266
+     },
+     {
+      "first_probability": 0.18942563059351678,
+      "joint_probability": 0.02775244454879797,
+      "score1": "0-1",
+      "score2": "2-0",
+      "second_probability": 0.14650839203672059
+     },
+     {
+      "first_probability": 0.1355370357526882,
+      "joint_probability": 0.027522151607179707,
+      "score1": "0-0",
+      "score2": "1-0",
+      "second_probability": 0.20306000831683266
+     },
+     {
+      "first_probability": 0.1314178683751618,
+      "joint_probability": 0.026685713445240778,
+      "score1": "0-2",
+      "score2": "1-0",
+      "second_probability": 0.20306000831683266
+     },
+     {
+      "first_probability": 0.1295632348628535,
+      "joint_probability": 0.026309111548806777,
+      "score1": "1-1",
+      "score2": "1-0",
+      "second_probability": 0.20306000831683266
+     }
+    ],
+    "fixtures": [
+     {
+      "away_team": "ES Tunis",
+      "bookmakers": [
+       "1xBet",
+       "Bet365",
+       "Betano",
+       "Betfair",
+       "Marathonbet",
+       "SBO",
+       "William Hill"
+      ],
+      "fixture_id": "1607499",
+      "home_team": "US Ben Guerdane",
+      "kickoff_utc": "2026-12-26T13:00:00+00:00"
+     },
+     {
+      "away_team": "Olympique Akbou",
+      "bookmakers": [
+       "1xBet",
+       "Bet365",
+       "Marathonbet",
+       "William Hill"
+      ],
+      "fixture_id": "1611421",
+      "home_team": "CR Belouizdad",
+      "kickoff_utc": "2026-12-26T17:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "predicted_at_utc": "2026-12-26T12:46:06.687337+00:00",
+    "status": "pending",
+    "strong_day": true
    }
   ],
   "strong_days": {
@@ -9258,7 +8661,7 @@
   "invalid_records": 0,
   "max_weekly_losses": 2,
   "mode": "result_five_double",
-  "pending_sets": 2,
+  "pending_sets": 3,
   "played_hits": 19,
   "played_sets": 19,
   "rows": [
@@ -10710,6 +10113,75 @@
     "hit": null,
     "play": true,
     "status": "pending"
+   },
+   {
+    "actual_results": [
+     null,
+     null
+    ],
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-27",
+    "estimated_coverage": 0.9549098071660801,
+    "exact_hit": null,
+    "five_doubles": [
+     {
+      "first_probability": 0.7818033169894448,
+      "joint_probability": 0.6202442051144625,
+      "result1": "H",
+      "result2": "H",
+      "second_probability": 0.7933506952910978
+     },
+     {
+      "first_probability": 0.14064049000802953,
+      "joint_probability": 0.11157723053395092,
+      "result1": "D",
+      "result2": "H",
+      "second_probability": 0.7933506952910978
+     },
+     {
+      "first_probability": 0.7818033169894448,
+      "joint_probability": 0.10691886676056941,
+      "result1": "H",
+      "result2": "D",
+      "second_probability": 0.1367592902679037
+     },
+     {
+      "first_probability": 0.07755619300252559,
+      "joint_probability": 0.06152925964268425,
+      "result1": "A",
+      "result2": "H",
+      "second_probability": 0.7933506952910978
+     },
+     {
+      "first_probability": 0.7818033169894448,
+      "joint_probability": 0.05464024511441285,
+      "result1": "H",
+      "result2": "A",
+      "second_probability": 0.06989001444099853
+     }
+    ],
+    "fixtures": [
+     {
+      "away_team": "Llanuwchllyn",
+      "competition": "Wales \u00b7 FAW Championship",
+      "fixture_id": "1580592",
+      "home_team": "Bala Town",
+      "kickoff_utc": "2026-12-26T14:00:00+00:00"
+     },
+     {
+      "away_team": "Motherwell",
+      "competition": "Scotland \u00b7 Premiership",
+      "fixture_id": "1556742",
+      "home_team": "Celtic",
+      "kickoff_utc": "2026-12-26T15:00:00+00:00"
+     }
+    ],
+    "hit": null,
+    "play": true,
+    "status": "pending"
    }
   ],
   "target": 0.7,
@@ -10747,337 +10219,11 @@
   ]
  },
  "result_scan": {
-  "checked_at_utc": "2026-12-26T12:39:20.624225+00:00",
+  "checked_at_utc": "2026-12-26T12:46:38.184238+00:00",
   "days": {
-   "2026-12-26": {
-    "fixtures": 1,
-    "status": "already_frozen"
-   },
    "2026-12-27": {
-    "eligible_pairs": 12561,
     "fixtures": 159,
-    "preview": {
-     "eligible_pairs": 12561,
-     "estimated_coverage": 0.9549098071660801,
-     "exact_five_for_pair": {
-      "coverage": 0.053116778434764964,
-      "five_doubles": [
-       {
-        "first_probability": 0.1103757313516699,
-        "joint_probability": 0.011583198373267949,
-        "score1": "2-0",
-        "score2": "2-0",
-        "second_probability": 0.10494334426072822
-       },
-       {
-        "first_probability": 0.1103757313516699,
-        "joint_probability": 0.011158686141365922,
-        "score1": "2-0",
-        "score2": "3-0",
-        "second_probability": 0.10109727930873727
-       },
-       {
-        "first_probability": 0.10111154205033054,
-        "joint_probability": 0.010610983366120937,
-        "score1": "3-0",
-        "score2": "2-0",
-        "second_probability": 0.10494334426072822
-       },
-       {
-        "first_probability": 0.10111154205033054,
-        "joint_probability": 0.0102221018079994,
-        "score1": "3-0",
-        "score2": "3-0",
-        "second_probability": 0.10109727930873727
-       },
-       {
-        "first_probability": 0.1103757313516699,
-        "joint_probability": 0.009541808746010755,
-        "score1": "2-0",
-        "score2": "2-1",
-        "second_probability": 0.08644843054864519
-       }
-      ]
-     },
-     "five_doubles": [
-      {
-       "first_probability": 0.7818033169894448,
-       "joint_probability": 0.6202442051144625,
-       "result1": "H",
-       "result2": "H",
-       "second_probability": 0.7933506952910978
-      },
-      {
-       "first_probability": 0.14064049000802953,
-       "joint_probability": 0.11157723053395092,
-       "result1": "D",
-       "result2": "H",
-       "second_probability": 0.7933506952910978
-      },
-      {
-       "first_probability": 0.7818033169894448,
-       "joint_probability": 0.10691886676056941,
-       "result1": "H",
-       "result2": "D",
-       "second_probability": 0.1367592902679037
-      },
-      {
-       "first_probability": 0.07755619300252559,
-       "joint_probability": 0.06152925964268425,
-       "result1": "A",
-       "result2": "H",
-       "second_probability": 0.7933506952910978
-      },
-      {
-       "first_probability": 0.7818033169894448,
-       "joint_probability": 0.05464024511441285,
-       "result1": "H",
-       "result2": "A",
-       "second_probability": 0.06989001444099853
-      }
-     ],
-     "fixtures": [
-      {
-       "away_team": "Llanuwchllyn",
-       "away_team_id": "11303",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "BetVictor"
-       ],
-       "competition": "Wales \u00b7 FAW Championship",
-       "fixture_id": "1580592",
-       "forecast_captured_at_utc": "2026-12-26T12:39:20.624225+00:00",
-       "forecast_id": null,
-       "home_team": "Bala Town",
-       "home_team_id": "352",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-26T14:00:00+00:00",
-       "league_id": 111,
-       "market_quality": {
-        "books": [
-         {
-          "bookmaker": "1xBet",
-          "margin": 1.8468,
-          "prices": 121,
-          "provider_update_age_minutes": 265.1,
-          "provider_update_utc": "2026-12-26T08:14:17+00:00",
-          "receipt_age_minutes": 37.0,
-          "receipt_utc": "2026-12-26T12:02:21.419546+00:00"
-         },
-         {
-          "bookmaker": "Bet365",
-          "margin": 0.3435,
-          "prices": 31,
-          "provider_update_age_minutes": 265.1,
-          "provider_update_utc": "2026-12-26T08:14:17+00:00",
-          "receipt_age_minutes": 37.0,
-          "receipt_utc": "2026-12-26T12:02:21.419546+00:00"
-         },
-         {
-          "bookmaker": "BetVictor",
-          "margin": 0.4932,
-          "prices": 44,
-          "provider_update_age_minutes": 265.1,
-          "provider_update_utc": "2026-12-26T08:14:17+00:00",
-          "receipt_age_minutes": 37.0,
-          "receipt_utc": "2026-12-26T12:02:21.419546+00:00"
-         }
-        ],
-        "left_out": [],
-        "newest_receipt_age_minutes": 37.0,
-        "oldest_provider_update_age_minutes": 265.1,
-        "oldest_receipt_age_minutes": 37.0,
-        "selector": "coherent_snapshot_v1"
-       },
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-26T12:02:21.419546+00:00",
-       "provider": "API-Football",
-       "result_probabilities": {
-        "A": 0.07755619300252559,
-        "D": 0.14064049000802953,
-        "H": 0.7818033169894448
-       },
-       "top_scores": [
-        {
-         "probability": 0.1103757313516699,
-         "score": "2-0"
-        },
-        {
-         "probability": 0.10111154205033054,
-         "score": "3-0"
-        },
-        {
-         "probability": 0.09008188000322881,
-         "score": "2-1"
-        },
-        {
-         "probability": 0.08814350194983028,
-         "score": "3-1"
-        },
-        {
-         "probability": 0.07628517545418369,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.06750231614959581,
-         "score": "4-0"
-        }
-       ]
-      },
-      {
-       "away_team": "Motherwell",
-       "away_team_id": "256",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "Betano",
-        "Betfair",
-        "BetVictor",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "competition": "Scotland \u00b7 Premiership",
-       "fixture_id": "1556742",
-       "forecast_captured_at_utc": "2026-12-26T12:39:20.624225+00:00",
-       "forecast_id": null,
-       "home_team": "Celtic",
-       "home_team_id": "247",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-26T15:00:00+00:00",
-       "league_id": 179,
-       "market_quality": {
-        "books": [
-         {
-          "bookmaker": "1xBet",
-          "margin": 1.3633,
-          "prices": 121,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         },
-         {
-          "bookmaker": "Bet365",
-          "margin": 0.4177,
-          "prices": 41,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         },
-         {
-          "bookmaker": "Betano",
-          "margin": 0.2747,
-          "prices": 44,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         },
-         {
-          "bookmaker": "Betfair",
-          "margin": 0.4141,
-          "prices": 34,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         },
-         {
-          "bookmaker": "BetVictor",
-          "margin": 0.503,
-          "prices": 44,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         },
-         {
-          "bookmaker": "Marathonbet",
-          "margin": 0.2762,
-          "prices": 27,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         },
-         {
-          "bookmaker": "SBO",
-          "margin": 0.1261,
-          "prices": 25,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         },
-         {
-          "bookmaker": "William Hill",
-          "margin": 0.5132,
-          "prices": 45,
-          "provider_update_age_minutes": 633.1,
-          "provider_update_utc": "2026-12-26T02:06:15+00:00",
-          "receipt_age_minutes": 452.7,
-          "receipt_utc": "2026-12-26T05:06:38.116961+00:00"
-         }
-        ],
-        "left_out": [],
-        "newest_receipt_age_minutes": 452.7,
-        "oldest_provider_update_age_minutes": 633.1,
-        "oldest_receipt_age_minutes": 452.7,
-        "selector": "coherent_snapshot_v1"
-       },
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-26T05:06:38.116961+00:00",
-       "provider": "API-Football",
-       "result_probabilities": {
-        "A": 0.06989001444099853,
-        "D": 0.1367592902679037,
-        "H": 0.7933506952910978
-       },
-       "top_scores": [
-        {
-         "probability": 0.10494334426072822,
-         "score": "2-0"
-        },
-        {
-         "probability": 0.10109727930873727,
-         "score": "3-0"
-        },
-        {
-         "probability": 0.08644843054864519,
-         "score": "2-1"
-        },
-        {
-         "probability": 0.08503322196407845,
-         "score": "3-1"
-        },
-        {
-         "probability": 0.07290805111261388,
-         "score": "4-0"
-        },
-        {
-         "probability": 0.0689338789125347,
-         "score": "1-0"
-        }
-       ]
-      }
-     ],
-     "freezes_at_utc": "2026-12-26T13:40:00+00:00",
-     "mode": "result_five_double",
-     "observed_at_utc": "2026-12-26T12:39:20.624225+00:00",
-     "official_frozen": false,
-     "play": true,
-     "play_threshold": 0.88,
-     "status": "provisional_preview",
-     "sydney_date": "2026-12-27",
-     "target": 0.7,
-     "version": "v47-market-calibrated-five-v6-result"
-    },
-    "status": "preview"
+    "status": "already_frozen"
    },
    "2026-12-28": {
     "eligible_pairs": 21,
@@ -11176,7 +10322,7 @@
        ],
        "competition": "Tunisia \u00b7 Ligue 1",
        "fixture_id": "1607501",
-       "forecast_captured_at_utc": "2026-12-26T12:39:20.624225+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:38.184238+00:00",
        "forecast_id": null,
        "home_team": "Club Africain",
        "home_team_id": "988",
@@ -11189,61 +10335,61 @@
           "bookmaker": "1xBet",
           "margin": 1.4838,
           "prices": 121,
-          "provider_update_age_minutes": 253.1,
+          "provider_update_age_minutes": 260.4,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.8,
+          "receipt_age_minutes": 44.1,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3194,
           "prices": 21,
-          "provider_update_age_minutes": 253.1,
+          "provider_update_age_minutes": 260.4,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.8,
+          "receipt_age_minutes": 44.1,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.332,
           "prices": 27,
-          "provider_update_age_minutes": 253.1,
+          "provider_update_age_minutes": 260.4,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.8,
+          "receipt_age_minutes": 44.1,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.4892,
           "prices": 21,
-          "provider_update_age_minutes": 253.1,
+          "provider_update_age_minutes": 260.4,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.8,
+          "receipt_age_minutes": 44.1,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.3858,
           "prices": 17,
-          "provider_update_age_minutes": 253.1,
+          "provider_update_age_minutes": 260.4,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.8,
+          "receipt_age_minutes": 44.1,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.4904,
           "prices": 44,
-          "provider_update_age_minutes": 253.1,
+          "provider_update_age_minutes": 260.4,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.8,
+          "receipt_age_minutes": 44.1,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 36.8,
-        "oldest_provider_update_age_minutes": 253.1,
-        "oldest_receipt_age_minutes": 36.8,
+        "newest_receipt_age_minutes": 44.1,
+        "oldest_provider_update_age_minutes": 260.4,
+        "oldest_receipt_age_minutes": 44.1,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -11295,7 +10441,7 @@
        ],
        "competition": "World \u00b7 AFC Champions League Elite",
        "fixture_id": "1629946",
-       "forecast_captured_at_utc": "2026-12-26T12:39:20.624225+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:38.184238+00:00",
        "forecast_id": null,
        "home_team": "Al-Nassr",
        "home_team_id": "2939",
@@ -11308,61 +10454,61 @@
           "bookmaker": "1xBet",
           "margin": 1.2693,
           "prices": 121,
-          "provider_update_age_minutes": 264.1,
+          "provider_update_age_minutes": 271.4,
           "provider_update_utc": "2026-12-26T08:15:15+00:00",
-          "receipt_age_minutes": 154.7,
+          "receipt_age_minutes": 161.9,
           "receipt_utc": "2026-12-26T10:04:41.306868+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.3636,
           "prices": 48,
-          "provider_update_age_minutes": 264.1,
+          "provider_update_age_minutes": 271.4,
           "provider_update_utc": "2026-12-26T08:15:15+00:00",
-          "receipt_age_minutes": 154.7,
+          "receipt_age_minutes": 161.9,
           "receipt_utc": "2026-12-26T10:04:41.306868+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.5303,
           "prices": 48,
-          "provider_update_age_minutes": 264.1,
+          "provider_update_age_minutes": 271.4,
           "provider_update_utc": "2026-12-26T08:15:15+00:00",
-          "receipt_age_minutes": 154.7,
+          "receipt_age_minutes": 161.9,
           "receipt_utc": "2026-12-26T10:04:41.306868+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.2732,
           "prices": 30,
-          "provider_update_age_minutes": 264.1,
+          "provider_update_age_minutes": 271.4,
           "provider_update_utc": "2026-12-26T08:15:15+00:00",
-          "receipt_age_minutes": 154.7,
+          "receipt_age_minutes": 161.9,
           "receipt_utc": "2026-12-26T10:04:41.306868+00:00"
          },
          {
           "bookmaker": "SBO",
           "margin": 0.201,
           "prices": 25,
-          "provider_update_age_minutes": 264.1,
+          "provider_update_age_minutes": 271.4,
           "provider_update_utc": "2026-12-26T08:15:15+00:00",
-          "receipt_age_minutes": 154.7,
+          "receipt_age_minutes": 161.9,
           "receipt_utc": "2026-12-26T10:04:41.306868+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5614,
           "prices": 47,
-          "provider_update_age_minutes": 264.1,
+          "provider_update_age_minutes": 271.4,
           "provider_update_utc": "2026-12-26T08:15:15+00:00",
-          "receipt_age_minutes": 154.7,
+          "receipt_age_minutes": 161.9,
           "receipt_utc": "2026-12-26T10:04:41.306868+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 154.7,
-        "oldest_provider_update_age_minutes": 264.1,
-        "oldest_receipt_age_minutes": 154.7,
+        "newest_receipt_age_minutes": 161.9,
+        "oldest_provider_update_age_minutes": 271.4,
+        "oldest_receipt_age_minutes": 161.9,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -11404,7 +10550,7 @@
      ],
      "freezes_at_utc": "2026-12-27T12:40:00+00:00",
      "mode": "result_five_double",
-     "observed_at_utc": "2026-12-26T12:39:20.624225+00:00",
+     "observed_at_utc": "2026-12-26T12:46:38.184238+00:00",
      "official_frozen": false,
      "play": false,
      "play_threshold": 0.88,
@@ -11418,586 +10564,12 @@
   }
  },
  "scan": {
-  "checked_at_utc": "2026-12-26T12:39:16.088871+00:00",
+  "checked_at_utc": "2026-12-26T12:46:34.143184+00:00",
   "days": {
-   "2026-12-26": {
-    "fixtures": 1,
-    "fixtures_with_bookmaker_prices": 1,
-    "status": "already_frozen"
-   },
    "2026-12-27": {
-    "eligible_pairs": 12403,
     "fixtures": 159,
     "fixtures_with_bookmaker_prices": 159,
-    "preview": {
-     "eligible_pairs": 12403,
-     "estimated_coverage": 0.14673419127376602,
-     "five_doubles": [
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.038464770123740784,
-       "score1": "0-1",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.18942563059351678,
-       "joint_probability": 0.02775244454879797,
-       "score1": "0-1",
-       "score2": "2-0",
-       "second_probability": 0.14650839203672059
-      },
-      {
-       "first_probability": 0.1355370357526882,
-       "joint_probability": 0.027522151607179707,
-       "score1": "0-0",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.1314178683751618,
-       "joint_probability": 0.026685713445240778,
-       "score1": "0-2",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      },
-      {
-       "first_probability": 0.1295632348628535,
-       "joint_probability": 0.026309111548806777,
-       "score1": "1-1",
-       "score2": "1-0",
-       "second_probability": 0.20306000831683266
-      }
-     ],
-     "fixtures": [
-      {
-       "away_team": "ES Tunis",
-       "away_team_id": "980",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "Betano",
-        "Betfair",
-        "Marathonbet",
-        "SBO",
-        "William Hill"
-       ],
-       "calibrated_grid": [
-        [
-         0.1355370357526882,
-         0.18942563059351678,
-         0.1314178683751618,
-         0.05767797828937897,
-         0.01910984147839643,
-         0.004874042553705364,
-         0.0010692447598768095,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.07948966310269358,
-         0.1295632348628535,
-         0.08627499411018812,
-         0.03459850509769601,
-         0.011192605093805895,
-         0.0027161299469275254,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.022533825521047542,
-         0.0345882155783136,
-         0.024511636785874775,
-         0.011453967032712724,
-         0.0035402751266885055,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.004186207172554852,
-         0.006690909878101408,
-         0.004727175439355146,
-         0.0019943260928760183,
-         0.000729943945697166,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0006085471123171314,
-         0.0008719976963217969,
-         0.0006161986012504566,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ]
-       ],
-       "competition": "Tunisia \u00b7 Ligue 1",
-       "fixture_id": "1607499",
-       "forecast_captured_at_utc": "2026-12-26T12:39:16.088871+00:00",
-       "forecast_id": null,
-       "home_team": "US Ben Guerdane",
-       "home_team_id": "986",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-26T13:00:00+00:00",
-       "league_id": 202,
-       "market_quality": {
-        "books": [
-         {
-          "bookmaker": "1xBet",
-          "margin": 1.514,
-          "prices": 121,
-          "provider_update_age_minutes": 253.0,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Bet365",
-          "margin": 0.3177,
-          "prices": 21,
-          "provider_update_age_minutes": 253.0,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Betano",
-          "margin": 0.3279,
-          "prices": 28,
-          "provider_update_age_minutes": 253.0,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Betfair",
-          "margin": 0.5147,
-          "prices": 21,
-          "provider_update_age_minutes": 253.0,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "Marathonbet",
-          "margin": 0.4155,
-          "prices": 18,
-          "provider_update_age_minutes": 253.0,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "SBO",
-          "margin": 0.3636,
-          "prices": 25,
-          "provider_update_age_minutes": 253.0,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         },
-         {
-          "bookmaker": "William Hill",
-          "margin": 0.5002,
-          "prices": 45,
-          "provider_update_age_minutes": 253.0,
-          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
-         }
-        ],
-        "left_out": [],
-        "newest_receipt_age_minutes": 8.1,
-        "oldest_provider_update_age_minutes": 253.0,
-        "oldest_receipt_age_minutes": 8.1,
-        "selector": "coherent_snapshot_v1"
-       },
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-26T12:31:07.177822+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.18942563059351678,
-         "score": "0-1"
-        },
-        {
-         "probability": 0.1355370357526882,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.1314178683751618,
-         "score": "0-2"
-        },
-        {
-         "probability": 0.1295632348628535,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.08627499411018812,
-         "score": "1-2"
-        },
-        {
-         "probability": 0.07948966310269358,
-         "score": "1-0"
-        }
-       ]
-      },
-      {
-       "away_team": "Olympique Akbou",
-       "away_team_id": "10780",
-       "bookmakers": [
-        "1xBet",
-        "Bet365",
-        "Marathonbet",
-        "William Hill"
-       ],
-       "calibrated_grid": [
-        [
-         0.13225422391981606,
-         0.06276882402769317,
-         0.015046904391586033,
-         0.003199225952806139,
-         0.0008870811812992458,
-         0.0023745438315137895,
-         0.0005808773154101717,
-         0.00015886271491862813,
-         8.313564988653334e-05,
-         4.2243946246464066e-05,
-         3.1499104715165966e-05
-        ],
-        [
-         0.20306000831683266,
-         0.11000433914704359,
-         0.026595142086944256,
-         0.0049836827610881835,
-         0.0009897973590048586,
-         0.001906071003417946,
-         0.0005904265978797888,
-         0.00017725761631026674,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.14650839203672059,
-         0.08487840709259258,
-         0.021397351700647275,
-         0.0033492939456240245,
-         0.0009286920253933713,
-         0.000985124997092318,
-         0.00030737392851144275,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.07095110346678114,
-         0.036455928475186965,
-         0.011242125391115172,
-         0.0025030945312089214,
-         0.0007873617757698347,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.02478131037439666,
-         0.013973717837246505,
-         0.004610174787945097,
-         0.0009982043063445827,
-         0.0006212154579096044,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0017099532516248958,
-         0.0015049499261230975,
-         0.0011137875619456393,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0012190719802187232,
-         0.0010729195577864619,
-         0.0007940493153212269,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0008362531445937927,
-         0.0007359962074873795,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ],
-        [
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0,
-         0.0
-        ]
-       ],
-       "competition": "Algeria \u00b7 Ligue 1",
-       "fixture_id": "1611421",
-       "forecast_captured_at_utc": "2026-12-26T12:39:16.088871+00:00",
-       "forecast_id": null,
-       "home_team": "CR Belouizdad",
-       "home_team_id": "904",
-       "input_digest": null,
-       "kickoff_utc": "2026-12-26T17:00:00+00:00",
-       "league_id": 186,
-       "market_quality": {
-        "books": [
-         {
-          "bookmaker": "1xBet",
-          "margin": 1.3266,
-          "prices": 121,
-          "provider_update_age_minutes": 38.5,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         },
-         {
-          "bookmaker": "Bet365",
-          "margin": 0.3181,
-          "prices": 24,
-          "provider_update_age_minutes": 38.5,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         },
-         {
-          "bookmaker": "Marathonbet",
-          "margin": 0.4151,
-          "prices": 18,
-          "provider_update_age_minutes": 38.5,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         },
-         {
-          "bookmaker": "William Hill",
-          "margin": 0.494,
-          "prices": 44,
-          "provider_update_age_minutes": 38.5,
-          "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.1,
-          "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
-         }
-        ],
-        "left_out": [],
-        "newest_receipt_age_minutes": 8.1,
-        "oldest_provider_update_age_minutes": 38.5,
-        "oldest_receipt_age_minutes": 8.1,
-        "selector": "coherent_snapshot_v1"
-       },
-       "model_key": "market_only",
-       "other_markets_blended": true,
-       "prices_observed_utc": "2026-12-26T12:31:07.524010+00:00",
-       "provider": "API-Football",
-       "top_scores": [
-        {
-         "probability": 0.20306000831683266,
-         "score": "1-0"
-        },
-        {
-         "probability": 0.14650839203672059,
-         "score": "2-0"
-        },
-        {
-         "probability": 0.13225422391981606,
-         "score": "0-0"
-        },
-        {
-         "probability": 0.11000433914704359,
-         "score": "1-1"
-        },
-        {
-         "probability": 0.08487840709259258,
-         "score": "2-1"
-        },
-        {
-         "probability": 0.07095110346678114,
-         "score": "3-0"
-        }
-       ]
-      }
-     ],
-     "freezes_at_utc": "2026-12-26T12:40:00+00:00",
-     "method": {
-      "bookmaker_combine": "median",
-      "devig": "power",
-      "market_draw_lift": 1.1,
-      "market_sharpen": 1.1,
-      "market_weight": 0.85,
-      "model_draw_lift": 1.2,
-      "worldwide_pool": true
-     },
-     "observed_at_utc": "2026-12-26T12:39:16.088871+00:00",
-     "official_frozen": false,
-     "status": "provisional_preview",
-     "strong_day": true,
-     "strong_threshold": 0.11,
-     "sydney_date": "2026-12-27",
-     "version": "v47-market-calibrated-five-v6"
-    },
-    "status": "preview"
+    "status": "already_frozen"
    },
    "2026-12-28": {
     "eligible_pairs": 21,
@@ -12202,7 +10774,7 @@
        ],
        "competition": "Tunisia \u00b7 Ligue 1",
        "fixture_id": "1607501",
-       "forecast_captured_at_utc": "2026-12-26T12:39:16.088871+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:34.143184+00:00",
        "forecast_id": null,
        "home_team": "Club Africain",
        "home_team_id": "988",
@@ -12215,61 +10787,61 @@
           "bookmaker": "1xBet",
           "margin": 1.4838,
           "prices": 121,
-          "provider_update_age_minutes": 253.0,
+          "provider_update_age_minutes": 260.3,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.7,
+          "receipt_age_minutes": 44.0,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3194,
           "prices": 21,
-          "provider_update_age_minutes": 253.0,
+          "provider_update_age_minutes": 260.3,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.7,
+          "receipt_age_minutes": 44.0,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.332,
           "prices": 27,
-          "provider_update_age_minutes": 253.0,
+          "provider_update_age_minutes": 260.3,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.7,
+          "receipt_age_minutes": 44.0,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.4892,
           "prices": 21,
-          "provider_update_age_minutes": 253.0,
+          "provider_update_age_minutes": 260.3,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.7,
+          "receipt_age_minutes": 44.0,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.3858,
           "prices": 17,
-          "provider_update_age_minutes": 253.0,
+          "provider_update_age_minutes": 260.3,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.7,
+          "receipt_age_minutes": 44.0,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.4904,
           "prices": 44,
-          "provider_update_age_minutes": 253.0,
+          "provider_update_age_minutes": 260.3,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 36.7,
+          "receipt_age_minutes": 44.0,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 36.7,
-        "oldest_provider_update_age_minutes": 253.0,
-        "oldest_receipt_age_minutes": 36.7,
+        "newest_receipt_age_minutes": 44.0,
+        "oldest_provider_update_age_minutes": 260.3,
+        "oldest_receipt_age_minutes": 44.0,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -12462,7 +11034,7 @@
        ],
        "competition": "Egypt \u00b7 Premier League",
        "fixture_id": "1612320",
-       "forecast_captured_at_utc": "2026-12-26T12:39:16.088871+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:34.143184+00:00",
        "forecast_id": null,
        "home_team": "Enppi",
        "home_team_id": "1037",
@@ -12475,70 +11047,70 @@
           "bookmaker": "1xBet",
           "margin": 1.3696,
           "prices": 121,
-          "provider_update_age_minutes": 595.0,
+          "provider_update_age_minutes": 602.3,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 214.8,
+          "receipt_age_minutes": 222.1,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3372,
           "prices": 25,
-          "provider_update_age_minutes": 595.0,
+          "provider_update_age_minutes": 602.3,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 214.8,
+          "receipt_age_minutes": 222.1,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.3353,
           "prices": 32,
-          "provider_update_age_minutes": 595.0,
+          "provider_update_age_minutes": 602.3,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 214.8,
+          "receipt_age_minutes": 222.1,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.305,
           "prices": 21,
-          "provider_update_age_minutes": 595.0,
+          "provider_update_age_minutes": 602.3,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 214.8,
+          "receipt_age_minutes": 222.1,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.3927,
           "prices": 32,
-          "provider_update_age_minutes": 595.0,
+          "provider_update_age_minutes": 602.3,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 214.8,
+          "receipt_age_minutes": 222.1,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.4162,
           "prices": 20,
-          "provider_update_age_minutes": 595.0,
+          "provider_update_age_minutes": 602.3,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 214.8,
+          "receipt_age_minutes": 222.1,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5223,
           "prices": 46,
-          "provider_update_age_minutes": 595.0,
+          "provider_update_age_minutes": 602.3,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 214.8,
+          "receipt_age_minutes": 222.1,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 214.8,
-        "oldest_provider_update_age_minutes": 595.0,
-        "oldest_receipt_age_minutes": 214.8,
+        "newest_receipt_age_minutes": 222.1,
+        "oldest_provider_update_age_minutes": 602.3,
+        "oldest_receipt_age_minutes": 222.1,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -12583,7 +11155,7 @@
       "model_draw_lift": 1.2,
       "worldwide_pool": true
      },
-     "observed_at_utc": "2026-12-26T12:39:16.088871+00:00",
+     "observed_at_utc": "2026-12-26T12:46:34.143184+00:00",
      "official_frozen": false,
      "status": "provisional_preview",
      "strong_day": true,
@@ -12648,7 +11220,7 @@
   "invalid_records": 0,
   "mode": "v49_challenger_five_plus_ten",
   "official": false,
-  "pending_sets": 0,
+  "pending_sets": 1,
   "registered_from_day": "2026-12-09",
   "rows": [
    {
@@ -13732,6 +12304,59 @@
       "staked": 10
      }
     }
+   },
+   {
+    "actual_scores": [
+     null,
+     null
+    ],
+    "day": "2026-12-27",
+    "five": {
+     "estimated_coverage": 0.14176438292914645,
+     "hit": null,
+     "lines": [
+      "0-1 & 1-0",
+      "0-0 & 1-0",
+      "0-1 & 2-0",
+      "0-2 & 1-0",
+      "0-1 & 0-0"
+     ],
+     "money": null
+    },
+    "fixtures": [
+     {
+      "away_team": "ES Tunis",
+      "competition": "Tunisia \u00b7 Ligue 1",
+      "fixture_id": "1607499",
+      "home_team": "US Ben Guerdane",
+      "kickoff_utc": "2026-12-26T13:00:00+00:00"
+     },
+     {
+      "away_team": "Olympique Akbou",
+      "competition": "Algeria \u00b7 Ligue 1",
+      "fixture_id": "1611421",
+      "home_team": "CR Belouizdad",
+      "kickoff_utc": "2026-12-26T17:00:00+00:00"
+     }
+    ],
+    "status": "pending",
+    "ten": {
+     "estimated_coverage": 0.24471889101258693,
+     "hit": null,
+     "lines": [
+      "0-1 & 1-0",
+      "0-0 & 1-0",
+      "0-1 & 2-0",
+      "0-2 & 1-0",
+      "0-1 & 0-0",
+      "1-1 & 1-0",
+      "0-1 & 1-1",
+      "0-0 & 2-0",
+      "0-0 & 0-0",
+      "0-2 & 2-0"
+     ],
+     "money": null
+    }
    }
   ],
   "ten": {
@@ -13774,17 +12399,14 @@
   "void_sets": 2
  },
  "v49_scan": {
-  "checked_at_utc": "2026-12-26T12:39:41.028285+00:00",
+  "checked_at_utc": "2026-12-26T12:46:46.557631+00:00",
   "days": {
-   "2026-12-26": {
-    "fixtures": 1,
-    "status": "already_frozen"
-   },
    "2026-12-27": {
     "eligible_pairs": 8646,
     "fixtures": 159,
-    "preview": {
+    "frozen": {
      "compared_with": "pair_sets",
+     "cutoff_utc": "2026-12-26T12:46:46.557631+00:00",
      "eligible_pairs": 8646,
      "five": {
       "estimated_coverage": 0.14176438292914645,
@@ -13890,7 +12512,7 @@
         30.88
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-26T12:39:41.028285+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:46.557631+00:00",
        "stake_per_line": 1
       }
      },
@@ -13914,7 +12536,7 @@
         "rho": -0.0422
        },
        "fixture_id": "1607499",
-       "forecast_captured_at_utc": "2026-12-26T12:39:41.028285+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:46.557631+00:00",
        "forecast_id": null,
        "home_team": "US Ben Guerdane",
        "home_team_id": "986",
@@ -13927,70 +12549,70 @@
           "bookmaker": "1xBet",
           "margin": 1.514,
           "prices": 121,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3177,
           "prices": 21,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.3279,
           "prices": 28,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.5147,
           "prices": 21,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.4155,
           "prices": 18,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
          },
          {
           "bookmaker": "SBO",
           "margin": 0.3636,
           "prices": 25,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5002,
           "prices": 45,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 8.6,
-        "oldest_provider_update_age_minutes": 253.4,
-        "oldest_receipt_age_minutes": 8.6,
+        "newest_receipt_age_minutes": 15.7,
+        "oldest_provider_update_age_minutes": 260.5,
+        "oldest_receipt_age_minutes": 15.7,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -14041,7 +12663,7 @@
         "rho": -0.0312
        },
        "fixture_id": "1611421",
-       "forecast_captured_at_utc": "2026-12-26T12:39:41.028285+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:46.557631+00:00",
        "forecast_id": null,
        "home_team": "CR Belouizdad",
        "home_team_id": "904",
@@ -14054,43 +12676,43 @@
           "bookmaker": "1xBet",
           "margin": 1.3266,
           "prices": 121,
-          "provider_update_age_minutes": 38.9,
+          "provider_update_age_minutes": 46.0,
           "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3181,
           "prices": 24,
-          "provider_update_age_minutes": 38.9,
+          "provider_update_age_minutes": 46.0,
           "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.4151,
           "prices": 18,
-          "provider_update_age_minutes": 38.9,
+          "provider_update_age_minutes": 46.0,
           "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.494,
           "prices": 44,
-          "provider_update_age_minutes": 38.9,
+          "provider_update_age_minutes": 46.0,
           "provider_update_utc": "2026-12-26T12:00:49+00:00",
-          "receipt_age_minutes": 8.6,
+          "receipt_age_minutes": 15.7,
           "receipt_utc": "2026-12-26T12:31:07.524010+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 8.6,
-        "oldest_provider_update_age_minutes": 38.9,
-        "oldest_receipt_age_minutes": 8.6,
+        "newest_receipt_age_minutes": 15.7,
+        "oldest_provider_update_age_minutes": 46.0,
+        "oldest_receipt_age_minutes": 15.7,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -14126,12 +12748,14 @@
        "v48_top_score": "1-0"
       }
      ],
-     "freezes_at_utc": "2026-12-26T12:40:00+00:00",
+     "locked_by": "own_first_kickoff",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-26T12:39:41.028285+00:00",
      "official": false,
-     "official_frozen": false,
-     "status": "provisional_preview",
+     "official_frozen": true,
+     "predicted_at_utc": "2026-12-26T12:46:52.095604+00:00",
+     "prospective": true,
+     "record_sha256": "bb7abf3801ace556db5fd9a2652be41a389dd7198211cf203c4d110d31994092",
+     "status": "frozen",
      "sydney_date": "2026-12-27",
      "ten": {
       "estimated_coverage": 0.24471889101258693,
@@ -14317,13 +12941,13 @@
         40.6
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-26T12:39:41.028285+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:46.557631+00:00",
        "stake_per_line": 1
       }
      },
      "version": "v49-dc-smoothed-skip-2-0-v2"
     },
-    "status": "preview"
+    "status": "frozen"
    },
    "2026-12-28": {
     "eligible_pairs": 21,
@@ -14435,7 +13059,7 @@
         35.75
        ],
        "priced_lines": 5,
-       "prices_as_of_utc": "2026-12-26T12:39:41.028285+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:46.557631+00:00",
        "stake_per_line": 1
       }
      },
@@ -14458,7 +13082,7 @@
         "rho": -0.0239
        },
        "fixture_id": "1607501",
-       "forecast_captured_at_utc": "2026-12-26T12:39:41.028285+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:46.557631+00:00",
        "forecast_id": null,
        "home_team": "Club Africain",
        "home_team_id": "988",
@@ -14471,61 +13095,61 @@
           "bookmaker": "1xBet",
           "margin": 1.4838,
           "prices": 121,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 37.2,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3194,
           "prices": 21,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 37.2,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.332,
           "prices": 27,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 37.2,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.4892,
           "prices": 21,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 37.2,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.3858,
           "prices": 17,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 37.2,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.4904,
           "prices": 44,
-          "provider_update_age_minutes": 253.4,
+          "provider_update_age_minutes": 260.5,
           "provider_update_utc": "2026-12-26T08:26:15+00:00",
-          "receipt_age_minutes": 37.2,
+          "receipt_age_minutes": 44.2,
           "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 37.2,
-        "oldest_provider_update_age_minutes": 253.4,
-        "oldest_receipt_age_minutes": 37.2,
+        "newest_receipt_age_minutes": 44.2,
+        "oldest_provider_update_age_minutes": 260.5,
+        "oldest_receipt_age_minutes": 44.2,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -14579,7 +13203,7 @@
         "rho": -0.0455
        },
        "fixture_id": "1612320",
-       "forecast_captured_at_utc": "2026-12-26T12:39:41.028285+00:00",
+       "forecast_captured_at_utc": "2026-12-26T12:46:46.557631+00:00",
        "forecast_id": null,
        "home_team": "Enppi",
        "home_team_id": "1037",
@@ -14592,70 +13216,70 @@
           "bookmaker": "1xBet",
           "margin": 1.3696,
           "prices": 121,
-          "provider_update_age_minutes": 595.4,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.3,
+          "receipt_age_minutes": 222.4,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Bet365",
           "margin": 0.3372,
           "prices": 25,
-          "provider_update_age_minutes": 595.4,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.3,
+          "receipt_age_minutes": 222.4,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Betano",
           "margin": 0.3353,
           "prices": 32,
-          "provider_update_age_minutes": 595.4,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.3,
+          "receipt_age_minutes": 222.4,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Betfair",
           "margin": 0.305,
           "prices": 21,
-          "provider_update_age_minutes": 595.4,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.3,
+          "receipt_age_minutes": 222.4,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "BetVictor",
           "margin": 0.3927,
           "prices": 32,
-          "provider_update_age_minutes": 595.4,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.3,
+          "receipt_age_minutes": 222.4,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "Marathonbet",
           "margin": 0.4162,
           "prices": 20,
-          "provider_update_age_minutes": 595.4,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.3,
+          "receipt_age_minutes": 222.4,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          },
          {
           "bookmaker": "William Hill",
           "margin": 0.5223,
           "prices": 46,
-          "provider_update_age_minutes": 595.4,
+          "provider_update_age_minutes": 602.5,
           "provider_update_utc": "2026-12-26T02:44:15+00:00",
-          "receipt_age_minutes": 215.3,
+          "receipt_age_minutes": 222.4,
           "receipt_utc": "2026-12-26T09:04:25.294626+00:00"
          }
         ],
         "left_out": [],
-        "newest_receipt_age_minutes": 215.3,
-        "oldest_provider_update_age_minutes": 595.4,
-        "oldest_receipt_age_minutes": 215.3,
+        "newest_receipt_age_minutes": 222.4,
+        "oldest_provider_update_age_minutes": 602.5,
+        "oldest_receipt_age_minutes": 222.4,
         "selector": "coherent_snapshot_v1"
        },
        "model_key": "market_only",
@@ -14693,7 +13317,7 @@
      ],
      "freezes_at_utc": "2026-12-27T12:40:00+00:00",
      "mode": "v49_challenger_five_plus_ten",
-     "observed_at_utc": "2026-12-26T12:39:41.028285+00:00",
+     "observed_at_utc": "2026-12-26T12:46:46.557631+00:00",
      "official": false,
      "official_frozen": false,
      "status": "provisional_preview",
@@ -14882,7 +13506,7 @@
         45.0
        ],
        "priced_lines": 10,
-       "prices_as_of_utc": "2026-12-26T12:39:41.028285+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:46.557631+00:00",
        "stake_per_line": 1
       }
      },
@@ -14897,7 +13521,7 @@
   "invalid_records": 0,
   "mode": "v49_single_match_top_seven",
   "official": false,
-  "pending_sets": 0,
+  "pending_sets": 1,
   "registered_from_day": "2026-12-09",
   "rows": [
    {
@@ -15439,6 +14063,32 @@
      }
     },
     "status": "verified"
+   },
+   {
+    "actual_score": null,
+    "day": "2026-12-27",
+    "fixture": {
+     "away_team": "ES Tunis",
+     "competition": "Tunisia \u00b7 Ligue 1",
+     "fixture_id": "1607499",
+     "home_team": "US Ben Guerdane",
+     "kickoff_utc": "2026-12-26T13:00:00+00:00"
+    },
+    "seven": {
+     "estimated_coverage": 0.8046619881346153,
+     "hit": null,
+     "lines": [
+      "0-1",
+      "0-0",
+      "0-2",
+      "1-1",
+      "1-2",
+      "1-0",
+      "0-3"
+     ],
+     "money": null
+    },
+    "status": "pending"
    }
   ],
   "seven": {
@@ -15481,16 +14131,13 @@
   "void_sets": 0
  },
  "v49_seven_scan": {
-  "checked_at_utc": "2026-12-26T12:39:46.708513+00:00",
+  "checked_at_utc": "2026-12-26T12:46:52.424836+00:00",
   "days": {
-   "2026-12-26": {
-    "fixtures": 1,
-    "status": "already_frozen"
-   },
    "2026-12-27": {
     "eligible_matches": 132,
     "fixtures": 159,
-    "preview": {
+    "frozen": {
+     "cutoff_utc": "2026-12-26T12:46:52.424836+00:00",
      "eligible_matches": 132,
      "fixture": {
       "away_team": "ES Tunis",
@@ -15511,7 +14158,7 @@
        "rho": -0.0422
       },
       "fixture_id": "1607499",
-      "forecast_captured_at_utc": "2026-12-26T12:39:46.708513+00:00",
+      "forecast_captured_at_utc": "2026-12-26T12:46:52.424836+00:00",
       "forecast_id": null,
       "home_team": "US Ben Guerdane",
       "home_team_id": "986",
@@ -15524,70 +14171,70 @@
          "bookmaker": "1xBet",
          "margin": 1.514,
          "prices": 121,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 8.7,
+         "receipt_age_minutes": 15.8,
          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
         },
         {
          "bookmaker": "Bet365",
          "margin": 0.3177,
          "prices": 21,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 8.7,
+         "receipt_age_minutes": 15.8,
          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
         },
         {
          "bookmaker": "Betano",
          "margin": 0.3279,
          "prices": 28,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 8.7,
+         "receipt_age_minutes": 15.8,
          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
         },
         {
          "bookmaker": "Betfair",
          "margin": 0.5147,
          "prices": 21,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 8.7,
+         "receipt_age_minutes": 15.8,
          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
         },
         {
          "bookmaker": "Marathonbet",
          "margin": 0.4155,
          "prices": 18,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 8.7,
+         "receipt_age_minutes": 15.8,
          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
         },
         {
          "bookmaker": "SBO",
          "margin": 0.3636,
          "prices": 25,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 8.7,
+         "receipt_age_minutes": 15.8,
          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
         },
         {
          "bookmaker": "William Hill",
          "margin": 0.5002,
          "prices": 45,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 8.7,
+         "receipt_age_minutes": 15.8,
          "receipt_utc": "2026-12-26T12:31:07.177822+00:00"
         }
        ],
        "left_out": [],
-       "newest_receipt_age_minutes": 8.7,
-       "oldest_provider_update_age_minutes": 253.5,
-       "oldest_receipt_age_minutes": 8.7,
+       "newest_receipt_age_minutes": 15.8,
+       "oldest_provider_update_age_minutes": 260.6,
+       "oldest_receipt_age_minutes": 15.8,
        "selector": "coherent_snapshot_v1"
       },
       "model_key": "market_only",
@@ -15621,11 +14268,13 @@
        }
       ]
      },
-     "freezes_at_utc": "2026-12-26T12:40:00+00:00",
+     "locked_by": "own_first_kickoff",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-26T12:39:46.708513+00:00",
      "official": false,
-     "official_frozen": false,
+     "official_frozen": true,
+     "predicted_at_utc": "2026-12-26T12:46:57.103152+00:00",
+     "prospective": true,
+     "record_sha256": "acb47208c6432d4690d277cce475c97982c49e3d605a27249614936e309078e4",
      "seven": {
       "estimated_coverage": 0.8046619881346153,
       "line_count": 7,
@@ -15720,15 +14369,15 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-26T12:39:46.708513+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:52.424836+00:00",
        "stake_per_line": 1
       }
      },
-     "status": "provisional_preview",
+     "status": "frozen",
      "sydney_date": "2026-12-27",
      "version": "v49-single-seven-v1"
     },
-    "status": "preview"
+    "status": "frozen"
    },
    "2026-12-28": {
     "eligible_matches": 7,
@@ -15753,7 +14402,7 @@
        "rho": -0.0239
       },
       "fixture_id": "1607501",
-      "forecast_captured_at_utc": "2026-12-26T12:39:46.708513+00:00",
+      "forecast_captured_at_utc": "2026-12-26T12:46:52.424836+00:00",
       "forecast_id": null,
       "home_team": "Club Africain",
       "home_team_id": "988",
@@ -15766,61 +14415,61 @@
          "bookmaker": "1xBet",
          "margin": 1.4838,
          "prices": 121,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 37.2,
+         "receipt_age_minutes": 44.3,
          "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
         },
         {
          "bookmaker": "Bet365",
          "margin": 0.3194,
          "prices": 21,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 37.2,
+         "receipt_age_minutes": 44.3,
          "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
         },
         {
          "bookmaker": "Betano",
          "margin": 0.332,
          "prices": 27,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 37.2,
+         "receipt_age_minutes": 44.3,
          "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
         },
         {
          "bookmaker": "Betfair",
          "margin": 0.4892,
          "prices": 21,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 37.2,
+         "receipt_age_minutes": 44.3,
          "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
         },
         {
          "bookmaker": "Marathonbet",
          "margin": 0.3858,
          "prices": 17,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 37.2,
+         "receipt_age_minutes": 44.3,
          "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
         },
         {
          "bookmaker": "William Hill",
          "margin": 0.4904,
          "prices": 44,
-         "provider_update_age_minutes": 253.5,
+         "provider_update_age_minutes": 260.6,
          "provider_update_utc": "2026-12-26T08:26:15+00:00",
-         "receipt_age_minutes": 37.2,
+         "receipt_age_minutes": 44.3,
          "receipt_utc": "2026-12-26T12:02:31.709476+00:00"
         }
        ],
        "left_out": [],
-       "newest_receipt_age_minutes": 37.2,
-       "oldest_provider_update_age_minutes": 253.5,
-       "oldest_receipt_age_minutes": 37.2,
+       "newest_receipt_age_minutes": 44.3,
+       "oldest_provider_update_age_minutes": 260.6,
+       "oldest_receipt_age_minutes": 44.3,
        "selector": "coherent_snapshot_v1"
       },
       "model_key": "market_only",
@@ -15856,7 +14505,7 @@
      },
      "freezes_at_utc": "2026-12-27T12:40:00+00:00",
      "mode": "v49_single_match_top_seven",
-     "observed_at_utc": "2026-12-26T12:39:46.708513+00:00",
+     "observed_at_utc": "2026-12-26T12:46:52.424836+00:00",
      "official": false,
      "official_frozen": false,
      "seven": {
@@ -15953,7 +14602,7 @@
         }
        ],
        "priced_lines": 7,
-       "prices_as_of_utc": "2026-12-26T12:39:46.708513+00:00",
+       "prices_as_of_utc": "2026-12-26T12:46:52.424836+00:00",
        "stake_per_line": 1
       }
      },
@@ -16018,7 +14667,7 @@
    },
    "invalid_records": 0,
    "mode": "v50_big_game_double",
-   "pending_sets": 0,
+   "pending_sets": 1,
    "rows": [
     {
      "actual_scores": [
@@ -16689,6 +15338,59 @@
        "returned": 0.0,
        "staked": 10
       }
+     }
+    },
+    {
+     "actual_scores": [
+      null,
+      null
+     ],
+     "day": "2026-12-27",
+     "five": {
+      "estimated_coverage": 0.0765595538598175,
+      "hit": null,
+      "lines": [
+       "1-0 & 1-1",
+       "1-1 & 1-1",
+       "1-0 & 0-1",
+       "1-1 & 0-1",
+       "1-0 & 1-2"
+      ],
+      "money": null
+     },
+     "fixtures": [
+      {
+       "away_team": "Sunderland",
+       "competition": "PL",
+       "fixture_id": "1557530",
+       "home_team": "Everton",
+       "kickoff_utc": "2026-12-26T15:00:00+00:00"
+      },
+      {
+       "away_team": "Brighton",
+       "competition": "PL",
+       "fixture_id": "1557531",
+       "home_team": "Fulham",
+       "kickoff_utc": "2026-12-26T15:00:00+00:00"
+      }
+     ],
+     "status": "pending",
+     "ten": {
+      "estimated_coverage": 0.1385358025434833,
+      "hit": null,
+      "lines": [
+       "1-0 & 1-1",
+       "1-1 & 1-1",
+       "1-0 & 0-1",
+       "1-1 & 0-1",
+       "1-0 & 1-2",
+       "1-1 & 1-2",
+       "1-0 & 0-2",
+       "1-1 & 0-2",
+       "0-0 & 1-1",
+       "2-0 & 1-1"
+      ],
+      "money": null
      }
     }
    ],
@@ -18238,6 +16940,33 @@
       "money": null,
       "status": "pending"
      }
+    },
+    {
+     "day": "2026-12-27",
+     "games": [],
+     "seven": {
+      "actual_score": null,
+      "estimated_coverage": 0.6947851777608527,
+      "fixture": {
+       "away_team": "Sunderland",
+       "fixture_id": "1557530",
+       "home_team": "Everton",
+       "kickoff_utc": "2026-12-26T15:00:00+00:00",
+       "league_name": "Premier League"
+      },
+      "hit": null,
+      "lines": [
+       "1-0",
+       "1-1",
+       "0-0",
+       "2-0",
+       "2-1",
+       "0-1",
+       "1-2"
+      ],
+      "money": null,
+      "status": "pending"
+     }
     }
    ],
    "summary": {
@@ -18441,7 +17170,7 @@
    },
    "invalid_records": 0,
    "mode": "v50_strong_team_double",
-   "pending_sets": 1,
+   "pending_sets": 2,
    "rows": [
     {
      "actual_scores": [
@@ -19288,6 +18017,59 @@
       ],
       "money": null
      }
+    },
+    {
+     "actual_scores": [
+      null,
+      null
+     ],
+     "day": "2026-12-27",
+     "five": {
+      "estimated_coverage": 0.06455024317040307,
+      "hit": null,
+      "lines": [
+       "1-0 & 1-0",
+       "2-0 & 1-0",
+       "1-0 & 2-0",
+       "2-0 & 2-0",
+       "1-0 & 1-1"
+      ],
+      "money": null
+     },
+     "fixtures": [
+      {
+       "away_team": "Colchester",
+       "competition": "England \u00b7 League Two",
+       "fixture_id": "1563923",
+       "home_team": "Barnet",
+       "kickoff_utc": "2026-12-26T15:00:00+00:00"
+      },
+      {
+       "away_team": "Northampton",
+       "competition": "England \u00b7 League Two",
+       "fixture_id": "1563926",
+       "home_team": "Chesterfield",
+       "kickoff_utc": "2026-12-26T15:00:00+00:00"
+      }
+     ],
+     "status": "pending",
+     "ten": {
+      "estimated_coverage": 0.12403364833795713,
+      "hit": null,
+      "lines": [
+       "1-0 & 1-0",
+       "2-0 & 1-0",
+       "1-0 & 2-0",
+       "2-0 & 2-0",
+       "1-0 & 1-1",
+       "2-0 & 1-1",
+       "2-1 & 1-0",
+       "1-1 & 1-0",
+       "1-0 & 2-1",
+       "2-0 & 2-1"
+      ],
+      "money": null
+     }
     }
    ],
    "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
@@ -19333,16 +18115,12 @@
  "v50_scan": {
   "big": {
    "days": {
-    "2026-12-26": {
-     "eligible_pairs": 0,
-     "fixtures": 1,
-     "status": "no_valid_pair"
-    },
     "2026-12-27": {
      "eligible_pairs": 15,
      "fixtures": 159,
-     "preview": {
+     "frozen": {
       "compared_with": "pair_sets",
+      "cutoff_utc": "2026-12-26T12:46:57.250232+00:00",
       "eligible_pairs": 15,
       "five": {
        "estimated_coverage": 0.0765595538598175,
@@ -19450,7 +18228,7 @@
          66.5
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
@@ -19484,79 +18262,79 @@
            "bookmaker": "1xBet",
            "margin": 1.3606,
            "prices": 121,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.2287,
            "prices": 34,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2388,
            "prices": 34,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.3391,
            "prices": 25,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.4412,
            "prices": 38,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.308,
            "prices": 21,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.288,
            "prices": 25,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.5515,
            "prices": 46,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 7.1,
-         "oldest_provider_update_age_minutes": 274.5,
-         "oldest_receipt_age_minutes": 7.1,
+         "newest_receipt_age_minutes": 14.2,
+         "oldest_provider_update_age_minutes": 281.6,
+         "oldest_receipt_age_minutes": 14.2,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "v8_near",
@@ -19649,88 +18427,88 @@
            "bookmaker": "1xBet",
            "margin": 1.3346,
            "prices": 121,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.2493,
            "prices": 38,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2527,
            "prices": 40,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.3665,
            "prices": 29,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.4825,
            "prices": 41,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.3133,
            "prices": 24,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "Pinnacle",
            "margin": 0.8287,
            "prices": 80,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.2711,
            "prices": 25,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.567,
            "prices": 46,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.0,
+           "receipt_age_minutes": 14.1,
            "receipt_utc": "2026-12-26T12:32:49.061067+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 7.0,
-         "oldest_provider_update_age_minutes": 274.5,
-         "oldest_receipt_age_minutes": 7.0,
+         "newest_receipt_age_minutes": 14.1,
+         "oldest_provider_update_age_minutes": 281.6,
+         "oldest_receipt_age_minutes": 14.1,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "v8_near",
@@ -19794,14 +18572,16 @@
         }
        }
       ],
-      "freezes_at_utc": "2026-12-26T13:00:00+00:00",
       "kind": "big",
+      "locked_by": "with_official_pair",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-26T12:39:51.349081+00:00",
       "official": false,
-      "official_frozen": false,
+      "official_frozen": true,
+      "predicted_at_utc": "2026-12-26T12:47:01.742687+00:00",
+      "prospective": true,
+      "record_sha256": "d7259d521acf5eaf9e8ae6bcc8c7de158e965ae08c543944e6cc83899767af8b",
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
-      "status": "provisional_preview",
+      "status": "frozen",
       "sydney_date": "2026-12-27",
       "ten": {
        "estimated_coverage": 0.1385358025434833,
@@ -19989,13 +18769,13 @@
          70.0
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
       "version": "v50-big-games-v1"
      },
-     "status": "preview"
+     "status": "frozen"
     },
     "2026-12-28": {
      "eligible_pairs": 1,
@@ -20109,7 +18889,7 @@
          88.0
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
@@ -20143,79 +18923,79 @@
            "bookmaker": "1xBet",
            "margin": 1.3765,
            "prices": 121,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.2644,
            "prices": 40,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2521,
            "prices": 42,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.4296,
            "prices": 32,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.5231,
            "prices": 46,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.2886,
            "prices": 25,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.2252,
            "prices": 25,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.5591,
            "prices": 46,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 598.3,
-         "oldest_provider_update_age_minutes": 995.5,
-         "oldest_receipt_age_minutes": 598.3,
+         "newest_receipt_age_minutes": 605.4,
+         "oldest_provider_update_age_minutes": 1002.6,
+         "oldest_receipt_age_minutes": 605.4,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "v8_near",
@@ -20308,88 +19088,88 @@
            "bookmaker": "1xBet",
            "margin": 1.3712,
            "prices": 121,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.2632,
            "prices": 41,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2589,
            "prices": 41,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.4017,
            "prices": 30,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.485,
            "prices": 41,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.3049,
            "prices": 27,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Pinnacle",
            "margin": 0.8577,
            "prices": 80,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.256,
            "prices": 25,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.5776,
            "prices": 47,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 598.3,
-         "oldest_provider_update_age_minutes": 995.5,
-         "oldest_receipt_age_minutes": 598.3,
+         "newest_receipt_age_minutes": 605.4,
+         "oldest_provider_update_age_minutes": 1002.6,
+         "oldest_receipt_age_minutes": 605.4,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "v8_near",
@@ -20456,7 +19236,7 @@
       "freezes_at_utc": "2026-12-27T13:00:00+00:00",
       "kind": "big",
       "mode": "v50_big_game_double",
-      "observed_at_utc": "2026-12-26T12:39:51.349081+00:00",
+      "observed_at_utc": "2026-12-26T12:46:57.250232+00:00",
       "official": false,
       "official_frozen": false,
       "rule": "V49 rules; both legs from the Champions League, Europa League, Conference League or the top five European leagues",
@@ -20648,7 +19428,7 @@
          104.5
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
@@ -20660,14 +19440,9 @@
   },
   "board": {
    "days": {
-    "2026-12-26": {
-     "fixtures": 1,
-     "status": "already_frozen"
-    },
     "2026-12-27": {
      "fixtures": 159,
-     "games": 0,
-     "preview": {
+     "frozen": {
       "big_seven": {
        "eligible_matches": 6,
        "estimated_coverage": 0.6947851777608527,
@@ -20700,79 +19475,79 @@
            "bookmaker": "1xBet",
            "margin": 1.3606,
            "prices": 121,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.2287,
            "prices": 34,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2388,
            "prices": 34,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.3391,
            "prices": 25,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.4412,
            "prices": 38,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.308,
            "prices": 21,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.288,
            "prices": 25,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.5515,
            "prices": 46,
-           "provider_update_age_minutes": 274.5,
+           "provider_update_age_minutes": 281.6,
            "provider_update_utc": "2026-12-26T08:05:23+00:00",
-           "receipt_age_minutes": 7.1,
+           "receipt_age_minutes": 14.2,
            "receipt_utc": "2026-12-26T12:32:48.248517+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 7.1,
-         "oldest_provider_update_age_minutes": 274.5,
-         "oldest_receipt_age_minutes": 7.1,
+         "newest_receipt_age_minutes": 14.2,
+         "oldest_provider_update_age_minutes": 281.6,
+         "oldest_receipt_age_minutes": 14.2,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "v8_near",
@@ -20927,21 +19702,25 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
+      "cutoff_utc": "2026-12-26T12:46:57.250232+00:00",
       "fixtures": [],
-      "freezes_at_utc": "2026-12-26T13:00:00+00:00",
+      "locked_by": "with_official_pair",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-26T12:39:51.349081+00:00",
       "official": false,
-      "official_frozen": false,
-      "status": "provisional_preview",
+      "official_frozen": true,
+      "predicted_at_utc": "2026-12-26T12:47:02.436259+00:00",
+      "prospective": true,
+      "record_sha256": "278ed2927a9365dc13a4641f06c29f1b31db237265655c3e89b8229638705642",
+      "status": "frozen",
       "sydney_date": "2026-12-27",
       "version": "v50-big-games-v1"
      },
-     "status": "preview"
+     "games": 0,
+     "status": "frozen"
     },
     "2026-12-28": {
      "fixtures": 7,
@@ -20980,88 +19759,88 @@
            "bookmaker": "1xBet",
            "margin": 1.3712,
            "prices": 121,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.2632,
            "prices": 41,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2589,
            "prices": 41,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.4017,
            "prices": 30,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.485,
            "prices": 41,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.3049,
            "prices": 27,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "Pinnacle",
            "margin": 0.8577,
            "prices": 80,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.256,
            "prices": 25,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.5776,
            "prices": 47,
-           "provider_update_age_minutes": 995.5,
+           "provider_update_age_minutes": 1002.6,
            "provider_update_utc": "2026-12-25T20:04:19+00:00",
-           "receipt_age_minutes": 598.3,
+           "receipt_age_minutes": 605.4,
            "receipt_utc": "2026-12-26T02:41:30.903077+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 598.3,
-         "oldest_provider_update_age_minutes": 995.5,
-         "oldest_receipt_age_minutes": 598.3,
+         "newest_receipt_age_minutes": 605.4,
+         "oldest_provider_update_age_minutes": 1002.6,
+         "oldest_receipt_age_minutes": 605.4,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "v8_near",
@@ -21216,14 +19995,14 @@
          }
         ],
         "priced_lines": 7,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
       "fixtures": [],
       "freezes_at_utc": "2026-12-27T13:00:00+00:00",
       "mode": "v50_champions_league_board",
-      "observed_at_utc": "2026-12-26T12:39:51.349081+00:00",
+      "observed_at_utc": "2026-12-26T12:46:57.250232+00:00",
       "official": false,
       "official_frozen": false,
       "status": "provisional_preview",
@@ -21234,16 +20013,9 @@
     }
    }
   },
-  "checked_at_utc": "2026-12-26T12:39:51.349081+00:00",
+  "checked_at_utc": "2026-12-26T12:46:57.250232+00:00",
   "cl_pro": {
    "days": {
-    "2026-12-26": {
-     "eligible_pairs": 0,
-     "fixtures": 1,
-     "research_file": false,
-     "status": "no_valid_pair",
-     "v49_decision": null
-    },
     "2026-12-27": {
      "eligible_pairs": 0,
      "fixtures": 159,
@@ -21263,15 +20035,12 @@
   "match_coverage": 0,
   "strong": {
    "days": {
-    "2026-12-26": {
-     "fixtures": 1,
-     "status": "already_frozen"
-    },
     "2026-12-27": {
      "eligible_pairs": 91,
      "fixtures": 159,
-     "preview": {
+     "frozen": {
       "compared_with": "pair_sets",
+      "cutoff_utc": "2026-12-26T12:46:57.250232+00:00",
       "eligible_pairs": 91,
       "five": {
        "estimated_coverage": 0.06455024317040307,
@@ -21378,7 +20147,7 @@
          63.2
         ],
         "priced_lines": 5,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
@@ -21398,7 +20167,7 @@
         ],
         "competition": "England \u00b7 League Two",
         "fixture_id": "1563923",
-        "forecast_captured_at_utc": "2026-12-26T12:39:51.349081+00:00",
+        "forecast_captured_at_utc": "2026-12-26T12:46:57.250232+00:00",
         "forecast_id": null,
         "home_team": "Barnet",
         "home_team_id": "1369",
@@ -21412,79 +20181,79 @@
            "bookmaker": "1xBet",
            "margin": 1.3737,
            "prices": 121,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.3781,
            "prices": 38,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2744,
            "prices": 39,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.3419,
            "prices": 27,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.4751,
            "prices": 38,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.307,
            "prices": 25,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.2919,
            "prices": 25,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.5652,
            "prices": 45,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 453.2,
-         "oldest_provider_update_age_minutes": 750.5,
-         "oldest_receipt_age_minutes": 453.2,
+         "newest_receipt_age_minutes": 460.3,
+         "oldest_provider_update_age_minutes": 757.6,
+         "oldest_receipt_age_minutes": 460.3,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "market_only",
@@ -21562,7 +20331,7 @@
         ],
         "competition": "England \u00b7 League Two",
         "fixture_id": "1563926",
-        "forecast_captured_at_utc": "2026-12-26T12:39:51.349081+00:00",
+        "forecast_captured_at_utc": "2026-12-26T12:46:57.250232+00:00",
         "forecast_id": null,
         "home_team": "Chesterfield",
         "home_team_id": "1345",
@@ -21576,79 +20345,79 @@
            "bookmaker": "1xBet",
            "margin": 1.349,
            "prices": 121,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Bet365",
            "margin": 0.3978,
            "prices": 36,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Betano",
            "margin": 0.2672,
            "prices": 38,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Betfair",
            "margin": 0.3414,
            "prices": 27,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "BetVictor",
            "margin": 0.4541,
            "prices": 38,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "Marathonbet",
            "margin": 0.295,
            "prices": 22,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "SBO",
            "margin": 0.3149,
            "prices": 25,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           },
           {
            "bookmaker": "William Hill",
            "margin": 0.559,
            "prices": 45,
-           "provider_update_age_minutes": 750.5,
+           "provider_update_age_minutes": 757.6,
            "provider_update_utc": "2026-12-26T00:09:23+00:00",
-           "receipt_age_minutes": 453.2,
+           "receipt_age_minutes": 460.3,
            "receipt_utc": "2026-12-26T05:06:36.811182+00:00"
           }
          ],
          "left_out": [],
-         "newest_receipt_age_minutes": 453.2,
-         "oldest_provider_update_age_minutes": 750.5,
-         "oldest_receipt_age_minutes": 453.2,
+         "newest_receipt_age_minutes": 460.3,
+         "oldest_provider_update_age_minutes": 757.6,
+         "oldest_receipt_age_minutes": 460.3,
          "selector": "coherent_snapshot_v1"
         },
         "model_key": "market_only",
@@ -21712,14 +20481,16 @@
         }
        }
       ],
-      "freezes_at_utc": "2026-12-26T13:00:00+00:00",
       "kind": "strong",
+      "locked_by": "with_official_pair",
       "mode": "v50_strong_team_double",
-      "observed_at_utc": "2026-12-26T12:39:51.349081+00:00",
       "official": false,
-      "official_frozen": false,
+      "official_frozen": true,
+      "predicted_at_utc": "2026-12-26T12:47:02.291030+00:00",
+      "prospective": true,
+      "record_sha256": "4cc5b418d4f3d9b82ffed08061fd9f28d4552f74bbb8d6d17bc6128d36185142",
       "rule": "V49 rules; both legs have a favourite with at least 60% win chance",
-      "status": "provisional_preview",
+      "status": "frozen",
       "sydney_date": "2026-12-27",
       "ten": {
        "estimated_coverage": 0.12403364833795713,
@@ -21906,13 +20677,13 @@
          69.12
         ],
         "priced_lines": 10,
-        "prices_as_of_utc": "2026-12-26T12:39:51.349081+00:00",
+        "prices_as_of_utc": "2026-12-26T12:46:57.250232+00:00",
         "stake_per_line": 1
        }
       },
       "version": "v50-big-games-v1"
      },
-     "status": "preview"
+     "status": "frozen"
     },
     "2026-12-28": {
      "eligible_pairs": 0,
