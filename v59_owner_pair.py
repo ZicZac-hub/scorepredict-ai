@@ -87,6 +87,14 @@ EXTRAS = {
             {"home_team_id": "991", "away_team_id": "18284", "home_team": "Stade Tunisien", "away_team": "Jeunesse Sportive Omrane"},
         ),
     },
+    # Named by the owner at 16:03 Sydney on 26 Dec. Both start at 02:00 on the 27th, so it locks from midnight.
+    "2026-12-27": {
+        "asked": "2026-12-26T05:03:00+00:00",
+        "games": (
+            {"home_team_id": "45", "away_team_id": "746", "home_team": "Everton", "away_team": "Sunderland"},
+            {"home_team_id": "36", "away_team_id": "51", "home_team": "Fulham", "away_team": "Brighton"},
+        ),
+    },
 }
 AHEAD = timedelta(hours=30)              # the fixture list's own horizon
 LIST_RETRY = timedelta(minutes=30)       # while a named match is missing from the list
