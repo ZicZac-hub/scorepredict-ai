@@ -416,7 +416,7 @@
         ...res.rows.map(r => row(r.name, `${r.top} exact, ${r.wdl} results`, `penalty ${r.log_loss.toFixed(3)}`))),
       panel('Verified improvements', ...(c.improvements.length ? c.improvements.map(r => el('p', {}, r.why)) : [el('p', {}, 'None proven yet. A change counts only after a separate check on at least 1,000 unseen games and 28 days.')])),
       panel('Service', api && row('API-Football today', `${api.used} of ${api.limit}`, `requests used at ${clock(api.as_of)}`),
-        row('Website code', c.newest_code == null ? 'Not checked' : c.newest_code ? 'Newest version' : 'Older version running'),
+        row('Website code', c.newest_code == null ? 'Not checked' : c.newest_code ? 'Matches last check' : 'Differs from last check'),
         dep && row('Website host', dep.host === 'down' ? 'Down' : 'Answering'))];
   }
   function agentsButton() {

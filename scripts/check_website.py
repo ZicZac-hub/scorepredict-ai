@@ -26,6 +26,20 @@ SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("A
            ("archive", '#main button:has-text("All prediction records")', "All prediction records"))
 
 
+def check_code_status(browser):
+    """A saved code check can predate the running site. Equality cannot tell which is newer."""
+    page = browser.new_page(offline=True)
+    page.goto(Path("matchday_web/index.html").resolve().as_uri())
+    value = page.locator("#main .reviewrow").filter(has_text="Website code").locator("b")
+    agents = {"available": True, "agents": [], "issues": [], "messages": [], "improvements": []}
+    for match, label in ((False, "Differs from last check"), (True, "Matches last check"), (None, "Not checked")):
+        data = {"days": [], "games": [], "doubles": [], "agents": {**agents, "newest_code": match}}
+        page.evaluate("args => window.postMessage({type: 'streamlit:render', args}, '*')",
+                      {"data": data, "view": "agents"})
+        expect(value).to_have_text(label)
+    page.close()
+
+
 def check_double_dates(frame, device, problems):
     """An edge selection must not pin the date strip when browsing other days."""
     days = frame.locator('#main .days button[aria-pressed]')
@@ -180,6 +194,7 @@ def main():
                 if re.search(r"Studio|Unlock|Upgrade|Traceback|Error", outside, re.I):
                     problems.append(f"{device}: page around the site shows '{HIDDEN.search(outside).group()}'")
                 page.close()
+            check_code_status(browser)
             browser.close()
     finally:
         server.terminate()
