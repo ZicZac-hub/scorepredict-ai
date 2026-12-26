@@ -1,0 +1,30 @@
+{
+ "version": "v64-protocol-1",
+ "written": "2026-12-27, before any V64 forecast was scored on the final period",
+ "scope": "V64 picks only the exact five double of the pair the owner names as unofficial. V63 stays official and primary.",
+ "excluded_everywhere": ["1557530", "1557531"],
+ "why_excluded": "Everton v Sunderland and Fulham v Brighton (27 Dec 2026) are a diagnostic case. No setting is chosen with them and they count in no table.",
+ "periods": {
+  "team_strength_settings": ["2025-08-01", "2026-07-31"],
+  "xg_and_shot_share": ["2026-08-01", "2026-10-31"],
+  "goal_shape_and_features_fit": ["2026-03-01", "2026-09-30"],
+  "goal_shape_and_features_test": ["2026-10-01", "2026-12-12"],
+  "market_mixture_first_fit": ["2026-11-19", "2026-12-12"],
+  "walk_forward_against_v63": ["2026-12-13", "2026-12-21"],
+  "final": ["2026-12-22", "2026-12-26"]
+ },
+ "features": ["recent form", "form at home and away", "rest days", "matches in 14 days", "head to head", "shots on target",
+              "goalkeeper: goals against shots faced", "absent regulars in the line-up", "absent goals in the line-up",
+              "goalkeeper changed", "back five or more", "conceding heavily"],
+ "feature_rule": "kept only if the 95% range of its gain, widened for the number of features, is above zero on the test period and it still helps beside the bookmakers' prices",
+ "measure": "log probability of the real 90-minute score; ranges resample whole days",
+ "final_period_rule": "scored once with the settings fixed on earlier days; no setting is changed afterwards",
+ "line_rules_compared": ["five likeliest pairs", "no score of one match on more than 3 lines", "no score on more than 2 lines",
+                         "at least one away win when it is 20% or more", "at least one line with 4 or more goals"],
+ "activation_gate": {
+  "forward_days": 28, "forward_matches": 400,
+  "needs": ["V64's gain over V63 in log probability has a 95% range above zero on forward matches",
+            "V64's own five lines hit at least as often as they claim within the 95% range", "the owner approves"]
+ },
+ "never": ["change V63 because of a V64 result", "count a replay as a live win", "activate by itself"]
+}
