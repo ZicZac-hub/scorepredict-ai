@@ -1,6 +1,8 @@
 {
- "as_of": "2026-12-26T19:15:36.782976+00:00",
+ "as_of": "2026-12-26T19:20:06.848954+00:00",
+ "coverage": 0.15009426032862322,
  "day": "2026-12-28",
+ "expires": "2026-12-26T19:25:02.416070+00:00",
  "fixtures": [
   {
    "away_team": "CS Hammam-Lif",
@@ -11,9 +13,9 @@
    "day": "2026-12-28",
    "fixture_id": "1607501",
    "hda": [
-    0.6658,
-    0.2368,
-    0.0974
+    0.666,
+    0.239,
+    0.0949
    ],
    "home_team": "Club Africain",
    "home_team_id": "988",
@@ -25,23 +27,23 @@
    "top": [
     [
      "1-0",
-     0.1926
+     0.1928
     ],
     [
      "2-0",
-     0.1682
+     0.1683
     ],
     [
      "0-0",
-     0.1193
+     0.1208
     ],
     [
      "1-1",
-     0.0977
+     0.0982
     ],
     [
      "3-0",
-     0.0926
+     0.0927
     ]
    ]
   },
@@ -89,27 +91,72 @@
    ]
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.1923758498972305,
+   "joint_probability": 0.03492873499737597,
+   "score1": "1-0",
+   "score2": "2-0",
+   "second_probability": 0.18156507179063963
+  },
+  {
+   "first_probability": 0.1923758498972305,
+   "joint_probability": 0.033959255565588826,
+   "score1": "1-0",
+   "score2": "1-0",
+   "second_probability": 0.17652556484470516
+  },
+  {
+   "first_probability": 0.16410876903934357,
+   "joint_probability": 0.029796420432101914,
+   "score1": "2-0",
+   "score2": "2-0",
+   "second_probability": 0.18156507179063963
+  },
+  {
+   "first_probability": 0.16410876903934357,
+   "joint_probability": 0.028969393150639386,
+   "score1": "2-0",
+   "score2": "1-0",
+   "second_probability": 0.17652556484470516
+  },
+  {
+   "first_probability": 0.1923758498972305,
+   "joint_probability": 0.02244045618291711,
+   "score1": "1-0",
+   "score2": "3-0",
+   "second_probability": 0.11664902946448356
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
-   "books": 0,
+   "books": 7,
    "id": "1607501",
    "lineup": false,
    "match": "Club Africain v CS Hammam-Lif",
-   "next_refresh": "2026-12-26T19:15:36.782976+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 6
+   "next_refresh": "2026-12-26T20:35:09.510292+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 7,
+   "support": {
+    "accepted": 22,
+    "books": {
+     "1x2": 9,
+     "btts": 6,
+     "over_under": 7
+    },
+    "rejected": {}
    },
-   "stored": 6
+   "usable_until": "2026-12-26T20:45:09.510292+00:00"
   },
   {
    "books": 6,
    "id": "1607502",
    "lineup": false,
    "match": "CS Sfaxien v ES Metlaoui",
-   "next_refresh": "2026-12-26T19:15:36.782976+00:00",
+   "next_refresh": "2026-12-26T19:20:06.848954+00:00",
    "prices": "READY",
    "refused": {},
    "stored": 6,
@@ -125,6 +172,59 @@
    "usable_until": "2026-12-26T19:25:02.416070+00:00"
   }
  ],
- "record_sha256": "996caad6e7b8c813d682cbe24500475e0c377c928930e30fe4cdb242f8bbc9b4",
- "state": "waiting for inputs"
+ "record_sha256": "895a8bfe722deed892c176dd1c7d9865308b1aeed2a922e2da554bbac0a33db3",
+ "risk": {
+  "any_line": 0.150094,
+  "matches": [
+   {
+    "covered": 0.356485,
+    "left_out": 0.643515,
+    "left_out_by_result": {
+     "away": 0.093374,
+     "draw": 0.238603,
+     "home": 0.311539
+    },
+    "match": "Club Africain v CS Hammam-Lif",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.623861,
+      "goals": 0,
+      "no_goal_chance": 0.623861,
+      "team": "CS Hammam-Lif"
+     }
+    ],
+    "scores": [
+     "1-0",
+     "2-0"
+    ]
+   },
+   {
+    "covered": 0.47474,
+    "left_out": 0.52526,
+    "left_out_by_result": {
+     "away": 0.065899,
+     "draw": 0.195441,
+     "home": 0.263921
+    },
+    "match": "CS Sfaxien v ES Metlaoui",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.660572,
+      "goals": 0,
+      "no_goal_chance": 0.660572,
+      "team": "ES Metlaoui"
+     }
+    ],
+    "scores": [
+     "2-0",
+     "1-0",
+     "3-0"
+    ]
+   }
+  ],
+  "no_line": 0.849906
+ },
+ "state": "preview only"
 }
