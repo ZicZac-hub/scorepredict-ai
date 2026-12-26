@@ -1,6 +1,6 @@
 # V52 historical audit: V1-V51 frozen records, measured
 
-Generated 2026-12-26T00:48:31.596925+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
+Generated 2026-12-26T01:28:04.524056+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
 
 ## Exact five doubles by series (original prospective records)
 
@@ -34,8 +34,8 @@ Generated 2026-12-26T00:48:31.596925+00:00. Read-only over every frozen record. 
 | v21_poisson_marginal | 21 | frozen_research | 33 | 31 | 1 | 3.2% (1%-16%) | 2.414 | 0/0 | 2 | 0 |
 | v22_baseline_v8 | 22 | frozen_research | 7 | 7 | 2 | 28.6% (8%-64%) | 0.453 | 0/0 | 0 | 0 |
 | v22_v22_research | 22 | frozen_research | 7 | 7 | 2 | 28.6% (8%-64%) | 0.451 | 0/0 | 0 | 0 |
-| v23_baseline_v8 | 23 | frozen_research | 34 | 33 | 3 | 9.1% (3%-24%) | 2.283 | 0/0 | 1 | 0 |
-| v23_v23_market_form | 23 | frozen_research | 34 | 33 | 3 | 9.1% (3%-24%) | 2.218 | 0/0 | 1 | 0 |
+| v23_baseline_v8 | 23 | frozen_research | 35 | 33 | 3 | 9.1% (3%-24%) | 2.283 | 0/0 | 2 | 0 |
+| v23_v23_market_form | 23 | frozen_research | 35 | 33 | 3 | 9.1% (3%-24%) | 2.218 | 0/0 | 2 | 0 |
 | v25_analyst_baseline_five | 25 | frozen_research | 34 | 32 | 1 | 3.1% (1%-16%) | 0.0 | 0/0 | 2 | 0 |
 | v25_analyst_robust_five | 25 | frozen_research | 34 | 32 | 2 | 6.2% (2%-20%) | 0.0 | 0/0 | 2 | 0 |
 | v25_anchored_anchored | 25 | frozen_research | 22 | 20 | 1 | 5.0% (1%-24%) | 1.514 | 0/0 | 2 | 0 |

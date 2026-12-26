@@ -1,12 +1,12 @@
 # V52 research: calibration layer, low/high-goal engines and five-line selection
 
-Generated 2026-12-26T00:33:44.392308+00:00. Settled games: 4029 (2026-11-19 to 2026-12-25). Walk-forward test days: 2026-11-27 to 2026-12-25; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
+Generated 2026-12-26T01:19:13.611681+00:00. Settled games: 4029 (2026-11-19 to 2026-12-25). Walk-forward test days: 2026-11-27 to 2026-12-25; final segment = last 7 days. Every number below is out of sample: the layer was refitted each day on earlier days only, its terms chosen on an inner split of those days.
 
 **Base in research:** V51's full-evidence grid, rebuilt with evidence weights from earlier days and prices usable 60 minutes before kickoff, as at the live lock. **Base live:** the same grid. (Until 18 Dec 2026 research used the market base and prices 20 minutes before kickoff.)
 
 ## 1. Layer in force for new predictions
 
-* Fitted 2026-12-26T00:33:44.392308+00:00 on 4029 games through 2026-12-25.
+* Fitted 2026-12-26T01:19:13.611681+00:00 on 4029 games through 2026-12-25.
 * Terms switched on: pool_dc, goal_lines.
 * Parameters: {"w_dc": 0.339706, "w_goals": 0.279985}.
 * Inner split gain: 0.001535 nats per game.

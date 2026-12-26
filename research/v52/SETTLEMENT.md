@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-26T00:59:00.655695+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-26T01:33:56.996332+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -32,7 +32,7 @@ Checked 2026-12-26T00:59:00.655695+00:00. A leg is overdue when it is still pend
 
 ## Overdue legs (1)
 
-* v52_every_game Dhaka Wanderers v Bangladesh Police (2026-12-25T08:30:00+00:00, 16.5 h): awaiting_result; provider status at last check: NS
+* v52_every_game Dhaka Wanderers v Bangladesh Police (2026-12-25T08:30:00+00:00, 17.1 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
@@ -48,7 +48,7 @@ Doubles checked: 10; locked games checked: 2107; problems: 4.
 Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 5, "pro_study4_market_only": 4, "pro_study4_xg_market": 3, "pro_study4_xg_only": 3, "professional": 31, "smart_double": 28}.
-Identical line sets frozen by more than one series on the same pair and day: 1002 (these rows are not independent trials).
+Identical line sets frozen by more than one series on the same pair and day: 1003 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
