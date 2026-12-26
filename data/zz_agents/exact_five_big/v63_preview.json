@@ -1,6 +1,8 @@
 {
- "as_of": "2026-12-26T14:00:55.609091+00:00",
+ "as_of": "2026-12-26T14:05:25.937126+00:00",
+ "coverage": 0.11672686482808681,
  "day": "2026-12-28",
+ "expires": "2026-12-26T15:30:49.353384+00:00",
  "fixtures": [
   {
    "away_team": "CS Hammam-Lif",
@@ -89,35 +91,141 @@
    ]
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.19085669615742742,
+   "joint_probability": 0.027158325273955394,
+   "score1": "1-0",
+   "score2": "1-1",
+   "second_probability": 0.1422969475042885
+  },
+  {
+   "first_probability": 0.16318234782651045,
+   "joint_probability": 0.023220349982295507,
+   "score1": "2-0",
+   "score2": "1-1",
+   "second_probability": 0.1422969475042885
+  },
+  {
+   "first_probability": 0.19085669615742742,
+   "joint_probability": 0.023189636234467993,
+   "score1": "1-0",
+   "score2": "1-0",
+   "second_probability": 0.12150286943739248
+  },
+  {
+   "first_probability": 0.19085669615742742,
+   "joint_probability": 0.02261296503372524,
+   "score1": "1-0",
+   "score2": "0-0",
+   "second_probability": 0.1184813815234076
+  },
+  {
+   "first_probability": 0.19085669615742742,
+   "joint_probability": 0.020545588303642674,
+   "score1": "1-0",
+   "score2": "0-1",
+   "second_probability": 0.10764929246546175
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
-   "books": 0,
+   "books": 6,
    "id": "1607501",
    "lineup": false,
    "match": "Club Africain v CS Hammam-Lif",
-   "next_refresh": "2026-12-26T14:00:55.609091+00:00",
-   "prices": "RECEIPT_EXPIRED",
-   "reason": "RECEIPT_EXPIRED",
-   "refused": {
-    "RECEIPT_EXPIRED": 6
+   "next_refresh": "2026-12-26T15:20:49.353384+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 6,
+   "support": {
+    "accepted": 18,
+    "books": {
+     "1x2": 7,
+     "btts": 5,
+     "over_under": 6
+    },
+    "rejected": {}
    },
-   "stored": 6
+   "usable_until": "2026-12-26T15:30:49.353384+00:00"
   },
   {
-   "books": 0,
+   "books": 7,
    "id": "1607506",
    "lineup": false,
    "match": "ES Zarzis v ES Sahel",
-   "next_refresh": "2026-12-26T14:00:55.609091+00:00",
-   "prices": "RECEIPT_EXPIRED",
-   "reason": "RECEIPT_EXPIRED",
-   "refused": {
-    "RECEIPT_EXPIRED": 7
+   "next_refresh": "2026-12-26T15:20:49.602236+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 7,
+   "support": {
+    "accepted": 21,
+    "books": {
+     "1x2": 8,
+     "btts": 6,
+     "over_under": 7
+    },
+    "rejected": {
+     "capture_other_kickoff": 2
+    }
    },
-   "stored": 7
+   "usable_until": "2026-12-26T15:30:49.602236+00:00"
   }
  ],
- "record_sha256": "da48253951f42dce90304179c7bec59f80ebbed6ad5a11eaffbdb797ef18fd2c",
- "state": "waiting for inputs"
+ "record_sha256": "ac70bc4e12d61ff25674b53902db4c49077ef996c072100e29380efe25e7bdaf",
+ "risk": {
+  "any_line": 0.116727,
+  "matches": [
+   {
+    "covered": 0.354039,
+    "left_out": 0.645961,
+    "left_out_by_result": {
+     "away": 0.098135,
+     "draw": 0.235219,
+     "home": 0.312606
+    },
+    "match": "Club Africain v CS Hammam-Lif",
+    "repeated": [
+     {
+      "lines": 4,
+      "score": "1-0"
+     }
+    ],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.621816,
+      "goals": 0,
+      "no_goal_chance": 0.621816,
+      "team": "CS Hammam-Lif"
+     }
+    ],
+    "scores": [
+     "1-0",
+     "2-0"
+    ]
+   },
+   {
+    "covered": 0.48993,
+    "left_out": 0.51007,
+    "left_out_by_result": {
+     "away": 0.204047,
+     "draw": 0.049272,
+     "home": 0.256751
+    },
+    "match": "ES Zarzis v ES Sahel",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "1-1",
+     "1-0",
+     "0-0",
+     "0-1"
+    ]
+   }
+  ],
+  "no_line": 0.883273
+ },
+ "state": "preview only"
 }
