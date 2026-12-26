@@ -23,8 +23,7 @@ DIR = "v64"
 MODES = ("off", "shadow", "live")
 WINDOWS = {"120": 120, "60": 60, "30": 30}              # minutes before the pair's first kickoff
 SAME_AS_V63 = "same_as_v63"                             # and the moment V63's rules locked the same unofficial pair
-LOCK_WINDOW = "60"                                      # the pick is the forecast of this window
-FALLBACKS = ("30", "120", SAME_AS_V63)                  # if that one had too little evidence
+LOCK_WINDOW = "60"                                      # the pick is this forecast; the latest good one if it lacked evidence
 PUBLISH_WAIT = timedelta(minutes=4)                     # data received before a cutoff is stored a little later
 LAST_LOCK = timedelta(minutes=20)                       # before the first kickoff: no lock after this
 

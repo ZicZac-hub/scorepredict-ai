@@ -291,6 +291,7 @@ def _books_at(cache, fid, kickoff, lead, live, root):
 
 def priced(root, h, settings, *, leads=(60,), last_day=None):
     """Settled senior matches with exact-score prices, V64's three grids at each lead and V63's frozen grid if any."""
+    root = Path(root)
     rows = [r for r in research.settled(root, last_day=last_day) if r["fixture_id"] not in SKIP]
     cache = {}
     for path in sorted((archive._dir(Path(root)) / "odds").glob("*.json")):

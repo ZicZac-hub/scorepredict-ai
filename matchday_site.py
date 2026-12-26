@@ -742,6 +742,17 @@ def _unofficial(root, cutoff, finals):
         return []
 
 
+def _v64(root, cutoff, finals):
+    """The separate V64 Unofficial section, or nothing at all: it is private until the owner switches it on."""
+    try:
+        import v64_site
+        found = v64_site.view(root, cutoff, finals)
+        return {"v64": found} if found else {}
+    except Exception:  # noqa: BLE001  the page never depends on it
+        LOG.exception("V64 section unavailable")
+        return {}
+
+
 OUTCOMES = ("win", "draw", "loss")
 
 
@@ -1033,6 +1044,7 @@ def build(root=None, now=None, *, history=True):
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": _unofficial(root, cutoff, finals),
+            **_v64(root, cutoff, finals),
             "prediction_archive": prediction_archive, "service": _service(base, doubles, today),
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "agents": _agents(root, cutoff),

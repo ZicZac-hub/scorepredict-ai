@@ -182,16 +182,19 @@ def fair(prices, method="power"):
     if method == "proportional":
         p = raw/raw.sum()
     elif method == "shin":
-        lo, hi = 0., .999
-        def at(z):
-            return (np.sqrt(z*z + 4*(1 - z)*raw*raw/raw.sum()) - z)/(2*(1 - z))
-        for _ in range(60):
-            z = (lo + hi)/2
-            lo, hi = (z, hi) if at(z).sum() > 1 else (lo, z)
-        p = at(hi)
+        if len(raw) == 2:                    # with two outcomes Shin's method takes half the margin from each
+            p = raw - (raw.sum() - 1)/2
+            if p.min() <= 0:
+                return None
+        else:
+            lo, hi, square = 0., .999, raw*raw/raw.sum()
+            for _ in range(40):
+                z = (lo + hi)/2
+                lo, hi = (z, hi) if (np.sqrt(z*z + 4*(1 - z)*square) - z).sum() > 2*(1 - z) else (lo, z)
+            p = (np.sqrt(hi*hi + 4*(1 - hi)*square) - hi)/(2*(1 - hi))
     else:
         lo, hi = 1., 6.
-        for _ in range(60):
+        for _ in range(40):
             k = (lo + hi)/2
             lo, hi = (k, hi) if (raw**k).sum() > 1 else (lo, k)
         p = raw**hi
@@ -270,15 +273,15 @@ def market_rates(offers, shape):
         if name in table:
             error = error + (table[name] - p)**2/max(p*(1 - p), .03)
     i, j = np.unravel_index(int(np.argmin(error)), error.shape)
-    out = []
-    for axis, at in ((0, i), (1, j)):                       # a parabola through the three nearest points
-        line = error[:, j] if axis == 0 else error[i, :]
-        shift = 0.
-        if 0 < at < len(rates) - 1:
-            bend = line[at-1] - 2*line[at] + line[at+1]
-            shift = .5*(line[at-1] - line[at+1])/bend if bend > 1e-15 else 0.
-        out.append(float(rates[at]*math.exp(step*min(max(shift, -.5), .5))))
-    return tuple(out)
+    move = np.zeros(2)
+    if 0 < i < len(rates) - 1 and 0 < j < len(rates) - 1:       # the lowest point of the bowl through the nine nearest points
+        e = error[i-1:i+2, j-1:j+2]
+        slope = np.array([e[2, 1] - e[0, 1], e[1, 2] - e[1, 0]])/2
+        cross = (e[2, 2] - e[2, 0] - e[0, 2] + e[0, 0])/4
+        bend = np.array([[e[2, 1] - 2*e[1, 1] + e[0, 1], cross], [cross, e[1, 2] - 2*e[1, 1] + e[1, 0]]])
+        if np.linalg.det(bend) > 1e-15 and bend[0, 0] > 0:
+            move = np.clip(-np.linalg.solve(bend, slope), -1, 1)
+    return tuple(float(rates[at]*math.exp(step*x)) for at, x in zip((i, j), move))
 
 
 # ------------------------------------------------------------------ 4. one grid per match
