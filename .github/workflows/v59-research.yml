@@ -27,11 +27,15 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Test on earlier days only
         run: timeout 35m python v59_run.py --report "$GITHUB_STEP_SUMMARY"
+      - name: Test ideas for the official five on frozen forecasts
+        continue-on-error: true
+        run: timeout 5m python v63_research.py --out data/zz_agents/research/v63.json >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the report only
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/zz_agents/research/v59.json
+          if [ -f data/zz_agents/research/v63.json ]; then git add data/zz_agents/research/v63.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -q -m 'data: V59 forward tests [skip ci]'
           for attempt in 1 2 3 4 5; do

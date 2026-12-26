@@ -71,11 +71,15 @@ Only predefined symptom labels go to the model. The saved result in data/zz_agen
 
 `zz-news` (25 December 2026) asks Gemini with Google Search and OpenAI with web search who is injured or suspended for the official matches. It keeps a name only if the service attached a web page to that line. The match card labels it as found by AI and not checked by a person. No score, price, lock or grade reads it.
 
-Only this worker receives the two AI keys. Each search is charged to the owner's accounts, so at most 48 run in a day. A service that reports a billing, key or model problem is tried again after six hours.
+Only this worker receives the two AI keys. Each search is charged to the owner's accounts, so at most 48 run in a day. Of these, 16 are kept for matches that start within six hours. A service that reports a billing, key or model problem is tried again after six hours.
 
 The AI services are not asked for scores. On 79 finished matches the earlier panel's four working services hit 8 to 10 exact scores each, and the app's own model 10.
 
 It also notes up to three other dated facts per team, such as a new coach or a changed venue, under the same source rule.
+
+## Named pair study
+
+From 28 December 2026 `zz-pairs` notes, after a named pair is locked and before it kicks off, which pair the automatic ranking would have taken at the same moment (`v63_study.py`, `data/zz_agents/v63_selector/named/`). `zz-audit` grades both when all four results are in. It is research and never changes or replaces a pick.
 
 ## Player facts
 

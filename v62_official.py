@@ -26,6 +26,10 @@ RULES = {"version": VERSION, "prices": prices.VERSION, "min_books": prices.MIN_B
          "max_provider_minutes": 360, "max_receipt_minutes": 90, "max_gap": .25,
          "price_time_of_a_list": "its oldest price", "grid_inputs": "accepted lists only"}
 MAX_GAP = .25
+# Both grids are stored with six decimals, so equal ones differ by at most half a unit in the sixth.
+# An adjusted grid is worked out again from the rounded base: its cells may move by a few such units.
+ROUNDING, ADJUSTED_ROUNDING = 1e-6, 2e-5
+MARKET_ROUNDING = 1e-9                              # the price grid is stored with twelve decimals
 MOVED = timedelta(minutes=5)                       # the price rules' own kickoff tolerance
 ACTIVE = (None, "NS", "TBD")
 OFF = ("PST", "CANC", "ABD", "AWD", "WO")
@@ -135,10 +139,18 @@ def engine_problem(game):
         return "the V58 trace belongs to another moment"
     if game.get("xg_totals"):
         return "the goal adjustment would be applied twice"
-    if trace.get("adjusted"):
+    stored = base.shape.grid(game["v52_grid"])
+    if trace.get("adjusted") is True:
         q, _ = base.base_grid({"v52_grid": trace["base_grid"], "xg_totals": trace["xg_totals"]})
-        if not np.allclose(q, base.shape.grid(game["v52_grid"]), atol=2e-5):
+        if not np.allclose(q, stored, rtol=0, atol=ADJUSTED_ROUNDING):
             return "the V58 forecast does not replay"
+    elif trace.get("xg_totals"):
+        return "an unadjusted V58 forecast that carries an adjustment"
+    elif "base_grid" in trace and not np.allclose(base.shape.grid(trace["base_grid"]), stored, rtol=0, atol=ROUNDING):
+        # Until 26 Dec 2026 an unadjusted forecast was not compared with its own base at all.
+        return "the V58 forecast differs from its unadjusted base"
+    elif "base_grid" not in trace and game.get("support"):
+        return "the V58 trace has no base grid"
     return None
 
 
@@ -187,6 +199,13 @@ def sources_problem(root, leg, cutoff):
     ev = prices.recorded(root, leg["fixture"], cutoff, leg["books"])
     if not ev["ok"] or prices.digest(ev) != leg.get("prices_sha256"):
         return "the recorded prices differ from the price archive"
+    base = _base()
+    try:
+        again = base.shape.grid(base.model.to_matrix(prices.consensus(ev)["probs"]))
+        if not np.allclose(again, base.shape.grid(leg["market_grid"]), rtol=0, atol=MARKET_ROUNDING):
+            return "the recorded price grid does not follow from the accepted prices"
+    except base.BAD:
+        return "the recorded price grid cannot be checked"
     return None
 
 

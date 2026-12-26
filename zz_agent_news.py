@@ -23,6 +23,8 @@ from zz_agent_tools import DIR, Unavailable, read, utc, write
 FOLDER = "news"
 SERVICES = {"gemini": ("Gemini", "GEMINI"), "openai": ("OpenAI", "OPENAI")}
 DAY_LIMIT = 48                         # paid searches in one UTC day, both services together
+RESERVE = 16                           # of these, kept for matches inside ``LATE``: the last hours matter most
+LATE = timedelta(hours=6)
 PER_RUN = 2                            # searches in one task, so one slow service cannot use up its time
 TIMEOUT = 30
 SPACING = ((timedelta(hours=2), timedelta(minutes=30)), (timedelta(hours=6), timedelta(hours=1)),
@@ -236,10 +238,13 @@ def search(ctx, post=None):
         saved = read(base / (f["fixture_id"] + ".json")) or {}
         waiting += [(late, f, name) for name in keys if (late := due(saved, name, f, now)) is not None]
     waiting.sort(key=lambda x: (-x[0], x[1]["kickoff_utc"], x[2]))
+    # Early searches stop before the day's allowance is gone. On 25 Dec 2026 all 48 were used by 22:55 UTC.
+    room = lambda f: DAY_LIMIT if utc(f["kickoff_utc"]) - now <= LATE else DAY_LIMIT - RESERVE  # noqa: E731
+    waiting = [x for x in waiting if used["searches"] < room(x[1])]
     done = 0
     for _, f, name in waiting[:PER_RUN]:
-        if used["searches"] >= DAY_LIMIT:
-            break
+        if used["searches"] >= room(f):
+            continue
         path = base / (f["fixture_id"] + ".json")
         saved = read(path) or {"fixture_id": f["fixture_id"], "home": f["home_team"], "away": f["away_team"],
                                "kickoff": utc(f["kickoff_utc"]).isoformat(), "found": [], "last": {}, "searches": 0}
@@ -278,7 +283,7 @@ def search(ctx, post=None):
     return {"summary": f"{len(wanted)} official matches followed, {named} reported absences with a source, "
                        f"{used['searches']} of {DAY_LIMIT} searches used today",
             "metrics": {"matches": len(wanted), "named": named, "searches_today": used["searches"], "limit": DAY_LIMIT,
-                        "searched_now": done, "services": health,
+                        "searched_now": done, "kept_for_the_last_hours": RESERVE, "services": health,
                         "failing": sum(v not in ("working", "not asked yet") for v in health.values()), "live_change": False}}
 
 

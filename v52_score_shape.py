@@ -118,14 +118,18 @@ def calibrate(rows):
 
 def five_lines(qa, qb):
     """Exactly five highest-probability distinct joint *exact* outcomes.
-    No folded tail labels; use a deterministic tie break.
+    No folded tail labels; use a deterministic tie break. A grid pair with fewer than
+    five possible exact outcomes is refused, never padded with impossible ones.
     """
     def top(q):
         q = grid(q)
         cells = [(float(q[h, a]), (h, a)) for h in range(G - 1) for a in range(G - 1)]
         return sorted(cells, key=lambda x: (-x[0], x[1]))[:5]
     joint = [(pa * pb, a, b) for pa, a in top(qa) for pb, b in top(qb)]
-    return [(a, b) for _, a, b in sorted(joint, key=lambda x: (-x[0], x[1], x[2]))[:5]]
+    best = sorted(joint, key=lambda x: (-x[0], x[1], x[2]))[:5]
+    if len(best) != 5 or not all(np.isfinite(p) and p > 0 for p, _, _ in best):
+        raise ValueError("fewer_than_five_possible_scores")
+    return [(a, b) for _, a, b in best]
 
 
 def training_rows(graded, finals, day, cutoff, utc, *, reasons=None, with_source=False):

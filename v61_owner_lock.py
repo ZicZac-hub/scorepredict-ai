@@ -32,6 +32,7 @@ import v59_owner_pair as owner
 import v62_official as official
 import v62_prices as pricing
 import v63_double as hybrid
+import v63_inputs as inputs
 import website_routing as routing
 from v56_double import BAD, V, distinct, read, seal, shape, slate, strings
 
@@ -64,7 +65,8 @@ def registration(folder, start=None, version=VERSION):
 
 def rows(root, now, day, found=None):
     """The named matches as priced candidates: the listed fixture, the newest forecast of that same
-    fixture at its current kickoff, and only the price lists the lock accepts."""
+    fixture at its current kickoff, and only the price lists the lock accepts. From ``v63_inputs.FROM_DAY``
+    that also holds for the win/draw/win, totals and both-teams-to-score prices behind the match model."""
     import v47_worldwide as W
     listed = {str(f["fixture_id"]): f for _, f, why in owner.resolve(root, now, day, *owner._other(found)) if f is not None}
     known, plain = V.latest_forecasts(root, now, horizon=owner.AHEAD), None
@@ -80,7 +82,10 @@ def rows(root, now, day, found=None):
         if forecast is None:
             continue
         market = pricing.consensus(pricing.for_fixture(root, forecast, now))
-        row = V.candidate(root, forecast, now, market=market) if market else None
+        support = {"support": inputs.gather(root, forecast, now)} if market and inputs.wanted(day) else {}
+        row = V.candidate(root, forecast, now, market=market, **support) if market else None
+        if row and support:
+            row.update(support)
         out.append(row if row and row.get("probs") else {"forecast": forecast, "probs": None})
     return sorted(out, key=lambda r: (V.utc(r["forecast"]["kickoff_utc"]), str(r["forecast"]["fixture_id"])))
 
@@ -89,7 +94,12 @@ def forecast(root, row, now):
     """One match grid from inputs received by ``now``, in the same form as every frozen match."""
     import v51_full_evidence as F
     import v52_live as live
-    model = live.leg_model(root, row, now, F.load_weights(root, as_of=now))
+    support, weights = row.get("support"), F.load_weights(root, as_of=now)
+    if support:
+        model = live.leg_model(root, row, now, inputs.weights(weights), support=support)
+        model["support"] = inputs.proof(support, model)
+    else:
+        model = live.leg_model(root, row, now, weights)
     return live.E._locked({**live._game_body(model, None), "locked_for": owner.POOL}, now, now)
 
 
@@ -115,7 +125,7 @@ def scan(root, now, day, found=None):
             game = forecast(root, row, now)
             leg, why = base.leg(root, game, now, 0., proof=True)
             if leg:
-                why = official.check_leg(leg, game, now)
+                why = official.check_leg(leg, game, now) or inputs.wanted(day) and inputs.problem(game, now)
                 leg = None if why else leg
         except BAD:
             leg, why = None, "incomplete or invalid inputs"
@@ -127,6 +137,13 @@ def scan(root, now, day, found=None):
     for name in fixtures.values() if not blocked else ():
         blocked[name] = "no forecast for its current kick-off yet"
     return games, legs, blocked
+
+
+def _when(value):
+    """"Fri 25 Dec 23:00" in Sydney. A kick-off just after midnight opens the lock the evening before."""
+    from zoneinfo import ZoneInfo
+    at = V.utc(value).astimezone(ZoneInfo("Australia/Sydney"))
+    return f"{at:%a} {at.day} {at:%b %H:%M}"
 
 
 def decide(ctx, day, folder):
@@ -142,7 +159,8 @@ def decide(ctx, day, folder):
     if first is not None and now > first - owner.LAST_LOCK:
         return closed
     if now < opens:
-        return {**status, "phase": official.REQUESTED, "reason": "The named pair is saved. It locks at midnight Sydney"}
+        return {**status, "phase": official.REQUESTED, "reason": f"The named pair is saved. It locks from {_when(opens)}"
+                + (f" to {_when(first - owner.LAST_LOCK)}" if first else "") + " Sydney time"}
     if first is None:
         missing = [why[1] for _, f, why in owner.resolve(root, now, day) if f is None]
         return {**status, "reason": "Trying again on the next run. " + "; ".join(missing)}
@@ -162,10 +180,11 @@ def decide(ctx, day, folder):
     if issued < now or issued > first - owner.LAST_LOCK:
         return closed
     mass, lines = joint
+    policy = inputs.stamp(folder, day, now)
     lock = seal({"legs": legs, "games": games, "lines": [strings(u, v) for _, u, v, _, _ in lines], "coverage": mass,
                  "ranking_score": mass * legs[0]["reliability"] * legs[1]["reliability"],
                  "version": VERSION, "status": "frozen", "day": day, "research_only": False, "pool": owner.POOL,
-                 "input_rules": official.VERSION,
+                 "input_rules": official.VERSION, **({"input_policy": policy} if policy else {}),
                  "registration": active["record_sha256"], "owner_pair": owner.record(day), "cutoff": now.isoformat(),
                  "issued": issued.isoformat(), "weight": 0., "trained_at": None})
     lock = hybrid.promote(lock, hybrid.active(folder, day, now), named=True)
@@ -223,8 +242,11 @@ def validate(rec, day, folder, now, root=None):
                 and V.utc(fa["kickoff_utc"]) <= V.utc(fb["kickoff_utc"])
                 and owner.lock_opens(day, first) <= cutoff and issued <= first - owner.LAST_LOCK):
             return False
+        strict = not first_version and inputs.in_force(folder, rec)
         for leg, game in zip(rec["legs"], rec["games"]):
             f = leg["fixture"]
+            if strict and (inputs.problem(game, cutoff) or root is not None and inputs.archive_problem(root, game, cutoff)):
+                return False
             if not (slate.intact(game) and game["record_sha256"] == leg["source"] and game["sydney_date"] == day
                     and game["status"] == "frozen" and game["prospective"] is True and owner.matches(f, day)
                     and f["provider"] == "API-Football"

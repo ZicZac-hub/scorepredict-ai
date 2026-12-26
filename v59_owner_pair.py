@@ -98,6 +98,9 @@ LAST_LOCK = timedelta(minutes=20)        # before the first kickoff: no lock aft
 EARLIEST = timedelta(minutes=60)         # a pair kicking off just after midnight locks this long before
 ATTEMPTS = "owner_price_attempts"         # data/v47_pro_five/<this>/<fixture>.json: the last price request
 QUIET = timedelta(minutes=30)            # an unchanged refusal is not written down again sooner
+EVIDENCE = "owner_evidence_attempts"     # data/v47_pro_five/<this>/<fixture>.json: each part's last request
+RETRY_FIRST, RETRY_MAX = timedelta(minutes=10), timedelta(hours=3)     # a part without an answer: 10, 20, 40 ... minutes
+ROUND = timedelta(hours=3)               # team histories and the rest are looked at this often in any case
 
 
 def _utc(value):
@@ -395,11 +398,113 @@ def _note(root, f, at, outcome, provider_update=None):
         "provider_update": provider_update.isoformat() if provider_update else None})
 
 
+def asked(root, fixture_id):
+    """What the collector noted about this match's last evidence requests, or None."""
+    from pathlib import Path
+    from zz_agent_tools import read
+    return read(Path(root) / "v47_pro_five" / EVIDENCE / f"{fixture_id}.json")
+
+
+def evidence_due(root, f, now):
+    """{part: when it was due} for everything this match needs now.
+
+    A part that keeps coming back without an answer waits longer each time, at most ``RETRY_MAX``, so an
+    endpoint the provider does not serve for a league cannot hold the turn of the other match."""
+    import v51_sources as S
+    now, fid, lead = _utc(now), str(f["fixture_id"]), _utc(f["kickoff_utc"]) - _utc(now)
+    notes = (asked(root, fid) or {}).get("parts") or {}
+    every = {"injuries": S.INJURY_REFRESH_LATE if lead <= timedelta(hours=3) else S.INJURY_REFRESH,
+             "players": S.PLAYER_REFRESH, "prediction": S.PREDICTION_REFRESH}
+    if timedelta(0) < lead <= S.LINEUP_FROM:
+        every["lineups"] = S.LINEUP_RETRY
+    out = {}
+    for part, gap in every.items():
+        have, note = S.latest_part(root, fid, part, now), notes.get(part) or {}
+        if part == "lineups" and have and have.get("teams"):
+            continue                      # both elevens are stored
+        due = _utc(have["seen_at_utc"]) + gap if have else _utc(f["kickoff_utc"]) - AHEAD
+        if note.get("failures"):
+            due = max(due, _utc(note["at"]) + min(RETRY_FIRST * 2**(int(note["failures"]) - 1), RETRY_MAX))
+        if due <= now:
+            out[part] = due
+    last = (notes.get("history") or {}).get("at")
+    due = _utc(last) + ROUND if last else _utc(f["kickoff_utc"]) - AHEAD
+    if due <= now:
+        out["history"] = due
+    return out
+
+
+def next_evidence(root, games, now):
+    """(match, its due parts) whose turn it is, or None: the longest without a turn, then the most overdue."""
+    epoch = datetime(2000, 1, 1, tzinfo=timezone.utc)
+    rows = []
+    for f in games:
+        due = evidence_due(root, f, now)
+        if due:
+            last = (asked(root, f["fixture_id"]) or {}).get("at")
+            rows.append((_utc(last) if last else epoch, min(due.values()), _utc(f["kickoff_utc"]), str(f["fixture_id"]), f, due))
+    return min(rows, key=lambda r: r[:4])[4:] if rows else None
+
+
+def _collected(root, f, now, due, got, sent):
+    """Note one turn. ``sent``: did a request really go out? Without one nothing counts as failed."""
+    from pathlib import Path
+    from zz_agent_tools import write
+    old = asked(root, f["fixture_id"]) or {}
+    parts, saved = dict(old.get("parts") or {}), set(got["new_parts"])
+    for part in due:
+        before = parts.get(part) or {}
+        if part in saved or part == "history":
+            parts[part] = {"at": _utc(now).isoformat(), "outcome": "answered", "failures": 0}
+        elif sent:
+            parts[part] = {"at": _utc(now).isoformat(), "outcome": "no_usable_answer", "failures": int(before.get("failures") or 0) + 1}
+        else:
+            parts[part] = {**before, "at": _utc(now).isoformat(), "outcome": "not_asked", "failures": max(1, int(before.get("failures") or 0))}
+    write(Path(root) / "v47_pro_five" / EVIDENCE / f"{f['fixture_id']}.json",
+          {"fixture_id": str(f["fixture_id"]), "at": _utc(now).isoformat(), "turns": int(old.get("turns") or 0) + 1, "parts": parts})
+
+
+AFTER_ODDS = timedelta(minutes=30)       # after the lock: a comparison price at most this often
+AFTER_FROM = timedelta(minutes=90)       # and only this close to kickoff
+AFTER_CALLS = 3                          # requests a cycle, never from the reserve
+
+
+def after_lock(root, now, api, games, log=None):
+    """Line-ups and prices of a pair that is already locked, only to compare later (``v63_study``).
+
+    They are stored with their own receipt time. No reader of the lock can see them: every one asks for
+    what was received by its cutoff. Ordinary requests: they stop where the reserve begins."""
+    import v47_pro_five as V
+    import v50_big_games as v50
+    import v51_sources as S
+    from pathlib import Path
+    out, start = {"lineups": 0, "prices": 0}, getattr(api, "calls", 0)
+    for f in games:
+        left = V.utc(f["kickoff_utc"]) - S.receipt_time(api, now)
+        if not timedelta(0) < left <= AFTER_FROM:
+            continue
+        for what in ("lineups", "prices"):
+            if not api.ready or getattr(api, "calls", 0) - start >= AFTER_CALLS:
+                return out
+            if what == "lineups":
+                got = S.capture_lineups(root, f, now, api=api, log=log, with_goal=False, league_id=v50.league_id(f),
+                                        captured_by="v63_after_lock")
+                out[what] += got["checks"]
+            else:
+                last = V._last_capture(Path(root) / V.OUT_NAME, f["fixture_id"])
+                if last is None or V.utc(now) - last >= AFTER_ODDS:
+                    out[what] += bool(S.refresh_odds(root, api, f, now))
+    return out
+
+
 def prepare(root, now, api, log=None):
     """Prices and match evidence of a named pair, before the cycle's other requests.
 
     Same client, ledger and stored parts as every other match. Prices: hourly, then nearly every
-    cycle from ``LATE`` before kickoff. Evidence: one match per cycle, only what is missing or old."""
+    cycle from ``LATE`` before kickoff. Evidence: one match per cycle, in turns, only what is due.
+
+    Until 26 Dec 2026 the match with fewer stored parts always came first, and on a tie the first one.
+    A match in a league without player statistics never catches up, so it could keep every turn."""
     import v47_pro_five as V
     import v50_big_games as v50
     import v51_sources as S
@@ -413,7 +518,18 @@ def prepare(root, now, api, log=None):
         saved = Path(root) / DIR
         for day, name in [(d, name) for d in days_ahead(now) for name in (BIG_FIVE_DIR, UNOFFICIAL_DIR)]:     # the official pair first
             found = extra(day) if name == UNOFFICIAL_DIR else None
-            if not (found or name == BIG_FIVE_DIR and pair(day)) or (saved / name / "decisions" / (day + ".json")).exists():
+            if not (found or name == BIG_FIVE_DIR and pair(day)):
+                continue
+            if (saved / name / "decisions" / (day + ".json")).exists():
+                if name == BIG_FIVE_DIR:
+                    api.priority = before                  # a comparison never touches the reserve
+                    try:
+                        later = after_lock(root, now, api, fixtures(root, now, day), log)
+                    except Exception as exc:  # noqa: BLE001  the next day's pair must still get its turn
+                        later = {"error": type(exc).__name__}
+                    api.priority = True
+                    if any(later.values()):
+                        report["after_lock"] = later
                 continue
             soon = bool(found) or early(day)
             start = first_kickoff(root, day, found) if soon else None
@@ -438,14 +554,20 @@ def prepare(root, now, api, log=None):
                 if got or calls != getattr(api, "calls", None):
                     _note(root, f, seen, "no_usable_answer" if not got else "new_prices" if after != before_prices
                           else "same_prices_again", provider_update=after)
-            # The match with the least stored evidence first, one per cycle.
-            parts = ("injuries", "players", "prediction")
-            order = sorted(games, key=lambda f: sum(S.latest_part(root, str(f["fixture_id"]), p, now) is not None
-                                                    for p in parts))
-            for f in order[:1] if api.ready else ():
-                got = S.collect_leg(root, f, now, api=api, job="live", league_id=v50.league_id(f),
-                                    **({"log": log} if log is not None else {}))
-                report["evidence"] += got["new_lists"] + len(got["new_parts"])
+            # One match per cycle, in turns. The reserve is for prices, locks and results: evidence may use
+            # it only while nothing is stored for the match yet or its lock is near.
+            turn = next_evidence(root, games, now) if games else None
+            if turn:
+                f, due = turn
+                opens = lock_opens(day, start, found) if soon else V.utc(f["kickoff_utc"])
+                api.priority = opens - now <= LATE or not asked(root, f["fixture_id"])
+                if api.ready:
+                    calls = getattr(api, "calls", None)
+                    got = S.collect_leg(root, f, now, api=api, job="live", league_id=v50.league_id(f),
+                                        **({"log": log} if log is not None else {}))
+                    _collected(root, f, S.receipt_time(api, now), due, got, calls is None or api.calls > calls)
+                    report["evidence"] += got["new_lists"] + len(got["new_parts"])
+                api.priority = True
     finally:
         api.priority = before
     return report

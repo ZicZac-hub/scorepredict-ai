@@ -41,6 +41,7 @@ import v61_owner_lock as midnight
 import v62_official as official
 import v62_prices as pricing
 import v63_double as hybrid
+import v63_inputs as inputs
 import website_routing as routing
 from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
                         shape, slate, sources, strings)
@@ -118,14 +119,18 @@ def scan(root, now, day, weight):
     also have been made from accepted prices at its own cutoff, and the match must still stand as listed."""
     blocked, legs = {}, []
     strict = routing.v58(day) and now >= V.utc(routing.V58_START_UTC)
+    clean = strict and inputs.wanted(day)       # the match forecast made from accepted prices only
     listed = official.newest_rows(root) if strict else None
     for ko, rec in candidates(root, now, day):
         try:
             reason = strict and (official.fixture_problem(root, rec["fixture"], now, listed) or official.engine_problem(rec)
                                  or pricing.frozen_grid_problem(root, rec))
-            item = None
+            item, game = None, rec
+            if not reason and clean:
+                game, reason = inputs.repaired(rec)
+                reason = reason or official.engine_problem(game) or inputs.problem(game, V.utc(rec["cutoff_utc"]))
             if not reason:
-                item, reason = leg(root, rec, now, weight, proof=bool(strict))
+                item, reason = leg(root, game, now, weight, proof=bool(strict))
             if item:
                 item["fixture"]["big"] = rec["fixture"].get("big")
                 legs.append((ko, item, slate._leg_top(item["grid"])))
@@ -291,7 +296,7 @@ def select(ctx):
             continue
         primary = routing.v58(day) and now >= V.utc(routing.V58_START_UTC)
         active = primary_registration(root, start=now) if primary else registration
-        inputs = official.registration(folder(root), start=now) if primary else None
+        input_reg = official.registration(folder(root), start=now) if primary else None
         weight, trained_at = (0., None) if primary else base.prior(ctx, day)
         legs, status = scan(root, now, day, weight)
         protocol = hybrid.active(folder(root), day, now) if primary else None
@@ -329,10 +334,12 @@ def select(ctx):
         if issued < now or issued > first-20*MINUTE:
             slates.append({**status, "status": "waiting", "reason": "The 20-minute deadline passed"})
             continue
+        policy = inputs.stamp(folder(root), day, now) if primary else None
         lock = seal({**best, "version": active["version"], "status": "frozen", "day": day,
                      "research_only": not primary, "pool": pool_of(day), "registration": active["record_sha256"],
                      **({"owner_pair": owner.record(day)} if owner.pair(day) else {}),
-                     **({"input_rules": inputs["version"]} if inputs else {}),
+                     **({"input_rules": input_reg["version"]} if input_reg else {}),
+                     **({"input_policy": policy} if policy else {}),
                      "cutoff": now.isoformat(), "issued": issued.isoformat(), "weight": weight,
                      "trained_at": trained_at})
         lock = hybrid.promote(lock, protocol)
@@ -354,12 +361,12 @@ def now_at_write(ctx):
 def input_rules(root, rec):
     """True when the record was made under the V62 input rules, False for an earlier one. A record that
     names other rules, or none although they were already in force, is refused."""
-    inputs = official.registration(folder(root))
+    known = official.registration(folder(root))
     if rec.get("input_rules") is None:
-        if inputs and V.utc(rec["cutoff"]) >= V.utc(inputs["started"]):
+        if known and V.utc(rec["cutoff"]) >= V.utc(known["started"]):
             raise ValueError("made after the input rules without them")
         return False
-    if not inputs or rec["input_rules"] != inputs["version"] or V.utc(rec["cutoff"]) < V.utc(inputs["started"]):
+    if not known or rec["input_rules"] != known["version"] or V.utc(rec["cutoff"]) < V.utc(known["started"]):
         raise ValueError("unknown input rules")
     return True
 
@@ -399,6 +406,7 @@ def validate(root, rec, day, registration, now, *, archive=False):
         return False
     try:
         strict = primary and input_rules(root, rec)
+        clean = strict and inputs.in_force(folder(root), rec)
     except BAD:
         return False
     a, b = rec["legs"]
@@ -424,6 +432,11 @@ def validate(root, rec, day, registration, now, *, archive=False):
             return False
         if not 0 <= float(item["gap"]) <= official.MAX_GAP or item["player_adjustment"] and not item["lineup"]:
             return False
+        if clean:
+            at = V.utc(r["cutoff_utc"])
+            r, why = inputs.repaired(r)
+            if why or inputs.problem(r, at) or archive and inputs.archive_problem(root, r, at):
+                return False
         if strict and (official.check_leg(item, r, cutoff, rec["weight"]) or pricing.frozen_grid_problem(root, r)
                        or archive and official.sources_problem(root, item, cutoff)):
             return False
@@ -432,7 +445,10 @@ def validate(root, rec, day, registration, now, *, archive=False):
             if not (cutoff-360*MINUTE <= updated <= seen <= cutoff and seen >= cutoff-90*MINUTE):
                 return False
     qa, qb = shape.grid(a["grid"]), shape.grid(b["grid"])
-    lines = shape.five_lines(a["grid"], b["grid"])
+    try:
+        lines = shape.five_lines(a["grid"], b["grid"])
+    except BAD:
+        return False
     mass = [float(qa[u]*qb[v]) for u, v in lines]
     tail = max(float(qa[~shape.EXACT].max()*qb.max()), float(qb[~shape.EXACT].max()*qa.max()))
     return (rec["lines"] == [strings(u, v) for u, v in lines] and mass[-1] > tail

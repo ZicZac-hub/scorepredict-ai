@@ -232,15 +232,21 @@ def _same_kickoff(rec, kickoff):
     return True
 
 
-def at_lock(root, fixture_id, *, cutoff, kickoff, distinct=None):
-    """The goal-line grid a decision at ``cutoff`` may use, from captures received by then."""
+def at_lock(root, fixture_id, *, cutoff, kickoff, distinct=None, support=None):
+    """The goal-line grid a decision at ``cutoff`` may use, from captures received by then.
+
+    ``support``: only the lists accepted by the official input rule (``v63_inputs.gather``), still one
+    capture at a time. Without it, captures of the last 48 hours, as every earlier lock and replay."""
     v = _v()
     cutoff, kickoff = v.utc(cutoff), v.utc(kickoff)
     if not cutoff < kickoff:
         return None
     distinct = cutoff >= v.utc(DISTINCT_FROM_UTC) if distinct is None else distinct
-    usable = [(seen, rec) for seen, rec in _captures(root, fixture_id)
-              if seen <= cutoff and cutoff - seen <= v.MAX_QUOTE_AGE and _same_kickoff(rec, kickoff)]
+    if support is not None:
+        usable = [(seen, {"other_markets": books}) for seen, _, books in support["captures"]]
+    else:
+        usable = [(seen, rec) for seen, rec in _captures(root, fixture_id)
+                  if seen <= cutoff and cutoff - seen <= v.MAX_QUOTE_AGE and _same_kickoff(rec, kickoff)]
     for seen, rec in sorted(usable, key=lambda x: x[0], reverse=True):
         out = solve(consensus(rec["other_markets"], latest=seen, distinct=distinct))
         if out:

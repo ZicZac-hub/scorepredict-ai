@@ -1,0 +1,23 @@
+{
+ "version": "v63-repair-protocol-1",
+ "written": "2026-12-26",
+ "status": "research only. Nothing here changes a pick, a weight or a registration by itself.",
+ "seen_before_it_was_written": "The three V63 results of 24 to 26 December and the calibration table of the whole frozen sample. The ideas, their settings and the final period were fixed before any idea was scored.",
+ "baseline": "V63 as registered on 23 December 2026: half V58, half the accepted exact-score prices",
+ "sample": "Prospective matches frozen before kickoff with a verified 90-minute score, once each (v62_shadow.games)",
+ "walk_forward": {"earlier_days_only": true, "results_received_before_the_days_first_cutoff": true, "minimum_matches": 200, "minimum_days": 5, "penalty_for_a_change": 2.0},
+ "final_period_from": "2026-12-22",
+ "ideas": ["Share of bookmaker prices", "Zero-goal chance", "0-0, 1-0 and 1-1 separately", "Attack and defence form", "Home and away form", "Slower or livelier match", "Sharper or flatter scores", "Thin evidence"],
+ "range": "95% from resampling whole Sydney days; the strict range divides the 5% by the number of ideas",
+ "better_needs": "the strict range above zero on the earlier days, a gain in the final period, and then at least 28 new Sydney days and 1,000 new matches",
+ "excluded_on_purpose": ["forcing 0-0", "banning 1-1", "requiring different scores", "any threshold chosen from the losses of 25 and 26 December"],
+ "named_days": {
+  "module": "v63_study.py",
+  "from_day": "2026-12-28",
+  "compared": "the owner's pair and the pair the automatic ranking would choose from the same day's matches at the same cutoff",
+  "limits": "The automatic rule normally decides 25 to 20 minutes before kickoff. Its choice at another pair's cutoff is not the pick it would have issued.",
+  "impossible_days_are_counted_with_the_reason": true
+ },
+ "models_compared_on_the_same_matches": ["V58", "V63 with the earlier 48-hour support prices", "V63 with the repaired input rule"],
+ "registered_review_of_v63": {"minimum_paired_days": 28, "minimum_settled_doubles": 1000, "note": "One official double a day: 1,000 settled official doubles need at least 1,000 days with a pick. Research matches never count towards them."}
+}

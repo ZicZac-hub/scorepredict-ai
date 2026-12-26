@@ -524,9 +524,11 @@ def latest_forecasts(root, cutoff, *, horizon=timedelta(hours=30)):
 STORED = object()
 
 
-def candidate(root, forecast, cutoff, *, market=STORED):
+def candidate(root, forecast, cutoff, *, market=STORED, support=None):
     """One priced candidate. ``market``: a consensus already worked out by the caller (the official
-    lock passes the accepted lists only, ``v62_prices.consensus``); otherwise the stored quotes."""
+    lock passes the accepted lists only, ``v62_prices.consensus``); otherwise the stored quotes.
+    ``support``: the accepted win/draw/win, totals and both-teams-to-score lists (``v63_inputs.gather``).
+    Without it those come from the 48-hour archive window, as in every earlier record."""
     model = grid_probs(forecast["score_matrix"]) if forecast.get("score_matrix") else None
     if market is STORED:
         market = market_distribution(load_quotes(root, forecast["fixture_id"]), cutoff=cutoff,
@@ -537,14 +539,18 @@ def candidate(root, forecast, cutoff, *, market=STORED):
     probs = exact_calibrated(model, prices, root, temper_at=exact_temper(root, cutoff))
     others = None
     if multi_market_on(root, cutoff):
-        others = other_market_consensus(load_other_markets(root, forecast["fixture_id"]),
-                                        cutoff=cutoff, kickoff=forecast["kickoff_utc"])
+        if support is None:
+            offered = load_other_markets(root, forecast["fixture_id"])
+        else:
+            import v63_inputs
+            offered = v63_inputs.quotes(support)
+        others = other_market_consensus(offered, cutoff=cutoff, kickoff=forecast["kickoff_utc"])
         if others:
             probs = multi_market(probs, others)
     # Sportmonks only changes probabilities after passing the side-by-side test.
     from v47_sportmonks_shadow import apply_promoted
-    probs, method = apply_promoted(root, str(forecast["fixture_id"]), utc(cutoff),
-                                   utc(forecast["kickoff_utc"]), probs)
+    probs, method = apply_promoted(root, str(forecast["fixture_id"]), utc(cutoff), utc(forecast["kickoff_utc"]),
+                                   probs) if support is None else (probs, None)
     return {"forecast": forecast, "market": market, "probs": probs,
             "result_basis": calibrated(model, prices), "sportmonks_method": method,
             "other_markets": bool(others), "exact_pool": _world().exact_score_pool(forecast)}

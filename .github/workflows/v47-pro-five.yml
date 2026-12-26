@@ -39,6 +39,8 @@ on:
       - 'v62_prices.py'
       - 'v54_prices.py'
       - 'v63_double.py'
+      - 'v63_inputs.py'
+      - 'v63_evidence.py'
       - 'v53_slate.py'
       - 'v53_diagnostics.py'
       - 'scripts/v47_live_loop.sh'
@@ -79,6 +81,7 @@ jobs:
           V48_DOSSIER: ${{ vars.V48_DOSSIER }}
           V51_ENABLED: ${{ vars.V51_ENABLED }}
           V52_ENABLED: ${{ vars.V52_ENABLED }}
+          V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
           V51_DAILY_REQUESTS: ${{ vars.V51_DAILY_REQUESTS }}
           V51_LOCK_MINUTES: ${{ vars.V51_LOCK_MINUTES }}
           ADAPTIVE_SHADOW_ENABLED: ${{ vars.ADAPTIVE_SHADOW_ENABLED }}

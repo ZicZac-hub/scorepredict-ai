@@ -131,11 +131,11 @@ def _needed(params):
     return need
 
 
-def _goal_lines(root, row, cutoff):
+def _goal_lines(root, row, cutoff, support=None):
     """The goal-line grid of one game at this cutoff (V54), or None; it never blocks a pick."""
     try:
         return v54_goals.at_lock(root, row["forecast"]["fixture_id"], cutoff=cutoff,
-                                 kickoff=row["forecast"]["kickoff_utc"])
+                                 kickoff=row["forecast"]["kickoff_utc"], **({"support": support} if support else {}))
     except Exception:  # noqa: BLE001
         return None
 
@@ -144,8 +144,9 @@ def layer_at(root, cutoff):
     return R52.load_weights(root, as_of=cutoff)
 
 
-def leg_model(root, row, cutoff, weights, *, backfilled=False):
-    """V51's leg model with the V52 layer on top (as of ``cutoff``)."""
+def leg_model(root, row, cutoff, weights, *, backfilled=False, support=None):
+    """V51's leg model with the V52 layer on top (as of ``cutoff``). ``support``: the only win/draw/win,
+    totals and both-teams-to-score prices it may read (``v63_inputs``); without it, the 48-hour window."""
     model = F51.leg_model(root, row, cutoff, weights, backfilled=backfilled)
     q51 = np.asarray(model["matrix"], dtype=float)
     layer = layer_at(root, cutoff)
@@ -155,7 +156,7 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
     q52 = plain = q51
     try:
         need = _needed(info["params"])
-        lines = _goal_lines(root, row, cutoff) if "goals" in need else None
+        lines = _goal_lines(root, row, cutoff, *((support,) if support else ())) if "goals" in need else None
         if "goals" in need:
             info["goal_lines"] = ({"used": True, **{k: v for k, v in lines.items() if k != "grid"}} if lines
                                   else {"used": False, "reason": "no_full_goal_lines_at_the_cutoff"})
@@ -191,11 +192,11 @@ def leg_model(root, row, cutoff, weights, *, backfilled=False):
     out.update({"score_neutral": F51.score_neutral_active(cutoff), "matrix": q52, "probs": M.to_probs(q52), "v51_matrix": q51,
                 "matrix_without_goal_lines": plain, "v52_layer": info})
     if V.utc(cutoff) >= V.utc(website_routing.V58_START_UTC) and not backfilled:
-        _apply_v58(root, out, cutoff)
+        _apply_v58(root, out, cutoff, support)
     return out
 
 
-def _apply_v58(root, model, cutoff):
+def _apply_v58(root, model, cutoff, support=None):
     """Run the same half-strength goal adjustment as a V58 leg, once.
     Keep the source grid and inputs for independent reconstruction. Late lineup
     evidence can still enter at the daily double lock, never at an earlier cutoff.
@@ -209,7 +210,8 @@ def _apply_v58(root, model, cutoff):
     try:
         evidence = {"win_draw_win": model["info"].get("win_draw_win") or {},
                     "sources_with_weight": model["used"]}
-        snapshot = XT.freeze_game(root, {"fixture": fixture, "v52_grid": raw, "evidence": evidence}, cutoff)
+        snapshot = XT.freeze_game(root, {"fixture": fixture, "v52_grid": raw, "evidence": evidence}, cutoff,
+                                  *((support,) if support else ()))
         if not snapshot:
             trace["reason"] = "no_eligible_xg_or_totals"
             return
@@ -233,14 +235,18 @@ def _v51_view(model):
 
 def data_sources(model):
     """Which provider supplied each piece of this leg's evidence (owner, 13 Dec 2026: API-Football
-    is the main source; GOAL API only fills missing line-ups; nothing else enters a V52 pick)."""
+    is the main source; GOAL API only fills missing line-ups; nothing else enters a V52 pick).
+
+    A provider is named only for data that could be used. Until 26 Dec 2026 injuries named it for any
+    answer, also "no feed for this league". ``api_football_share`` is the share of these suppliers, not
+    how complete the evidence is: that is ``input_states`` (``v63_evidence``)."""
     ev, info = model.get("evidence") or {}, model.get("info") or {}
     lu = ev.get("lineups") or {}
     out = {"odds": "API-Football",
            "team_history": "API-Football" if ev.get("games") else None,
            "head_to_head": "API-Football" if (ev.get("h2h") or (info.get("head_to_head") or {}).get("meetings_found"))
            else None,
-           "injuries": "API-Football" if (ev.get("injuries") or {}).get("found") else None,
+           "injuries": "API-Football" if F51.injury_covered(ev.get("injuries") or {}) else None,
            "players": "API-Football" if (ev.get("players") or {}).get("found") else None,
            "lineups": ({"api_football": "API-Football", "goal_api": "GOAL API (fallback)"}.get(lu.get("source"),
                                                                                              lu.get("source"))
@@ -252,6 +258,18 @@ def data_sources(model):
     out["main_source"] = "API-Football"
     out["api_football_share"] = round(sum(v == "API-Football" for v in used) / len(used), 4) if used else None
     return out
+
+
+def input_states(root, model, cutoff):
+    """Every input of one match: asked, received, covered, usable, weighted. Reporting only."""
+    import v59_owner_pair as owner
+    import v63_evidence
+    f = model["row"]["forecast"]
+    try:
+        return v63_evidence.states(model, cutoff, asked=owner.asked(root, f["fixture_id"]),
+                                   coverage=S.league_coverage(root, F51.v50.league_id(f), cutoff))
+    except (*V.BAD, IndexError) as exc:      # a report never blocks a forecast
+        return {"error": type(exc).__name__}
 
 
 def _relabel_leg(leg, model):
@@ -640,6 +658,12 @@ def _compact_evidence(model):
     return out
 
 
+def _context(model):
+    """(data folder, model, cutoff) of a live forecast."""
+    root, cutoff = model["_source_context"]
+    return Path(root), model, V.utc(cutoff)
+
+
 def _game_body(model, minutes):
     body = _ORIG["_game_body"](model, minutes)
     body["mode"] = "v52_every_game"
@@ -650,6 +674,20 @@ def _game_body(model, minutes):
     body["v52_markets"] = L.markets(model["matrix"])
     body["v52_layer"] = model["v52_layer"]
     body["data_sources"] = data_sources(model)
+    if "_source_context" in model:
+        body["input_states"] = input_states(*_context(model))
+    if "support" in model:                   # made from accepted prices only (``v63_inputs``)
+        body["support"] = model["support"]
+    elif "v58" in model and "_source_context" in model:
+        import v59_owner_pair as owner
+        import v63_inputs
+        # A named day locks from its own forecasts at midnight, never from this record.
+        if v63_inputs.wanted(body["sydney_date"]) and not owner.early(body["sydney_date"]):
+            root, _, cutoff = _context(model)
+            try:
+                body["v63_inputs"] = json.loads(json.dumps(v63_inputs.beside(root, model, cutoff), allow_nan=False))
+            except (OSError, *V.BAD, IndexError) as exc:      # V58's own forecast never waits for it
+                body["v63_inputs"] = {"version": v63_inputs.VERSION, "ready": False, "reason": type(exc).__name__}
     if "v58" in model:
         # The published grid is already adjusted. A second top-level xg_totals
         # would cause double selection and historical training to apply it twice.
