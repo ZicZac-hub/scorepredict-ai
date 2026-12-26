@@ -1,13 +1,13 @@
 # V52 research dashboard
 
-Updated 2026-12-26T01:28:04.524056+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
+Updated 2026-12-26T09:15:06.597457+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
 
 ## Status
 
 | | |
 | --- | --- |
 | Production designation | **V52** for every game locking from the deployment, and the double and one-game pick from 2026-12-14 (owner's decision, 13 Dec 2026) |
-| Research approval | **Not approved**: prospective V52 picks settled so far: 13; on 3,495 unseen settled games the layer's log-loss gain was 0.00164 nats per game (95% 0.000295 to 0.002987), not significant after a Holm correction, and no five-double gain is shown |
+| Research approval | **Not approved**: prospective V52 picks settled so far: 13; on 3,498 unseen settled games the layer's log-loss gain was 0.001647 nats per game (95% 0.000295 to 0.002994), not significant after a Holm correction, and no five-double gain is shown |
 | V51 | keeps locking its own picks every day as the shadow comparison |
 
 ## V52 live record (locked, verified only)
@@ -29,20 +29,20 @@ See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Eve
 
 | Outcome | V52 expected / observed (z) |
 | --- | --- |
-| 0-0 | 244.1 / 245 (0.06) |
-| 1-1 | 399.9 / 408 (0.43) |
-| both_score | 1853.6 / 1870 (0.56) |
-| draw | 859.0 / 919 (2.37) |
-| four_plus | 1090.2 / 1145 (2.05) |
-| under_1_5 | 824.1 / 845 (0.84) |
-| under_2_5 | 1655.1 / 1643 (-0.42) |
+| 0-0 | 244.2 / 245 (0.05) |
+| 1-1 | 400.1 / 409 (0.47) |
+| both_score | 1854.9 / 1871 (0.55) |
+| draw | 859.6 / 920 (2.39) |
+| four_plus | 1091.3 / 1145 (2.0) |
+| under_1_5 | 824.7 / 846 (0.86) |
+| under_2_5 | 1656.3 / 1645 (-0.39) |
 
 ## Provider health (V51 collector, last cycle)
 
-* API-Football Pro: 243 of 7500 requests used today (whole account).
+* API-Football Pro: 1391 of 7500 requests used today (whole account).
 * api_football: working
-* goal_api: no_requests_today
-* V47 live loop: live bucket 3/60, daily 21/600, status ok; finals from the daily bucket today: 0.
+* goal_api: working
+* V47 live loop: live bucket 17/60, daily 108/600, status ok; finals from the daily bucket today: 0.
 
 ## Missing evidence at V51/V52 locks (share of locked legs)
 
