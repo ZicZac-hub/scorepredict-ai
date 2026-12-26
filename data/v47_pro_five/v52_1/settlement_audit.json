@@ -1,55 +1,58 @@
 {
- "checked_at_utc": "2026-12-26T09:23:43.470099+00:00",
+ "checked_at_utc": "2026-12-26T19:36:56.650029+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 37,
+    "verified": 39,
     "void": 1
    },
    "v51_big": {
-    "verified": 18
+    "verified": 20
    },
    "v52_big": {
-    "verified": 26
+    "verified": 26,
+    "pending": 2
    },
    "v51_world": {
-    "verified": 28,
-    "void": 2
+    "verified": 29,
+    "void": 2,
+    "pending": 1
    },
    "v52_world": {
-    "verified": 24,
-    "void": 2
+    "verified": 25,
+    "void": 2,
+    "pending": 1
    },
    "v51_single": {
-    "verified": 9
+    "verified": 11
    },
    "v52_single": {
     "verified": 11
    },
    "v51_every_game": {
-    "verified": 968,
-    "void": 13,
-    "pending": 2
+    "verified": 1114,
+    "void": 19,
+    "pending": 20
    },
    "v52_every_game": {
-    "verified": 1119,
-    "void": 16,
-    "pending": 6
+    "verified": 1305,
+    "void": 22,
+    "pending": 34
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 37,
-    "median_minutes_after_full_time": 9.6,
+    "verified_legs": 39,
+    "median_minutes_after_full_time": 8.9,
     "p90_minutes": 37.5,
-    "within_60_minutes": 36,
+    "within_60_minutes": 38,
     "over_4_hours": 1
    },
    "v51_big": {
-    "verified_legs": 18,
-    "median_minutes_after_full_time": 4.9,
+    "verified_legs": 20,
+    "median_minutes_after_full_time": 4.1,
     "p90_minutes": 25.3,
-    "within_60_minutes": 17,
+    "within_60_minutes": 19,
     "over_4_hours": 1
    },
    "v52_big": {
@@ -60,24 +63,24 @@
     "over_4_hours": 0
    },
    "v51_world": {
-    "verified_legs": 28,
+    "verified_legs": 29,
     "median_minutes_after_full_time": 7.4,
-    "p90_minutes": 15.3,
-    "within_60_minutes": 27,
+    "p90_minutes": 20.8,
+    "within_60_minutes": 28,
     "over_4_hours": 0
    },
    "v52_world": {
-    "verified_legs": 24,
+    "verified_legs": 25,
     "median_minutes_after_full_time": 8.8,
     "p90_minutes": 15.3,
-    "within_60_minutes": 24,
+    "within_60_minutes": 25,
     "over_4_hours": 0
    },
    "v51_single": {
-    "verified_legs": 9,
-    "median_minutes_after_full_time": 4.1,
+    "verified_legs": 11,
+    "median_minutes_after_full_time": 3.4,
     "p90_minutes": 12.2,
-    "within_60_minutes": 9,
+    "within_60_minutes": 11,
     "over_4_hours": 0
    },
    "v52_single": {
@@ -88,37 +91,323 @@
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 968,
-    "median_minutes_after_full_time": 7.0,
-    "p90_minutes": 428.5,
-    "within_60_minutes": 767,
+    "verified_legs": 1114,
+    "median_minutes_after_full_time": 6.9,
+    "p90_minutes": 310.3,
+    "within_60_minutes": 913,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 1119,
-    "median_minutes_after_full_time": 6.4,
-    "p90_minutes": 428.5,
-    "within_60_minutes": 877,
+    "verified_legs": 1305,
+    "median_minutes_after_full_time": 5.9,
+    "p90_minutes": 353.5,
+    "within_60_minutes": 1063,
     "over_4_hours": 172
    }
   },
   "overdue_pending": [
    {
     "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-26T08:27:28.787041+00:00",
+    "last_check_utc": "2026-12-26T16:51:35.153711+00:00",
     "series": "v52_every_game",
     "record": "v52_game_sets/1640149.json",
     "fixture_id": "1640149",
     "match": "Dhaka Wanderers v Bangladesh Police",
     "kickoff_utc": "2026-12-25T08:30:00+00:00",
     "reason": "awaiting_result",
-    "hours_since_kickoff": 24.9
+    "hours_since_kickoff": 35.1
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T16:24:49.844212+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1628423.json",
+    "fixture_id": "1628423",
+    "match": "Burreli v Iliria Fush\u00eb-Kruj\u00eb",
+    "kickoff_utc": "2026-12-26T12:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 7.1
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.380550+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1580598.json",
+    "fixture_id": "1580598",
+    "match": "Porthmadog v Holyhead Hotspur",
+    "kickoff_utc": "2026-12-26T14:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 5.1
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.380550+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1580598.json",
+    "fixture_id": "1580598",
+    "match": "Porthmadog v Holyhead Hotspur",
+    "kickoff_utc": "2026-12-26T14:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 5.1
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.376942+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1563929.json",
+    "fixture_id": "1563929",
+    "match": "Fleetwood Town v Crewe",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.377447+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1563931.json",
+    "fixture_id": "1563931",
+    "match": "Rotherham v Rochdale",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.377928+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564974.json",
+    "fixture_id": "1564974",
+    "match": "Armagh City v Loughgall",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.378338+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564977.json",
+    "fixture_id": "1564977",
+    "match": "Glenavon FC v Annagh United",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.378717+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564978.json",
+    "fixture_id": "1564978",
+    "match": "Institute v Strabane Athletic",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.379103+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564979.json",
+    "fixture_id": "1564979",
+    "match": "Queen's University v Newington Youth",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.379494+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564980.json",
+    "fixture_id": "1564980",
+    "match": "Rathfriland v Ards",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.379902+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1564981.json",
+    "fixture_id": "1564981",
+    "match": "Warrenpoint Town v Newry City AFC",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.380857+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1588524.json",
+    "fixture_id": "1588524",
+    "match": "Farnborough v Farnham Town",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "LIVE",
+    "last_check_utc": "2026-12-26T17:07:28.381183+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1597073.json",
+    "fixture_id": "1597073",
+    "match": "Racing Club Warwick v Leamington",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.376942+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1563929.json",
+    "fixture_id": "1563929",
+    "match": "Fleetwood Town v Crewe",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.377447+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1563931.json",
+    "fixture_id": "1563931",
+    "match": "Rotherham v Rochdale",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.377928+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564974.json",
+    "fixture_id": "1564974",
+    "match": "Armagh City v Loughgall",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.378338+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564977.json",
+    "fixture_id": "1564977",
+    "match": "Glenavon FC v Annagh United",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.378717+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564978.json",
+    "fixture_id": "1564978",
+    "match": "Institute v Strabane Athletic",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.379103+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564979.json",
+    "fixture_id": "1564979",
+    "match": "Queen's University v Newington Youth",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.379494+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564980.json",
+    "fixture_id": "1564980",
+    "match": "Rathfriland v Ards",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "NS",
+    "last_check_utc": "2026-12-26T17:07:28.379902+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1564981.json",
+    "fixture_id": "1564981",
+    "match": "Warrenpoint Town v Newry City AFC",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.380857+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1588524.json",
+    "fixture_id": "1588524",
+    "match": "Farnborough v Farnham Town",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "LIVE",
+    "last_check_utc": "2026-12-26T17:07:28.381183+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1597073.json",
+    "fixture_id": "1597073",
+    "match": "Racing Club Warwick v Leamington",
+    "kickoff_utc": "2026-12-26T15:00:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.6
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.381535+00:00",
+    "series": "v51_every_game",
+    "record": "v51_game_sets/1597074.json",
+    "fixture_id": "1597074",
+    "match": "Real Bedford v Hitchin Town",
+    "kickoff_utc": "2026-12-26T15:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.1
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.381535+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1597074.json",
+    "fixture_id": "1597074",
+    "match": "Real Bedford v Hitchin Town",
+    "kickoff_utc": "2026-12-26T15:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.1
+   },
+   {
+    "provider_status_at_last_check": "2H",
+    "last_check_utc": "2026-12-26T17:07:28.382316+00:00",
+    "series": "v52_every_game",
+    "record": "v52_game_sets/1628087.json",
+    "fixture_id": "1628087",
+    "match": "Newroz v Al Karkh",
+    "kickoff_utc": "2026-12-26T15:30:00+00:00",
+    "reason": "awaiting_result",
+    "hours_since_kickoff": 4.1
    }
   ]
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 2114,
+  "games_checked": 2504,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -155,20 +444,20 @@
     "rate": 56.2
    },
    "exact": {
-    "wins": 169,
-    "losses": 1273,
-    "settled": 1442,
-    "pending": 6,
-    "void": 15,
+    "wins": 190,
+    "losses": 1438,
+    "settled": 1628,
+    "pending": 34,
+    "void": 21,
     "rate": 11.7
    },
    "five": {
-    "wins": 1,
+    "wins": 2,
     "losses": 17,
-    "settled": 18,
+    "settled": 19,
     "pending": 0,
     "void": 0,
-    "rate": 5.6
+    "rate": 10.5
    },
    "ten": {
     "wins": 1,
@@ -180,62 +469,62 @@
    }
   },
   "outcome_summary": {
-   "total": 1442,
-   "correct": 735,
-   "incorrect": 707,
-   "accuracy": 51.0,
-   "loss_rate": 49.0,
+   "total": 1628,
+   "correct": 834,
+   "incorrect": 794,
+   "accuracy": 51.2,
+   "loss_rate": 48.8,
    "counts": {
-    "win": 632,
-    "draw": 359,
-    "loss": 451
+    "win": 706,
+    "draw": 403,
+    "loss": 519
    },
    "rates": {
-    "win": 43.8,
-    "draw": 24.9,
-    "loss": 31.3
+    "win": 43.4,
+    "draw": 24.8,
+    "loss": 31.9
    }
   }
  },
  "data_sources": {
-  "legs": 1177,
+  "legs": 1399,
   "by_item": {
    "head_to_head": {
-    "API-Football": 894,
-    "none": 283
+    "API-Football": 1080,
+    "none": 319
    },
    "injuries": {
-    "API-Football": 526,
-    "none": 651
+    "API-Football": 540,
+    "none": 859
    },
    "lineups": {
-    "none": 1166,
+    "none": 1388,
     "GOAL API (fallback)": 10,
     "API-Football": 1
    },
    "odds": {
-    "API-Football": 1177
+    "API-Football": 1399
    },
    "outside_prediction": {
-    "API-Football": 526,
-    "none": 651
+    "API-Football": 605,
+    "none": 794
    },
    "players": {
-    "API-Football": 294,
-    "none": 883
+    "API-Football": 324,
+    "none": 1075
    },
    "provider_xg": {
-    "API-Football": 437,
-    "none": 740
+    "API-Football": 491,
+    "none": 908
    },
    "results_and_settlement": {
-    "API-Football": 1177
+    "API-Football": 1399
    },
    "team_history": {
-    "API-Football": 1113,
+    "API-Football": 1335,
     "none": 64
    }
   },
-  "mean_api_football_share": 0.9991
+  "mean_api_football_share": 0.9992
  }
 }
