@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 3701,
+   "completed": 3703,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-26T20:50:16.606219+00:00",
+   "last_heartbeat": "2026-12-26T20:55:16.177641+00:00",
    "last_result": "Official five · 2 wins from 5 verified, 0 pending, 2 skipped",
-   "last_success": "2026-12-26T20:50:16.606219+00:00",
+   "last_success": "2026-12-26T20:55:16.177641+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-26T20:25:16.153536+00:00",
@@ -69,12 +69,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 11281,
+   "completed": 11290,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-26T20:50:44.857632+00:00",
+   "last_heartbeat": "2026-12-26T20:55:15.421787+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-27 is locked",
-   "last_success": "2026-12-26T20:50:44.857632+00:00",
+   "last_success": "2026-12-26T20:55:15.421787+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-26T20:45:15.088384+00:00",
@@ -208,15 +208,15 @@
    "unavailable": 0
   },
   "zz-news": {
-   "completed": 542,
+   "completed": 543,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-26T20:50:17.256004+00:00",
+   "last_heartbeat": "2026-12-26T20:55:16.412334+00:00",
    "last_result": "2 official matches followed, 0 reported absences with a source, 48 of 48 searches used today",
-   "last_success": "2026-12-26T20:50:17.256004+00:00",
+   "last_success": "2026-12-26T20:55:16.412334+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-26T20:50:17.256004+00:00",
+    "at": "2026-12-26T20:55:16.412334+00:00",
     "baseline": 1.0,
     "follow_up": null,
     "samples": [
@@ -276,12 +276,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 11348,
+   "completed": 11357,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-26T20:50:45.242152+00:00",
+   "last_heartbeat": "2026-12-26T20:55:15.849262+00:00",
    "last_result": "V63 Exact Five Double · Decision recorded",
-   "last_success": "2026-12-26T20:50:45.242152+00:00",
+   "last_success": "2026-12-26T20:55:15.849262+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-26T20:50:14.106030+00:00",
@@ -1610,15 +1610,17 @@
  ],
  "orchestrator": {
   "agents": [
+   "zz-audit",
    "zz-data",
+   "zz-news",
    "zz-pairs"
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-26T20:50:45.250719+00:00",
+  "last_tick": "2026-12-26T20:55:16.421156+00:00",
   "left": 0,
-  "ran": 2,
-  "seconds": 1.3
+  "ran": 5,
+  "seconds": 2.5
  },
  "reviews": [
   {
@@ -1984,18 +1986,18 @@
  ],
  "slots": {
   "zz-audit.accuracy": 499532,
-  "zz-audit.five_results": 5994394,
+  "zz-audit.five_results": 5994395,
   "zz-audit.misses": 499532,
-  "zz-audit.settlement": 5994394,
+  "zz-audit.settlement": 5994395,
   "zz-audit.trials": 499532,
-  "zz-data.five_inputs": 5994394,
+  "zz-data.five_inputs": 5994395,
   "zz-data.freshness": 1998131,
   "zz-data.players": 1998131,
   "zz-design.five_display": 1998131,
   "zz-design.website": 499532,
-  "zz-news.search": 5994394,
+  "zz-news.search": 5994395,
   "zz-pairs.daily_pick": 1998131,
-  "zz-pairs.five_select": 5994394,
+  "zz-pairs.five_select": 5994395,
   "zz-pairs.study": 499532,
   "zz-scores.compare_models": 499532,
   "zz-scores.fit": 499532,
