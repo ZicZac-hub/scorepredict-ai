@@ -1,0 +1,139 @@
+{
+ "schema": 1,
+ "version": "V34",
+ "tag": "version/V34",
+ "commit": "83c1f2cbe5b62e57aab0bc01b766694dd858c369",
+ "commit_time_utc": "2026-11-22T22:15:44+00:00",
+ "commit_subject": "V34: verified five-double score-error diagnosis and deduplicated calibration",
+ "pull_request": null,
+ "first_commit": "83c1f2cbe5b62e57aab0bc01b766694dd858c369",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Splits score errors, probability on the actual result and goal totals.",
+ "stages": [
+  "evaluation"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "991febbbca98dc72b7b4531583a693c4538a5ce6",
+  "files_without_data": 433
+ },
+ "own_code": [
+  {
+   "path": "v34_score_error_research.py",
+   "bytes": 10756,
+   "sha256": "a381d5e25359d838c716123ee5f78b11c1bbdefbd9c936cf411d908ba45c154a"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V34_SCORE_ERROR_RESEARCH.md",
+   "bytes": 5518,
+   "sha256": "ab21dd2f6c9c6c05204b0d94901695a85e3c1d1a586f4fd1982b68dc5d21be1f"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v34_score_error_research.py",
+   "bytes": 5914,
+   "sha256": "e7ce6c461db904969d5c85a63c75a9323c935a7dfbe813b21b2f3624095a73c6"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V34_SCORE_ERROR_RESEARCH.md": [
+   "Original V8 five-score doubles: **0 wins from 6 independently verified daily",
+   "Original V25 robust versus V8 on the *same* five verified V25-selected fixture",
+   "V28/V30 contains **216 frozen overlapping candidate pair rows**, of which"
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V33",
+  "added": [
+   "V25_ANCHORED_SCORE_RESEARCH.md",
+   "V34_SCORE_ERROR_RESEARCH.md",
+   "test_v25_anchored_challenger.py",
+   "tests/test_v34_score_error_research.py",
+   "v25_anchored_challenger.py",
+   "v34_score_error_research.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/prediction-tests.yml",
+   ".github/workflows/prematch-evidence.yml"
+  ],
+  "removed": [],
+  "commits": [
+   "83c1f2cbe5 V34: verified five-double score-error diagnosis and deduplicated calibration",
+   "6f00f7e88e V25: freeze all three probability grids and evaluate real same-fixture calibration (#72)",
+   "b5dcce1d5b V25 accuracy research: future-frozen 75/25 probability anchored five-double challenger (#71)"
+  ],
+  "commits_total": 3,
+  "fixes": [
+   "6f00f7e88e V25: freeze all three probability grids and evaluate real same-fixture calibration (#72)"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/c50cecc67cfa...83c1f2cbe5b6"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T22:17:58Z"
+  },
+  {
+   "name": "verify",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T22:26:14Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-22T22:15:44+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:42+00:00"
+}

@@ -1,0 +1,137 @@
+{
+ "schema": 1,
+ "version": "V28",
+ "tag": "version/V28",
+ "commit": "640508b9d73db7691f760ba8cec82724bede8fde",
+ "commit_time_utc": "2026-11-22T07:46:14+00:00",
+ "commit_subject": "V28: independent forward-only pair-selection trial with fair same-cutoff baseline (#65)",
+ "pull_request": 65,
+ "first_commit": "640508b9d73db7691f760ba8cec82724bede8fde",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Freezes the full eligible slate and compares quality against robust pair choice at one cutoff.",
+ "stages": [
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "b13a15440c34972522cd6076109d73cdeae5ca60",
+  "files_without_data": 412
+ },
+ "own_code": [
+  {
+   "path": "v28_independent_pair_trial.py",
+   "bytes": 20151,
+   "sha256": "609e539942e797a40de4c4bee4b5118db3415a659edf3458f8fbeae97c6add6e"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V28_INDEPENDENT_PAIR_RESEARCH.md",
+   "bytes": 4492,
+   "sha256": "07efdc8b04331881e3b42ddd7fb65ac941eda16676ad1c98ab46683f110fb174"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v28_independent_pair_trial.py",
+   "bytes": 9415,
+   "sha256": "5ed0459e397f0e6bdf452c4f9a36a17a229a30d8e99219540e5e863c3b0e44ef"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V27",
+  "added": [
+   "V28_INDEPENDENT_PAIR_RESEARCH.md",
+   "tests/test_v28_independent_pair_trial.py",
+   "v28_independent_pair_trial.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/prediction-tests.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "v10_status_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "640508b9d7 V28: independent forward-only pair-selection trial with fair same-cutoff baseline (#65)"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/5e222fa37b3a...640508b9d73d"
+ },
+ "checks_on_commit": [
+  {
+   "name": "capture",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:58:29Z"
+  },
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:46:24Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:47:48Z"
+  },
+  {
+   "name": "verify",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:54:02Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-22T07:46:14+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:38+00:00"
+}

@@ -1,0 +1,268 @@
+{
+ "schema": 1,
+ "version": "V51-v4",
+ "tag": "version/V51-v4",
+ "commit": "773a733a9764fd7e62d60b319cc1580096e3f2e6",
+ "commit_time_utc": "2026-12-11T23:18:00+00:00",
+ "commit_subject": "Merge #328: V51 v4 shared lock cutoff, as-of evidence, settlement policy, replay",
+ "pull_request": 328,
+ "first_commit": null,
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "One shared cutoff for both legs (normally 60 minutes before the first kickoff), late evidence excluded, missed locks recorded; model maths unchanged.",
+ "stages": [
+  "selection",
+  "settlement"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "17d468cb4fa6a411d44c72cec2d8ee608559340f",
+  "files_without_data": 787
+ },
+ "own_code": [
+  {
+   "path": "v51_full_evidence.py",
+   "bytes": 68678,
+   "sha256": "de371bc3ae011aee1ead68d487f987c7cf0cff7708b3892e617cd500f9c3aa23"
+  },
+  {
+   "path": "v51_model.py",
+   "bytes": 35751,
+   "sha256": "3e1d980675441c015b989f6500f0ddff563c95243149d46a453d484af7ad64fa"
+  },
+  {
+   "path": "v51_replay.py",
+   "bytes": 21304,
+   "sha256": "99286757adfb5ad2886b56aa366e6b587c19793e5746395b487288b1af008efb"
+  },
+  {
+   "path": "v51_research.py",
+   "bytes": 40259,
+   "sha256": "18acd1decdb5adde218ccf34599393336588bd2405b85e8efa5096c47437e803"
+  },
+  {
+   "path": "v51_settle.py",
+   "bytes": 7864,
+   "sha256": "0546a61436bc158848c726028200d61416f380865b1626446c507c6555a5cd32"
+  },
+  {
+   "path": "v51_sources.py",
+   "bytes": 51658,
+   "sha256": "b12b7b3044a13cb33d98f9b696c7a6a97cc281dc9359b161d4a5c526c4b58e9b"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V51_AUDIT.md",
+   "bytes": 9357,
+   "sha256": "246f90860be438a0e3d63a373e32ff1eddb049b582f4d33a358d612627774c0f"
+  },
+  {
+   "path": "V51_FULL_EVIDENCE.md",
+   "bytes": 13801,
+   "sha256": "42ab93b99ccac4c7271039a0a02bb2adb55aa56ddbb722850149d4c3356ad172"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v51.py",
+   "bytes": 29843,
+   "sha256": "f6dee9910fa28c2af0d0b1ec5bb2f522afc39e63709d9111a384d6b31a995c52"
+  },
+  {
+   "path": "tests/test_v51_data_checks.py",
+   "bytes": 5050,
+   "sha256": "34ba877eb7016bb1c006c701bf94000863ce5165bbb4933ac510f9ef342fe00a"
+  },
+  {
+   "path": "tests/test_v51_lock.py",
+   "bytes": 8755,
+   "sha256": "d6341c2c37977d8149f0763960e50661e0c29c25715fb9824ca0377d02716f4f"
+  },
+  {
+   "path": "tests/test_v51_replay.py",
+   "bytes": 3740,
+   "sha256": "4debfc0bb4cf93e7890fa1710af994d0917ab43f508463c5ff5926590fb96180"
+  },
+  {
+   "path": "tests/test_v51_settle.py",
+   "bytes": 6196,
+   "sha256": "461c854a6478e9bd5d7be80fa8b95486271bd757568b39707925f0ecc7e68995"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v51-research.yml",
+   "bytes": 2194,
+   "sha256": "13c81be8d1b3c312786df7189d2ba411556a7feb6bd1e458a37f0b5f65e48114"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V51_AUDIT.md": [
+   "Reconstructed evidence before 11 Dec; V47 market settings (temper, rules)",
+   "The replay enumerates instants from every big game known afterwards",
+   "Weights fold choices use an inner 70/30 split of the earlier days; the",
+   "Instants missed by a long loop outage are re-scanned every 15 minutes; a"
+  ],
+  "V51_FULL_EVIDENCE.md": [
+   "Goal.com itself has no public data API; GOAL API (goal-api.com) is a",
+   "API-Football usually publishes line-ups 20–40 minutes before kickoff, so at",
+   "Earlier versions found no single extra fact that beat the odds on 2,294"
+  ]
+ },
+ "notes_added_later": [
+  "V51_SCORE_RESEARCH.md",
+  "V51_V5_REPAIR.md",
+  "V51_V6_UPGRADE.md"
+ ],
+ "changes": {
+  "since": "V51-v3",
+  "added": [
+   "V51_AUDIT.md",
+   "research/auto/2026-12-11.md",
+   "research/auto/bench_2026-12-11.json",
+   "tests/test_v51_data_checks.py",
+   "tests/test_v51_lock.py",
+   "tests/test_v51_replay.py",
+   "tests/test_v51_settle.py",
+   "v51_replay.py",
+   "v51_settle.py"
+  ],
+  "changed": [
+   ".github/workflows/v47-pro-five.yml",
+   "V51_FULL_EVIDENCE.md",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "research/auto/bench.py",
+   "research/auto/ideas.json",
+   "scripts/v47_live_loop.sh",
+   "tests/conftest.py",
+   "tests/test_auto_bench.py",
+   "tests/test_matchday_site.py",
+   "tests/test_v51.py",
+   "tests/test_website_prediction_archive.py",
+   "v47_worldwide.py",
+   "v51_full_evidence.py",
+   "v51_model.py",
+   "v51_research.py",
+   "v51_sources.py",
+   "website_prediction_archive.py"
+  ],
+  "removed": [],
+  "commits": [
+   "3478cf7fa7 V51 audit: live-policy replay, Bet 1 report, grace check, weights history",
+   "8dd0ec5445 V51 v4 bug fixes: shared decision cutoff, as-of evidence, missed locks, one settlement policy",
+   "4dbbc55628 research: 11 Dec auto bench (competition calibration, team-history model, home/away form) (#327)",
+   "c10f99ac9e V51 runs the website from 12 Dec: every game, the one-game pick and the exact double; re-check of earlier predictions"
+  ],
+  "commits_total": 4,
+  "fixes": [
+   "8dd0ec5445 V51 v4 bug fixes: shared decision cutoff, as-of evidence, missed locks, one settlement policy"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/e11b2493744f...773a733a9764"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-11T23:32:25Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-12-11T23:21:31Z"
+  },
+  {
+   "name": "website",
+   "conclusion": "success",
+   "finished_at": "2026-12-11T23:20:11Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-11T23:18:00+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:59+00:00"
+}

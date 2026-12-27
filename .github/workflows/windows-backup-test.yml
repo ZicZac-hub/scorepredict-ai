@@ -1,0 +1,82 @@
+name: Windows backup test
+
+# Runs the PC backup on a real Windows machine with Windows PowerShell 5.1: install, first backup,
+# scheduled task, second backup, check and restore, against the real repository.
+on:
+  pull_request:
+    paths: ['windows-backup/**', '.github/workflows/windows-backup-test.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '47 16 * * 0'
+permissions:
+  contents: read
+concurrency:
+  group: windows-backup-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: windows-backup
+      # A pull request is tested as GitHub will look once it is merged: a copy whose main is the proposed code.
+      - name: Prepare the source
+        run: |
+          $source = 'https://github.com/${{ github.repository }}.git'
+          if ('${{ github.event_name }}' -eq 'pull_request') {
+            git config --system --add safe.directory '*'
+            git clone -q --bare $source C:\github-copy.git
+            git --git-dir C:\github-copy.git fetch -q origin 'refs/pull/${{ github.event.pull_request.number }}/head'
+            git --git-dir C:\github-copy.git update-ref refs/heads/main ${{ github.event.pull_request.head.sha }}
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            $source = 'C:\github-copy.git'
+          }
+          "SOURCE=$source" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install, back up and check
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          powershell -NoProfile -ExecutionPolicy Bypass -File windows-backup\Install-ZicZacBackup.ps1 -Repository $env:SOURCE
+          if ($LASTEXITCODE -ne 0) { Get-Content C:\ZicZac-Backup\Backup-Logs\*\*.log -Tail 60; exit 1 }
+      - name: The scheduled task is what was promised
+        run: |
+          $t = Get-ScheduledTask -TaskName 'ZicZac Backup'
+          $t.Triggers | Format-List CimClass, Repetition; $t.Settings | Format-List StartWhenAvailable, MultipleInstances, RunOnlyIfNetworkAvailable
+          if ($t.Triggers.Count -ne 3 -or -not $t.Settings.StartWhenAvailable -or [string]$t.Settings.MultipleInstances -ne 'IgnoreNew') { throw 'Unexpected task settings' }
+          if (@($t.Triggers | Where-Object { $_.Repetition.Interval -eq 'PT1H' }).Count -ne 1) { throw 'Not hourly' }
+      - name: The task itself runs a second backup
+        run: |
+          $before = (Get-Item C:\ZicZac-Backup\Backup-Logs\last-success.json).LastWriteTimeUtc
+          Start-ScheduledTask -TaskName 'ZicZac Backup'
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 10
+            if ((Get-Item C:\ZicZac-Backup\Backup-Logs\last-success.json).LastWriteTimeUtc -gt $before) { break }
+          }
+          Get-Content C:\ZicZac-Backup\Backup-Logs\last-run.json
+          if ((Get-Item C:\ZicZac-Backup\Backup-Logs\last-success.json).LastWriteTimeUtc -le $before) { Get-Content (Get-ChildItem C:\ZicZac-Backup\Backup-Logs\*\*.log | Sort-Object LastWriteTime | Select-Object -Last 1); throw 'The scheduled backup did not finish' }
+          if ((Get-Content C:\ZicZac-Backup\Backup-Logs\last-success.json -Raw | ConvertFrom-Json).new_versions -ne 0) { throw 'A version was saved twice' }
+      - name: Two backups never overlap
+        run: |
+          $lock = [IO.File]::Open('C:\ZicZac-Backup\Backup-Logs\backup.lock', 'OpenOrCreate', 'ReadWrite', 'None')
+          powershell -NoProfile -ExecutionPolicy Bypass -File C:\ZicZac-Backup\Scripts\Backup-ZicZac.ps1 -Repository $env:SOURCE
+          $code = $LASTEXITCODE; $lock.Dispose()
+          if ($code -ne 2) { throw "Expected 2, got $code" }
+          $global:LASTEXITCODE = 0
+      - name: Restore a version
+        run: |
+          $s = 'C:\ZicZac-Backup\Scripts'
+          $v = Get-ChildItem C:\ZicZac-Backup\Source-Code -Directory | Select-Object -Last 1
+          if ($v) {
+            powershell -NoProfile -ExecutionPolicy Bypass -File $s\Restore-ZicZac.ps1 -Version $v.Name -To C:\restored
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          } else { Write-Host '::notice::GitHub has no version register yet, so there is no version to restore' }
+          Get-ChildItem C:\ZicZac-Backup -Directory | ForEach-Object { '{0,-24} {1,8:N1} MB' -f $_.Name, ((Get-ChildItem $_.FullName -Recurse -File -Force | Measure-Object Length -Sum).Sum / 1MB) }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-backup-logs
+          path: C:\ZicZac-Backup\Backup-Logs

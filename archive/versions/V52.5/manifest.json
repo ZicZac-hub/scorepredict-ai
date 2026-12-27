@@ -1,0 +1,230 @@
+{
+ "schema": 1,
+ "version": "V52.5",
+ "tag": "version/V52.5",
+ "commit": "a6745f652d118e8fc93b05e7eff27219382351e1",
+ "commit_time_utc": "2026-12-14T10:57:38+00:00",
+ "commit_subject": "Merge pull request #367 from ZicZac-hub/fix/v525-score-neutral-candidates-20261214",
+ "pull_request": 367,
+ "first_commit": "878b62414f4afe35376077085c77a0f5779b7e90",
+ "identified_by": "label in the commit",
+ "note": "Research and selection rules. The switch to use it came with V52.6. More V52.5 work is on the unmerged branch codex/v52-5-exact-five-shadow.",
+ "summary": null,
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "e54d679ab05ac97972e0a3b77e5561b3f6402acf",
+  "files_without_data": 891
+ },
+ "own_code": [
+  {
+   "path": "v52_5_strength_shape.py",
+   "bytes": 11840,
+   "sha256": "ad7fa62a11e33c547704052f325a9ce68cf67ad9f874b890cd590e4a3faee6db"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v52_5_market_receipts.py",
+   "bytes": 3934,
+   "sha256": "6b265453f884b196818491cff7f1eaed5b43d09ea631f7ace6647d2405af2f30"
+  },
+  {
+   "path": "tests/test_v52_5_paired_research.py",
+   "bytes": 2149,
+   "sha256": "a9062960cfbd2600b0bf68773488005675ba3a4fe2cdc7afe2c2dd7788b3f619"
+  },
+  {
+   "path": "tests/test_v52_5_strength_shape.py",
+   "bytes": 4846,
+   "sha256": "755a1fd5d606f44134844361da0242ba806940f37b879e8a4794ee04d232d1ef"
+  },
+  {
+   "path": "tests/test_v52_5_sydney_civil_day.py",
+   "bytes": 917,
+   "sha256": "e65088f720391421c387ab846c37b8e34a4969c533c418ac1945686129ed9cf1"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V52.4",
+  "added": [
+   "tests/test_v52_5_market_receipts.py",
+   "tests/test_v52_5_strength_shape.py",
+   "v52_5_strength_shape.py"
+  ],
+  "changed": [
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/failure_analysis.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/regressions_2026_12_12_13.json",
+   "research/v52/version_registry.json",
+   "tests/test_v52.py",
+   "tests/test_v52_2.py",
+   "tests/test_v52_4_replay.py",
+   "v47_archive.py",
+   "v47_pro_five.py",
+   "v48_money.py",
+   "v48_value_research.py",
+   "v51_full_evidence.py",
+   "v51_research.py",
+   "v52_2_replay.py",
+   "v52_live.py"
+  ],
+  "removed": [],
+  "commits": [
+   "072499ac25 data: V52 research refit and audit [skip ci]",
+   "3694e04430 Keep preview readiness unknown until authenticated cohort is evaluated",
+   "052aa50767 Regression tests for score-family calibration audit and all-pair exact-five research",
+   "41ec771ea1 Report authentic calibration readiness and freeze same-cutoff all-pair research without changing official locks",
+   "4665cd530b Measure low-score calibration by favourite strength and compare all certified pair candidates in research",
+   "a6b16f7ad5 Preserve legacy evidence coverage while expanding V52 candidate collection",
+   "4331097bb6 Regression tests for future score-neutral slates and honest V52.5 preview status",
+   "257a52bda0 Remove inherited V49 score-mode exclusion for future V52 slates and expose calibration readiness",
+   "7ff65416b6 Collect evidence for score-neutral future V52 candidate slates without changing V51 selections",
+   "3e75b762a0 Test owner policy activation cutoff, fallback, exact five and probability consistency",
+   "4b21b611cc Route future qualified V52.5 exact-five locks through conditional primary selection with explicit V52 fallback",
+   "47d24f99a1 Add owner-authorised future-only conditional primary exact-five policy",
+   "82102a7f18 Align research parity regressions with merged Sydney DST correction",
+   "1b10ed9ca7 Align research parity regressions with merged Sydney DST correction",
+   "4bd00bd6d4 Align research parity regressions with merged Sydney DST correction",
+   "dad753eec7 Test same-day paired evaluation and unavailable denominator",
+   "cec2535b35 Publish paired challenger evaluation in live status without changing official routing",
+   "f354b4e676 Report matched prospective same-pair outcomes and unavailable days separately",
+   "f4f877fd42 Test strength bands, probability invariants, exact-five and chronological rejection",
+   "2d47ac177f Freeze strength-conditioned challenger prospectively beside unchanged V52 official pick",
+   "7b45c1c63e Implement strength-conditioned winning-margin calibration with chronological gate",
+   "861ba70008 Test strict versus opt-in historical price reader semantics",
+   "70fdf0f58c V52.5: explicitly distinguish archived publication-only price diagnostics",
+   "080be51ab6 V52.5: explicitly distinguish archived publication-only price diagnostics",
+   "323ba0da8c V52.5: explicitly distinguish archived publication-only price diagnostics",
+   "f0bb70877c Isolate receipt integrity regression tests from archive retry patch",
+   "0fe71b1d70 Keep original collector test file unchanged to avoid parallel PR conflict",
+   "befb1bab1f Regression tests for missing, late and impossible market receipt times",
+   "1885d53520 Keep publication-only archive diagnostics explicitly separate from strict odds",
+   "98c4d57e71 Require real market receipt timestamps in strict probability readers"
+  ],
+  "commits_total": 30,
+  "fixes": [
+   "82102a7f18 Align research parity regressions with merged Sydney DST correction",
+   "1b10ed9ca7 Align research parity regressions with merged Sydney DST correction",
+   "4bd00bd6d4 Align research parity regressions with merged Sydney DST correction"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/7d980555f0e3...a6745f652d11"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-14T11:08:00Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-12-14T11:08:57Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-14T10:57:38+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:05+00:00"
+}

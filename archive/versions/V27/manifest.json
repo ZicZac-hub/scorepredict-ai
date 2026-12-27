@@ -1,0 +1,137 @@
+{
+ "schema": 1,
+ "version": "V27",
+ "tag": "version/V27",
+ "commit": "5e222fa37b3a5899a6179a41ee5cd9605267f58f",
+ "commit_time_utc": "2026-11-22T07:35:38+00:00",
+ "commit_subject": "V27: pre-kickoff full-slate match pair selection with write-once provenance and fair V25 comparison (#64)",
+ "pull_request": 64,
+ "first_commit": "5e222fa37b3a5899a6179a41ee5cd9605267f58f",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Ranks pairs by 60% V8 optimal coverage plus 40% V25 robust coverage, discounted for source age.",
+ "stages": [
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "10412896d64dab2c7791575ed5e28c84a9bbcfa4",
+  "files_without_data": 409
+ },
+ "own_code": [
+  {
+   "path": "v27_pair_selection.py",
+   "bytes": 22138,
+   "sha256": "a4c2585266b06e59cfd552ea238fde426353aa2ffd258b598a76b59162b7f40a"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V27_FULL_SLATE_PAIR_RESEARCH.md",
+   "bytes": 3932,
+   "sha256": "9dfbf336eb02e1cab397a9f6d5b446a3fb883fe8989159f9f54a3e3e572ba8b3"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v27_pair_selection.py",
+   "bytes": 11301,
+   "sha256": "e03859ec73671f70af513223bba72caed7f8ff7658682f86f62ed12f358f2fc1"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V26",
+  "added": [
+   "V27_FULL_SLATE_PAIR_RESEARCH.md",
+   "tests/test_v27_pair_selection.py",
+   "v27_pair_selection.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/prediction-tests.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "v10_status_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "5e222fa37b V27: pre-kickoff full-slate match pair selection with write-once provenance and fair V25 comparison (#64)"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/a33d04a4ee92...5e222fa37b3a"
+ },
+ "checks_on_commit": [
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:37:26Z"
+  },
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:35:47Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:37:58Z"
+  },
+  {
+   "name": "verify",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T07:39:08Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-22T07:35:38+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:37+00:00"
+}

@@ -1,0 +1,205 @@
+{
+ "schema": 1,
+ "version": "V10",
+ "tag": "version/V10",
+ "commit": "080e8b03a7564962cee271dc68838ceeaf3271e2",
+ "commit_time_utc": "2026-11-14T02:24:26+00:00",
+ "commit_subject": "data: preserve pre-match evidence and verified results [skip ci]",
+ "pull_request": null,
+ "first_commit": "18b6ebd0c4ea9df5b6784b4523ef6b618fbf72a2",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Median of at least three de-margined books; stores timestamped grids, controls and daily sets separately.",
+ "stages": [
+  "collection",
+  "forecast",
+  "evaluation"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "999dd0f1fa78d1000d4e8dde2af27db9054d6a85",
+  "files_without_data": 140
+ },
+ "own_code": [
+  {
+   "path": "multi_market_v10.py",
+   "bytes": 4721,
+   "sha256": "69984e38d16ef7b428d2287427951efcb5b337cc50969f7a0401287c5adf8469"
+  },
+  {
+   "path": "v10_evaluate.py",
+   "bytes": 16763,
+   "sha256": "43b831b0a74611e573d3448b19db2d28a880dcef521163b89871a72e3a067a50"
+  },
+  {
+   "path": "v10_prospective.py",
+   "bytes": 14674,
+   "sha256": "276f596626184c2b5abfdc5d3b18d66759c3f86eabe06fcac8baaf5aa8e6d969"
+  },
+  {
+   "path": "v10_settlement.py",
+   "bytes": 5662,
+   "sha256": "15380bbafc88c7fcd5e71b4c58d8838c462197403c89e29ed03501e1ca5de70d"
+  },
+  {
+   "path": "v10_status_ui.py",
+   "bytes": 5201,
+   "sha256": "324363c5de5e626e46b3a974ad6807eb78dd368de45a4d9ed340d8ba0820831a"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V10_UPGRADE.md",
+   "bytes": 6497,
+   "sha256": "cd745fda0a31905dc02566ef8ae482a52ddf579aba8abd95d7c3ba6aad5c466a"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v10_market_refresh.py",
+   "bytes": 4360,
+   "sha256": "0dfffc206266d3ddc8dbdfdcd5bf23dc3ddaacdcaf051a196709f61bd1aae525"
+  },
+  {
+   "path": "tests/test_v10_prospective.py",
+   "bytes": 8865,
+   "sha256": "9dd5b1d119c758ab9984ad32dbf97b97e044647c4e33e20ac28f049b65ffe69a"
+  },
+  {
+   "path": "tests/test_v10_settlement.py",
+   "bytes": 4475,
+   "sha256": "c913692a902cc5c78e9c58a44c167f9b556f1ec746d34acbecde484649fb4b15"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v8-challenger-validation.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V9",
+  "added": [
+   ".github/workflows/streamlit-live-smoke.yml",
+   "ACCURACY_AUDIT_FIXES.md",
+   "V10_UPGRADE.md",
+   "multi_market_v10.py",
+   "reconcile_capture_conflicts.py",
+   "tests/test_capture_conflicts_v10.py",
+   "tests/test_multi_market_v10.py",
+   "tests/test_v10_market_refresh.py",
+   "tests/test_v10_prospective.py",
+   "tests/test_v10_settlement.py",
+   "v10_evaluate.py",
+   "v10_prospective.py",
+   "v10_settlement.py",
+   "v10_status_ui.py",
+   "verified_features_v10.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "app.py",
+   "capture_prematch.py",
+   "market_score_v9.py",
+   "tests/test_market_score_v9.py"
+  ],
+  "removed": [],
+  "commits": [
+   "c3bdc62f7b Avoid false Streamlit outage alerts from browser-only 303 auth redirects; keep true server failures visible",
+   "c22326317e Diagnose private Streamlit redirect loops safely without revealing auth tokens",
+   "31fd67d4b4 Document automatic accuracy bug fixes, as-of safeguards and live-host limitations",
+   "54fe7f0818 Monitor actual Streamlit page and server health after accuracy upgrades and every six hours",
+   "fd628a8938 Show real automatic near-kickoff research diagnostics and accuracy-fix release marker in Performance",
+   "34695d0c76 Test multi-book market consensus rejects outdated bookmaker population",
+   "705b1904f4 Cover stale-market bias and reject odds older than 12 hours",
+   "64534d317e Require contemporaneous bookmaker quotes in v10 market median rather than mix stale and fresh prices",
+   "2243d8d6ea Avoid stale bookmaker bias by enforcing 12-hour freshness and comparable 3-hour market snapshot cohort",
+   "b5ee911d28 Test automatic near-kickoff market update preserves original and compares identical evidence against v8",
+   "a6467f94b3 Fix missing timedelta import in live five-double selection scheduler",
+   "3aaf13eb83 Keep multi-book five-double tests within explicit 24-hour selection window",
+   "708562885f Test near-matchday five-double freeze to avoid early incomplete fixture selection",
+   "80a4e21b62 Fix premature five-double freeze before matchday research and require safe pre-kickoff lead",
+   "6913ea440e Eliminate unfair old-history vs new-market score comparisons by requiring matched frozen evidence digest",
+   "4a0758b1f9 Run bounded latest-market follow-up during six-hour heavy evidence capture only",
+   "f04bdf021c Scan existing frozen fixtures for bounded fresh near-kickoff market forecasts without modifying originals",
+   "3d8f115daf Fix missing near-kickoff v9/v10 research for existing v8 fixtures; preserve original and time-matched control",
+   "eab1c41f7e Verify v10 independent 90-minute result settlement, fixture identity, pending treatment and API request limits",
+   "136da0db18 Schedule independently verified v10 final scores before honest performance grading",
+   "a54facbf30 Safely merge independent v10 verified results during concurrent Git captures without dropping original scores",
+   "5288553cbf Grade v8 v9 v10 using independently verified final scores even without original v6/v7 fixtures",
+   "9a771a6b5e Add independent verification of original v10 upcoming forecasts using provider-matched 90-minute final scores",
+   "624088b836 Make pre-kickoff freeze verification tests timezone-aware for Australia/Sydney",
+   "f88bef29e3 Verify actual Sydney kickoff dates before preserving original concurrent daily or double picks",
+   "9777b4c46b Test first-published pre-kickoff freeze conflict policy preserves valid singles and doubles",
+   "7d13c669be Document v10 hybrid exact-score and five-double implementation, audit trail and unavailable external dependencies",
+   "d8f650c1e0 Write actual newline terminator in reconciled verified result JSON",
+   "73c3517bdf Resolve concurrent valid write-once date freezes by preserving first published predictions, never rewriting originals",
+   "df68456cb0 Use realistic margin-consistent bookmaker odds in consensus regression tests",
+   "b937c950c3 Verify median bookmaker consensus, no future odds, one-request triple-model capture and fair frozen double comparisons",
+   "32c02e9c29 Enable multi-book v10 source capture and compile-check in scheduled evidence workflow",
+   "a05cc4c946 Count independently archived multi-book v10 forecasts in capture diagnostics",
+   "dd325f9c8e Add real multi-book v10 results and same-pair double comparisons to the verified performance UI",
+   "f4b362690b Track honest same-fixture v8 versus v10 discordance before any model promotion",
+   "b8548f59dd Grade three genuine score challengers and freeze v9/v10 five doubles on the same v8-selected matches",
+   "62b5f0708e Archive independent genuine three-bookmaker v10 market consensus alongside the original v8/v9 forecasts",
+   "24a017cfb7 Add separate verified three-bookmaker median consensus score challenger without inventing odds",
+   "f801f75e38 Activate rate-limited v10 capture backfill only during six-hour heavy refresh and compile verified feature module",
+   "cf0afbde6d Add bounded verified as-of v10 research backfill for already saved yet upcoming fixtures without revising originals",
+   "1c05872585 Attach verified historical rest/form provenance to each immutable v10 forecast without fabricated xG",
+   "25b7f8f23b Keep v10 verified schedule feature extraction independent of the forecast ledger",
+   "aabbab6a42 Add traceable opponent-schedule and rest-day features while explicitly marking absent xG and player models",
+   "ce5c11a1b7 Test true frozen v8/v9 forecasts, real-odds gating, write-once five doubles and verified outcome grading",
+   "a706e9bb0f Integrate read-only v10 verified score and five-double performance dashboard into Daily and Finished pages",
+   "2474dbdb08 Expose independently verified v10 v8/v9 predictions and five-double results without fake success rates",
+   "edf25aa489 Require authenticated finished status and after-kickoff verification before counting v10 predictions or doubles",
+   "2904b618b6 Run v10 research freeze/evaluation every collector pass and publish immutable records safely across overlapping Git commits",
+   "efbe889064 Preserve immutable captures while safely merging verified results and generated reports during concurrent Git pushes",
+   "9c3037b4cd Integrate genuine pre-kickoff v8/v9 shadow capture independently of legacy forecast availability",
+   "850aac80aa Add complete prospective v8/v9 score grading and global Sydney-day five-double freeze with abstention",
+   "c5c5b4497c Freeze shadow forecasts at actual completion time and reject odds or calculations after kickoff",
+   "18b6ebd0c4 Create immutable v10 v8/v9 pre-kickoff shadow ledger using verified evidence and genuine odds only"
+  ],
+  "commits_total": 53,
+  "fixes": [
+   "31fd67d4b4 Document automatic accuracy bug fixes, as-of safeguards and live-host limitations",
+   "fd628a8938 Show real automatic near-kickoff research diagnostics and accuracy-fix release marker in Performance",
+   "a6467f94b3 Fix missing timedelta import in live five-double selection scheduler",
+   "708562885f Test near-matchday five-double freeze to avoid early incomplete fixture selection",
+   "80a4e21b62 Fix premature five-double freeze before matchday research and require safe pre-kickoff lead",
+   "f04bdf021c Scan existing frozen fixtures for bounded fresh near-kickoff market forecasts without modifying originals",
+   "3d8f115daf Fix missing near-kickoff v9/v10 research for existing v8 fixtures; preserve original and time-matched control",
+   "eab1c41f7e Verify v10 independent 90-minute result settlement, fixture identity, pending treatment and API request limits",
+   "5288553cbf Grade v8 v9 v10 using independently verified final scores even without original v6/v7 fixtures",
+   "f4b362690b Track honest same-fixture v8 versus v10 discordance before any model promotion",
+   "cf0afbde6d Add bounded verified as-of v10 research backfill for already saved yet upcoming fixtures without revising originals"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/5ba981c02187...080e8b03a756"
+ },
+ "checks_on_commit": [],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-14T02:24:26+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:28+00:00"
+}

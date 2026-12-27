@@ -1,0 +1,208 @@
+{
+ "schema": 1,
+ "version": "V23",
+ "tag": "version/V23",
+ "commit": "825f32513578c1fbedf37ef485847c405b3511ce",
+ "commit_time_utc": "2026-11-15T21:37:06+00:00",
+ "commit_subject": "data: preserve pre-match evidence and verified results [skip ci]",
+ "pull_request": null,
+ "first_commit": "147462ccc8343460e3aa07a06c790d6e64043a23",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Adjusts V8 with winner and goal-total prices, optional 20% xG; venue form is context with zero direct weight.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "0af58413dd1c1f1787a20172191ebfcaa61fc62e",
+  "files_without_data": 250
+ },
+ "own_code": [
+  {
+   "path": "v23_early_odds.py",
+   "bytes": 9639,
+   "sha256": "fb73325c4ef27ac680b66ec979e1aa078778af7c070ffe95503d2ed5d011fee3"
+  },
+  {
+   "path": "v23_market_form.py",
+   "bytes": 5795,
+   "sha256": "e711a19dec4be1be9c1e3beae250dc3639834e99c94ccae7ecc90bedb7d0834b"
+  },
+  {
+   "path": "v23_prospective.py",
+   "bytes": 5090,
+   "sha256": "9d0eab82792325031f496a9a8f49039378200ba8c9e6c07879b46e73d9a6f61a"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V23_MARKET_GOAL_RESEARCH.md",
+   "bytes": 5285,
+   "sha256": "16aed4e039236d5ecafe7cbde6fd865e0ccd6608055b2cb2042ea2297a9489ee"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v23_bugfix_pipeline.py",
+   "bytes": 5472,
+   "sha256": "564d68e9399c40027c7b572bfbf473b0b5b67c384b86c38e1cc444d85590ee92"
+  },
+  {
+   "path": "tests/test_v23_early_odds.py",
+   "bytes": 4925,
+   "sha256": "9eac341437180830b09f7538409a9451aa3e52e6078ee3e95e4727e62e3825d9"
+  },
+  {
+   "path": "tests/test_v23_market_form.py",
+   "bytes": 4038,
+   "sha256": "ea540c26cceb3ec9f8af2346678e4d0b7efbb8a2b25490a5e49bb35940fb34b7"
+  },
+  {
+   "path": "tests/test_v23_pipeline_end_to_end.py",
+   "bytes": 4146,
+   "sha256": "e226122f4e9357e0421dcf86e282b04a3a905722a19cfb5ee3c69117601c879a"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V23_MARKET_GOAL_RESEARCH.md": [
+   "Regression suite: `tests/test_v23_market_form.py` and existing V21/V22",
+   "Historical replay source: `v21_historical_benchmark.py` and its",
+   "Real V23 win rate is **unknown until future pairs settle**. V22 most",
+   "League-specific bookmaker coverage and actual quote availability vary;",
+   "Original frozen forecasts are immutable and **never silently replaced**.",
+   "External AI opinions retain zero numerical weight until validated"
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V22",
+  "added": [
+   "V23_MARKET_GOAL_RESEARCH.md",
+   "tests/test_v23_bugfix_pipeline.py",
+   "tests/test_v23_early_odds.py",
+   "tests/test_v23_market_form.py",
+   "tests/test_v23_pipeline_end_to_end.py",
+   "v23_early_odds.py",
+   "v23_market_form.py",
+   "v23_prospective.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "README.md",
+   "ai_five_double_engine.py",
+   "ai_five_double_ui.py",
+   "smart_double_ai.py",
+   "v21_capture_sources.py",
+   "v21_historical_benchmark.py",
+   "v21_provider_evidence.py",
+   "v22_evidence_models.py",
+   "v22_pair_selector.py",
+   "v22_prospective.py",
+   "v22_quality_report.py",
+   "ziczac_interactive_capture.py",
+   "ziczac_unified_audit.py"
+  ],
+  "removed": [],
+  "commits": [
+   "a0ada935fe docs: explain bounded two-stage pre-match bookmaker retry policy and quotas",
+   "8abaf593b8 test: fixture-only kickoff timestamps work through Streamlit match options and labels",
+   "a5f9c3a6ab fix: render valid fixture-only kickoff matches without breaking search and labels",
+   "e079771491 test: archived full score matrices recover incomplete live match candidates",
+   "d64bb2c4bd fix: use saved complete V8 score distributions when live rows contain only top-ten scores",
+   "17a6675cf2 test: early-odds retries after missing data, limits API quota and processes skipped fixtures",
+   "5f05ddcfc9 fix: use bounded early/late bookmaker windows, one retry, and avoid starving other fixtures",
+   "faf81d7911 test: prevent V23 missing matrix, kickoff crash and saved source database-only blockage",
+   "2109fa326b fix: use GitHub-saved market evidence in automatic/manual V23; refresh stale session cache",
+   "17cbed437f fix: expose saved source-matched GitHub V23 market packets in Studio without requiring database",
+   "7ebc040a4e fix: do not crash five-double summary for fixture-only kickoff timestamps",
+   "9e22c7f102 fix: avoid crashing on real provider rows whose kickoff exists only in fixture utcDate",
+   "1437d4a657 fix: use fixture kickoff for duplicate detection and pair selection when UI field absent",
+   "9c956b0cfa fix: retain original archived full score matrix and source identity for V20–V23 scoring",
+   "c11275bed8 test: run V23 full frozen five-double pipeline against verified hit/miss/pending scenarios",
+   "0cefbc18f9 Document opt-in early odds capture, timestamp provenance, and the no-shot-xG V23 fallback",
+   "acfe503e24 V23: explain early odds source state and separately verified match accuracy in mobile Studio",
+   "1b36c9973a V23: publish early pre-match market source coverage and opt-in status, not fake completed research",
+   "b3c9158801 V23: verify opt-in-only early bookmaker source capture and per-fixture one-shot quotas",
+   "ba1b4450e0 V23: add explicit opt-in early pre-match odds capture to scheduled workflow, no default quota usage",
+   "531e9747b3 V23: use latest valid pre-match markets rather than automatically preferring sparse xG snapshots",
+   "9f01edba75 V23: prefer fresh 1X2 and goal-total packets for market research without deleting richer xG snapshots",
+   "f8c26be89d V23: optional one-shot early bookmaker snapshot per original fixture, no invented odds or API spending by default",
+   "251c31879b Explain V23 evidence-backed odds and goal-scoring models with explicit no-win-rate-guarantee",
+   "a6a04a3736 Document genuine data requirements, paired historical evidence and separate immutable V23 predictions",
+   "b613854348 V23: remove form-model numerical blend after matched retrospective evidence shows worse score log loss",
+   "ea0b50111e V23: display factual verified five-double win/loss/pending against preserved original V8 in Studio",
+   "6b41c86c0d V23: report real source-qualified market-based doubles and same-pair verified results alongside V22",
+   "b3fb8453ea Benchmark V8 vs goal form on exactly matching fixtures with paired uncertainty, no false uplift",
+   "3ff201ae35 V23: include separately labelled five-double records in immutable per-method accuracy tracking",
+   "770a30f5ff V23: include separately labelled five-double records in immutable per-method accuracy tracking",
+   "b11eb01daf V23: freeze and settle market-backed five doubles automatically without additional API calls",
+   "0d152d720f V23: auto-rank all pre-saved market-verified match pairs and abstain when none qualify",
+   "5c6a54c7e9 V23: show odds-and-form five doubles with source-specific goal probabilities and no AI hallucination",
+   "f6ad8255e8 V23: write-once market-goal five doubles compared to identical frozen V8 pairs and verified finals",
+   "47b672a637 V23: align shadow interface and clarify strict before-kickoff odds timestamps",
+   "f7cb76cac2 Allow identical pair-ranking protocol for independent V22 and V23 source-gated research",
+   "6619ce8e3a Expose strict paired verified settlement for new research-only market-form challenger",
+   "bcb2420ee9 V23: regression-test real odds fetch provenance, lower/higher goal markets, source abstention",
+   "e760d1f914 V23: evidence-backed odds-plus-form score challenger that abstains only when market signal missing",
+   "a5e265bb7d V23: attach verified provider fetched-at timestamps to cached odds and reject stale/future quotes",
+   "147462ccc8 V23: accept provably time-stamped API odds observations without inventing bookmaker update times"
+  ],
+  "commits_total": 42,
+  "fixes": [
+   "8abaf593b8 test: fixture-only kickoff timestamps work through Streamlit match options and labels",
+   "a5f9c3a6ab fix: render valid fixture-only kickoff matches without breaking search and labels",
+   "d64bb2c4bd fix: use saved complete V8 score distributions when live rows contain only top-ten scores",
+   "17a6675cf2 test: early-odds retries after missing data, limits API quota and processes skipped fixtures",
+   "5f05ddcfc9 fix: use bounded early/late bookmaker windows, one retry, and avoid starving other fixtures",
+   "2109fa326b fix: use GitHub-saved market evidence in automatic/manual V23; refresh stale session cache",
+   "17cbed437f fix: expose saved source-matched GitHub V23 market packets in Studio without requiring database",
+   "7ebc040a4e fix: do not crash five-double summary for fixture-only kickoff timestamps",
+   "9e22c7f102 fix: avoid crashing on real provider rows whose kickoff exists only in fixture utcDate",
+   "1437d4a657 fix: use fixture kickoff for duplicate detection and pair selection when UI field absent",
+   "9c956b0cfa fix: retain original archived full score matrix and source identity for V20–V23 scoring",
+   "b3c9158801 V23: verify opt-in-only early bookmaker source capture and per-fixture one-shot quotas",
+   "f8c26be89d V23: optional one-shot early bookmaker snapshot per original fixture, no invented odds or API spending by default",
+   "b3fb8453ea Benchmark V8 vs goal form on exactly matching fixtures with paired uncertainty, no false uplift"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/e7eada6a97ad...825f32513578"
+ },
+ "checks_on_commit": [],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T21:37:06+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:35+00:00"
+}

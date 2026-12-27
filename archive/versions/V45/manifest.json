@@ -1,0 +1,381 @@
+{
+ "schema": 1,
+ "version": "V45",
+ "tag": "version/V45",
+ "commit": "271f800e1481019d00de48910397b1d1cc91b1e1",
+ "commit_time_utc": "2026-11-28T09:33:55+00:00",
+ "commit_subject": "V45 data intelligence and automatic near-kickoff market trial",
+ "pull_request": null,
+ "first_commit": "271f800e1481019d00de48910397b1d1cc91b1e1",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "V43 coverage times the weaker leg's evidence score; at least 55/100 per leg and 4% modeled coverage.",
+ "stages": [
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "f04846b6e5eaeecd68eddf63ca7e53eb1757e8b9",
+  "files_without_data": 623
+ },
+ "own_code": [
+  {
+   "path": "v45_data_intelligence.py",
+   "bytes": 5534,
+   "sha256": "0c9f3dc237ac19fe395b2983b64338f86707d82178917a97b88fb9b4e1a96525"
+  },
+  {
+   "path": "v45_history.py",
+   "bytes": 13527,
+   "sha256": "92216ee8255267d590005f6cb0f2a211382a0a5f4494990a8313d748e9489b1d"
+  },
+  {
+   "path": "v45_intelligence_ui.py",
+   "bytes": 7151,
+   "sha256": "e1bced23b7efbad062b118a88658c33bdbeafb3a6d3698cfd7761324198cb7ed"
+  },
+  {
+   "path": "v45_lineups.py",
+   "bytes": 22569,
+   "sha256": "7d548a4b5522e90a7c6c085c2702eb5061486de59a23354212ab6b60b5f5a9ce"
+  },
+  {
+   "path": "v45_market_capture.py",
+   "bytes": 16149,
+   "sha256": "5cf90eb06a34e8b89408bcff4c487bc61d07dab31a59216489a3ad4ec62383dc"
+  },
+  {
+   "path": "v45_market_trial.py",
+   "bytes": 15760,
+   "sha256": "cd35fb28f9450c877456261f2c27676cf61e518c9edc01fdf1f657472762167d"
+  },
+  {
+   "path": "v45_provider_health.py",
+   "bytes": 9380,
+   "sha256": "4618c4f47250afda5149cb4a29cd136d1cfb3827480dc625f37823e714793bb1"
+  },
+  {
+   "path": "v45_source_impact.py",
+   "bytes": 12825,
+   "sha256": "d20edc9fc7e41d365f7d172b1453081c4d2b5f3d4b3b0ee9b95a9335d880ab4e"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V45_DATA_INTELLIGENCE.md",
+   "bytes": 7575,
+   "sha256": "15f8dc14f7e812eb2e344ec5a4d71cf4e1cbeaaa2878e3b8687072d2a358b62c"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v45_data_intelligence.py",
+   "bytes": 1704,
+   "sha256": "0c31464a0414a51886197e9e9f5a612690d5d76748871a6eff4ba3eb4b8f5860"
+  },
+  {
+   "path": "tests/test_v45_history.py",
+   "bytes": 4891,
+   "sha256": "19abe944c42bd82fb2074aa395a1be2ab376729a10c13cb39712acdd40c7ca1b"
+  },
+  {
+   "path": "tests/test_v45_lineups.py",
+   "bytes": 8871,
+   "sha256": "c8a409cc08395857d991c0c5a2e037dcb5b79e6e37b15da3fc5135f8083fa3cc"
+  },
+  {
+   "path": "tests/test_v45_market_automation_workflow.py",
+   "bytes": 2509,
+   "sha256": "1e5f761e83e4f0f0828bee67cc2997ad49c0b42cdf0ff245842c5f733d15b43d"
+  },
+  {
+   "path": "tests/test_v45_market_capture.py",
+   "bytes": 6951,
+   "sha256": "14781ec094285e137ece8cf6a1a079b9822276804eb1cf9e96a3b1ab841833e3"
+  },
+  {
+   "path": "tests/test_v45_market_trial.py",
+   "bytes": 8154,
+   "sha256": "f7c6fc3facdcfc34cad67ad31869ceaedaaa2cbd8df7495781edb473f1f22033"
+  },
+  {
+   "path": "tests/test_v45_provider_health.py",
+   "bytes": 6981,
+   "sha256": "25433ed769b5c133a26b4390e22fa56ca0620fca499e65a836cff2746ce36de0"
+  },
+  {
+   "path": "tests/test_v45_source_impact.py",
+   "bytes": 4772,
+   "sha256": "811ec099394585048e47cd8af1f90d4fc546e2d02c261d59309a59b6e6012d49"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v45-data-intelligence.yml",
+   "bytes": 1389,
+   "sha256": "0e9986ac976fec5f8bb0c7f914e9c53c4b6d3614167397075e2a4472e380da47"
+  },
+  {
+   "path": ".github/workflows/v45-market-automation.yml",
+   "bytes": 2736,
+   "sha256": "39e8d60b25f57117af001e8b1d44c29b70b788c71bec8ac337bdbdfb948559e8"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [
+  "V45_DAILY_SELECTION.md",
+  "V45_STAGED_REFRESH.md"
+ ],
+ "changes": {
+  "since": "V44",
+  "added": [
+   ".github/workflows/test-verified-backfill-publication.yml",
+   ".github/workflows/v44-bayesian-rate-calibration.yml",
+   ".github/workflows/v44-bounded-recovery-activation.yml",
+   ".github/workflows/v44-goal-calibration.yml",
+   ".github/workflows/v44-joint-pair-transfer.yml",
+   ".github/workflows/v44-joint-rate-tilt.yml",
+   ".github/workflows/v44-paired-uncertainty.yml",
+   ".github/workflows/v44-recovery-verification.yml",
+   ".github/workflows/v44-source-settlement-audit.yml",
+   ".github/workflows/v44-v37-batched-backfill.yml",
+   ".github/workflows/v45-data-intelligence.yml",
+   ".github/workflows/v45-market-automation.yml",
+   "V45_DATA_INTELLIGENCE.md",
+   "scripts/publish_verified_backfill.sh",
+   "stage_v45_market_evidence.sh",
+   "tests/test_v44_bayesian_rate_calibration.py",
+   "tests/test_v44_cache_only_recovery.py",
+   "tests/test_v44_collection_health.py",
+   "tests/test_v44_fresh_history_study.py",
+   "tests/test_v44_goal_calibration_audit.py",
+   "tests/test_v44_joint_pair_transfer.py",
+   "tests/test_v44_joint_rate_tilt.py",
+   "tests/test_v44_live_evidence_diagnostics.py",
+   "tests/test_v44_paired_uncertainty.py",
+   "tests/test_v44_recovery_capture.py",
+   "tests/test_v44_recovery_evidence_audit.py",
+   "tests/test_v44_recovery_queue.py",
+   "tests/test_v44_recovery_source_freshness.py",
+   "tests/test_v44_refresh_expiry_audit.py",
+   "tests/test_v44_refresh_priority.py",
+   "tests/test_v44_source_settlement_audit.py",
+   "tests/test_v44_v37_batched_backfill.py",
+   "tests/test_v45_data_intelligence.py",
+   "tests/test_v45_history.py",
+   "tests/test_v45_lineups.py",
+   "tests/test_v45_market_automation_workflow.py",
+   "tests/test_v45_market_capture.py",
+   "tests/test_v45_market_trial.py",
+   "tests/test_v45_provider_health.py",
+   "tests/test_v45_source_impact.py",
+   "tests/test_verified_backfill_publication.py",
+   "v44_bayesian_rate_calibration.py",
+   "v44_cache_only_recovery.py",
+   "v44_collection_health.py",
+   "v44_fresh_history_study.py",
+   "v44_goal_calibration_audit.py",
+   "v44_joint_pair_transfer.py",
+   "v44_joint_rate_tilt.py",
+   "v44_live_evidence_diagnostics.py",
+   "v44_paired_uncertainty.py",
+   "v44_recovery_capture.py",
+   "v44_recovery_evidence_audit.py",
+   "v44_recovery_queue.py",
+   "v44_recovery_source_freshness.py",
+   "v44_refresh_expiry_audit.py",
+   "v44_refresh_priority.py",
+   "v44_source_settlement_audit.py",
+   "v45_data_intelligence.py",
+   "v45_history.py",
+   "v45_intelligence_ui.py",
+   "v45_lineups.py",
+   "v45_market_capture.py",
+   "v45_market_trial.py",
+   "v45_provider_health.py",
+   "v45_source_impact.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/prematch-evidence.yml",
+   ".github/workflows/v42-research-watchdog.yml",
+   ".github/workflows/v44-evidence-audit.yml",
+   "README.md",
+   "api_football.py",
+   "app.py",
+   "backfill_verified_results.py",
+   "capture_prematch.py",
+   "dashboard_ui.py",
+   "on_demand_ai.py",
+   "tests/test_dashboard_navigation.py"
+  ],
+  "removed": [],
+  "commits": [
+   "271f800e14 V45 data intelligence and automatic near-kickoff market trial",
+   "c29bc469c7 ci: refresh read-only joint pair transfer audit every six hours",
+   "eab6ce9db9 research: audit chronological joint-rate transfer on original verified pairs",
+   "d0b62250a9 enable bounded heavy-run history recovery with protected normal slots",
+   "8e15e8a2a8 fix: isolate verified result publication from untracked research outputs",
+   "d6d6790713 research: preserve joint score dependence in Bayesian rate adjustment",
+   "bd7b95bb72 research: chronological empirical-Bayes league goal-rate calibration",
+   "5e7fe337fb fix: enroll authenticated V37 fixtures in bounded batched final-score backfill",
+   "5bde431ec3 research: separate expired source times from invalid evidence and audit V37 pending reasons",
+   "e62af01d23 Regression test actual nonempty calibration JSON output and zero-mass flags",
+   "18e98b1b1d Fix NumPy scalar serialization of nonempty goal calibration reports",
+   "2895594d6e Run read-only discrete goal calibration audit in CI without credentials",
+   "b370bf1885 Verify goal marginal identity, discrete PIT, tail scoring and empty-sample safeguards",
+   "5d5422aace Add nonrandomized count calibration and ranked probability score diagnostics for authenticated archives",
+   "0f4a4b21b4 Verify paired uncertainty diagnostics in a read-only workflow without secrets",
+   "05406df0d9 Test paired uncertainty estimates, minimum sample abstention, deterministic resampling and no archive mutations",
+   "e09cbdc08f Add paired calendar-block uncertainty diagnostics for archived statistical forecast comparisons",
+   "e3d219af2d Execute cache-only recovery regressions in existing research CI",
+   "a501d2403c Test cache-only recovery eligibility, complete metadata, one-attempt cap and rollback",
+   "80708c8e51 Enable research-only cache reuse by default after verification, preserving opt-in provider refresh and rollback",
+   "b8b41f3af5 Reuse already loaded two-season evidence on light and heavy runs without changing provider limits",
+   "af08cf824f Recover blocked research history from complete fresh in-run caches with zero additional provider requests",
+   "7eb0b42883 Run read-only health diagnostics alongside existing verification without a new schedule",
+   "71655d6a8a Test overdue publication, unknown diagnostics, clock boundaries and read-only behavior",
+   "18afe18a3d Distinguish stale published collection evidence from unverified workflow failure",
+   "874c568e6d Execute recovery source freshness tests in targeted research audit",
+   "32b3d38d0a Test freshness classification, timestamp validity, complete seasons and metadata privacy",
+   "78834d1b64 Persist descriptive source freshness in new isolated recovery records without modifying earlier receipts",
+   "9b993f66b8 Classify source metadata for genuine recovered history without claiming independent provider freshness",
+   "94ac439cdf Run independent read-only recovery provenance audit and preserve failure diagnostics",
+   "b93c87247f Test authenticated recovery reproduction, future-result exclusion, tamper detection and empty sample handling",
+   "407b89e652 Independently reproduce recovered forecast distributions and authenticate source receipts before settlement",
+   "db075ac5f4 Run recovery queue and publication safety checks in targeted research CI",
+   "b6d6816274 Test bounded recovery queue, no duplication, receipt preservation and opt-in publication",
+   "95ab74de5f Add opt-in scheduler flag and append-only checkpoint for isolated recovery archives",
+   "258bd67a09 Integrate opt-in isolated recovery into capped existing history refresh loop without additional market requests",
+   "b0c9a7e9c6 Reserve one bounded existing history refresh slot for missing immutable research receipts",
+   "0be524f41a Include isolated recovery archive regression in research CI",
+   "4c66bb4994 Test real receipt and isolated ledger roundtrip, immutable originals, newer evidence and eligibility gates",
+   "8cd3a74aac Read dedicated recovery archive directly so its research-only model remains excluded from live readers",
+   "613d9cda9a Add isolated genuinely newer history capture for blocked immutable near records",
+   "904b358942 Verify refresh deadline reporting without counting blocked legs as refreshable",
+   "6561ecad78 Report actionable refresh window and authenticated fixture identity for each evidence gap",
+   "9c64014c21 Resolve CI overlap while retaining fresh-history, priority and expiry audits",
+   "215a13f18b Carry verified refresh expiry audit onto merged fresh-history base",
+   "893b4fac49 Carry verified refresh expiry audit onto merged fresh-history base",
+   "01d404854e Repair end-to-end test forecast metadata and expose archive qualification diagnostics",
+   "0ae604bac9 Exercise full fresh-history capture, original pair authentication, verified settlement and tamper rejection before activation",
+   "c19eede125 Run bounded collector-priority tests in V44 read-only research audit",
+   "b44a51a495 Test bounded refresh priority, team identity, original windows, and immutable existing captures",
+   "d9fe285120 Enable bounded research refresh priority after verification with explicit rollback variable",
+   "cc9ecaa1b0 Integrate bounded pair-history priority in existing market refresh loop without increasing provider limits",
+   "9aa53e2e32 Prioritize a bounded number of authenticated original research pair history refreshes within the existing collector budget",
+   "80410a28c1 Test isolated scheduler activation and append-only publication constraints",
+   "b61f6eab52 Measure actual archived fresh-history readiness in CI before live activation",
+   "87459486c4 Activate isolated fresh-history trial through main-only watchdog with append-only archives and rollback switch",
+   "73c49cf87e Test nonmutating future-window readiness diagnostics",
+   "7e50059956 Add read-only fresh-history readiness reporting for future and open original fixture windows",
+   "2c1a749581 Run fresh-history prospective study integrity checks in read-only research CI",
+   "1928ad83cf Verify fresh source chronology, no historical backfill, fail-closed research and matched control distributions",
+   "aab3520507 Register independent fresh-history fixed-fixture trial without backfilling original forecast receipts",
+   "47ed38c47e Publish future-pair readiness from existing watchdog without modifying registered forecasting implementation",
+   "c54569f6ce Test advance readiness audit without producing prospective predictions",
+   "ea4268c867 Preflight future original pair evidence and distinguish both, one, or neither qualified history",
+   "f16c847e9a Add operational evidence diagnostic tests and reporting to read-only research CI",
+   "1e06861e7d Test missing, late, invalid and insufficient live evidence diagnostic states",
+   "73ba58467b Diagnose missing or invalid original evidence per live research opportunity without changing models"
+  ],
+  "commits_total": 67,
+  "fixes": [
+   "8e15e8a2a8 fix: isolate verified result publication from untracked research outputs",
+   "5e7fe337fb fix: enroll authenticated V37 fixtures in bounded batched final-score backfill",
+   "18e98b1b1d Fix NumPy scalar serialization of nonempty goal calibration reports",
+   "6561ecad78 Report actionable refresh window and authenticated fixture identity for each evidence gap",
+   "01d404854e Repair end-to-end test forecast metadata and expose archive qualification diagnostics",
+   "7e50059956 Add read-only fresh-history readiness reporting for future and open original fixture windows",
+   "aab3520507 Register independent fresh-history fixed-fixture trial without backfilling original forecast receipts"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/8d7cb2a0563e...271f800e1481"
+ },
+ "checks_on_commit": [
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-11-28T09:34:07Z"
+  },
+  {
+   "name": "market-trial",
+   "conclusion": "success",
+   "finished_at": "2026-11-28T09:34:52Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-28T09:38:43Z"
+  },
+  {
+   "name": "verify",
+   "conclusion": "success",
+   "finished_at": "2026-11-28T09:34:34Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-28T09:33:55+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:49+00:00"
+}

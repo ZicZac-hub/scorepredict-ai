@@ -1,0 +1,268 @@
+{
+ "schema": 1,
+ "version": "V59",
+ "tag": "version/V59",
+ "commit": "def7da6703f69bfe4f7b76069e1b279b6a9ec604",
+ "commit_time_utc": "2026-12-22T11:11:25+00:00",
+ "commit_subject": "Merge pull request #417 from ZicZac-hub/upgrade/v59-research-agents",
+ "pull_request": 417,
+ "first_commit": "c8b77735690071d9aff0354e6af0246d5c776ec6",
+ "identified_by": "label in the commit",
+ "note": "The part that lets the owner name a pair came first, in pull request 415.",
+ "summary": "Built on the V58 audit branch (`research/v58-exact-five-audit`), which is included unchanged. V57 stays the official method on every day without a named pair. No frozen record was changed.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "3f7649b4a4ebb9b45fbb75537f2be5ff564c11d7",
+  "files_without_data": 984
+ },
+ "own_code": [
+  {
+   "path": "v59_owner_pair.py",
+   "bytes": 7061,
+   "sha256": "e3acc87d6e1027a439585e529f5e2f309e7edae72add28080a31f6dfee56dd79"
+  },
+  {
+   "path": "v59_research.py",
+   "bytes": 12357,
+   "sha256": "97c7eb1bedc6978df4f1ae194d2f4671324555799129622b634e84e4e9fd0690"
+  },
+  {
+   "path": "v59_run.py",
+   "bytes": 11880,
+   "sha256": "5bd25517ed19f441cc3f02417ead750d16aff45d2e303e54ede780a18c57c3cd"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V59_UPGRADE.md",
+   "bytes": 8386,
+   "sha256": "1ce099c470560f793635cf97a7b63718dae6e6df6b613bd027db24618b58dff7"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v59_owner_pair.py",
+   "bytes": 7900,
+   "sha256": "834bdff0e3156059f3320d0b44a923334dda4c0ba671b516018698a155e40911"
+  },
+  {
+   "path": "tests/test_zz_agent_v59.py",
+   "bytes": 8752,
+   "sha256": "da1da838dbcc324c6de191136c75487610b9c128a5626d325a743daf0b747afb"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v59-research.yml",
+   "bytes": 1541,
+   "sha256": "d710ccb459942ad14f53a1f472872b16177514472f10b3700b0ff3b5cad3c17e"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v59-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml",
+  ".github/workflows/zz-agents.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V57",
+  "added": [
+   ".github/workflows/v59-research.yml",
+   "V58_RESEARCH.md",
+   "V59_UPGRADE.md",
+   "research/auto/2026-12-21.md",
+   "research/auto/2026-12-22.md",
+   "research/auto/v51_bench_2026-12-21.json",
+   "research/auto/v51_bench_2026-12-22.json",
+   "research/auto/v51_bench_pairs.py",
+   "research/auto/v51_bench_ratings.py",
+   "tests/test_v57_early.py",
+   "tests/test_v57_late_prices.py",
+   "tests/test_v59_owner_pair.py",
+   "tests/test_zz_agent_v59.py",
+   "v58_replay.py",
+   "v59_owner_pair.py",
+   "v59_research.py",
+   "v59_run.py",
+   "zz_agent_diagnosis.py"
+  ],
+  "changed": [
+   ".github/workflows/zz-agents.yml",
+   "llm_research_panel.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "matchday_web/index.html",
+   "research/auto/ideas.json",
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/failure_analysis.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/regressions_2026_12_12_13.json",
+   "research/v52/version_registry.json",
+   "scripts/check_website.py",
+   "tests/test_llm_research_panel.py",
+   "tests/test_v53.py",
+   "tests/test_v56_official.py",
+   "tests/test_zz_agent_v57.py",
+   "v47_pro_five.py",
+   "v47_worldwide.py",
+   "v51_full_evidence.py",
+   "v54_prices.py",
+   "v56_double.py",
+   "v56_official.py",
+   "v57_big_five.py",
+   "zz_agent_tasks.py",
+   "zz_agent_tools.py",
+   "zz_agent_worker.py",
+   "zz_agents.py"
+  ],
+  "removed": [],
+  "commits": [
+   "2c056ec7a1 Agents page: no panel before its first report; waiting trial wording",
+   "5de918c5cc Auto research 22 Dec 2026: two ideas vs V51, V57 status (#416)",
+   "1185109072 V59: report and page version",
+   "90f64d02b6 V59: miss diagnosis, forward tests, waiting trial, agent and website upgrades",
+   "6524838b6a Prepare a named pair on every day ahead",
+   "9ce7d5ee74 Replays of older locks use the price rule in force at that lock",
+   "c8b7773569 V59: owner-named official pair, agent wake-up fix",
+   "b22a27b658 data: V52 research refit and audit [skip ci]",
+   "d63b5dd001 Align official Exact Five audit with V57 and isolate worldwide last-call research",
+   "5c8a74a103 data: V52 research refit and audit [skip ci]",
+   "75801c159a Preserve regular pre-lock odds checks ahead of optional V57 retries",
+   "5a80948f64 Check V57 retry limits, clock, history, saved decisions and fresh quotes",
+   "7d636d92b7 Retry unusable V57 prices before the pair deadline within the existing budget",
+   "96e8745172 Show early V57 eligibility before the final hour (#412)",
+   "7e8380377e Recognize string errors from research providers without logging their messages (#410)",
+   "5917a86af8 Fix verified score counts and date navigation on the doubles page (#408)",
+   "91a0bbf1bf Auto research 21 Dec 2026: three ideas vs V51, V57 status (#409)",
+   "64f22b7021 data: V52 research refit and audit [skip ci]"
+  ],
+  "commits_total": 18,
+  "fixes": [
+   "c8b7773569 V59: owner-named official pair, agent wake-up fix",
+   "5917a86af8 Fix verified score counts and date navigation on the doubles page (#408)"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/6ddf74cea87c...def7da6703f6"
+ },
+ "checks_on_commit": [
+  {
+   "name": "agents",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:13:17Z"
+  },
+  {
+   "name": "collect",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:12:50Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:28:50Z"
+  },
+  {
+   "name": "website",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:14:18Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-22T11:11:25+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:13+00:00"
+}

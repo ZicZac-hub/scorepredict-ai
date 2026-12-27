@@ -1,0 +1,193 @@
+{
+ "schema": 1,
+ "version": "V61",
+ "tag": "version/V61",
+ "commit": "7d77b9d95b98f09bc4168004c52b7849f7ead0cf",
+ "commit_time_utc": "2026-12-22T20:47:06+00:00",
+ "commit_subject": "Lock an owner-named pair at midnight Sydney, warn before prices go stale, show saved or locked",
+ "pull_request": null,
+ "first_commit": "7d77b9d95b98f09bc4168004c52b7849f7ead0cf",
+ "identified_by": "inferred",
+ "note": "The label is in v61_owner_lock.py and V61_OWNER_LOCK.md, not in the commit message.",
+ "summary": "The owner named Mansfield Town v Leyton Orient and Inter v Lazio at 20:31 Sydney the evening before. The day got no official pick.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "80720ab93ce03db48b71fbe7792662a3c7830d25",
+  "files_without_data": 993
+ },
+ "own_code": [
+  {
+   "path": "v61_owner_lock.py",
+   "bytes": 10094,
+   "sha256": "c35be1f216efd286137b43f8cd0f7728fcc0214796f642e1158c4bc443044472"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V61_OWNER_LOCK.md",
+   "bytes": 1925,
+   "sha256": "46ec38d66b9556f9ef8626c925272782d42eba185acf0db104526ee2d7b0372f"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v61_owner_lock.py",
+   "bytes": 10270,
+   "sha256": "f7603353ebed2d55fbba8807ed14b58fcc43fa9f7c1881efbb5917b9fd986972"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v59-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml",
+  ".github/workflows/zz-agents.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V60",
+  "added": [
+   "V61_OWNER_LOCK.md",
+   "tests/test_v61_owner_lock.py",
+   "v61_owner_lock.py"
+  ],
+  "changed": [
+   ".github/workflows/zz-agents.yml",
+   "matchday_site.py",
+   "matchday_web/app.css",
+   "matchday_web/app.js",
+   "matchday_web/index.html",
+   "v56_official.py",
+   "v57_big_five.py",
+   "v59_owner_pair.py",
+   "zz_agent_diagnosis.py",
+   "zz_agent_tasks.py",
+   "zz_agent_tools.py",
+   "zz_agent_watch.py"
+  ],
+  "removed": [],
+  "commits": [
+   "7d77b9d95b Lock an owner-named pair at midnight Sydney, warn before prices go stale, show saved or locked"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/d7905e018b7b...7d77b9d95b98"
+ },
+ "checks_on_commit": [
+  {
+   "name": "agents",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T20:49:59Z"
+  },
+  {
+   "name": "collect",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T20:48:33Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "failure",
+   "finished_at": "2026-12-22T20:55:24Z"
+  },
+  {
+   "name": "website",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T20:50:08Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-22T20:47:06+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:16+00:00"
+}

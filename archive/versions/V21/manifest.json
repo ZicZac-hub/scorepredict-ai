@@ -1,0 +1,200 @@
+{
+ "schema": 1,
+ "version": "V21",
+ "tag": "version/V21",
+ "commit": "e846173915a168443d25cdc0fd1a87ba0d29c251",
+ "commit_time_utc": "2026-11-15T12:21:35+00:00",
+ "commit_subject": "Run V21 benchmark on preserved 2255 verified 2025-26 fixtures with strict chronological holdout",
+ "pull_request": null,
+ "first_commit": "f48fb15c1387592bf687ebd72b69e71a6548abef",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "V8 against independent Poisson, negative binomial (r=3) and bivariate Poisson (shared 0.12); pairs ranked by the lowest coverage across models.",
+ "stages": [
+  "forecast",
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "a3ffa7afcace3d8e90ec2fbfa4f76d111ec1edac",
+  "files_without_data": 232
+ },
+ "own_code": [
+  {
+   "path": "v21_capture_sources.py",
+   "bytes": 7347,
+   "sha256": "cd63ca8f98458c8e007aa963994a6c1df1f4f6b1df25d7f5af25caf43423ea19"
+  },
+  {
+   "path": "v21_evidence_store.py",
+   "bytes": 2665,
+   "sha256": "321c087f0737ec16c70bd3d6dc19855f414a48d2f2001f2ebb993ea66fe1d847"
+  },
+  {
+   "path": "v21_goal_model_comparison.py",
+   "bytes": 8811,
+   "sha256": "0e844a12868ba3c03fcad904aa9f817dd1a4ec8e72fe1a87c8fb03f78d887a11"
+  },
+  {
+   "path": "v21_historical_benchmark.py",
+   "bytes": 8770,
+   "sha256": "87c79b03a2c197fab739ac2ec1a884c715473d75446b0bfc35edc4ef9c278957"
+  },
+  {
+   "path": "v21_pair_selector.py",
+   "bytes": 3144,
+   "sha256": "91b87d77a213398f6cca42eb25e99ba36263f5c22eb6ee37f48faa8e727ab67c"
+  },
+  {
+   "path": "v21_prospective.py",
+   "bytes": 11968,
+   "sha256": "68495d84bf00b72363791abbfa3c85f1ffd00587ad9fe444663911372fb71b6e"
+  },
+  {
+   "path": "v21_provider_evidence.py",
+   "bytes": 10605,
+   "sha256": "d254ccfe8388704e8201826bea8e4c7cc5492f2f3666d761d16427caf07af7d4"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V21_RESEARCH_PIPELINE.md",
+   "bytes": 7049,
+   "sha256": "9ee88126e8c729172682ea174576c50629d1a068fa26b6e7b77d487a5d6c35e0"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v21_evidence_models.py",
+   "bytes": 5337,
+   "sha256": "0702821c9f4eaa755da25b65adff0c32059f1eddef7e08fce4c0d9428087cd19"
+  },
+  {
+   "path": "tests/test_v21_pair_selector.py",
+   "bytes": 2383,
+   "sha256": "d6220e258a22fd4bd1610f2654ae23e3daa85f5190184264b55fda4b8d105406"
+  },
+  {
+   "path": "tests/test_v21_prospective.py",
+   "bytes": 2976,
+   "sha256": "00b2bf4f828fe1390874c71ef926dc1e24a98d6b071d0a810876e676795fa723"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v21-historical-benchmark.yml",
+   "bytes": 1541,
+   "sha256": "ece48ee372dfcbedf9cdd8113227a2f754e328b04d63507c66b38f13126c2782"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V20",
+  "added": [
+   ".github/workflows/v21-historical-benchmark.yml",
+   "V21_RESEARCH_PIPELINE.md",
+   "tests/test_v21_evidence_models.py",
+   "tests/test_v21_pair_selector.py",
+   "tests/test_v21_prospective.py",
+   "v21_capture_sources.py",
+   "v21_evidence_store.py",
+   "v21_goal_model_comparison.py",
+   "v21_historical_benchmark.py",
+   "v21_pair_selector.py",
+   "v21_prospective.py",
+   "v21_provider_evidence.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "README.md",
+   "ai_five_double_ui.py",
+   "on_demand_ai.py",
+   "ziczac_interactive_capture.py"
+  ],
+  "removed": [],
+  "commits": [
+   "e846173915 Run V21 benchmark on preserved 2255 verified 2025-26 fixtures with strict chronological holdout",
+   "493399f10d V21: run strict walk-forward test of high-score models on independent archived real fixtures",
+   "d2894c51a4 V21: identify immutable per-provider AI votes by their verified source evidence digest",
+   "be9d3487a3 V21: persist each real AI opinion with its matching pre-kickoff source fingerprint",
+   "579a32a6e6 V21: link verified research-source setup and prospective accuracy protocol",
+   "4400542a96 V21: test complete all-pair research ranking and no-data abstentions",
+   "7a3deaf46b Document V21 opt-in source data, calibrated goal testing, match selection and immutable tracking",
+   "366e49eb0d V21: display independently verified original versus challenger accuracy in AI Five-Double Studio",
+   "9d10034b94 V21: optional per-15-minute near-kickoff source capture, quota-bounded",
+   "322bd7eef4 V21: capture per-leg late pre-match lineups without inventing missing odds/xG",
+   "f3428a9a91 V21: wire auto-select and authenticated opt-in source capture to AI five-double studio",
+   "d53bc7d4d8 V21: correct provider source panel indentation",
+   "94a9189515 V21: separate real source evidence from AI advice and remove unvalidated AI scoring weight",
+   "971d687c6a V21: supply verified timestamped xG/XI/injuries/odds packet to each AI provider identically",
+   "96c485342f V21: append-only private database archive for validated provider evidence packets",
+   "0a5a797a1c V21: decouple auto pair research selector from Streamlit UI module",
+   "138841197f V21: rank researched two-match pairs by conservative coverage and abstain on weak data",
+   "bf91f98ea2 V21: test pair freeze independently of declared live abstention threshold",
+   "a08b0245ac V21: parameterize pair minimum coverage for deterministic abstention tests",
+   "95f78c799c V21: schedule shadow five-double comparison and opt-in verified provider evidence",
+   "049ad7d518 V21: optional scheduled source-matched xG, lineup, injury and odds collection for both legs",
+   "395c83346d V21: guard research pair ranking, freeze once, abstain, and prevent post-kickoff changes",
+   "0aaa750ff0 V21: prove API source identity, immutable snapshots, goal-distribution tests and walk-forward cutoff",
+   "46606695d9 V21: freeze and grade three-model same-pair five-double forecasts without hindsight",
+   "6a384a7a3c V21: compare Poisson, negative binomial and correlated goal models with high-score calibration",
+   "f48fb15c13 V21: capture bounded, timestamped xG, lineups, injuries and 1X2 provider evidence"
+  ],
+  "commits_total": 26,
+  "fixes": [
+   "e846173915 Run V21 benchmark on preserved 2255 verified 2025-26 fixtures with strict chronological holdout",
+   "493399f10d V21: run strict walk-forward test of high-score models on independent archived real fixtures",
+   "d53bc7d4d8 V21: correct provider source panel indentation"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/5cfd4dc1fd04...e846173915a1"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T12:22:45Z"
+  },
+  {
+   "name": "retrospective",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T12:22:12Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T12:21:35+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:34+00:00"
+}

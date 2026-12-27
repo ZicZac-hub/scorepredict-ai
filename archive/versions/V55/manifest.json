@@ -1,0 +1,262 @@
+{
+ "schema": 1,
+ "version": "V55",
+ "tag": "version/V55",
+ "commit": "17fda0c684b21d0b8a5f0c0437501a2b4076965b",
+ "commit_time_utc": "2026-12-20T02:00:43+00:00",
+ "commit_subject": "Merge pull request #396 from ZicZac-hub/fix/prematch-data-collection",
+ "pull_request": 396,
+ "first_commit": "142d9755be48250f150b380535eb4365d480d952",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "20 December 2026. No score model, lock, pair rule or weight changes. The official decision time stays 60 minutes before the first kickoff, and every frozen record is untouched. Not deployed: this is a branch for review.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "15f2ae6b38b5d6930a35227b8d0c81c9dfa92bbf",
+  "files_without_data": 940
+ },
+ "own_code": [
+  {
+   "path": "v55_collection.py",
+   "bytes": 18953,
+   "sha256": "2868abecd50f7d25f8d98d74cb948d5336ed301f9eab6bb6c8945412384e9454"
+  },
+  {
+   "path": "v55_pairs.py",
+   "bytes": 7871,
+   "sha256": "c069ec11fc422254bb0a41883dc11f5279380d7303a000acff43b693d20a3d13"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V55_COLLECTION.md",
+   "bytes": 7633,
+   "sha256": "530d425735231ed09f51c3985ce3b9667f34bb49b45878fcc90ac1142a602cc7"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v55_collection.py",
+   "bytes": 41447,
+   "sha256": "e1e0be60ac7bf56be08d6f96d0295333141513c77b6f907b7f03173e091d66c6"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [
+  {
+   "path": "research/v55_lineup_timing_protocol.json",
+   "bytes": 2177,
+   "sha256": "4c3959d57d60869d4a8c8092ab3d14b0c3937d28a1b374cf36cdb3f32b0c5114"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V55_COLLECTION.md": [
+   "Line-ups at 60 minutes: not available from either provider so far. Only a later lock could use them, and that is the owner's decision after the registered tests.",
+   "GOAL API after the lock is untested live. Its nine earlier elevens were all probable ones without a bench.",
+   "Matches in leagues without statistics stay without xG. The pick may still come from them.",
+   "A cycle that loses a publishing conflict still loses its ledger lines; the account counter shows them as untracked.",
+   "No provider was called while building this. Everything about new requests is tested with offline answers only."
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V54",
+  "added": [
+   "V55_COLLECTION.md",
+   "matchday_web/chatbot.js",
+   "research/auto/2026-12-19.md",
+   "research/auto/v51_bench_2026-12-19.json",
+   "research/auto/v51_bench_squad.py",
+   "research/auto/v51_placebo_2026-12-19.json",
+   "research/v55_lineup_timing_protocol.json",
+   "scripts/rebase_keep_reports.sh",
+   "tests/test_update_saved_forecasts.py",
+   "tests/test_v54_fixes.py",
+   "tests/test_v55_collection.py",
+   "v54_prices.py",
+   "v55_collection.py",
+   "v55_pairs.py",
+   "ziczac_chatbot.py"
+  ],
+  "changed": [
+   ".github/workflows/index-prediction-evidence.yml",
+   ".github/workflows/test-verified-backfill-publication.yml",
+   ".github/workflows/verify-prospective-results.yml",
+   "V54_UPGRADE.md",
+   "api_football.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "matchday_web/index.html",
+   "research/auto/ideas.json",
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/failure_analysis.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/regressions_2026_12_12_13.json",
+   "research/v52/version_registry.json",
+   "scripts/publish_verified_backfill.sh",
+   "scripts/v47_live_loop.sh",
+   "tests/test_v51_v5_repairs.py",
+   "tests/test_v52_extra_leagues.py",
+   "tests/test_v53.py",
+   "tests/test_v54.py",
+   "update_saved_forecasts.py",
+   "v47_worldwide.py",
+   "v51_full_evidence.py",
+   "v51_research.py",
+   "v51_sources.py",
+   "v52_coverage.py",
+   "v53_slate.py",
+   "v54_goals.py"
+  ],
+  "removed": [],
+  "commits": [
+   "142d9755be V55: record why pre-match data is missing, retry statistics, capture both line-ups first",
+   "72812b511e data: V52 research refit and audit [skip ci]",
+   "59cdf52133 Report an API-Football account that refuses requests as refusing, not as working (#395)",
+   "378384093d data: V52 research refit and audit [skip ci]",
+   "e68e8815fd Report a paused API-Football account as paused, not as not configured (#394)",
+   "40456554e3 Defer the saved-forecast re-scoring when API-Football's day is 60% used (#393)",
+   "a5d2b5dbe3 data: V52 research refit and audit [skip ci]",
+   "44de9a0e5f Do not count a GOAL API probable eleven as a confirmed line-up (#392)",
+   "7a5cf72a56 Enable ZicZac Chatbot on production website",
+   "e2f9b36755 Connect chatbot to public website snapshot and session replies",
+   "c286e3d48d Add mobile-friendly ZicZac chatbot interface",
+   "a2db3fb785 Add bounded server-side ZicZac AI chatbot",
+   "53b0b7ae48 Auto research 19 Dec 2026: missing regular starters promising, not proven (#391)",
+   "0d00ff2efb data: V52 research refit and audit [skip ci]",
+   "a14e0fec53 Notes: how often a moved match was asked again",
+   "5144c13a77 data: V52 research refit and audit [skip ci]",
+   "b597adc25f Review: count this cycle's calls, report unfinished rebases, repair the publication test job",
+   "056d20ea09 Prices before every lock, a larger second-list search, moved matches settled, job clashes resolved",
+   "3aa9b96e18 data: V52 research refit and audit [skip ci]"
+  ],
+  "commits_total": 19,
+  "fixes": [
+   "b597adc25f Review: count this cycle's calls, report unfinished rebases, repair the publication test job"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/4eb08ba1fb65...17fda0c684b2"
+ },
+ "checks_on_commit": [
+  {
+   "name": "collect",
+   "conclusion": "success",
+   "finished_at": "2026-12-20T02:01:47Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-20T02:19:17Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-12-20T02:22:17Z"
+  },
+  {
+   "name": "website",
+   "conclusion": "success",
+   "finished_at": "2026-12-20T02:03:15Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-20T02:00:43+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:10+00:00"
+}

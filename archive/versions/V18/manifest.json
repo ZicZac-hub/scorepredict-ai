@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "version": "V18",
+ "tag": "version/V18",
+ "commit": "053c2b2a468039f45d9451ca8fbeb16ea6ef990b",
+ "commit_time_utc": "2026-11-15T08:36:09+00:00",
+ "commit_subject": "V18: prospective accuracy evidence, audit and time-safe calibration tests",
+ "pull_request": null,
+ "first_commit": "053c2b2a468039f45d9451ca8fbeb16ea6ef990b",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Source and result identity checks, Wilson intervals and Brier error for broad outcomes; recalibration tested on earlier results only.",
+ "stages": [
+  "evaluation"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "abb1ae512bd850139ec55a53378bcb51be5ff3e1",
+  "files_without_data": 214
+ },
+ "own_code": [
+  {
+   "path": "v18_accuracy_audit.py",
+   "bytes": 12479,
+   "sha256": "c7326a1025df5d8a3a3390fce9560402b4cb603f7217c1d4124a966f70c43591"
+  },
+  {
+   "path": "v18_accuracy_ui.py",
+   "bytes": 4976,
+   "sha256": "0e76b65def78a28eb0a91c0e3c014abfca215b5b985be5e5710e708894a7890f"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V18_REAL_ACCURACY_EVIDENCE.md",
+   "bytes": 5235,
+   "sha256": "52f0963cdee48316b71adaf10e9b786f678ceea6f4568dd992f33bb18c8a4c76"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v18_accuracy_audit.py",
+   "bytes": 6732,
+   "sha256": "d217e8e5231ec3483a0ce124b756ea4d72cb88dfa4e3aee99b23969839121c31"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V17",
+  "added": [
+   "V18_REAL_ACCURACY_EVIDENCE.md",
+   "tests/test_v18_accuracy_audit.py",
+   "v18_accuracy_audit.py",
+   "v18_accuracy_ui.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "README.md",
+   "v17_confidence_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "053c2b2a46 V18: prospective accuracy evidence, audit and time-safe calibration tests"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/ca5a180f0af7...053c2b2a4680"
+ },
+ "checks_on_commit": [
+  {
+   "name": "capture",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T08:50:42Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T08:37:33Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T08:36:09+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:32+00:00"
+}

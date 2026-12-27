@@ -1,0 +1,127 @@
+{
+ "schema": 1,
+ "version": "V29",
+ "tag": "version/V29",
+ "commit": "e9b591c0b263e17b56266b45a04622f94476f877",
+ "commit_time_utc": "2026-11-22T08:08:59+00:00",
+ "commit_subject": "V29: independently verify first V28 frozen results and add future-only distinct-pair sensitivity (#66)",
+ "pull_request": 66,
+ "first_commit": "e9b591c0b263e17b56266b45a04622f94476f877",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Tests the best alternative using a different fixture pair.",
+ "stages": [
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "148b5b4f85f6c4b2efd8c9d77f10df50c8d8d61f",
+  "files_without_data": 415
+ },
+ "own_code": [
+  {
+   "path": "v29_pair_sensitivity.py",
+   "bytes": 18571,
+   "sha256": "ffe44e761b9b5b2981b63fe4254b1c46da7064840f2d91852f548bcbb969d465"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V29_PAIR_SENSITIVITY_AND_READINESS.md",
+   "bytes": 4227,
+   "sha256": "e26303a65553eb4b0b959b39bdc85bfd48da370eea51e7717d43193a09b29393"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v29_pair_sensitivity.py",
+   "bytes": 10302,
+   "sha256": "3a537bd04900e1bd7e28f3a55272e0d3d974c3b5cffe323e17931a833b98118b"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V28",
+  "added": [
+   "V29_PAIR_SENSITIVITY_AND_READINESS.md",
+   "tests/test_v29_pair_sensitivity.py",
+   "v29_pair_sensitivity.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/prediction-tests.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "v10_status_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "e9b591c0b2 V29: independently verify first V28 frozen results and add future-only distinct-pair sensitivity (#66)"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/640508b9d73d...e9b591c0b263"
+ },
+ "checks_on_commit": [
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T08:09:09Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T08:11:08Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-22T08:08:59+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:39+00:00"
+}

@@ -1,0 +1,133 @@
+{
+ "schema": 1,
+ "version": "V16",
+ "tag": "version/V16",
+ "commit": "9791baec8082b20cb4bf04f771e81938a3ade60d",
+ "commit_time_utc": "2026-11-15T07:43:32+00:00",
+ "commit_subject": "Upgrade V16 paired AI evidence integrity and auto audits",
+ "pull_request": null,
+ "first_commit": "9791baec8082b20cb4bf04f771e81938a3ade60d",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Matches AI responses to the exact frozen forecasts, dates and input digests.",
+ "stages": [
+  "evaluation"
+ ],
+ "ai_use": "commentary",
+ "source_tree": {
+  "git_tree": "89136e0cf3a82e56d06aa003edff46a8144ea4ce",
+  "files_without_data": 206
+ },
+ "own_code": [
+  {
+   "path": "v16_pair_research.py",
+   "bytes": 4198,
+   "sha256": "03c775a941311e60b3fb73894b514526ae16d36d05c9a32ba91a861da95ce537"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V16_ORIGINAL_PAIR_RESEARCH_UPGRADE.md",
+   "bytes": 3425,
+   "sha256": "51b60d227c5f2d7c426ac053b2061bdbfaff6ff5072f53ddf986851b0f30dce2"
+  },
+  {
+   "path": "V16_PAIRED_AI_EVIDENCE.md",
+   "bytes": 3598,
+   "sha256": "b63b573bf28a6fef63ae974f1329583708e3bfe2692c911267ff4a431284bac5"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v16_pair_research.py",
+   "bytes": 3716,
+   "sha256": "5f9fe75b667309d34e3b3f3b5dc5fa19ed9f99e4c908ff3aba07001f5c437b6d"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V15",
+  "added": [
+   "V16_ORIGINAL_PAIR_RESEARCH_UPGRADE.md",
+   "V16_PAIRED_AI_EVIDENCE.md",
+   "tests/test_v16_pair_research.py",
+   "v16_pair_research.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "README.md",
+   "llm_research_panel.py",
+   "llm_research_ui.py",
+   "research_double_v15.py",
+   "tests/test_research_double_v15.py",
+   "tests/test_v15_source_audit.py",
+   "v15_real_source_audit.py"
+  ],
+  "removed": [],
+  "commits": [
+   "9791baec80 Upgrade V16 paired AI evidence integrity and auto audits"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/575c893c09b0...9791baec8082"
+ },
+ "checks_on_commit": [
+  {
+   "name": "capture",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T07:51:14Z"
+  },
+  {
+   "name": "genuine-ai-coverage",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T07:44:03Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T07:44:38Z"
+  },
+  {
+   "name": "verify",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T07:48:29Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T07:43:32+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:31+00:00"
+}

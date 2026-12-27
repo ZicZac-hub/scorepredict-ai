@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "version": "V14",
+ "tag": "version/V14",
+ "commit": "eea87f0fc0f4d5c0f671e1c8667b046aef6e5495",
+ "commit_time_utc": "2026-11-15T07:04:02+00:00",
+ "commit_subject": "Add honest paired multi-AI five-double research: require real pre-match votes for both legs and verify archived results",
+ "pull_request": null,
+ "first_commit": "29a531272e00a9fcd9795beaafe6859999233609",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Scores each line by the smaller of its V7 and V8 joint probabilities and keeps the five highest; no guaranteed lower bound.",
+ "stages": [
+  "ranking",
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "26261f5071c8ec2d42959336604fb57dd7fa8c41",
+  "files_without_data": 196
+ },
+ "own_code": [
+  {
+   "path": "robust_double_v14.py",
+   "bytes": 5945,
+   "sha256": "bf1aec12d85c03591a6af74b21f6e1d32b13a20e7acbcaef2c3f31bff72efd7d"
+  },
+  {
+   "path": "v14_robust_backtest.py",
+   "bytes": 13064,
+   "sha256": "8cd71a403dfed0bae83bdf83c0232bc5b277068e0efbdd35d61aee2e9455927e"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V14_FIVE_DOUBLE_ACCURACY_RESEARCH.md",
+   "bytes": 7304,
+   "sha256": "b6699ce3fc9c8439f833912c19cf77314aab29be3c0afa65194cb60912e7ebd4"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v14_frozen_ui.py",
+   "bytes": 2760,
+   "sha256": "d5943bbe6a8bd6a3e452b51c1af74f2a68beb978892029e984dd6dfbb2e38727"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v14-robust-validation.yml",
+   "bytes": 1913,
+   "sha256": "38927c44e754df05353b4c48914a613b0ae8a5db27dcbe4fbd9eef42eb429ad7"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V13",
+  "added": [
+   ".github/workflows/v14-robust-validation.yml",
+   "V14_FIVE_DOUBLE_ACCURACY_RESEARCH.md",
+   "research_double_v15.py",
+   "tests/test_robust_double_v14.py",
+   "tests/test_v14_frozen_ui.py",
+   "v14_robust_backtest.py"
+  ],
+  "changed": [
+   "automatic_doubles_ui.py",
+   "hybrid_five_v13.py",
+   "hybrid_v13_ui.py",
+   "llm_research_panel.py",
+   "robust_double_v14.py",
+   "tests/test_v10_prospective.py",
+   "tests/test_v13_prospective.py",
+   "v10_evaluate.py",
+   "v10_prospective.py",
+   "v10_status_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "eea87f0fc0 Add honest paired multi-AI five-double research: require real pre-match votes for both legs and verify archived results",
+   "28e18a9571 Allow explicit-cost-opt-in two-fixture same-day multi-AI research and publish no-secret coverage diagnostics",
+   "7599abfac3 Test V14 mobile display separation, pending status and rejection of post-kickoff records",
+   "c53703e777 Document researched V14 and V7 five-double trials, 122-day results and prospective verification gates",
+   "ec96792c7c Avoid clobbering model-frozen counter when evaluating V14 independent archive timestamps",
+   "2260c6d3ce Display independently frozen V14 automatic five doubles without overriding V8 original results",
+   "47c8fc6dac Display separately frozen V14 auto five-double performance without mixing pending games with losses",
+   "79cc00298d Ensure V14 independent pair is write-once pre-kickoff and independently graded against own final scores",
+   "64ec49c1bc Grade independent frozen V14 match pairs against their own verified results with same-day V8 comparisons",
+   "6a5dd54c8a Freeze separate V14-selected prospective five-double pairs with genuine same-evidence V7 V8 models",
+   "ef16b209b7 Expand V14 and V7 pair-selection historical comparison to 1300 chronological 2026 fixtures",
+   "48d022318d Compare V7's own selected match pairs and diversified doubles with V8 and V14 on same dates",
+   "f2f7b1621d Verify future V7 diversified and V14 agreement outcomes are frozen and scored on same true pair",
+   "d2a5a7f5dd Add immutable same-pair V7 diversified and full-grid V14 five-double shadow comparisons",
+   "3886ccd3af Freeze genuine full V7 V8 distribution evidence for prospective V14 and V7 double comparisons",
+   "a1a7fae36a Preserve high-scoring fixture models by zero-padding valid different-sized score matrices",
+   "c4977e4300 Run real pre-kickoff V14 five-double historical comparison automatically on GitHub",
+   "c4e7954143 Add chronological many-day same-evidence V14 robust versus V8 and V7 five-double comparison",
+   "9861084574 Fix time-of-day dependent near-matchday test while retaining 24h production freeze guard",
+   "f085735494 Add robust V7 V8 pair accuracy and immutable pre-kickoff guard regression tests",
+   "9d501b85dc Add V14 robust agreement choice with transparent V7/V8 probabilities to Five Doubles UI",
+   "29a531272e Retain real full V7 and V8 score grids in V13 research packet for V14 robust comparisons"
+  ],
+  "commits_total": 22,
+  "fixes": [
+   "28e18a9571 Allow explicit-cost-opt-in two-fixture same-day multi-AI research and publish no-secret coverage diagnostics",
+   "ef16b209b7 Expand V14 and V7 pair-selection historical comparison to 1300 chronological 2026 fixtures",
+   "a1a7fae36a Preserve high-scoring fixture models by zero-padding valid different-sized score matrices",
+   "9861084574 Fix time-of-day dependent near-matchday test while retaining 24h production freeze guard"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/cfe36e97d558...eea87f0fc0f4"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T07:04:55Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T07:04:02+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:30+00:00"
+}

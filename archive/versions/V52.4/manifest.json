@@ -1,0 +1,228 @@
+{
+ "schema": 1,
+ "version": "V52.4",
+ "tag": "version/V52.4",
+ "commit": "7d980555f0e355fcb7d2311a257976cd3e05739a",
+ "commit_time_utc": "2026-12-14T02:20:21+00:00",
+ "commit_subject": "Merge pull request #363 from ZicZac-hub/integration/v52-5-research-stack-20261214",
+ "pull_request": 363,
+ "first_commit": "30293e0b4b2c4c770dbb5b2be70866ad354f12a2",
+ "identified_by": "label in the commit",
+ "note": "Reached main inside pull request 363, together with V52.3 and the first V52.5 work. Its own pull requests, 352 to 358, were never merged.",
+ "summary": "V52.4 fixes the research stack's dependency and replay defects, verifies retained football evidence, and runs the existing V52.3 opponent-strength challenger on real, locally receipted results. It remains a development study. The production website and forecast model retain their existing behavior. No prospective accuracy gain is established.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "f5b4cab4c10a927a76d4276f5bceee0503b0a67a",
+  "files_without_data": 888
+ },
+ "own_code": [
+  {
+   "path": "v52_4_evidence.py",
+   "bytes": 12087,
+   "sha256": "53d7c8a5e53397dcc2065034282181d411844ff26625c2e26b8167e36a7d9b09"
+  },
+  {
+   "path": "v52_4_history.py",
+   "bytes": 16122,
+   "sha256": "110bd82c05467f6ed3614d296b36c3c52560a2ced0d044820d41df3d9c707805"
+  },
+  {
+   "path": "v52_4_inventory.py",
+   "bytes": 17654,
+   "sha256": "c844a15a8a93c4d578cf821164a874f27d00f01916dc08744e476c7d4b114966"
+  },
+  {
+   "path": "v52_4_replay.py",
+   "bytes": 15897,
+   "sha256": "863a7d2ff54a2975b2e2f4f3ca7b4d287f2a62b1a3179f2de1acf8252f9d7a48"
+  },
+  {
+   "path": "v52_4_research.py",
+   "bytes": 8620,
+   "sha256": "f36d3e023ece8fcea2ca04961d81e0e3d9515997af37ad9baf0f570b0299d233"
+  },
+  {
+   "path": "v52_4_validation.py",
+   "bytes": 24985,
+   "sha256": "1f8b837ccab93a6d58c70c0849af77e5b2e95057d1c1f9a0697062913cdd15fe"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V52_4_UPGRADE.md",
+   "bytes": 9150,
+   "sha256": "326f967e4ad6e5fb425fd333274a819c9366614247bddf0d7dc3028ee7cd10b2"
+  },
+  {
+   "path": "research/v52_4/DATA_COMPLETENESS.md",
+   "bytes": 7716,
+   "sha256": "bcda1190b025e8cc6af431134afdd47bc40764743b21aa550fa7caf87f7911e8"
+  },
+  {
+   "path": "research/v52_4/RESULTS.md",
+   "bytes": 8039,
+   "sha256": "9a37b2ea7277ae9d0790138db40f05ff1db55d39836f0c49300fe0a8d23a4d22"
+  },
+  {
+   "path": "research/v52_4/VALIDATION.md",
+   "bytes": 7888,
+   "sha256": "52b20e63258551599440120595da0a02efd2e239337e544989d3630796b37002"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v52_4_evidence.py",
+   "bytes": 8602,
+   "sha256": "3cab4cc664eaa7d6cf0f5fbfae83409d713f083ee222ac987b661eeb77b7f67f"
+  },
+  {
+   "path": "tests/test_v52_4_history.py",
+   "bytes": 4905,
+   "sha256": "c66f65db71c4271219e774b3289b69f3c48188b1f27730d97ab943129dd640cf"
+  },
+  {
+   "path": "tests/test_v52_4_inventory.py",
+   "bytes": 2730,
+   "sha256": "289866168211ece45666fdc53a2f2b0eeac99bd2dca617a4fd3e2489973e642e"
+  },
+  {
+   "path": "tests/test_v52_4_replay.py",
+   "bytes": 8614,
+   "sha256": "8c00b86900572fb3b7eb9aa7facadcca8aa7ab4dbc03558a75f7564aade44b19"
+  },
+  {
+   "path": "tests/test_v52_4_validation.py",
+   "bytes": 4357,
+   "sha256": "2d175a8be715fc27130db705f7656cb483488a4cb208f1caf4a46317322cbefe"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v52-4-research.yml",
+   "bytes": 1746,
+   "sha256": "9fb57da01490427720daf9967f609daf22e7ceb27d6a821d6ca77cb32737889c"
+  }
+ ],
+ "other_own_files": [
+  {
+   "path": "research/v52_4/VALIDATION_PROTOCOL.json",
+   "bytes": 6019,
+   "sha256": "af75078548dd753f34e90886f1e994b7574a71c1b15dee6bb8e191dcded25a00"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V52.3",
+  "added": [],
+  "changed": [],
+  "removed": [],
+  "commits": [],
+  "commits_total": 0,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/7d980555f0e3...7d980555f0e3"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "failure",
+   "finished_at": "2026-12-14T02:25:45Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-14T02:20:21+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:04+00:00"
+}

@@ -1,0 +1,162 @@
+{
+ "schema": 1,
+ "version": "V50",
+ "tag": "version/V50",
+ "commit": "2e6edf7966a29756a6035e52a195e5f90d4490c7",
+ "commit_time_utc": "2026-12-08T22:15:52+00:00",
+ "commit_subject": "V50: Champions League board, big-game and strong-team picks (tracked) (#303)",
+ "pull_request": 303,
+ "first_commit": "2e6edf7966a29756a6035e52a195e5f90d4490c7",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Big-game, strong-team (favourite >= 60% each leg) and Champions League Pro selectors under V49 rules.",
+ "stages": [
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "e7d41556d5d9d14518138072dcbb8a72bc2b2395",
+  "files_without_data": 737
+ },
+ "own_code": [
+  {
+   "path": "v50_big_games.py",
+   "bytes": 19968,
+   "sha256": "10f1f6a0272c4e435732bae6e8c8ef816947be5051f12bd15858f6a74171cc6e"
+  },
+  {
+   "path": "v50_research.py",
+   "bytes": 6566,
+   "sha256": "148c66204cf3f100d0692591fbda8c80f8637700648a35433356a577e62dbce6"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v50.py",
+   "bytes": 7027,
+   "sha256": "194ef616cc60ddddf624c7eeb96193fce721db859841c71cee6fd3c062e1d124"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V49",
+  "added": [
+   "tests/conftest.py",
+   "tests/test_daily_lock.py",
+   "tests/test_v49_seven.py",
+   "tests/test_v50.py",
+   "v49_single_seven.py",
+   "v50_big_games.py",
+   "v50_research.py"
+  ],
+  "changed": [
+   ".github/workflows/v47-pro-five.yml",
+   "V49_NEW_METHOD_TEST.md",
+   "v47_pro_five.py",
+   "v47_ui.py",
+   "v47_worldwide.py",
+   "v48_daily_pair.py",
+   "v49_dc_challenger.py",
+   "v49_research.py"
+  ],
+  "removed": [],
+  "commits": [
+   "2e6edf7966 V50: Champions League board, big-game and strong-team picks (tracked) (#303)",
+   "75b4c28139 Lock the daily picks at 12am Sydney (#302)",
+   "31fc6cd5eb V49 Seven: one match a day, its seven most likely exact scores (#301)",
+   "defd9e1215 V49 notes: round 7, published score models (#300)"
+  ],
+  "commits_total": 4,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/1346054cb773...2e6edf7966a2"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-08T22:24:44Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-08T22:15:52+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:55+00:00"
+}

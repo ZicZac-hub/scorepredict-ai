@@ -1,0 +1,111 @@
+{
+ "schema": 1,
+ "version": "V20",
+ "tag": "version/V20",
+ "commit": "5cfd4dc1fd04648a0178456318f14b0fc0d114c8",
+ "commit_time_utc": "2026-11-15T11:15:26+00:00",
+ "commit_subject": "data: preserve pre-match evidence and verified results [skip ci]",
+ "pull_request": null,
+ "first_commit": "8ed20ad80e6ff5dd4cea68d8df39d37ebb202a7c",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "65% original grid with 35% matchup goal form; recent and head-to-head context.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "22456b811a094155fc2f34aa3619b0408d345380",
+  "files_without_data": 220
+ },
+ "own_code": [
+  {
+   "path": "goal_research_v20.py",
+   "bytes": 10056,
+   "sha256": "19a66bed939eece2a41b6c7a57c363ce40f6572d6b30106362c70094e6310a64"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V19",
+  "added": [
+   "goal_research_v20.py",
+   "tests/test_goal_research_v20.py"
+  ],
+  "changed": [
+   ".github/workflows/ziczac-unified-audit.yml",
+   "README.md",
+   "ai_five_double_ui.py",
+   "on_demand_ai.py",
+   "tests/test_ziczac_unified_tracking.py",
+   "ziczac_interactive_capture.py",
+   "ziczac_unified_audit.py"
+  ],
+  "removed": [],
+  "commits": [
+   "1d15ad34c1 Avoid stale tracking report rebase conflicts when newer audit has published",
+   "1e861a0d79 V20: verify separate original/balanced/goal research forecast settlement",
+   "7c14f36449 V20: report verified five-double hit rates separately by researched model",
+   "51cdb60fbc V20: retain each manual scoring method as a separate source-labelled prospective forecast",
+   "dbbf2be046 V20: preserve independent immutable five-double records per scoring method",
+   "bb110a8e3c Document V20 evidence-driven home-away goal research limitations and AI-provider opt-in",
+   "d43f918760 V20: show recent actual scores and goal-count probability bands per team",
+   "88b48c961f V20: include explicit zero, one, two, and three-plus goal probability bands",
+   "57c10b9ee5 V20: auto-select research only when fully supported; preserve offline baseline and regression compatibility",
+   "cd064e260c V20: keep Streamlit research section mobile-safe without nested expanders",
+   "8cd1cfb4bd V20: integrate experimental goal research for two-match AI doubles with match evidence dashboard",
+   "f0cb8ee801 V20: supply date-qualified home-away goals and provider player context to AI prompts",
+   "254f90f71e V20: test time-safe historical home-away evidence and goal-form challenger",
+   "8ed20ad80e V20: add dated home-away goal-form shadow scoring research"
+  ],
+  "commits_total": 14,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/3ad89ab9cb8b...5cfd4dc1fd04"
+ },
+ "checks_on_commit": [
+  {
+   "name": "verify",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T11:21:01Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T11:15:26+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:33+00:00"
+}

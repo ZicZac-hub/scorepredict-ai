@@ -1,0 +1,134 @@
+{
+ "schema": 1,
+ "version": "V13",
+ "tag": "version/V13",
+ "commit": "cfe36e97d55846797e232f815080ac7bc2a67106",
+ "commit_time_utc": "2026-11-15T06:22:02+00:00",
+ "commit_subject": "Add full-grid V7 V8 robust agreement selector for genuine five-double exact score outcomes",
+ "pull_request": null,
+ "first_commit": "a342e0d722334891b29dfe9ffb7126a49f5044be",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "V8/V7/V6/V12 hybrid (60/20/15/5); highest joint, balanced and diversified line choices.",
+ "stages": [
+  "forecast",
+  "ranking"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "61e2c3c661897573d64c600aa221fe37315bd8c7",
+  "files_without_data": 190
+ },
+ "own_code": [
+  {
+   "path": "hybrid_five_v13.py",
+   "bytes": 8635,
+   "sha256": "275f95760a6f0abfaf1bdc4d7758e4576df4e2682edece958845a418d1877ddd"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V13_HYBRID_FIVE_DOUBLES.md",
+   "bytes": 6003,
+   "sha256": "9b11c83393c464194ecdc393959032d8a72da36b52fb7bd9d34ab2f6726e9034"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v13_prospective.py",
+   "bytes": 5305,
+   "sha256": "51cf4d5c08d0ef386e73231ba1243e26d59f6a97a29b61eabea629065f3f76cf"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V12",
+  "added": [
+   "V13_HYBRID_FIVE_DOUBLES.md",
+   "hybrid_five_v13.py",
+   "hybrid_v13_ui.py",
+   "robust_double_v14.py",
+   "tests/test_hybrid_five_v13.py",
+   "tests/test_v13_prospective.py"
+  ],
+  "changed": [
+   "all_methods_tournament.py",
+   "app.py",
+   "capture_prematch.py",
+   "tests/test_v12_prospective.py",
+   "v10_evaluate.py",
+   "v10_prospective.py",
+   "v10_status_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "cfe36e97d5 Add full-grid V7 V8 robust agreement selector for genuine five-double exact score outcomes",
+   "ccc2ab898b Clarify explicit V7 V8 and V13 model selection in the Five Doubles UI",
+   "21dc51b711 Clearly label single-model V7/V8 score probabilities versus V13 blend weights",
+   "e7340fd651 Let user compare V7 diversified, V8 baseline and V13 mixture on same pre-match games",
+   "caebc61969 Expose real contributing model scores for fair V7/V8/V13 doubles comparisons",
+   "80de269548 Document V13 combined model, honest historical results and immutable prospective tracking",
+   "a2e9ebf86c Test V13 immutable future forecast, fair same-pair strategies and no low-sample promotion",
+   "4bd6b0588a Update V12 coexistence test to expect separately frozen V13 when full league evidence exists",
+   "2f59501160 Require 30 genuinely completed league fixtures before any V13 hybrid is emitted",
+   "f829e3d214 Show V13 verified exact-score and five-double challenger tracking on Performance page",
+   "4b0b23ce9e Count write-once V13 future shadow forecasts in existing automatic collection diagnostics",
+   "3ef5d58a73 Verify V13 separate exact scores and frozen same-pair five-double strategies alongside V8",
+   "ddc2ed4dc2 Write-once V13 combined-model shadow forecasts from the same genuine V8 pre-match evidence",
+   "282202e032 Abstain when V13 cannot actually combine distinct verified model components",
+   "2e307322b6 Compare fixed V13 hybrid against V6 V7 V8 V12 on identical completed matches and doubles",
+   "196be2a765 Add V13 multi-model integrity, same-day doubles and no-future-leakage tests",
+   "bb129dbb66 Display V13 combined five-double challenger before preserved V8 and market methods",
+   "2771ec4463 Add explicit V13 hybrid five-double manual and auto comparison to Streamlit",
+   "a342e0d722 Introduce opt-in V13 combined statistical score grid and three five-double selectors"
+  ],
+  "commits_total": 19,
+  "fixes": [
+   "2f59501160 Require 30 genuinely completed league fixtures before any V13 hybrid is emitted",
+   "2e307322b6 Compare fixed V13 hybrid against V6 V7 V8 V12 on identical completed matches and doubles"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/f646adeef4bc...cfe36e97d558"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "failure",
+   "finished_at": "2026-11-15T06:23:05Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T06:22:02+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:30+00:00"
+}
