@@ -325,19 +325,64 @@ def folder(root):
     return Path(root) / DIR / FOLDER
 
 
+def displaced_previews(root, now, wanted):
+    """Rebuild an earlier preview as general research after both named fixtures are confirmed.
+
+    Only rolling dossiers are refreshed. Never change a pick or give an old report a new timestamp.
+    An incomplete selection or a missing fixture is not evidence that the match was replaced.
+    """
+    import v59_owner_pair as owner
+    import v62_official as official
+    current = {str(f["fixture_id"]) for why, f in wanted if why in ("official", "unofficial")}
+    days = Counter(owner.sydney_day(f["kickoff_utc"]) for why, f in wanted
+                   if why == "official" and owner.matches(f))
+    if not any(n == 2 for n in days.values()):
+        return []
+    rows, replaced = None, []
+    for path in sorted(folder(root).glob("*.json")):
+        d = read(path)
+        if not isinstance(d, dict) or d.get("why") != "official" or path.stem in current:
+            continue
+        try:
+            if (d["fixture_id"] != path.stem or days[d["day"]] != 2 or utc(d["kickoff"]) <= now
+                    or utc(d["made_at"]) > now):
+                continue
+            if rows is None:
+                rows = official.newest_rows(root)
+            f, received = rows[path.stem]
+            if (received > now or utc(f["kickoff_utc"]) != utc(d["kickoff"])
+                    or owner.sydney_day(f["kickoff_utc"]) != d["day"]
+                    or f["home_team"] != d["home"] or f["away_team"] != d["away"]
+                    or owner.matches(f) or (owner.extra(d["day"]) and owner.matches(f, d["day"], owner.extra(d["day"])))
+                    or official.fixture_problem(root, f, now, rows)):
+                continue
+            replaced.append(("coming", {**f, "fixture_id": path.stem}))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+    return replaced
+
+
 def research(ctx):
     """zz-scores: refresh the dossiers that are due, the official pair first."""
     todo, done, failed = [], [], 0
     wanted = targets(ctx.root, ctx.now)
+    # Use only spare writes from this run. Today's official and unofficial pairs always go first.
+    displaced = displaced_previews(ctx.root, ctx.now, wanted)
+    replaced = {f["fixture_id"] for _, f in displaced}
+    selected = {str(f["fixture_id"]) for _, f in wanted}
+    extra = [(why, f) for why, f in displaced if f["fixture_id"] not in selected]
+    changed = False
     for why, f in wanted:
         path = folder(ctx.root) / (f["fixture_id"] + ".json")
         old = read(path) or {}
         limit = NEAR if why in ("official", "unofficial") else FAR
         if not old or old.get("why") != why or ctx.now - utc(old["made_at"]) >= limit:
             todo.append((why, f, path))
+    todo.extend((why, f, folder(ctx.root) / (f["fixture_id"] + ".json")) for why, f in extra)
     for why, f, path in todo[:PER_RUN]:
         try:
             write(path, dossier(ctx.root, f, ctx.now, why))
+            changed |= f["fixture_id"] in replaced
             done.append(f"{f['home_team']} v {f['away_team']}")
         except (KeyError, TypeError, ValueError, IndexError, ZeroDivisionError) as exc:
             failed += 1
@@ -347,7 +392,7 @@ def research(ctx):
         if ctx.now - utc((read(path) or {}).get("kickoff") or ctx.now.isoformat()) > KEEP:
             path.unlink()
     counts = Counter(why for why, _ in wanted)
-    ctx.ask("zz-audit", "matches_check", f"match research {ctx.now:%Y-%m-%d %H}")
+    ctx.ask("zz-audit", "matches_check", f"match research {ctx.now:%Y-%m-%d %H}" + (" pair changed" if changed else ""))
     return {"summary": f"{len(wanted)} matches followed ({counts['official']} official, {counts['unofficial']} unofficial, {counts['predictable']} most "
                        f"predictable, {counts['coming']} of the coming days); {len(done)} updated",
             "metrics": {"followed": len(wanted), "by_reason": dict(counts), "updated": done, "waiting": max(0, len(todo)-PER_RUN),

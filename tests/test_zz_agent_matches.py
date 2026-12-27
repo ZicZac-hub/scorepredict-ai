@@ -77,6 +77,49 @@ def test_audit_finds_a_wrong_score_and_an_old_report(tmp_path):
     assert {i["code"] for i in c.found} == {"dossier_score", "dossier_old"}
 
 
+def test_replaced_preview_gets_a_real_refresh_without_displacing_both_pairs(tmp_path, monkeypatch):
+    day = "2026-12-23"
+    def fixture(i):
+        return {"fixture_id": str(i), "kickoff_utc": KO.isoformat(), "home_team_id": str(2*i),
+                "away_team_id": str(2*i+1), "home_team": f"H{i}", "away_team": f"A{i}", "status": "NS"}
+    first, second, third, fourth, previous = map(fixture, range(1, 6))
+    monkeypatch.setattr(owner, "PAIRS", {day: {"games": [first, second]}})
+    monkeypatch.setattr(owner, "EXTRAS", {day: {"games": [third, fourth]}})
+    wanted = [("official", first), ("official", second), ("unofficial", third), ("unofficial", fourth)]
+    monkeypatch.setattr(X, "targets", lambda *a: wanted)
+    path = X.folder(tmp_path) / "5.json"
+    old = report(fixture_id="5", home="H5", away="A5", made_at=(NOW - timedelta(hours=17)).isoformat())
+    write(path, old)
+    source = tmp_path / "v47_pro_five/fixtures" / (day + ".json")
+    def register(item, at=NOW):
+        write(source, {"fixtures": [item], "fetched_at_utc": at.isoformat()})
+    register(previous)
+    assert not X.displaced_previews(tmp_path, NOW, wanted[:1])
+    for edit in ({"home_team": "different"}, {"status": "PST"}, {"kickoff_utc": (KO + timedelta(hours=1)).isoformat()}):
+        register({**previous, **edit})
+        assert not X.displaced_previews(tmp_path, NOW, wanted)
+    register(previous, NOW + timedelta(minutes=2))
+    assert not X.displaced_previews(tmp_path, NOW, wanted)
+    register(previous)
+    assert not X.displaced_previews(tmp_path, KO, wanted)
+    made, checks = [], []
+    def refresh(root, f, now, why):
+        made.append((why, f["fixture_id"]))
+        return report(fixture_id=f["fixture_id"], why=why, home=f["home_team"], away=f["away_team"], notes=["rechecked"])
+    monkeypatch.setattr(X, "dossier", refresh)
+    monkeypatch.setattr(X, "PER_RUN", 4)
+    ctx = SimpleNamespace(root=tmp_path, now=NOW, ask=lambda *args: checks.append(args))
+    assert X.research(ctx)["metrics"]["waiting"] == 1
+    assert read(path) == old and made == [(why, f["fixture_id"]) for why, f in wanted]
+    assert X.research(ctx)["metrics"]["waiting"] == 0
+    assert made[-1] == ("coming", "5") and read(path)["notes"] == ["rechecked"]
+    assert read(path)["why"] == "coming" and read(path)["made_at"] == NOW.isoformat()
+    assert checks[-1][0:2] == ("zz-audit", "matches_check") and checks[-1][2].endswith("pair changed")
+    assert not X.research(ctx)["metrics"]["updated"]
+    audit = Z.Context(Z.Orchestrator(tmp_path, now=NOW, env={}), "zz-audit", {"kind": "matches_check"})
+    assert X.check(audit)["metrics"]["wrong"] == 0 and not audit.found
+
+
 def test_the_named_pair_comes_first_and_finished_matches_leave(tmp_path, monkeypatch):
     names = [{"fixture_id": str(i), "home_team": h, "away_team": a, "home_team_id": str(i*2), "away_team_id": str(i*2+1),
               "kickoff_utc": KO.isoformat()} for i, h, a in ((1, "C", "D"), (2, "E", "F"))]
