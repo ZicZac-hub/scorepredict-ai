@@ -2,31 +2,31 @@
   "balanced_only_vs_original": 0,
   "diversified_only_vs_original": 1,
   "exclusions": {
-    "awaiting_both_verified_results": 58
+    "awaiting_both_verified_results": 57
   },
   "frozen_balanced_weight": 0.15,
   "methods": {
     "balanced": {
-      "mean_estimated_probability_coverage": 0.056008221489069886,
-      "win_rate": 0.02631578947368421,
-      "wins": 3
+      "mean_estimated_probability_coverage": 0.05601629725741472,
+      "win_rate": 0.034782608695652174,
+      "wins": 4
     },
     "diversified": {
-      "mean_estimated_probability_coverage": 0.04281920361164534,
-      "win_rate": 0.017543859649122806,
+      "mean_estimated_probability_coverage": 0.04282440299678799,
+      "win_rate": 0.017391304347826087,
       "wins": 2
     },
     "original": {
-      "mean_estimated_probability_coverage": 0.056722654764260236,
-      "win_rate": 0.02631578947368421,
-      "wins": 3
+      "mean_estimated_probability_coverage": 0.05672451806934255,
+      "win_rate": 0.034782608695652174,
+      "wins": 4
     }
   },
   "note": "Consecutive same-league pairs from a single snapshot batch. New pairs record the decision time before both kickoffs and require identity-matched verified finals. Both scores must match within one saved row. No automatic promotion.",
   "original_only_vs_balanced": 0,
-  "original_only_vs_diversified": 2,
+  "original_only_vs_diversified": 3,
   "pairs_frozen": 172,
-  "pairs_verified": 114,
+  "pairs_verified": 115,
   "rows": [
     {
       "actual_scores": [
@@ -3282,6 +3282,37 @@
       "original_probability_coverage": 0.06620214204643603,
       "pair_key": "PL_1557530_1557531",
       "second_match": "Fulham vs Brighton"
+    },
+    {
+      "actual_scores": [
+        "1-1",
+        "1-2"
+      ],
+      "balanced_coverage": {
+        "distinct_exact_score_pairs": 5,
+        "match_1_scores": 3,
+        "match_2_scores": 3
+      },
+      "balanced_hit": true,
+      "balanced_probability_coverage": 0.056936934848726,
+      "diversified_coverage": {
+        "distinct_exact_score_pairs": 5,
+        "match_1_scores": 5,
+        "match_2_scores": 5
+      },
+      "diversified_hit": false,
+      "diversified_probability_coverage": 0.04341713290305032,
+      "first_match": "Hull City vs Liverpool",
+      "league": "PL",
+      "original_coverage": {
+        "distinct_exact_score_pairs": 5,
+        "match_1_scores": 3,
+        "match_2_scores": 3
+      },
+      "original_hit": true,
+      "original_probability_coverage": 0.056936934848726,
+      "pair_key": "PL_1557532_1557535",
+      "second_match": "Newcastle vs Manchester City"
     },
     {
       "actual_scores": [
