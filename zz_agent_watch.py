@@ -267,9 +267,24 @@ def code_of(ref):
 
 
 def work(root, also):
-    """One pass of all six agents: the pick's own checks and whatever else is due."""
+    """One pass of all seven agents: the pick's own checks and whatever else is due."""
     from zz_agents import Orchestrator
     return Orchestrator(root, executor="continuous").tick(budget=240, independent=True, also=also)
+
+
+def initial_comparison(root):
+    """A release can check out main before the independent shadow job first publishes.
+
+    Recheck only the workers which already reported waiting. Normal search and
+    request limits still apply. Subsequent reports follow the regular schedule.
+    """
+    from zz_agent_tools import FIVE_TASKS
+    if not (Path(root) / "v64/comparison.json").is_file():
+        return ()
+    saved = read(Path(root) / DIR / "results.json") or {}
+    jobs = {**FIVE_TASKS, "zz-news": ("search", 5)}
+    return tuple((agent, kind) for agent, (kind, _) in jobs.items()
+                 if (saved.get(f"{agent}.{kind}", {}).get("metrics", {}).get("engine_check") or {}).get("state") == "waiting")
 
 
 def finals(root):
@@ -283,6 +298,7 @@ def keep_working(root, until, *, clock=None, sleep=time.sleep, refresh=refresh, 
     clock = clock or (lambda: datetime.now(timezone.utc))
     report = {"passes": 0, "failed": 0, "published": 0, "windows": 0, "ended": "time"}
     mine, sent, known = code("HEAD"), clock(), finals(root)
+    first_check = True
 
     def send():
         try:
@@ -313,8 +329,14 @@ def keep_working(root, until, *, clock=None, sleep=time.sleep, refresh=refresh, 
             except (OSError, subprocess.SubprocessError):
                 report["failed"] += 1                # the data already here is still usable
             now_known = finals(root)
+            ready = first_check and (Path(root) / "v64/comparison.json").is_file()
             try:
-                work(root, PICK + (LEARN if now_known > known else ()))
+                initial = initial_comparison(root) if ready else ()
+                work(root, PICK + (LEARN if now_known > known else ()) + initial)
+                if ready:
+                    first_check = False
+                if initial:
+                    sent = clock() - PUBLISH_EVERY
                 report["passes"], known = report["passes"] + 1, now_known
             except Exception as exc:  # noqa: BLE001  one failed pass must not end the run
                 report["failed"] += 1

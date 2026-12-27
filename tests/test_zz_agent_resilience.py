@@ -83,3 +83,30 @@ def test_cohere_has_a_bounded_longer_timeout():
         raise requests.ReadTimeout()
     with pytest.raises(requests.ReadTimeout):
         panel.ask("cohere", "testing", "test", "prompt", request=post)
+
+
+def test_prior_panel_receipts_distinguish_partial_coverage_from_a_missing_vote(tmp_path):
+    from zz_agent_tasks import research_coverage
+    root = tmp_path / "llm_research"
+    ctx = agents.Context(agents.Orchestrator(tmp_path, now=NOW), "zz-data", {"kind": "freshness"})
+    errors = {"cohere": {"reason": "provider_timeout"}, "claude": {"reason": "billing_required"}}
+    write(root / "status.json", {"last_attempt_errors": errors, "provider_error_details": errors, "captured": 2,
+          "configured_providers": list(errors), "selected_fixture_ids": ["5", "6"], "matched_original_forecast_ids": ["A", "B"],
+          "checked_at_utc": (NOW - timedelta(minutes=10)).isoformat()})
+    for fid, source, name in (("5", "A", "cohere"), ("6", "stale", "claude")):
+        write(root / f"forecasts/API-Football_{fid}_x.json", {"fixture_id": fid, "source_forecast_id": source,
+              "research_only": True, "provider": "API-Football", "votes": {name: VOTE}, "research_as_of_utc": NOW.isoformat(),
+              "captured_at_utc": NOW.isoformat(), "kickoff_utc": (NOW + timedelta(minutes=30)).isoformat()})
+    got = research_coverage(ctx)
+    assert got["failed"] == 1 and got["partial"] == ["cohere"] and got["accepted"] == {"cohere": 1}
+    assert {x["code"] for x in ctx.found} == {"research_ai", "research_partial"}
+
+
+def test_worker_refresh_only_after_first_comparison_arrives(tmp_path):
+    import zz_agent_watch as watch
+    write(tmp_path / "zz_agents/results.json", {
+        "zz-audit.five_results": {"metrics": {"engine_check": {"state": "checked"}}},
+        "zz-scores.five_fit": {"metrics": {"engine_check": {"state": "waiting"}}}})
+    assert not watch.initial_comparison(tmp_path)
+    write(tmp_path / "v64/comparison.json", {})
+    assert watch.initial_comparison(tmp_path) == (("zz-scores", "five_fit"),)

@@ -12,6 +12,7 @@ import zz_agents as agents
 import zz_agent_tasks as tasks
 from test_v64_worker import DAY, KO, MIN, SETTINGS, fixture, put, root  # noqa: F401
 import test_zz_agent_v63 as primary
+from test_unofficial_pair import extra, named, MIDNIGHT  # noqa: F401
 
 pytestmark = pytest.mark.v56_site
 
@@ -147,3 +148,18 @@ def test_no_silent_success_on_publication_failure(monkeypatch):
         returncode = 1
     monkeypatch.setattr(W, "_git", lambda *a: Failed())
     assert not W.publish()
+
+
+def test_additional_named_pair_uses_only_the_matching_window(extra, monkeypatch):
+    monkeypatch.setattr(C, "FIRST", primary.DAY)
+    root = extra["root"]
+    put(root / "v64/switch.json", {"mode": "shadow"})
+    put(root / "v64/weights.json", W.seal(SETTINGS))
+    assert extra["lock"](MIDNIGHT)[0]["state"] == "locked"
+    W.run(root, MIDNIGHT + 5*MIN)
+    report = _report(root)
+    assert report["totals"]["unofficial"]["pending"] == 1, report["rows"]
+    assert report["totals"]["official"]["pending"] == 0
+    side = W.read(C._path(root, "unofficial", primary.DAY))["forecast"]
+    assert side["window"] == "same_as_v63" and side["v63"]["from"] == "saved lock"
+    assert not W.lock_path(root, primary.DAY).exists()
