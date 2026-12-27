@@ -56,7 +56,7 @@ In the repository's Settings, open Rules, then Rulesets, and add a tag ruleset f
 
 ## Football and prediction history
 
-The workflow [History archive](.github/workflows/history-archive.yml) runs every three hours and after each release. It reads what is new on `main` and adds it to monthly files. A value that changes becomes a new line under the old one. A value no source reported stays empty.
+The workflow [History archive](.github/workflows/history-archive.yml) runs every three hours and after each release. GitHub often starts timed runs hours late, so the agents' workflow also looks every 15 minutes and starts the archive when it is more than three hours old. It reads what is new on `main` and adds it to monthly files. A value that changes becomes a new line under the old one. A value no source reported stays empty.
 
 * A checked result always beats a listed one. A disagreement is stored in `finished-matches/disagreements`.
 * A "final score" dated before its own kickoff goes to `finished-matches/impossible` and is not counted.
