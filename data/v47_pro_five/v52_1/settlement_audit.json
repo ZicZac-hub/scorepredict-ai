@@ -1,5 +1,5 @@
 {
- "checked_at_utc": "2026-12-27T00:23:05.066249+00:00",
+ "checked_at_utc": "2026-12-27T09:46:16.393611+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
@@ -29,12 +29,13 @@
    },
    "v51_every_game": {
     "verified": 1134,
-    "void": 19
+    "void": 19,
+    "pending": 1
    },
    "v52_every_game": {
-    "verified": 1338,
+    "verified": 1341,
     "void": 22,
-    "pending": 1
+    "pending": 2
    }
   },
   "latency": {
@@ -95,30 +96,18 @@
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 1338,
+    "verified_legs": 1341,
     "median_minutes_after_full_time": 6.2,
     "p90_minutes": 338.5,
-    "within_60_minutes": 1072,
-    "over_4_hours": 173
+    "within_60_minutes": 1074,
+    "over_4_hours": 174
    }
   },
-  "overdue_pending": [
-   {
-    "provider_status_at_last_check": "NS",
-    "last_check_utc": "2026-12-26T16:51:35.153711+00:00",
-    "series": "v52_every_game",
-    "record": "v52_game_sets/1640149.json",
-    "fixture_id": "1640149",
-    "match": "Dhaka Wanderers v Bangladesh Police",
-    "kickoff_utc": "2026-12-25T08:30:00+00:00",
-    "reason": "awaiting_result",
-    "hours_since_kickoff": 39.9
-   }
-  ]
+  "overdue_pending": []
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 2504,
+  "games_checked": 2509,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -156,9 +145,9 @@
    },
    "exact": {
     "wins": 193,
-    "losses": 1468,
-    "settled": 1661,
-    "pending": 1,
+    "losses": 1471,
+    "settled": 1664,
+    "pending": 2,
     "void": 21,
     "rate": 11.6
    },
@@ -180,59 +169,59 @@
    }
   },
   "outcome_summary": {
-   "total": 1661,
-   "correct": 853,
+   "total": 1664,
+   "correct": 856,
    "incorrect": 808,
    "accuracy": 51.4,
    "loss_rate": 48.6,
    "counts": {
-    "win": 718,
+    "win": 720,
     "draw": 412,
-    "loss": 531
+    "loss": 532
    },
    "rates": {
-    "win": 43.2,
+    "win": 43.3,
     "draw": 24.8,
     "loss": 32.0
    }
   }
  },
  "data_sources": {
-  "legs": 1399,
+  "legs": 1403,
   "by_item": {
    "head_to_head": {
-    "API-Football": 1080,
+    "API-Football": 1084,
     "none": 319
    },
    "injuries": {
-    "API-Football": 540,
-    "none": 859
+    "API-Football": 541,
+    "none": 862
    },
    "lineups": {
-    "none": 1388,
+    "none": 1392,
     "GOAL API (fallback)": 10,
     "API-Football": 1
    },
    "odds": {
-    "API-Football": 1399
+    "API-Football": 1403
    },
    "outside_prediction": {
-    "API-Football": 605,
-    "none": 794
+    "API-Football": 608,
+    "none": 795
    },
    "players": {
-    "API-Football": 324,
-    "none": 1075
+    "API-Football": 326,
+    "none": 1077
    },
    "provider_xg": {
-    "API-Football": 491,
-    "none": 908
+    "API-Football": 493,
+    "none": 910
    },
    "results_and_settlement": {
-    "API-Football": 1399
+    "API-Football": 1403
    },
    "team_history": {
-    "API-Football": 1335,
+    "API-Football": 1339,
     "none": 64
    }
   },
