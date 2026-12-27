@@ -272,19 +272,26 @@ def work(root, also):
     return Orchestrator(root, executor="continuous").tick(budget=240, independent=True, also=also)
 
 
-def initial_comparison(root):
-    """A release can check out main before the independent shadow job first publishes.
+def initial_comparison(root, report=None):
+    """Catch up after a late publication, including one during a continuous run.
 
-    Recheck only the workers which already reported waiting. Normal search and
-    request limits still apply. Subsequent reports follow the regular schedule.
+    Only recheck the workers that missed the report. An unchanged failure
+    waits for another report or the ordinary task schedule.
     """
     from zz_agent_tools import FIVE_TASKS
-    if not (Path(root) / "v64/comparison.json").is_file():
+    if report is None:
+        report = read(Path(root) / "v64/comparison.json")
+    if not isinstance(report, dict):
         return ()
     saved = read(Path(root) / DIR / "results.json") or {}
     jobs = {**FIVE_TASKS, "zz-news": ("search", 5)}
-    return tuple((agent, kind) for agent, (kind, _) in jobs.items()
-                 if (saved.get(f"{agent}.{kind}", {}).get("metrics", {}).get("engine_check") or {}).get("state") == "waiting")
+    due = []
+    for agent, (kind, _) in jobs.items():
+        old = saved.get(f"{agent}.{kind}", {}).get("metrics", {}).get("engine_check") or {}
+        if old.get("state") == "waiting" or (old.get("state") == "unavailable"
+                and report.get("checked_at") and report["checked_at"] != old.get("as_of")):
+            due.append((agent, kind))
+    return tuple(due)
 
 
 def finals(root):
@@ -298,7 +305,7 @@ def keep_working(root, until, *, clock=None, sleep=time.sleep, refresh=refresh, 
     clock = clock or (lambda: datetime.now(timezone.utc))
     report = {"passes": 0, "failed": 0, "published": 0, "windows": 0, "ended": "time"}
     mine, sent, known = code("HEAD"), clock(), finals(root)
-    first_check = True
+    last_comparison = None
 
     def send():
         try:
@@ -329,12 +336,12 @@ def keep_working(root, until, *, clock=None, sleep=time.sleep, refresh=refresh, 
             except (OSError, subprocess.SubprocessError):
                 report["failed"] += 1                # the data already here is still usable
             now_known = finals(root)
-            ready = first_check and (Path(root) / "v64/comparison.json").is_file()
+            comparison = read(Path(root) / "v64/comparison.json")
+            generation = comparison.get("checked_at") if isinstance(comparison, dict) else None
             try:
-                initial = initial_comparison(root) if ready else ()
+                initial = initial_comparison(root, comparison) if generation and generation != last_comparison else ()
                 work(root, PICK + (LEARN if now_known > known else ()) + initial)
-                if ready:
-                    first_check = False
+                last_comparison = generation
                 if initial:
                     sent = clock() - PUBLISH_EVERY
                 report["passes"], known = report["passes"] + 1, now_known
