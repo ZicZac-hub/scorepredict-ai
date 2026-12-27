@@ -1,6 +1,8 @@
 {
- "as_of": "2026-12-27T02:54:00.848125+00:00",
+ "as_of": "2026-12-27T02:58:30.751977+00:00",
+ "coverage": 0.141679046167981,
  "day": "2026-12-28",
+ "expires": "2026-12-27T04:21:43.346247+00:00",
  "fixtures": [
   {
    "away_team": "CS Hammam-Lif",
@@ -54,9 +56,9 @@
    "day": "2026-12-28",
    "fixture_id": "1607502",
    "hda": [
-    0.7415,
-    0.1945,
-    0.064
+    0.7089,
+    0.2119,
+    0.0792
    ],
    "home_team": "CS Sfaxien",
    "home_team_id": "983",
@@ -67,28 +69,66 @@
    "quality": "medium",
    "top": [
     [
-     "2-0",
-     0.1829
+     "1-0",
+     0.1763
     ],
     [
-     "1-0",
-     0.175
+     "2-0",
+     0.1734
     ],
     [
      "3-0",
-     0.1196
+     0.1073
     ],
     [
      "0-0",
-     0.0955
+     0.1008
     ],
     [
      "1-1",
-     0.082
+     0.0908
     ]
    ]
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.18967087860029297,
+   "joint_probability": 0.03304974823628978,
+   "score1": "1-0",
+   "score2": "1-0",
+   "second_probability": 0.17424787864212876
+  },
+  {
+   "first_probability": 0.18967087860029297,
+   "joint_probability": 0.031887798606127324,
+   "score1": "1-0",
+   "score2": "2-0",
+   "second_probability": 0.1681217424701594
+  },
+  {
+   "first_probability": 0.1644566373605199,
+   "joint_probability": 0.028656220188688453,
+   "score1": "2-0",
+   "score2": "1-0",
+   "second_probability": 0.17424787864212876
+  },
+  {
+   "first_probability": 0.1644566373605199,
+   "joint_probability": 0.027648736433833723,
+   "score1": "2-0",
+   "score2": "2-0",
+   "second_probability": 0.1681217424701594
+  },
+  {
+   "first_probability": 0.11728431279794446,
+   "joint_probability": 0.020436542703041696,
+   "score1": "0-0",
+   "score2": "1-0",
+   "second_probability": 0.17424787864212876
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
@@ -112,19 +152,79 @@
    "usable_until": "2026-12-27T04:21:43.346247+00:00"
   },
   {
-   "books": 0,
+   "books": 6,
    "id": "1607502",
    "lineup": false,
    "match": "CS Sfaxien v ES Metlaoui",
-   "next_refresh": "2026-12-27T02:54:00.848125+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 6
+   "next_refresh": "2026-12-27T04:16:31.238196+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 6,
+   "support": {
+    "accepted": 21,
+    "books": {
+     "1x2": 9,
+     "btts": 5,
+     "over_under": 7
+    },
+    "rejected": {}
    },
-   "stored": 6
+   "usable_until": "2026-12-27T04:26:31.238196+00:00"
   }
  ],
- "record_sha256": "b87ed055b172a9c8247e7c4149c0788d73f53334103f99b57280643093ec2d5f",
- "state": "waiting for inputs"
+ "record_sha256": "86c8b0eb232b9fbfb9ad9e4a1a01a6fa9d50e450073163344acc289fa0a13312",
+ "risk": {
+  "any_line": 0.141679,
+  "matches": [
+   {
+    "covered": 0.471412,
+    "left_out": 0.528588,
+    "left_out_by_result": {
+     "away": 0.096915,
+     "draw": 0.117626,
+     "home": 0.314048
+    },
+    "match": "Club Africain v CS Hammam-Lif",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.618345,
+      "goals": 0,
+      "no_goal_chance": 0.618345,
+      "team": "CS Hammam-Lif"
+     }
+    ],
+    "scores": [
+     "1-0",
+     "2-0",
+     "0-0"
+    ]
+   },
+   {
+    "covered": 0.34237,
+    "left_out": 0.65763,
+    "left_out_by_result": {
+     "away": 0.078366,
+     "draw": 0.212733,
+     "home": 0.366531
+    },
+    "match": "CS Sfaxien v ES Metlaoui",
+    "repeated": [],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.627205,
+      "goals": 0,
+      "no_goal_chance": 0.627205,
+      "team": "ES Metlaoui"
+     }
+    ],
+    "scores": [
+     "1-0",
+     "2-0"
+    ]
+   }
+  ],
+  "no_line": 0.858321
+ },
+ "state": "preview only"
 }
