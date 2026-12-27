@@ -1361,6 +1361,7 @@ def render(st):
         sent = _compact(data)
     # ``answers``: Streamlit passes nothing on when all is identical, and the page would wait for a reply.
     request = _component()(data={**sent, "live": live, "answers": asked.get("at")}, view=str(st.query_params.get("view", "")),
+                           date=str(st.query_params.get("date", "")),
                            chat_reply=st.session_state.get("zz_chat_reply"),
                            key="ziczac_matchday", default=None)
     chat = request.get("chat") if isinstance(request, dict) else None

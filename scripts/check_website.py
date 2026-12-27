@@ -23,6 +23,7 @@ SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("A
            ("daily-results", '#main button:has-text("Daily pick")', "Daily pick · 7 scores"),
            ("five-doubles", ".modes button:nth-child(2)", "Exact 5 doubles"),
            ("win-draw-lose", ".modes button:nth-child(3)", "Win, draw or lose"),
+           ("wdl-previous-date", '#main button[aria-label="Previous date"]', "Full time"),
            ("win-draw-results", '#main button:has-text("Finished matches")', "Finished matches"),
            ("agents-home", "#nav button:nth-child(1)", "Real results so far"),
            ("agents", '#main button:has-text("Agents")', "Football data"),
@@ -125,6 +126,30 @@ def check_finished_matches(browser):
     expect(cards.locator(".gold")).to_have_text("0–1")
     tap("Predictions")
     tap("Win/draw")
+    # No past date is in the fixture calendar. The arrows must use the saved
+    # outcomes, including when a new data snapshot arrives on an open page.
+    day = page.get_by_label("Choose date", exact=True)
+    tap("Previous date")
+    expect(day).to_have_value(game["day"])
+    expect(page.locator(".wrow .note")).to_contain_text("Full time 0–1 · Predicted South · Result South · HIT")
+    expect(page.locator(".wrow .three .y em")).to_have_text("South")
+    tap("Previous date")
+    expect(day).to_have_value(earlier["day"])
+    expect(page.locator(".wrow .note")).to_contain_text("MISS · Corrected from 1–0")
+    expect(page.get_by_role("button", name="Previous date")).to_be_disabled()
+    updated = dict(data, today=data["focus"], days=[data["focus"], "2026-12-28"])
+    page.evaluate("args => window.postMessage({type: 'streamlit:render', args}, '*')",
+                  {"data": updated, "view": "wdl", "date": game["day"]})
+    expect(day).to_have_value(earlier["day"])
+    tap("Next date")
+    expect(day).to_have_value(game["day"])
+    day.select_option(earlier["day"])
+    tap("Finished matches")
+    expect(cards).to_have_count(1)
+    expect(cards).to_contain_text("East v South")
+    tap("Predictions")
+    tap("Today")
+    expect(day).to_have_value(data["focus"])
     tap("Finished matches")
     expect(cards).to_have_count(2)
     expect(cards.first).to_contain_text("HIT")
@@ -137,6 +162,11 @@ def check_finished_matches(browser):
     expect(page.locator("#main h1")).to_have_text("Win, draw or lose")
     tap("5 doubles")
     expect(page.locator("#main .history-link")).to_have_count(0)
+    page.reload()
+    page.evaluate("args => window.postMessage({type: 'streamlit:render', args}, '*')",
+                  {"data": updated, "view": "wdl", "date": game["day"]})
+    expect(day).to_have_value(game["day"])
+    expect(page.locator(".wrow .note")).to_contain_text("Full time 0–1")
     page.close()
 
 
@@ -195,6 +225,11 @@ def main():
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
                     if name == "agents" and frame.locator(".agent").count() != 7:
                         problems.append(f"{device}: expected seven independent agent cards")
+                    if name == "wdl-previous-date":
+                        selected = frame.locator(".wdl-days button[aria-pressed=true]")
+                        expect(selected).to_be_in_viewport()
+                        expect(frame.locator(".wrow .note").first).to_contain_text(re.compile(r"Full time .+ (HIT|MISS)"))
+                        print(device, "verified Win/draw day", frame.locator(".wdl-calendar select").input_value())
                     if name.endswith("-results") and not frame.locator("#main .result-card .chip").count():
                         problems.append(f"{device} {name}: no verified scores in the saved history")
                     if name in ("agents", "five-doubles") and Path("data/zz_agents/exact_five/registration.json").exists():

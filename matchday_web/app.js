@@ -114,6 +114,28 @@
     return el('div', { cls: 'days', role: 'group', 'aria-label': 'Pick a day' }, data.days.map(day => el('button', { 'aria-pressed': String(day === state.day), on: () => set({ day, league: 'All', list: 0 }) },
       el('span', {}, onDay(day, { weekday: 'short' })), num(onDay(day, { day: 'numeric' })))));
   }
+  // The fixture calendar only covers a few days. Keep the Win/draw selection
+  // independent so refreshing fixtures can't reset a selected archive date.
+  function winDays(days, day, today) {
+    const pick = wdlDay => set({ wdlDay, wdlLeague: 'All', wdlList: 0 });
+    const at = days.indexOf(day), start = Math.max(0, Math.min(at - 2, days.length - 5));
+    const step = (by, iconName, label) => el('button', {
+      cls: 'nudge', 'aria-label': label, disabled: !days[at + by], on: () => pick(days[at + by]),
+    }, icon(iconName, 20));
+    const jump = el('select', { 'aria-label': 'Choose date' },
+      [...days].reverse().map(d => el('option', { value: d, selected: d === day },
+        onDay(d, { day: 'numeric', month: 'short', year: 'numeric' }))));
+    jump.addEventListener('change', () => pick(jump.value));
+    return el('div', { cls: 'wdl-calendar' },
+      el('div', { cls: 'days wdl-days', role: 'group', 'aria-label': 'Win/draw dates' },
+        step(-1, 'left', 'Previous date'),
+        days.slice(start, start + 5).map(d => el('button', {
+          'aria-label': longDay(d), 'aria-pressed': String(d === day), on: () => pick(d),
+        }, el('span', {}, onDay(d, { weekday: 'short' })), num(onDay(d, { day: 'numeric' })))),
+        step(1, 'right', 'Next date')),
+      el('div', { cls: 'result-filters' }, jump,
+        el('button', { cls: 'history-link', on: () => pick(today) }, 'Today')));
+  }
   /* Days to pick from, newest first on screen, so tomorrow is always one tap away. */
   function dayPicker(days, chosen, pick) {
     const span = days.length > 5 ? 4 : days.length, last = days.length - 1;
@@ -127,10 +149,9 @@
         el('span', {}, onDay(day, { weekday: 'short' })), num(onDay(day, { day: 'numeric' })))),
       days.length > span && step(1, 'right', 'Later days'));
   }
-  function chips() {
-    const names = leagues(gamesOn(state.day));
+  function chips(names = leagues(gamesOn(state.day)), selected = state.league, choose = league => set({ league, list: 0 })) {
     if (names.length < 3) return null;
-    const row = el('div', { cls: 'chips' }, names.map(name => el('button', { 'aria-pressed': String(name === state.league), on: () => set({ league: name, list: 0 }) }, name === 'All' ? 'All games' : name)));
+    const row = el('div', { cls: 'chips' }, names.map(name => el('button', { 'aria-pressed': String(name === selected), on: () => choose(name) }, name === 'All' ? 'All games' : name)));
     /* Arrows for people using a mouse, who cannot swipe the row sideways. */
     const slide = (by, name, label) => el('button', { cls: 'nudge', 'aria-label': label, on: () => row.scrollBy({ left: by * Math.round(row.clientWidth * 0.800), behavior: 'smooth' }) }, icon(name, 20, 2.600));
     return el('div', { cls: 'chiprow' }, slide(-1, 'left', 'Previous leagues'), row, slide(1, 'right', 'More leagues'));
@@ -588,25 +609,38 @@
     ten: () => doublesPage(10),
 
     wdl() {
-      const list = filtered().filter(g => g.hda), size = 24, at = Math.min(state.list, Math.max(0, Math.ceil(list.length / size) - 1));
+      const today = data.today || data.focus;
+      const days = [...new Set([today, ...data.days.filter(d => d >= today), ...bars().map(g => g.day)])].sort();
+      const day = days.includes(state.wdlDay) ? state.wdlDay : today;
+      const past = day < today;
+      const games = past ? bars().filter(g => g.day === day) : gamesOn(day).filter(g => g.hda);
+      const names = leagues(games);
+      const league = names.length > 2 && names.includes(state.wdlLeague) ? state.wdlLeague : 'All';
+      const list = league === 'All' ? games : games.filter(g => g.league === league);
+      const size = 24, at = Math.min(state.wdlList || 0, Math.max(0, Math.ceil(list.length / size) - 1));
+      const hits = list.filter(g => g.correct).length;
+      const summary = past ? `${plural(list.length, 'finished match')} · ${plural(hits, 'hit')} · ${plural(list.length - hits, 'miss')}`
+        : 'Yellow is the pick';
       return [
-        modes('wdl'), predictionHeading('wdl', 'Win, draw or lose'), el('div', { cls: 'sub' }, `${shortDay(state.day)}, yellow is the pick`),
-        dayStrip(), chips(),
-        list.length ? el('div', { cls: 'match-grid' }, list.slice(at * size, (at + 1) * size).map(winRow)) : noGames(),
-        pager(list.length, size),
+        modes('wdl'), predictionHeading('wdl', 'Win, draw or lose', past ? day : ''),
+        el('div', { cls: 'sub', role: 'status' }, `${shortDay(day)} · ${summary}`),
+        winDays(days, day, today), chips(names, league, wdlLeague => set({ wdlLeague, wdlList: 0 })),
+        list.length ? el('div', { cls: 'match-grid' }, list.slice(at * size, (at + 1) * size).map(winRow))
+          : past ? none('No verified results for this date.') : none('Scores come out about a day before kick-off.'),
+        pager(list.length, size, 'wdlList'),
       ];
     },
   };
 
-  function predictionHeading(mode, title) {
+  function predictionHeading(mode, title, resultDay = '') {
     return el('div', { cls: 'prediction-heading' }, el('h1', {}, title),
       el('button', { cls: 'history-link', on: () => go('finished', {
-        resultMode: mode, resultDay: '', resultLeague: '', resultPage: 0,
+        resultMode: mode, resultDay, resultLeague: '', resultPage: 0,
       }) }, icon('matches', 18), 'Finished matches'));
   }
 
+  const outcomeTeam = (g, key) => ({ win: g.home, draw: 'Draw', loss: g.away })[key];
   function finishedCard(g, hit, wdl, daily) {
-    const outcome = key => ({ win: g.home, draw: 'Draw', loss: g.away })[key];
     return el('article', { cls: 'card result-card' },
       el('div', { cls: 'row' }, el('small', { cls: 'grow' }, [shortDay(g.day), time(g.ko), g.league].filter(Boolean).join(' · ')),
         el('b', { cls: hit ? 'good' : 'bad' }, hit ? 'HIT' : 'MISS')),
@@ -614,8 +648,8 @@
         el('span', { cls: 'end' }, chip(dash(g.final)), 'FT')),
       daily ? el('div', { cls: 'picked-lines' }, g.top.map(([score]) =>
         el('span', { cls: score === g.final ? 'tag gold' : 'tag' }, dash(score))))
-        : el('div', { cls: 'result-pick' }, 'Predicted ', el('b', {}, wdl ? outcome(g.outcome_pick) : dash(g.top[0][0])),
-          wdl && [' · Result ', el('b', {}, outcome(g.outcome))]),
+        : el('div', { cls: 'result-pick' }, 'Predicted ', el('b', {}, wdl ? outcomeTeam(g, g.outcome_pick) : dash(g.top[0][0])),
+          wdl && [' · Result ', el('b', {}, outcomeTeam(g, g.outcome))]),
       g.corrected_from && el('small', {}, 'Corrected from ', dash(g.corrected_from)));
   }
 
@@ -707,10 +741,15 @@
     return pick >= 0 ? pick : g.hda.indexOf(Math.max(...g.hda));
   }
   function winRow(g) {
+    if (!g.hda) return finishedCard(g, g.correct, true, false);
     const best = outcomeIndex(g);
+    const hit = g.correct ?? correctOutcome(g);
     return el('div', { cls: 'card wrow' }, el('div', { cls: 'row flat' }, kits(g.home, g.away), el('b', { cls: 'h grow' }, `${g.home} v ${g.away}`), g.live && g.state !== 'done' ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), `${dash(g.live.score)} · ${g.live.label}`) : num(g.state === 'done' ? dash(g.final) : time(g.ko), 'time')),
       el('div', { cls: 'three' }, [g.home, 'Draw', g.away].map((name, i) => el('div', { cls: i === best && 'y' }, el('em', {}, name), el('b', { cls: 'num' }, g.hda[i] + '%'), bar(g.hda[i], 'thin')))),
-      g.state === 'done' && el('small', { cls: 'note' }, 'Full time: ', dash(g.final), ' · Predicted ', outcomeLabel(g.outcome_pick), ' · ', resultTag(correctOutcome(g))));
+      g.state === 'done' && el('small', { cls: 'note' }, 'Full time ', dash(g.final),
+        hit != null && [' · Predicted ', outcomeTeam(g, g.outcome_pick), ' · Result ', outcomeTeam(g, actualOutcome(g)), ' · ',
+          el('b', { cls: hit ? 'good' : 'bad' }, hit ? 'HIT' : 'MISS')],
+        g.corrected_from && ' · Corrected from ' + dash(g.corrected_from)));
   }
   /* Live, unofficial score of a game being played; the pick counts only when the result is verified. */
   function livePanel(g, top) {
@@ -1281,7 +1320,7 @@
   }
   let base = null, version = null, signature = '', liveSignature = '';
   const showsLive = () => ['home', 'matches', 'score', 'five', 'ten', 'wdl'].includes(state.page);
-  function receive(sent, view) {
+  function receive(sent, view, date) {
     if (sent && sent.same) {                    // nothing new was saved: only live scores and the check time
       if (!base || sent.version !== version) { version = null; ask(); return; }
       Object.assign(base, { source_checked_at: sent.source_checked_at, source_stale: sent.source_stale, live: sent.live });
@@ -1303,6 +1342,7 @@
       if (firstTime) {
         const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', agents: 'agents', history: 'efive', methods: 'methods', v47: 'five', single50: 'score', score: 'score', wdl: 'wdl', highlights: 'highlights', how: 'how' }[view];
         if (wanted) state.page = wanted;
+        if (wanted === 'wdl' && date) Object.assign(state, { wdlDay: date, wdlLeague: 'All', wdlList: 0 });
       }
     }
     draw(firstTime);
@@ -1320,7 +1360,7 @@
     const args = event.data.args || {};
     waiting = false;
     if (args.data && args.data.same && base) base.refreshing = args.data.refreshing;
-    receive(args.data, args.view);
+    receive(args.data, args.view, args.date);
   });
   setInterval(() => { if (!document.hidden && due()) ask(); }, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - asked > 2000) ask(); });
