@@ -364,7 +364,7 @@ def unversioned(value):
     """The same report with ``blend`` and ``match`` in its field names instead of engine versions. ``plain``
     cleans texts only, so the first V63 report put version names in the page's data (23 Dec 2026)."""
     if isinstance(value, dict):
-        return {k.replace("v63", "blend").replace("v58", "match"): unversioned(v) for k, v in value.items()}
+        return {k.replace("v63", "blend").replace("v64", "shadow").replace("v58", "match"): unversioned(v) for k, v in value.items()}
     return [unversioned(v) for v in value] if isinstance(value, list) else value
 
 
@@ -396,8 +396,10 @@ def control_centre(root, now=None):
         problem = max((row.get("problems") or {}).values(), key=lambda r: r["at"], default={})
         learning = {k: v for k, v in row.get("learning", {}).items() if k != "samples"}
         learning["samples"] = len(row.get("learning", {}).get("samples", []))
-        study_task = results.get(agent + "." + FIVE_TASKS.get(agent, ("",))[0]) or {}
-        agents.append({"study_check": study_task.get("summary"), "study_at": study_task.get("at"),
+        study_task = results.get(agent + "." + FIVE_TASKS.get(agent, ("search",))[0]) or {}
+        check = (study_task.get("metrics") or {}).get("engine_check") or {}
+        agents.append({"comparison": check.get("summary"), "comparison_at": check.get("as_of"),
+                       "study_check": study_task.get("summary") if agent in FIVE_TASKS else None, "study_at": study_task.get("at"),
                        "learning": learning, "id": agent, "name": name, "status": status_of(agent, state, queue, now),
                        "heartbeat": row.get("last_heartbeat"), "last_success": row.get("last_success"),
                        "next_run": due.replace(microsecond=0).isoformat() if due else None,
@@ -414,6 +416,7 @@ def control_centre(root, now=None):
     study = metric("zz-pairs.five_select")
     training = metric("zz-scores.five_fit")
     return plain({"available": True, "agents": agents,
+            "comparison": (metric("zz-audit.five_results").get("engine_check") or {}).get("scoreboard"),
             "five_study": {"engine": "Blended model" if study.get("official_engine") == "V63" else None,
                            "reference_engine": "Match model" if study.get("reference_engine") == "V58" else None,
                            "from_day": study.get("v63_from_day"),

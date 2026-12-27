@@ -8,12 +8,12 @@ the web can look for those.
 
 * Two connected services search: Gemini with Google Search and OpenAI with web search.
 * A name is kept only when the service itself attached a web page to that very line. Model text alone is dropped.
-* It is labelled as found by AI and not checked by a person. No score, price, lock or grade reads it.
+* It is labelled as found by AI and not checked by a person. Only the private news experiment uses corroborated reports.
 * Searches cost money on the owner's accounts, so they are spaced by the time to kick-off and capped per day.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import re
 import unicodedata
@@ -196,12 +196,8 @@ def merge(found, new, service, now):
 
 def targets(root, now):
     """The named or previewed official matches of the coming day, then the owner's unofficial pair."""
-    import v59_owner_pair as owner
     import zz_agent_matches as matches
-    out = {f["fixture_id"]: f for why, f in matches.targets(root, now) if why == "official"}
-    for day in owner.days_ahead(now):
-        for f in owner.fixtures(root, now, day, owner.extra(day)) if owner.extra(day) else ():
-            out.setdefault(str(f["fixture_id"]), {**f, "fixture_id": str(f["fixture_id"])})
+    out = {str(f["fixture_id"]): f for why, f in matches.targets(root, now) if why in ("official", "unofficial")}
     return [f for f in out.values() if now < utc(f["kickoff_utc"]) <= now + SPACING[-1][0]]
 
 
@@ -222,7 +218,7 @@ def due(saved, service, f, now):
 def search(ctx, post=None):
     """zz-news: the searches that are due, most overdue first."""
     import requests
-    from llm_research_panel import classify_provider_error
+    from llm_research_panel import classify_provider_error, retry_after
     keys = {}
     for name, (_, prefix) in SERVICES.items():
         key, model = ((ctx.env.get(f"{prefix}_{x}") or "").strip() for x in ("API_KEY", "MODEL"))
@@ -232,7 +228,11 @@ def search(ctx, post=None):
         raise Unavailable("no AI service with web search is connected here")
     root, now, base = ctx.root, ctx.now, folder(ctx.root)
     used = read(base / "usage.json") or {}
-    used = used if used.get("day") == now.date().isoformat() else {"day": now.date().isoformat(), "searches": 0}
+    # The service quota spans fixtures. Carry Retry-After across UTC midnight, but reset daily usage.
+    pauses = used.get("pauses", {})
+    if used.get("day") != now.date().isoformat():
+        used = {"day": now.date().isoformat(), "searches": 0}
+    used["pauses"] = pauses
     wanted, waiting = targets(root, now), []
     for f in wanted:
         saved = read(base / (f["fixture_id"] + ".json")) or {}
@@ -242,8 +242,11 @@ def search(ctx, post=None):
     room = lambda f: DAY_LIMIT if utc(f["kickoff_utc"]) - now <= LATE else DAY_LIMIT - RESERVE  # noqa: E731
     waiting = [x for x in waiting if used["searches"] < room(x[1])]
     done = 0
-    for _, f, name in waiting[:PER_RUN]:
-        if used["searches"] >= room(f):
+    for _, f, name in waiting:
+        if done >= PER_RUN:
+            break
+        pause = pauses.get(name)
+        if (pause and now < utc(pause["until"])) or used["searches"] >= room(f):
             continue
         path = base / (f["fixture_id"] + ".json")
         saved = read(path) or {"fixture_id": f["fixture_id"], "home": f["home_team"], "away": f["away_team"],
@@ -253,13 +256,28 @@ def search(ctx, post=None):
         note = {"at": now.isoformat()}
         try:
             answer, cites, searched = ASK[name](post or requests.post, *keys[name], prompt(f))
-            new = reports(answer, cites, f, now) if searched else []
-            saved["found"] = merge(saved["found"], new, name, now)
+            pauses.pop(name, None)
+            received = now if ctx.o.fixed else datetime.now(timezone.utc)
+            note["at"] = received.isoformat()
+            new = reports(answer, cites, f, received) if searched else []
+            # A later edit of the merged card must never be attributed to an earlier cutoff.
+            if searched and received < utc(f["kickoff_utc"]):
+                checks = saved.setdefault("checks", [])
+                checks.append({"service": name, "received": received.isoformat(), "out": new})
+                saved["checks"] = checks[-24:]
+            saved["found"] = merge(saved["found"], new, name, received)
             if searched:                                       # the newest search replaces that service's older notes
                 saved.setdefault("notes", {})[name] = notes(answer, cites, f, now)
             note.update(searched=searched, named=len(new), problem=None if searched else "answered_without_searching")
         except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
             note.update(searched=False, named=0, problem=classify_provider_error(exc)["reason"])
+            count = pause["count"] + 1 if pause and pause["reason"] == note["problem"] else 1
+            until = retry_after(exc, now, note["problem"], count)
+            if until:
+                pauses[name] = {"count": count, "reason": note["problem"], "until": until.isoformat()}
+            else:
+                pauses.pop(name, None)
+        write(base / "usage.json", used)
         saved["last"][name] = note
         saved["searches"] += 1
         write(path, saved)
@@ -277,13 +295,20 @@ def search(ctx, post=None):
             if name not in state or last["at"] > state[name]["at"]:
                 state[name] = last
     health = {name: "not asked yet" if name not in state else state[name]["problem"] or "working" for name in keys}
-    if state and not any(v == "working" for v in health.values()):
+    active = {k: x for k, x in pauses.items() if k in keys and now < utc(x["until"])}
+    health.update({k: x["reason"] for k, x in active.items()})
+    if (state or active) and not any(v == "working" for v in health.values()):
         ctx.issue("news_search", "ai services", "No AI service could search the web: "
                   + "; ".join(f"{SERVICES[k][0]}: {v.replace('_', ' ')}" for k, v in health.items()), "zz-update")
-    return {"summary": f"{len(wanted)} official matches followed, {named} reported absences with a source, "
+    elif active:
+        for k, x in active.items():
+            ctx.issue("news_service", k, f"{SERVICES[k][0]} search paused until {x['until'][:16]} UTC "
+                      f"({x['reason'].replace('_', ' ')})", "zz-update")
+    return {"summary": f"{len(wanted)} matches followed, {named} reported absences with a source, "
                        f"{used['searches']} of {DAY_LIMIT} searches used today",
             "metrics": {"matches": len(wanted), "named": named, "searches_today": used["searches"], "limit": DAY_LIMIT,
-                        "searched_now": done, "kept_for_the_last_hours": RESERVE, "services": health,
+                        "searched_now": done, "retry_at": {k: x["until"] for k, x in active.items()},
+                        "kept_for_the_last_hours": RESERVE, "services": health,
                         "failing": sum(v not in ("working", "not asked yet") for v in health.values()), "live_change": False}}
 
 

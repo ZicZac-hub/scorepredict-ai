@@ -10,7 +10,13 @@ The Agents page shows their latest saved results and any problems. Each agent ru
 | zz-audit | Verify locks and results, reproduce candidate fits independently, grade future trials and compare website totals. | 5 minutes, hourly analysis |
 | zz-design | Build the site, validate archived exact five lines, check payload size and flag discrepancies. | Hourly |
 | zz-update | Check workflow history, website reachability and key files. Recheck eligible jobs before restarting them. | 15 minutes, hourly checks |
-| zz-news | Search the web for injuries and suspensions in the official matches with two AI services. | Every 3 hours, hourly from 6 hours before kick-off, every 30 minutes in the last 2 |
+| zz-news | Search for injuries and suspensions in the official and additional matches with two AI services. | Every 3 hours, hourly from 6 hours before kick-off, every 30 minutes in the last 2 |
+
+## Primary and shadow monitoring
+
+V63 remains primary. The seven existing workers read the private V64 comparison after their main tasks. Data checks price coverage. Scores records log loss and news trials. Pairs measures agreement. Audit checks sealed references, both regulation finals and totals independently. Website checks primary routing. Maintenance checks the shadow job and report age. News follows both sets of matches. The Agents page shows the latest check per worker and verified totals for each track. Shadow lines stay in the repository.
+
+The external research panel is separate. Its request and two-fixture limits remain unchanged. Setup refusals pause the affected service for six hours. Rate limits pause a service across fixtures and respect Retry-After. The next eligible Grok call after a rejected legacy request uses the Responses API with the same configured model. Cohere has a 40-second timeout. The panel records accepted responses separately from deferred requests. Only a valid response counts. Billing and credential issues still require provider account changes.
 
 ## Operation
 

@@ -1,11 +1,11 @@
-"""V64's worker: the exact five double of the pair the owner names by hand as unofficial. Nothing else.
+"""V64's named unofficial lock and independent same-cutoff comparisons with V63.
 
     python v64_worker.py                    one pass: forecasts that are due, the lock, results, the private report
     python v64_worker.py --watch 280        pass after pass while a named pair is open (the workflow does this)
     python v64_worker.py --status           what is saved, without writing
 
-* The pair comes only from ``v59_owner_pair.EXTRAS``, which the owner fills. V64 never chooses, adds or
-  swaps a match, and never looks at the official pair. No unofficial pair on a day: V64 does nothing.
+* The named pick comes only from ``v59_owner_pair.EXTRAS``, which the owner fills. V64 never chooses, adds or
+  swaps a match. The private comparison follows V63 separately, even without a named unofficial pair.
 * It writes only below ``data/v64``. V63's code, folders, locks, results and provider requests are not touched,
   and no V63 module imports this one.
 * A forecast has a fixed cutoff: 120, 60 and 30 minutes before the pair's first kickoff, and the moment V63's
@@ -35,7 +35,7 @@ import v64_model as model
 BAD = (*V.BAD, *model.BAD, OSError, StopIteration)
 SIDES = ("home_team", "away_team")
 KEPT = ("fixture_id", "home_team_id", "away_team_id", *SIDES, "kickoff_utc", "league_id", "provider")
-SOURCE_FILES = ("v64_model.py", "v64_data.py", "v64_config.py", "v64_worker.py")
+SOURCE_FILES = ("v64_comparison.py", "v64_news.py", "v64_model.py", "v64_data.py", "v64_config.py", "v64_worker.py")
 
 
 # ------------------------------------------------------------------ files
@@ -196,7 +196,10 @@ def v63_beside(root, day, window, cutoff, found):
     Read only. A failure here is written down and changes nothing in V64's forecast."""
     try:
         if window == config.SAME_AS_V63:
+            import unofficial_pair
             rec = _v63_record(root, day)
+            if not unofficial_pair.valid(rec, day):
+                return {"from": "saved lock", "lines": None, "why": "invalid reference"}
             return {"from": "saved lock", "sha256": rec["record_sha256"], "lines": rec["lines"], "any_line": rec["coverage"],
                     "grids": [x["grid"] for x in rec["legs"]]}
         import v61_owner_lock as midnight
@@ -216,7 +219,7 @@ def code_mark():
     return V.digest({name: (here / name).read_text(encoding="utf-8") for name in SOURCE_FILES})[:16]
 
 
-def forecast(root, day, found, window, cutoff, clock, settings, listed=None):
+def forecast(root, day, found, window, cutoff, clock, settings, listed=None, *, reference=None):
     """A sealed record of one window: five lines, or why there are none. ``listed``: the fixtures, for a replay."""
     body = {"version": config.VERSION, "official": False, "research_only": True, "day": str(day), "pair": plain(found), "window": window,
             "cutoff": cutoff.isoformat(), "weights_sha256": settings["record_sha256"], "code": code_mark(), "legs": [], "status": "no_pick"}
@@ -243,7 +246,7 @@ def forecast(root, day, found, window, cutoff, clock, settings, listed=None):
         else:
             why.append("ten or more goals could outrank a line")
     body["why"] = "; ".join(why) or None
-    body["v63"] = v63_beside(root, day, window, cutoff, found)
+    body["v63"] = reference if reference is not None else v63_beside(root, day, window, cutoff, found)
     return seal({**body, "made": clock().isoformat()})
 
 
@@ -397,16 +400,25 @@ def run(root=V.ROOT, now=None, env=None):
     clock = _now if now is None else lambda: V.utc(now)
     now = clock()
     folder = config.folder(root)
-    status = {"version": config.VERSION, "mode": mode, "official_engine": "V63", "scope": "only the pair the owner names as unofficial", "problem": None}
+    status = {"version": config.VERSION, "mode": mode, "official_engine": "V63", "checked_at": now.isoformat(),
+              "scope": "named unofficial pick and private paired evaluation", "problem": None}
     try:
-        status["pairs"] = step(root, now, weights(root), clock)
+        settings = weights(root)
+        status["pairs"] = step(root, now, settings, clock)
     except Exception as exc:  # noqa: BLE001  written down; the next pass starts again from the saved files
         status.update(pairs=[], problem=f"{type(exc).__name__}: {exc}"[:300])
-    found = results(root, now)
+    finals = V._results(root)
+    found = results(root, now, finals)
     if found:
         import v64_report
         renew(folder / "record.csv", record_table(found))
         renew(folder / "SHADOW_REPORT.md", v64_report.shadow(found, mode))
+    if not status["problem"]:
+        try:
+            import v64_comparison
+            status["comparison"] = v64_comparison.update(root, now, clock, settings, finals)
+        except Exception as exc:  # isolate research from the named lock, report a failed pass
+            status["problem"] = "comparison: " + type(exc).__name__
     renew(folder / "status.json", json.dumps(status, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
     return status
 
@@ -420,7 +432,8 @@ def open_pairs(root, now):
         first = found and owner.first_kickoff(root, day, found)
         if found and (first is None or now < first):
             return True
-    return any(r["lock"]["state"] == "pending" for r in results(root, now)[-3:])
+    import v64_comparison
+    return v64_comparison.near_decision(root, now) or any(r["lock"]["state"] == "pending" for r in results(root, now)[-3:])
 
 
 def _git(*args):
@@ -429,9 +442,13 @@ def _git(*args):
 
 def publish():
     """Send ``data/v64`` alone on top of whatever main is now. A lock that main already holds stays as it is."""
-    if _git("add", "--", "data/v64").returncode or not _git("diff", "--cached", "--quiet", "--", "data/v64").returncode:
+    if _git("add", "--", "data/v64").returncode:
+        return False
+    change = _git("diff", "--cached", "--quiet", "--", "data/v64").returncode
+    if change == 0:
         return True
-    _git("commit", "-q", "-m", "data: V64 shadow [skip ci]", "--", "data/v64")
+    if change != 1 or _git("commit", "-q", "-m", "data: V64 shadow [skip ci]", "--", "data/v64").returncode:
+        return False
     for attempt in range(1, 6):
         _git("fetch", "-q", "origin", "main")
         if _git("rebase", "-q", "origin/main").returncode:
@@ -450,9 +467,13 @@ def watch(minutes, pause=240):
     while True:
         if _git("pull", "-q", "--rebase", "origin", "main").returncode:
             _git("rebase", "--abort")
+            raise RuntimeError("Cannot refresh main before the shadow check")
         status = run()
         print(json.dumps(status, sort_keys=True), flush=True)
-        publish()
+        if not publish():
+            raise RuntimeError("Shadow report could not be published")
+        if status and status.get("problem"):
+            raise RuntimeError("Shadow check failed. See the published status.")
         if status is None or not open_pairs(V.ROOT, _now()):
             return False
         if time.monotonic() + pause >= end:

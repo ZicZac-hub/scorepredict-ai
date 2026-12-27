@@ -6,7 +6,7 @@ cards. This counts them for the official matches' teams: who scores, who starts,
 request returns up to 20 finished matches, a finished match is asked for once, and the task has its own small cap.
 Minutes, shots, ratings and expected goals are not in these records and are never estimated here.
 
-For reading only: no score, price, lock or grade reads it.
+Also used for identity checks in the private absence experiment.
 """
 from __future__ import annotations
 
@@ -107,10 +107,11 @@ def team_facts(root, team, kickoff):
 
 def collect(ctx, request=None):
     """zz-data: fetch the finished matches of the official teams that are not stored yet."""
+    from datetime import datetime, timezone
     import zz_agent_matches as matches
     from api_football import ProviderQuotaError
     root, now, base = ctx.root, ctx.now, folder(ctx.root)
-    sides = [(f, str(f[side + "_team_id"])) for why, f in matches.targets(root, now) if why == "official"
+    sides = [(f, str(f[side + "_team_id"])) for why, f in matches.targets(root, now) if why in ("official", "unofficial")
              for side in ("home", "away")]
     wanted = list(dict.fromkeys(g[0] for f, team in sides for g in games(root, team, f["kickoff_utc"])))
     todo = [fid for fid in wanted if _known(root, fid, now) is None]
@@ -135,7 +136,7 @@ def collect(ctx, request=None):
                 raise Unavailable("API-Football refused more requests; the match records stay due") from None
             for item in data or []:
                 try:
-                    rec = compact(item, now)
+                    rec = compact(item, now if ctx.o.fixed else datetime.now(timezone.utc))
                 except (KeyError, TypeError, ValueError, AttributeError):
                     continue
                 if rec and rec["fixture_id"] in group:

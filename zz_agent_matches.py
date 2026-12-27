@@ -60,6 +60,12 @@ def targets(root, now):
                 add("official", f)
             for f in (O.outlook(root, now, day) or {}).get("fixtures") or []:
                 add("official", f)
+    # Both engines share the official fixtures. Also cover the separate named
+    # unofficial pair before spending a dossier slot on general research.
+    for day in owner.days_ahead(now):
+        if owner.extra(day):
+            for f in owner.fixtures(root, now, day, owner.extra(day)):
+                add("unofficial", f)
     preview = (read(base / "v52" / "games_preview.json") or {}).get("games") or []
     ranked = sorted((g for g in preview if g.get("core")), key=lambda g: -sum(p for _, p in g["top"][:5]))
     for g in ranked[:6]:
@@ -326,7 +332,7 @@ def research(ctx):
     for why, f in wanted:
         path = folder(ctx.root) / (f["fixture_id"] + ".json")
         old = read(path) or {}
-        limit = NEAR if why == "official" else FAR
+        limit = NEAR if why in ("official", "unofficial") else FAR
         if not old or old.get("why") != why or ctx.now - utc(old["made_at"]) >= limit:
             todo.append((why, f, path))
     for why, f, path in todo[:PER_RUN]:
@@ -342,7 +348,7 @@ def research(ctx):
             path.unlink()
     counts = Counter(why for why, _ in wanted)
     ctx.ask("zz-audit", "matches_check", f"match research {ctx.now:%Y-%m-%d %H}")
-    return {"summary": f"{len(wanted)} matches followed ({counts['official']} official, {counts['predictable']} most "
+    return {"summary": f"{len(wanted)} matches followed ({counts['official']} official, {counts['unofficial']} unofficial, {counts['predictable']} most "
                        f"predictable, {counts['coming']} of the coming days); {len(done)} updated",
             "metrics": {"followed": len(wanted), "by_reason": dict(counts), "updated": done, "waiting": max(0, len(todo)-PER_RUN),
                         "failed": failed, "live_change": False}}
