@@ -83,7 +83,7 @@ Every version found in the history, in the order it reached main. The code of a 
 | [V61](V61/manifest.json) (inferred) | 2026-12-22 20:47 | `version/V61` | 5 | The owner named Mansfield Town v Leyton Orient and Inter v Lazio at 20:31 Sydney the evening before. The day got no official pick. |
 | [V62](V62/manifest.json) | 2026-12-23 00:02 | `version/V62` | 3 | 23 December 2026. V58 stays the prediction engine and V61's midnight timing for owner-named pairs is unchanged. No frozen record, result or registration was edited. No score method was promoted. |
 | [V63](V63/manifest.json) | 2026-12-23 03:16 | `version/V63` | 6 | Official engine for Sydney days from 24 December 2026. Registered by the live worker on 23 December 2026 at 03:18:19 UTC (`data/zz_agents/exact_five_big/v63_registration.json`). Earlier days keep their own engine and records. |
-| [V64](V64/manifest.json) | 2026-12-27 01:04 | `version/V64` | 2 | V64 predicts one thing: the exact five double of the two matches the owner names by hand as the unofficial pair (`v59_owner_pair.EXTRAS`). It never chooses a match. A day without such a pair has no V64 pick. V63 stays the official and primary engine, and none of its code, weights, folders, locks or provider requests are changed. |
+| [V64](V64/manifest.json) | 2026-12-27 01:04 | `version/V64` | 3 | V64 predicts one thing: the exact five double of the two matches the owner names by hand as the unofficial pair (`v59_owner_pair.EXTRAS`). It never chooses a match. A day without such a pair has no V64 pick. V63 stays the official and primary engine, and none of its code, weights, folders, locks or provider requests are changed. |
 
 ## Not found
 
