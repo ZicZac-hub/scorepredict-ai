@@ -163,3 +163,51 @@ def test_additional_named_pair_uses_only_the_matching_window(extra, monkeypatch)
     side = W.read(C._path(root, "unofficial", primary.DAY))["forecast"]
     assert side["window"] == "same_as_v63" and side["v63"]["from"] == "saved lock"
     assert not W.lock_path(root, primary.DAY).exists()
+
+
+def test_matching_unofficial_price_evidence_and_utc_offsets_are_required():
+    f = {"fixture_id": "1", "home_team": "A", "away_team": "B", "home_team_id": "2", "away_team_id": "3",
+         "provider": "API-Football", "kickoff_utc": "2026-12-27T14:00:00+00:00"}
+    ref = {"fixture": f, "prices_sha256": "a"*64}
+    other = {**f, "provider": None, "kickoff_utc": "2026-12-27T14:00:00Z"}
+    leg = {"fixture": other, "prices": {"exact_sha256": "a"*64}}
+    assert C._same_fixture(leg, ref, "unofficial")
+    assert not C._same_fixture(leg, ref, "official")
+    assert not C._same_fixture({**leg, "prices": {"exact_sha256": "b"*64}}, ref, "unofficial")
+    assert not C._same_fixture({"fixture": other}, {"fixture": f}, "unofficial")
+    for k, v in (("provider", "another"), ("kickoff_utc", "2026-12-27T14:00:01Z"),
+                 ("home_team_id", "4"), ("fixture_id", "5"), ("away_team", "C")):
+        assert not C._same_fixture({**leg, "fixture": {**other, k: v}}, ref, "unofficial")
+
+
+def test_only_a_release_can_replace_an_active_shadow_process():
+    from pathlib import Path
+    workflow = (Path(W.__file__).parent / ".github/workflows/v64-unofficial.yml").read_text()
+    assert "cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}" in workflow
+    assert "group: v64-" in workflow and "&& 'fit' || 'follow'" in workflow
+    assert "Test V64 before a new version starts" in workflow
+
+
+def test_compact_day_list_uses_explicit_provider_and_legacy_forecast_is_not_rewritten(extra, monkeypatch):
+    monkeypatch.setattr(C, "FIRST", primary.DAY)
+    root = extra["root"]
+    put(root / "v64/switch.json", {"mode": "shadow"})
+    put(root / "v64/weights.json", W.seal(SETTINGS))
+    assert extra["lock"](MIDNIGHT)[0]["state"] == "locked"
+    for fixture in extra["fixtures"]:
+        fixture.pop("provider", None)
+        fixture["kickoff_utc"] = fixture["kickoff_utc"].replace("+00:00", "Z")
+    W.run(root, MIDNIGHT + 5*MIN)
+    path = C._path(root, "unofficial", primary.DAY)
+    saved = W.read(path)
+    assert _report(root)["totals"]["unofficial"]["pending"] == 1
+    assert all(leg["fixture"]["provider"] == "API-Football" for leg in saved["forecast"]["legs"])
+    assert all("provider" not in f for f in extra["fixtures"])
+    for leg in saved["forecast"]["legs"]:
+        leg["fixture"]["provider"] = None
+    saved["forecast"] = W.seal({k: v for k, v in saved["forecast"].items() if k != "record_sha256"})
+    put(path, W.seal({k: v for k, v in saved.items() if k != "record_sha256"}))
+    before = path.read_bytes()
+    W.run(root, MIDNIGHT + 7*MIN)
+    assert path.read_bytes() == before
+    assert _report(root)["totals"]["unofficial"]["pending"] == 1

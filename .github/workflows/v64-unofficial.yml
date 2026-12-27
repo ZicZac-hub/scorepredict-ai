@@ -24,7 +24,10 @@ permissions:
 
 concurrency:
   group: v64-${{ (inputs.task == 'fit' || github.event.schedule == '17 3 * * 1') && 'fit' || 'follow' }}
-  cancel-in-progress: false
+  # A 280-minute Python process keeps the old modules even after pulling main.
+  # Replace only the shadow follower on a deployment. Timers and manual checks
+  # never interrupt an active pass, and fitting has its own concurrency group.
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
 jobs:
   follow:

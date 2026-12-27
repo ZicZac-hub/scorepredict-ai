@@ -227,6 +227,10 @@ def forecast(root, day, found, window, cutoff, clock, settings, listed=None, *, 
     for _, fixture, problem in listed or owner.resolve(root, cutoff, day, found):
         if fixture is None:
             why.append(problem[1])
+        elif listed is None and fixture.get("provider") is None:
+            # owner.resolve reads V47's API-Football day lists. Their compact
+            # fixture rows omit this label. Keep it explicit on the new copy.
+            fixtures.append({**fixture, "provider": "API-Football"})
         else:
             fixtures.append(fixture)
     if not why and len({str(f[k]) for f in fixtures for k in ("home_team_id", "away_team_id")}) != 4:
