@@ -1,8 +1,18 @@
 # V64 Unofficial
 
-V64 predicts one thing: the exact five double of the two matches the owner names by hand as the **unofficial** pair (`v59_owner_pair.EXTRAS`). It never chooses a match. A day without such a pair has no V64 pick. **V63 stays the official and primary engine**, and none of its code, weights, folders, locks or provider requests are changed.
+V64's **unofficial pick** covers the two matches the owner names by hand (`v59_owner_pair.EXTRAS`). It never chooses a match. A day without such a pair has no V64 pick. **V63 stays the official and primary engine**, and none of its code, weights, folders, locks or provider requests are changed.
 
-V64 is in shadow mode: it predicts in private and the website does not show it.
+V64 runs in private shadow mode. The Agents page shows comparison counts. The shadow lines stay private.
+
+## Independent comparison from 28 December 2026, Sydney
+
+On a day with a V63 official pick the private study follows that exact pair, even without an additional named pair. V64 computes its own grids using evidence received by the V63 cutoff. The official lines and probabilities are used only for comparison. The worker also calculates a provisional view when a current V63 preview is available. Previews expire and never count.
+
+The private worker saves one matched forecast per track and day in `data/v64/matched/`. An additional named pair uses the forecast at the saved unofficial V63 cutoff. This study can record a comparison after seeing a published lock, strictly before kickoff. It never creates a late named pick. The source lock and comparison must pass integrity, fixture, order and time checks. Results are rechecked against both verified regulation scores. Missing, void, late or damaged records cannot score. The two tracks have separate totals in `data/v64/comparison.json`. Counts include expected hits, realized hits and mean joint log loss. Comparisons never promote a model.
+
+A separate experiment tests sourced absences against each frozen baseline. It requires two services, distinct source hosts, recent reports known at cutoff, and a unique player with two goals among at least five recent games with stored line-ups. Confirmed line-ups and prior player adjustments block the trial. The sensitivity assumption is a log probability adjustment of −0.02 per goal per missing scorer, capped at −0.04 per side and six goals. This is a hypothesis to test. Only matched trials enter the news comparison. There is no weight on web reports in official picks.
+
+The worker can be delayed by GitHub. A missed pre-kickoff forecast remains missing. Check `data/v64/status.json` for the last check and `data/zz_agents/results.json` for the independent audit.
 
 ## How a pick is made
 
@@ -48,7 +58,7 @@ These two matches are left out of all training and every table.
 * V64 requests no prices itself. For a small league, prices can be too old an hour before kickoff. Then an earlier forecast is used, or there is no pick.
 * Confirmed line-ups are usually published after the 60-minute lock.
 * The provider gives no big-chance counts and no measure of a replacement player's quality.
-* The worker has run on stored data and in tests, not yet on a live day. GitHub can start scheduled jobs late.
+* GitHub can start scheduled runs late. A completed check without a lock is not a scored win or loss.
 
 ## Check it
 

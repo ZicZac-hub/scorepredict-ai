@@ -32,11 +32,11 @@ V51_DAY, V52_DAY = "2026-12-12", "2026-12-14"     # website_routing: first Sydne
 FINISHED, VOID = ("FT", "AET", "PEN"), ("PST", "CANC", "ABD", "AWD", "WO")
 MOVED = timedelta(minutes=30)                     # v51_settle.KICKOFF_CORRECTION
 # file: (longest expected quiet time in hours, what may be started again from here)
-JOBS = {"v47-pro-five.yml": (6, False), "prematch-evidence.yml": (3, True), "backfill-verified-results.yml": (12, True),
+JOBS = {"v64-unofficial.yml": (2, False), "v47-pro-five.yml": (6, False), "prematch-evidence.yml": (3, True), "backfill-verified-results.yml": (12, True),
         "verify-prospective-results.yml": (14, True), "fast-website-results.yml": (12, True),
         "diagnose-collection-health.yml": (14, True), "index-prediction-evidence.yml": (14, True),
         "v51-research.yml": (12, False), "website-check.yml": (30, False), "prediction-tests.yml": (None, False)}
-JOB_NAMES = {"v47-pro-five.yml": "Live loop", "prematch-evidence.yml": "Pre-match collection",
+JOB_NAMES = {"v64-unofficial.yml": "Private shadow check", "v47-pro-five.yml": "Live loop", "prematch-evidence.yml": "Pre-match collection",
              "backfill-verified-results.yml": "Final scores back-fill", "verify-prospective-results.yml": "Result verification",
              "fast-website-results.yml": "Fast results", "diagnose-collection-health.yml": "Coverage report",
              "index-prediction-evidence.yml": "Evidence index", "v51-research.yml": "Nightly research",
@@ -191,6 +191,51 @@ def frozen(base, folder):
 
 # ------------------------------------------------------------------------------------ zz-data
 
+def research_coverage(ctx):
+    panel = read(ctx.root / "llm_research" / "status.json") or {}
+    errors = dict(panel.get("last_attempt_errors") or {})
+    # Early reports conflated "failed on one leg" with "no forecast". For those
+    # only, check the exact frozen fixture receipts from this run. No network.
+    accepted = {k: v.get("accepted", 0) for k, v in (panel.get("provider_coverage") or {}).items()}
+    if not accepted and errors and panel.get("captured"):
+        for fid in set(map(str, panel.get("selected_fixture_ids") or [])):
+            if not fid.isdecimal():
+                continue
+            for path in (ctx.root / "llm_research/forecasts").glob(f"API-Football_{fid}_*.json"):
+                rec = read(path)
+                try:
+                    if not (rec["research_only"] is True and rec["provider"] == "API-Football" and str(rec["fixture_id"]) == fid
+                            and utc(panel["checked_at_utc"]) <= utc(rec["research_as_of_utc"]) <= utc(rec["captured_at_utc"]) <= ctx.now
+                            and utc(rec["captured_at_utc"]) < utc(rec["kickoff_utc"])
+                            and (not panel.get("matched_original_forecast_ids")
+                                 or rec["source_forecast_id"] in panel["matched_original_forecast_ids"])):
+                        continue
+                    for name in panel.get("configured_providers", []):
+                        if name in rec["votes"]:
+                            accepted[name] = accepted.get(name, 0) + 1
+                    break
+                except (KeyError, TypeError, ValueError):
+                    continue
+    for name, count in accepted.items():
+        if count:
+            errors.pop(name, None)
+    # Keep an actionable category without exposing request data, provider text or credentials.
+    reasons = {"billing_required": "billing required", "billing_or_credit_required": "billing or credit required",
+               "invalid_or_expired_key": "key rejected", "invalid_request_or_model": "request or model rejected",
+               "provider_timeout": "response timed out", "quota_or_rate_limit": "quota or rate limit",
+               "configured_model_unavailable": "model unavailable", "insufficient_permissions_or_plan": "access denied"}
+    partial = []
+    for name in ("openai", "claude", "gemini", "grok", "deepseek", "mistral", "cohere", "groqcloud"):
+        if name in errors:
+            detail = errors[name] if isinstance(errors[name], dict) else {}
+            reason = reasons.get(detail.get("reason"), "no usable forecast")
+            ctx.issue("research_ai", name, f"{name.title()} research · {reason}", "zz-data")
+        elif accepted.get(name) and name in (panel.get("provider_error_details") or {}):
+            partial.append(name)
+            ctx.issue("research_partial", name, f"{name.title()} supplied only part of the research pair", "zz-data")
+    return {"at": panel.get("last_attempt_at_utc"), "failed": len(errors), "partial": partial, "accepted": accepted}
+
+
 def data_freshness(ctx):
     base, now = ctx.base, ctx.now
     v51 = (read(base / "v51" / "status.json") or {}).get("scan") or {}
@@ -257,19 +302,14 @@ def data_freshness(ctx):
         ctx.issue("price_age", "provider timestamps",
                   f"{soon - updated} of {soon} matches lack a provider update in the last hour "
                   f"({prices.get('provider_unknown', 0)} without a usable price list)", "zz-data")
-    panel = read(ctx.root / "llm_research" / "status.json") or {}
-    errors = panel.get("last_attempt_errors") or {}
-    # No keys, raw provider responses or repeated connection attempts.
-    for name in ("openai", "claude", "gemini", "grok", "deepseek", "mistral", "cohere", "groqcloud"):
-        if name in errors:
-            ctx.issue("research_ai", name, f"{name.title()} did not supply its latest research forecast", "zz-data")
+    panel = research_coverage(ctx)
     quiet = max(ages[k] for k in ("results", "evidence", "predictions"))
     return {"summary": f"Live data {quiet:.0f} min old, {plural(len(late), 'final')} overdue, "
                        f"{used} of {limit} requests used",
             "metrics": {"ages_minutes": ages, "allowance": allowance, "finals_overdue": len(late),
                         "matches_next_day": {d: r.get("games") for d, r in nxt.items()},
                         "locking_soon": soon, "freshly_priced": fresh, "provider_fresh": updated, "duplicates": len(twice),
-                        "panel": {"at": panel.get("last_attempt_at_utc"), "failed": len(errors)}}}
+                        "panel": panel}}
 
 
 def data_fetch_finals(ctx):
@@ -841,7 +881,22 @@ def five_task(ctx):
             result["summary"] += " · " + result["metrics"]["named_pair"]["summary"]
     if kind == "five_health":
         result["metrics"]["windows"] = diagnosis.window_gaps(ctx)
+    return monitored(ctx, result)
+
+
+def monitored(ctx, result):
+    # Only after the primary task. A corrupt study can never block the official task.
+    try:
+        import zz_agent_shadow
+        result["metrics"]["engine_check"] = zz_agent_shadow.check(ctx, result["metrics"])
+    except Exception as exc:  # noqa: BLE001
+        ctx.issue("engine_check", ctx.agent, "Could not read the private comparison", "zz-update")
+        result["metrics"]["engine_check"] = {"state": "unavailable", "problem": type(exc).__name__}
     return result
+
+
+def news_task(ctx):
+    return monitored(ctx, news.search(ctx))
 
 
 HANDLERS = {
@@ -852,7 +907,7 @@ HANDLERS = {
     ("zz-scores", "fit"): research.fit_scores, ("zz-pairs", "study"): research.pair_study,
     ("zz-audit", "misses"): diagnosis.misses, ("zz-scores", "ideas"): diagnosis.ideas,
     ("zz-audit", "ideas_check"): diagnosis.ideas_check,
-    ("zz-news", "search"): news.search, ("zz-data", "players"): players.collect,
+    ("zz-news", "search"): news_task, ("zz-data", "players"): players.collect,
     ("zz-scores", "matches"): matches.research, ("zz-audit", "matches_check"): matches.check,
     ("zz-audit", "replicate"): research.replicate, ("zz-audit", "trials"): research.inspect_trials,
     ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,

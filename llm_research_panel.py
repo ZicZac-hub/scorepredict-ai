@@ -297,7 +297,9 @@ def _extract(response, name):
         raise ValueError("Provider response must be an object")
     from provider_response_diagnostics import check_completion
     check_completion(payload,name)
-    if name == "perplexity":
+    if name == "grok" and "output" in payload and payload.get("status") != "completed":
+        raise ValueError("Incomplete response")
+    if name == "perplexity" or (name == "grok" and "output" in payload):
         text = "".join(part.get("text", "") for item in payload.get("output", [])
                        if isinstance(item, dict) and item.get("type") == "message"
                        for part in item.get("content", [])
@@ -377,11 +379,18 @@ def _qwen_url(configured):
     return value
 
 
-def ask(name, key, model, prompt, request=None, endpoint=None):
+def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=False):
     post = request or requests.post
     if not re.fullmatch(r"[A-Za-z0-9._/-]{1,120}", model) or ".." in model or "//" in model:
         raise ValueError("Invalid configured model identifier")
-    if name == "perplexity":
+    if name == "grok" and responses:
+        # On the next budgeted call after a rejected legacy request. Same model,
+        # evidence, validation and output cap. Never replay an already billed vote.
+        url = "https://api.x.ai/v1/responses"
+        headers = {"Authorization": "Bearer " + key}
+        body = {"model": model, "input": prompt, "store": False, "max_output_tokens": 800,
+                "text": {"format": {"type": "json_object"}}}
+    elif name == "perplexity":
         url = "https://api.perplexity.ai/v1/agent"
         headers = {"Authorization": "Bearer " + key}
         body = {"model": model, "input": prompt}
@@ -441,7 +450,7 @@ def ask(name, key, model, prompt, request=None, endpoint=None):
             body["reasoning_effort"] = "low"
             body["reasoning_format"] = "hidden"
             body["max_tokens"] = 1024
-    response = post(url, headers=headers, json=body, timeout=25, allow_redirects=False)
+    response = post(url, headers=headers, json=body, timeout=40 if name == "cohere" else 25, allow_redirects=False)
     response.raise_for_status()
     return validate_vote(_extract(response, name))
 
@@ -539,6 +548,31 @@ def classify_provider_error(exc):
     return {"type":type(exc).__name__, "reason":"provider_request_failed"}
 
 
+SETUP_ERRORS = frozenset({
+    "billing_or_credit_required", "billing_required", "invalid_or_expired_key", "insufficient_permissions_or_plan",
+    "model_or_endpoint_unavailable", "configured_model_unavailable", "model_unavailable_or_access_denied",
+    "unsupported_request_parameter_or_model_feature", "invalid_request_or_model"})
+LEGACY_REJECTED = {"invalid_request_or_model", "unsupported_request_parameter_or_model_feature"}
+
+
+def retry_after(exc, now, reason, failures=1):
+    """Next allowed probe. Store only the time and fixed categories, never headers or response bodies."""
+    from email.utils import parsedate_to_datetime
+    if reason in SETUP_ERRORS:
+        return now + timedelta(hours=6)
+    if reason != "quota_or_rate_limit":
+        return None
+    wait = now + timedelta(minutes=min(360, 30 * 2 ** min(4, max(0, failures - 1))))
+    raw = (getattr(getattr(exc, "response", None), "headers", {}) or {}).get("Retry-After")
+    if raw:
+        try:
+            until = now + timedelta(seconds=int(raw)) if str(raw).isdecimal() else utc(parsedate_to_datetime(raw))
+            wait = max(wait, until)
+        except (TypeError, ValueError, OverflowError):
+            pass
+    return wait
+
+
 def paired_candidates(rows,limit=1):
     """Prefer two different same-Sydney-day fixtures when explicitly enabled.
 
@@ -629,6 +663,13 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     elif isinstance(previous_status, dict) and previous_status.get("attempted"):
         status["last_attempt_at_utc"] = previous_status.get("checked_at_utc")
         status["last_attempt_errors"] = previous_status.get("provider_error_details") or {}
+    # A failure on just one leg is partial coverage. Do not claim a provider missed both.
+    previous = previous_status if isinstance(previous_status, dict) else {}
+    services = status["services"] = {k: dict(v) for k, v in (previous.get("services") or {}).items()
+                                     if k in configured and isinstance(v, dict)}
+    old_errors = status.get("last_attempt_errors", {})
+    if (old_errors.get("grok") or {}).get("reason") in LEGACY_REJECTED and "grok" in configured:
+        services.setdefault("grok", {}).setdefault("transport", "responses")
     if not status["enabled"] or not configured:
         status["reason"] = "disabled" if not status["enabled"] else "provider_keys_or_models_missing"
         write_json(Path(root)/"status.json", status)
@@ -726,6 +767,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["selected_fixture_ids"]=[str(r["fixture_id"]) for r in rows]
     status["planned_model_requests"]=len(rows)*len(configured)
     status["actual_successful_ai_votes"]=0
+    status["provider_coverage"] = {name: {"attempts": 0, "accepted": 0, "deferred": 0} for name in configured}
+    status["actual_model_requests"] = 0
     status["source_quality"]="shared_time_checked_research_dossier_missing_inputs_explicit"
     status["research_context_counts"]={"with_cached_history":0,"with_provider_packet":0}
     status["research_history_external_requests"]=0
@@ -775,14 +818,37 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             if observation_time()>=utc(row["kickoff_utc"])-timedelta(minutes=5):
                 status["provider_error_details"][name]={"reason":"pre_match_window_expired"}
                 break
+            health = services.setdefault(name, {})
+            counts = status["provider_coverage"][name]
+            if health.get("retry_at") and clock < utc(health["retry_at"]):
+                counts["deferred"] += 1
+                status["provider_error_details"][name] = health["error"]
+                continue
+            counts["attempts"] += 1
+            status["actual_model_requests"] += 1
+            modern = name == "grok" and health.get("transport") == "responses"
             try:
                 votes[name] = ask(name, key, model, prompt, request=request,
-                                  endpoint=env.get("QWEN_API_URL") if name == "qwen" else None)
+                                  endpoint=env.get("QWEN_API_URL") if name == "qwen" else None,
+                                  **({"responses": True} if modern else {}))
+                counts["accepted"] += 1
+                health.clear()
+                health.update(last_success=observation_time().isoformat())
+                if modern:
+                    health["transport"] = "responses"
                 models[name] = model
                 status["actual_successful_ai_votes"]+=1
             except (requests.RequestException, ValueError, KeyError, TypeError, RuntimeError) as exc:
                 status["provider_error_types"][name] = type(exc).__name__
-                status["provider_error_details"][name] = classify_provider_error(exc)
+                detail = status["provider_error_details"][name] = classify_provider_error(exc)
+                seen = observation_time()
+                repeated = (health.get("error") or {}).get("reason") == detail["reason"]
+                failures = health.get("failures", 0) + 1 if repeated else 1
+                pause = retry_after(exc, seen, detail["reason"], failures)
+                health.update(error=detail, last_failure=seen.isoformat(), failures=failures,
+                              retry_at=pause.isoformat() if pause else None)
+                if name == "grok" and not modern and detail["reason"] in LEGACY_REJECTED:
+                    health.update(transport="responses", retry_at=None)
         frozen = observation_time()
         if not votes or frozen >= utc(row["kickoff_utc"]):
             continue
@@ -827,9 +893,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             status["captured"] += 1
         except FileExistsError:
             pass
-    if status["attempted"]:
+    if status["actual_model_requests"]:
         status["last_attempt_at_utc"] = clock.isoformat()
-        status["last_attempt_errors"] = dict(status["provider_error_details"])
+        status["last_attempt_errors"] = {k: detail for k, detail in status["provider_error_details"].items()
+                                         if not status["provider_coverage"][k]["accepted"]}
     status["reason"] = ("frozen_pre_match_ai_research_saved" if status["captured"]
                         else "frozen_or_no_eligible_upcoming_fixtures")
     write_json(Path(root)/"status.json",status)
