@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-26T19:36:56.650029+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-27T00:23:05.066249+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -8,13 +8,13 @@ Checked 2026-12-26T19:36:56.650029+00:00. A leg is overdue when it is still pend
 | --- | --- | --- | --- |
 | v48_daily | 39 | 0 | 1 |
 | v51_big | 20 | 0 | 0 |
-| v52_big | 26 | 2 | 0 |
-| v51_world | 29 | 1 | 2 |
-| v52_world | 25 | 1 | 2 |
+| v52_big | 27 | 1 | 0 |
+| v51_world | 30 | 0 | 2 |
+| v52_world | 26 | 0 | 2 |
 | v51_single | 11 | 0 | 0 |
 | v52_single | 11 | 0 | 0 |
-| v51_every_game | 1114 | 20 | 19 |
-| v52_every_game | 1305 | 34 | 22 |
+| v51_every_game | 1134 | 0 | 19 |
+| v52_every_game | 1338 | 1 | 22 |
 
 ## Time from full time to the verified result
 
@@ -22,43 +22,17 @@ Checked 2026-12-26T19:36:56.650029+00:00. A leg is overdue when it is still pend
 | --- | --- | --- | --- | --- | --- |
 | v48_daily | 39 | 8.9 | 37.5 | 38 | 1 |
 | v51_big | 20 | 4.1 | 25.3 | 19 | 1 |
-| v52_big | 26 | 8.9 | 18.2 | 25 | 0 |
-| v51_world | 29 | 7.4 | 20.8 | 28 | 0 |
-| v52_world | 25 | 8.8 | 15.3 | 25 | 0 |
+| v52_big | 27 | 8.9 | 27.6 | 25 | 0 |
+| v51_world | 30 | 8.8 | 25.1 | 29 | 0 |
+| v52_world | 26 | 8.9 | 16.9 | 26 | 0 |
 | v51_single | 11 | 3.4 | 12.2 | 11 | 0 |
 | v52_single | 11 | 9.6 | 26.4 | 10 | 0 |
-| v51_every_game | 1114 | 6.9 | 310.3 | 913 | 142 |
-| v52_every_game | 1305 | 5.9 | 353.5 | 1063 | 172 |
+| v51_every_game | 1134 | 7.0 | 308.5 | 918 | 142 |
+| v52_every_game | 1338 | 6.2 | 338.5 | 1072 | 173 |
 
-## Overdue legs (27)
+## Overdue legs (1)
 
-* v52_every_game Dhaka Wanderers v Bangladesh Police (2026-12-25T08:30:00+00:00, 35.1 h): awaiting_result; provider status at last check: NS
-* v52_every_game Burreli v Iliria Fushë-Krujë (2026-12-26T12:30:00+00:00, 7.1 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Porthmadog v Holyhead Hotspur (2026-12-26T14:30:00+00:00, 5.1 h): awaiting_result; provider status at last check: NS
-* v52_every_game Porthmadog v Holyhead Hotspur (2026-12-26T14:30:00+00:00, 5.1 h): awaiting_result; provider status at last check: NS
-* v51_every_game Fleetwood Town v Crewe (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Rotherham v Rochdale (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Armagh City v Loughgall (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v51_every_game Glenavon FC v Annagh United (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v51_every_game Institute v Strabane Athletic (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v51_every_game Queen's University v Newington Youth (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v51_every_game Rathfriland v Ards (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v51_every_game Warrenpoint Town v Newry City AFC (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v51_every_game Farnborough v Farnham Town (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: 2H
-* v51_every_game Racing Club Warwick v Leamington (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: LIVE
-* v52_every_game Fleetwood Town v Crewe (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: 2H
-* v52_every_game Rotherham v Rochdale (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: 2H
-* v52_every_game Armagh City v Loughgall (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v52_every_game Glenavon FC v Annagh United (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v52_every_game Institute v Strabane Athletic (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v52_every_game Queen's University v Newington Youth (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v52_every_game Rathfriland v Ards (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v52_every_game Warrenpoint Town v Newry City AFC (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: NS
-* v52_every_game Farnborough v Farnham Town (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: 2H
-* v52_every_game Racing Club Warwick v Leamington (2026-12-26T15:00:00+00:00, 4.6 h): awaiting_result; provider status at last check: LIVE
-* v51_every_game Real Bedford v Hitchin Town (2026-12-26T15:30:00+00:00, 4.1 h): awaiting_result; provider status at last check: 2H
-* v52_every_game Real Bedford v Hitchin Town (2026-12-26T15:30:00+00:00, 4.1 h): awaiting_result; provider status at last check: 2H
-* v52_every_game Newroz v Al Karkh (2026-12-26T15:30:00+00:00, 4.1 h): awaiting_result; provider status at last check: 2H
+* v52_every_game Dhaka Wanderers v Bangladesh Police (2026-12-25T08:30:00+00:00, 39.9 h): awaiting_result; provider status at last check: NS
 
 ## Website against the grader
 
@@ -73,16 +47,16 @@ Doubles checked: 10; locked games checked: 2504; problems: 4.
 
 Registry totals match a fresh recount.
 
-Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 6, "pro_study4_market_only": 5, "pro_study4_xg_market": 4, "pro_study4_xg_only": 4, "professional": 33, "smart_double": 28}.
+Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 6, "pro_study4_market_only": 5, "pro_study4_xg_market": 4, "pro_study4_xg_only": 4, "professional": 33, "smart_double": 29}.
 Identical line sets frozen by more than one series on the same pair and day: 1052 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
-| legacy_v6_balanced | 125 | 3 | 6.97 | -1.55 | consistent with its own probabilities |
-| legacy_v6_diversified | 125 | 2 | 5.33 | -1.47 | consistent with its own probabilities |
-| legacy_v6_original | 125 | 3 | 7.05 | -1.57 | consistent with its own probabilities |
+| legacy_v6_balanced | 126 | 4 | 7.02 | -1.18 | consistent with its own probabilities |
+| legacy_v6_diversified | 126 | 2 | 5.37 | -1.49 | consistent with its own probabilities |
+| legacy_v6_original | 126 | 4 | 7.11 | -1.2 | consistent with its own probabilities |
 | professional | 33 | 3 | 2.24 | 0.53 | consistent with its own probabilities |
-| smart_double | 28 | 1 | 1.82 | -0.63 | consistent with its own probabilities |
+| smart_double | 29 | 2 | 1.88 | 0.09 | consistent with its own probabilities |
 | v14_robust | 11 | 1 | - | - | no line probabilities stored: calibration cannot be checked |
 | v15_AI_assisted | 13 | 0 | - | - | no line probabilities stored: calibration cannot be checked |
 | v15_baseline_V8 | 13 | 0 | 1.09 | -1.1 | consistent with its own probabilities |
@@ -119,16 +93,16 @@ Identical line sets frozen by more than one series on the same pair and day: 105
 | v39_baseline | 23 | 1 | 1.79 | -0.62 | consistent with its own probabilities |
 | v39_conditional_margin_125 | 23 | 1 | 1.79 | -0.61 | consistent with its own probabilities |
 | v39_poisson_marginal | 23 | 1 | 1.79 | -0.61 | consistent with its own probabilities |
-| v47_pro | 20 | 2 | 2.37 | -0.26 | consistent with its own probabilities |
+| v47_pro | 21 | 2 | 2.52 | -0.35 | consistent with its own probabilities |
 | v48_bookmaker | 18 | 1 | 1.62 | -0.52 | consistent with its own probabilities |
 | v48_daily | 19 | 1 | 1.72 | -0.58 | consistent with its own probabilities |
-| v49 | 16 | 1 | 1.73 | -0.59 | consistent with its own probabilities |
+| v49 | 17 | 1 | 1.87 | -0.68 | consistent with its own probabilities |
 | v50_big | 12 | 0 | 0.83 | -0.94 | consistent with its own probabilities |
 | v50_strong | 15 | 1 | 1.16 | -0.16 | consistent with its own probabilities |
 | v51_big | 10 | 0 | 0.72 | -0.88 | consistent with its own probabilities |
-| v51_world | 13 | 1 | 1.45 | -0.4 | consistent with its own probabilities |
+| v51_world | 14 | 1 | 1.59 | -0.5 | consistent with its own probabilities |
 | v52_big | 13 | 2 | 1.4 | 0.54 | consistent with its own probabilities |
-| v52_world | 11 | 1 | 1.24 | -0.23 | consistent with its own probabilities |
+| v52_world | 12 | 1 | 1.37 | -0.34 | consistent with its own probabilities |
 | v8_auto | 33 | 1 | 2.69 | -1.08 | consistent with its own probabilities |
 
 ## Data sources of locked V52 predictions (main source: API-Football)
