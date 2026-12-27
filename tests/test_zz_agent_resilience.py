@@ -43,17 +43,65 @@ def test_after_grok_rejection_change_transport_on_next_slot_without_an_extra_req
     sent = []
     def post(url, **kwargs):
         sent.append(url)
-        if "api.x.ai" in url:
-            assert url == "https://api.x.ai/v1/responses" and kwargs["allow_redirects"] is False
+        if url != "https://api.openai.com/v1/chat/completions":
+            assert url == "https://api.grok.com/v1/responses" and kwargs["allow_redirects"] is False
             assert kwargs["json"]["store"] is False and kwargs["json"]["max_output_tokens"] == 800
+            fmt = kwargs["json"]["text"]["format"]
+            assert fmt["type"] == "json_schema" and fmt["strict"] is True
+            assert fmt["schema"]["additionalProperties"] is False
+            assert set(fmt["schema"]["required"]) == set(VOTE) | {"factors", "uncertainty"}
+            assert kwargs["json"]["input"][0]["role"] == "user"
             return Response({"status": "completed", "output": [{"type": "message", "content": [
-                {"type": "output_text", "text": json.dumps(VOTE)}]}]})
+                {"type": "output_text", "text": json.dumps({**VOTE, "factors": [], "uncertainty": "limited"})}]}]})
         return Response({"choices": [{"message": {"content": json.dumps(VOTE)}}]})
     status = panel.capture(now=NOW, clock=lambda: NOW, environ=env, root=tmp_path, request=post)
     assert status["actual_model_requests"] == status["actual_successful_ai_votes"] == len(sent) == 2
     assert status["last_attempt_errors"] == {}
     assert status["services"]["grok"]["transport"] == "responses"
     assert "private-grok-key" not in json.dumps(status)
+    assert status["fixture_outcomes"]["900"]["grok"] == {"state": "accepted"}
+
+
+def test_grok_43_uses_responses_from_first_slot_and_keeps_each_failure(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    env = setup_capture(monkeypatch, row())
+    env.update(XAI_MODEL="grok-4.3", LLM_RESEARCH_MAX_MATCHES="2")
+    other = {**row(200), "forecast_id": "other", "fixture_id": "901", "home_team": "Third",
+             "away_team": "Fourth", "home_team_id": "33", "away_team_id": "44"}
+    monkeypatch.setattr(panel, "read_latest", lambda source: {"first": row(), "second": other})
+    # Fix both selected legs regardless of any other day's production records on disk.
+    monkeypatch.setitem(sys.modules, "v45_daily_selection", SimpleNamespace(
+        _scan=lambda *args: ({"2034-11-20": [row(), other]}, None, None),
+        rank_pairs=lambda rows: [(0, rows)], PREVIEW_LEAD=timedelta(hours=5)))
+    calls = []
+
+    def post(url, **kwargs):
+        calls.append(url)
+        if "api.openai.com" in url:
+            return Response({"choices": [{"message": {"content": json.dumps(VOTE)}}]})
+        assert url == "https://api.grok.com/v1/responses"
+        assert kwargs["json"]["model"] == "grok-4.3"
+        if calls.count(url) == 1:
+            return Response({"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"},
+                             "output": []})
+        return Reply({"error": {"message": "sensitive reply"}}, 400)
+
+    status = panel.capture(now=NOW, clock=lambda: NOW, environ=env, root=tmp_path,
+                           source=tmp_path / "ledger", request=post)
+    assert len(calls) == status["actual_model_requests"] == status["planned_model_requests"] == 4
+    assert status["actual_successful_ai_votes"] == status["captured"] == 2
+    saved = read(tmp_path / "status.json")
+    outcomes = saved["fixture_outcomes"]
+    assert outcomes["900"]["grok"]["reason"] == "provider_output_limit"
+    assert outcomes["901"]["grok"]["http_status"] == 400
+    assert all(o["grok"]["state"] == "rejected" and o["openai"]["state"] == "accepted"
+               for o in outcomes.values())
+    assert "sensitive reply" not in json.dumps(saved) and "private-grok-key" not in json.dumps(saved)
+    idle = panel.capture(now=NOW, clock=lambda: NOW, environ=env, root=tmp_path,
+                         source=tmp_path / "ledger", request=post)
+    assert len(calls) == 4 and not idle["actual_model_requests"]
+    assert not idle["fixture_outcomes"] and idle["last_attempt_fixture_outcomes"] == outcomes
 
 
 def test_incomplete_responses_api_cannot_count_as_a_vote():
@@ -72,6 +120,7 @@ def test_setup_failure_waits_for_next_probe_and_never_copies_credentials(tmp_pat
         out = panel.capture(now=at, clock=lambda: at, environ=env, root=tmp_path, request=post)
     assert len(calls) == 2 and not out["actual_model_requests"]
     assert out["provider_coverage"]["grok"]["deferred"] == 1 and out["captured"] == 0
+    assert out["fixture_outcomes"]["900"]["grok"]["state"] == "deferred"
     assert set(out["last_attempt_errors"]) == {"grok", "openai"}
     saved = json.dumps(read(tmp_path / "status.json"))
     assert "sensitive response" not in saved and "private-openai-key" not in saved
