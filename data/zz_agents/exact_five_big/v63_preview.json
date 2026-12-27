@@ -1,6 +1,8 @@
 {
- "as_of": "2026-12-27T19:37:15.496396+00:00",
+ "as_of": "2026-12-27T19:43:30.841860+00:00",
+ "coverage": 0.10948579317005683,
  "day": "2026-12-29",
+ "expires": "2026-12-27T20:06:48.496688+00:00",
  "fixtures": [
   {
    "away_team": "Ghazl El Mehalla",
@@ -11,9 +13,9 @@
    "day": "2026-12-29",
    "fixture_id": "1612319",
    "hda": [
-    0.3161,
-    0.33,
-    0.3539
+    0.313,
+    0.3296,
+    0.3573
    ],
    "home_team": "El Gouna FC",
    "home_team_id": "1574",
@@ -25,23 +27,23 @@
    "top": [
     [
      "0-0",
-     0.1524
+     0.1522
     ],
     [
      "1-1",
-     0.1431
+     0.1429
     ],
     [
      "0-1",
-     0.1385
+     0.1392
     ],
     [
      "1-0",
-     0.1289
+     0.1275
     ],
     [
      "0-2",
-     0.0729
+     0.0737
     ]
    ]
   },
@@ -54,9 +56,9 @@
    "day": "2026-12-29",
    "fixture_id": "1612322",
    "hda": [
-    0.4258,
+    0.4262,
     0.3291,
-    0.2451
+    0.2448
    ],
    "home_team": "El Mokawloon",
    "home_team_id": "1575",
@@ -72,7 +74,7 @@
     ],
     [
      "1-0",
-     0.1472
+     0.1466
     ],
     [
      "1-1",
@@ -80,29 +82,74 @@
     ],
     [
      "0-1",
-     0.1024
+     0.1017
     ],
     [
      "2-0",
-     0.0937
+     0.094
     ]
    ]
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.15143815088527415,
+   "joint_probability": 0.022490555457901396,
+   "score1": "0-0",
+   "score2": "1-0",
+   "second_probability": 0.1485131410178119
+  },
+  {
+   "first_probability": 0.15143815088527415,
+   "joint_probability": 0.022384321807523953,
+   "score1": "0-0",
+   "score2": "1-1",
+   "second_probability": 0.1478116424208175
+  },
+  {
+   "first_probability": 0.15143815088527415,
+   "joint_probability": 0.022225754845464435,
+   "score1": "0-0",
+   "score2": "0-0",
+   "second_probability": 0.1467645683438259
+  },
+  {
+   "first_probability": 0.14303616649042536,
+   "joint_probability": 0.021242750364639764,
+   "score1": "1-1",
+   "score2": "1-0",
+   "second_probability": 0.1485131410178119
+  },
+  {
+   "first_probability": 0.14303616649042536,
+   "joint_probability": 0.021142410694527273,
+   "score1": "1-1",
+   "score2": "1-1",
+   "second_probability": 0.1478116424208175
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
-   "books": 0,
+   "books": 7,
    "id": "1612319",
    "lineup": false,
    "match": "El Gouna FC v Ghazl El Mehalla",
-   "next_refresh": "2026-12-27T19:37:15.496396+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 7
+   "next_refresh": "2026-12-27T21:00:11.346855+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 7,
+   "support": {
+    "accepted": 23,
+    "books": {
+     "1x2": 9,
+     "btts": 7,
+     "over_under": 7
+    },
+    "rejected": {}
    },
-   "stored": 7
+   "usable_until": "2026-12-27T21:10:11.346855+00:00"
   },
   {
    "books": 6,
@@ -125,6 +172,45 @@
    "usable_until": "2026-12-27T20:06:48.496688+00:00"
   }
  ],
- "record_sha256": "5e8d589d901ba684af9a621f1be98790e6cf4cb841c77c281366279d908714f8",
- "state": "waiting for inputs"
+ "record_sha256": "eb3ce45c42a66b15a7042240df2a99f68c93bcae2b3cec031f13d9b9f1081b9b",
+ "risk": {
+  "any_line": 0.109486,
+  "matches": [
+   {
+    "covered": 0.294474,
+    "left_out": 0.705526,
+    "left_out_by_result": {
+     "away": 0.361347,
+     "draw": 0.036322,
+     "home": 0.307857
+    },
+    "match": "El Gouna FC v Ghazl El Mehalla",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "0-0",
+     "1-1"
+    ]
+   },
+   {
+    "covered": 0.443089,
+    "left_out": 0.556911,
+    "left_out_by_result": {
+     "away": 0.238947,
+     "draw": 0.038735,
+     "home": 0.279228
+    },
+    "match": "El Mokawloon v Abu Qair Semad",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "1-0",
+     "1-1",
+     "0-0"
+    ]
+   }
+  ],
+  "no_line": 0.890514
+ },
+ "state": "preview only"
 }
