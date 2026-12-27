@@ -357,7 +357,12 @@ def plain(value):
         return {k: plain(v) for k, v in value.items()}
     if isinstance(value, list):
         return [plain(v) for v in value]
-    return re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value) if isinstance(value, str) else value
+    if not isinstance(value, str):
+        return value
+    value = re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value)
+    # Stored settlement and daily pick summaries also appear in agent replies.
+    value = value.replace("includes challenger days", "includes days tested for comparison")
+    return value.replace("engine challenger", "Comparison model")
 
 
 def unversioned(value):
