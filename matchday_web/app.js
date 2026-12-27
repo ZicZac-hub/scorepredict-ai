@@ -200,6 +200,7 @@
   }
   let shown = '';
   function tick() {
+    for (const left of document.querySelectorAll('.v64clock')) left.textContent = until(left.dataset.until);
     const box = $('clock');
     if (!box) return;
     const left = Math.floor((Date.parse(box.dataset.ko) - Date.now()) / 1000);
@@ -1053,7 +1054,7 @@
   // A second pair the owner follows. It is never the official pick and never counts in the record.
   function unofficialBox(day) {
     const u = (data.unofficial || []).find(x => x.day === day);
-    if (!u) return null;
+    if (!u || (data.v64 && data.v64.mode === 'live' && v64Day(day))) return null;
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
     const state = u.state === 'locked' ? 'Locked ' + stamp(u.issued) : u.state === 'verified' ? (u.won ? 'Hit' : 'Missed') :
@@ -1067,6 +1068,53 @@
       u.coverage != null && row('Estimate, not a guarantee', u.coverage.toFixed(1) + '%'),
       u.scores && row('Final', u.scores.map(dash).join(' and ')));
   }
+  /* V64 Unofficial: only the pair the owner names. data.v64 is there only when the owner has switched it on. */
+  const v64Day = day => ((data.v64 || {}).days || []).find(x => x.day === day);
+  function v64Box(day) {
+    const v = data.v64, u = v && v64Day(day);
+    if (!v) return null;
+    const row = (name, value, cls) => el('div', { cls: 'reviewrow' + (cls ? ' ' + cls : '') }, el('span', {}, name), el('b', {}, value));
+    const r = v.record, verdict = won => won == null ? 'No forecast' : won ? 'Hit' : 'Missed';
+    const states = { preview: 'Forecast, not locked yet', waiting: 'Waiting for prices', closed: 'No pick: too little evidence before the deadline', invalid: 'Record failed its checks', void: 'Void', locked: 'Locked' };
+    const real = u && u.state === 'verified' ? u.scores.join(' ') : null;
+    const lineRow = ([a, b, p, q, both], i) => {
+      const hit = real === `${a} ${b}`;
+      return el('div', { cls: 'reviewrow v64line' + (real ? hit ? ' hit' : ' lost' : '') }, el('span', {}, `${i + 1}. ${dash(a)} + ${dash(b)}`,
+        el('small', {}, `${p.toFixed(1)}% × ${q.toFixed(1)}%`)), el('b', {}, both.toFixed(2) + '%', real && el('small', {}, hit ? 'Came in' : 'Lost')));
+    };
+    return el('section', { cls: 'card panel review v64' },
+      el('div', { cls: 'agenthead' }, el('h2', {}, 'V64 Unofficial'),
+        u && el('span', { cls: 'state ' + (u.won === true ? 'completed' : u.won === false ? 'failed' : u.state === 'locked' ? 'running' : '') },
+          u.won === true ? 'Won' : u.won === false ? 'Lost' : u.state === 'locked' ? 'Locked' : u.state === 'preview' ? 'Forecast' : 'Waiting')),
+      v.mode === 'private' && el('p', { cls: 'v64note' }, 'Private test. Only this copy of the website shows it.'),
+      el('p', {}, 'A separate test engine for the two matches you name. It is not the official pick and never counts in the official record.'),
+      !u && el('p', {}, 'No unofficial pair is named for this day.'),
+      u && [
+        ...(u.legs.length ? u.legs : u.teams.map(match => ({ match }))).map(x => el('div', { cls: 'v64match' }, el('b', {}, x.match),
+          x.kickoff && el('p', {}, `Kick-off ${clock(x.kickoff)} · line-ups ${x.lineups ? 'confirmed' : 'not confirmed'} · evidence ${x.evidence}`),
+          x.goals && el('p', {}, `Expected goals ${x.goals[0].toFixed(2)} – ${x.goals[1].toFixed(2)} · 4 or more goals ${x.high.toFixed(0)}%`))),
+        !u.locked && row('Status', states[u.state] || u.state),
+        (u.state === 'waiting' || u.state === 'preview') && u.locks_at && Date.parse(u.locks_at) > Date.now() &&
+          row('Locks in', el('span', { cls: 'v64clock', 'data-until': u.locks_at }, until(u.locks_at))),
+        u.locked && row('Locked', clock(u.locked)),
+        ...u.lines.map(lineRow),
+        u.any_line != null && row('Any line comes in', u.any_line.toFixed(1) + '%'),
+        u.no_line != null && row('No line comes in', u.no_line.toFixed(1) + '%'),
+        real && row('Final scores', u.scores.map(dash).join(' and ')),
+        ...u.warnings.map(text => el('p', { cls: 'warn' }, text + '.')),
+        u.v63 && u.v63.lines && el('details', {}, el('summary', {}, "V63's rule on the same two matches"),
+          ...u.v63.lines.map(([a, b], i) => row(`${i + 1}. ${dash(a)} + ${dash(b)}`, u.lines.some(([c, d]) => a === c && b === d) ? 'Also in V64' : 'Only V63')),
+          row('Any line comes in', u.v63.any_line.toFixed(1) + '%'), u.v63.won != null && row('Result', verdict(u.v63.won)))],
+      el('details', { open: r.settled > 0 }, el('summary', {}, 'V64 record'),
+        r.settled ? [row('Hit / missed', `${r.hits} / ${r.misses}`), row('Hit rate', `${r.rate.toFixed(1)}%`), row('Likely true rate', `${r.range[0]}% to ${r.range[1]}%`),
+          row('Hits its own chances promised', r.expected.toFixed(2))] : el('p', {}, 'No settled V64 pick yet.'),
+        r.compared > 0 && [el('p', {}, `The same ${plural(r.compared, 'pair')} with both rules`), row('V63 hits', String(r.v63_hits)), row('V64 hits', String(r.v64_hits)),
+          row('Middle rank of the real scores, V63 / V64', `${r.v63_rank} / ${r.v64_rank}`)]));
+  }
+  const until = iso => {
+    const m = Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 60000));
+    return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+  };
   function readyBox(d) {
     if (d.locked || d.owner_pair || !d.preview_only || !(d.readiness || []).length) return null;
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
@@ -1177,9 +1225,10 @@
     const d = doubleOf(), page = n === 5 ? 'five' : 'ten';
     const title = el('h1', {}, `Exact ${n} doubles`);
     const days = () => data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day }));
-    if (!d) return [modes(page), title, none('The next doubles come out about a day before kick-off.'), archiveButton()];
+    const mine = day => n === 5 && v64Box(day);
+    if (!d) return [modes(page), title, none('The next doubles come out about a day before kick-off.'), mine(data.today), archiveButton()];
     if (!d.lines.length) return [modes(page), title, days(),
-      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), n === 5 && decisionBox(d), archiveButton()];
+      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
     if (n === 10 && d.five_only) return [modes(page), title, days(),
       none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`), archiveButton()];
@@ -1243,7 +1292,7 @@
       days(), slip,
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
-      why, !ten && unofficialBox(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && readyBox(d),
+      why, !ten && unofficialBox(d.day), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && readyBox(d),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),
       link(n === 5 ? 'Every locked result, and how earlier methods did' : 'All prediction records', null, () => go('archive')),

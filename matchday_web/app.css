@@ -270,7 +270,9 @@ summary{font-weight:700;cursor:pointer;padding:3px 0}.review p{margin:9px 0}
 .state{flex:none;padding:5px 11px;border-radius:999px;background:var(--mist);font-size:13px;font-weight:700}
 .state.running{background:var(--gold)}.state.completed{background:var(--good);color:#fff}.state.failed{background:var(--bad);color:#fff}.state.offline{background:#43564a;color:#fff}
 .agentbad{color:var(--bad);font-weight:700}
-.namedpair .warn{color:#7d5600;font-weight:700}
+.namedpair .warn,.v64 .warn{color:#7d5600;font-weight:700}
+.v64{border-top:5px solid #3b5bdb}.v64note{color:#3b5bdb;font-weight:700}.v64match{padding:9px 0 3px;border-top:1px solid var(--line)}.v64match p{margin:2px 0;color:var(--mut)}
+.v64line small{display:block;font-weight:400;color:var(--mut)}.v64line.hit{color:var(--good)}.v64line.hit small{color:var(--good)}.v64line.lost b{color:var(--bad)}.v64line.lost b small{color:var(--bad)}
 .care{padding:12px 16px;border-radius:16px;background:rgba(10,31,21,.8);font-size:13px;color:#e4efe7}
 .care b{color:var(--gold)}.care a{color:#fff;font-weight:700;white-space:nowrap}
 
