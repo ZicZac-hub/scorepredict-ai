@@ -137,6 +137,8 @@ def show(st, s, now=None):
     row(("Versions saved", v["archived"]), ("Latest version", v["latest"]), ("Finished matches", f"{m['finished']:,}"), ("Teams", f"{m['teams']:,}"))
     row(("Checked results", f"{m['checked_results']:,}"), ("Official doubles", p["official_doubles"]), ("Unofficial doubles", p["unofficial_doubles"]),
         ("Match forecasts", f"{p['single_matches_total']:,}"))
+    if v.get("without_tag"):
+        st.info(f"{len(v['without_tag'])} versions are saved but have no tag on GitHub yet: {', '.join(v['without_tag'])}. The guide says how to add them.")
     st.subheader("GitHub")
     row(("Repository size", size(g["github_bytes"])), ("Archive", size(g["archive"]["bytes"])), ("New data a day", size(g["average_per_day"])),
         ("Last 30 days", size(g["last_30_days"])))

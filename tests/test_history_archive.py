@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -254,6 +255,28 @@ def test_a_new_version_registers_itself_and_older_manifests_stay(released):
     assert all(p.read_bytes() == body for p, body in before.items())
     assert json.loads((root / "archive/versions/revisions.jsonl").read_text())["version"] == "V2"
     assert register(root, known) == {"added": [], "revisions": 0, "versions": 3}
+
+
+def test_a_refused_tag_is_reported_and_a_moved_tag_stops_the_run(released, tmp_path):
+    root, known = released
+    register(root, known)
+    shutil.copytree(ROOT / "archive_tools", root / "archive_tools", ignore=shutil.ignore_patterns("__pycache__"))
+    commit(root, "register")
+    github = tmp_path / "github.git"
+    git(tmp_path, "clone", "-q", "--bare", str(root), str(github))
+    git(root, "remote", "add", "origin", str(github))
+    hook = github / "hooks/update"                                                  # GitHub refuses V1, as it does for old workflow files
+    hook.write_text('#!/bin/sh\n[ "$1" != refs/tags/version/V1 ]\n')
+    hook.chmod(0o755)
+    env = dict(os.environ, GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t", PATH=str(tmp_path / "bin") + os.pathsep + os.environ["PATH"])
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin/python").symlink_to(sys.executable)
+    tag = lambda: subprocess.run(["bash", "archive_tools/tag_versions.sh"], cwd=root, env=env, capture_output=True, text=True)      # noqa: E731
+    done = tag()
+    assert done.returncode == 0 and "1 new version tags" in done.stdout and "did not accept a tag for: V1." in done.stdout
+    assert git(github, "tag") == "version/V2" and git(root, "tag") == "version/V2"
+    git(root, "tag", "-f", "version/V2", known[0][2])
+    assert tag().returncode == 1
 
 
 def test_a_changed_manifest_is_noticed(released):
