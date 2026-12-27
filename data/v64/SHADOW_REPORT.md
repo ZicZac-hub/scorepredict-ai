@@ -11,4 +11,4 @@ Mode: **shadow**. Only the pairs named by hand as unofficial. Not official, not 
 | same as v63 | 1 | 0 | 0 | 0 |  |
 | 120 | 1 | 0 | 0 | 0 |  |
 | 60 | 1 | 0 | 0 | 0 |  |
-| 30 | 0 | 0 | 0 | 0 |  |
+| 30 | 1 | 0 | 0 | 0 |  |
