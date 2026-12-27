@@ -13,7 +13,25 @@ from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR, utc
 
 TRACKS = {"official": BIG_FIVE_DIR, "unofficial": UNOFFICIAL_DIR}
 FIRST = "2026-12-28"
-IDENTITY = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team", "kickoff_utc", "provider")
+IDENTITY = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team")
+
+
+def _same_fixture(shadow_leg, primary_leg, track):
+    """Compare instants, including equivalent Z and +00:00 encodings, without editing either lock."""
+    f, ref = shadow_leg["fixture"], primary_leg["fixture"]
+    if (ref.get("provider") != "API-Football" or utc(f["kickoff_utc"]) != utc(ref["kickoff_utc"])
+            or any(str(f[k]) != str(ref[k]) for k in IDENTITY)):
+        return False
+    if f.get("provider") == ref["provider"]:
+        return True
+    # Earlier named-pair forecasts used the raw V47 fixture list, which omitted
+    # the provider label. Require the exact same pre-match price evidence in
+    # both sealed records. Never infer a provider from a name or a kickoff alone.
+    digest = primary_leg.get("prices_sha256")
+    return (track == "unofficial" and f.get("provider") is None
+            and isinstance(digest, str) and len(digest) == 64
+            and all(c in "0123456789abcdef" for c in digest)
+            and (shadow_leg.get("prices") or {}).get("exact_sha256") == digest)
 
 
 def _preview(root):
@@ -155,7 +173,8 @@ def _row(root, day, track, ref, now, clock, settings, finals):
             and side["window"] == ("paired_official" if track == "official" else config.SAME_AS_V63)
             and side["v63"] == _reference(ref) and side["cutoff"] == ref["cutoff"]
             and utc(ref["issued"]) <= utc(side["made"]) <= utc(saved["made"]) < first and utc(saved["made"]) <= clock()
-            and all(all(str(x["fixture"][k]) == str(f[k]) for k in IDENTITY) for x, f in zip(side["legs"], fixtures))):
+            and len(ref["legs"]) == 2
+            and all(_same_fixture(x, y, track) for x, y in zip(side["legs"], ref["legs"]))):
         return out
     # Use the later, complete study timestamp so a corrected earlier kickoff can invalidate the comparison.
     got = W.graded(root, {**side, "made": saved["made"]}, finals, now)
