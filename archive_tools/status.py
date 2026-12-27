@@ -70,6 +70,7 @@ def count_doubles(store):
 def build(repo, folder, summary, store, now=None):
     now, folder = now or datetime.now(timezone.utc), Path(folder)
     versions = load(repo)["versions"]
+    tags = set(git("tag", "--list", "version/*", cwd=repo).splitlines())
     matches = store.latest("finished-matches/matches")
     doubles = count_doubles(store)
     singles = {d.name: len(store.latest(f"prediction-history/matches/{d.name}")) for d in sorted((folder / "prediction-history/matches").glob("*"))}
@@ -94,7 +95,7 @@ def build(repo, folder, summary, store, now=None):
     v64 = store.latest("prediction-history/shadow/V64")
     return {
         "schema": 1, "updated_at": now.isoformat(timespec="seconds"), "source_commit": summary["source_commit"],
-        "versions": {"archived": len(versions), "latest": versions[-1]["version"] if versions else None, "missing": load(repo).get("missing", []),
+        "versions": {"archived": len(versions), "latest": versions[-1]["version"] if versions else None, "missing": load(repo).get("missing", []), "without_tag": [v["version"] for v in versions if v.get("tag") not in tags],
                      "revisions": sum(v.get("revisions", 0) for v in versions)},
         "matches": {"finished": len(matches), "checked_results": sum(m["verified"] for m in matches.values()),
                     "with_half_time": sum(m["half"] is not None for m in matches.values()),
