@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 4183,
+   "completed": 4185,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-27T11:55:34.425407+00:00",
-   "last_result": "Official five · 2 wins from 5 verified, 0 pending, 2 skipped",
-   "last_success": "2026-12-27T11:55:34.425407+00:00",
+   "last_heartbeat": "2026-12-27T12:00:18.776576+00:00",
+   "last_result": "Official five · 2 wins from 5 verified, 1 pending, 2 skipped",
+   "last_success": "2026-12-27T12:00:18.776576+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-27T11:25:33.191819+00:00",
@@ -1246,15 +1246,6 @@
  },
  "messages": [
   {
-   "about": "match research 2026-12-26 04",
-   "answer": "44 match reports checked, 333 recent scores compared with verified finals, 0 wrong",
-   "at": "2026-12-26T04:00:13.049148+00:00",
-   "from": "zz-scores",
-   "outcome": "done",
-   "task": "matches_check",
-   "to": "zz-audit"
-  },
-  {
    "about": "match research 2026-12-26 05",
    "answer": "44 match reports checked, 333 recent scores compared with verified finals, 0 wrong",
    "at": "2026-12-26T05:00:12.024717+00:00",
@@ -1783,6 +1774,15 @@
    "from": "zz-scores",
    "outcome": "done",
    "task": "matches_check",
+   "to": "zz-audit"
+  },
+  {
+   "about": "Check official five for 2026-12-28",
+   "answer": "Official five · 2 wins from 5 verified, 1 pending, 2 skipped",
+   "at": "2026-12-27T12:00:16.467549+00:00",
+   "from": "zz-pairs",
+   "outcome": "done",
+   "task": "five_results",
    "to": "zz-audit"
   }
  ],
