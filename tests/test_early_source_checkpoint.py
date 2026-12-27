@@ -90,4 +90,12 @@ def test_no_new_source_provider_calls_or_pipeline_bypass():
     assert "jobs:\n  capture:\n" in s
     assert "if: github.ref == 'refs/heads/main'" in s
     assert "cancel-in-progress: false" in s
-    assert "timeout-minutes: 25" in s
+    # The outer job needs time to persist the six-hour panel after the archive audits.
+    # More wall time must not entail more providers, another pass, or larger request budgets.
+    job = s.split("jobs:\n  capture:\n", 1)[1].split("    steps:", 1)[0]
+    assert [line for line in job.splitlines() if "timeout-minutes:" in line] == ["    timeout-minutes: 40"]
+    assert "now-last>=timedelta(hours=6)" in s
+    panel = section("Optional independent ten-AI research panel", "Freeze and score V21")
+    assert "steps.cadence.outputs.heavy == 'true'" in panel
+    assert "LLM_RESEARCH_MAX_MATCHES || '2'" in panel
+    assert panel.count("run: python llm_research_panel.py") == 1

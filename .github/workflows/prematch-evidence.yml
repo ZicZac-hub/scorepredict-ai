@@ -22,7 +22,8 @@ jobs:
     # with repository secrets or push that branch's source code into main.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # Leave time after the six-hour research pass to publish votes and archive the receipts.
+    timeout-minutes: 40
     steps:
       # Scheduled/queued runs must load the current serialized budget ledger,
       # not the trigger's older commit, which may predate the prior run's receipts.
