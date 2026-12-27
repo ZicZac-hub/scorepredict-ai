@@ -14,26 +14,26 @@
   "configured_provider_count": 8,
   "latest_scheduled_attempted": 2,
   "latest_scheduled_captured": 2,
-  "saved_valid_individual_ai_fixture_records": 164,
+  "saved_valid_individual_ai_fixture_records": 166,
   "actual_successful_provider_counts_by_name": {
-    "cohere": 134,
-    "openai": 143,
-    "gemini": 159,
-    "groqcloud": 131
+    "openai": 145,
+    "gemini": 161,
+    "groqcloud": 133,
+    "cohere": 136
   },
   "unique_providers_with_valid_saved_votes": 4,
-  "frozen_original_double_sets_checked": 36,
-  "original_sets_with_any_individual_ai_evidence": 23,
+  "frozen_original_double_sets_checked": 37,
+  "original_sets_with_any_individual_ai_evidence": 24,
   "original_sets_with_at_least_two_ai_votes_on_both_legs": 16,
   "source_match_abstention_counts": {
-    "no_source_matched_pre_kickoff_ai_panel": 33,
-    "ready": 39
+    "no_source_matched_pre_kickoff_ai_panel": 34,
+    "ready": 40
   },
   "complete_five_ai_panels_with_verified_results": 0,
   "complete_ten_ai_panels_with_verified_results": 0,
-  "actually_verified_original_five_doubles": 32,
+  "actually_verified_original_five_doubles": 30,
   "actually_verified_original_five_double_wins": 1,
-  "original_five_doubles_pending": 4,
+  "original_five_doubles_pending": 7,
   "v15_real_ai_double_accuracy": null,
   "v15_approval_for_production": false,
   "explanation": "Counts demand matching original forecast IDs, source digests, timestamps and both-leg valid votes. The independent V15 settlement report supplies future real win rates.",
@@ -952,6 +952,29 @@
         "ready"
       ],
       "both_legs_have_at_least_two_providers": true,
+      "exact_frozen_source_and_digest_validation_enforced": true
+    },
+    {
+      "sydney_day": "2026-12-29",
+      "actual_provider_votes_per_leg": [
+        0,
+        4
+      ],
+      "actual_provider_names_per_leg": [
+        [],
+        [
+          "cohere",
+          "gemini",
+          "groqcloud",
+          "openai"
+        ]
+      ],
+      "shared_provider_names": [],
+      "leg_reasons": [
+        "no_source_matched_pre_kickoff_ai_panel",
+        "ready"
+      ],
+      "both_legs_have_at_least_two_providers": false,
       "exact_frozen_source_and_digest_validation_enforced": true
     }
   ]
