@@ -575,6 +575,33 @@ def retry_after(exc, now, reason, failures=1):
     return wait
 
 
+def shared_pair(data_root, clock, eligible_rows, frozen, slots):
+    """Only reorder existing eligible evidence. Never make a V8 row from another model's preview."""
+    from zz_agent_shadow import shared_targets
+    targets = shared_targets(data_root, clock)
+    if not targets:
+        return [], {"state": "no_current_shared_preview"}
+    ids = [f["fixture_id"] for f in targets]
+    status = {"fixture_ids": ids, "eligible": 0, "already_frozen": 0}
+    matched = []
+    for target in targets:
+        key = ("API-Football", target["fixture_id"])
+        if key in frozen:
+            status["already_frozen"] += 1
+            continue
+        row = eligible_rows.get(key)
+        if (row and eligible(row, clock)
+                and all(str(row.get(k)) == target[k] for k in ("fixture_id", "home_team_id", "away_team_id"))
+                and utc(row["kickoff_utc"]) == utc(target["kickoff_utc"])):
+            matched.append(row)
+    status["eligible"] = len(matched)
+    if len(matched) != 2 or not paired_candidates(matched, 2)[1]:
+        return [], {**status, "state": "pair_not_eligible_or_already_frozen"}
+    if slots != 2:
+        return [], {**status, "state": "no_two_existing_slots"}
+    return matched, {**status, "state": "selected"}
+
+
 def paired_candidates(rows,limit=1):
     """Prefer two different same-Sydney-day fixtures when explicitly enabled.
 
@@ -759,6 +786,13 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
         rows,paired=preferred,True
     else:
         rows,paired=paired_candidates(list(eligible_rows.values()),limit=budget)
+    shared = []
+    if budget == 2:
+        shared, status["shared_preview"] = shared_pair(
+            Path(source).parent, clock, eligible_rows, previously_frozen, len(rows))
+        if shared:
+            rows, paired = shared, True
+            v45_priority, v45_pair_fixture_ids, selected_original_day = False, [], None
     status["v45_pair_priority"] = v45_priority
     status["v45_pair_fixture_ids"] = v45_pair_fixture_ids
     status["selected_original_frozen_pair_day"]=selected_original_day
@@ -780,6 +814,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["qualified_sportmonks_briefings"]=0
     status["maximum_prompt_bytes"]=0
     status["prioritization_policy"]=(
+        "shared_v63_v64_fixtures_with_independently_frozen_inputs" if shared else
         "qualified_v45_preview_pair_first" if v45_priority else
         "exact_original_frozen_v8_two_match_pair_first_when_eligible"
         if budget==2 else "single_fixture_default_no_extra_paid_calls")
