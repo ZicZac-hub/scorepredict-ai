@@ -197,7 +197,7 @@
       "verified_evaluated": 0
     }
   },
-  "checked_at_utc": "2026-12-26T23:49:57.409784+00:00",
+  "checked_at_utc": "2026-12-27T00:54:03.922423+00:00",
   "frozen_v22_vs_v8": {
     "baseline_v8": {
       "hit_rate": 0.25,
@@ -262,39 +262,37 @@
     "source_availability_and_bias_review": true
   },
   "schema": 1,
-  "source_capture_attempted_legs": 0,
+  "source_capture_attempted_legs": 2,
   "source_capture_daily_attempts_limit": 6,
-  "source_capture_daily_attempts_used": 6,
+  "source_capture_daily_attempts_used": 2,
   "source_capture_eligible_legs": 12,
   "source_capture_enabled": true,
-  "source_capture_last_run": "2026-12-26T23:49:03.989412+00:00",
-  "source_capture_reason": "daily_attempt_budget_exhausted",
-  "source_capture_saved_packets": 0,
+  "source_capture_last_run": "2026-12-27T00:52:32.707081+00:00",
+  "source_capture_reason": "partial_or_complete_source_packets",
+  "source_capture_saved_packets": 2,
   "source_capture_skipped_reasons": [
-    "1557528:daily_attempt_budget_exhausted",
-    "1575588:daily_attempt_budget_exhausted",
-    "1575581:daily_attempt_budget_exhausted",
-    "1575582:daily_attempt_budget_exhausted",
-    "1575583:daily_attempt_budget_exhausted",
-    "1575584:daily_attempt_budget_exhausted",
-    "1575585:daily_attempt_budget_exhausted",
-    "1575586:daily_attempt_budget_exhausted",
-    "1575587:daily_attempt_budget_exhausted",
-    "1575589:daily_attempt_budget_exhausted",
-    "1557534:daily_attempt_budget_exhausted",
-    "1557529:daily_attempt_budget_exhausted"
+    "1575581:per_run_attempt_budget_exhausted",
+    "1575582:per_run_attempt_budget_exhausted",
+    "1575583:per_run_attempt_budget_exhausted",
+    "1575584:per_run_attempt_budget_exhausted",
+    "1575585:per_run_attempt_budget_exhausted",
+    "1575586:per_run_attempt_budget_exhausted",
+    "1575587:per_run_attempt_budget_exhausted",
+    "1575589:per_run_attempt_budget_exhausted",
+    "1557534:per_run_attempt_budget_exhausted",
+    "1557529:per_run_attempt_budget_exhausted"
   ],
-  "source_capture_source_queries": 0,
+  "source_capture_source_queries": 32,
   "source_completeness": {
-    "packets_checked": 1966,
-    "with_2_market_types": 1956,
-    "with_6_per_team": 167,
+    "packets_checked": 1979,
+    "with_2_market_types": 1969,
+    "with_6_per_team": 169,
     "with_both_starting_XIs": 14,
-    "with_historical_xg": 185,
-    "with_independent_provider_prediction": 185,
-    "with_reported_injuries": 151,
+    "with_historical_xg": 187,
+    "with_independent_provider_prediction": 187,
+    "with_reported_injuries": 152,
     "with_stats_but_no_genuine_xg": 0,
-    "with_verified_historical_match_statistics": 185
+    "with_verified_historical_match_statistics": 187
   },
   "sportmonks_independent_xg": {
     "attempt_number": 0,
@@ -321,14 +319,14 @@
         "row_count": 1
       }
     },
-    "last_run_utc": "2026-12-26T23:38:58.738005+00:00",
+    "last_run_utc": "2026-12-27T00:37:19.248716+00:00",
     "matched_future_fixtures_last_run": 0,
     "matched_historical_xg_last_run": 0,
     "provider_error_type": null,
     "provider_subscription_not_assumed": true,
     "reason": "eligible_forecasts_already_checked",
     "requests_limit_per_day": 36,
-    "requests_used_today": 4,
+    "requests_used_today": 0,
     "research_only_not_used_by_v22": true,
     "selected_forecast_fixture_id": null,
     "six_xg_for_both_teams_packets": 21,
@@ -337,40 +335,40 @@
     "unverified_source_packet_reasons": {}
   },
   "v23_early_market_capture_enabled": true,
-  "v23_early_market_last_run": "2026-12-26T23:49:00.337105+00:00",
+  "v23_early_market_last_run": "2026-12-27T00:52:26.707400+00:00",
   "v23_early_market_new_packets": 0,
   "v23_market_form_vs_v8": {
     "baseline_v8": {
-      "hit_rate": 0.0967741935483871,
+      "hit_rate": 0.08823529411764706,
       "hits": 3,
-      "pending": 5,
-      "verified": 31,
+      "pending": 2,
+      "verified": 34,
       "wilson_95": [
-        0.03346464416319736,
-        0.24899938443392836
+        0.030465943674648555,
+        0.22960486562808868
       ]
     },
     "v23_market_form": {
-      "hit_rate": 0.0967741935483871,
+      "hit_rate": 0.08823529411764706,
       "hits": 3,
-      "pending": 5,
-      "verified": 31,
+      "pending": 2,
+      "verified": 34,
       "wilson_95": [
-        0.03346464416319736,
-        0.24899938443392836
+        0.030465943674648555,
+        0.22960486562808868
       ]
     }
   },
   "v23_not_observed_success_without_verified_pairs": false,
-  "v23_source_qualified_pairs": 10,
+  "v23_source_qualified_pairs": 4,
   "v24_broad_market_collection": {
     "enabled": true,
-    "last_run_utc": "2026-12-26T23:48:52.917719+00:00",
+    "last_run_utc": "2026-12-27T00:52:14.042184+00:00",
     "max_requests_per_day": 8,
-    "new_fixture_markets_last_run": 0,
-    "new_v8_source_bindings_last_run": 0,
+    "new_fixture_markets_last_run": 4,
+    "new_v8_source_bindings_last_run": 11,
     "not_all_external_web_sources": true,
-    "queries_last_run": 0,
-    "requests_used_today": 8
+    "queries_last_run": 2,
+    "requests_used_today": 2
   }
 }
