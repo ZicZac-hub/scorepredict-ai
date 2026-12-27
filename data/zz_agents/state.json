@@ -1,19 +1,18 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 4224,
+   "completed": 4228,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-27T13:05:11.280822+00:00",
-   "last_result": "Official five · 2 wins from 5 verified, 1 pending, 2 skipped",
-   "last_success": "2026-12-27T13:05:11.280822+00:00",
+   "last_heartbeat": "2026-12-27T13:06:42.532531+00:00",
+   "last_result": "2 of 19 daily doubles won, 1.76 expected. Most common miss: the second match's real score was on no line (7 of 17)",
+   "last_success": "2026-12-27T13:06:42.532531+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-27T12:56:42.408516+00:00",
+    "at": "2026-12-27T13:06:42.198901+00:00",
     "baseline": 8.0,
     "follow_up": null,
     "samples": [
-     152,
      150,
      151,
      139,
@@ -60,21 +59,22 @@
      16,
      17,
      32,
-     30
+     30,
+     34
     ],
     "signal": "Unsettled matches",
-    "value": 30
+    "value": 34
    },
    "problems": {},
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 13316,
+   "completed": 13319,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-27T13:06:09.795853+00:00",
+   "last_heartbeat": "2026-12-27T13:07:39.969227+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-28 is locked",
-   "last_success": "2026-12-27T13:06:09.795853+00:00",
+   "last_success": "2026-12-27T13:07:39.969227+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-27T13:00:10.124071+00:00",
@@ -276,12 +276,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 13338,
+   "completed": 13342,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-27T13:06:10.067383+00:00",
+   "last_heartbeat": "2026-12-27T13:07:40.240527+00:00",
    "last_result": "V63 Exact Five Double · Decision recorded",
-   "last_success": "2026-12-27T13:06:10.067383+00:00",
+   "last_success": "2026-12-27T13:07:40.240527+00:00",
    "learning": {
     "anomalous": true,
     "at": "2026-12-27T13:05:09.041852+00:00",
@@ -344,19 +344,18 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 1771,
+   "completed": 1774,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-27T13:00:13.757148+00:00",
-   "last_result": "Five-line training used 561 historical pairs, 392 tested on later days",
-   "last_success": "2026-12-27T13:00:13.757148+00:00",
+   "last_heartbeat": "2026-12-27T13:06:42.624918+00:00",
+   "last_result": "Five-line training used 563 historical pairs, 394 tested on later days",
+   "last_success": "2026-12-27T13:06:42.624918+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-27T12:56:40.714342+00:00",
+    "at": "2026-12-27T13:06:40.682680+00:00",
     "baseline": 2.9575,
     "follow_up": null,
     "samples": [
-     2.9491,
      2.9487,
      2.9481,
      2.9482,
@@ -403,10 +402,11 @@
      2.9578,
      2.9575,
      2.9575,
-     2.9572
+     2.9572,
+     2.9559
     ],
     "signal": "Score prediction loss",
-    "value": 2.9572
+    "value": 2.9559
    },
    "problems": {},
    "unavailable": 0
@@ -797,13 +797,12 @@
   },
   "zz-data.five_inputs|shadow_worker|status": {
    "code": "shadow_worker",
-   "first_seen": "2026-12-27T06:01:46.531564+00:00",
-   "last_seen": "2026-12-27T07:07:46.648948+00:00",
+   "first_seen": "2026-12-27T13:07:09.846659+00:00",
+   "last_seen": "2026-12-27T13:07:39.969227+00:00",
    "level": "warn",
    "owner": "zz-update",
-   "resolved_at": "2026-12-27T07:08:16.630900+00:00",
    "source": "zz-data.five_inputs",
-   "status": "resolved",
+   "status": "open",
    "subject": "status",
    "text": "The private comparison is stale or invalid"
   },
@@ -994,13 +993,12 @@
   },
   "zz-pairs.five_select|shadow_worker|status": {
    "code": "shadow_worker",
-   "first_seen": "2026-12-27T06:01:45.975117+00:00",
-   "last_seen": "2026-12-27T07:07:46.129563+00:00",
+   "first_seen": "2026-12-27T13:07:10.117042+00:00",
+   "last_seen": "2026-12-27T13:07:40.240527+00:00",
    "level": "warn",
    "owner": "zz-update",
-   "resolved_at": "2026-12-27T07:08:16.119358+00:00",
    "source": "zz-pairs.five_select",
-   "status": "resolved",
+   "status": "open",
    "subject": "status",
    "text": "The private comparison is stale or invalid"
   },
@@ -1806,7 +1804,7 @@
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-27T13:06:10.075095+00:00",
+  "last_tick": "2026-12-27T13:07:40.248292+00:00",
   "left": 0,
   "ran": 2,
   "seconds": 1.1
