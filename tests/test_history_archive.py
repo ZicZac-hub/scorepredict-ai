@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 import archive_admin_ui as page
-from archive_tools import history, integrity, status, versions
+from archive_tools import history, integrity, keep_fresh, status, versions
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 27, 3, tzinfo=timezone.utc)
@@ -392,6 +392,48 @@ def test_no_engine_uses_the_archive_and_the_archive_never_writes_to_data():
             assert "archive_tools" not in path.read_text(encoding="utf-8"), path.name
     flow = (ROOT / ".github/workflows/history-archive.yml").read_text(encoding="utf-8")
     assert "git add -- archive/versions data/archive" in flow and "--force" not in flow and "cancel-in-progress: false" in flow
+
+
+def past(hours, conclusion="success", status="completed"):
+    return {"status": status, "conclusion": conclusion, "updated_at": (NOW - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+
+@pytest.mark.parametrize("runs,start", [
+    ([past(2.9)], False), ([past(3.1)], True), ([past(9), past(3.5)], True),
+    ([past(5), past(0, None, "in_progress")], False), ([past(5), past(0, None, "queued")], False),       # one is on its way
+    ([past(5), past(0.5, "failure")], False), ([past(5), past(1.5, "failure")], True),                   # a failure is retried, but not at once
+    ([], True)])
+def test_the_agents_start_a_late_archive(runs, start):
+    asked = []
+
+    def gh(*args):
+        asked.append(args)
+        return json.dumps({"workflow_runs": runs})
+
+    assert keep_fresh.look("o/r", NOW, gh) is start
+    assert [a[:3] for a in asked[1:]] == ([("workflow", "run", "history-archive.yml")] if start else [])
+
+
+def test_a_problem_with_the_archive_never_reaches_the_agents(monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
+    monkeypatch.delenv("HISTORY_ARCHIVE_ENABLED", raising=False)
+    monkeypatch.setattr(keep_fresh, "look", lambda *_: 1 / 0)
+    assert keep_fresh.main([]) == 0 and "ZeroDivisionError" in capsys.readouterr().out
+    monkeypatch.setenv("HISTORY_ARCHIVE_ENABLED", "false")
+    assert keep_fresh.main([]) == 0 and "switched off" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("code", [0, 1])
+def test_the_agents_step_keeps_its_own_result_and_leaves_nothing_running(code, tmp_path):
+    flow = (ROOT / ".github/workflows/zz-agents.yml").read_text(encoding="utf-8")
+    step = flow[flow.index("          python -m archive_tools.keep_fresh"):flow.index("      # Only after a good run")]
+    fake = tmp_path / "python"                                       # the watcher sleeps, the agents end with ``code``
+    fake.write_text(f'#!/bin/sh\ncase "$*" in *keep_fresh*) echo $$ > {tmp_path}/pid; exec sleep 60;; esac\nsleep 0.5; exit {code}\n')
+    fake.chmod(0o755)
+    env = dict(os.environ, PATH=f"{tmp_path}{os.pathsep}{os.environ['PATH']}", MINUTES="1")
+    done = subprocess.run(["bash", "-e", "-c", step], env=env, stdout=subprocess.DEVNULL, timeout=20)
+    assert done.returncode == code
+    assert subprocess.run(["kill", "-0", (tmp_path / "pid").read_text().strip()], capture_output=True).returncode != 0
 
 
 def test_the_windows_backup_cannot_write_to_github():

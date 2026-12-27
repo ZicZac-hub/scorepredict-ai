@@ -165,10 +165,15 @@ jobs:
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
           V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
+          HISTORY_ARCHIVE_ENABLED: ${{ vars.HISTORY_ARCHIVE_ENABLED }}
           MINUTES: ${{ (vars.ZZ_CONTINUOUS == 'false' || (inputs.agent || 'all') != 'all') && '0' || '290' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Beside the agents, never in their way: starts the history archive when GitHub's timer is late.
+          python -m archive_tools.keep_fresh --every 15 &
+          archive_watch=$!
+          trap 'kill "$archive_watch" 2>/dev/null || true; wait "$archive_watch" 2>/dev/null || true' EXIT
           python zz_agent_watch.py --continuous "$MINUTES"
       # Only after a good run: a failing one is restarted by cron or the live loop, never in a tight circle.
       - name: Start the next run
