@@ -1,4 +1,4 @@
-"""What each of the six agents really does (see ``zz_agents``).
+"""What each of the seven agents really does (see ``zz_agents``).
 
 Every task reads saved records and returns numbers it worked out itself. Only two tasks act:
 ``zz-data.fetch_finals`` asks the provider for finals that are overdue, through the same bounded
@@ -32,7 +32,8 @@ V51_DAY, V52_DAY = "2026-12-12", "2026-12-14"     # website_routing: first Sydne
 FINISHED, VOID = ("FT", "AET", "PEN"), ("PST", "CANC", "ABD", "AWD", "WO")
 MOVED = timedelta(minutes=30)                     # v51_settle.KICKOFF_CORRECTION
 # file: (longest expected quiet time in hours, what may be started again from here)
-JOBS = {"v64-unofficial.yml": (2, False), "v47-pro-five.yml": (6, False), "prematch-evidence.yml": (3, True), "backfill-verified-results.yml": (12, True),
+SHADOW_JOB = "v64-unofficial.yml"
+JOBS = {SHADOW_JOB: (0.75, True), "v47-pro-five.yml": (6, False), "prematch-evidence.yml": (3, True), "backfill-verified-results.yml": (12, True),
         "verify-prospective-results.yml": (14, True), "fast-website-results.yml": (12, True),
         "diagnose-collection-health.yml": (14, True), "index-prediction-evidence.yml": (14, True),
         "v51-research.yml": (12, False), "website-check.yml": (30, False), "prediction-tests.yml": (None, False)}
@@ -708,6 +709,34 @@ def github(ctx, path, body=None):
     return r.json() if not body else {}
 
 
+def shadow_due(ctx, runs):
+    """Replace a missed half-hour check only after 45 quiet minutes.
+
+    A long-running follower publishes many times under the same GitHub run ID.
+    A rerun can also keep its old creation time. Respect both signs of activity.
+    """
+    base = ctx.root / "v64"
+    switch = read(base / "switch.json")
+    if not isinstance(switch, dict) or switch.get("mode") not in ("shadow", "live"):
+        return False
+    if not runs or runs[0].get("conclusion") in ("skipped", "cancelled"):
+        return False
+    if any(r.get("status") != "completed" for r in runs):
+        return False
+    status = read(base / "status.json")
+    times = [status.get("checked_at")] if isinstance(status, dict) else []
+    times.extend(r.get(k) for r in runs for k in ("run_started_at", "created_at"))
+    for at in times:
+        if not at:
+            continue
+        try:
+            if ctx.now - utc(at) < timedelta(minutes=45):
+                return False
+        except (TypeError, ValueError, AttributeError):
+            continue
+    return True
+
+
 def update_workflows(ctx):
     table, waiting = {}, []
     for name, (quiet, may_restart) in JOBS.items():
@@ -723,33 +752,48 @@ def update_workflows(ctx):
             ctx.issue("job_failed", name, f"'{label}' failed {plural(failed, 'time')} in a row", "zz-update",
                       "fail" if failed > 2 else "warn")
         late = quiet and (last is None or ctx.now - last > timedelta(hours=quiet)) and not active
+        if name == SHADOW_JOB:
+            late = shadow_due(ctx, runs)
+            if not late:
+                continue
         if late:
-            ctx.issue("job_quiet", name, f"'{label}' has not started for over {quiet} hours", "zz-update")
+            duration = "45 minutes" if name == SHADOW_JOB else f"{quiet} hours"
+            ctx.issue("job_quiet", name, f"'{label}' has not started for {duration}", "zz-update")
         if may_restart and not active and failed < 3 and (late or failed):
             waiting.append(name)
-            ctx.ask("zz-update", "restart_job", label, {"job": name})
+            # Ordinary repeated requests are deduplicated for six hours. Each missed
+            # shadow slot has its own key. Dispatch also rechecks the latest run.
+            subject = f"{label} {ctx.now:%Y%m%d%H%M}" if name == SHADOW_JOB else label
+            ctx.ask("zz-update", "restart_job", subject, {"job": name})
     good = sum(r["result"] == "success" for r in table.values())
     return {"summary": f"{good} of {len(table)} main jobs passed their last run" +
                        (f"; restarting {', '.join(JOB_NAMES[w] for w in waiting)}" if waiting else ""), "metrics": {"jobs": table}}
 
 
 def update_restart(ctx):
-    """Start one existing job again: listed jobs only, at most once in 45 minutes and six times a day."""
+    """Start a listed job again. A missing schedule and a failing job have different limits."""
     job, now = ctx.payload.get("job"), ctx.now
     if not JOBS.get(job, (0, False))[1]:
         raise Permanent(f"{job} may not be started from here")
     past = [utc(d["at"]) for d in ctx.o.state["dispatches"] if d["job"] == job]
-    if any(now - t < timedelta(minutes=45) for t in past) or sum(now - t < timedelta(days=1) for t in past) >= 6:
+    today = sum(now - t < timedelta(days=1) for t in past)
+    # At most 32 replacements of the 48 planned keyless slots. No other budget changes.
+    if any(now - t < timedelta(minutes=45) for t in past) or today >= (32 if job == SHADOW_JOB else 6):
         return {"summary": f"{JOB_NAMES[job]} was started recently; waiting for it", "metrics": {"started": False}}
     # Recheck at execution time, including requests coming from the data agent.
     runs = github(ctx, f"{job}/runs?branch=main&per_page=8").get("workflow_runs") or []
     done = [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("cancelled", "skipped")]
+    if job == SHADOW_JOB and (not shadow_due(ctx, runs) or not done
+                              or (done[0]["conclusion"] != "success" and today >= 6)):
+        return {"summary": "Private shadow check is paused, current or already running", "metrics": {"started": False}}
     if (any(r["status"] != "completed" for r in runs)
             or (len(done) >= 3 and all(r["conclusion"] != "success" for r in done[:3]))
             or (done and done[0]["conclusion"] == "success" and
                 now - utc(done[0]["created_at"]) < timedelta(hours=JOBS[job][0]))):
         return {"summary": f"Skipped restart after rechecking {JOB_NAMES[job]}", "metrics": {"started": False}}
     body = {"ref": "main"}
+    if job == SHADOW_JOB:
+        body["inputs"] = {"task": "follow"}
     if job == "prematch-evidence.yml":
         body["inputs"] = {"recovery_light": "true"}      # never the request-heavy six-hour pass
     github(ctx, f"{job}/dispatches", body)

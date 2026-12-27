@@ -35,7 +35,7 @@ def near_decision(root, now):
                 continue
             if owner.pair(day):
                 first = owner.first_kickoff(root, day)
-                if first and owner.lock_opens(day, first) - timedelta(minutes=60) <= now < first:
+                if first and owner.lock_opens(day, first) - timedelta(minutes=90) <= now < first:
                     return True
             elif preview.get("day") == day and any(timedelta() < utc(f["kickoff_utc"]) - now <= timedelta(minutes=90)
                                                    for f in preview.get("fixtures", [])):
