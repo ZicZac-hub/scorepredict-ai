@@ -1,11 +1,68 @@
 """Read-only checks of the two engines, performed after each worker's main task.
 
-Only aggregate results leave this module. Model code and shadow score lines stay
-out of the primary task and the public website.
+The external research panel may match fixture identities. Only aggregate results
+go to the website. Neither model's lines are sent to any external service here.
 """
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR, read, utc
+
+
+def shared_targets(root, now):
+    """Return only fixture identities. Do not give either model's scores to the external panel."""
+    base = root / "v64"
+    primary = root / DIR / BIG_FIVE_DIR
+    try:
+        if (read(base / "switch.json") or {}).get("mode") != "shadow":
+            return []
+        from v53_slate import intact
+        report, status = read(base / "comparison.json"), read(base / "status.json")
+        current = read(primary / "v63_preview.json")
+        if not (intact(report) and intact(current)):
+            return []
+        preview = report["preview"]
+        zone = ZoneInfo("Australia/Sydney")
+        day = now.astimezone(zone).date()
+        if not (report["primary"] == status["official_engine"] == current["prediction_engine"] == "V63"
+                and report["shadow"] == "V64" and status["mode"] == "shadow" and not status.get("problem")
+                and report["research_only"] is True and report["promotion"] == "manual review only"
+                and status["checked_at"] == report["checked_at"]
+                and now - timedelta(hours=2) <= utc(report["checked_at"]) <= now
+                and preview["state"] == "forecast" and preview["preview_only"] is True
+                and current["preview_only"] is True and current["state"] == "preview only"
+                and preview["day"] == current["day"]
+                and current["day"] in (day.isoformat(), (day + timedelta(days=1)).isoformat())
+                and utc(preview["cutoff"]) <= utc(preview["made"]) <= now < utc(preview["expires"])
+                and utc(preview["cutoff"]) <= utc(current["as_of"]) <= now < utc(current["expires"])
+                and not (primary / "decisions" / (current["day"] + ".json")).exists()):
+            return []
+        # The primary can refresh several times between shadow runs. Match the same two
+        # identities in order, even when the most recent price update has a new digest.
+        keys = ("fixture_id", "home_team_id", "away_team_id", "kickoff_utc")
+        targets = [{k: str(f[k]) for k in keys} for f in current["fixtures"]]
+        ids = [f["fixture_id"] for f in targets]
+        if (len(ids) == len(set(ids)) == 2 and ids == preview["ids"]
+                and all(f[k].isdecimal() for f in targets for k in keys[:-1])
+                and all(now < utc(f["kickoff_utc"]) and
+                        utc(f["kickoff_utc"]).astimezone(zone).date().isoformat() == current["day"]
+                        for f in targets)):
+            return targets
+    except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        pass
+    return []
+
+
+def panel_overlap(root, ids):
+    """Latest research run only. Selection does not establish that a vote was saved."""
+    report = read(root / "llm_research" / "status.json") or {}
+    if not isinstance(report, dict):
+        return None
+    outcomes = report.get("last_attempt_fixture_outcomes") or {}
+    selected = list(outcomes) if isinstance(outcomes, dict) and outcomes else report.get("selected_fixture_ids")
+    if not isinstance(selected, list):
+        return None
+    return len(set(ids).intersection(str(fid) for fid in selected))
 
 
 def _audit(ctx, rows, totals):
@@ -76,6 +133,10 @@ def check(ctx, metrics):
         have = sum(any((ctx.base / "odds" / fid).glob("*.json")) for fid in ids if fid.isdecimal())
         result.update(fixture_count=len(ids), price_files_for=have,
                       summary=f"Price files for {have} of {len(ids)} preview matches" if ids else "No active preview")
+        overlap = panel_overlap(ctx.root, ids) if ids else None
+        if overlap is not None:
+            result["panel_matches"] = overlap
+            result["summary"] += f". Latest AI panel selected {overlap} of {len(ids)}"
     elif ctx.agent == "zz-scores":
         result["loss"] = {k: [v[m]["mean_joint_log_loss"] for m in ("v63", "v64")] for k, v in totals.items()}
         result["news_pairs"] = sum(t["news_tested"] for t in totals.values())

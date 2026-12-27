@@ -298,7 +298,11 @@ def _extract(response, name):
     from provider_response_diagnostics import check_completion
     check_completion(payload,name)
     if name == "grok" and "output" in payload and payload.get("status") != "completed":
-        raise ValueError("Incomplete response")
+        from provider_response_diagnostics import ProviderResponseError
+        why = payload.get("incomplete_details") or {}
+        if isinstance(why, dict) and why.get("reason") == "max_output_tokens":
+            raise ProviderResponseError("provider_output_limit")
+        raise ProviderResponseError("provider_turn_incomplete")
     if name == "perplexity" or (name == "grok" and "output" in payload):
         text = "".join(part.get("text", "") for item in payload.get("output", [])
                        if isinstance(item, dict) and item.get("type") == "message"
@@ -379,17 +383,26 @@ def _qwen_url(configured):
     return value
 
 
+def _vote_schema():
+    fields = {"home_win": {"type": "number"}, "draw": {"type": "number"}, "away_win": {"type": "number"},
+              "exact_home": {"type": "integer"}, "exact_away": {"type": "integer"},
+              "factors": {"type": "array", "items": {"type": "string"}}, "uncertainty": {"type": "string"}}
+    return {"type": "object", "properties": fields, "required": list(fields)}
+
+
 def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=False):
     post = request or requests.post
     if not re.fullmatch(r"[A-Za-z0-9._/-]{1,120}", model) or ".." in model or "//" in model:
         raise ValueError("Invalid configured model identifier")
-    if name == "grok" and responses:
-        # On the next budgeted call after a rejected legacy request. Same model,
-        # evidence, validation and output cap. Never replay an already billed vote.
-        url = "https://api.x.ai/v1/responses"
+    if name == "grok" and (responses or model in ("grok-4.3", "grok-4.3-latest")):
+        # The documented Grok Responses endpoint, with no redirect or paid replay.
+        # https://docs.grok.com/developers/model-capabilities/text/structured-outputs
+        url = "https://api.grok.com/v1/responses"
         headers = {"Authorization": "Bearer " + key}
-        body = {"model": model, "input": prompt, "store": False, "max_output_tokens": 800,
-                "text": {"format": {"type": "json_object"}}}
+        body = {"model": model, "input": [{"role": "user", "content": prompt}],
+                "store": False, "max_output_tokens": 800,
+                "text": {"format": {"type": "json_schema", "name": "match_forecast", "strict": True,
+                                    "schema": {**_vote_schema(), "additionalProperties": False}}}}
     elif name == "perplexity":
         url = "https://api.perplexity.ai/v1/agent"
         headers = {"Authorization": "Bearer " + key}
@@ -402,18 +415,7 @@ def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=Fals
                 # Cohere v2 Chat names this field ``json_schema``; v1's
                 # ``schema`` is ignored, which returned free text and failed
                 # local JSON validation (the recorded ValueError).
-                "response_format": {"type": "json_object", "json_schema": {
-                    "type": "object",
-                    "properties": {
-                        "home_win": {"type": "number"},
-                        "draw": {"type": "number"},
-                        "away_win": {"type": "number"},
-                        "exact_home": {"type": "integer"},
-                        "exact_away": {"type": "integer"},
-                        "factors": {"type": "array", "items": {"type": "string"}},
-                        "uncertainty": {"type": "string"}},
-                    "required": ["home_win", "draw", "away_win", "exact_home",
-                                 "exact_away", "factors", "uncertainty"]}}}
+                "response_format": {"type": "json_object", "json_schema": _vote_schema()}}
     elif name == "claude":
         url = "https://api.anthropic.com/v1/messages"
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
@@ -573,6 +575,33 @@ def retry_after(exc, now, reason, failures=1):
     return wait
 
 
+def shared_pair(data_root, clock, eligible_rows, frozen, slots):
+    """Only reorder existing eligible evidence. Never make a V8 row from another model's preview."""
+    from zz_agent_shadow import shared_targets
+    targets = shared_targets(data_root, clock)
+    if not targets:
+        return [], {"state": "no_current_shared_preview"}
+    ids = [f["fixture_id"] for f in targets]
+    status = {"fixture_ids": ids, "eligible": 0, "already_frozen": 0}
+    matched = []
+    for target in targets:
+        key = ("API-Football", target["fixture_id"])
+        if key in frozen:
+            status["already_frozen"] += 1
+            continue
+        row = eligible_rows.get(key)
+        if (row and eligible(row, clock)
+                and all(str(row.get(k)) == target[k] for k in ("fixture_id", "home_team_id", "away_team_id"))
+                and utc(row["kickoff_utc"]) == utc(target["kickoff_utc"])):
+            matched.append(row)
+    status["eligible"] = len(matched)
+    if len(matched) != 2 or not paired_candidates(matched, 2)[1]:
+        return [], {**status, "state": "pair_not_eligible_or_already_frozen"}
+    if slots != 2:
+        return [], {**status, "state": "no_two_existing_slots"}
+    return matched, {**status, "state": "selected"}
+
+
 def paired_candidates(rows,limit=1):
     """Prefer two different same-Sydney-day fixtures when explicitly enabled.
 
@@ -660,6 +689,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     if isinstance(previous_status, dict) and previous_status.get("last_attempt_at_utc"):
         status["last_attempt_at_utc"] = previous_status["last_attempt_at_utc"]
         status["last_attempt_errors"] = previous_status.get("last_attempt_errors") or {}
+        status["last_attempt_fixture_outcomes"] = previous_status.get("last_attempt_fixture_outcomes") or {}
     elif isinstance(previous_status, dict) and previous_status.get("attempted"):
         status["last_attempt_at_utc"] = previous_status.get("checked_at_utc")
         status["last_attempt_errors"] = previous_status.get("provider_error_details") or {}
@@ -668,7 +698,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     services = status["services"] = {k: dict(v) for k, v in (previous.get("services") or {}).items()
                                      if k in configured and isinstance(v, dict)}
     old_errors = status.get("last_attempt_errors", {})
-    if (old_errors.get("grok") or {}).get("reason") in LEGACY_REJECTED and "grok" in configured:
+    if "grok" in configured and (configured["grok"][1] in ("grok-4.3", "grok-4.3-latest")
+                                 or (old_errors.get("grok") or {}).get("reason") in LEGACY_REJECTED):
         services.setdefault("grok", {}).setdefault("transport", "responses")
     if not status["enabled"] or not configured:
         status["reason"] = "disabled" if not status["enabled"] else "provider_keys_or_models_missing"
@@ -755,6 +786,13 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
         rows,paired=preferred,True
     else:
         rows,paired=paired_candidates(list(eligible_rows.values()),limit=budget)
+    shared = []
+    if budget == 2:
+        shared, status["shared_preview"] = shared_pair(
+            Path(source).parent, clock, eligible_rows, previously_frozen, len(rows))
+        if shared:
+            rows, paired = shared, True
+            v45_priority, v45_pair_fixture_ids, selected_original_day = False, [], None
     status["v45_pair_priority"] = v45_priority
     status["v45_pair_fixture_ids"] = v45_pair_fixture_ids
     status["selected_original_frozen_pair_day"]=selected_original_day
@@ -768,6 +806,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["planned_model_requests"]=len(rows)*len(configured)
     status["actual_successful_ai_votes"]=0
     status["provider_coverage"] = {name: {"attempts": 0, "accepted": 0, "deferred": 0} for name in configured}
+    status["fixture_outcomes"] = {}
     status["actual_model_requests"] = 0
     status["source_quality"]="shared_time_checked_research_dossier_missing_inputs_explicit"
     status["research_context_counts"]={"with_cached_history":0,"with_provider_packet":0}
@@ -775,6 +814,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["qualified_sportmonks_briefings"]=0
     status["maximum_prompt_bytes"]=0
     status["prioritization_policy"]=(
+        "shared_v63_v64_fixtures_with_independently_frozen_inputs" if shared else
         "qualified_v45_preview_pair_first" if v45_priority else
         "exact_original_frozen_v8_two_match_pair_first_when_eligible"
         if budget==2 else "single_fixture_default_no_extra_paid_calls")
@@ -814,15 +854,21 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             shared_evidence["professional_match_evidence"]["provider_snapshot_sha256"])
         common_cutoff=clock
         votes, models = {}, {}
+        # Aggregate errors only describe the last failure. Keep both legs separately,
+        # with fixed categories only. No error text, request bodies or keys.
+        outcomes = status["fixture_outcomes"][str(row["fixture_id"])] = {}
         for name, (key, model) in configured.items():
             if observation_time()>=utc(row["kickoff_utc"])-timedelta(minutes=5):
                 status["provider_error_details"][name]={"reason":"pre_match_window_expired"}
+                for remaining in configured:
+                    outcomes.setdefault(remaining, {"state": "skipped", "reason": "pre_match_window_expired"})
                 break
             health = services.setdefault(name, {})
             counts = status["provider_coverage"][name]
             if health.get("retry_at") and clock < utc(health["retry_at"]):
                 counts["deferred"] += 1
                 status["provider_error_details"][name] = health["error"]
+                outcomes[name] = {"state": "deferred", "retry_at": health["retry_at"]}
                 continue
             counts["attempts"] += 1
             status["actual_model_requests"] += 1
@@ -832,6 +878,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                                   endpoint=env.get("QWEN_API_URL") if name == "qwen" else None,
                                   **({"responses": True} if modern else {}))
                 counts["accepted"] += 1
+                outcomes[name] = {"state": "accepted"}
                 health.clear()
                 health.update(last_success=observation_time().isoformat())
                 if modern:
@@ -841,6 +888,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             except (requests.RequestException, ValueError, KeyError, TypeError, RuntimeError) as exc:
                 status["provider_error_types"][name] = type(exc).__name__
                 detail = status["provider_error_details"][name] = classify_provider_error(exc)
+                outcomes[name] = {"state": "rejected", **detail}
                 seen = observation_time()
                 repeated = (health.get("error") or {}).get("reason") == detail["reason"]
                 failures = health.get("failures", 0) + 1 if repeated else 1
@@ -851,6 +899,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                     health.update(transport="responses", retry_at=None)
         frozen = observation_time()
         if not votes or frozen >= utc(row["kickoff_utc"]):
+            for name in votes:
+                outcomes[name] = {"state": "discarded", "reason": "pre_match_window_expired"}
             continue
         record = {"schema_version": 1, "research_only": True,
                   "provider": row["provider"], "fixture_id": str(row["fixture_id"]),
@@ -892,9 +942,11 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                 file.write(json.dumps(record,sort_keys=True,indent=2)+"\n")
             status["captured"] += 1
         except FileExistsError:
-            pass
+            for name in votes:
+                outcomes[name] = {"state": "discarded", "reason": "already_frozen"}
     if status["actual_model_requests"]:
         status["last_attempt_at_utc"] = clock.isoformat()
+        status["last_attempt_fixture_outcomes"] = status["fixture_outcomes"]
         status["last_attempt_errors"] = {k: detail for k, detail in status["provider_error_details"].items()
                                          if not status["provider_coverage"][k]["accepted"]}
     status["reason"] = ("frozen_pre_match_ai_research_saved" if status["captured"]
