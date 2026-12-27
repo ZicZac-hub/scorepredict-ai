@@ -8,10 +8,16 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import threading
+import time
 
 from private_access import matches
 
 STATUS = Path("archive") / "status.json"
+TRIES, WAIT = 5, 15 * 60
+# Counted for the whole server, not per visitor: a reload or a second browser does not give more guesses.
+_WRONG = {"count": 0, "until": 0.0}
+_LOCK = threading.Lock()
 
 
 def _secret(st):
@@ -35,19 +41,24 @@ def allowed(st):
         return False
     if st.session_state.get("zz_admin") is True:
         return True
-    tries = int(st.session_state.get("zz_admin_tries", 0))
     st.title("Storage")
-    if tries >= 5:
-        st.error("Too many wrong passwords. Close this tab and try later.")
+    with _LOCK:
+        shut = time.monotonic() < _WRONG["until"]
+    if shut:
+        st.error("Too many wrong passwords. Try again in 15 minutes.")
         return False
     with st.form("zz_admin_login", clear_on_submit=True):
         given = st.text_input("Administrator password", type="password")
         sent = st.form_submit_button("Open", type="primary")
     if sent:
-        if matches(given, secret):
-            st.session_state["zz_admin"], st.session_state["zz_admin_tries"] = True, 0
+        right = matches(given, secret)
+        with _LOCK:
+            _WRONG["count"] = 0 if right else _WRONG["count"] + 1
+            if _WRONG["count"] >= TRIES:
+                _WRONG.update(count=0, until=time.monotonic() + WAIT)
+        if right:
+            st.session_state["zz_admin"] = True
             st.rerun()
-        st.session_state["zz_admin_tries"] = tries + 1
         st.error("Wrong password.")
     return False
 

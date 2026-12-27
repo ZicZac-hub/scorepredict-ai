@@ -325,12 +325,16 @@ def test_the_storage_page_is_shut_without_a_password(monkeypatch, tmp_path):
     assert not page.allowed(st) and not any(kind == "metric" for kind, _ in st.seen)
 
 
-def test_the_storage_page_needs_the_right_password():
-    wrong = Screen({"ZICZAC_ADMIN_PASSWORD": "right"}, "wrong")
-    for _ in range(6):
-        assert not page.allowed(wrong)
-    assert wrong.session_state["zz_admin_tries"] == 5                                # then it stops asking
-    right = Screen({"ZICZAC_ADMIN_PASSWORD": "right"}, "right")
+def test_the_storage_page_needs_the_right_password(monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(page.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(page, "_WRONG", {"count": 0, "until": 0.0})
+    secret = {"ZICZAC_ADMIN_PASSWORD": "right"}
+    for _ in range(page.TRIES):
+        assert not page.allowed(Screen(secret, "wrong"))                             # a new visitor each time
+    assert not page.allowed(Screen(secret, "right"))                                 # shut for everyone, a reload does not help
+    clock[0] += page.WAIT + 1
+    right = Screen(secret, "right")
     with pytest.raises(Stop):
         page.allowed(right)
     assert page.allowed(right)
