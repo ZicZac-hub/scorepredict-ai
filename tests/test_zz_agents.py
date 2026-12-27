@@ -166,6 +166,21 @@ def test_an_issue_closes_when_the_check_no_longer_finds_it(tmp_path):
     assert Z.control_centre(tmp_path, NOW)["issues"] == []
 
 
+def test_agents_page_translates_internal_roles_without_editing_saved_messages(tmp_path):
+    o = orch(tmp_path)
+    answers = ["V52 series (includes challenger days) won 2 of 13", "V52 challenger is locked"]
+    o.state["messages"] = [{"answer": answer, "outcome": "done"} for answer in answers]
+    o.save()
+    path = tmp_path / "zz_agents" / "state.json"
+    before = path.read_bytes()
+
+    view = Z.control_centre(tmp_path, NOW)
+    assert [m["answer"] for m in view["messages"]] == [
+        "Comparison model is locked", "engine series (includes days tested for comparison) won 2 of 13"
+    ]
+    assert path.read_bytes() == before
+
+
 def test_the_website_shows_no_engine_names(tmp_path):
     assert set(T.JOB_NAMES) == set(T.JOBS) and set(T.SERIES) == set(T.FROZEN_DIRS)
 
