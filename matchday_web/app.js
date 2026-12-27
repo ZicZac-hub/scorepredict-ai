@@ -97,13 +97,8 @@
     const list = gamesOn(state.day);
     return state.league === 'All' ? list : list.filter(g => g.league === state.league);
   }
-  /* The order the arrows follow on the one-game page: the 1 game pick first. */
-  function tour() {
-    const pick = data.pick;
-    const day = pick ? pick.day : data.focus;
-    const rest = data.games.filter(g => g.state !== 'void' && !(pick && g.id === pick.id));
-    return pick ? [{ ...gameOf(pick), pick: true }, ...rest] : rest;
-  }
+  const scoreDate = scoreDay => ({ scoreDay, game: null, scope: null, scoreLeague: 'All', scoreList: 0 });
+  const openScore = (g, scope = 'fixture') => go('score', { ...scoreDate(g.day), game: g.id, scope });
 
   /* ---------- shared pieces */
   function modes(active) {
@@ -114,10 +109,8 @@
     return el('div', { cls: 'days', role: 'group', 'aria-label': 'Pick a day' }, data.days.map(day => el('button', { 'aria-pressed': String(day === state.day), on: () => set({ day, league: 'All', list: 0 }) },
       el('span', {}, onDay(day, { weekday: 'short' })), num(onDay(day, { day: 'numeric' })))));
   }
-  // The fixture calendar only covers a few days. Keep the Win/draw selection
-  // independent so refreshing fixtures can't reset a selected archive date.
-  function winDays(days, day, today) {
-    const pick = wdlDay => set({ wdlDay, wdlLeague: 'All', wdlList: 0 });
+  // Each prediction view owns its date, independent of the short fixture calendar.
+  function predictionCalendar(days, day, today, label, pick) {
     const at = days.indexOf(day), start = Math.max(0, Math.min(at - 2, days.length - 5));
     const step = (by, iconName, label) => el('button', {
       cls: 'nudge', 'aria-label': label, disabled: !days[at + by], on: () => pick(days[at + by]),
@@ -126,8 +119,8 @@
       [...days].reverse().map(d => el('option', { value: d, selected: d === day },
         onDay(d, { day: 'numeric', month: 'short', year: 'numeric' }))));
     jump.addEventListener('change', () => pick(jump.value));
-    return el('div', { cls: 'wdl-calendar' },
-      el('div', { cls: 'days wdl-days', role: 'group', 'aria-label': 'Win/draw dates' },
+    return el('div', { cls: 'prediction-calendar' },
+      el('div', { cls: 'days prediction-days', role: 'group', 'aria-label': label },
         step(-1, 'left', 'Previous date'),
         days.slice(start, start + 5).map(d => el('button', {
           'aria-label': longDay(d), 'aria-pressed': String(d === day), on: () => pick(d),
@@ -202,7 +195,7 @@
   const soonest = () => data.games.filter(g => g.state === 'next' && !started(g.ko)).sort((a, b) => a.ko.localeCompare(b.ko))[0];
   function nextKickoff() {
     const g = soonest();
-    return g && el('button', { cls: 'glass nextko', on: () => go('score', { game: g.id }) },
+    return g && el('button', { cls: 'glass nextko', on: () => openScore(g) },
       el('span', { cls: 'grow' }, el('small', {}, 'Next kick-off'), el('b', {}, `${g.home} v ${g.away}`)), el('span', { cls: 'clock num', id: 'clock', 'data-ko': g.ko }));
   }
   let shown = '';
@@ -488,7 +481,7 @@
     home() {
       const pick = data.pick, dbl = doubleOf(), next = pick && gameOf(pick);
       const count = gamesOn(data.focus).length;
-      const tile = (page, name, note, pic, cls, mark) => el('button', { cls: 'card tile tilt ' + (cls || ''), on: () => go(page) }, mark && el('span', { cls: 'wm num', 'aria-hidden': 'true' }, mark),
+      const tile = (page, name, note, pic, cls, mark) => el('button', { cls: 'card tile tilt ' + (cls || ''), on: () => page === 'score' && pick ? openScore(pick, 'single') : go(page) }, mark && el('span', { cls: 'wm num', 'aria-hidden': 'true' }, mark),
         el('span', { cls: 'pic' }, pic), el('span', {}, el('span', { cls: 'num name' }, name), el('small', {}, note)));
       const pair = dbl && dbl.lines.length ? [chip(dash(dbl.lines[0][0])), '+', chip(dash(dbl.lines[0][2]))] : [chip('–'), '+', chip('–')];
       return [
@@ -502,7 +495,7 @@
               tile('five', '5 doubles', dbl ? (dbl.lines.length ? doubleLabel(dbl) : dbl.note) : 'Coming soon', pair, '', '5'),
               tile('wdl', 'Win / Draw / Loss', 'Match result', [chip('W', 'on'), chip('D', 'soft'), chip('L', 'soft')], 'wide')))),
         link('All prediction highlights', plural(bars().length, 'finished match') + ' · Win / Draw / Loss', () => go('highlights', { hpage: 0 })),
-        next && el('button', { cls: 'card row tilt', on: () => go('score', { game: next.id }) }, kits(next.home, next.away),
+        next && el('button', { cls: 'card row tilt', on: () => openScore(next, 'single') }, kits(next.home, next.away),
           el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
             ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), liveText(next.live))
             : el('small', {}, `1 game pick · ${onDay(next.day, { weekday: 'short' })}`)), num(time(next.ko), 'time')),
@@ -566,16 +559,39 @@
     finished: () => finishedPage(),
 
     score() {
-      const header = predictionHeading('score', 'Correct score');
-      const list = tour();
-      const selectedPick = state.scope === 'single' && (data.picks || []).find(p => p.id === state.game);
-      const selectedGame = state.scope === 'exact' && (data.highlight_games || data.games).find(g => g.id === state.game);
-      const other = selectedPick ? { ...gameOf(selectedPick), pick: true } : selectedGame ||
-        (state.game && !list.some(g => g.id === state.game) && (data.highlight_games || data.games).find(g => g.id === state.game));
-      const all = other ? [other, ...list.filter(g => g.id !== other.id)] : list;
-      if (!all.length) return [modes('score'), header, none('The next scores come out about a day before kick-off.')];
+      const today = data.today || data.focus;
+      const exact = verifiedScores(false), daily = verifiedScores(true);
+      const days = [...new Set([today, ...data.days.filter(d => d >= today), ...exact.map(g => g.day),
+        ...daily.map(g => g.day), ...data.games.filter(g => g.state !== 'void').map(g => g.day),
+        ...(data.pick ? [data.pick.day] : [])])].sort();
+      const day = days.includes(state.scoreDay) ? state.scoreDay : today;
+      // A live match from yesterday can still be opened directly from Matches.
+      const ongoing = state.scope === 'fixture' && gamesOn(day).find(g => g.id === state.game && g.state === 'live');
+      const past = day < today && !ongoing;
+      const header = [modes('score'), predictionHeading('score', 'Correct score', past ? day : ''),
+        predictionCalendar(days, day, today, '1 game dates', d => set(scoreDate(d)))];
+      const pick = past ? daily.find(g => g.day === day) : data.pick?.day === day ? data.pick
+        : (data.picks || []).find(p => p.day === day && p.status !== 'void');
+      const games = past ? exact.filter(g => g.day === day) : gamesOn(day).filter(g => g.state !== 'void');
+      const single = pick && { ...gameOf(pick), pick: true };
+      let all;
+      if (past) {
+        const names = leagues(games);
+        const league = names.length > 2 && names.includes(state.scoreLeague) ? state.scoreLeague : 'All';
+        const list = league === 'All' ? games : games.filter(g => g.league === league);
+        all = state.scope === 'single' ? (single ? [single] : []) : list;
+        if (!all.some(g => g.id === state.game)) return [
+          ...header, ...scoreHistory(day, single, names, league, list),
+        ];
+        header.push(el('button', { cls: 'history-link back-results', on: () => set({ game: null }) },
+          icon('left', 18), 'All results for ' + shortDay(day)));
+      } else {
+        // Lead with the daily pick, followed by the other games on this date.
+        all = single ? [single, ...games.filter(g => g.id !== single.id)] : games;
+      }
+      if (!all.length) return [...header, none('The next scores come out about a day before kick-off.')];
       const at = Math.max(0, all.findIndex(g => g.id === state.game)), g = all[at];
-      const step = (by, name, label) => el('button', { cls: 'round tap', 'aria-label': label, on: () => set({ game: all[(at + by + all.length) % all.length].id }) }, icon(name, 22, 2.600));
+      const step = (by, name, label) => el('button', { cls: 'round tap', 'aria-label': label, on: () => set({ game: all[(at + by + all.length) % all.length].id, scope: past ? 'exact' : null }) }, icon(name, 22, 2.600));
       const top = g.top.slice(0, 7), rest = 100 - top.reduce((sum, x) => sum + x[1], 0);
       const label = g.state === 'void' ? 'Void' : g.state === 'done' ? 'Finished' : g.live ? (g.live.finished ? 'Full time · awaiting verified result' : `Live · ${g.live.label}`) : g.state === 'live' ? (playing(g) ? 'Being played · no live score received' : 'Awaiting verified result') : g.locked ? 'Locked' : g.pick ? '1 game preview' : 'Upcoming preview';
       const locked = g.state === 'done' || g.state === 'void' || g.locked || g.state === 'live';
@@ -586,13 +602,14 @@
         el('div', { cls: 'status' + (locked ? ' on' : '') }, locked && g.state !== 'void' && icon('tick', 20, 3), locked ? label : label + ' · not locked yet'));
       if (g.state === 'done' && g.won) motion.cheer(board, 'game-' + g.id);
       return [
-        modes('score'), header,
+        ...header,
         g.live && g.state !== 'done' && livePanel(g, top),
         g.corrected_from && g.state === 'done' && el('div', { cls: 'sub' },
           `Result corrected by the provider: now ${dash(g.final)} (first shown as ${dash(g.corrected_from)}). Graded on ${dash(g.final)}.`),
         g.state === 'done' && el('div', { cls: 'card panel fulltime' }, flaps(g.final),
           el('div', { cls: 'grow' }, el('h2', {}, 'Full time'),
-            el('div', {}, 'Predicted ', dash(top[0][0]), ' · ', g.pick ? 'Seven-score pick: ' : 'Exact score: ', resultTag(g.won)),
+            el('div', {}, g.pick ? 'Daily pick · 7 scores · ' : 'Predicted ' + dash(top[0][0]) + ' · Exact score · ',
+              g.won != null && el('b', { cls: g.won ? 'good' : 'bad' }, g.won ? 'HIT' : 'MISS')),
             correctOutcome(g) !== null && el('div', {}, 'Win / Draw / Loss: ', resultTag(correctOutcome(g))))),
         el('div', { cls: 'side-grid' }, board,
           el('div', { cls: 'card panel' }, el('h2', {}, 'Most likely scores', g.pick && el('small', {}, `${top.reduce((sum, x) => sum + x[1], 0).toFixed(0)}% one of these ${top.length}`)),
@@ -624,7 +641,8 @@
       return [
         modes('wdl'), predictionHeading('wdl', 'Win, draw or lose', past ? day : ''),
         el('div', { cls: 'sub', role: 'status' }, `${shortDay(day)} · ${summary}`),
-        winDays(days, day, today), chips(names, league, wdlLeague => set({ wdlLeague, wdlList: 0 })),
+        predictionCalendar(days, day, today, 'Win/draw dates', wdlDay => set({ wdlDay, wdlLeague: 'All', wdlList: 0 })),
+        chips(names, league, wdlLeague => set({ wdlLeague, wdlList: 0 })),
         list.length ? el('div', { cls: 'match-grid' }, list.slice(at * size, (at + 1) * size).map(winRow))
           : past ? none('No verified results for this date.') : none('Scores come out about a day before kick-off.'),
         pager(list.length, size, 'wdlList'),
@@ -640,8 +658,8 @@
   }
 
   const outcomeTeam = (g, key) => ({ win: g.home, draw: 'Draw', loss: g.away })[key];
-  function finishedCard(g, hit, wdl, daily) {
-    return el('article', { cls: 'card result-card' },
+  function finishedCard(g, hit, wdl, daily, open) {
+    return el(open ? 'button' : 'article', { cls: 'card result-card', on: open },
       el('div', { cls: 'row' }, el('small', { cls: 'grow' }, [shortDay(g.day), time(g.ko), g.league].filter(Boolean).join(' · ')),
         el('b', { cls: hit ? 'good' : 'bad' }, hit ? 'HIT' : 'MISS')),
       el('div', { cls: 'row' }, kits(g.home, g.away), el('h2', { cls: 'grow' }, g.home + ' v ' + g.away),
@@ -650,7 +668,30 @@
         el('span', { cls: score === g.final ? 'tag gold' : 'tag' }, dash(score))))
         : el('div', { cls: 'result-pick' }, 'Predicted ', el('b', {}, wdl ? outcomeTeam(g, g.outcome_pick) : dash(g.top[0][0])),
           wdl && [' · Result ', el('b', {}, outcomeTeam(g, g.outcome))]),
-      g.corrected_from && el('small', {}, 'Corrected from ', dash(g.corrected_from)));
+      g.corrected_from && el('small', {}, 'Corrected from ', dash(g.corrected_from)),
+      open && el('small', { cls: 'score-detail' }, 'View probabilities', icon('right', 16)));
+  }
+
+  function verifiedScores(daily) {
+    const rows = daily ? (data.results || []).filter(p => p.status === 'verified') : data.highlight_games || data.games;
+    return rows.filter(g => g.locked && typeof g.won === 'boolean' &&
+      (daily ? /^\d+-\d+$/.test(g.final || '') : actualOutcome(g)));
+  }
+
+  function scoreHistory(day, single, names, league, list) {
+    const size = 20, at = Math.min(state.scoreList || 0, Math.max(0, Math.ceil(list.length / size) - 1));
+    const hits = list.filter(g => g.won).length;
+    const card = (g, daily) => finishedCard(g, g.won, false, daily,
+      () => set({ game: g.id, scope: daily ? 'single' : 'exact' }));
+    return [
+      single && el('h2', {}, 'Daily pick · 7 scores'), single && card(single, true),
+      el('h2', {}, 'Top exact score'),
+      el('div', { cls: 'sub', role: 'status' }, `${shortDay(day)} · ${plural(list.length, 'finished match')} · ${plural(hits, 'hit')} · ${plural(list.length - hits, 'miss')}`),
+      chips(names, league, scoreLeague => set({ scoreLeague, scoreList: 0 })),
+      list.length ? el('div', { cls: 'match-grid' }, list.slice(at * size, (at + 1) * size).map(g => card(g, false)))
+        : none('No verified exact scores for this date.'),
+      pager(list.length, size, 'scoreList'),
+    ];
   }
 
   /* Keep the daily seven-score grade separate from the top score for the same fixture. */
@@ -658,11 +699,9 @@
     const wdl = state.resultMode === 'wdl', daily = state.resultMode === 'single';
     const mode = wdl ? 'wdl' : 'score';
     // These archives are already newest first, including dates outside the match calendar.
-    const source = wdl ? bars() : daily
-      ? (data.results || []).filter(p => p.status === 'verified').map(gameOf)
-      : data.highlight_games || data.games;
     const hit = g => wdl ? g.correct : g.won;
-    const rows = source.filter(g => g.locked && actualOutcome(g) && typeof hit(g) === 'boolean');
+    const rows = wdl ? bars().filter(g => g.locked && actualOutcome(g) && typeof g.correct === 'boolean')
+      : daily ? verifiedScores(true).map(gameOf) : verifiedScores(false);
     const days = [...new Set(rows.map(g => g.day))];
     const day = days.includes(state.resultDay) ? state.resultDay : '';
     const dated = day ? rows.filter(g => g.day === day) : rows;
@@ -727,7 +766,7 @@
   function matchRow(g) {
     const over = g.state === 'done', live = g.live && !over;
     const [pick, chance] = g.top[0];
-    return el('button', { cls: 'card row match tilt', on: () => go('score', { game: g.id }) }, kits(g.home, g.away),
+    return el('button', { cls: 'card row match tilt', on: () => openScore(g) }, kits(g.home, g.away),
       el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${g.home} v ${g.away}`),
         el('small', {}, 'AI pick ', el('b', {}, dash(pick)), ` · ${pct(chance)}`, state.league === 'All' && g.league && ` · ${g.league}`), !over && bar(chance, 'thin')),
       over ? el('span', { cls: 'end' }, chip(dash(g.final), g.won ? 'won' : 'lost'), el('b', { cls: g.won ? 'good' : 'bad' }, g.won ? 'HIT' : 'LOSS'))
@@ -1343,6 +1382,7 @@
         const wanted = { matches: 'matches', topscore: 'matches', predict: 'matches', doubles: 'five', archive: 'archive', agents: 'agents', history: 'efive', methods: 'methods', v47: 'five', single50: 'score', score: 'score', wdl: 'wdl', highlights: 'highlights', how: 'how' }[view];
         if (wanted) state.page = wanted;
         if (wanted === 'wdl' && date) Object.assign(state, { wdlDay: date, wdlLeague: 'All', wdlList: 0 });
+        if (wanted === 'score' && date) Object.assign(state, scoreDate(date));
       }
     }
     draw(firstTime);
