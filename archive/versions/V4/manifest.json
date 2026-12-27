@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "version": "V4",
+ "tag": "version/V4",
+ "commit": "ceaab4fe966465bc7bacb53e9cedcb374813caa1",
+ "commit_time_utc": "2026-11-10T22:34:12+00:00",
+ "commit_subject": "Show abbreviated home vs away team names above scores in manual Doubles mobile cards",
+ "pull_request": null,
+ "first_commit": "aa7de4bc1df61b0d3506c4bc0aa32ec61cd82130",
+ "identified_by": "inferred",
+ "note": "Named afterwards in method_registry.py. Commit found from its description: calendar recency.",
+ "summary": "Weights results by elapsed days so stale samples count less.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "1b10604208c8ac0d1254fd239f2738a08c77c759",
+  "files_without_data": 25
+ },
+ "own_code": [
+  {
+   "path": "engine.py",
+   "bytes": 8557,
+   "sha256": "498feb9d137ac1edc593f8d68bd580bc1b821e8a5f8e35d2bc1222849947b71b"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V3",
+  "added": [
+   "test_engine_recency.py"
+  ],
+  "changed": [
+   "app.py",
+   "engine.py"
+  ],
+  "removed": [],
+  "commits": [
+   "ceaab4fe96 Show abbreviated home vs away team names above scores in manual Doubles mobile cards",
+   "d4e8b29a5a Fix Streamlit IndentationError caused by mobile doubles cards inserted into archive block",
+   "4e45aac73f Replace wide doubles tables with vertically stacked mobile cards showing both teams, scores and probabilities",
+   "6ea1dc4933 Include remaining Sydney-today fixtures in Doubles and add inclusive upcoming date windows",
+   "2ed72f9c55 Show team names from discovery-only feeds and preserve existing modelled fixtures in Doubles",
+   "a68b5328c5 Generate five doubles from selected upcoming fixture window and cache bounded automatic Pro research",
+   "542303a50f Fix intermittent empty Doubles leagues by fetching future fixtures independently and default to seven days",
+   "6f0549a6d0 Display top three exact scores and strongest 1X2 outcome with evidence caution on match previews",
+   "3348db2059 Add recency weighting and future-data leakage regression tests",
+   "aa7de4bc1d Use actual calendar recency and stale-history shrinkage in exact-score model"
+  ],
+  "commits_total": 10,
+  "fixes": [
+   "d4e8b29a5a Fix Streamlit IndentationError caused by mobile doubles cards inserted into archive block",
+   "6ea1dc4933 Include remaining Sydney-today fixtures in Doubles and add inclusive upcoming date windows",
+   "2ed72f9c55 Show team names from discovery-only feeds and preserve existing modelled fixtures in Doubles",
+   "a68b5328c5 Generate five doubles from selected upcoming fixture window and cache bounded automatic Pro research",
+   "542303a50f Fix intermittent empty Doubles leagues by fetching future fixtures independently and default to seven days"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/c02c3160b386...ceaab4fe9664"
+ },
+ "checks_on_commit": [],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-10T22:34:12+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:25+00:00"
+}

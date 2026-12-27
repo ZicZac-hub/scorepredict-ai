@@ -1,0 +1,332 @@
+{
+ "schema": 1,
+ "version": "V51-v6",
+ "tag": "version/V51-v6",
+ "commit": "119320765dbee70a1e2a909dcc432e8dbfcd7e0f",
+ "commit_time_utc": "2026-12-12T10:01:02+00:00",
+ "commit_subject": "V51 v6: common-opponent and similar-strength sources (owner's upgrade brief) (#340)",
+ "pull_request": 340,
+ "first_commit": "119320765dbee70a1e2a909dcc432e8dbfcd7e0f",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Audited reference: `main` at `3991f8e` running `v51-full-evidence-v3`. The branch `v51-full-evidence` holds the older v1 and was not used. This work is on branch `v51-accuracy-fixes`, cut from `main` at `e3446a3eb`. Nothing here is deployed: the live loop and the website keep running v3 from `main` until the owner merges.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "f2a1354833bc2ebfffbc57134efcec46914acab6",
+  "files_without_data": 815
+ },
+ "own_code": [
+  {
+   "path": "scripts/v51_provider_diagnostics.py",
+   "bytes": 5965,
+   "sha256": "4b8ac0db861a2b7260e2c25c7c09f4ac3b68cfa72b1421da1eadeea197cc4993"
+  },
+  {
+   "path": "v51_failures.py",
+   "bytes": 8834,
+   "sha256": "f9b0e6e937b570e514cb4d4e763246027eaad8b4cba0fd85a66f9b60deb31a3b"
+  },
+  {
+   "path": "v51_full_evidence.py",
+   "bytes": 82646,
+   "sha256": "d9e1077318382762c93645ad80fd2e187e7fe5b090dad820eda2bd87f8307960"
+  },
+  {
+   "path": "v51_model.py",
+   "bytes": 53284,
+   "sha256": "41ee96310e88a9d3c440f9f8df94e3d90b740d515ffa73f7a7cee5713eb7fe1d"
+  },
+  {
+   "path": "v51_replay.py",
+   "bytes": 21304,
+   "sha256": "99286757adfb5ad2886b56aa366e6b587c19793e5746395b487288b1af008efb"
+  },
+  {
+   "path": "v51_research.py",
+   "bytes": 48039,
+   "sha256": "9b2ffd6ef0b6ec25660020a83b99040c7d7c08f86fa66803da1a95c9f98297b9"
+  },
+  {
+   "path": "v51_score_research.py",
+   "bytes": 47174,
+   "sha256": "ec7be5ec7d8c1b81631266ef1a20488fe70d140bd852aca6111d53749434b8f2"
+  },
+  {
+   "path": "v51_settle.py",
+   "bytes": 7864,
+   "sha256": "0546a61436bc158848c726028200d61416f380865b1626446c507c6555a5cd32"
+  },
+  {
+   "path": "v51_shadow_arms.py",
+   "bytes": 26980,
+   "sha256": "64d50aca2eedf6eb407c0783e76e3ba9a314d6affbc140765d259a97fc19ae67"
+  },
+  {
+   "path": "v51_sources.py",
+   "bytes": 77114,
+   "sha256": "62c7e71762a7252b6dd8635e8c2afb523218775cf51583ad1d14c44ed6686f58"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V51_AUDIT.md",
+   "bytes": 9357,
+   "sha256": "246f90860be438a0e3d63a373e32ff1eddb049b582f4d33a358d612627774c0f"
+  },
+  {
+   "path": "V51_FULL_EVIDENCE.md",
+   "bytes": 13801,
+   "sha256": "42ab93b99ccac4c7271039a0a02bb2adb55aa56ddbb722850149d4c3356ad172"
+  },
+  {
+   "path": "V51_SCORE_RESEARCH.md",
+   "bytes": 12254,
+   "sha256": "42ca1bf182dcec81a4b9b1821f07db386386e72c1b78233b5529c99a7c510cee"
+  },
+  {
+   "path": "V51_V5_REPAIR.md",
+   "bytes": 14175,
+   "sha256": "f32e4d7b266240d062b5fb06224d3f051eba0167311161adfe812508c0f358d9"
+  },
+  {
+   "path": "V51_V6_UPGRADE.md",
+   "bytes": 7051,
+   "sha256": "2a4f423f76caeb83b587784cebf13add3747dc033003f53973df371c926b3542"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v51.py",
+   "bytes": 30248,
+   "sha256": "888a8c21515f3fc14b50323b0cc9540a1d7119fab14492eaef60219a822e1d9f"
+  },
+  {
+   "path": "tests/test_v51_data_checks.py",
+   "bytes": 5050,
+   "sha256": "34ba877eb7016bb1c006c701bf94000863ce5165bbb4933ac510f9ef342fe00a"
+  },
+  {
+   "path": "tests/test_v51_failures.py",
+   "bytes": 4203,
+   "sha256": "d09b016d110a5ccde1a3ec46cb39635e9000b8dc976c2768a4bc0ea6ebbb2de0"
+  },
+  {
+   "path": "tests/test_v51_lock.py",
+   "bytes": 8755,
+   "sha256": "d6341c2c37977d8149f0763960e50661e0c29c25715fb9824ca0377d02716f4f"
+  },
+  {
+   "path": "tests/test_v51_replay.py",
+   "bytes": 3740,
+   "sha256": "4debfc0bb4cf93e7890fa1710af994d0917ab43f508463c5ff5926590fb96180"
+  },
+  {
+   "path": "tests/test_v51_score_research.py",
+   "bytes": 6600,
+   "sha256": "1faabe4c655cc0fb343510d0a8113250cb6c20e6b222f25e20c60878f5047d61"
+  },
+  {
+   "path": "tests/test_v51_settle.py",
+   "bytes": 6486,
+   "sha256": "9530b13f9d22185db5f3c5b173b5700e033e6da12670609c4c7e07fa1fc9e56b"
+  },
+  {
+   "path": "tests/test_v51_shadow_arms.py",
+   "bytes": 13314,
+   "sha256": "ec99d8910239d1d208e8b06403396ff794b3c6f2ffc00cd8dbd275c60889f492"
+  },
+  {
+   "path": "tests/test_v51_v5_repairs.py",
+   "bytes": 18656,
+   "sha256": "9a70c8cda009e109a3e781029219414a992a7aa83434b8d804fcc0bccddb0de6"
+  },
+  {
+   "path": "tests/test_v51_v6_sources.py",
+   "bytes": 5399,
+   "sha256": "0f1d438a3eefe8b77281d0446c5963dd65f3c527604d3cb367325e04897a29c8"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v51-provider-diagnostics.yml",
+   "bytes": 918,
+   "sha256": "90ae74be25338cd554993059d583bd5f13d82b735b81afd8884b050dfb67d412"
+  },
+  {
+   "path": ".github/workflows/v51-research.yml",
+   "bytes": 2194,
+   "sha256": "13c81be8d1b3c312786df7189d2ba411556a7feb6bd1e458a37f0b5f65e48114"
+  }
+ ],
+ "other_own_files": [
+  {
+   "path": "research/v51_shadow_arms_protocol.json",
+   "bytes": 3440,
+   "sha256": "0058b9e37e756d3dc07ba6961f524696bcb3c4ea262630fbd9c28c68270c2305"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V51_AUDIT.md": [
+   "Reconstructed evidence before 11 Dec; V47 market settings (temper, rules)",
+   "The replay enumerates instants from every big game known afterwards",
+   "Weights fold choices use an inner 70/30 split of the earlier days; the",
+   "Instants missed by a long loop outage are re-scanned every 15 minutes; a"
+  ],
+  "V51_FULL_EVIDENCE.md": [
+   "Goal.com itself has no public data API; GOAL API (goal-api.com) is a",
+   "API-Football usually publishes line-ups 20–40 minutes before kickoff, so at",
+   "Earlier versions found no single extra fact that beat the odds on 2,294"
+  ],
+  "V51_SCORE_RESEARCH.md": [
+   "**V51's extra sources add nothing measurable to the market.** On the 1,215 games with V51",
+   "**Each source on its own is clearly worse than the market**, in both log loss and Bet 1:",
+   "history (team-strength) model −1.4 points;",
+   "Elo −1.1 points;",
+   "home/away form −1.7 points;",
+   "recent form −2.3 points.",
+   "**Source selection is unstable.** Across 21 earlier-days folds, history was chosen 14 times,",
+   "**The V49 smoothing (half market, half Dixon–Coles) has a trade-off.** It fixes the tails",
+   "**Unused evidence:**",
+   "**Not available from the configured sources:** big chances, counter-attacks, set-piece",
+   "23 days of priced history. Day-level uncertainty is wide, and five exact-score lines cover",
+   "**xG, shots and half-time patterns are being collected** (250 statistics requests a research",
+   "Evidence before 11 Dec is reconstructed. V47 market settings are today's for every method.",
+   "The all-pairs metric covers every same-day pair; pairs share games, so days, not pairs, are"
+  ],
+  "V51_V5_REPAIR.md": [
+   "Provider xG and per-match players need back-fill before they can be fitted (a few research runs at 1,200 games each); weight stays 0 until then.",
+   "Confirmed line-ups at a 60-minute lock: 0 of 2 legs so far; the 40-minute shadow test continues (sealed until 13 Mar 2027).",
+   "GOAL predictions are outside the free plan; per the owner's rule no subscription is bought.",
+   "Research budget: the first research run of a UTC day can use the whole 1,500 requests; statistics now go first, but histories still dominate."
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V51-v5",
+  "added": [
+   "V51_V6_UPGRADE.md",
+   "live_board.py",
+   "tests/test_live_board.py",
+   "tests/test_v51_v6_sources.py"
+  ],
+  "changed": [
+   "matchday_site.py",
+   "matchday_web/app.css",
+   "matchday_web/app.js",
+   "tests/test_v51_v5_repairs.py",
+   "v51_full_evidence.py",
+   "v51_model.py",
+   "v51_research.py",
+   "v51_sources.py"
+  ],
+  "removed": [],
+  "commits": [
+   "119320765d V51 v6: common-opponent and similar-strength sources (owner's upgrade brief) (#340)",
+   "d5d776d929 Website: live scores of games being played",
+   "603104a8b3 V51 v5: provider-xG back-fill on its own daily budget (V51_STATS_REQUESTS, default 600)"
+  ],
+  "commits_total": 3,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/67f7823e4716...119320765dbe"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-12T10:17:37Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-12-12T10:14:09Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-12T10:01:02+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:00+00:00"
+}

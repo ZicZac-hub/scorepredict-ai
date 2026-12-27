@@ -1,0 +1,202 @@
+{
+ "schema": 1,
+ "version": "V58",
+ "tag": "version/V58",
+ "commit": "62ad61b12fae4103cc7f2f48e27e2a132efca42a",
+ "commit_time_utc": "2026-12-22T11:30:24+00:00",
+ "commit_subject": "Merge pull request #418 from ZicZac-hub/production/v58-primary",
+ "pull_request": 418,
+ "first_commit": "d63b5dd001d7d730485b4e134fc273a5459e924b",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "V57 retains the official big-league pick. The audit now follows website_routing for doubles, checks V57 decisions against their registration and grades regulation scores from raw results. On snapshot b19e75d5 the rebuilt site and corrected audit both show 0/14 five-line hits and 1/14 ten-line hits. V52 is a challenger after 21 December 2026.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "18848f0a1a50ae39a96f36a4e6a881d9d73fee6a",
+  "files_without_data": 985
+ },
+ "own_code": [
+  {
+   "path": "v58_replay.py",
+   "bytes": 3658,
+   "sha256": "94201da0a45db34e069eb323d48e5217b0015d5df2d8d3bc612b8591bc472797"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V58_RESEARCH.md",
+   "bytes": 3437,
+   "sha256": "3e9bf67f355f415dba2e45ca59f60b9e44f032acd0e34523494e511c58e20810"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_zz_agent_v58_primary.py",
+   "bytes": 4827,
+   "sha256": "6cab8feaa9176868baaf1334aa2a8546688413c1d170ee9517fffe6af381ad57"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v59-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml",
+  ".github/workflows/zz-agents.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V59",
+  "added": [
+   "tests/test_zz_agent_v58_primary.py"
+  ],
+  "changed": [
+   "app.py",
+   "exact_five_history.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "tests/test_v56_official.py",
+   "v52_live.py",
+   "v56_double.py",
+   "v56_official.py",
+   "v57_big_five.py",
+   "website_prediction_archive.py",
+   "website_routing.py",
+   "zz_agent_diagnosis.py",
+   "zz_agent_tools.py"
+  ],
+  "removed": [],
+  "commits": [
+   "b1bd34ea0c Make V58 primary for new worldwide fives, daily singles and match probabilities"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/def7da6703f6...62ad61b12fae"
+ },
+ "checks_on_commit": [
+  {
+   "name": "agents",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:32:19Z"
+  },
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:30:38Z"
+  },
+  {
+   "name": "collect",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:31:50Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "failure",
+   "finished_at": "2026-12-22T11:42:34Z"
+  },
+  {
+   "name": "shadow",
+   "conclusion": "skipped",
+   "finished_at": "2026-12-22T11:31:49Z"
+  },
+  {
+   "name": "website",
+   "conclusion": "success",
+   "finished_at": "2026-12-22T11:33:15Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-22T11:30:24+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:14+00:00"
+}

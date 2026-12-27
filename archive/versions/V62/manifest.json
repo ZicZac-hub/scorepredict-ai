@@ -1,0 +1,288 @@
+{
+ "schema": 1,
+ "version": "V62",
+ "tag": "version/V62",
+ "commit": "8b1d47bdc6efa215c4153b52978b4dd55c4bd4cb",
+ "commit_time_utc": "2026-12-23T00:02:09+00:00",
+ "commit_subject": "Merge pull request #424 from ZicZac-hub/repair/price-readiness-and-locks",
+ "pull_request": 424,
+ "first_commit": "b89660fcb178e6913071ec627dbdd21fb55f2706",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "23 December 2026. V58 stays the prediction engine and V61's midnight timing for owner-named pairs is unchanged. No frozen record, result or registration was edited. No score method was promoted.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "dbebceb75e3de14fedb1dac8074a9ee10ab0a3e0",
+  "files_without_data": 1004
+ },
+ "own_code": [
+  {
+   "path": "v62_late_locks.py",
+   "bytes": 5063,
+   "sha256": "f88c1f5a2676c160df2386facd41a72f259505cd48f0f33c1b0e9827e26bce13"
+  },
+  {
+   "path": "v62_official.py",
+   "bytes": 11438,
+   "sha256": "9e3df99a6979f422377b4a3f4c04b6722dce4174d113bb335e99c3a77495b562"
+  },
+  {
+   "path": "v62_prices.py",
+   "bytes": 13868,
+   "sha256": "a0e07f4bff041f8755a84a5dc7d5d27ef7d0e3155ef6c1bb1f58eac83ef658d3"
+  },
+  {
+   "path": "v62_shadow.py",
+   "bytes": 14150,
+   "sha256": "3cbe7b2f6ceb66b5a88c89a25690b8a7578d72345d88121de437313f317be18a"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V62_REPAIR.md",
+   "bytes": 7267,
+   "sha256": "0c91466c9d6664a0fc78fe22d9a3e1be9da6946a87dd11da5433c7bd9e8f90cb"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v62_daily.py",
+   "bytes": 4874,
+   "sha256": "47e829f2897cc6da59b5ebaa0b9e0ff04341dccac20c0c7e6214ece04658a600"
+  },
+  {
+   "path": "tests/test_v62_official.py",
+   "bytes": 22857,
+   "sha256": "7e83373f9b0ecc1a40fc387b9bee0920428ecf984578263cb991a5a90690f90b"
+  },
+  {
+   "path": "tests/test_v62_prices.py",
+   "bytes": 13118,
+   "sha256": "881e7ead908f50e055bb56a60c7819d9a2a6dbac356fd28d0cf6d0e06547d1b0"
+  },
+  {
+   "path": "tests/test_v62_results.py",
+   "bytes": 8882,
+   "sha256": "00173a89737d33e93a6b282f33533853c06c2abcdfd4242ef526a10e75e4b70d"
+  },
+  {
+   "path": "tests/test_v62_shadow.py",
+   "bytes": 2628,
+   "sha256": "7a9c2a036474464118f90456952865916f854daa0b1d1e9cde76a577b0d5b3bf"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [
+  {
+   "path": "research/v62_shadow_protocol.json",
+   "bytes": 1815,
+   "sha256": "b7c32c9c317942f1d1fedbf95ef55f19103dc672a86cf14cc308c829845df635"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v59-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml",
+  ".github/workflows/zz-agents.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V62_REPAIR.md": [
+   "A postponement is known only from the fixture list, up to six hours old, or a stored void record.",
+   "GitHub can start runs late. More requests cannot make a bookmaker update.",
+   "Match-winner, totals and both-teams-to-score prices keep their own older rule (48 hours).",
+   "A price request from before this change has no stored outcome.",
+   "The provider's pre-match feed does not mark suspended prices. The state is read if it ever does.",
+   "The website validates a record's contents. Only the lock and the audit reread the price archive.",
+   "These checks make the pick honest and more likely to be made. They do not raise the chance of a hit."
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V61",
+  "added": [
+   "V62_REPAIR.md",
+   "research/v62_shadow_protocol.json",
+   "tests/test_v62_daily.py",
+   "tests/test_v62_official.py",
+   "tests/test_v62_prices.py",
+   "tests/test_v62_results.py",
+   "tests/test_v62_shadow.py",
+   "v62_late_locks.py",
+   "v62_official.py",
+   "v62_prices.py",
+   "v62_shadow.py"
+  ],
+  "changed": [
+   ".github/workflows/v47-pro-five.yml",
+   ".github/workflows/zz-agents.yml",
+   "V61_OWNER_LOCK.md",
+   "correct_score_market.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "matchday_web/index.html",
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/failure_analysis.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/regressions_2026_12_12_13.json",
+   "research/v52/version_registry.json",
+   "result_recheck.py",
+   "tests/test_v55_collection.py",
+   "tests/test_v61_owner_lock.py",
+   "tests/test_zz_agent_matches.py",
+   "tests/test_zz_agent_v57.py",
+   "tests/test_zz_agent_v58_primary.py",
+   "tests/test_zz_agent_v59.py",
+   "tests/test_zz_agent_watch.py",
+   "tests/test_zz_agents.py",
+   "v47_pro_five.py",
+   "v51_settle.py",
+   "v51_sources.py",
+   "v53_market.py",
+   "v56_double.py",
+   "v56_official.py",
+   "v57_big_five.py",
+   "v59_owner_pair.py",
+   "v61_owner_lock.py",
+   "zz_agent_diagnosis.py",
+   "zz_agent_matches.py",
+   "zz_agent_tasks.py",
+   "zz_agent_tools.py",
+   "zz_agent_watch.py",
+   "zz_agents.py"
+  ],
+  "removed": [],
+  "commits": [
+   "b032667020 Judge a frozen forecast by the price lists it names, and a lock by the captures it recorded",
+   "b89660fcb1 V62: one price check, honest lock states, and results readers that agree",
+   "d763838c82 Report a finished named pair, and still check the next day's",
+   "8c87685be4 data: V52 research refit and audit [skip ci]"
+  ],
+  "commits_total": 4,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/7d77b9d95b98...8b1d47bdc6ef"
+ },
+ "checks_on_commit": [
+  {
+   "name": "agents",
+   "conclusion": "success",
+   "finished_at": "2026-12-23T00:03:54Z"
+  },
+  {
+   "name": "collect",
+   "conclusion": "success",
+   "finished_at": "2026-12-23T00:03:35Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-23T00:16:34Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-12-23T00:19:23Z"
+  },
+  {
+   "name": "website",
+   "conclusion": "success",
+   "finished_at": "2026-12-23T00:04:58Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-23T00:02:09+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:17+00:00"
+}

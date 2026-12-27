@@ -1,0 +1,280 @@
+{
+ "schema": 1,
+ "version": "V52.2",
+ "tag": "version/V52.2",
+ "commit": "26d8ca0b9c228bee5163b27c95c94a817e77f28c",
+ "commit_time_utc": "2026-12-13T01:27:05+00:00",
+ "commit_subject": "Record prior measured evidence and explicit V52.2 validation blockers",
+ "pull_request": null,
+ "first_commit": null,
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "The 12 December 2026 UTC V52 report used 2,743 settled priced games and 2,207 test games across only 16 Sydney days. The original V52 layer improved the average real-score log loss slightly, but did not demonstrate an improvement in the actual once-daily five-double hit rate. The all-pair calculation uses overlapping pairs, not independent daily trials.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "53ec869f0269eb99dde5e22fafdf8398f519d1ae",
+  "files_without_data": 862
+ },
+ "own_code": [
+  {
+   "path": "v52_2_layer.py",
+   "bytes": 5629,
+   "sha256": "b7d7872d4f8261a981fb5013631ccdc093966d52052199c2c7096ffee1962048"
+  },
+  {
+   "path": "v52_2_model.py",
+   "bytes": 7727,
+   "sha256": "2bd36ca81657583905dbd93f7cbfef0181cb448585432835205dcf7162940aa9"
+  },
+  {
+   "path": "v52_2_replay.py",
+   "bytes": 12536,
+   "sha256": "e334c190768bcb4d4fb58c3495fbd9467651c4f52e0adf01471d2b73b49780d6"
+  },
+  {
+   "path": "v52_2_research.py",
+   "bytes": 24641,
+   "sha256": "d7d6e3d97a2dabe454c95ced5fc51e35e6296d259ab5366fe899efd13dced03f"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V52_2_UPGRADE.md",
+   "bytes": 14258,
+   "sha256": "c7f2dc54590253972d5fae573a6c0342d56c5ecd13c0caab4a79f623418f8188"
+  },
+  {
+   "path": "research/v52_2/VALIDATION.md",
+   "bytes": 4395,
+   "sha256": "8db1b4c334c4ea709f61b8c01f722f8eba52a219c4f63a20bbd9f8b31b786cf7"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v52_2.py",
+   "bytes": 6463,
+   "sha256": "9366fbb8989126cb22cb1c6e9cc86f8947eae9a043e8ffe0dd4fcb293f1ba87e"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v52-2-research.yml",
+   "bytes": 2967,
+   "sha256": "bd1ff0e92d2d5812e9bd857304f6a6dae1c97057b48ff2771e9762bb518f0fd7"
+  },
+  {
+   "path": ".github/workflows/v52-2-shadow.yml",
+   "bytes": 1519,
+   "sha256": "6d75d0fa583dc1736f7c6187c42fdbc8d10339d2901d8cfacb66af8da104dd80"
+  }
+ ],
+ "other_own_files": [
+  {
+   "path": "research/v52_2/PROTOCOL.json",
+   "bytes": 1876,
+   "sha256": "8c7fa32877cc5945d08055c66090f860f6e43006fc2be53e45792714665fd310"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "research/v52_2/VALIDATION.md": [
+   "Full historical replay for all prior versions requires their historical",
+   "No multi-season authenticated pre-match odds expansion or additional",
+   "The strict full-evidence fit cannot pass its sample gate with zero or too",
+   "No proven improvement in five-double hit rate, optimizer-bias adjustment,",
+   "The registered confirmatory holdout is future and untouched. League",
+   "With a 4 percentage point paired hit-rate gain and discordance 15%,"
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V52.1",
+  "added": [
+   ".github/workflows/fast-website-results.yml",
+   ".github/workflows/v52-2-research.yml",
+   ".github/workflows/v52-2-shadow.yml",
+   "V52_2_UPGRADE.md",
+   "research/v52_2/PROTOCOL.json",
+   "research/v52_2/VALIDATION.md",
+   "tests/test_v52_2.py",
+   "tests/test_website_data_sync.py",
+   "tests/test_website_fast_results.py",
+   "v52_2_layer.py",
+   "v52_2_model.py",
+   "v52_2_replay.py",
+   "v52_2_research.py",
+   "website_data_sync.py",
+   "website_fast_results.py"
+  ],
+  "changed": [
+   "V52_1_UPGRADE.md",
+   "app.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/failure_analysis.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/regressions_2026_12_12_13.json",
+   "research/v52/regressions_2026_12_12_13.md",
+   "research/v52/version_registry.json",
+   "scripts/v47_live_loop.sh",
+   "v47_pro_five.py",
+   "v47_worldwide.py"
+  ],
+  "removed": [],
+  "commits": [
+   "26d8ca0b9c Record prior measured evidence and explicit V52.2 validation blockers",
+   "98688b9bb3 Register fixed daily research and untouched confirmatory cohort",
+   "b3c3563d72 Document architecture audit, requested scope, implementation limits and rollback",
+   "b8f23f11f3 Test production/research layer parity and Sydney civil-time audit",
+   "cada2b10ee Run strict market/full-evidence layer parity comparison in the research report",
+   "1db375f004 Reconstruct authenticated V52 live inputs and compare full/market calibration on identical definitions",
+   "fc136f7324 Include prior version inventory and independently frozen challenger failure ranks",
+   "cb78be4a60 Compare archived production grids and weight hashes and freeze selected research grids",
+   "28b8cf24fa Expose inherited Sydney daylight-saving window discrepancy without changing production",
+   "a3490fa2f2 Correct compact evidence mapping and distinguish local freeze from remote issuance receipts",
+   "fa87b84879 Register opt-in prospective research issuance without changing V52",
+   "2e5b35ad79 Run isolated replay and regressions on PR; schedule versioned research on main",
+   "ff906d83fc Add production parity, cutoff, tail, uncertainty, evidence and promotion regression tests",
+   "bf9dd2a365 Report prioritized evidence gaps and existing provider health without consuming API requests",
+   "d08cd250b0 Record canonical fixed-pair arms on the replayed V52 pair",
+   "369a1ef38b Register distinct legacy protocols and canonical shared arm input definitions",
+   "f03f579c6d Freeze daily training plans and prevent late or holdout-contaminated shadow issuance",
+   "6ccb0722b1 Add strict frozen-record calibration, coverage audit, failure analysis and sealed shadow programme",
+   "8498493aa2 Support bounded prospective decision replay and posterior marginal reporting",
+   "614f9350f9 Replay shared-lock production policy and separate real issuance from ideal-clock research",
+   "af2e1ab7df Add tail-safe calibration and shared-parameter joint probability research",
+   "3c4869981a Fix live website result synchronisation and catch up finished scores",
+   "2fe020ffaf Automate prompt verified final-score updates for website",
+   "7a9fcf0cdc data: V52 research refit and audit [skip ci]",
+   "1532529d78 V52.1 report: correct the weather/Sportmonks statement and record the first diagnostic run"
+  ],
+  "commits_total": 25,
+  "fixes": [
+   "98688b9bb3 Register fixed daily research and untouched confirmatory cohort",
+   "a3490fa2f2 Correct compact evidence mapping and distinguish local freeze from remote issuance receipts",
+   "d08cd250b0 Record canonical fixed-pair arms on the replayed V52 pair",
+   "3c4869981a Fix live website result synchronisation and catch up finished scores",
+   "1532529d78 V52.1 report: correct the weather/Sportmonks statement and record the first diagnostic run"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/4dbdc6d2cf04...26d8ca0b9c22"
+ },
+ "checks_on_commit": [
+  {
+   "name": "Gitar",
+   "conclusion": "success",
+   "finished_at": "2026-12-13T05:14:17Z"
+  },
+  {
+   "name": "publish",
+   "conclusion": "skipped",
+   "finished_at": "2026-12-13T01:32:10Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-13T01:41:07Z"
+  },
+  {
+   "name": "validate",
+   "conclusion": "success",
+   "finished_at": "2026-12-13T01:32:10Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-14T02:20:21+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:03+00:00"
+}

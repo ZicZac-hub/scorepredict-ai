@@ -1,0 +1,154 @@
+{
+ "schema": 1,
+ "version": "V36",
+ "tag": "version/V36",
+ "commit": "9c18a7e226b44ebe3419f22e2d523d1162cb190c",
+ "commit_time_utc": "2026-11-23T04:22:47+00:00",
+ "commit_subject": "V36 future-only five-double score-tail calibration trial (#84)",
+ "pull_request": 84,
+ "first_commit": "9c18a7e226b44ebe3419f22e2d523d1162cb190c",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Baseline, temperature 1.10 and +0.10 goal tilt capped at eight goals.",
+ "stages": [
+  "calibration"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "63cfdb48133c0a141fdcfb02f79b139e4c367761",
+  "files_without_data": 445
+ },
+ "own_code": [
+  {
+   "path": "v36_prospective_double_trials.py",
+   "bytes": 11693,
+   "sha256": "5da50379ed2fe22e31b0cb9e0e6417504b7912908096888173886bfcf32229d5"
+  },
+  {
+   "path": "v36_tail_calibration_research.py",
+   "bytes": 2892,
+   "sha256": "773f4299728d2bad064791e5809964f65986dbbcc53070acb447eb2af15e24ef"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v36_prospective_double_trials.py",
+   "bytes": 5102,
+   "sha256": "8f8d791ce440b5e42666cb95bfef6dba0a481144998ad186a093b29f5d39db52"
+  },
+  {
+   "path": "tests/test_v36_tail_calibration_research.py",
+   "bytes": 1397,
+   "sha256": "17fd835ecd1d0f687410bffef405e61f695f59c9175fc9a9de7f12da12e0817a"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V35",
+  "added": [
+   ".github/workflows/verify-openai-api-billing-20261123.yml",
+   "tests/test_bot_backfill_ownership.py",
+   "tests/test_v36_prospective_double_trials.py",
+   "tests/test_v36_tail_calibration_research.py",
+   "v36_prospective_double_trials.py",
+   "v36_tail_calibration_research.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/continuous-five-double-bot.yml",
+   ".github/workflows/prematch-evidence.yml",
+   ".streamlit/config.toml",
+   "CONTINUOUS_FIVE_DOUBLE_BOT.md",
+   "continuous_accuracy_bot.py",
+   "continuous_bot_ui.py",
+   "tests/test_continuous_accuracy_bot.py"
+  ],
+  "removed": [],
+  "commits": [
+   "9c18a7e226 V36 future-only five-double score-tail calibration trial (#84)",
+   "94ce491e16 Diagnose OpenAI 429 safely without exposing API error bodies (#82)",
+   "6f26a9cc17 fix(streamlit): disable file watcher in cloud deployment (#81)",
+   "dc11c6a926 Run one-time OpenAI API connectivity test after billing update",
+   "1bef2dbea9 Fix ZicZac pre-match capture conflicts while preserving frozen V35 research sets",
+   "1ddaa8899b Fix five-double bot: one owner-controlled OpenAI API 401 retry after key rotation",
+   "65b7ded1d9 Fix verified result backfill publishing conflicts with bot-owned reports",
+   "9902bc4142 Bot: bounded daily OpenAI attempts and safe HTTP diagnostics",
+   "fa5965d01d Fix daily OpenAI research memo default model and add regression"
+  ],
+  "commits_total": 9,
+  "fixes": [
+   "6f26a9cc17 fix(streamlit): disable file watcher in cloud deployment (#81)",
+   "1bef2dbea9 Fix ZicZac pre-match capture conflicts while preserving frozen V35 research sets",
+   "1ddaa8899b Fix five-double bot: one owner-controlled OpenAI API 401 retry after key rotation",
+   "65b7ded1d9 Fix verified result backfill publishing conflicts with bot-owned reports",
+   "fa5965d01d Fix daily OpenAI research memo default model and add regression"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/a140b5875315...9c18a7e226b4"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-23T04:26:13Z"
+  },
+  {
+   "name": "validate-and-research",
+   "conclusion": "success",
+   "finished_at": "2026-11-23T04:23:55Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-23T04:22:47+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:43+00:00"
+}

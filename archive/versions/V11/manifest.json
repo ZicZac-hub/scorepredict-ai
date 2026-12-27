@@ -1,0 +1,124 @@
+{
+ "schema": 1,
+ "version": "V11",
+ "tag": "version/V11",
+ "commit": "650658132371f450ae84452a8e21aaa51172facf",
+ "commit_time_utc": "2026-11-14T02:38:16+00:00",
+ "commit_subject": "Document v11 real automatic near-kickoff research, same-day five-double display, and honest accuracy limits",
+ "pull_request": null,
+ "first_commit": "00cf0985fb83003e96fba55205da73e2e6ecd441",
+ "identified_by": "label in the commit",
+ "note": "The code commits do not say V11. The notes that name it describe them.",
+ "summary": "Freezes a fresher V8 forecast (v8_near) and prefers it for new selections while keeping the earlier record.",
+ "stages": [
+  "collection",
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "378cf79b7c6db7a797822332226755df74a7f847",
+  "files_without_data": 143
+ },
+ "own_code": [],
+ "own_notes": [
+  {
+   "path": "V11_FRESH_SCORES_AND_DOUBLES.md",
+   "bytes": 4094,
+   "sha256": "70a0e51ead3404ec4dc4be78efca93f5e45574e8080258048cd1f1814f6a6c09"
+  }
+ ],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v8-challenger-validation.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V11_FRESH_SCORES_AND_DOUBLES.md": [
+   "There is no established \"world's most accurate\" exact-score formula.",
+   "Newer verified evidence may help but can also worsen predictions.",
+   "No genuine licensed xG/xGA, measured player-availability numerical",
+   "The Streamlit live HTTP monitor encounters an authentication 303",
+   "Historic five-double files frozen before the 24-hour selection policy"
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V10",
+  "added": [
+   "V11_FRESH_SCORES_AND_DOUBLES.md",
+   "automatic_doubles_ui.py",
+   "tests/test_automatic_doubles_ui.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "app.py",
+   "capture_prematch.py",
+   "smart_double_v8.py",
+   "tests/test_v10_prospective.py",
+   "v10_evaluate.py",
+   "v10_prospective.py",
+   "v10_status_ui.py",
+   "v8_doubles_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "6506581323 Document v11 real automatic near-kickoff research, same-day five-double display, and honest accuracy limits",
+   "733f96dc2f Refresh up to eight genuine near-kickoff match forecasts per heavy run while maintaining four-call bookmaker quota",
+   "644bad38fb Display near-kickoff refreshed research and independent original-vs-fresh exact-score hit comparisons",
+   "5f16cc77c9 Measure prospective near-kickoff v8 exact-score performance separately from original v8 and market variants",
+   "90970770eb Correct test freeze clock to be after freshly saved near-kickoff research snapshots",
+   "935a9c917f Diagnose whether near-matchday forecasts reach the five-double candidate pool",
+   "7b409559e3 Guard worldwide same-day fixture research and display of truly frozen automatic doubles only",
+   "20b6a2ed39 Display automatic archived five-double match pair and five score options at top of Doubles page",
+   "bc6c842d1c Show verified automatically frozen five exact-score doubles directly on website without buttons or rewriting picks",
+   "41bfd27607 Make AI Auto Select research up to three Sydney matchdays with evidence-qualified pairs",
+   "539c532358 Select a bounded research pool with at least two fixtures per Sydney day instead of earliest 18 worldwide",
+   "2d942471db Use real future Sydney kickoff dates in near-research snapshot regression test",
+   "2a30d06ddd Test near-kickoff v8 refresh is immutable and future five doubles select newly researched score distributions",
+   "e71b147bba Select future five-double pairs from fresh immutable near-kickoff research, dedupe fixtures and enforce same-evidence challenger comparisons",
+   "60a26fca65 Automatically refresh verified v8 scores within 48h of kickoff even without betting odds; preserve immutable originals",
+   "00cf0985fb Add one-time verified near-kickoff v8 research snapshot without overwriting earlier exact-score predictions"
+  ],
+  "commits_total": 16,
+  "fixes": [
+   "90970770eb Correct test freeze clock to be after freshly saved near-kickoff research snapshots",
+   "7b409559e3 Guard worldwide same-day fixture research and display of truly frozen automatic doubles only",
+   "539c532358 Select a bounded research pool with at least two fixtures per Sydney day instead of earliest 18 worldwide",
+   "e71b147bba Select future five-double pairs from fresh immutable near-kickoff research, dedupe fixtures and enforce same-evidence challenger comparisons"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/080e8b03a756...650658132371"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-14T02:39:23Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-14T02:38:16+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:28+00:00"
+}

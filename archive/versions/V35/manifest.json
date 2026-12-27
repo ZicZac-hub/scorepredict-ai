@@ -1,0 +1,126 @@
+{
+ "schema": 1,
+ "version": "V35",
+ "tag": "version/V35",
+ "commit": "a140b5875315779b1907d59302fed1167d36f44e",
+ "commit_time_utc": "2026-11-22T22:26:35+00:00",
+ "commit_subject": "V35: continuous five-double research bot, bounded OpenAI and website status",
+ "pull_request": null,
+ "first_commit": "a140b5875315779b1907d59302fed1167d36f44e",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Six fixed variants on the V28 pair: V8, anchored, temperature 1.15 / 0.85, goal tilts +/-0.15.",
+ "stages": [
+  "forecast",
+  "calibration"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "16b86a6bce16f35e65fc681ed75729800978f026",
+  "files_without_data": 439
+ },
+ "own_code": [
+  {
+   "path": "v35_continuous_double_trials.py",
+   "bytes": 15335,
+   "sha256": "33ebf81a87682fd6470df6604359b12c0033284acfca304d59c696a7f00d76d3"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V34",
+  "added": [
+   ".github/workflows/continuous-five-double-bot.yml",
+   "CONTINUOUS_FIVE_DOUBLE_BOT.md",
+   "continuous_accuracy_bot.py",
+   "continuous_bot_ui.py",
+   "tests/test_continuous_accuracy_bot.py",
+   "v35_continuous_double_trials.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/prediction-tests.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "app.py",
+   "dashboard_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "a140b58753 V35: continuous five-double research bot, bounded OpenAI and website status"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/83c1f2cbe5b6...a140b5875315"
+ },
+ "checks_on_commit": [
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T22:26:43Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T22:29:21Z"
+  },
+  {
+   "name": "validate-and-research",
+   "conclusion": "success",
+   "finished_at": "2026-11-22T22:27:28Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-22T22:26:35+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:42+00:00"
+}

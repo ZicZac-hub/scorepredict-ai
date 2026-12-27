@@ -1,0 +1,202 @@
+{
+ "schema": 1,
+ "version": "V47.6",
+ "tag": "version/V47.6",
+ "commit": "beca6d9b27fb299310b9e3c74b70088df9d6e599",
+ "commit_time_utc": "2026-12-05T21:25:17+00:00",
+ "commit_subject": "V47.6: post-mortem, calibration research, bigger league pool (#290)",
+ "pull_request": 290,
+ "first_commit": "beca6d9b27fb299310b9e3c74b70088df9d6e599",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Larger league pool; later exact-score rules (no draw boost, sharpening threshold, 25% multi-market Poisson). Each record stores its own settings.",
+ "stages": [
+  "forecast",
+  "calibration"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "2b6c165c41f3e3e43e8b0842b5ad0cb3575e9146",
+  "files_without_data": 713
+ },
+ "own_code": [
+  {
+   "path": "v47_backtest.py",
+   "bytes": 12683,
+   "sha256": "16ae9b5f636865dfff9f84ca660a6bb7d048d5385c5bdcf22615687ce9652a12"
+  },
+  {
+   "path": "v47_pro_five.py",
+   "bytes": 38835,
+   "sha256": "0df3685b3383a3ad9f76911fdd1d91b80d471387dae00252e28dbb1a49210497"
+  },
+  {
+   "path": "v47_result_five.py",
+   "bytes": 10822,
+   "sha256": "375aefb38d6fbc2c2906bf15e1efbdcb8511b6b49b4108cf0af91cea0395d305"
+  },
+  {
+   "path": "v47_sportmonks_shadow.py",
+   "bytes": 14750,
+   "sha256": "681329aa601825cc5f178c6adf6fd07752a32fdb0c9319c1f73b5319bcc31735"
+  },
+  {
+   "path": "v47_ui.py",
+   "bytes": 14851,
+   "sha256": "fbd62cc361203eedad92f10ce9ec85faf4b8335ed6bb1dd16394305bf97ab082"
+  },
+  {
+   "path": "v47_worldwide.py",
+   "bytes": 13120,
+   "sha256": "fff662c12bd74b3977f413e36987d5cf6470d3ea1822abf5675697a01899b7aa"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V47_PRO_FIVE_DOUBLES.md",
+   "bytes": 15566,
+   "sha256": "180d89b96c44b0a0d6d1b92a344c238b1fa444850d1fc1d71efc8efcbe5e293e"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v47_pro_five.py",
+   "bytes": 33604,
+   "sha256": "98f08542be35c8c894a27875586d0365ef7564c49e3a1ad5a1a665c6b8be4232"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v47-pro-five.yml",
+   "bytes": 2246,
+   "sha256": "4bb58ad23d298adb29b547c1530e2a9004523ec7e0f015aac084e7453788a8b8"
+  }
+ ],
+ "other_own_files": [
+  {
+   "path": "scripts/v47_live_loop.sh",
+   "bytes": 2313,
+   "sha256": "d9e87b89314cbd83bf17ccb85ff7755155c0e3d115e88e60f9ac701d1618a7a8"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V47_PRO_FIVE_DOUBLES.md": [
+   "Five exact-score combinations on two matches can realistically win about",
+   "V47 improves the probability quality and the expected hit rate. It does not",
+   "Odds requests are capped at `V47_DAILY_ODDS_REQUESTS` (default 30 per UTC",
+   "Claude/Grok 400 and OpenAI 429 errors in the AI panel come from the"
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V47.4",
+  "added": [
+   "v47_result_five.py"
+  ],
+  "changed": [
+   ".github/workflows/v47-pro-five.yml",
+   "V47_PRO_FIVE_DOUBLES.md",
+   "app.py",
+   "tests/test_v47_pro_five.py",
+   "v47_backtest.py",
+   "v47_pro_five.py",
+   "v47_ui.py",
+   "v47_worldwide.py"
+  ],
+  "removed": [],
+  "commits": [
+   "beca6d9b27 V47.6: post-mortem, calibration research, bigger league pool (#290)",
+   "4b394ecb72 Joint daily lock: both sets final before the first picked match starts (#289)",
+   "174c80ee12 Pick of the day: Result Five Double headline, play rule, weekly tracker (#288)",
+   "929a365a9b V47-R: Result Five Double (70%+ target) alongside exact-score V47 (#287)"
+  ],
+  "commits_total": 4,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/3d5e4ceab6c3...beca6d9b27fb"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-05T21:31:46Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-05T21:25:17+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:53+00:00"
+}

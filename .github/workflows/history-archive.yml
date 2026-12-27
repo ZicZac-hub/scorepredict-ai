@@ -1,0 +1,89 @@
+name: History archive
+
+# Keeps the permanent copy: the register of versions on main, and the organised football history,
+# predictions and agents' research on the branch history-archive. Reads main; never touches a prediction.
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+  push:                      # a release registers its version at once
+    branches: [main]
+    paths: ['v[0-9]*.py', 'V[0-9]*.md', 'archive_tools/**', '.github/workflows/history-archive.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  checks: read
+concurrency:
+  group: history-archive      # one writer, and a run is never cut off half way
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/main' && vars.HISTORY_ARCHIVE_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+      ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Identify the publisher
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Register new versions and later changes to old ones
+        run: |
+          python -m archive_tools.versions --write
+          python -m archive_tools.versions --check
+      - name: Tag every registered version
+        run: bash archive_tools/tag_versions.sh
+      - name: Open the archive branch
+        run: |
+          archive="$RUNNER_TEMP/history-archive"
+          if git show-ref --verify --quiet refs/remotes/origin/history-archive; then
+            git worktree add -q "$archive" -B history-archive origin/history-archive
+            python -m archive_tools.history --archive "$archive" --verify    # never build on a damaged copy
+          else
+            git worktree add -q --detach "$archive"
+            git -C "$archive" checkout -q --orphan history-archive
+            git -C "$archive" rm -rfq --cached .
+            find "$archive" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          fi
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+      - name: Add new matches, predictions and research
+        run: |
+          python -m archive_tools.history --archive "$ARCHIVE" --status data/archive/status.json
+          python -m archive_tools.history --archive "$ARCHIVE" --verify
+      # The records and the bookmark that says how far they go are one commit. A run stopped before this
+      # line leaves nothing behind, and the next one starts from the same place.
+      - name: Publish the archive
+        run: |
+          git -C "$ARCHIVE" add -A
+          if git -C "$ARCHIVE" diff --cached --quiet; then exit 0; fi
+          git -C "$ARCHIVE" commit -q -m "archive: up to main $(git rev-parse --short HEAD)"
+          for attempt in 1 2 3 4; do
+            if git -C "$ARCHIVE" push -q origin HEAD:refs/heads/history-archive; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo '::error::The archive could not be published. Nothing is lost: the next run repeats this one.'
+          exit 1
+      - name: Publish the register and the storage report on main
+        run: |
+          git add -- archive/versions data/archive
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m 'data: version register and storage report [skip ci]'
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main
+            if ! git rebase -q origin/main; then git rebase --abort; echo '::error::Someone else changed the register'; exit 1; fi
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          echo '::warning::main is busy. The next run publishes the register.'

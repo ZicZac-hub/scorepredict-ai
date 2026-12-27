@@ -1,0 +1,222 @@
+{
+ "schema": 1,
+ "version": "V52.1",
+ "tag": "version/V52.1",
+ "commit": "4dbdc6d2cf0499ab96386adafe15c43441654592",
+ "commit_time_utc": "2026-12-12T23:38:29+00:00",
+ "commit_subject": "Merge pull request #344: V52.1 API-Football main source, research challengers (none activated), diagnostics, settlement audit",
+ "pull_request": 344,
+ "first_commit": "8a8d913b36913c99fcb85610edcb652e2996a9db",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Research only: hierarchical Bayesian, Kalman state-space, venue-split, change-point, conditional low/high-goal calibration, player impact, line-up scenarios and stacking, each tested alone against V52 on unseen days; none passed the activation rule (13 Dec 2026).",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "f38649e2b99aa7c5c0abe2a3da690c6929e026bf",
+  "files_without_data": 847
+ },
+ "own_code": [
+  {
+   "path": "v52_1_audit.py",
+   "bytes": 15236,
+   "sha256": "be8e228d6d89ff9cfb0836d97aea263d935c672e7bb06cdca39f90d5910e8a9b"
+  },
+  {
+   "path": "v52_1_data.py",
+   "bytes": 5813,
+   "sha256": "4d18d83c5f503c8a31df6df409017c7f20931da35b0ff4a73e321156e10682ed"
+  },
+  {
+   "path": "v52_1_diagnostics.py",
+   "bytes": 9413,
+   "sha256": "4ded295aa03271b96dcfc93f365ebf6928e201af94d7ddaaaaad47e9b9a301e5"
+  },
+  {
+   "path": "v52_1_models.py",
+   "bytes": 19741,
+   "sha256": "e0101ddf87fb808b2754e9f2a1e19b8c968e8698ad12679189aeef3457d0d3c6"
+  },
+  {
+   "path": "v52_1_research.py",
+   "bytes": 38539,
+   "sha256": "220ab711e80a2b748ee73dbe8d7303811ae4a4708bb6cd4db6a53a706953bd31"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V52_1_UPGRADE.md",
+   "bytes": 13649,
+   "sha256": "965579594726f3ff9dfd1e234049329f49c7c9fdbf70cb09d6b804d13375c6e6"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v52_1.py",
+   "bytes": 14312,
+   "sha256": "009f98c0d0c7053304a9ee1a718e0f18260f33ec65c26bcc427deb8b8e4d5017"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v52-1-diagnostics.yml",
+   "bytes": 2809,
+   "sha256": "f550d2b87388743909a8047b8f7b60a2ae770801c91e215687ea6a1134a051c6"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/index.html",
+  "matchday_web/teams.js"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V52",
+  "added": [
+   ".github/workflows/v52-1-diagnostics.yml",
+   "V52_1_UPGRADE.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/registry_validation.json",
+   "tests/test_v52_1.py",
+   "v52_1_audit.py",
+   "v52_1_data.py",
+   "v52_1_diagnostics.py",
+   "v52_1_models.py",
+   "v52_1_research.py"
+  ],
+  "changed": [
+   ".github/workflows/v47-pro-five.yml",
+   ".github/workflows/v52-research.yml",
+   "README.md",
+   "method_registry.py",
+   "research/v52/DASHBOARD.md",
+   "research/v52/bug_registry.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "scripts/v47_live_loop.sh",
+   "v47_pro_five.py",
+   "v47_worldwide.py",
+   "v51_sources.py",
+   "v52_live.py"
+  ],
+  "removed": [],
+  "commits": [
+   "fe6fe7c36b V52.1: API-Football as the main source (GOAL API line-up fallback only, data sources in every V52 record)",
+   "8a8d913b36 V52.1: research challengers tested separately, provider diagnostics, settlement audit",
+   "145b6a80b3 data: V52 research refit and audit [skip ci]"
+  ],
+  "commits_total": 3,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/fb130aae291b...4dbdc6d2cf04"
+ },
+ "checks_on_commit": [
+  {
+   "name": "diagnose",
+   "conclusion": "success",
+   "finished_at": "2026-12-12T23:39:22Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-12T23:51:59Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-12-12T23:51:53Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-12-12T23:50:31Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-12T23:38:29+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:51:02+00:00"
+}

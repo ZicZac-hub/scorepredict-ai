@@ -1,0 +1,80 @@
+{
+ "schema": 1,
+ "version": "V3",
+ "tag": "version/V3",
+ "commit": "c02c3160b386074fa56ffdc89dcf08a684d16e50",
+ "commit_time_utc": "2026-11-10T21:57:05+00:00",
+ "commit_subject": "Document evidence-based forecast accuracy audit and safe model improvement experiments",
+ "pull_request": null,
+ "first_commit": "65d31c67dfd0d1cffd1868d6d11690eefff6989a",
+ "identified_by": "inferred",
+ "note": "Named afterwards in method_registry.py. Commit found from its description: shrinkage to league averages.",
+ "summary": "Pulls short team histories toward league averages; original kept as baseline.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "40b9e7c8a0ca730b3e8f174577dc75f385962e9e",
+  "files_without_data": 24
+ },
+ "own_code": [
+  {
+   "path": "engine.py",
+   "bytes": 7798,
+   "sha256": "36a50e061bea3f42d5b245670e1c7c605352cf0e954c1cff033308c7dacd59ee"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V2",
+  "added": [
+   "ACCURACY_RESEARCH_PLAN.md"
+  ],
+  "changed": [
+   "advanced.py",
+   "app.py",
+   "engine.py"
+  ],
+  "removed": [],
+  "commits": [
+   "c02c3160b3 Document evidence-based forecast accuracy audit and safe model improvement experiments",
+   "a093fa65b9 Audit exact-score model with expected hits, top-three coverage and competition-level forecast calibration",
+   "17cdbec50f Invalidate prior forecast caches so new uncertainty-aware predictions are recalculated",
+   "996d3a3de4 Compare old and regularized models with walk-forward tests and report real 1X2 accuracy and Brier score",
+   "39bbbac070 Allow walk-forward baseline versus regularized model comparisons on identical historical matches",
+   "8bb44dfe52 Retain original forecasting method as explicit baseline for fair walk-forward comparisons",
+   "65d31c67df Add uncertainty-aware shrinkage to league averages for sparse football match histories"
+  ],
+  "commits_total": 7,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/7bec056c3acd...c02c3160b386"
+ },
+ "checks_on_commit": [],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-10T21:57:05+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:25+00:00"
+}

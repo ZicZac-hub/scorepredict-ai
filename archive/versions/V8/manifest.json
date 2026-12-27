@@ -1,0 +1,188 @@
+{
+ "schema": 1,
+ "version": "V8",
+ "tag": "version/V8",
+ "commit": "f87ebaa1dfb5a4f6ec16fad929d228cdbea92b81",
+ "commit_time_utc": "2026-11-14T00:13:55+00:00",
+ "commit_subject": "Document v8 632-match validation and why exact-score gains are not yet conclusive",
+ "pull_request": null,
+ "first_commit": "b27b8a71223a361736d3425dc0372be45e73be94",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Evidence ensemble: 45% V6, 35% fitted opponent model, 20% Elo when all qualify; ranks distinct score pairs by the product of leg probabilities.",
+ "stages": [
+  "forecast",
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "656a053fe92fa99aad7273bc242fa6b658b0ffe8",
+  "files_without_data": 116
+ },
+ "own_code": [
+  {
+   "path": "research_ensemble_v8.py",
+   "bytes": 8544,
+   "sha256": "b6b5ddc1ac8e989e9bb3b0c9fcc042058efe46dd14bb4adc75e61ccbfead3faf"
+  },
+  {
+   "path": "smart_double_v8.py",
+   "bytes": 4578,
+   "sha256": "823c3ddba8b7f4c5545563ec4c0018a681edd18f010734133fd223bee9367837"
+  },
+  {
+   "path": "v8_challenger_backtest.py",
+   "bytes": 8125,
+   "sha256": "2a813444a0565d2c038ecdd3d5b895513a33689a31818c85ca647da2e0e1261f"
+  },
+  {
+   "path": "v8_doubles_ui.py",
+   "bytes": 6078,
+   "sha256": "0f48473e4da106079ff9419079a88e927f02057bfada1a0d5ed95d30b8c87b06"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "RESEARCH_V8.md",
+   "bytes": 6226,
+   "sha256": "c223b715832b232564d49fb40763261a1d6f999ac83bb34127fa847861e76c53"
+  }
+ ],
+ "own_tests": [],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v8-challenger-validation.yml",
+   "bytes": 1658,
+   "sha256": "b2362bb608f83adbe40b07612136490b251c0b3658b002976870e3718fa132f0"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/v8-challenger-validation.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [
+  "V8_V25_INDEPENDENT_MATCHED_AUDIT.md"
+ ],
+ "changes": {
+  "since": "V7",
+  "added": [
+   ".github/workflows/v8-challenger-validation.yml",
+   ".gitignore",
+   "EVIDENCE_LEDGER.md",
+   "RESEARCH_V8.md",
+   "central_archive.py",
+   "dashboard_ui.py",
+   "evaluate_prospective_ledger.py",
+   "forecast_ledger.py",
+   "history_pipeline.py",
+   "ledger_ui.py",
+   "live_ledger.py",
+   "private_access.py",
+   "prospective_ledger.py",
+   "pwa/studio.css",
+   "research_ensemble_v8.py",
+   "research_ui.py",
+   "smart_double_v8.py",
+   "tests/test_capture_evidence.py",
+   "tests/test_central_archive.py",
+   "tests/test_dashboard_navigation.py",
+   "tests/test_forecast_ledger.py",
+   "tests/test_history_pipeline.py",
+   "tests/test_live_ledger.py",
+   "tests/test_prospective_ledger.py",
+   "tests/test_research_ensemble_v8.py",
+   "tests/test_research_ui_and_private_access.py",
+   "v8_challenger_backtest.py",
+   "v8_doubles_ui.py"
+  ],
+  "changed": [
+   ".github/workflows/prediction-tests.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "README.md",
+   "api_football.py",
+   "app.py",
+   "capture_prematch.py",
+   "data.py",
+   "forecast_model.py",
+   "persist_prematch.py",
+   "pwa/README.md",
+   "pwa/index.html",
+   "pwa/sw.js",
+   "reference_provider_benchmark.py",
+   "requirements.txt",
+   "rescore_predictions.py",
+   "tests/test_rescoring.py",
+   "tests/test_worldwide_history.py",
+   "worldwide_model.py"
+  ],
+  "removed": [],
+  "commits": [
+   "f87ebaa1df Document v8 632-match validation and why exact-score gains are not yet conclusive",
+   "37e05b9f3f Display extended 632-match v8 validation when available without overwriting first results",
+   "fa60152988 Prevent pre-match evidence workflow push failures during concurrent source updates",
+   "25bddc577d Expand v8 paired untouched historical replay to 700 fixtures and 60 pre-match days",
+   "5f5347e417 Test explicit v8 forecast opt-in without changing production defaults",
+   "1b3c15fc4f Offer optional v8 model for daily exact scores while retaining preserved v6 default",
+   "d8e7eafbc0 Expose Evidence Ensemble v8 only by explicit forecast variant; keep baseline and v7 intact",
+   "c61bc01083 Show separately labelled verified v8 historical replay, not fake live prediction accuracy",
+   "831660f51c Document v8 model assumptions, provenance, holdout validation and preserved production behavior",
+   "3fdef2a54f Automate frozen pre-kickoff v8-v6 five-league backtest with verified API history artifact",
+   "b8c9f530c6 Correct test expectation: two separate same-day four-team pairs qualify",
+   "e35af9c951 Add frozen pre-kickoff historical paired v8-v6 score and five-double comparison",
+   "bb0d2d189f Test experimental v8 leakage guards, preserved baseline and four-team five-double selection",
+   "443ad10611 Integrate experimental v8 Auto/Manual five doubles before preserved production builder",
+   "a18d621f8e Expose safe on-demand research v8 Auto Select and Manual Select five-double comparison",
+   "ebd22d3890 Bound v8 external research attempts to protect interactive page speed",
+   "e57aa4293d Build v8 same-Sydney-day four-team auto selector and manual pair challenger",
+   "af7f735fd3 Add opt-in v8 challenger and baseline side-by-side to Deep Research AI UI",
+   "b27b8a7122 Add preserved-baseline evidence ensemble v8 challenger with independent Elo and fitted opponent modelling",
+   "a282510729 Open AI Auto Select or Manual Select immediately and show five doubles atop chosen route",
+   "fcf9ca7c9f Update navigation regression assertions for Studio 2.1 and private-access route",
+   "18c4dfe5bb Regression-test historical cutoff, home/away/H2H selection and password comparisons",
+   "cd26931428 Style responsive neon Matchday Studio 2.1 and add private access route",
+   "4daa96e93b Add opt-in Streamlit-secret password gate before loading any private app data",
+   "ecffd80c8d Add interactive research workspace, private-access route and clickable sidebar navigation",
+   "61dad85146 Add interactive seven-section Deep Research AI match workspace with verified evidence",
+   "eb63d65057 Update existing Streamlit Matchday Studio and navigation",
+   "e1d527921b Unify forecast evidence and persist genuine paired forecasts in an immutable central ledger"
+  ],
+  "commits_total": 28,
+  "fixes": [
+   "25bddc577d Expand v8 paired untouched historical replay to 700 fixtures and 60 pre-match days",
+   "b8c9f530c6 Correct test expectation: two separate same-day four-team pairs qualify"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/a2962881f5f1...f87ebaa1dfb5"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-14T00:14:46Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-14T00:13:55+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:27+00:00"
+}

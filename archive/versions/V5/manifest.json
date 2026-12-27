@@ -1,0 +1,94 @@
+{
+ "schema": 1,
+ "version": "V5",
+ "tag": "version/V5",
+ "commit": "5b57e4a6b6bc7fa8bc9555b00aebb250d1fd5e54",
+ "commit_time_utc": "2026-11-10T23:29:32+00:00",
+ "commit_subject": "Run automated 2026 league-by-league backtest and publish segmented accuracy report",
+ "pull_request": null,
+ "first_commit": "d1f389ce14257e945de50be517f2e01bc4e41443",
+ "identified_by": "inferred",
+ "note": "Named afterwards in method_registry.py. Commit found from its description: extreme results count less.",
+ "summary": "Caps extreme scores and measures the effective sample after weighting.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "27547f79b1d9eb3b64fb17ee1d315156e53c4626",
+  "files_without_data": 28
+ },
+ "own_code": [
+  {
+   "path": "engine.py",
+   "bytes": 9210,
+   "sha256": "3e3cfe2c59d9ac0408a6d356683bbefe7bd134689a8c6c3f46e78acefad9ffd0"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/model-backtest.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V4",
+  "added": [
+   ".github/workflows/model-backtest.yml",
+   "backtest.py",
+   "fetch_backtest_history.py"
+  ],
+  "changed": [
+   "engine.py",
+   "test_engine_recency.py"
+  ],
+  "removed": [],
+  "commits": [
+   "5b57e4a6b6 Run automated 2026 league-by-league backtest and publish segmented accuracy report",
+   "17ec126133 Report 2026 exact-score accuracy and probability metrics separately by league and year",
+   "ca8145bf2a Prioritize newest verified fixtures and include current 2026 season for backtesting",
+   "49e6266773 Install requests dependency for API-Football historical backtest workflow",
+   "8fe21847f5 Isolate chronological backtest histories by competition to prevent cross-league contamination",
+   "bfe95098de Automatically download API-Football Pro history and execute historical backtest in GitHub Actions",
+   "ce099fa73c Fetch verified multi-season API-Football history securely for automated model backtests",
+   "b2e1ecac90 Run prediction regression tests automatically and backtest when verified history is provided",
+   "b16ea641c5 Add chronological leakage-safe backtesting with exact-score, top-three, Brier and log-loss metrics",
+   "6f8b178d0e Test robust goal estimates and effective sample-size handling",
+   "d1f389ce14 Make exact-score forecasts less sensitive to extreme results and overstated history sample sizes"
+  ],
+  "commits_total": 11,
+  "fixes": [
+   "ca8145bf2a Prioritize newest verified fixtures and include current 2026 season for backtesting"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/ceaab4fe9664...5b57e4a6b6bc"
+ },
+ "checks_on_commit": [
+  {
+   "name": "validate-and-backtest",
+   "conclusion": "success",
+   "finished_at": "2026-11-10T23:29:55Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-10T23:29:32+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:25+00:00"
+}

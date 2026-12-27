@@ -1,0 +1,153 @@
+{
+ "schema": 1,
+ "version": "V37",
+ "tag": "version/V37",
+ "commit": "eddb6e8b35351e6f0e7fb18a282aa58c038ceb17",
+ "commit_time_utc": "2026-11-23T08:40:36+00:00",
+ "commit_subject": "V37 research-only sparse UEFA forecasts with authentic league-only control (#92)",
+ "pull_request": 92,
+ "first_commit": "eddb6e8b35351e6f0e7fb18a282aa58c038ceb17",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Single-fixture sparse-history experiment for European club competitions.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "d268af6f19f28ba201b35bc457d65c53daf0cd65",
+  "files_without_data": 456
+ },
+ "own_code": [
+  {
+   "path": "v37_sparse_evaluation.py",
+   "bytes": 4487,
+   "sha256": "0a45c1007276093f52090c473a3afd9da78e4d8a5beb4512cdba76c4a8c95724"
+  },
+  {
+   "path": "v37_sparse_history_research.py",
+   "bytes": 6683,
+   "sha256": "a8237729cf44ddd0a75079309abdb98385314b20da3ff5f97e60e0c775053be7"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v37_sparse_history_research.py",
+   "bytes": 7327,
+   "sha256": "64c5de42599b333f8d136b25e051a4849be1519b84045c132528c165adfd9de4"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V36",
+  "added": [
+   "tests/test_early_source_checkpoint.py",
+   "tests/test_settlement_failure_prospective_handoff.py",
+   "tests/test_v10_source_readiness.py",
+   "tests/test_v28_upstream_reporting.py",
+   "tests/test_v28_workflow_handoff.py",
+   "tests/test_v36_prematch_capture_handoff.py",
+   "tests/test_v37_sparse_history_research.py",
+   "tests/test_v8_source_health.py",
+   "v10_source_readiness.py",
+   "v37_sparse_evaluation.py",
+   "v37_sparse_history_research.py"
+  ],
+  "changed": [
+   ".github/workflows/continuous-five-double-bot.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "capture_prematch.py",
+   "continuous_accuracy_bot.py",
+   "continuous_bot_ui.py",
+   "tests/test_five_double_accuracy_ui.py",
+   "v10_prospective.py"
+  ],
+  "removed": [],
+  "commits": [
+   "eddb6e8b35 V37 research-only sparse UEFA forecasts with authentic league-only control (#92)",
+   "5f9ef2bb3f Measure exactly how far European competition teams are from V8's verified history minimum (#91)",
+   "4070f045d8 Keep future-only five-double capture running after independent settlement failure (#90)",
+   "39feea212f Durably checkpoint authenticated pre-match evidence before long research audits (#89)",
+   "37aafb01e1 Audit genuine V8 source-capture freshness and league-level evidence gaps (#88)",
+   "a96bb1a788 Research: diagnose source-verified V8 forecast abstentions by true evidence shortfall (#87)",
+   "529f900ed9 Prevent missed V36 forecasts by freezing inside the pre-match collector (#86)",
+   "b2062aa895 Repair 15-minute V28 → V35/V36 prospective capture handoff (#85)"
+  ],
+  "commits_total": 8,
+  "fixes": [
+   "b2062aa895 Repair 15-minute V28 → V35/V36 prospective capture handoff (#85)"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/9c18a7e226b4...eddb6e8b3535"
+ },
+ "checks_on_commit": [
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-11-23T08:40:45Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-23T08:43:50Z"
+  },
+  {
+   "name": "validate-and-research",
+   "conclusion": "success",
+   "finished_at": "2026-11-23T08:41:43Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-23T08:40:36+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:44+00:00"
+}

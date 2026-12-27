@@ -1,0 +1,187 @@
+{
+ "schema": 1,
+ "version": "V22",
+ "tag": "version/V22",
+ "commit": "e7eada6a97add3a38de1f85309466d939470f287",
+ "commit_time_utc": "2026-11-15T12:55:37+00:00",
+ "commit_subject": "V22: test immutable before-kickoff source upgrades, abstentions and independent auto pair ranking",
+ "pull_request": null,
+ "first_commit": "2d5fcbcf4c0909e972dd91cf745d447fb67b6ac5",
+ "identified_by": "label in the commit",
+ "note": "A few V22 commits came after V23 had begun. They are in the V23 archive.",
+ "summary": "Needs verified historical xG and qualifying market evidence; goal-grid blend, bounded market adjustment, temperature and a separate AI quality check.",
+ "stages": [
+  "forecast",
+  "calibration"
+ ],
+ "ai_use": "commentary",
+ "source_tree": {
+  "git_tree": "980d02474c2b2106810836d947fcb48b3533b0be",
+  "files_without_data": 242
+ },
+ "own_code": [
+  {
+   "path": "v22_ai_gate.py",
+   "bytes": 5698,
+   "sha256": "f821febe30edce30cd8a94fa75f05829b6bb0c50342f76d0313486c0acf6d581"
+  },
+  {
+   "path": "v22_calibration.py",
+   "bytes": 5858,
+   "sha256": "6eb0781d21428f0d191b936a016be0df06884c7c8fb635aebcb60dab5d2c9f07"
+  },
+  {
+   "path": "v22_evidence_models.py",
+   "bytes": 14223,
+   "sha256": "fbb853d5cda7b61166d6d348d53a6315f7f9c1d80eeecca36a3097de258d6996"
+  },
+  {
+   "path": "v22_pair_selector.py",
+   "bytes": 3405,
+   "sha256": "20d6aed7663123b4cb1307910bc163207258e64369e0f88cbe1382e4ad128893"
+  },
+  {
+   "path": "v22_prospective.py",
+   "bytes": 11081,
+   "sha256": "559fce454772fb6ef71c9d631691253be4c6c4a4ea610310f0a5b4660ac794a8"
+  },
+  {
+   "path": "v22_quality_report.py",
+   "bytes": 3970,
+   "sha256": "5eee7a8993ba1e10ecbf004def9540d2c69df646a73fa0523c0be5adaa5cd31b"
+  },
+  {
+   "path": "v22_shadow.py",
+   "bytes": 4118,
+   "sha256": "32d3344b4f7108a85f3a6fe18a97f3d1091aeb382674de78f613ae4e70af799b"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v22_calibration_ai_tracker.py",
+   "bytes": 5097,
+   "sha256": "00012fcb0d27cdb9a1b85421d37d351321e09e3a37aecff0d856ac4211874f91"
+  },
+  {
+   "path": "tests/test_v22_evidence_models.py",
+   "bytes": 4753,
+   "sha256": "3fb924e25f24469d385e2ba4eb9ccadfa44dc680f0b63d60a4ab667aca21a6d3"
+  },
+  {
+   "path": "tests/test_v22_source_versions_pair.py",
+   "bytes": 3970,
+   "sha256": "fdfd2306195399ebd7fee9b20cfbf361c32cc2b8e738c6d8b546ea0a96eea1f7"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V21",
+  "added": [
+   "tests/test_v22_calibration_ai_tracker.py",
+   "tests/test_v22_evidence_models.py",
+   "tests/test_v22_source_versions_pair.py",
+   "v22_ai_gate.py",
+   "v22_calibration.py",
+   "v22_evidence_models.py",
+   "v22_pair_selector.py",
+   "v22_prospective.py",
+   "v22_quality_report.py",
+   "v22_shadow.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "ai_five_double_ui.py",
+   "llm_research_panel.py",
+   "v21_capture_sources.py",
+   "v21_evidence_store.py",
+   "v21_provider_evidence.py",
+   "ziczac_interactive_capture.py",
+   "ziczac_unified_audit.py"
+  ],
+  "removed": [],
+  "commits": [
+   "e7eada6a97 V22: test immutable before-kickoff source upgrades, abstentions and independent auto pair ranking",
+   "827f533a51 V22: add no-cost, owner-gated automatic selection of best source-matched xG-and-market pair",
+   "73ba3e9e27 V22: rank every saved-source xG-market qualified same-day pair and abstain without evidence",
+   "ed7683b23e V22: include append-only research upgrades in verified provider source-coverage dashboard",
+   "9d5f89e1b3 V22: select best genuinely pre-match versioned source packet without rewriting frozen predictions",
+   "75feef3099 V22: select best genuinely pre-match versioned source packet without rewriting frozen predictions",
+   "b166da1b07 V22: cap deep historical API refresh to one attempt per original, even on provider failure",
+   "d94c6ed2ce V22: preserve original evidence and allow one explicitly authorised versioned deep-xG refresh",
+   "0fee02acd6 V22: require a second explicit GitHub opt-in for deeper historical xG request budget",
+   "94cf16e7e4 V22: apply league-specific temperature only if strictly past verified forecast samples pass the calibration gate",
+   "95b8047960 V22: reject bookmaker data that became stale between capture and score prediction",
+   "96391f5990 V22: correct strict as-of replay test and ensure valid nonoverlapping pair is retained",
+   "ae20e8f483 V22: deterministic explicit as-of chronological calibration replay; never evaluate unseen futures",
+   "a9df6dd57f V22: enable explicitly approved deeper source refresh while preserving write-once packets",
+   "2e2c9ebdb9 V22: load latest valid pre-match evidence for new predictions without changing earlier packets",
+   "96829d41bc V22: prove strict past-only calibration, identity-matched AI and immutable same-pair result tracking",
+   "176f5c9f37 V22: show real xG/market coverage, prospective five-double hits and matched AI performance in Studio",
+   "11589aa162 V22: schedule immutable new-versus-original double evaluation, quality metrics and AI performance gate",
+   "efbc0bb6e5 V22: audit real source completeness, future five-double wins, AI readiness and chronological calibration",
+   "05961f25f0 V22: preserve and grade independently frozen V22 manual double choices by method",
+   "a4cbf00b82 V22: preserve and grade independently frozen V22 manual double choices by method",
+   "5fe51e0d64 V22: add verified historical xG+markets five-double shadow option, with explicit API budget and no fake forecasts",
+   "8a6802d9a8 V22: feed exactly the same qualified pre-match xG, odds and lineup packet to every opted-in AI provider",
+   "a77765d01f V22: enforce real source-matched paired AI-versus-V8 evaluation; never grant unproven AI scoring weight",
+   "4f83427f99 V22: chronological, league-specific frozen-forecast temperature calibration with leakage tests",
+   "3d92ec1ab3 V22: test genuine source requirements, 1X2/totals/BTTS, lineups and calibrated goal abstentions",
+   "1c46bed7f6 V22: freeze genuinely source-qualified two-match xG and market doubles and grade on same verified finals",
+   "dd965dec7a V22: source-matched xG and pre-match multi-market calibrated full goal grid, with lineup abstention",
+   "786544124e V22: keep cheap scheduled xG default; additional xG only under second explicit quota opt-in",
+   "982bbfd767 V22: parse authentic timestamped totals/BTTS from odds; support opt-in deeper xG evidence (capped)",
+   "2d5fcbcf4c V22: evidence-gated historical xG, bookmaker totals/BTTS and lineup reliability, conservative score calibration"
+  ],
+  "commits_total": 31,
+  "fixes": [
+   "96391f5990 V22: correct strict as-of replay test and ensure valid nonoverlapping pair is retained"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/e846173915a1...e7eada6a97ad"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-15T12:56:39Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-15T12:55:37+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:35+00:00"
+}

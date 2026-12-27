@@ -12,6 +12,10 @@ _studio = matchday_site.studio_enabled()
 st.set_page_config(page_title='ZicZac Predict AI · V58', page_icon='app/static/icon.svg', layout='wide',
                    initial_sidebar_state='auto' if _studio else 'collapsed')
 _access_gate_enabled = require_access(st)  # Optional secret-backed password, before any data or private UI
+if st.query_params.get('view') == 'storage':  # the owner's storage page: its own password, never part of the website's data
+    import archive_admin_ui
+    archive_admin_ui.render(st)
+    st.stop()
 if not _studio:
     matchday_site.render(st)
     st.stop()

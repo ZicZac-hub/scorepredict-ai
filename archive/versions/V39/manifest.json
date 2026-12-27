@@ -1,0 +1,152 @@
+{
+ "schema": 1,
+ "version": "V39",
+ "tag": "version/V39",
+ "commit": "03702b839f04d59af29dc4c4365d4f275900c846",
+ "commit_time_utc": "2026-11-24T05:30:10+00:00",
+ "commit_subject": "Merge pull request #110 from ZicZac-hub/research/v39-poisson-marginal-20261124",
+ "pull_request": 110,
+ "first_commit": null,
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "V8, V38 and independent Poisson marginals from the same grid.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "4e31a5a91db8f63f6b2fd5820433ccb1dcc0fb0a",
+  "files_without_data": 471
+ },
+ "own_code": [
+  {
+   "path": "v39_poisson_marginal.py",
+   "bytes": 787,
+   "sha256": "778127fff64683b1311635ae00bbcde0658ed793227ed7a7b803b43a753ea4d0"
+  },
+  {
+   "path": "v39_prospective_double_trials.py",
+   "bytes": 12583,
+   "sha256": "8b95c535a50178ec7c14d820d18b2667403401b1277537e2e2f4fab52c638c98"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v39_prematch_capture_handoff.py",
+   "bytes": 873,
+   "sha256": "13328fb2f13f6c94871c0e56d371bbea3e6801932b9541d91661ac7b57b45b8a"
+  },
+  {
+   "path": "tests/test_v39_prospective_double_trials.py",
+   "bytes": 7899,
+   "sha256": "9be1528f10f7db55ab1f1eb15bff8cbc54aa44ecde3a7463b7ad18004730b106"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V38",
+  "added": [
+   "tests/test_uefa_history_coverage.py",
+   "tests/test_v38_prematch_capture_handoff.py",
+   "tests/test_v39_prematch_capture_handoff.py",
+   "tests/test_v39_prospective_double_trials.py",
+   "uefa_history_coverage.py",
+   "v39_poisson_marginal.py",
+   "v39_prospective_double_trials.py"
+  ],
+  "changed": [
+   ".github/workflows/continuous-five-double-bot.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "capture_prematch.py",
+   "continuous_accuracy_bot.py",
+   "tests/test_continuous_accuracy_bot.py"
+  ],
+  "removed": [],
+  "commits": [
+   "6512b5f95a Protect same-job V39 capture and archival handoff",
+   "97c8f9e1c7 Schedule V39 in both pre-match capture and independent periodic research workflows",
+   "00d575c491 Schedule V39 in both pre-match capture and independent periodic research workflows",
+   "eb74aacaf4 Verify identical-source Poisson and V38 arms with immutable prospective packets",
+   "389f5ef44b Reuse predeclared Poisson marginal sensitivity as a future-only challenger",
+   "96209829df Add immutable prospective V39 same-fixture Poisson comparison",
+   "430f4998ac Verify central monitoring distinguishes missing, pending and provider states",
+   "2ddd8fce9d Expose V38 and UEFA evidence coverage in central automated research report",
+   "461690a3f1 Guard V38 capture timing and immutable archive handoff",
+   "b9ec21f142 Freeze V38 immediately after original V28 decisions in capture workflow",
+   "7cf8553368 Regression for season data gaps, future exclusions and immutable evidence",
+   "48a2f1d425 Publish UEFA season-level source coverage in existing collector diagnostics",
+   "3e376d1fc8 Audit two-season UEFA evidence and distinguish unavailable from empty history"
+  ],
+  "commits_total": 13,
+  "fixes": [
+   "96209829df Add immutable prospective V39 same-fixture Poisson comparison"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/718dcf080aec...03702b839f04"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-24T05:33:18Z"
+  },
+  {
+   "name": "validate-and-research",
+   "conclusion": "success",
+   "finished_at": "2026-11-24T05:31:36Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-24T05:30:10+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:45+00:00"
+}

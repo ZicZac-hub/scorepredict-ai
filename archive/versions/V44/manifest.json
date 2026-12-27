@@ -1,0 +1,471 @@
+{
+ "schema": 1,
+ "version": "V44",
+ "tag": "version/V44",
+ "commit": "8d7cb2a0563e27c0958881a72964176a9dfb3dde",
+ "commit_time_utc": "2026-11-27T12:22:40+00:00",
+ "commit_subject": "Merge verified V44 isolated research and evidence collection",
+ "pull_request": null,
+ "first_commit": null,
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "V8, score-driven opponent ratings and a 25% ratings blend; offline pooling, shrinkage, joint tilts, tempo and rest studies.",
+ "stages": [
+  "forecast",
+  "calibration"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "ac8868cc31bce9c41fc2c32cd568a0342bddba0d",
+  "files_without_data": 558
+ },
+ "own_code": [
+  {
+   "path": "v44_authenticated_replay.py",
+   "bytes": 6737,
+   "sha256": "113dfc9c008d00c106524ff05f27799e60967638bb65c0133887d3a85c9f24f1"
+  },
+  {
+   "path": "v44_early_history.py",
+   "bytes": 5670,
+   "sha256": "7602104e669fc81caeb62add68eca87996e1f85fff6c1d913bf624b67e5a7fac"
+  },
+  {
+   "path": "v44_early_history_audit.py",
+   "bytes": 2978,
+   "sha256": "e228e39880e97a2cb493a9317679d0cb722a28a9e4d9313cca4e9593b90eea04"
+  },
+  {
+   "path": "v44_family_pool_research.py",
+   "bytes": 6620,
+   "sha256": "600c0a9ce7ce26b05aa4fa29380143ab62bece166c15fd2713c975f976140a05"
+  },
+  {
+   "path": "v44_fixture_evidence.py",
+   "bytes": 5829,
+   "sha256": "e2fb17c27381de2cb2037178687ec49165fd5426a8ccd2b9f85325e6c2524120"
+  },
+  {
+   "path": "v44_late_evidence_audit.py",
+   "bytes": 5719,
+   "sha256": "f54e7b14568917b08176d9d35cb462c1e76e7e7888c9deca0f6f1ae487e31a1a"
+  },
+  {
+   "path": "v44_market_ablation.py",
+   "bytes": 7272,
+   "sha256": "3b5cf0ef038c75c0f4a437bd6e343a115ece6c168734c6d6ceb204101c9f8abd"
+  },
+  {
+   "path": "v44_market_pool_calibration.py",
+   "bytes": 5733,
+   "sha256": "84231223626bcef8ddf66fb0adec6afade751843924cf49e7d7ee25b5f07dfca"
+  },
+  {
+   "path": "v44_opportunity_audit.py",
+   "bytes": 8016,
+   "sha256": "93c63a772bb692a1079f26a7862ee95973a3001fdf209e7fa313738d800bef22"
+  },
+  {
+   "path": "v44_pair_transfer_research.py",
+   "bytes": 9333,
+   "sha256": "eee5a18a142f768c893afc29221df889edd4f5abdc7a361e3b997fe8c7dd2bbe"
+  },
+  {
+   "path": "v44_ratings_prospective.py",
+   "bytes": 9274,
+   "sha256": "2fda4e00add230e25df523f7d1c7e68bc1b87e0f1b2633c22fa9664eedd024c9"
+  },
+  {
+   "path": "v44_rest_context_research.py",
+   "bytes": 8900,
+   "sha256": "207a5497bff55dae9bbae2a85a3266365d26eb7e8e6ea9f40de80e4633297a79"
+  },
+  {
+   "path": "v44_score_driven_research.py",
+   "bytes": 11761,
+   "sha256": "38b4d9f0e165a3e91bdaf138f17a6d65792a02304009944aad7619f32e7ca656"
+  },
+  {
+   "path": "v44_shared_tempo_research.py",
+   "bytes": 5766,
+   "sha256": "9b5f505c3b38b60629babcacfa33ca10e265239d1f45c05f5c8d666b89e78b85"
+  },
+  {
+   "path": "v44_single_calibration.py",
+   "bytes": 6384,
+   "sha256": "5b6c1b176a900335c2fa7ac81ae37035db64d4b7005b9cb7d2b295987c8de057"
+  },
+  {
+   "path": "v44_v9_pair_replay.py",
+   "bytes": 8234,
+   "sha256": "13febc4ebb4960fd99db5fc4d97caa99663a7d2ed80b4c8bc26508f71158dc7b"
+  },
+  {
+   "path": "v44_v9_reliability.py",
+   "bytes": 6496,
+   "sha256": "30032346722d55545590a1ad91394768f897d60b5c91e54a0e7dfb99a06ca59a"
+  },
+  {
+   "path": "v44_venue_collector.py",
+   "bytes": 6550,
+   "sha256": "8e66c3f8dec73ac8e5256cbd08199ac0d8d45d3d37ff73509316ae1894d20942"
+  },
+  {
+   "path": "v44_venue_sampling_research.py",
+   "bytes": 6854,
+   "sha256": "22f6622d1f4737b1ed61e4b5310c9d291f524bfe671b0c8ec6e6c8ec7dea7c6f"
+  },
+  {
+   "path": "v44_xg_age_research.py",
+   "bytes": 7117,
+   "sha256": "6fe927a90f59f3a428ff910e91e48f7f4793628bc9f994c93b0df96c60409978"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v44_authenticated_replay.py",
+   "bytes": 1925,
+   "sha256": "02c28e90d570f169c8d742d6aa5d04c75fdbe7f2308822d4850ee247b617ee34"
+  },
+  {
+   "path": "tests/test_v44_early_history.py",
+   "bytes": 2771,
+   "sha256": "528cb5f7d8268073cc64d747c5b7e8f1263263ed9bfbc594c7637e5ae13399d0"
+  },
+  {
+   "path": "tests/test_v44_family_pool_research.py",
+   "bytes": 2287,
+   "sha256": "0792c58411cdcd978520861669f96cc23cb443f64c1189f017a0498b9f9967aa"
+  },
+  {
+   "path": "tests/test_v44_fixture_evidence.py",
+   "bytes": 2220,
+   "sha256": "6cd0688f2830509c202c033a1daee7f9446c0ea7c93b0aac18dc9e0e6303df44"
+  },
+  {
+   "path": "tests/test_v44_late_evidence_audit.py",
+   "bytes": 1833,
+   "sha256": "661b6338927380fae83fb5a8192b2851c3201ebd5aa222a7cf3e298689d6e4c1"
+  },
+  {
+   "path": "tests/test_v44_market_ablation.py",
+   "bytes": 2440,
+   "sha256": "1a15dc4a2778d432c516d7832ec29b832b7f7840b3f1d33e37ec4811e2e1db1e"
+  },
+  {
+   "path": "tests/test_v44_market_pool_calibration.py",
+   "bytes": 1061,
+   "sha256": "ae5e9627d4344b7d12de5291e3ceb2bb9816a0ca37227cdd07f18e748119f508"
+  },
+  {
+   "path": "tests/test_v44_opportunity_audit.py",
+   "bytes": 2797,
+   "sha256": "f65bdc47343dfca19c0a2dbc793f9ecd620bfab50277311b527088bbbf3a9f39"
+  },
+  {
+   "path": "tests/test_v44_pair_transfer_research.py",
+   "bytes": 1575,
+   "sha256": "da9e311327e0c14ad95be524ee209a91f55e0e13ab92ccce3b929ed886e2c94c"
+  },
+  {
+   "path": "tests/test_v44_ratings_prospective.py",
+   "bytes": 3800,
+   "sha256": "163d9480c7c271f8e9f1503aad846233e70083df52b9f9e662a4237024cbace9"
+  },
+  {
+   "path": "tests/test_v44_rest_context_research.py",
+   "bytes": 1946,
+   "sha256": "5f35a2e33a87e8b5a85a670ca8dcf4b3b59d825831b6cb92d88121cb02d53df2"
+  },
+  {
+   "path": "tests/test_v44_scheduled_collection.py",
+   "bytes": 3487,
+   "sha256": "7fea013e38d4f73b03f1cf6066c6dbdcc014270c645fd291c41a237cc7793b3d"
+  },
+  {
+   "path": "tests/test_v44_score_driven_research.py",
+   "bytes": 2326,
+   "sha256": "5ffa5843e42c82a55989181aa442b29ffabb03454c48b1b17810d6933774eead"
+  },
+  {
+   "path": "tests/test_v44_shared_tempo_research.py",
+   "bytes": 1936,
+   "sha256": "5b5c0df6b11ee0ee108f70bdd8c4fd80b91c263b01fff73e4d72f5e818fbabef"
+  },
+  {
+   "path": "tests/test_v44_single_calibration.py",
+   "bytes": 1898,
+   "sha256": "ae5f639d5335a4d6f45738708fe08b4c79c2722348c752dd023c8903661d1ae5"
+  },
+  {
+   "path": "tests/test_v44_v9_pair_replay.py",
+   "bytes": 1897,
+   "sha256": "6a769acb0cb1dffdb211a957aa39c9ac70c6d193a6bfa32783ff244b7070667b"
+  },
+  {
+   "path": "tests/test_v44_v9_reliability.py",
+   "bytes": 1318,
+   "sha256": "c6eeea1f9d30f434892ecc149f48d13991aad1e7c018206e609f87145f40fe05"
+  },
+  {
+   "path": "tests/test_v44_venue_collector.py",
+   "bytes": 2285,
+   "sha256": "08cf3c56d01266d70f07c3db62f4a1c568fda368330822d820dc1f008712827c"
+  },
+  {
+   "path": "tests/test_v44_venue_sampling_research.py",
+   "bytes": 1777,
+   "sha256": "cda7554365d1d689ded9e36d813caa4fa3d25f21427833f65c9806e16094f2ae"
+  },
+  {
+   "path": "tests/test_v44_watchdog_integration.py",
+   "bytes": 2359,
+   "sha256": "7d80efc22ed6ef014b56e7911c834456149831e5e53d6653e32da8fa44dc529f"
+  },
+  {
+   "path": "tests/test_v44_xg_age_research.py",
+   "bytes": 2305,
+   "sha256": "e464e6567ce0e671a8d84d985923e04dea03a79050eefa1f73f7867344da7bc5"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v44-evidence-audit.yml",
+   "bytes": 3227,
+   "sha256": "9abd9be5e1bcc33b0e67ce4d2d9abfad0ff71006347e2828d39df7a43565a119"
+  }
+ ],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V43",
+  "added": [
+   ".github/workflows/v44-evidence-audit.yml",
+   "tests/test_v43_feasibility.py",
+   "tests/test_v43_prospective.py",
+   "tests/test_v44_authenticated_replay.py",
+   "tests/test_v44_early_history.py",
+   "tests/test_v44_family_pool_research.py",
+   "tests/test_v44_fixture_evidence.py",
+   "tests/test_v44_late_evidence_audit.py",
+   "tests/test_v44_market_ablation.py",
+   "tests/test_v44_market_pool_calibration.py",
+   "tests/test_v44_opportunity_audit.py",
+   "tests/test_v44_pair_transfer_research.py",
+   "tests/test_v44_ratings_prospective.py",
+   "tests/test_v44_rest_context_research.py",
+   "tests/test_v44_scheduled_collection.py",
+   "tests/test_v44_score_driven_research.py",
+   "tests/test_v44_shared_tempo_research.py",
+   "tests/test_v44_single_calibration.py",
+   "tests/test_v44_v9_pair_replay.py",
+   "tests/test_v44_v9_reliability.py",
+   "tests/test_v44_venue_collector.py",
+   "tests/test_v44_venue_sampling_research.py",
+   "tests/test_v44_watchdog_integration.py",
+   "tests/test_v44_xg_age_research.py",
+   "v43_feasibility.py",
+   "v43_prospective.py",
+   "v44_authenticated_replay.py",
+   "v44_early_history.py",
+   "v44_early_history_audit.py",
+   "v44_family_pool_research.py",
+   "v44_fixture_evidence.py",
+   "v44_late_evidence_audit.py",
+   "v44_market_ablation.py",
+   "v44_market_pool_calibration.py",
+   "v44_opportunity_audit.py",
+   "v44_pair_transfer_research.py",
+   "v44_ratings_prospective.py",
+   "v44_rest_context_research.py",
+   "v44_score_driven_research.py",
+   "v44_shared_tempo_research.py",
+   "v44_single_calibration.py",
+   "v44_v9_pair_replay.py",
+   "v44_v9_reliability.py",
+   "v44_venue_collector.py",
+   "v44_venue_sampling_research.py",
+   "v44_xg_age_research.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   ".github/workflows/v42-research-watchdog.yml",
+   "README.md",
+   "capture_prematch.py",
+   "tests/test_dashboard_navigation.py",
+   "tests/test_v43_replay.py",
+   "v21_capture_sources_v2.py",
+   "v43_replay.py",
+   "v43_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "15d5b03ef5 Run matched original-pair V9 research and chronology regression in evidence audit",
+   "768dec4670 Test exact original-pair matching, dual-target training exclusion and missing result reporting",
+   "c0bbb464f3 Evaluate V9 and convergence-checked model on authenticated original pair histories with leakage-safe adaptive comparison",
+   "13c0bd333e Integrate V9 reliability replay and projection checks into automated evidence audit",
+   "651913e284 Test simultaneous calibration constraints, normalization and fail-closed projection",
+   "09c5dafb8b Implement convergence-checked V9 probability projection and same-base reproducibility audit",
+   "86088ed699 Run chronological market pool calibration and source coverage diagnostics in V44 CI",
+   "e3d6d0eb7b Test earlier verified training only, regularization and normalized score pooling",
+   "7fe40cb0c2 Add chronological archived probability pool calibration with original-pair source coverage inventory",
+   "5a988f9146 Run same-time market evidence ablation in read-only V44 CI",
+   "212bc5a9e3 Test timestamp and digest matching, stale-market rejection and empty-cohort reporting",
+   "b97e4b1d75 Audit original time-matched market and nonmarket score forecasts without new data calls",
+   "3bd1b84e1a Publish prospective opportunity-denominator audit with existing isolated watchdog results",
+   "f72a570a4b Verify fixed opportunity cohort and report actual issuance coverage in V44 CI",
+   "82de761339 Test missed-window denominators, fixed chronological cohort, pending results and integrity safeguards",
+   "8103b7928e Add fixed chronological opportunity denominator, missed-window accounting and calibrated prospective research metrics",
+   "716e71b368 Verify default-on evidence research, rollback switches and capture status publication",
+   "6f9eb6b75d Record prospective capture funnel counts including zero-issuance causes",
+   "baa5779ff6 Default-enable isolated V44 trial after merge and persist capture diagnostics from one evaluation",
+   "b3459acceb Enable zero-extra-request historical evidence collection by default on main with rollback switch",
+   "698eb41d69 Run chronological schedule context calibration and near-capture safeguards in V44 audit",
+   "c8c0bd35c1 Validate schedule chronology, conservative calibration, normalization and near-history capture ordering",
+   "683e42c411 Test a shrinkage-calibrated short scheduling interval signal on original authenticated score forecasts",
+   "67809fbea9 Capture exact near-kickoff historical inputs before V8 refresh without extra provider requests",
+   "d61eba6a70 Include original failing checkpoint regression and new integration checks in dedicated V44 CI",
+   "d2655f103b Test append-only early checkpoint and opt-in prospective watchdog publication safeguards",
+   "0add6b98a5 Connect optional V44 trial to existing research watchdog with immutable publication safeguards",
+   "a84106347f Repair early checkpoint regression while protecting existing V44 evidence from modifications and deletions",
+   "987ae320be Run prospective trial validation and read-only result audit in V44 CI",
+   "4730631bc1 Test multi-capture digest matching and write-once prospective pair settlement",
+   "c5f747d463 Add immutable prospective original-pair team-strength trial using exact early history receipts",
+   "a94e810aa0 Audit exact historical digest matches across multiple captures of the same fixture",
+   "c2af4a1177 Preserve distinct history receipts for later original forecast digests without overwriting earlier records",
+   "2a8bd0581a Automate early history integrity and original-pair receipt coverage audit",
+   "39bf753765 Test early history integrity, exact cutoff, immutable receipts and shared storage",
+   "bab8c182e1 Measure original-pair historical receipt coverage with exact source digest and cutoff matching",
+   "da6a0c6ed9 Publish early history receipts with existing immutable checkpoint under opt-in setting",
+   "ed504b2cbc Integrate opt-in early history capture into original pre-match research without extra provider calls",
+   "1f60189bc0 Preserve compact content-addressed league histories at original pre-match capture",
+   "db946c061c Run opponent-adjusted team rating challenger against authenticated fixtures and five-double archive",
+   "c8a76b9c5e Test opponent rating direction, score normalization, chronological isolation and sparse-history abstention",
+   "48404b0bea Implement independent opponent-adjusted score-driven team ratings on authenticated pre-match histories",
+   "c6e2573bda Run literature-inspired shared-tempo research against verified fixture and pair cohorts",
+   "f50c422154 Verify shared Gamma moments, Poisson limit, exact-score support and temporal isolation",
+   "d9ebe8940e Add same-cohort single fixture calibration and discrimination diagnostics for shared-tempo challenger",
+   "503e8b3831 Retain authenticated grid context for matched individual challenger evaluation",
+   "36a0474cad Implement shared Gamma-Poisson score challenger with bounded tails and chronological five-double evaluation",
+   "daf5e7d912 Allow isolated new mathematical challengers to reuse authenticated chronological pair evaluation",
+   "16ad4ec93d Automate direct matched five-double transfer research and regression checks",
+   "7cb790b0d5 Test chronological training exclusion, five distinct joint outcomes and empty-cohort reporting",
+   "1f2057bd55 Evaluate chronological single-fixture learned weights on original authenticated five-double pairs",
+   "f8d3958a56 Cover scheduled collector integration in read-only regression workflow",
+   "9b18a33b25 Verify scheduler opt-in, legacy compatibility and no retry after failed reserved capture",
+   "25aa052893 Expose optional venue-aware collection in existing serialized main-only workflow",
+   "173df2e2ba Preserve provider query diagnostics on failed venue-aware captures",
+   "508afc3ea5 Wire optional V44 venue sampling into the versioned scheduled collector's existing reserved attempt",
+   "03781159f8 Run executable collector adapter audit and provider-path regression tests",
+   "ad85b92c03 Exercise real provider capture path with simulated responses and reserved budget",
+   "a6c240d359 Implement opt-in venue-aware provider capture adapter with existing budget and clock safeguards",
+   "640405b54c Run venue-balanced historical sampling audit and three regression tests",
+   "5c8a50f91b Test venue balancing under original quota and historical integrity",
+   "af10d05811 Implement budget-neutral venue-aware historical data request planner and authenticated replay",
+   "1e66a03903 Execute historical xG challenger and new regression checks in read-only workflow",
+   "56f660efc6 Test historical age bounds, insufficient capture and genuine xG checks",
+   "df6710383e Implement historical xG age challenger and capture shortfall diagnostics without changing frozen models",
+   "62f5f9e7b4 Run fixed-cutoff evidence availability audit and three additional regression tests",
+   "e8e5de494f Test exact source linkage and rejection of post-cutoff evidence",
+   "8b82756c82 Audit missing pre-match evidence at fixed 15-minute cutoff with exact source lineage",
+   "60fa883dff Execute single-fixture chronological calibration in read-only audit workflow",
+   "f78f0370c2 Test unequal grid supports, chronology and out-of-grid scoring",
+   "7b4336a6fc Train research ensemble on qualifying individual fixtures with chronological controls",
+   "f94306ffce Handle distinct fixture score supports without altering mass or allocating dense joint grids",
+   "f140a04a7f Run isolated archive evidence audit with read-only permissions and no provider secrets",
+   "e349b3f1b7 Test fixture deduplication, fixed capture policy and missing finals",
+   "43ce12ca93 Inventory individual original forecasts and matched regulation finals for V44",
+   "11797dd376 Cover missing, rejected and unsettled archive records",
+   "a1c94d225a Align comparison score-loss floor with existing verified control metrics",
+   "1a547ad11e Connect V44 research to authenticated original pairs and common V8/V43 controls",
+   "2bbf92ffca Test chronological training, family grouping and evidence rejection",
+   "c5b6e9de50 Add isolated chronological family-pooling research challenger",
+   "4a98f19a00 Check V43 final scores and the 70% five-double target (#141)"
+  ],
+  "commits_total": 81,
+  "fixes": [
+   "f72a570a4b Verify fixed opportunity cohort and report actual issuance coverage in V44 CI",
+   "82de761339 Test missed-window denominators, fixed chronological cohort, pending results and integrity safeguards",
+   "8103b7928e Add fixed chronological opportunity denominator, missed-window accounting and calibrated prospective research metrics",
+   "a84106347f Repair early checkpoint regression while protecting existing V44 evidence from modifications and deletions",
+   "a94e810aa0 Audit exact historical digest matches across multiple captures of the same fixture",
+   "db946c061c Run opponent-adjusted team rating challenger against authenticated fixtures and five-double archive",
+   "c6e2573bda Run literature-inspired shared-tempo research against verified fixture and pair cohorts",
+   "d9ebe8940e Add same-cohort single fixture calibration and discrimination diagnostics for shared-tempo challenger",
+   "1f2057bd55 Evaluate chronological single-fixture learned weights on original authenticated five-double pairs",
+   "62f5f9e7b4 Run fixed-cutoff evidence availability audit and three additional regression tests",
+   "8b82756c82 Audit missing pre-match evidence at fixed 15-minute cutoff with exact source lineage",
+   "60fa883dff Execute single-fixture chronological calibration in read-only audit workflow",
+   "7b4336a6fc Train research ensemble on qualifying individual fixtures with chronological controls",
+   "f94306ffce Handle distinct fixture score supports without altering mass or allocating dense joint grids",
+   "e349b3f1b7 Test fixture deduplication, fixed capture policy and missing finals"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/c251b21a7cc3...8d7cb2a0563e"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-27T12:26:53Z"
+  },
+  {
+   "name": "research",
+   "conclusion": "success",
+   "finished_at": "2026-11-27T12:23:35Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-27T12:22:40+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:48+00:00"
+}

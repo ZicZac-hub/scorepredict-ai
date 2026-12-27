@@ -1,0 +1,125 @@
+{
+ "schema": 1,
+ "version": "V9",
+ "tag": "version/V9",
+ "commit": "5ba981c02187a6df0a1c312b4dbbda634e17f54a",
+ "commit_time_utc": "2026-11-14T00:50:04+00:00",
+ "commit_subject": "Explain frozen Sydney Prediction of the Day, evidence requirements and market v9 fallback",
+ "pull_request": null,
+ "first_commit": "f293aaeec7c48a8e549064fb1d2013b826c15de4",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Removes bookmaker margin from 1X2 and over/under 2.5 and blends 55% original with 45% market-adjusted probabilities.",
+ "stages": [
+  "forecast",
+  "calibration"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "c3976d8ab9badce8e9c0b3cb021df52a12ff50df",
+  "files_without_data": 125
+ },
+ "own_code": [
+  {
+   "path": "market_score_v9.py",
+   "bytes": 7848,
+   "sha256": "e59651a185dccf187f7a51e6bad215bff3ff5bc419887f0c27c10cf52cfd6792"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "MARKET_MODEL_V9.md",
+   "bytes": 5046,
+   "sha256": "e1218ef6e817c828c269fa6baac3b2a8f0d8461c4814e797db8256ac1628cae5"
+  }
+ ],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/v8-challenger-validation.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V8",
+  "added": [
+   "DAILY_PREDICTION.md",
+   "MARKET_MODEL_V9.md",
+   "daily_pick_capture.py",
+   "daily_pick_ui.py",
+   "market_double_v9_ui.py",
+   "market_score_v9.py",
+   "tests/test_daily_pick_capture.py",
+   "tests/test_daily_pick_ui.py",
+   "tests/test_market_score_v9.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "app.py",
+   "capture_prematch.py",
+   "research_ui.py"
+  ],
+  "removed": [],
+  "commits": [
+   "5ba981c021 Explain frozen Sydney Prediction of the Day, evidence requirements and market v9 fallback",
+   "7d9937b742 Check global daily prediction capture is pre-kickoff, immutable, cross-device and evidence-gated",
+   "e8dbee0100 Isolate daily pick tests from real captured snapshots and preserve deterministic freeze checks",
+   "b81753830d Display globally frozen cross-device daily prediction snapshots before session-only fallback",
+   "f7fdc21c5f Commit and archive immutable cross-device Prediction of the Day snapshots in the existing capture workflow",
+   "b8845c1c84 Save a single research-backed daily v8 prediction from the verified 15-minute capture without touching old forecasts",
+   "435f49b35d Create durable daily pre-match v8 pick frozen by existing capture workflow without new API requests",
+   "fdc4d59e07 Verify v9 uses one real pre-match market call, preserves original v8 score, and falls back without fabricated odds",
+   "b745090389 Automatically use genuine pre-match market-informed v9 for the daily pick with transparent v8 fallback and session freeze",
+   "cd899808d4 Test the new daily research card ranks actual future fixtures and never changes its captured prematch score",
+   "e1d87a5316 Place Highly Researched Prediction of the Day before live scores on Daily Predictions page",
+   "d117561578 Add featured Sydney-dated highly researched daily v8 pick with frozen score and optional honest v9 comparison",
+   "3cad3b466b Document manual two-fixture market v9 doubles and source request limits",
+   "84b8c0a5e2 Expose on-demand market v9 exact-score doubles in Doubles navigation without replacing old builders",
+   "86c75c1398 Add carefully bounded two-match v9 market odds research for five exact-score doubles",
+   "031af4a35f Document market-assisted v9 sources, transparent fallback, old-code preservation and unvalidated accuracy",
+   "0b39690148 Test v9 real odds extraction, valid prematch cutoff, market normalization and original v8 fallback",
+   "588494dd0c Set enhanced pre-match v8 as daily prediction default while preserving exact original v6 rollback",
+   "5927635a07 Offer v9 real pre-match bookmaker data in on-demand Deep Research with explicit v8 fallback",
+   "f293aaeec7 Add opt-in v9 bookmaker-margin-corrected score model using verified prematch 1X2 and totals"
+  ],
+  "commits_total": 20,
+  "fixes": [
+   "cd899808d4 Test the new daily research card ranks actual future fixtures and never changes its captured prematch score",
+   "3cad3b466b Document manual two-fixture market v9 doubles and source request limits",
+   "f293aaeec7 Add opt-in v9 bookmaker-margin-corrected score model using verified prematch 1X2 and totals"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/f87ebaa1dfb5...5ba981c02187"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-14T00:57:56Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-14T00:50:04+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:27+00:00"
+}

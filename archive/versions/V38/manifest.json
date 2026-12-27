@@ -1,0 +1,195 @@
+{
+ "schema": 1,
+ "version": "V38",
+ "tag": "version/V38",
+ "commit": "718dcf080aec0eb9e9bdee927579f9013334d139",
+ "commit_time_utc": "2026-11-24T05:11:49+00:00",
+ "commit_subject": "Merge pull request #106 from ZicZac-hub/research/v38-conditional-margin-20261124",
+ "pull_request": 106,
+ "first_commit": null,
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Raises wins by three or more goals by 25% inside each total-goal group.",
+ "stages": [
+  "calibration"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "fbf2b6bb5c60ac9a21a355e236b9c83c6c244e96",
+  "files_without_data": 464
+ },
+ "own_code": [
+  {
+   "path": "v38_margin_calibration.py",
+   "bytes": 1610,
+   "sha256": "7e94fbb6ebd6b93766487fc6f38a2ed7d6e9de6edfba636eac438b09785964da"
+  },
+  {
+   "path": "v38_prospective_double_trials.py",
+   "bytes": 12569,
+   "sha256": "c9d28786630434b90e8fdd867598db6792b158d498153c60d6c2b33db4026d47"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v38_prospective_double_trials.py",
+   "bytes": 7546,
+   "sha256": "ecc96a99a524f18a0884f6b6cba9561d694f6c3dbb4d18e7df771bc303d8be3f"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V37",
+  "added": [
+   "tests/test_v25_live_market_check.py",
+   "tests/test_v35_float_integrity.py",
+   "tests/test_v37_independent_settlement.py",
+   "tests/test_v37_quarter_hour_verification.py",
+   "tests/test_v38_prospective_double_trials.py",
+   "v25_live_market_check.py",
+   "v38_margin_calibration.py",
+   "v38_prospective_double_trials.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/continuous-five-double-bot.yml",
+   ".github/workflows/prediction-tests.yml",
+   ".github/workflows/prematch-evidence.yml",
+   ".github/workflows/streamlit-live-smoke.yml",
+   ".github/workflows/verify-prospective-results.yml",
+   "ai_five_live_finder.py",
+   "backfill_verified_results.py",
+   "professional_paired_study.py",
+   "professional_paired_ui.py",
+   "tests/test_ai_five_live_finder.py",
+   "tests/test_professional_paired_study.py",
+   "tests/test_professional_paired_ui.py",
+   "tests/test_prospective_capture_readiness.py",
+   "tests/test_v10_settlement.py",
+   "tests/test_v25_date_discovery.py",
+   "tests/test_v25_evidence_audit.py",
+   "tests/test_v25_quality_gate.py",
+   "tests/test_v31_slate_settlement.py",
+   "tests/test_v36_prospective_double_trials.py",
+   "tests/test_v37_sparse_history_research.py",
+   "tests/test_verified_market_evidence_repair.py",
+   "v10_settlement.py",
+   "v21_capture_sources.py",
+   "v25_date_discovery.py",
+   "v25_evidence_audit.py",
+   "v25_upcoming.py",
+   "v25_upcoming_ui.py",
+   "v35_continuous_double_trials.py",
+   "v36_prospective_double_trials.py",
+   "v37_sparse_evaluation.py"
+  ],
+  "removed": [],
+  "commits": [
+   "f0d2d18648 Preserve existing workflow archival handoff and append V38 research archive",
+   "092e297e1c Schedule V38 research with independent verification and no live promotion",
+   "4e364e69fb Test same-total calibration, packet integrity, and prospective-only evaluation",
+   "3526b5aa34 Preserve total-goal mass while testing prespecified margin calibration",
+   "f46764ee8c Add separate immutable forward-only conditional margin trial",
+   "f93ca6bd55 Update version isolation regression to protect both registered V1 and V2 protocols",
+   "8c8307652d Test fresh version registration preserves v2 protocol and predictions",
+   "5818f5eb20 Version matched research protocol without rewriting prior cohorts",
+   "622602bd36 Version matched research protocol without rewriting prior cohorts",
+   "0dc3cfd54c Version matched research protocol without rewriting prior cohorts",
+   "288c16b24f Version matched research protocol without rewriting prior cohorts",
+   "44a878e6e2 Regression tests for sanitized quota/access blockers and independent fixture failures",
+   "5bec4a0798 Classify settlement provider refusals and stop repeated systemic failures",
+   "990f6499ec Test cup settlement, missing 90-minute scores and bounded retries",
+   "9f78a5fc55 Backfill verified regulation scores for extra-time and penalty finals",
+   "07a451c905 Verify independent lineup lookup preserves existing market and history behavior",
+   "f2e4ad5b65 Test independent lineup delivery and reject invalid or conflicting XI data",
+   "71e55a71b2 Expose separately verified starting XI evidence in V25 audit",
+   "b55002cc8d Select independent identity-qualified confirmed lineup snapshots",
+   "e836f3ba39 Repair V36 cross-runner probability reproduction (#101)",
+   "66cc3a40fb Repair V25 quota-aware discovery and V35 source-verified numerical reproducibility",
+   "d4aaffa334 Guard capture and score-backfill publication against dirty worktrees and concurrent pushes (#99)",
+   "f168e5fd38 fix: expose exact V35 integrity exclusions without bypassing audit gate (#97)",
+   "9ea3960415 Fix V25 on-demand odds proof, discovery batches and evidence job rebase reliability",
+   "c019b403d5 Settle real V37 sparse UEFA fixtures with independent verified finals (#95)",
+   "abcb4d7b67 Fix actual V37 zero-count bug by reading immutable research ledger directly (#94)",
+   "a8b81f830a Fix V37 evidence: regrade and publish sparse UEFA research every 15 minutes (#93)"
+  ],
+  "commits_total": 27,
+  "fixes": [
+   "44a878e6e2 Regression tests for sanitized quota/access blockers and independent fixture failures",
+   "e836f3ba39 Repair V36 cross-runner probability reproduction (#101)",
+   "66cc3a40fb Repair V25 quota-aware discovery and V35 source-verified numerical reproducibility",
+   "f168e5fd38 fix: expose exact V35 integrity exclusions without bypassing audit gate (#97)",
+   "9ea3960415 Fix V25 on-demand odds proof, discovery batches and evidence job rebase reliability",
+   "c019b403d5 Settle real V37 sparse UEFA fixtures with independent verified finals (#95)",
+   "abcb4d7b67 Fix actual V37 zero-count bug by reading immutable research ledger directly (#94)",
+   "a8b81f830a Fix V37 evidence: regrade and publish sparse UEFA research every 15 minutes (#93)"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/eddb6e8b3535...718dcf080aec"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-24T05:15:15Z"
+  },
+  {
+   "name": "validate-and-research",
+   "conclusion": "success",
+   "finished_at": "2026-11-24T05:13:06Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-24T05:11:49+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:44+00:00"
+}

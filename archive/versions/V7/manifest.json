@@ -1,0 +1,106 @@
+{
+ "schema": 1,
+ "version": "V7",
+ "tag": "version/V7",
+ "commit": "a2962881f5f1c1c1e7c64bc6fd427e076c4d66c6",
+ "commit_time_utc": "2026-11-13T08:04:18+00:00",
+ "commit_subject": "data: preserve pre-match evidence and verified results [skip ci]",
+ "pull_request": null,
+ "first_commit": "50192fc46a683efd5818c99ba909e3acd09d2db2",
+ "identified_by": "inferred",
+ "note": "The project itself preserved this state on the branch archive/pre-shared-ledger-v7-2026-11-13.",
+ "summary": "Regularized time-weighted Poisson attack/defence by opponent, fitted home/away effects and Dixon-Coles low-score dependence; falls back to V6.",
+ "stages": [
+  "forecast",
+  "calibration"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "0923997204a91dc59ad896b67225067347e677b8",
+  "files_without_data": 88
+ },
+ "own_code": [
+  {
+   "path": "forecast_model.py",
+   "bytes": 8421,
+   "sha256": "dd82927beb3519ba52915e46b1fe6a430385e838bbe88e2d4701e22ead2abf85"
+  },
+  {
+   "path": "reference_model.py",
+   "bytes": 6112,
+   "sha256": "ffcc7fb651434953ab95106461adc6cf9e01093d0c56ebcd6376f7facb7146a0"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V6",
+  "added": [
+   "REFERENCE_MODEL_VALIDATION.md",
+   "REFERENCE_SOURCES.md",
+   "double_revisions.py",
+   "forecast_model.py",
+   "reference_model.py",
+   "reference_model_benchmark.py",
+   "reference_provider_benchmark.py",
+   "revision_jobs.py",
+   "revision_store.py",
+   "revision_ui.py",
+   "tests/test_double_revisions.py",
+   "tests/test_reference_model.py",
+   "tests/test_rescoring.py",
+   "tests/test_revision_jobs.py",
+   "update_saved_forecasts.py"
+  ],
+  "changed": [
+   ".github/workflows/model-backtest.yml",
+   ".github/workflows/prematch-evidence.yml",
+   "README.md",
+   "app.py",
+   "capture_prematch.py",
+   "data.py",
+   "double_tracker.py",
+   "history_store.py",
+   "rescore_predictions.py",
+   "smart_double_ai.py",
+   "tests/test_history_store.py",
+   "worldwide_model.py"
+  ],
+  "removed": [],
+  "commits": [
+   "50192fc46a Add reference-informed research model and immutable all-archive singles and doubles revisions"
+  ],
+  "commits_total": 1,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/90c8efb23f49...a2962881f5f1"
+ },
+ "checks_on_commit": [],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-13T08:04:18+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:26+00:00"
+}

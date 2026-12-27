@@ -1,0 +1,204 @@
+{
+ "schema": 1,
+ "version": "V48",
+ "tag": "version/V48",
+ "commit": "c3237c92d203f7af5e5d29db24ca0ecb0dca839f",
+ "commit_time_utc": "2026-12-07T04:33:18+00:00",
+ "commit_subject": "Merge pull request #298 from ZicZac-hub/v48-one-pair-money-check",
+ "pull_request": 298,
+ "first_commit": "a5c892f74e658724a98ff2b7ed2af282d2d7fae8",
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Daily pair with maximum five-line coverage and at least three books per leg; Bet 1 five lines, Bet 2 the same five plus five more.",
+ "stages": [
+  "selection"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "531af118605323af0689ec044be6142f9acba311",
+  "files_without_data": 722
+ },
+ "own_code": [
+  {
+   "path": "v48_daily_pair.py",
+   "bytes": 11586,
+   "sha256": "4a0f68e7998d7e5b5ea696260b304823008d1fa87c5de9f28ba41eb6f71d4b6c"
+  },
+  {
+   "path": "v48_dossier.py",
+   "bytes": 20094,
+   "sha256": "450f56460c0b2d447cc18460d1c12d66b6c136d154d1f18e32d2acb1dfb403f7"
+  },
+  {
+   "path": "v48_money.py",
+   "bytes": 8534,
+   "sha256": "812fa5b3391542c58adef1ee7bca843fd195b5a177fdcac267af7246efbdd680"
+  },
+  {
+   "path": "v48_value_research.py",
+   "bytes": 15484,
+   "sha256": "ffb29e6fecd26374de768c00a3780aa0d9d457e890e362f70066411e380cf7ab"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V48_ONE_PAIR_MONEY_CHECK.md",
+   "bytes": 9099,
+   "sha256": "123dab36117a3744d7224c81955b961febdcfbc2c5663219a54528d2a6dfe742"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v48.py",
+   "bytes": 17272,
+   "sha256": "6a5f582b3292b0676d47f4536a0ef556457013ed4ba57e92e58e47fe3f86b5a8"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "V48_ONE_PAIR_MONEY_CHECK.md": [
+   "It does not reach 70%. No exact-score format with ten or fewer lines can.",
+   "It does not change the V47 probabilities. The 13% concentration rule and",
+   "It does not make the bets profitable. At these bookmakers' margins every"
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V47.6",
+  "added": [
+   "V48_ONE_PAIR_MONEY_CHECK.md",
+   "tests/test_v47_archive.py",
+   "tests/test_v48.py",
+   "v47_archive.py",
+   "v47_exact70.py",
+   "v48_daily_pair.py",
+   "v48_dossier.py",
+   "v48_money.py",
+   "v48_value_research.py"
+  ],
+  "changed": [
+   ".github/workflows/v47-pro-five.yml",
+   "README.md",
+   "V47_PRO_FIVE_DOUBLES.md",
+   "app.py",
+   "scripts/v47_live_loop.sh",
+   "tests/test_dashboard_navigation.py",
+   "tests/test_v47_pro_five.py",
+   "v47_backtest.py",
+   "v47_pro_five.py",
+   "v47_result_five.py",
+   "v47_sportmonks_shadow.py",
+   "v47_ui.py",
+   "v47_worldwide.py"
+  ],
+  "removed": [],
+  "commits": [
+   "5d9146d070 V48: Bet 2 is the top 10 (Bet 1's five + the next five)",
+   "3a5071a365 V48: daily pair as two bets (top 5 + next 10) with 100+ game team history",
+   "dddef8706b test: Pro page title is now the V48 one-pair page",
+   "a5c892f74e V48: one pair a day, up to 10 exact-score doubles, money check and match research",
+   "86f2daddb7 V47-X: exact-score double with a 70% target (as many lines as needed)",
+   "aa16d71c56 V47: blend match-winner, over/under and BTTS prices into exact scores (on trial) (#297)",
+   "9531e29479 V47: no sharpening for very concentrated games (on trial), keep other markets (#296)",
+   "a38122f202 V47: exact scores from league games only, no market draw lift (#295)",
+   "2e589e5849 V47: collect previous games (7-day odds archive) for exact-score research (#294)",
+   "d2c3814d84 V47: one consistent price list per bookmaker (newest capture) (#293)",
+   "069341db09 Exact-score research round 3: strong-day threshold 11% (#292)",
+   "de0b5078b8 One pair a day: highest-chance pair only, exact scores for that pair (#291)"
+  ],
+  "commits_total": 12,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/beca6d9b27fb...c3237c92d203"
+ },
+ "checks_on_commit": [
+  {
+   "name": "check-host",
+   "conclusion": "success",
+   "finished_at": "2026-12-07T04:33:29Z"
+  },
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-12-07T04:40:04Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-07T04:33:18+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:54+00:00"
+}

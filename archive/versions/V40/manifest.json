@@ -1,0 +1,127 @@
+{
+ "schema": 1,
+ "version": "V40",
+ "tag": "version/V40",
+ "commit": "5f76fe087e6b51317462d52782d7569eb28cf744",
+ "commit_time_utc": "2026-11-24T05:46:34+00:00",
+ "commit_subject": "Merge pull request #112 from ZicZac-hub/research/v40-poisson-xg-ablation-20261124",
+ "pull_request": 112,
+ "first_commit": null,
+ "identified_by": "label in the commit",
+ "note": null,
+ "summary": "Five fixed variants: V8, conditional margin, Poisson, xG only, Poisson plus xG.",
+ "stages": [
+  "forecast"
+ ],
+ "ai_use": "none",
+ "source_tree": {
+  "git_tree": "2a55907a8740be12351a74112899edc99216cfbd",
+  "files_without_data": 473
+ },
+ "own_code": [
+  {
+   "path": "v40_poisson_xg_ablation.py",
+   "bytes": 27952,
+   "sha256": "eb632f3039998f8232924f71e330c7df7234596fcf7ce468989e7b6aae2b2974"
+  }
+ ],
+ "own_notes": [],
+ "own_tests": [
+  {
+   "path": "tests/test_v40_poisson_xg_ablation.py",
+   "bytes": 7158,
+   "sha256": "dd7d6947365bfb5142ff3ed16a9fc61158ffa676677c551ec783e6c9eafad816"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2"
+  ]
+ },
+ "website_files": [
+  "app.py"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/ziczac-unified-audit.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V39",
+  "added": [
+   "tests/test_v40_poisson_xg_ablation.py",
+   "v40_poisson_xg_ablation.py"
+  ],
+  "changed": [
+   ".github/workflows/prematch-evidence.yml",
+   "tests/test_v21_matched_refresh.py",
+   "v21_capture_sources.py"
+  ],
+  "removed": [],
+  "commits": [
+   "5a05b7ab94 Run and preserve V40 common-cutoff ablation during existing verified collection",
+   "dcc51e7c2e Test matched Poisson/xG arms and missing-evidence abstention",
+   "c9c887c14b Register isolated V40 Poisson versus authenticated xG ablation with matched incremental comparison",
+   "1511c230b6 Test protection against unrelated near-kickoff consumption of pair reserve",
+   "7ee154e6c7 Protect existing daily evidence reserve for authenticated upcoming fixed pair"
+  ],
+  "commits_total": 5,
+  "fixes": [
+   "7ee154e6c7 Protect existing daily evidence reserve for authenticated upcoming fixed pair"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/03702b839f04...5f76fe087e6b"
+ },
+ "checks_on_commit": [
+  {
+   "name": "regression",
+   "conclusion": "success",
+   "finished_at": "2026-11-24T05:50:04Z"
+  },
+  {
+   "name": "validate-and-research",
+   "conclusion": "success",
+   "finished_at": "2026-11-24T05:48:00Z"
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-11-24T05:46:34+00:00"
+ },
+ "recorded_at_utc": "2026-12-27T02:50:45+00:00"
+}
