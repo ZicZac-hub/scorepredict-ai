@@ -1,6 +1,6 @@
 # V64: tests against V63
 
-Made 2026-12-26 23:39 UTC by `python v64_train.py --study`. Rules and periods: `protocol.json`, written before the final period was scored. All numbers: `results.json`. A replay is a test on stored data, not a live result. Nothing here changes V63.
+Made 2026-12-26 23:39 UTC by `python v64_train.py --study`. Rules, periods and where the work departed from them: `protocol.json`. All numbers: `results.json`. A replay is a test on stored data, not a live result. Nothing here changes V63.
 
 A gain is the difference in log probability of the real score, per match. Above zero is better. The range is 95%, resampling whole days. Everton v Sunderland and Fulham v Brighton are left out everywhere.
 
@@ -12,7 +12,7 @@ A gain is the difference in log probability of the real score, per match. Above 
 | 22 to 26 December (final) | 227 | 2.82796 | 2.82268 | +0.0053 (+0.0037 to +0.0068) | too few days to judge (5) |
 | both | 1072 | 2.9425 | 2.93967 | +0.0028 (-0.0024 to +0.0075) | not proven |
 
-This is a repeated run, so the final period has been scored more than once. The first run held a few postponed matches under their original kick-off. They made the training for 15 and 16 December use far too few matches. Those rows are now left out. No setting was changed. First run: +0.0033 (-0.0032 to +0.0099), final +0.0052 (+0.0035 to +0.0067), both +0.0037 (-0.0012 to +0.0087).
+**The final period is not an untouched test.** Two comparisons made while building V64 included it, and the study was run three times. Only days after 27 December can prove a gain. The first run held a few postponed matches under their original kick-off. They made the training for 15 and 16 December use far too few matches. Those rows are now left out. No setting was changed. First run: +0.0033 (-0.0032 to +0.0099), final +0.0052 (+0.0035 to +0.0067), both +0.0037 (-0.0012 to +0.0087).
 
 The same matches as doubles (same kick-off, paired by fixture number, each match once):
 
@@ -28,27 +28,27 @@ Expected and real number of matches, both periods. A z beyond 2 either way would
 
 | Event | Real | V63 expected (z) | V64 expected (z) |
 | --- | --- | --- | --- |
-| home win | 477 | 467.4 (+0.6) | 470.4 (+0.4) |
-| draw | 261 | 264.7 (-0.3) | 264.8 (-0.3) |
-| away win | 334 | 339.9 (-0.4) | 336.8 (-0.2) |
-| away win without conceding | 173 | 176.0 (-0.3) | 176.5 (-0.3) |
-| home team fails to score | 232 | 250.7 (-1.4) | 253.9 (-1.6) |
-| away team fails to score | 315 | 325.4 (-0.7) | 332.6 (-1.2) |
 | 0-0 | 59 | 74.7 (-1.9) | 77.4 (-2.2) |
 | 1-0 | 113 | 96.3 (+1.8) | 99.3 (+1.4) |
 | 1-1 | 115 | 123.0 (-0.8) | 122.2 (-0.7) |
+| 4 or more goals | 354 | 336.2 (+1.2) | 330.2 (+1.6) |
 | a team scores 3 or more | 347 | 352.2 (-0.3) | 346.7 (+0.0) |
 | a team scores 4 or more | 140 | 142.4 (-0.2) | 140.3 (-0.0) |
-| 4 or more goals | 354 | 336.2 (+1.2) | 330.2 (+1.6) |
+| away team fails to score | 315 | 325.4 (-0.7) | 332.6 (-1.2) |
+| away win | 334 | 339.9 (-0.4) | 336.8 (-0.2) |
+| away win without conceding | 173 | 176.0 (-0.3) | 176.5 (-0.3) |
+| draw | 261 | 264.7 (-0.3) | 264.8 (-0.3) |
+| home team fails to score | 232 | 250.7 (-1.4) | 253.9 (-1.6) |
+| home win | 477 | 467.4 (+0.6) | 470.4 (+0.4) |
 | won by 3 or more | 176 | 179.2 (-0.3) | 178.2 (-0.2) |
 
 | Matches | V63 | V64 |
 | --- | --- | --- |
-| home side expected 2 or more goals | 407 goals, 422.0 expected; 119 wins, 121.4 expected (175 matches) | 414 goals, 434.4 expected; 121 wins, 124.8 expected (178 matches) |
 | away side expected 1.75 or more goals | 269 goals, 261.8 expected; 71 wins, 74.8 expected (126 matches) | 264 goals, 255.6 expected; 70 wins, 73.7 expected (122 matches) |
 | away side favourite | 606 goals, 593.9 expected; 171 wins, 174.2 expected (355 matches) | 607 goals, 590.9 expected; 171 wins, 174.9 expected (355 matches) |
-| winner called right | 550 of 1072 | 554 of 1072 |
 | away wins called right | 171 of 354 | 171 of 353 |
+| home side expected 2 or more goals | 407 goals, 422.0 expected; 119 wins, 121.4 expected (175 matches) | 414 goals, 434.4 expected; 121 wins, 124.8 expected (178 matches) |
+| winner called right | 550 of 1072 | 554 of 1072 |
 
 ## Which goal model
 
@@ -90,15 +90,15 @@ Expected goals and shots on target are part of the team strengths themselves, wh
 
 | Source | Log loss alone, to 12 December | First weight |
 | --- | --- | --- |
-| Bookmakers' exact scores | 2.94316 | 0.29823 |
 | Goal model at bookmakers' goal prices | 2.93542 | 0.69366 |
+| Bookmakers' exact scores | 2.94316 | 0.29823 |
 | Goal model at V64's team strengths | 2.97459 | 0.06286 |
 
 | Way to remove the bookmaker's margin | Log loss |
 | --- | --- |
 | power | 2.95125 |
-| shin | 2.94316 |
 | proportional | 2.97393 |
+| shin | 2.94316 |
 
 ## Which five lines
 
@@ -106,11 +106,11 @@ On both periods' doubles, with V64's grids.
 
 | Rule | Doubles | Expected hits | Hits | 95% range of the hit rate |
 | --- | --- | --- | --- | --- |
+| at least one away win when it is 20% or more | 691 | 47.29 | 39 | 4.2% to 7.6% |
+| at least one line with 4 or more goals | 691 | 45.27 | 34 | 3.5% to 6.8% |
 | five likeliest pairs | 691 | 48.19 | 39 | 4.2% to 7.6% |
 | no score of one match on more than 3 lines | 691 | 47.95 | 39 | 4.2% to 7.6% |
 | no score on more than 2 lines | 691 | 45.32 | 36 | 3.8% to 7.1% |
-| at least one away win when it is 20% or more | 691 | 47.29 | 39 | 4.2% to 7.6% |
-| at least one line with 4 or more goals | 691 | 45.27 | 34 | 3.5% to 6.8% |
 
 The likeliest five are used. Any other rule gives up expected hits.
 
@@ -119,5 +119,5 @@ The likeliest five are used. Any other rule gives up expected hits.
 | Forecast | Prices accepted by the time limits, of 1243 | Log loss on 1477 matches | Against 60 minutes |
 | --- | --- | --- | --- |
 | 120 minutes | 131 | 2.91719 | -0.0017 (-0.0043 to +0.0005) |
-| 60 minutes | 828 | 2.91546 |  |
 | 30 minutes | 765 | 2.91531 | +0.0001 (-0.0000 to +0.0004) |
+| 60 minutes | 828 | 2.91546 |  |

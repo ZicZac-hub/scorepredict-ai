@@ -26,13 +26,14 @@ def _periods(rep):
 
 def study(rep):
     s, lines = rep["settings"], ["# V64: tests against V63", "",
-        f"Made {rep['made'][:16].replace('T', ' ')} UTC by `python v64_train.py --study`. Rules and periods: `protocol.json`, written before the final period "
-        f"was scored. All numbers: `results.json`. {NOTE}", "",
+        f"Made {rep['made'][:16].replace('T', ' ')} UTC by `python v64_train.py --study`. Rules, periods and where the work departed from them: "
+        f"`protocol.json`. All numbers: `results.json`. {NOTE}", "",
         "A gain is the difference in log probability of the real score, per match. Above zero is better. The range is 95%, resampling whole days. "
         "Everton v Sunderland and Fulham v Brighton are left out everywhere.", "", "## V64 against V63, same matches, same moment", ""]
     lines += _table(("Period", "Matches", "V63 log loss", "V64 log loss", "Gain (range)", "Verdict"),
                     [(n, x["matches"], x["v63"]["log_loss"], x["v64"]["log_loss"], _range(x["gain"]), _verdict(x["gain"])) for n, x in _periods(rep)])
-    lines += ["This is a repeated run, so the final period has been scored more than once. The first run held a few postponed matches under their original "
+    lines += ["**The final period is not an untouched test.** Two comparisons made while building V64 included it, and the study was run three times. "
+              "Only days after 27 December can prove a gain. The first run held a few postponed matches under their original "
               "kick-off. They made the training for 15 and 16 December use far too few matches. Those rows are now left out. No setting was changed. First run: +0.0033 (-0.0032 to +0.0099), final +0.0052 (+0.0035 to +0.0067), both +0.0037 (-0.0012 to +0.0087).", "",
               "The same matches as doubles (same kick-off, paired by fixture number, each match once):", ""]
     lines += _table(("Period", "Doubles", "V63 hits (expected)", "V64 hits (expected)", "Gained / lost by V64", "Middle rank of the real pair, V63 / V64"),

@@ -43,7 +43,7 @@ These two matches are left out of all training and every table.
 ## Limits that remain
 
 * Most days lose. The five lines have about a 6 to 7% chance on an average pair. No tested idea brings that near 70%.
-* The gain over V63 is small and not proven.
+* The gain over V63 is small and not proven. The final test period was not untouched: two comparisons made while building V64 included it, and the study ran three times.
 * V64 expected 77 matches of 0-0 where 59 came. One of 13 events checked, so it may be chance, but it needs watching.
 * V64 requests no prices itself. For a small league, prices can be too old an hour before kickoff. Then an earlier forecast is used, or there is no pick.
 * Confirmed line-ups are usually published after the 60-minute lock.
