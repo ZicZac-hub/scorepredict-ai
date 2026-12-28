@@ -356,6 +356,22 @@ def in_words(reason):
     return "One check stopped on a fault in the code. It will run again."
 
 
+def _shadow_summary(detail):
+    """Old shadow reports stored only the first 190 characters of a dictionary."""
+    if "'errors': " in detail and not re.search(r"'errors': (?:None|\{\})(?=[,}])", detail):
+        return "Collection needs review"
+    counts = re.match(r"\{'raw_dates': (\d+), 'fixtures': (\d+),", detail)
+    if counts:
+        return f"{counts[2]} fixtures across {counts[1]} dates"
+    if detail.startswith("{'locked': True,"):
+        return "Daily lock saved"
+    if detail.startswith("{'locked': False,"):
+        return "Daily lock pending"
+    if detail.startswith("{'state': 'scanned',"):
+        return "Scan recorded"
+    return "See Agent Status for details"
+
+
 def plain(value):
     """Engine names such as V52 stay in GitHub: the website shows none outside its records pages."""
     if isinstance(value, dict):
@@ -364,6 +380,8 @@ def plain(value):
         return [plain(v) for v in value]
     if not isinstance(value, str):
         return value
+    if value.startswith("V66 shadow · {"):
+        return "Shadow research · " + _shadow_summary(value.removeprefix("V66 shadow · "))
     value = re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value)
     # Stored settlement and daily pick summaries also appear in agent replies.
     value = value.replace("includes challenger days", "includes days tested for comparison")
