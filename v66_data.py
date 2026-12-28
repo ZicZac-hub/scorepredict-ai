@@ -248,6 +248,28 @@ def slate(snapshots, cut):
     return found
 
 
+def settlement_dates(base, now):
+    """Refresh whole UTC dates with ungraded, overdue matches, without selecting by odds or results."""
+    pending = set()
+    for offset in range(3):
+        date = (now.astimezone(SYD).date() - timedelta(days=offset)).isoformat()
+        rec = read(base / "decisions" / (date + ".json"))
+        if not rec or not rec.get("pair"):
+            continue
+        grade = read(base / "results" / (date + ".json"), {})
+        if grade.get("source_sha") != rec["sha"]:
+            grade = {}
+        for game in rec["games"]:
+            if grade.get("matches", {}).get(str(game["id"]), {}).get("state") in (
+                "finished",
+                "void",
+            ):
+                continue
+            if 7200 <= now.timestamp() - game["ko"] <= 48 * 3600:
+                pending.add(str(datetime.fromtimestamp(game["ko"], UTC).date()))
+    return pending
+
+
 def collect(ctx, request=None):
     """Unfiltered UTC dates. Reuse the authorised data worker. No network at all without account headroom."""
     from types import SimpleNamespace
@@ -271,19 +293,23 @@ def collect(ctx, request=None):
         for i, d in enumerate(dates)
         if now.timestamp() - times.get(d, 0) > 3600 * (2 if i < 3 else 12)
     ]
+    pending = settlement_dates(base, now)
+    overdue = sorted(d for d in pending if now.timestamp() - times.get(d, 0) >= 3600)
+    due = sorted(set(due).union(overdue))
     if not due:
         return {"state": "current"}
     status = account_status(SimpleNamespace(key=key, request=request)) or {}
     room = priority_room(status)
-    if (
-        not room
-        or room <= 0
-        or not status.get("active")
-        or status["used_today"] >= 0.6 * status["limit_day"]
-    ):
+    if not room or room <= 0 or not status.get("active"):
         return {"state": "quota reserved or unavailable"}
+    if status["used_today"] >= 0.6 * status["limit_day"]:
+        # Preserve the discovery stop. At most one result date per pass,
+        # still counted against the same 48 requests and official reserve.
+        if not overdue or room <= 1:
+            return {"state": "quota reserved or unavailable"}
+        due = [min(overdue, key=lambda d: times.get(d, 0))]
     n = 0
-    for d in sorted(due, key=lambda d: times.get(d, 0))[
+    for d in sorted(due, key=lambda d: (d not in overdue, times.get(d, 0)))[
         : min(3, 48 - used["calls"], room)
     ]:
         used["calls"] += 1

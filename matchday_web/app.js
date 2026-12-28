@@ -222,7 +222,7 @@
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
     const learn = a.learning || {};
     // Old worker receipts used a truncated dictionary. Keep the full diagnostic on the research page.
-    const message = a.last_result?.startsWith('V66 shadow · {')
+    const message = /^(?:V66|engine) shadow · \{/.test(a.last_result || '')
       ? 'V66 shadow · See Agent Status for the full research receipt.' : a.last_result;
     return el('section', { cls: 'card panel agent' },
       el('div', { cls: 'agenthead' }, el('div', {}, el('h2', {}, a.name), el('small', {}, a.id)), el('span', { cls: 'state ' + a.status }, STATUS[a.status] || a.status)),

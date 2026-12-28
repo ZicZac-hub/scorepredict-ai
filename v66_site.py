@@ -85,6 +85,10 @@ def card(st, r):
     if not r:
         st.info("No saved forecast for this date and window.")
         return
+    if r["version"] == "V66-A.1":
+        st.caption(
+            "Independent model · Live shadow testing · Bookmaker input 0% · V63 input 0% · V64 input 0% · V65 input 0%"
+        )
     p = r["pair"]
     result = r["result"]
     if not p:

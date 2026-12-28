@@ -234,16 +234,24 @@ def evaluate(ctx):
         training = known(obs, at.timestamp())
     if digest(training) != rec["training"]["digest"]:
         raise ValueError("source revision, replay requires original checkout")
+    mode = (
+        "retrospective replay"
+        if any(now.timestamp() >= g["ko"] for g in games)
+        else "pre-match research"
+    )
     if agent == "zz-scores":
         model = Fit(training, at.timestamp(), True)
         grids = [fold(model.matrix(g)).tolist() for g in games]
         save(
             base / "challengers" / lock.name,
-            dict(source=rec["sha"], model="E", grids=grids, at=now.isoformat()),
+            dict(
+                source=rec["sha"], mode=mode, model="E", grids=grids, at=now.isoformat()
+            ),
             True,
         )
         return dict(
             model="E",
+            mode=mode,
             grids=len(grids),
             training=len(training),
             calibration=scorecard(base).get("midnight", {}).get("calibration_gap"),
@@ -255,10 +263,12 @@ def evaluate(ctx):
         grids = [fold(fit.matrix(g, "F")).tolist() for g in games]
         save(
             base / "tactics" / lock.name,
-            dict(source=rec["sha"], model="F", grids=grids, at=now.isoformat()),
+            dict(
+                source=rec["sha"], mode=mode, model="F", grids=grids, at=now.isoformat()
+            ),
             True,
         )
-        return dict(halftimes=fit.half[0], grids=len(grids))
+        return dict(halftimes=fit.half[0], grids=len(grids), mode=mode)
     raise ValueError("unknown agent")
 
 

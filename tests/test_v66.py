@@ -430,3 +430,42 @@ def test_cross_python_total_preserves_exact_line_checks(tmp_path):
     reseal()
     with pytest.raises(ValueError, match="joint ranking"):
         L.verify(r)
+
+
+def test_only_overdue_results_refresh_when_discovery_pauses(tmp_path):
+    seed(tmp_path)
+    rec = run(tmp_path)
+    ctx = SimpleNamespace(
+        root=tmp_path, now=T + timedelta(hours=5), env={"API_FOOTBALL_KEY": "test"}
+    )
+    requested = []
+
+    def fetch(key, endpoint, params, **kw):
+        if endpoint == "/status":
+            return dict(
+                data=dict(
+                    subscription=dict(active=True),
+                    requests=dict(current=5000, limit_day=7500),
+                )
+            )
+        requested.append(params)
+        return dict(data=[], metadata={})
+
+    D.collect(ctx, fetch)
+    assert requested == [{"date": "2026-12-28"}]
+    D.save(
+        D.folder(tmp_path) / "results/2026-12-29.json",
+        L.settle(
+            rec,
+            {
+                g["id"]: dict(g, status="FT", score=[1, 1], seen=ctx.now.timestamp())
+                for g in rec["games"]
+            },
+        ),
+    )
+    assert "quota" in D.collect(ctx, fetch)["state"]
+    assert len(requested) == 1
+    detail = agents.evaluate(
+        SimpleNamespace(agent="zz-scores", now=ctx.now, root=tmp_path)
+    )
+    assert detail["mode"] == "retrospective replay"
