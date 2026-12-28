@@ -9,7 +9,10 @@ V63 and V64 go on beside it, unchanged and read-only, on the same matches at the
 1. **V63 runs exactly as before.** Owner's pair, eligibility, price checks, reliability ranking, the 5% floor, the decision window and one decision a day are V63's own rules. Its complete lock is stored inside the V65 record as `v63_reference`.
 2. **V64 answers for the same two matches at the same cutoff.** It works from its own team strengths, goal model and margin removal. It gets 45 seconds.
 3. **The two complete 11 by 11 grids are combined** as `0.65 x V63 + 0.35 x V64`. The weights are frozen in `data/v65/weights.json`. They were fitted, not chosen.
-4. **The five likeliest of the 10,000 exact score pairs** are the five lines. The two matches are treated as independent. No rule adds high scores or limits repeats.
+4. **Rank all exact score pairs** using the independent match probabilities. The original top five still determine fixture selection.
+5. **From the Sydney match day of 30 December 2026**, V65 uses the V65.1 fifth-line rule for both official and unofficial picks. If all five combinations require the same home win, draw or away win in either match, line five can change to the most likely combination that breaks that dependence. It must retain at least 95% of the original line's probability, exceed the largest folded 10+ cell product and leave at least 5% coverage across the five lines. The first four lines stay in order. The rule also applies when a leg uses the V63 fallback. No other V65.1 experiment affects the official engine.
+
+The sealed decision stores the original fifth line and coverage in `v65.fifth_line`. Its published coverage and risk use the lines actually issued. The independent audit checks all score pairs and records verified swaps, hits gained and hits lost in `pairs.<track>.fifth_line` in the V65 scoreboard. Earlier decisions and nominations keep their original seals. A change can lose a hit as well as gain one. The December replay informed the change and gives no independent evidence of improvement.
 
 If V64 has no answer for a match, that match keeps V63's grid and the record says **degraded** with the reason. If a mandatory V63 check fails there is no pick. The day is then recorded as skipped with the checks that failed.
 

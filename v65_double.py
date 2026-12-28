@@ -7,7 +7,7 @@ decision about which engine runs. It is not a claim that V65 is more accurate th
 What V65 changes: the score grid of each match. V63 makes its lock exactly as before (eligibility, prices,
 history, timing, the owner's pair, V58's ranking of pairs, one decision a day). Then each match's V63 grid is
 combined with V64's grid of the same match at the same cutoff (``v65_adapters``), with the frozen weights of
-``data/v65/weights.json``, and the five likeliest pairs of the two combined grids become the lines.
+``data/v65/weights.json``. From 30 December the fifth line can cover a different result (published_five).
 
 What it keeps: V63's complete, sealed answer inside every record, and V64's grids beside it. So all three
 engines can be compared on the same matches and the same cutoff, and V65 can be worked out again from its own
@@ -37,6 +37,9 @@ RULES = {"version": VERSION, "named_version": NAMED, "from_day": FIRST,
          "selector": "V58's ranking among pairs that reach the coverage floor on V58, V63 and V65",
          "owner_directed_release": "2026-12-28", "superiority_proven": False}
 COMBINED, DEGRADED = "combined", "degraded"
+FIFTH_FROM = "2026-12-30"                  # Sydney match day. Earlier decisions reproduce the original five.
+FIFTH_RULE = "v65.1-fifth-1"
+FIFTH_RATIO, FIFTH_FLOOR = .95, .05
 
 
 # ------------------------------------------------------------------ switch, weights, registration
@@ -122,16 +125,60 @@ def five(legs):
     return joint and (joint[0], [base.strings(u, v) for _, u, v, _, _ in joint[1]])
 
 
+def _result(cell):
+    h, a = cell
+    return (h > a) - (h < a)
+
+
+def published_five(legs, day):
+    """Apply only the V65.1 fifth-line rule after choosing the fixtures. No shadow state is read.
+
+    For each leg that needs one result on every line, the best alternative is the highest
+    probability score outside that result times the other leg's best exact score. This
+    searches beyond the original shortlist and preserves score order on ties.
+    """
+    original = five(legs)
+    if not original:
+        return None
+    mass, lines = original
+    if str(day) < FIFTH_FROM:
+        return mass, lines, {}
+    note = {"rule": FIFTH_RULE, "original": lines[4], "original_coverage": mass, "changed": False}
+    grids = [X.grid(x["grid"]) for x in legs]
+    top = [X.cell(s) for s in lines[0]]
+    options = []
+    for i, q in enumerate(grids):
+        outcomes = {_result(X.cell(line[i])) for line in lines}
+        if len(outcomes) != 1:
+            continue
+        cells = ((h, a) for h in range(X.G - 1) for a in range(X.G - 1) if _result((h, a)) not in outcomes)
+        pair = top.copy()
+        pair[i] = max(cells, key=lambda cell: q[cell])
+        a, b = pair
+        options.append((-float(grids[0][a]*grids[1][b]), a, b))
+    if options:
+        neg, a, b = min(options)
+        qa, qb = grids
+        old = float(qa[X.cell(lines[4][0])]*qb[X.cell(lines[4][1])])
+        tail = max(qa[~X.EXACT].max()*qb.max(), qb[~X.EXACT].max()*qa.max())
+        revised = sum(float(qa[X.cell(x)]*qb[X.cell(y)]) for x, y in lines[:4]) - neg
+        if -neg >= FIFTH_RATIO*old and -neg > tail and revised >= FIFTH_FLOOR:
+            lines = lines[:4] + [[X.text(a), X.text(b)]]
+            mass = revised
+            note.update(changed=True, selected_rank=X.joint_rank(qa, qb, a, b)[0])
+    return mass, lines, {"fifth_line": note}
+
+
 def promote(ref, reg, w, answers, *, version=VERSION):
     """V63's sealed lock turned into V65's, or None when a "10 or more" cell could outrank a line.
 
     ``answers``: for each of the two matches (V64's adapter answer or None, why not)."""
     made = [combined(leg, a, why, w) for leg, (a, why) in zip(ref["legs"], answers)]
     legs = [m[0] for m in made]
-    got = five(legs)
+    got = published_five(legs, ref["day"])
     if not got:
         return None
-    mass, lines = got
+    mass, lines, policy = got
     body = {k: v for k, v in ref.items() if k not in ("record_sha256", "v58_reference", "v63_registration", "market_share")}
     states = {m[1]["state"] for m in made}
     if "chances" in ref:                       # an unofficial pick keeps each line's own chance
@@ -140,7 +187,7 @@ def promote(ref, reg, w, answers, *, version=VERSION):
     return seal({**body, "version": version, "prediction_engine": "V65", "v65_registration": reg["record_sha256"],
                  "v63_reference": ref, "legs": legs, "lines": lines, "coverage": mass,
                  "ranking_score": mass*legs[0]["reliability"]*legs[1]["reliability"], "risk": [v63.risk(x, lines, i) for i, x in enumerate(legs)],
-                 "v65": {"state": COMBINED if states == {COMBINED} else DEGRADED, "form": w["form"], "weights": dict(w["weights"]), "weights_sha256": w["record_sha256"],
+                 "v65": {**policy, "state": COMBINED if states == {COMBINED} else DEGRADED, "form": w["form"], "weights": dict(w["weights"]), "weights_sha256": w["record_sha256"],
                          "adapters": adapters.VERSION, "matches": [m[1] for m in made], "assumption": "the two matches are independent"}})
 
 
@@ -280,7 +327,7 @@ def preview(root, folder, now, day, view, legs):
     leagues = {str(f["fixture_id"]): f.get("league_id") for f in view["fixtures"]}
     got = answers_for(second, legs, leagues)
     made = [combined(leg, a, why, w) for leg, (a, why) in zip(legs, got)]
-    lines = five([m[0] for m in made])
+    lines = published_five([m[0] for m in made], day)
     if not lines:
         return {**state, "state": "a folded score could outrank a line"}
     qa, qb = (X.grid(m[0]["grid"]) for m in made)
@@ -290,7 +337,7 @@ def preview(root, folder, now, day, view, legs):
         rows.append({"score1": a, "score2": b, "first_probability": pa, "second_probability": pb, "joint_probability": pa*pb})
     import zz_agent_critic as critic
     return {**state, "state": "preview only", "prediction_engine": "V65", "coverage": lines[0], "lines": rows, "expires": view["expires"],
-            "combination": {"state": COMBINED if all(m[1]["state"] == COMBINED for m in made) else DEGRADED, "weights": dict(w["weights"]), "form": w["form"],
+            "combination": {**lines[2], "state": COMBINED if all(m[1]["state"] == COMBINED for m in made) else DEGRADED, "weights": dict(w["weights"]), "form": w["form"],
                             "matches": [{k: m[1][k] for k in ("state", "why", "moved_from_v63", "shared_evidence")} for m in made]},
             "grids": [m[0]["grid"] for m in made], "parts": [{k: [[round(float(x), 8) for x in row] for row in q] for k, q in p.items()} for p in _parts(legs, got)], "v63_lines": [[x["score1"], x["score2"]] for x in view["lines"]], "v63_coverage": view["coverage"],
             "v64_lines": _lines_of(got), "risk": v63.concentration([m[0] for m in made], lines[1]),
@@ -318,6 +365,7 @@ def fresh_enough(saved, view, now):
     """May the last V65 preview stay? Yes while it is young, unexpired and V63 still shows the same thing."""
     try:
         return (slate.intact(saved) and saved["prediction_engine"] == "V65" and saved["day"] == view["day"] and view.get("prediction_engine") == "V63"
+                and (str(view["day"]) < FIFTH_FROM or saved["combination"]["fifth_line"]["rule"] == FIFTH_RULE)
                 and (now - V.utc(saved["as_of"])).total_seconds() < PREVIEW_AGE and now < V.utc(saved["expires"])
                 and [f["fixture_id"] for f in saved["fixtures"]] == [f["fixture_id"] for f in view["fixtures"]]
                 and saved["v63_lines"] == [[x["score1"], x["score2"]] for x in view["lines"]] and abs(saved["v63_coverage"] - view["coverage"]) < 1e-6)

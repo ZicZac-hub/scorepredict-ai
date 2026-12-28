@@ -258,6 +258,11 @@ def _again(rec):
             q = a
         total = sum(map(sum, q))
         grids.append([[x/total for x in row] for row in q])
+    # The publisher stores each cell at twelve decimals. Apply that precision before
+    # ranking so a tie on the stored grid is also a tie here.
+    use_fifth = rec.get("day", "") >= "2026-12-30"
+    if use_fifth:
+        grids = [shape.grid(np.round(q, 12)).tolist() for q in grids]
     pairs = []
     for h1 in range(10):
         for a1 in range(10):
@@ -266,6 +271,21 @@ def _again(rec):
                     pairs.append((-grids[0][h1][a1]*grids[1][h2][a2], (h1, a1), (h2, a2)))
     pairs.sort()
     best = pairs[:5]
+    if use_fifth:
+        # Independent exhaustive check. Never consult the saved replacement or its flag.
+        def result(cell):
+            return (cell[0] > cell[1]) - (cell[0] < cell[1])
+        same = [i for i in (1, 2) if len({result(row[i]) for row in best}) == 1]
+        if same:
+            folded = [max(max(q[10]), max(row[10] for row in q)) for q in grids]
+            peak = [max(map(max, q)) for q in grids]
+            bound = max(folded[0]*peak[1], folded[1]*peak[0])
+            for row in pairs[5:]:
+                if -row[0] < .95*(-best[4][0]) or -row[0] <= bound or -sum(p for p, _, _ in best[:4]) - row[0] < .05:
+                    break
+                if any(result(row[i]) != result(best[0][i]) for i in same):
+                    best[4] = row
+                    break
     return grids, [[f"{x[0]}-{x[1]}", f"{y[0]}-{y[1]}"] for _, x, y in best], -sum(p for p, _, _ in best)
 
 
@@ -276,7 +296,7 @@ def reproduce(rec):
         return "the record does not match its own fingerprint"
     grids, lines, mass = _again(rec)
     if lines != rec["lines"]:
-        return "five other lines are the likeliest"
+        return "the issued lines differ from the independent calculation"
     if abs(mass - rec["coverage"]) > 1e-9:
         return "the combined chance differs"
     for mine, leg in zip(grids, rec["legs"]):
@@ -300,6 +320,9 @@ def _arms(rec):
             out["v64"] = [m["v64"]["grid"] for m in rec["v65"]["matches"]]
     found = {}
     for k, grids in out.items():
+        if k == "v65":
+            found[k] = (grids, rec["lines"], rec["coverage"])
+            continue
         joint = slate.five_of(*(slate._leg_top(q) for q in grids))
         if joint:
             found[k] = (grids, [base.strings(u, v) for _, u, v, _, _ in joint[1]], joint[0])
@@ -315,7 +338,13 @@ def _row(day, rec, scores):
         squares = [float((shape.grid(q)**2).sum()) for q in grids]
         out[k] = {"hit": scores in lines, "expected": mass, "joint_log_loss": -math.log(joint), "joint_brier": squares[0]*squares[1] - 2*joint + 1,
                   "lines": lines}
-    return {"day": day, "arms": out}
+    row = {"day": day, "arms": out}
+    fifth = rec.get("v65", {}).get("fifth_line")
+    if fifth:
+        before = scores in rec["lines"][:4] + [fifth["original"]]
+        hit = out["v65"]["hit"]
+        row["fifth_line"] = {"changed": fifth["changed"], "gained": hit and not before, "lost": before and not hit}
+    return row
 
 
 def spread(values, days, level=.05):
@@ -357,6 +386,8 @@ def pair_table(rows):
     full = [r for r in rows if set(r["arms"]) == set(ARMS)]
     n, days = len(full), [r["day"] for r in full]
     out = {"verified": len(rows), "compared": n, "arms": {}, "issued": issued_table(rows)}
+    fifth = [r["fifth_line"] for r in rows if "fifth_line" in r]
+    out["fifth_line"] = {"verified": len(fifth), **{k: sum(r[k] for r in fifth) for k in ("changed", "gained", "lost")}}
     for k in ARMS if n else ():
         got = [r["arms"][k] for r in full]
         hits = sum(x["hit"] for x in got)
@@ -534,10 +565,10 @@ def _ai(root, now, finals):
                 continue
             scores = [s["score"] for s in states]
             c = [tuple(min(10, int(n)) for n in s.split("-")) for s in scores]
-            joint = slate.five_of(*(slate._leg_top(q) for q in grids))
+            joint = v65.published_five([{"grid": q} for q in grids], day)
             out["pairs"] += 1
             out["legs_with_votes"] += votes
-            out["with"] += bool(joint) and scores in [base.strings(u, v) for _, u, v, _, _ in joint[1]]
+            out["with"] += bool(joint) and scores in joint[1]
             out["without"] += scores in rec["lines"]
             rows.append((day, sum(math.log(max(float(q[x]), 1e-12)) - math.log(max(float(shape.grid(leg["grid"])[x]), 1e-12)) for q, x, leg in zip(grids, c, rec["legs"]))))
     if rows:
@@ -614,7 +645,9 @@ def explain(rec, scores, facts):
     out.append({"kind": "normal uncertainty", "status": "finding", "text": f"The five lines had {rec['coverage']:.1%} together, so "
                 + ("a win like this is the less likely outcome and proves no skill by itself." if won else f"a miss was the normal outcome ({1 - rec['coverage']:.0%}).")})
     if not won:
-        if rank <= 10:
+        if scores == rec.get("v65", {}).get("fifth_line", {}).get("original"):
+            out.append({"kind": "combination choice", "status": "finding", "text": "The original fifth line would have won. The replacement missed."})
+        elif rank <= 10:
             out.append({"kind": "combination choice", "status": "finding", "text": f"The real pair of scores was ranked {rank}, just outside the five lines. That is not a near win."})
         else:
             out.append({"kind": "fixture or score", "status": "finding", "text": f"The real pair of scores was ranked {rank} of 10,000 with a chance of {p:.2%}."})
