@@ -376,3 +376,14 @@ def test_old_facts_or_another_kickoff_are_not_used(tmp_path):
     assert v65_panel.facts(tmp_path, fixture("5"), now) is None
     stored_facts(tmp_path, "5", now)
     assert v65_panel.facts(tmp_path, fixture("5"), now)["absences"] == "no injury list for this competition"
+
+
+def test_a_changed_page_file_gets_a_new_address():
+    """A browser keeps the old script as long as its address stays the same."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("web_version", REPO / "scripts/web_version.py")
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    page, version = tool.built()
+    assert (REPO / "matchday_web/index.html").read_text(encoding="utf-8") == page, "run: python scripts/web_version.py"
+    assert (REPO / "matchday_web/version.txt").read_text(encoding="utf-8") == version and "app.js " in version
