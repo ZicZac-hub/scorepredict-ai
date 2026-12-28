@@ -1,0 +1,592 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Ghazl El Mehalla",
+  "away_team_id": "13819",
+  "baseline_predicted_score": null,
+  "baseline_probabilities": null,
+  "bound_to": {
+    "as_of": "2026-12-28T09:35:53.540995+00:00",
+    "day": "2026-12-29",
+    "engine": "V65",
+    "kind": "official preview",
+    "sha256": "4b6eabd672374c88634a51ce2697e07534290c21f44e8639969adbe2bd357724"
+  },
+  "captured_at_utc": "2026-12-28T09:52:53.620585+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.33,
+      "draw": 0.3225,
+      "home": 0.34750000000000003
+    },
+    "provider_count": 4,
+    "suggested_score": null
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1612319",
+  "home_team": "El Gouna FC",
+  "home_team_id": "1574",
+  "input_digest": "3025eae64dcdf44d04a747c00046dc947d45caaa86bc478d461f6ccebc9e2639",
+  "kickoff_utc": "2026-12-28T15:00:00+00:00",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "requests": {
+    "claude": {
+      "accepted": false,
+      "asked_at": "2026-12-28T09:52:49.008487+00:00",
+      "latency_ms": 256,
+      "model": "claude-haiku-4-5-20251001",
+      "reason": "billing_or_credit_required"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-28T09:52:51.925789+00:00",
+      "latency_ms": 1695,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2026-12-28T09:52:50.726534+00:00",
+      "latency_ms": 487,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-28T09:52:49.265394+00:00",
+      "latency_ms": 1341,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2026-12-28T09:52:50.606273+00:00",
+      "latency_ms": 119,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-28T09:52:51.453808+00:00",
+      "latency_ms": 472,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2026-12-28T09:52:51.214039+00:00",
+      "latency_ms": 239,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-28T09:52:46.591826+00:00",
+      "latency_ms": 2417,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-28T09:52:46.590918+00:00",
+  "research_history": [],
+  "research_history_digest": "3025eae64dcdf44d04a747c00046dc947d45caaa86bc478d461f6ccebc9e2639",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "stored match facts of this project"
+  ],
+  "research_league_evidence_digest": null,
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "absences": "no injury list for this competition",
+    "ai_prompt_format": "compact_v3",
+    "away_results": {
+      "all": {
+        "both_scored": 33,
+        "clean_sheets": 33,
+        "conceded": 1.11,
+        "drawn": 33,
+        "lost": 34,
+        "matches": 87,
+        "no_goal": 41,
+        "over_2_5": 30,
+        "scored": 0.8,
+        "won": 20
+      },
+      "last_10": {
+        "both_scored": 6,
+        "clean_sheets": 2,
+        "conceded": 1.3,
+        "drawn": 3,
+        "lost": 4,
+        "matches": 10,
+        "no_goal": 2,
+        "over_2_5": 5,
+        "scored": 1.1,
+        "won": 3
+      },
+      "latest": [
+        {
+          "day": "2026-12-22",
+          "fixture_id": "1612311",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-12-16",
+          "fixture_id": "1612307",
+          "home": false,
+          "score": "2-2"
+        },
+        {
+          "day": "2026-12-10",
+          "fixture_id": "1612298",
+          "home": true,
+          "score": "1-2"
+        },
+        {
+          "day": "2026-12-02",
+          "fixture_id": "1640310",
+          "home": false,
+          "score": "3-0"
+        },
+        {
+          "day": "2026-11-25",
+          "fixture_id": "1612288",
+          "home": true,
+          "score": "2-0"
+        },
+        {
+          "day": "2026-11-04",
+          "fixture_id": "1648291",
+          "home": true,
+          "score": "1-2"
+        }
+      ],
+      "usual_scores": [
+        [
+          "0-0",
+          8
+        ],
+        [
+          "1-1",
+          6
+        ],
+        [
+          "1-0",
+          5
+        ],
+        [
+          "3-2",
+          4
+        ],
+        [
+          "2-0",
+          3
+        ]
+      ],
+      "venue": {
+        "both_scored": 18,
+        "clean_sheets": 11,
+        "conceded": 1.38,
+        "drawn": 15,
+        "lost": 20,
+        "matches": 40,
+        "no_goal": 19,
+        "over_2_5": 16,
+        "scored": 0.82,
+        "won": 5
+      },
+      "venue_last_10": {
+        "both_scored": 4,
+        "clean_sheets": 2,
+        "conceded": 1.6,
+        "drawn": 3,
+        "lost": 6,
+        "matches": 10,
+        "no_goal": 5,
+        "over_2_5": 4,
+        "scored": 0.7,
+        "won": 1
+      }
+    },
+    "away_team": "Ghazl El Mehalla",
+    "bookmakers_home_draw_away_without_margin": [
+      {
+        "at": "2026-12-26T18:00:16.267122+00:00",
+        "bookmakers": 6,
+        "chances": [
+          0.317,
+          0.338,
+          0.345
+        ]
+      },
+      {
+        "at": "2026-12-28T09:20:48.284061+00:00",
+        "bookmakers": 8,
+        "chances": [
+          0.294,
+          0.345,
+          0.361
+        ]
+      }
+    ],
+    "confirmed_lineups": false,
+    "facts_made_at": "2026-12-28T09:30:23.580993+00:00",
+    "formations": null,
+    "home_results": {
+      "all": {
+        "both_scored": 36,
+        "clean_sheets": 31,
+        "conceded": 1.01,
+        "drawn": 31,
+        "lost": 33,
+        "matches": 91,
+        "no_goal": 37,
+        "over_2_5": 25,
+        "scored": 0.89,
+        "won": 27
+      },
+      "last_10": {
+        "both_scored": 6,
+        "clean_sheets": 1,
+        "conceded": 1.9,
+        "drawn": 3,
+        "lost": 6,
+        "matches": 10,
+        "no_goal": 4,
+        "over_2_5": 5,
+        "scored": 1.0,
+        "won": 1
+      },
+      "latest": [
+        {
+          "day": "2026-12-23",
+          "fixture_id": "1612313",
+          "home": false,
+          "score": "5-2"
+        },
+        {
+          "day": "2026-12-15",
+          "fixture_id": "1612303",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-12-08",
+          "fixture_id": "1612290",
+          "home": false,
+          "score": "3-0"
+        },
+        {
+          "day": "2026-12-02",
+          "fixture_id": "1640306",
+          "home": true,
+          "score": "0-2"
+        },
+        {
+          "day": "2026-11-23",
+          "fixture_id": "1612279",
+          "home": true,
+          "score": "1-2"
+        },
+        {
+          "day": "2026-11-18",
+          "fixture_id": "1649990",
+          "home": true,
+          "score": "0-0"
+        }
+      ],
+      "usual_scores": [
+        [
+          "1-1",
+          10
+        ],
+        [
+          "0-1",
+          8
+        ],
+        [
+          "0-0",
+          6
+        ],
+        [
+          "2-0",
+          5
+        ],
+        [
+          "1-0",
+          4
+        ]
+      ],
+      "venue": {
+        "both_scored": 18,
+        "clean_sheets": 15,
+        "conceded": 0.93,
+        "drawn": 16,
+        "lost": 17,
+        "matches": 46,
+        "no_goal": 19,
+        "over_2_5": 10,
+        "scored": 0.85,
+        "won": 13
+      },
+      "venue_last_10": {
+        "both_scored": 6,
+        "clean_sheets": 1,
+        "conceded": 1.3,
+        "drawn": 3,
+        "lost": 5,
+        "matches": 10,
+        "no_goal": 4,
+        "over_2_5": 4,
+        "scored": 1.0,
+        "won": 2
+      }
+    },
+    "home_team": "El Gouna FC",
+    "independent_sportmonks_xg": {
+      "status": "not_requested"
+    },
+    "kickoff_utc": "2026-12-28T15:00:00+00:00",
+    "league": "Premier League",
+    "meetings_seen_from_home": {
+      "home_side": {
+        "both_scored": 3,
+        "clean_sheets": 7,
+        "conceded": 0.62,
+        "drawn": 6,
+        "lost": 4,
+        "matches": 13,
+        "no_goal": 7,
+        "over_2_5": 4,
+        "scored": 1.0,
+        "won": 3
+      },
+      "latest": [
+        {
+          "at_this_ground": false,
+          "day": "2026-04-08",
+          "score": "1-0"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2025-08-20",
+          "score": "0-0"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2025-05-16",
+          "score": "0-4"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2024-11-23",
+          "score": "0-1"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2022-08-18",
+          "score": "0-0"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2022-04-15",
+          "score": "2-1"
+        }
+      ],
+      "matches": 13
+    },
+    "missing": [
+      "Injury list: our data provider has none for this competition.",
+      "Line-ups: not out yet. The app asks for them from 90 minutes before kick-off."
+    ],
+    "players_this_season": {
+      "away": {
+        "cards": [
+          [
+            "A. Rashdan",
+            0,
+            1
+          ],
+          [
+            "A. Gomaa",
+            4,
+            0
+          ],
+          [
+            "Hazem El Askry",
+            3,
+            0
+          ]
+        ],
+        "goals": 12,
+        "goals_named": 12,
+        "last_known": true,
+        "line_ups": 13,
+        "matches": 15,
+        "of": 15,
+        "players_started": 23,
+        "regulars": 7,
+        "scorers": [
+          [
+            "A. Shousha",
+            3,
+            0
+          ],
+          [
+            "Hazem El Askry",
+            2,
+            0
+          ],
+          [
+            "Y. Zakaria",
+            1,
+            2
+          ],
+          [
+            "A. Gomaa",
+            1,
+            1
+          ]
+        ],
+        "sent_off_last": []
+      },
+      "home": {
+        "cards": [
+          [
+            "M. Metawea",
+            2,
+            1
+          ],
+          [
+            "T. Ojo",
+            2,
+            1
+          ],
+          [
+            "W. Parfait Teukeu",
+            2,
+            1
+          ]
+        ],
+        "goals": 12,
+        "goals_named": 11,
+        "last_known": true,
+        "line_ups": 13,
+        "matches": 15,
+        "of": 15,
+        "players_started": 29,
+        "regulars": 5,
+        "scorers": [
+          [
+            "M. Reda",
+            3,
+            0
+          ],
+          [
+            "M. Mohsen",
+            2,
+            1
+          ],
+          [
+            "M. Egbemba",
+            1,
+            1
+          ],
+          [
+            "A. Gamal",
+            1,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      }
+    },
+    "rest": {
+      "away_games_14d": 2,
+      "away_rest_days": 5.9,
+      "home_games_14d": 2,
+      "home_rest_days": 5.0
+    },
+    "statistical_forecast": "none is supplied, so that your answer stays independent"
+  },
+  "shared_evidence_sha256": "88775addedb949ab783a6fe753ac14bf996efbae56135b969b282a1be0fd94d4",
+  "shared_prompt_sha256": "e1ef236fd82654e81d53b556186214cc7a4604d766afa37031070461fd890725",
+  "source_captured_at_utc": "2026-12-28T09:30:23.580993+00:00",
+  "source_forecast_id": null,
+  "source_model": "v65-evidence-1",
+  "verified_source_packet_sha256": null,
+  "votes": {
+    "cohere": {
+      "away": 0.3,
+      "draw": 0.25,
+      "factors": [
+        "Home team has a strong recent record at home.",
+        "Away team has a recent trend of conceding goals.",
+        "Both teams have a history of scoring in their meetings."
+      ],
+      "home": 0.45,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Medium"
+    },
+    "gemini": {
+      "away": 0.33,
+      "draw": 0.35,
+      "factors": [
+        "Bookmaker market probabilities tightly spread around 30-35% for all outcomes, signaling a very even matchup.",
+        "Both teams show low scoring averages (around 0.8 to 1.1 goals per match in recent windows), pointing toward a low-scoring draw or narrow result.",
+        "El Gouna home venue history and Ghazl El Mehalla away form both reflect heavy tendencies toward draws and tight margins."
+      ],
+      "home": 0.32,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Missing confirmed lineups and player injury data; prior statistical forecast is absent, leaving predictions reliant on historical scoring distributions and bookmaker market consensus."
+    },
+    "groqcloud": {
+      "away": 0.35000000000000003,
+      "draw": 0.35000000000000003,
+      "factors": [
+        "Away recent form strong",
+        "Home recent defensive lapses",
+        "Venue parity"
+      ],
+      "home": 0.30000000000000004,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.34,
+      "draw": 0.34,
+      "factors": [
+        "Both teams have had inconsistent performances recently.",
+        "Home team struggles to score, averaging under 1 goal per match.",
+        "Away team has similar goal-scoring issues but slightly better recent results."
+      ],
+      "home": 0.32,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "high"
+    }
+  }
+}
