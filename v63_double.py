@@ -359,9 +359,10 @@ def report(rows, skipped=()):
                 recent=[{k:v for k,v in r.items() if k!="calibration"} for r in rows[-7:][::-1]])
 
 
-def preview(root, now, day):
+def preview(root, now, day, keep=None):
     """Run after all locking work. Price the existing two provisional fixtures with full grids.
     This read-only path neither calls a provider nor supplies a candidate to the decision writer.
+    ``keep``: a list that receives the blended legs, for V65's preview of the same moment.
     """
     import v56_official as site
     import v61_owner_lock as midnight
@@ -430,6 +431,8 @@ def preview(root, now, day):
             why = official.check_leg(leg, game, now)
         if not why and leg:
             legs.append(blend(leg))
+            if keep is not None:
+                keep.append(legs[-1])
         else:
             step["reason"] = why
     if len(legs) == 2 and base.distinct(*(x["fixture"] for x in legs)):

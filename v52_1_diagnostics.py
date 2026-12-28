@@ -101,6 +101,10 @@ def ai_report(environ=None, get=None):
             try:
                 r = get(url, headers=_headers(style, key), timeout=20)
                 row["list_models"] = _status_class(r.status_code)
+                if r.status_code == 400:
+                    # The list has no request body, so a refusal is about the key. Only a fixed label is kept.
+                    from llm_research_panel import _safe_request_error_detail
+                    row["list_models_reason"] = _safe_request_error_detail(r)
                 if r.status_code == 200:
                     ids = _model_ids(name, r.json())
                     row["models_listed"] = len(ids)
@@ -125,7 +129,7 @@ def ai_report(environ=None, get=None):
 def _diagnose(row):
     last = (row.get("last_live_call_error") or {}).get("reason")
     lm = row.get("list_models")
-    if lm == "invalid_or_expired_key":
+    if lm == "invalid_or_expired_key" or row.get("list_models_reason") == "invalid_or_expired_key":
         return "key_rejected", FIX["invalid_or_expired_key"]
     if row.get("is_available") is False:
         return "no_balance", FIX["billing_or_credit_required"]

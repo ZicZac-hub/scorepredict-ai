@@ -46,7 +46,7 @@ def near_decision(root, now):
         path = root / DIR / BIG_FIVE_DIR / "decisions" / f"{day}.json"
         try:
             if path.exists():
-                rec = W.read(path)
+                rec = W.v63_part(W.read(path))
                 if (rec.get("prediction_engine") == "V63" and not _path(root, "official", day).exists()
                         and now < min(utc(x["fixture"]["kickoff_utc"]) for x in rec["legs"])):
                     return True
@@ -213,7 +213,7 @@ def update(root, now, clock, settings, finals):
             if day < FIRST:
                 continue
             try:
-                rows.append(_row(root, day, track, W.read(folder / f"{day}.json"), now, clock, settings, finals))
+                rows.append(_row(root, day, track, W.v63_part(W.read(folder / f"{day}.json")), now, clock, settings, finals))
             except W.BAD as exc:
                 rows.append({"day": day, "track": track, "state": "invalid", "problem": type(exc).__name__})
     try:

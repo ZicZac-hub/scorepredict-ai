@@ -8,6 +8,9 @@ model and half prices, the same price limits and lock times. Everything else is 
   ``official: False``. No official reader looks there;
 * it is worked out after the official decision of the same run and can never delay or replace it;
 * its result is graded beside the official results and is never added to them.
+
+From V65's first day (29 Dec 2026) the pair gets V65's grids like the official one, and V63's own answer for the
+same moment stays sealed inside the record.
 """
 from pathlib import Path
 
@@ -19,8 +22,10 @@ import v61_owner_lock as midnight
 import v62_official as official
 import v63_double as hybrid
 import v63_inputs as inputs
+import v65_adapters as adapters
+import v65_double as v65
 from v56_double import settle
-from zz_agent_tools import DIR, UNOFFICIAL_DIR
+from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR
 
 VERSION = "unofficial-pair-1"
 BAD = base.BAD
@@ -34,9 +39,14 @@ def _plain(found):
     return {"asked": found["asked"], "games": [dict(g) for g in found["games"]]}
 
 
-def valid(rec, day):
-    """The record's own numbers, worked out again, and its times."""
+def valid(rec, day, root=None):
+    """The record's own numbers, worked out again, and its times. From V65's start the V65 fields come first and
+    V63's unofficial answer inside them is then checked as before. ``root``: the data folder of the record."""
     try:
+        if v65.is_v65(rec):
+            if rec["official"] is not False:
+                return False
+            rec = v65.unwrap(rec, Path(root or V.ROOT) / DIR / BIG_FIVE_DIR, day, version=v65.UNOFFICIAL)
         found = owner.extra(day)
         first = min(V.utc(x["fixture"]["kickoff_utc"]) for x in rec["legs"])
         return bool(slate.intact(rec) and rec["version"] == VERSION and rec["official"] is False and rec["day"] == str(day)
@@ -47,7 +57,7 @@ def valid(rec, day):
                         for x, g in zip(rec["legs"], rec["games"])))
                     and owner.lock_opens(day, first, found) <= V.utc(rec["cutoff"]) <= V.utc(rec["issued"]) <= first - owner.LAST_LOCK
                     and midnight.same_lines(rec))
-    except (*BAD, StopIteration):
+    except (*BAD, StopIteration, OSError):
         return False
 
 
@@ -60,7 +70,7 @@ def lock(ctx):
             continue
         saved = base.read(path_of(root, day))
         if saved is not None or path_of(root, day).exists():
-            out.append({"day": day, "state": "locked" if valid(saved, day) else "invalid"})
+            out.append({"day": day, "state": "locked" if valid(saved, day, root) else "invalid"})
             continue
         first = owner.first_kickoff(root, day, found)
         if first is None:
@@ -87,13 +97,19 @@ def lock(ctx):
             out.append({"day": day, "state": "waiting", "reason": "The five most likely lines are not exact scores"})
             continue
         mass, lines = joint
+        release, answers = v65.active(root, Path(root) / DIR / BIG_FIVE_DIR, day, now, getattr(ctx, "env", None)), None
+        if release:
+            chosen_weights = v65.weights(root)
+            answers = v65.answers_for(adapters.Second(root, now), legs, v65.league_ids(root, day, legs, games))
         policy = {"input_policy": inputs.VERSION, "games": games} if inputs.wanted(day) else {}
         rec = hybrid.seal({**policy, "version": VERSION, "official": False, "research_only": True, "day": day, "pair": _plain(found), "legs": legs,
                            "lines": [base.strings(u, v) for _, u, v, _, _ in lines],
                            "chances": [round(float(p), 6) for p, *_ in lines], "coverage": mass,
                            "ranking_score": mass * legs[0]["reliability"] * legs[1]["reliability"],
                            "cutoff": now.isoformat(), "issued": base.now_at_write(ctx).isoformat()})
-        if not valid(rec, day):
+        if release:
+            rec = v65.promote(rec, release, chosen_weights, answers, version=v65.UNOFFICIAL)
+        if rec is None or not valid(rec, day, root):
             out.append({"day": day, "state": "waiting", "reason": "The new record failed its own checks"})
             continue
         V._once(path_of(root, day), rec)
@@ -112,7 +128,7 @@ def view(root, now, day, finals):
            "opens": owner.lock_opens(day, first, found).isoformat() if first else None,
            "closes": (first - owner.LAST_LOCK).isoformat() if first else None}
     if path_of(root, day).exists():
-        if not valid(rec, day):
+        if not valid(rec, day, root):
             return {**out, "state": "invalid"}
         states = [settle.leg_state(root, x["fixture"], rec["issued"], finals, now) for x in rec["legs"]]
         status = settle.pair_state(states)

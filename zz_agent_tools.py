@@ -1,4 +1,4 @@
-"""Names, limits and small tools shared by the seven agents (see ``zz_agents``)."""
+"""Names, limits and small tools shared by the ten agents (see ``zz_agents``)."""
 from __future__ import annotations
 
 import contextlib
@@ -9,13 +9,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import signal
 
-VERSION = "zz-agents-v3"
+VERSION = "zz-agents-v4"
 DIR = "zz_agents"
 HERE = Path(__file__).resolve().parent
 AGENTS = {
     "zz-data": "Football data", "zz-scores": "Score research", "zz-pairs": "Exact five pick",
     "zz-audit": "Independent checks", "zz-design": "Website", "zz-update": "Maintenance",
-    "zz-news": "News search",
+    "zz-news": "News search", "zz-tactics": "Match scenarios", "zz-market": "Price history", "zz-critic": "Pick critic",
 }
 FIVE_TASKS = {"zz-data": ("five_inputs", 5), "zz-scores": ("five_fit", 60), "zz-pairs": ("five_select", 5),
          "zz-audit": ("five_results", 5), "zz-design": ("five_display", 15), "zz-update": ("five_health", 15)}
@@ -31,6 +31,8 @@ SCHEDULE = (
     ("zz-audit", "misses", 60, 35, 60), ("zz-scores", "ideas", 60, 45, 30),
     ("zz-scores", "matches", 10, 0, 75), ("zz-news", "search", 5, 0, 75),
     ("zz-data", "players", 15, 5, 75),
+    ("zz-scores", "register", 10, 5, 80), ("zz-audit", "engines", 15, 10, 80), ("zz-update", "release", 15, 10, 45),
+    ("zz-market", "history", 15, 0, 75), ("zz-tactics", "scenarios", 30, 0, 80), ("zz-critic", "review", 5, 0, 60),
 ) + tuple((agent, kind, every, 0, 80) for agent, (kind, every) in FIVE_TASKS.items())
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
 MAX_ATTEMPTS = 3

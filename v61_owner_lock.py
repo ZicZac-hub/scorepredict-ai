@@ -33,6 +33,8 @@ import v62_official as official
 import v62_prices as pricing
 import v63_double as hybrid
 import v63_inputs as inputs
+import v65_adapters as adapters
+import v65_double as v65
 import website_routing as routing
 from v56_double import BAD, V, distinct, read, seal, shape, slate, strings
 
@@ -176,6 +178,11 @@ def decide(ctx, day, folder):
     joint = slate.five_of(*(slate._leg_top(x["grid"]) for x in legs))
     if not joint:
         return {**status, "reason": "The five most likely lines are not exact scores"}
+    protocol = hybrid.active(folder, day, now)
+    release = v65.active(root, folder, day, now, getattr(ctx, "env", None)) if protocol else None
+    if release:                                  # asked before the moment of issue, so that moment stays the last step
+        blended, chosen_weights = [hybrid.blend(x) for x in legs], v65.weights(root)
+        answers = v65.answers_for(adapters.Second(root, now), blended, v65.league_ids(root, day, blended, games))
     issued = base.now_at_write(ctx)
     if issued < now or issued > first - owner.LAST_LOCK:
         return closed
@@ -187,9 +194,11 @@ def decide(ctx, day, folder):
                  "input_rules": official.VERSION, **({"input_policy": policy} if policy else {}),
                  "registration": active["record_sha256"], "owner_pair": owner.record(day), "cutoff": now.isoformat(),
                  "issued": issued.isoformat(), "weight": 0., "trained_at": None})
-    lock = hybrid.promote(lock, hybrid.active(folder, day, now), named=True)
+    lock = hybrid.promote(lock, protocol, named=True)
+    if lock is not None and release:
+        lock = v65.promote(lock, release, chosen_weights, answers, version=v65.NAMED)
     if lock is None:
-        return {**status, "reason": "A folded score could outrank a V63 line"}
+        return {**status, "reason": "A folded score could outrank a line"}
     return {**status, **publishable(ctx, folder, day, lock, lambda rec: validate(rec, day, folder, issued, root=root))}
 
 
@@ -211,7 +220,7 @@ def publishable(ctx, folder, day, lock, valid):
 
 
 def is_lock(rec):
-    return isinstance(rec, dict) and rec.get("version") in (VERSION, FIRST["version"], hybrid.NAMED)
+    return isinstance(rec, dict) and rec.get("version") in (VERSION, FIRST["version"], hybrid.NAMED, v65.NAMED)
 
 
 def _made_before_second(folder, rec):
@@ -225,7 +234,7 @@ def validate(rec, day, folder, now, root=None):
 
     ``root``: also compare the accepted prices with the stored price archive (writer and audit)."""
     try:
-        rec = hybrid.unwrap(rec, folder, day, VERSION, named=True)
+        rec = hybrid.unwrap(v65.unwrap(rec, folder, day), folder, day, VERSION, named=True)
         first_version = rec.get("version") == FIRST["version"]
         active = registration(folder, version=rec.get("version")) if is_lock(rec) else {}
         if not (slate.intact(rec) and is_lock(rec) and rec["status"] == "frozen" and rec["day"] == day
@@ -264,7 +273,7 @@ def validate(rec, day, folder, now, root=None):
             elif official.check_leg(leg, game, cutoff) or root is not None and official.sources_problem(root, leg, cutoff):
                 return False
         return same_lines(rec)
-    except BAD:
+    except BAD + (OSError,):
         return False
 
 

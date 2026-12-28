@@ -237,6 +237,13 @@ def outlook(root, now, day, *, saved=True):
                     windows[first].update(lines=view["lines"], coverage=view["coverage"], prediction_engine="V63", blend="shown",
                                           risk=view.get("risk") or hybrid.pattern(view["fixtures"], view["lines"]))
                     preview = {"updated_at_utc": view["as_of"]}
+            import v65_site
+            newest = v65_site.preview(root, now, day)
+            if newest and all(a[k] == b[k] for a, b in zip(newest["fixtures"], windows[first]["fixtures"]) for k in ("fixture_id", "home_team", "away_team", "kickoff_utc")):
+                # The engine that will decide this day, as long as its own preview is valid.
+                windows[first].update(lines=newest["lines"], coverage=newest["coverage"], prediction_engine="V65", blend="shown",
+                                      risk=newest["risk"], combined=v65_site.of_preview(newest))
+                preview = {"updated_at_utc": newest["as_of"]}
         except study.BAD:
             pass
     if study.owner.early(day):

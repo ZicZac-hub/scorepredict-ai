@@ -401,6 +401,8 @@ def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=Fals
         headers = {"Authorization": "Bearer " + key}
         body = {"model": model, "input": [{"role": "user", "content": prompt}],
                 "store": False, "max_output_tokens": 800,
+                # Reasoning counts against the output limit. The limit stays, so thinking must stay short.
+                **({"reasoning": {"effort": "low"}} if model.startswith("grok-4.3") else {}),
                 "text": {"format": {"type": "json_schema", "name": "match_forecast", "strict": True,
                                     "schema": {**_vote_schema(), "additionalProperties": False}}}}
     elif name == "perplexity":
@@ -501,7 +503,9 @@ def _safe_request_error_detail(response):
                                    "payment required", "spend limit", "doesn't have any credits",
                                    "does not have any credits")):
         return "billing_or_credit_required"
-    if any(x in message for x in ("invalid_api_key", "invalid api key",
+    # xAI answers 400, not 401, to a key it does not know. Until 28 Dec 2026 that was filed as a bad request or
+    # model, although the free model list, which has no request body at all, was refused with the same status.
+    if any(x in message for x in ("invalid_api_key", "invalid api key", "incorrect api key", "api key is invalid",
                                    "authentication failed", "expired api key")):
         return "invalid_or_expired_key"
     if any(x in message for x in ("context_length", "context window", "prompt is too long",
@@ -576,13 +580,17 @@ def retry_after(exc, now, reason, failures=1):
 
 
 def shared_pair(data_root, clock, eligible_rows, frozen, slots):
-    """Only reorder existing eligible evidence. Never make a V8 row from another model's preview."""
-    from zz_agent_shadow import shared_targets
-    targets = shared_targets(data_root, clock)
+    """Only reorder existing eligible evidence. Never make a V8 row from another model's preview.
+
+    The pair of the official engine comes first: its open preview, or a lock whose matches are still far enough away."""
+    from zz_agent_shadow import official_targets, shared_targets
+    targets, bound = official_targets(data_root, clock)
+    if not targets:
+        targets, bound = shared_targets(data_root, clock), {"engine": "V63", "kind": "preview"}
     if not targets:
         return [], {"state": "no_current_shared_preview"}
     ids = [f["fixture_id"] for f in targets]
-    status = {"fixture_ids": ids, "eligible": 0, "already_frozen": 0}
+    status = {"fixture_ids": ids, "eligible": 0, "already_frozen": 0, "bound_to": bound}
     matched = []
     for target in targets:
         key = ("API-Football", target["fixture_id"])
@@ -853,7 +861,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
         status["research_context_counts"]["with_provider_packet"]+=bool(
             shared_evidence["professional_match_evidence"]["provider_snapshot_sha256"])
         common_cutoff=clock
-        votes, models = {}, {}
+        votes, models, timing = {}, {}, {}
         # Aggregate errors only describe the last failure. Keep both legs separately,
         # with fixed categories only. No error text, request bodies or keys.
         outcomes = status["fixture_outcomes"][str(row["fixture_id"])] = {}
@@ -873,12 +881,16 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             counts["attempts"] += 1
             status["actual_model_requests"] += 1
             modern = name == "grok" and health.get("transport") == "responses"
+            asked_at = observation_time()
+            about = {"model": model, "asked_at": asked_at.isoformat()}
+            took = lambda: round((observation_time() - asked_at).total_seconds()*1000)        # noqa: B023,E731  used in this turn only
             try:
                 votes[name] = ask(name, key, model, prompt, request=request,
                                   endpoint=env.get("QWEN_API_URL") if name == "qwen" else None,
                                   **({"responses": True} if modern else {}))
                 counts["accepted"] += 1
                 outcomes[name] = {"state": "accepted"}
+                timing[name] = {**about, "latency_ms": took(), "accepted": True}
                 health.clear()
                 health.update(last_success=observation_time().isoformat())
                 if modern:
@@ -889,6 +901,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                 status["provider_error_types"][name] = type(exc).__name__
                 detail = status["provider_error_details"][name] = classify_provider_error(exc)
                 outcomes[name] = {"state": "rejected", **detail}
+                timing[name] = {**about, "latency_ms": took(), "accepted": False, "reason": detail["reason"]}
                 seen = observation_time()
                 repeated = (health.get("error") or {}).get("reason") == detail["reason"]
                 failures = health.get("failures", 0) + 1 if repeated else 1
@@ -921,7 +934,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                   "research_history_sources":research["source_metadata"],
                   "research_history_warnings":research["warnings"],
                   "research_history_external_requests":0,
-                  "votes": votes, "consensus": consensus(votes),
+                  "votes": votes, "consensus": consensus(votes), "requests": timing,
+                  "bound_to": (status.get("shared_preview") or {}).get("bound_to") if shared else None,
                   "baseline_predicted_score": row["predicted_score"],
                   "baseline_probabilities": row["outcome_probabilities"],
                   "verified_source_packet_sha256":extra.get("snapshot_sha256") if extra else None,

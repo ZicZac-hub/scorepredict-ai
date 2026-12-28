@@ -267,7 +267,7 @@ def code_of(ref):
 
 
 def work(root, also):
-    """One pass of all seven agents: the pick's own checks and whatever else is due."""
+    """One pass of all ten agents: the pick's own checks and whatever else is due."""
     from zz_agents import Orchestrator
     return Orchestrator(root, executor="continuous").tick(budget=240, independent=True, also=also)
 

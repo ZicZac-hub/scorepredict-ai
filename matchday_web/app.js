@@ -254,8 +254,9 @@
       el('h2', {}, 'Double 5 research'),
       el('p', {}, 'Automatic picks lock 20–25 minutes before the first kick-off. Named pairs have their own earlier window. Skipped days have no official pick.'),
       study.engine && study.reference_engine && el('div', {},
-        row('Exact Five Double', study.engine + ' from ' + shortDay(study.from_day)),
-        el('p', {}, 'Each match combines the match model and accepted correct-score prices equally. A preview can change until the official lock.'),
+        row('Exact Five Double', (study.current || study.engine) + ' from ' + shortDay(study.from_day)),
+        el('p', {}, study.current ? 'Each match combines the blended model below with a second score model that has its own team strengths. The blended model keeps its own record. A preview can change until the official lock.' :
+          'Each match combines the match model and accepted correct-score prices equally. A preview can change until the official lock.'),
         study.preview?.state === 'waiting for inputs' && el('small', {}, 'The blended preview is waiting for current inputs. Any early lines shown are from the match model.'),
         ...(study.preview?.readiness || []).map((p, i) => row(
           (study.preview.fixtures?.[i]?.home_team || 'Match ' + (i + 1)) + ' · ' + p.books + ' accepted',
@@ -1073,7 +1074,49 @@
       u.state === 'waiting' && u.opens && row('Locks', stamp(u.opens) + ' – ' + time(u.closes)),
       ...u.lines.map(([a, b, p], i) => row(`${i + 1}. ${dash(a)} + ${dash(b)}`, p.toFixed(2) + '%')),
       u.coverage != null && row('Estimate, not a guarantee', u.coverage.toFixed(1) + '%'),
-      u.scores && row('Final', u.scores.map(dash).join(' and ')));
+      u.scores && row('Final', u.scores.map(dash).join(' and ')),
+      ...madeRows(((data.service || {}).unofficial_made || {})[day]));
+  }
+  /* How five lines were made and, after both finals, what the review found. ``m``: v65_site.of_record or of_preview. */
+  function madeRows(m) {
+    if (!m) return [];
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    const list = (name, items) => items.length > 0 && el('small', { style: 'display:block' }, name + ': ' + items.join(', '));
+    const r = m.review, goals = g => g.map(x => x.toFixed(1)).join(' – ');
+    return [
+      m.issued_by && row('Issued by', m.issued_by + ' engine'),
+      m.state && row('Score models', m.state === 'combined' ? 'Both combined' : 'Reduced: one model missing', m.how),
+      m.expires && row('This preview expires', time(m.expires) + ' Sydney'),
+      m.shared_lines != null && row('Lines shared with the earlier engine', m.shared_lines + ' of 5'),
+      ...(m.matches || []).map(x => el('div', { cls: 'reviewrow', style: 'display:block' }, el('b', { style: 'display:block;text-align:left' }, x.match),
+        list('Used', x.used), list('Known, without weight', x.without_weight), list('Not available', x.missing))),
+      (m.points || []).length > 0 && el('div', { cls: 'against' }, el('b', {}, 'The case against these lines'), ...m.points.map(p => el('p', { cls: 'warn' }, p))),
+      m.assumption && el('small', { style: 'display:block' }, 'Assumption: ' + m.assumption + '.'),
+      r && el('details', { cls: 'review' }, el('summary', {}, r.result === 'hit' ? 'Review of this win' : 'Review of this loss'),
+        el('b', { style: 'display:block' }, 'Known before kick-off'),
+        ...r.before.map(b => row(b.match, 'expected goals ' + goals(b.goals), b.lineup ? 'line-ups confirmed' : 'no line-ups at the lock')),
+        ...r.needs.map(p => el('p', {}, p)),
+        el('b', { style: 'display:block' }, 'Afterwards'),
+        row('Place of the real scores', String(r.rank) + ' of 10,000', 'with a chance of ' + r.chance.toFixed(2) + '%'),
+        ...r.after.map((a, i) => row(r.before[i].match, a.xg && a.xg.every(x => x != null) ? 'created ' + goals(a.xg.map(Number)) + ' expected goals' : 'expected goals not measured',
+          a.red_cards ? plural(a.red_cards, 'red card') : a.missing.length ? 'no ' + a.missing.join(', no ') : null)),
+        ...r.why.map(w => el('p', {}, el('b', {}, w.kind[0].toUpperCase() + w.kind.slice(1) + (w.sure ? '. ' : ' (a guess, not proven). ')), w.text)),
+        el('p', {}, el('b', {}, 'Next test. '), r.next))].filter(Boolean);
+  }
+  /* The engine that makes the picks now: since when, how it was tested, its own record. */
+  function releaseBox(d) {
+    const s = (data.service || {}).release;
+    if (!s || d.day < s.from_day) return null;
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const p = s.pairs.official, t = s.tested;
+    return el('details', { cls: 'card panel review' }, el('summary', {}, s.engine + ' engine · since ' + stamp(s.since)),
+      row('How it combines', s.how),
+      t && row('Earlier matches tested', `${t.matches} on ${plural(t.days, 'day')}`, 'a replay, not live results'),
+      row('Better than the earlier engine?', s.proven_better ? 'Yes, shown on fresh matches' : 'Not proven', 'It decides because the owner chose it. Fresh results are being counted.'),
+      row('Official picks compared', String(p.compared), p.compared ? `${plural(p.hits, 'hit')}, ${p.expected.toFixed(2)} expected · earlier engine on the same matches: ${p.before_hits}` : 'none is finished yet'),
+      row('Matches compared', String(s.matches_compared), 'every match of the app, all engines at the same moment'),
+      el('small', {}, `${p.pending} pending · ${p.void} void · ${p.skipped} days without a pick. None of these counts as a hit or a miss.`));
   }
   /* V64 Unofficial: only the pair the owner names. data.v64 is there only when the owner has switched it on. */
   const v64Day = day => ((data.v64 || {}).days || []).find(x => x.day === day);
@@ -1201,6 +1244,7 @@
       s.pool && row('Chosen from', s.pool),
       d.locked ? d.issued && row('Locked', stamp(d.issued)) : d.locks_at && !(d.named && d.named.opens) && row(d.decides_by ? 'Decision window' : 'Locks', stamp(d.locks_at) + (d.decides_by ? ' – ' + time(d.decides_by) : '')),
       ...s.matches.map(m => wide(m.match, m.lineups ? 'Line-ups confirmed' : d.locked ? 'No line-ups at lock' : 'Line-ups not out yet', `${m.checks ? `${m.checks - m.missing} of ${m.checks} evidence checks · ` : ''}${m.measured_xg ? `measured xG in ${m.measured_xg.map(([n, of]) => `${n} of ${of}`).join(' and ')} recent matches · ` : ''}${m.injuries ? `${m.injuries} · ` : ''}${m.goals ? `${m.goals} · ` : ''}${prices(m.prices)}`)),
+      ...madeRows(s.made),
       run.settled > 0 && row('Since ' + shortDay(run.since), `${run.wins} of ${run.settled} won`, `Its own estimates add up to ${run.expected.toFixed(1)} ${run.expected.toFixed(1) === '1.0' ? 'win' : 'wins'}`),
       run.locking_soon > 0 && row('All matches locking in the next hour', `${run.freshly_priced} of ${run.locking_soon}`, 'have prices from the last hour'),
       run.last_cycle && row('Last update', stamp(run.last_cycle), run.state === 'delayed' && 'Part of the last update failed and is being retried'),
@@ -1235,7 +1279,10 @@
     const mine = day => n === 5 && v64Box(day);
     if (!d) return [modes(page), title, none('The next doubles come out about a day before kick-off.'), mine(data.today), archiveButton()];
     if (!d.lines.length) return [modes(page), title, days(),
-      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
+      none(`${shortDay(d.day)}. ${d.note}`), n === 5 && d.skip && el('section', { cls: 'card panel review' }, el('h2', {}, 'Why there was no pick'),
+        el('p', {}, `${plural(d.skip.checks, 'check')} before the deadline. ${d.skip.last_reason ? 'Last reason: ' + d.skip.last_reason + '.' : ''}`),
+        el('p', {}, 'Could the data have arrived in time? ' + d.skip.could_data_have_arrived_in_time + '.'), el('small', {}, d.skip.recovery + '. A day without a pick is not a loss.')),
+      n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
     if (n === 10 && d.five_only) return [modes(page), title, days(),
       none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`), archiveButton()];
@@ -1299,7 +1346,7 @@
       days(), slip,
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
-      why, !ten && unofficialBox(d.day), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && readyBox(d),
+      why, !ten && unofficialBox(d.day), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),
       link(n === 5 ? 'Every locked result, and how earlier methods did' : 'All prediction records', null, () => go('archive')),

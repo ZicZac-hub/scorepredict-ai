@@ -30,6 +30,7 @@ import v62_official as official
 import v62_prices as pricing
 import v63_double as hybrid
 import v63_inputs as inputs
+import v65_double as v65
 from v56_double import MINUTE, read, seal, settle, shape, strings
 from zz_agent_tools import DIR
 
@@ -197,7 +198,7 @@ def record(ctx, day):
         return None
     if path.exists():
         return {"day": str(day), "state": (read(path) or {}).get("state")}
-    lock = read(daily.folder(ctx.root) / "decisions" / (str(day) + ".json"))
+    lock = v65.v63_of(read(daily.folder(ctx.root) / "decisions" / (str(day) + ".json")))      # V63's own answer
     if not isinstance(lock, dict) or lock.get("status") != "frozen" or not midnight.is_lock(lock):
         return None
     at = base.now_at_write(ctx)
@@ -269,7 +270,7 @@ def grade(root, now, finals):
     import v57_big_five as daily
     rows, reasons = [], Counter()
     for path in sorted((Path(root) / DIR / "v63_selector" / "named").glob("*.json")):
-        saved, lock = read(path), read(daily.folder(root) / "decisions" / path.name)
+        saved, lock = read(path), v65.v63_of(read(daily.folder(root) / "decisions" / path.name))
         try:
             if not (slate.intact(saved) and saved["version"] == VERSION and saved["day"] == path.stem and saved["research_only"] is True
                     and slate.intact(lock) and saved["official_sha"] == lock["record_sha256"] and saved["cutoff"] == lock["cutoff"]):

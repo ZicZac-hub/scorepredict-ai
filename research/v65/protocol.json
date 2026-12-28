@@ -1,0 +1,42 @@
+{
+ "version": "v65-protocol-1",
+ "written": "2026-12-28T00:42:26+00:00, before any V63/V64 combination was scored on any period (first scored at 00:49 UTC). This time was corrected on the same day: it first read 01:05, which was a typing error. No rule changed.",
+ "scope": "V65 issues the official exact five double and the owner's separately labelled unofficial double. V63 and V64 are kept as read-only benchmarks on the same fixtures, evidence and cutoff.",
+ "known_before_writing": "research/v64/REPORT.md had already compared V63 with V64 on 13 to 26 December. Every December day up to the training cutoff is therefore exploratory here, not a confirmation.",
+ "components": {
+  "v63": "V63's own frozen grid for the match (half V58 match model, half accepted exact-score price consensus), as frozen by the live system 60 minutes before kickoff",
+  "v64": "V64's grid with its mixture weights fitted on earlier days only (walk-forward), from the evidence received by the same cutoff",
+  "market": "the accepted exact-score price consensus alone. A comparison, never a third vote: both engines already contain it"
+ },
+ "combination": {
+  "form": "log-linear pool: q proportional to v63^a * v64^b, a and b not negative, on all 121 cells including the 10-or-more tails",
+  "why_a_pool": "Both engines read the same bookmakers. Multiplying them as independent evidence (a = b = 1) would count that evidence twice. Fitted exponents decide how much each adds.",
+  "regularisation": "ridge of 20 matches' worth towards a + b = 1 (no sharpening) and 5 matches' worth towards the incumbent (a = 1, b = 0). Weight moves to V64 only as far as earlier results support it. Zero is allowed.",
+  "alternative": "linear pool w*v63 + (1-w)*v64 with the same data, reported beside it and used only if the log-linear pool fails its checks",
+  "fitting": "exact optimum of the penalised log loss, repeated from two starts that must agree"
+ },
+ "exclusions": ["1557530", "1557531"],
+ "periods": {"first_fit": ["2026-12-13", "2026-12-16"], "walk_forward": ["2026-12-17", "2026-12-28"]},
+ "minimum_history": {"matches": 200, "days": 4},
+ "activation_rule": {
+  "blend_is_used_when": "on the walk-forward days the pool's log loss is not worse than V63's by more than 0.001 per match, and its 95% day-resampled range against V63 has a lower end above -0.003, and both fitted exponents are finite and settle from two starts",
+  "otherwise": "V65 uses V63's grid unchanged (validated baseline), is shown as degraded, and the matched comparison goes on",
+  "never": "a hand-chosen or forced weight"
+ },
+ "selection": {
+  "pairs": "unchanged: the owner's pair, or V58's reliability-weighted ranking in the existing decision window with the 5% floor, which must now also hold on V65's grid",
+  "alternative": "ranking by V65 coverage in the same window is stored privately as its own study",
+  "lines": "the five likeliest of the 10,000 exact pairs of the two V65 grids. The two matches are treated as independent. No diversity or high-score rule"
+ },
+ "measures": ["log loss of the real 90-minute score", "Brier score", "joint log loss of same-kickoff pairs", "expected and real hits", "event calibration", "ranges resample whole Sydney days"],
+ "prospective": {
+  "starts": "the first real V65 cutoff",
+  "tracks": ["official", "unofficial"],
+  "arms": ["v63", "v64", "v65", "market"],
+  "first_review": {"days": 28, "matches": 400},
+  "superiority_claim_needs": {"days": 60, "settled_doubles": 60, "matches": 1000, "rule": "95% range of the per-match log loss gain over V63 above zero after Holm correction for the compared arms, reproduced by zz-audit's separate code"},
+  "weight_change_needs": "a candidate fitted on earlier results only, 28 fresh days with a gain whose 95% range is above zero, independent reproduction and a reviewed release",
+  "rollback_triggers": ["a V65 record that fails its own validation", "a grid that is not a probability distribution", "V65 behind V63 by 0.01 log loss per match or more after 200 fresh matches with the 95% range below zero", "a second official record for one Sydney day"]
+ },
+ "never": ["count a preview, a replay, a void or a skipped day as a hit or a miss", "change a saved decision", "promote new weights without a reviewed release", "claim an improvement from December's exploratory days"]
+}

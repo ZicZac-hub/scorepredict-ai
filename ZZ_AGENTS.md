@@ -1,4 +1,6 @@
-# Seven independent ZicZac workers
+# Ten independent ZicZac workers
+
+From 28 December 2026 ten workers run. `zz-tactics`, `zz-market` and `zz-critic` are new, and V65 is the engine whose decisions they watch. See [V65](V65_OFFICIAL.md).
 
 The Agents page shows their latest saved results and any problems. Each agent runs in its own Python process with its own time limit, job history and retry state. Each learns a baseline from its own measurements and can ask another agent to investigate an unusual change. The learning runs locally with no new paid AI requests. The separate football forecast panel uses external AI providers.
 
@@ -11,18 +13,27 @@ The Agents page shows their latest saved results and any problems. Each agent ru
 | zz-design | Build the site, validate archived exact five lines, check payload size and flag discrepancies. | Hourly |
 | zz-update | Check workflow history, website reachability and key files. Recheck eligible jobs before restarting them. | 15 minutes, hourly checks |
 | zz-news | Search for injuries and suspensions in the official and additional matches with two AI services. | Every 3 hours, hourly from 6 hours before kick-off, every 30 minutes in the last 2 |
+| zz-tactics | How the score so far changes scoring, chance creation, formations and possible match courses for the matches that are followed. Seeded simulation checked against an exact calculation. | 30 minutes |
+| zz-market | Prices at 48, 24, 12, 6 and 3 hours, 120, 60 and 30 minutes and now, for five markets, without margins. Never fills a missing moment from a later price. After a lock for the audit only. | 15 minutes |
+| zz-critic | What the five lines need, the one event that would end all five, the strongest contrary source and one alternative to test. It can ask once for a recheck before the cutoff. It cannot change a line. | 5 minutes |
+
+New work of the earlier workers: `zz-scores` writes the register of all matches (V63, V64 and V65 before kickoff), `zz-audit` works every V65 decision out again with separate code and reviews wins, losses and skips, and `zz-update` checks the release files and the outside services.
+
+## What every job leaves
+
+`data/zz_agents/findings/<agent>.json` holds the newest report of each job: job, version, sources, received, started and completed times, observations, confidence, recommendations, actual influence, errors, requests, cost when known and next action. A report that says something new is also added to `findings/log/<day>.jsonl`. The critic writes its own view of a set before it reads the others', in `data/zz_agents/v65/views/`.
 
 ## Primary and shadow monitoring
 
-V63 remains primary. The seven existing workers read the private V64 comparison after their main tasks. Data checks price coverage. Scores records log loss and news trials. Pairs measures agreement. Audit checks sealed references, both regulation finals and totals independently. Website checks primary routing. Maintenance checks the shadow job and report age. News follows both sets of matches. The Agents page shows the latest check per worker and verified totals for each track. Shadow lines stay in the repository.
+V63 was primary until 28 December 2026. From 29 December V65 is. The V64 shadow goes on unchanged beside both. The first seven workers read the private V64 comparison after their main tasks. Data checks price coverage. Scores records log loss and news trials. Pairs measures agreement. Audit checks sealed references, both regulation finals and totals independently. Website checks primary routing. Maintenance checks the shadow job and report age. News follows both sets of matches. The Agents page shows the latest check per worker and verified totals for each track. Shadow lines stay in the repository.
 
 The external research panel is separate. Its request and two-fixture limits remain unchanged. Setup refusals pause the affected service for six hours. Rate limits pause a service across fixtures and respect Retry-After. The next eligible Grok call after a rejected legacy request uses the Responses API with the same configured model. Cohere has a 40-second timeout. The panel records accepted responses separately from deferred requests. Only a valid response counts. Billing and credential issues still require provider account changes.
 
 ## Operation
 
-The ZicZac agents workflow schedules a pass every five minutes. GitHub can delay scheduled events. A release tests the agent suite, starts all seven, verifies their reports and publishes them. A manual dispatch can run one named agent. If the published heartbeat is over 12 minutes old, the prediction loop can request a pass after its own locks. It cannot write agent records.
+The ZicZac agents workflow schedules a pass every five minutes. GitHub can delay scheduled events. A release tests the agent suite, starts all ten, verifies their reports and publishes them. A manual dispatch can run one named agent. If the published heartbeat is over 12 minutes old, the prediction loop can request a pass after its own locks. It cannot write agent records.
 
-The queue has a single publisher. Each ready agent can run concurrently with the other six. Work for one agent stays ordered. A task failure can be retried after 4 and 15 minutes. A worker without a required key reports that it could not run. An unrelated success does not clear that problem. Fetching finals uses the existing three-request collector. Maintenance can only restart listed jobs, at most once in 45 minutes and six times a day for failed jobs. It stops after three consecutive failures.
+The queue has a single publisher. Each ready agent can run concurrently with the others. Work for one agent stays ordered. A task failure can be retried after 4 and 15 minutes. A worker without a required key reports that it could not run. An unrelated success does not clear that problem. Fetching finals uses the existing three-request collector. Maintenance can only restart listed jobs, at most once in 45 minutes and six times a day for failed jobs. It stops after three consecutive failures.
 
 If GitHub misses a scheduled shadow check after a successful run, zz-update can replace that check after 45 minutes without a new run or published report. It rechecks the switch, the report and GitHub before dispatch. It requests only the keyless follow task, never fitting or model promotion. A running job, a disabled switch or a latest skipped or cancelled run prevents that dispatch. Replacement checks are limited to 32 in a rolling day, compared with the ordinary 48 scheduled checks. All other jobs retain their existing caps.
 

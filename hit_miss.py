@@ -67,7 +67,7 @@ def grade(root, kind, day, rec, finals, now):
 
 def _checked(ctx, kind, day, rec, registration):
     if kind == "unofficial":
-        return unofficial.valid(rec, day)
+        return unofficial.valid(rec, day, ctx.root)
     return daily.validate(ctx.root, rec, day, registration, ctx.now, archive=True)
 
 

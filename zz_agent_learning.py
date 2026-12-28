@@ -15,6 +15,9 @@ SIGNALS = {
     "zz-news.search": ("failing", 1, 1, "zz-update", "integrity", "AI services that cannot search"),
     "zz-design.website": ("seconds", 1, 4, "zz-update", "integrity", "Website build time"),
     "zz-update.integrity": ("files", -1, 10, "zz-audit", "settlement", "Readable file count"),
+    "zz-tactics.scenarios": ("followed", -1, 4, "zz-data", "freshness", "Matches with a scenario"),
+    "zz-market.history": ("without_prices", 1, 2, "zz-data", "freshness", "Matches without stored prices"),
+    "zz-critic.review": ("spread", 1, .03, "zz-market", "history", "Distance between the sources"),
 }
 
 

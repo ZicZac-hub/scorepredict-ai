@@ -17,7 +17,9 @@ from now") is ``V52_FROM_DAY`` for the double and the one-game pick, and
 is V52's. The V56 switch (owner, 21 Dec 2026: "make V56 primary", no fallback) is
 ``V56_FROM_DAY`` for the double only: on a day V56 records no pick there is no
 official double, and V52 keeps locking its own double beside it as a challenger.
-The one-game pick and the per-game scores stay V52's. The same evening the owner moved
+The one-game pick and the per-game scores stay V52's.
+V63 (24 Dec 2026) and V65 (owner, 28 Dec 2026, from 29 Dec) issue the double in the same
+folder. The engine of a day is always read from its own record, never from the date. The same evening the owner moved
 the engine to big leagues only ("start predicting big league"): the decisions on these days
 are V57's (``v57_big_five``), under the same series key. This module only reads; it never
 changes a record.
@@ -41,14 +43,14 @@ def v58(day):
 
 
 def five_engine(day, record=None):
-    if isinstance(record, dict) and record.get("prediction_engine") == "V63":
-        return "V63"
+    if isinstance(record, dict) and record.get("prediction_engine") in ("V63", "V65"):
+        return record["prediction_engine"]
     return "V58" if v58(day) else "V57"
 
 
 def five_label(day, record=None):
-    if five_engine(day, record) == "V63":
-        return "V63 Exact Five Double"
+    if five_engine(day, record) in ("V63", "V65"):
+        return five_engine(day, record) + " Exact Five Double"
     return "V58 worldwide five" if v58(day) else "V57 big-league five"
 
 

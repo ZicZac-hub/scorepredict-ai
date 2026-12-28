@@ -9,7 +9,7 @@ No prediction method, weight, lock or result is changed by any of this.
 | What | Where on GitHub | Where on the PC (`C:\ZicZac-Backup`) |
 | --- | --- | --- |
 | Live code and original data | `main` | `GitHub-Mirror` |
-| Each version's code | Tags `version/V1` to `version/V64` and later | `Source-Code\V63` and so on |
+| Each version's code | Tags `version/V1` to `version/V65` and later | `Source-Code\V63` and so on |
 | What each version was | [archive/versions](archive/versions/README.md) | `_MANIFEST.json` in each version folder |
 | Later changes to a version | `archive/versions/revisions.jsonl` | `Historical-Archive\Version-Revisions` |
 | Matches, teams, predictions, research | Branch [history-archive](https://github.com/ZicZac-hub/scorepredict-ai/tree/history-archive) | `Finished-Matches`, `Football-Data`, `Team-History`, `Prediction-History`, `AI-Agent-Research`, `Training-Data` |
@@ -60,7 +60,9 @@ The workflow [History archive](.github/workflows/history-archive.yml) runs every
 
 * A checked result always beats a listed one. A disagreement is stored in `finished-matches/disagreements`.
 * A "final score" dated before its own kickoff goes to `finished-matches/impossible` and is not counted.
-* Each engine has its own folder. V63's doubles are in `prediction-history/doubles/V63`, V64's in `prediction-history/shadow/V64`.
+* Each engine has its own folder. V63's doubles are in `prediction-history/doubles/V63`, V65's in `prediction-history/doubles/V65`, V64's in `prediction-history/shadow/V64`.
+* Official days belong to V63 up to 28 December 2026 and to V65 from 29 December. A V65 record holds V63's complete lock and V64's grids inside it.
+* `prediction-history/register` has V65's and V64's complete grids for every match, written before kickoff. `ai-agent-research` has the reports, reviews, price histories and match studies of all ten agents.
 * Candidates that were not chosen are kept with the role "rejected candidate". Selection reasons and the inputs known at the time stay in the original record that `raw` points to.
 * Every file under `data/` has its SHA-256 recorded. If a locked record is edited or deleted, an alert is saved and the storage page shows it.
 
