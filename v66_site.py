@@ -159,7 +159,7 @@ def render(st, root):
         "←  Official match centre", "https://ziczacscorepredict-ai.streamlit.app/"
     )
     st.caption("ZICZAC    /    SYDNEY    /    RESEARCH")
-    st.title("V66 Independent")
+    st.title("V66 Research")
     st.write("Live test model · Exploratory forecasts · V65 remains official")
     target = {
         "agents": "Agent Status",
@@ -362,14 +362,28 @@ def storage(st, root):
     st.subheader("V66 storage")
     st.write("Independent locks", len(list((base / "decisions").glob("*.json"))))
     st.write("Bookmaker locks", len(list((base / "market_locks").glob("*.json"))))
-    st.write("PostgreSQL connection", remote.get("state", "No current receipt"))
+    st.write("Sydney PostgreSQL · Private archive")
+    st.caption(
+        "Every five minutes the database checks the published V66 files. Open the private dashboard for the last committed revision, missing files and stored versions."
+    )
+    st.link_button(
+        "Open private database",
+        "https://supabase.com/dashboard/project/quvgqsapfyqicgfkouvu/editor?schema=v66_private",
+    )
+    st.caption(
+        "Archive health is recorded in the v66_private.health view. A schedule alone does not confirm a successful write."
+    )
+    st.write(
+        "Optional direct database writer",
+        remote.get("state", "No direct writer receipt"),
+    )
     if remote:
         st.json(remote)
     st.write("Repository recovery test", recovery.get("state", "Awaiting check"))
     if recovery:
         st.json(recovery)
     st.caption(
-        "The restore test uses a temporary server. Only a successful external database receipt confirms a separate live copy."
+        "The recovery test uses a temporary PostgreSQL server. The private Sydney archive runs independently of the optional direct writer."
     )
 
 
