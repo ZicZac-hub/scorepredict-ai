@@ -36,6 +36,7 @@ From **30 December 2026** V65 names the day's two matches itself, 24 to 48 hours
 | --- | --- |
 | Repository variable `V65_EARLY` = `off` | The next agents run withdraws open names. Undecided days use the automatic rule |
 | `data/v65/early.json` with `"mode": "off"` | The same, by commit |
+| V65 itself switched off (see below) | No names either |
 
 The collector asks for these prices once per league page, at most 20 a cycle and 150 a day of its 600, and never uses the last 150.
 

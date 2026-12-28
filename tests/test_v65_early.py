@@ -186,10 +186,23 @@ def test_a_name_that_cannot_lock_goes_back_to_the_automatic_rule(ahead, monkeypa
     assert E.about(ahead["root"], DAY)["state"] == "withdrawn"
 
 
-@pytest.mark.parametrize("how", ["file", "variable"])
+def test_a_damaged_name_is_reported_and_taken_back(ahead):
+    _start(ahead)
+    put(ahead["path"], {**read(ahead["path"]), "coverage": .9})
+    assert ahead["pick"](OPENS + 5*HOUR)["metrics"]["days"][DAY] == "withdrawn" and "damaged" in ahead["ctx"].found[0]["text"]
+    assert O.pair(DAY) is None and E.preview(ahead["root"], DAY) is None
+
+
+def test_a_match_listed_twice_is_tried_again_not_taken_back(ahead):
+    _start(ahead)
+    ahead["fixtures"].append({**ahead["fixtures"][0], "fixture_id": "9"})
+    assert ahead["pick"](OPENS + 5*HOUR)["metrics"]["days"][DAY] == "named" and O.pair(DAY)
+
+
+@pytest.mark.parametrize("how", ["file", "variable", "engine"])
 def test_switched_off_it_gives_the_day_back(ahead, how):
     _start(ahead)
-    env = {"V65_EARLY": "off"} if how == "variable" else None
+    env = {"variable": {"V65_EARLY": "off"}, "engine": {"V65_ENGINE": "off"}}.get(how)
     if how == "file":
         put(ahead["root"] / "v65/early.json", {"mode": "off", "approved_by_owner": "2026-12-28"})
         assert O.pair(DAY) is None

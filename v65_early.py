@@ -316,12 +316,12 @@ def withdraw(root, now, day):
     import v59_owner_pair as owner
     if owner.PAIRS.get(day):
         return "the owner named another pair"
-    if (owner.pair(day) or {}).get("by") != BY:
-        return None
+    if not saved(root, day):
+        return "its file was changed or damaged"
     first = owner.first_kickoff(root, day)
     for _, f, why in owner.resolve(root, now, day):
-        if f is None and why[0] in ("off", "moved", "swapped", "ambiguous"):
-            return why[1]
+        if f is None and why[0] in ("off", "moved", "swapped"):
+            return why[1]                 # a match listed twice may still be put right, so it is tried again
     if first is not None and now > first - owner.LAST_LOCK:
         return "the scores could not be locked before the deadline"
     return None
@@ -342,8 +342,9 @@ def task(ctx):
     """zz-pairs: name the pair of the day after tomorrow's midnight, and take back a name that can no longer lock."""
     import v47_pro_five as V
     import v59_owner_pair as owner
+    import v65_double as v65
     root, now, words, states = Path(ctx.root), ctx.now, [], {}
-    on, busy = switched_on(root, getattr(ctx, "env", None)), lock_near(root, now)
+    on, busy = switched_on(root, ctx.env) and v65.enabled(root, ctx.env), lock_near(root, now)      # no V65, no names
     for day in days(now):
         path = _folder(root) / f"{day}.json"
         if (root / "zz_agents" / "exact_five_big" / "decisions" / f"{day}.json").exists():
