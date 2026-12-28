@@ -1,20 +1,20 @@
 # V52 research dashboard
 
-Updated 2026-12-28T00:29:32.439298+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
+Updated 2026-12-28T10:35:40.299349+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
 
 ## Status
 
 | | |
 | --- | --- |
 | Production designation | **V52** for every game locking from the deployment, and the double and one-game pick from 2026-12-14 (owner's decision, 13 Dec 2026) |
-| Research approval | **Not approved**: prospective V52 picks settled so far: 15; on 3,778 unseen settled games the layer's log-loss gain was 0.001813 nats per game (95% 0.000473 to 0.003147), not significant after a Holm correction, and no five-double gain is shown |
+| Research approval | **Not approved**: prospective V52 picks settled so far: 15; on 3,779 unseen settled games the layer's log-loss gain was 0.001812 nats per game (95% 0.000472 to 0.003146), not significant after a Holm correction, and no five-double gain is shown |
 | V51 | keeps locking its own picks every day as the shadow comparison |
 
 ## V52 live record (locked, verified only)
 
 * Exact five: 2 won of 15 verified (model expected 1.695), 0 pending, 0 already lost awaiting the second leg, 0 void.
 * Exact ten: 2 won of 15 verified (model expected 3.016), 0 pending, 0 already lost awaiting the second leg, 0 void.
-* Every game: 1414 verified, exact top score 167, top seven 858, win/draw/loss 727.
+* Every game: 1415 verified, exact top score 168, top seven 859, win/draw/loss 727.
 
 Selection arms on the same verified V52 pairs: A_v51_max_probability 2/15; B3_diversified_cap3 2/15; B_v13_diversified_cap2 3/15; C_balanced_marginal 2/15; D_uncertainty_adjusted 2/15; E_v52_calibrated_joint 2/15; F_bayesian_model_average 2/15; G_scenario_robust 2/15; H_conditional_score_shape_v1 1/3; J_double_eligible_strength_v1 2/11; K_xg_totals_v1 2/7; market_exact_five_v526 2/14
 
@@ -23,26 +23,26 @@ Selection arms on the same verified V52 pairs: A_v51_max_probability 2/15; B3_di
 See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Every-game records:
 
 * v51_every_game: 1170 verified, exact top score 133 (expected 141.43), win/draw/loss 603 (0.5154).
-* v52_every_game: 1414 verified, exact top score 167 (expected 174.46), win/draw/loss 727 (0.5141).
+* v52_every_game: 1415 verified, exact top score 168 (expected 174.58), win/draw/loss 727 (0.5138).
 
 ## Calibration (walk-forward, V52 against its base)
 
 | Outcome | V52 expected / observed (z) |
 | --- | --- |
-| 0-0 | 264.2 / 271 (0.44) |
-| 1-1 | 431.6 / 438 (0.33) |
-| both_score | 2002.5 / 2013 (0.35) |
-| draw | 928.0 / 993 (2.47) |
-| four_plus | 1178.7 / 1227 (1.73) |
-| under_1_5 | 891.1 / 908 (0.66) |
-| under_2_5 | 1789.0 / 1775 (-0.47) |
+| 0-0 | 264.3 / 272 (0.5) |
+| 1-1 | 431.7 / 438 (0.32) |
+| both_score | 2003.0 / 2013 (0.33) |
+| draw | 928.2 / 994 (2.5) |
+| four_plus | 1179.1 / 1227 (1.72) |
+| under_1_5 | 891.2 / 909 (0.69) |
+| under_2_5 | 1789.4 / 1776 (-0.45) |
 
 ## Provider health (V51 collector, last cycle)
 
-* API-Football Pro: 53 of 7500 requests used today (whole account).
+* API-Football Pro: 2708 of 7500 requests used today (whole account).
 * api_football: working
-* goal_api: no_requests_today
-* V47 live loop: live bucket 1/60, daily 13/600, status ok; finals from the daily bucket today: 0.
+* goal_api: working
+* V47 live loop: live bucket 17/60, daily 111/600, status ok; finals from the daily bucket today: 0.
 
 ## Missing evidence at V51/V52 locks (share of locked legs)
 

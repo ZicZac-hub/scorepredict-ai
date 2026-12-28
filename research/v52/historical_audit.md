@@ -1,6 +1,6 @@
 # V52 historical audit: V1-V51 frozen records, measured
 
-Generated 2026-12-28T00:29:32.439298+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
+Generated 2026-12-28T10:35:40.299349+00:00. Read-only over every frozen record. Original prospective records (daily picks and frozen research) are kept apart from revisions, replays and unselected candidates. A pending result is never a loss; quarantined rows are never counted.
 
 ## Exact five doubles by series (original prospective records)
 
@@ -28,14 +28,14 @@ Generated 2026-12-28T00:29:32.439298+00:00. Read-only over every frozen record. 
 | v15_AI_assisted | 15 | frozen_research | 16 | 13 | 0 | 0.0% (0%-23%) | 0.0 | 0/0 | 1 | 0 |
 | v15_baseline_V8 | 15 | frozen_research | 16 | 13 | 0 | 0.0% (0%-23%) | 1.093 | 0/0 | 1 | 0 |
 | v19 | 19 | frozen_research | 2 | 2 | 0 | 0.0% (0%-66%) | 0.186 | 0/0 | 0 | 0 |
-| v21_baseline_v8 | 21 | frozen_research | 35 | 33 | 1 | 3.0% (1%-15%) | 2.577 | 0/0 | 2 | 0 |
-| v21_bivariate_poisson_c012 | 21 | frozen_research | 35 | 33 | 1 | 3.0% (1%-15%) | 2.688 | 0/0 | 2 | 0 |
-| v21_negative_binomial_r3 | 21 | frozen_research | 35 | 33 | 0 | 0.0% (0%-10%) | 2.733 | 0/0 | 2 | 0 |
-| v21_poisson_marginal | 21 | frozen_research | 35 | 33 | 1 | 3.0% (1%-15%) | 2.568 | 0/0 | 2 | 0 |
-| v22_baseline_v8 | 22 | frozen_research | 9 | 8 | 2 | 25.0% (7%-59%) | 0.518 | 0/0 | 1 | 0 |
-| v22_v22_research | 22 | frozen_research | 9 | 8 | 2 | 25.0% (7%-59%) | 0.522 | 0/0 | 1 | 0 |
-| v23_baseline_v8 | 23 | frozen_research | 37 | 35 | 3 | 8.6% (3%-22%) | 2.421 | 0/0 | 2 | 0 |
-| v23_v23_market_form | 23 | frozen_research | 37 | 35 | 3 | 8.6% (3%-22%) | 2.352 | 0/0 | 2 | 0 |
+| v21_baseline_v8 | 21 | frozen_research | 36 | 33 | 1 | 3.0% (1%-15%) | 2.577 | 0/0 | 3 | 0 |
+| v21_bivariate_poisson_c012 | 21 | frozen_research | 36 | 33 | 1 | 3.0% (1%-15%) | 2.688 | 0/0 | 3 | 0 |
+| v21_negative_binomial_r3 | 21 | frozen_research | 36 | 33 | 0 | 0.0% (0%-10%) | 2.733 | 0/0 | 3 | 0 |
+| v21_poisson_marginal | 21 | frozen_research | 36 | 33 | 1 | 3.0% (1%-15%) | 2.568 | 0/0 | 3 | 0 |
+| v22_baseline_v8 | 22 | frozen_research | 10 | 8 | 2 | 25.0% (7%-59%) | 0.518 | 0/0 | 2 | 0 |
+| v22_v22_research | 22 | frozen_research | 10 | 8 | 2 | 25.0% (7%-59%) | 0.522 | 0/0 | 2 | 0 |
+| v23_baseline_v8 | 23 | frozen_research | 38 | 35 | 3 | 8.6% (3%-22%) | 2.421 | 0/0 | 3 | 0 |
+| v23_v23_market_form | 23 | frozen_research | 38 | 35 | 3 | 8.6% (3%-22%) | 2.352 | 0/0 | 3 | 0 |
 | v25_analyst_baseline_five | 25 | frozen_research | 36 | 34 | 1 | 2.9% (1%-15%) | 0.0 | 0/0 | 2 | 0 |
 | v25_analyst_robust_five | 25 | frozen_research | 36 | 34 | 2 | 5.9% (2%-19%) | 0.0 | 0/0 | 2 | 0 |
 | v25_anchored_anchored | 25 | frozen_research | 24 | 22 | 1 | 4.5% (1%-22%) | 1.663 | 0/0 | 2 | 0 |
@@ -146,7 +146,7 @@ Read with care: research arms of one study were frozen on the SAME fixture pairs
 | Series | Verified | Exact top score | Expected | Top seven | Win/draw/loss correct | 0-1 goals exp/obs | 4+ goals exp/obs |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | v51_every_game | 1170 | 133 | 141.43 | 681 | 603 (0.5154) | 252.4/233 | 396.7/423 |
-| v52_every_game | 1414 | 167 | 174.46 | 858 | 727 (0.5141) | 323.2/319 | 453.6/466 |
+| v52_every_game | 1415 | 168 | 174.58 | 859 | 727 (0.5138) | 323.4/319 | 454.0/466 |
 
 ## Failure categories over settled, lost frozen doubles
 
