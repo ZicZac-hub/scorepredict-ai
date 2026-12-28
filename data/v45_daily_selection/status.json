@@ -871,14 +871,14 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-28T16:41:24.586839+00:00",
+    "checked_at_utc": "2026-12-28T17:58:26.019325+00:00",
     "days": {
       "2026-12-29": {
         "blocker": "fewer_than_two_qualified_fixtures",
         "eligible_pairs": 0,
         "pair_rejections": {},
-        "qualified_fixtures": 1,
-        "scanned_fixtures": 3,
+        "qualified_fixtures": 0,
+        "scanned_fixtures": 2,
         "status": "insufficient_evidence"
       }
     },
@@ -930,7 +930,7 @@
             "score": 35,
             "statuses": {
               "history": "ready",
-              "lineup": "window_not_open",
+              "lineup": "missing",
               "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
@@ -951,7 +951,7 @@
             "score": 35,
             "statuses": {
               "history": "ready",
-              "lineup": "window_not_open",
+              "lineup": "missing",
               "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
@@ -962,77 +962,6 @@
         "provider": "API-Football",
         "qualified": false,
         "sydney_date": "2026-12-29"
-      },
-      {
-        "fixture_id": "1575586",
-        "forecasts": [
-          {
-            "forecast_id": "3c1ece881005f3c240a7ad61ff19ca2f20ba39db953c2b8aa6945b9e423417a8",
-            "history_ready": true,
-            "model_key": "v8_near",
-            "points": {
-              "history": 35,
-              "lineup": 0,
-              "market": 20,
-              "xg": 0
-            },
-            "qualified": true,
-            "score": 55,
-            "statuses": {
-              "history": "ready",
-              "lineup": "window_not_open",
-              "market": "qualified",
-              "xg": "missing_or_stale"
-            },
-            "xg_captured_at_utc": null,
-            "xg_provider": null
-          },
-          {
-            "forecast_id": "c200f86c1e02d3c7a9f978718aef93d3199509ea5fece2439d96d1403d820cfc",
-            "history_ready": true,
-            "model_key": "v8_near",
-            "points": {
-              "history": 35,
-              "lineup": 0,
-              "market": 20,
-              "xg": 0
-            },
-            "qualified": true,
-            "score": 55,
-            "statuses": {
-              "history": "ready",
-              "lineup": "window_not_open",
-              "market": "qualified",
-              "xg": "missing_or_stale"
-            },
-            "xg_captured_at_utc": null,
-            "xg_provider": null
-          },
-          {
-            "forecast_id": "d65483ab2ebe80521aa0446994a4569cf019fbb61d3e69b48eca63e3a8000bec",
-            "history_ready": true,
-            "model_key": "v8_near",
-            "points": {
-              "history": 35,
-              "lineup": 0,
-              "market": 20,
-              "xg": 0
-            },
-            "qualified": true,
-            "score": 55,
-            "statuses": {
-              "history": "ready",
-              "lineup": "window_not_open",
-              "market": "qualified",
-              "xg": "missing_or_stale"
-            },
-            "xg_captured_at_utc": null,
-            "xg_provider": null
-          }
-        ],
-        "provider": "API-Football",
-        "qualified": true,
-        "sydney_date": "2026-12-29"
       }
     ],
     "rejections": {
@@ -1040,8 +969,9 @@
     },
     "upcoming_preflight": {
       "counts": {
-        "in_selection_window": 3,
-        "outside_24h_selection_window": 29
+        "in_selection_window": 2,
+        "outside_24h_selection_window": 29,
+        "too_close_to_kickoff": 1
       },
       "fixtures": [
         {
@@ -1329,7 +1259,7 @@
           "kickoff_utc": "2026-12-28T18:00:00+00:00",
           "provider": "API-Football",
           "selection_window_opens_utc": "2026-12-27T18:00:00+00:00",
-          "status": "in_selection_window",
+          "status": "too_close_to_kickoff",
           "sydney_date": "2026-12-29"
         }
       ],
