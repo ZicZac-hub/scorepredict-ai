@@ -1251,6 +1251,14 @@ def _build_from(root):
         LOG.exception("The separate website build failed")
         return build(root=root)
     agents = fresh.get("agents") or {}
+    # A refresh can use an older builder that replaced V66 with "engine" before
+    # passing through the raw shadow report. Translate only those legacy fields.
+    for group, field in (("agents", "last_result"), ("messages", "answer")):
+        for row in agents.get(group) or []:
+            value = row.get(field)
+            if isinstance(value, str) and value.startswith("engine shadow · {"):
+                from zz_agents import _shadow_summary
+                row[field] = "Shadow research · " + _shadow_summary(value.removeprefix("engine shadow · "))
     if agents.get("code"):           # the build says which code is newest; the page is served by this one
         agents["newest_code"] = agents["code"] == _served_code()
     with _LOCK:
