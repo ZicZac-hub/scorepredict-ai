@@ -5,6 +5,8 @@ from pathlib import Path
 import math
 import numpy as np
 from v66_data import (
+    BAD,
+    SYD,
     VERSION,
     UTC,
     utc,
@@ -125,11 +127,18 @@ def audit(root, now):
     market_checked = grade(root, current)
     table = scorecard(base)
     save(base / "accuracy.json", table)
+    # Compared only here, after every arm is sealed. No forecaster reads this file.
+    from v66_scoreboard import build
+
+    board = build(Path(root), now, current)
+    save(base / "scoreboard.json", board)
     return dict(
         checked=checked,
         settled=finished,
         windows=list(table),
         market_checked=market_checked,
+        compared=board["common"][0]["n"],
+        refused=sum(board["records_refused"].values()),
     )
 
 
@@ -311,6 +320,45 @@ def summary(agent, detail):
     if agent == "zz-audit":
         return f"{detail['checked']} locks reviewed · {detail['settled']} settled"
     return "See the dated research receipt"
+
+
+STALE, GONE = 15, 180  # minutes after the time a report was due
+
+
+def worker_status(root, agent, now):
+    """What the saved records prove about one worker's V66 task. Being scheduled proves nothing.
+
+    Running       the queue holds this task with a lease that has not ended
+    Successful    the last run finished and the next is not overdue
+    Failed        the last run stopped on an error, or its report does not hold together
+    Stale         the next report is more than 15 minutes late
+    Disconnected  no report at all, or none for three hours after one was due
+    """
+    base = Path(root) / "zz_agents"
+    item = read(folder(root) / "agents" / (agent + ".json"), {})
+    out = dict(status="Disconnected", text="No report has arrived", last=None, due=None)
+    try:
+        if item:
+            last = utc(item["last_success"]) if item.get("last_success") else None
+            at, due = utc(item["at"]), utc(item["next"])
+            late = (now - due).total_seconds() / 60
+            out.update(last=last, due=due)
+            if item.get("error"):
+                out.update(status="Failed", text=item["error"])
+            elif not item.get("work") or last != at or at > now or at >= due:
+                out.update(status="Failed", text="The report does not hold together")
+            else:
+                out.update(status="Successful", text=summary(agent, item["work"]))
+            if late > GONE:
+                out.update(status="Disconnected", text="No report since " + at.astimezone(SYD).strftime("%d %b %H:%M"))
+            elif late > STALE and out["status"] == "Successful":
+                out.update(status="Stale", text=f"Report {late:.0f} minutes late. Last: " + out["text"])
+        open_tasks = (read(base / "queue.json", {}) or {}).get("open", [])
+        if any(t["agent"] == agent and t["kind"] == "v66" and t["status"] == "running" and utc(t["lease_until"]) > now for t in open_tasks):
+            out.update(status="Running")
+    except (*BAD, AttributeError):
+        out.update(status="Failed", text="The report does not hold together")
+    return out
 
 
 def task(ctx):

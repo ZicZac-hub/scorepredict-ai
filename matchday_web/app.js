@@ -210,7 +210,7 @@
   }
 
   /* ---------- agents: only what their own records show */
-  const STATUS = { running: 'Running now', completed: 'Just finished', idle: 'Waiting for next run', failed: 'Failed', unavailable: 'Could not run', offline: 'Not running' };
+  const STATUS = { running: 'Running now', completed: 'Just finished', idle: 'Waiting for next run', failed: 'Failed', unavailable: 'Could not run', stale: 'Stale', offline: 'Disconnected' };
   const ago = iso => {
     if (!iso) return 'never';
     const m = Math.round((Date.now() - new Date(iso)) / 60000);
@@ -512,6 +512,7 @@
             ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), liveText(next.live))
             : el('small', {}, `1 game pick · ${onDay(next.day, { weekday: 'short' })}`)), num(time(next.ko), 'time')),
         link('V66 + Bookmakers', 'Price-assisted scores and evidence', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66&section=books', '_blank', 'noopener')),
+        link('Compare the models', 'V65, V66 and V66 + Bookmakers on real results', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66&section=accuracy', '_blank', 'noopener')),
         link('V66 workers', 'Latest checks and schedules', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66&section=agents', '_blank', 'noopener')),
         link('V66 Independent', 'Shadow scores, results and comparison', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66', '_blank', 'noopener')),
         agentsButton(),
