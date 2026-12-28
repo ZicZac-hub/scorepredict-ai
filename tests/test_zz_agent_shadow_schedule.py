@@ -103,7 +103,7 @@ def test_new_report_rechecks_stale_agents_once_mid_run(tmp_path):
 def test_owner_window_keeps_worker_ready_despite_a_delayed_schedule(tmp_path, monkeypatch):
     import v64_comparison as pair
     from test_v64_worker import DAY, KO, MIN, PAIR, fixture, listing
-    monkeypatch.setattr(pair.owner, "PAIRS", {DAY: PAIR})
+    monkeypatch.setattr("v65_early.nomination", lambda day, root=None: PAIR if day == DAY else None)
     listing(tmp_path, fixture("5"), fixture("6"))
     opens = pair.owner.lock_opens(DAY, KO)
     assert not pair.near_decision(tmp_path, opens - 91*MIN)

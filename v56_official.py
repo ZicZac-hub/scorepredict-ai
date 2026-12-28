@@ -310,10 +310,14 @@ def owner_status(root, now, day):
 
 
 def open_days(now):
-    """Sydney days routed to V56 that can still get a decision: today and tomorrow."""
+    """Sydney days routed to V56 that can still get a decision: today, tomorrow and, once V65 has named its
+    pair, the day after."""
     V, _, _, _ = _modules()
     today = date.fromisoformat(V.sydney_day(now))
     days = [today.isoformat(), (today + timedelta(days=1)).isoformat()]
+    later = (today + timedelta(days=2)).isoformat()
+    if named_by(later) == "V65":
+        days.append(later)
     return [d for d in days if website_routing.shows(website_routing.V56_BIG, d)]
 
 

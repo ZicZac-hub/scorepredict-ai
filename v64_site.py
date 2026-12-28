@@ -75,5 +75,5 @@ def view(root, now, finals, env=None):
     now = V.utc(now)
     rows = {r["day"]: r for r in worker.results(root, now, finals)}
     since = min(rows, default=None)
-    days = [d for d in sorted(owner.EXTRAS) if d in rows or d >= V.sydney_day(now) and (since is None or d >= since)][-DAYS_SHOWN:]
+    days = [d for d in owner.extra_days() if d in rows or d >= V.sydney_day(now) and (since is None or d >= since)][-DAYS_SHOWN:]
     return {"mode": mode, "days": [_day(root, d, now, rows.get(d)) for d in days], "record": _record(list(rows.values()))}

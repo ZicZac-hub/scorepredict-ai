@@ -1,4 +1,4 @@
-"""V65 names the day's two matches 24 to 48 hours ahead; the scores still lock at midnight through the one lock."""
+"""V65 alone names the day's two official matches, 30 to 54 hours ahead; the scores still lock at midnight through the one lock."""
 from datetime import timedelta
 import json
 from pathlib import Path
@@ -24,7 +24,7 @@ from zz_agent_tools import read
 
 pytestmark = pytest.mark.v56_site
 HOUR = timedelta(hours=1)
-OPENS = MIDNIGHT - 24*HOUR
+OPENS = MIDNIGHT - 30*HOUR
 GRID = [[1/121]*11 for _ in range(11)]
 
 
@@ -56,7 +56,7 @@ def ahead(named, monkeypatch):                                                  
     release(root, monkeypatch, DAY)
     legs = [leg(5, .16), leg(6, .15, KO + HOUR), leg(7, .10), leg(8, .11)]
     count = {"listed": 40, "without_recent_prices": 25, "priced": 15, "refused": {}}
-    monkeypatch.setattr(E, "legs", lambda r, now, day: (named.get("legs", legs) if day == DAY else [], dict(count)))
+    monkeypatch.setattr(E, "legs", lambda r, now, day, **k: (named.get("legs", legs) if day == DAY else [], dict(count)))
     monkeypatch.setattr(E, "lock_near", lambda r, now: named.get("busy", False))
 
     def pick(at, env=None):
@@ -105,21 +105,27 @@ def test_nothing_is_named_from_too_little_evidence_or_beside_a_lock(ahead):
         assert "no pair yet" in ahead["pick"](at)["summary"] and not ahead["path"].exists()
     assert O.pair(DAY) is None and D.pool_of(DAY) == "every_league" and D.floor(DAY) == .05
     ahead["legs"] = ahead["all"]
-    ahead["pick"](MIDNIGHT)                                 # the day itself has begun: never named afterwards
+    ahead["pick"](MIDNIGHT + MIN)                           # the day itself has begun: never named afterwards
     assert not ahead["path"].exists()
 
 
-def test_the_owners_pair_always_wins(ahead, monkeypatch):
-    mine = {DAY: {"asked": OPENS.isoformat(), "games": GAMES[::-1]}}
-    monkeypatch.setattr(O, "PAIRS", mine)
+@pytest.mark.parametrize("where", ["PAIRS", "EXTRAS"])
+def test_a_pair_the_owner_gives_is_unofficial_wherever_it_is_written(ahead, monkeypatch, where):
+    mine = {"asked": OPENS.isoformat(), "games": GAMES[::-1]}
+    monkeypatch.setattr(O, where, {DAY: mine})
+    assert O.pair(DAY) is None and O.extra(DAY) == mine and O.extra_days() == [DAY] and D.pool_of(DAY) == "every_league"
     ahead["pick"](OPENS + E.WAIT)
-    assert not ahead["path"].exists() and O.by(DAY) == "owner" and D.floor(DAY) == 0.
-    monkeypatch.setattr(O, "PAIRS", {})
-    ahead["pick"](OPENS + E.WAIT)
-    monkeypatch.setattr(O, "PAIRS", mine)                   # named by the owner after V65 did, before the lock
-    assert O.pair(DAY) == mine[DAY] and "by" not in O.record(DAY)
-    assert ahead["pick"](OPENS + 5*HOUR)["metrics"]["days"] == {DAY: "withdrawn"}
-    assert read(ahead["path"].with_name(f"{DAY}.withdrawn.json"))["reason"] == "the owner named another pair"
+    assert O.by(DAY) == "V65" and O.pair(DAY) != mine and O.extra(DAY) == mine
+    assert ahead["pick"](OPENS + 5*HOUR)["metrics"]["days"] == {DAY: "named"}                  # it never replaces V65's pair
+    both = {**mine, "asked": (OPENS + HOUR).isoformat()}
+    monkeypatch.setattr(O, "EXTRAS" if where == "PAIRS" else "PAIRS", {DAY: both})
+    assert O.extra(DAY) == both                                                               # the later of two
+
+
+def test_earlier_days_keep_the_owners_official_pair():
+    assert E.FIRST == "2026-12-30" and max(O.PAIRS) < E.FIRST, "V65 alone chooses the official pair now: put the owner's matches into EXTRAS"
+    assert O.by("2026-12-29") == O.by("2026-12-28") == "owner" and O.pair("2026-12-28") == O.PAIRS["2026-12-28"] and O.floor("2026-12-29") == 0.
+    assert O.extra("2026-12-29") == O.EXTRAS["2026-12-29"]
 
 
 def _start(state):
@@ -212,7 +218,8 @@ def test_switched_off_it_gives_the_day_back(ahead, how):
 
 
 def test_the_page_says_named_and_not_locked(ahead):
-    comparing = M._v56_doubles(ahead["root"], OPENS + HOUR, {}, D.V, big)[DAY]
+    assert DAY not in M._v56_doubles(ahead["root"], OPENS + HOUR, {}, D.V, big)            # two days ahead: shown once it is named
+    comparing = M._v56_doubles(ahead["root"], OPENS + 7*HOUR, {}, D.V, big)[DAY]
     assert comparing["ahead"]["state"] == "comparing" and not comparing["lines"]
     _start(ahead)
     ahead["clock"]["now"] = at = OPENS + 4*HOUR

@@ -749,6 +749,16 @@ def _ahead(root, day, now=None):
         return None
 
 
+def _week(root, now):
+    """The coming days: the pair V65 named or, further ahead, its favourite, which is no pick. Or None."""
+    try:
+        import v65_week
+        return v65_week.view(root, now)
+    except Exception:  # noqa: BLE001
+        LOG.exception("The week ahead is unavailable")
+        return None
+
+
 def _v65(what, *args):
     """One view of the engine that decides now (``v65_site``), or None. The page never depends on it."""
     try:
@@ -764,7 +774,7 @@ def _unofficial(root, cutoff, finals):
     try:
         import unofficial_pair
         import v59_owner_pair as owner
-        rows = [unofficial_pair.view(root, cutoff, day, finals) for day in sorted(owner.EXTRAS)[-7:]]
+        rows = [unofficial_pair.view(root, cutoff, day, finals) for day in owner.extra_days()[-7:]]
         return [{**r, "lines": [[a, b, round(100*p, 2)] for (a, b), p in zip(r.get("lines") or [], r.get("chances") or [])],
                  "coverage": round(100*r["coverage"], 1) if r.get("coverage") else None} for r in rows]
     except Exception:  # noqa: BLE001  the page never depends on it
@@ -1089,7 +1099,7 @@ def build(root=None, now=None, *, history=True):
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
-            "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": unofficial,
+            "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": unofficial, "week": _week(root, cutoff),
             **_v64(root, cutoff, finals),
             "prediction_archive": prediction_archive, "service": {**_service(base, doubles, today), "unofficial_made": _unofficial_made(root, unofficial)},
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),

@@ -38,6 +38,15 @@ def fixtures(root, now, *, days=LAST + 1):
     return sorted(out.values(), key=lambda f: (V.utc(f["kickoff_utc"]), f["fixture_id"]))
 
 
+def first(root, now):
+    """V65's favourites of the coming week. Their histories, absences and meetings are collected before the others'."""
+    try:
+        import v65_week
+        return v65_week.favourites(root, now)
+    except Exception:  # noqa: BLE001  the big matches are collected in any case
+        return []
+
+
 def collect(root, now, api, account, log=None):
     """One list or one match per cycle. Never with priority, never past ``SHARE`` or ``DAILY``."""
     import v47_pro_five as V
@@ -77,7 +86,7 @@ def collect(root, now, api, account, log=None):
                 report["lists"] = 1
         else:
             attempts = V._Attempts(base, now)
-            for f in fixtures(root, now):
+            for f in first(root, now) + fixtures(root, now):
                 if report["matches"] >= PER_CYCLE or not api.ready:
                     break
                 if attempts.recent(f["fixture_id"], MATCH_AGE):

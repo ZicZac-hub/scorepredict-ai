@@ -1178,6 +1178,11 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                 report["ahead"] = v60_ahead.collect(root, cutoff, api, account, log)
             except Exception as exc:  # noqa: BLE001
                 report["errors"].append({"step": "ahead", "type": type(exc).__name__})
+            try:
+                import v65_week           # prices of the coming week, for V65's favourites and its choice of a pair
+                report["week"] = v65_week.collect(root, cutoff, api, account)
+            except Exception as exc:  # noqa: BLE001
+                report["errors"].append({"step": "week", "type": type(exc).__name__})
         if log:
             log.save()
         if expand and out["live_allowance"]["can_expand"]:

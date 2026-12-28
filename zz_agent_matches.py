@@ -18,7 +18,7 @@ from pathlib import Path
 from zz_agent_tools import DIR, read, utc, write
 
 FOLDER = "matches"
-LIMIT, PER_RUN = 16, 8                 # dossiers kept current, and written in one pass
+LIMIT, PER_RUN = 26, 8                 # dossiers kept current, and written in one pass
 KEEP = timedelta(days=3)
 NEAR, FAR = timedelta(minutes=14), timedelta(hours=3)        # how old a dossier may get
 OUTSIDE = ("prediction", "goal_api")   # advice splits, not measured chances
@@ -70,6 +70,8 @@ def targets(root, now):
     ranked = sorted((g for g in preview if g.get("core")), key=lambda g: -sum(p for _, p in g["top"][:5]))
     for g in ranked[:6]:
         add("predictable", g)
+    for f in ahead.first(root, now):        # V65's favourites of the coming week: researched long before their day
+        add("planned", f)
     for f in ahead.fixtures(root, now):
         add("coming", f)
     return out[:LIMIT]
@@ -394,7 +396,7 @@ def research(ctx):
     counts = Counter(why for why, _ in wanted)
     ctx.ask("zz-audit", "matches_check", f"match research {ctx.now:%Y-%m-%d %H}" + (" pair changed" if changed else ""))
     return {"summary": f"{len(wanted)} matches followed ({counts['official']} official, {counts['unofficial']} unofficial, {counts['predictable']} most "
-                       f"predictable, {counts['coming']} of the coming days); {len(done)} updated",
+                       f"predictable, {counts['planned']} of V65's favourites for the week, {counts['coming']} other matches of the coming days); {len(done)} updated",
             "metrics": {"followed": len(wanted), "by_reason": dict(counts), "updated": done, "waiting": max(0, len(todo)-PER_RUN),
                         "failed": failed, "live_change": False}}
 

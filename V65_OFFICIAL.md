@@ -15,18 +15,23 @@ If V64 has no answer for a match, that match keeps V63's grid and the record say
 
 V63 and V64 read many of the same bookmakers, so their agreement is not independent evidence. The combination is a weighted mean, not a product, and each record lists the shared bookmakers.
 
-## The two matches are named a day ahead
+## V65 chooses the two matches itself, days ahead
 
-From **30 December 2026** V65 names the day's two matches itself, 24 to 48 hours before they start (owner, 28 December 2026). `v65_early.py`, job `zz-pairs.early_pick`.
+From **30 December 2026** only V65 chooses the official pair (owner, 28 December 2026). Matches the owner gives go into `v59_owner_pair.EXTRAS` and are the **unofficial** pair, locked and graded apart. An entry in `PAIRS` for such a day is read as unofficial too.
 
-1. **When.** The naming of a Sydney day opens at midnight Sydney at the start of the day before. It happens when the price collector has asked for every league of that day, at the latest three hours later, and is tried every ten minutes until the day itself begins.
-2. **What is compared.** Every listed match of the day between senior first teams with at least three bookmakers' exact-score prices that pass the ordinary price limits at the moment they were stored (not older than 16 hours at the naming). The 14 matches with the most concentrated prices are worked out in full by V63 and V64.
-3. **Which pair.** The highest chance of five lines times both reliability discounts. Four different teams, at least 5%, at least four matches worked out. The two kickoffs may be any time apart on that day.
-4. **The scores are not fixed then.** They lock at midnight Sydney of the match day, with prices of that moment, through the lock the owner's named pairs use (`V61_OWNER_LOCK.md`). The page shows provisional scores until then and says so. The floor of 5% applies again at the lock.
-5. **Nothing is swapped.** A name is written once. It is withdrawn, with the reason, only when a match is called off or moved, when the scores could not be locked before the deadline, when the owner names another pair, or when this is switched off. The day then goes back to the automatic rule, 25 to 20 minutes before a kickoff.
-6. **The owner's own pair always comes first**, and a day still has one decision.
+| When (Sydney) | What | Official? |
+| --- | --- | --- |
+| From 7 days before | `v65_week` keeps a favourite pair for each day. The agents collect both teams' histories, meetings, absences, prices and news | No. It can change |
+| 6 pm to 9 pm two days before (30 to 54 hours before kickoff) | `v65_early` compares every match of the day and names the pair | Yes, the matches |
+| Midnight at the start of the match day | The five scores lock with the prices of that moment | Yes, the scores |
 
-**Why not a week ahead.** Bookmakers' exact-score prices are rarely offered to this app earlier than two days before a match. Of 1,275 stored matches about 40 had them more than 48 hours ahead. A pair without them cannot be compared.
+1. **What is compared.** Every listed match of the day between senior first teams with at least three bookmakers' exact-score prices that passed the ordinary price limits when they arrived (at most 16 hours before the naming). The 14 matches with the most concentrated prices are worked out in full by V63 and V64.
+2. **Which pair.** The highest chance of five lines times both reliability discounts. Four different teams, at least 5%, at least four matches worked out. The two kickoffs may be any time apart on that day. If too few bookmakers have published by 9 pm it is tried again every ten minutes until the day begins.
+3. **The scores are not fixed then.** They lock through `V61_OWNER_LOCK.md`. The page shows provisional scores until then and says so. The floor of 5% applies again at the lock.
+4. **Nothing is swapped.** A name is written once. It is withdrawn, with the reason, only when a match is called off or moved, when the scores could not be locked before the deadline, or when this is switched off. The day then goes back to the automatic rule, 25 to 20 minutes before a kickoff.
+5. **One official decision a day**, as before. Every new favourite is saved once in `data/zz_agents/v65/weekly/`, so early choices can be compared with later ones.
+
+**How early are there prices?** Until 28 December this document said exact-score prices are rarely offered earlier than two days before a match. That was wrong: the app had not asked. A check of all leagues on 28 December found three or more bookmakers for 60 matches of the known leagues one day ahead, 21 two days, 3 three days, 28 four days, 57 five days and 24 six days ahead. Low-scoring leagues such as Egypt, Algeria and Tunisia are often priced only one or two days before. A pair fixed a week ahead would miss them, so the final choice waits until two days before.
 
 **Why the scores wait.** On 476 finished matches (15 days) a V63 forecast made about 30 hours ahead had 0.012 more log loss than one made an hour ahead (95% range -0.005 to +0.027). That is more than V65 gains over V63.
 
@@ -38,7 +43,7 @@ From **30 December 2026** V65 names the day's two matches itself, 24 to 48 hours
 | `data/v65/early.json` with `"mode": "off"` | The same, by commit |
 | V65 itself switched off (see below) | No names either |
 
-The collector asks for these prices once per league page, at most 20 a cycle and 150 a day of its 600, and never uses the last 150.
+For the naming the collector asks once per league page, at most 20 a cycle and 150 a day of its 600, and never uses the last 150. The week ahead has its own limit of 240 requests a day, stops when the account has used 60% of its day, and never runs with priority.
 
 ## What the weights rest on
 
@@ -74,7 +79,7 @@ Only `zz-pairs` writes decisions. It creates the day's file once. A second write
 | --- | --- |
 | zz-data | unchanged |
 | zz-scores | keeps the register: V63's, V64's and V65's grids of every frozen match, written before kickoff |
-| zz-pairs | names the pair a day ahead; V65 decision and preview; the pair V65 would choose alone, kept private |
+| zz-pairs | follows a favourite for each day of the coming week and names the official pair two days ahead; V65 decision and preview; the pair V65 would choose alone, kept private |
 | zz-audit | works every V65 decision out again with separate code; compares V63, V64, V65 and prices; reviews wins, losses and skips |
 | zz-design, zz-news | unchanged |
 | zz-update | checks that the switch, weights and registration agree and which outside services answer |
@@ -95,7 +100,8 @@ Live means it can change a V65 score or decision. Research means it is computed,
 | Validated player adjustment | V63 | V58's own rule, unchanged | `test_zz_agent_players`, `test_v63_baseline` | Live when its data exist |
 | Readiness, freshness and identity checks | V63 | nested `v63_reference`, checked by `v65_double.unwrap` | `test_v65_engine` | Live |
 | Reliability-weighted choice of the two matches | V63 | same ranking; floor must hold on V58, V63 and V65 | `test_v65_engine`, `test_v57_*` | Live |
-| Pair named a day ahead by V65 | new | `v65_early`, locked by `v61_owner_lock` | `test_v65_early` | Live from 30 December 2026 |
+| Pair chosen by V65 alone, 30 to 54 hours ahead | new | `v65_early`, locked by `v61_owner_lock` | `test_v65_early` | Live from 30 December 2026 |
+| Favourites and research from a week ahead | new | `v65_week`, `v60_ahead`, `zz_agent_matches`, `zz_agent_news` | `test_v65_week` | Research |
 | Owner's pair, midnight lock, unofficial pair | V61, V63 | `v61_owner_lock`, `unofficial_pair` | `test_v61_owner_lock`, `test_unofficial_pair`, `test_v65_engine` | Live |
 | Bayesian attack and defence, opponent, league, venue, uncertainty | V64 | `v65_adapters` calls `v64_model` | `test_v64_model`, `test_v65_model` | Live, 35% share |
 | Shots on target and measured xG in the strengths | V64 | same | `test_v64_model` | Live where measured |
