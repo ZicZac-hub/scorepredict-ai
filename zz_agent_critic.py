@@ -183,7 +183,7 @@ def task(ctx):
             summary.append(f"{item['day']} {item['track']}: every line needs {' and '.join(r['must_stay_scoreless_on_every_line'])} scoreless")
     views = shared.collect_views(ctx.root, found, ctx.now)
     cases = _cases(ctx.root)
-    text = "; ".join(summary) if summary else f"{len(found)} sets reviewed, no team has to stay scoreless on every line" if found else "No open set to review"
+    text = "; ".join(summary) if summary else f"{len(found)} {'set' if len(found) == 1 else 'sets'} reviewed, no team has to stay scoreless on every line" if found else "No open set to review"
     first = found[0]["review"] if found else {}
     return {"summary": text, "metrics": {"reviewed": [{k: f[k] for k in ("day", "track", "kind", "engine", "text")} for f in found], "asked": asked, "cases": cases,
                                          "spread": max((f["review"]["strongest_contrary_evidence"] or {}).get("spread_between_sources", 0.) for f in found) if found else 0.,

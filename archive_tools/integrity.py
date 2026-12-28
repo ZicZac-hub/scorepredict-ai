@@ -25,7 +25,7 @@ LOCKED = re.compile(r"^data/(?:"
                     r"|prospective_ledger/(?:forecasts|settlements)/"
                     r"|v10_prospective/(?:forecasts|doubles|robust_doubles)/"
                     r"|prematch/(?:snapshots|double_pairs|smart_double_pairs|rescores/records|double_rescores/revisions)/"
-                    r"|v\d\d_\w+/(?:decisions|forecasts|frozen|sets)/|daily_picks/|llm_research/forecasts/)")
+                    r"|v\d\d_\w+/(?:decisions|forecasts|frozen|sets)/|daily_picks/|llm_research/(?:forecasts|v65)/)")
 FILES, ALERTS = "historical-archive/integrity/files", "historical-archive/integrity/alerts"
 
 

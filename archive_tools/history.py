@@ -215,7 +215,7 @@ class Collector:
             (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|market|tactics)/[^/]+\.json$", self.v65_study),
             (r"data/zz_agents/findings/log/[\d-]+\.jsonl$", self.agent_reports),
             (r"data/zz_agents/news/\d+\.json$", self.news),
-            (r"data/llm_research/forecasts/.+\.json$", self.panel),
+            (r"data/llm_research/(?:forecasts|v65)/.+\.json$", self.panel),
             (r"data/zz_agents/runs/[\d-]+\.jsonl$", self.agent_runs),
         )]
 

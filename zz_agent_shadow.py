@@ -58,16 +58,20 @@ def shared_targets(root, now):
     return []
 
 
+GAP = timedelta(minutes=15)
+
+
 def official_targets(root, now):
     """(the two fixtures of V65's open preview or fresh lock, what they belong to), or ([], None).
 
-    Identities only: no engine's scores go to an outside service. Previews first, then the owner's unofficial pair."""
+    Identities only: no engine's scores go to an outside service. Previews first, then the owner's unofficial pair.
+    A preview whose prices ran out minutes ago still names the pair until zz-pairs has made the next one."""
     from v53_slate import intact
     folder, found = root / DIR / BIG_FIVE_DIR, []
     keys = ("fixture_id", "home_team_id", "away_team_id", "kickoff_utc")
     view = read(folder / "v65_preview.json")
     try:
-        if intact(view) and view["prediction_engine"] == "V65" and view["preview_only"] is True and now < utc(view["expires"]) and not (
+        if intact(view) and view["prediction_engine"] == "V65" and view["preview_only"] is True and now < utc(view["expires"]) + GAP and not (
                 folder / "decisions" / (view["day"] + ".json")).exists():
             found.append((view["fixtures"], {"engine": "V65", "kind": "official preview", "day": view["day"], "as_of": view["as_of"], "sha256": view["record_sha256"]}))
     except (KeyError, TypeError, ValueError, AttributeError):

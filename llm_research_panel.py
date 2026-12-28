@@ -21,6 +21,7 @@ import requests
 from persist_prematch import load_json, verified_result, write_json
 from v10_prospective import ROOT as V10_ROOT, read_latest, utc
 from source_capture_clock import capture_clock
+import v65_panel
 
 ROOT = Path("data/llm_research")
 PANEL_DIR = ROOT / "forecasts"
@@ -798,6 +799,14 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     if budget == 2:
         shared, status["shared_preview"] = shared_pair(
             Path(source).parent, clock, eligible_rows, previously_frozen, len(rows))
+        if not shared:
+            # V65 picks from every league. Its pair can have stored facts and no V8 record.
+            from zz_agent_shadow import official_targets
+            targets, bound = official_targets(Path(source).parent, clock)
+            if targets:
+                shared, why = v65_panel.pair(Path(source).parent, root, targets, bound, clock,
+                                             {fid for _, fid in previously_frozen}, MIN_LEAD, MAX_LEAD)
+                status["v65_pair"] = {"state": why, "fixture_ids": [t["fixture_id"] for t in targets], "bound_to": bound}
         if shared:
             rows, paired = shared, True
             v45_priority, v45_pair_fixture_ids, selected_original_day = False, [], None
@@ -822,15 +831,17 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     status["qualified_sportmonks_briefings"]=0
     status["maximum_prompt_bytes"]=0
     status["prioritization_policy"]=(
+        "v65_pair_with_stored_facts" if shared and v65_panel.mine(shared[0]) else
         "shared_v63_v64_fixtures_with_independently_frozen_inputs" if shared else
         "qualified_v45_preview_pair_first" if v45_priority else
         "exact_original_frozen_v8_two_match_pair_first_when_eligible"
         if budget==2 else "single_fixture_default_no_extra_paid_calls")
     for row in rows:
         clock=observation_time()
-        if not eligible(row,clock):
+        own = v65_panel.mine(row)
+        if not (MIN_LEAD < utc(row["kickoff_utc"]) - clock if own else eligible(row,clock)):
             continue
-        path = panel_path(row, root)
+        path = v65_panel.path(row, root) if own else panel_path(row, root)
         if path.exists():
             continue
         if status["attempted"] >= budget:
@@ -839,15 +850,20 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
         # V22: provide the same independently captured, source- and
         # forecast-matched pre-match data to every enabled AI adapter.
         from v21_capture_sources import best_packet
-        extra_record=best_packet(provider_root,row,now=clock)
+        extra_record=None if own else best_packet(provider_root,row,now=clock)
         extra=(extra_record or {}).get("provider_snapshot")
         from cached_ai_history import cached_history
-        research=cached_history(row,as_of=clock,api_key=env.get("API_FOOTBALL_KEY", ""),
-                                cache_root=history_cache_root)
-        shared_evidence=briefing_evidence(row,provider_packet=extra,as_of=clock,
-                                          history=research["history"])
-        independent_xg = independent_xg_evidence(
-            row, data_root=Path(source).parent, cutoff=clock)
+        if own:
+            research = {"history": [], "input_digest": row["input_digest"], "league_evidence_digest": None, "source_metadata": [],
+                        "warnings": ["stored match facts of this project"]}
+            shared_evidence, independent_xg = v65_panel.evidence(row), {"status": "not_requested"}
+        else:
+            research=cached_history(row,as_of=clock,api_key=env.get("API_FOOTBALL_KEY", ""),
+                                    cache_root=history_cache_root)
+            shared_evidence=briefing_evidence(row,provider_packet=extra,as_of=clock,
+                                              history=research["history"])
+            independent_xg = independent_xg_evidence(
+                row, data_root=Path(source).parent, cutoff=clock)
         shared_evidence["independent_sportmonks_xg"] = independent_xg
         shared_evidence["ai_prompt_format"] = "compact_v3"
         status["qualified_sportmonks_briefings"] += int(independent_xg["status"] == "qualified")
@@ -859,7 +875,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
         status["maximum_prompt_bytes"] = max(status["maximum_prompt_bytes"], len(prompt.encode("utf-8")))
         status["research_context_counts"]["with_cached_history"]+=bool(research["history"])
         status["research_context_counts"]["with_provider_packet"]+=bool(
-            shared_evidence["professional_match_evidence"]["provider_snapshot_sha256"])
+            (shared_evidence.get("professional_match_evidence") or {}).get("provider_snapshot_sha256"))
         common_cutoff=clock
         votes, models, timing = {}, {}, {}
         # Aggregate errors only describe the last failure. Keep both legs separately,
@@ -935,7 +951,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                   "research_history_warnings":research["warnings"],
                   "research_history_external_requests":0,
                   "votes": votes, "consensus": consensus(votes), "requests": timing,
-                  "bound_to": (status.get("shared_preview") or {}).get("bound_to") if shared else None,
+                  "bound_to": row["bound_to"] if own else (status.get("shared_preview") or {}).get("bound_to") if shared else None,
                   "baseline_predicted_score": row["predicted_score"],
                   "baseline_probabilities": row["outcome_probabilities"],
                   "verified_source_packet_sha256":extra.get("snapshot_sha256") if extra else None,

@@ -84,7 +84,11 @@ Live means it can change a V65 score or decision. Research means it is computed,
 | Price movement | new | `zz_agent_market` | `test_v65_agents` | Research. No gain |
 | Real quoted price against the model | new | `zz_agent_market.pricing` | `test_v65_agents` | Research. Never part of a choice |
 | Injuries, line-ups, news | V63, V64 | shown; tested against the same forecast without them | `test_zz_agent_news`, `test_v64_comparison` | Research |
-| Outside AI forecasts | panel | bound to the pair's two matches and cutoff | `test_v65_agents` | Research. Never a vote on a line |
+| Outside AI forecasts | panel | `v65_panel`, bound to the pair's two matches and cutoff | `test_v65_agents` | Research. Never a vote on a line |
+
+## Outside AI services
+
+The panel of outside services asks about V65's two matches first. If they have no record in the older V8 study, which covers fewer leagues, `v65_panel.py` gives the services the project's own stored facts: form, meetings, rest, players, line-ups, bookmakers' result prices and what is missing. They never get an engine's scores or lines, or text found on the web. A match is asked about once, inside the panel's existing two places per run and its six-hour rhythm. The answers are in `data/llm_research/v65`, have weight 0, and count for a pick only if they arrived before its cutoff.
 
 ## Register and criteria, fixed on 28 December 2026
 
