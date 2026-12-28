@@ -181,6 +181,23 @@ def test_agents_page_translates_internal_roles_without_editing_saved_messages(tm
     assert path.read_bytes() == before
 
 
+def test_agents_translate_legacy_shadow_cards_and_replies(tmp_path):
+    o = orch(tmp_path)
+    o.state["agents"]["zz-update"]["last_result"] = "V66 shadow · {'locked': True, 'errors': None}"
+    o.state["agents"]["zz-data"]["last_result"] = "V66 shadow · {'raw_dates': 6, 'fixtures': 587, 'errors': {}, 'collector': {"
+    o.state["messages"] = [{"answer": "V66 shadow · {'state': 'scanned', 'written': [", "outcome": "done"}]
+    o.save()
+    before = (tmp_path / "zz_agents" / "state.json").read_bytes()
+    view = Z.control_centre(tmp_path, NOW)
+    cards = {a["id"]: a["last_result"] for a in view["agents"]}
+    assert cards["zz-update"] == "Shadow research · Daily lock saved"
+    assert cards["zz-data"] == "Shadow research · 587 fixtures across 6 dates"
+    assert view["messages"][0]["answer"] == "Shadow research · Scan recorded"
+    assert (tmp_path / "zz_agents" / "state.json").read_bytes() == before
+    assert "needs review" in Z.plain("V66 shadow · {'locked': False, 'errors': 'TimeoutError'}")
+    assert Z.plain("V66 shadow · Daily lock pending") == "engine shadow · Daily lock pending"
+
+
 def test_the_website_shows_no_engine_names(tmp_path):
     assert set(T.JOB_NAMES) == set(T.JOBS) and set(T.SERIES) == set(T.FROZEN_DIRS)
 
