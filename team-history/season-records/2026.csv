@@ -889,6 +889,7 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 47,24335,Bourne Town,3,2,1,2,0,1,3,3,1,6,0
 47,4677,Alfreton Town,3,2,1,2,0,1,4,3,0,6,0
 47,4710,Stourbridge,3,0,3,2,0,1,5,2,1,6,0
+47,7207,Aveley,3,2,1,2,0,1,7,5,0,6,0
 47,7239,Leek Town,3,2,1,2,0,1,6,2,1,6,0
 47,7265,Workington,3,2,1,2,0,1,9,10,0,6,0
 47,7628,Chichester City,3,0,3,2,0,1,4,5,1,6,0
@@ -935,7 +936,6 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 47,4694,Hyde United,2,1,1,1,0,1,3,2,1,3,0
 47,4701,Brackley Town,2,0,2,1,0,1,2,2,0,3,0
 47,4711,Taunton Town,2,1,1,1,0,1,4,6,0,3,0
-47,7207,Aveley,2,1,1,1,0,1,4,4,0,3,0
 47,7214,Berkhamsted,2,2,0,1,0,1,4,3,0,3,0
 47,7231,Hastings United,1,1,0,1,0,0,2,1,0,3,0
 47,7631,Cleethorpes Town,2,1,1,1,0,1,7,4,0,3,0
@@ -1028,6 +1028,7 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 47,7659,Moneyfields,1,1,0,0,0,1,1,3,0,0,0
 47,7663,Prescot Cables,1,0,1,0,0,1,0,3,0,0,0
 47,7675,Thame United,1,1,0,0,0,1,1,2,0,0,0
+47,7678,Ware,1,0,1,0,0,1,1,3,0,0,0
 47,7679,Welwyn Garden City,1,0,1,0,0,1,2,4,0,0,0
 47,7692,Alvechurch,1,1,0,0,0,1,1,2,0,0,0
 47,7695,Bamber Bridge,1,0,1,0,0,1,2,4,0,0,0
@@ -3200,8 +3201,8 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 187,28238,Taghit,14,6,8,0,2,12,5,41,0,2,1
 188,939,Western Sydney Wanderers,9,5,4,5,2,2,19,14,4,17,2
 188,942,Wellington Phoenix,8,5,3,5,1,2,17,8,3,16,1
-188,943,Sydney,8,5,3,4,3,1,12,7,3,15,1
-188,15550,Macarthur,8,5,3,4,2,2,11,8,3,14,2
+188,943,Sydney,9,6,3,4,4,1,13,8,3,16,2
+188,15550,Macarthur,9,5,4,4,3,2,12,9,3,15,3
 188,945,Melbourne City,8,4,4,4,2,2,10,8,3,14,3
 188,947,Brisbane Roar,7,4,3,4,2,1,7,6,3,14,2
 188,24608,Auckland,9,4,5,3,3,3,13,15,1,12,2
@@ -4176,7 +4177,7 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 273,7536,Bicskei,1,1,0,0,0,1,1,4,0,0,0
 274,17902,Dewa United,17,8,9,11,4,2,37,16,6,37,2
 274,10134,Persija,17,8,9,11,3,3,35,14,7,36,2
-274,4244,Persita,16,8,8,9,5,2,31,19,3,32,3
+274,4244,Persita,17,8,9,9,5,3,31,20,3,32,4
 274,2445,Persib Bandung,16,8,8,9,3,4,32,19,4,30,3
 274,2448,Bali United,17,9,8,9,3,5,40,20,4,30,3
 274,2443,Bhayangkara FC,17,9,8,6,9,2,19,16,9,27,3
@@ -4186,8 +4187,8 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 274,4241,Persik Kediri,17,8,9,7,2,8,26,27,3,23,3
 274,2441,PSM Makassar,17,8,9,5,7,5,21,26,3,22,2
 274,24993,Isenmulang Kalteng,17,7,10,6,4,7,16,26,7,22,2
+274,2438,Arema FC,17,9,8,6,3,8,29,37,5,21,3
 274,4235,PSIM Yogyakarta,17,9,8,5,4,8,19,23,3,19,3
-274,2438,Arema FC,16,8,8,5,3,8,28,37,4,18,2
 274,26645,Garudayaksa,17,8,9,5,2,10,18,37,1,17,2
 274,2446,Persebaya Surabaya,17,9,8,3,5,9,12,24,2,14,3
 274,3882,PSS Sleman,17,8,9,3,4,10,27,38,1,13,3
@@ -5345,28 +5346,33 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 384,6200,Maccabi Yavne,3,1,2,2,0,1,3,2,1,6,0
 384,24788,Kfar Saba 1928,2,1,1,1,1,0,3,1,1,4,0
 384,20101,Hapoel Ironi Karmiel,2,2,0,1,0,1,2,2,1,3,0
+384,4195,Maccabi Haifa,1,1,0,1,0,0,2,0,1,3,0
 384,4482,Hapoel Acre,1,1,0,1,0,0,5,0,1,3,0
 384,4483,Hapoel Afula,1,0,1,1,0,0,3,1,0,3,0
+384,4486,Hapoel Katamon,1,1,0,1,0,0,2,1,0,3,0
 384,4487,Hapoel Nazareth Illit,2,2,0,1,0,1,5,2,1,3,0
 384,4490,Hapoel Ramat HaSharon,2,1,1,1,0,1,3,2,1,3,0
 384,4491,Hapoel Rishon LeZion,1,0,1,1,0,0,3,2,0,3,0
 384,4492,Hapoel Umm al-Fahm,2,1,1,1,0,1,3,6,0,3,0
-384,4493,Kafr Qasim,1,1,0,1,0,0,5,2,0,3,0
+384,4493,Kafr Qasim,2,2,0,1,0,1,6,5,0,3,0
 384,4494,Maccabi Ahi Nazareth,1,0,1,1,0,0,3,2,0,3,0
+384,4495,Maccabi Petah Tikva,1,0,1,1,0,0,3,1,0,3,0
 384,4503,Maccabi Herzliya,1,0,1,1,0,0,1,0,1,3,0
-384,4509,Hapoel Ra'anana,1,1,0,1,0,0,4,0,1,3,0
+384,4509,Hapoel Ra'anana,2,1,1,1,0,1,4,2,1,3,0
 384,6134,Beitar Nahariya,2,1,1,1,0,1,2,3,1,3,0
 384,6142,Dimona,2,2,0,1,0,1,4,3,1,3,0
 384,6160,Hapoel Kfar Shalem,1,0,1,1,0,0,9,0,1,3,0
 384,6167,Hapoel Sderot,2,1,1,1,0,1,6,4,0,3,0
 384,6179,Ironi Modi'in,1,0,1,1,0,0,3,1,0,3,0
 384,6186,Maccabi Bnei Raina,1,0,1,1,0,0,5,2,0,3,0
-384,20105,Kiryat Yam SC,1,0,1,0,1,0,0,0,1,1,0
+384,20105,Kiryat Yam SC,2,1,1,0,2,0,0,0,2,2,0
 384,4507,Ashdod,1,0,1,0,1,0,2,2,0,1,0
 384,4508,Bnei Yehuda,1,1,0,0,1,0,2,2,0,1,0
+384,4510,Ironi Kiryat Shmona,1,0,1,0,1,0,0,0,1,1,0
 384,6181,Ironi Tiberias,1,0,1,0,1,0,2,2,0,1,0
 384,6194,Maccabi Kiryat Gat,1,0,1,0,1,0,1,1,0,1,0
 384,17995,Bnei Herzliya,1,1,0,0,0,1,0,1,0,0,0
+384,2253,Hapoel Haifa,1,0,1,0,0,1,1,2,0,0,0
 384,25320,Hapoel Daliyat Al Karmel,1,0,1,0,0,1,2,3,0,0,0
 384,26751,Hapoel Yarka,1,1,0,0,0,1,0,1,0,0,0
 384,26754,Kiryat Haim,1,0,1,0,0,1,0,2,0,0,0
@@ -7265,6 +7271,7 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 667,644,FC Luzern,7,4,3,4,0,3,15,14,1,12,0
 667,6777,Peterhead,4,1,3,4,0,0,12,2,2,12,0
 667,71,Norwich,7,4,3,3,3,1,8,2,6,12,0
+667,7207,Aveley,8,5,3,4,0,4,22,23,0,12,0
 667,73,Rotherham,7,2,5,3,3,1,7,5,3,12,0
 667,77,Angers,5,5,0,4,0,1,12,8,0,12,0
 667,7705,Bromsgrove Sporting,5,3,2,4,0,1,17,3,3,12,0
@@ -7650,7 +7657,6 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 667,634,Botev Plovdiv,2,2,0,2,0,0,2,0,2,6,0
 667,6654,Étoile Carouge,6,2,4,2,0,4,5,16,0,6,0
 667,6886,Oţelul,4,2,2,1,3,0,4,2,2,6,0
-667,7207,Aveley,5,4,1,2,0,3,9,16,0,6,0
 667,7239,Leek Town,4,2,2,1,3,0,4,3,1,6,0
 667,725,Cultural Leonesa,5,2,3,1,3,1,7,4,2,6,0
 667,731,Sporting Gijon,5,2,3,2,0,3,10,10,1,6,0
@@ -8087,6 +8093,7 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 667,7236,Ilkeston Town,2,1,1,1,0,1,5,4,0,3,0
 667,7241,Melksham Town,2,2,0,1,0,1,3,5,0,3,0
 667,7246,Pickering Town,1,1,0,1,0,0,4,2,0,3,0
+667,7255,Tilbury,1,0,1,1,0,0,5,4,0,3,0
 667,728,Rayo Vallecano,4,0,4,1,0,3,5,9,0,3,0
 667,7291,Hanácká,2,0,2,1,0,1,4,4,0,3,0
 667,7307,Kladno,1,1,0,1,0,0,2,0,1,3,0
@@ -8419,7 +8426,7 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 667,7585,Cardiff Corinthians,1,0,1,0,1,0,0,0,1,1,0
 667,761,Sporting CP B,2,0,2,0,1,1,1,2,0,1,0
 667,7612,AFC Totton,1,1,0,0,1,0,2,2,0,1,0
-667,7623,Canvey Island,3,3,0,0,1,2,3,5,1,1,0
+667,7623,Canvey Island,4,4,0,0,1,3,4,9,1,1,0
 667,7628,Chichester City,1,0,1,0,1,0,1,1,0,1,0
 667,7632,Clitheroe,1,0,1,0,1,0,1,1,0,1,0
 667,7634,Coleshill Town,1,1,0,0,1,0,2,2,0,1,0
@@ -8428,7 +8435,7 @@ league_id,team_id,team,played,home,away,won,drawn,lost,scored,conceded,clean_she
 667,7666,Runcorn Linnets,3,2,1,0,1,2,3,9,0,1,0
 667,7671,Spalding United,1,1,0,0,1,0,2,2,0,1,0
 667,7698,Basford United,2,1,1,0,1,1,2,5,0,1,0
-667,7704,Brightlingsea Regent,1,1,0,0,1,0,2,2,0,1,0
+667,7704,Brightlingsea Regent,2,2,0,0,1,1,3,7,0,1,0
 667,7726,Lancaster City,1,1,0,0,1,0,2,2,0,1,0
 667,7731,Matlock Town,3,3,0,0,1,2,2,6,0,1,0
 667,7734,Morpeth Town,1,1,0,0,1,0,2,2,0,1,0
