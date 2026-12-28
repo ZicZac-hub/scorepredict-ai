@@ -54,7 +54,7 @@
   "summary": "Win/draw/lose 50.7%, exact score 11.7%, exact five 2 of 21"
  },
  "zz-audit.engines": {
-  "at": "2026-12-28T17:55:03.203296+00:00",
+  "at": "2026-12-28T18:10:03.100487+00:00",
   "metrics": {
    "checked": 2,
    "live_change": false,
@@ -119,7 +119,7 @@
     },
     "states": {
      "earlier_inputs": 2,
-     "pending": 5,
+     "pending": 7,
      "verified": 55,
      "without_v64": 0
     }
@@ -310,17 +310,17 @@
     "verified": 1
    }
   },
-  "seconds": 1.45,
+  "seconds": 1.51,
   "summary": "2 V65 decisions reproduced independently, 0 problems. Official pairs compared 1, register matches compared 55"
  },
  "zz-audit.five_results": {
-  "at": "2026-12-28T18:05:05.488074+00:00",
+  "at": "2026-12-28T18:10:06.742785+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T17:46:36.688990+00:00",
     "live_change": false,
     "mode": "shadow",
-    "preview": "forecast",
+    "preview": null,
     "primary": "V63",
     "research_only": true,
     "scoreboard": [
@@ -2008,7 +2008,7 @@
     "wins": 2
    }
   },
-  "seconds": 3.88,
+  "seconds": 3.59,
   "summary": "Official five · 2 wins from 7 verified, 0 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -3153,7 +3153,7 @@
   "summary": "live over earlier: Needs more unseen games: 16 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-28T18:05:01.567353+00:00",
+  "at": "2026-12-28T18:10:01.533715+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -3165,7 +3165,7 @@
    "verified": 88,
    "void": 3
   },
-  "seconds": 0.59,
+  "seconds": 0.56,
   "summary": "91 frozen picks checked, unchanged. V52 series (includes challenger days) won 2 of 16"
  },
  "zz-audit.trials": {
@@ -3199,7 +3199,7 @@
   "summary": "V66 shadow · {'checked': 3, 'settled': 0, 'windows': ['T-30', 'T-60', 'late-start']}"
  },
  "zz-critic.review": {
-  "at": "2026-12-28T18:05:01.499296+00:00",
+  "at": "2026-12-28T18:10:01.491987+00:00",
   "metrics": {
    "asked": [],
    "cases": [
@@ -3241,44 +3241,12 @@
    ],
    "live_change": false,
    "research_only": true,
-   "reviewed": [
-    {
-     "day": "2026-12-30",
-     "engine": "V65",
-     "kind": "preview",
-     "text": [
-      "All 5 lines need Asyut Petrol to stay scoreless.",
-      "Asyut Petrol score in Wadi Degla v Asyut Petrol: that alone ends every line. Chance 49%.",
-      "The highest estimate of that is 50%, from the exact-score prices."
-     ],
-     "track": "official"
-    }
-   ],
-   "spread": 0.01394,
-   "views": [
-    {
-     "at": "2026-12-28T18:05:01.065535+00:00",
-     "day": "2026-12-30",
-     "locked": false,
-     "note": "shared evidence: compared, never averaged or counted as votes",
-     "set_sha256": "8deff49893583081bf8fc5c195889fbd0e8f306b8f332cb4100343e3670ebc76",
-     "spread": null,
-     "track": "official",
-     "views": {
-      "zz-critic": {
-       "chance_no_line_hits": 0.8805,
-       "one_event_ends_all": {
-        "chance": 0.49336,
-        "event": "Asyut Petrol score",
-        "match": "Wadi Degla v Asyut Petrol"
-       }
-      }
-     }
-    }
-   ]
+   "reviewed": [],
+   "spread": 0.0,
+   "views": []
   },
-  "seconds": 0.4,
-  "summary": "2026-12-30 official: every line needs Asyut Petrol scoreless"
+  "seconds": 0.39,
+  "summary": "No open set to review"
  },
  "zz-critic.v66": {
   "at": "2026-12-28T18:00:02.677349+00:00",
@@ -3327,7 +3295,7 @@
   "summary": "Checked 6 due matches: 4 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2026-12-28T18:09:02.845633+00:00",
+  "at": "2026-12-28T18:13:32.670587+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T17:46:36.688990+00:00",
@@ -3359,7 +3327,7 @@
       "match": "Wadi Degla v Asyut Petrol",
       "next_retry": "2026-12-28T18:34:21.021460+00:00",
       "no_retry": null,
-      "price_minutes": 114,
+      "price_minutes": 118,
       "price_state": "READY",
       "prices": {
        "accepted": 7,
@@ -3367,82 +3335,82 @@
         {
          "bookmaker": "1xBet",
          "expires": "2026-12-28T19:04:21.010988+00:00",
-         "provider_minutes": 113.7,
+         "provider_minutes": 118.2,
          "provider_update": "2026-12-28T16:15:20+00:00",
          "reason": null,
          "receipt": "2026-12-28T17:34:21.010988+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "READY"
         },
         {
          "bookmaker": "Bet365",
          "expires": "2026-12-28T19:04:21.010988+00:00",
-         "provider_minutes": 113.7,
+         "provider_minutes": 118.2,
          "provider_update": "2026-12-28T16:15:20+00:00",
          "reason": null,
          "receipt": "2026-12-28T17:34:21.010988+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "READY"
         },
         {
          "bookmaker": "Betano",
          "expires": "2026-12-28T19:04:21.010988+00:00",
-         "provider_minutes": 113.7,
+         "provider_minutes": 118.2,
          "provider_update": "2026-12-28T16:15:20+00:00",
          "reason": null,
          "receipt": "2026-12-28T17:34:21.010988+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "READY"
         },
         {
          "bookmaker": "Betfair",
          "expires": "2026-12-28T19:04:21.010988+00:00",
-         "provider_minutes": 113.7,
+         "provider_minutes": 118.2,
          "provider_update": "2026-12-28T16:15:20+00:00",
          "reason": null,
          "receipt": "2026-12-28T17:34:21.010988+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "READY"
         },
         {
          "bookmaker": "BetVictor",
          "expires": "2026-12-28T19:04:21.010988+00:00",
-         "provider_minutes": 113.7,
+         "provider_minutes": 118.2,
          "provider_update": "2026-12-28T16:15:20+00:00",
          "reason": null,
          "receipt": "2026-12-28T17:34:21.010988+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "READY"
         },
         {
          "bookmaker": "Marathonbet",
          "expires": "2026-12-28T19:04:21.010988+00:00",
-         "provider_minutes": 113.7,
+         "provider_minutes": 118.2,
          "provider_update": "2026-12-28T16:15:20+00:00",
          "reason": null,
          "receipt": "2026-12-28T17:34:21.010988+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "READY"
         },
         {
          "bookmaker": "William Hill",
          "expires": "2026-12-28T19:04:21.010988+00:00",
-         "provider_minutes": 113.7,
+         "provider_minutes": 118.2,
          "provider_update": "2026-12-28T16:15:20+00:00",
          "reason": null,
          "receipt": "2026-12-28T17:34:21.010988+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "READY"
         }
        ],
-       "checked_at": "2026-12-28T18:09:00.943555+00:00",
+       "checked_at": "2026-12-28T18:13:30.815554+00:00",
        "expires": "2026-12-28T19:04:21.010988+00:00",
        "rejected": 0,
        "state": "READY",
        "stored": 7,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 35,
+      "receipt_minutes": 39,
       "state": "ready",
       "stored": 7,
       "text": "Wadi Degla v Asyut Petrol: 7 of 7 price lists accepted, good until 06:04 Sydney time",
@@ -3456,7 +3424,7 @@
       "match": "Masr v Smouha SC",
       "next_retry": "2026-12-28T18:34:21.339285+00:00",
       "no_retry": null,
-      "price_minutes": 361,
+      "price_minutes": 365,
       "price_state": "PROVIDER_EXPIRED",
       "prices": {
        "accepted": 0,
@@ -3464,85 +3432,85 @@
         {
          "bookmaker": "1xBet",
          "expires": "2026-12-28T18:08:15+00:00",
-         "provider_minutes": 360.8,
+         "provider_minutes": 365.3,
          "provider_update": "2026-12-28T12:08:15+00:00",
          "reason": "provider_expired",
          "receipt": "2026-12-28T17:34:21.330657+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Bet365",
          "expires": "2026-12-28T18:08:15+00:00",
-         "provider_minutes": 360.8,
+         "provider_minutes": 365.3,
          "provider_update": "2026-12-28T12:08:15+00:00",
          "reason": "provider_expired",
          "receipt": "2026-12-28T17:34:21.330657+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Betano",
          "expires": "2026-12-28T18:08:15+00:00",
-         "provider_minutes": 360.8,
+         "provider_minutes": 365.3,
          "provider_update": "2026-12-28T12:08:15+00:00",
          "reason": "provider_expired",
          "receipt": "2026-12-28T17:34:21.330657+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Betfair",
          "expires": "2026-12-28T18:08:15+00:00",
-         "provider_minutes": 360.8,
+         "provider_minutes": 365.3,
          "provider_update": "2026-12-28T12:08:15+00:00",
          "reason": "provider_expired",
          "receipt": "2026-12-28T17:34:21.330657+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "BetVictor",
          "expires": "2026-12-28T18:08:15+00:00",
-         "provider_minutes": 360.8,
+         "provider_minutes": 365.3,
          "provider_update": "2026-12-28T12:08:15+00:00",
          "reason": "provider_expired",
          "receipt": "2026-12-28T17:34:21.330657+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "Marathonbet",
          "expires": "2026-12-28T18:08:15+00:00",
-         "provider_minutes": 360.8,
+         "provider_minutes": 365.3,
          "provider_update": "2026-12-28T12:08:15+00:00",
          "reason": "provider_expired",
          "receipt": "2026-12-28T17:34:21.330657+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "PROVIDER_EXPIRED"
         },
         {
          "bookmaker": "William Hill",
          "expires": "2026-12-28T18:08:15+00:00",
-         "provider_minutes": 360.8,
+         "provider_minutes": 365.3,
          "provider_update": "2026-12-28T12:08:15+00:00",
          "reason": "provider_expired",
          "receipt": "2026-12-28T17:34:21.330657+00:00",
-         "receipt_minutes": 34.7,
+         "receipt_minutes": 39.2,
          "state": "PROVIDER_EXPIRED"
         }
        ],
-       "checked_at": "2026-12-28T18:09:00.943555+00:00",
+       "checked_at": "2026-12-28T18:13:30.815554+00:00",
        "expires": null,
        "rejected": 7,
        "state": "PROVIDER_EXPIRED",
        "stored": 7,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 35,
+      "receipt_minutes": 39,
       "state": "too_old",
       "stored": 7,
-      "text": "Masr v Smouha SC: prices are 6 h 01 min old and the limit is 6 hours. 0 of 7 price lists accepted. Waiting for the bookmakers' next update",
+      "text": "Masr v Smouha SC: prices are 6 h 05 min old and the limit is 6 hours. 0 of 7 price lists accepted. Waiting for the bookmakers' next update",
       "usable": 0
      }
     ],
@@ -3555,7 +3523,7 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 1.89,
+  "seconds": 1.85,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-30: saved, not locked, 1 of 2 matches have prices the lock accepts"
  },
  "zz-data.freshness": {
@@ -3789,15 +3757,15 @@
   "summary": "V66 shadow · {'compared': 0, 'state': 'no comparable prices'}"
  },
  "zz-news.search": {
-  "at": "2026-12-28T18:05:05.375907+00:00",
+  "at": "2026-12-28T18:10:06.378488+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T17:46:36.688990+00:00",
-    "covered": 2,
-    "fixtures": 2,
+    "covered": 0,
+    "fixtures": 0,
     "live_change": false,
     "mode": "shadow",
-    "preview": "forecast",
+    "preview": null,
     "primary": "V63",
     "research_only": true,
     "services": {
@@ -3806,7 +3774,7 @@
     },
     "shadow": "V64",
     "state": "checked",
-    "summary": "News searches cover 2 of 2 shared matches",
+    "summary": "No shared matches due",
     "verified": 4,
     "worker": "zz-news"
    },
@@ -3826,7 +3794,7 @@
     "openai": "working"
    }
   },
-  "seconds": 4.37,
+  "seconds": 5.38,
   "summary": "10 matches followed, 0 reported absences with a source, 48 of 48 searches used today"
  },
  "zz-news.v66": {
@@ -3888,7 +3856,7 @@
   "summary": "Pair a day ahead · 2026-12-30: Wadi Degla v Asyut Petrol and Masr v Smouha SC named, the scores lock at midnight"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-28T18:09:02.394863+00:00",
+  "at": "2026-12-28T18:13:32.176572+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T17:46:36.688990+00:00",
@@ -3934,7 +3902,7 @@
    ],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2026-12-28T18:09:00.955606+00:00",
+    "as_of": "2026-12-28T18:13:30.827361+00:00",
     "day": "2026-12-30",
     "fixtures": [
      {
@@ -3989,7 +3957,7 @@
       "id": "1612323",
       "lineup": false,
       "match": "Masr v Smouha SC",
-      "next_refresh": "2026-12-28T18:09:00.955606+00:00",
+      "next_refresh": "2026-12-28T18:13:30.827361+00:00",
       "prices": "PROVIDER_EXPIRED",
       "reason": "PROVIDER_EXPIRED",
       "refused": {
@@ -4003,7 +3971,7 @@
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "v65_from_day": "2026-12-29",
    "v65_preview": {
-    "as_of": "2026-12-28T18:09:00.955606+00:00",
+    "as_of": "2026-12-28T18:13:30.827361+00:00",
     "combination": null,
     "coverage": null,
     "day": "2026-12-30",
@@ -4041,7 +4009,7 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 1.43,
+  "seconds": 1.34,
   "summary": "V65 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
@@ -4232,7 +4200,7 @@
   "summary": "2 of 16 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-pairs.v66": {
-  "at": "2026-12-28T18:05:08.775426+00:00",
+  "at": "2026-12-28T18:10:05.342311+00:00",
   "metrics": {
    "fixtures": 1291,
    "invalid": {},
@@ -4242,11 +4210,11 @@
    "state": "scanned",
    "written": []
   },
-  "seconds": 0.25,
+  "seconds": 0.69,
   "summary": "V66 shadow · {'state': 'scanned', 'written': [], 'issues': {}, 'fixtures': 1291, 'invalid': {}}"
  },
  "zz-pairs.week_plan": {
-  "at": "2026-12-28T17:40:01.449408+00:00",
+  "at": "2026-12-28T18:10:01.598354+00:00",
   "metrics": {
    "days": {
     "2026-12-31": {
@@ -4295,11 +4263,11 @@
    "on": true,
    "updated": []
   },
-  "seconds": 0.61,
+  "seconds": 0.54,
   "summary": "The week ahead · a favourite for 6 of 6 days, 0 worked out now"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-28T17:34:33.320299+00:00",
+  "at": "2026-12-28T18:10:03.578293+00:00",
   "metrics": {
    "gains": [
     {
@@ -4540,13 +4508,13 @@
     "verdict": "level with"
    }
   },
-  "seconds": 2.21,
+  "seconds": 2.59,
   "summary": "1472 games on 17 days: live model level with bookmaker prices; top score right 172 times, 181 expected"
  },
  "zz-scores.fit": {
-  "at": "2026-12-28T17:34:34.805942+00:00",
+  "at": "2026-12-28T18:12:02.529174+00:00",
   "metrics": {
-   "as_of": "2026-12-28T17:34:33.338214+00:00",
+   "as_of": "2026-12-28T18:12:00.957826+00:00",
    "days": 16,
    "folds": [
     {
@@ -4734,7 +4702,7 @@
     0.0
    ]
   },
-  "seconds": 1.45,
+  "seconds": 1.56,
   "summary": "1420 eligible games, tested on 1301 later games. No clear gain, keeping the current model"
  },
  "zz-scores.five_fit": {
@@ -5027,7 +4995,7 @@
   "summary": "9 ideas on 4312 settled matches, 39 days: none proven better than the live method"
  },
  "zz-scores.matches": {
-  "at": "2026-12-28T18:00:09.580539+00:00",
+  "at": "2026-12-28T18:10:07.437877+00:00",
   "metrics": {
    "by_reason": {
     "coming": 9,
@@ -5038,17 +5006,11 @@
    "failed": 0,
    "followed": 26,
    "live_change": false,
-   "updated": [
-    "Wadi Degla v Asyut Petrol",
-    "Masr v Smouha SC",
-    "Aston Villa v Liverpool",
-    "Ipswich v Chelsea",
-    "Leeds v Everton"
-   ],
+   "updated": [],
    "waiting": 0
   },
-  "seconds": 8.57,
-  "summary": "26 matches followed (2 official, 0 unofficial, 3 most predictable, 12 of V65's favourites for the week, 9 other matches of the coming days); 5 updated"
+  "seconds": 3.82,
+  "summary": "26 matches followed (2 official, 0 unofficial, 3 most predictable, 12 of V65's favourites for the week, 9 other matches of the coming days); 0 updated"
  },
  "zz-scores.register": {
   "at": "2026-12-28T18:05:01.610403+00:00",
@@ -5144,7 +5106,7 @@
   "summary": "3612 of 3612 key files readable"
  },
  "zz-update.release": {
-  "at": "2026-12-28T17:55:01.575794+00:00",
+  "at": "2026-12-28T18:10:01.387309+00:00",
   "metrics": {
    "decided_days": [
     "2026-12-29"
@@ -5155,14 +5117,14 @@
    "live_change": false,
    "mode": "combined",
    "preview": {
-    "as_of": "2026-12-28T17:52:31.110149+00:00",
+    "as_of": "2026-12-28T18:09:31.051103+00:00",
     "day": "2026-12-30",
-    "expires": "2026-12-28T18:08:15+00:00",
-    "state": "preview only"
+    "expires": null,
+    "state": "waiting for inputs"
    },
    "problems": [],
    "research_only": true,
-   "revision": "6f1d95898f09016fb8a45ca870a737376bc64b21",
+   "revision": "bb0dcb9f03343f656d2b153c22c6d366c308008b",
    "services": {
     "forecasts": {
      "claude": {
@@ -5259,7 +5221,7 @@
    },
    "weights_sha256": "b868979e23aeea3d38c0f641318e40f2cf55fbfd7bcc9df9b186b5592325a144"
   },
-  "seconds": 0.56,
+  "seconds": 0.37,
   "summary": "Combined engine active; 4 of 10 outside forecast services answer"
  },
  "zz-update.restart_job": {
