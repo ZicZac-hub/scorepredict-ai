@@ -408,3 +408,25 @@ def test_replay_after_collector_replaces_history(tmp_path):
         )
     assert D.read(D.folder(tmp_path) / "agents/zz-scores.json")["error"] == "ValueError"
     assert D.read(D.folder(tmp_path) / "decisions/2026-12-29.json") == rec
+
+
+def test_cross_python_total_preserves_exact_line_checks(tmp_path):
+    seed(tmp_path)
+    r = run(tmp_path)
+    pair = r["pair"]
+    terms = [line[2] for line in pair["lines"]]
+    seq = 0.0
+    for x in terms:
+        seq += x
+
+    def reseal():
+        r["sha"] = D.digest({k: v for k, v in r.items() if k != "sha"})
+
+    for total in (seq, math.fsum(terms)):
+        pair.update(coverage=total, miss=1 - total)
+        reseal()
+        assert L.verify(r)
+    pair["lines"][0][2] = math.nextafter(terms[0], 1.0)
+    reseal()
+    with pytest.raises(ValueError, match="joint ranking"):
+        L.verify(r)

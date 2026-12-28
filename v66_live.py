@@ -148,7 +148,16 @@ def verify(rec):
         if len({a["h"], a["a"], b["h"], b["a"]}) != 4:
             raise ValueError("overlap")
         check = rank([a, b])[0]
-        if check != rec["pair"]:
+        # Python 3.12 changed float summation. Accept either exact reconstruction
+        # of this five-term total, never a tolerance on line identities or masses.
+        terms = [line[2] for line in check["lines"]]
+        sequential = 0.0
+        for term in terms:
+            sequential += term
+        if not any(
+            dict(check, coverage=c, miss=1 - c) == rec["pair"]
+            for c in (sequential, math.fsum(terms), check["coverage"])
+        ):
             raise ValueError("joint ranking")
     return True
 
