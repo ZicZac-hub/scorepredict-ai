@@ -1,0 +1,337 @@
+{
+ "schema": 1,
+ "version": "V66",
+ "tag": "version/V66",
+ "commit": "018ff894f9c79e488d40971a71d9ebd2a93912f9",
+ "commit_time_utc": "2026-12-28T13:46:27+00:00",
+ "commit_subject": "Merge pull request #481 from ZicZac-hub/codex/v66-independent-shadow",
+ "pull_request": 481,
+ "first_commit": "018ff894f9c79e488d40971a71d9ebd2a93912f9",
+ "identified_by": "label in the commit",
+ "note": "Registered automatically when its files reached main.",
+ "summary": "V65 remains the official engine. No promotion is automatic. New forecasts are exploratory until prospective calibration, coverage, selection stability and an independent audit support a change approved by the owner.",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "fcc7f7476bd0e07da798079b1a6874c07beee6c9",
+  "files_without_data": 1230
+ },
+ "own_code": [
+  {
+   "path": "v66_compare.py",
+   "bytes": 3162,
+   "sha256": "886bbaad96770101c56f333add34d60811e279a48b57b8b0aad5064113e0638c"
+  },
+  {
+   "path": "v66_data.py",
+   "bytes": 10216,
+   "sha256": "2c4595747c434613f0c4febbe6dfa65ba8363b6dff07e97cf8b6241cf3621fba"
+  },
+  {
+   "path": "v66_evidence.py",
+   "bytes": 4958,
+   "sha256": "e1bc398cde4e5cf7652b23a61cf1b4d4f3c69d3e0b4889699c23b2f366ffae1a"
+  },
+  {
+   "path": "v66_live.py",
+   "bytes": 11358,
+   "sha256": "eb81b5c2aa17117fb8cda4b5c4a0e4c44a20433ec637543a261deadd36c104db"
+  },
+  {
+   "path": "v66_model.py",
+   "bytes": 10857,
+   "sha256": "f8d339b9140f08076e0023526c16e43b3f7345ecc8ab47598246e014a7fb512e"
+  },
+  {
+   "path": "v66_site.py",
+   "bytes": 9692,
+   "sha256": "f907ec39217d013ac0210da0f1e72e0bcc0acf43e45960fc7bcf0c41c9d001cd"
+  },
+  {
+   "path": "v66_store.py",
+   "bytes": 2386,
+   "sha256": "c7d1b75d921fad323588bcfbf9f8c46ff56787607e428281bbd8b7b30e8d9b3b"
+  },
+  {
+   "path": "v66_study.py",
+   "bytes": 6996,
+   "sha256": "ea9e935ef1aba08f83ab1fe7fd78101f67254b6a2883650ea93936a31bfeabc8"
+  },
+  {
+   "path": "zz_agent_v66.py",
+   "bytes": 9668,
+   "sha256": "465ac6f3763879377b2341bf4aa3bdc5c7fc08e3b010b632a82f812904fe279a"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "research/v66/REPORT.md",
+   "bytes": 6452,
+   "sha256": "3e1639dc3d294e72fabdada8b860d2d18fd46eb23838b726c7a04d1db0033b0c"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v66.py",
+   "bytes": 11866,
+   "sha256": "c31d2fffce9a3275fb8b30dc0e5726341f0c214067ab3326d0d9d03586cb729c"
+  }
+ ],
+ "own_workflows": [],
+ "other_own_files": [
+  {
+   "path": "research/v66/matched.json",
+   "bytes": 1263,
+   "sha256": "0e6aef014e723464e5d82ffb483202a94be4f2bc553d79a0fe501240b7b93d55"
+  },
+  {
+   "path": "research/v66/summary.json",
+   "bytes": 2251,
+   "sha256": "15ca405bdf4fafc16079df4e5fddd64c401151615bb29ae5ac07672b21c9bf89"
+  }
+ ],
+ "saved_settings": [],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/ball.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/motion.js",
+  "matchday_web/teams.js",
+  "matchday_web/version.txt"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/history-archive.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v59-research.yml",
+  ".github/workflows/v64-unofficial.yml",
+  ".github/workflows/v65-research.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/windows-backup-test.yml",
+  ".github/workflows/ziczac-unified-audit.yml",
+  ".github/workflows/zz-agents.yml"
+ ],
+ "known_limits_from_its_notes": {
+  "research/v66/REPORT.md": [
+   "The December 26 source revision e11fc2a6fcad86efc39bad79d86686eabbb985a0 reproduced V64's 178,684 distinct results. Among 318,625 copies, five failed validation. The strict reader quarantined four ambiguous fixture IDs (1603104, 1646860, 1611438 and 1611480), leaving 178,680. The later 2f03665b79 archive contains 323,272 copies, five invalid copies, 180,541 unique valid IDs and 180,540 usable matc",
+   "Run `python v66_study.py` to produce work/v66-study.json with daily, league, sample-size, confidence and period splits. Run `python v66_compare.py` for the fixed-pair study. Use Python 3.11+ and the project requirements. Summary files here are exploratory snapshots, independent of the live process.",
+   "Archived fixture lists cover only the legacy collector's leagues. The raw historical slate is incomplete. Historical replays cannot verify unbiased worldwide selection. Production only accepts independent API-Football date responses, captured before any price filter. The existing shared team and league archive may have uneven historical coverage. No missing time is reconstructed. No partial market",
+   "Sydney midnights Dec 12–28 had usable training receipts. 1,101 eligible games, 1,073 settled matches, 17 daily pairs, two changed kickoffs void, 1 hit from 15 settled (Wilson 95% interval 1.2%–29.8%), 2.09 expected. A single match win means the modal score hit. A double requires both scores on one line. Probability estimates are uncalibrated. Selection on maximum mass may be overconfident.",
+   "Study A uses official fixture identities only for offline evaluation. V63 won 2 of 5 against a replayed V66's 0 of 5. V64 shared just one settled pair (loss for both). The only V65 pair was pending on the study snapshot. No four-way conclusion is possible. The V66 replay is retrospective.",
+   "Study B lets each internal arm choose its own pair, one per day. E improved log loss vs A by 0.0237 (95% whole-day bootstrap interval 0.0144–0.0328) but did not improve the double count, exact accuracy or calibration. D and BP reached the independent Poisson boundary. F lacked half-time receipts on day one. Do not compare its totals as identical cohorts. No calibrated ensemble, cross-match effect "
+  ]
+ },
+ "notes_added_later": [],
+ "changes": {
+  "since": "V65",
+  "added": [
+   "archive/versions/V65/manifest.json",
+   "matchday_web/version.txt",
+   "research/auto/2026-12-28.md",
+   "research/auto/v51_bench_2026-12-28.json",
+   "research/auto/v51_bench_margins.py",
+   "research/v65/INPUT_CHECK.md",
+   "research/v66/REPORT.md",
+   "research/v66/matched.json",
+   "research/v66/summary.json",
+   "scripts/web_version.py",
+   "tests/test_v65_early.py",
+   "tests/test_v65_week.py",
+   "tests/test_v66.py",
+   "v65_early.py",
+   "v65_panel.py",
+   "v65_week.py",
+   "v66_compare.py",
+   "v66_data.py",
+   "v66_evidence.py",
+   "v66_live.py",
+   "v66_model.py",
+   "v66_site.py",
+   "v66_store.py",
+   "v66_study.py",
+   "zz_agent_v66.py"
+  ],
+  "changed": [
+   ".github/workflows/zz-agents.yml",
+   "README.md",
+   "V61_OWNER_LOCK.md",
+   "V65_OFFICIAL.md",
+   "archive/versions/README.md",
+   "archive/versions/registry.json",
+   "archive/versions/revisions.jsonl",
+   "archive_tools/history.py",
+   "archive_tools/integrity.py",
+   "capture_prematch.py",
+   "llm_research_panel.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "matchday_web/index.html",
+   "research/auto/ideas.json",
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/version_registry.json",
+   "tests/conftest.py",
+   "tests/test_unofficial_pair.py",
+   "tests/test_v63_checks.py",
+   "tests/test_v64_worker.py",
+   "tests/test_v65_agents.py",
+   "tests/test_zz_agent_shadow_schedule.py",
+   "unofficial_pair.py",
+   "v47_pro_five.py",
+   "v47_worldwide.py",
+   "v51_full_evidence.py",
+   "v52_live.py",
+   "v56_official.py",
+   "v57_big_five.py",
+   "v59_owner_pair.py",
+   "v60_ahead.py",
+   "v61_owner_lock.py",
+   "v62_shadow.py",
+   "v64_site.py",
+   "v64_worker.py",
+   "v65_train.py",
+   "zz_agent_critic.py",
+   "zz_agent_matches.py",
+   "zz_agent_news.py",
+   "zz_agent_shadow.py",
+   "zz_agent_tasks.py",
+   "zz_agent_tools.py",
+   "zz_agent_v65.py",
+   "zz_agent_worker.py"
+  ],
+  "removed": [],
+  "commits": [
+   "42ac6e3a84 Attach verified football evidence, rank actual lines and wake pairs on raw receipts",
+   "68cfdc7239 Add V66 independent shadow scoring, Sydney locks, audits and website",
+   "46a3d13daf data: V52 research refit and audit [skip ci]",
+   "1848c6efe6 Auto research 28 Dec 2026: margin shape and strength gap (no promotion) (#477)",
+   "3b87a8a454 V65: grade and refit on the prices a lock really uses, compare a 60% V64 challenger (#475)",
+   "26603e18b9 The week ahead: a favourite for every priced day, and full lists right after a date's sweep",
+   "9c8722c4e8 V65 alone chooses the official pair, two days ahead, and follows every day from a week ahead",
+   "eef40ea31b Owner's official pair for 29 December: El Gouna v Ghazl El Mehalla and El Mokawloon v Abu Qair Semad (#473)",
+   "7b4c820682 Take back a damaged name, retry a doubled listing, name nothing while V65 is off",
+   "b69204752d V65 names the day's two matches 24 to 48 hours ahead",
+   "e1902fc5b8 Follow Carlisle v Hartlepool and Sutton Utd v Southend as the unofficial pair for 29 December (#471)",
+   "651c5108e8 Website: page files get an address that follows their content, and a version file",
+   "b239ede13d V65: let the outside AI panel ask about V65's own pair"
+  ],
+  "commits_total": 13,
+  "fixes": [],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/aee86308c707...018ff894f9c7"
+ },
+ "checks_on_commit": [
+  {
+   "name": "agents",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "archive",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "collect",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "regression",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "website",
+   "conclusion": null,
+   "finished_at": null
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-28T13:46:27+00:00"
+ },
+ "recorded_at_utc": "2026-12-28T13:48:02+00:00"
+}
