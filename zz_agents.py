@@ -322,8 +322,11 @@ def next_run(agent, state, now):
     return max(min(times), now) if times else None
 
 
+GONE = timedelta(hours=2)          # this long after a worker went stale it counts as disconnected
+
+
 def status_of(agent, state, queue, now):
-    """running / completed / idle / failed / offline, from execution records alone."""
+    """running / completed / idle / failed / stale / offline, from execution records alone."""
     row = state.get("agents", {}).get(agent) or {}
     for task in queue.get("open", []):
         if task["agent"] == agent and task["status"] == "running" and utc(task["lease_until"]) > now:
@@ -333,8 +336,9 @@ def status_of(agent, state, queue, now):
     # Research deadlines are monitored individually. A fast secondary study
     # must not shorten the agent's pre-existing service heartbeat window.
     every = min(e for a, k, e, _, _ in SCHEDULE if a == agent and k != FIVE_TASKS.get(a, ("",))[0])
-    if now - utc(row["last_heartbeat"]) > timedelta(minutes=2 * every) + PUBLISH_LAG:
-        return "offline"
+    late = now - utc(row["last_heartbeat"]) - timedelta(minutes=2 * every) - PUBLISH_LAG
+    if late > timedelta(0):
+        return "offline" if late > GONE else "stale"
     if row.get("problems"):
         return "failed" if any(r["outcome"] == "failed" for r in row["problems"].values()) else "unavailable"
     if row.get("last_failed_task") and (not row.get("last_success") or utc(row["last_failure"]) >= utc(row["last_success"])

@@ -174,6 +174,28 @@ def window(stamp, offset, first=None):
     return "preview"
 
 
+def hold_preview(old, offset, stamp, fs):
+    """May the saved preview stay? The price-assisted arm reads the next two days, so those follow every new date
+    feed. Later days are written once a day, or when a match of their pair moved, stopped or left the feed."""
+    if not old:
+        return False
+    age = stamp - utc(old["created"])
+    if offset <= 2:
+        return (
+            age < timedelta(hours=3)
+            and max(f["seen"] for f in fs) <= utc(old["created"]).timestamp()
+        )
+    if not old["pair"] or age >= timedelta(hours=24):
+        return False
+    now = {f["id"]: f for f in fs}
+    return all(
+        now.get(g["id"], {}).get("status") == "NS"
+        and all(now[g["id"]][k] == g[k] for k in ("ko", "h", "a", "l"))
+        for g in old["games"]
+        if g["id"] in old["pair"]["ids"]
+    )
+
+
 def decide(root, stamp, clock, days=8):
     base = folder(root)
     snapshots, errors = lists(root)
@@ -217,12 +239,7 @@ def decide(root, stamp, clock, days=8):
             / (d + "-" + kind + ".json")
         )
         if kind == "preview":
-            old = read(path)
-            if (
-                old
-                and stamp - utc(old["created"]) < timedelta(hours=3)
-                and max(f["seen"] for f in fs) <= utc(old["created"]).timestamp()
-            ):
+            if hold_preview(read(path), i, stamp, fs):
                 continue
         elif path.exists():
             continue

@@ -57,7 +57,8 @@ def save(p, x, once=False):
     if not once and p.is_file() and "v66" in p.parts and "zz_agents" in p.parts:
         base = next(a for a in p.parents if a.name == "v66")
         key = p.relative_to(base).as_posix()
-        if not key.startswith(("history/", "storage/")):
+        # A preview is provisional and is written in full for a whole day. Git keeps its versions.
+        if not key.startswith(("history/", "storage/", "previews/")):
             previous = read(p)
             if previous is None:
                 raise ValueError("unreadable V66 record")
@@ -103,7 +104,10 @@ def history(root, cut):
     obs = set()
     cache = Path(root) / "v47_pro_five" / "v51"
     for kind in ("league", "team"):
-        for p in sorted(cache.glob("cache_*/" + kind + "_*.json")):
+        found = sorted(cache.glob("cache_*/" + kind + "_*.json"))
+        if kind == "team":
+            found += sorted((folder(root) / "teams").glob("team_*.json"))
+        for p in found:
             r = read(p, {})
             if (
                 not isinstance(r, dict)
@@ -292,6 +296,77 @@ def settlement_dates(base, now):
     return pending
 
 
+TEAMS_A_DAY, TEAM_AGAIN = 10, 30  # requests, and days before the same team is asked for again
+
+
+def without_history(root, now):
+    """Teams of the next three days' matches that V66 had to leave out, the nearest match first.
+
+    The shared history is gathered around matches with bookmaker prices. Without this, a team that no bookmaker
+    lists would stay unknown, and prices would decide which matches V66 can see."""
+    base = folder(root)
+    fixtures = slate(lists(root)[0], now.timestamp())
+    asked = {}
+    for p in (base / "teams").glob("team_*.json"):
+        doc = read(p, {})
+        try:
+            asked[ident(doc["team"])] = max(
+                asked.get(ident(doc["team"]), 0), utc(doc["fetched_at_utc"]).timestamp()
+            )
+        except BAD:
+            continue
+    out = []
+    for offset in range(4):
+        d = (now.astimezone(SYD).date() + timedelta(days=offset)).isoformat()
+        rec = read(base / "previews" / (d + "-preview.json")) or read(
+            base / "decisions" / (d + ".json"), {}
+        )
+        for fid, why in (rec.get("skipped") or {}).items():
+            f = fixtures.get(int(fid))
+            if why != "missing team history" or not f or f["ko"] <= now.timestamp():
+                continue
+            for t in (f["h"], f["a"]):
+                if now.timestamp() - asked.get(t, 0) > TEAM_AGAIN * 86400:
+                    out.append((f["ko"], t))
+    return list(dict.fromkeys(t for _, t in sorted(out)))
+
+
+def collect_teams(ctx, key, request, room):
+    """Past results of those teams from API-Football, whatever the bookmakers cover."""
+    from v51_sources import compact_fixture
+
+    base, now = folder(ctx.root), ctx.now
+    usage = base / "usage" / (str(now.date()) + "-teams.json")
+    used = read(usage, {"calls": 0})
+    n = 0
+    for team in without_history(ctx.root, now)[
+        : max(0, min(3, TEAMS_A_DAY - used["calls"], room))
+    ]:
+        used["calls"] += 1
+        save(usage, used, False)
+        answer = request(
+            key,
+            "/fixtures",
+            {"team": team, "last": 60},
+            with_metadata=True,
+            max_cache_age_seconds=0,
+        )
+        meta = answer["metadata"]
+        if meta.get("stale"):
+            continue
+        at = utc(meta["retrieved_at_utc"])
+        games = [g for g in map(compact_fixture, answer["data"]) if g]
+        name = f"team_{team}_{at.strftime('%Y%m%dT%H%M%S')}"
+        # An empty answer is kept too: it says the provider has nothing, and the team is not asked for again soon.
+        save(
+            base / "teams" / (name + ".json"),
+            dict(key=name, team=team, fetched_at_utc=at.isoformat(), provider="API-Football", games=games),
+            True,
+        )
+        n += 1
+    return n
+
+
 def collect(ctx, request=None):
     """Unfiltered UTC dates. Reuse the authorised data worker. No network at all without account headroom."""
     from types import SimpleNamespace
@@ -318,12 +393,20 @@ def collect(ctx, request=None):
     pending = settlement_dates(base, now)
     overdue = sorted(d for d in pending if now.timestamp() - times.get(d, 0) >= 3600)
     due = sorted(set(due).union(overdue))
-    if not due:
+    teams = (
+        read(base / "usage" / (str(now.date()) + "-teams.json"), {"calls": 0})["calls"] < TEAMS_A_DAY
+        and without_history(ctx.root, now)
+    )
+    if not due and not teams:
         return {"state": "current"}
     status = account_status(SimpleNamespace(key=key, request=request)) or {}
     room = priority_room(status)
     if not room or room <= 0 or not status.get("active"):
         return {"state": "quota reserved or unavailable"}
+    if not due:
+        if status["used_today"] >= 0.6 * status["limit_day"]:
+            return {"state": "quota reserved or unavailable"}
+        return {"state": "current", "teams": collect_teams(ctx, key, request, room)}
     if status["used_today"] >= 0.6 * status["limit_day"]:
         # Preserve the discovery stop. At most one result date per pass,
         # still counted against the same 48 requests and official reserve.
@@ -380,28 +463,80 @@ def collect(ctx, request=None):
     }
 
 
-def freeze_training(root, rows, key):
-    """Keep the projected history, independent of mutable collector caches."""
+FULL_COPY_EVERY = 14  # links in one chain of differences, before a complete copy is stored again
+
+
+def _pack(value):
     import base64, zlib
 
+    return base64.b64encode(zlib.compress(encode(value), 5)).decode("ascii")
+
+
+def _unpack(text):
+    import base64, zlib
+
+    dec = zlib.decompressobj()
+    raw = dec.decompress(base64.b64decode(text, validate=True), 128 * 1024 * 1024)
+    if not dec.eof or dec.unused_data:
+        raise ValueError("training snapshot damaged")
+    return raw
+
+
+def _difference(rows, base):
+    """``rows`` as [first, count] runs of ``base`` and the rows it does not have, in order."""
+    at = {encode(r): i for i, r in enumerate(base)}
+    out = []
+    for r in rows:
+        i = at.get(encode(r))
+        last = out[-1] if out else None
+        if i is None:
+            out.append({"row": r})
+        elif isinstance(last, list) and sum(last) == i:
+            last[1] += 1
+        else:
+            out.append([i, 1])
+    return out
+
+
+def _latest_training(root):
+    """(digest, rows, links) of the newest intact snapshot that a decision names."""
+    base = folder(root)
+    recent = [read(p, {}) for p in sorted((base / "decisions").glob("*.json"))[-12:]]
+    for rec in sorted(recent, key=lambda r: r.get("created", ""), reverse=True):
+        training = rec.get("training") or {}
+        try:
+            rows = frozen_training(root, training)
+            if rows is not None:
+                doc = read(base / "training" / (training["digest"] + ".json"))
+                return training["digest"], rows, doc.get("links", 0)
+        except BAD:
+            continue
+    return None
+
+
+def freeze_training(root, rows, key):
+    """Keep the projected history, independent of mutable collector caches.
+
+    A day adds a few hundred results to 180,000, so only what changed since the last snapshot is stored,
+    with a complete copy at least every FULL_COPY_EVERY snapshots. The digest is of the complete rows."""
     path = folder(root) / "training" / (key + ".json")
-    raw = encode(rows)
-    if hashlib.sha256(raw).hexdigest() != key:
+    if hashlib.sha256(encode(rows)).hexdigest() != key:
         raise ValueError("training mismatch")
-    body = dict(
-        sha=key,
-        n=len(rows),
-        codec="zlib",
-        rows=base64.b64encode(zlib.compress(raw, 5)).decode("ascii"),
-    )
-    if not save(path, body, True) and read(path) != body:
-        # Different compression libraries can produce different valid streams.
+    if path.exists():
+        frozen_training(root, dict(n=len(rows), digest=key))
+        return
+    body = dict(sha=key, n=len(rows), codec="zlib")
+    last = _latest_training(root)
+    change = _difference(rows, last[1]) if last and last[2] < FULL_COPY_EVERY else None
+    if change is not None and len(change) < len(rows) / 10:
+        body.update(base=last[0], links=last[2] + 1, change=_pack(change))
+    else:
+        body.update(rows=_pack(rows))
+    if not save(path, body, True):
         frozen_training(root, dict(n=len(rows), digest=key))
 
 
-def frozen_training(root, training):
-    import base64, zlib
-
+def frozen_training(root, training, _links=0):
     key = training["digest"]
     if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
         raise ValueError("invalid training digest")
@@ -409,10 +544,26 @@ def frozen_training(root, training):
     if not path.exists():
         return None
     body = read(path)
-    blob = base64.b64decode(body["rows"], validate=True)
-    dec = zlib.decompressobj()
-    raw = dec.decompress(blob, 128 * 1024 * 1024)
-    if not dec.eof or dec.unused_data or hashlib.sha256(raw).hexdigest() != key:
+    if "rows" in body:
+        raw = _unpack(body["rows"])
+    else:
+        if _links > FULL_COPY_EVERY:
+            raise ValueError("training snapshot damaged")
+        before = read(folder(root) / "training" / (body["base"] + ".json"), {})
+        base = frozen_training(root, dict(digest=body["base"], n=before.get("n")), _links + 1)
+        if base is None:
+            raise ValueError("training snapshot incomplete")
+        rows = []
+        for part in json.loads(_unpack(body["change"])):
+            if isinstance(part, dict):
+                rows.append(part["row"])
+                continue
+            first, count = part
+            if not 0 <= first < first + count <= len(base):
+                raise ValueError("training snapshot damaged")
+            rows.extend(base[first : first + count])
+        raw = encode(rows)
+    if hashlib.sha256(raw).hexdigest() != key:
         raise ValueError("training snapshot damaged")
     rows = json.loads(raw)
     if len(rows) != training["n"] or body["n"] != len(rows) or body["sha"] != key:
