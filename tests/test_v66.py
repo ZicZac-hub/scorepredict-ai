@@ -380,3 +380,31 @@ def test_draws_reproduce_exact_probabilities():
 
     hist = simulate()
     assert np.array_equal(hist, simulate()) and np.max(abs(hist - q.ravel())) < 0.005
+
+
+def test_replay_after_collector_replaces_history(tmp_path):
+    seed(tmp_path)
+    rec = run(tmp_path)
+    (tmp_path / "v47_pro_five/v51/cache_live/league_1_2026.json").unlink()
+    rows = D.frozen_training(tmp_path, rec["training"])
+    assert len(rows) == 29
+    assert D.digest(rows) == rec["training"]["digest"]
+    for name in ("zz-scores", "zz-tactics", "zz-update", "zz-data"):
+        ctx = SimpleNamespace(root=tmp_path, agent=name, now=T + timedelta(minutes=11))
+        result = agents.task(ctx)
+        assert "error" not in result["summary"].lower()
+        assert "{" not in result["summary"]
+        if name in ("zz-scores", "zz-tactics"):
+            assert result["metrics"]["grids"] == 2
+    path = next((D.folder(tmp_path) / "training").glob("*.json"))
+    body = D.read(path)
+    body["n"] += 1
+    D.save(path, body)
+    with pytest.raises(ValueError, match="snapshot mismatch"):
+        agents.task(
+            SimpleNamespace(
+                root=tmp_path, agent="zz-scores", now=T + timedelta(minutes=20)
+            )
+        )
+    assert D.read(D.folder(tmp_path) / "agents/zz-scores.json")["error"] == "ValueError"
+    assert D.read(D.folder(tmp_path) / "decisions/2026-12-29.json") == rec

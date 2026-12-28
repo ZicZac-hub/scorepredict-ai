@@ -15,6 +15,7 @@ from v66_data import (
     utc,
     history,
     known,
+    freeze_training,
     lists,
     slate,
     save,
@@ -224,6 +225,8 @@ def decide(root, stamp, clock, days=8):
             fit = Fit(rows, stamp.timestamp())
             training = dict(n=len(rows), digest=digest(rows), audit=counts)
         rec = make(root, fit, fs, stamp, training, forced)
+        if kind in ("midnight", "late-start") and rec["pair"]:
+            freeze_training(root, rows, training["digest"])
         issued = clock()
         if day(issued) != day(stamp) or any(
             f["ko"] <= issued.timestamp() for f in rec["games"]

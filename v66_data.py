@@ -330,3 +330,43 @@ def collect(ctx, request=None):
         "dates": n,
         "used": used["calls"],
     }
+
+
+def freeze_training(root, rows, key):
+    """Keep the projected history, independent of mutable collector caches."""
+    import base64, zlib
+
+    path = folder(root) / "training" / (key + ".json")
+    raw = encode(rows)
+    if hashlib.sha256(raw).hexdigest() != key:
+        raise ValueError("training mismatch")
+    body = dict(
+        sha=key,
+        n=len(rows),
+        codec="zlib",
+        rows=base64.b64encode(zlib.compress(raw, 5)).decode("ascii"),
+    )
+    if not save(path, body, True) and read(path) != body:
+        # Different compression libraries can produce different valid streams.
+        frozen_training(root, dict(n=len(rows), digest=key))
+
+
+def frozen_training(root, training):
+    import base64, zlib
+
+    key = training["digest"]
+    if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+        raise ValueError("invalid training digest")
+    path = folder(root) / "training" / (key + ".json")
+    if not path.exists():
+        return None
+    body = read(path)
+    blob = base64.b64decode(body["rows"], validate=True)
+    dec = zlib.decompressobj()
+    raw = dec.decompress(blob, 128 * 1024 * 1024)
+    if not dec.eof or dec.unused_data or hashlib.sha256(raw).hexdigest() != key:
+        raise ValueError("training snapshot damaged")
+    rows = json.loads(raw)
+    if len(rows) != training["n"] or body["n"] != len(rows) or body["sha"] != key:
+        raise ValueError("training snapshot mismatch")
+    return rows
