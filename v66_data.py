@@ -52,6 +52,24 @@ def digest(x):
 
 def save(p, x, once=False):
     p.parent.mkdir(parents=True, exist_ok=True)
+    # A mutable pointer may change repeatedly before Git publishes. Carry
+    # each distinct previous version forward so a later mirror can catch up.
+    if not once and p.is_file() and "v66" in p.parts and "zz_agents" in p.parts:
+        base = next(a for a in p.parents if a.name == "v66")
+        key = p.relative_to(base).as_posix()
+        if not key.startswith(("history/", "storage/")):
+            previous = read(p)
+            if previous is None:
+                raise ValueError("unreadable V66 record")
+            if encode(previous) != encode(x):
+                save(
+                    base
+                    / "history"
+                    / key.removesuffix(".json")
+                    / (digest(previous) + ".json"),
+                    previous,
+                    True,
+                )
     with tempfile.NamedTemporaryFile(dir=p.parent, delete=False) as f:
         tmp = Path(f.name)
         try:
@@ -253,20 +271,24 @@ def settlement_dates(base, now):
     pending = set()
     for offset in range(3):
         date = (now.astimezone(SYD).date() - timedelta(days=offset)).isoformat()
-        rec = read(base / "decisions" / (date + ".json"))
-        if not rec or not rec.get("pair"):
-            continue
-        grade = read(base / "results" / (date + ".json"), {})
-        if grade.get("source_sha") != rec["sha"]:
-            grade = {}
-        for game in rec["games"]:
-            if grade.get("matches", {}).get(str(game["id"]), {}).get("state") in (
-                "finished",
-                "void",
-            ):
+        for selections, results in (
+            ("decisions", "results"),
+            ("market_locks", "market_results"),
+        ):
+            rec = read(base / selections / (date + ".json"))
+            if not rec or not rec.get("pair"):
                 continue
-            if 7200 <= now.timestamp() - game["ko"] <= 48 * 3600:
-                pending.add(str(datetime.fromtimestamp(game["ko"], UTC).date()))
+            grade = read(base / results / (date + ".json"), {})
+            if grade.get("source_sha") != rec["sha"]:
+                grade = {}
+            for game in rec["games"]:
+                if grade.get("matches", {}).get(str(game["id"]), {}).get("state") in (
+                    "finished",
+                    "void",
+                ):
+                    continue
+                if 7200 <= now.timestamp() - game["ko"] <= 48 * 3600:
+                    pending.add(str(datetime.fromtimestamp(game["ko"], UTC).date()))
     return pending
 
 

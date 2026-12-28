@@ -765,6 +765,8 @@ def main():
     # every grid in legacy snapshot artifacts.
     legacy_payload = {key: value for key, value in payload.items() if key != 'ledger_records'}
     path.write_text(json.dumps(legacy_payload, indent=2, sort_keys=True)+'\n', encoding='utf-8')
+    from v66_store import checkpoint
+    payload['diagnostics']['v66_postgres'] = checkpoint()
     coverage = LEDGER_ROOT / 'capture_coverage.json'
     coverage.parent.mkdir(parents=True, exist_ok=True)
     coverage.write_text(json.dumps(payload['diagnostics'], indent=2, sort_keys=True)+'\n', encoding='utf-8')
@@ -772,6 +774,4 @@ def main():
 
 
 if __name__ == '__main__':
-    from v66_store import checkpoint
-    checkpoint()
     main()
