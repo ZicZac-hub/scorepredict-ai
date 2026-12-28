@@ -8,7 +8,7 @@ main adds to it every three hours. Do not edit it by hand. The original files st
 | `finished-matches` | One line per finished match: 90-minute score, half-time score when reported, and whether the result was checked |
 | `football-data` | Fixtures, match statistics and expected goals, player statistics, line-ups and formations, injuries, events, price lists |
 | `team-history` | Every team by its provider id, with the names it was seen under, and a record per season |
-| `prediction-history` | Doubles and match forecasts, one folder per engine. V63 (official) and V64 (unofficial) never share a file |
+| `prediction-history` | Doubles and match forecasts, one folder per engine, never shared. Official days: V63 to 28 December 2026, V65 from 29 December. V64 is a private comparison |
 | `ai-agent-research` | What each agent found, and its daily totals of finished and failed tasks |
 | `training-data` | Every version of the fitted weights, calibrations and registrations |
 | `historical-archive` | The SHA-256 of every data file on main, and alerts about locked records that changed |
