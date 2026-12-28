@@ -1,7 +1,7 @@
 {
- "checked_at": "2026-12-28T16:53:48.593899+00:00",
+ "checked_at": "2026-12-28T16:57:57.764908+00:00",
  "preview": {
-  "cutoff": "2026-12-28T16:53:00.844327+00:00",
+  "cutoff": "2026-12-28T16:57:30.897101+00:00",
   "day": "2026-12-30",
   "eligible_for_grading": false,
   "expires": "2026-12-28T18:03:38.742770+00:00",
@@ -9,9 +9,9 @@
    "1612326",
    "1612323"
   ],
-  "made": "2026-12-28T16:53:52.546189+00:00",
+  "made": "2026-12-28T16:58:01.347432+00:00",
   "preview_only": true,
-  "source_sha256": "9b6ac3d0b549ce29d84557404acfefb20f2024cf9e681baa37c3b45889bcf124",
+  "source_sha256": "f6fc53fe6fa3d008a608387aae1b7b37497be754568fd9c82f1a324b2ef8c654",
   "state": "forecast",
   "v63": [
    [
@@ -63,7 +63,7 @@
  },
  "primary": "V63",
  "promotion": "manual review only",
- "record_sha256": "1655cfbe0a311ef84ea2618694f74efce8ed26e72e10f7b7a336324755827c28",
+ "record_sha256": "93e7d970a25bc84ed4dd05656dbf81a657cd5d3839190c59aa95c33021a4dbce",
  "research_only": true,
  "rows": [
   {
@@ -149,9 +149,17 @@
    "news": "no qualifying absence",
    "primary_sha256": "90757a92331d8b0aae1a3c6145852ef55e1c73d9e6039c27e400a3bdc7546934",
    "same_lines": 5,
-   "state": "pending",
+   "scores": [
+    "1-2",
+    "0-3"
+   ],
+   "state": "verified",
    "track": "unofficial",
+   "v63_hit": false,
+   "v63_loss": 6.25313,
    "v63_mass": 0.056062998121547816,
+   "v64_hit": false,
+   "v64_loss": 6.26063,
    "v64_mass": 0.057799114
   }
  ],
@@ -180,22 +188,22 @@
   "unofficial": {
    "invalid": 0,
    "news_tested": 0,
-   "pending": 1,
+   "pending": 0,
    "v63": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.05591,
+    "expected_hits": 0.11197,
     "hits": 0,
-    "mean_joint_log_loss": 5.17093,
+    "mean_joint_log_loss": 5.71203,
     "news_hits": 0
    },
    "v64": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.05809,
+    "expected_hits": 0.11589,
     "hits": 0,
-    "mean_joint_log_loss": 5.12577,
+    "mean_joint_log_loss": 5.6932,
     "news_hits": 0
    },
-   "verified": 1
+   "verified": 2
   }
  }
 }
