@@ -198,6 +198,20 @@ def test_agents_translate_legacy_shadow_cards_and_replies(tmp_path):
     assert Z.plain("V66 shadow · Daily lock pending") == "engine shadow · Daily lock pending"
 
 
+def test_refresh_from_older_builder_translates_shadow_reports(tmp_path, monkeypatch):
+    import matchday_site as site
+
+    (tmp_path / "website_build.py").touch()
+    # A previous builder replaced the version with "engine" but left the raw report.
+    agents = {"agents": [{"last_result": "engine shadow · {'locked': True, 'errors': None}"}],
+              "messages": [{"answer": "engine shadow · {'state': 'scanned', 'written': ["}]}
+    monkeypatch.setattr(site, "_build_beside", lambda code, what: {"agents": agents, "prediction_archive": {}})
+    monkeypatch.setattr(site, "_HISTORY", {"busy": True, "view": None})
+    view = site._build_from(tmp_path / "data")["agents"]
+    assert view["agents"][0]["last_result"] == "Shadow research · Daily lock saved"
+    assert view["messages"][0]["answer"] == "Shadow research · Scan recorded"
+
+
 def test_the_website_shows_no_engine_names(tmp_path):
     assert set(T.JOB_NAMES) == set(T.JOBS) and set(T.SERIES) == set(T.FROZEN_DIRS)
 
