@@ -476,7 +476,7 @@ def market_page(st, root, d):
     base = folder(root)
     st.subheader("V66 + Bookmakers")
     st.caption(
-        "Separate shadow test · For quoted scores, equal weighting of the V66 football model and margin-adjusted bookmaker consensus. Unquoted scores retain their original mass."
+        "Separate shadow test · V66 mixed with the bookmakers' prices after their margin is removed. The weight of the prices is learned from finished matches. A score nobody quotes keeps V66's own chance."
     )
     market = read(base / "market_status.json", {})
     state = market.get("days", {}).get(d, {})
@@ -522,6 +522,11 @@ def market_page(st, root, d):
         [{"Match 1": x, "Match 2": y, "Estimate": f"{z:.2%}"} for x, y, z in p["lines"]]
     )
     st.metric("Five-line coverage", f"{p['coverage']:.2%}")
+    learned = r.get("share_from") or {}
+    st.caption(
+        f"Prices count for {r['share']:.0%}, V66 for {1 - r['share']:.0%}"
+        + (f" · learned from {learned['study']:,} earlier matches and {learned['own']} of its own" if learned.get("study") else "")
+    )
     st.caption(
         "Uncalibrated estimate · "
         + ("Provisional" if preview else "Locked · " + result.get("state", "pending"))

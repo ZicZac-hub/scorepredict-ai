@@ -3,17 +3,61 @@
 from collections import Counter
 from datetime import datetime, timedelta
 import math
+from pathlib import Path
 import numpy as np
 import v62_prices
 from v66_data import SYD, UTC, utc, day, folder, read, save, digest, lists, slate
 from v66_model import rank, LABELS
 from v66_live import verify, settle
 
-VERSION = "V66-M.1"
-SHARE = 0.5
+VERSION = "V66-M.2"
+STUDY = Path(__file__).resolve().parent / "research/v66/market_share.json"
+EVEN = 0.5  # only when the study is not there
 
 
-def with_prices(game, ev):
+def mixed(grid, probabilities, share):
+    """V66's grid with ``share`` of its mass on the quoted scores spread as the bookmakers' prices say.
+    A score nobody quotes keeps its football chance: unquoted is not impossible."""
+    q = np.asarray(grid, dtype=float).copy()
+    mass = math.fsum(float(q[s]) for s in probabilities)
+    total = math.fsum(probabilities.values())
+    for s, p in probabilities.items():
+        q[s] = (1 - share) * q[s] + share * mass * p / total
+    return q, mass
+
+
+def share_for(root, day):
+    """The weight of the prices for one match day, learned from results known before it.
+
+    It starts from the study of finished matches in research/v66 and adds every match this arm has itself locked and
+    seen settled on an earlier day. Each match counts once. The share with the lowest total log loss is used."""
+    study = read(STUDY, {})
+    if not study.get("shares"):
+        return EVEN, dict(study=0, own=0)
+    shares = np.array([float(w) for w in study["shares"]])
+    total = np.array([r["log_loss"] * study["matches"] for r in study["shares"].values()])
+    base, own = folder(root), 0
+    for path in sorted((base / "market_results").glob("*.json")):
+        if not study["last"] < path.stem < day:  # the study already holds the matches up to its last day
+            continue
+        rec, grade = read(base / "market_locks" / path.name, {}), read(path, {})
+        if not rec or grade.get("source_sha") != rec.get("sha"):
+            continue
+        verify(rec)
+        for g in rec["games"]:
+            got = grade["matches"].get(str(g["id"]), {})
+            if got.get("state") != "finished":
+                continue
+            cell = tuple(min(10, int(x)) for x in got["score"].split("-"))
+            quoted = {tuple(map(int, s.split("-"))): p for s, p in g["prices"]["probabilities"].items()}
+            football = float(np.asarray(g["football_grid"], float)[cell])
+            priced = float(mixed(g["football_grid"], quoted, 1)[0][cell])
+            total -= np.log(np.maximum(1e-12, (1 - shares) * football + shares * priced))
+            own += 1
+    return float(shares[int(np.argmin(total))]), dict(study=study["matches"], own=own, study_sha=digest(study))
+
+
+def with_prices(game, ev, share=EVEN):
     consensus = v62_prices.consensus(ev)
     if not consensus:
         return None
@@ -23,11 +67,7 @@ def with_prices(game, ev):
     }
     if not quoted:
         return None
-    q = np.asarray(game["grid"], dtype=float).copy()
-    mass = math.fsum(float(q[s]) for s in quoted)
-    denom = math.fsum(quoted.values())
-    for s, p in quoted.items():
-        q[s] = (1 - SHARE) * q[s] + SHARE * mass * p / denom
+    q, mass = mixed(game["grid"], quoted, share)
     i, j = np.indices(q.shape)
     order = np.argsort(-q[:10, :10].ravel(), kind="stable")[:5]
     item = {
@@ -73,6 +113,7 @@ def build(root, rec, now, fixtures, clock):
         return None, {"future source": 1}
     reasons = Counter()
     games = []
+    share, learned = share_for(root, rec["day"])
     for g in rec["games"]:
         current = fixtures.get(g["id"])
         if (
@@ -89,7 +130,7 @@ def build(root, rec, now, fixtures, clock):
             dict(fixture_id=g["id"], kickoff_utc=datetime.fromtimestamp(g["ko"], UTC)),
             now,
         )
-        leg = with_prices(g, ev)
+        leg = with_prices(g, ev, share)
         if leg is not None:
             games.append(leg)
         else:
@@ -120,7 +161,8 @@ def build(root, rec, now, fixtures, clock):
         football_sha=rec["sha"],
         football_cut=rec["created"],
         training=rec["training"],
-        share=SHARE,
+        share=share,
+        share_from=learned,
         games=games,
         board=board,
         pair=pair,

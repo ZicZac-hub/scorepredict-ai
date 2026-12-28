@@ -47,6 +47,23 @@ flowchart TD
 * The most a version reached is about 15%, one day in seven. The target of 70% for a five-line exact-score double is not within reach of any method tested here.
 * Next: register "365-day half-life, posterior" as a sealed challenger beside V66, and shrink the pair's stated coverage by a factor fitted only on earlier days.
 
+### The weight of bookmaker prices (29 December 2026)
+
+`python research/v66/market_share.py data work/market_share.json` mixes V66's midnight grid with the last accepted price lists of 3,276 finished matches, as v66_books does, for every share from 0 to 1. Full numbers are in market_share.json.
+
+| Weight of the prices | Score log loss | Result log loss | In the five likeliest |
+| --- | --- | --- | --- |
+| 0% (V66 alone) | 3.0314 | 1.0364 | 45.7% |
+| 50% (V66-M.1) | 2.9677 | 1.0032 | 47.2% |
+| 90% (best) | 2.9546 | 0.9904 | 48.2% |
+| 100% (prices alone) | 2.9553 | 0.9892 | 48.6% |
+
+* Chosen each day from earlier days only, the share stayed between 85% and 100%. On 2,809 later matches it beat an even split by 0.0127 (0.0064 to 0.0195, whole days) and V66 alone by 0.0769 (0.0592 to 0.0979).
+* It did not beat the prices alone: -0.0003 (-0.0022 to 0.0011). V66's football model adds nothing measurable to the prices yet.
+* The best share is 80% to 100% in every group tried: number of bookmakers, length of team history, and age of the prices. With three to five lists it is 80%, with six to eight 95%. The study uses prices near kickoff, and a midnight lock has older ones: over six hours before kickoff the best share is 95%.
+* From V66-M.2 the arm learns its share this way: the study first, then every match it has itself locked and seen settled on an earlier day. The share and what it was learned from are sealed in each record. V66-M.1 never locked a pick, so no prospective record is affected.
+* The provider gives no traded volume, so liquidity cannot be measured. How many lists agree, their age and their refusal reasons are recorded with each match.
+
 ### Methods
 
 * A fits independent Poisson goals with league-to-global and venue-specific team shrinkage. Six alternating exposure updates adjust attacking and defensive multipliers for opponent strength. Training counts are capped at six per side to bound the influence of a blowout. This does not truncate the observed labels or forecasts. Constants in SETTINGS are fixed research choices, not estimated optima.

@@ -204,3 +204,42 @@ def test_the_long_replay_uses_no_later_match(tmp_path):
     assert M.SETTINGS == before
     with pytest.raises(ValueError, match="late training"):
         R.fits(rows, 1010.0, {"A": (12, None, "A")})
+
+
+def test_the_weight_of_the_prices_is_learned_from_earlier_days_only(tmp_path, monkeypatch):
+    import v66_books as B
+    study = D.read(B.STUDY)
+    share, seen = B.share_for(tmp_path, "2027-01-10")
+    assert share == study["best"] == 0.9 and seen["study"] == study["matches"] > 3000 and seen["own"] == 0
+    # Its own results move the weight, but only for days after them. Here the football model is always right.
+    small = dict(study, matches=2)
+    monkeypatch.setattr(B, "STUDY", tmp_path / "study.json")
+    D.save(B.STUDY, small)
+    grid = np.full((11, 11), 0.2 / 120)
+    grid[3, 2] = 0.8
+    quoted = {"0-0": 0.6, "1-0": 0.3, "3-2": 0.1}
+    game = dict(id=1, football_grid=grid.tolist(), prices=dict(probabilities=quoted))
+    monkeypatch.setattr(B, "verify", lambda rec: True)
+    for n in range(1, 4):
+        lock = dict(sha=f"s{n}", games=[game])
+        D.save(D.folder(tmp_path) / f"market_locks/2027-01-0{n}.json", lock)
+        D.save(D.folder(tmp_path) / f"market_results/2027-01-0{n}.json", dict(source_sha=f"s{n}", matches={"1": dict(state="finished", score="3-2")}))
+    assert B.share_for(tmp_path, "2027-01-01") == (0.9, dict(study=2, own=0, study_sha=D.digest(small)))
+    late, seen = B.share_for(tmp_path, "2027-01-04")
+    assert seen["own"] == 3 and late < 0.5
+    D.save(D.folder(tmp_path) / "market_results/2027-01-03.json", dict(source_sha="other", matches={"1": dict(state="finished", score="3-2")}))
+    assert B.share_for(tmp_path, "2027-01-04")[1]["own"] == 2                       # a grade of another record is not used
+    B.STUDY.unlink()
+    assert B.share_for(tmp_path, "2027-01-04")[0] == B.EVEN
+
+
+def test_mixing_moves_only_quoted_scores_and_keeps_the_total():
+    import v66_books as B
+    grid = np.random.default_rng(2).dirichlet(np.ones(121)).reshape(11, 11)
+    quoted = {(0, 0): 0.5, (1, 0): 0.3, (1, 1): 0.2}
+    for share in (0, 0.5, 0.9, 1):
+        q, mass = B.mixed(grid, quoted, share)
+        assert q.sum() == pytest.approx(1) and q[5, 5] == grid[5, 5]
+        assert mass == pytest.approx(grid[0, 0] + grid[1, 0] + grid[1, 1])
+        assert q[0, 0] == pytest.approx((1 - share) * grid[0, 0] + share * mass * 0.5)
+    assert np.array_equal(B.mixed(grid, quoted, 0)[0], grid)
