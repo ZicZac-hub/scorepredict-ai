@@ -2,6 +2,7 @@
 from datetime import timedelta
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -172,6 +173,62 @@ def test_a_register_row_made_after_kickoff_or_changed_later_never_counts(tmp_pat
     write(tmp_path / "v47_pro_five/v52_game_sets/2027-01-03/5.json", Z65.base.seal({"fixture": fixture("5")}))
     got = Z65.match_table(tmp_path, KO + timedelta(days=1), {})
     assert got["compared"] == 0 and got["states"] == {"invalid": 1}
+
+
+@pytest.mark.parametrize("day", ["2026-12-25", "2026-12-28"])
+def test_the_register_reads_the_same_prices_as_a_lock(day):
+    """Real locks made at their matches' own cutoff. The website's smoothed price grid is about 4% away from them."""
+    checked = 0
+    for leg in read(DATA / f"zz_agents/exact_five_big/decisions/{day}.json")["legs"]:
+        f = leg["fixture"]
+        rec = read(DATA / "v47_pro_five/v52_game_sets" / day / f"{f['fixture_id']}.json")
+        q63, market = Z65.live_v63(DATA, rec, f, Z65.utc(rec["cutoff_utc"]))
+        locked = Z65.shape.grid(leg["market_grid"])
+        assert np.allclose(market, locked, atol=1e-9) and np.allclose(q63, (Z65.v63_parts(rec)[0] + locked)/2, atol=1e-9)
+        assert np.abs(Z65.shape.grid(rec["market_grid"]) - locked).sum() > .03
+        checked += 1
+    assert checked == 2
+
+
+def test_rows_from_smoothed_prices_are_kept_but_never_compared(tmp_path, monkeypatch):
+    import v47_pro_five as V
+    saved = Z65.base.seal({"fixture": fixture("5")})
+    write(tmp_path / "v47_pro_five/v52_game_sets/2027-01-03/5.json", saved)
+    old = _register_row(source=saved["record_sha256"])
+    new = {k: v for k, v in old.items() if k != "sha256"}
+    sharp = np.zeros(121)
+    sharp[12] = 1.                                                                  # 1-1 for certain: only the row itself can say so
+    new.update(inputs=Z65.INPUTS, v63=sharp.tolist(), market=new["v64"])
+    new["sha256"] = V.digest(new)
+    monkeypatch.setattr(Z65.settle, "leg_state", lambda *a: {"state": "verified", "score": "1-1"})
+    path = tmp_path / "zz_agents/v65/register/2027-01-03.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(old))
+    assert Z65.match_table(tmp_path, KO + timedelta(days=1), {}) == {"states": {"earlier_inputs": 1}, "compared": 0, "days": 0, "arms": {}}
+    path.write_text(json.dumps(new))
+    got = Z65.match_table(tmp_path, KO + timedelta(days=1), {})
+    assert got["compared"] == 1 and got["arms"]["v63"]["log_loss"] == 0 < got["arms"]["v65"]["log_loss"]
+    p = new["v64"][12]
+    assert got["challenger"]["used"] is False and got["challenger"]["log_loss"] == round(-np.log(.4 + .6*p/sum(new["v64"])), 5)
+
+
+def test_a_match_no_lock_could_use_takes_no_place_in_the_register(tmp_path, monkeypatch):
+    import v65_adapters as adapters
+    import v65_double as v65
+    grid = np.array(_register_row()["v64"]).reshape(11, 11)
+    games = [(str(i), {"record_sha256": f"s{i}"}, {**fixture("5"), "fixture_id": str(i)}, KO - 60*MIN) for i in range(Z65.BATCH + 6)]
+    monkeypatch.setattr(v65, "registration", lambda where: {"started": (KO - 90*MIN).isoformat()})
+    monkeypatch.setattr(v65, "enabled", lambda *a: True)
+    monkeypatch.setattr(v65, "weights", lambda root: {"mode": "combined", "form": "linear", "weights": {"v63": .65, "v64": .35}, "record_sha256": "w"})
+    monkeypatch.setattr(adapters, "Second", lambda *a, **k: SimpleNamespace(grid=lambda f, cutoff: ({"grid": grid}, None)))
+    monkeypatch.setattr(Z65, "_frozen", lambda root, day: iter(games if day == "2027-01-03" else []))
+    monkeypatch.setattr(Z65, "live_v63", lambda root, rec, f, cutoff: None if int(f["fixture_id"]) < 5 else (grid, grid))
+    monkeypatch.setattr(Z65.base, "now_at_write", lambda ctx: KO - 50*MIN)
+    monkeypatch.setattr(Z65, "sets", lambda *a: [])
+    got = Z65.register(SimpleNamespace(root=tmp_path, now=KO - 50*MIN, env={}))["metrics"]
+    rows = Z65.register_rows(tmp_path)
+    assert got["added"] == Z65.BATCH == len(rows) and got["prices_refused"] == 5 and got["waiting"] == 1
+    assert all(r["inputs"] == Z65.INPUTS and len(r["v63"]) == len(r["market"]) == 121 for r in rows)
 
 
 def test_ranges_resample_days_and_one_day_gives_none():

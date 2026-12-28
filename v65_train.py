@@ -3,6 +3,9 @@
     python v65_train.py --study       every test of research/v65/protocol.json, results.json and REPORT.md
     python v65_train.py --fit         new exponents from all settled matches, as a candidate file only
 
+Since 28 December 2026, evening, V63 is rebuilt from the accepted price lists, as every lock does it. The weights in force
+were fitted on the frozen website forecasts, whose price grid is smoothed. See ``research/v65/INPUT_CHECK.md``.
+
 The rules were written down in ``research/v65/protocol.json`` before any combination was scored. V63's grids
 are its own frozen forecasts. V64's are walk-forward: its mixture for a day was fitted on earlier days only.
 A combination weight for a day is fitted on earlier days whose results were public before that day's first
@@ -22,6 +25,7 @@ import v47_pro_five as V
 import v62_shadow as shadow
 import v64_train as T
 import v65_model as X
+import zz_agent_v65 as agents
 
 HERE = Path(__file__).resolve().parent
 RULES = json.loads((HERE / "research" / "v65" / "protocol.json").read_text(encoding="utf-8"))
@@ -62,9 +66,21 @@ def components(root, log=print):
     v64, used = T.walk(table, first)
     official = {r["id"]: r for r in shadow.games(Path(root), datetime.now(timezone.utc), V._results(Path(root)))}
     keep = [i for i, r in enumerate(table.rows) if r["v63"] is not None and r["day"] >= first and r["id"] not in SKIP]
-    log("matches with both engines", len(keep), "of", len(table.rows), "priced")
-    kept = [table.rows[i] for i in keep]
-    return Matched(kept, v64[keep], [official[r["id"]]["market"] for r in kept]), used, (h, settings, table)
+    kept, places, market = [], [], []
+    for i in keep:
+        got = as_locked(root, official[table.rows[i]["id"]])
+        if got:                                      # the live price rule refuses the others, so no lock could use them
+            kept.append({**table.rows[i], "v63": got[0]})
+            places.append(i)
+            market.append(got[1])
+    log("matches with both engines", len(keep), "of", len(table.rows), "priced;", len(kept), "with prices a lock accepts")
+    return Matched(kept, v64[places], market), used, (h, settings, table)
+
+
+def as_locked(root, r):
+    """(V63's grid, the price grid) of one frozen match as a lock makes them, or None when its prices would be refused."""
+    rec = shadow.read(Path(root) / V.OUT_NAME / "v52_game_sets" / r["day"] / f"{r['id']}.json")
+    return agents.live_v63(root, rec, r["fixture"], r["cutoff"])
 
 
 def manifest(m):
@@ -309,7 +325,7 @@ def weights(result, now):
             "effective_shares": {k: round(x, 4) for k, x in X.shares(fit["form"], fit["weights"]).items()},
             "decision": result["decision"], "range_95": fit["range_95_resampling_days"], "training": fit["manifest"], "data_cutoff": now.isoformat(),
             "fitted_at": now.isoformat(), "v63_version": "v63-double-1", "v64_version": v64["version"], "v64_weights_sha256": v64["record_sha256"],
-            "never_used": sorted(SKIP), "superiority_proven": False}
+            "never_used": sorted(SKIP), "inputs": "accepted-prices-1", "superiority_proven": False}
     return {**body, "record_sha256": V.digest(body)}
 
 

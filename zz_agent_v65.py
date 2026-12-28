@@ -2,8 +2,8 @@
 
 * ``sets``: the five lines that are about to lock or have locked, with every source's grid.
 * ``register`` (zz-scores): for every match the live system freezes, V64's and V65's grids at that match's own cutoff,
-  written before kickoff and once. V63's and the price grid stay in the match's own sealed record. This gives the
-  engines hundreds of matched matches while the official double gives one a day.
+  written before kickoff and once, with V63's and the price grid made as the lock makes them (``live_v63``). This gives
+  the engines hundreds of matched matches while the official double gives one a day.
 * ``audit`` (zz-audit): works every V65 decision out again with its own arithmetic (no import of the engine), grades
   all engines on the same pairs and matches, and looks for the protocol's rollback triggers.
 * ``reviews`` and ``skips``: what was known before kickoff, what happened, and which question to test next.
@@ -29,6 +29,8 @@ FOLDER = "v65"
 ARMS = ("v63", "v64", "v65", "market")
 ROUND = 7                                         # decimals of a stored register grid
 BATCH = 14                                        # matches one pass may add
+INPUTS = "accepted-prices-1"                      # rows without it were made from smoothed prices, which no lock uses
+CHALLENGER = {"v63": .4, "v64": .6}               # fixed on 28 December 2026 before its first fresh match. Compared only, never used
 DRAWS, SEED = 2000, 20261228
 REVIEW_FROM = "2026-12-24"                        # V63's first official day: wins and losses alike
 
@@ -161,6 +163,18 @@ def v63_parts(rec):
     return base.base_grid(use)[0], shape.grid(use["market_grid"])
 
 
+def live_v63(root, rec, f, cutoff):
+    """(V63's grid, the price grid) exactly as a lock makes them: half V58, half the accepted price lists. None when the
+    live price rule refuses the match, since no lock could have used it. The ``market_grid`` of a match's own record is
+    a smoothed price grid for the website's forecast and differs by about 4%."""
+    import v62_prices as pricing
+    offered = pricing.consensus(pricing.for_fixture(root, f, cutoff))
+    if not offered:
+        return None
+    market = shape.grid(base.model.to_matrix(offered["probs"]))
+    return shape.grid((v63_parts(rec)[0] + market)/2), market
+
+
 def register(ctx):
     """Add every newly frozen match with V64's and V65's grids at its own cutoff, before kickoff and once."""
     import v65_adapters as adapters
@@ -181,11 +195,17 @@ def register(ctx):
                 continue
             waiting.append((utc(f["kickoff_utc"]), fid, day, rec, f, cutoff))
     waiting.sort(key=lambda r: r[:2])
-    batch, added, without = waiting[:BATCH], 0, 0
+    batch, added, without, refused = [], 0, 0, 0
+    for item in waiting:
+        if len(batch) == BATCH:
+            break
+        made63 = live_v63(root, *item[3:])
+        refused += made63 is None
+        if made63 is not None:
+            batch.append((*item, *made63))
     if batch:
         second = adapters.Second(root, min(r[5] for r in batch), seconds=50)
-        for kickoff, fid, day, rec, f, cutoff in batch:
-            q63 = shape.grid(sum(v63_parts(rec))/2)
+        for kickoff, fid, day, rec, f, cutoff, q63, market in batch:
             got, why = second.grid(f, cutoff)
             use = got is not None and w["mode"] == "combined"
             q65 = X.combine(q63, got["grid"], w["form"], w["weights"]) if use else q63
@@ -194,7 +214,8 @@ def register(ctx):
                 late += 1
                 continue
             row = {"fixture": fid, "day": day, "kickoff": f["kickoff_utc"], "cutoff": cutoff.isoformat(), "made": made.isoformat(), "source_sha256": rec["record_sha256"],
-                   "weights_sha256": w["record_sha256"], "state": "combined" if use else "degraded", "why": why,
+                   "weights_sha256": w["record_sha256"], "state": "combined" if use else "degraded", "why": why, "inputs": INPUTS,
+                   "v63": np.round(q63, ROUND).ravel().tolist(), "market": np.round(market, ROUND).ravel().tolist(),
                    "v64": None if got is None else np.round(np.asarray(got["grid"]), ROUND).ravel().tolist(), "v65": np.round(q65, ROUND).ravel().tolist()}
             path = _register_path(root, day)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -207,7 +228,7 @@ def register(ctx):
         views[f"{s['day']}_{s['track']}"] = {"set_sha256": s["sha256"], "any_line": round(s["coverage"], 5)}
     total = len(register_rows(root))
     return {"summary": f"{added} matches added to the register, {total} so far" + (f", {without} without V64" if without else "") + (f", {late} frozen matches seen too late" if late else ""),
-            "metrics": {"added": added, "registered": total, "waiting": len(waiting) - len(batch), "too_late": late, "without_v64": without, "started": reg["started"],
+            "metrics": {"added": added, "registered": total, "waiting": len(waiting) - len(batch) - refused, "prices_refused": refused, "too_late": late, "without_v64": without, "started": reg["started"],
                         "research_only": True, "live_change": False},
             "views": views,
             "finding": {"sources": [f"match record {r[1]}" for r in batch], "confidence": "exact: grids at each match's own cutoff",
@@ -331,12 +352,15 @@ def pair_table(rows):
 
 def match_table(root, now, finals):
     """Every engine on the same registered matches with a verified final."""
-    loss, brier, days, states = {k: [] for k in ARMS}, {k: [] for k in ARMS}, [], defaultdict(int)
+    loss, brier, days, states = {k: [] for k in (*ARMS, "challenger")}, {k: [] for k in ARMS}, [], defaultdict(int)
     for row in register_rows(root):
         rec = read(Path(root) / V.OUT_NAME / "v52_game_sets" / row["day"] / (row["fixture"] + ".json"))
         try:
             if not slate.intact(rec) or rec["record_sha256"] != row["source_sha256"] or not utc(row["cutoff"]) <= utc(row["made"]) < utc(row["kickoff"]):
                 states["invalid"] += 1
+                continue
+            if row.get("inputs") != INPUTS:
+                states["earlier_inputs"] += 1      # kept, never compared: not the engine that decides
                 continue
             got = settle.leg_state(root, rec["fixture"], row["made"], finals, now)
             states[got["state"]] += 1
@@ -344,8 +368,7 @@ def match_table(root, now, finals):
                 states["without_v64"] += got["state"] == "verified"
                 continue
             c = tuple(min(10, int(n)) for n in got["score"].split("-"))
-            v58, market = v63_parts(rec)
-            grids = {"v63": shape.grid((v58 + market)/2), "market": market, **{k: shape.grid(np.array(row[k]).reshape(11, 11)) for k in ("v64", "v65")}}
+            grids = {k: shape.grid(np.array(row[k]).reshape(11, 11)) for k in ARMS}
         except base.BAD:
             states["invalid"] += 1
             continue
@@ -353,10 +376,13 @@ def match_table(root, now, finals):
         for k, q in grids.items():
             loss[k].append(-math.log(max(float(q[c]), 1e-12)))
             brier[k].append(float((q**2).sum() - 2*q[c] + 1))
+        loss["challenger"].append(-math.log(max(float(sum(w*grids[k][c] for k, w in CHALLENGER.items())), 1e-12)))
     out = {"states": dict(states), "compared": len(days), "days": len(set(days)), "arms": {}}
     if days:
         out["arms"] = {k: {"log_loss": round(float(np.mean(loss[k])), 5), "brier": round(float(np.mean(brier[k])), 5)} for k in ARMS}
         out["gain_on"] = {k: spread(np.array(loss[k]) - np.array(loss["v65"]), days) for k in ("v63", "v64", "market")}
+        out["challenger"] = {"shares": CHALLENGER, "used": False, "log_loss": round(float(np.mean(loss["challenger"])), 5),
+                             "gain_on_v65": spread(np.array(loss["v65"]) - np.array(loss["challenger"]), days)}
     return out
 
 

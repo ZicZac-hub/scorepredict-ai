@@ -45,7 +45,20 @@ From **30 December 2026** only V65 chooses the official pair (owner, 28 December
 
 For the naming the collector asks once per league page, at most 20 a cycle and 150 a day of its 600, and never uses the last 150. The week ahead has its own limit of 240 requests a day, stops when the account has used 60% of its day, and never runs with priority.
 
+## Correction, evening of 28 December 2026: what V65 was fitted and graded on
+
+A lock's price grid is the plain middle value of the accepted bookmaker lists. The fit below and the register's first rows used the website forecast's price grid, which is smoothed and about 4% away from it. Checked on ten locked matches: the lists give the locked grid exactly in the six locked at their match's own cutoff, the smoothed one in none of the ten.
+
+* **No pick was affected.** Every lock used the right prices. The weights stay 65/35.
+* **The register and the weekly refit now use the lock's own prices.** Rows from before are kept as `earlier_inputs` and are not compared. A match whose prices a lock would refuse is not registered.
+* **On the right inputs** (528 matches, 7 days) V65's 65/35 is ahead of V63 by +0.0046 per match, range +0.0024 to +0.0076. V64 alone is ahead of V65 by +0.0059, range +0.0023 to +0.0105. With 19 and 20 December included the second range contains zero. The five likeliest scores came in equally often, 276 of 528 for both.
+* **A challenger with 60% V64** was fixed that evening. The scoreboard compares it on fresh matches only. It decides nothing.
+
+Six new ideas, the capped prices of some bookmakers and the accuracy of V65's estimates on low-scoring matches: [research/v65/INPUT_CHECK.md](research/v65/INPUT_CHECK.md).
+
 ## What the weights rest on
+
+The numbers of this section were made with the smoothed price grid, see above.
 
 | | |
 | --- | --- |
