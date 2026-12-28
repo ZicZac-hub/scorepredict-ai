@@ -10,6 +10,7 @@ reported as shared evidence and never counted twice.
 """
 import hashlib
 from pathlib import Path
+import threading
 import time
 
 import v47_pro_five as V
@@ -19,6 +20,7 @@ import v64_worker as v64
 import v65_model as X
 
 VERSION = "v65-adapters-1"
+LATE = "V64 took too long"
 IDENTITY = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team")
 HERE = Path(__file__).resolve().parent
 CODE = {"v63": ("v63_double.py", "v63_inputs.py", "v56_double.py"), "v64": v64.SOURCE_FILES}
@@ -45,7 +47,9 @@ class Second:
     """V64 at one cutoff. The long history is learned once and used for every match asked about.
 
     ``seconds``: how long all of this may take. A lock has about five minutes, so a slow machine must fall
-    back to the documented baseline and not miss the deadline."""
+    back to the documented baseline and not miss the deadline. The work runs in its own thread: the caller waits
+    until the deadline and no longer, and an answer that is finished after it is refused. (Until 28 December 2026
+    the time was looked at once, before a match was worked out, so a slow match or a hanging read was waited for.)"""
 
     def __init__(self, root, cutoff, seconds=45., clock=time.monotonic):
         self.root, self.cutoff, self.clock = Path(root), V.utc(cutoff), clock
@@ -60,8 +64,19 @@ class Second:
             return None, "the history was learned after this cutoff"
         key = str(fixture["fixture_id"]), at
         if key not in self.done:
-            self.done[key] = self._ask(fixture, at)
+            self.done[key] = self._in_time(fixture, at)
         return self.done[key]
+
+    def _in_time(self, fixture, at):
+        """``_ask``, but never later than the deadline. Nothing is started once the time is up."""
+        left = self.end - self.clock()
+        if left <= 0:
+            return None, LATE
+        box = {}
+        worker = threading.Thread(target=lambda: box.update(answer=self._ask(fixture, at)), daemon=True, name="V64 for V65")
+        worker.start()
+        worker.join(left)
+        return box["answer"] if "answer" in box and self.clock() <= self.end else (None, LATE)
 
     def _ask(self, fixture, at):
         try:
@@ -71,7 +86,7 @@ class Second:
                 self.settings = v64.weights(self.root)
                 self.past = v64.History(self.root, self.cutoff, self.settings)
             if self.clock() > self.end:
-                raise Late("V64 took too long")
+                raise Late(LATE)
             got, why = v64.leg(self.root, fixture, at, self.settings, self.past)
             if why:
                 return None, "V64: " + why

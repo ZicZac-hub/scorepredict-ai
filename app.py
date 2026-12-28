@@ -16,6 +16,10 @@ if st.query_params.get('view') == 'storage':  # the owner's storage page: its ow
     import archive_admin_ui
     archive_admin_ui.render(st)
     st.stop()
+if st.query_params.get('view') == 'compare':  # the owner's private comparison of the engines, behind the same password
+    import v65_1_page
+    v65_1_page.render(st)
+    st.stop()
 if not _studio:
     matchday_site.render(st)
     st.stop()

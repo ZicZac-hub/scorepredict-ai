@@ -32,7 +32,9 @@ def test_only_the_website_view_and_v65_know_v64():
     # mathematics. V63's own files still never import it, so V63 stays an independent comparison.
     assert users.pop("matchday_site.py") == {"v64_site"}
     assert users.pop("v65_adapters.py") == {"v64_worker", "v64_config"}
-    assert set(users) == {"v65_train.py", "v65_research.py", "zz_agent_market.py", "zz_agent_tactics.py"}
+    # The private V65.1 shadow reads V64's mathematics, data and record helpers. It is no official module (test_v65_1_isolation).
+    assert {name for name in users if name.startswith("v65_1_")} == {"v65_1_intel.py", "v65_1_record.py", "v65_1_research.py", "v65_1_worker.py"}
+    assert {name for name in users if not name.startswith("v65_1_")} == {"v65_train.py", "v65_research.py", "zz_agent_market.py", "zz_agent_tactics.py"}
     assert not {p.name for p in ROOT.glob("v6[0-3]_*.py") if imports(p) & OURS}
     for path in [*(ROOT / ".github/workflows").glob("*.yml"), *(ROOT / "scripts").glob("*")]:
         if path.name != "v64-unofficial.yml" and path.is_file():
