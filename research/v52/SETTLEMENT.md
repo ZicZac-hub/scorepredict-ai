@@ -1,6 +1,6 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-27T19:37:13.068799+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-28T00:39:39.640798+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
@@ -13,8 +13,8 @@ Checked 2026-12-27T19:37:13.068799+00:00. A leg is overdue when it is still pend
 | v52_world | 28 | 0 | 2 |
 | v51_single | 12 | 0 | 0 |
 | v52_single | 13 | 0 | 0 |
-| v51_every_game | 1163 | 6 | 19 |
-| v52_every_game | 1400 | 13 | 22 |
+| v51_every_game | 1170 | 0 | 19 |
+| v52_every_game | 1414 | 0 | 22 |
 
 ## Time from full time to the verified result
 
@@ -27,15 +27,15 @@ Checked 2026-12-27T19:37:13.068799+00:00. A leg is overdue when it is still pend
 | v52_world | 28 | 8.9 | 20.2 | 28 | 0 |
 | v51_single | 12 | 3.4 | 9.6 | 12 | 0 |
 | v52_single | 13 | 9.6 | 15.3 | 12 | 0 |
-| v51_every_game | 1163 | 7.0 | 308.5 | 947 | 142 |
-| v52_every_game | 1400 | 6.2 | 338.5 | 1131 | 174 |
+| v51_every_game | 1170 | 7.0 | 308.5 | 953 | 142 |
+| v52_every_game | 1414 | 6.3 | 308.5 | 1141 | 174 |
 
 ## Overdue legs (0)
 
 
 ## Website against the grader
 
-Doubles checked: 10; locked games checked: 2613; problems: 4.
+Doubles checked: 10; locked games checked: 2615; problems: 4.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
@@ -47,7 +47,7 @@ Doubles checked: 10; locked games checked: 2613; problems: 4.
 Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 6, "pro_study4_market_only": 5, "pro_study4_xg_market": 4, "pro_study4_xg_only": 4, "professional": 33, "smart_double": 29}.
-Identical line sets frozen by more than one series on the same pair and day: 1065 (these rows are not independent trials).
+Identical line sets frozen by more than one series on the same pair and day: 1088 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
@@ -106,14 +106,14 @@ Identical line sets frozen by more than one series on the same pair and day: 106
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 1477; mean share of evidence items from API-Football: 0.9992.
+Legs: 1478; mean share of evidence items from API-Football: 0.9992.
 
-* head_to_head: API-Football 1148, none 329
-* injuries: API-Football 544, none 933
-* lineups: API-Football 1, GOAL API (fallback) 10, none 1466
-* odds: API-Football 1477
-* outside_prediction: API-Football 671, none 806
-* players: API-Football 351, none 1126
-* provider_xg: API-Football 514, none 963
-* results_and_settlement: API-Football 1477
-* team_history: API-Football 1413, none 64
+* head_to_head: API-Football 1149, none 329
+* injuries: API-Football 544, none 934
+* lineups: API-Football 1, GOAL API (fallback) 10, none 1467
+* odds: API-Football 1478
+* outside_prediction: API-Football 672, none 806
+* players: API-Football 352, none 1126
+* provider_xg: API-Football 514, none 964
+* results_and_settlement: API-Football 1478
+* team_history: API-Football 1414, none 64

@@ -1,6 +1,6 @@
 # V53: production against the alternatives, at the live lock
 
-Generated 2026-12-27T19:18:40.857274+00:00. 3778 settled league games over 31 Sydney days (2026-11-27 to 2026-12-27), each scored by numbers fitted on earlier, already public results. Historical replay: research only, not a record of issued picks.
+Generated 2026-12-28T00:23:45.107965+00:00. 3778 settled league games over 31 Sydney days (2026-11-27 to 2026-12-27), each scored by numbers fitted on earlier, already public results. Historical replay: research only, not a record of issued picks.
 
 ## Score models
 
