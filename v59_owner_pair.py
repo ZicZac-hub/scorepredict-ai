@@ -209,12 +209,24 @@ def _other(found):
 
 def record(day):
     """What a decision stores about the owner's choice, in plain JSON types."""
-    found = pair(day)
-    return found and {"version": VERSION, "asked": found["asked"], "games": [dict(g) for g in found["games"]],
+    found = pair(day)                        # the fixture number is in the sealed nomination that ``nomination`` names
+    return found and {"version": VERSION, "asked": found["asked"], "games": [{k: v for k, v in g.items() if k != "fixture_id"} for g in found["games"]],
                       **{k: found[k] for k in ("by", "nomination") if k in found}}
 
 
 def _is(game, fixture):
+    """The same two teams in the same order, and the very fixture V65 named when it named one.
+
+    The owner names teams, so his pairs hold no fixture number. V65 names a listed fixture: another number for the
+    same teams is another entry of the provider (a second leg, a replay, a corrected entry), never a silent substitute."""
+    return _numbered(game, fixture) and _teams(game, fixture)
+
+
+def _numbered(game, fixture):
+    return game.get("fixture_id") is None or str(fixture.get("fixture_id")) == str(game["fixture_id"])
+
+
+def _teams(game, fixture):
     ids = [fixture.get(k) for k in ("home_team_id", "away_team_id")]
     if all(i is not None for i in ids):
         return [str(i) for i in ids] == [game["home_team_id"], game["away_team_id"]]
@@ -279,8 +291,10 @@ def resolve(root, now, day, found=None):
                 everything = [f for f, _ in v62_official.newest_rows(root).values()]
             other = {"home_team_id": game["away_team_id"], "away_team_id": game["home_team_id"],
                      "home_team": game["away_team"], "away_team": game["home_team"]}
-            if any(_is(other, f) and sydney_day(f["kickoff_utc"]) == str(day) for f in everything):
+            if any(_teams(other, f) and sydney_day(f["kickoff_utc"]) == str(day) for f in everything):
                 why = ("swapped", f"{name} is listed with home and away the other way round")
+            elif any(_teams(game, f) and not _numbered(game, f) and sydney_day(f["kickoff_utc"]) == str(day) for f in (*games, *everything)):
+                why = ("renumbered", f"{name} is listed under another fixture number than the one V65 named")
             elif any(_is(game, f) and f.get("status") in (None, "NS", "TBD", "PST") and _utc(f["kickoff_utc"]) > now
                      for f in everything):
                 why = ("moved", f"{name} has moved to another day")

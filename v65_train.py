@@ -5,6 +5,9 @@
 
 Since 28 December 2026, evening, V63 is rebuilt from the accepted price lists, as every lock does it. The weights in force
 were fitted on the frozen website forecasts, whose price grid is smoothed. See ``research/v65/INPUT_CHECK.md``.
+V64's side then followed: its lists and its training results are judged by the live rules too (``v64_train.priced``).
+``--as-published`` repeats the first study with the inputs it had: every stored list, the smoothed grid, and each result
+taken as known 135 minutes after kickoff.
 
 The rules were written down in ``research/v65/protocol.json`` before any combination was scored. V63's grids
 are its own frozen forecasts. V64's are walk-forward: its mixture for a day was fitted on earlier days only.
@@ -32,7 +35,6 @@ RULES = json.loads((HERE / "research" / "v65" / "protocol.json").read_text(encod
 VERSION = "v65-weights-1"
 ARMS = ("v63", "v64", "v65", "market")
 SKIP = set(RULES["exclusions"])
-PUBLIC = timedelta(hours=2, minutes=15)          # a result counts as known this long after kickoff
 
 
 def _logs(rows, name):
@@ -47,20 +49,21 @@ class Matched:
         self.day = np.array([r["day"] for r in rows])
         self.score = np.array([r["score"] for r in rows])
         self.kickoff = [r["kickoff"] for r in rows]
+        self.known = [r["known"] for r in rows]           # when the result was received, not a guess from the kickoff
         self.grids = {"v63": np.array([X.grid(r["v63"]) for r in rows]), "v64": np.array([X.grid(q) for q in v64]),
                       "market": np.array([X.grid(q) for q in market])}
         self.logs = np.log(np.maximum(np.stack([self.grids["v63"], self.grids["v64"]], 1), X.FLOOR))
 
     def known_before(self, day):
         opens = min(k for k, d in zip(self.kickoff, self.day) if d == day) - timedelta(hours=1)
-        return np.array([d < day and k + PUBLIC < opens for k, d in zip(self.kickoff, self.day)])
+        return np.array([d < day and k < opens for k, d in zip(self.known, self.day)], dtype=bool)
 
 
-def components(root, log=print):
-    """Everything the combination is fitted on, rebuilt from the stored records."""
+def components(root, log=print, policy=T.ACCEPTED):
+    """Everything the combination is fitted on, rebuilt from the stored records. ``policy``: ``v64_train._books_at``."""
     settings = json.loads((HERE / "research" / "v64" / "results.json").read_text(encoding="utf-8"))["settings"]
     h = T.History(root)
-    rows = T.priced(root, h, settings)
+    rows = T.priced(root, h, settings, policy=policy)
     table = T.Table(rows)
     first = RULES["periods"]["first_fit"][0]
     v64, used = T.walk(table, first)
@@ -68,7 +71,8 @@ def components(root, log=print):
     keep = [i for i, r in enumerate(table.rows) if r["v63"] is not None and r["day"] >= first and r["id"] not in SKIP]
     kept, places, market = [], [], []
     for i in keep:
-        got = as_locked(root, official[table.rows[i]["id"]])
+        r = official[table.rows[i]["id"]]
+        got = (table.rows[i]["v63"], r["market"]) if policy == T.PUBLISHED else as_locked(root, r)
         if got:                                      # the live price rule refuses the others, so no lock could use them
             kept.append({**table.rows[i], "v63": got[0]})
             places.append(i)
@@ -272,8 +276,8 @@ def decide(gains):
             "superiority_proven": False}
 
 
-def combination(root, log=print):
-    m, v64_used, more = components(root, log)
+def combination(root, log=print, policy=T.ACCEPTED):
+    m, v64_used, more = components(root, log, policy)
     pool, mix, used, tested = walk(m)
     score, days = m.score[tested], m.day[tested]
     forms = {"log_linear": pool, "linear": mix}
@@ -335,10 +339,13 @@ def main(argv=None):
     p.add_argument("--root", default=str(V.ROOT))
     p.add_argument("--study", action="store_true")
     p.add_argument("--fit", action="store_true")
+    p.add_argument("--as-published", action="store_true", help="repeat the first study with the inputs it had (never for new weights)")
     p.add_argument("--out", help="where --study writes (default research/v65)")
     args = p.parse_args(argv)
     now, target = datetime.now(timezone.utc), Path(args.out or HERE / "research" / "v65")
-    result, m, more, rows = combination(args.root)
+    if args.as_published and (args.fit or not args.out):
+        p.error("--as-published repeats a study: use it with --study and --out")
+    result, m, more, rows = combination(args.root, policy=T.PUBLISHED if args.as_published else T.ACCEPTED)
     if args.study:
         import v65_research
         full = {"version": "v65-study-1", "protocol": RULES["version"], "made": now.isoformat(), "research_only": True,
@@ -348,10 +355,11 @@ def main(argv=None):
         state = full["game_states"]
         body = {"version": "v65-state-1", "made": now.isoformat(), **{k: state[k] for k in ("fitted", "minute_shape", "minutes", "test_matches", "live_weight",
                 "correction_alone", "correction_beside_v65")}}
-        write(Path(args.root) / "v65" / "candidates" / "state_model.json", {**body, "record_sha256": V.digest(body)})
+        if not args.as_published:
+            write(Path(args.root) / "v65" / "candidates" / "state_model.json", {**body, "record_sha256": V.digest(body)})
         write(target / "manifest.json", {"about": result["final_fit"]["manifest"], "columns": ["fixture", "day", "kickoff", "score", "grids"], "rows": rows})
         (target / "REPORT.md").write_text(v65_research.report(full), encoding="utf-8")
-    if args.study or args.fit:
+    if (args.study or args.fit) and not args.as_published:
         got = weights(result, now)
         write(Path(args.root) / "v65" / "candidates" / (got["training"]["through_day"] + ".json"), got)
         print(json.dumps({k: got[k] for k in ("mode", "form", "weights", "effective_shares", "range_95")}, indent=1))

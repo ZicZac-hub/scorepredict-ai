@@ -1,0 +1,84 @@
+name: V65.1 private shadow
+
+# V65.1 forecasts beside V65 in private and writes only data/v65_1. It has no provider keys and sends no request.
+# Nothing here can make, change or delay an official pick. Stop at once: repository variable V65_1_SHADOW=off.
+# See V65_1_SHADOW.md.
+on:
+  schedule:
+    - cron: '14,44 * * * *'
+    - cron: '26 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Follow the shadow pairs, or fit the football coefficients again as a candidate
+        type: choice
+        default: follow
+        options: [follow, fit]
+  push:
+    branches: [main]
+    paths: ['v65_1_*.py', 'data/v65_1/switch.json', 'data/v65_1/intel_weights.json', '.github/workflows/v65-1-shadow.yml']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: v65-1-${{ (inputs.task == 'fit' || github.event.schedule == '26 5 * * 1') && 'fit' || 'follow' }}
+  # A waiting pass keeps the modules it started with, so a release replaces it. Timers never interrupt a pass.
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+jobs:
+  follow:
+    if: github.ref == 'refs/heads/main' && vars.V65_1_SHADOW != 'off' && inputs.task != 'fit' && github.event.schedule != '26 5 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
+      - name: Test V65.1 before a new version starts
+        if: github.event_name == 'push'
+        run: python -m pytest -q tests/test_v65_1_*.py
+      - name: Choose, freeze the stages that are due, and grade
+        id: follow
+        env:
+          V65_1_SHADOW: ${{ vars.V65_1_SHADOW }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python v65_1_worker.py --watch 280
+      # Monitoring: a pass that wrote down a problem, or a saved forecast that fails its own check, ends in red.
+      - name: Check what was saved
+        if: ${{ !cancelled() }}
+        run: python v65_1_worker.py --check
+      - name: Go on with the next run
+        if: ${{ success() && steps.follow.outputs.again == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run v65-1-shadow.yml --ref main || echo '::warning::The next scheduled run will go on'
+
+  fit:
+    if: github.ref == 'refs/heads/main' && vars.V65_1_SHADOW != 'off' && (inputs.task == 'fit' || github.event.schedule == '26 5 * * 1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r research-requirements.txt
+      # A candidate file only. The shadow keeps the reviewed coefficients until someone commits new ones.
+      - name: Fit the football coefficients as a candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python v65_1_research.py --fit
+          python -c 'import v65_1_worker; assert v65_1_worker.publish()'

@@ -331,11 +331,32 @@ def spread(values, days, level=.05):
             "high": round(float(np.quantile(means, 1 - level/2)), 5)}
 
 
+V63_DECIDED = "V63 decided"                       # V65 was off or its release was damaged, so V63's own lock was issued
+
+
+def issued_table(rows):
+    """Every verified pick that was really issued, with the lines it was issued with, whatever engine made them.
+
+    ``pair_table`` compares engines and needs all four on a pair. A pick made without V64's answer, or by V63 while V65
+    was off, is missing there. It was issued all the same, and this table is the record of what was issued."""
+    out = {"picks": len(rows), "hits": 0, "expected": 0., "by_state": {}}
+    for r in rows:
+        one = r["arms"]["v63" if r.get("state") == V63_DECIDED else "v65"]
+        part = out["by_state"].setdefault(r.get("state") or "combined", {"picks": 0, "hits": 0, "expected": 0.})
+        part["picks"] += 1
+        for t in (out, part):
+            t["hits"] += int(one["hit"])
+            t["expected"] = round(t["expected"] + one["expected"], 6)
+    out["range"] = wilson(out["hits"], len(rows)) if rows else None
+    return out
+
+
 def pair_table(rows):
-    """Every engine on the same verified pairs. A pair without all four engines is left out of the comparison."""
+    """Every engine on the same verified pairs. A pair without all four engines is left out of the comparison,
+    and counted under ``issued`` with every other issued pick."""
     full = [r for r in rows if set(r["arms"]) == set(ARMS)]
     n, days = len(full), [r["day"] for r in full]
-    out = {"verified": len(rows), "compared": n, "arms": {}}
+    out = {"verified": len(rows), "compared": n, "arms": {}, "issued": issued_table(rows)}
     for k in ARMS if n else ():
         got = [r["arms"][k] for r in full]
         hits = sum(x["hit"] for x in got)
@@ -353,6 +374,7 @@ def pair_table(rows):
 def match_table(root, now, finals):
     """Every engine on the same registered matches with a verified final."""
     loss, brier, days, states = {k: [] for k in (*ARMS, "challenger")}, {k: [] for k in ARMS}, [], defaultdict(int)
+    issued, alone = [], 0
     for row in register_rows(root):
         rec = read(Path(root) / V.OUT_NAME / "v52_game_sets" / row["day"] / (row["fixture"] + ".json"))
         try:
@@ -364,10 +386,14 @@ def match_table(root, now, finals):
                 continue
             got = settle.leg_state(root, rec["fixture"], row["made"], finals, now)
             states[got["state"]] += 1
-            if got["state"] != "verified" or row["v64"] is None:
-                states["without_v64"] += got["state"] == "verified"
+            if got["state"] != "verified":
                 continue
             c = tuple(min(10, int(n)) for n in got["score"].split("-"))
+            issued.append(-math.log(max(float(shape.grid(np.array(row["v65"]).reshape(11, 11))[c]), 1e-12)))
+            if row["v64"] is None:
+                states["without_v64"] += 1
+                alone += 1
+                continue
             grids = {k: shape.grid(np.array(row[k]).reshape(11, 11)) for k in ARMS}
         except base.BAD:
             states["invalid"] += 1
@@ -378,6 +404,8 @@ def match_table(root, now, finals):
             brier[k].append(float((q**2).sum() - 2*q[c] + 1))
         loss["challenger"].append(-math.log(max(float(sum(w*grids[k][c] for k, w in CHALLENGER.items())), 1e-12)))
     out = {"states": dict(states), "compared": len(days), "days": len(set(days)), "arms": {}}
+    if issued:                                     # V65's own forecasts, with and without V64's answer
+        out["issued"] = {"matches": len(issued), "without_v64": alone, "log_loss": round(float(np.mean(issued)), 5)}
     if days:
         out["arms"] = {k: {"log_loss": round(float(np.mean(loss[k])), 5), "brier": round(float(np.mean(brier[k])), 5)} for k in ARMS}
         out["gain_on"] = {k: spread(np.array(loss[k]) - np.array(loss["v65"]), days) for k in ("v63", "v64", "market")}
@@ -405,6 +433,15 @@ def audit(ctx):
         for day, rec in _decisions(root, track):
             if not v65.is_v65(rec):
                 counts["skipped"] += rec.get("status") == "skipped" and day >= v65.FIRST
+                if day >= v65.FIRST and rec.get("legs"):         # issued by V63 on a day of V65: counted, never compared
+                    try:
+                        states = [settle.leg_state(root, x["fixture"], rec["issued"], finals, now) for x in rec["legs"]]
+                        state = settle.pair_state(states)
+                        counts["V63 decided, " + state] += 1
+                        if state == "verified":
+                            rows[track].append({**_row(day, rec, [s["score"] for s in states]), "state": V63_DECIDED})
+                    except base.BAD:
+                        counts["V63 decided, invalid"] += 1
                 continue
             checked += 1
             try:
@@ -422,7 +459,7 @@ def audit(ctx):
             counts[state] += 1
             decided[track][day] = {"state": state, "engine_state": rec["v65"]["state"], "sha256": rec["record_sha256"]}
             if state == "verified":
-                rows[track].append(_row(day, rec, [s["score"] for s in states]))
+                rows[track].append({**_row(day, rec, [s["score"] for s in states]), "state": rec["v65"]["state"]})
         tables[track] = {**pair_table(rows[track]), "states": dict(counts)}
     matches = match_table(root, now, finals)
     found = triggers(root, tables, matches, bad)
@@ -516,6 +553,7 @@ def panel(root, fixture, cutoff):
         rec = read(path) or {}
         try:
             if (rec["research_only"] is True and str(rec["fixture_id"]) == fid and utc(rec["captured_at_utc"]) <= utc(cutoff) < utc(rec["kickoff_utc"])
+                    and utc(rec["kickoff_utc"]) == utc(fixture["kickoff_utc"])           # an answer about an earlier date says nothing about the new one
                     and all(str(rec[k]) == str(fixture[k]) for k in ("home_team_id", "away_team_id"))):
                 for name, v in rec["votes"].items():
                     votes.setdefault(name, {"home": v["home"], "draw": v["draw"], "away": v["away"], "score": v["score"], "model": (rec.get("models") or {}).get(name),

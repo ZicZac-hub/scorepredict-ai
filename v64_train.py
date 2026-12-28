@@ -42,6 +42,7 @@ LEADS = (120, 60, 30)
 FIRST = {"team_var": .05, "league_var": .1, "fade": 8e-5, "link": .85, "xg_share": .85, "shot_share": .7, "goals_per_shot": .31}
 SEARCH = {"link": (0., .3, .5, .7, .85), "team_var": (.03, .05, .08, .12), "fade": (4e-5, 8e-5, 1.5e-4, 2.5e-4), "league_var": (.02, .05, .1)}
 RIDGE = 3.                               # matches' worth of pull towards equal shares of the three sources
+PUBLIC = timedelta(days=data.PUBLIC_AFTER)       # for a result without a stored receipt
 DRAWS, SEED = 4000, 20261227
 CELLS = M.G - 1
 
@@ -269,35 +270,63 @@ def feature_tests(h, expected, x, full):
 
 # ------------------------------------------------------------------ priced matches
 
-def _books_at(cache, fid, kickoff, lead, live, root):
-    """(exact-score lists, goal-market books, did the live time limits accept it) ``lead`` minutes before kickoff."""
+ACCEPTED, PUBLISHED = "accepted-prices-1", "every-stored-list"      # which price lists training may read
+
+
+def _books_at(cache, fid, kickoff, lead, live, root, policy=ACCEPTED):
+    """(exact-score lists, goal-market books, did the live time limits accept it) ``lead`` minutes before kickoff.
+
+    ``ACCEPTED``: only what ``v62_prices.evaluate`` lets a lock use, and nothing for a match it refuses. The archive of
+    finished days holds no receipt times. There the provider's own limit is checked and the third answer is None: not
+    judged. ``PUBLISHED``: every list of the last 48 hours, as the studies of 27 and 28 December 2026 read them. Kept
+    only to repeat those studies: 332 of V65's 1,275 training matches had prices that every lock refuses."""
     cutoff = kickoff - timedelta(minutes=lead)
     if live is not None:
-        found = lists_of.snapshots(live, cutoff=cutoff, kickoff=kickoff)
+        judged = prices.evaluate(live, cutoff=cutoff, kickoff=kickoff, fixture_id=fid)
+        found = lists_of.snapshots(live, cutoff=cutoff, kickoff=kickoff) if policy == PUBLISHED else {"books": judged["books"] if judged["ok"] else {}}
         fixture, books = {"fixture_id": fid, "kickoff_utc": kickoff.isoformat()}, {}
         for _, _, capture in gate.gather(root, fixture, cutoff)["captures"]:
             for name, kinds in capture.items():
                 for kind, entry in kinds.items():
                     books.setdefault(name, {})[kind] = entry["prices"]
-        usable = prices.evaluate(live, cutoff=cutoff, kickoff=kickoff, fixture_id=fid)["ok"]
+        usable = judged["ok"]
     else:
         found, books, usable = lists_of.snapshots(archive._archive_quotes(fid, cache[fid]), cutoff=cutoff, kickoff=kickoff, publication_only=True), {}, None
+        oldest = cutoff - (prices.PROVIDER_LIMIT if policy == ACCEPTED else timedelta(days=3650))
+        found = {"books": {k: b for k, b in found["books"].items() if b["provider_update"] >= oldest}}
         for name, kinds in (cache[fid].get("markets") or {}).items():
             for kind, entry in kinds.items():
-                if V.utc(entry["update_utc"]) <= cutoff:
+                if oldest <= V.utc(entry["update_utc"]) <= cutoff:
                     books.setdefault(name, {})[kind] = entry["prices"]
     return [b["prices"] for b in found["books"].values()], list(books.values()), usable
 
 
-def priced(root, h, settings, *, leads=(60,), last_day=None):
-    """Settled senior matches with exact-score prices, V64's three grids at each lead and V63's frozen grid if any."""
+def _receipts(finals):
+    """{fixture: when its final score, or the last correction of it, was received}. Only times that were written down."""
+    out = {}
+    for (provider, fid), row in finals.items():
+        try:
+            if provider == "API-Football":
+                out[str(fid)] = max(V.utc(row[k]) for k in ("verified_at_utc", "corrected_at_utc") if row.get(k))
+        except V.BAD:
+            continue
+    return out
+
+
+def priced(root, h, settings, *, leads=(60,), last_day=None, policy=ACCEPTED):
+    """Settled senior matches with exact-score prices, V64's three grids at each lead and V63's frozen grid if any.
+
+    ``known``: when the result was received. Without a stored receipt (matches of the archive) it is the moment 135
+    minutes after kickoff, and ``assumed`` says so. ``policy``: see ``_books_at``. ``PUBLISHED`` assumes all of them."""
     root = Path(root)
+    finals = V._results(root)
+    seen_at = {} if policy == PUBLISHED else _receipts(finals)
     rows = [r for r in research.settled(root, last_day=last_day) if r["fixture_id"] not in SKIP]
     cache = {}
     for path in sorted((archive._dir(Path(root)) / "odds").glob("*.json")):
         cache.update((data._json(path) or {}).get("fixtures") or {})
-    official = {r["id"]: r for r in shadow.games(root, datetime.now(timezone.utc), V._results(Path(root)))}
-    out, events = [], [(m[1] + data.PUBLIC_AFTER, 1, i) for i, m in enumerate(h.matches)]
+    official = {r["id"]: r for r in shadow.games(root, datetime.now(timezone.utc), finals)}
+    out, events = [], [(data.day_number(seen_at[m[0]]) if m[0] in seen_at else m[1] + data.PUBLIC_AFTER, 1, i) for i, m in enumerate(h.matches)]
     for r in rows:
         kickoff, fid = V.utc(r["kickoff_utc"]), str(r["fixture_id"])
         live = V.load_quotes(root, fid) if r["source"] == "live" else None
@@ -306,9 +335,10 @@ def priced(root, h, settings, *, leads=(60,), last_day=None):
         if live is None and fid not in cache or V.sydney_day(kickoff) != r["day"]:
             continue
         row = {"id": fid, "day": r["day"], "kickoff": kickoff, "teams": r["teams"], "league": int(r["league_id"] or 0),
-               "score": tuple(min(int(n), CELLS) for n in r["actual"]), "at": {}, "usable": {}, "v63": None}
+               "score": tuple(min(int(n), CELLS) for n in r["actual"]), "at": {}, "usable": {}, "v63": None,
+               "known": seen_at.get(fid) or kickoff + PUBLIC, "assumed": fid not in seen_at}
         for lead in leads:
-            lists, books, usable = _books_at(cache, fid, kickoff, lead, live, root)
+            lists, books, usable = _books_at(cache, fid, kickoff, lead, live, root, policy)
             row["at"][lead], row["usable"][lead] = (lists, data.offers(books, settings["margin_method"])) if len(lists) >= data.MIN_BOOKS else None, usable
         frozen = official.get(fid)
         if frozen and abs((kickoff - frozen["cutoff"]).total_seconds() - 3600) < 60:
@@ -332,11 +362,12 @@ class Table:
 
     def __init__(self, rows, lead=60):
         self.rows = [r for r in rows if lead in r["grids"]]
-        self.score = np.array([r["score"] for r in self.rows])
-        self.day = np.array([r["day"] for r in self.rows])
+        self.score = np.array([r["score"] for r in self.rows], dtype=int).reshape(-1, 2)
+        self.day = np.array([r["day"] for r in self.rows], dtype=str)
         blank = np.full((M.G, M.G), 1/M.G**2)
-        self.has = np.array([[r["grids"][lead][k] is not None for k in NAMES] for r in self.rows])
-        self.logs = np.log(np.maximum([[r["grids"][lead][k] if r["grids"][lead][k] is not None else blank for k in NAMES] for r in self.rows], 1e-15))
+        self.has = np.array([[r["grids"][lead][k] is not None for k in NAMES] for r in self.rows], dtype=bool).reshape(-1, len(NAMES))
+        self.logs = np.log(np.maximum(np.array([[r["grids"][lead][k] if r["grids"][lead][k] is not None else blank for k in NAMES] for r in self.rows],
+                                               dtype=float).reshape(-1, len(NAMES), M.G, M.G), 1e-15))
 
     def mix(self, weights, m):
         w = np.array([weights[k] for k in NAMES])*self.has[m]
@@ -347,6 +378,8 @@ class Table:
 
     def fit(self, m):
         n, even = int(m.sum()), 1/len(NAMES)
+        if n == 0:                       # nothing to learn from: the equal shares that the ridge pulls towards
+            return {k: round(even, 5) for k in NAMES}
 
         def cost(w):
             return -_picked(self.mix(dict(zip(NAMES, w)), m), self.score[m]).mean() + RIDGE*float(((w - even)**2).sum())/n
@@ -364,7 +397,7 @@ def walk(table, first):
     for day in sorted(set(table.day[table.day >= first])):
         held = table.day == day
         opens = min(r["kickoff"] for r, x in zip(table.rows, held) if x) - timedelta(hours=1)
-        past = np.array([r["day"] < day and r["kickoff"] + timedelta(hours=2, minutes=15) < opens for r in table.rows])
+        past = np.array([r["day"] < day and r["known"] < opens for r in table.rows])
         used[day] = table.fit(past)
         out[held] = table.mix(used[day], held)
     return out, used
@@ -441,23 +474,30 @@ def _limited(a, b, most):
             return out
 
 
-def _swap_in(a, b, lines, wanted):
-    """Replace the last line by the likeliest pair that meets ``wanted`` when no line does."""
-    if any(wanted(x, y) for _, x, y in lines):
+def _swap_in(a, b, lines, *wishes):
+    """The likeliest five pairs in which every wish is met by at least one line. ``lines``: the likeliest five of all.
+
+    Until 28 December 2026 each wish replaced the last line by itself, so the second one threw out the line that the
+    first had just put in. Some best set holds one line for each unmet wish, or one line for several of them, and is
+    filled up with the likeliest pairs. With two wishes those are the only possibilities, and all are compared."""
+    if all(any(w(x, y) for _, x, y in lines) for w in wishes):
         return lines
     pa, pb = (np.where(M.EXACT, q, 0.) for q in (a, b))
     joint = np.outer(pa.ravel(), pb.ravel()).ravel()
-    for i in np.argsort(-joint, kind="stable"):
-        x, y = (divmod(int(n), M.G) for n in divmod(int(i), M.G**2))
-        if wanted(x, y):
-            return [*lines[:4], (float(joint[i]), x, y)]
+    pairs = [(float(joint[i]), *(divmod(int(n), M.G) for n in divmod(int(i), M.G**2))) for i in np.argsort(-joint, kind="stable")]
+    first = lambda *met: next(p for p in pairs if all(w(p[1], p[2]) for w in met))                         # noqa: E731
+    best = None
+    for needed in ([first(w) for w in wishes], [first(*wishes)]):
+        needed = list(dict.fromkeys(needed))
+        rest = [p for p in pairs[:5 + len(needed)] if p not in needed][:5 - len(needed)]
+        found = sorted(needed + rest, key=lambda p: (-p[0], p[1], p[2]))
+        if best is None or sum(p for p, _, _ in found) > sum(p for p, _, _ in best):
+            best = found
+    return best
 
 
 def _away_line(a, b, lines):
-    for i, q in enumerate((a, b)):
-        if q[M.SIDES["away"]].sum() >= M.REALISTIC:
-            lines = _swap_in(a, b, lines, lambda x, y, i=i: (x, y)[i][1] > (x, y)[i][0])
-    return lines
+    return _swap_in(a, b, lines, *(lambda x, y, i=i: (x, y)[i][1] > (x, y)[i][0] for i, q in enumerate((a, b)) if q[M.SIDES["away"]].sum() >= M.REALISTIC))
 
 
 LINE_RULES = {"five likeliest pairs": lambda a, b, five: five,
@@ -568,12 +608,12 @@ def base_settings(h, log=print):
     return {"strength": FIRST, "shape": shape, "strength_line": line, "margin_method": "shin"}, expected, table
 
 
-def study(root, log=print):
+def study(root, log=print, policy=ACCEPTED):
     h = History(root)
     settings, expected, models = base_settings(h, log)
     x, full = features(root, h.matches, settings["strength"])
     alone = feature_tests(h, expected, x, full)
-    rows = priced(root, h, settings, leads=LEADS, last_day=(datetime.fromisoformat(PERIODS["final"][1]) + timedelta(days=1)).date().isoformat())
+    rows = priced(root, h, settings, leads=LEADS, last_day=(datetime.fromisoformat(PERIODS["final"][1]) + timedelta(days=1)).date().isoformat(), policy=policy)
     log("priced matches", len(rows))
     table = Table(rows)
     early = table.day <= PERIODS["market_mixture_first_fit"][1]
@@ -590,7 +630,7 @@ def study(root, log=print):
     inside = lambda p: (table.day >= PERIODS[p][0]) & (table.day <= PERIODS[p][1])                       # noqa: E731
     tested = inside("walk_forward_against_v63") | inside("final")
     return json.loads(json.dumps({
-        "version": config.VERSION, "protocol": RULES["version"], "made": datetime.now(timezone.utc).isoformat(), "research_only": True,
+        "version": config.VERSION, "protocol": RULES["version"], "made": datetime.now(timezone.utc).isoformat(), "research_only": True, "inputs": policy,
         "history_matches": len(h.matches), "with_measured_xg": sum(bool(m[7] and m[7][0] is not None) for m in h.matches), "settings": settings,
         "goal_models": models, "features_alone": alone, "features_beside_prices": also, "margin_methods": margins, "sources_alone": parts,
         "first_weights": weights, "weights_by_day": used,
@@ -607,7 +647,8 @@ def fit(root, log=print):
     table = Table(priced(root, h, studied))
     days = sorted(set(table.day))
     body = {"version": config.VERSION, **studied, "mixture": table.fit(np.ones(len(table.rows), dtype=bool)), "matches": len(table.rows),
-            "from_day": str(days[0]), "through_day": str(days[-1]), "fitted_at": datetime.now(timezone.utc).isoformat(), "never_used": sorted(SKIP)}
+            "from_day": str(days[0]), "through_day": str(days[-1]), "fitted_at": datetime.now(timezone.utc).isoformat(), "never_used": sorted(SKIP), "inputs": ACCEPTED,
+            "receipts_not_judged": sum(r["usable"].get(60) is None for r in table.rows), "result_times_assumed": sum(r["assumed"] for r in table.rows)}
     log(body)
     return {**body, "record_sha256": V.digest(body)}
 
@@ -618,14 +659,17 @@ def main(argv=None):
     p.add_argument("--settings", action="store_true")
     p.add_argument("--study", action="store_true")
     p.add_argument("--fit", action="store_true")
+    p.add_argument("--as-published", action="store_true", help="--study with every stored list and assumed result times, as on 27 December 2026")
     p.add_argument("--out", help="where --study writes results.json (default research/v64)")
     args = p.parse_args(argv)
     from zz_agent_tools import write
+    if args.as_published and (args.fit or not args.out):
+        p.error("--as-published repeats a study: use it with --study and --out")
     if args.settings:
         print(json.dumps(choose_settings(History(args.root)), indent=1))
     if args.study:
         import v64_report
-        found, target = study(args.root), Path(args.out or HERE / "research" / "v64")
+        found, target = study(args.root, policy=PUBLISHED if args.as_published else ACCEPTED), Path(args.out or HERE / "research" / "v64")
         write(target / "results.json", found)
         (target / "REPORT.md").write_text(v64_report.study(found), encoding="utf-8")
     if args.fit:

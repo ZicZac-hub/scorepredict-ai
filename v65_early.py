@@ -100,7 +100,7 @@ def nomination(day, root=None):
     elif withdrawn(root, day) or not switched_on(root, {}):
         return None
     return {"asked": rec["asked"], "by": BY, "nomination": rec["record_sha256"],
-            "games": tuple({k: str(g[k]) for k in ("home_team_id", "away_team_id", "home_team", "away_team")} for g in rec["games"])}
+            "games": tuple({k: str(g[k]) for k in ("home_team_id", "away_team_id", "home_team", "away_team", "fixture_id")} for g in rec["games"])}
 
 
 def withdrawn(root, day):
@@ -327,7 +327,7 @@ def withdraw(root, now, day):
         return "its file was changed or damaged"
     first = owner.first_kickoff(root, day)
     for _, f, why in owner.resolve(root, now, day):
-        if f is None and why[0] in ("off", "moved", "swapped"):
+        if f is None and why[0] in ("off", "moved", "swapped", "renumbered"):
             return why[1]                 # a match listed twice may still be put right, so it is tried again
     if first is not None and now > first - owner.LAST_LOCK:
         return "the scores could not be locked before the deadline"

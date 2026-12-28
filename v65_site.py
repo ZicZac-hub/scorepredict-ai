@@ -45,7 +45,8 @@ def release(root, now):
         arms = t.get("arms") or {}
         pairs[track] = {"compared": t.get("compared", 0), "pending": (t.get("states") or {}).get("pending", 0), "void": (t.get("states") or {}).get("void", 0),
                         "skipped": (t.get("states") or {}).get("skipped", 0), "hits": (arms.get("v65") or {}).get("hits"), "expected": (arms.get("v65") or {}).get("expected"),
-                        "before_hits": (arms.get("v63") or {}).get("hits"), "range": (arms.get("v65") or {}).get("range")}
+                        "before_hits": (arms.get("v63") or {}).get("hits"), "range": (arms.get("v65") or {}).get("range"),
+                        "issued": {k: (t.get("issued") or {}).get(k, 0) for k in ("picks", "hits")}}
     return {"engine": "V65", "since": reg["started"], "from_day": v65.FIRST, "mode": w["mode"], "how": _words(w["form"], w["weights"]) if w["mode"] == "combined" else
             "the blend of match model and prices alone, until a combination passes its test", "trained": [first, last, w["training"]["matches"]],
             "tested": {"matches": tried["matches"], "days": tried["days"], "gain": tried["gain"], "low": tried["low"], "high": tried["high"]} if tried else None,
