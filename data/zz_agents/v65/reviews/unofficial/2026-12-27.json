@@ -1,0 +1,115 @@
+{
+ "chance_of_real_pair": 0.000792,
+ "changed_afterwards": [
+  null,
+  null
+ ],
+ "day": "2026-12-27",
+ "decision_sha256": "22517d9df2604dcb0f29745e6901f4a9dae3dfbea9b1b060fdaeb727a64cd227",
+ "earlier": [],
+ "engine": "unofficial-pair-1",
+ "explanations": [
+  {
+   "kind": "normal uncertainty",
+   "status": "finding",
+   "text": "The five lines had 7.3% together, so a miss was the normal outcome (93%)."
+  },
+  {
+   "kind": "fixture or score",
+   "status": "finding",
+   "text": "The real pair of scores was ranked 247 of 10,000 with a chance of 0.08%."
+  },
+  {
+   "kind": "shared dependence",
+   "status": "finding",
+   "text": "One event would have ended every line: Everton score 2 or more (43%)."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Everton v Sunderland: no match statistics and no goal and card minutes from the provider."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Fulham v Brighton: no match statistics and no goal and card minutes from the provider."
+  }
+ ],
+ "facts": [
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  },
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  }
+ ],
+ "known_before_kickoff": {
+  "any_line": 0.07285940767041293,
+  "lines": [
+   [
+    "1-0",
+    "1-1"
+   ],
+   [
+    "1-1",
+    "1-1"
+   ],
+   [
+    "1-0",
+    "0-1"
+   ],
+   [
+    "1-1",
+    "0-1"
+   ],
+   [
+    "1-0",
+    "1-2"
+   ]
+  ],
+  "locked_at": "2026-12-26T13:00:34.277198+00:00",
+  "matches": [
+   {
+    "bookmakers": 8,
+    "expected_goals": [
+     1.46,
+     0.92
+    ],
+    "kickoff": "2026-12-26T15:00:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Everton v Sunderland"
+   },
+   {
+    "bookmakers": 9,
+    "expected_goals": [
+     1.05,
+     1.7
+    ],
+    "kickoff": "2026-12-26T15:00:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Fulham v Brighton"
+   }
+  ],
+  "needs": [
+   "Everton score 2 or more in Everton v Sunderland: that alone ends every line. Chance 43%.",
+   "Either of the two likeliest endings happens with 60%."
+  ]
+ },
+ "next_test": "Would 2-0 & 1-1 (with Everton score 2 or more in Everton v Sunderland) in place of 1-0 & 1-2 hit more often? Counted on matched pairs.",
+ "official": false,
+ "rank_of_real_pair": 247,
+ "result": "miss",
+ "scores": [
+  "0-2",
+  "0-4"
+ ],
+ "track": "unofficial",
+ "winning_line": null,
+ "written_at": "2026-12-28T02:20:27.221278+00:00"
+}

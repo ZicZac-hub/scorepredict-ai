@@ -1,6 +1,6 @@
 {
  "zz-audit.accuracy": {
-  "at": "2026-12-28T01:25:18.519154+00:00",
+  "at": "2026-12-28T02:20:23.659094+00:00",
   "metrics": {
    "after_extra_time": 18,
    "finals": 3632,
@@ -50,11 +50,55 @@
    },
    "website_agrees": true
   },
-  "seconds": 2.07,
+  "seconds": 4.83,
   "summary": "Win/draw/lose 51.0%, exact score 11.8%, exact five 2 of 20"
  },
+ "zz-audit.engines": {
+  "at": "2026-12-28T02:20:38.967202+00:00",
+  "metrics": {
+   "checked": 0,
+   "live_change": false,
+   "matches": {
+    "arms": {},
+    "compared": 0,
+    "days": 0,
+    "states": {}
+   },
+   "official": {
+    "arms": {},
+    "compared": 0,
+    "states": {
+     "skipped": 0
+    },
+    "verified": 0
+   },
+   "problems": [],
+   "research_only": true,
+   "reviews": {
+    "verified": 9,
+    "written": 9
+   },
+   "rollback_triggers": {
+    "V65 clearly behind V63": false,
+    "a V65 record fails its own validation": false
+   },
+   "skips": {
+    "written": 0
+   },
+   "unofficial": {
+    "arms": {},
+    "compared": 0,
+    "states": {
+     "skipped": 0
+    },
+    "verified": 0
+   }
+  },
+  "seconds": 11.71,
+  "summary": "0 V65 decisions reproduced independently, 0 problems. Official pairs compared 0, register matches compared 0"
+ },
  "zz-audit.five_results": {
-  "at": "2026-12-28T02:15:16.540486+00:00",
+  "at": "2026-12-28T02:20:42.820176+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T01:46:41.730427+00:00",
@@ -1566,7 +1610,7 @@
     "wins": 2
    }
   },
-  "seconds": 2.12,
+  "seconds": 3.77,
   "summary": "Official five · 2 wins from 6 verified, 0 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -1621,7 +1665,7 @@
   "summary": "45 match reports checked, 357 recent scores compared with verified finals, 0 wrong"
  },
  "zz-audit.misses": {
-  "at": "2026-12-28T01:35:14.834010+00:00",
+  "at": "2026-12-28T02:20:27.186422+00:00",
   "metrics": {
    "expected": 1.9,
    "median_joint_rank": 59.0,
@@ -2638,7 +2682,7 @@
    "wins": 2,
    "with_grids": 14
   },
-  "seconds": 0.5,
+  "seconds": 2.09,
   "summary": "2 of 20 daily doubles won, 1.9 expected. Most common miss: neither real score was on any line (8 of 18)"
  },
  "zz-audit.review": {
@@ -2665,7 +2709,7 @@
   "summary": "live over earlier: Needs more unseen games: 16 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-28T02:15:14.402025+00:00",
+  "at": "2026-12-28T02:20:18.795092+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -2677,11 +2721,11 @@
    "verified": 84,
    "void": 3
   },
-  "seconds": 0.43,
+  "seconds": 1.55,
   "summary": "87 frozen picks checked, unchanged. V52 series (includes challenger days) won 2 of 15"
  },
  "zz-audit.trials": {
-  "at": "2026-12-28T01:30:15.101427+00:00",
+  "at": "2026-12-28T02:20:24.984718+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -2691,8 +2735,58 @@
    "void": 0,
    "wins": 0
   },
-  "seconds": 0.43,
+  "seconds": 1.25,
   "summary": "Research trials won 0 of 0, official picks won 0 on those days"
+ },
+ "zz-critic.review": {
+  "at": "2026-12-28T02:20:18.442225+00:00",
+  "metrics": {
+   "asked": [],
+   "cases": [
+    {
+     "day": "2026-12-28",
+     "either_match_ends_all": {
+      "assumes": "the two matches are independent",
+      "chance": 0.63787,
+      "event": "CS Hammam-Lif score or ES Metlaoui score"
+     },
+     "one_event_ends_all": {
+      "chance": 0.4111,
+      "event": "ES Metlaoui score",
+      "match": "CS Sfaxien v ES Metlaoui"
+     },
+     "result": "missed",
+     "scoreless_on_every_line": [
+      "CS Hammam-Lif",
+      "ES Metlaoui"
+     ]
+    },
+    {
+     "day": "2026-12-27",
+     "either_match_ends_all": {
+      "assumes": "the two matches are independent",
+      "chance": 0.72089,
+      "event": "2 or more goals or 3 or more goals"
+     },
+     "one_event_ends_all": {
+      "chance": 0.60108,
+      "event": "2 or more goals",
+      "match": "US Ben Guerdane v ES Tunis"
+     },
+     "result": "won",
+     "scoreless_on_every_line": [
+      "US Ben Guerdane"
+     ]
+    }
+   ],
+   "live_change": false,
+   "research_only": true,
+   "reviewed": [],
+   "spread": 0.0,
+   "views": []
+  },
+  "seconds": 0.9,
+  "summary": "No open set to review"
  },
  "zz-data.fetch_finals": {
   "at": "2026-12-28T00:00:29.045411+00:00",
@@ -2705,7 +2799,7 @@
   "summary": "Checked 6 due matches: 4 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2026-12-28T02:17:14.883573+00:00",
+  "at": "2026-12-28T02:20:33.219771+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T01:46:41.730427+00:00",
@@ -2733,17 +2827,17 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 0.76,
+  "seconds": 2.8,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-28 is locked"
  },
  "zz-data.freshness": {
-  "at": "2026-12-28T02:15:14.757925+00:00",
+  "at": "2026-12-28T02:20:20.179715+00:00",
   "metrics": {
    "ages_minutes": {
-    "collector": 32.8,
-    "evidence": 8.3,
-    "predictions": 7.8,
-    "results": 3.7
+    "collector": 37.9,
+    "evidence": 13.4,
+    "predictions": 12.9,
+    "results": 8.8
    },
    "allowance": {
     "as_of": "2026-12-28T02:06:54.370269+00:00",
@@ -2777,11 +2871,11 @@
    },
    "provider_fresh": null
   },
-  "seconds": 0.8,
-  "summary": "Live data 8 min old, 0 finals overdue, 438 of 7500 requests used"
+  "seconds": 2.95,
+  "summary": "Live data 13 min old, 0 finals overdue, 438 of 7500 requests used"
  },
  "zz-data.players": {
-  "at": "2026-12-28T02:05:16.327697+00:00",
+  "at": "2026-12-28T02:20:30.346202+00:00",
   "metrics": {
    "have": 54,
    "live_change": false,
@@ -2789,11 +2883,11 @@
    "stored_now": 0,
    "wanted": 54
   },
-  "seconds": 2.31,
+  "seconds": 10.06,
   "summary": "54 of 54 match records stored for 4 teams, 0 of 30 requests used today"
  },
  "zz-design.five_display": {
-  "at": "2026-12-28T02:15:14.220025+00:00",
+  "at": "2026-12-28T02:20:47.144511+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T01:46:41.730427+00:00",
@@ -2814,11 +2908,11 @@
    "research_only": true,
    "sets": 6
   },
-  "seconds": 0.2,
+  "seconds": 0.16,
   "summary": "Website study checked · 6 recent sets, 0 display issues"
  },
  "zz-design.website": {
-  "at": "2026-12-28T01:20:31.475034+00:00",
+  "at": "2026-12-28T02:20:46.944977+00:00",
   "metrics": {
    "archive_bad": 0,
    "archives": 1776,
@@ -2828,7 +2922,7 @@
    "games": 318,
    "games_today": 54,
    "latest_final": "2026-12-28T00:00:28.958355+00:00",
-   "megabytes": 3.8,
+   "megabytes": 3.82,
    "rates": {
     "exact_score": [
      198,
@@ -2847,7 +2941,7 @@
      1671
     ]
    },
-   "seconds": 15.0,
+   "seconds": 28.9,
    "shown": {
     "exact_score": [
      205,
@@ -2859,11 +2953,74 @@
     ]
    }
   },
-  "seconds": 15.48,
-  "summary": "Website data builds in 15.0 s, 3.8 MB, 54 games today"
+  "seconds": 29.61,
+  "summary": "Website data builds in 28.9 s, 3.82 MB, 54 games today"
+ },
+ "zz-market.history": {
+  "at": "2026-12-28T02:20:30.882230+00:00",
+  "metrics": {
+   "handicap_moments": 0,
+   "live_change": false,
+   "live_weight": 0,
+   "matches": [
+    {
+     "answers": 13,
+     "home": -0.01,
+     "match": "El Gouna FC v Ghazl El Mehalla",
+     "moments": 1
+    },
+    {
+     "answers": 12,
+     "home": -0.0457,
+     "match": "El Mokawloon v Abu Qair Semad",
+     "moments": 1
+    },
+    {
+     "answers": 1,
+     "home": 0.0,
+     "match": "Al Ahly v Al Ittihad",
+     "moments": 1
+    },
+    {
+     "answers": 1,
+     "home": 0.0,
+     "match": "Olympic El Qanah v Petrojet",
+     "moments": 1
+    },
+    {
+     "answers": 1,
+     "home": 0.0,
+     "match": "GIL Vicente v Arouca",
+     "moments": 2
+    },
+    {
+     "answers": 9,
+     "home": 0.0139,
+     "match": "Hull City v Leeds",
+     "moments": 1
+    },
+    {
+     "answers": 8,
+     "home": -0.0177,
+     "match": "Tottenham v Brighton",
+     "moments": 1
+    },
+    {
+     "answers": 8,
+     "home": -0.0065,
+     "match": "Everton v Manchester City",
+     "moments": 1
+    }
+   ],
+   "requests": 0,
+   "research_only": true,
+   "without_prices": 0
+  },
+  "seconds": 13.44,
+  "summary": "8 matches followed, 53 stored price answers; moved most: El Mokawloon v Abu Qair Semad: home -4.6%"
  },
  "zz-news.search": {
-  "at": "2026-12-28T02:15:16.183351+00:00",
+  "at": "2026-12-28T02:20:26.546267+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T01:46:41.730427+00:00",
@@ -2900,11 +3057,11 @@
     "openai": "working"
    }
   },
-  "seconds": 2.21,
+  "seconds": 9.16,
   "summary": "2 matches followed, 0 reported absences with a source, 3 of 48 searches used today"
  },
  "zz-pairs.daily_pick": {
-  "at": "2026-12-28T02:05:14.148037+00:00",
+  "at": "2026-12-28T02:20:17.821240+00:00",
   "metrics": {
    "locked_days": 15,
    "next": {
@@ -2923,11 +3080,11 @@
    "today_locked": true,
    "trial": "awaiting tested fit"
   },
-  "seconds": 0.14,
+  "seconds": 0.55,
   "summary": "V52 challenger is locked; next: 780 pairs compared for 2026-12-29, best estimate 11.1%"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-28T02:17:15.347514+00:00",
+  "at": "2026-12-28T02:20:41.110225+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-28T01:46:41.730427+00:00",
@@ -2950,9 +3107,9 @@
      "state": "recorded"
     }
    ],
-   "official_engine": "V63",
+   "official_engine": "V65",
    "pool": "owner_pair",
-   "reference_engine": "V58",
+   "reference_engine": "V63",
    "research_only": true,
    "slates": [
     {
@@ -2973,7 +3130,7 @@
    ],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2026-12-28T02:17:14.122968+00:00",
+    "as_of": "2026-12-28T02:20:19.657681+00:00",
     "coverage": 0.1129246987500568,
     "day": "2026-12-29",
     "expires": "2026-12-28T02:39:23.408822+00:00",
@@ -3188,7 +3345,147 @@
     "state": "preview only"
    },
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
-   "version": "v63-double-1",
+   "v65_from_day": "2026-12-29",
+   "v65_preview": {
+    "as_of": "2026-12-28T02:20:19.657681+00:00",
+    "combination": {
+     "form": "linear",
+     "matches": [
+      {
+       "moved_from_v63": 0.00514,
+       "shared_evidence": {
+        "only_v63": [],
+        "only_v64": [],
+        "same_exact_score_lists": true,
+        "shared_bookmakers": [
+         "1xBet",
+         "Bet365",
+         "BetVictor",
+         "Betano",
+         "Betfair",
+         "Marathonbet",
+         "SBO",
+         "William Hill"
+        ]
+       },
+       "state": "combined",
+       "why": null
+      },
+      {
+       "moved_from_v63": 0.006927,
+       "shared_evidence": {
+        "only_v63": [],
+        "only_v64": [],
+        "same_exact_score_lists": true,
+        "shared_bookmakers": [
+         "1xBet",
+         "Bet365",
+         "Betano",
+         "Betfair",
+         "Marathonbet",
+         "SBO",
+         "William Hill"
+        ]
+       },
+       "state": "combined",
+       "why": null
+      }
+     ],
+     "state": "combined",
+     "weights": {
+      "v63": 0.65,
+      "v64": 0.35
+     }
+    },
+    "coverage": 0.11308237285443376,
+    "day": "2026-12-29",
+    "expires": "2026-12-28T02:39:23.408822+00:00",
+    "lines": [
+     {
+      "first_probability": 0.15358813237346075,
+      "joint_probability": 0.023389496576047136,
+      "score1": "0-0",
+      "score2": "1-0",
+      "second_probability": 0.152287134524
+     },
+     {
+      "first_probability": 0.15358813237346075,
+      "joint_probability": 0.02305170332007032,
+      "score1": "0-0",
+      "score2": "0-0",
+      "second_probability": 0.150087789752
+     },
+     {
+      "first_probability": 0.15358813237346075,
+      "joint_probability": 0.022423925780018217,
+      "score1": "0-0",
+      "score2": "1-1",
+      "second_probability": 0.146000380586
+     },
+     {
+      "first_probability": 0.14623318148543868,
+      "joint_probability": 0.022269432180745508,
+      "score1": "1-1",
+      "score2": "1-0",
+      "second_probability": 0.152287134524
+     },
+     {
+      "first_probability": 0.14623318148543868,
+      "joint_probability": 0.021947814997552578,
+      "score1": "1-1",
+      "score2": "0-0",
+      "second_probability": 0.150087789752
+     }
+    ],
+    "state": "preview only",
+    "v63_coverage": 0.1129246987500568,
+    "v63_lines": [
+     [
+      "0-0",
+      "0-0"
+     ],
+     [
+      "0-0",
+      "1-0"
+     ],
+     [
+      "0-0",
+      "1-1"
+     ],
+     [
+      "1-1",
+      "0-0"
+     ],
+     [
+      "1-1",
+      "1-0"
+     ]
+    ],
+    "v64_lines": [
+     [
+      "0-0",
+      "1-0"
+     ],
+     [
+      "1-1",
+      "1-0"
+     ],
+     [
+      "0-0",
+      "0-0"
+     ],
+     [
+      "0-1",
+      "1-0"
+     ],
+     [
+      "0-0",
+      "1-1"
+     ]
+    ]
+   },
+   "v65_started": "2026-12-28T02:20:19.657681+00:00",
+   "version": "v65-double-1",
    "wait_shadow": {
     "live_change": false,
     "research_only": true,
@@ -3214,11 +3511,11 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 1.22,
-  "summary": "V63 Exact Five Double · Decision recorded"
+  "seconds": 21.42,
+  "summary": "V65 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
-  "at": "2026-12-28T01:18:16.398727+00:00",
+  "at": "2026-12-28T02:20:19.618334+00:00",
   "metrics": {
    "invalid": 0,
    "live_change": false,
@@ -3401,11 +3698,11 @@
     }
    }
   },
-  "seconds": 0.43,
+  "seconds": 1.68,
   "summary": "2 of 15 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-scores.compare_models": {
-  "at": "2026-12-28T02:10:16.074536+00:00",
+  "at": "2026-12-28T02:20:24.359754+00:00",
   "metrics": {
    "gains": [
     {
@@ -3646,13 +3943,13 @@
     "verdict": "level with"
    }
   },
-  "seconds": 2.1,
+  "seconds": 7.07,
   "summary": "1414 games on 16 days: live model level with bookmaker prices; top score right 167 times, 174 expected"
  },
  "zz-scores.fit": {
-  "at": "2026-12-28T02:12:15.374096+00:00",
+  "at": "2026-12-28T02:20:29.416591+00:00",
   "metrics": {
-   "as_of": "2026-12-28T02:12:14.122009+00:00",
+   "as_of": "2026-12-28T02:20:24.410233+00:00",
    "days": 15,
    "folds": [
     {
@@ -3828,11 +4125,11 @@
     0.0
    ]
   },
-  "seconds": 1.25,
+  "seconds": 4.96,
   "summary": "1366 eligible games, tested on 1247 later games. No clear gain, keeping the current model"
  },
  "zz-scores.five_fit": {
-  "at": "2026-12-28T02:00:18.113212+00:00",
+  "at": "2026-12-28T02:20:41.261686+00:00",
   "metrics": {
    "baseline": 18,
    "days": 15,
@@ -3851,7 +4148,7 @@
     },
     "mode": "shadow",
     "news_pairs": 0,
-    "preview": "forecast",
+    "preview": null,
     "primary": "V63",
     "research_only": true,
     "shadow": "V64",
@@ -3870,11 +4167,11 @@
    "weight": 0.0,
    "wins": 18
   },
-  "seconds": 1.05,
+  "seconds": 3.95,
   "summary": "Five-line training used 568 historical pairs, 399 tested on later days"
  },
  "zz-scores.ideas": {
-  "at": "2026-12-28T01:45:14.247699+00:00",
+  "at": "2026-12-28T02:20:29.640551+00:00",
   "metrics": {
    "days": 39,
    "games": 4312,
@@ -4117,11 +4414,11 @@
     }
    ]
   },
-  "seconds": 0.14,
+  "seconds": 0.15,
   "summary": "9 ideas on 4312 settled matches, 39 days: none proven better than the live method"
  },
  "zz-scores.matches": {
-  "at": "2026-12-28T02:10:17.788520+00:00",
+  "at": "2026-12-28T02:20:36.782293+00:00",
   "metrics": {
    "by_reason": {
     "coming": 11,
@@ -4132,30 +4429,55 @@
    "followed": 16,
    "live_change": false,
    "updated": [
-    "El Gouna FC v Ghazl El Mehalla",
-    "El Mokawloon v Abu Qair Semad",
-    "Al Ahly v Al Ittihad",
-    "Hull City v Leeds"
+    "Olympic El Qanah v Petrojet"
    ],
    "waiting": 0
   },
-  "seconds": 1.69,
-  "summary": "16 matches followed (2 official, 0 unofficial, 3 most predictable, 11 of the coming days); 4 updated"
+  "seconds": 7.05,
+  "summary": "16 matches followed (2 official, 0 unofficial, 3 most predictable, 11 of the coming days); 1 updated"
+ },
+ "zz-scores.register": {
+  "at": "2026-12-28T02:20:37.266198+00:00",
+  "metrics": {
+   "added": 0,
+   "live_change": false,
+   "registered": 0,
+   "research_only": true,
+   "started": "2026-12-28T02:20:19.657681+00:00",
+   "too_late": 0,
+   "waiting": 0,
+   "without_v64": 0
+  },
+  "seconds": 0.42,
+  "summary": "0 matches added to the register, 0 so far"
+ },
+ "zz-tactics.scenarios": {
+  "at": "2026-12-28T02:20:41.169191+00:00",
+  "metrics": {
+   "followed": 8,
+   "live_change": false,
+   "live_weight": 0.0,
+   "research_only": true,
+   "simulation_agrees": true,
+   "updated": 8
+  },
+  "seconds": 23.68,
+  "summary": "8 matches followed, 8 worked out again"
  },
  "zz-update.deployment": {
-  "at": "2026-12-28T01:50:14.788039+00:00",
+  "at": "2026-12-28T02:20:24.613206+00:00",
   "metrics": {
    "host": "private",
    "http": 303
   },
-  "seconds": 0.7,
+  "seconds": 0.96,
   "summary": "Website: the host answers; the site is private, so its pages are not opened from here"
  },
  "zz-update.five_health": {
-  "at": "2026-12-28T02:15:19.217037+00:00",
+  "at": "2026-12-28T02:20:26.489209+00:00",
   "metrics": {
    "engine_check": {
-    "age_minutes": 29,
+    "age_minutes": 34,
     "as_of": "2026-12-28T01:46:41.730427+00:00",
     "live_change": false,
     "mode": "shadow",
@@ -4173,18 +4495,135 @@
    "research_only": true,
    "windows": []
   },
-  "seconds": 0.16,
+  "seconds": 1.05,
   "summary": "Official five schedule checked · 0 overdue"
  },
  "zz-update.integrity": {
-  "at": "2026-12-28T01:40:14.342045+00:00",
+  "at": "2026-12-28T02:20:47.208562+00:00",
   "metrics": {
-   "code": "b4023ddc58ada0be",
+   "code": "95251483d500fea4",
    "files": 3517,
    "unreadable": 0
   },
-  "seconds": 0.28,
+  "seconds": 0.24,
   "summary": "3517 of 3517 key files readable"
+ },
+ "zz-update.release": {
+  "at": "2026-12-28T02:20:25.327213+00:00",
+  "metrics": {
+   "decided_days": [],
+   "form": "linear",
+   "from_day": "2026-12-29",
+   "late": [],
+   "live_change": false,
+   "mode": "combined",
+   "preview": {
+    "as_of": null,
+    "day": null,
+    "expires": null,
+    "state": null
+   },
+   "problems": [],
+   "research_only": true,
+   "revision": "aee86308c7070eaf46a9e6a85a27f3d132cea65d",
+   "services": {
+    "forecasts": {
+     "claude": {
+      "last_answer": null,
+      "missing": null,
+      "reason": "billing_or_credit_required",
+      "retry_at": "2026-12-28T02:17:23.774772+00:00",
+      "state": "failing"
+     },
+     "cohere": {
+      "last_answer": "2026-12-27T20:17:34.348908+00:00",
+      "missing": null,
+      "reason": null,
+      "retry_at": null,
+      "state": "working"
+     },
+     "deepseek": {
+      "last_answer": null,
+      "missing": null,
+      "reason": "invalid_or_expired_key",
+      "retry_at": "2026-12-28T02:17:25.399175+00:00",
+      "state": "failing"
+     },
+     "gemini": {
+      "last_answer": "2026-12-27T20:17:32.252286+00:00",
+      "missing": null,
+      "reason": null,
+      "retry_at": null,
+      "state": "working"
+     },
+     "grok": {
+      "last_answer": null,
+      "missing": null,
+      "reason": "invalid_request_or_model",
+      "retry_at": "2026-12-28T02:17:24.992881+00:00",
+      "state": "failing"
+     },
+     "groqcloud": {
+      "last_answer": "2026-12-27T20:17:32.786717+00:00",
+      "missing": null,
+      "reason": null,
+      "retry_at": null,
+      "state": "working"
+     },
+     "mistral": {
+      "last_answer": null,
+      "missing": null,
+      "reason": "billing_required",
+      "retry_at": "2026-12-28T02:17:25.669868+00:00",
+      "state": "failing"
+     },
+     "openai": {
+      "last_answer": "2026-12-27T20:17:31.180046+00:00",
+      "missing": null,
+      "reason": null,
+      "retry_at": null,
+      "state": "working"
+     },
+     "perplexity": {
+      "last_answer": null,
+      "missing": [
+       "API_KEY",
+       "MODEL"
+      ],
+      "reason": null,
+      "retry_at": null,
+      "state": "not configured"
+     },
+     "qwen": {
+      "last_answer": null,
+      "missing": [
+       "API_KEY",
+       "MODEL"
+      ],
+      "reason": null,
+      "retry_at": null,
+      "state": "not configured"
+     }
+    },
+    "news_search": {
+     "gemini": "quota_or_rate_limit",
+     "openai": "working"
+    },
+    "website_adviser": {
+     "checked_at": "2026-12-27T13:10:45.107381+00:00",
+     "status": "billing_or_credit_required"
+    }
+   },
+   "started": "2026-12-28T02:20:19.657681+00:00",
+   "state": "active",
+   "weights": {
+    "v63": 0.65,
+    "v64": 0.35
+   },
+   "weights_sha256": "b868979e23aeea3d38c0f641318e40f2cf55fbfd7bcc9df9b186b5592325a144"
+  },
+  "seconds": 0.64,
+  "summary": "Combined engine active; 4 of 10 outside forecast services answer"
  },
  "zz-update.restart_job": {
   "at": "2026-12-28T01:45:20.934625+00:00",
@@ -4196,7 +4635,7 @@
   "summary": "Started Private shadow check; its result is not known yet"
  },
  "zz-update.workflows": {
-  "at": "2026-12-28T02:15:19.048642+00:00",
+  "at": "2026-12-28T02:20:22.282211+00:00",
   "metrics": {
    "jobs": {
     "backfill-verified-results.yml": {
@@ -4216,8 +4655,8 @@
     "fast-website-results.yml": {
      "active": 0,
      "failed_in_a_row": 0,
-     "last": "2026-12-28T00:36:02+00:00",
-     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/52196062399",
+     "last": "2026-12-28T02:17:32+00:00",
+     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/52208379018",
      "result": "success"
     },
     "index-prediction-evidence.yml": {
@@ -4228,9 +4667,9 @@
      "result": "success"
     },
     "prediction-tests.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 1,
-     "last": "2026-12-27T13:36:24+00:00",
+     "last": "2026-12-28T02:17:32+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/52116598372",
      "result": "failure"
     },
@@ -4244,9 +4683,9 @@
     "v47-pro-five.yml": {
      "active": 2,
      "failed_in_a_row": 0,
-     "last": "2026-12-28T01:41:29+00:00",
-     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/52158750762",
-     "result": "success"
+     "last": "2026-12-28T02:17:32+00:00",
+     "link": null,
+     "result": null
     },
     "v51-research.yml": {
      "active": 0,
@@ -4258,8 +4697,8 @@
     "v64-unofficial.yml": {
      "active": 0,
      "failed_in_a_row": 0,
-     "last": "2026-12-28T01:45:20+00:00",
-     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/52204468657",
+     "last": "2026-12-28T02:17:32+00:00",
+     "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/52208379059",
      "result": "success"
     },
     "verify-prospective-results.yml": {
@@ -4270,15 +4709,15 @@
      "result": "success"
     },
     "website-check.yml": {
-     "active": 0,
+     "active": 1,
      "failed_in_a_row": 0,
-     "last": "2026-12-27T19:08:15+00:00",
+     "last": "2026-12-28T02:17:32+00:00",
      "link": "https://github.com/ZicZac-hub/scorepredict-ai/actions/runs/52157341984",
      "result": "success"
     }
    }
   },
-  "seconds": 5.1,
-  "summary": "10 of 11 main jobs passed their last run"
+  "seconds": 5.07,
+  "summary": "9 of 11 main jobs passed their last run"
  }
 }

@@ -1,0 +1,167 @@
+{
+ "chance_of_real_pair": 0.000783,
+ "changed_afterwards": [
+  {
+   "away": 0.4722,
+   "draw": 0.31,
+   "home": 0.2179,
+   "newest_receipt": "2026-12-24T12:30:11.414550+00:00"
+  },
+  null
+ ],
+ "day": "2026-12-25",
+ "decision_sha256": "60b24c39eaeb953b8ff09b4f059cfb14b0f681c7f42b9ce9d063a7f34f60616f",
+ "earlier": [],
+ "engine": "V63",
+ "explanations": [
+  {
+   "kind": "normal uncertainty",
+   "status": "finding",
+   "text": "The five lines had 10.7% together, so a miss was the normal outcome (89%)."
+  },
+  {
+   "kind": "fixture or score",
+   "status": "finding",
+   "text": "The real pair of scores was ranked 192 of 10,000 with a chance of 0.08%."
+  },
+  {
+   "kind": "shared dependence",
+   "status": "finding",
+   "text": "One event would have ended every line: CS Sfaxien score 2 or more (37%)."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Olympique Béja v CS Sfaxien: no match statistics from the provider."
+  },
+  {
+   "kind": "finishing",
+   "status": "hypothesis",
+   "text": "Al Ittihad scored 2 from 0.4 expected goals."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Al Ittihad v Masr: no goal and card minutes from the provider."
+  }
+ ],
+ "facts": [
+  {
+   "goals": [
+    {
+     "kind": "Own Goal",
+     "minute": 6,
+     "team": "CS Sfaxien"
+    },
+    {
+     "kind": "Normal Goal",
+     "minute": 17,
+     "team": "Olympique Béja"
+    },
+    {
+     "kind": "Normal Goal",
+     "minute": 47,
+     "team": "CS Sfaxien"
+    },
+    {
+     "kind": "Normal Goal",
+     "minute": 50,
+     "team": "Olympique Béja"
+    },
+    {
+     "kind": "Normal Goal",
+     "minute": 61,
+     "team": "CS Sfaxien"
+    }
+   ],
+   "missing": [
+    "match statistics"
+   ],
+   "red_cards": []
+  },
+  {
+   "missing": [
+    "goal and card minutes"
+   ],
+   "statistics": {
+    "away": {
+     "corners": 4.0,
+     "possession": 0.45,
+     "shots": 13.0,
+     "shots_on_target": 4.0,
+     "xg": 0.91
+    },
+    "home": {
+     "corners": 3.0,
+     "possession": 0.55,
+     "shots": 8.0,
+     "shots_on_target": 4.0,
+     "xg": 0.4
+    }
+   }
+  }
+ ],
+ "known_before_kickoff": {
+  "any_line": 0.10674773744766401,
+  "lines": [
+   [
+    "0-1",
+    "1-1"
+   ],
+   [
+    "0-1",
+    "0-0"
+   ],
+   [
+    "0-1",
+    "0-1"
+   ],
+   [
+    "0-0",
+    "1-1"
+   ],
+   [
+    "1-1",
+    "1-1"
+   ]
+  ],
+  "locked_at": "2026-12-24T12:00:04.706453+00:00",
+  "matches": [
+   {
+    "bookmakers": 7,
+    "expected_goals": [
+     0.79,
+     1.29
+    ],
+    "kickoff": "2026-12-24T13:00:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Olympique Béja v CS Sfaxien"
+   },
+   {
+    "bookmakers": 8,
+    "expected_goals": [
+     0.94,
+     1.13
+    ],
+    "kickoff": "2026-12-24T15:00:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Al Ittihad v Masr"
+   }
+  ],
+  "needs": [
+   "CS Sfaxien score 2 or more in Olympique Béja v CS Sfaxien: that alone ends every line. Chance 37%.",
+   "Either of the two likeliest endings happens with 58%."
+  ]
+ },
+ "next_test": "Would 0-2 & 1-1 (with CS Sfaxien score 2 or more in Olympique Béja v CS Sfaxien) in place of 1-1 & 1-1 hit more often? Counted on matched pairs.",
+ "official": true,
+ "rank_of_real_pair": 192,
+ "result": "miss",
+ "scores": [
+  "2-3",
+  "2-0"
+ ],
+ "track": "official",
+ "winning_line": null,
+ "written_at": "2026-12-28T02:20:27.221278+00:00"
+}
