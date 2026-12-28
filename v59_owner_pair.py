@@ -76,6 +76,15 @@ PAIRS = {
             {"home_team_id": "983", "away_team_id": "984", "home_team": "CS Sfaxien", "away_team": "ES Metlaoui"},
         ),
     },
+    # The app's own preview for the day as shown to the owner, approved at 16:31 Sydney on 28 Dec. Both start at 02:00 on
+    # the 29th, so it locks from midnight. V65's first official pair.
+    "2026-12-29": {
+        "asked": "2026-12-28T05:31:00+00:00",
+        "games": (
+            {"home_team_id": "1574", "away_team_id": "13819", "home_team": "El Gouna FC", "away_team": "Ghazl El Mehalla"},
+            {"home_team_id": "1575", "away_team_id": "15731", "home_team": "El Mokawloon", "away_team": "Abu Qair Semad"},
+        ),
+    },
 }
 # A second pair the owner wants followed beside the official one. ``unofficial_pair`` locks and grades it
 # in its own folder. It is never the official pick and never counts in the official results.
