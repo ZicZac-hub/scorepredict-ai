@@ -31,7 +31,7 @@ def test_both_picks_market_cannot_overwrite(tmp_path, monkeypatch):
     m.tick(tmp_path, now, lambda: now)
     path = base / "market_locks/2026-12-29.json"
     rec = d.read(path)
-    assert rec["version"] == "V66-M.1" and rec["football_sha"] == first["sha"]
+    assert rec["version"] == "V66-M.2" and rec["football_sha"] == first["sha"]
     assert len(rec["pair"]["lines"]) == 5 and rec["pair"] != first["pair"]
     for g in rec["games"]:
         assert len(g["prices"]["accepted"]) == 3
