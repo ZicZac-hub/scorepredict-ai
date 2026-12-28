@@ -1,0 +1,219 @@
+{
+ "day": "2026-12-29",
+ "engine": "V65",
+ "kind": "lock",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.008678,
+   "change_in_expected_hits": -0.001839,
+   "instead_of": [
+    "2-0",
+    "1-2"
+   ],
+   "its_chance": 0.010517,
+   "line": [
+    "3-1",
+    "1-1"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.58249,
+   "event": "4 or more goals or 4 or more goals"
+  },
+  "matches": [
+   {
+    "distinct_scores": 4,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.38697,
+       "V64": 0.38089,
+       "exact-score prices": 0.39222
+      },
+      "chance": 0.38484,
+      "event": "4 or more goals",
+      "match": "Carlisle v Hartlepool"
+     },
+     {
+      "by_source": {
+       "V63": 0.38084,
+       "V64": 0.37989,
+       "exact-score prices": 0.38365
+      },
+      "chance": 0.38051,
+      "event": "Carlisle score 3 or more",
+      "match": "Carlisle v Hartlepool"
+     },
+     {
+      "by_source": {
+       "V63": 0.2389,
+       "V64": 0.23084,
+       "exact-score prices": 0.24
+      },
+      "chance": 0.23608,
+      "event": "Hartlepool score 2 or more",
+      "match": "Carlisle v Hartlepool"
+     },
+     {
+      "by_source": {
+       "V63": 0.20922,
+       "V64": 0.20491,
+       "exact-score prices": 0.21458
+      },
+      "chance": 0.20771,
+      "event": "5 or more goals",
+      "match": "Carlisle v Hartlepool"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.38484,
+     "lines_with_two_goals_or_fewer": 4,
+     "most_goals_on_a_line": 3
+    },
+    "lines": 5,
+    "match": "Carlisle v Hartlepool",
+    "teams": {
+     "Carlisle": {
+      "chance_of_exactly_that": 0.27064,
+      "chance_of_no_goal": 0.10679,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 3,
+      "most_repeated_goals": 2
+     },
+     "Hartlepool": {
+      "chance_of_exactly_that": 0.39384,
+      "chance_of_no_goal": 0.39384,
+      "lines_needing_no_goal": 3,
+      "lines_with_it": 3,
+      "most_repeated_goals": 0
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.13879,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.19595,
+      "lines": 1
+     },
+     "home": {
+      "chance": 0.66526,
+      "lines": 4
+     }
+    }
+   },
+   {
+    "distinct_scores": 2,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.32518,
+       "V64": 0.3141,
+       "exact-score prices": 0.33367
+      },
+      "chance": 0.3213,
+      "event": "4 or more goals",
+      "match": "Sutton Utd v Southend"
+     },
+     {
+      "by_source": {
+       "V63": 0.31797,
+       "V64": 0.32283,
+       "exact-score prices": 0.31311
+      },
+      "chance": 0.31967,
+      "event": "Sutton Utd fail to score",
+      "match": "Sutton Utd v Southend"
+     },
+     {
+      "by_source": {
+       "V63": 0.31266,
+       "V64": 0.30474,
+       "exact-score prices": 0.31699
+      },
+      "chance": 0.30989,
+      "event": "Sutton Utd score 2 or more",
+      "match": "Sutton Utd v Southend"
+     },
+     {
+      "by_source": {
+       "V63": 0.24984,
+       "V64": 0.24417,
+       "exact-score prices": 0.25228
+      },
+      "chance": 0.24786,
+      "event": "Southend score 3 or more",
+      "match": "Sutton Utd v Southend"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.3213,
+     "lines_with_two_goals_or_fewer": 4,
+     "most_goals_on_a_line": 3
+    },
+    "lines": 5,
+    "match": "Sutton Utd v Southend",
+    "teams": {
+     "Southend": {
+      "chance_of_exactly_that": 0.30996,
+      "chance_of_no_goal": 0.17277,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     },
+     "Sutton Utd": {
+      "chance_of_exactly_that": 0.37044,
+      "chance_of_no_goal": 0.31967,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 5,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.51157,
+      "lines": 1
+     },
+     "draw": {
+      "chance": 0.24896,
+      "lines": 4
+     },
+     "home": {
+      "chance": 0.23947,
+      "lines": 0
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [],
+  "no_line_hits": 0.94333,
+  "one_event_ends_all": {
+   "chance": 0.38484,
+   "event": "4 or more goals",
+   "match": "Carlisle v Hartlepool"
+  },
+  "strongest_contrary_evidence": {
+   "event": "4 or more goals",
+   "its_chance": 0.39222,
+   "match": "Carlisle v Hartlepool",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.01133,
+   "used_chance": 0.38484
+  },
+  "version": "zz-critic-1"
+ },
+ "source_sha256": "eae6a7e07d4f06b07e1cc51be13bcac6c11bdb2f5eb37691b29f31b71369abe8",
+ "text": [
+  "4 or more goals in Carlisle v Hartlepool: that alone ends every line. Chance 38%.",
+  "Either of the two likeliest endings happens with 58%.",
+  "The highest estimate of that is 39%, from the exact-score prices."
+ ],
+ "track": "unofficial",
+ "written_at": "2026-12-28T13:00:49.636141+00:00"
+}
