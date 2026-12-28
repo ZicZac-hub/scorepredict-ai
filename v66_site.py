@@ -176,10 +176,9 @@ def render(st, root):
     if page == "Storage":
         return storage(st, root)
     if page == "Backtesting":
+        backtest(st, read(Path(__file__).parent / "research/v66/long_replay.json", {}))
         report = read(Path(__file__).parent / "research/v66/summary.json", {})
-        st.write(
-            "Exploratory archive replay · comparisons use one pair per Sydney day."
-        )
+        st.write("**First replay** · 12 to 28 December 2026, one pair per Sydney day")
         if report:
             st.dataframe(report, hide_index=True)
         else:
@@ -396,6 +395,27 @@ def accuracy(st, root):
                 for b in m["calibration"]
             ])
             st.table([{"League": x["league"], "Matches": x["n"], "Exact": x["exact"], "Result": x["result"]} for x in m["leagues"]])
+
+
+def backtest(st, long):
+    """What the same method would have done on old matches. Never mixed with the live record."""
+    if not long:
+        return
+    now, best = long["doubles"]["A today | any"], max(long["doubles"].values(), key=lambda r: r["rate"])
+    st.subheader("Two years replayed")
+    st.write(
+        f"Over {now['days']} days V66's own pick would have hit **{now['hits']} times, {now['rate']:.1%}** "
+        f"(95% range {now['range'][0]:.1%} to {now['range'][1]:.1%}). It promised {now['stated']:.1%}, which is too much. "
+        f"The best of {len(long['matches'])} versions tried reached {best['rate']:.1%}, and the ranges of all versions overlap."
+    )
+    st.table([
+        {"Version": k, "Score log loss": f"{r['log_loss']:.4f}", "Exact": f"{r['exact']:.1%}", "Double hits": f"{long['doubles'][k + ' | any']['rate']:.1%}", "Promised": f"{long['doubles'][k + ' | any']['stated']:.1%}"}
+        for k, r in long["matches"].items()
+    ])
+    st.caption(
+        f"{next(iter(long['matches'].values()))['n']:,} matches. Each week was forecast from matches played before it. Old results are "
+        "assumed known three hours after kickoff. A replay is not a live result and is not counted under Model Accuracy."
+    )
 
 
 def last_data(root):
