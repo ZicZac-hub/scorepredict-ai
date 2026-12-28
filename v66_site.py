@@ -132,6 +132,8 @@ def card(st, r):
         st.write("Settlement  **" + result.get("state", "pending") + "**")
     if result.get("review"):
         st.write(result["review"])
+        if result.get("rank"):
+            st.caption(f"Actual combination ranked {result['rank']:,} of 10,000")
     with st.expander("Evidence and uncertainty"):
         st.write(
             f"API-Football · {r['training']['n']:,} prior regulation results · Venue attack and defence adjusted for opposition"
@@ -140,6 +142,7 @@ def card(st, r):
         for f in r["games"]:
             if f["id"] in p["ids"]:
                 st.json(f["evidence"], expanded=False)
+                st.json(f["aux"], expanded=False)
     return result.get("state")
 
 

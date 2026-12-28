@@ -322,3 +322,61 @@ def test_db(tmp_path):
     first = v66_store.mirror(tmp_path, url)
     second = v66_store.mirror(tmp_path, url)
     assert first["total"] >= 2 and second["inserted"] == 0
+
+
+def test_auxiliary_receipts_and_future_leakage(tmp_path):
+    games = seed(tmp_path)
+    f = D.fixture(games[0], T)
+    cache = tmp_path / "v47_pro_five/v51"
+    doc = dict(
+        fixture_id="100",
+        job="live",
+        part="injuries",
+        teams={
+            "home": [dict(id="2", type="Missing Fixture", reason="Suspended")],
+            "away": [],
+        },
+    )
+
+    def put(at):
+        doc["seen_at_utc"] = at.isoformat()
+        D.save(
+            cache / "evidence/100/injuries_a.json",
+            dict(doc, record_sha256=D.digest(doc)),
+        )
+
+    put(T + timedelta(seconds=1))
+    assert L.evidence(tmp_path, f, T.timestamp())["injuries"] is None
+    put(T)
+    assert L.evidence(tmp_path, f, T.timestamp())["injuries"]["reported"][0][0][
+        "suspension"
+    ]
+    from v66_evidence import measured
+
+    obs, _ = D.history(tmp_path, T)
+    row = obs[0]
+    key = f"stats_{row[2]}"
+    raw = dict(
+        key=key,
+        source="api_football",
+        fetched_at_utc=T.isoformat(),
+        teams={"home": {"xg": 1.3}, "away": {"xg": 0.0}},
+    )
+    D.save(cache / "cache_live" / (key + ".json"), raw)
+    assert measured(cache, [row], row[3], T.timestamp() - 1)["measured_xg"] == 0
+    report = measured(cache, [row], row[3], T.timestamp())
+    assert report["games"][0]["xg_against"] == 0 and "shots" not in report["games"][0]
+
+
+def test_draws_reproduce_exact_probabilities():
+    a, b = 1.44, 0.91
+    q = M.fold(np.outer(M.pmf(a), M.pmf(b)))
+
+    def simulate():
+        draw = np.minimum(
+            np.random.default_rng(66).poisson([a, b], size=(100000, 2)), 10
+        )
+        return np.bincount(draw[:, 0] * 11 + draw[:, 1], minlength=121) / len(draw)
+
+    hist = simulate()
+    assert np.array_equal(hist, simulate()) and np.max(abs(hist - q.ravel())) < 0.005

@@ -29,7 +29,10 @@ from v66_model import Fit, SETTINGS, describe, rank
 def evidence(root, f, cut):
     """Auxiliary measurements are for research only. Unknown does not mean no absences."""
     cache = Path(root) / "v47_pro_five" / "v51"
-    lineups = None
+    from v66_evidence import availability
+
+    parts = availability(cache, f, cut)
+    lineups = parts.get("lineups")
     for p in cache.glob(f"cache_*/lineup_{f['id']}.json"):
         r = read(p, {})
         try:
@@ -37,7 +40,11 @@ def evidence(root, f, cut):
             if at > cut or at >= f["ko"] or lineups and at <= lineups["seen"]:
                 continue
             sides = [r["teams"][str(f[k])] for k in ("h", "a")]
-            if all(len(set(s["ids"])) == 11 for s in sides):
+            if all(
+                len(set(s["ids"])) == len(s["ids"]) == 11
+                and all(str(i).isdigit() and int(i) > 0 for i in s["ids"])
+                for s in sides
+            ):
                 lineups = dict(
                     seen=at,
                     source=r.get("source"),
@@ -48,8 +55,9 @@ def evidence(root, f, cut):
             continue
     return dict(
         lineups=lineups,
-        injuries=None,
-        missing=["injuries", "suspensions", "weather"]
+        injuries=parts.get("injuries"),
+        missing=["weather"]
+        + ([] if parts.get("injuries") else ["injuries", "suspensions"])
         + ([] if lineups else ["confirmed XI"]),
     )
 
@@ -83,6 +91,15 @@ def make(root, fit, fs, stamp, training, forced=None):
     pair, board = rank(games)
     if forced:
         pair = rank([f for f in games if f["id"] in forced])[0]
+    if pair:
+        from v66_evidence import measured
+
+        for g in games:
+            if g["id"] in pair["ids"]:
+                g["aux"]["measurements"] = [
+                    measured(Path(root) / "v47_pro_five" / "v51", fit.hist[t], t, cut)
+                    for t in (g["h"], g["a"])
+                ]
     return dict(
         version=VERSION,
         settings=SETTINGS,
@@ -299,6 +316,22 @@ def settle(rec, current):
                 any(line[j] == s for line in pair["lines"])
                 for j, s in enumerate(scores)
             )
+            if max(int(v) for s in scores for v in s.split("-")) < 10:
+                from v66_model import LABELS
+
+                grids = [
+                    np.array(next(g for g in rec["games"] if g["id"] == i)["grid"])[
+                        :10, :10
+                    ].ravel()
+                    for i in ids
+                ]
+                products = np.outer(*grids).ravel()
+                pos = 100 * LABELS.index(scores[0]) + LABELS.index(scores[1])
+                result["rank"] = (
+                    1
+                    + int((products > products[pos]).sum())
+                    + int((products[:pos] == products[pos]).sum())
+                )
             result.update(
                 state="win" if hit else "loss",
                 actual=scores,

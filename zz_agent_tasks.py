@@ -973,14 +973,17 @@ def news_task(ctx):
 
 
 def data_task(ctx):
-    from v66_data import collect
-    report=players.collect(ctx)
+    report = players.collect(ctx)
     if ctx.env.get("API_FOOTBALL_KEY") and not ctx.o.fixed:
-        try:status=collect(ctx)
-        except Exception as exc:status={"state":"unavailable","error":type(exc).__name__}
-        from v66_data import save, folder
-        save(folder(ctx.root)/"collection.json",dict(at=ctx.now.isoformat(),**status))
-        report["metrics"]["v66_collection"]=status
+        try:
+            from v66_data import collect, save, folder
+            status = collect(ctx)
+            save(folder(ctx.root) / "collection.json", dict(at=ctx.now.isoformat(), **status))
+            if status.get("dates"):
+                ctx.ask("zz-pairs", "v66", ctx.now.isoformat())
+        except Exception as exc:
+            status = {"state": "unavailable", "error": type(exc).__name__}
+        report["metrics"]["v66_collection"] = status
     return report
 
 def _of(module, name):
