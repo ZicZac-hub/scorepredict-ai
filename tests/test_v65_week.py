@@ -41,11 +41,11 @@ def week(tmp_path, monkeypatch):
 
 def _list(root, rows, at=NOW, whole=True):
     for date in {r["kickoff_utc"][:10] for r in rows}:
-        put(W._base(root) / f"{date}.json", {"date": date, "fetched_at_utc": at.isoformat(), "whole": whole, "listed": len(rows), "fixtures": [r for r in rows if r["kickoff_utc"][:10] == date]})
+        put(W._base(root) / f"{date}.json", {"date": date, "form": W.FORM, "fetched_at_utc": at.isoformat(), "whole": whole, "listed": len(rows), "fixtures": [r for r in rows if r["kickoff_utc"][:10] == date]})
 
 
 def _row(i, five, ko=KO, books=7, fresh=7):
-    return {**leg(i, .1, ko)["fixture"], "status": "NS", "books": books, "fresh": fresh, "five": five, "provider": "API-Football"}
+    return {**leg(i, .1, ko)["fixture"], "status": "NS", "books": books, "fresh": fresh, "five": five, "provider": "API-Football", "scores": {}, "seen": NOW.isoformat()}
 
 
 def test_the_week_is_the_days_that_still_wait_for_their_name():
@@ -83,10 +83,12 @@ def test_a_sweep_keeps_known_leagues_with_prices_and_counts_what_is_fresh(week, 
     assert W._sweep(week, NOW, Api(), KO.date().isoformat())
     saved = read(W._base(week) / f"{KO.date()}.json")
     assert [(f["fixture_id"], f["books"], f["fresh"]) for f in saved["fixtures"]] == [("1", 3, 3), ("2", 3, 1)] and saved["whole"] and saved["listed"] == 3
+    assert len(saved["fixtures"][1]["scores"]) == 25 and sum(saved["fixtures"][1]["scores"].values()) == pytest.approx(1, abs=.01) and saved["form"] == W.FORM
     assert sent[1] == ("/odds", {"date": KO.date().isoformat(), "bet": 10})
     # One date a cycle, no priority, and nothing once the day's requests are used.
     api, account = Api(), {"used_today": 100, "limit_day": 7500}
     monkeypatch.setattr(W, "_sweep", lambda root, now, a, date: a.get("/fixtures", {"date": date}) is not None)
+    monkeypatch.setattr(W, "wanted", lambda *a: False)
     got = W.collect(week, NOW, api, account)
     assert got["dates"] == 1 and got["requests"] == 1 and read(W._base(week) / "requests.json") == {NOW.date().isoformat(): 1}
     assert W.collect(week, NOW, api, {"used_today": 5000, "limit_day": 7500})["status"] == "no room"
@@ -94,15 +96,44 @@ def test_a_sweep_keeps_known_leagues_with_prices_and_counts_what_is_fresh(week, 
     assert W.collect(week, NOW, api, account)["status"] == "daily limit"
 
 
-def test_full_lists_are_asked_once_a_day_and_again_only_when_they_were_too_old(week, monkeypatch):
-    f = _row(1, .6)
-    assert W.wanted(week, f, NOW)
-    put(week / V.OUT_NAME / "odds/1" / f"{NOW - 6*HOUR:%Y%m%dT%H%M%SZ}_late.json", {})
+def test_full_lists_are_asked_while_fresh_and_again_only_when_they_were_too_old(week, monkeypatch):
     import v62_prices as P
+    f = _row(1, .6)
+    assert W.wanted(week, f, NOW) and not W.wanted(week, {**f, "fresh": 2}, NOW) and not W.wanted(week, f, NOW + 3*HOUR)
+    put(week / V.OUT_NAME / "odds/1" / f"{NOW - 6*HOUR:%Y%m%dT%H%M%SZ}_late.json", {})
     monkeypatch.setattr(P, "for_fixture", lambda *a: {"ok": True})
-    assert not W.wanted(week, f, NOW) and W.wanted(week, f, NOW + 15*HOUR)
+    later = {**f, "seen": (NOW + 15*HOUR).isoformat()}
+    assert not W.wanted(week, f, NOW) and W.wanted(week, later, NOW + 15*HOUR)
     monkeypatch.setattr(P, "for_fixture", lambda *a: {"ok": False})
-    assert W.wanted(week, f, NOW) and not W.wanted(week, f, NOW - 2*HOUR) and not W.wanted(week, {**f, "fresh": 2}, NOW)
+    assert W.wanted(week, f, NOW) and not W.wanted(week, {**f, "seen": (NOW - 2*HOUR).isoformat()}, NOW - 2*HOUR)
+
+
+def test_full_lists_come_before_the_next_date_and_an_empty_answer_is_not_repeated(week, monkeypatch):
+    import v51_sources as S
+    _list(week, [_row(1, .6), _row(2, .5)])
+    sent = []
+
+    class Api:
+        ready, urgent_only, calls = True, False, 0
+    monkeypatch.setattr(S, "refresh_odds", lambda root, api, f, now: sent.append(f["fixture_id"]) and False)
+    monkeypatch.setattr(W, "_sweep", lambda root, now, api, date: sent.append(date) or True)
+    room = {"used_today": 0, "limit_day": 7500}
+    assert W.collect(week, NOW, Api(), room)["matches"] == 2 and sent == ["1", "2"]
+    assert W.collect(week, NOW + 5*MIN, Api(), room)["dates"] == 1 and sent[2:] == ["2027-01-11"]
+
+
+def test_a_match_without_usable_full_lists_is_estimated_from_its_prices_and_says_so(week, monkeypatch):
+    scores = {f"{h}-{a}": round(.16/(1 + h + a)**1.3, 5) for h in range(5) for a in range(5)}
+    _list(week, [{**_row(i, .5 - i/100, fresh=0), "scores": scores} for i in (1, 2, 3)])
+    monkeypatch.setattr(E, "legs", lambda *a, **k: ([leg(3, .15, KO, reliability=.6)], {}))
+    got = W.favourite(week, NOW, SATURDAY)
+    assert got["worked_out"] == 1 and got["from_prices"] == 2 and got["basis"] == "prices" and "3" in [g["fixture_id"] for g in got["games"]]
+    assert got["coverage"] >= .05 and "scores" not in got["games"][0]
+    one = W.from_prices({**_row(1, .5), "scores": scores})
+    assert one["state"] == "prices" and one["reliability"] < .6 and sum(map(sum, one["grid"])) == pytest.approx(1)
+    assert W.from_prices({**_row(1, .5), "scores": {"1-0": .5}}) is None
+    import inspect
+    assert "from_prices" not in inspect.getsource(E)                  # the official choice never uses it
 
 
 def _plan(monkeypatch, *legs):

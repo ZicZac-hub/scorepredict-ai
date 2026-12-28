@@ -6,9 +6,11 @@ long before the day. A favourite is not a pick. It may change while more bookmak
 
 * ``collect`` (live loop): the fixtures and all exact-score prices of the next eight dates, three times a day,
   about 40 requests a sweep. Until 28 December nobody asked that early and the documents said such prices do not exist. A check
-  of every league that day found three or more bookmakers for about 200 matches up to eight days ahead. Then the full
-  price lists of the ``SHORT`` matches with the most concentrated prices of each day, once a day.
-* ``task`` (zz-pairs): V65's own grids for those matches and the best pair of each day, by the rules of the naming.
+  of every league that day found three or more bookmakers for about 200 matches up to eight days ahead. Right after a
+  date the full price lists of its ``SHORT`` most promising matches of each day follow, where they are fresh enough.
+* ``task`` (zz-pairs): the best pair of each day. V65's own grid where the full lists pass the ordinary limits. Several
+  days ahead bookmakers often update less than every six hours. Such a match is then estimated from its exact-score
+  prices alone and says so. The official choice never does that: it needs lists that pass every limit.
 * Every new favourite is saved once under ``weekly/``, to compare early choices with later ones when they are graded.
 
 Low-scoring leagues such as Egypt, Algeria or Tunisia are often priced only a day or two before. That is why the final
@@ -20,13 +22,16 @@ from pathlib import Path
 
 import v65_early as early
 
+FORM = 2                                 # of the saved lists: 2 also holds the chance of every score
 FOLDER = "week"                          # data/v47_pro_five/<this>: one list per UTC date
 DATES = range(1, 9)                      # UTC dates after today
 LIST_AGE, RETRY = timedelta(hours=8), timedelta(hours=1)
 PAGES = 15                               # price pages a date: ten matches each
 SHORT = 8                                # matches a Sydney day with full price lists
 FULL_AGE, AGAIN = timedelta(hours=20), timedelta(hours=5)     # full lists once a day; sooner when the last were too old to use
-PER_CYCLE, DAILY, SHARE = 3, 240, .60    # full lists a cycle; requests a UTC day; only below this share of the account
+JUST = timedelta(hours=2)                # full lists are asked for this soon after the date's own answer
+PRICES_ONLY = .9                         # discount of a match estimated from prices alone
+PER_CYCLE, DAILY, SHARE = 8, 240, .60    # full lists a cycle; requests a UTC day; only below this share of the account
 AHEAD = timedelta(days=9)
 PRICE_AGE = timedelta(hours=30)
 STAY = 1.03                              # a new pair must beat the present favourite by this much
@@ -52,10 +57,11 @@ def fixtures(root, now):
     import v47_pro_five as V
     out = {}
     for path in sorted(_base(root).glob("????-??-??.json")):
-        for f in (early._read(path) or {}).get("fixtures") or []:
+        rec = early._read(path) or {}
+        for f in rec.get("fixtures") or []:
             try:
                 if now < V.utc(f["kickoff_utc"]) <= now + AHEAD:
-                    out[str(f["fixture_id"])] = {**f, "model_key": "market_only", "forecast_id": None, "input_digest": None, "captured_at_utc": now.isoformat()}
+                    out[str(f["fixture_id"])] = {**f, "model_key": "market_only", "forecast_id": None, "input_digest": None, "captured_at_utc": now.isoformat(), "seen": rec["fetched_at_utc"]}
             except (KeyError, TypeError, ValueError):
                 continue
     return out
@@ -72,7 +78,7 @@ def shortlist(root, now, day):
 
 def _priced(raw, f, received):
     """(bookmakers, how many of them the ordinary age limit still accepts, chance the prices put on the five likeliest
-    scores) of one match in a date's answer."""
+    scores, the chance of every score) of one match in a date's answer."""
     import v62_prices as P
     import v47_pro_five as V
     from correct_score_market import parse_correct_score_quotes
@@ -80,9 +86,9 @@ def _priced(raw, f, received):
     at = received + timedelta(seconds=1)
     market = V.market_distribution(got["quotes"], cutoff=at, kickoff=f["kickoff_utc"], coherent=True) if got.get("ready") else None
     if not market:
-        return 0, 0, 0.
+        return 0, 0, 0., {}
     fresh = P.evaluate(got["quotes"], cutoff=at, kickoff=f["kickoff_utc"], fixture_id=f["fixture_id"])["accepted"]
-    return len(market["bookmakers"]), fresh, round(sum(sorted(market["probs"].values(), reverse=True)[:5]), 5)
+    return len(market["bookmakers"]), fresh, round(sum(sorted(market["probs"].values(), reverse=True)[:5]), 5), {f"{h}-{a}": round(p, 5) for (h, a), p in market["probs"].items() if p >= .0005}
 
 
 def _sweep(root, now, api, date):
@@ -113,26 +119,29 @@ def _sweep(root, now, api, date):
             if str(f["league_id"]) not in keep or f["status"] not in ("NS", "TBD") or f["home_team_id"] == f["away_team_id"] or not W.exact_score_pool(f):
                 continue
             known += 1
-            f["books"], f["fresh"], f["five"] = _priced(by_id.get(str(f["fixture_id"]), []), f, received)
+            f["books"], f["fresh"], f["five"], f["scores"] = _priced(by_id.get(str(f["fixture_id"]), []), f, received)
             if f["books"]:
                 out.append(f)
         except (KeyError, TypeError, ValueError):
             continue
-    W._write(_base(root) / f"{date}.json", {"date": date, "fetched_at_utc": received.isoformat(), "whole": whole, "listed": known,
+    W._write(_base(root) / f"{date}.json", {"date": date, "form": FORM, "fetched_at_utc": received.isoformat(), "whole": whole, "listed": known,
                                           "fixtures": sorted(out, key=lambda f: (f["kickoff_utc"], str(f["fixture_id"])))})
     return True
 
 
 def wanted(root, f, now):
-    """True when a match needs its full price lists now: none for a day, or the last ones were already too old for the
-    ordinary limits when they arrived and three bookmakers have published since."""
+    """True when a match needs its full price lists now: the date's own answer just showed three lists inside the ordinary
+    limits, and there are none for a day or the last ones were already too old when they arrived."""
+    import v47_pro_five as V
     import v62_prices as P
+    if f["fresh"] < 3 or now - V.utc(f["seen"]) > JUST:
+        return False
     at = early._moment(root, f["fixture_id"], now, FULL_AGE)
-    return at is None or now - at >= AGAIN and f["fresh"] >= 3 and not P.for_fixture(root, f, at)["ok"]
+    return at is None or now - at >= AGAIN and not P.for_fixture(root, f, at)["ok"]
 
 
 def collect(root, now, api, account):
-    """One date, or up to ``PER_CYCLE`` full price lists, a cycle. After everything a lock needs, and never with priority."""
+    """Up to ``PER_CYCLE`` full price lists, or one date, a cycle. After everything a lock needs, and never with priority."""
     import v47_pro_five as V
     import v47_worldwide as W
     import v51_sources as S
@@ -145,22 +154,22 @@ def collect(root, now, api, account):
         return {**report, "status": "daily limit"}
     start = api.calls
     try:
+        attempts = V._Attempts(base, now)
+        for day in days(now):
+            for f in shortlist(root, now, day):
+                if report["matches"] < PER_CYCLE and api.ready and wanted(root, f, now) and not attempts.recent(str(f["fixture_id"]), AGAIN):
+                    attempts.mark(str(f["fixture_id"]))          # an empty answer is not asked again every cycle
+                    report["matches"] += 1
+                    S.refresh_odds(root, api, f, now)
         due = None
-        for n in DATES:
+        for n in DATES if not report["matches"] else ():
             date = (now.date() + timedelta(days=n)).isoformat()
             old = W._read(base / f"{date}.json") or {}
-            if not old or now - V.utc(old["fetched_at_utc"]) >= (LIST_AGE if old.get("whole") else RETRY):
+            if old.get("form") != FORM or now - V.utc(old["fetched_at_utc"]) >= (LIST_AGE if old.get("whole") else RETRY):
                 due = date
                 break
         if due:
             report["dates"] = int(_sweep(root, now, api, due))
-        else:
-            for day in days(now):
-                for f in shortlist(root, now, day):
-                    if report["matches"] >= PER_CYCLE or not api.ready:
-                        break
-                    if wanted(root, f, now):
-                        report["matches"] += bool(S.refresh_odds(root, api, f, now))
         for path in base.glob("????-??-??.json"):
             if path.stem < now.date().isoformat():
                 path.unlink()
@@ -193,14 +202,28 @@ def _same(a, b):
     return sorted(str(g["fixture_id"]) for g in a) == sorted(str(g["fixture_id"]) for g in b)
 
 
+def from_prices(f):
+    """A match without usable full lists: its exact-score prices as they are, with the discounts of a match about which
+    nothing else is known. For a favourite only."""
+    import v47_pro_five as V
+    import v56_double as base
+    probs = {tuple(map(int, s.split("-"))): p for s, p in (f.get("scores") or {}).items()}
+    if len(probs) < 10:
+        return None
+    return {"fixture": f, "grid": base.model.to_matrix(probs).tolist(), "state": "prices", "bookmakers": f["books"], "as_of": V.utc(f["seen"]).isoformat(),
+            "reliability": PRICES_ONLY*base.reliability(360, 0., False, False)}
+
+
 def favourite(root, now, day, before=None):
     """The day's best pair now, in the form that is saved, or the reason there is none."""
     import v47_pro_five as V
     pool = {str(f["fixture_id"]): f for f in shortlist(root, now, day)}
     listed = [f for f in fixtures(root, now).values() if V.sydney_day(f["kickoff_utc"]) == day]
-    made, count = early.legs(root, now, day, pool=pool, age=PRICE_AGE)
+    made, _ = early.legs(root, now, day, pool=pool, age=PRICE_AGE)
+    whole = {str(x["fixture"]["fixture_id"]) for x in made}
+    made += [x for f in pool.values() if str(f["fixture_id"]) not in whole and (x := from_prices(f))]
     pairs = early.ranked(made)
-    out = {"made_at": now.isoformat(), "priced": len(listed), "worked_out": len(made), "pairs": len(pairs), "names_from": early.opens(day).isoformat()}
+    out = {"made_at": now.isoformat(), "priced": len(listed), "worked_out": len(whole), "from_prices": len(made) - len(whole), "pairs": len(pairs), "names_from": early.opens(day).isoformat()}
     if not pairs:
         return {**out, "games": [], "reason": "no pair with enough bookmakers yet"}
     best = pairs[0]
@@ -209,7 +232,7 @@ def favourite(root, now, day, before=None):
         best = held if held and best[0] < held[0]*STAY else best
     found = {k: v for k, v in early.described(best[3], best[4]).items() if k != "legs"}
     since = before["since"] if before and _same(before.get("games") or (), found["games"]) else now.isoformat()
-    return {**out, **found, "since": since, "hours_ahead": round((min(V.utc(g["kickoff_utc"]) for g in found["games"]) - now)/timedelta(hours=1), 1)}
+    return {**out, **found, "basis": "V65" if all(str(x["fixture"]["fixture_id"]) in whole for x in best[3:]) else "prices", "since": since, "hours_ahead": round((min(V.utc(g["kickoff_utc"]) for g in found["games"]) - now)/timedelta(hours=1), 1)}
 
 
 def task(ctx):
@@ -231,7 +254,7 @@ def task(ctx):
         if not last:
             return -math.inf
         at = V.utc(last["made_at"])
-        newer = any((m := early._moment(root, f["fixture_id"], now, PRICE_AGE)) and m > at for f in shortlist(root, now, day))
+        newer = any(V.utc(f["seen"]) > at or (m := early._moment(root, f["fixture_id"], now, PRICE_AGE)) and m > at for f in shortlist(root, now, day))
         return at.timestamp() if newer or now - at >= FRESH else None
     for day in sorted((d for d in days(now) if due(d) is not None), key=lambda d: (due(d), d)):
         if time.monotonic() - start > SECONDS:
@@ -264,6 +287,6 @@ def view(root, now):
         games = name["games"] if name else plan.get("games") or [] if now < early.opens(day) else []
         rows.append({"day": day, "state": "named" if name else "favourite" if games else "open", "estimate": round(100*(name or plan)["coverage"], 1) if games else None,
                      "teams": [f"{g['home_team']} v {g['away_team']}" for g in games], "kickoffs": [g["kickoff_utc"] for g in games], "leagues": [g.get("competition") for g in games],
-                     "at": name["asked"] if name else plan.get("made_at") if games else None, "priced": name["compared"]["priced"] if name else plan.get("priced"),
+                     "at": name["asked"] if name else plan.get("made_at") if games else None, "priced": name["compared"]["priced"] if name else plan.get("priced"), "basis": None if name else plan.get("basis"),
                      "fixed_from": early.opens(day).isoformat(), "fixed_by": (early.opens(day) + early.WAIT).isoformat()})
     return rows or None
