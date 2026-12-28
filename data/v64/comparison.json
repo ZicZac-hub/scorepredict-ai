@@ -1,17 +1,17 @@
 {
- "checked_at": "2026-12-28T16:57:57.764908+00:00",
+ "checked_at": "2026-12-28T17:46:36.688990+00:00",
  "preview": {
-  "cutoff": "2026-12-28T16:57:30.897101+00:00",
+  "cutoff": "2026-12-28T17:42:00.897557+00:00",
   "day": "2026-12-30",
   "eligible_for_grading": false,
-  "expires": "2026-12-28T18:03:38.742770+00:00",
+  "expires": "2026-12-28T18:08:15+00:00",
   "ids": [
    "1612326",
    "1612323"
   ],
-  "made": "2026-12-28T16:58:01.347432+00:00",
+  "made": "2026-12-28T17:46:41.514222+00:00",
   "preview_only": true,
-  "source_sha256": "f6fc53fe6fa3d008a608387aae1b7b37497be754568fd9c82f1a324b2ef8c654",
+  "source_sha256": "0672fd3c8da454d8b4e0852babbd78bc6cab9e85d6b871ead9d17c0347ae0519",
   "state": "forecast",
   "v63": [
    [
@@ -35,7 +35,7 @@
     "1-0"
    ]
   ],
-  "v63_mass": 0.11786815052267693,
+  "v63_mass": 0.11798211907104472,
   "v64": [
    [
     "1-0",
@@ -58,12 +58,12 @@
     "1-0"
    ]
   ],
-  "v64_mass": 0.122329417,
+  "v64_mass": 0.122349555,
   "why": null
  },
  "primary": "V63",
  "promotion": "manual review only",
- "record_sha256": "93e7d970a25bc84ed4dd05656dbf81a657cd5d3839190c59aa95c33021a4dbce",
+ "record_sha256": "6c495e9136a33097afe5d7ae56450015c47c8bcc603fc1a93eae46707d5dd849",
  "research_only": true,
  "rows": [
   {
@@ -105,9 +105,17 @@
    "news": "no qualifying absence",
    "primary_sha256": "b3b251eb9f2e2e6ee221e77d610791819feba6dd4a5a0a030d54b218ea3c8fb5",
    "same_lines": 4,
-   "state": "pending",
+   "scores": [
+    "0-1",
+    "1-0"
+   ],
+   "state": "verified",
    "track": "official",
+   "v63_hit": false,
+   "v63_loss": 3.8783,
    "v63_mass": 0.11237930447737132,
+   "v64_hit": true,
+   "v64_loss": 3.81626,
    "v64_mass": 0.112222821
   },
   {
@@ -168,22 +176,22 @@
   "official": {
    "invalid": 0,
    "news_tested": 0,
-   "pending": 1,
+   "pending": 0,
    "v63": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.13817,
+    "expected_hits": 0.25055,
     "hits": 0,
-    "mean_joint_log_loss": 4.80222,
+    "mean_joint_log_loss": 4.34026,
     "news_hits": 0
    },
    "v64": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.14305,
-    "hits": 0,
-    "mean_joint_log_loss": 4.81372,
+    "expected_hits": 0.25527,
+    "hits": 1,
+    "mean_joint_log_loss": 4.31499,
     "news_hits": 0
    },
-   "verified": 1
+   "verified": 2
   },
   "unofficial": {
    "invalid": 0,
