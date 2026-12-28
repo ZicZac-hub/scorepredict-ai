@@ -20,6 +20,9 @@ never locked) a named pair no longer waits for the last minutes before kickoff. 
 at midnight Sydney, or on the first run after the pair is named if that is later, and the app keeps
 trying until 20 minutes before the first kickoff. ``v61_owner_lock`` makes and checks that lock.
 
+From 30 Dec 2026 (owner, 28 Dec) a day without an entry here may have a pair named by V65 itself, 24 to
+48 hours ahead (``v65_early``). It locks the same way and needs the ordinary 5%. An entry here always wins.
+
 Entries must be committed before the day's decision and never edited or removed afterwards: the
 validator reads them again for every later check. This module imports nothing heavy, because the
 live loop and the fixture list use it too.
@@ -151,7 +154,23 @@ def days_ahead(now):
 
 
 def pair(day):
-    return PAIRS.get(str(day))
+    """The day's named pair: the owner's own, or else the one V65 named a day ahead (``v65_early``)."""
+    found = PAIRS.get(str(day))
+    if found is None:
+        import v65_early
+        found = v65_early.nomination(day)
+    return found
+
+
+def by(day):
+    """"owner", "V65" or None: who named the day's two matches."""
+    found = pair(day)
+    return found and found.get("by", "owner")
+
+
+def floor(day):
+    """The least chance of five lines a named pair needs. The owner's choice needs none, V65's the ordinary 5%."""
+    return .05 if by(day) == "V65" else 0.
 
 
 def extra(day):
@@ -166,7 +185,8 @@ def _other(found):
 def record(day):
     """What a decision stores about the owner's choice, in plain JSON types."""
     found = pair(day)
-    return found and {"version": VERSION, "asked": found["asked"], "games": [dict(g) for g in found["games"]]}
+    return found and {"version": VERSION, "asked": found["asked"], "games": [dict(g) for g in found["games"]],
+                      **{k: found[k] for k in ("by", "nomination") if k in found}}
 
 
 def _is(game, fixture):

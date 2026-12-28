@@ -1037,13 +1037,29 @@
     WITHDRAWN: 'withdrawn by the bookmaker', SUSPENDED: 'suspended', INVALID: 'incomplete or faulty' };
   const ASKED = { new_prices: 'new prices', same_prices_again: 'same prices as before', no_usable_answer: 'no usable answer' };
   const minutesAgo = m => (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min ago';
-  /* Two matches the owner named: saved is not locked, and the page must say which it is. */
+  /* The two matches V65 names a day ahead: how it chose, or that it is still comparing. */
+  function aheadBox(d) {
+    const a = d.ahead;
+    if (!a) return null;
+    const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
+    if (a.state === 'comparing') return el('section', { cls: 'card panel review aheadbox', role: 'status' }, el('h2', {}, 'V65 is choosing two matches'),
+      el('p', {}, `It compares every match of this day and names the two with the highest chance, usually by ${stamp(a.by)}. If no pair is good enough, the ordinary choice shortly before kick-off decides.`));
+    if (a.state === 'withdrawn') return el('section', { cls: 'card panel review aheadbox' }, el('h2', {}, 'The named pair was taken back'),
+      ...a.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))), el('p', {}, `Reason: ${a.reason}.`));
+    return el('section', { cls: 'card panel review aheadbox' }, el('h2', {}, 'Named a day ahead by V65'),
+      row('Named', stamp(a.at)), row('Compared', `${plural(a.listed, 'match')}, ${a.priced} with usable prices`),
+      row('Estimated chance when named', a.estimate.toFixed(1) + '%'),
+      a.next.length > 0 && row('Next best pairs then', a.next.map(x => x.toFixed(1) + '%').join(' · ')),
+      el('small', {}, 'The highest estimate of the day, not a promise: on most days no line comes in. The two matches stay. The five scores lock later, with fresh prices.'));
+  }
+  /* Two matches named ahead of time: saved is not locked, and the page must say which it is. */
   function namedBox(d) {
     const n = d.named;
     if (d.locked || !n || !n.opens && n.state !== 'closed') return null;
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
-    const title = n.state === 'closed' ? 'Not locked · no official pick' : 'Saved, not locked yet';
+    const title = n.state === 'closed' ? 'Not locked · no official pick' : (n.by === 'V65' ? 'Matches named, scores not locked yet' : 'Saved, not locked yet');
     return el('section', { cls: 'card panel review namedpair', role: 'status' }, el('h2', {}, title),
       ...n.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))),
       n.state === 'saved' && row('Locks', stamp(n.opens)),
@@ -1225,7 +1241,7 @@
   function standingBox(d) {
     const run = data.service || {};
     const s = d.standing || (d.preview_only && d.engine ?
-      { engine: d.engine, matches: [], pool: d.owner_pair ? 'Two matches chosen by the owner' : 'Eligible matches' } : null);
+      { engine: d.engine, matches: [], pool: d.named_by === 'V65' ? 'Two matches V65 named a day ahead' : d.owner_pair ? 'Two matches chosen by the owner' : 'Eligible matches' } : null);
     if (!s) return null;
     const age = m => m == null ? null : m < 90 ? Math.round(m) + ' min' : Math.floor(Math.round(m) / 60) + ' h' + (Math.round(m) % 60 ? ' ' + Math.round(m) % 60 + ' min' : '');
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -1282,7 +1298,7 @@
       none(`${shortDay(d.day)}. ${d.note}`), n === 5 && d.skip && el('section', { cls: 'card panel review' }, el('h2', {}, 'Why there was no pick'),
         el('p', {}, `${plural(d.skip.checks, 'check')} before the deadline. ${d.skip.last_reason ? 'Last reason: ' + d.skip.last_reason + '.' : ''}`),
         el('p', {}, 'Could the data have arrived in time? ' + d.skip.could_data_have_arrived_in_time + '.'), el('small', {}, d.skip.recovery + '. A day without a pick is not a loss.')),
-      n === 5 && namedBox(d), n === 5 && unofficialBox(d.day), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
+      n === 5 && namedBox(d), n === 5 && aheadBox(d), n === 5 && unofficialBox(d.day), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
     if (n === 10 && d.five_only) return [modes(page), title, days(),
       none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`), archiveButton()];
@@ -1301,17 +1317,18 @@
     const why = won === false && (d.reasons || []).length ? el('div', { cls: 'card why' }, el('b', {}, 'Why it lost'),
       d.reasons.map(r => el('div', {}, r)), d.combination_rank ? el('small', {}, `The real pair ranked ${d.combination_rank} among all score pairs.`) : null) : null;
     // Results of earlier methods stay on the separate records page (owner: no method names here).
+    const waiting = d.named_by === 'V65' ? 'Matches named, scores not locked yet' : 'Saved, not locked yet';
     const lock = d.status === 'void' ? 'Void' : d.status === 'verified' ? 'Both finals verified' :
       d.status === 'pending' ? 'Official pick · ' + d.finals.filter(Boolean).length + ' of 2 finals verified' :
       d.locked ? 'Official pick · locked' :
-      d.named && d.named.opens ? 'Saved, not locked yet' :
+      d.named && d.named.opens ? waiting :
       d.preview_only ? 'Preview · decision window between ' + time(d.locks_at) + ' and ' + time(d.decides_by) + ' Sydney' :
       d.locks_at ? 'Preview · scheduled lock ' + time(d.locks_at) + ' Sydney' : 'Preview';
     const total = ten ? d.ten : d.five, final = d.finals.filter(Boolean).length, dead = won === null && (ten ? d.eliminated10 : d.eliminated5);
     const saved = d.named && d.named.opens && !d.locked;
     const slip = el('section', { cls: 'card panel dbl' + (ten ? ' ten' : '') },
       el('div', { cls: 'row flat' }, el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${n} doubles slip`), el('small', {}, `${shortDay(d.day)} · first kick-off ${time(d.ko)}`)),
-        el('span', { cls: 'tag' + (d.locked ? ' gold' : '') }, d.status === 'void' ? 'Void' : done ? 'Final' : d.locked ? 'Locked' : saved ? 'Saved' : 'Preview')),
+        el('span', { cls: 'tag' + (d.locked ? ' gold' : '') }, d.status === 'void' ? 'Void' : done ? 'Final' : d.locked ? 'Locked' : saved ? (d.named_by === 'V65' ? 'Named' : 'Saved') : 'Preview')),
       el('div', { cls: 'ring' }, svg('svg', { viewBox: '0 0 84 84', 'aria-hidden': 'true' }, svg('circle', { class: 'trk', cx: 42, cy: 42, r: 36 }), svg('circle', { class: 'val', cx: 42, cy: 42, r: 36, 'data-ring': total / 100 })),
         el('div', {}, num(total.toFixed(1) + '%'), el('small', {}, d.locked ? `estimated chance at lock that one of these ${n} comes in` : `estimated chance that one of these ${n} comes in`), final > 0 && el('small', {}, `${final} of 2 finals verified`))),
       el('div', { cls: 'dhead' }, head(d.games[0]), head(d.games[1])),
@@ -1319,7 +1336,7 @@
         el('i', {}, String(i + 1)), el('span', { cls: 'cell' }, chip(dash(a)), pct(pa)), el('b', {}, '+'), el('span', { cls: 'cell' }, chip(dash(b)), pct(pb)), num(p.toFixed(1) + '%', 'ch')))),
       won === null || d.status === 'void'
         ? el('div', { cls: 'status' + (d.locked && !dead && d.status !== 'void' ? ' on' : '') }, d.locked && !dead && d.status !== 'void' && icon('tick', 20, 3),
-          d.status === 'void' ? 'Void · excluded from win rate' : dead ? 'No line left · waiting for the other final before grading' : d.locked ? 'Locked before kick-off' : saved ? 'Saved, not locked yet' : 'Preview, not locked yet')
+          d.status === 'void' ? 'Void · excluded from win rate' : dead ? 'No line left · waiting for the other final before grading' : d.locked ? 'Locked before kick-off' : saved ? waiting : 'Preview, not locked yet')
         : el('div', { cls: 'status ' + (won ? 'won' : 'lost') }, `Final ${d.finals.map(f => f ? dash(f) : '?').join(' and ')} · ${won ? (d.winning_line ? `Win, line ${d.winning_line}` : 'Win') : 'Lose'}`));
     if (won) motion.cheer(slip, page + d.day);
     const facts = [
@@ -1330,7 +1347,7 @@
       d.eligible_pairs > 0 && el('p', {},
         plural(d.eligible_pairs, 'eligible pair') + (d.locked ? ' at lock' : ' · scores can change until lock')),
       // The pair can change until the decision is locked.
-      d.preview_only && d.owner_pair && el('p', {}, 'These two matches are chosen by the owner. The five scores are an estimate until the lock: ' +
+      d.preview_only && d.owner_pair && el('p', {}, (d.named_by === 'V65' ? 'V65 named these two matches a day ahead.' : 'These two matches are chosen by the owner.') + ' The five scores are an estimate until the lock: ' +
         'fresh prices ' + (d.named && d.named.opens ? '' : 'and line-ups ') + 'can change them. Not locked yet.'),
       d.preview_only && !d.owner_pair && el('p', {}, 'Early eligibility · ' +
         plural(d.preview_pairs, 'provisional pair') + '. This pair passes the preliminary timing, history and 5% coverage checks. ' +
@@ -1346,6 +1363,7 @@
       days(), slip,
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
+      !ten && aheadBox(d),
       why, !ten && unofficialBox(d.day), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),

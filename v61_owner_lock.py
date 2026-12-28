@@ -1,4 +1,6 @@
-"""Lock a pair the owner named at midnight Sydney, instead of minutes before kickoff.
+"""Lock a named pair at midnight Sydney, instead of minutes before kickoff.
+
+Written for pairs the owner names. From 30 Dec 2026 the pair V65 names a day ahead (``v65_early``) locks here too.
 
 Owner, 23 Dec 2026: "I have asked from yesterday why it was late to confirm approved and lock?" and
 "fix everything". The pair of 23 Dec was named at 20:31 the evening before. Its scores could only be
@@ -195,10 +197,13 @@ def decide(ctx, day, folder):
                  "registration": active["record_sha256"], "owner_pair": owner.record(day), "cutoff": now.isoformat(),
                  "issued": issued.isoformat(), "weight": 0., "trained_at": None})
     lock = hybrid.promote(lock, protocol, named=True)
+    least, reached = owner.floor(day), lock is None or lock["coverage"]
     if lock is not None and release:
         lock = v65.promote(lock, release, chosen_weights, answers, version=v65.NAMED)
     if lock is None:
         return {**status, "reason": "A folded score could outrank a line"}
+    if min(reached, lock["coverage"]) < least:   # only a pair V65 named itself has a floor
+        return {**status, "reason": f"Trying again on the next run. The five lines are worth {min(reached, lock['coverage']):.2%}, the least is {least:.0%}"}
     return {**status, **publishable(ctx, folder, day, lock, lambda rec: validate(rec, day, folder, issued, root=root))}
 
 
@@ -234,7 +239,8 @@ def validate(rec, day, folder, now, root=None):
 
     ``root``: also compare the accepted prices with the stored price archive (writer and audit)."""
     try:
-        rec = hybrid.unwrap(v65.unwrap(rec, folder, day), folder, day, VERSION, named=True)
+        least = owner.floor(day)                 # both engines' five lines, as the automatic rule asks
+        rec = hybrid.unwrap(v65.unwrap(rec, folder, day, least=least), folder, day, VERSION, named=True, least=least)
         first_version = rec.get("version") == FIRST["version"]
         active = registration(folder, version=rec.get("version")) if is_lock(rec) else {}
         if not (slate.intact(rec) and is_lock(rec) and rec["status"] == "frozen" and rec["day"] == day

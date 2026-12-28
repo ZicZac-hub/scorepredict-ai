@@ -215,14 +215,14 @@ def world_fixture_index(root, as_of=None):
     return index
 
 
-def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None):
-    """One ``/fixtures?date`` per UTC date in the next 30 hours, every 6 hours.
+def refresh_fixture_lists(root, now, fetch_raw, keep_leagues, clock=None, horizon=timedelta(hours=30)):
+    """One ``/fixtures?date`` per UTC date in the next ``horizon`` (30 hours), every 6 hours.
 
     ``clock``: the time after each reply, so a list is never stamped as received before it was."""
     import v59_owner_pair as owner        # a pair the owner named is kept whatever its league
     v = _v47()
     out = Path(root) / v.OUT_NAME / "fixtures"
-    first, last = now.date(), (now + timedelta(hours=30)).date()
+    first, last = now.date(), (now + horizon).date()
     dates = [first + timedelta(days=i) for i in range((last - first).days + 1)]
     fetched = 0
     for day in dates:

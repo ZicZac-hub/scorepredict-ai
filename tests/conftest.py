@@ -48,6 +48,13 @@ def _v56_switch(monkeypatch, request):
     monkeypatch.setattr(website_routing, "V56_FROM_DAY", "0000" if "v56_site" in request.keywords else "9999-12-31")
 
 
+@pytest.fixture(autouse=True)
+def _no_real_nominations(monkeypatch, tmp_path_factory):
+    """The pairs V65 really named (``data/zz_agents/v65/nominations``) must not reach a test's made-up days."""
+    import v65_early
+    monkeypatch.setattr(v65_early, "DATA", tmp_path_factory.getbasetemp() / "no-nominations")
+
+
 def pytest_configure(config):
     config.addinivalue_line("markers", "v51_site: website test with V51 in charge of every day")
     config.addinivalue_line("markers", "v52_site: website test with V52 in charge of every day and game")

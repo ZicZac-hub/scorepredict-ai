@@ -412,6 +412,7 @@ def _prices(leg, at, v):
 
 
 POOLS = {"every_league": "Every league", "big": "Big games", "big_leagues": "Big leagues (UEFA and top five)", "owner_pair": "Two matches chosen by the owner", "worldwide_fallback": "Every league, as no big games qualified"}
+NAMED_POOLS = {"owner": POOLS["owner_pair"], "V65": "Two matches V65 named a day ahead, from every league"}
 
 
 INJURY_TEXT = {"none_reported": "injuries: none reported", "feed_not_covered": "no injury reports for this league",
@@ -651,12 +652,14 @@ def _named_pair(O, root, cutoff, day):
         return None
     if not named:
         return None
+    named["by"] = by = O.named_by(day)
+    saved = "V65 has named the two matches" if by == "V65" else "Your two matches are saved"
     if named["state"] == "closed":
         note = STATE_NOTES["owner_no_pair"]
     elif named["state"] == "trying":
-        note = "Your two matches are saved, but the five scores are not locked yet. The app tries again on every run until the last chance."
+        note = f"{saved}, but the five scores are not locked yet. The app tries again on every run until the last chance."
     elif named["opens"]:
-        note = "Your two matches are saved. The five scores are not locked yet."
+        note = f"{saved}. The five scores are not locked yet."
     else:
         note = STATE_NOTES["world_owner_waiting"]
     return {**named, "note": note}
@@ -690,13 +693,14 @@ def _v56_doubles(root, cutoff, finals, v, big):
             item.update(_v57_miss(row))
         item["standing"] = {
             "engine": website_routing.five_label(day, row.get("record")), "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": True,
-            "pool": POOLS[O.owner_day(day) or ("every_league" if website_routing.v58(day) else "big_leagues")],
+            "pool": NAMED_POOLS.get(O.named_by(day, row["record"])) or POOLS["every_league" if website_routing.v58(day) else "big_leagues"],
             "matches": [{"match": f"{f['home_team']} v {f['away_team']}", "lineups": lineup,
                          "injuries": _known_words(known)[0], "goals": _known_words(known)[1],
                          "measured_xg": None, "missing": 0, "checks": 0, "prices": prices}
                         for f, lineup, known, prices in zip(row["fixtures"], row["lineups"], row["known"], row["prices"])]}
         item["risk"] = _risk_view(row["risk"])
         item["standing"]["made"] = _v65("of_record", root, day, row["record"])
+        item["ahead"] = _ahead(root, day)
         out[day] = item
     for day in O.closed_days(root, cutoff):
         out.setdefault(day, _no_double(day, O.NOT_RECORDED, O.end_of_day_utc(day).isoformat()))
@@ -719,19 +723,30 @@ def _v56_doubles(root, cutoff, finals, v, big):
             if website_routing.v58(day):
                 waiting = "world_owner_waiting" if O.owner_day(day) else "world_waiting"
             out[day] = _no_double(day, waiting, O.end_of_day_utc(day).isoformat())
+            out[day]["ahead"] = _ahead(root, day, cutoff)
             if named:
                 out[day].update(named=named, note=named["note"])
             continue
         item = _double(day, preview["fixtures"], preview["lines"], False, v, big)
         item.update(ten=None, won10=None, five_only=True, preview_only=True, locks_at=preview["decides_from"],
                     decides_by=preview["decides_by"], preview_pairs=preview["pairs"], as_of=preview["as_of"],
-                    owner_pair=bool(O.owner_day(day)), engine=website_routing.five_engine(day, preview), named=named,
+                    owner_pair=bool(O.owner_day(day)), named_by=O.named_by(day), ahead=_ahead(root, day, cutoff), engine=website_routing.five_engine(day, preview), named=named,
                     risk=_risk_view(preview.get("risk")), blend=preview.get("blend"), readiness=preview.get("readiness") or [], readiness_at=preview.get("readiness_at"))
         if preview.get("combined"):
             item["standing"] = {"engine": website_routing.five_label(day, preview), "goal_lines": 0, "waiting_engine": None, "blockers": [], "checked_at_lock": False, "matches": [],
-                                "pool": "Two matches chosen by the owner" if item["owner_pair"] else "Eligible matches", "made": preview["combined"]}
+                                "pool": NAMED_POOLS.get(item["named_by"], "Eligible matches"), "made": preview["combined"]}
         out[day] = item
     return out
+
+
+def _ahead(root, day, now=None):
+    """How V65 named this day's two matches a day ahead, or what it is waiting for, or None."""
+    try:
+        import v65_early
+        return v65_early.about(root, day, now)
+    except Exception:  # noqa: BLE001
+        LOG.exception("The day-ahead choice is unavailable")
+        return None
 
 
 def _v65(what, *args):

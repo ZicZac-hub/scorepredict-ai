@@ -32,6 +32,7 @@ SCHEDULE = (
     ("zz-scores", "matches", 10, 0, 75), ("zz-news", "search", 5, 0, 75),
     ("zz-data", "players", 15, 5, 75),
     ("zz-scores", "register", 10, 5, 80), ("zz-audit", "engines", 15, 10, 80), ("zz-update", "release", 15, 10, 45),
+    ("zz-pairs", "early_pick", 10, 5, 80),
     ("zz-market", "history", 15, 0, 75), ("zz-tactics", "scenarios", 30, 0, 80), ("zz-critic", "review", 5, 0, 60),
 ) + tuple((agent, kind, every, 0, 80) for agent, (kind, every) in FIVE_TASKS.items())
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}

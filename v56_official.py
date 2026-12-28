@@ -40,6 +40,14 @@ def owner_day(day):
     return v59_owner_pair.POOL if v59_owner_pair.pair(day) else None
 
 
+def named_by(day, rec=None):
+    """"owner", "V65" or None: who chose the day's two matches ahead of time. A saved decision says so itself."""
+    if rec is not None:
+        return rec["owner_pair"].get("by", "owner") if isinstance(rec.get("owner_pair"), dict) else None
+    import v59_owner_pair
+    return v59_owner_pair.by(day)
+
+
 def decisions(root):
     """{day: record} of every V57 decision file the website routes to V56 (not yet validated)."""
     _, _, _, study = _modules()
@@ -217,15 +225,22 @@ def outlook(root, now, day, *, saved=True):
             windows[ka] = {"coverage": mass, "fixtures": [a, b], "lines": [
                 {"score1": sa, "score2": sb, "first_probability": pa, "second_probability": pb,
                  "joint_probability": p} for p, sa, sb, pa, pb in joint]}
+    import v63_double as hybrid
+    import v65_early
+    named = v65_early.preview(root, day)  # a pair V65 named a day ahead is shown from that moment on, with V65's own lines
+    if named and V.utc(named["decides_by"]) > now:
+        ko = min(V.utc(f["kickoff_utc"]) for f in named["fixtures"])
+        windows, pairs = {ko: {k: named[k] for k in ("fixtures", "lines", "coverage", "prediction_engine", "blend")}}, named["pairs"]
+        preview = {"updated_at_utc": named["as_of"]}
     if not windows:
         return None
     first = min(windows)
-    import v63_double as hybrid
     windows[first]["risk"] = hybrid.pattern(windows[first]["fixtures"], windows[first]["lines"])
     if saved:
         view = study.read(study.folder(root) / "v63_preview.json") or {}
         try:
-            windows[first]["blend"] = "waiting" if hybrid.active(study.folder(root), day, now) else None
+            if not named:
+                windows[first]["blend"] = "waiting" if hybrid.active(study.folder(root), day, now) else None
             if (view.get("day") == day and view.get("fixtures")
                     and hybrid.slate.intact(view) and hybrid.active(study.folder(root), day, V.utc(view["as_of"]))
                     and V.utc(view["as_of"]) <= now

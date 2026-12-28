@@ -244,7 +244,7 @@ def kinds(root, now, finals):
     for path in sorted((five.folder(root) / "decisions").glob("*.json")):
         day, rec = path.stem, read(path)
         engine = routing.five_engine(day, rec)
-        kind = f"official {engine}, " + ("owner-named pair" if owner.pair(day) else "chosen by the app")
+        kind = f"official {engine}, " + {"owner": "owner-named pair", "V65": "pair V65 named a day ahead"}.get(owner.by(day), "chosen by the app")
         cutoff = "midnight Sydney" if owner.early(day) else "20 to 25 minutes before the first kickoff" if engine in ("V58", "V63", "V65") else "20 to 45 minutes before the first kickoff"
         try:
             if not five.validate(root, rec, day, registration, now):

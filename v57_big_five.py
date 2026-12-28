@@ -99,8 +99,8 @@ def allowed(fixture, day):
 
 
 def floor(day):
-    """V57's 5% floor chooses between pairs. An owner-named pair is not chosen by it."""
-    return 0. if owner.pair(day) else RULES["min_coverage"]
+    """V57's 5% floor chooses between pairs. A pair the owner named is not chosen by it; one V65 named is."""
+    return owner.floor(day) if owner.pair(day) else RULES["min_coverage"]
 
 
 def candidates(root, now, day):
@@ -279,7 +279,7 @@ def select(ctx):
                              "version": PRIMARY["version"] if routing.v58(d) else VERSION,
                              "closed": now.isoformat(),
                              "reason": ("The owner's pair did not pass the checks before the deadline"
-                                        if owner.pair(d.isoformat()) else
+                                        if owner.by(d.isoformat()) == "owner" else
                                         "No qualifying pair locked before the deadline")}))
         d += timedelta(days=1)
     slates = []
