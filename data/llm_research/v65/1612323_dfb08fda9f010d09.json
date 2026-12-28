@@ -1,0 +1,567 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Smouha SC",
+  "away_team_id": "1044",
+  "baseline_predicted_score": null,
+  "baseline_probabilities": null,
+  "bound_to": {
+    "as_of": "2026-12-28T16:19:30.838484+00:00",
+    "day": "2026-12-30",
+    "engine": "V65",
+    "kind": "official preview",
+    "sha256": "72dc4b578d44fd3df3c65b52acbe864f463d4a4ea3ec220480abc13f637cc767"
+  },
+  "captured_at_utc": "2026-12-28T16:38:47.633048+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.22349999999999998,
+      "draw": 0.32299999999999995,
+      "home": 0.4535
+    },
+    "provider_count": 4,
+    "suggested_score": [
+      1,
+      0
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1612323",
+  "home_team": "Masr",
+  "home_team_id": "7520",
+  "input_digest": "dfb08fda9f010d090c951b37bb6090fcf3abaeb41e751ef0f250b3325d83a826",
+  "kickoff_utc": "2026-12-29T18:00:00Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "requests": {
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:45.334655+00:00",
+      "latency_ms": 2298,
+      "model": "command-r7b-12-2024"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:38.674247+00:00",
+      "latency_ms": 5943,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:44.616934+00:00",
+      "latency_ms": 718,
+      "model": "openai/gpt-oss-20b"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:34.384106+00:00",
+      "latency_ms": 4290,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-28T16:38:34.383978+00:00",
+  "research_history": [],
+  "research_history_digest": "dfb08fda9f010d090c951b37bb6090fcf3abaeb41e751ef0f250b3325d83a826",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "stored match facts of this project"
+  ],
+  "research_league_evidence_digest": null,
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "absences": "no injury list for this competition",
+    "ai_prompt_format": "compact_v3",
+    "away_results": {
+      "all": {
+        "both_scored": 25,
+        "clean_sheets": 29,
+        "conceded": 0.94,
+        "drawn": 23,
+        "lost": 35,
+        "matches": 82,
+        "no_goal": 40,
+        "over_2_5": 17,
+        "scored": 0.74,
+        "won": 24
+      },
+      "last_10": {
+        "both_scored": 3,
+        "clean_sheets": 5,
+        "conceded": 0.5,
+        "drawn": 5,
+        "lost": 2,
+        "matches": 10,
+        "no_goal": 4,
+        "over_2_5": 0,
+        "scored": 0.8,
+        "won": 3
+      },
+      "latest": [
+        {
+          "day": "2026-12-23",
+          "fixture_id": "1612314",
+          "home": true,
+          "score": "0-0"
+        },
+        {
+          "day": "2026-12-14",
+          "fixture_id": "1612299",
+          "home": true,
+          "score": "1-0"
+        },
+        {
+          "day": "2026-12-10",
+          "fixture_id": "1612297",
+          "home": false,
+          "score": "1-0"
+        },
+        {
+          "day": "2026-12-01",
+          "fixture_id": "1640304",
+          "home": false,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-11-24",
+          "fixture_id": "1612281",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-11-19",
+          "fixture_id": "1649994",
+          "home": false,
+          "score": "0-0"
+        }
+      ],
+      "usual_scores": [
+        [
+          "1-0",
+          11
+        ],
+        [
+          "1-1",
+          6
+        ],
+        [
+          "0-0",
+          5
+        ],
+        [
+          "0-1",
+          5
+        ],
+        [
+          "2-0",
+          4
+        ]
+      ],
+      "venue": {
+        "both_scored": 14,
+        "clean_sheets": 11,
+        "conceded": 0.97,
+        "drawn": 11,
+        "lost": 19,
+        "matches": 40,
+        "no_goal": 20,
+        "over_2_5": 8,
+        "scored": 0.7,
+        "won": 10
+      },
+      "venue_last_10": {
+        "both_scored": 4,
+        "clean_sheets": 3,
+        "conceded": 0.9,
+        "drawn": 3,
+        "lost": 5,
+        "matches": 10,
+        "no_goal": 4,
+        "over_2_5": 2,
+        "scored": 0.7,
+        "won": 2
+      }
+    },
+    "away_team": "Smouha SC",
+    "bookmakers_home_draw_away_without_margin": [
+      {
+        "at": "2026-12-28T08:04:36.113522+00:00",
+        "bookmakers": 7,
+        "chances": [
+          0.394,
+          0.342,
+          0.264
+        ]
+      },
+      {
+        "at": "2026-12-28T15:28:33.225944+00:00",
+        "bookmakers": 7,
+        "chances": [
+          0.394,
+          0.342,
+          0.264
+        ]
+      }
+    ],
+    "confirmed_lineups": false,
+    "facts_made_at": "2026-12-28T16:20:00.816516+00:00",
+    "formations": null,
+    "home_results": {
+      "all": {
+        "both_scored": 51,
+        "clean_sheets": 37,
+        "conceded": 0.91,
+        "drawn": 42,
+        "lost": 27,
+        "matches": 101,
+        "no_goal": 29,
+        "over_2_5": 33,
+        "scored": 1.12,
+        "won": 32
+      },
+      "last_10": {
+        "both_scored": 4,
+        "clean_sheets": 4,
+        "conceded": 0.9,
+        "drawn": 4,
+        "lost": 3,
+        "matches": 10,
+        "no_goal": 5,
+        "over_2_5": 3,
+        "scored": 1.4,
+        "won": 3
+      },
+      "latest": [
+        {
+          "day": "2026-12-24",
+          "fixture_id": "1612316",
+          "home": false,
+          "score": "2-0"
+        },
+        {
+          "day": "2026-12-14",
+          "fixture_id": "1612301",
+          "home": true,
+          "score": "5-2"
+        },
+        {
+          "day": "2026-12-10",
+          "fixture_id": "1612296",
+          "home": false,
+          "score": "0-2"
+        },
+        {
+          "day": "2026-12-02",
+          "fixture_id": "1640308",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-11-24",
+          "fixture_id": "1612282",
+          "home": true,
+          "score": "0-0"
+        },
+        {
+          "day": "2026-11-19",
+          "fixture_id": "1649994",
+          "home": true,
+          "score": "0-0"
+        }
+      ],
+      "usual_scores": [
+        [
+          "0-0",
+          11
+        ],
+        [
+          "1-1",
+          8
+        ],
+        [
+          "1-0",
+          7
+        ],
+        [
+          "1-2",
+          6
+        ],
+        [
+          "2-0",
+          4
+        ]
+      ],
+      "venue": {
+        "both_scored": 25,
+        "clean_sheets": 23,
+        "conceded": 0.89,
+        "drawn": 22,
+        "lost": 12,
+        "matches": 53,
+        "no_goal": 16,
+        "over_2_5": 18,
+        "scored": 1.19,
+        "won": 19
+      },
+      "venue_last_10": {
+        "both_scored": 6,
+        "clean_sheets": 4,
+        "conceded": 0.8,
+        "drawn": 5,
+        "lost": 0,
+        "matches": 10,
+        "no_goal": 3,
+        "over_2_5": 5,
+        "scored": 2.1,
+        "won": 5
+      }
+    },
+    "home_team": "Masr",
+    "independent_sportmonks_xg": {
+      "status": "not_requested"
+    },
+    "kickoff_utc": "2026-12-29T18:00:00Z",
+    "league": "Premier League",
+    "meetings_seen_from_home": {
+      "home_side": {
+        "both_scored": 4,
+        "clean_sheets": 3,
+        "conceded": 0.9,
+        "drawn": 4,
+        "lost": 4,
+        "matches": 10,
+        "no_goal": 5,
+        "over_2_5": 2,
+        "scored": 0.6,
+        "won": 2
+      },
+      "latest": [
+        {
+          "at_this_ground": true,
+          "day": "2026-11-19",
+          "score": "0-0"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2025-12-10",
+          "score": "1-0"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2025-08-21",
+          "score": "1-1"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2025-05-29",
+          "score": "0-0"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2025-01-28",
+          "score": "2-1"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2025-01-17",
+          "score": "1-0"
+        }
+      ],
+      "matches": 10
+    },
+    "missing": [
+      "Injury list: our data provider has none for this competition.",
+      "Line-ups: not out yet. The app asks for them from 90 minutes before kick-off."
+    ],
+    "players_this_season": {
+      "away": {
+        "cards": [
+          [
+            "M. Desouki",
+            3,
+            1
+          ],
+          [
+            "A. Samadou",
+            0,
+            1
+          ],
+          [
+            "P. Badji",
+            5,
+            0
+          ]
+        ],
+        "goals": 10,
+        "goals_named": 10,
+        "last_known": true,
+        "line_ups": 14,
+        "matches": 15,
+        "of": 15,
+        "players_started": 25,
+        "regulars": 6,
+        "scorers": [
+          [
+            "P. Badji",
+            4,
+            1
+          ],
+          [
+            "F. Farid",
+            3,
+            1
+          ],
+          [
+            "Makarona",
+            2,
+            0
+          ],
+          [
+            "M. Desouki",
+            1,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      },
+      "home": {
+        "cards": [
+          [
+            "M. Rabia",
+            2,
+            1
+          ],
+          [
+            "A. Gouda",
+            3,
+            0
+          ],
+          [
+            "M. Mohamed",
+            3,
+            0
+          ]
+        ],
+        "goals": 24,
+        "goals_named": 25,
+        "last_known": true,
+        "line_ups": 11,
+        "matches": 15,
+        "of": 15,
+        "players_started": 27,
+        "regulars": 3,
+        "scorers": [
+          [
+            "A. Atef",
+            6,
+            2
+          ],
+          [
+            "Abdelrahman El Sakran",
+            3,
+            3
+          ],
+          [
+            "Ahmed El Sageery",
+            2,
+            1
+          ],
+          [
+            "A. Gouda",
+            2,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      }
+    },
+    "rest": {
+      "away_games_14d": 1,
+      "away_rest_days": 6.0,
+      "home_games_14d": 1,
+      "home_rest_days": 5.1
+    },
+    "statistical_forecast": "none is supplied, so that your answer stays independent"
+  },
+  "shared_evidence_sha256": "7223dfc180f304959bf1ceb107847d490cbe8791125750df438e3e0f6f499a6b",
+  "shared_prompt_sha256": "e915bd999f4ef75a23bf793aa6f133fc4d5d02fef15ba0e764dd330974959cc0",
+  "source_captured_at_utc": "2026-12-28T16:20:00.816516+00:00",
+  "source_forecast_id": null,
+  "source_model": "v65-evidence-1",
+  "verified_source_packet_sha256": null,
+  "votes": {
+    "cohere": {
+      "away": 0.2,
+      "draw": 0.25,
+      "factors": [
+        "Home team has a recent record of 1-0 and 0-0 wins against the away team",
+        "Away team has a recent record of 1-0 and 0-0 draws",
+        "Home team has a recent record of 0-0 and 1-0 draws"
+      ],
+      "home": 0.55,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Low"
+    },
+    "gemini": {
+      "away": 0.23,
+      "draw": 0.35,
+      "factors": [
+        "Masr shows strong recent home form with solid defensive clean sheets and higher scoring capability at venue (2.1 goals per game in last 10 home matches).",
+        "Smouha SC struggles offensively on the road, averaging only 0.7 goals per match across venue fixtures.",
+        "Bookmaker probability consensus leans toward a home advantage (approx 39% home win chance)."
+      ],
+      "home": 0.42,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Missing confirmed lineups and specific player injury details; historical low-scoring trends and frequent draws between both sides increase unpredictability."
+    },
+    "groqcloud": {
+      "away": 0.2,
+      "draw": 0.35,
+      "factors": [
+        "Home recent form strong",
+        "Away conceded 0.5",
+        "Recent home 2-0 win over them"
+      ],
+      "home": 0.45,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.264,
+      "draw": 0.342,
+      "factors": [
+        "Home team scored 24 goals this season; away team scored 10.",
+        "Defensive stats suggest tight contest: home averages 0.91 conceded, away 0.94.",
+        "Recent matches reflect low-scoring trend for both teams."
+      ],
+      "home": 0.394,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Lineups not confirmed; potential impact on final outcome."
+    }
+  }
+}

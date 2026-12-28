@@ -1,0 +1,578 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Asyut Petrol",
+  "away_team_id": "18021",
+  "baseline_predicted_score": null,
+  "baseline_probabilities": null,
+  "bound_to": {
+    "as_of": "2026-12-28T16:19:30.838484+00:00",
+    "day": "2026-12-30",
+    "engine": "V65",
+    "kind": "official preview",
+    "sha256": "72dc4b578d44fd3df3c65b52acbe864f463d4a4ea3ec220480abc13f637cc767"
+  },
+  "captured_at_utc": "2026-12-28T16:38:34.383308+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.16704229229229228,
+      "draw": 0.2635678178178178,
+      "home": 0.5693898898898899
+    },
+    "provider_count": 4,
+    "suggested_score": [
+      1,
+      0
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1612326",
+  "home_team": "Wadi Degla",
+  "home_team_id": "1046",
+  "input_digest": "f7b76be1a253692a5d8899d2a3cb02c6fde59c85a9882fc60704447d15c9ab58",
+  "kickoff_utc": "2026-12-29T15:00:00Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "requests": {
+    "claude": {
+      "accepted": false,
+      "asked_at": "2026-12-28T16:38:20.413395+00:00",
+      "latency_ms": 309,
+      "model": "claude-haiku-4-5-20251001",
+      "reason": "billing_or_credit_required"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:32.681324+00:00",
+      "latency_ms": 1702,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2026-12-28T16:38:31.461569+00:00",
+      "latency_ms": 400,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:20.722962+00:00",
+      "latency_ms": 10529,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2026-12-28T16:38:31.252446+00:00",
+      "latency_ms": 209,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:32.173690+00:00",
+      "latency_ms": 508,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2026-12-28T16:38:31.861558+00:00",
+      "latency_ms": 312,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-28T16:38:17.415801+00:00",
+      "latency_ms": 2998,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-28T16:38:17.415000+00:00",
+  "research_history": [],
+  "research_history_digest": "f7b76be1a253692a5d8899d2a3cb02c6fde59c85a9882fc60704447d15c9ab58",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "stored match facts of this project"
+  ],
+  "research_league_evidence_digest": null,
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "absences": "no injury list for this competition",
+    "ai_prompt_format": "compact_v3",
+    "away_results": {
+      "all": {
+        "both_scored": 36,
+        "clean_sheets": 33,
+        "conceded": 1.09,
+        "drawn": 32,
+        "lost": 30,
+        "matches": 92,
+        "no_goal": 36,
+        "over_2_5": 30,
+        "scored": 0.98,
+        "won": 30
+      },
+      "last_10": {
+        "both_scored": 3,
+        "clean_sheets": 2,
+        "conceded": 1.7,
+        "drawn": 2,
+        "lost": 7,
+        "matches": 10,
+        "no_goal": 6,
+        "over_2_5": 3,
+        "scored": 0.4,
+        "won": 1
+      },
+      "latest": [
+        {
+          "day": "2026-12-22",
+          "fixture_id": "1612310",
+          "home": true,
+          "score": "1-2"
+        },
+        {
+          "day": "2026-12-14",
+          "fixture_id": "1612302",
+          "home": false,
+          "score": "4-1"
+        },
+        {
+          "day": "2026-12-10",
+          "fixture_id": "1612296",
+          "home": true,
+          "score": "0-2"
+        },
+        {
+          "day": "2026-12-03",
+          "fixture_id": "1640309",
+          "home": true,
+          "score": "0-2"
+        },
+        {
+          "day": "2026-11-24",
+          "fixture_id": "1612283",
+          "home": false,
+          "score": "2-0"
+        },
+        {
+          "day": "2026-11-19",
+          "fixture_id": "1649988",
+          "home": false,
+          "score": "3-0"
+        }
+      ],
+      "usual_scores": [
+        [
+          "0-0",
+          8
+        ],
+        [
+          "1-0",
+          7
+        ],
+        [
+          "1-1",
+          6
+        ],
+        [
+          "2-0",
+          5
+        ],
+        [
+          "0-1",
+          4
+        ]
+      ],
+      "venue": {
+        "both_scored": 15,
+        "clean_sheets": 17,
+        "conceded": 1.04,
+        "drawn": 16,
+        "lost": 17,
+        "matches": 46,
+        "no_goal": 22,
+        "over_2_5": 13,
+        "scored": 0.8,
+        "won": 13
+      },
+      "venue_last_10": {
+        "both_scored": 4,
+        "clean_sheets": 3,
+        "conceded": 1.5,
+        "drawn": 3,
+        "lost": 5,
+        "matches": 10,
+        "no_goal": 5,
+        "over_2_5": 4,
+        "scored": 0.6,
+        "won": 2
+      }
+    },
+    "away_team": "Asyut Petrol",
+    "bookmakers_home_draw_away_without_margin": [
+      {
+        "at": "2026-12-23T00:09:10.253890+00:00",
+        "bookmakers": 4,
+        "chances": [
+          0.559,
+          0.271,
+          0.169
+        ]
+      },
+      {
+        "at": "2026-12-28T15:28:32.938384+00:00",
+        "bookmakers": 7,
+        "chances": [
+          0.588,
+          0.263,
+          0.149
+        ]
+      }
+    ],
+    "confirmed_lineups": false,
+    "facts_made_at": "2026-12-28T16:20:00.816516+00:00",
+    "formations": null,
+    "home_results": {
+      "all": {
+        "both_scored": 42,
+        "clean_sheets": 47,
+        "conceded": 0.68,
+        "drawn": 39,
+        "lost": 19,
+        "matches": 101,
+        "no_goal": 32,
+        "over_2_5": 32,
+        "scored": 1.18,
+        "won": 43
+      },
+      "last_10": {
+        "both_scored": 7,
+        "clean_sheets": 3,
+        "conceded": 0.9,
+        "drawn": 8,
+        "lost": 1,
+        "matches": 10,
+        "no_goal": 2,
+        "over_2_5": 2,
+        "scored": 0.9,
+        "won": 1
+      },
+      "latest": [
+        {
+          "day": "2026-12-22",
+          "fixture_id": "1612309",
+          "home": false,
+          "score": "0-0"
+        },
+        {
+          "day": "2026-12-15",
+          "fixture_id": "1612305",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-12-08",
+          "fixture_id": "1612289",
+          "home": false,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-12-02",
+          "fixture_id": "1640308",
+          "home": false,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-11-23",
+          "fixture_id": "1612284",
+          "home": true,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-11-09",
+          "fixture_id": "1648304",
+          "home": true,
+          "score": "0-0"
+        }
+      ],
+      "usual_scores": [
+        [
+          "0-0",
+          11
+        ],
+        [
+          "1-1",
+          7
+        ],
+        [
+          "2-0",
+          6
+        ],
+        [
+          "0-1",
+          5
+        ],
+        [
+          "1-0",
+          5
+        ]
+      ],
+      "venue": {
+        "both_scored": 19,
+        "clean_sheets": 25,
+        "conceded": 0.62,
+        "drawn": 19,
+        "lost": 9,
+        "matches": 50,
+        "no_goal": 17,
+        "over_2_5": 15,
+        "scored": 1.2,
+        "won": 22
+      },
+      "venue_last_10": {
+        "both_scored": 4,
+        "clean_sheets": 4,
+        "conceded": 0.8,
+        "drawn": 7,
+        "lost": 2,
+        "matches": 10,
+        "no_goal": 5,
+        "over_2_5": 1,
+        "scored": 0.6,
+        "won": 1
+      }
+    },
+    "home_team": "Wadi Degla",
+    "independent_sportmonks_xg": {
+      "status": "not_requested"
+    },
+    "kickoff_utc": "2026-12-29T15:00:00Z",
+    "league": "Premier League",
+    "meetings_seen_from_home": {
+      "home_side": {
+        "both_scored": 1,
+        "clean_sheets": 1,
+        "conceded": 1.0,
+        "drawn": 0,
+        "lost": 1,
+        "matches": 3,
+        "no_goal": 1,
+        "over_2_5": 1,
+        "scored": 1.33,
+        "won": 2
+      },
+      "latest": [
+        {
+          "at_this_ground": true,
+          "day": "2025-04-15",
+          "score": "2-0"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2024-12-08",
+          "score": "2-0"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2024-01-22",
+          "score": "2-1"
+        }
+      ],
+      "matches": 3
+    },
+    "missing": [
+      "Injury list: our data provider has none for this competition.",
+      "Line-ups: not out yet. The app asks for them from 90 minutes before kick-off."
+    ],
+    "players_this_season": {
+      "away": {
+        "cards": [
+          [
+            "Ahmed Khaled",
+            2,
+            1
+          ],
+          [
+            "A. Medhat",
+            3,
+            0
+          ],
+          [
+            "Ziad Tarek",
+            3,
+            0
+          ]
+        ],
+        "goals": 6,
+        "goals_named": 5,
+        "last_known": true,
+        "line_ups": 13,
+        "matches": 15,
+        "of": 15,
+        "players_started": 29,
+        "regulars": 7,
+        "scorers": [
+          [
+            "M. Eid",
+            2,
+            0
+          ],
+          [
+            "C. C. Bodne",
+            1,
+            1
+          ],
+          [
+            "F. Gamal",
+            1,
+            1
+          ],
+          [
+            "J. Egagy",
+            1,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      },
+      "home": {
+        "cards": [
+          [
+            "Seif Teka",
+            4,
+            1
+          ],
+          [
+            "Mohamed Abdel Aati",
+            2,
+            1
+          ],
+          [
+            "O. Adly",
+            1,
+            1
+          ]
+        ],
+        "goals": 14,
+        "goals_named": 14,
+        "last_known": true,
+        "line_ups": 13,
+        "matches": 15,
+        "of": 15,
+        "players_started": 28,
+        "regulars": 7,
+        "scorers": [
+          [
+            "M. Diasty",
+            2,
+            1
+          ],
+          [
+            "A. Abdin",
+            2,
+            0
+          ],
+          [
+            "O. Adly",
+            2,
+            0
+          ],
+          [
+            "S. Teka",
+            2,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      }
+    },
+    "rest": {
+      "away_games_14d": 1,
+      "away_rest_days": 7.0,
+      "home_games_14d": 2,
+      "home_rest_days": 7.0
+    },
+    "statistical_forecast": "none is supplied, so that your answer stays independent"
+  },
+  "shared_evidence_sha256": "af9e2a9b98f5789facdae782ddabe34817efd8a84ac7fda4885eb6651bcfbff4",
+  "shared_prompt_sha256": "ba65cb9ea9a187a2f20ee0ab906924507272eed8991825b317e1819a609a9c5a",
+  "source_captured_at_utc": "2026-12-28T16:20:00.816516+00:00",
+  "source_forecast_id": null,
+  "source_model": "v65-evidence-1",
+  "verified_source_packet_sha256": null,
+  "votes": {
+    "cohere": {
+      "away": 0.149,
+      "draw": 0.263,
+      "factors": [
+        "Home team has a recent record of drawing matches.",
+        "Away team has a recent record of conceding goals.",
+        "Both teams have a history of scoring in their meetings."
+      ],
+      "home": 0.588,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "Medium"
+    },
+    "gemini": {
+      "away": 0.15,
+      "draw": 0.27,
+      "factors": [
+        "Wadi Degla shows strong defensive home solidity with low goals conceded (0.62 at venue).",
+        "Asyut Petrol struggles heavily on the road, losing 7 out of their last 10 matches and scoring only 0.4 goals per game in that span.",
+        "Bookmaker margin-free odds imply around 55-58% probability of a home win."
+      ],
+      "home": 0.58,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "High frequency of low-scoring draws in recent matches and missing direct player lineup information add variance."
+    },
+    "groqcloud": {
+      "away": 0.2,
+      "draw": 0.25,
+      "factors": [
+        "Home recent 1-0 draw streak, away recent 2-0 loss, both teams have similar rest days"
+      ],
+      "home": 0.55,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.16916916916916916,
+      "draw": 0.27127127127127126,
+      "factors": [
+        "Home team strong defensively; low goals conceded.",
+        "Away team struggling offensively; minimal recent scoring.",
+        "Recent form trends favor home team."
+      ],
+      "home": 0.5595595595595596,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Moderate due to away team's unpredictable scoring."
+    }
+  }
+}
