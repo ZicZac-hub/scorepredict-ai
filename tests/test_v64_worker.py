@@ -106,7 +106,7 @@ def test_three_forecasts_and_one_lock(root):
 
 def test_no_pair_named_by_the_owner_means_no_pick(root, monkeypatch):
     monkeypatch.setattr(O, "EXTRAS", {})
-    monkeypatch.setattr(O, "PAIRS", {DAY: PAIR})                                  # an official pair is not V64's business
+    monkeypatch.setattr("v65_early.nomination", lambda day, root=None: PAIR if day == DAY else None)      # the official pair is not V64's business
     assert at(root, 55)["pairs"] == [] and not (root / "v64/forecasts").exists() and saved(root) is None
 
 

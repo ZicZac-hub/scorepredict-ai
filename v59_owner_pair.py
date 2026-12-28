@@ -1,4 +1,4 @@
-"""One pair the owner named as the official exact five of one Sydney day.
+"""Named pairs: until 29 Dec 2026 the owner could name the official one, since then V65 does and the owner's is unofficial.
 
 Owner, 22 Dec 2026 (Sydney): make Mansfield Town v Leyton Orient and Inter v Lazio the official
 exact five of 23 Dec 2026, locked by the agent. League One and the Italian Super Cup are outside
@@ -20,8 +20,10 @@ never locked) a named pair no longer waits for the last minutes before kickoff. 
 at midnight Sydney, or on the first run after the pair is named if that is later, and the app keeps
 trying until 20 minutes before the first kickoff. ``v61_owner_lock`` makes and checks that lock.
 
-From 30 Dec 2026 (owner, 28 Dec) a day without an entry here may have a pair named by V65 itself, 24 to
-48 hours ahead (``v65_early``). It locks the same way and needs the ordinary 5%. An entry here always wins.
+From 30 Dec 2026 only V65 chooses the official pair (owner, 28 Dec: "if i give any game it will be unofficial for
+official choose by v65 auto"). It names it 30 to 54 hours ahead (``v65_early``), it locks the same way and needs the
+ordinary 5%. **Matches the owner gives go into ``EXTRAS``**: the unofficial pair, locked and graded apart. An entry in
+``PAIRS`` for such a day is read as unofficial too, and can never replace V65's choice.
 
 Entries must be committed before the day's decision and never edited or removed afterwards: the
 validator reads them again for every later check. This module imports nothing heavy, because the
@@ -162,13 +164,18 @@ def days_ahead(now):
     return sorted({sydney_day(_utc(now) + timedelta(hours=h)) for h in range(0, int(AHEAD.total_seconds()//3600) + 1, 6)})
 
 
+def v65_chooses(day):
+    """True from the first day whose official pair only V65 chooses (owner, 28 Dec 2026)."""
+    import v65_early
+    return str(day) >= v65_early.FIRST
+
+
 def pair(day):
-    """The day's named pair: the owner's own, or else the one V65 named a day ahead (``v65_early``)."""
-    found = PAIRS.get(str(day))
-    if found is None:
-        import v65_early
-        found = v65_early.nomination(day)
-    return found
+    """The day's named official pair: V65's own (``v65_early``), and before 30 Dec 2026 the owner's."""
+    if not v65_chooses(day):
+        return PAIRS.get(str(day))
+    import v65_early
+    return v65_early.nomination(day)
 
 
 def by(day):
@@ -178,12 +185,21 @@ def by(day):
 
 
 def floor(day):
-    """The least chance of five lines a named pair needs. The owner's choice needs none, V65's the ordinary 5%."""
+    """The least chance of five lines a named pair needs. The owner's choice needed none, V65's the ordinary 5%."""
     return .05 if by(day) == "V65" else 0.
 
 
 def extra(day):
-    return EXTRAS.get(str(day))
+    """The unofficial pair: the matches the owner gave for this day. From 30 Dec 2026 that is every pair of his,
+    wherever it was written down; of two for one day the later one counts."""
+    day = str(day)
+    given = [EXTRAS.get(day)] + ([PAIRS.get(day)] if day in PAIRS and v65_chooses(day) else [])
+    return max((g for g in given if g), key=lambda g: g.get("asked", ""), default=None)
+
+
+def extra_days():
+    """Every day with an unofficial pair, in order."""
+    return sorted({*EXTRAS, *(d for d in PAIRS if v65_chooses(d))})
 
 
 def _other(found):

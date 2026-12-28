@@ -144,4 +144,4 @@ def view(root, now, day, finals):
 
 def grade(ctx):
     finals = V._results(ctx.root)
-    return [view(ctx.root, ctx.now, day, finals) for day in sorted(owner.EXTRAS)[-7:]]
+    return [view(ctx.root, ctx.now, day, finals) for day in owner.extra_days()[-7:]]

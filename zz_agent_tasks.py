@@ -50,7 +50,7 @@ SITE_FILES = ("app.py", "site_reload.py", "matchday_site.py", "website_build.py"
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
               "zz_agent_diagnosis.py", "zz_agent_watch.py", "zz_agent_matches.py", "v60_ahead.py", "v59_owner_pair.py",
               "v61_owner_lock.py", "v63_double.py", "v54_prices.py", "v62_prices.py", "v62_official.py", "v62_late_locks.py", "v53_market.py", "v51_settle.py",
-              "v56_double.py", "v57_big_five.py", "v56_official.py", "v65_model.py", "v65_adapters.py", "v65_double.py", "v65_site.py", "v65_early.py", "zz_agent_critic.py")
+              "v56_double.py", "v57_big_five.py", "v56_official.py", "v65_model.py", "v65_adapters.py", "v65_double.py", "v65_site.py", "v65_early.py", "v65_week.py", "zz_agent_critic.py")
 
 
 def sydney_day(value):
@@ -997,7 +997,7 @@ HANDLERS = {
     ("zz-scores", "register"): _of("zz_agent_v65", "register"), ("zz-audit", "engines"): _of("zz_agent_v65", "audit"),
     ("zz-update", "release"): _of("zz_agent_release", "check"), ("zz-market", "history"): _of("zz_agent_market", "task"),
     ("zz-tactics", "scenarios"): _of("zz_agent_tactics", "task"), ("zz-critic", "review"): _of("zz_agent_critic", "task"),
-    ("zz-pairs", "early_pick"): _of("v65_early", "task"),
+    ("zz-pairs", "early_pick"): _of("v65_early", "task"), ("zz-pairs", "week_plan"): _of("v65_week", "task"),
 }
 
 if __name__ == "__main__":

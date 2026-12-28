@@ -98,7 +98,7 @@ def test_the_page_calls_it_unofficial(extra):
     row, = M._unofficial(extra["root"], MIDNIGHT, {})
     assert row["state"] == "locked" and len(row["lines"]) == 5 and "version" not in row
     script = (M.Path(M.__file__).parent / "matchday_web" / "app.js").read_text(encoding="utf-8")
-    assert "Not the official pick. It never counts in the official record." in script
+    assert "Not the official pick, which V65 chooses alone. It never counts in the official record." in script
 
 
 def test_prices_continue_after_the_official_lock(extra, monkeypatch):

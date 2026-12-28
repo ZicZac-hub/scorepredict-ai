@@ -149,6 +149,7 @@ def test_both_price_ages_are_shown():
     ("2027-10-03", "2027-10-02T20:00:00Z", "Sun 3 Oct 00:00")])                      # the night they go forward
 def test_the_words_give_the_real_lock_time(tmp_path, monkeypatch, day, first, opens):
     first = V.utc(first)
+    monkeypatch.setattr("v65_early.FIRST", "9999-12-31")                               # as on a day the owner named
     monkeypatch.setattr(owner, "PAIRS", {day: {"asked": "2026-12-20T00:00:00+00:00", "games": ()}})
     monkeypatch.setattr(owner, "first_kickoff", lambda root, d: first)
     got = L.decide(context(tmp_path, owner.lock_opens(day, first) - MIN), day, tmp_path)

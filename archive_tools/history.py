@@ -212,7 +212,7 @@ class Collector:
             (r"data/prematch/rescores/records/.+\.json$", self.match_forecast_revision),
             (r"data/v64/(?:locks|matched|forecasts)/.+\.json$", self.v64),
             (r"data/zz_agents/v65/register/[\d-]+\.jsonl$", self.v65_register),
-            (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|nominations|market|tactics)/[^/]+\.json$", self.v65_study),
+            (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|nominations|weekly|market|tactics)/[^/]+\.json$", self.v65_study),
             (r"data/zz_agents/findings/log/[\d-]+\.jsonl$", self.agent_reports),
             (r"data/zz_agents/news/\d+\.json$", self.news),
             (r"data/llm_research/(?:forecasts|v65)/.+\.json$", self.panel),
@@ -526,8 +526,8 @@ class Collector:
     def v65_study(self, path, x):
         """Reviews, skipped days, the critic, the agents' views, price stories and match scenarios: each file whole."""
         kind = Path(path).parent.name if "/reviews/" not in path else "reviews"
-        agent = {"reviews": "zz-audit", "skips": "zz-audit", "critic": "zz-critic", "views": "zz-critic", "pairs": "zz-pairs", "nominations": "zz-pairs", "market": "zz-market", "tactics": "zz-tactics"}[kind]
-        when_ = x.get("written_at") or x.get("at") or x.get("asked") or x.get("issued") or x.get("closed") or self.store.now
+        agent = {"reviews": "zz-audit", "skips": "zz-audit", "critic": "zz-critic", "views": "zz-critic", "pairs": "zz-pairs", "nominations": "zz-pairs", "weekly": "zz-pairs", "market": "zz-market", "tactics": "zz-tactics"}[kind]
+        when_ = x.get("written_at") or x.get("at") or x.get("asked") or x.get("made_at") or x.get("issued") or x.get("closed") or self.store.now
         self.store.add(f"ai-agent-research/{agent}/{kind}", path, x.get("kickoff") or x.get("day") or when_,
                        {"day": x.get("day"), "kind": kind, "at": iso(when_), "official_result": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
 

@@ -28,7 +28,9 @@ LATE = timedelta(hours=6)
 PER_RUN = 2                            # searches in one task, so one slow service cannot use up its time
 TIMEOUT = 30
 SPACING = ((timedelta(hours=2), timedelta(minutes=30)), (timedelta(hours=6), timedelta(hours=1)),
-           (timedelta(hours=30), timedelta(hours=3)))        # (time left, wait between two searches)
+           (timedelta(hours=30), timedelta(hours=3)),         # (time left, wait between two searches)
+           (timedelta(hours=60), timedelta(hours=8)),         # the pair V65 named two days ahead
+           (timedelta(days=5), timedelta(hours=24)))          # its favourites of the coming days
 SETUP = {"billing_or_credit_required", "billing_required", "invalid_or_expired_key", "insufficient_permissions_or_plan",
          "model_or_endpoint_unavailable", "configured_model_unavailable", "model_unavailable_or_access_denied",
          "unsupported_request_parameter_or_model_feature", "invalid_request_or_model"}
@@ -195,9 +197,9 @@ def merge(found, new, service, now):
 # ------------------------------------------------------------------ when to search
 
 def targets(root, now):
-    """The named or previewed official matches of the coming day, then the owner's unofficial pair."""
+    """The named or previewed official matches, the owner's unofficial pair, then V65's favourites of the coming days."""
     import zz_agent_matches as matches
-    out = {str(f["fixture_id"]): f for why, f in matches.targets(root, now) if why in ("official", "unofficial")}
+    out = {str(f["fixture_id"]): f for why, f in matches.targets(root, now) if why in ("official", "unofficial", "planned")}
     return [f for f in out.values() if now < utc(f["kickoff_utc"]) <= now + SPACING[-1][0]]
 
 

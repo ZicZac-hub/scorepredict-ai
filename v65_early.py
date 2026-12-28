@@ -1,18 +1,18 @@
-"""V65 names the day's two matches 24 to 48 hours before they start (owner, 28 December 2026).
+"""V65 names the day's two official matches 30 to 54 hours before they start (owner, 28 December 2026).
 
 Until then V65 took the first kickoff slot of the day with a pair that qualified, 25 to 20 minutes before it. Now it
-compares every match of a Sydney day at the midnight before the day before, and names the pair with the highest
-chance, reduced for old prices, disagreement and missing team news exactly as before (``v56_double.reliability``).
+compares every match of a Sydney day at 6 pm Sydney two days before, and names the pair with the highest chance,
+reduced for old prices, disagreement and missing team news exactly as before (``v56_double.reliability``). The names are
+normally given by 9 pm, so at least a day before the first match. ``v65_week`` follows each day from a week ahead.
 
+* **V65 alone chooses the official pair** (owner, 28 December 2026). Matches the owner gives are followed as the
+  unofficial pair (``v59_owner_pair.extra``) and never replace it.
 * **The matches are fixed early, the scores are not.** The five scores lock at midnight Sydney of the match day through
-  the lock the owner's own pairs use (``v61_owner_lock``), with prices of that moment. On 476 finished matches a
-  forecast made about 30 hours ahead was worse than one made an hour ahead (0.012 log loss a match, range -0.005 to
-  +0.027), more than V65 gains over V63. Until the lock the page shows provisional scores.
-* **A pair the owner names always comes first.** One decision a day, one writer and every price rule stay.
+  the named-pair lock (``v61_owner_lock``), with prices of that moment. On 476 finished matches a forecast made about
+  30 hours ahead was worse than one made an hour ahead (0.012 log loss a match, range -0.005 to +0.027), more than V65
+  gains over V63. Until the lock the page shows provisional scores. One decision a day and every price rule stay.
 * **Nothing is swapped.** A named pair changes only when a match is called off, moved or cannot be priced before the
   deadline. Then the name is withdrawn, with the reason, and the day falls back to the automatic rule.
-* A week ahead is not offered: bookmakers' exact-score prices do not exist here that early, and a pair without them
-  cannot be compared.
 
 Files: ``data/zz_agents/v65/nominations/<day>.json`` (written once) and ``<day>.withdrawn.json``. Off: repository
 variable ``V65_EARLY=off`` or ``data/v65/early.json``. Undecided days then go back to the automatic rule.
@@ -25,11 +25,12 @@ import os
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data"
-VERSION = "v65-early-1"
+VERSION = "v65-early-2"
 BY = "V65"
 FIRST = "2026-12-30"                      # first Sydney day whose pair V65 names
+BEFORE = timedelta(hours=6)               # before the Sydney day that precedes the match day: 6 pm
 WAIT = timedelta(hours=3)                 # how long the price collector may still be working through the day's leagues
-HORIZON = timedelta(hours=50)
+HORIZON = timedelta(hours=56)
 PRICE_AGE = timedelta(hours=16)           # the newest stored price answer of a match may be this old at the naming
 SHORTLIST = 14                            # matches worked out in full: those with the most concentrated prices
 LEAST = .05
@@ -109,10 +110,10 @@ def withdrawn(root, day):
 # ------------------------------------------------------------------ choosing
 
 def opens(day):
-    """The start of the Sydney day before (23 or 25 hours earlier when the clocks change that night)."""
+    """6 pm Sydney two days before the match day (7 or 5 pm when the clocks change that night)."""
     from datetime import date
     import v59_owner_pair as owner
-    return owner.midnight((date.fromisoformat(str(day)) - timedelta(days=1)).isoformat())
+    return owner.midnight((date.fromisoformat(str(day)) - timedelta(days=1)).isoformat()) - BEFORE
 
 
 def days(now):
@@ -128,15 +129,16 @@ def fixtures(root, now, day):
     import v47_pro_five as V
     import v47_worldwide as W
     out = {}
-    found = {**W.world_forecasts(root, now, set(), horizon=HORIZON), **V.latest_forecasts(root, now, horizon=HORIZON)}
+    listed = W.world_forecasts(root, now, set(), horizon=HORIZON)
+    found = {**listed, **V.latest_forecasts(root, now, horizon=HORIZON)}
     leagues = {fid: r.get("league_id") for fid, r in W.world_fixture_index(root).items()}
     for fid, f in found.items():
         if V.sydney_day(f["kickoff_utc"]) == day and W.exact_score_pool(f) and all(f.get(k) for k in ("home_team_id", "away_team_id")):
-            out[str(fid)] = {**f, "league_id": f.get("league_id") or leagues.get(str(fid))}
+            out[str(fid)] = {**f, "league_id": f.get("league_id") or leagues.get(str(fid)), "competition": (listed.get(fid) or f).get("competition")}      # country and league, not a code
     return out
 
 
-def _moment(root, fid, now):
+def _moment(root, fid, now, age=PRICE_AGE):
     """Just after the match's newest price answer stored by ``now``, or None when that is too old."""
     import v47_pro_five as V
     stamps = []
@@ -146,16 +148,17 @@ def _moment(root, fid, now):
         except ValueError:
             continue
     last = max((at for at in stamps if at <= now), default=None)
-    return min(now, last + timedelta(minutes=1)) if last is not None and last >= now - PRICE_AGE else None
+    return min(now, last + timedelta(minutes=1)) if last is not None and last >= now - age else None
 
 
-def shortlist(root, now, day):
-    """(the matches worth working out in full, counts). Ordered by how much chance the prices put on five scores."""
+def shortlist(root, now, day, pool=None, age=PRICE_AGE):
+    """(the matches worth working out in full, counts). Ordered by how much chance the prices put on five scores.
+    ``pool``: only these matches (``v65_week``), otherwise every listed one."""
     import v62_prices as P
     rows, count = [], {"listed": 0, "without_recent_prices": 0, "priced": 0}
-    for fid, f in fixtures(root, now, day).items():
+    for fid, f in (fixtures(root, now, day) if pool is None else pool).items():
         count["listed"] += 1
-        at = _moment(root, fid, now)
+        at = _moment(root, fid, now, age)
         ev = P.for_fixture(root, f, at) if at else None
         market = P.consensus(ev) if ev and ev["ok"] else None
         if not market:
@@ -167,7 +170,7 @@ def shortlist(root, now, day):
     return rows[:SHORTLIST], count
 
 
-def legs(root, now, day):
+def legs(root, now, day, pool=None, age=PRICE_AGE):
     """V65's grid and the reliability discount of each short-listed match, as of its own newest prices. Reads only."""
     import v47_pro_five as V
     import v56_double as base
@@ -177,7 +180,7 @@ def legs(root, now, day):
     import v63_inputs as inputs
     import v65_adapters as adapters
     import v65_double as v65
-    rows, count = shortlist(root, now, day)
+    rows, count = shortlist(root, now, day, pool, age)
     w, made = v65.weights(root), []
     if not rows:
         return [], count
@@ -220,6 +223,19 @@ def ranked(made, least=LEAST):
     return sorted(out, key=lambda r: (-r[0], str(r[3]["fixture"]["fixture_id"]), str(r[4]["fixture"]["fixture_id"])))
 
 
+def described(a, b):
+    """A pair in the form that is saved: both matches by kickoff, the five provisional lines and their chances."""
+    import v65_double as v65
+    import v65_model as X
+    a, b = sorted((a, b), key=lambda x: (x["fixture"]["kickoff_utc"], str(x["fixture"]["fixture_id"])))
+    mass, lines = v65.five([a, b])
+    qa, qb = X.grid(a["grid"]), X.grid(b["grid"])
+    keep = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team", "kickoff_utc", "league_id", "competition")
+    return {"games": [{k: x["fixture"].get(k) for k in keep} for x in (a, b)], "legs": [a, b], "coverage": mass, "ranking_score": mass*a["reliability"]*b["reliability"],
+            "provisional_lines": [{"score1": u, "score2": v, "first_probability": float(qa[X.cell(u)]), "second_probability": float(qb[X.cell(v)]),
+                                   "joint_probability": float(qa[X.cell(u)]*qb[X.cell(v)])} for u, v in lines]}
+
+
 def collected(root, now, day):
     """True when the price collector has nothing left to ask about this day, or has had ``WAIT`` to do so."""
     import v47_pro_five as V
@@ -235,22 +251,16 @@ def collected(root, now, day):
 def name(root, now, day):
     """(the sealed nomination, None) or (None, why there is none yet)."""
     import v47_pro_five as V
-    import v65_double as v65
-    import v65_model as X
     made, count = legs(root, now, day)
     pairs = ranked(made)
     if len(made) < LEAST_MATCHES or not pairs:
         return None, f"{count['priced']} of {count['listed']} matches have recent prices, {len(made)} passed every check"
-    score, mass, lines, a, b = pairs[0]
-    a, b = sorted((a, b), key=lambda x: (x["fixture"]["kickoff_utc"], str(x["fixture"]["fixture_id"])))
-    mass, lines = v65.five([a, b])[:2]
-    qa, qb = X.grid(a["grid"]), X.grid(b["grid"])
-    provisional = [{"score1": u, "score2": v, "first_probability": float(qa[X.cell(u)]), "second_probability": float(qb[X.cell(v)]),
-                    "joint_probability": float(qa[X.cell(u)]*qb[X.cell(v)])} for u, v in lines]
-    keep = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team", "kickoff_utc", "league_id", "competition")
+    a, b = pairs[0][3:]
+    found = described(a, b)
+    a, b = found.pop("legs")
     body = {"version": VERSION, "day": day, "by": BY, "asked": now.isoformat(), "rule": "highest V65 chance of five lines times both reliability discounts, all matches of the day",
-            "games": [{k: x["fixture"].get(k) for k in keep} for x in (a, b)], "legs": [{k: x[k] for k in ("grid", "state", "reliability", "as_of", "bookmakers")} for x in (a, b)],
-            "provisional_lines": provisional, "coverage": mass, "ranking_score": score, "compared": {**count, "worked_out": len(made), "pairs": len(pairs)},
+            **found, "legs": [{k: x[k] for k in ("grid", "state", "reliability", "as_of", "bookmakers")} for x in (a, b)],
+            "compared": {**count, "worked_out": len(made), "pairs": len(pairs)},
             "next_best": [{"matches": [f"{x['fixture']['home_team']} v {x['fixture']['away_team']}" for x in (p[3], p[4])], "coverage": round(p[1], 5), "ranking_score": round(p[0], 5)}
                           for p in pairs[1:4]],
             "scores_lock": "midnight Sydney of the match day, with the prices of that moment"}
@@ -264,8 +274,7 @@ def price_targets(root, now):
     (None, []). Only while a day is due, and each match once: the ordinary collector keeps its own times."""
     import v47_pro_five as V
     import v47_worldwide as W
-    import v59_owner_pair as owner
-    due = [d for d in days(now) if opens(d) - LEAD <= now < min(opens(d) + WAIT, owner.midnight(d)) and not owner.PAIRS.get(d) and not saved(root, d)]
+    due = [d for d in days(now) if opens(d) - LEAD <= now < opens(d) + WAIT and not saved(root, d)]
     if not due or not switched_on(root):
         return None, []
     day, order, groups = due[0], {lg: i for i, lg in enumerate(W.ranked_leagues(root))}, {}
@@ -314,8 +323,6 @@ def collect(root, now, fetch, asked, allowed):
 def withdraw(root, now, day):
     """Why the name of an undecided day no longer stands, or None."""
     import v59_owner_pair as owner
-    if owner.PAIRS.get(day):
-        return "the owner named another pair"
     if not saved(root, day):
         return "its file was changed or damaged"
     first = owner.first_kickoff(root, day)
@@ -339,7 +346,7 @@ def _names(games):
 
 
 def task(ctx):
-    """zz-pairs: name the pair of the day after tomorrow's midnight, and take back a name that can no longer lock."""
+    """zz-pairs: name the pair of the day after tomorrow, and take back a name that can no longer lock."""
     import v47_pro_five as V
     import v59_owner_pair as owner
     import v65_double as v65
@@ -360,7 +367,7 @@ def task(ctx):
             if states[day] == "named":
                 words.append(f"{day}: {_names(saved(root, day)['games'])} named, the scores lock at midnight")
             continue
-        if not on or owner.PAIRS.get(day) or not opens(day) <= now < owner.midnight(day):
+        if not on or not opens(day) <= now < owner.midnight(day):
             continue
         if busy or not collected(root, now, day):
             states[day] = "waiting"
@@ -396,9 +403,9 @@ def about(root, day, now=None):
     import v59_owner_pair as owner
     rec = saved(root, day)
     if not rec:
-        if now is None or str(day) < FIRST or not switched_on(root, {}) or owner.pair(day) or not opens(day) <= now < opens(day) + WAIT:
+        if now is None or str(day) < FIRST or not switched_on(root, {}) or owner.pair(day) or not opens(day) <= now < owner.midnight(day):
             return None
-        return {"state": "comparing", "by": (opens(day) + WAIT).isoformat()}
+        return {"state": "comparing"}
     gone, count = withdrawn(root, day), rec["compared"]
     return {"state": "withdrawn" if gone else "named", "at": rec["asked"], "teams": [f"{g['home_team']} v {g['away_team']}" for g in rec["games"]], "listed": count["listed"],
             "priced": count["priced"], "worked_out": count["worked_out"], "estimate": round(100*rec["coverage"], 1), "next": [round(100*x["coverage"], 1) for x in rec["next_best"]],

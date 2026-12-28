@@ -1044,7 +1044,7 @@
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
     if (a.state === 'comparing') return el('section', { cls: 'card panel review aheadbox', role: 'status' }, el('h2', {}, 'V65 is choosing two matches'),
-      el('p', {}, `It compares every match of this day and names the two with the highest chance, usually by ${stamp(a.by)}. If no pair is good enough, the ordinary choice shortly before kick-off decides.`));
+      el('p', {}, 'It compares every match of this day and names the two with the highest chance as soon as enough bookmakers have published. If no pair is good enough, the ordinary choice shortly before kick-off decides.'));
     if (a.state === 'withdrawn') return el('section', { cls: 'card panel review aheadbox' }, el('h2', {}, 'The named pair was taken back'),
       ...a.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))), el('p', {}, `Reason: ${a.reason}.`));
     return el('section', { cls: 'card panel review aheadbox' }, el('h2', {}, 'Named a day ahead by V65'),
@@ -1052,6 +1052,21 @@
       row('Estimated chance when named', a.estimate.toFixed(1) + '%'),
       a.next.length > 0 && row('Next best pairs then', a.next.map(x => x.toFixed(1) + '%').join(' · ')),
       el('small', {}, 'The highest estimate of the day, not a promise: on most days no line comes in. The two matches stay. The five scores lock later, with fresh prices.'));
+  }
+  /* The coming days: named pairs are official, favourites are not. */
+  function weekBox() {
+    const rows = data.week || [];
+    if (!rows.length) return null;
+    const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    const words = { named: 'Official pair', favourite: 'Favourite for now', open: 'No favourite yet' };
+    return el('section', { cls: 'card panel review weekbox' }, el('h2', {}, 'The week ahead'),
+      el('p', {}, 'V65 compares every match up to a week ahead and the agents research its favourites. A favourite is not a pick and can change until its pair is fixed.'),
+      ...rows.map(r => el('details', { open: r.state === 'named' },
+        el('summary', {}, `${shortDay(r.day)} · ${words[r.state]}` + (r.estimate == null ? '' : ` · ${r.estimate.toFixed(1)}%`)),
+        ...r.teams.map((t, i) => el('div', { cls: 'reviewrow', style: 'display:block' }, el('b', { style: 'display:block;text-align:left' }, t),
+          el('small', { style: 'display:block' }, [r.leagues[i], stamp(r.kickoffs[i])].filter(Boolean).join(' · ')))),
+        el('small', { style: 'display:block' }, r.state === 'named' ? `Fixed ${stamp(r.at)}. The scores lock at midnight before the matches.`
+          : `Gets fixed ${stamp(r.fixed_from)}, normally by ${time(r.fixed_by)}.` + (r.priced ? ` ${plural(r.priced, 'match')} with prices so far.` : '')))));
   }
   /* Two matches named ahead of time: saved is not locked, and the page must say which it is. */
   function namedBox(d) {
@@ -1084,7 +1099,7 @@
     const state = u.state === 'locked' ? 'Locked ' + stamp(u.issued) : u.state === 'verified' ? (u.won ? 'Hit' : 'Missed') :
       u.state === 'void' ? 'Void' : u.state === 'closed' ? 'Not locked in time' : u.state === 'invalid' ? 'Record failed its checks' : 'Not locked yet';
     return el('section', { cls: 'card panel review unofficial' }, el('h2', {}, 'Unofficial pick'),
-      el('p', {}, 'Not the official pick. It never counts in the official record.'),
+      el('p', {}, 'Your own two matches. Not the official pick, which V65 chooses alone. It never counts in the official record.'),
       ...u.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))),
       row('Status', state),
       u.state === 'waiting' && u.opens && row('Locks', stamp(u.opens) + ' – ' + time(u.closes)),
@@ -1293,12 +1308,12 @@
     const title = el('h1', {}, `Exact ${n} doubles`);
     const days = () => data.doubles.length > 1 && dayPicker(data.doubles.map(x => x.day), d.day, day => set({ dday: day }));
     const mine = day => n === 5 && v64Box(day);
-    if (!d) return [modes(page), title, none('The next doubles come out about a day before kick-off.'), mine(data.today), archiveButton()];
+    if (!d) return [modes(page), title, none('The next doubles come out about a day before kick-off.'), n === 5 && weekBox(), mine(data.today), archiveButton()];
     if (!d.lines.length) return [modes(page), title, days(),
       none(`${shortDay(d.day)}. ${d.note}`), n === 5 && d.skip && el('section', { cls: 'card panel review' }, el('h2', {}, 'Why there was no pick'),
         el('p', {}, `${plural(d.skip.checks, 'check')} before the deadline. ${d.skip.last_reason ? 'Last reason: ' + d.skip.last_reason + '.' : ''}`),
         el('p', {}, 'Could the data have arrived in time? ' + d.skip.could_data_have_arrived_in_time + '.'), el('small', {}, d.skip.recovery + '. A day without a pick is not a loss.')),
-      n === 5 && namedBox(d), n === 5 && aheadBox(d), n === 5 && unofficialBox(d.day), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
+      n === 5 && namedBox(d), n === 5 && aheadBox(d), n === 5 && unofficialBox(d.day), n === 5 && weekBox(), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
     if (n === 10 && d.five_only) return [modes(page), title, days(),
       none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`), archiveButton()];
@@ -1365,6 +1380,7 @@
       !ten && namedBox(d),
       !ten && aheadBox(d),
       why, !ten && unofficialBox(d.day), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
+      !ten && weekBox(),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),
       link(n === 5 ? 'Every locked result, and how earlier methods did' : 'All prediction records', null, () => go('archive')),

@@ -365,7 +365,7 @@ def results(root, now, finals=None):
     """Every saved lock and forecast with its result, newest day last. Works only on stored files."""
     finals = V._results(Path(root)) if finals is None else finals
     out = []
-    for day in sorted(owner.EXTRAS):
+    for day in owner.extra_days():
         found = owner.extra(day)
         saved, ok = read(lock_path(root, day)), lock_path(root, day).exists() and valid_lock(root, day)
         forecasts = {}
