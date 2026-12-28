@@ -380,3 +380,92 @@ def test_draws_reproduce_exact_probabilities():
 
     hist = simulate()
     assert np.array_equal(hist, simulate()) and np.max(abs(hist - q.ravel())) < 0.005
+
+
+def test_replay_after_collector_replaces_history(tmp_path):
+    seed(tmp_path)
+    rec = run(tmp_path)
+    (tmp_path / "v47_pro_five/v51/cache_live/league_1_2026.json").unlink()
+    rows = D.frozen_training(tmp_path, rec["training"])
+    assert len(rows) == 29
+    assert D.digest(rows) == rec["training"]["digest"]
+    for name in ("zz-scores", "zz-tactics", "zz-update", "zz-data"):
+        ctx = SimpleNamespace(root=tmp_path, agent=name, now=T + timedelta(minutes=11))
+        result = agents.task(ctx)
+        assert "error" not in result["summary"].lower()
+        assert "{" not in result["summary"]
+        if name in ("zz-scores", "zz-tactics"):
+            assert result["metrics"]["grids"] == 2
+    path = next((D.folder(tmp_path) / "training").glob("*.json"))
+    body = D.read(path)
+    body["n"] += 1
+    D.save(path, body)
+    with pytest.raises(ValueError, match="snapshot mismatch"):
+        agents.task(
+            SimpleNamespace(
+                root=tmp_path, agent="zz-scores", now=T + timedelta(minutes=20)
+            )
+        )
+    assert D.read(D.folder(tmp_path) / "agents/zz-scores.json")["error"] == "ValueError"
+    assert D.read(D.folder(tmp_path) / "decisions/2026-12-29.json") == rec
+
+
+def test_cross_python_total_preserves_exact_line_checks(tmp_path):
+    seed(tmp_path)
+    r = run(tmp_path)
+    pair = r["pair"]
+    terms = [line[2] for line in pair["lines"]]
+    seq = 0.0
+    for x in terms:
+        seq += x
+
+    def reseal():
+        r["sha"] = D.digest({k: v for k, v in r.items() if k != "sha"})
+
+    for total in (seq, math.fsum(terms)):
+        pair.update(coverage=total, miss=1 - total)
+        reseal()
+        assert L.verify(r)
+    pair["lines"][0][2] = math.nextafter(terms[0], 1.0)
+    reseal()
+    with pytest.raises(ValueError, match="joint ranking"):
+        L.verify(r)
+
+
+def test_only_overdue_results_refresh_when_discovery_pauses(tmp_path):
+    seed(tmp_path)
+    rec = run(tmp_path)
+    ctx = SimpleNamespace(
+        root=tmp_path, now=T + timedelta(hours=5), env={"API_FOOTBALL_KEY": "test"}
+    )
+    requested = []
+
+    def fetch(key, endpoint, params, **kw):
+        if endpoint == "/status":
+            return dict(
+                data=dict(
+                    subscription=dict(active=True),
+                    requests=dict(current=5000, limit_day=7500),
+                )
+            )
+        requested.append(params)
+        return dict(data=[], metadata={})
+
+    D.collect(ctx, fetch)
+    assert requested == [{"date": "2026-12-28"}]
+    D.save(
+        D.folder(tmp_path) / "results/2026-12-29.json",
+        L.settle(
+            rec,
+            {
+                g["id"]: dict(g, status="FT", score=[1, 1], seen=ctx.now.timestamp())
+                for g in rec["games"]
+            },
+        ),
+    )
+    assert "quota" in D.collect(ctx, fetch)["state"]
+    assert len(requested) == 1
+    detail = agents.evaluate(
+        SimpleNamespace(agent="zz-scores", now=ctx.now, root=tmp_path)
+    )
+    assert detail["mode"] == "retrospective replay"

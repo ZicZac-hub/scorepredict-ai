@@ -248,6 +248,28 @@ def slate(snapshots, cut):
     return found
 
 
+def settlement_dates(base, now):
+    """Refresh whole UTC dates with ungraded, overdue matches, without selecting by odds or results."""
+    pending = set()
+    for offset in range(3):
+        date = (now.astimezone(SYD).date() - timedelta(days=offset)).isoformat()
+        rec = read(base / "decisions" / (date + ".json"))
+        if not rec or not rec.get("pair"):
+            continue
+        grade = read(base / "results" / (date + ".json"), {})
+        if grade.get("source_sha") != rec["sha"]:
+            grade = {}
+        for game in rec["games"]:
+            if grade.get("matches", {}).get(str(game["id"]), {}).get("state") in (
+                "finished",
+                "void",
+            ):
+                continue
+            if 7200 <= now.timestamp() - game["ko"] <= 48 * 3600:
+                pending.add(str(datetime.fromtimestamp(game["ko"], UTC).date()))
+    return pending
+
+
 def collect(ctx, request=None):
     """Unfiltered UTC dates. Reuse the authorised data worker. No network at all without account headroom."""
     from types import SimpleNamespace
@@ -271,19 +293,23 @@ def collect(ctx, request=None):
         for i, d in enumerate(dates)
         if now.timestamp() - times.get(d, 0) > 3600 * (2 if i < 3 else 12)
     ]
+    pending = settlement_dates(base, now)
+    overdue = sorted(d for d in pending if now.timestamp() - times.get(d, 0) >= 3600)
+    due = sorted(set(due).union(overdue))
     if not due:
         return {"state": "current"}
     status = account_status(SimpleNamespace(key=key, request=request)) or {}
     room = priority_room(status)
-    if (
-        not room
-        or room <= 0
-        or not status.get("active")
-        or status["used_today"] >= 0.6 * status["limit_day"]
-    ):
+    if not room or room <= 0 or not status.get("active"):
         return {"state": "quota reserved or unavailable"}
+    if status["used_today"] >= 0.6 * status["limit_day"]:
+        # Preserve the discovery stop. At most one result date per pass,
+        # still counted against the same 48 requests and official reserve.
+        if not overdue or room <= 1:
+            return {"state": "quota reserved or unavailable"}
+        due = [min(overdue, key=lambda d: times.get(d, 0))]
     n = 0
-    for d in sorted(due, key=lambda d: times.get(d, 0))[
+    for d in sorted(due, key=lambda d: (d not in overdue, times.get(d, 0)))[
         : min(3, 48 - used["calls"], room)
     ]:
         used["calls"] += 1
@@ -330,3 +356,43 @@ def collect(ctx, request=None):
         "dates": n,
         "used": used["calls"],
     }
+
+
+def freeze_training(root, rows, key):
+    """Keep the projected history, independent of mutable collector caches."""
+    import base64, zlib
+
+    path = folder(root) / "training" / (key + ".json")
+    raw = encode(rows)
+    if hashlib.sha256(raw).hexdigest() != key:
+        raise ValueError("training mismatch")
+    body = dict(
+        sha=key,
+        n=len(rows),
+        codec="zlib",
+        rows=base64.b64encode(zlib.compress(raw, 5)).decode("ascii"),
+    )
+    if not save(path, body, True) and read(path) != body:
+        # Different compression libraries can produce different valid streams.
+        frozen_training(root, dict(n=len(rows), digest=key))
+
+
+def frozen_training(root, training):
+    import base64, zlib
+
+    key = training["digest"]
+    if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+        raise ValueError("invalid training digest")
+    path = folder(root) / "training" / (key + ".json")
+    if not path.exists():
+        return None
+    body = read(path)
+    blob = base64.b64decode(body["rows"], validate=True)
+    dec = zlib.decompressobj()
+    raw = dec.decompress(blob, 128 * 1024 * 1024)
+    if not dec.eof or dec.unused_data or hashlib.sha256(raw).hexdigest() != key:
+        raise ValueError("training snapshot damaged")
+    rows = json.loads(raw)
+    if len(rows) != training["n"] or body["n"] != len(rows) or body["sha"] != key:
+        raise ValueError("training snapshot mismatch")
+    return rows

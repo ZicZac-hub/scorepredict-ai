@@ -18,6 +18,7 @@ from v66_data import (
     digest,
     history,
     known,
+    frozen_training,
 )
 from v66_live import decide, verify, settle
 from v66_model import Fit, LABELS, fold
@@ -227,20 +228,30 @@ def evaluate(ctx):
         ]
         return dict(risks=risks, miss=rec["pair"]["miss"])
     at = utc(rec["created"])
-    obs, _ = history(root, at)
-    training = known(obs, at.timestamp())
+    training = frozen_training(root, rec["training"])
+    if training is None:
+        obs, _ = history(root, at)
+        training = known(obs, at.timestamp())
     if digest(training) != rec["training"]["digest"]:
-        return dict(state="source revision, replay requires original checkout")
+        raise ValueError("source revision, replay requires original checkout")
+    mode = (
+        "retrospective replay"
+        if any(now.timestamp() >= g["ko"] for g in games)
+        else "pre-match research"
+    )
     if agent == "zz-scores":
         model = Fit(training, at.timestamp(), True)
         grids = [fold(model.matrix(g)).tolist() for g in games]
         save(
             base / "challengers" / lock.name,
-            dict(source=rec["sha"], model="E", grids=grids, at=now.isoformat()),
+            dict(
+                source=rec["sha"], mode=mode, model="E", grids=grids, at=now.isoformat()
+            ),
             True,
         )
         return dict(
             model="E",
+            mode=mode,
             grids=len(grids),
             training=len(training),
             calibration=scorecard(base).get("midnight", {}).get("calibration_gap"),
@@ -252,11 +263,38 @@ def evaluate(ctx):
         grids = [fold(fit.matrix(g, "F")).tolist() for g in games]
         save(
             base / "tactics" / lock.name,
-            dict(source=rec["sha"], model="F", grids=grids, at=now.isoformat()),
+            dict(
+                source=rec["sha"], mode=mode, model="F", grids=grids, at=now.isoformat()
+            ),
             True,
         )
-        return dict(halftimes=fit.half[0], grids=len(grids))
+        return dict(halftimes=fit.half[0], grids=len(grids), mode=mode)
     raise ValueError("unknown agent")
+
+
+def summary(agent, detail):
+    """Render the outcome without publishing a truncated Python dictionary."""
+    if detail.get("state") and detail["state"] != "scanned":
+        return detail["state"]
+    if agent == "zz-data":
+        return f"{detail['fixtures']} fixtures across {detail['raw_dates']} dates · {len(detail['errors'])} invalid sources"
+    if agent == "zz-pairs":
+        return f"{detail['fixtures']} fixtures checked · {len(detail['written'])} updates · {len(detail['issues'])} dates need review"
+    if agent == "zz-update":
+        return f"Daily lock {'saved' if detail['locked'] else 'pending'} · collection {'failed' if detail['errors'] else detail['source']}"
+    if agent == "zz-scores":
+        return f"{detail['grids']} time-weighted grids · {detail['training']} matches"
+    if agent == "zz-tactics":
+        return f"{detail['grids']} match-state grids · {detail['halftimes']} half-time records"
+    if agent == "zz-news":
+        return f"{detail['confirmed']} confirmed team sheets"
+    if agent == "zz-design":
+        return f"{detail['visible_lines']} lines available on the match card"
+    if agent == "zz-critic":
+        return f"{detail['miss']:.1%} estimated miss risk"
+    if agent == "zz-audit":
+        return f"{detail['checked']} locks reviewed · {detail['settled']} settled"
+    return "See the dated research receipt"
 
 
 def task(ctx):
@@ -287,6 +325,6 @@ def task(ctx):
         raise
     save(path, report)
     return dict(
-        summary="V66 shadow · " + str(detail)[:190],
+        summary="V66 shadow · " + summary(ctx.agent, detail),
         metrics=dict(research_only=True, live_change=False, **detail),
     )

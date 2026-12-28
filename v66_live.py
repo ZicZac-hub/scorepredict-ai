@@ -15,6 +15,7 @@ from v66_data import (
     utc,
     history,
     known,
+    freeze_training,
     lists,
     slate,
     save,
@@ -147,7 +148,16 @@ def verify(rec):
         if len({a["h"], a["a"], b["h"], b["a"]}) != 4:
             raise ValueError("overlap")
         check = rank([a, b])[0]
-        if check != rec["pair"]:
+        # Python 3.12 changed float summation. Accept either exact reconstruction
+        # of this five-term total, never a tolerance on line identities or masses.
+        terms = [line[2] for line in check["lines"]]
+        sequential = 0.0
+        for term in terms:
+            sequential += term
+        if not any(
+            dict(check, coverage=c, miss=1 - c) == rec["pair"]
+            for c in (sequential, math.fsum(terms), check["coverage"])
+        ):
             raise ValueError("joint ranking")
     return True
 
@@ -224,6 +234,8 @@ def decide(root, stamp, clock, days=8):
             fit = Fit(rows, stamp.timestamp())
             training = dict(n=len(rows), digest=digest(rows), audit=counts)
         rec = make(root, fit, fs, stamp, training, forced)
+        if kind in ("midnight", "late-start") and rec["pair"]:
+            freeze_training(root, rows, training["digest"])
         issued = clock()
         if day(issued) != day(stamp) or any(
             f["ko"] <= issued.timestamp() for f in rec["games"]

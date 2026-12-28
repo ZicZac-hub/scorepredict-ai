@@ -221,9 +221,12 @@
   function agentCard(a) {
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
     const learn = a.learning || {};
+    // Old worker receipts used a truncated dictionary. Keep the full diagnostic on the research page.
+    const message = /^(?:V66|engine) shadow · \{/.test(a.last_result || '')
+      ? 'V66 shadow · See Agent Status for the full research receipt.' : a.last_result;
     return el('section', { cls: 'card panel agent' },
       el('div', { cls: 'agenthead' }, el('div', {}, el('h2', {}, a.name), el('small', {}, a.id)), el('span', { cls: 'state ' + a.status }, STATUS[a.status] || a.status)),
-      el('p', {}, a.last_result || (a.last_success ? 'Finished without a message.' : 'No successful run on record yet.')),
+      el('p', {}, message || (a.last_success ? 'Finished without a message.' : 'No successful run on record yet.')),
       a.study_check && el('small', {}, 'Double 5 · ' + a.study_check + ' · ' + ago(a.study_at)),
       a.comparison && el('small', {}, 'Model check · ' + a.comparison + (a.comparison_at ? ' · ' + ago(a.comparison_at) : '')),
       a.problem && el('p', { cls: 'agentbad' }, `Check incomplete ${ago(a.problem_at)} · ${a.problem}`),
