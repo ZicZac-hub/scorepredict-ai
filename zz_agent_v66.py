@@ -120,9 +120,17 @@ def audit(root, now):
             save(base / "grades" / p.stem / (digest(r) + ".json"), r, True)
             save(base / "results" / p.name, r)
         finished += r["state"] in ("win", "loss")
+    from v66_books import grade
+
+    market_checked = grade(root, current)
     table = scorecard(base)
     save(base / "accuracy.json", table)
-    return dict(checked=checked, settled=finished, windows=list(table))
+    return dict(
+        checked=checked,
+        settled=finished,
+        windows=list(table),
+        market_checked=market_checked,
+    )
 
 
 def market(root, now, rec):
@@ -192,7 +200,10 @@ def evaluate(ctx):
             latest_skip=read(base / "skips" / (day(now) + "-late-start.json")),
         )
     if agent == "zz-market":
-        return market(root, now, rec)
+        from v66_books import tick
+
+        report = tick(root, now, lambda: now if ctx.o.fixed else datetime.now(UTC))
+        return dict(market(root, now, rec), priced_days=report)
     if agent == "zz-design":
         from v66_site import view
 
@@ -274,6 +285,11 @@ def evaluate(ctx):
 
 def summary(agent, detail):
     """Render the outcome without publishing a truncated Python dictionary."""
+    if agent == "zz-market":
+        live = sum(
+            x["state"] in ("locked", "preview") for x in detail["priced_days"].values()
+        )
+        return f"{live} price-assisted dates · {detail.get('compared',0)} independent legs compared"
     if detail.get("state") and detail["state"] != "scanned":
         return detail["state"]
     if agent == "zz-data":

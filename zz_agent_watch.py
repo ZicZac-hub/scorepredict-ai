@@ -160,7 +160,7 @@ def refresh():
 def write_once(folder):
     """The agents' records that are made once: every decision and every registration."""
     folder = Path(folder)
-    return sorted({p.relative_to(folder) for pattern in ("*/decisions/*.json", "*/*registration*.json") for p in folder.glob(pattern)})
+    return sorted({p.relative_to(folder) for pattern in ("*/decisions/*.json", "v66/market_locks/*.json", "*/*registration*.json") for p in folder.glob(pattern)})
 
 
 def publish(root):
@@ -380,6 +380,12 @@ def main(argv=None):
         print("The watch publishes to main, so it only runs in the agents' own job.")
         return 0
     if args.continuous > 0:
+        # Run only after initial publication. A failed restore must never stop official work.
+        try:
+            from v66_store import test_backup
+            test_backup(args.root)
+        except Exception as exc:
+            print("::warning::V66 recovery check unavailable",type(exc).__name__)
         report = keep_working(args.root, datetime.now(timezone.utc) + timedelta(minutes=args.continuous))
         print(json.dumps(report))
         return 1 if not report["published"] and not report["windows"] else 0
