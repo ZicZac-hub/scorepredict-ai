@@ -1,5 +1,7 @@
 # V61: a named pair locks at midnight Sydney
 
+From 30 December 2026 the pair V65 names a day ahead locks the same way, with the ordinary 5% floor. See [V65](V65_OFFICIAL.md).
+
 ## What went wrong on 23 December 2026
 
 The owner named Mansfield Town v Leyton Orient and Inter v Lazio at 20:31 Sydney the evening before. The day got no official pick.

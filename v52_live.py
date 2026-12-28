@@ -681,8 +681,9 @@ def _game_body(model, minutes):
     elif "v58" in model and "_source_context" in model:
         import v59_owner_pair as owner
         import v63_inputs
-        # A named day locks from its own forecasts at midnight, never from this record.
-        if v63_inputs.wanted(body["sydney_date"]) and not owner.early(body["sydney_date"]):
+        # A day the owner named locks from its own forecasts at midnight, never from this record. A name
+        # V65 gave can still be withdrawn, and the automatic rule then needs these inputs.
+        if v63_inputs.wanted(body["sydney_date"]) and not (owner.early(body["sydney_date"]) and owner.by(body["sydney_date"]) == "owner"):
             root, _, cutoff = _context(model)
             try:
                 body["v63_inputs"] = json.loads(json.dumps(v63_inputs.beside(root, model, cutoff), allow_nan=False))

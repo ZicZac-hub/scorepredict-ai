@@ -49,6 +49,7 @@ jobs:
           ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
           V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
           V65_ENGINE: ${{ vars.V65_ENGINE }}
+          V65_EARLY: ${{ vars.V65_EARLY }}
         run: |
           # A release interrupted before its first publish is retried by the next full pass.
           has_current_state() {
@@ -168,6 +169,7 @@ jobs:
           ZZ_WORLD_SHADOW: ${{ vars.ZZ_WORLD_SHADOW }}
           V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
           V65_ENGINE: ${{ vars.V65_ENGINE }}
+          V65_EARLY: ${{ vars.V65_EARLY }}
           HISTORY_ARCHIVE_ENABLED: ${{ vars.HISTORY_ARCHIVE_ENABLED }}
           MINUTES: ${{ (vars.ZZ_CONTINUOUS == 'false' || (inputs.agent || 'all') != 'all') && '0' || '290' }}
         run: |

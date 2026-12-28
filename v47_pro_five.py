@@ -95,6 +95,7 @@ EARLY_CAPTURE_HORIZON = timedelta(hours=30)
 EARLY_RECAPTURE_AFTER = timedelta(hours=8)
 LATE_RECAPTURE_AFTER = timedelta(minutes=18)
 DEFAULT_DAILY_REQUESTS = 600     # early pricing, fixture lists and research (paid plan: 7,500/day)
+AHEAD_RESERVE = 150              # of these: never used for a day whose pair is only being named
 DEFAULT_LIVE_REQUESTS = 60       # separate bucket: post-lineup re-pricing and finals
 # V52 fix (13 Dec 2026): on 12 Dec the live bucket was spent by 16:02 UTC (re-pricing and
 # finals of V51's every-game locks), so no final could be fetched for the rest of the UTC day
@@ -777,9 +778,11 @@ def _last_capture(out, fid):
 
 def _priced_recently(out, fixture, cutoff):
     last = _last_capture(out, fixture["fixture_id"])
-    # One capture when first in range, one more within 10h of kickoff.
+    # One capture when first in range, one more within 10h of kickoff. A capture from before the match was in
+    # range (V65 naming a pair, up to 48h ahead) does not take the place of the first.
+    ko = utc(fixture["kickoff_utc"])
     return last is not None and (cutoff - last < EARLY_RECAPTURE_AFTER
-                                 or utc(fixture["kickoff_utc"]) - cutoff > timedelta(hours=10))
+                                 or ko - cutoff > timedelta(hours=10) and ko - last <= EARLY_CAPTURE_HORIZON)
 
 
 def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=None):
@@ -797,7 +800,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
     worldwide = worldwide_enabled(env)
     cutoff, observed = capture_clock(now)
     report = {"checked_at_utc": cutoff.isoformat(), "requests": 0, "early_fixtures_priced": 0,
-              "late_fixtures_priced": 0, "world_fixture_lists": 0, "results_stored": 0,
+              "late_fixtures_priced": 0, "ahead_fixtures_priced": 0, "world_fixture_lists": 0, "results_stored": 0,
               "void_legs": 0, "skipped_recent_attempts": 0, "worldwide": worldwide, "errors": []}
     if str(env.get("V47_ENABLED", "")).lower() == "false":
         report["status"] = "disabled"
@@ -807,6 +810,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
         return report
     if request is None:
         from api_football import _request as request
+    import v65_early
     budget = _Budget(out, cutoff, _daily_budget(env),
                      _daily_budget(env, "V47_LIVE_REQUESTS", DEFAULT_LIVE_REQUESTS))
     attempts = _Attempts(out, cutoff)
@@ -980,7 +984,8 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
             # 3) Fixture lists for names, team IDs and seasons.
             keep = set(world.ranked_leagues(root)) | {str(x) for x in LEAGUE_IDS.values()}
             report["world_fixture_lists"] = world.refresh_fixture_lists(
-                root, cutoff, lambda params: raw_call("/fixtures", params)[0], keep, clock=observed)
+                root, cutoff, lambda params: raw_call("/fixtures", params)[0], keep, clock=observed,
+                horizon=v65_early.list_horizon(root, cutoff))
 
         # 4a) Early league/date pages for modelled fixtures still unpriced.
         groups = defaultdict(list)
@@ -1011,6 +1016,17 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                     continue
                 if not fetch({"league": league, "season": season, "date": day}, "early", targets):
                     return _finish(report, budget)
+
+        # 4c) The day whose pair V65 names now, 24 to 48 hours ahead: own daily cap, and what the finals and
+        #     the pricing above may still need today stays free.
+        if worldwide:
+            try:
+                report["ahead"] = v65_early.collect(
+                    root, cutoff, lambda params, rows: fetch(params, "ahead", rows, "ahead"),
+                    lambda params: attempts.recent(_query_key(params), EARLY_RECAPTURE_AFTER),
+                    min(v65_early.PER_DAY - budget.kinds.get("ahead", 0), budget.limit - budget.used - AHEAD_RESERVE))
+            except Exception as exc:  # noqa: BLE001  naming a day ahead must never stop the live work
+                report["errors"].append({"endpoint": "ahead", "type": type(exc).__name__})
 
         # 5) Research finals for archived priced fixtures (daily cap, live reserve).
         research = [(fid, rec) for fid, rec in research

@@ -15,6 +15,31 @@ If V64 has no answer for a match, that match keeps V63's grid and the record say
 
 V63 and V64 read many of the same bookmakers, so their agreement is not independent evidence. The combination is a weighted mean, not a product, and each record lists the shared bookmakers.
 
+## The two matches are named a day ahead
+
+From **30 December 2026** V65 names the day's two matches itself, 24 to 48 hours before they start (owner, 28 December 2026). `v65_early.py`, job `zz-pairs.early_pick`.
+
+1. **When.** The naming of a Sydney day opens at midnight Sydney at the start of the day before. It happens when the price collector has asked for every league of that day, at the latest three hours later, and is tried every ten minutes until the day itself begins.
+2. **What is compared.** Every listed match of the day between senior first teams with at least three bookmakers' exact-score prices that pass the ordinary price limits at the moment they were stored (not older than 16 hours at the naming). The 14 matches with the most concentrated prices are worked out in full by V63 and V64.
+3. **Which pair.** The highest chance of five lines times both reliability discounts. Four different teams, at least 5%, at least four matches worked out. The two kickoffs may be any time apart on that day.
+4. **The scores are not fixed then.** They lock at midnight Sydney of the match day, with prices of that moment, through the lock the owner's named pairs use (`V61_OWNER_LOCK.md`). The page shows provisional scores until then and says so. The floor of 5% applies again at the lock.
+5. **Nothing is swapped.** A name is written once. It is withdrawn, with the reason, only when a match is called off or moved, when the scores could not be locked before the deadline, when the owner names another pair, or when this is switched off. The day then goes back to the automatic rule, 25 to 20 minutes before a kickoff.
+6. **The owner's own pair always comes first**, and a day still has one decision.
+
+**Why not a week ahead.** Bookmakers' exact-score prices are rarely offered to this app earlier than two days before a match. Of 1,275 stored matches about 40 had them more than 48 hours ahead. A pair without them cannot be compared.
+
+**Why the scores wait.** On 476 finished matches (15 days) a V63 forecast made about 30 hours ahead had 0.012 more log loss than one made an hour ahead (95% range -0.005 to +0.027). That is more than V65 gains over V63.
+
+**What it is worth.** On 15 earlier days the best pair of the whole day had an average estimate of 12.8% and the automatic rule's pair 10.2%. The real hits were 1 and 3 of 15, far too few to show a difference in either direction. A higher estimate is not proof of a higher hit rate, and on most days no line comes in. `v63_study` keeps comparing each named pair with the pair the app's rule would have taken at the same moment.
+
+| Do this | Effect |
+| --- | --- |
+| Repository variable `V65_EARLY` = `off` | The next agents run withdraws open names. Undecided days use the automatic rule |
+| `data/v65/early.json` with `"mode": "off"` | The same, by commit |
+| V65 itself switched off (see below) | No names either |
+
+The collector asks for these prices once per league page, at most 20 a cycle and 150 a day of its 600, and never uses the last 150.
+
 ## What the weights rest on
 
 | | |
@@ -49,7 +74,7 @@ Only `zz-pairs` writes decisions. It creates the day's file once. A second write
 | --- | --- |
 | zz-data | unchanged |
 | zz-scores | keeps the register: V63's, V64's and V65's grids of every frozen match, written before kickoff |
-| zz-pairs | V65 decision and preview; the pair V65 would choose alone, kept private |
+| zz-pairs | names the pair a day ahead; V65 decision and preview; the pair V65 would choose alone, kept private |
 | zz-audit | works every V65 decision out again with separate code; compares V63, V64, V65 and prices; reviews wins, losses and skips |
 | zz-design, zz-news | unchanged |
 | zz-update | checks that the switch, weights and registration agree and which outside services answer |
@@ -70,6 +95,7 @@ Live means it can change a V65 score or decision. Research means it is computed,
 | Validated player adjustment | V63 | V58's own rule, unchanged | `test_zz_agent_players`, `test_v63_baseline` | Live when its data exist |
 | Readiness, freshness and identity checks | V63 | nested `v63_reference`, checked by `v65_double.unwrap` | `test_v65_engine` | Live |
 | Reliability-weighted choice of the two matches | V63 | same ranking; floor must hold on V58, V63 and V65 | `test_v65_engine`, `test_v57_*` | Live |
+| Pair named a day ahead by V65 | new | `v65_early`, locked by `v61_owner_lock` | `test_v65_early` | Live from 30 December 2026 |
 | Owner's pair, midnight lock, unofficial pair | V61, V63 | `v61_owner_lock`, `unofficial_pair` | `test_v61_owner_lock`, `test_unofficial_pair`, `test_v65_engine` | Live |
 | Bayesian attack and defence, opponent, league, venue, uncertainty | V64 | `v65_adapters` calls `v64_model` | `test_v64_model`, `test_v65_model` | Live, 35% share |
 | Shots on target and measured xG in the strengths | V64 | same | `test_v64_model` | Live where measured |
