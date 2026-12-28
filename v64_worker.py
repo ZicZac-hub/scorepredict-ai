@@ -110,9 +110,14 @@ def lock_path(root, day):
     return config.folder(root) / "locks" / f"{day}.json"
 
 
+def v63_part(rec):
+    """V63's own sealed answer. From 29 December 2026 V65 issues the pick and keeps V63's lock inside its record."""
+    return rec["v63_reference"] if isinstance(rec, dict) and isinstance(rec.get("v63_reference"), dict) else rec
+
+
 def _v63_record(root, day):
     from zz_agent_tools import DIR, UNOFFICIAL_DIR
-    return read(Path(root) / DIR / UNOFFICIAL_DIR / "decisions" / f"{day}.json")
+    return v63_part(read(Path(root) / DIR / UNOFFICIAL_DIR / "decisions" / f"{day}.json"))
 
 
 def cutoffs(root, day, first, found):

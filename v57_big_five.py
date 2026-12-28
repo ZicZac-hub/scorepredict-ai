@@ -42,6 +42,8 @@ import v62_official as official
 import v62_prices as pricing
 import v63_double as hybrid
 import v63_inputs as inputs
+import v65_adapters as adapters
+import v65_double as v65
 import website_routing as routing
 from v56_double import (BAD, MINUTE, WEIGHTS, V, distinct, leg, market, read, reply, seal, settle,
                         shape, slate, sources, strings)
@@ -300,7 +302,11 @@ def select(ctx):
         weight, trained_at = (0., None) if primary else base.prior(ctx, day)
         legs, status = scan(root, now, day, weight)
         protocol = hybrid.active(folder(root), day, now) if primary else None
-        if protocol:
+        release = v65.active(root, folder(root), day, now, getattr(ctx, "env", None)) if protocol else None
+        if release:                              # V63's own rules choose, V65's grid must reach the floor as well
+            second, chosen_weights = adapters.Second(root, now), v65.weights(root)
+            best, answers, reason = v65.rank(root, day, legs, now, floor(day), second, chosen_weights)
+        elif protocol:
             best, reason = hybrid.rank(legs, now, floor(day))
         elif primary:
             best, reason = base.rank(legs, now, shadow=True, least=floor(day))
@@ -342,14 +348,25 @@ def select(ctx):
                      **({"input_policy": policy} if policy else {}),
                      "cutoff": now.isoformat(), "issued": issued.isoformat(), "weight": weight,
                      "trained_at": trained_at})
-        lock = hybrid.promote(lock, protocol)
+        lock = reference = hybrid.promote(lock, protocol)
+        if release:
+            lock = v65.promote(reference, release, chosen_weights, answers)
         slates.append({**status, **midnight.publishable(ctx, folder(root), day, lock, lambda rec, day=day: validate(
             root, rec, day, registration, issued, archive=True))})
         if trial and slates[-1]["status"] == "saved" and read(p) == lock:
             try:
-                hybrid.save_trial(folder(root), lock, trial, {k: status[k] for k in ("checked", "eligible", "confirmed", "excluded")})
+                hybrid.save_trial(folder(root), reference, trial, {k: status[k] for k in ("checked", "eligible", "confirmed", "excluded")})
             except (ValueError, OSError):
                 ctx.issue("v63_selector", day, "Could not save the research pair", "zz-pairs")
+        if release and slates[-1]["status"] == "saved" and read(p) == lock:
+            try:                                 # research after the lock: V65's own choice of a pair in this window
+                other = v65.alternative(root, day, legs, now, floor(day), second, chosen_weights)
+                if other:
+                    V._once(Path(root) / DIR / "v65" / "pairs" / (day + ".json"), seal(dict(
+                        version="v65-pair-study-1", research_only=True, day=day, cutoff=lock["cutoff"], issued=lock["issued"],
+                        official_sha256=lock["record_sha256"], alternative=other)))
+            except (*BAD, OSError):
+                ctx.issue("v65_selector", day, "Could not save V65's own choice of a pair", "zz-pairs")
     return reply(" · ".join(s["reason"] for s in slates), slates=slates, started=registration["started"],
                  pool=pool_of(V.sydney_day(now)), version=PRIMARY["version"] if now >= V.utc(routing.V58_START_UTC) else VERSION)
 
@@ -375,6 +392,10 @@ def validate(root, rec, day, registration, now, *, archive=False):
     """Independently reproduce the five lines and verify dated source references. ``archive``: also
     compare the prices with the stored price files (the writer and the audit do)."""
     if not isinstance(rec, dict):
+        return False
+    try:                                         # every V65 field first, then V63's lock inside it as before
+        rec = v65.unwrap(rec, folder(root), day, least=floor(day))
+    except BAD + (OSError,):
         return False
     if midnight.is_lock(rec):
         return midnight.validate(rec, day, folder(root), now, root=root if archive else None)
@@ -482,10 +503,11 @@ def audit(ctx):
             if scores:
                 totals["wins"] += int(won)
                 totals["official_wins"] += int(won)
-                if rec["version"] in (hybrid.VERSION, hybrid.NAMED):
-                    observation = hybrid.compare(rec, scores)
-                    if rec["version"] == hybrid.VERSION:
-                        observation["trial"] = hybrid.grade_trial(ctx.root, rec, ctx.now, finals)
+                own = v65.v63_of(rec)            # V63 stays comparable with V58, whoever issued the pick
+                if own["version"] in (hybrid.VERSION, hybrid.NAMED):
+                    observation = hybrid.compare(own, scores)
+                    if own["version"] == hybrid.VERSION:
+                        observation["trial"] = hybrid.grade_trial(ctx.root, own, ctx.now, finals)
                     comparisons.append(observation)
             recent.append({"day": day, "issued": rec["issued"], "status": status, "scores": scores,
                            "won": won, "lines": rec["lines"], "teams": [

@@ -26,9 +26,14 @@ def imports(path):
     return out
 
 
-def test_only_the_website_knows_v64_and_only_its_view():
+def test_only_the_website_view_and_v65_know_v64():
     users = {p.name: imports(p) & OURS for p in ROOT.glob("*.py") if p.stem not in OURS and imports(p) & OURS}
-    assert users == {"matchday_site.py": {"v64_site"}}
+    # Since 28 December 2026 V65 reads V64 through one adapter. Its research and the read-only price agents use V64's
+    # mathematics. V63's own files still never import it, so V63 stays an independent comparison.
+    assert users.pop("matchday_site.py") == {"v64_site"}
+    assert users.pop("v65_adapters.py") == {"v64_worker", "v64_config"}
+    assert set(users) == {"v65_train.py", "v65_research.py", "zz_agent_market.py", "zz_agent_tactics.py"}
+    assert not {p.name for p in ROOT.glob("v6[0-3]_*.py") if imports(p) & OURS}
     for path in [*(ROOT / ".github/workflows").glob("*.yml"), *(ROOT / "scripts").glob("*")]:
         if path.name != "v64-unofficial.yml" and path.is_file():
             assert "v64" not in path.read_text(encoding="utf-8").lower(), path.name

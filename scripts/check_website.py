@@ -16,6 +16,8 @@ from playwright.sync_api import expect, sync_playwright
 
 PORT = 8599
 OUT = Path(os.environ.get("SHOTS", "website-shots"))
+# A pull request's page soon builds itself from main's own copy, which can still have the earlier seven agents.
+AGENT_CARDS = (10,) if os.environ.get("GITHUB_REF", "") == "refs/heads/main" else (7, 10)
 HIDDEN = re.compile(r"\bV(?:8|9|[1-5]\d)\b|Studio|Unlock|Upgrade|Traceback|Error", re.I)
 SCREENS = (("home", None, "Pick your"), ("highlights", '#main button:has-text("All prediction highlights")', "Prediction highlights"), ("matches", "#nav button:nth-child(2)", "Matches"),
            ("one-game", "#nav button:nth-child(3)", "1 game"),
@@ -230,7 +232,7 @@ def main():
             except OSError:
                 time.sleep(1)
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
             check_outcome_highlight(browser)
             check_finished_matches(browser)
             for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
@@ -259,8 +261,8 @@ def main():
                         problems.append(f"{device} {name}: '{words}' is missing")
                     if "Gamble responsibly" not in text or "1800 858 858" not in text:
                         problems.append(f"{device} {name}: the responsible gambling note is missing")
-                    if name == "agents" and frame.locator(".agent").count() != 7:
-                        problems.append(f"{device}: expected seven independent agent cards")
+                    if name == "agents" and frame.locator(".agent").count() not in AGENT_CARDS:
+                        problems.append(f"{device}: expected ten independent agent cards")
                     if name in ("score-previous-date", "wdl-previous-date"):
                         selected = frame.locator(".prediction-days button[aria-pressed=true]")
                         expect(selected).to_be_in_viewport()

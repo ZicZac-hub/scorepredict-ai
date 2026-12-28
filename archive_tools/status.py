@@ -57,6 +57,18 @@ def growth(repo, now):
     return dict(sorted(days.items()))
 
 
+def official_engine(repo):
+    """The engine that decides undecided days now, from the release's own files. Past picks keep their own label."""
+    data = Path(repo) / "data"
+    try:
+        switch = json.loads((data / "v65/switch.json").read_text(encoding="utf-8"))
+        if switch["mode"] == "official" and (data / "zz_agents/exact_five_big/v65_registration.json").exists():
+            return "V65"
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return "V63"
+
+
 def count_doubles(store):
     out = {}
     for folder in sorted((store.root / "prediction-history/doubles").glob("*")):
@@ -104,7 +116,7 @@ def build(repo, folder, summary, store, now=None):
                     "disagreements": len(store.latest("finished-matches/disagreements")),
                     "impossible": len(store.latest("finished-matches/impossible"))},
         "detail": {k: len(store.latest(f"football-data/{k}")) for k in ("match-stats", "player-games", "lineups", "injuries", "events", "provider-forecasts", "odds-index")},
-        "predictions": {"official_engine": "V63", "unofficial_engine": "V64", "official_doubles": sum(d["official"] for d in doubles.values()),
+        "predictions": {"official_engine": official_engine(repo), "unofficial_engine": official_engine(repo), "benchmarks": ["V63", "V64"], "official_doubles": sum(d["official"] for d in doubles.values()),
                         "unofficial_doubles": len(store.latest("prediction-history/unofficial-pair")), "v64_records": len(v64),
                         "by_engine": doubles, "single_matches": singles, "single_matches_total": sum(singles.values()),
                         "recalculations": sum(len(store.latest(f"prediction-history/recalculations/{d.name}")) for d in (folder / "prediction-history/recalculations").glob("*"))},

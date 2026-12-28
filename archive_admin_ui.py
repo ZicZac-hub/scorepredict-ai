@@ -150,7 +150,8 @@ def show(st, s, now=None):
     st.subheader("Backup on your PC")
     st.write(s["windows_backup"]["note"])
     st.subheader("Predictions by engine")
-    st.caption("Each engine is counted alone. V63 is official. V64 is unofficial.")
+    now = p.get("official_engine") or "V63"
+    st.caption(f"Each engine is counted alone. {now} issues the official and the unofficial pick now. Every earlier pick stays with the engine that made it. V64 is a private comparison.")
     st.dataframe([{"Engine": k, "Frozen": d["frozen"], "Official": d["official"], "Rejected candidates": d["rejected"], "Graded": d["graded"], "Hits": d["five_hits"]}
                   for k, d in sorted(p["by_engine"].items(), key=lambda kv: (not kv[0].startswith("V"), -int(kv[0][1:]) if kv[0][1:].isdigit() else 0))],
                  use_container_width=True, hide_index=True)

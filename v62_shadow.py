@@ -200,7 +200,7 @@ def timing(root, now, finals):
         if not midnight.is_lock(rec) or not midnight.validate(rec, path.stem, five.folder(root), now):
             continue
         # Timing must keep the same V58 model on both sides, even for V63 decisions.
-        for leg in rec.get("v58_reference", rec)["legs"]:
+        for leg in (lambda own: own.get("v58_reference", own))(rec.get("v63_reference", rec))["legs"]:
             fid = str(leg["fixture"]["fixture_id"])
             late = read(Path(root) / V.OUT_NAME / "v52_game_sets" / path.stem / f"{fid}.json")
             got = settle.leg_state(root, leg["fixture"], rec["issued"], finals, now)
@@ -245,7 +245,7 @@ def kinds(root, now, finals):
         day, rec = path.stem, read(path)
         engine = routing.five_engine(day, rec)
         kind = f"official {engine}, " + ("owner-named pair" if owner.pair(day) else "chosen by the app")
-        cutoff = "midnight Sydney" if owner.early(day) else "20 to 25 minutes before the first kickoff" if engine in ("V58", "V63") else "20 to 45 minutes before the first kickoff"
+        cutoff = "midnight Sydney" if owner.early(day) else "20 to 25 minutes before the first kickoff" if engine in ("V58", "V63", "V65") else "20 to 45 minutes before the first kickoff"
         try:
             if not five.validate(root, rec, day, registration, now):
                 raise ValueError

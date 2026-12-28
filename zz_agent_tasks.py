@@ -1,4 +1,4 @@
-"""What each of the seven agents really does (see ``zz_agents``).
+"""What each of the ten agents really does (see ``zz_agents``).
 
 Every task reads saved records and returns numbers it worked out itself. Only two tasks act:
 ``zz-data.fetch_finals`` asks the provider for finals that are overdue, through the same bounded
@@ -50,7 +50,7 @@ SITE_FILES = ("app.py", "site_reload.py", "matchday_site.py", "website_build.py"
               "zz_agents.py", "zz_agent_tools.py", "zz_agent_tasks.py", "zz_agent_learning.py", "zz_agent_research.py",
               "zz_agent_diagnosis.py", "zz_agent_watch.py", "zz_agent_matches.py", "v60_ahead.py", "v59_owner_pair.py",
               "v61_owner_lock.py", "v63_double.py", "v54_prices.py", "v62_prices.py", "v62_official.py", "v62_late_locks.py", "v53_market.py", "v51_settle.py",
-              "v56_double.py", "v57_big_five.py", "v56_official.py")
+              "v56_double.py", "v57_big_five.py", "v56_official.py", "v65_model.py", "v65_adapters.py", "v65_double.py", "v65_site.py", "zz_agent_critic.py")
 
 
 def sydney_day(value):
@@ -848,6 +848,22 @@ def update_deployment(ctx):
     return {"summary": "Website: " + words[host], "metrics": {"host": host, "http": code}}
 
 
+def v65_preview(ctx, directory, day, view, legs):
+    """V65's lines for the pair V63 has just previewed. Written after all locking work; a young one is kept."""
+    import v65_double as v65
+    from zz_agent_tools import write
+    path = directory / v65.PREVIEW
+    saved = read(path)
+    if not v65.fresh_enough(saved, view, ctx.now):
+        try:
+            saved = v65.seal(v65.preview(ctx.root, directory, ctx.now, day, view, legs))
+            write(path, saved)
+        except v65.base.BAD + (OSError, RuntimeError) as exc:
+            ctx.issue("v65_preview", day, f"The combined preview is unavailable: {type(exc).__name__}", "zz-pairs")
+            return {"day": day, "state": "unavailable"}
+    return {k: saved.get(k) for k in ("day", "as_of", "expires", "state", "coverage", "lines", "combination", "v63_lines", "v63_coverage", "v64_lines")}
+
+
 def five_task(ctx):
     # Keep heavy statistical dependencies out of imports in the web process.
     # From 21 Dec 2026 (owner: "start predicting big league") the five-line tasks run V57,
@@ -857,8 +873,12 @@ def five_task(ctx):
     if kind == "five_select":
         import v57_big_five as daily
         import v63_double as hybrid
+        import v65_double as v65
         directory = daily.folder(ctx.root)
         reg = hybrid.registration(directory, ctx.now)
+        release = v65.start(ctx.root, directory, ctx.now, ctx.env)
+        if release is None and v65.enabled(ctx.root, ctx.env):
+            ctx.issue("v65_release", "files", "The new engine's weights or registration cannot be used. The earlier engine decides undecided days", "zz-update", "fail")
     result = study[kind](ctx)
     if kind in ("five_select", "five_results"):
         # After the official work of this run, which it can never stop, delay or change.
@@ -880,17 +900,24 @@ def five_task(ctx):
         # Never spend any of the lock window producing a speculative preview before a decision.
         # The outer research flags are the worker's read-only training contract. The
         # separately registered official decision has its own engine and live status.
-        if daily.V.sydney_day(ctx.now + daily.owner.AHEAD) >= hybrid.FIRST:
+        ahead = daily.V.sydney_day(ctx.now + daily.owner.AHEAD)
+        if ahead >= hybrid.FIRST:
             result["metrics"].update(version=hybrid.VERSION, official_engine="V63", reference_engine="V58",
                                      v63_started=reg["started"], v63_from_day=hybrid.FIRST)
-            result["summary"] = "V63 Exact Five Double · " + result["summary"]
+            name = "V63"
+            if release and ahead >= v65.FIRST:
+                name = "V65"
+                result["metrics"].update(version=v65.VERSION, official_engine="V65", reference_engine="V63",
+                                         v65_started=release["started"], v65_from_day=v65.FIRST)
+            result["summary"] = name + " Exact Five Double · " + result["summary"]
         shown = None
         for day in daily.owner.days_ahead(ctx.now):
             if not hybrid.active(directory, day, ctx.now) or (directory / "decisions" / (day+".json")).exists():
                 continue
             try:
                 from zz_agent_tools import write
-                view = hybrid.preview(ctx.root, ctx.now, day)
+                legs = []
+                view = hybrid.preview(ctx.root, ctx.now, day, legs)
                 # A day whose last window has passed has nothing to preview: look at the next one.
                 if shown is None or view.get("fixtures"):
                     shown = view
@@ -900,6 +927,8 @@ def five_task(ctx):
                 ctx.issue("v63_preview", day, f"V63 preview unavailable: {type(exc).__name__}", "zz-pairs")
                 break
             if view.get("fixtures"):
+                if v65.active(ctx.root, directory, day, ctx.now, ctx.env):
+                    result["metrics"]["v65_preview"] = v65_preview(ctx, directory, day, view, legs)
                 break
     if kind in ("five_select", "five_results"):
         # What the automatic rule would have chosen beside a named pair. Research, after the official work.
@@ -943,6 +972,14 @@ def news_task(ctx):
     return monitored(ctx, news.search(ctx))
 
 
+def _of(module, name):
+    """The V65 studies need numpy and the engines. The website imports this file, so they are loaded only when run."""
+    def run(ctx):
+        import importlib
+        return getattr(importlib.import_module(module), name)(ctx)
+    return run
+
+
 HANDLERS = {
     **{(agent, kind): five_task for agent, (kind, _) in FIVE_TASKS.items()},
     ("zz-data", "freshness"): data_freshness, ("zz-data", "fetch_finals"): data_fetch_finals,
@@ -957,6 +994,9 @@ HANDLERS = {
     ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,
     ("zz-update", "workflows"): update_workflows, ("zz-update", "restart_job"): update_restart,
     ("zz-update", "integrity"): update_integrity, ("zz-update", "deployment"): update_deployment,
+    ("zz-scores", "register"): _of("zz_agent_v65", "register"), ("zz-audit", "engines"): _of("zz_agent_v65", "audit"),
+    ("zz-update", "release"): _of("zz_agent_release", "check"), ("zz-market", "history"): _of("zz_agent_market", "task"),
+    ("zz-tactics", "scenarios"): _of("zz_agent_tactics", "task"), ("zz-critic", "review"): _of("zz_agent_critic", "task"),
 }
 
 if __name__ == "__main__":

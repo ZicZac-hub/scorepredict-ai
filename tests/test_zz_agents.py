@@ -1,4 +1,4 @@
-"""The seven agents: queue, recovery, limits, checks on frozen picks, and how they are wired in."""
+"""The ten agents: queue, recovery, limits, checks on frozen picks, and how they are wired in."""
 from datetime import datetime, timedelta, timezone
 import fcntl
 import hashlib
@@ -58,7 +58,7 @@ def save(root, name, obj):
 # ------------------------------------------------------------------ queue
 
 def test_every_agent_has_a_schedule_and_a_handler():
-    assert {a for a, *_ in Z.SCHEDULE} == set(Z.AGENTS) and len(Z.AGENTS) == 7
+    assert {a for a, *_ in Z.SCHEDULE} == set(Z.AGENTS) and len(Z.AGENTS) == 10
     assert all((a, k) in Z.HANDLERS for a, k, *_ in Z.SCHEDULE)
 
 
@@ -164,6 +164,21 @@ def test_an_issue_closes_when_the_check_no_longer_finds_it(tmp_path):
     bad[0] = False
     o.add("zz-data", "x", key="2"); o.save(); o.tick()
     assert Z.control_centre(tmp_path, NOW)["issues"] == []
+
+
+def test_agents_page_translates_internal_roles_without_editing_saved_messages(tmp_path):
+    o = orch(tmp_path)
+    answers = ["V52 series (includes challenger days) won 2 of 13", "V52 challenger is locked"]
+    o.state["messages"] = [{"answer": answer, "outcome": "done"} for answer in answers]
+    o.save()
+    path = tmp_path / "zz_agents" / "state.json"
+    before = path.read_bytes()
+
+    view = Z.control_centre(tmp_path, NOW)
+    assert [m["answer"] for m in view["messages"]] == [
+        "Comparison model is locked", "engine series (includes days tested for comparison) won 2 of 13"
+    ]
+    assert path.read_bytes() == before
 
 
 def test_the_website_shows_no_engine_names(tmp_path):

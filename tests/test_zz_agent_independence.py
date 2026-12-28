@@ -14,8 +14,8 @@ import zz_agent_worker as worker
 from zz_agent_tools import Permanent
 
 
-def test_all_seven_start_before_any_finish_and_survive_a_dead_worker(tmp_path):
-    barrier = Barrier(7, timeout=8)
+def test_all_ten_start_before_any_finish_and_survive_a_dead_worker(tmp_path):
+    barrier = Barrier(10, timeout=8)
     def invoke(packet, env, limit):
         barrier.wait()
         if packet["task"]["agent"] == "zz-scores":
@@ -25,7 +25,7 @@ def test_all_seven_start_before_any_finish_and_survive_a_dead_worker(tmp_path):
     with patch.object(worker, "invoke", invoke):
         o = orch(tmp_path, schedule=tuple(tasks.values()))
         report = o.tick(independent=True)
-    assert report["ran"] == 7 and len(o.results) == 6
+    assert report["ran"] == 10 and len(o.results) == 9
     assert len(o.queue["open"]) == 1 and o.queue["open"][0]["agent"] == "zz-scores"
     assert o.queue["open"][0]["attempts"] == 1
     assert Z.status_of("zz-scores", o.state, o.queue, NOW) == "failed"

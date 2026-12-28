@@ -749,12 +749,15 @@ def _save_quotes(out, forecast, raw, observed, fetched_at, phase, query):
               "correct_score_market_quotes": parsed["quotes"]}
     # Match-winner, over/under and both-teams-to-score prices from the same answer
     # (no extra request), kept for research on combining markets.
-    from v47_archive import compact_markets
+    from v47_archive import compact_handicaps, compact_markets
     for item in raw if isinstance(raw, list) else []:
         if isinstance(item, dict) and str((item.get("fixture") or {}).get("id")) == str(forecast["fixture_id"]):
             markets = compact_markets(item)
             if markets:
                 record["other_markets"] = markets
+            handicaps = compact_handicaps(item)
+            if handicaps:                      # its own field: nothing that reads ``other_markets`` sees it
+                record["handicap_markets"] = handicaps
             break
     record["record_sha256"] = digest(record)
     stamp = utc(observed).strftime("%Y%m%dT%H%M%SZ")

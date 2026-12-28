@@ -1,4 +1,6 @@
-> **Six agents (20 Dec 2026):** Data, score research, the exact-five pick, independent audit, website and maintenance are checked around the clock by six programs with a shared task queue. They never make or change a prediction. See [The six agents](ZZ_AGENTS.md).
+> **V65 (28 Dec 2026, live by the owner's decision, performance under evaluation):** From 29 December V65 decides the exact five double. It combines V63's and V64's complete score grids with frozen, fitted weights (65% and 35%). On 1,039 earlier matches the gain over V63 was 0.0009 log loss a match. A better hit rate is not proven. V63 and V64 go on beside it as benchmarks, and ten agents check every pick. See [V65](V65_OFFICIAL.md).
+
+> **Agents (20 Dec 2026, ten from 28 Dec):** Data, score research, the exact-five pick, independent audit, website and maintenance are checked around the clock by independent programs with a shared task queue. See [the ten agents](ZZ_AGENTS.md).
 
 > **V54 (19 Dec 2026, live by the owner's decision, not research-approved):** Every game now also uses the win / draw / win, both-teams-to-score and every over / under price, through one fitted goals model whose weight is learned on earlier days. On unseen days it lowered the log loss by 0.0015 a day (95% range 0.0003 to 0.0028); the hit rate of the five doubles is not shown to change. The official double now chooses among every league the app covers. See [V54](V54_UPGRADE.md).
 

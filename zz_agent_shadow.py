@@ -9,6 +9,11 @@ from zoneinfo import ZoneInfo
 from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR, read, utc
 
 
+def v63_part(rec):
+    """V63's sealed answer inside a V65 decision, or the record itself. This comparison stays V63 against V64."""
+    return rec["v63_reference"] if isinstance(rec, dict) and isinstance(rec.get("v63_reference"), dict) else rec
+
+
 def shared_targets(root, now):
     """Return only fixture identities. Do not give either model's scores to the external panel."""
     base = root / "v64"
@@ -53,6 +58,35 @@ def shared_targets(root, now):
     return []
 
 
+def official_targets(root, now):
+    """(the two fixtures of V65's open preview or fresh lock, what they belong to), or ([], None).
+
+    Identities only: no engine's scores go to an outside service. Previews first, then the owner's unofficial pair."""
+    from v53_slate import intact
+    folder, found = root / DIR / BIG_FIVE_DIR, []
+    keys = ("fixture_id", "home_team_id", "away_team_id", "kickoff_utc")
+    view = read(folder / "v65_preview.json")
+    try:
+        if intact(view) and view["prediction_engine"] == "V65" and view["preview_only"] is True and now < utc(view["expires"]) and not (
+                folder / "decisions" / (view["day"] + ".json")).exists():
+            found.append((view["fixtures"], {"engine": "V65", "kind": "official preview", "day": view["day"], "as_of": view["as_of"], "sha256": view["record_sha256"]}))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        pass
+    for track, sub in (("official", BIG_FIVE_DIR), ("unofficial", UNOFFICIAL_DIR)):
+        for path in sorted((root / DIR / sub / "decisions").glob("????-??-??.json"))[-2:]:
+            rec = read(path)
+            try:
+                if rec["prediction_engine"] == "V65" and intact(rec) and now < min(utc(x["fixture"]["kickoff_utc"]) for x in rec["legs"]):
+                    found.append(([x["fixture"] for x in rec["legs"]], {"engine": "V65", "kind": track + " lock", "day": rec["day"], "as_of": rec["cutoff"], "sha256": rec["record_sha256"]}))
+            except (KeyError, TypeError, ValueError):
+                continue
+    for fixtures, about in found:
+        targets = [{k: str(f[k]) for k in keys} for f in fixtures if all(f.get(k) is not None for k in keys)]
+        if len({t["fixture_id"] for t in targets}) == 2 and all(t[k].isdecimal() for t in targets for k in keys[:-1]):
+            return targets, about
+    return [], None
+
+
 def panel_overlap(root, ids):
     """Latest research run only. Selection does not establish that a vote was saved."""
     report = read(root / "llm_research" / "status.json") or {}
@@ -79,7 +113,7 @@ def _audit(ctx, rows, totals):
             day = case["day"]
             if utc(day + "T00:00:00Z").date().isoformat() != day:
                 raise ValueError("invalid day")
-            ref = read(ctx.root / DIR / folder / "decisions" / (day + ".json"))
+            ref = v63_part(read(ctx.root / DIR / folder / "decisions" / (day + ".json")))
             matched = read(ctx.root / "v64" / "matched" / track / (day + ".json"))
             if not (intact(ref) and intact(matched) and matched["record_sha256"] == case["matched_sha256"]
                     and ref["record_sha256"] == case["primary_sha256"] and intact(matched["forecast"])
@@ -156,7 +190,7 @@ def check(ctx, metrics):
         import website_routing
         current = [r for r in rows if r["track"] == "official" and r.get("matched_sha256")]
         for row in current:
-            rec = read(ctx.root / DIR / BIG_FIVE_DIR / "decisions" / (row["day"] + ".json"))
+            rec = v63_part(read(ctx.root / DIR / BIG_FIVE_DIR / "decisions" / (row["day"] + ".json")))
             if website_routing.five_engine(row["day"], rec) != "V63" or rec["record_sha256"] != row["primary_sha256"]:
                 raise ValueError("primary route changed")
         result.update(routes=len(current), summary=f"{len(current)} primary records checked for separation")

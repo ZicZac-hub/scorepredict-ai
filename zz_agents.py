@@ -1,4 +1,4 @@
-"""Seven independent workers and a single durable publisher for the Agents page.
+"""Ten independent workers and a single durable publisher for the Agents page.
 
 Each role has its own work, timeout, retry state, observations and permitted tools.
 Only the scheduler commits queue transitions. Research stays in data/zz_agents.
@@ -21,6 +21,7 @@ import tempfile
 import time
 
 from zz_agent_tasks import HANDLERS
+from zz_agent_findings import record as record_finding
 from zz_agent_learning import observe
 from zz_agent_tools import (AGENTS, BACKOFF_MINUTES, BIG_FIVE_WAKE_GAP, DIR, HERE, KEEP_CLOSED, KEEP_LOG_DAYS, KEEP_MESSAGES,
                             FIVE_TASKS, MAX_ATTEMPTS, PUBLISH_LAG, REPEAT_AFTER, SCHEDULE, TIMEOUTS, VERSION, Permanent,
@@ -201,6 +202,10 @@ class Orchestrator:
             observe(name, out.get("metrics") or {}, self.state, self.now.isoformat(), self.ask)
             self.track_issues(name, reply["issues"])
             self.close_attempt(task, "done", summary=out.get("summary"), seconds=spent)
+        try:
+            record_finding(self.base, task, {**reply, "message": redact(reply.get("message") or "", self.env)}, task["started_at"], self.now.isoformat(), spent)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            self.log(at=self.now.isoformat(), agent=agent, task=kind, id=task["id"], outcome="unrecorded", error=type(exc).__name__, executor=self.executor)
         self.save()
 
     def run_one(self, task):
@@ -225,7 +230,7 @@ class Orchestrator:
                 self.clock()
                 busy = {t["agent"] for t in self.queue["open"] if t["status"] == "running"}
                 for task in self.ready(only):
-                    if time.monotonic() >= deadline or len(ran) + len(futures) >= 30:
+                    if time.monotonic() >= deadline or len(ran) + len(futures) >= 45:
                         break
                     agent = task["agent"]
                     if agent in busy:
@@ -287,7 +292,7 @@ class Orchestrator:
             if independent:
                 ran = self.run_workers(only, t0 + budget)
             else:
-                while time.monotonic() - t0 < budget and len(ran) < 30:
+                while time.monotonic() - t0 < budget and len(ran) < 45:
                     ready = self.ready(only)
                     if not ready:
                         break
@@ -357,7 +362,12 @@ def plain(value):
         return {k: plain(v) for k, v in value.items()}
     if isinstance(value, list):
         return [plain(v) for v in value]
-    return re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value) if isinstance(value, str) else value
+    if not isinstance(value, str):
+        return value
+    value = re.sub(r"\b[vV]\d{1,2}(?:[._]\d+)*\w*", "engine", value)
+    # Stored settlement and daily pick summaries also appear in agent replies.
+    value = value.replace("includes challenger days", "includes days tested for comparison")
+    return value.replace("engine challenger", "Comparison model")
 
 
 def unversioned(value):
@@ -417,9 +427,11 @@ def control_centre(root, now=None):
     training = metric("zz-scores.five_fit")
     return plain({"available": True, "agents": agents,
             "comparison": (metric("zz-audit.five_results").get("engine_check") or {}).get("scoreboard"),
-            "five_study": {"engine": "Blended model" if study.get("official_engine") == "V63" else None,
-                           "reference_engine": "Match model" if study.get("reference_engine") == "V58" else None,
-                           "from_day": study.get("v63_from_day"),
+            # The blend's own record against the match model goes on, whichever engine issues the pick.
+            "five_study": {"engine": "Blended model" if study.get("official_engine") in ("V63", "V65") else None,
+                           "reference_engine": "Match model" if study.get("reference_engine") in ("V58", "V63") else None,
+                           "current": "Combined engine" if study.get("official_engine") == "V65" else None,
+                           "from_day": study.get("v65_from_day") or study.get("v63_from_day"),
                            "preview": study.get("v63_preview"), "slates": study.get("slates", []), "started": study.get("started"),
                            "checked": (results.get("zz-pairs.five_select") or {}).get("at"),
                            "results": unversioned(metric("zz-audit.five_results")),
@@ -449,7 +461,7 @@ def main(argv=None):
     p.add_argument("--tick", action="store_true", help="run everything that is due")
     p.add_argument("--agent", choices=tuple(AGENTS), help="run this agent's tasks now")
     p.add_argument("--if-stale", type=int, metavar="MIN", help="do nothing when the last tick is newer than this")
-    p.add_argument("--start-all", action="store_true", help="run all seven on release, including already filled slots")
+    p.add_argument("--start-all", action="store_true", help="run all ten on release, including already filled slots")
     p.add_argument("--budget", type=int, default=120)
     p.add_argument("--executor", default="manual")
     p.add_argument("--root", default=str(HERE / "data"))

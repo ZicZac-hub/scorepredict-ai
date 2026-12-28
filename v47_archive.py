@@ -128,6 +128,34 @@ def compact_odds(raw):
 OTHER_MARKETS = {"match winner": "1x2", "goals over/under": "over_under", "both teams score": "btts"}
 
 
+def compact_handicaps(item):
+    """Asian handicap prices per bookmaker, as the provider labels them ("Home -0.5"). From the same answer as the
+    other prices, so no extra request. For the price history only: no engine reads them."""
+    v, out = _v47(), {}
+    for book in (item.get("bookmakers") if isinstance(item, dict) else None) or []:
+        if not isinstance(book, dict) or not str(book.get("name") or "").strip():
+            continue
+        for bet in book.get("bets") or []:
+            if not isinstance(bet, dict) or " ".join(str(bet.get("name") or "").casefold().split()) != "asian handicap":
+                continue
+            try:
+                update = v.utc(bet.get("update") or book.get("update") or item.get("update")).isoformat()
+            except v.BAD:
+                continue
+            prices = {}
+            for value in bet.get("values") or []:
+                try:
+                    price = float(value["odd"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                label = " ".join(str(value.get("value") or "").split())[:20]
+                if label and math.isfinite(price) and price > 1:
+                    prices[label] = price
+            if prices:
+                out[str(book["name"]).strip()[:90]] = {"update_utc": update, "prices": prices}
+    return out
+
+
 def compact_markets(item):
     """Match-winner, over/under and both-teams-to-score prices per bookmaker.
 

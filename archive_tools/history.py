@@ -14,7 +14,7 @@ Rules
   ``rev`` number. Nothing already written is edited or removed.
 * The same record from ten files is stored once.
 * A value no source reported stays empty. Nothing is worked out or filled in.
-* Each prediction engine has its own folder. V63 and V64 never share a file.
+* Each prediction engine has its own folder. V63, V64 and V65 never share a file.
 * DIR is the checkout of the ``history-archive`` branch. The run and its bookmark are published in one commit, so a
   run that is interrupted leaves nothing behind and the next one starts from the same place.
 """
@@ -211,6 +211,9 @@ class Collector:
             (r"data/prematch/snapshots/\d+/.+\.json$", self.match_forecast_snapshot),
             (r"data/prematch/rescores/records/.+\.json$", self.match_forecast_revision),
             (r"data/v64/(?:locks|matched|forecasts)/.+\.json$", self.v64),
+            (r"data/zz_agents/v65/register/[\d-]+\.jsonl$", self.v65_register),
+            (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|market|tactics)/[^/]+\.json$", self.v65_study),
+            (r"data/zz_agents/findings/log/[\d-]+\.jsonl$", self.agent_reports),
             (r"data/zz_agents/news/\d+\.json$", self.news),
             (r"data/llm_research/forecasts/.+\.json$", self.panel),
             (r"data/zz_agents/runs/[\d-]+\.jsonl$", self.agent_runs),
@@ -504,6 +507,37 @@ class Collector:
         self.store.add("prediction-history/shadow/V64", path, x.get("issued") or x.get("made") or day,
                        {"day": day, "official": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
 
+    def v65_register(self, path, lines):
+        """V65's and V64's grids of every registered match, one line per match, written before its kickoff."""
+        for line in lines:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            for engine, q in (("V65", r["v65"]), ("V64", r.get("v64"))):
+                if q is None:
+                    continue
+                grid = [q[11*i:11*i + 11] for i in range(11)]
+                side = lambda test: round(sum(p for h, row in enumerate(grid) for a, p in enumerate(row) if test(h, a)), 6)      # noqa: B023,E731
+                self.store.add(f"prediction-history/register/{engine}", f"{r['day']}|{r['fixture']}", r["kickoff"], {
+                    "match": r["fixture"], "day": r["day"], "kickoff": iso(r["kickoff"]), "cutoff": iso(r["cutoff"]), "made": iso(r["made"]), "official": False,
+                    "role": "prospective comparison, every match", "state": r["state"], "home": side(lambda h, a: h > a), "draw": side(lambda h, a: h == a),
+                    "away": side(lambda h, a: h < a), "scores": self.top(grid), "grid": grid, "weights_sha256": r["weights_sha256"], "row_sha256": r["sha256"], "raw": path})
+
+    def v65_study(self, path, x):
+        """Reviews, skipped days, the critic, the agents' views, price stories and match scenarios: each file whole."""
+        kind = Path(path).parent.name if "/reviews/" not in path else "reviews"
+        agent = {"reviews": "zz-audit", "skips": "zz-audit", "critic": "zz-critic", "views": "zz-critic", "pairs": "zz-pairs", "market": "zz-market", "tactics": "zz-tactics"}[kind]
+        when_ = x.get("written_at") or x.get("at") or x.get("issued") or x.get("closed") or self.store.now
+        self.store.add(f"ai-agent-research/{agent}/{kind}", path, x.get("kickoff") or x.get("day") or when_,
+                       {"day": x.get("day"), "kind": kind, "at": iso(when_), "official_result": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
+
+    def agent_reports(self, path, lines):
+        """The structured record of each agent's job, kept whenever it said something new."""
+        for line in lines:
+            if line.strip():
+                r = json.loads(line)
+                self.store.add(f"ai-agent-research/{r['agent']}/reports", f"{r['completed'][:10]}|{r['task']}|{r['job']}|{r['attempt']}", r["completed"], {**r, "raw": path})
+
     # ---- agents
 
     def news(self, path, x):
@@ -613,7 +647,7 @@ def unofficial(store, root):
         graded = Path(root) / "zz_agents/hit_miss/unofficial" / path.name
         g = json.loads(graded.read_text(encoding="utf-8")) if graded.exists() else {}
         store.add("prediction-history/unofficial-pair", x["day"], x["day"], {
-            "day": x["day"], "official": False, "role": "unofficial", "version": x.get("version"), "status": x.get("status", "frozen"), "lines": x.get("lines"),
+            "day": x["day"], "official": False, "role": "unofficial", "engine": x.get("prediction_engine") or "V63", "version": x.get("version"), "status": x.get("status", "frozen"), "lines": x.get("lines"),
             "chance_of_five": _r(x.get("coverage")), "locked": iso(x.get("issued")), "result": g.get("result"), "winning_line": g.get("winning_line"),
             "matches": [{k: m.get(k) for k in ("fixture_id", "home", "away", "kickoff", "score")} for m in g.get("matches") or []],
             "record_sha256": x.get("record_sha256"), "raw": rel})
@@ -704,7 +738,7 @@ main adds to it every three hours. Do not edit it by hand. The original files st
 | `finished-matches` | One line per finished match: 90-minute score, half-time score when reported, and whether the result was checked |
 | `football-data` | Fixtures, match statistics and expected goals, player statistics, line-ups and formations, injuries, events, price lists |
 | `team-history` | Every team by its provider id, with the names it was seen under, and a record per season |
-| `prediction-history` | Doubles and match forecasts, one folder per engine. V63 (official) and V64 (unofficial) never share a file |
+| `prediction-history` | Doubles and match forecasts, one folder per engine, never shared. Official days: V63 to 28 December 2026, V65 from 29 December. V64 is a private comparison |
 | `ai-agent-research` | What each agent found, and its daily totals of finished and failed tasks |
 | `training-data` | Every version of the fitted weights, calibrations and registrations |
 | `historical-archive` | The SHA-256 of every data file on main, and alerts about locked records that changed |
