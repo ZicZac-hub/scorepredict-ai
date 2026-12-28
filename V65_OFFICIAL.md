@@ -148,6 +148,24 @@ The panel of outside services asks about V65's two matches first. If they have n
 
 `data/zz_agents/v65/scoreboard.json` holds the running tables. The weekly job `v65-research.yml` only writes candidates.
 
+## Repairs after the audit of 28 December 2026
+
+No weight, line rule, price limit or saved decision changed. Each repair has a test in `tests/test_v65_repairs.py` that failed before it.
+
+| What was wrong | Now |
+| --- | --- |
+| V64's training read price lists that every lock refuses | The lock's own check decides. For finished days of the archive, which hold no receipt times, the bookmaker's own six-hour limit is checked |
+| A result counted as known 135 minutes after kickoff | It counts from the moment it was received. The guess stays only where no time is stored, and is counted |
+| The same two teams under another fixture number could take the place of the match V65 had named | The named number must stand. Otherwise the name is withdrawn with the reason and the day goes back to the automatic rule |
+| V64's 45 seconds were checked before a match was worked out, not after | The lock waits until the deadline and no longer. A later answer is refused and the match keeps V63's grid |
+| Training stopped with a division by zero when nothing came before a day | Equal shares, which is what the fit pulls towards |
+| An outside AI answer still counted after the kickoff had changed | It counts only for the kickoff it was asked about, and the services are asked again |
+| The research rule "at least one away win" lost the first match's line when the second one got its own | The likeliest five lines that meet both |
+| Picks made without V64, or by V63 while V65 was off, were missing from the tables | `issued` in the scoreboard counts every issued pick. The comparison of the four engines stays apart |
+| The engine's name reached the page's week list, which kept the project's tests red | The page gets "full" or "prices" |
+
+The replay on corrected inputs: [research/v65/CORRECTED_REPLAY.md](research/v65/CORRECTED_REPLAY.md).
+
 ## Known limits
 
 * Most days lose. Five lines cover about 6% to 14% of a pair's chances. Nothing found brings that near 70%.

@@ -249,6 +249,16 @@ def test_8_the_audit_counts_a_day_that_v63_had_to_decide(live, monkeypatch):    
     assert got["issued"]["picks"] == 1 and got["issued"]["hits"] == 1 and got["issued"]["by_state"]["V63 decided"]["picks"] == 1 and got["compared"] == 0
 
 
+def test_8_the_page_gets_the_issued_picks(tmp_path, monkeypatch):
+    import v65_site
+    release(tmp_path, monkeypatch, LIVE_DAY)
+    monkeypatch.setattr(v65_site.v65, "registration", lambda folder: {"started": LIVE_NOW.isoformat()})
+    table = Z65.pair_table([_pick("2027-01-01", Z65.ARMS, True), _pick("2027-01-02", ("v63", "v65", "market"), True)])
+    write(tmp_path / "zz_agents/v65/scoreboard.json", {"pairs": {"official": {**table, "states": {}}}})
+    shown = v65_site.release(tmp_path, LIVE_NOW)["pairs"]
+    assert shown["official"]["compared"] == 1 and shown["official"]["issued"] == {"picks": 2, "hits": 2} and shown["unofficial"]["issued"] == {"picks": 0, "hits": 0}
+
+
 def test_8_registered_matches_without_v64_are_counted_as_issued(tmp_path, monkeypatch):
     from test_v65_agents import _register_row
     import v47_pro_five as V
