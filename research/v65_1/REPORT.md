@@ -161,7 +161,7 @@ Each older eleven counts 0.6 times the next newer one: the smallest squared erro
 ## Not collected, so not used
 
 * **big chances, set-piece goals and counterattacks**: not in the provider's statistics.
-* **coach changes, bench and substitutions planned**: the provider sends the coach and the bench with each line-up; the collector does not keep them yet.
+* **coach changes and bench strength**: kept from 28 December 2026 on (v51_sources._match_context). Too few matches to test yet.
 * **defensive errors leading to shots**: not in the provider's statistics.
 * **expected playing minutes**: no source publishes them. Regular starters stand in.
 * **international duty**: national-team call-ups are not collected.
@@ -170,5 +170,5 @@ Each older eleven counts 0.6 times the next newer one: the smallest squared erro
 * **penalty and set-piece takers**: not named by the provider before a match.
 * **pressing, defensive depth, width, passing tempo and aerial duels**: not in the provider's statistics.
 * **red-card effects**: minutes of red cards exist for a few hundred matches only (research/v65/REPORT.md).
-* **travel distance, time zones, altitude and pitch**: no coordinates of the grounds are stored.
+* **travel distance, time zones, altitude and pitch**: the ground's name and city are kept from 28 December 2026 on. No coordinates are stored.
 * **weather**: no archive of forecasts made before kickoff exists here, and a later weather report would be hindsight.

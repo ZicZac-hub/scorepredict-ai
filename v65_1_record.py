@@ -194,15 +194,21 @@ def selections(root, now, finals):
 
 
 def claim(own, picks, table):
-    """What the protocol asks before anyone may say that V65.1 is better, and how far it is."""
+    """What the protocol asks before anyone may say that V65.1 is better, and how far it is.
+
+    It asks for more hits and for better chances of single matches. While the main arm is V65's own grid the second part is
+    zero by construction, so V65.1 can then be ahead by its choice of matches only and the claim stays open."""
     official = {p["day"]: p for p in picks if p["track"] == "official" and p["engine"] == "V65" and p["state"] == "verified"}
     both = [(r["arms"][config.MAIN]["hit"], official[r["day"]]["hit"]) for r in own if r["state"] == "verified" and r["day"] in official]
     gained, lost = sum(a and not b for a, b in both), sum(b and not a for a, b in both)
     p, enough = sign(gained, lost), len(both) >= NEEDS["settled_doubles"] and table["compared"] >= NEEDS["matches"] and table["days"] >= NEEDS["days"]
-    met = enough and p < .05
+    better = (table.get("gain_on_v65") or {}).get(config.MAIN) or {}
+    more_hits, sharper = enough and p < .05, bool(better.get("low") is not None and better["low"] > 0)
+    met = more_hits and sharper
     return {"days": table["days"], "doubles": len(both), "matches": table["compared"], "needs": NEEDS, "first_review": REVIEW, "hits": sum(a for a, _ in both), "v65_hits": sum(b for _, b in both),
-            "gained": gained, "lost": lost, "p": p, "numbers_met": bool(enough), "statistics_met": bool(met), "independent_reproduction": False,
+            "gained": gained, "lost": lost, "p": p, "numbers_met": bool(enough), "more_hits": bool(more_hits), "better_chances": sharper, "statistics_met": bool(met), "independent_reproduction": False,
             "state": "The numbers are met. An independent reproduction and the owner's decision are still needed." if met else
+            "More hits than V65, but not better chances for single matches, which the rule also asks for." if more_hits else
             "Not shown: enough days, but the difference can be chance." if enough else "Not proven. The shadow run goes on."}
 
 

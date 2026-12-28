@@ -337,15 +337,19 @@ def test_questions_need_many_matches_and_change_nothing():
     assert found[0]["event"] == "draw" and found[0]["z"] > 2.5 and "test it" in found[0]["next"]
 
 
-def test_the_claim_needs_its_numbers_and_its_statistics():
+def test_the_claim_needs_its_numbers_and_its_statistics(monkeypatch):
     table = {"days": 60, "matches": 0, "compared": 1000}
     day = lambda i: f"d{i:03d}"                                                                       # noqa: E731
     own = lambda wins: [{"day": day(i), "state": "verified", "arms": {"control": {"hit": i < wins}}} for i in range(60)]        # noqa: E731
     picks = [{"day": day(i), "track": "official", "engine": "V65", "state": "verified", "hit": 50 <= i < 53} for i in range(60)]
     assert R.claim(own(3), picks, table)["statistics_met"] is False
-    good = R.claim(own(12), picks, table)
+    hits = R.claim(own(12), picks, table)                                                             # V65's own grid: ahead by its matches alone
+    assert hits["more_hits"] and not hits["statistics_met"] and "not better chances" in hits["state"]
+    monkeypatch.setattr(C, "MAIN", "blend_40_60")
+    both, more = [{**r, "arms": {"blend_40_60": r["arms"]["control"]}} for r in own(12)], {**table, "gain_on_v65": {"blend_40_60": {"low": .001}}}
+    good = R.claim(both, picks, more)
     assert good["statistics_met"] and good["gained"] == 12 and good["lost"] == 3 and good["independent_reproduction"] is False and "owner's decision" in good["state"]
-    assert R.claim(own(12), picks, {**table, "compared": 999})["statistics_met"] is False
+    assert not R.claim(both, picks, {**more, "compared": 999})["statistics_met"] and not R.claim(both, picks, {**table, "gain_on_v65": {"blend_40_60": {"low": -.001}}})["statistics_met"]
     assert R.sign(5, 0) < .05 < R.sign(4, 0) and R.sign(0, 0) == 1
 
 

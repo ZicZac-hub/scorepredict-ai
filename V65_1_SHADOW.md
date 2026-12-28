@@ -43,11 +43,15 @@ The first review comes after 28 days and 400 matches. A claim needs 60 days, 60 
 
 Those 60 days are a minimum and will most likely not be enough. At a hit rate near 12% it takes about 13,500 days to show one percentage point more, and about 435 days to show a rise from 12% to 18%. When both engines choose the same pair and lines, which is the usual case, a day says nothing about the difference. The log loss of single matches answers sooner, so it is the first thing to watch.
 
+One more limit, said plainly: V65.1's own forecast uses V65's grid, because no idea passed. It can only be ahead by choosing other matches. The rule also asks for better chances of single matches, which that grid cannot give. So V65.1 as it stands cannot earn a promotion. What can is one of the experiments, `blend_40_60` first, and it would then be registered as the main version for a new count.
+
 ## Football data
 
-Used in the `intel` version and saved with each forecast, each value with its source time: attack and defence over 5, 10 and 20 matches, this season, this venue, stronger and weaker opponents, clean sheets, blanks, new in the league, finishing and goalkeeping against measured expected goals, shots on target, absent regulars, their goals and their real replacements, goalkeeper, top scorer, formation, possession, late goals, goals when behind and ahead at half-time, rest, matches in 7, 14 and 28 days, away trips, league position and second legs. When a line-up is not out, the side's own earlier elevens are weighted. The weight was fitted.
+Used in the `intel` version and saved with each forecast, as known at that stage's cutoff: attack and defence over 5, 10 and 20 matches, this season, this venue, stronger and weaker opponents, clean sheets, blanks, new in the league, finishing and goalkeeping against measured expected goals, shots on target, absent regulars, their goals and their real replacements, goalkeeper, top scorer, formation, possession, late goals, goals when behind and ahead at half-time, rest, matches in 7, 14 and 28 days, away trips, league position and second legs. When a line-up is not out, the side's own earlier elevens are weighted. The weight was fitted.
 
-Not available from the present sources, so not used and never estimated: big chances, set pieces, counterattacks, penalties inside expected goals, defensive errors, pressing, width, tempo, aerial duels, set-piece and penalty takers, coaches, bench, travel, time zones, altitude, pitch, neutral venues, derbies, weather before kickoff, national-team duty. The reason for each stands in `v65_1_intel.NOT_COLLECTED`.
+Not available from the present sources, so not used and never estimated: big chances, set pieces, counterattacks, penalties inside expected goals, defensive errors, pressing, width, tempo, aerial duels, set-piece and penalty takers, travel, time zones, altitude, pitch, neutral venues, derbies, weather before kickoff, national-team duty. The reason for each stands in `v65_1_intel.NOT_COLLECTED`.
+
+The provider's answers about finished matches also name the coaches, the benches, the ground and the round. The project threw them away. From this release on they are saved, without one extra request, so that they can be tested later.
 
 ## Requests
 

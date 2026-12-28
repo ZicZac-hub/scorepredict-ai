@@ -163,3 +163,23 @@ def test_nothing_received_after_the_cutoff_is_read(tmp_path):
         (folder / f"stats_{fid}.json").write_text(json.dumps({"fetched_at_utc": at, "teams": {s: {"xg": 1.2, "shots_on_target": 4, "possession": .5} for s in ("home", "away")}, "players": {}}))
     cut = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
     assert set(I.Evidence(tmp_path, cut).elevens) == {("1", "7")} and set(I.Evidence(tmp_path, cut).stats) == {"1"} and len(I.Evidence(tmp_path).stats) == 2
+
+
+def test_coach_bench_and_ground_are_kept_without_a_request(tmp_path):
+    """The batch answer always held them. They were thrown away."""
+    import json
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    import v51_sources as S
+    side = lambda t: {"team": {"id": t}, "formation": "4-4-2", "coach": {"id": 90 + t, "name": f"Coach {t}"}, "startXI": [{"player": {"id": 100*t + n, "name": "x"}} for n in range(11)],   # noqa: E731
+                      "substitutes": [{"player": {"id": 100*t + 50 + n, "name": "y"}} for n in range(3)] + [{"player": None}]}
+    item = {"fixture": {"id": 5, "status": {"short": "FT"}, "venue": {"id": 7, "name": "Ground", "city": "Town"}}, "teams": {"home": {"id": 1}, "away": {"id": 2}}, "league": {"round": "Final"},
+            "lineups": [side(1), side(2)], "statistics": [], "players": []}
+    got = S._match_context(item)
+    assert got == {"coach": {"1": ["91", "Coach 1"], "2": ["92", "Coach 2"]}, "bench": {"1": ["150", "151", "152"], "2": ["250", "251", "252"]}, "venue": ["7", "Ground", "Town"], "round": "Final"}
+    assert S._match_context({"lineups": [None], "fixture": None}) == {} == S._match_context({})
+    now = datetime(2027, 1, 1, tzinfo=timezone.utc)
+    api = SimpleNamespace(ready=True, PROVIDER="api_football", calls=0, get=lambda path, params, max_age: [item], last={"outcome": "usable"})
+    S.fixture_details(tmp_path, api, ["5"], now)
+    saved = json.loads(next(tmp_path.rglob("stats_5.json")).read_text())
+    assert saved["context"] == got and set(I.Evidence(tmp_path).elevens) == {("5", "1"), ("5", "2")}
