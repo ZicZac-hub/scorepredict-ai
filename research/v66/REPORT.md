@@ -27,6 +27,26 @@ flowchart TD
 * Study A uses official fixture identities only for offline evaluation. V63 won 2 of 5 against a replayed V66's 0 of 5. V64 shared just one settled pair (loss for both). The only V65 pair was pending on the study snapshot. No four-way conclusion is possible. The V66 replay is retrospective.
 * Study B lets each internal arm choose its own pair, one per day. E improved log loss vs A by 0.0237 (95% whole-day bootstrap interval 0.0144–0.0328) but did not improve the double count, exact accuracy or calibration. D and BP reached the independent Poisson boundary. F lacked half-time receipts on day one. Do not compare its totals as identical cohorts. No calibrated ensemble, cross-match effect or reliability threshold has passed a prospective test. No independent multi-engine live comparison exists yet.
 
+### Two-year replay (29 December 2026)
+
+`python research/v66/long_replay.py data work/long_replay.json 2025-01-06` forecasts 152,788 matches on 721 Sydney days, refitted weekly on matches played before each week. Results count as known three hours after kickoff, because the archive does not say when each first became known. Full numbers are in long_replay.json. Nothing here is prospective.
+
+| Version | Log loss | Gain on today's V66 (95%, whole days) | Exact | Daily double: hits of 721 | Promised |
+| --- | --- | --- | --- | --- | --- |
+| Today's V66 (A) | 2.9558 | | 12.35% | 100 (13.9%, 11.5 to 16.6) | 18.8% |
+| Dixon-Coles (B) | 2.9555 | 0.0003 (0.0001 to 0.0004) | 12.33% | 96 (13.3%) | 18.8% |
+| Posterior predictive (C) | 2.9528 | 0.0030 (0.0025 to 0.0035) | 12.17% | 99 (13.7%) | 19.3% |
+| 365-day half-life | 2.9525 | 0.0032 (0.0026 to 0.0039) | 12.42% | 101 (14.0%) | 16.7% |
+| 365-day half-life, posterior | 2.9496 | 0.0062 (0.0054 to 0.0070) | 12.28% | 97 (13.5%) | 17.3% |
+| 365-day half-life, twice the shrinkage | 2.9602 | -0.0045 (-0.0055 to -0.0034) | 12.40% | 109 (15.1%, 12.7 to 17.9) | 13.8% |
+
+* Single matches are well calibrated up to a stated 15%. Above that today's V66 is too sure: 16.7% said, 15.4% hit.
+* Choosing the day's most confident pair picks out the errors, so the double promises 18.8% and hits 13.9%. A coverage shown for a pair is not its chance.
+* Forgetting old matches slowly and integrating over uncertain rates both help the score forecast, with small gains that hold over whole days. A 90-day half-life is worse.
+* The hit rates of the double run from 11.9% to 15.4% and the ranges of all versions overlap, so none is shown to be better.
+* The most a version reached is about 15%, one day in seven. The target of 70% for a five-line exact-score double is not within reach of any method tested here.
+* Next: register "365-day half-life, posterior" as a sealed challenger beside V66, and shrink the pair's stated coverage by a factor fitted only on earlier days.
+
 ### Methods
 
 * A fits independent Poisson goals with league-to-global and venue-specific team shrinkage. Six alternating exposure updates adjust attacking and defensive multipliers for opponent strength. Training counts are capped at six per side to bound the influence of a blowout. This does not truncate the observed labels or forecasts. Constants in SETTINGS are fixed research choices, not estimated optima.

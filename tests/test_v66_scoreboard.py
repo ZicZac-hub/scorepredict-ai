@@ -175,3 +175,32 @@ def test_pages_show_the_comparison_and_plain_reasons(tmp_path):
     assert not at.exception and at.table[0].value["Reason"].tolist() == ["No correct-score prices"]
     at.selectbox[0].select("Agent Status").run()
     assert not at.exception and set(at.table[0].value["Status"]) == {"Disconnected"}
+
+
+def test_the_long_replay_is_shown_as_a_replay_only(tmp_path):
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    seed(tmp_path)
+    at = AppTest.from_string(f"from pathlib import Path\nimport streamlit as st,v66_site\nv66_site.render(st,Path({str(tmp_path)!r}))").run()
+    at.selectbox[0].select("Backtesting").run()
+    text = " ".join(m.value for m in at.markdown)
+    assert not at.exception and "100 times, 13.9%" in text and "promised 18.8%" in text
+    assert "not counted under Model Accuracy" in " ".join(c.value for c in at.caption)
+
+
+def test_the_long_replay_uses_no_later_match(tmp_path):
+    """The replay's training set ends before each week, and its best pair is the true best of all pairs."""
+    import importlib.util
+    import v66_model as M
+    spec = importlib.util.spec_from_file_location("long_replay", D.Path(__file__).parents[1] / "research/v66/long_replay.py")
+    R = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(R)
+    rng = np.random.default_rng(1)
+    games = [dict(id=i, h=2 * i + 1, a=2 * i + 2, day="x", grid=M.fold(np.outer(M.pmf(u), M.pmf(v)))) for i, (u, v) in enumerate(rng.uniform(0.3, 2.5, (40, 2)))]
+    assert R.best_pair(games) == M.rank(games, keep=False)[0]
+    before = dict(M.SETTINGS)
+    rows = [(1000.0 + i, 500.0 + i, i, 1 + i % 4, 5 + i % 3, i % 3, i % 2, 1, None, None) for i in range(60)]
+    R.fits(rows, 2000.0, R.ARMS)
+    assert M.SETTINGS == before
+    with pytest.raises(ValueError, match="late training"):
+        R.fits(rows, 1010.0, {"A": (12, None, "A")})
