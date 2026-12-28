@@ -54,6 +54,43 @@ def test_both_picks_market_cannot_overwrite(tmp_path, monkeypatch):
     assert d.read(base / "market_results/2026-12-29.json")["state"] == "win"
 
 
+def test_a_preview_follows_a_new_weight_or_rule_but_not_a_repeat(tmp_path, monkeypatch):
+    """The preview of 30 December 2026 kept its even split after the learned weight was released."""
+    games = seed(tmp_path)
+    run(tmp_path)
+    base = d.folder(tmp_path)
+    ahead = d.read(base / "decisions/2026-12-29.json")
+    d.save(base / "previews/2026-12-29-preview.json", ahead)
+    (base / "decisions/2026-12-29.json").unlink()
+    now = T - timedelta(minutes=10)                    # still 28 December in Sydney, so this is tomorrow's preview
+    made = dict(ahead, created=now.isoformat(), issued=now.isoformat())
+    for g in made["games"]:
+        g["seen"] = now.timestamp() - 60
+    made["sha"] = d.digest({k: v for k, v in made.items() if k != "sha"})
+    d.save(base / "previews/2026-12-29-preview.json", made)
+
+    def quotes(root, fid):
+        f = next(g for g in games if str(g["fixture_id"]) == str(fid))
+        return [dict(q, fixture_id=str(fid), kickoff_utc=f["kickoff_utc"]) for q in books(now=now)]
+
+    monkeypatch.setattr(source, "load_quotes", quotes)
+    monkeypatch.setattr(m, "slate", lambda *args: {g["id"]: dict(g, status="NS") for g in made["games"]})
+    path = base / "market_previews/2026-12-29.json"
+    monkeypatch.setattr(m, "share_for", lambda root, day: (0.5, {}))
+    m.tick(tmp_path, now, lambda: now)
+    first = d.read(path)
+    assert first["share"] == 0.5
+    later = now + timedelta(minutes=1)
+    m.tick(tmp_path, later, lambda: later)
+    assert d.read(path) == first
+    monkeypatch.setattr(m, "share_for", lambda root, day: (0.9, {}))
+    m.tick(tmp_path, later, lambda: later)
+    assert d.read(path)["share"] == 0.9
+    monkeypatch.setattr(m, "VERSION", "next")
+    m.tick(tmp_path, later, lambda: later)
+    assert d.read(path)["version"] == "next"
+
+
 @pytest.mark.parametrize("cnt,age", [(0, 5), (2, 5), (3, 91)])
 def test_no_forced_market_pick(tmp_path, monkeypatch, cnt, age):
     games = seed(tmp_path)
