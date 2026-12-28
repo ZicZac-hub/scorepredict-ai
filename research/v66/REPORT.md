@@ -1,0 +1,41 @@
+# V66 independent score research
+
+V65 remains the official engine. No promotion is automatic. New forecasts are exploratory until prospective calibration, coverage, selection stability and an independent audit support a change approved by the owner.
+
+```mermaid
+flowchart TD
+  D[API-Football date feeds] --> I[Identity and receipt checks]
+  H[Team and league result receipts] --> I
+  I --> F[Venue and opponent-adjusted rates]
+  F --> G[Score grids and overflow]
+  G --> J[10,000 products per disjoint pair]
+  J --> P[Best five lines and daily ranking]
+  P --> L[Write-once Sydney decisions]
+  L --> A[Independent audit and grading]
+  L --> M[Post-lock price comparison]
+  A --> W[Results and accuracy]
+  W --> S[PostgreSQL mirror]
+  L --> S
+```
+
+### Reproduction and limitations
+
+* The December 26 source revision e11fc2a6fcad86efc39bad79d86686eabbb985a0 reproduced V64's 178,684 distinct results. Among 318,625 copies, five failed validation. The strict reader quarantined four ambiguous fixture IDs (1603104, 1646860, 1611438 and 1611480), leaving 178,680. The later 2f03665b79 archive contains 323,272 copies, five invalid copies, 180,541 unique valid IDs and 180,540 usable matches. Counts refer to the repository. No separate database inventory is assumed.
+* Run `python v66_study.py` to produce work/v66-study.json with daily, league, sample-size, confidence and period splits. Run `python v66_compare.py` for the fixed-pair study. Use Python 3.11+ and the project requirements. Summary files here are exploratory snapshots, independent of the live process.
+* Archived fixture lists cover only the legacy collector's leagues. The raw historical slate is incomplete. Historical replays cannot verify unbiased worldwide selection. Production only accepts independent API-Football date responses, captured before any price filter. The existing shared team and league archive may have uneven historical coverage. No missing time is reconstructed. No partial market, language-model text, projected goal value or existing shortlist is admitted. Supplemental measured and player research is incomplete.
+* Sydney midnights Dec 12–28 had usable training receipts. 1,101 eligible games, 1,073 settled matches, 17 daily pairs, two changed kickoffs void, 1 hit from 15 settled (Wilson 95% interval 1.2%–29.8%), 2.09 expected. A single match win means the modal score hit. A double requires both scores on one line. Probability estimates are uncalibrated. Selection on maximum mass may be overconfident.
+* Study A uses official fixture identities only for offline evaluation. V63 won 2 of 5 against a replayed V66's 0 of 5. V64 shared just one settled pair (loss for both). The only V65 pair was pending on the study snapshot. No four-way conclusion is possible. The V66 replay is retrospective.
+* Study B lets each internal arm choose its own pair, one per day. E improved log loss vs A by 0.0237 (95% whole-day bootstrap interval 0.0144–0.0328) but did not improve the double count, exact accuracy or calibration. D and BP reached the independent Poisson boundary. F lacked half-time receipts on day one. Do not compare its totals as identical cohorts. No calibrated ensemble, cross-match effect or reliability threshold has passed a prospective test. No independent multi-engine live comparison exists yet.
+
+### Methods
+
+* A fits independent Poisson goals with league-to-global and venue-specific team shrinkage. Six alternating exposure updates adjust attacking and defensive multipliers for opponent strength. Training counts are capped at six per side to bound the influence of a blowout. This does not truncate the observed labels or forecasts. Constants in SETTINGS are fixed research choices, not estimated optima.
+* B fits a constrained Dixon–Coles correction using the low-score likelihood. C approximates posterior prediction by matching the first two moments of independent empirical-Bayes Gamma multipliers and integrating the resulting Gamma intensity. Intervals are approximate lognormal rate intervals conditional on offsets, not full joint posterior intervals. D estimates excess variance from residuals. BP estimates a nonnegative shared goal component. E exponentially discounts history with a 180-day half-life. F integrates over half-time scores and observed state-dependent second-half rates. This is an association, not causal evidence of tactics. No invented red cards or minute-specific effects. Exact sums replace random draws.
+* Win, draw, loss and totals are computed before folding the 10+ bins. Joint ranking excludes both overflow bins and keeps the original mass. Calibration error groups modal confidence in five-point bands. Log loss and multiclass Brier score use all 121 bins. Resample full Sydney days for uncertainty, never candidate pairs.
+* Review [Baio and Blangiardo](https://doi.org/10.1080/02664760802684177), [Dixon and Coles](https://doi.org/10.1111/1467-9876.00065), [Karlis and Ntzoufras](https://doi.org/10.1111/1467-9884.00366) and [Koopman and Lit](https://research.vu.nl/en/publications/a-dynamic-bivariate-poisson-model-for-analysing-and-forecasting-m/). State-space filtering, shot-level xG, conditional combinations and availability adjustments need independent, timestamped validation.
+
+### Operation
+
+The existing zz-agents scheduler runs V66 after official tasks. Collection shares the authorised data worker, capped at three dates per pass and 48 calls per UTC day, preserving the priority reserve and stopping at 60% account use. Full discovery can span several passes. The scheduler checks every five minutes, subject to worker lag. The first ten minutes from Sydney midnight form the standard window. Later forecasts have their real issue time and separate status. Research windows are the first ten minutes after the 120, 60 and 30 minute thresholds before the earlier kickoff. A missed window stays missing. Previews, preferred names, late starts and timing studies stay separate.
+
+The existing publisher protects the decisions folder. The pre-match capture job mirrors records in a separate PostgreSQL journal. Failed transactions retry from the repository. No current forecast reads the database mirror. Never edit a seal. To stop the experiment revert the code change and retain all issued records. Review after 28 standard days and 400 verified games. Require at least 60 days, 60 settled daily doubles, 1,000 games, a reproducible stable gain and owner approval before promotion.

@@ -772,4 +772,6 @@ def main():
 
 
 if __name__ == '__main__':
+    from v66_store import checkpoint
+    checkpoint()
     main()
