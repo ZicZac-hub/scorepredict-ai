@@ -1,0 +1,71 @@
+{
+ "data_cutoff": "2026-12-28T13:40:52.377623+00:00",
+ "decision": {
+  "form": "log_linear",
+  "mode": "combined",
+  "rule": "at most 0.001 per match behind V63 and a 95% range (whole days resampled) that ends above -0.003",
+  "superiority_proven": false,
+  "tried": [
+   {
+    "form": "log_linear",
+    "gain_on_v63": {
+     "days": 8,
+     "gain": 0.00429,
+     "high": 0.00774,
+     "low": 0.00115,
+     "matches": 574
+    },
+    "passes": true
+   }
+  ]
+ },
+ "effective_shares": {
+  "v63": 0.6394,
+  "v64": 0.3606
+ },
+ "fitted_at": "2026-12-28T13:40:52.377623+00:00",
+ "form": "log_linear",
+ "inputs": "accepted-prices-1",
+ "mode": "combined",
+ "never_used": [
+  "1557530",
+  "1557531"
+ ],
+ "protocol": "v65-protocol-1",
+ "range_95": {
+  "linear": {
+   "v64": {
+    "high": 0.9,
+    "low": 0.199
+   }
+  },
+  "log_linear": {
+   "v63": {
+    "high": 0.853,
+    "low": 0.437
+   },
+   "v64": {
+    "high": 0.572,
+    "low": 0.173
+   }
+  }
+ },
+ "record_sha256": "658a59eb9996d611dcb1f15ec7726aebd28398f1ecfec6fe494debe78e97ca46",
+ "superiority_proven": false,
+ "training": {
+  "days": 16,
+  "from_day": "2026-12-13",
+  "last_kickoff": "2026-12-28T08:30:00+00:00",
+  "matches": 990,
+  "sha256": "765683b4ef877f6ba6e41df2e91e6d397b9a12bf10fddf284558ef02d86c99f2",
+  "through_day": "2026-12-28"
+ },
+ "v63_version": "v63-double-1",
+ "v64_version": "v64-unofficial-1",
+ "v64_weights_sha256": "d456f0d4deb07368552c3240a40ce9e17ec4eb8c31bd9c24c6b292476e9b423a",
+ "version": "v65-weights-1",
+ "weights": {
+  "v63": 0.66351,
+  "v64": 0.37414
+ }
+}
