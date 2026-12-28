@@ -68,22 +68,22 @@ def show(st, board):
     if board["failed_checks"]:
         st.error(f"{board['failed_checks']} saved V65.1 forecasts failed their checks and are not counted.")
     st.subheader("Every engine")
-    st.dataframe(engine_rows(board), hide_index=True, use_container_width=True)
+    st.dataframe(engine_rows(board), hide_index=True)
     st.caption("Kinds are never added together. A void match, a day without a pick and a forecast still waiting count neither as won nor as lost.")
     for track, title in (("official", "Official picks"), ("unofficial", "Unofficial picks")):
         st.subheader(title)
-        st.dataframe(pick_rows(board, track), hide_index=True, use_container_width=True)
+        st.dataframe(pick_rows(board, track), hide_index=True)
     st.subheader("V65.1 shadow forecasts")
     rows = shadow_rows(board)
     if rows:
-        st.dataframe(rows, hide_index=True, use_container_width=True)
+        st.dataframe(rows, hide_index=True)
     else:
         st.write("None yet.")
     for track, title in (("own", "V65.1's own pairs by stage"), ("official", "V65's pairs with V65.1's versions")):
         got = stage_rows(board, track)
         if got:
             st.subheader(title)
-            st.dataframe(got, hide_index=True, use_container_width=True)
+            st.dataframe(got, hide_index=True)
     if board["skipped_days"]:
         st.write("Days on which V65.1 found no pair: " + ", ".join(board["skipped_days"][-14:]))
 
