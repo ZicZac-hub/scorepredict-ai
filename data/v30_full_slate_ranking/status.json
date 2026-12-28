@@ -1,5 +1,5 @@
 {
-  "candidate_pair_rows_awaiting_verified_finals": 144,
+  "candidate_pair_rows_awaiting_verified_finals": 150,
   "candidate_pair_rows_independently_verified": 2331,
   "complete_day_unweighted_mean_candidate_hit_fraction": 0.04972334682860999,
   "days": [
@@ -59607,13 +59607,13 @@
           "fixture_id": "1575585",
           "kickoff_utc": "2026-12-28T18:45:00+00:00",
           "provider": "API-Football",
-          "status": "before_kickoff"
+          "status": "verified_regulation_final_unavailable"
         },
         {
           "fixture_id": "1575586",
           "kickoff_utc": "2026-12-28T18:00:00+00:00",
           "provider": "API-Football",
-          "status": "before_kickoff"
+          "status": "verified_regulation_final_unavailable"
         }
       ],
       "no_forecasts_created_during_grading": true,
@@ -59625,12 +59625,64 @@
       "sydney_day": "2026-12-29",
       "unique_fixtures_missing_verified_final": 3,
       "unique_fixtures_verified": 0
+    },
+    {
+      "candidate_count": 6,
+      "candidate_hit_rows_are_correlated_not_independent_trials": true,
+      "candidate_pairs_pending": 6,
+      "candidate_pairs_verified": 0,
+      "candidate_rows": [],
+      "complete_slate": false,
+      "exploratory_verified_candidate_rows": {
+        "mean_v8_reference_mass_for_robust_five": null,
+        "model_expected_robust_hits_sum_correlated": null,
+        "observed_robust_five_fraction": null,
+        "observed_robust_five_hits": 0,
+        "observed_v8_optimal_five_hits": 0,
+        "verified_pair_rows": 0
+      },
+      "frozen_source_count": 4,
+      "missing_fixture_evidence": [
+        {
+          "fixture_id": "1557542",
+          "kickoff_utc": "2026-12-29T19:30:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        },
+        {
+          "fixture_id": "1557546",
+          "kickoff_utc": "2026-12-29T19:30:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        },
+        {
+          "fixture_id": "1563370",
+          "kickoff_utc": "2026-12-29T18:00:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        },
+        {
+          "fixture_id": "1575582",
+          "kickoff_utc": "2026-12-29T18:45:00+00:00",
+          "provider": "API-Football",
+          "status": "before_kickoff"
+        }
+      ],
+      "no_forecasts_created_during_grading": true,
+      "original_candidate_catalog_sha256": "a9d94f4c4050051c1b3b710a01b18503b7eb59651f50bf5aad68bb98d4809dad",
+      "original_cutoff_utc": "2026-12-28T19:30:15.322654+00:00",
+      "original_issued_at_utc": "2026-12-28T19:30:18.762235+00:00",
+      "original_policy": "FROZEN",
+      "status": "awaiting_verified_finals",
+      "sydney_day": "2026-12-30",
+      "unique_fixtures_missing_verified_final": 4,
+      "unique_fixtures_verified": 0
     }
   ],
-  "days_still_missing_results": 9,
+  "days_still_missing_results": 10,
   "days_with_some_verified_pairs": 27,
-  "evaluated_at_utc": "2026-12-28T16:35:21.978532+00:00",
-  "frozen_candidate_pair_rows": 2475,
+  "evaluated_at_utc": "2026-12-28T19:35:36.285815+00:00",
+  "frozen_candidate_pair_rows": 2481,
   "fully_verified_slate_days": 20,
   "initial_full_slate_day_review_target": 30,
   "initial_review_ready": false,
@@ -59641,7 +59693,7 @@
   "no_production_model_promotion": true,
   "no_retroactive_chosen_pair_alteration": true,
   "original_abstained_days": 4,
-  "original_frozen_days": 29,
+  "original_frozen_days": 30,
   "overlapping_pairs_are_not_independent_samples": true,
   "partially_verified_slate_days": 7,
   "research_scope": "original_pre_match_write_once_v28_full_candidate_catalogs",

@@ -1,0 +1,132 @@
+{
+  "70_percent_accuracy_not_proven": true,
+  "candidate_catalog": [
+    {
+      "five_robust": [
+        {
+          "score1": "1-0",
+          "score2": "0-1"
+        },
+        {
+          "score1": "1-0",
+          "score2": "1-1"
+        },
+        {
+          "score1": "1-1",
+          "score2": "0-1"
+        },
+        {
+          "score1": "2-0",
+          "score2": "0-1"
+        },
+        {
+          "score1": "1-0",
+          "score2": "0-2"
+        }
+      ],
+      "five_v8_optimal": [
+        {
+          "score1": "1-0",
+          "score2": "1-1"
+        },
+        {
+          "score1": "1-1",
+          "score2": "1-1"
+        },
+        {
+          "score1": "1-0",
+          "score2": "0-1"
+        },
+        {
+          "score1": "1-1",
+          "score2": "0-1"
+        },
+        {
+          "score1": "2-0",
+          "score2": "1-1"
+        }
+      ],
+      "fixture_keys": [
+        [
+          "API-Football",
+          "1563370"
+        ],
+        [
+          "API-Football",
+          "1575582"
+        ]
+      ],
+      "freshness_multiplier": 1.0,
+      "original_v8_top_five_model_mass": 0.066465148249,
+      "rank_quality": 0.065107913016,
+      "source_age_hours": [
+        23.46,
+        23.45
+      ],
+      "v25_lower_envelope_is_uncalibrated": true,
+      "v25_robust_five_under_v8_mass": 0.063072060166
+    }
+  ],
+  "candidate_catalog_sha256": "ddbebdfc4cd9061ed4eac38ab330a0a720477c32dd2b48cda1a23784c1297fb5",
+  "candidate_fixtures": 2,
+  "decision": "V27_ABSTAIN",
+  "eligible_original_source_receipts": [
+    {
+      "away_team_id": "67",
+      "captured_at_utc": "2026-12-27T20:02:07.518285+00:00",
+      "fixture_id": "1563370",
+      "forecast_id": "b83e54a7214a5d4390c9fb084fe929aa96dbbb4c726a46bcd60bdb9595262af1",
+      "home_team_id": "1837",
+      "input_digest": "efa6720c941d7ee67b18167175788307b0fc96d2d7aa9c39567d3ea2b22872e7",
+      "kickoff_utc": "2026-12-29T18:00:00+00:00",
+      "model_key": "v8_near",
+      "model_version": "ziczac-v8-near-kickoff-research-v1",
+      "provider": "API-Football",
+      "source_sha256": "79ecaf50012dbbcc579fc3f9ae24e27e0e4f16f2156d06cee4eb5429887cdf20"
+    },
+    {
+      "away_team_id": "242",
+      "captured_at_utc": "2026-12-27T20:02:19.182201+00:00",
+      "fixture_id": "1575582",
+      "forecast_id": "c3211a866836b2fddac53ac8f6e1efa10ebeee0775377d65c895d216d6024e57",
+      "home_team_id": "4716",
+      "input_digest": "4f1492eb9a24d218667953b6114724070f3ee4bec9725d4c58d1639a45c032cb",
+      "kickoff_utc": "2026-12-29T18:45:00+00:00",
+      "model_key": "v8_near",
+      "model_version": "ziczac-v8-near-kickoff-research-v1",
+      "provider": "API-Football",
+      "source_sha256": "7f9e64a1ded4b0ae9d4b36a9851e58fe47ca518ca666e750a943558012f7a91a"
+    }
+  ],
+  "evaluated_pairs": 1,
+  "excluded_original_sources": {
+    "invalid_source_time": 1084,
+    "not_original_v8_model": 2819,
+    "outside_research_freeze_window": 206
+  },
+  "independent_verified_result_evaluation": true,
+  "original_forecasts_modified": false,
+  "original_v25_packet_sha256": "b83a855d03f7c43ef6185cbef0eaaaea1bb506cd16cb7eace6ee7773fe689745",
+  "original_v25_pair_keys": [
+    [
+      "API-Football",
+      "1563370"
+    ],
+    [
+      "API-Football",
+      "1575582"
+    ]
+  ],
+  "production_model_promoted": false,
+  "qualified_four_team_pairs": 1,
+  "ranking_policy": "0.60*v8_optimal_mass+0.40*v25_robust_mass_under_v8;multiply_by_bounded_72h_freshness;full_slate;predeclared_0.055_min_model_mass",
+  "reason": "fewer_than_two_distinct_eligible_pairs",
+  "schema_version": 1,
+  "selection_is_research_only": true,
+  "source_receipts_sha256": "a5c632341ac4947d29929b3f4e9e9e400b48d4069b287569c3c6a4e59c67c3e5",
+  "sydney_date": "2026-12-30",
+  "v25_decision_at_utc": "2026-12-28T19:29:30.354214+00:00",
+  "v25_v26_forecasts_modified": false,
+  "v27_decision_at_utc": "2026-12-28T19:29:49.685577+00:00",
+  "version": "v27-frozen-full-slate-pair-quality-v1-research-only"
+}

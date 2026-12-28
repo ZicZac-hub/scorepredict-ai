@@ -1,0 +1,86 @@
+{
+  "accuracy_status": "pending_verified_final_scores",
+  "captured_at_utc": "2026-12-28T19:29:19.515324+00:00",
+  "challenger_exclusions": {
+    "v10": "missing_one_or_both_challenger_forecasts",
+    "v12": "ineligible_or_different_selected_v8_evidence",
+    "v13": "missing_same_evidence_pre_match_v13_pair",
+    "v9": "missing_one_or_both_challenger_forecasts"
+  },
+  "estimated_coverage": 0.09249561610780885,
+  "first": {
+    "away_team": "Bradford",
+    "away_team_id": "1343",
+    "fixture_id": "1564489",
+    "forecast_id": "a29ed60fc11ca29ccb7259093aec19903945576abc503e2beedfa911f7350f5d",
+    "home_team": "Blackpool",
+    "home_team_id": "1356",
+    "kickoff_utc": "2026-12-29T19:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "five_doubles": [
+    {
+      "joint_probability": 0.020054523463341144,
+      "score1": "0-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.019093697933993393,
+      "score1": "1-1",
+      "score2": "0-1"
+    },
+    {
+      "joint_probability": 0.018408559559728862,
+      "score1": "0-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.017526593253432032,
+      "score1": "1-1",
+      "score2": "1-1"
+    },
+    {
+      "joint_probability": 0.017412241897313406,
+      "score1": "0-0",
+      "score2": "0-1"
+    }
+  ],
+  "independence_assumption": true,
+  "minimum_coverage_policy": 0.04,
+  "mode": "prospective",
+  "policy": "v10-evidence-ranked-shadow-v2-fresh-research",
+  "same_pair_challengers": {},
+  "second": {
+    "away_team": "Notts County",
+    "away_team_id": "1376",
+    "fixture_id": "1564496",
+    "forecast_id": "8f79240b46a2971bb29878a8b00c8dfc0389f9d7eabe02fbb4fa7eb11e3e076d",
+    "home_team": "Wigan",
+    "home_team_id": "61",
+    "kickoff_utc": "2026-12-29T19:45:00.000000Z",
+    "model_key": "v8_near",
+    "model_version": "ziczac-v8-near-kickoff-research-v1",
+    "provider": "API-Football"
+  },
+  "selected_forecasts": {
+    "1": {
+      "captured_at_utc": "2026-12-28T02:24:51.145019Z",
+      "input_digest": "0a63f392d42f6738c240d635ced532c76620bcfc51dd2f330142423cb7dcb0b0",
+      "source": "v8_near"
+    },
+    "2": {
+      "captured_at_utc": "2026-12-28T08:20:54.444236Z",
+      "input_digest": "ac4ab5db78c28e03530c9b5ded5c59476ab2f8bb844b83b1a6408c4b1ab53b5f",
+      "source": "v8_near"
+    }
+  },
+  "selection_note": "Maximize sum of five mutually exclusive joint score probabilities across eligible four-team Sydney-day pairs; no arbitrary diversification or model promotion.",
+  "selection_window": {
+    "max_hours_before_first_eligible_kickoff": 24,
+    "minimum_minutes_before_each_selected_match": 45
+  },
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2026-12-30"
+}
