@@ -1,12 +1,12 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 5120,
+   "completed": 5122,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-28T12:55:20.406686+00:00",
-   "last_result": "Official five · 2 wins from 6 verified, 0 pending, 2 skipped",
-   "last_success": "2026-12-28T12:55:20.406686+00:00",
+   "last_heartbeat": "2026-12-28T13:00:36.602743+00:00",
+   "last_result": "Official five · 2 wins from 6 verified, 1 pending, 2 skipped",
+   "last_success": "2026-12-28T13:00:36.602743+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-28T12:25:18.640936+00:00",
@@ -1478,15 +1478,6 @@
  },
  "messages": [
   {
-   "about": "match research 2026-12-27 08",
-   "answer": "49 match reports checked, 376 recent scores compared with verified finals, 0 wrong",
-   "at": "2026-12-27T08:00:31.022031+00:00",
-   "from": "zz-scores",
-   "outcome": "done",
-   "task": "matches_check",
-   "to": "zz-audit"
-  },
-  {
    "about": "Private shadow check 202612270829",
    "answer": "Started Private shadow check; its result is not known yet",
    "at": "2026-12-27T08:29:57.269256+00:00",
@@ -2016,6 +2007,15 @@
    "outcome": "done",
    "task": "restart_job",
    "to": "zz-update"
+  },
+  {
+   "about": "Check official five for 2026-12-29",
+   "answer": "Official five · 2 wins from 6 verified, 1 pending, 2 skipped",
+   "at": "2026-12-28T13:00:34.192648+00:00",
+   "from": "zz-pairs",
+   "outcome": "done",
+   "task": "five_results",
+   "to": "zz-audit"
   }
  ],
  "orchestrator": {

@@ -3,22 +3,6 @@
   {
    "agent": "zz-audit",
    "attempts": 1,
-   "created_at": "2026-12-25T22:00:14.897830+00:00",
-   "finished_at": "2026-12-25T22:00:15.568421+00:00",
-   "from": "zz-scores",
-   "id": 23347,
-   "key": "zz-scores>zz-audit.matches_check:match research 2026-12-25 22",
-   "kind": "matches_check",
-   "not_before": "2026-12-25T22:00:14.897830+00:00",
-   "payload": {},
-   "started_at": "2026-12-25T22:00:15.316703+00:00",
-   "status": "done",
-   "subject": "match research 2026-12-25 22",
-   "summary": "42 match reports checked, 329 recent scores compared with verified finals, 0 wrong"
-  },
-  {
-   "agent": "zz-audit",
-   "attempts": 1,
    "created_at": "2026-12-25T23:00:09.656150+00:00",
    "finished_at": "2026-12-25T23:00:10.080839+00:00",
    "from": "zz-scores",
@@ -2001,22 +1985,6 @@
    "summary": "65 match reports checked, 547 recent scores compared with verified finals, 0 wrong"
   },
   {
-   "agent": "zz-pairs",
-   "attempts": 1,
-   "created_at": "2026-12-28T12:39:17.220382+00:00",
-   "finished_at": "2026-12-28T12:39:19.393914+00:00",
-   "from": "schedule",
-   "id": 44314,
-   "key": "schedule:zz-pairs.five_select",
-   "kind": "five_select",
-   "not_before": "2026-12-28T12:39:17.220382+00:00",
-   "payload": {},
-   "started_at": "2026-12-28T12:39:17.232168+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "V65 Exact Five Double · Decision recorded · The named pair is saved. It locks from Tue 29 Dec 00:00 to Tue 29 Dec 01:40 Sydney time"
-  },
-  {
    "agent": "zz-data",
    "attempts": 1,
    "created_at": "2026-12-28T12:39:17.220382+00:00",
@@ -3937,22 +3905,40 @@
    "status": "done",
    "subject": null,
    "summary": "V65 Exact Five Double · Five lines recorded"
-  }
- ],
- "next": 44435,
- "open": [
+  },
   {
    "agent": "zz-audit",
-   "attempts": 0,
+   "attempts": 1,
    "created_at": "2026-12-28T13:00:23.769431+00:00",
+   "finished_at": "2026-12-28T13:00:34.192648+00:00",
    "from": "zz-pairs",
    "id": 44434,
    "key": "zz-pairs>zz-audit.five_results:Check official five for 2026-12-29",
    "kind": "five_results",
    "not_before": "2026-12-28T13:00:23.769431+00:00",
    "payload": {},
-   "status": "queued",
-   "subject": "Check official five for 2026-12-29"
+   "started_at": "2026-12-28T13:00:31.444826+00:00",
+   "status": "done",
+   "subject": "Check official five for 2026-12-29",
+   "summary": "Official five · 2 wins from 6 verified, 1 pending, 2 skipped"
+  },
+  {
+   "agent": "zz-audit",
+   "attempts": 1,
+   "created_at": "2026-12-28T13:00:31.442583+00:00",
+   "finished_at": "2026-12-28T13:00:36.602743+00:00",
+   "from": "schedule",
+   "id": 44435,
+   "key": "window:five_results",
+   "kind": "five_results",
+   "not_before": "2026-12-28T13:00:31.442583+00:00",
+   "payload": {},
+   "started_at": "2026-12-28T13:00:34.204295+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "Official five · 2 wins from 6 verified, 1 pending, 2 skipped"
   }
- ]
+ ],
+ "next": 44436,
+ "open": []
 }
