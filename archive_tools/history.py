@@ -211,6 +211,7 @@ class Collector:
             (r"data/prematch/snapshots/\d+/.+\.json$", self.match_forecast_snapshot),
             (r"data/prematch/rescores/records/.+\.json$", self.match_forecast_revision),
             (r"data/v64/(?:locks|matched|forecasts)/.+\.json$", self.v64),
+            (r"data/v65_1/(?:selection|grids|forecasts|reviews)/.+\.json$", self.v65_1),
             (r"data/zz_agents/v65/register/[\d-]+\.jsonl$", self.v65_register),
             (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|nominations|weekly|market|tactics)/[^/]+\.json$", self.v65_study),
             (r"data/zz_agents/findings/log/[\d-]+\.jsonl$", self.agent_reports),
@@ -506,6 +507,12 @@ class Collector:
         day = x.get("day") or Path(path).stem
         self.store.add("prediction-history/shadow/V64", path, x.get("issued") or x.get("made") or day,
                        {"day": day, "official": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
+
+    def v65_1(self, path, x):
+        """V65.1's private records, whole: selections, grids of every worked-out match, frozen stages and reviews."""
+        day, kind = x.get("day") or Path(path).stem[:10], path.split("data/v65_1/", 1)[1].split("/", 1)[0]
+        self.store.add("prediction-history/shadow/V65.1", path, x.get("made") or x.get("written_at") or day,
+                       {"day": day, "kind": kind, "official": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
 
     def v65_register(self, path, lines):
         """V65's and V64's grids of every registered match, one line per match, written before its kickoff."""
