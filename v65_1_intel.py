@@ -402,24 +402,45 @@ def own_and_other(x, columns):
 
 # ------------------------------------------------------------------ one match at one moment (live)
 
+def _part(root, fixture, kind, cutoff):
+    """Only an intact live answer about this fixture, received by the forecast cutoff."""
+    fid = str(fixture["fixture_id"])
+    rec = S.latest_part(root, fid, kind, cutoff) or {}
+    if (str(rec.get("fixture_id")) != fid or rec.get("job") != "live" or rec.get("part") != kind
+            or rec.get("backfilled") or (rec.get("_reference") or {}).get("reconstructed")
+            or not rec.get("seen_at_utc") or V.utc(rec["seen_at_utc"]) > V.utc(cutoff)
+            or V.digest({k: v for k, v in rec.items() if k not in ("_reference", "record_sha256")}) != rec.get("record_sha256")):
+        return {}
+    return rec
+
+
 def lineups_at(root, fixture, cutoff):
-    """((ids, formation) or None for each side, when they were received). Only a complete published eleven counts."""
-    rec = S.latest_part(root, str(fixture["fixture_id"]), "lineups", cutoff) or {}
+    """Require two complete elevens with distinct player IDs before labelling a lineup published."""
+    rec = _part(root, fixture, "lineups", cutoff)
     out = []
     for side in ("home", "away"):
         x = (rec.get("teams") or {}).get(side) or {}
-        ids = tuple(map(str, x.get("ids") or ()))
-        out.append((ids, str(x.get("formation") or "")) if len(set(ids)) == 11 else None)
-    return tuple(out), rec.get("seen_at_utc") if all(out) else None
+        ids = tuple(str(i).strip() for i in x.get("ids") or ())
+        if len(ids) != 11 or len(set(ids)) != 11 or any(i in ("0", "None", "") for i in ids):
+            return (None, None), None
+        out.append((ids, str(x.get("formation") or "")))
+    if set(out[0][0]) & set(out[1][0]):
+        return (None, None), None
+    return tuple(out), rec["seen_at_utc"]
 
 
 def absent_at(root, fixture, cutoff):
-    """(player ids listed as missing for each side or None, when the list was received)."""
-    rec = S.latest_part(root, str(fixture["fixture_id"]), "injuries", cutoff)
-    if not rec:
+    """Unknown coverage is distinct from an empty list in a covered league."""
+    rec = _part(root, fixture, "injuries", cutoff)
+    if not rec or S.injury_status(rec, S.league_coverage(root, fixture.get("league_id"), cutoff)) not in ("reported", "none_reported"):
         return (None, None), None
     sides = rec.get("teams") or {}
-    return tuple([str(r.get("id") or r.get("player_id") or "") for r in sides.get(side) or () if str(r.get("type") or "").lower().startswith("missing")] for side in ("home", "away")), rec.get("seen_at_utc")
+    absent = []
+    for side in ("home", "away"):
+        ids = {str(r.get("id") or r.get("player_id") or "").strip() for r in sides.get(side) or ()
+               if str(r.get("type") or "").lower().startswith("missing")}
+        absent.append(sorted(ids - {"0", "None", ""}))
+    return tuple(absent), rec["seen_at_utc"]
 
 
 def at(root, past, fixture, cutoff):

@@ -18,7 +18,7 @@ from pathlib import Path
 VERSION = "v65.1-shadow-1"
 DIR = "v65_1"
 MODES = ("off", "shadow")
-PARTS = ("intel", "official_track", "selection", "collect")
+PARTS = ("intel", "official_track", "unofficial_track", "selection", "collect")
 STAGES = {"1": "Sydney midnight", "2": "60 minutes before the earlier kickoff", "3": "25 minutes before the earlier kickoff"}
 BEFORE = {"2": timedelta(minutes=60), "3": timedelta(minutes=25)}
 LATEST = timedelta(hours=2)                             # stage 1 may be made this late, always with what had been received by its cutoff

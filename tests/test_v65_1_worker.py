@@ -439,3 +439,63 @@ def test_the_report_reads_plainly(root):
     whole_day(root)
     text = report.shadow(R.board(root["root"], KO), "shadow")
     assert "V65 is the official engine" in text and "0 of 60 finished doubles" in text and "Home 1 v Away 1" in text
+
+
+def test_unofficial_kept_separate_and_variants_recomputed(root, monkeypatch):
+    monkeypatch.setattr(W, "unofficial_pair", lambda folder, day: [fixture(3), fixture(4)] if day == DAY else None)
+    whole_day(root)
+    rec = saved(root, "forecasts", DAY, "unofficial_1.json")
+    assert W.valid(rec, DAY) and rec["official"] is False and rec["choices"]["v64_available"]
+    for trial in rec["choices"]["variants"].values():
+        assert trial["lines"][:4] == rec["arms"]["control"]["lines"][:4] and len(set(map(tuple, trial["lines"]))) == 5
+    finish(root, {"3": "1-0", "4": "0-1"})
+    board = R.board(root["root"], KO + 5*HOUR)
+    assert board["tracks"]["unofficial"]["calibration"]["1"]["paired"]["fifth"]["doubles"] == 1
+    assert not board["tracks"]["official"]["verified"] and not board["tracks"]["own"]["verified"]
+    assert page.alternatives(board) and page.comparison_rows(board) and page.calibration_rows(board)
+    rec["choices"]["variants"]["fifth"]["lines"][-1] = ["9-9", "9-9"]
+    assert not W.valid(W.seal({k: v for k, v in rec.items() if k != "record_sha256"}), DAY)
+
+
+def test_only_second_fixture_missing_v64_still_freezes(root, monkeypatch):
+    real = S.work_out
+    def partial(folder, f, at, second):
+        row, problem = real(folder, f, at, second)
+        if f["fixture_id"] == "2":
+            row.update(v64=None, v64_why="late", state="degraded")
+        return row, problem
+    monkeypatch.setattr(S, "work_out", partial)
+    whole_day(root)
+    row = saved(root, "forecasts", DAY, "own_1.json")
+    assert W.valid(row, DAY) and row["degraded"] and not row["choices"]["v64_available"]
+    assert "underdog" not in row["choices"]["variants"]
+
+
+def test_sources_respect_receipts_and_missing_injury_coverage(tmp_path):
+    import v51_sources as sources
+    import v65_1_intel as football
+    f = fixture(1)
+    teams = {"home": {"ids": list(range(1, 12))}, "away": {"ids": list(range(12, 23))}}
+    sources.save_part(tmp_path, "live", "1", "lineups", {"teams": teams}, MIDNIGHT)
+    assert football.lineups_at(tmp_path, f, MIDNIGHT - MIN)[1] is None
+    assert V.utc(football.lineups_at(tmp_path, f, MIDNIGHT)[1]) == MIDNIGHT
+    sources.save_part(tmp_path, "live", "1", "lineups", {"teams": {"away": teams["home"], "home": teams["home"]}}, MIDNIGHT + MIN)
+    assert football.lineups_at(tmp_path, f, MIDNIGHT + MIN)[1] is None
+    sources.save_part(tmp_path, "live", "1", "injuries", {"rows": 0, "teams": {"home": [], "away": []}}, MIDNIGHT)
+    assert football.absent_at(tmp_path, f, MIDNIGHT) == ((None, None), None)
+    item = {"id": "25", "type": "Missing Fixture"}
+    sources.save_part(tmp_path, "live", "1", "injuries", {"rows": 2, "teams": {"away": [item, item]}}, MIDNIGHT + MIN)
+    assert football.absent_at(tmp_path, f, MIDNIGHT + MIN)[0] == ([], ["25"])
+
+
+def test_collector_counts_provider_calls_even_after_error(root, monkeypatch):
+    import v51_sources as sources
+    api = Api()
+    def raises(*args):
+        api.calls += 1
+        raise ValueError("bad response")
+    monkeypatch.setattr(collector, "due", lambda *args: [(fixture(1), {"prices"})])
+    monkeypatch.setattr(sources, "refresh_odds", raises)
+    with pytest.raises(ValueError):
+        collector.collect(root["root"], MIDNIGHT, api)
+    assert collector._spent(root["root"], MIDNIGHT) == 1 and api.max_calls is None

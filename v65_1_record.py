@@ -14,6 +14,7 @@ import numpy as np
 import v47_pro_five as V
 import v51_settle as settle
 import v65_1_config as config
+import v65_1_choices as choices
 import v65_1_model as D
 import v65_1_worker as worker
 import v65_model as X
@@ -44,7 +45,7 @@ def forecasts(root):
     for path in sorted((config.folder(root) / "forecasts").glob("????-??-??/*_?.json")):
         rec, (track, stage) = read(path), path.stem.rsplit("_", 1)
         if track in worker.TRACKS and stage in config.STAGES:
-            out.append((path.parent.name, track, stage, rec if worker.valid(rec, path.parent.name) else None, rec))
+            out.append((path.parent.name, track, stage, rec if worker.valid(rec, path.parent.name) and (rec["track"], rec["stage"]) == (track, stage) else None, rec))
     return out
 
 
@@ -63,19 +64,25 @@ def _arm_rows(rec, scores):
         qa, qb = (D.arms(r["v63"], r["v64"], r["intel"]["moves"])[arm] for r in rec["matches"])
         chance = max(float(qa[cells[0]]*qb[cells[1]]), 1e-15)
         out[arm] = {"hit": scores in a["lines"], "expected": a["coverage"], "loss": -math.log(chance), "rank": X.joint_rank(qa, qb, *cells)[0]}
+    for name, variant in rec["choices"]["variants"].items():
+        out[name] = {**out["control"], "expected": variant["coverage"], "hit": scores in variant["lines"]}
     return out
 
 
 def track_table(rows, track):
-    """Hits and expected hits per stage and arm. Every arm of a stage is counted on the same doubles."""
+    """Hits and expected hits per stage and arm. Each arm is paired with its own controls, so one missing grid cannot erase other days."""
     mine = [r for r in rows if r["track"] == track]
     out = {"days": len({r["day"] for r in mine}), "stages": {}, **{k: len({r["day"] for r in mine if r["state"] == k}) for k in ("verified", "pending", "void")}}
     for stage in config.STAGES:
         done = [r for r in mine if r["stage"] == stage and r["state"] == "verified"]
-        arms = set.intersection(*(set(r["arms"]) for r in done)) if done else set()
-        out["stages"][stage] = {arm: {"doubles": len(done), "hits": sum(r["arms"][arm]["hit"] for r in done), "expected": round(sum(r["arms"][arm]["expected"] for r in done), 4),
-                                      "range": wilson(sum(r["arms"][arm]["hit"] for r in done), len(done)), "joint_log_loss": round(float(np.mean([r["arms"][arm]["loss"] for r in done])), 5),
-                                      "median_rank": float(np.median([r["arms"][arm]["rank"] for r in done]))} for arm in sorted(arms, key=lambda a: (a != config.MAIN, a))}
+        counts = choices.calibration(done)
+        out.setdefault("calibration", {})[stage] = counts
+        out["stages"][stage] = {}
+        for arm, summary in counts["paired"].items():
+            group = [r["arms"][arm] for r in done if arm in r["arms"]]
+            out["stages"][stage][arm] = {**summary, "range": wilson(summary["hits"], len(group)),
+                "joint_log_loss": round(float(np.mean([g["loss"] for g in group])), 5),
+                "median_rank": float(np.median([g["rank"] for g in group]))}
     same = [d for d in {r["day"] for r in mine if r["state"] == "verified"} if len([r for r in mine if r["day"] == d and r["state"] == "verified"]) == 3]
     out["all_three_stages"] = {"days": len(same), **{stage: {"hits": sum(r["arms"][config.MAIN]["hit"] for r in mine if r["day"] in same and r["stage"] == stage),
                                                              "expected": round(sum(r["arms"][config.MAIN]["expected"] for r in mine if r["day"] in same and r["stage"] == stage), 4)} for stage in config.STAGES}}
@@ -120,6 +127,8 @@ def decisions(root, now, finals):
             row = {"day": path.stem, "track": track, "engine": engine, "matches": [], "scores": [], "hit": None, "state": "skipped"}
             try:
                 if rec.get("legs"):
+                    if rec.get("prediction_engine") == "V65" and (rec.get("day") != path.stem or shared.reproduce(rec)):
+                        raise ValueError("Invalid decision")
                     fixtures = [x["fixture"] for x in rec["legs"]]
                     state, scores = graded(root, fixtures, rec["issued"], finals, now)
                     first = worker.first_kickoff(fixtures)
@@ -238,7 +247,11 @@ def board(root, now):
         listed.append({"day": day, "track": track, "matches": [f"{f['home_team']} v {f['away_team']}" for f in best["fixtures"]], "stages": [r["stage"] for r in mine if r["record"]],
                        "why": next((r["why"] for r in mine if r["why"]), None), "scores": best["scores"], "chance": best["chance"], "lines": best["record"]["arms"][config.MAIN]["lines"] if best["record"] else [],
                        "result": {"pending": "pending", "void": "void", "no_forecast": "no forecast"}.get(best["state"]) or ("hit" if best["arms"][config.MAIN]["hit"] else "miss"),
-                       "known": _completeness(best["record"])})
+                       "known": _completeness(best["record"]),
+                       "comparisons": [{"stage": r["stage"], "cutoff": r["record"]["cutoff"],
+                                        "control": r["record"]["arms"]["control"]["lines"],
+                                        "known": _completeness(r["record"]), **r["record"]["choices"]}
+                                       for r in mine if r["record"]]})
     skipped = [p.stem for p in sorted((config.folder(root) / "selection").glob("????-??-??.json")) if not (read(p) or {}).get("pair")]
     return {"version": config.VERSION, "updated_at": now.isoformat(), "updated_sydney": now.astimezone(ZoneInfo("Australia/Sydney")).strftime("%a %d %b %Y, %I:%M %p"), "official_engine": "V65",
             "research_only": True, "main": {"arm": config.MAIN, "choice": config.CHOICE, "stage": "1"}, "engines": engines(picks, own, v64), "tracks": {t: track_table(good, t) for t in worker.TRACKS},
@@ -298,7 +311,7 @@ def review(rec, later, scores):
         add(CHANCE, "result", f"The five lines had {main['coverage']:.1%}, so a miss was the normal outcome. The real pair was ranked {rank} with {chance:.2%}.")
         if all(s["on_a_line"] for s in singles):
             add(OPEN, "combination", "Both real scores were on a line, but not on the same one.")
-        for arm, a in rec["arms"].items():
+        for arm, a in {**rec["arms"], **rec["choices"]["variants"]}.items():
             if a.get("lines") and arm != config.MAIN and scores in a["lines"]:
                 add(OPEN, "arm", f"The experiment {arm} had the real pair on a line.")
         for other in later:

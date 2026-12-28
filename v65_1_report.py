@@ -15,7 +15,7 @@ LABELS = {"control": "V65: 65% V63, 35% V64", "v63": "V63", "v64": "V64", "marke
           "blocks_from_history": "A to F, coefficients from the long history"}
 
 
-ARMS = {"control": "main: V65's grid", "cap3": "no score on more than three lines", "blend_40_60": "40% V63, 60% V64", "intel": "with the football blocks", "v63": "V63 alone", "v64": "V64 alone"}
+ARMS = {"fifth": "change result on line five", "underdog": "V64 underdog alternative", "control": "main: V65's grid", "cap3": "no score on more than three lines", "blend_40_60": "40% V63, 60% V64", "intel": "with the football blocks", "v63": "V63 alone", "v64": "V64 alone"}
 
 
 def _doubles(table, base="V65"):
@@ -73,12 +73,12 @@ def shadow(board, mode):
     """The private record of V65.1's frozen forecasts beside the other engines."""
     out = ["# V65.1 shadow record", "", f"Updated {board['updated_sydney']} Sydney time. Mode: {mode}. **V65 is the official engine. Nothing here is an official pick.**", ""]
     own, off = board["tracks"]["own"], board["tracks"]["official"]
-    for title, t in (("The pair V65.1 chose", own), ("V65's official pair, V65.1's grids", off)):
+    for title, t in (("The pair V65.1 chose", own), ("V65's official pair, V65.1's grids", off), ("Unofficial pair", board["tracks"]["unofficial"])):
         out += [f"## {title}", "", f"Pairs on {t['days']} days: {t['verified']} finished, {t['pending']} pending, {t['void']} void.", ""]
         if t["verified"]:
             for stage, arms in t["stages"].items():
                 if arms:
-                    out += [f"Stage {stage}:", ""] + _table(("Arm", "Hits", "Expected", "Joint log loss"), [(ARMS.get(k, k), f"{v['hits']} of {v['doubles']}", v["expected"], v["joint_log_loss"]) for k, v in arms.items()])
+                    out += [f"Stage {stage}:", ""] + _table(("Arm", "Hits", "Expected", "Gained", "Lost", "Joint log loss"), [(ARMS.get(k, k), f"{v['hits']} of {v['doubles']}", v["expected"], v["gained"], v["lost"], v["joint_log_loss"]) for k, v in arms.items()])
     c = board["claim"]
     out += ["## Is it better than V65?", "", f"{c['state']} {c['days']} of {c['needs']['days']} days, {c['doubles']} of {c['needs']['settled_doubles']} finished doubles, {c['matches']} of {c['needs']['matches']} matches.", "",
             "## Every day", ""]

@@ -28,6 +28,7 @@ import numpy as np
 import v47_pro_five as V
 import v59_owner_pair as owner
 import v65_1_config as config
+import v65_1_choices as choices
 import v65_1_intel as intel
 import v65_1_model as D
 import v65_1_select as select
@@ -36,8 +37,8 @@ import v65_model as X
 from v64_worker import intact, once, read, renew, seal
 
 BAD = (*V.BAD, IndexError, StopIteration)
-CODE = ("v65_1_config.py", "v65_1_intel.py", "v65_1_model.py", "v65_1_select.py", "v65_1_worker.py")
-TRACKS = ("own", "official")
+CODE = ("v65_1_choices.py", "v65_1_config.py", "v65_1_intel.py", "v65_1_model.py", "v65_1_select.py", "v65_1_worker.py")
+TRACKS = ("own", "official", "unofficial")
 DONE, WAITING, MISSED = "done", "waiting", "missed"
 
 
@@ -188,11 +189,20 @@ def official_pair(root, day):
         return None
 
 
+def unofficial_pair(root, day):
+    """Follow a validated, separately issued pair. Never manufacture a nomination."""
+    import unofficial_pair as extra
+    rec = read(extra.path_of(root, day))
+    if rec and extra.valid(rec, day, root):
+        return [dict(x["fixture"]) for x in rec["legs"]]
+    return None
+
+
 def pair_of(root, day, track):
     if track == "own":
         rec = read(selection_path(root, day))
         return rec["pair"] if intact(rec) and rec.get("pair") else None
-    return official_pair(root, day)
+    return unofficial_pair(root, day) if track == "unofficial" else official_pair(root, day)
 
 
 # ------------------------------------------------------------------ one forecast
@@ -216,14 +226,15 @@ def forecast(root, day, track, stage, fixtures, cutoff, clock, before=None):
         return none("; ".join(problems))
     football = Football(root, cutoff)
     rows = [{**{k: v for k, v in r.items() if k != "intel"}, "intel": football.of(r["fixture"], full=True)} for r in select.ordered(*rows)]
-    arms = D.pair(*(D.arms(r["v63"], r["v64"], r["intel"]["moves"]) for r in rows))
+    models = [D.arms(r["v63"], r["v64"], r["intel"]["moves"]) for r in rows]
+    arms = D.pair(*models)
     if not arms[config.MAIN]["lines"]:
         return none(arms[config.MAIN]["why"])
-    order = list(D.arms(rows[0]["v63"], rows[0]["v64"]))
-    grids = [[D.arms(r["v63"], r["v64"])[k] for k in order if k != "cap3"] + [X.grid(r["market"])] for r in rows]
+    order = [k for k in ("control", "blend_40_60", "v63", "v64") if k in arms]
+    grids = [[model[k] for k in order] + [X.grid(r["market"])] for model, r in zip(models, rows)]
     body = {k: v for k, v in none(None).items() if k not in ("record_sha256", "made")}
     return seal({**body, "status": "forecast", "matches": rows, "fixtures": [r["fixture"] for r in rows], "arms": arms, "degraded": any(r["v64"] is None for r in rows),
-                 "sensitivity": D.sensitivity(*grids), "since_last_stage": changes(before, rows, arms), "made": clock().isoformat()})
+                 "choices": choices.compare(*models, config.LEAST), "sensitivity": D.sensitivity(*grids), "since_last_stage": changes(before, rows, arms), "made": clock().isoformat()})
 
 
 def changes(before, rows, arms):
@@ -255,10 +266,10 @@ def valid(rec, day=None):
             about = r["intel"].get("about") or {}
             if any(about.get(k) and V.utc(about[k]) > cutoff for k in ("lineups_received", "absences_received")):
                 return False
-        again = D.pair(*(D.arms(r["v63"], r["v64"], r["intel"]["moves"]) for r in rec["matches"]))
-        if set(again) != set(rec["arms"]):
-            return False
-        return all(again[k].get("lines") == a.get("lines") and (not a.get("lines") or len({tuple(x) for x in a["lines"]}) == 5 and abs(again[k]["coverage"] - a["coverage"]) < 1e-8) for k, a in rec["arms"].items())
+        models = [D.arms(r["v63"], r["v64"], r["intel"]["moves"]) for r in rec["matches"]]
+        again = D.pair(*models)
+        return bool(again["control"].get("lines") and again == rec["arms"] and
+                    choices.compare(*models, config.LEAST) == rec["choices"])
     except (*BAD, TypeError):
         return False
 
@@ -314,6 +325,8 @@ def next_due(root, now):
         if config.part(root, "selection") and not selection_path(root, day).exists() and selection_due(root, day, now) != MISSED:
             out.append(max(selection_moment(root, day) + config.STORE_WAIT, now))
         for track in TRACKS:
+            if not config.part(root, "selection" if track == "own" else track + "_track"):
+                continue
             fixtures = pair_of(root, day, track)
             if fixtures and now < first_kickoff(fixtures):
                 out += [max(at + config.STORE_WAIT, now + config.AGAIN if at + config.STORE_WAIT <= now else now) for stage, at in cutoffs(day, fixtures).items() if not forecast_path(root, day, track, stage).exists()
@@ -344,6 +357,8 @@ def run(root=V.ROOT, now=None, env=None):
             row["own"] = guarded(f"{day} own", lambda day=day: stage_step(root, day, "own", clock(), clock, (earlier.get(day) or {}).get("own")))
         if config.part(root, "official_track"):
             row["official"] = guarded(f"{day} official", lambda day=day: stage_step(root, day, "official", clock(), clock, (earlier.get(day) or {}).get("official")))
+        if config.part(root, "unofficial_track"):
+            row["unofficial"] = guarded(f"{day} unofficial", lambda day=day: stage_step(root, day, "unofficial", clock(), clock, (earlier.get(day) or {}).get("unofficial")))
     due = next_due(root, clock())
     status["next_due"] = due and due.isoformat()
 
@@ -418,7 +433,7 @@ def check(root):
     out += list(status.get("problems") or ())
     for path in sorted((config.folder(root) / "forecasts").glob("????-??-??/*_?.json")):
         rec = read(path)
-        if not (intact(rec) and (rec.get("status") == "no_forecast" or valid(rec, path.parent.name))):
+        if not (intact(rec) and rec.get("day") == path.parent.name and path.stem == f"{rec.get('track')}_{rec.get('stage')}" and (rec.get("status") == "no_forecast" or valid(rec, path.parent.name))):
             out.append(f"{path.parent.name}/{path.name} fails its own check")
     for name in ("selection", "grids"):
         for path in sorted((config.folder(root) / name).glob("????-??-??.json")):

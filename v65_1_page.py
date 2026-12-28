@@ -10,6 +10,8 @@ from pathlib import Path
 import archive_admin_ui as admin
 
 BOARD = Path("v65_1") / "scoreboard.json"
+TRACKS = {"own": "Chosen by V65.1", "official": "V65's official pair", "unofficial": "Unofficial pair"}
+TIMES = {"1": "Midnight", "2": "60 min", "3": "25 min"}
 KINDS = {"official": "Official", "unofficial": "Unofficial", "shadow": "Private shadow"}
 STATES = {"locked": "Locked", "pending": "Waiting for results", "verified": "Finished", "void": "Void", "skipped": "No pick", "invalid": "Failed its checks"}
 
@@ -45,15 +47,51 @@ def shadow_rows(board):
     for r in board["days"]:
         known = r.get("known") or {}
         blocks = known.get("football_blocks") or {}
-        out.append({"Day": r["day"], "Pair": "Chosen by V65.1" if r["track"] == "own" else "V65's official pair", "Matches": " and ".join(r["matches"]), "Stages": ", ".join(r["stages"]), "Lines": "  ".join(" & ".join(x) for x in r["lines"]),
+        out.append({"Day": r["day"], "Pair": TRACKS[r["track"]], "Matches": " and ".join(r["matches"]), "Stages": ", ".join(r["stages"]), "Lines": "  ".join(" & ".join(x) for x in r["lines"]),
                     "Scores": " and ".join(s or "?" for s in r["scores"] or ()), "Result": r["result"], "Chance of the five lines": percent(r["chance"]),
                     "Football data known": percent(sum(blocks.values())/len(blocks), 0) if blocks else "", "Line-ups": " and ".join("yes" if x else "no" for x in known.get("line_ups") or ()), "Why not": r["why"] or ""})
     return out
 
 
 def stage_rows(board, track):
-    return [{"Stage": stage, "Version": arm, "Won": a["hits"], "Finished": a["doubles"], "Expected wins": a["expected"], "Joint log loss": a["joint_log_loss"]}
-            for stage, arms in board["tracks"][track]["stages"].items() for arm, a in arms.items()]
+    return [{"Stage": stage, "Version": arm, "Won": a["hits"], "Finished": a["doubles"], "Expected wins": a["expected"], "Gained": a.get("gained"), "Lost": a.get("lost"), "Brier score": a.get("brier"), "Joint log loss": a["joint_log_loss"]}
+            for stage, arms in board["tracks"].get(track, {}).get("stages", {}).items() for arm, a in arms.items()]
+
+
+def comparison_rows(board):
+    out = []
+    for row in board["days"]:
+        for stage in row.get("comparisons", []):
+            known = stage["known"]
+            for i, leg in enumerate(stage["legs"]):
+                dog = leg["underdog"]
+                out.append({"Day": row["day"], "Group": TRACKS[row["track"]], "Stage": TIMES[stage["stage"]],
+                            "Fixture": row["matches"][i], "All five require": leg["all_require"] or "Mixed",
+                            "Less likely winner": dog or "Level", "Win chance": percent(leg["probability"].get(dog)),
+                            "Lines covering it": leg["lines"].get(dog), "Confirmed XI": bool(known["line_ups"][i]),
+                            "Injury feed": bool(known["injury_lists"][i])})
+    return out
+
+
+def alternatives(board):
+    rows = []
+    for day in board["days"]:
+        for stage in day.get("comparisons", []):
+            variants = stage["variants"]
+            show = lambda line: " & ".join(line)
+            rows.append({"Day": day["day"], "Group": TRACKS[day["track"]], "Stage": TIMES[stage["stage"]],
+                         "Matches": " / ".join(day["matches"]), "Original fifth": show(stage["control"][4]),
+                         "Different outcome": show(variants["fifth"]["lines"][4]), "Chance given up": percent(variants["fifth"]["cost"], 3),
+                         "Underdog trial": show(variants["underdog"]["lines"][4]) if "underdog" in variants else "No V64 comparison",
+                         "Only in V64": ", ".join(map(show, stage["v64_only"])) or ("None" if stage["v64_available"] else "Unavailable")})
+    return rows
+
+
+def calibration_rows(board):
+    return [{"Group": TRACKS[track], "Stage": TIMES[stage], "Doubles": b["doubles"],
+             "Forecast band": percent(b["from"], 0) + " to " + percent(b["to"], 0),
+             "Mean forecast": percent(b["predicted"]), "Observed hits": percent(b["observed"])}
+            for track, data in board["tracks"].items() for stage, info in data.get("calibration", {}).items() for b in info["bands"]]
 
 
 def show(st, board):
@@ -79,7 +117,17 @@ def show(st, board):
         st.dataframe(rows, hide_index=True)
     else:
         st.write("None yet.")
-    for track, title in (("own", "V65.1's own pairs by stage"), ("official", "V65's pairs with V65.1's versions")):
+    if alternatives(board):
+        st.subheader("Fifth-line comparisons")
+        st.caption("Each trial keeps lines 1 to 4. Only the official pick counts toward the official result.")
+        st.dataframe(alternatives(board), hide_index=True)
+        st.subheader("Match coverage and missing evidence")
+        st.dataframe(comparison_rows(board), hide_index=True)
+    if calibration_rows(board):
+        st.subheader("Predicted and observed hit rates")
+        st.dataframe(calibration_rows(board), hide_index=True)
+    st.caption("Gained and lost count differences against the unchanged five on the same verified pairs at the same time. A lower Brier score means better probability estimates.")
+    for track, title in (("own", "V65.1's own pairs by stage"), ("official", "V65's pairs with V65.1's versions"), ("unofficial", "Unofficial pairs by stage")):
         got = stage_rows(board, track)
         if got:
             st.subheader(title)

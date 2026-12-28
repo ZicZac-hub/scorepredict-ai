@@ -82,3 +82,19 @@ python -m pytest -q tests/test_v65_1_*.py tests/test_v65_repairs.py
 python v65_1_worker.py --check
 python v65_1_research.py --study --out /tmp/v65_1
 ```
+
+## Live comparison added 29 December 2026, Sydney
+
+V65 continues to publish the official five. V65.1 also follows validated unofficial decisions separately. The authenticated comparison page at `?view=compare` reads the worker's scoreboard. All three groups and all three cutoffs stay separate. The repository itself is public, so the saved forecasts are public records even when the page requires a password.
+
+The following rules are fixed for the first live run. The December outcomes that prompted the changes are excluded from prospective counts.
+
+1. Preserve the first four lines. If all five require the same home win, draw or away win for either match, test the best different result within 5% of line five's probability. The five must still reach the coverage floor for a swap. Ties use home and away scores in fixture order.
+2. Record V64's five separately and identify every line omitted by the control. One missing V64 grid makes that comparison unavailable.
+3. In a separate trial, consider a win for the less likely of the two teams if its win is absent from all five, the proposed line is in V64's five and it passes the same probability and coverage limits. Neither experiment increases any model probability. Measure predicted and observed underdog wins on each track.
+4. Accept only complete, distinct elevens and intact live injury records by cutoff. An unsupported empty injury feed gives no evidence. Requests still use the account caps, including calls made before an exception.
+5. Compare the short list, the full eligible pool with reliability discounts, and the full pool by five-line probability. Preserve the first selected pair and reasons for exclusions.
+6. Keep the football model separate and report which of strength, expected goals, players, tactics, fatigue and competition context are available. No generated injury, transfer or lineup claims enter the grids.
+7. Rebuild comparisons from sealed forecasts and verified regulation finals. Show gains and losses on matched pairs, Brier scores for the five-line event, and observed rates by predicted coverage band. Never pool stages or count missing forecasts as defeats. Fit candidates weekly without changing official weights automatically.
+
+The alternatives are exploratory. They require separate evaluation on future pairs. There is no claim that adding variety improves accuracy. To stop all new comparisons set the repository variable `V65_1_SHADOW=off` or change `data/v65_1/switch.json` to mode `off`. Keep past forecasts for audit.

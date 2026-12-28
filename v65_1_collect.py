@@ -83,7 +83,8 @@ def collect(root, now, api, account=None, log=None):
                 out["absences"] += len(S.collect_leg(root, f, now, api=api, job="live", league_id=v50.league_id(f), **({"log": log} if log is not None else {}))["new_parts"])
     finally:
         api.max_calls = before
-    sent = getattr(api, "calls", 0) - start
-    if sent:
-        write(Path(root) / "v47_pro_five" / NOTE, {"day": now.date().isoformat(), "sent": spent + sent, "at": now.isoformat()})
+        # Count requests even if a later provider call raises.
+        sent = getattr(api, "calls", 0) - start
+        if sent:
+            write(Path(root) / "v47_pro_five" / NOTE, {"day": now.date().isoformat(), "sent": spent + sent, "at": now.isoformat()})
     return {**out, "requests": sent}
