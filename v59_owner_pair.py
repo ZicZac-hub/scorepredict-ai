@@ -111,6 +111,14 @@ EXTRAS = {
             {"home_team_id": "52", "away_team_id": "42", "home_team": "Crystal Palace", "away_team": "Arsenal"},
         ),
     },
+    # Named by the owner at 15:51 Sydney on 28 Dec. Both start at 02:00 on the 29th, so it locks from midnight. V65's first day.
+    "2026-12-29": {
+        "asked": "2026-12-28T04:51:00+00:00",
+        "games": (
+            {"home_team_id": "1371", "away_team_id": "1366", "home_team": "Carlisle", "away_team": "Hartlepool"},
+            {"home_team_id": "1835", "away_team_id": "1341", "home_team": "Sutton Utd", "away_team": "Southend"},
+        ),
+    },
 }
 AHEAD = timedelta(hours=30)              # the fixture list's own horizon
 LIST_RETRY = timedelta(minutes=30)       # while a named match is missing from the list
