@@ -1066,7 +1066,8 @@
         ...r.teams.map((t, i) => el('div', { cls: 'reviewrow', style: 'display:block' }, el('b', { style: 'display:block;text-align:left' }, t),
           el('small', { style: 'display:block' }, [r.leagues[i], stamp(r.kickoffs[i])].filter(Boolean).join(' · ')))),
         el('small', { style: 'display:block' }, r.state === 'named' ? `Fixed ${stamp(r.at)}. The scores lock at midnight before the matches.`
-          : `Gets fixed ${stamp(r.fixed_from)}, normally by ${time(r.fixed_by)}.` + (r.priced ? ` ${plural(r.priced, 'match')} with prices so far.` : '')))));
+          : `Gets fixed ${stamp(r.fixed_from)}, normally by ${time(r.fixed_by)}.` + (r.priced ? ` ${plural(r.priced, 'match')} with prices so far.` : '') +
+            (r.basis === 'prices' ? ' For at least one match the estimate rests on bookmaker prices alone for now.' : '')))));
   }
   /* Two matches named ahead of time: saved is not locked, and the page must say which it is. */
   function namedBox(d) {

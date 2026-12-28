@@ -33,6 +33,8 @@ From **30 December 2026** only V65 chooses the official pair (owner, 28 December
 
 **How early are there prices?** Until 28 December this document said exact-score prices are rarely offered earlier than two days before a match. That was wrong: the app had not asked. A check of all leagues on 28 December found three or more bookmakers for 60 matches of the known leagues one day ahead, 21 two days, 3 three days, 28 four days, 57 five days and 24 six days ahead. Low-scoring leagues such as Egypt, Algeria and Tunisia are often priced only one or two days before. A pair fixed a week ahead would miss them, so the final choice waits until two days before.
 
+Several days ahead bookmakers often update a match less than every six hours, so its lists fail the ordinary age limit. A **favourite** may then be estimated from exact-score prices alone, with a discount, and the page says so. The official choice never does that.
+
 **Why the scores wait.** On 476 finished matches (15 days) a V63 forecast made about 30 hours ahead had 0.012 more log loss than one made an hour ahead (95% range -0.005 to +0.027). That is more than V65 gains over V63.
 
 **What it is worth.** On 15 earlier days the best pair of the whole day had an average estimate of 12.8% and the automatic rule's pair 10.2%. The real hits were 1 and 3 of 15, far too few to show a difference in either direction. A higher estimate is not proof of a higher hit rate, and on most days no line comes in. `v63_study` keeps comparing each named pair with the pair the app's rule would have taken at the same moment.
