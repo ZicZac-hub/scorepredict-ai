@@ -92,7 +92,7 @@
   },
   "grok": {
    "configured_model": "grok-4.3",
-   "fix": "set the model variable to a model the key can use (see listed models)",
+   "fix": "replace the API key secret (the provider refuses it)",
    "key_present": true,
    "last_live_call_error": {
     "http_status": 400,
@@ -100,8 +100,9 @@
     "type": "HTTPError"
    },
    "list_models": "bad_request",
+   "list_models_reason": "invalid_or_expired_key",
    "model_present": true,
-   "state": "invalid_request_or_model"
+   "state": "key_rejected"
   },
   "groqcloud": {
    "configured_model": "openai/gpt-oss-20b",
@@ -190,7 +191,7 @@
    "state": "not_configured"
   }
  },
- "checked_at_utc": "2026-12-27T12:04:37.779528+00:00",
+ "checked_at_utc": "2026-12-28T02:18:40.545123+00:00",
  "keys_or_messages_written": false,
  "paid_model_calls": 0,
  "sportmonks": {
@@ -279,6 +280,7 @@
    "names": [
     "enrichment",
     "enrichment",
+    "enrichment",
     "fixture",
     "fixture",
     "fixture",
@@ -297,7 +299,6 @@
     "fixture",
     "league",
     "league",
-    "resource",
     "resource",
     "resource",
     "usage",
@@ -310,7 +311,7 @@
   "ai_needing_owner_action": {
    "claude": "add credit or billing at the provider (account has no usable balance)",
    "deepseek": "replace the API key secret (the provider refuses it)",
-   "grok": "set the model variable to a model the key can use (see listed models)",
+   "grok": "replace the API key secret (the provider refuses it)",
    "mistral": "add billing at the provider (402 Payment Required)",
    "perplexity": "add both the key secret and the model variable, or leave the provider off",
    "qwen": "add both the key secret and the model variable, or leave the provider off"
