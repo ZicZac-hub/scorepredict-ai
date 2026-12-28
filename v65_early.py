@@ -223,15 +223,16 @@ def ranked(made, least=LEAST):
     return sorted(out, key=lambda r: (-r[0], str(r[3]["fixture"]["fixture_id"]), str(r[4]["fixture"]["fixture_id"])))
 
 
-def described(a, b):
+def described(a, b, day=""):
     """A pair in the form that is saved: both matches by kickoff, the five provisional lines and their chances."""
     import v65_double as v65
     import v65_model as X
     a, b = sorted((a, b), key=lambda x: (x["fixture"]["kickoff_utc"], str(x["fixture"]["fixture_id"])))
-    mass, lines = v65.five([a, b])
+    mass, lines, policy = v65.published_five([a, b], day)
+    ranking_mass = policy.get("fifth_line", {}).get("original_coverage", mass)
     qa, qb = X.grid(a["grid"]), X.grid(b["grid"])
     keep = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team", "kickoff_utc", "league_id", "competition")
-    return {"games": [{k: x["fixture"].get(k) for k in keep} for x in (a, b)], "legs": [a, b], "coverage": mass, "ranking_score": mass*a["reliability"]*b["reliability"],
+    return {**policy, "games": [{k: x["fixture"].get(k) for k in keep} for x in (a, b)], "legs": [a, b], "coverage": mass, "ranking_score": ranking_mass*a["reliability"]*b["reliability"],
             "provisional_lines": [{"score1": u, "score2": v, "first_probability": float(qa[X.cell(u)]), "second_probability": float(qb[X.cell(v)]),
                                    "joint_probability": float(qa[X.cell(u)]*qb[X.cell(v)])} for u, v in lines]}
 
@@ -256,7 +257,7 @@ def name(root, now, day):
     if len(made) < LEAST_MATCHES or not pairs:
         return None, f"{count['priced']} of {count['listed']} matches have recent prices, {len(made)} passed every check"
     a, b = pairs[0][3:]
-    found = described(a, b)
+    found = described(a, b, day)
     a, b = found.pop("legs")
     body = {"version": VERSION, "day": day, "by": BY, "asked": now.isoformat(), "rule": "highest V65 chance of five lines times both reliability discounts, all matches of the day",
             **found, "legs": [{k: x[k] for k in ("grid", "state", "reliability", "as_of", "bookmakers")} for x in (a, b)],

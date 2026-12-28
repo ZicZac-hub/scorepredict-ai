@@ -71,6 +71,13 @@ def _critic(root, day, track, kind, sha):
     return r.get("text") if r.get("source_sha256") == sha else None
 
 
+def _line_notes(details, points):
+    note = details.get("fifth_line")
+    if not note or not note["changed"]:
+        return points
+    return [f"Line 5 covers a different match result. Its original scores were {' and '.join(note['original'])}.", *points]
+
+
 def of_record(root, day, rec, track="official"):
     """A saved decision of any engine: V65 details only when V65 issued it. The review exists for earlier ones too."""
     out = {"issued_by": rec.get("prediction_engine") or None}
@@ -82,7 +89,7 @@ def of_record(root, day, rec, track="official"):
             r = critic.review([x["fixture"] for x in rec["legs"]], [x["grid"] for x in rec["legs"]], rec["lines"], v65.parts_of(rec))
             points = critic.sentences(r)
         out.update(state=own["state"], how=_words(own["form"], own["weights"]) if own["state"] == v65.COMBINED else "a match without the second model keeps the earlier blend",
-                   matches=[_evidence(n, x) for n, x in zip(own["matches"], rec["legs"])], points=points, assumption=own["assumption"],
+                   matches=[_evidence(n, x) for n, x in zip(own["matches"], rec["legs"])], points=_line_notes(own, points), assumption=own["assumption"],
                    shared_lines=len({tuple(x) for x in rec["lines"]} & {tuple(x) for x in ref["lines"]}), cutoff=rec["cutoff"])
     review = read(Path(root) / DIR / "v65" / "reviews" / track / f"{day}.json")
     if review and review.get("decision_sha256") == rec.get("record_sha256"):
@@ -115,7 +122,7 @@ def of_preview(view):
     import zz_agent_critic as critic
     c = view["combination"]
     names = [f"{f['home_team']} v {f['away_team']}" for f in view["fixtures"]]
-    return {"issued_by": None, "state": c["state"], "how": _words(c["form"], c["weights"]), "expires": view["expires"], "as_of": view["as_of"], "points": critic.sentences(view["critic"]),
+    return {"issued_by": None, "state": c["state"], "how": _words(c["form"], c["weights"]), "expires": view["expires"], "as_of": view["as_of"], "points": _line_notes(c, critic.sentences(view["critic"])),
             "assumption": "the two matches are independent", "shared_lines": len({(x["score1"], x["score2"]) for x in view["lines"]} & {tuple(x) for x in view["v63_lines"]}),
             "matches": [{"match": n, "state": m["state"], "used": ["match model and exact-score prices"] + (["second model"] if m["state"] == v65.COMBINED else []), "without_weight": [],
                          "missing": [] if m["state"] == v65.COMBINED else [f"second model ({(m['why'] or 'no answer').replace('V64: ', '').replace('V64 ', 'it ')})"],
