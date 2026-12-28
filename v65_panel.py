@@ -48,15 +48,25 @@ def facts(root, fixture, now):
         return None
 
 
-def asked(root):
-    """Matches with a saved answer for V65. One answer per match is kept, the first."""
-    return {p.name.split("_")[0] for p in (Path(root) / FOLDER).glob("*_*.json")}
+def asked(root, targets):
+    """Which of these matches have a saved answer for V65 about their present kickoff. One per kickoff is kept, the first.
+
+    A match that was moved is asked about again: the old answer is not used for it (``zz_agent_v65.panel``)."""
+    out = set()
+    for t in targets:
+        for path_ in (Path(root) / FOLDER).glob(f"{t['fixture_id']}_*.json"):
+            try:
+                if utc((read(path_) or {})["kickoff_utc"]) == utc(t["kickoff_utc"]):
+                    out.add(str(t["fixture_id"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+    return out
 
 
 def pair(data_root, panel_root, targets, bound, now, taken, least, most):
     """The two rows the panel can ask about, or ([], why not). ``taken``: matches the older panel has answers for."""
     names = {t["fixture_id"] for t in targets}
-    if names & taken or names & asked(panel_root):
+    if names & taken or names & asked(panel_root, targets):
         return [], "already answered"
     if not all(least < utc(t["kickoff_utc"]) - now <= most for t in targets):
         return [], "outside the time in which matches are asked about"

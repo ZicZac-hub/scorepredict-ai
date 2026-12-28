@@ -287,6 +287,6 @@ def view(root, now):
         games = name["games"] if name else plan.get("games") or [] if now < early.opens(day) else []
         rows.append({"day": day, "state": "named" if name else "favourite" if games else "open", "estimate": round(100*(name or plan)["coverage"], 1) if games else None,
                      "teams": [f"{g['home_team']} v {g['away_team']}" for g in games], "kickoffs": [g["kickoff_utc"] for g in games], "leagues": [g.get("competition") for g in games],
-                     "at": name["asked"] if name else plan.get("made_at") if games else None, "priced": name["compared"]["priced"] if name else plan.get("priced"), "basis": None if name else plan.get("basis"),
+                     "at": name["asked"] if name else plan.get("made_at") if games else None, "priced": name["compared"]["priced"] if name else plan.get("priced"), "basis": None if name else plan.get("basis") and ("prices" if plan["basis"] == "prices" else "full"),
                      "fixed_from": early.opens(day).isoformat(), "fixed_by": (early.opens(day) + early.WAIT).isoformat()})
     return rows or None

@@ -1150,6 +1150,7 @@
       row('How it combines', s.how),
       t && row('Earlier matches tested', `${t.matches} on ${plural(t.days, 'day')}`, 'a replay, not live results'),
       row('Better than the earlier engine?', s.proven_better ? 'Yes, shown on fresh matches' : 'Not proven', 'It decides because the owner chose it. Fresh results are being counted.'),
+      row('Official picks finished', String((p.issued || {}).picks || 0), p.issued && p.issued.picks ? `${plural(p.issued.hits, 'hit')} · every pick that was issued, also without the second model` : 'none is finished yet'),
       row('Official picks compared', String(p.compared), p.compared ? `${plural(p.hits, 'hit')}, ${p.expected.toFixed(2)} expected · earlier engine on the same matches: ${p.before_hits}` : 'none is finished yet'),
       row('Matches compared', String(s.matches_compared), 'every match of the app, all engines at the same moment'),
       el('small', {}, `${p.pending} pending · ${p.void} void · ${p.skipped} days without a pick. None of these counts as a hit or a miss.`));

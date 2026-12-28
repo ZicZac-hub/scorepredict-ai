@@ -717,13 +717,14 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     # An earlier independently frozen research panel must remain the first
     # published version. Never repeatedly bill new providers for that same
     # fixture just because its statistical evidence digest has changed.
-    previously_frozen = set()
+    previously_frozen, answered = set(), {}
     for saved in (Path(root)/"forecasts").glob("*.json"):
         try:
             prior = load_json(saved, {})
             if (prior.get("research_only") is True
                     and utc(prior["captured_at_utc"]) < utc(prior["kickoff_utc"])):
                 previously_frozen.add((str(prior["provider"]), str(prior["fixture_id"])))
+                answered.setdefault(str(prior["fixture_id"]), set()).add(utc(prior["kickoff_utc"]))
         except (OSError,ValueError,TypeError,KeyError):
             continue
     originals = read_latest(source)
@@ -804,8 +805,9 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             from zz_agent_shadow import official_targets
             targets, bound = official_targets(Path(source).parent, clock)
             if targets:
-                shared, why = v65_panel.pair(Path(source).parent, root, targets, bound, clock,
-                                             {fid for _, fid in previously_frozen}, MIN_LEAD, MAX_LEAD)
+                # An answer about an earlier kickoff is not used for the new one, so it does not block the question either.
+                taken = {t["fixture_id"] for t in targets if utc(t["kickoff_utc"]) in answered.get(t["fixture_id"], ())}
+                shared, why = v65_panel.pair(Path(source).parent, root, targets, bound, clock, taken, MIN_LEAD, MAX_LEAD)
                 status["v65_pair"] = {"state": why, "fixture_ids": [t["fixture_id"] for t in targets], "bound_to": bound}
         if shared:
             rows, paired = shared, True

@@ -2213,6 +2213,29 @@ def _xi(item):
     return teams
 
 
+def _match_context(item):
+    """What the same answer says about coaches, benches, the ground and the round. No forecast reads it yet.
+
+    Until 28 December 2026 it was thrown away, so a change of coach, the strength of a bench or a journey could never be
+    tested (``v65_1_intel.NOT_COLLECTED``). It costs no request. Parts the provider leaves out stay out."""
+    out = {"coach": {}, "bench": {}}
+    try:
+        for lu in item.get("lineups") or ():
+            team, coach = str((lu.get("team") or {}).get("id")), lu.get("coach") or {}
+            if coach.get("id") is not None:
+                out["coach"][team] = [str(coach["id"]), coach.get("name")]
+            bench = [str(((p or {}).get("player") or {}).get("id")) for p in lu.get("substitutes") or ()]
+            bench = [i for i in bench if i not in ("None", "")]
+            if bench:
+                out["bench"][team] = bench
+        ground, league = (item.get("fixture") or {}).get("venue") or {}, item.get("league") or {}
+        out["venue"] = [None if ground.get("id") is None else str(ground["id"]), ground.get("name"), ground.get("city")] if any(ground.values()) else None
+        out["round"] = league.get("round")
+    except (AttributeError, TypeError, KeyError):
+        pass                                     # an odd answer must never cost the statistics it came with
+    return {k: v for k, v in out.items() if v}
+
+
 MATCH_POSITIONS = {"G": "Goalkeeper", "D": "Defender", "M": "Midfielder", "F": "Attacker"}
 
 
@@ -2327,7 +2350,9 @@ def fixture_details(root, api, fixture_ids, now, job="research", max_requests=No
             hid, aid = str((teams.get("home") or {}).get("id")), str((teams.get("away") or {}).get("id"))
             stats = parse_statistics(item.get("statistics"), hid, aid)
             earlier = stats_record(root, fid) if fid in again else None
+            about = _match_context(item)
             store_statistics(root, fid, {"teams": stats, "players": _match_players(item),
+                                         **({"context": about} if about else {}),
                                          "source": "api_football_fixtures_ids"}, seen, job)
             found = has_xg({"teams": stats})
             out["games"] += 1

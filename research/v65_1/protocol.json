@@ -1,0 +1,85 @@
+{
+ "version": "v65.1-protocol-1",
+ "written": "2026-12-28T11:59:21+00:00, before any V65.1 idea was scored on any match",
+ "scope": "V65.1 is a private shadow engine. V65 stays official. V65.1 writes only below data/v65_1, sends at most 40 ordinary requests a day through the live loop, never from its reserve, and can change no pick, weight or price rule.",
+ "objective": "The chance that both real 90-minute scores stand together on one of exactly five different lines.",
+ "known_before_writing": [
+  "research/v65/REPORT.md and INPUT_CHECK.md, and the corrected replay of 28 December 2026 (528 matches, 210 doubles): V63 10 hits, V64 11, V65 10. V64 alone had a lower log loss than V65 on 21 to 27 December. So a larger V64 share is expected to look better here. That is not new evidence.",
+  "18 single football ideas and 12 of V64's did not help beside the prices.",
+  "Every December day used here had been looked at. All replays are exploratory. Only days after the first V65.1 forecast can prove a gain."
+ ],
+ "inputs": {
+  "prices": "only lists that v62_prices.evaluate accepts at the match's own cutoff",
+  "results_for_training": "from the moment they were received (v64_train.priced, known). Assumed 135 minutes after kickoff only where no receipt is stored, and counted",
+  "line_ups_in_replays": "the published starting eleven. It is out about an hour before kickoff, so a replayed gain of the player block is an upper limit for stage 3 and says nothing about stage 1"
+ },
+ "control": "V65's frozen grid: 0.65 V63 + 0.35 V64 on accepted prices, and the five likeliest pairs",
+ "grid_ideas": {
+  "blend_40_60": "0.40 V63 + 0.60 V64, the challenger registered on 28 December 2026. Fixed, not refitted",
+  "pool": "regularised log-linear pool of V58's match model, the accepted exact-score consensus, V64's goal-market grid and V64's strength grid. Ridge of 25 matches' worth towards the control",
+  "power": "the control sharpened or flattened by one exponent, ridge of 20 towards 1",
+  "league": "home and away goal level of each competition, partially pooled, ridge of 40 towards none. Rejected before on smoothed inputs; tried again because those inputs were wrong",
+  "uncapped": "the control with prices left out that a bookmaker gives to eight or more scores alike as its highest price. Found in INPUT_CHECK.md after results were seen, so a repeat and not a discovery",
+  "A": "team strength block",
+  "B": "expected goals block",
+  "C": "player block",
+  "D": "tactics block",
+  "E": "fatigue block",
+  "F": "importance block",
+  "all_blocks": "blocks A to F together"
+ },
+ "block_rule": "Every block tilts the control's goals by coefficients fitted on earlier days with a ridge of 20 (sum of squares, in matches' worth). No coefficient is set by hand. A side without the input gets zero and is counted as missing.",
+ "line_ideas": {
+  "cap3": "the likeliest five pairs in which no score of one match stands on more than three lines"
+ },
+ "selection_ideas": {
+  "wide": "every priced match worked out, instead of the 14 with the most concentrated prices. Same ranking: coverage times both reliability discounts",
+  "wide_coverage": "the same without the reliability discounts, which were set by hand and never fitted"
+ },
+ "timing_idea": "the same matches forecast at Sydney midnight, 60 and 25 minutes before kickoff",
+ "judging": {
+  "grids": "walk-forward by Sydney day. Log probability of the real score against the control on the matched V63/V64 set, and beside V64's grid on every match with accepted prices. Ranges resample whole days and are widened for 12 grid ideas",
+  "adopted_into_the_main_arm_when": "both corrected ranges lie above zero, and the idea does not lose hits on the replayed doubles",
+  "lines": "hits and expected hits on the same doubles. A rule that expects fewer hits is never adopted because it hit more often by a margin that chance explains (two-sided sign test on the doubles that differ, 0.05)",
+  "selection": "expected and real hits of the best, best three and best six disjoint pairs a day. The wide rule is adopted when its coverage is at least as high and the grids are calibrated on the pairs it picks (real hits inside the 95% range of the expected)",
+  "otherwise": "the idea runs on as a separate shadow arm with its own record"
+ },
+ "stages": {
+  "1": "Sydney midnight at the start of the match day",
+  "2": "60 minutes before the earlier kickoff",
+  "3": "25 minutes before the earlier kickoff",
+  "rule": "The pair is chosen once, before stage 1. Each stage is frozen once, before the earlier kickoff, from what had been received by its own cutoff. Nothing received after the earlier kickoff is ever used, also not for a second match that starts hours later"
+ },
+ "tracks": {
+  "own": "the pair V65.1 chooses from every priced match",
+  "official": "V65's official pair, so that the grid is compared without the choice of matches"
+ },
+ "prospective": {
+  "starts": "the first stage 1 forecast made after the switch is merged",
+  "first_review": {
+   "days": 28,
+   "matches": 400
+  },
+  "claim_needs": {
+   "days": 60,
+   "settled_doubles": 60,
+   "matches": 1000,
+   "independent_reproduction": true,
+   "rule": "more Double 5 hits than V65 on the same days with a one-sided p below 0.05 after correction, and a log loss gain whose corrected 95% range lies above zero"
+  },
+  "main_comparison": "main arm, stage 1, own track against V65's official pick of the same day"
+ },
+ "never": [
+  "count a preview, a replay, a void, a skipped day or an unofficial pick as a V65.1 result",
+  "change a frozen forecast",
+  "publish more than five lines",
+  "promote V65.1 without the owner's approval",
+  "use anything received after the first of the two matches began"
+ ],
+ "deviations": [
+  "Added after the first results: the idea blocks_from_history. The six blocks fitted on a few hundred December matches made the grid clearly worse, which is what 45 values fitted on so little do. Its coefficients come from matches from March to November and only one common strength is fitted beside the grid. It counts as a thirteenth look and widens every range.",
+  "The weights of possible elevens are chosen by the squared error of each candidate's chance to start, not by the mean number of right names, which favours the last eleven alone.",
+  "blend_40_60 and pool need V63's grid and cannot be tried on the matches without it. They can therefore not be adopted by this study, only carried on.",
+  "The pair is chosen from the information V65 had when it named its own pair (30 to 54 hours ahead), not at midnight. A rehearsal on four stored days showed that at midnight only 0 to 3 matches a day have prices inside the limits, because the collector keeps only near matches fresh. The limits were kept. Found before the first V65.1 forecast. Stage 1 stays at midnight."
+ ]
+}
