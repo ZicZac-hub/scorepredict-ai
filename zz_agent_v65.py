@@ -485,7 +485,8 @@ def _ai(root, now, finals):
 def panel(root, fixture, cutoff):
     """The outside AI services' saved answers about one match that were received by ``cutoff``."""
     fid, votes = str(fixture["fixture_id"]), {}
-    for path in sorted((Path(root) / "llm_research" / "forecasts").glob(f"API-Football_{fid}_*.json")):
+    where = Path(root) / "llm_research"
+    for path in [*sorted((where / "forecasts").glob(f"API-Football_{fid}_*.json")), *sorted((where / "v65").glob(f"{fid}_*.json"))]:
         rec = read(path) or {}
         try:
             if (rec["research_only"] is True and str(rec["fixture_id"]) == fid and utc(rec["captured_at_utc"]) <= utc(cutoff) < utc(rec["kickoff_utc"])
