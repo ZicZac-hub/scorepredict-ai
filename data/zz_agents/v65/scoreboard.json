@@ -14,7 +14,7 @@
   "saved": 0,
   "verified": 0
  },
- "checked_at": "2026-12-28T13:55:23.913353+00:00",
+ "checked_at": "2026-12-28T14:10:23.935901+00:00",
  "decisions": {
   "official": {
    "2026-12-29": {
@@ -33,12 +33,68 @@
  },
  "engine": "V65",
  "matches": {
-  "arms": {},
-  "compared": 0,
-  "days": 0,
+  "arms": {
+   "market": {
+    "brier": 0.86437,
+    "log_loss": 2.28359
+   },
+   "v63": {
+    "brier": 0.85888,
+    "log_loss": 2.25412
+   },
+   "v64": {
+    "brier": 0.85786,
+    "log_loss": 2.24349
+   },
+   "v65": {
+    "brier": 0.85852,
+    "log_loss": 2.25039
+   }
+  },
+  "challenger": {
+   "gain_on_v65": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": 0.00266,
+    "n": 1
+   },
+   "log_loss": 2.24773,
+   "shares": {
+    "v63": 0.4,
+    "v64": 0.6
+   },
+   "used": false
+  },
+  "compared": 1,
+  "days": 1,
+  "gain_on": {
+   "market": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": 0.0332,
+    "n": 1
+   },
+   "v63": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": 0.00373,
+    "n": 1
+   },
+   "v64": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": -0.00689,
+    "n": 1
+   }
+  },
   "states": {
    "earlier_inputs": 2,
-   "pending": 6,
+   "pending": 20,
+   "verified": 1,
    "without_v64": 0
   }
  },
@@ -67,6 +123,6 @@
   "V65 clearly behind V63": false,
   "a V65 record fails its own validation": false
  },
- "sha256": "cdedbb499870a881c8b5156b14ed9c24344affafeafb415996a9c931c68e2c43",
+ "sha256": "e049f7a1f6ad331687d9ef79976d4134f1f01c0073a2fb1077d950b2ce02d2cf",
  "superiority_proven": false
 }
