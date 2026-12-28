@@ -1,0 +1,850 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Bradford",
+  "away_team_id": "1343",
+  "baseline_predicted_score": [
+    0,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.41973590819097484,
+    "draw": 0.29735491632294636,
+    "home": 0.2829091754860788
+  },
+  "bound_to": null,
+  "captured_at_utc": "2026-12-28T22:57:34.398965+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "away",
+    "outcome_probabilities": {
+      "away": 0.4223019311432311,
+      "draw": 0.29551618724220974,
+      "home": 0.28218188161455915
+    },
+    "provider_count": 4,
+    "suggested_score": [
+      0,
+      1
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1564489",
+  "home_team": "Blackpool",
+  "home_team_id": "1356",
+  "input_digest": "0a63f392d42f6738c240d635ced532c76620bcfc51dd2f330142423cb7dcb0b0",
+  "kickoff_utc": "2026-12-29T19:45:00.000000Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "requests": {
+    "claude": {
+      "accepted": false,
+      "asked_at": "2026-12-28T22:57:29.582351+00:00",
+      "latency_ms": 235,
+      "model": "claude-haiku-4-5-20251001",
+      "reason": "billing_or_credit_required"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-28T22:57:32.327753+00:00",
+      "latency_ms": 2071,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2026-12-28T22:57:30.943950+00:00",
+      "latency_ms": 585,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-28T22:57:29.818728+00:00",
+      "latency_ms": 996,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2026-12-28T22:57:30.814570+00:00",
+      "latency_ms": 128,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-28T22:57:31.830074+00:00",
+      "latency_ms": 498,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2026-12-28T22:57:31.529707+00:00",
+      "latency_ms": 299,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-28T22:57:26.513386+00:00",
+      "latency_ms": 3069,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-28T22:57:26.488199+00:00",
+  "research_history": [],
+  "research_history_digest": "c51bc81598a3923fc93389986ec7ed65df809f15f9785cc19eaa4998e884df0e",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError).",
+    "API-Football season 2025 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "09c25ec88f0fa0ec6d1c27de84abcdf22dc5538c80c0acf918e185bc061ef246",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-28T02:24:50.992791+00:00",
+      "away": {
+        "finished_matches": 68,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-26T15:00:00+00:00",
+        "rest_days_since_last_kickoff": 3.2
+      },
+      "home": {
+        "finished_matches": 66,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-26T15:00:00+00:00",
+        "rest_days_since_last_kickoff": 3.2
+      },
+      "league_completed_matches": 801,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": 0.0,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Bradford",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.2043744025015402,
+      "home": 0.9341437897197676
+    },
+    "historical_matches": 801,
+    "home_team": "Blackpool",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2026-12-29T19:45:00.000000Z",
+    "league": "EL1",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.41973590819097484,
+      "draw": 0.29735491632294636,
+      "home": 0.2829091754860788
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-28T22:57:26.488199+00:00",
+      "dossier_sha256": "bd808da6fc60fed35aee99df7e73ecef9430afd55a0de91af575f3bc348165c9",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_1x2": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "available",
+          "value": {
+            "last_source_update_utc": "2026-12-28T20:06:18+00:00",
+            "n_bookmakers": 10,
+            "probabilities": {
+              "away": 0.4683862,
+              "draw": 0.269271,
+              "home": 0.2623428
+            },
+            "quote_timestamp_basis": [
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at"
+            ],
+            "quotes": [
+              {
+                "bookmaker": "1xBet",
+                "fair": {
+                  "away": 0.46471167,
+                  "draw": 0.26841105,
+                  "home": 0.26687727
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "Bet365",
+                "fair": {
+                  "away": 0.47646058,
+                  "draw": 0.25808281,
+                  "home": 0.26545661
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "BetVictor",
+                "fair": {
+                  "away": 0.46933544,
+                  "draw": 0.26917768,
+                  "home": 0.26148689
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "Betano",
+                "fair": {
+                  "away": 0.47082907,
+                  "draw": 0.27021494,
+                  "home": 0.25895599
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "Betfair",
+                "fair": {
+                  "away": 0.47349177,
+                  "draw": 0.27056673,
+                  "home": 0.2559415
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "Dafabet",
+                "fair": {
+                  "away": 0.4682262,
+                  "draw": 0.26774625,
+                  "home": 0.26402755
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "Marathonbet",
+                "fair": {
+                  "away": 0.4672001,
+                  "draw": 0.26716327,
+                  "home": 0.26563663
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "Pinnacle",
+                "fair": {
+                  "away": 0.47204067,
+                  "draw": 0.27378359,
+                  "home": 0.25417574
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "SBO",
+                "fair": {
+                  "away": 0.43420097,
+                  "draw": 0.28897835,
+                  "home": 0.27682068
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              },
+              {
+                "bookmaker": "William Hill",
+                "fair": {
+                  "away": 0.46891652,
+                  "draw": 0.27708703,
+                  "home": 0.25399645
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-28T20:06:18+00:00"
+              }
+            ]
+          }
+        },
+        "markets_totals_btts": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "available",
+          "value": {
+            "over_2_5": {
+              "last_source_update_utc": "2026-12-28T20:06:18+00:00",
+              "n_bookmakers": 9,
+              "probabilities": {
+                "no": 0.5079787,
+                "yes": 0.4920213
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.5,
+                    "yes": 0.5
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.51315789,
+                    "yes": 0.48684211
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.50681199,
+                    "yes": 0.49318801
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.51058201,
+                    "yes": 0.48941799
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.50797872,
+                    "yes": 0.49202128
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.5,
+                    "yes": 0.5
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.52331606,
+                    "yes": 0.47668394
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "SBO",
+                  "fair": {
+                    "no": 0.50526316,
+                    "yes": 0.49473684
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.85526316,
+                    "yes": 0.14473684
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                }
+              ]
+            },
+            "over_3_5": {
+              "last_source_update_utc": "2026-12-28T20:06:18+00:00",
+              "n_bookmakers": 8,
+              "probabilities": {
+                "no": 0.7087858,
+                "yes": 0.2912142
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.70642202,
+                    "yes": 0.29357798
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.70960699,
+                    "yes": 0.29039301
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.69444444,
+                    "yes": 0.30555556
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.7079646,
+                    "yes": 0.2920354
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.72340426,
+                    "yes": 0.27659574
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.70642202,
+                    "yes": 0.29357798
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.72594142,
+                    "yes": 0.27405858
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.92724679,
+                    "yes": 0.07275321
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-28T20:06:18+00:00"
+                }
+              ]
+            }
+          }
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shot_xg_xga": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots_on_target": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T22:57:11.696481+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "1343",
+        "fixture_id": "1564489",
+        "home_team_id": "1356",
+        "kickoff_utc": "2026-12-29T19:45:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [],
+      "history_exclusions": {},
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.2043744025015402,
+        "home": 0.9341437897197676
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "4f43920099090e5d7785b34144a71b9bddb3a45a55d5f5df2f98afcc195f078e",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        0,
+        1,
+        0.14009592855579633
+      ],
+      [
+        1,
+        1,
+        0.1333838396367978
+      ],
+      [
+        0,
+        0,
+        0.12163760466816168
+      ],
+      [
+        1,
+        0,
+        0.10834999352099021
+      ],
+      [
+        0,
+        2,
+        0.08485392929163625
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "073aa693665a0648f8b8210bb060661a87001050401f5953319f2bcfef370f8a",
+  "shared_prompt_sha256": "e88b9e1d8076e29c486ba1621d2c29730b73881276a1e5bbec6b46a14b09a511",
+  "source_captured_at_utc": "2026-12-28T02:24:51.145019Z",
+  "source_forecast_id": "a29ed60fc11ca29ccb7259093aec19903945576abc503e2beedfa911f7350f5d",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "4f43920099090e5d7785b34144a71b9bddb3a45a55d5f5df2f98afcc195f078e",
+  "votes": {
+    "cohere": {
+      "away": 0.41973590819097484,
+      "draw": 0.29735491632294636,
+      "factors": [
+        "Missing formations and shot data",
+        "No historical results available",
+        "No travel or weather information"
+      ],
+      "home": 0.2829091754860788,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "High"
+    },
+    "gemini": {
+      "away": 0.43,
+      "draw": 0.29,
+      "factors": [
+        "Bookmaker and model probabilities favor Bradford slightly on the away trip.",
+        "Expected goals model estimate indicates higher output for Bradford (1.20) than Blackpool (0.93).",
+        "5/10/20-match windows, head-to-head records, and team form features are missing."
+      ],
+      "home": 0.28,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High due to missing form windows, lineups, and head-to-head data."
+    },
+    "groqcloud": {
+      "away": 0.41973590819097484,
+      "draw": 0.29735491632294636,
+      "factors": [
+        "Missing xG, injury and lineup data",
+        "No recent form stats",
+        "No venue or weather info"
+      ],
+      "home": 0.2829091754860788,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "Moderate"
+    },
+    "openai": {
+      "away": 0.41973590819097484,
+      "draw": 0.29735491632294636,
+      "factors": [
+        "Away team has slightly higher expected goals.",
+        "Home team has a lower win probability based on frozen model.",
+        "Historical matches indicate competitive outcomes."
+      ],
+      "home": 0.2829091754860788,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High due to missing features."
+    }
+  }
+}
