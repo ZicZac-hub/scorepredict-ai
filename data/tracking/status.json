@@ -2,51 +2,51 @@
   "by_source": {
     "ai_cohere": {
       "hit": 15,
-      "hit_rate": 0.12605042016806722,
-      "miss": 104,
-      "pending": 19,
+      "hit_rate": 0.11904761904761904,
+      "miss": 111,
+      "pending": 12,
       "recorded": 138,
-      "verified": 119
+      "verified": 126
     },
     "ai_gemini": {
       "hit": 23,
-      "hit_rate": 0.16083916083916083,
-      "miss": 120,
-      "pending": 20,
+      "hit_rate": 0.15333333333333332,
+      "miss": 127,
+      "pending": 13,
       "recorded": 163,
-      "verified": 143
+      "verified": 150
     },
     "ai_groqcloud": {
       "hit": 15,
-      "hit_rate": 0.13043478260869565,
-      "miss": 100,
-      "pending": 20,
+      "hit_rate": 0.12295081967213115,
+      "miss": 107,
+      "pending": 13,
       "recorded": 135,
-      "verified": 115
+      "verified": 122
     },
     "ai_openai": {
       "hit": 19,
-      "hit_rate": 0.14960629921259844,
-      "miss": 108,
-      "pending": 20,
+      "hit_rate": 0.1417910447761194,
+      "miss": 115,
+      "pending": 13,
       "recorded": 147,
-      "verified": 127
+      "verified": 134
     },
     "automatic_five_double": {
       "hit": 1,
-      "hit_rate": 0.03333333333333333,
-      "miss": 29,
-      "pending": 8,
+      "hit_rate": 0.03125,
+      "miss": 31,
+      "pending": 6,
       "recorded": 38,
-      "verified": 30
+      "verified": 32
     },
     "frozen_v10": {
       "hit": 46,
-      "hit_rate": 0.107981220657277,
-      "miss": 380,
-      "pending": 47,
+      "hit_rate": 0.10478359908883828,
+      "miss": 393,
+      "pending": 34,
       "recorded": 473,
-      "verified": 426
+      "verified": 439
     },
     "frozen_v12": {
       "hit": 68,
@@ -74,27 +74,27 @@
     },
     "frozen_v8_control": {
       "hit": 43,
-      "hit_rate": 0.13149847094801223,
-      "miss": 284,
-      "pending": 32,
+      "hit_rate": 0.12835820895522387,
+      "miss": 292,
+      "pending": 24,
       "recorded": 359,
-      "verified": 327
+      "verified": 335
     },
     "frozen_v8_near": {
-      "hit": 62,
-      "hit_rate": 0.1316348195329087,
-      "miss": 409,
-      "pending": 57,
-      "recorded": 528,
-      "verified": 471
+      "hit": 63,
+      "hit_rate": 0.13016528925619836,
+      "miss": 421,
+      "pending": 45,
+      "recorded": 529,
+      "verified": 484
     },
     "frozen_v9": {
-      "hit": 62,
-      "hit_rate": 0.14485981308411214,
-      "miss": 366,
-      "pending": 47,
+      "hit": 63,
+      "hit_rate": 0.14285714285714285,
+      "miss": 378,
+      "pending": 34,
       "recorded": 475,
-      "verified": 428
+      "verified": 441
     },
     "website_original": {
       "hit": 57,
@@ -105,14 +105,14 @@
       "verified": 462
     }
   },
-  "checked_at_utc": "2026-12-28T22:58:58.640318+00:00",
+  "checked_at_utc": "2026-12-28T23:55:49.994537+00:00",
   "five_doubles": {
     "hit": 1,
-    "hit_rate": 0.03333333333333333,
-    "miss": 29,
-    "pending": 8,
+    "hit_rate": 0.03125,
+    "miss": 31,
+    "pending": 6,
     "recorded": 38,
-    "verified": 30
+    "verified": 32
   },
   "identity_conflicts": 0,
   "legacy_records_without_verifiable_identity": 0,
@@ -18131,6 +18131,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-28T23:38:46.080576+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1557544', 'v8_near')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Sunderland",
+          "away_team_id": "746",
+          "fixture_id": "1557544",
+          "home_team": "Manchester United",
+          "home_team_id": "33",
+          "kickoff_utc": "2026-12-30T19:30:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_near",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2026-12-30T19:30:00.000000Z",
+      "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-16T20:03:42.116778+00:00",
       "choices": [
         [
@@ -26939,7 +26968,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-25T16:01:06.637029+00:00",
       "choices": [
         [
@@ -26961,14 +26992,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-26T15:16:43.599857+00:00",
       "choices": [
         [
@@ -26990,14 +27025,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-26T15:16:43.574958+00:00",
       "choices": [
         [
@@ -27019,14 +27058,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -27048,14 +27091,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -27077,14 +27124,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -27106,14 +27157,18 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -27135,11 +27190,13 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -36279,7 +36336,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-20T22:16:24.090844+00:00",
       "choices": [
         [
@@ -36301,14 +36360,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-20T22:16:24.074092+00:00",
       "choices": [
         [
@@ -36330,14 +36393,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-20T22:16:19.538507+00:00",
       "choices": [
         [
@@ -36359,14 +36426,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-20T22:16:24.074092+00:00",
       "choices": [
         [
@@ -36388,14 +36459,18 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -36417,14 +36492,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -36446,14 +36525,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -36475,14 +36558,18 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-1"
+      ],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -36504,11 +36591,13 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -36907,7 +36996,9 @@
       "status": "hit"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T18:56:29.520032+00:00",
       "choices": [
         [
@@ -36929,14 +37020,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T22:16:15.096801+00:00",
       "choices": [
         [
@@ -36958,14 +37053,18 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T22:16:15.115186+00:00",
       "choices": [
         [
@@ -36987,14 +37086,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T22:16:15.096801+00:00",
       "choices": [
         [
@@ -37016,14 +37119,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -37045,14 +37152,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -37074,14 +37185,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -37103,14 +37218,18 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -37132,14 +37251,19 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1",
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-21T20:40:08.224169+00:00",
       "choices": [
         [
@@ -37187,11 +37311,17 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "automatic_five_double",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [],
@@ -37657,7 +37787,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-1"
+      ],
       "captured_at_utc": "2026-12-20T03:37:16.383946+00:00",
       "choices": [
         [
@@ -37679,14 +37811,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-1"
+      ],
       "captured_at_utc": "2026-12-20T20:14:03.145648+00:00",
       "choices": [
         [
@@ -37708,14 +37844,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-1"
+      ],
       "captured_at_utc": "2026-12-20T20:14:03.123612+00:00",
       "choices": [
         [
@@ -37737,14 +37877,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-1"
+      ],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -37766,14 +37910,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-1"
+      ],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -37795,14 +37943,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-1"
+      ],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -37824,14 +37976,18 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-1"
+      ],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -37853,11 +38009,13 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -38047,7 +38205,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-5"
+      ],
       "captured_at_utc": "2026-12-20T01:53:26.193829+00:00",
       "choices": [
         [
@@ -38069,14 +38229,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-5"
+      ],
       "captured_at_utc": "2026-12-20T18:32:58.643003+00:00",
       "choices": [
         [
@@ -38098,14 +38262,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-5"
+      ],
       "captured_at_utc": "2026-12-20T18:32:58.624060+00:00",
       "choices": [
         [
@@ -38127,14 +38295,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-5"
+      ],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -38156,14 +38328,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-5"
+      ],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -38185,14 +38361,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-5"
+      ],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -38214,14 +38394,18 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-5"
+      ],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -38243,11 +38427,13 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [],
@@ -42826,7 +43012,9 @@
       "status": "pending"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-2"
+      ],
       "captured_at_utc": "2026-12-19T14:40:35.774297+00:00",
       "choices": [
         [
@@ -42848,14 +43036,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T15:15:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-2"
+      ],
       "captured_at_utc": "2026-12-20T14:17:52.079750+00:00",
       "choices": [
         [
@@ -42877,14 +43069,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T15:15:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-2"
+      ],
       "captured_at_utc": "2026-12-20T14:17:52.050496+00:00",
       "choices": [
         [
@@ -42906,11 +43102,13 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T15:15:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -44860,7 +45058,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-18T21:51:16.523606+00:00",
       "choices": [
         [
@@ -44882,14 +45082,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T01:53:03.410351+00:00",
       "choices": [
         [
@@ -44911,14 +45115,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T01:53:03.423181+00:00",
       "choices": [
         [
@@ -44940,14 +45148,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T01:53:03.410351+00:00",
       "choices": [
         [
@@ -44969,14 +45181,18 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -44998,14 +45214,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -45027,14 +45247,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -45056,14 +45280,18 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-2"
+      ],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -45085,11 +45313,13 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -53077,7 +53307,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-18T05:58:45.926717+00:00",
       "choices": [
         [
@@ -53099,14 +53331,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-17T15:02:58.987166+00:00",
       "choices": [
         [
@@ -53128,14 +53364,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-18T05:58:45.906936+00:00",
       "choices": [
         [
@@ -53157,14 +53397,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "4-0"
+      ],
       "captured_at_utc": "2026-12-18T05:58:45.906936+00:00",
       "choices": [
         [
@@ -53186,11 +53430,13 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -60449,7 +60695,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-13T08:43:41.139313+00:00",
       "choices": [
         [
@@ -60471,14 +60719,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-14T02:32:32.749676+00:00",
       "choices": [
         [
@@ -60500,14 +60752,18 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-14T02:32:32.765080+00:00",
       "choices": [
         [
@@ -60529,14 +60785,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-14T02:32:32.749676+00:00",
       "choices": [
         [
@@ -60558,11 +60818,13 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        true
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "hit"
     },
     {
       "actual_scores": [
@@ -60697,7 +60959,10 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-0",
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-13T18:32:28.475853+00:00",
       "choices": [
         [
@@ -60745,11 +61010,17 @@
         }
       ],
       "model": "v8",
-      "option_hits": [],
+      "option_hits": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "automatic_five_double",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -67983,7 +68254,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-2"
+      ],
       "captured_at_utc": "2026-12-12T20:14:12.035616+00:00",
       "choices": [
         [
@@ -68005,14 +68278,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-2"
+      ],
       "captured_at_utc": "2026-12-12T01:55:54.309343+00:00",
       "choices": [
         [
@@ -68034,14 +68311,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-2"
+      ],
       "captured_at_utc": "2026-12-12T20:14:12.016012+00:00",
       "choices": [
         [
@@ -68063,14 +68344,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "2-2"
+      ],
       "captured_at_utc": "2026-12-12T20:14:12.016012+00:00",
       "choices": [
         [
@@ -68092,11 +68377,13 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -75324,7 +75611,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-3"
+      ],
       "captured_at_utc": "2026-12-11T21:25:04.511716+00:00",
       "choices": [
         [
@@ -75346,14 +75635,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-3"
+      ],
       "captured_at_utc": "2026-12-11T04:22:52.280850+00:00",
       "choices": [
         [
@@ -75375,14 +75668,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-3"
+      ],
       "captured_at_utc": "2026-12-11T21:25:04.541624+00:00",
       "choices": [
         [
@@ -75404,14 +75701,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "3-3"
+      ],
       "captured_at_utc": "2026-12-11T21:25:04.511716+00:00",
       "choices": [
         [
@@ -75433,11 +75734,13 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -77618,7 +77921,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-10T14:37:33.176646+00:00",
       "choices": [
         [
@@ -77640,14 +77945,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-11T05:16:29.942879+00:00",
       "choices": [
         [
@@ -77669,14 +77978,18 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-11T05:16:29.970802+00:00",
       "choices": [
         [
@@ -77698,14 +78011,18 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-11T05:16:29.942879+00:00",
       "choices": [
         [
@@ -77727,11 +78044,13 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -77866,7 +78185,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -77888,14 +78209,18 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_cohere",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -77917,14 +78242,18 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_gemini",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -77946,14 +78275,18 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "0-0"
+      ],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -77975,11 +78308,13 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_openai",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -92282,7 +92617,9 @@
       "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-06T02:18:23.096420+00:00",
       "choices": [
         [
@@ -92304,14 +92641,18 @@
         }
       ],
       "model": "v9",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-07T02:07:00.000000Z",
       "source": "frozen_v9",
-      "status": "pending"
+      "status": "miss"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-05T20:53:55.615092+00:00",
       "choices": [
         [
@@ -92333,14 +92674,18 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [],
+      "option_hits": [
+        true
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-07T02:07:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "pending"
+      "status": "hit"
     },
     {
-      "actual_scores": [],
+      "actual_scores": [
+        "1-1"
+      ],
       "captured_at_utc": "2026-12-06T02:18:23.112137+00:00",
       "choices": [
         [
@@ -92362,11 +92707,13 @@
         }
       ],
       "model": "v10",
-      "option_hits": [],
+      "option_hits": [
+        false
+      ],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-07T02:07:00.000000Z",
       "source": "frozen_v10",
-      "status": "pending"
+      "status": "miss"
     },
     {
       "actual_scores": [
@@ -176321,12 +176668,12 @@
   "schema_version": 1,
   "single_record_counts_include_multiple_models": true,
   "singles": {
-    "hit": 547,
-    "hit_rate": 0.12888784165881245,
-    "miss": 3697,
-    "pending": 1165,
-    "recorded": 5409,
-    "verified": 4244
+    "hit": 549,
+    "hit_rate": 0.1271127575827738,
+    "miss": 3770,
+    "pending": 1091,
+    "recorded": 5410,
+    "verified": 4319
   },
-  "unique_verified_single_fixtures": 547
+  "unique_verified_single_fixtures": 560
 }
