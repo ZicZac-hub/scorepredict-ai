@@ -35,6 +35,11 @@ SCHEDULE = (
     ("zz-pairs", "early_pick", 10, 5, 80), ("zz-pairs", "week_plan", 30, 10, 80),
     ("zz-market", "history", 15, 0, 75), ("zz-tactics", "scenarios", 30, 0, 80), ("zz-critic", "review", 5, 0, 60),
 ) + tuple((agent, kind, every, 0, 80) for agent, (kind, every) in FIVE_TASKS.items())
+# Independent tasks follow all official jobs. Secrets stay with the existing data collector.
+SCHEDULE += tuple((agent, "v66", every, 0, 80) for agent, every in (
+    ("zz-data", 15), ("zz-scores", 60), ("zz-pairs", 5), ("zz-audit", 15),
+    ("zz-design", 30), ("zz-update", 15), ("zz-news", 15), ("zz-tactics", 60),
+    ("zz-market", 30), ("zz-critic", 30)))
 TIMEOUTS = {(a, k): s for a, k, _, _, s in SCHEDULE}
 MAX_ATTEMPTS = 3
 BACKOFF_MINUTES = (4, 15, 45)

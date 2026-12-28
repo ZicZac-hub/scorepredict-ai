@@ -508,6 +508,7 @@
           el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
             ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), liveText(next.live))
             : el('small', {}, `1 game pick · ${onDay(next.day, { weekday: 'short' })}`)), num(time(next.ko), 'time')),
+        link('V66 Independent', 'Shadow scores, results and comparison', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66', '_blank', 'noopener')),
         agentsButton(),
         link('How it works', 'What goes into each score, and how every pick is checked', () => go('how')),
       ];

@@ -23,7 +23,7 @@ import zz_agent_matches as matches
 import zz_agent_news as news
 import zz_agent_players as players
 import zz_agent_research as research
-from zz_agent_tools import FIVE_TASKS, HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
+from zz_agent_tools import AGENTS, FIVE_TASKS, HERE, REPO, SITE, SECRETS, Permanent, Unavailable, at_most, read, utc, wilson
 
 OFFICIAL = "v52_sets"
 FROZEN_DIRS = ("v52_sets", "v52_single_sets", "v52_world_sets", "v51_sets", "v51_single_sets", "pair_sets")
@@ -972,6 +972,20 @@ def news_task(ctx):
     return monitored(ctx, news.search(ctx))
 
 
+def data_task(ctx):
+    report = players.collect(ctx)
+    if ctx.env.get("API_FOOTBALL_KEY") and not ctx.o.fixed:
+        try:
+            from v66_data import collect, save, folder
+            status = collect(ctx)
+            save(folder(ctx.root) / "collection.json", dict(at=ctx.now.isoformat(), **status))
+            if status.get("dates"):
+                ctx.ask("zz-pairs", "v66", ctx.now.isoformat())
+        except Exception as exc:
+            status = {"state": "unavailable", "error": type(exc).__name__}
+        report["metrics"]["v66_collection"] = status
+    return report
+
 def _of(module, name):
     """The V65 studies need numpy and the engines. The website imports this file, so they are loaded only when run."""
     def run(ctx):
@@ -981,6 +995,7 @@ def _of(module, name):
 
 
 HANDLERS = {
+    **{(agent, "v66"): _of("zz_agent_v66", "task") for agent in AGENTS},
     **{(agent, kind): five_task for agent, (kind, _) in FIVE_TASKS.items()},
     ("zz-data", "freshness"): data_freshness, ("zz-data", "fetch_finals"): data_fetch_finals,
     ("zz-scores", "compare_models"): scores_compare, ("zz-pairs", "daily_pick"): pairs_daily,
@@ -988,7 +1003,7 @@ HANDLERS = {
     ("zz-scores", "fit"): research.fit_scores, ("zz-pairs", "study"): research.pair_study,
     ("zz-audit", "misses"): diagnosis.misses, ("zz-scores", "ideas"): diagnosis.ideas,
     ("zz-audit", "ideas_check"): diagnosis.ideas_check,
-    ("zz-news", "search"): news_task, ("zz-data", "players"): players.collect,
+    ("zz-news", "search"): news_task, ("zz-data", "players"): data_task,
     ("zz-scores", "matches"): matches.research, ("zz-audit", "matches_check"): matches.check,
     ("zz-audit", "replicate"): research.replicate, ("zz-audit", "trials"): research.inspect_trials,
     ("zz-audit", "review"): audit_review, ("zz-design", "website"): design_website,

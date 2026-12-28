@@ -1099,7 +1099,7 @@ def build(root=None, now=None, *, history=True):
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
             "games": games, "pick": upcoming,
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
-            "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": unofficial, "week": _week(root, cutoff),
+            "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": unofficial, "week": _week(root, cutoff) if website_routing.shows(website_routing.V56_BIG, today) else None,
             **_v64(root, cutoff, finals),
             "prediction_archive": prediction_archive, "service": {**_service(base, doubles, today), "unofficial_made": _unofficial_made(root, unofficial)},
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
@@ -1399,6 +1399,15 @@ def _component():
 
 
 def render(st):
+    if st.query_params.get("view") == "v66":
+        import v66_site
+        import website_data_sync
+        with _LOCK:
+            _STATE["sync_enabled"] = True
+        payload()
+        root = website_data_sync._MIRROR
+        v66_site.render(st, (root if root and (root / "data").exists() else Path(__file__).parent) / "data")
+        return
     with _LOCK:
         _STATE["sync_enabled"] = True
     try:   # live scores read the existing API-Football key from the app's secrets
