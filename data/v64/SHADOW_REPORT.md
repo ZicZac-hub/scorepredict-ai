@@ -8,12 +8,12 @@ A handful of doubles proves nothing in either direction.
 
 | Day | Pair | Five lines | Any line | V64 | Scores | V63's rule |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-29 | no pick |  |  |  |  |  |
+| 2026-12-29 | Carlisle v Hartlepool + Sutton Utd v Southend | 2-0 & 1-1; 2-1 & 1-1; 1-0 & 1-1; 1-1 & 1-1; 2-0 & 1-2 | 5.8% | pending |  |  |
 | 2026-12-28 | Coventry v Chelsea + Crystal Palace v Arsenal | 1-1 & 0-2; 1-2 & 0-2; 1-1 & 0-1; 0-1 & 0-2; 1-1 & 1-2 | 5.8% | miss | 1-3 & 1-1 | miss |
 
 | Forecast | Saved | Too little evidence | Settled | Hits | Mean joint log loss |
 | --- | --- | --- | --- | --- | --- |
 | same as v63 | 2 | 0 | 1 | 0 | 5.126 |
 | 120 | 2 | 0 | 1 | 0 | 5.126 |
-| 60 | 1 | 0 | 1 | 0 | 5.126 |
+| 60 | 2 | 0 | 1 | 0 | 5.126 |
 | 30 | 1 | 0 | 1 | 0 | 5.126 |
