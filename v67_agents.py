@@ -594,6 +594,88 @@ def due(root, agent, now):
         return True
 
 
+def adaptive_check(w, agent):
+    """Each worker checks its aspect of a locked trial. An older lock is a dry run only."""
+    import v67_diversification as D
+    reports = {}
+    for day in w.days():
+        rec = S.decision(w.root, day)
+        if not rec or rec["line_rule"] != "B":
+            continue
+        private = results.lock_file(w.root, rec) or {}
+        if "adaptive_error" in private:
+            raise ValueError(private["adaptive_error"])
+        frozen = "adaptive" in private
+        matches = rec["matches"]
+        t = results.adaptive_record(rec, private) if frozen else D.trial(*(m["grid"] for m in matches))
+        if not t or t["baseline"] != rec["lines"]:
+            raise ValueError(f"{day} cannot reproduce paired trial")
+        lines = t["lines"]
+        check = {"decision": rec["sha256"], "version": t["version"], "at_lock": frozen}
+        if agent == "zz-pairs":
+            check["first_four_kept"] = lines[:4] == rec["lines"][:4] and len(set(map(tuple, lines))) == 5
+        elif agent == "zz-data":
+            check["same_fixtures"] = S.identity(rec["fixtures"]) == S.identity([m["fixture"] for m in matches])
+        elif agent == "zz-scores":
+            q = [X.grid(m["grid"]) for m in matches]
+            mass = sum(float(q[0][X.cell(a)] * q[1][X.cell(b)]) for a, b in lines)
+            check["coverage_verified"] = abs(mass-t["coverage"]) < 1e-8 and mass >= max(C.LEAST, .94*rec["coverage"]) - 1e-9
+        elif agent == "zz-news":
+            check["lineups_received_at_lock"] = [bool(m["players"].get("lineups_received")) for m in matches]
+        elif agent == "zz-market":
+            check["bookmakers_at_lock"] = [len(m["market"]["bookmakers"]) for m in matches]
+        elif agent == "zz-tactics":
+            check["shared_requirements_removed"] = len(t["before"]) - len(t["after"])
+        elif agent == "zz-critic":
+            check["remaining_single_points_of_failure"] = t["after"]
+        elif agent == "zz-audit":
+            check["independent_match"] = independent_fifth(rec) == lines[-1]
+        elif agent == "zz-design":
+            import v67_site
+            card = v67_site.card(w.root, day, w.now)
+            check["only_original_shown"] = [r["scores"] for r in card["lines"]] == rec["lines"]
+        elif agent == "zz-update":
+            check["settings_current"] = rec["settings"] == {k: v["sha256"] for k, v in w.s.items()}
+        if any(x is False for k, x in check.items() if k not in ("at_lock", "settings_current")):
+            raise ValueError(f"{day} {agent} trial check failed")
+        reports[day] = check
+    return reports
+
+
+def independent_fifth(rec):
+    """Recalculate the replacement with scalar enumeration, using the issued first four lines."""
+    q = []
+    for m in rec["matches"]:
+        total = math.fsum(map(sum, m["grid"]))
+        q.append({(h, a): v/total for h, row in enumerate(m["grid"]) for a, v in enumerate(row)})
+    base = [tuple(tuple(map(int, s.split("-"))) for s in pair) for pair in rec["lines"]]
+    mass = [q[0][a]*q[1][b] for a, b in base]
+    edge = max(max(p for s, p in q[i].items() if 10 in s)*max(q[1-i].values()) for i in (0, 1))
+    tests = (lambda h, a: h > a, lambda h, a: h == a, lambda h, a: h < a,
+             lambda h, a: h == 0, lambda h, a: a == 0)
+    shared = [(i, j) for i in (0, 1) for j, test in enumerate(tests) if all(test(*pair[i]) for pair in base[:4])]
+    needed = lambda pair: {(i, j) for i, j in shared if tests[j](*pair[i])}  # noqa: E731
+    before = needed(base[4])
+    failure = {(i, j): math.fsum(p for s, p in q[i].items() if not tests[j](*s)) for i, j in before}
+    if not before:
+        return rec["lines"][4]
+    best, pick = None, rec["lines"][4]
+    for a, pa in q[0].items():
+        for b, pb in q[1].items():
+            p = pa*pb
+            if p <= edge or p < .70*mass[4] or 10 in a or 10 in b or (a, b) in base:
+                continue
+            if sum(mass[:4]) + p < max(C.LEAST, .94*sum(mass)):
+                continue
+            after = needed((a, b))
+            if after < before:
+                risk = max(failure[key] for key in before - after)
+                key = len(before - after), p, risk
+                if p >= (1 - .70*risk)*mass[4] and (best is None or key > best):
+                    best, pick = key, [f"{h}-{v}" for h, v in (a, b)]
+    return pick
+
+
 def run_agent(w, agent):
     """One worker's run. Its report says what happened, also when it broke off. Returns (report, moment of its next step)."""
     path, started = report_path(w.root, agent), C.utc(w.clock())
@@ -603,6 +685,12 @@ def run_agent(w, agent):
     try:
         got = JOBS[agent](w)
         after = got.get("next")
+        try:
+            trial = adaptive_check(w, agent)
+            if trial:
+                rec["adaptive"] = trial
+        except Exception as exc:  # noqa: BLE001  a trial fault never blocks a worker's normal job
+            got["problems"].append(f"adaptive trial: {type(exc).__name__}: {exc}"[:200])
         rec.update(status="successful", summary=got["summary"], evidence=got["evidence"], problems=got["problems"], missing=got.get("missing", []), failures=0, retry_at=None, error=None)
     except Exception as exc:  # noqa: BLE001  written down, and tried again by this worker alone
         n = old.get("failures", 0) + 1

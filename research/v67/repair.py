@@ -16,7 +16,6 @@ import os
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
 
 import replay as Y
 import study as T
@@ -214,6 +213,7 @@ def adaptive(foot, both, found, least=400, ridge=8.):
     (Z, leagues), start = signals(foot, both, found, f, m), math.log(W/(1 - W))
 
     def fit(past, some, begin):
+        from scipy.optimize import minimize
         D = np.column_stack([np.ones(past.sum()), Z[past][:, some]])
 
         def cost(b):
@@ -342,6 +342,7 @@ def calibrated(both, q, least=400):
         return p/p.sum(1, keepdims=True)
 
     def fit(past, b):
+        from scipy.optimize import minimize
         return minimize(lambda b: -np.log(np.maximum(powered(past, b)[np.arange(past.sum()), real[past]], SMALL)).sum() + 200*(b**2).sum(), b, method="Nelder-Mead", options={"maxiter": 120, "xatol": 1e-3, "fatol": 1e-2}).x
     for d in sorted(set(both.day)):
         held, past = both.day == d, both.known < C.midnight(d).timestamp()

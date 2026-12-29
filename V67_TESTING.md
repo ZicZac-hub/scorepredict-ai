@@ -237,3 +237,16 @@ python research/v67/replay.py data work/v67 --study
 python research/v67/repair.py data work/v67
 python research/v67/asof.py data work/v67
 ```
+
+## Adaptive fifth line
+
+`adaptive-1` is a shadow comparison against rule B. Each new lock stores it in the existing sealed comparison. The pick, pair selection, source weights, odds requests and the other engines stay unchanged. The Accuracy section shows paired results. The ten worker reports include a check for each active lock. A check with `at_lock=false` is a simulation on an earlier decision and never enters the trial.
+
+- Keep the first four lines. Consider changing line five if every line needs the same result or a particular team to score zero, on either leg.
+- A replacement must remove at least one shared requirement and add none. Prefer removing the most requirements, then the highest joint chance, then the largest individual failure risk removed. Exact ties follow score order.
+- Let r be the largest model probability that any one of the removed requirements fails. Do not sum these overlapping probabilities. Keep at least max(70%, 1 − 0.70r) of line five’s probability, 94% of original coverage and 5% absolute coverage. Respect the grouped-score limit. With no eligible change keep B.
+- The limits are experimental choices made using the already locked 30 December example. That example and all replays are excluded from live accuracy.
+- Compare exact paired hits on the same decisions including unchanged days. Recheck the comparison seal, ordered fixtures, decision, deadline and grades. Ignore pending, disputed, void and mismatched records. Corrections replace the grade once.
+- Review every 60 settled daily pairs. For look k, use a two-sided exact paired binomial test on gains and losses with alpha 0.05 / (6 × k × (k+1)). This allows for the other five alternatives and repeated reviews. Shared team or league effects could still correlate days. Check the independent calculation and the full record before a release. No automatic change to any existing pick.
+
+The manual **V67 adaptive replay** workflow runs `python research/v67/diversification.py data WORK_DIRECTORY` with research requirements. It uses separate temporary folders, no provider credentials, and the existing December 2026 benchmarks. The disjoint replay uses one hour before each kickoff and assumed timing for older results with no prompt receipt. The daily replay uses the archived receipts and common lock times. The samples overlap and must be reported separately.

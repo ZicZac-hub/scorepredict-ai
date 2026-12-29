@@ -79,3 +79,18 @@ def summary(rows):
             "all_exposed_before": sum(bool(t["before"]) for t, _ in rows),
             "all_exposed_after": sum(bool(t["after"]) for t, _ in rows),
             "mean_coverage_delta": round(math.fsum(t["coverage"]-t["original"] for t, _ in rows)/n, 8) if n else None}
+
+
+def review(rows):
+    """Two-sided exact paired test at fixed 60-day intervals. Only a flag for independent review."""
+    look = len(rows) // 60
+    if not look:
+        return {"n": 0, "next": 60, "stronger": False}
+    stats = summary(rows[:60*look])
+    a, b = stats["gained"], stats["lost"]
+    # Spend .05/6 across all looks for this sixth alternative to B.
+    alpha = .05 / (6 * look * (look + 1))
+    tail = sum(math.comb(a+b, i) for i in range(min(a, b)+1)) / (2 ** (a+b))
+    p = min(1., 2 * tail)
+    return {"n": look*60, "next": (look+1)*60, "p": p, "alpha": alpha,
+            "stronger": a > b and p <= alpha}

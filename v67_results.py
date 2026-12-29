@@ -11,6 +11,7 @@ import numpy as np
 
 import v66_data as raw
 import v67_config as C
+import v67_diversification as diversification
 import v67_math as X
 import v67_select as S
 import v67_tracks as T
@@ -617,7 +618,64 @@ def board(root, now, s, found=None, register=None):
     return {"version": C.VERSION, "at": C.utc(now).isoformat(), "first_day": C.FIRST_DAY, "pairs": pairs, "calibration": calibration(pairs), "matches": {k: _table(rows, k) for k in ("football", "bookmakers", "combined")},
             "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights, "for_each_match": trial}, "bias": bias, "groups": groups(rows), "misses": misses(root), "choices": ways, "tracks": track_table(root), "candidates": L.listed(root), "ideas": ideas(rows, weights, trial, bias, private, ways),
             "leagues": sorted(({"league": k, "matches": len(v), "log_loss": round(float(np.mean([r["combined"]["loss"] for r in v])), 4), "football": round(float(np.mean([r["football"]["loss"] for r in v])), 4), "bookmakers": round(float(np.mean([r["bookmakers"]["loss"] for r in v])), 4),
-                                "exact": sum(r["combined"]["exact"] for r in v), "in_five": sum(r["combined"]["five"] for r in v)} for k, v in leagues.items()), key=lambda r: (-r["matches"], r["league"]))[:25], "private": private, "others": other_engines(root),
+                                "exact": sum(r["combined"]["exact"] for r in v), "in_five": sum(r["combined"]["five"] for r in v)} for k, v in leagues.items()), key=lambda r: (-r["matches"], r["league"]))[:25], "private": private, "adaptive": adaptive_table(root, found), "others": other_engines(root),
             "milestones": {"first_review": {**FIRST_REVIEW, "reached": pairs["days"] >= FIRST_REVIEW["days"] and n >= FIRST_REVIEW["matches"]},
                            "later_review": {**LATER_REVIEW, "reached": pairs["days"] >= LATER_REVIEW["days"] and pairs["settled"] >= LATER_REVIEW["doubles"] and n >= LATER_REVIEW["matches"]},
                            "note": "Reaching a number is no proof of better accuracy. Promotion needs the owner's decision."}}
+
+
+def adaptive_record(rec, private):
+    """Only the candidate in the original, pre-kickoff comparison can enter the paired record."""
+    if not private or "adaptive" not in private:
+        return None
+    try:
+        t = private["adaptive"]
+        at = C.utc(private["last_look"]["at"])
+        if (not C.intact(private) or not S.valid(rec) or rec["line_rule"] != "B"
+                or private["decision"] != rec["sha256"] or private["day"] != rec["day"]
+                or private["identity"] != S.identity(rec["fixtures"]) or private["published"] is not False
+                or not C.utc(rec["issued"]) <= at <= C.utc(rec["first_kickoff"]) - C.LAST_LOCK
+                or t["version"] != diversification.VERSION or t["baseline"] != rec["lines"]
+                or t != diversification.trial(*(m["grid"] for m in rec["matches"]))):
+            return None
+        return t
+    except C.BAD:
+        return None
+
+
+def adaptive_table(root, found=None):
+    """Count one paired outcome per Sydney day. Results may be corrected without changing either forecast."""
+    rows, pending, excluded = [], 0, 0
+    for path in sorted((C.folder(root) / "comparisons").glob("????-??-??/lock.json")):
+        private = C.read(path) or {}
+        if "adaptive" not in private and "adaptive_error" not in private:
+            continue
+        day = path.parent.name
+        rec = C.read(S.path_of(root, "decisions", day))
+        t = adaptive_record(rec, private)
+        if not t or rec["day"] != day:
+            excluded += 1
+            continue
+        g = C.read(S.path_of(root, "results", day)) or {}
+        if not g or (g.get("decision") == rec["sha256"] and g.get("state") == "pending"):
+            pending += 1
+            continue
+        scores = g.get("scores")
+        # A saved win can survive a subsequent dispute in the main ledger.
+        # Omit that day from both arms while the disagreement is open.
+        if found and any(int(f["fixture_id"]) in found.results.conflicts for f in rec["fixtures"]):
+            excluded += 1
+            continue
+        if (g.get("day") != day or g.get("decision") != rec["sha256"] or g.get("state") not in DONE
+                or not isinstance(scores, list) or len(scores) != 2 or not all(isinstance(x, str) for x in scores)
+                or (scores in rec["lines"]) != (g["state"] == "won")
+                or g.get("matches") != [{"fixture_id": f["fixture_id"], "state": "finished", "score": s}
+                                       for f, s in zip(rec["fixtures"], scores)]):
+            excluded += 1
+            continue
+        if any(not (len(x.split("-")) == 2 and all(n.isdecimal() for n in x.split("-"))) for x in scores):
+            excluded += 1
+            continue
+        rows.append((t, scores))
+    return {**diversification.summary(rows), "pending": pending, "excluded": excluded,
+            "version": diversification.VERSION, "review": diversification.review(rows)}
