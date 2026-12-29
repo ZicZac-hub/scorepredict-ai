@@ -1,0 +1,28 @@
+name: V67 adaptive replay
+on:
+  push:
+    branches: [codex/v67-adaptive-diversification]
+    paths: ['research/v67/diversification.py', 'v67_diversification.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -q -r research-requirements.txt 'pytest>=8,<10'
+      - name: Compare identical pairs in a temporary workspace
+        run: python -u research/v67/diversification.py data "$RUNNER_TEMP/replay"
+      - name: Test V67
+        run: python -m pytest -q tests/test_v67_*.py
