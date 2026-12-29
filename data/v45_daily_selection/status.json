@@ -871,12 +871,12 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-29T01:02:47.961878+00:00",
+    "checked_at_utc": "2026-12-29T01:29:17.160481+00:00",
     "days": {
       "2026-12-30": {
-        "eligible_pairs": 210,
+        "eligible_pairs": 190,
         "pair_rejections": {},
-        "qualified_fixtures": 21,
+        "qualified_fixtures": 20,
         "scanned_fixtures": 24,
         "status": "waiting_for_daily_decision"
       }
@@ -1225,15 +1225,15 @@
             "points": {
               "history": 35,
               "lineup": 0,
-              "market": 20,
+              "market": 0,
               "xg": 0
             },
-            "qualified": true,
-            "score": 55,
+            "qualified": false,
+            "score": 35,
             "statuses": {
               "history": "ready",
               "lineup": "window_not_open",
-              "market": "qualified",
+              "market": "missing_or_stale",
               "xg": "missing_or_stale"
             },
             "xg_captured_at_utc": null,
@@ -1241,7 +1241,7 @@
           }
         ],
         "provider": "API-Football",
-        "qualified": true,
+        "qualified": false,
         "sydney_date": "2026-12-30"
       },
       {
@@ -1644,7 +1644,7 @@
       }
     ],
     "rejections": {
-      "insufficient_evidence": 3
+      "insufficient_evidence": 4
     },
     "upcoming_preflight": {
       "counts": {
