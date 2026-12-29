@@ -1,0 +1,219 @@
+{
+ "day": "2026-12-30",
+ "engine": "V65",
+ "kind": "preview",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.011094,
+   "change_in_expected_hits": -0.000737,
+   "instead_of": [
+    "0-0",
+    "1-1"
+   ],
+   "its_chance": 0.011831,
+   "line": [
+    "0-1",
+    "1-2"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.62762,
+   "event": "4 or more goals or 3 or more goals"
+  },
+  "matches": [
+   {
+    "distinct_scores": 5,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.23709,
+       "V64": 0.23716,
+       "exact-score prices": 0.24577
+      },
+      "chance": 0.23712,
+      "event": "4 or more goals",
+      "match": "Hull City v Leeds"
+     },
+     {
+      "by_source": {
+       "V63": 0.23798,
+       "V64": 0.23308,
+       "exact-score prices": 0.23689
+      },
+      "chance": 0.23626,
+      "event": "Hull City score 2 or more",
+      "match": "Hull City v Leeds"
+     },
+     {
+      "by_source": {
+       "V63": 0.21874,
+       "V64": 0.21289,
+       "exact-score prices": 0.21054
+      },
+      "chance": 0.21669,
+      "event": "Hull City win",
+      "match": "Hull City v Leeds"
+     },
+     {
+      "by_source": {
+       "V63": 0.19962,
+       "V64": 0.20337,
+       "exact-score prices": 0.20705
+      },
+      "chance": 0.20093,
+      "event": "Leeds score 3 or more",
+      "match": "Hull City v Leeds"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.23712,
+     "lines_with_two_goals_or_fewer": 4,
+     "most_goals_on_a_line": 3
+    },
+    "lines": 5,
+    "match": "Hull City v Leeds",
+    "teams": {
+     "Hull City": {
+      "chance_of_exactly_that": 0.39447,
+      "chance_of_no_goal": 0.39447,
+      "lines_needing_no_goal": 3,
+      "lines_with_it": 3,
+      "most_repeated_goals": 0
+     },
+     "Leeds": {
+      "chance_of_exactly_that": 0.33116,
+      "chance_of_no_goal": 0.20988,
+      "lines_needing_no_goal": 1,
+      "lines_with_it": 2,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.51467,
+      "lines": 3
+     },
+     "draw": {
+      "chance": 0.26863,
+      "lines": 2
+     },
+     "home": {
+      "chance": 0.21669,
+      "lines": 0
+     }
+    }
+   },
+   {
+    "distinct_scores": 1,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.51141,
+       "V64": 0.51273,
+       "exact-score prices": 0.52155
+      },
+      "chance": 0.51187,
+      "event": "3 or more goals",
+      "match": "Tottenham v Brighton"
+     },
+     {
+      "by_source": {
+       "V63": 0.41459,
+       "V64": 0.41987,
+       "exact-score prices": 0.42268
+      },
+      "chance": 0.41644,
+      "event": "Brighton score 2 or more",
+      "match": "Tottenham v Brighton"
+     },
+     {
+      "by_source": {
+       "V63": 0.38485,
+       "V64": 0.39513,
+       "exact-score prices": 0.38348
+      },
+      "chance": 0.38845,
+      "event": "Brighton win",
+      "match": "Tottenham v Brighton"
+     },
+     {
+      "by_source": {
+       "V63": 0.37614,
+       "V64": 0.37093,
+       "exact-score prices": 0.38426
+      },
+      "chance": 0.37432,
+      "event": "Tottenham score 2 or more",
+      "match": "Tottenham v Brighton"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.51187,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Tottenham v Brighton",
+    "teams": {
+     "Brighton": {
+      "chance_of_exactly_that": 0.34586,
+      "chance_of_no_goal": 0.2377,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 5,
+      "most_repeated_goals": 1
+     },
+     "Tottenham": {
+      "chance_of_exactly_that": 0.35714,
+      "chance_of_no_goal": 0.26854,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 5,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.38845,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.27914,
+      "lines": 5
+     },
+     "home": {
+      "chance": 0.33241,
+      "lines": 0
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [],
+  "no_line_hits": 0.92879,
+  "one_event_ends_all": {
+   "chance": 0.51187,
+   "event": "3 or more goals",
+   "match": "Tottenham v Brighton"
+  },
+  "strongest_contrary_evidence": {
+   "event": "3 or more goals",
+   "its_chance": 0.52155,
+   "match": "Tottenham v Brighton",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.01014,
+   "used_chance": 0.51187
+  },
+  "version": "zz-critic-1"
+ },
+ "source_sha256": "c1e9d69cf721729bf8761e0b879259d216fb037ce23f46f15ecb68fd3dbdf804",
+ "text": [
+  "3 or more goals in Tottenham v Brighton: that alone ends every line. Chance 51%.",
+  "Either of the two likeliest endings happens with 63%.",
+  "The highest estimate of that is 52%, from the exact-score prices."
+ ],
+ "track": "unofficial_2",
+ "written_at": "2026-12-29T06:55:11.638035+00:00"
+}
