@@ -5,13 +5,13 @@
  "own_view_first": true,
  "review": {
   "alternative": {
-   "chance": 0.012384,
-   "change_in_expected_hits": -0.004528,
+   "chance": 0.011592,
+   "change_in_expected_hits": -0.005908,
    "instead_of": [
-    "2-0",
-    "0-2"
+    "1-0",
+    "1-2"
    ],
-   "its_chance": 0.016912,
+   "its_chance": 0.0175,
    "line": [
     "1-1",
     "0-2"
@@ -22,7 +22,7 @@
   "changes_scores": false,
   "either_match_ends_all": {
    "assumes": "the two matches are independent",
-   "chance": 0.61657,
+   "chance": 0.60736,
    "event": "CS Constantine score or Arsenal score 3 or more"
   },
   "matches": [
@@ -31,47 +31,47 @@
     "ending_events": [
      {
       "by_source": {
-       "V63": 0.43998,
-       "V64": 0.42668,
-       "exact-score prices": 0.44766
+       "V63": 0.42502,
+       "V64": 0.41574,
+       "exact-score prices": 0.4274
       },
-      "chance": 0.43533,
+      "chance": 0.42177,
       "event": "CS Constantine score",
       "match": "CR Belouizdad v CS Constantine"
      },
      {
       "by_source": {
-       "V63": 0.40477,
-       "V64": 0.39338,
-       "exact-score prices": 0.41279
+       "V63": 0.39831,
+       "V64": 0.38978,
+       "exact-score prices": 0.40408
       },
-      "chance": 0.40078,
+      "chance": 0.39532,
       "event": "3 or more goals",
       "match": "CR Belouizdad v CS Constantine"
      },
      {
       "by_source": {
-       "V63": 0.36727,
-       "V64": 0.35628,
-       "exact-score prices": 0.37364
+       "V63": 0.35524,
+       "V64": 0.34646,
+       "exact-score prices": 0.35864
       },
-      "chance": 0.36342,
+      "chance": 0.35217,
       "event": "both teams score",
       "match": "CR Belouizdad v CS Constantine"
      },
      {
       "by_source": {
-       "V63": 0.2435,
-       "V64": 0.24241,
-       "exact-score prices": 0.2455
+       "V63": 0.24506,
+       "V64": 0.24242,
+       "exact-score prices": 0.24876
       },
-      "chance": 0.24312,
-      "event": "a draw",
+      "chance": 0.24414,
+      "event": "CR Belouizdad score 3 or more",
       "match": "CR Belouizdad v CS Constantine"
      }
     ],
     "goals_ceiling": {
-     "chance_of_more": 0.40078,
+     "chance_of_more": 0.39532,
      "lines_with_two_goals_or_fewer": 5,
      "most_goals_on_a_line": 2
     },
@@ -79,15 +79,15 @@
     "match": "CR Belouizdad v CS Constantine",
     "teams": {
      "CR Belouizdad": {
-      "chance_of_exactly_that": 0.31371,
-      "chance_of_no_goal": 0.18093,
+      "chance_of_exactly_that": 0.30792,
+      "chance_of_no_goal": 0.18165,
       "lines_needing_no_goal": 0,
       "lines_with_it": 4,
       "most_repeated_goals": 1
      },
      "CS Constantine": {
-      "chance_of_exactly_that": 0.56467,
-      "chance_of_no_goal": 0.56467,
+      "chance_of_exactly_that": 0.57823,
+      "chance_of_no_goal": 0.57823,
       "lines_needing_no_goal": 5,
       "lines_with_it": 5,
       "most_repeated_goals": 0
@@ -95,15 +95,15 @@
     },
     "winners": {
      "away": {
-      "chance": 0.1146,
+      "chance": 0.10931,
       "lines": 0
      },
      "draw": {
-      "chance": 0.24312,
+      "chance": 0.23881,
       "lines": 0
      },
      "home": {
-      "chance": 0.64228,
+      "chance": 0.65187,
       "lines": 5
      }
     }
@@ -194,28 +194,28 @@
   "must_stay_scoreless_on_every_line": [
    "CS Constantine"
   ],
-  "no_line_hits": 0.9085,
+  "no_line_hits": 0.90624,
   "one_event_ends_all": {
-   "chance": 0.43533,
+   "chance": 0.42177,
    "event": "CS Constantine score",
    "match": "CR Belouizdad v CS Constantine"
   },
   "strongest_contrary_evidence": {
    "event": "CS Constantine score",
-   "its_chance": 0.44766,
+   "its_chance": 0.4274,
    "match": "CR Belouizdad v CS Constantine",
    "source": "exact-score prices",
-   "spread_between_sources": 0.02098,
-   "used_chance": 0.43533
+   "spread_between_sources": 0.01166,
+   "used_chance": 0.42177
   },
   "version": "zz-critic-1"
  },
- "source_sha256": "8db091281c4858ab59e1155f2a11983a365b7dad4a4cf90fd3d2a33971597579",
+ "source_sha256": "68292f4d5ec13f6bd87697d0846bd37e12a4a1d9273c9b08e22dd51ba7c9c199",
  "text": [
   "All 5 lines need CS Constantine to stay scoreless.",
-  "CS Constantine score in CR Belouizdad v CS Constantine: that alone ends every line. Chance 44%.",
-  "The highest estimate of that is 45%, from the exact-score prices."
+  "CS Constantine score in CR Belouizdad v CS Constantine: that alone ends every line. Chance 42%.",
+  "The highest estimate of that is 43%, from the exact-score prices."
  ],
  "track": "official",
- "written_at": "2026-12-29T20:55:09.120783+00:00"
+ "written_at": "2026-12-29T21:00:09.182568+00:00"
 }
