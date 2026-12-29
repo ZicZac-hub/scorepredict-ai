@@ -455,6 +455,20 @@ def at(root, past, fixture, cutoff):
     return x, known, about
 
 
+def football_grid(model, fixture):
+    from datetime import datetime
+    t = datetime.fromisoformat(fixture["kickoff_utc"].replace("Z", "+00:00"))
+    if t.tzinfo is None:
+        raise ValueError("missing timezone")
+    h, vh, a, va, nh, na = model.rates(str(fixture["home_team_id"]), str(fixture["away_team_id"]),
+                                      int(fixture["league_id"]), t.timestamp()/86400)
+    if min(nh, na) < 5:
+        return None
+    # Integrate uncertainty in each log scoring rate, retaining the 10+ bins.
+    return M.grid(np.outer(M.uncertain_poisson(h + vh/2, vh),
+                           M.uncertain_poisson(a + va/2, va))).tolist()
+
+
 def learned(root, cutoff, strength):
     """A ``Past`` that knows what had been received by ``cutoff`` and nothing else."""
     past = Past(strength, Evidence(root, cutoff))
