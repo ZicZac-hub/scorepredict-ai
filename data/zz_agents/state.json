@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 17747,
+   "completed": 17748,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T00:11:58.485438+00:00",
+   "last_heartbeat": "2026-12-29T00:12:23.019181+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-30: saved, not locked, 2 of 2 matches have prices the lock accepts",
-   "last_success": "2026-12-29T00:11:58.485438+00:00",
+   "last_success": "2026-12-29T00:12:23.019181+00:00",
    "learning": {
     "anomalous": true,
     "at": "2026-12-29T00:00:04.404789+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 17961,
+   "completed": 17962,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T00:12:03.818393+00:00",
-   "last_result": "V66 shadow · 1475 fixtures checked · 0 updates · 0 dates need review",
-   "last_success": "2026-12-29T00:12:03.818393+00:00",
+   "last_heartbeat": "2026-12-29T00:12:21.448242+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2026-12-29T00:12:21.448242+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-29T00:05:02.478018+00:00",
@@ -480,12 +480,12 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 2509,
+   "completed": 2510,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T00:12:01.350417+00:00",
-   "last_result": "26 matches followed (2 official, 0 unofficial, 3 most predictable, 12 of V65's favourites for the week, 9 other matches of the coming days); 3 updated",
-   "last_success": "2026-12-29T00:12:01.350417+00:00",
+   "last_heartbeat": "2026-12-29T00:12:21.362282+00:00",
+   "last_result": "1420 eligible games, tested on 1301 later games. No clear gain, keeping the current model",
+   "last_success": "2026-12-29T00:12:21.362282+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-29T00:11:54.010973+00:00",
@@ -2122,21 +2122,16 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
-   "zz-critic",
    "zz-data",
-   "zz-market",
-   "zz-news",
    "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-scores"
   ],
-  "executor": "workflow_dispatch",
+  "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-29T00:12:03.831538+00:00",
+  "last_tick": "2026-12-29T00:12:23.031923+00:00",
   "left": 0,
-  "ran": 13,
-  "seconds": 14.7
+  "ran": 3,
+  "seconds": 3.8
  },
  "reviews": [
   {
@@ -2654,7 +2649,7 @@
   "zz-pairs.v66": 5995010,
   "zz-pairs.week_plan": 999168,
   "zz-scores.compare_models": 499584,
-  "zz-scores.fit": 499583,
+  "zz-scores.fit": 499584,
   "zz-scores.five_fit": 499584,
   "zz-scores.ideas": 499583,
   "zz-scores.matches": 2997505,
