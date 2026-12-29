@@ -22,6 +22,7 @@ import numpy as np
 
 import v66_data as raw
 import v67_config as C
+import v67_diversification as diversification
 import v67_football as F
 import v67_market as K
 import v67_math as X
@@ -552,6 +553,15 @@ def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=Non
     private = {"day": str(day), "decision": rec["sha256"], "identity": identity(rec["fixtures"]), "published": False, "note": "Research only. The day's one V67 pick is the decision file.",
                "rules": X.strategies(a["_grid"], b["_grid"], floor=C.LEAST, football=fgrids, scenarios=[(a["_grid"], b["_grid"], 1.), *((x, y, 1/max(len(others), 1)) for _, x, y in others)]),
                "source_rule": X.MAIN, "sources": alone}
+    # Use the same rounded grids available to the independent audit. Research cannot block a lock.
+    try:
+        adaptive = diversification.trial(*(m["grid"] for m in rec["matches"]))
+        if adaptive and adaptive["baseline"] == rec["lines"]:
+            private["adaptive"] = adaptive
+        else:
+            private["adaptive_error"] = "baseline mismatch"
+    except Exception as exc:  # noqa: BLE001
+        private["adaptive_error"] = type(exc).__name__
     return (rec, C.seal(private)), None
 
 

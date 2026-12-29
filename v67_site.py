@@ -237,6 +237,9 @@ def workers(st, root, now):
                 st.warning(x)
             if r.get("missing"):
                 st.write("Missing: " + "; ".join(r["missing"][:12]) + (f" and {len(r['missing']) - 12} more" if len(r["missing"]) > 12 else ""))
+            if r.get("adaptive"):
+                st.caption("Adaptive checks on existing locks are simulations unless marked at_lock.")
+                st.json(r["adaptive"], expanded=False)
             st.json(r["evidence"], expanded=False)
 
 
@@ -263,6 +266,18 @@ def accuracy(st, root):
         st.caption(f"With {p['settled']} finished, the real hit rate lies between {pct(p['range'][0], 0)} and {pct(p['range'][1], 0)} (95% range).")
     if p["history"]:
         st.dataframe([{"Day": r["day"], "Result": "Won" if r["won"] else "Lost", "Stated chance": pct(r["coverage"])} for r in reversed(p["history"])], hide_index=True, use_container_width=True)
+    t = b.get("adaptive")
+    if t:
+        st.subheader("Adaptive fifth line · shadow trial")
+        st.caption(f"Same two matches and first four lines. {t['pairs']} finished doubles, {t['pending']} pending, {t['excluded']} excluded. Only forecasts saved at the original lock count.")
+        if t["pairs"]:
+            st.dataframe([{"Rule": label, "Hits": t[k], "Hit rate": pct(t[k + "_rate"])}
+                          for k, label in (("current", "Current V67"), ("adaptive", "Adaptive"))],
+                         hide_index=True, use_container_width=True)
+            st.caption(f"Line five changed on {t['changed']} doubles. Adaptive gained {t['gained']} wins and gave up {t['lost']}.")
+        check = t["review"]
+        message = "The last comparison favours the trial. Independent verification is required." if check["stronger"] else "No confirmed improvement yet."
+        st.caption(f"{message} Next check at {check['next']} finished doubles. Current V67 stays in use.")
     st.subheader("Every match forecast before kickoff")
     st.caption("Not picks. This is where the two calculations and their mixture can be compared soonest. Lower log loss is better.")
     st.dataframe([{"Source": n, "Matches": t["matches"], **({"Exact score": pct(t["exact"]["rate"]), "In its five likeliest": pct(t["five"]["rate"]), "Result": pct(t["result"]["rate"]), "Log loss": span(t["loss"])} if t["matches"] else {})}
