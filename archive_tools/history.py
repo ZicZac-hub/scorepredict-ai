@@ -657,16 +657,17 @@ def doubles_engine(row, series):
 
 
 def unofficial(store, root):
-    """The owner's second, unofficial pair: its own folder, never counted with the official pick."""
-    for path in sorted((Path(root) / "zz_agents/unofficial_pairs/decisions").glob("*.json")):
-        x, rel = json.loads(path.read_text(encoding="utf-8")), f"data/zz_agents/unofficial_pairs/decisions/{path.name}"
-        graded = Path(root) / "zz_agents/hit_miss/unofficial" / path.name
-        g = json.loads(graded.read_text(encoding="utf-8")) if graded.exists() else {}
-        store.add("prediction-history/unofficial-pair", x["day"], x["day"], {
-            "day": x["day"], "official": False, "role": "unofficial", "engine": x.get("prediction_engine") or "V63", "version": x.get("version"), "status": x.get("status", "frozen"), "lines": x.get("lines"),
-            "chance_of_five": _r(x.get("coverage")), "locked": iso(x.get("issued")), "result": g.get("result"), "winning_line": g.get("winning_line"),
-            "matches": [{k: m.get(k) for k in ("fixture_id", "home", "away", "kickoff", "score")} for m in g.get("matches") or []],
-            "record_sha256": x.get("record_sha256"), "raw": rel})
+    """The owner's own, unofficial pairs, one or two a day: their own folders, never counted with the official pick."""
+    for folder, kind, mark in (("unofficial_pairs", "unofficial", ""), ("unofficial_pairs_2", "unofficial_2", " second")):
+        for path in sorted((Path(root) / "zz_agents" / folder / "decisions").glob("*.json")):
+            x, rel = json.loads(path.read_text(encoding="utf-8")), f"data/zz_agents/{folder}/decisions/{path.name}"
+            graded = Path(root) / "zz_agents/hit_miss" / kind / path.name
+            g = json.loads(graded.read_text(encoding="utf-8")) if graded.exists() else {}
+            store.add("prediction-history/unofficial-pair", x["day"] + mark, x["day"], {
+                "day": x["day"], "official": False, "role": "unofficial", "engine": x.get("prediction_engine") or "V63", "version": x.get("version"), "status": x.get("status", "frozen"), "lines": x.get("lines"),
+                "chance_of_five": _r(x.get("coverage")), "locked": iso(x.get("issued")), "result": g.get("result"), "winning_line": g.get("winning_line"),
+                "matches": [{k: m.get(k) for k in ("fixture_id", "home", "away", "kickoff", "score")} for m in g.get("matches") or []],
+                "record_sha256": x.get("record_sha256"), "raw": rel})
 
 
 def abstentions(store, root):

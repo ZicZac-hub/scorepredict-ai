@@ -96,30 +96,48 @@ def misses(ctx):
 
 # ------------------------------------------------------------------ is the named pair ready
 
-def named_readiness(ctx, day, first):
-    """A pair that locks at midnight: is it saved, and would the lock accept its prices right now?"""
+def named_readiness(ctx, day, first, track="official", found=None):
+    """A pair that locks at midnight: is it saved, and would the lock accept its prices right now? ``found``: one of
+    the owner's own pairs, which gets the same checks under its own name."""
     import v59_owner_pair as owner
-    rows, opens = owner.readiness(ctx.root, ctx.now, day), owner.lock_opens(day, first)
+    name = {"official": "named pair", "unofficial": "unofficial pair"}.get(track, "second unofficial pair")
+    rows, opens = owner.readiness(ctx.root, ctx.now, day, *owner._other(found)), owner.lock_opens(day, first, found)
     closes = first - owner.LAST_LOCK if first else None
     if closes and ctx.now > closes:
-        ctx.issue("named_closed", day, f"The named pair of {day} was not locked before its deadline", "zz-pairs", "fail")
+        ctx.issue("named_closed", day if not found else f"{track} {day}", f"The {name} of {day} was not locked before its deadline", "zz-pairs", "fail")
         return {"day": day, "decided": False, "state": "EXPIRED", "matches": rows, "first_kickoff": first.isoformat(),
                 "opens": opens.isoformat(), "closes": closes.isoformat(),
-                "summary": f"named pair of {day}: the deadline passed without a lock. No further try"}
+                "summary": f"{name} of {day}: the deadline passed without a lock. No further try"}
     near = ctx.now >= opens - timedelta(hours=3)
     for r in rows:
         wrong = r["state"] in ("off", "ambiguous", "swapped", "moved")       # no price update can repair these
         if r["state"] == "ready" or not near and not wrong:
             continue
         late = ctx.now >= opens and r["state"] != "ageing" or wrong
-        ctx.issue("named_ready", r["match"], f"Named pair of {day} not locked yet. {r['text']}", "zz-data",
+        ctx.issue("named_ready", r["match"], f"{name.capitalize()} of {day} not locked yet. {r['text']}", "zz-data",
                   "fail" if late else "warn")
     ready = sum(r["state"] in ("ready", "ageing") for r in rows)
     soonest = min((r["good_until"] for r in rows if r.get("good_until")), default=None) if ready == len(rows) else None
     return {"day": day, "decided": False, "matches": rows, "first_kickoff": first.isoformat() if first else None,
             "state": ("REQUESTED" if ctx.now < opens else "ELIGIBLE") if ready == len(rows) else "WAITING_FOR_DATA",
             "opens": opens.isoformat(), "closes": closes.isoformat() if closes else None, "prices_good_until": soonest,
-            "summary": f"named pair of {day}: saved, not locked, {ready} of 2 matches have prices the lock accepts"}
+            "summary": f"{name} of {day}: saved, not locked, {ready} of 2 matches have prices the lock accepts"}
+
+
+def own_pairs(ctx):
+    """The same check for every pair the owner named himself that is not locked yet: a day ahead, one row each."""
+    import v59_owner_pair as owner
+    from zz_agent_tools import DIR, OWN_TRACKS
+    out = []
+    for day in owner.days_ahead(ctx.now):
+        for track, found in owner.extras(day):
+            if (ctx.root / DIR / OWN_TRACKS[track] / "decisions" / (day + ".json")).exists():
+                continue
+            first = owner.first_kickoff(ctx.root, day, found)
+            if first and first < ctx.now:
+                continue
+            out.append({"track": track, **named_readiness(ctx, day, first, track, found)})
+    return out
 
 
 def named_pair(ctx):

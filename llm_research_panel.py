@@ -583,11 +583,21 @@ def retry_after(exc, now, reason, failures=1):
 def shared_pair(data_root, clock, eligible_rows, frozen, slots):
     """Only reorder existing eligible evidence. Never make a V8 row from another model's preview.
 
-    The pair of the official engine comes first: its open preview, or a lock whose matches are still far enough away."""
-    from zz_agent_shadow import official_targets, shared_targets
-    targets, bound = official_targets(data_root, clock)
-    if not targets:
-        targets, bound = shared_targets(data_root, clock), {"engine": "V63", "kind": "preview"}
+    The pair of the official engine comes first: its open preview, or a lock whose matches are still far enough away.
+    When nothing is left to ask about it, the owner's own pairs follow in the same way."""
+    from zz_agent_shadow import open_pairs, shared_targets
+    pairs, first = open_pairs(data_root, clock), None
+    if not pairs:
+        pairs = [(shared_targets(data_root, clock), {"engine": "V63", "kind": "preview"})]
+    for targets, bound in pairs:
+        rows, status = _shared_pair(clock, eligible_rows, frozen, slots, targets, bound)
+        if rows:
+            return rows, status
+        first = first or status
+    return [], first
+
+
+def _shared_pair(clock, eligible_rows, frozen, slots, targets, bound):
     if not targets:
         return [], {"state": "no_current_shared_preview"}
     ids = [f["fixture_id"] for f in targets]
@@ -802,13 +812,16 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             Path(source).parent, clock, eligible_rows, previously_frozen, len(rows))
         if not shared:
             # V65 picks from every league. Its pair can have stored facts and no V8 record.
-            from zz_agent_shadow import official_targets
-            targets, bound = official_targets(Path(source).parent, clock)
-            if targets:
+            from zz_agent_shadow import open_pairs
+            for targets, bound in open_pairs(Path(source).parent, clock):
                 # An answer about an earlier kickoff is not used for the new one, so it does not block the question either.
                 taken = {t["fixture_id"] for t in targets if utc(t["kickoff_utc"]) in answered.get(t["fixture_id"], ())}
                 shared, why = v65_panel.pair(Path(source).parent, root, targets, bound, clock, taken, MIN_LEAD, MAX_LEAD)
-                status["v65_pair"] = {"state": why, "fixture_ids": [t["fixture_id"] for t in targets], "bound_to": bound}
+                tried = {"state": why, "fixture_ids": [t["fixture_id"] for t in targets], "bound_to": bound}
+                if shared or "v65_pair" not in status:
+                    status["v65_pair"] = tried
+                if shared:
+                    break
         if shared:
             rows, paired = shared, True
             v45_priority, v45_pair_fixture_ids, selected_original_day = False, [], None

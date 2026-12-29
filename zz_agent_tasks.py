@@ -884,7 +884,10 @@ def five_task(ctx):
         # After the official work of this run, which it can never stop, delay or change.
         import unofficial_pair
         try:
-            result["metrics"]["unofficial"] = (unofficial_pair.lock if kind == "five_select" else unofficial_pair.grade)(ctx)
+            result["metrics"]["unofficial"] = rows = (unofficial_pair.lock if kind == "five_select" else unofficial_pair.grade)(ctx)
+            for row in rows:
+                if row and row["state"] == "error":
+                    ctx.issue("unofficial_pair", f"{row.get('track', 'unofficial')} {row['day']}", f"Unofficial pick of {row['day']} unavailable: {row['reason']}", "zz-pairs")
         except unofficial_pair.BAD + (OSError, RuntimeError) as exc:
             ctx.issue("unofficial_pair", kind, f"Unofficial pick unavailable: {type(exc).__name__}", "zz-pairs")
     if kind == "five_results":
@@ -930,6 +933,11 @@ def five_task(ctx):
                 if v65.active(ctx.root, directory, day, ctx.now, ctx.env):
                     result["metrics"]["v65_preview"] = v65_preview(ctx, directory, day, view, legs)
                 break
+        # The owner's own pairs, after the official preview: the agents review them before the lock too.
+        try:
+            result["metrics"]["unofficial_previews"] = unofficial_pair.preview(ctx)
+        except unofficial_pair.BAD + (OSError, RuntimeError) as exc:
+            ctx.issue("unofficial_preview", "preview", f"Unofficial preview unavailable: {type(exc).__name__}", "zz-pairs")
     if kind in ("five_select", "five_results"):
         # What the automatic rule would have chosen beside a named pair. Research, after the official work.
         import v57_big_five as daily
@@ -952,6 +960,9 @@ def five_task(ctx):
         result["metrics"]["named_pair"] = diagnosis.named_pair(ctx)
         if result["metrics"]["named_pair"]:
             result["summary"] += " · " + result["metrics"]["named_pair"]["summary"]
+        result["metrics"]["own_pairs"] = diagnosis.own_pairs(ctx)
+        for row in result["metrics"]["own_pairs"]:
+            result["summary"] += " · " + row["summary"]
     if kind == "five_health":
         result["metrics"]["windows"] = diagnosis.window_gaps(ctx)
     return monitored(ctx, result)

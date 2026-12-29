@@ -6,7 +6,7 @@ go to the website. Neither model's lines are sent to any external service here.
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR, read, utc
+from zz_agent_tools import BIG_FIVE_DIR, DIR, OWN_TRACKS, TRACKS, UNOFFICIAL_DIR, read, utc
 
 
 def v63_part(rec):
@@ -62,9 +62,15 @@ GAP = timedelta(minutes=15)
 
 
 def official_targets(root, now):
-    """(the two fixtures of V65's open preview or fresh lock, what they belong to), or ([], None).
+    """The first of ``open_pairs``: the official pair while it is open."""
+    return next(iter(open_pairs(root, now)), ([], None))
 
-    Identities only: no engine's scores go to an outside service. Previews first, then the owner's unofficial pair.
+
+def open_pairs(root, now):
+    """[(two fixtures, what they belong to)]: V65's open previews and fresh locks, the official one first, then the owner's own pairs.
+
+    Identities only: no engine's scores go to an outside service. The panel takes the first pair it has not asked about
+    yet, so every pair gets its turn and no question is asked twice.
     A preview whose prices ran out minutes ago still names the pair until zz-pairs has made the next one."""
     from v53_slate import intact
     folder, found = root / DIR / BIG_FIVE_DIR, []
@@ -76,7 +82,15 @@ def official_targets(root, now):
             found.append((view["fixtures"], {"engine": "V65", "kind": "official preview", "day": view["day"], "as_of": view["as_of"], "sha256": view["record_sha256"]}))
     except (KeyError, TypeError, ValueError, AttributeError):
         pass
-    for track, sub in (("official", BIG_FIVE_DIR), ("unofficial", UNOFFICIAL_DIR)):
+    for track, sub in OWN_TRACKS.items():
+        view = read(root / DIR / sub / "preview.json")
+        try:
+            if intact(view) and view["prediction_engine"] == "V65" and view["preview_only"] is True and now < utc(view["expires"]) + GAP and not (
+                    root / DIR / sub / "decisions" / (view["day"] + ".json")).exists():
+                found.append((view["fixtures"], {"engine": "V65", "kind": track + " preview", "day": view["day"], "as_of": view["as_of"], "sha256": view["record_sha256"]}))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            pass
+    for track, sub in TRACKS.items():
         for path in sorted((root / DIR / sub / "decisions").glob("????-??-??.json"))[-2:]:
             rec = read(path)
             try:
@@ -84,11 +98,12 @@ def official_targets(root, now):
                     found.append(([x["fixture"] for x in rec["legs"]], {"engine": "V65", "kind": track + " lock", "day": rec["day"], "as_of": rec["cutoff"], "sha256": rec["record_sha256"]}))
             except (KeyError, TypeError, ValueError):
                 continue
+    out = []
     for fixtures, about in found:
         targets = [{k: str(f[k]) for k in keys} for f in fixtures if all(f.get(k) is not None for k in keys)]
         if len({t["fixture_id"] for t in targets}) == 2 and all(t[k].isdecimal() for t in targets for k in keys[:-1]):
-            return targets, about
-    return [], None
+            out.append((targets, about))
+    return out
 
 
 def panel_overlap(root, ids):

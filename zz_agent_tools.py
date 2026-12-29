@@ -77,6 +77,9 @@ def utc(value):
 # ask cheaply whether a big-league decision is due and wake the agents more often.
 BIG_FIVE_DIR = "exact_five_big"
 UNOFFICIAL_DIR = "unofficial_pairs"      # a second pair the owner follows, never the official pick
+UNOFFICIAL_2_DIR = "unofficial_pairs_2"  # and one more of his on the same day, with its own records
+OWN_TRACKS = {"unofficial": UNOFFICIAL_DIR, "unofficial_2": UNOFFICIAL_2_DIR}
+TRACKS = {"official": BIG_FIVE_DIR, **OWN_TRACKS}
 BIG_LEAGUE_IDS = frozenset({2, 3, 848, 39, 140, 135, 78, 61})   # = v50_big_games.BIG
 BIG_FIVE_WAKE_MINUTES = (20, 50)        # kickoff this far ahead: a V57 decision may be due
 NAMED_LOCK_WAKE = timedelta(minutes=45)  # after midnight: a named pair may still be waiting for a check
@@ -97,9 +100,11 @@ def big_five_window_open(root, now):
     try:
         now = utc(now)
         for day in sorted({owner.sydney_day(now), owner.sydney_day(now + timedelta(minutes=60))}):
-            if owner.early(day) and not (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists():
-                first = owner.first_kickoff(root, day)
-                opens, closes = owner.lock_opens(day, first), first - owner.LAST_LOCK if first else None
+            for track, found in owner.locking(day):
+                if (Path(root) / DIR / TRACKS[track] / "decisions" / (day + ".json")).exists():
+                    continue
+                first = owner.first_kickoff(root, day, *owner._other(found))
+                opens, closes = owner.lock_opens(day, first, found), first - owner.LAST_LOCK if first else None
                 if opens <= now <= opens + NAMED_LOCK_WAKE and (closes is None or now <= closes):
                     return True                                  # the midnight lock of a named pair
                 if closes and closes - timedelta(minutes=BIG_FIVE_WAKE_MINUTES[1] - BIG_FIVE_WAKE_MINUTES[0]) <= now <= closes:

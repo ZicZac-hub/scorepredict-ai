@@ -22,6 +22,8 @@ V63 and V64 read many of the same bookmakers, so their agreement is not independ
 
 From **30 December 2026** only V65 chooses the official pair (owner, 28 December 2026). Matches the owner gives go into `v59_owner_pair.EXTRAS` and are the **unofficial** pair, locked and graded apart. An entry in `PAIRS` for such a day is read as unofficial too.
 
+**The owner's own pairs get the same work** (owner, 29 December 2026). A day can hold two of them: `EXTRAS`, with its records in `unofficial_pairs`, and `EXTRAS_2`, with its records in `unofficial_pairs_2`. Each gets prices and evidence in the same turns as the official pair, five provisional lines that the critic, tactics, market and score agents review before the lock, news searches, team dossiers, a place in the outside panel's queue, a check of its prices, the watch at its lock and comparison prices after it. Each is graded and reviewed by itself. The official lock is always worked out first, and no pair can stop another. V64's private test follows only the first one. The extra research has not been shown to raise the chance of a hit.
+
 | When (Sydney) | What | Official? |
 | --- | --- | --- |
 | From 7 days before | `v65_week` keeps a favourite pair for each day. The agents collect both teams' histories, meetings, absences, prices and news | No. It can change |
