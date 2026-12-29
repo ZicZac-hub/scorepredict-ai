@@ -199,9 +199,10 @@ def tick(root, now, clock):
             path = base / "market_previews" / lock.name if offset else lock
             old = read(path, {})
 
-            # A fresh receipt creates a revision. Unchanged prices do not create duplicate picks.
+            # A fresh receipt, another rule or another weight creates a revision. Unchanged prices do not
+            # create duplicate picks.
             def signature(item):
-                return item.get("football_sha"), [
+                return item.get("version"), item.get("share"), item.get("football_sha"), [
                     (g["id"], g["prices"]["sha"]) for g in item.get("games", [])
                 ]
 
