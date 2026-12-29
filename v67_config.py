@@ -33,12 +33,16 @@ FALLBACK_OPENS = timedelta(minutes=25)      # the automatic route decides 25 to 
 FALLBACK_GAP = timedelta(minutes=20)        # and its two kickoffs lie at most this far apart
 STAGES = {"T-120": 120, "T-60": 60, "T-30": 30, "T-25": 25}   # research snapshots before the earlier kickoff
 STAGE_WAIT = timedelta(minutes=9)           # a snapshot made later than this after its moment is not made at all
+REGISTER_LEAD = timedelta(minutes=60)       # the day's register is sealed at midnight, or this long before a first kickoff that comes sooner
+REGISTER_UNTIL = timedelta(hours=4)         # after midnight, when a run started late
+REFRESH_WAIT = timedelta(minutes=25)        # how long the naming waits for expired prices that were asked for again
+PRICE_RULE = "every price judged at the common cutoff"      # since 29 December 2026. Earlier namings judged each at its own receipt
 LEAST = .05                                 # five lines together, at the naming and at the lock
 LEAST_MATCHES = 4                           # matches that both engines worked out before a pair may be named
 MIN_BOOKS = 3
 KNOWN_MATCHES = 8                           # earlier matches of each team before the football engine answers
 MAX_GAP = .25                               # win/draw/loss disagreement of the two engines that refuses a match
-PRICE_AGE = timedelta(hours=16)             # the newest price answer of a match at the naming
+PRICE_AGE = timedelta(hours=16)             # a match priced this recently is worth asking about again. It says nothing about use
 FEED_AGE = timedelta(hours=26)              # the newest fixture list that names a match
 
 

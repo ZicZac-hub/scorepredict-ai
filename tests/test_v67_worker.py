@@ -72,11 +72,12 @@ def test_no_naming_before_six_and_none_with_three_matches(tmp_path):
 
 
 def test_the_naming_waits_for_the_days_prices_but_not_past_nine(tmp_path):
-    world(tmp_path)
+    rows = world(tmp_path)
     put(tmp_path / "v47_pro_five/ahead_prices.json", {"day": DAY, "at": NAMING.isoformat(), "asked": 20, "left": 31})
     state, why, again = A.day_state(A.Work(tmp_path, lambda: NAMING, {}), DAY)
     assert state == "no pair yet" and "still arriving" in why and again == NAMING + timedelta(minutes=10) and not S.nomination(tmp_path, DAY)
     nine = C.opens(DAY) + timedelta(hours=3)
+    fresh(tmp_path, rows, nine - timedelta(minutes=10))
     assert nine.astimezone(C.SYDNEY).hour == 21 and A.day_state(A.Work(tmp_path, lambda: nine, {}), DAY)[0] == "named"
 
 
@@ -84,7 +85,7 @@ def test_every_listed_match_is_worked_out_or_refused_with_a_reason(tmp_path):
     rows = world(tmp_path, priced=lambda r: r[:5])
     odd = [{**rows[0], "fixture_id": "200", "home_team_id": "17", "away_team_id": "18", "league": "Womens League"}, {**rows[0], "fixture_id": "201", "home_team_id": "900", "away_team_id": "901"}, {**rows[0], "fixture_id": "202", "home_team_id": "19", "away_team_id": "20", "status": "PST"}]
     feed(tmp_path, rows + odd, NAMING - timedelta(minutes=5))
-    W.run(tmp_path, lambda: NAMING, {}, only=["zz-pairs"])
+    W.run(tmp_path, lambda: NAMING, {}, only=["zz-data", "zz-pairs"])          # without a provider key nothing is waited for
     rec = S.nomination(tmp_path, DAY)
     assert rec["listed"] == 11 and rec["worked_out"] == 5 and rec["football_only"] == 3 and len(rec["refused_matches"]) == 6
     why = {r["fixture_id"]: r["why"] for r in rec["refused_matches"]}
@@ -565,18 +566,19 @@ class Provider:
         return {"data": data, "metadata": {"retrieved_at_utc": self.at.isoformat(), "fetched_at_utc": self.at.isoformat(), "stale": False}}
 
 
-def test_it_asks_only_for_its_open_pair_and_locks_with_its_own_answer(tmp_path):
+def test_it_asks_for_its_open_pair_first_and_locks_with_its_own_answer(tmp_path):
     rows = named(tmp_path)
     at = MIDNIGHT - timedelta(minutes=20)
     feed(tmp_path, rows, at - timedelta(minutes=5))
     ask = Provider(rows, at=at)
     got = Q.collect(tmp_path, at, {"API_FOOTBALL_KEY": "test"}, ask)
     pair = {f["fixture_id"] for f in S.nomination(tmp_path, DAY)["pair"]}
-    assert {str(p["fixture"]) for e, p in ask.asked if e == "/odds"} == pair and got["sent"] == len(ask.asked) <= Q.PER_PASS
-    assert {p.name for p in (tmp_path / "v67/bookmakers/odds").iterdir()} == pair
+    odds = [str(p["fixture"]) for e, p in ask.asked if e == "/odds"]
+    assert set(odds[:2]) == pair and len(odds) == len(set(odds)) and got["sent"] == len(ask.asked) <= Q.PER_PASS      # the others are for the day's register
+    assert {p.name for p in (tmp_path / "v67/bookmakers/odds").iterdir()} == set(odds)
     again = Provider(rows, at=at + timedelta(minutes=4))
     Q.collect(tmp_path, at + timedelta(minutes=4), {"API_FOOTBALL_KEY": "test"}, again)
-    assert not [e for e, _ in again.asked if e in ("/odds", "/injuries")]        # nothing is asked twice
+    assert not {str(p["fixture"]) for e, p in again.asked if e == "/odds"} & set(odds) and not [e for e, _ in again.asked if e == "/injuries"]        # nothing is asked twice
     W.run(tmp_path, lambda: LOCK, {}, only=["zz-pairs"])
     assert S.decision(tmp_path, DAY)["route"] == "named"
 

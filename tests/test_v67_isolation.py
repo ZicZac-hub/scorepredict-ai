@@ -131,13 +131,16 @@ def test_3_and_4_the_combination_answers_to_each_side_alone(tmp_path):
 
 def test_5_it_works_when_every_older_worker_is_off(tmp_path):
     """No older engine's folder exists, and the raw lists and prices are V67's own."""
+    nine = C.opens(DAY) + timedelta(hours=3)
     rows = world(tmp_path)
+    for r in rows:
+        prices(tmp_path, r, nine - timedelta(minutes=10))
     shutil.copytree(tmp_path / "zz_agents/v66/raw", tmp_path / "v67/fixtures")
     shutil.copytree(tmp_path / "v47_pro_five/odds", tmp_path / "v67/bookmakers/odds")
     shutil.rmtree(tmp_path / "zz_agents")
     shutil.rmtree(tmp_path / "v47_pro_five/odds")
     (tmp_path / "v47_pro_five/ahead_prices.json").unlink()
-    states, _ = W.run(tmp_path, lambda: C.opens(DAY) + timedelta(hours=3), {})
+    states, _ = W.run(tmp_path, lambda: nine, {})
     assert all(x["status"] == "successful" for x in states.values()), states
     assert S.nomination(tmp_path, DAY)["worked_out"] == len(rows)
 
