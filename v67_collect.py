@@ -139,6 +139,7 @@ PURPOSES = {"naming": BULK, "register": 24, "automatic": 16}         # requests 
 KEEP_FOR_PAIR = 26                           # of V67's own daily requests: never used for anything but the open pair
 ONE_BY_ONE, SLOT = 8, 8                      # up to so many matches are asked for one by one, more by whole pages
 ASK_AGAIN = C.timedelta(minutes=60)          # the same match for the same purpose
+ATTEMPTS = 6                                 # outcomes kept for each match
 BLOCKED = C.timedelta(minutes=10)            # how long "no request possible" is believed
 
 
@@ -148,6 +149,13 @@ def note_path(root, day, purpose):
 
 def note(root, day, purpose):
     return C.read(note_path(root, day, purpose)) or {"day": str(day), "purpose": purpose, "asked": {}, "pages": {}, "requests": 0, "saved": 0, "since": None, "blocked": None, "blocked_at": None}
+
+
+def tried(state, fid, now, what):
+    """Write down what came of asking for one match again, also when nothing came."""
+    rows = state.setdefault("attempts", {}).setdefault(str(fid), [])
+    rows.append({"at": C.utc(now).isoformat(), "result": what})
+    del rows[:-ATTEMPTS]
 
 
 def wanted(root, now, day, purpose, matches=None):
@@ -202,13 +210,17 @@ def refresh(client, day, purpose, matches=None):
             before = state["requests"]
             data, at = ask({"fixture": f["id"]})
             if state["requests"] == before:
+                tried(state, f["id"], now, "not asked: " + str(client.why_not(background=True) or "V67's requests for this purpose are used"))
                 break
             state["asked"][str(f["id"])] = (now if data is not None else now - ASK_AGAIN + BLOCKED).isoformat()      # a fault is tried again sooner
-            saved += bool(data) and bool(keep_prices(client.root, known[str(f["id"])], data, at))
+            kept = bool(data) and bool(keep_prices(client.root, known[str(f["id"])], data, at))
+            saved += kept
+            tried(state, f["id"], now, "new prices saved" if kept else "the provider gave no fresh answer" if data is None else "the provider lists no prices" if not data else "the answer held nothing newer or usable")
     else:
         count = {}
         for f in todo:
             count.setdefault(C.stamp(f["ko"]).date().isoformat(), []).append(str(f["id"]))
+        got = set(state.get("page_saved") or ())
         for date in sorted(count, key=lambda d: (-len(count[d]), d)):
             page = state["pages"].get(date, 1)
             while page:
@@ -218,14 +230,22 @@ def refresh(client, day, purpose, matches=None):
                     break
                 for item in data:
                     fid = str((item.get("fixture") or {}).get("id")) if isinstance(item, dict) else None
-                    if fid in known:
-                        saved += bool(keep_prices(client.root, known[fid], [item], at))
+                    if fid in known and keep_prices(client.root, known[fid], [item], at):
+                        saved += 1
+                        got.add(fid)
                 page = page + 1 if len(data) >= PAGE else 0
                 state["pages"][date] = page
+            state["page_saved"] = sorted(got)
             if page:
+                for fid in count[date]:
+                    if fid not in got:
+                        tried(state, fid, now, f"page {page} of the date not answered yet: " + str(client.why_not(background=True) or "no fresh answer"))
                 break                            # goes on with this page in the next pass
             state["pages"].pop(date, None)
             state["asked"].update({fid: now.isoformat() for fid in count[date]})
+            for fid in count[date]:
+                tried(state, fid, now, "new prices saved" if fid in got else "not in the provider's answer, or nothing newer")
+            state["page_saved"] = []
     state["saved"] += saved
     C.write(note_path(client.root, day, purpose), state)
     return {"wanted": len(todo), "asked": asked, "saved": saved, **({"why_not": state["blocked"]} if state["blocked"] else {})}

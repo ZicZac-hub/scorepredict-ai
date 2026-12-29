@@ -77,7 +77,7 @@ def card(root, day, now):
         scores = grade.get("scores") or [None, None]
         return {**base, "state": grade.get("state") or "pending", "route": rec["route"], "locked_at": rec["issued"], "first_kickoff": rec["first_kickoff"], "coverage": rec["coverage"], "calibrated": rec["calibrated"], "calibrated_why": rec["calibrated_why"],
                 "matches": [{"home": f["home_team"], "away": f["away_team"], "league": " · ".join(str(x) for x in (f["country"], f["league"]) if x), "kickoff": f["kickoff_utc"], "score": s, "facts": facts(m)} for f, s, m in zip(rec["fixtures"], scores, rec["matches"])],
-                "moments": [k for k in C.STAGES if (C.read(S.path_of(root, "comparisons", day, k)) or {}).get("status") == "forecast"],
+                "moments": [k for k in C.STAGES if (C.read(S.snapshot_path(root, day, k, rec)) or {}).get("status") == "forecast"],
                 "lines": [{"n": i, "scores": x, "chance": c, "hit": grade.get("line") == i} for i, (x, c) in enumerate(zip(rec["lines"], rec["chances"]), 1)], "fifth_line_moved": rec["fifth_line_moved"]}
     skipped = C.read(S.path_of(root, "skips", day))
     if skipped:

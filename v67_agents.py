@@ -23,12 +23,13 @@ import v67_math as X
 import v67_players as P
 import v67_results as results
 import v67_select as S
+import v67_tracks as T
 
 BACKOFF = (2, 5, 10, 30)
 DUTIES = {
     "zz-pairs": (0, "compares every pair of the day, names two matches, locks the one decision, research moments"),
     "zz-data": (0, "fixture lists, results, prices for the open pair, gaps, duplicates, requests"),
-    "zz-scores": (0, "every match of the day by both engines before the first kickoff"),
+    "zz-scores": (0, "every match of the day by both engines before the first kickoff, and the three research tracks"),
     "zz-news": (20, "absences, suspensions, returns, line-ups and sourced news of both teams"),
     "zz-market": (15, "prices at fixed moments, disagreement, margins, unusual moves"),
     "zz-tactics": (30, "formations, match courses, high and low scoring scenarios"),
@@ -148,10 +149,10 @@ def stages(w, day, first):
     """Make the research snapshot that is due, before the lock as after it. Returns the moments that are still to come.
 
     A fault here is written down and never reaches the lock."""
-    now, after = C.utc(w.clock()), []
+    now, after, source = C.utc(w.clock()), [], S.open_source(w.root, day)
     for name, minutes in C.STAGES.items():
         at = first - C.timedelta(minutes=minutes)
-        if S.path_of(w.root, "comparisons", day, name).exists() or now > at + C.STAGE_WAIT or now >= first:
+        if source is None or S.snapshot_path(w.root, day, name, source).exists() or now > at + C.STAGE_WAIT or now >= first:
             continue
         if now < at:
             after.append(at)
@@ -169,13 +170,12 @@ def stages(w, day, first):
 
 def moments(w, day):
     """{moment: saved, not made, to come} of a day's pair. A moment that passed without a snapshot is said to be missed."""
-    rec, named = S.decision(w.root, day), None if S.withdrawn(w.root, day) else S.nomination(w.root, day)
-    pair = rec["fixtures"] if rec else named["pair"] if named else None
-    if not pair:
+    source = S.open_source(w.root, day)
+    if not source:
         return {}
-    out, first, now = {}, S.first_kickoff(pair), C.utc(w.clock())
+    out, first, now = {}, S.first_kickoff(source.get("fixtures") or source["pair"]), C.utc(w.clock())
     for name, minutes in C.STAGES.items():
-        got = C.read(S.path_of(w.root, "comparisons", day, name))
+        got = C.read(S.snapshot_path(w.root, day, name, source))
         at = first - C.timedelta(minutes=minutes)
         out[name] = {"at": at.isoformat(), "state": got["status"] if got else "to come" if now <= at + C.STAGE_WAIT else "missed"}
     return out
@@ -248,6 +248,8 @@ def scores(w):
             after.append(opens)
         else:
             out[day] = S.register(w.root, day, w.football()[0], w.s, w.clock)
+    tracks, faults, again_ = T.run(w, [C.later(C.sydney_day(w.now), -1), *w.days()])
+    after += [again_] if again_ else []
     done = sorted(p.stem for p in (C.folder(w.root) / "combined").glob("????-??-??.json"))
     last, about = (C.read(S.path_of(w.root, "combined", done[-1])) if done else None), {}
     if last:
@@ -256,8 +258,8 @@ def scores(w):
                  "every_grid_sums_to_one": all(abs(float(q.sum()) - 1) < 1e-9 and np.isfinite(q).all() and (q >= 0).all() for g in grids for q in g),
                  "likeliest_scores": _count(X.view(g[2])["top"][0][0] for g in grids), "away_favourites": sum(X.view(g[2])["favourite"] == "away" for g in grids)}
     return {"summary": f"{sum(out.values() != {} for _ in out)} days registered now, {len(done)} in all" + (f". {about['day']}: {about['both']} matches by both engines" if about else ""),
-            "next": min(after, default=None), "evidence": {"registered_now": out, "days": len(done), "newest": about}, "problems": [] if about.get("every_grid_sums_to_one", True) else ["a saved grid is not a distribution"],
-            "missing": [f"{about['day']}: {n} matches without a full forecast, {why}" for why, n in (about.get("refused") or {}).items()]}
+            "next": min(after, default=None), "evidence": {"registered_now": out, "days": len(done), "newest": about, "tracks": tracks}, "problems": faults + ([] if about.get("every_grid_sums_to_one", True) else ["a saved grid is not a distribution"]),
+            "missing": [f"{d}: research track {t}, {x}" for d, some in tracks.items() for t, x in some.items() if x.startswith("waiting") or x == "failed"] + [f"{about['day']}: {n} matches without a full forecast, {why}" for why, n in (about.get("refused") or {}).items()]}
 
 
 def _count(items):
@@ -479,7 +481,8 @@ def audit(w):
             if not C.intact(C.read(path)):
                 problems.append(f"{kind}/{path.name} was changed after it was saved")
     changed = results.settle(w.root, w.now, w.scores)
-    reviewed = results.reviews(w.root, w.now, w.s)
+    reviewed, tracked = results.reviews(w.root, w.now, w.s), results.settle_tracks(w.root, w.now, w.scores)
+    problems += T.wrong(w.root)
     board = results.board(w.root, w.now, w.s, w.scores)
     path = C.folder(w.root) / "scoreboard" / "board.json"
     before = C.read(path) or {}
@@ -487,7 +490,7 @@ def audit(w):
         C.write(path, board)
     p = board["pairs"]
     return {"summary": f"{checked} decisions worked out again, {len(problems)} faults. {p['won']} won, {p['lost']} lost, {board['matches']['combined'].get('matches', 0)} matches compared",
-            "evidence": {"decisions_reproduced": checked, "with_earlier_settings": old, "graded": changed, "reviewed": reviewed, "disputed_results": sorted(w.scores.results.conflicts), "ideas": len(board["ideas"])}, "problems": problems,
+            "evidence": {"decisions_reproduced": checked, "with_earlier_settings": old, "graded": changed, "reviewed": reviewed, "tracks_graded": tracked, "disputed_results": sorted(w.scores.results.conflicts), "ideas": len(board["ideas"])}, "problems": problems,
             "missing": [f"{board['waiting']} compared matches have no verified result yet"]*bool(board["waiting"]) + [f"match {f}: two sources give different scores" for f in sorted(w.scores.results.conflicts)][:10]}
 
 

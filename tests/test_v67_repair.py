@@ -184,10 +184,10 @@ def test_a_price_that_runs_out_during_the_calculation_is_dropped(tmp_path):
     rows = world(tmp_path)
     for path in (tmp_path / "v47_pro_five/odds" / rows[3]["fixture_id"]).glob("*.json"):
         path.unlink()
-    prices(tmp_path, rows[3], NAMING - timedelta(minutes=89, seconds=50))
-    s = C.settings(tmp_path)
+    prices(tmp_path, rows[3], NAMING - timedelta(minutes=87, seconds=30))
+    s, moments = C.settings(tmp_path), [NAMING, NAMING + timedelta(minutes=3)]
     import v67_football as F
-    (rec, grids), why = S.name_pair(tmp_path, DAY, F.Football(tmp_path, NAMING, s["football"]), s, lambda: NAMING + timedelta(seconds=20))
+    (rec, grids), why = S.name_pair(tmp_path, DAY, F.Football(tmp_path, NAMING, s["football"]), s, lambda: moments.pop(0) if len(moments) > 1 else moments[0])
     assert why is None and rec["refused"]["prices: expired during the calculation"] == 1 and rows[3]["fixture_id"] not in {m["fixture"]["fixture_id"] for m in grids["matches"]}
 
 

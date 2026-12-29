@@ -28,10 +28,12 @@ import v67_math as X
 import v67_players as P
 import v67_trials as V
 
-VERSION = "v67-select-1"
+VERSION = "v67-select-2"
+EXPIRED = "a price list expired during the calculation"
 CODE = C.code_mark()                         # of the code this process runs, also when newer files arrive beside it
 FIELDS = ("fixture_id", "kickoff_utc", "home_team_id", "away_team_id", "home_team", "away_team", "league_id", "league", "country")
 SAME = ("fixture_id", "kickoff_utc", "home_team_id", "away_team_id")
+MOVED = C.timedelta(minutes=5)               # a kickoff that differs by no more than this is still the same match
 
 
 # ------------------------------------------------------------------ the raw fixture list
@@ -132,17 +134,30 @@ def prices_in(root, day, now):
         return False
 
 
+# ------------------------------------------------------------------ which match a forecast belongs to
+
+def identity(fixtures):
+    """What ties a forecast to its matches: number, home side, away side and kickoff of each, in the order of the forecast."""
+    return [{k: str(f[k]) if k != "kickoff_utc" else C.utc(f[k]).isoformat() for k in SAME} for f in fixtures]
+
+
+def same_fixture(a, b):
+    """One match in two records: the same number, the same home and away side, and a kickoff within five minutes."""
+    return all(str(a[k]) == str(b[k]) for k in ("fixture_id", "home_team_id", "away_team_id")) and abs(C.utc(a["kickoff_utc"]) - C.utc(b["kickoff_utc"])) <= MOVED
+
+
 # ------------------------------------------------------------------ one match by both engines
 
 def reliability(age, gap, absences, lineup):
     return (1 - .12*min(age/360, 1))*(1 - gap)*(1 if absences else .9)*(1 if lineup else .8)
 
 
-def both(root, f, foot, s, *, at=None, neutral=False):
+def both(root, f, foot, s, *, at=None, until=None, neutral=False):
     """(one match worked out by both engines, None) or (what the football engine alone says, why there is no more).
 
     ``at``: the common cutoff of both engines and of every match beside this one. Prices must pass every limit at that very
-    moment, at the naming as at the lock. Until 29 December 2026 the naming judged each price at its own receipt."""
+    moment, at the naming as at the lock. Until 29 December 2026 the naming judged each price at its own receipt.
+    ``until``: when the result is to be written. A price list that will have run out by then takes no part in the grid."""
     now, w = C.utc(at or foot.cutoff), wide(f)
     if f["status"] != "NS":
         return None, "not scheduled: " + str(f["status"])
@@ -156,7 +171,7 @@ def both(root, f, foot, s, *, at=None, neutral=False):
     if foot_says is None:
         return None, "football: " + why
     alone = {"fixture": w, "football": {k: foot_says[k] for k in ("rates", "range_80", "matches_known", "neutral")}}
-    market, why = K.answer(root, w, now, s["market"])
+    market, why = K.answer(root, w, now, s["market"], until=until)
     if market is None:
         return alone, why
     # What is saved is what is used: the grid is rounded first, so the record gives the same combination again.
@@ -166,7 +181,7 @@ def both(root, f, foot, s, *, at=None, neutral=False):
     if gap > C.MAX_GAP:
         return alone, "the two engines disagree about the result"
     return {**alone, "market": {"grid": grid.tolist(), "quoted": [X.text(c) for c in X.CELLS if market["quoted"][c]], "judged_at": now.isoformat(),
-                                **{k: market[k] for k in ("rates", "rates_from", "bookmakers", "age_minutes", "ages", "newest_update", "newest_receipt", "expires", "prices_sha256", "same_feed", "refused")}},
+                                **{k: market[k] for k in ("rates", "rates_from", "bookmakers", "age_minutes", "ages", "newest_update", "newest_receipt", "expires", "first_expiry", "prices_sha256", "same_feed", "refused")}},
             "weight": {"football": round(1 - s["weights"]["bookmaker"], 6), "bookmakers": s["weights"]["bookmaker"]}, "method": method, "gap": round(gap, 6), "_grid": q, "_market": market, "_football": foot_says}, None
 
 
@@ -178,12 +193,12 @@ def grids_of(row, s, w=None):
     return f, m, X.combine(f, m, quoted, row["weight"]["bookmakers"] if w is None else w)[0]
 
 
-def evaluate(root, matches, foot, s, *, at=None):
+def evaluate(root, matches, foot, s, *, at=None, until=None):
     """(rows that both engines worked out, football-only rows, {reason: count}, [each refused match and why])."""
     rows, alone, refused = [], [], []
     for f in matches:
         try:
-            got, why = both(root, f, foot, s, at=at)
+            got, why = both(root, f, foot, s, at=at, until=until)
         except C.BAD as exc:                   # one unreadable match must not cost the others
             got, why = None, "could not be worked out: " + type(exc).__name__
         if why is None:
@@ -198,10 +213,31 @@ def evaluate(root, matches, foot, s, *, at=None):
     return rows, alone, dict(sorted(Counter(r["why"] for r in refused).items())), refused
 
 
-def still_priced(rows, at):
-    """(the rows whose prices still count at ``at``, those whose prices ran out while the others were worked out)."""
-    fine = [C.utc(r["market"]["expires"]) >= C.utc(at) for r in rows]
-    return [r for r, ok in zip(rows, fine) if ok], [r for r, ok in zip(rows, fine) if not ok]
+def counts(row, at):
+    """Does every single price list in the row's grid still count at ``at``? Three other valid lists are no excuse for an old one."""
+    return C.utc(row["market"]["first_expiry"]) >= C.utc(at)
+
+
+def renewed(root, rows, matches, foot, s, clock):
+    """(rows whose every price counts now, rows that lost too many, the moment). A row with a list that ran out while the
+    others were worked out is made again without that list."""
+    by, gone, at = {str(f["id"]): f for f in matches}, [], clock()
+    for _ in range(3):
+        old = [r for r in rows if not counts(r, at)]
+        if not old:
+            break
+        fresh = {}
+        for r in old:
+            fid = r["fixture"]["fixture_id"]
+            try:
+                got, why = both(root, by[fid], foot, s, until=at + C.PRICE_LEAD)
+            except C.BAD:
+                got, why = None, "could not be worked out"
+            fresh[fid] = got if why is None else None
+        gone += [r for r in old if fresh[r["fixture"]["fixture_id"]] is None]
+        rows = [r for r in (fresh.get(r["fixture"]["fixture_id"], r) for r in rows) if r is not None]
+        at = clock()
+    return [r for r in rows if counts(r, at)], gone + [r for r in rows if not counts(r, at)], at
 
 
 def saved_row(row):
@@ -335,9 +371,8 @@ def name_pair(root, day, foot, s, clock):
     now = foot.cutoff
     matches, about = day_list(root, now, day)
     late = C.midnight(day)
-    rows, alone, reasons, refused = evaluate(root, matches, foot, s)
-    made = clock()
-    rows, gone = still_priced(rows, made)
+    rows, alone, reasons, refused = evaluate(root, matches, foot, s, until=max(now, clock()) + C.PRICE_LEAD)
+    rows, gone, made = renewed(root, rows, matches, foot, s, clock)
     for r in gone:
         why = "prices: expired during the calculation"
         reasons[why] = reasons.get(why, 0) + 1
@@ -354,6 +389,11 @@ def name_pair(root, day, foot, s, clock):
     plain = X.best_pairs([r["_grid"] for r in rows], [(r["fixture"]["home_team_id"], r["fixture"]["away_team_id"]) for r in rows], None, C.LEAST)[0][0]
     if not made < late:
         return None, "the match day has begun"
+    asked = refresh_note(root, day)
+    for r in refused:
+        tried = (asked.get("attempts") or {}).get(r["fixture_id"])
+        if tried:
+            r["asked_again"] = tried
     trials = V.settings(root)
     doubts = with_trials(rows, s, trials)
     try:
@@ -367,13 +407,18 @@ def name_pair(root, day, foot, s, clock):
                                                                        "lock_chance": lock_record(root)},
             "listed": len(matches), "worked_out": len(rows), "football_only": len(alone), "pairs_compared": compared, "pairs_eligible": len(pairs), "refused": reasons, "refused_matches": refused,
             "next_best": [words(p) for p in pairs[1:6]], "best_by_coverage_alone": words(plain), "same_as_coverage_alone": {plain[2], plain[3]} == {i, j}, "stability": stability(a, b, lines, scenarios(a, b, s)),
-            "why_these": why_these(a, b, coverage, len(rows), compared), "price_rule": C.PRICE_RULE, "prices": price_note(rows, made), "feed": {"newest": about["newest"].isoformat() if about["newest"] else None}, "training": {"results": foot.n, "sha256": foot.training}, "grids_sha256": grids["sha256"], **about_code(s)}
+            "why_these": why_these(a, b, coverage, len(rows), compared), "price_rule": C.PRICE_RULE, "prices": price_note(rows, made), "refresh": {k: asked.get(k) for k in ("requests", "saved", "blocked")}, "feed": {"newest": about["newest"].isoformat() if about["newest"] else None}, "training": {"results": foot.n, "sha256": foot.training}, "grids_sha256": grids["sha256"], **about_code(s)}
     return (C.seal(body), grids), None
 
 
+def refresh_note(root, day):
+    """What ``v67_collect`` wrote about asking for expired prices again before the naming, or {}."""
+    return C.read(C.folder(root) / "usage" / f"{day}-naming-prices.json") or {}
+
+
 def price_note(rows, at):
-    """How old the prices behind a choice were at its cutoff, and how long the first of them still counted when it was made."""
-    left = [(C.utc(r["market"]["expires"]) - C.utc(at)).total_seconds()/60 for r in rows]
+    """How old the prices behind a choice were at its cutoff, and how long every one of them still counted when it was made."""
+    left = [(C.utc(r["market"]["first_expiry"]) - C.utc(at)).total_seconds()/60 for r in rows]
     return {"judged_at": rows[0]["market"]["judged_at"], "matches": len(rows), "expired": sum(x < 0 for x in left), "oldest_update_minutes": max(r["market"]["ages"]["update"]["oldest"] for r in rows),
             "oldest_receipt_minutes": max(r["market"]["ages"]["receipt"]["oldest"] for r in rows), "soonest_expiry_minutes": round(min(left), 1)}
 
@@ -454,20 +499,20 @@ def missing(row):
 
 
 def same_match(f, new):
-    """Is ``new`` (a row of the newest list) still the match that was named: number, both teams, and kickoff within five minutes?"""
-    w = wide(new)
-    return all(str(w[k]) == str(f[k]) for k in ("fixture_id", "home_team_id", "away_team_id")) and abs(C.utc(w["kickoff_utc"]) - C.utc(f["kickoff_utc"])) <= C.timedelta(minutes=5)
+    """Is ``new`` (a row of the newest list) still the match that was named?"""
+    return same_fixture(f, wide(new))
 
 
 def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=None):
     """((the sealed decision, the private comparison), None) or (None, why not). Nothing is written here."""
     cutoff, found = foot.cutoff, slate(root, foot.cutoff)[0]
+    until = max(cutoff, clock()) + C.PRICE_LEAD
     rows = []
     for f in fixtures:
         new = found.get(str(f["fixture_id"]))
         if new is None or not same_match(f, new):
             return None, f"{f['home_team']} v {f['away_team']} is not the same match in the newest list"
-        row, why = both(root, new, foot, s)
+        row, why = both(root, new, foot, s, until=until)
         if why:
             return None, f"{f['home_team']} v {f['away_team']}: {why}"
         rows.append(row)
@@ -484,8 +529,8 @@ def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=Non
     first, issued = first_kickoff([a["fixture"], b["fixture"]]), clock()
     if not cutoff <= issued <= first - C.LAST_LOCK:
         return None, "the deadline has passed"
-    if any(issued > C.utc(r["market"]["expires"]) for r in (a, b)):
-        return None, "a price list expired during the calculation"
+    if not all(counts(r, issued) for r in (a, b)):
+        return None, EXPIRED
     matches = []
     for r in (a, b):
         got = r["_market"]
@@ -500,9 +545,13 @@ def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=Non
             "stability": stability(a, b, lines, others), "training": {"results": foot.n, "sha256": foot.training}, **about_code(s)}
     rec = C.seal(body)
     fgrids = tuple(r["_football"]["grid"] for r in (a, b))
-    private = {"day": str(day), "decision": rec["sha256"], "published": False, "note": "Research only. The day's one V67 pick is the decision file.",
+    alone = {}                                   # all three sources on the same two matches, at one cutoff, under the line rule in use
+    for name, x, y in (("football only", *fgrids), ("bookmakers only", *(X.grid(r["market"]["grid"]) for r in (a, b))), *others):
+        own = X.five(x, y, X.MAIN, floor=C.LEAST)
+        alone[name] = X.D.text(own or [])
+    private = {"day": str(day), "decision": rec["sha256"], "identity": identity(rec["fixtures"]), "published": False, "note": "Research only. The day's one V67 pick is the decision file.",
                "rules": X.strategies(a["_grid"], b["_grid"], floor=C.LEAST, football=fgrids, scenarios=[(a["_grid"], b["_grid"], 1.), *((x, y, 1/max(len(others), 1)) for _, x, y in others)]),
-               "sources": {name: X.D.text(X.five(x, y, "A") or []) for name, x, y in (("football only", *fgrids), ("bookmakers only", *(X.grid(r["market"]["grid"]) for r in (a, b))), *others)}}
+               "source_rule": X.MAIN, "sources": alone}
     return (rec, C.seal(private)), None
 
 
@@ -510,7 +559,7 @@ def price_ages(row, at):
     """The accepted prices' ages again at another moment, so a record says how old they were when the lines were written."""
     more = (C.utc(at) - C.utc(row["market"]["judged_at"])).total_seconds()/60
     return {"at": C.utc(at).isoformat(), "ages": {k: {n: round(x + more, 1) for n, x in v.items()} for k, v in row["market"]["ages"].items()},
-            "expires_in_minutes": round((C.utc(row["market"]["expires"]) - C.utc(at)).total_seconds()/60, 1)}
+            "expires_in_minutes": round((C.utc(row["market"]["first_expiry"]) - C.utc(at)).total_seconds()/60, 1)}
 
 
 def valid(rec, s=None):
@@ -523,6 +572,8 @@ def valid(rec, s=None):
             return False
         for m in rec["matches"]:
             if not 0 < m["weight"]["bookmakers"] < 1 or len(m["market"]["bookmakers"]) < C.MIN_BOOKS or max(C.utc(m["market"]["newest_update"]), C.utc(m["market"]["newest_receipt"])) > cutoff:
+                return False
+            if "first_expiry" in m["market"] and not counts(m, issued):         # records before 30 December 2026 do not say it
                 return False
         if any(C.sydney_day(f["kickoff_utc"]) != rec["day"] for f in rec["fixtures"]):
             return False
@@ -537,20 +588,54 @@ def valid(rec, s=None):
         return False
 
 
+def last_look(root, rec, at):
+    """Why a finished decision may not be written at ``at``, or None: the deadline, both fixtures in the newest list, and every
+    price list in both grids, looked at again from the files."""
+    if at > first_kickoff(rec["fixtures"]) - C.LAST_LOCK:
+        return "the deadline has passed"
+    found = slate(root, at)[0]
+    for f, m in zip(rec["fixtures"], rec["matches"]):
+        new, name = found.get(f["fixture_id"]), f"{f['home_team']} v {f['away_team']}"
+        if new is None or not same_match(f, new):
+            return f"{name} is not the same match in the newest list"
+        if new["status"] != "NS":
+            return f"{name}: not scheduled: {new['status']}"
+        if not counts(m, at):
+            return EXPIRED
+        lost = K.no_longer(root, f, at, m["prices"])
+        if lost:
+            return f"{name}: newer prices arrived or ended the lists of " + ", ".join(lost)
+    return None
+
+
 def decide(root, day, fixtures, foot, squads, s, clock, route, source=None):
-    """Write the day's one decision. (its state, why). A second writer finds the file and stops."""
+    """Write the day's one decision. (its state, why). A second writer finds the file and stops.
+
+    Both fixtures and every price list are looked at again right before the file is written. A list that ran out meanwhile is
+    left out and everything is worked out again at once. Later than the deadline nothing is written."""
     if decision(root, day):
         return "decided", None
-    made, why = make_decision(root, day, fixtures, foot, squads, s, clock, route, source)
-    if made is None:
-        return "not yet", why
-    rec, private = made
-    if not valid(rec, s):
-        raise ValueError("the decision failed its own check")
-    if not C.write(path_of(root, "decisions", day), rec, once=True):
-        return "decided", "another writer was first"
-    C.write(path_of(root, "comparisons", day, "lock"), private, once=True)
-    return "decided", None
+    why = EXPIRED
+    for _ in range(3):
+        made, why = make_decision(root, day, fixtures, foot, squads, s, clock, route, source)
+        if made is None:
+            if why == EXPIRED:
+                continue
+            return "not yet", why
+        rec, private = made
+        if not valid(rec, s):
+            raise ValueError("the decision failed its own check")
+        at = clock()
+        why = last_look(root, rec, at)
+        if why == EXPIRED:
+            continue
+        if why:
+            return "not yet", why
+        if not C.write(path_of(root, "decisions", day), rec, once=True):
+            return "decided", "another writer was first"
+        C.write(path_of(root, "comparisons", day, "lock"), C.seal({**private, "last_look": {"at": C.utc(at).isoformat(), "fixtures": "unchanged", "prices": "every list counted"}}), once=True)
+        return "decided", None
+    return "not yet", why
 
 
 def slot_matches(root, now, day):
@@ -567,7 +652,7 @@ def automatic(root, day, foot, s):
     """The best pair of the automatic route at this moment, or (None, why). Both kickoffs lie in one short slot."""
     now = foot.cutoff
     near = [f for f in day_list(root, now, day)[0] if C.LAST_LOCK <= C.stamp(f["ko"]) - now <= C.FALLBACK_OPENS + C.FALLBACK_GAP]
-    rows, _, reasons, _ = evaluate(root, near, foot, s)
+    rows, _, reasons, _ = evaluate(root, near, foot, s, until=now + C.PRICE_LEAD)
     pairs, _ = ranking(root, rows, now)
     for _, _, i, j in pairs:
         two = [C.utc(rows[k]["fixture"]["kickoff_utc"]) for k in (i, j)]
@@ -593,8 +678,11 @@ def register(root, day, foot, s, clock):
     if path.exists():
         return "saved"
     matches, _ = day_list(root, foot.cutoff, day)
-    rows, alone, reasons, _ = evaluate(root, matches, foot, s)
-    issued = clock()
+    rows, alone, reasons, _ = evaluate(root, matches, foot, s, until=max(foot.cutoff, clock()) + C.PRICE_LEAD)
+    rows, gone, issued = renewed(root, rows, matches, foot, s, clock)
+    if gone:
+        reasons["prices: expired during the calculation"] = len(gone)
+        alone += [{k: r[k] for k in ("fixture", "football")} | {"why": "prices: expired during the calculation"} for r in gone]
     rows, alone = ([r for r in some if C.utc(r["fixture"]["kickoff_utc"]) > issued] for some in (rows, alone))
     if not rows and not alone:
         return "no match"
@@ -604,31 +692,53 @@ def register(root, day, foot, s, clock):
     return f"{len(rows)} by both engines, {len(alone)} by football alone"
 
 
+def belongs(snap, source):
+    """Was this snapshot made for ``source``, a naming or a decision? By the seals it names, never by the day alone."""
+    if "pair" in source:
+        return snap.get("nomination") == source["sha256"]
+    return snap.get("decision") == source["sha256"] or bool(source.get("nomination")) and snap.get("nomination") == source["nomination"]
+
+
+def snapshot_path(root, day, stage, source):
+    """The file of one moment of one pair. A day whose first pair was withdrawn keeps that pair's file, and the pair that took
+    its place gets its own, so neither is ever read as the other's."""
+    path = path_of(root, "comparisons", day, stage)
+    old = C.read(path)
+    return path if old is None or belongs(old, source) else path_of(root, "comparisons", day, f"{stage}-{source['sha256'][:10]}")
+
+
+def open_source(root, day):
+    """The record a snapshot of ``day`` works on now: the decision, or before it the naming that still stands."""
+    return decision(root, day) or (None if withdrawn(root, day) else nomination(root, day))
+
+
 def snapshot(root, day, stage, foot, squads, s, clock, last=True):
     """What the same calculation says at a named moment before kickoff. Research: it never changes or replaces the decision.
 
     Before the lock it works on the named pair and says so. It is no decision then, and the lock does not read it. ``last``:
     False while there is still time to try again, so an answer that is about to arrive is not written off."""
-    rec, path = decision(root, day), path_of(root, "comparisons", day, stage)
-    source = rec or (None if withdrawn(root, day) else nomination(root, day))
+    rec, source = decision(root, day), open_source(root, day)
+    path = source and snapshot_path(root, day, stage, source)
     if source is None or path.exists():
         return "saved" if source else "no pair"
     pair = source["fixtures"] if rec else source["pair"]
-    first, body = first_kickoff(pair), {"day": str(day), "stage": stage, "published": False, "basis": "decision" if rec else "nomination", "decision": rec and rec["sha256"], "nomination": rec["nomination"] if rec else source["sha256"], "cutoff": foot.cutoff.isoformat()}
+    first, body = first_kickoff(pair), {"day": str(day), "stage": stage, "published": False, "basis": "decision" if rec else "nomination", "decision": rec and rec["sha256"], "nomination": rec["nomination"] if rec else source["sha256"], "identity": identity(pair), "line_rule": X.MAIN, "cutoff": foot.cutoff.isoformat()}
     found, rows, whys = slate(root, foot.cutoff)[0], [], []
     for f in pair:
         new = found.get(f["fixture_id"])
-        row, why = both(root, new, foot, s) if new and same_match(f, new) else (None, "not the same match in the newest list")
+        row, why = both(root, new, foot, s, until=max(foot.cutoff, clock()) + C.PRICE_LEAD) if new and same_match(f, new) else (None, "not the same match in the newest list")
         if why:
             whys.append(f"{f['home_team']} v {f['away_team']}: {why}")
         else:
             rows.append(with_players(root, row, foot, squads, s))
+    if not whys and not all(counts(r, clock()) for r in rows):
+        whys.append(EXPIRED)
     if whys and not last:
         return "waiting"
     if whys:
         body.update(status="no forecast", why=whys)
     else:
-        a, b = rows
+        a, b = rows                              # in the order of ``identity``
         lines, old = X.five(a["_grid"], b["_grid"], X.MAIN, floor=C.LEAST), {tuple(x) for x in rec["lines"]} if rec else None
         before = [m["grid"] for m in rec["matches"]] if rec else [None, None]
         body.update(status="forecast", lines=X.D.text(lines or []), coverage=round(sum(r[0] for r in lines or ()), 9), lines_kept=None if old is None else len(old & {tuple(x) for x in X.D.text(lines or [])}),

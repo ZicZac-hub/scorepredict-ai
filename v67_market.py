@@ -34,7 +34,7 @@ NOT_OFFERED = ("team total goals", "winning margins", "traded volume")
 MOMENTS = (("48 h", 2880), ("24 h", 1440), ("12 h", 720), ("6 h", 360), ("3 h", 180), ("120 min", 120), ("60 min", 60), ("30 min", 30), ("25 min", 25))
 KINDS = gate.KINDS
 FAR = .12                                    # total variation from the middle that marks a bookmaker as an outlier
-ALIKE = .004                                 # mean price difference below which two lists look like one feed. Said, never removed
+ALIKE = .004                                 # mean price difference below which two lists are one feed. None of 498 matches had such a pair on 29 December 2026
 
 
 # ------------------------------------------------------------------ stored answers
@@ -55,9 +55,18 @@ def quotes(root, fid):
     return V.load_quotes(root, fid) + [q for r in own_answers(root, fid) for q in r.get("correct_score_market_quotes") or () if isinstance(q, dict)]
 
 
-def goal_lists(saved, fixture, cutoff):
-    """({bookmaker: {market: prices}}, reasons, newest update, newest receipt). The newest list of each bookmaker and market
-    decides: a suspended, faulty, withdrawn or old one is never replaced by an earlier one. ``v63_inputs`` rules."""
+TOO_SOON = "expires before the forecast is written"
+
+
+def ends(update, receipt):
+    """The last moment at which one price list counts: six hours after the bookmaker's update, 90 minutes after the receipt."""
+    return min(update + prices.PROVIDER_LIMIT, receipt + prices.RECEIPT_LIMIT)
+
+
+def goal_lists(saved, fixture, cutoff, until=None):
+    """({bookmaker: {market: prices}}, reasons, newest update, newest receipt, when the first of them runs out). The newest
+    list of each bookmaker and market decides: a suspended, faulty, withdrawn or old one is never replaced by an earlier one.
+    ``v63_inputs`` rules. ``until``: a list that will have run out by then is left out as well."""
     fid, kickoff = str(fixture["fixture_id"]), C.utc(fixture["kickoff_utc"])
     seen, reasons, visible = {}, Counter(), {}
     for rec in saved:
@@ -76,7 +85,7 @@ def goal_lists(saved, fixture, cutoff):
                     at = seen.setdefault((key, kind), (received, []))
                     if at[0] == received:
                         at[1].append(entry)
-    out, updates, receipts = defaultdict(dict), [], []
+    out, updates, receipts, last = defaultdict(dict), [], [], []
     for (key, kind), (received, entries) in sorted(seen.items()):
         if len({json.dumps(e, sort_keys=True, default=str) for e in entries}) > 1:
             reasons["contradictory"] += 1
@@ -84,25 +93,35 @@ def goal_lists(saved, fixture, cutoff):
             reasons["withdrawn"] += 1
         else:
             why, updated = gate._fault(entries[0], received, cutoff)
+            if not why and until is not None and ends(updated, received) < until:
+                why = TOO_SOON
             if why:
                 reasons[why] += 1
                 continue
             out[key][kind] = entries[0]["prices"]
             updates.append(updated)
             receipts.append(received)
-    return dict(out), dict(sorted(reasons.items())), max(updates, default=None), max(receipts, default=None)
+            last.append(ends(updated, received))
+    return dict(out), dict(sorted(reasons.items())), max(updates, default=None), max(receipts, default=None), min(last, default=None)
 
 
-def distinct(lists):
-    """({bookmaker: list}, [names that only repeat another list]). A shared feed is one opinion."""
+def one_feed(a, b):
+    """Do two lists come from one feed? Identical, or at least ten common scores whose prices differ by less than ``ALIKE``."""
+    both = a.keys() & b.keys()
+    return a == b or len(both) >= 10 and sum(abs(np.log(a[s]/b[s])) for s in both)/len(both) < ALIKE
+
+
+def distinct(lists, last=None):
+    """({bookmaker: list}, [names that only repeat another list]). A shared feed is one opinion, also when it was rounded
+    differently. ``last``: {bookmaker: when its list runs out}. The copy that lasts longest speaks for its feed."""
     kept, copies = {}, []
-    for key in sorted(lists):
-        same = next((k for k, x in kept.items() if x == lists[key]), None)
+    for key in sorted(lists, key=lambda k: (-last[k].timestamp() if last else 0, k)):
+        same = next((k for k, x in kept.items() if one_feed(x, lists[key])), None)
         if same is None:
             kept[key] = lists[key]
         else:
             copies.append([key, same])
-    return kept, copies
+    return {k: kept[k] for k in sorted(kept)}, sorted(copies)
 
 
 # ------------------------------------------------------------------ the grid
@@ -142,20 +161,31 @@ def rebuilt(lists, books, s):
     return pooled(got[0], s["scores_share"]), quoted_mask(lists)
 
 
-def answer(root, fixture, cutoff, settings, saved=None):
-    """(the complete answer of one match at ``cutoff``, None) or (None, why there is none). Reads stored prices only."""
+def answer(root, fixture, cutoff, settings, saved=None, until=None):
+    """(the complete answer of one match at ``cutoff``, None) or (None, why there is none). Reads stored prices only.
+
+    ``until``: the moment the forecast is to be written. A list that will have run out by then has no part in the grid, even
+    when three others remain. ``first_expiry`` is when the first list in the grid runs out: after it the grid must be made again."""
     cutoff, kickoff, fid = C.utc(cutoff), C.utc(fixture["kickoff_utc"]), str(fixture["fixture_id"])
     if not cutoff < kickoff:
         return None, "the match has started"
     saved = answers(root, fid) if saved is None else saved
     ev = prices.evaluate(quotes(root, fid), cutoff=cutoff, kickoff=kickoff, fixture_id=fid)
-    lists, copies = distinct({k: b["prices"] for k, b in ev["books"].items()})
-    kept = [ev["books"][k] for k in lists]
     if not ev["ok"]:
         return None, "prices: " + ev["state"].lower().replace("_", " ")
+    last = {k: ends(b["provider_update"], b["receipt"]) for k, b in ev["books"].items()}
+    early = {ev["books"][k]["bookmaker"]: TOO_SOON for k, at in last.items() if until is not None and at < C.utc(until)}
+    usable = {k: b for k, b in ev["books"].items() if b["bookmaker"] not in early}
+    if len(usable) < C.MIN_BOOKS:
+        return None, "prices: fewer than three lists still count when the forecast is written"
+    lists, copies = distinct({k: b["prices"] for k, b in usable.items()}, last)
+    kept = [ev["books"][k] for k in lists]
     if len(lists) < C.MIN_BOOKS:
         return None, "prices: fewer than three different lists"
-    books, refused, update, receipt = goal_lists(saved, fixture, cutoff)
+    books, refused, update, receipt, soonest = goal_lists(saved, fixture, cutoff, until and C.utc(until))
+    for key, same in copies:                                     # a copied feed has one voice in the other markets too
+        if books.get(key) == books.get(same):
+            books.pop(key, None)
     got = readings(list(lists.values()), list(books.values()), settings["shape"], settings["margin_method"])
     if got is None:
         return None, "prices: no list with a margin"
@@ -168,12 +198,22 @@ def answer(root, fixture, cutoff, settings, saved=None):
             "bookmakers": sorted(ev["books"][k]["bookmaker"] for k in lists), "age_minutes": round(median((cutoff - b["provider_update"]).total_seconds()/60 for b in kept), 1), "ages": ages(kept, cutoff),
             "newest_update": max([ev["books"][k]["provider_update"] for k in lists] + ([update] if update else [])).isoformat(),
             "newest_receipt": max([ev["books"][k]["receipt"] for k in lists] + ([receipt] if receipt else [])).isoformat(), "expires": lasting(kept).isoformat(),
-            "prices_sha256": C.digest(plain(lists, books)), "refused": {**{r["bookmaker"]: r["reason"] for r in ev["lists"] if r["reason"]}, **({"other markets": refused} if refused else {})}}, None
+            "first_expiry": min([last[k] for k in lists] + ([soonest] if soonest else [])).isoformat(),
+            "prices_sha256": C.digest(plain(lists, books)), "refused": {**{r["bookmaker"]: r["reason"] for r in ev["lists"] if r["reason"]}, **early, **({"other markets": refused} if refused else {})}}, None
+
+
+def no_longer(root, fixture, at, saved_plain):
+    """The bookmakers whose list in a finished grid does not count unchanged at ``at``: replaced, suspended, withdrawn or run out."""
+    at, fid = C.utc(at), str(fixture["fixture_id"])
+    lists, books = from_plain(saved_plain)
+    now = prices.evaluate(quotes(root, fid), cutoff=at, kickoff=C.utc(fixture["kickoff_utc"]), fixture_id=fid)["books"]
+    goals = goal_lists(answers(root, fid), fixture, at)[0]
+    return sorted({k for k, x in lists.items() if k not in now or now[k]["prices"] != x} | {k for k, x in books.items() for kind, p in x.items() if goals.get(k, {}).get(kind) != p})
 
 
 def lasting(kept):
     """Until when three different lists still count. A copy of another list does not keep a match usable."""
-    return sorted((min(b["provider_update"] + prices.PROVIDER_LIMIT, b["receipt"] + prices.RECEIPT_LIMIT) for b in kept), reverse=True)[C.MIN_BOOKS - 1]
+    return sorted((ends(b["provider_update"], b["receipt"]) for b in kept), reverse=True)[C.MIN_BOOKS - 1]
 
 
 def plain(lists, books):
@@ -308,4 +348,4 @@ def movement(root, fixture, now, settings):
     return {"moments": out, "goal_rates_moved": move, "abnormal": bool(move and max(map(abs, move)) > .35)}
 
 
-__all__ = ["MOMENTS", "NOT_OFFERED", "answer", "answers", "distinct", "doubts", "from_plain", "goal_lists", "handicaps", "movement", "plain", "rebuilt", "received", "state"]
+__all__ = ["MOMENTS", "NOT_OFFERED", "answer", "answers", "distinct", "doubts", "from_plain", "goal_lists", "handicaps", "movement", "no_longer", "plain", "rebuilt", "received", "state"]

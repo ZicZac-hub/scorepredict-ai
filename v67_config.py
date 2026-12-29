@@ -37,6 +37,7 @@ REGISTER_LEAD = timedelta(minutes=60)       # the day's register is sealed at mi
 REGISTER_UNTIL = timedelta(hours=4)         # after midnight, when a run started late
 REFRESH_WAIT = timedelta(minutes=25)        # how long the naming waits for expired prices that were asked for again
 PRICE_RULE = "every price judged at the common cutoff"      # since 29 December 2026. Earlier namings judged each at its own receipt
+PRICE_LEAD = timedelta(minutes=2)            # every single price list must still count this long after the moment it is taken for
 LEAST = .05                                 # five lines together, at the naming and at the lock
 LEAST_MATCHES = 4                           # matches that both engines worked out before a pair may be named
 MIN_BOOKS = 3

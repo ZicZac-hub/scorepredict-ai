@@ -19,6 +19,7 @@ import time
 import v67_agents as agents
 import v67_config as C
 import v67_select as S
+import v67_tracks as T
 
 ROOT = Path(__file__).resolve().parent / "data"
 PLACE = f"data/{C.DIR}"
@@ -51,7 +52,7 @@ def git(*args, check=False):
     return subprocess.run(("git", *args), text=True, capture_output=True, timeout=900, check=check)
 
 
-SEALED = ("decisions", "nominations", "selections", "combined", "skips", "comparisons")
+SEALED = ("decisions", "nominations", "selections", "combined", "skips", "comparisons", "tracks")
 
 
 def publish(tries=6):
@@ -163,6 +164,7 @@ def check(root=ROOT):
             out.append(f"nominations/{path.name} does not belong to the saved grids")
         if any(k in rec for k in ("lines", "chances")):
             out.append(f"nominations/{path.name} shows scores")
+    out += T.wrong(root)
     both = {p.stem for p in (base / "decisions").glob("*.json")} & {p.stem for p in (base / "skips").glob("*.json")}
     return out + [f"{d} has a decision and a note that it has none" for d in sorted(both)]
 
