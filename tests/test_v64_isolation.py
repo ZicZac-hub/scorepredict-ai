@@ -34,6 +34,9 @@ def test_only_the_website_view_and_v65_know_v64():
     assert users.pop("v65_adapters.py") == {"v64_worker", "v64_config"}
     # The private V65.1 shadow reads V64's mathematics, data and record helpers. It is no official module (test_v65_1_isolation).
     assert {name for name in users if name.startswith("v65_1_")} == {"v65_1_intel.py", "v65_1_record.py", "v65_1_research.py", "v65_1_worker.py"}
+    # The V67 testing engine uses V64's mathematics, and its price side the function that reads raw goal markets. It is no
+    # official module either (test_v67_isolation), and it reads none of V64's forecasts.
+    assert users.pop("v67_football.py") == {"v64_model"} and users.pop("v67_market.py") == {"v64_model", "v64_data"}
     assert {name for name in users if not name.startswith("v65_1_")} == {"v65_train.py", "v65_research.py", "zz_agent_market.py", "zz_agent_tactics.py"}
     assert not {p.name for p in ROOT.glob("v6[0-3]_*.py") if imports(p) & OURS}
     for path in [*(ROOT / ".github/workflows").glob("*.yml"), *(ROOT / "scripts").glob("*")]:

@@ -12,7 +12,8 @@ from test_v65_1_worker import CHOSEN, KO, MIN, finish, root, whole_day          
 
 ROOT = Path(C.__file__).parent
 OURS = {p.stem for p in ROOT.glob("v65_1_*.py")}
-MAY_KNOW = {"app.py": {"v65_1_page"}, "v51_full_evidence.py": {"v65_1_collect"}}       # the private page's address, and the loop's last, capped step
+MAY_KNOW = {"app.py": {"v65_1_page"}, "v51_full_evidence.py": {"v65_1_collect"},       # the private page's address, and the loop's last, capped step
+            "v67_math.py": {"v65_1_model"}}                                             # the testing engine's pair table: pure mathematics, no forecast
 
 
 def imports(path):

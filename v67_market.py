@@ -1,0 +1,236 @@
+"""Engine M: every score's chance from genuine bookmaker prices alone. No team, result, player or model of another engine.
+
+It opens stored price answers and nothing else. For one match at one instant:
+
+1. **What counts.** ``v62_prices`` judges every exact-score list: updated by the bookmaker at most six hours and received at
+   most 90 minutes before the cutoff, never after it, right match, not suspended, complete, with a margin. The win/draw/win,
+   goal-line and both-teams-to-score lists pass the same limits here. Two names with one identical list count once.
+   Fewer than three different accepted lists: no answer.
+2. **Margin.** Shin's method on every list. The power method is worked out beside it and compared.
+3. **Two readings.** The exact-score lists give the middle value of each quoted score. The other markets give the two goal
+   rates that explain them best. Each becomes a complete grid. A score nobody quotes takes its share from the goal rates the
+   same prices imply. It is never called impossible and never filled from football data.
+4. **One grid.** The geometric mean of both readings with the fitted share.
+
+What the provider's price answers do not hold (team totals, winning margins, traded volume) is named in ``NOT_OFFERED``.
+"""
+from collections import Counter, defaultdict
+import json
+from statistics import median
+
+import numpy as np
+
+import v53_market as names
+import v62_prices as prices
+import v63_inputs as gate
+import v64_data as offers
+import v64_model as M
+import v67_config as C
+import v67_math as X
+
+VERSION = "v67-market-1"
+NOT_OFFERED = ("team total goals", "winning margins", "traded volume")
+MOMENTS = (("48 h", 2880), ("24 h", 1440), ("12 h", 720), ("6 h", 360), ("3 h", 180), ("120 min", 120), ("60 min", 60), ("30 min", 30), ("25 min", 25))
+KINDS = gate.KINDS
+FAR = .12                                    # total variation from the middle that marks a bookmaker as an outlier
+
+
+# ------------------------------------------------------------------ stored answers
+
+def own_answers(root, fid):
+    """The price answers V67 asked for itself. The shared archive never sees them."""
+    found = (C.read(p) for p in sorted((C.folder(root) / "bookmakers" / "odds" / str(fid)).glob("*.json")))
+    return [r for r in found if isinstance(r, dict)]
+
+
+def answers(root, fid):
+    """Every stored price answer of one match: the shared archive and V67's own requests."""
+    return [r for r in gate._files(root, fid) if isinstance(r, dict)] + own_answers(root, fid)
+
+
+def quotes(root, fid):
+    import v47_pro_five as V
+    return V.load_quotes(root, fid) + [q for r in own_answers(root, fid) for q in r.get("correct_score_market_quotes") or () if isinstance(q, dict)]
+
+
+def goal_lists(saved, fixture, cutoff):
+    """({bookmaker: {market: prices}}, reasons, newest update, newest receipt). The newest list of each bookmaker and market
+    decides: a suspended, faulty, withdrawn or old one is never replaced by an earlier one. ``v63_inputs`` rules."""
+    fid, kickoff = str(fixture["fixture_id"]), C.utc(fixture["kickoff_utc"])
+    seen, reasons, visible = {}, Counter(), {}
+    for rec in saved:
+        got = gate._capture(rec, fid, cutoff, kickoff)
+        if isinstance(got, str):
+            reasons["answer: " + got] += 1
+        elif got:
+            visible[got[1]] = got
+    order = sorted(visible.values(), key=lambda c: (c[0], c[1]), reverse=True)
+    full = next((c[0] for c in order if len({names.book_key(b) for b in c[2]} - {None}) >= gate.FULL_CAPTURE_BOOKS), None)
+    for received, _, books in order:
+        for name, kinds in books.items() if isinstance(books, dict) else ():
+            key = names.book_key(name)
+            for kind, entry in kinds.items() if key and isinstance(kinds, dict) else ():
+                if kind in KINDS:
+                    at = seen.setdefault((key, kind), (received, []))
+                    if at[0] == received:
+                        at[1].append(entry)
+    out, updates, receipts = defaultdict(dict), [], []
+    for (key, kind), (received, entries) in sorted(seen.items()):
+        if len({json.dumps(e, sort_keys=True, default=str) for e in entries}) > 1:
+            reasons["contradictory"] += 1
+        elif full and received < full:
+            reasons["withdrawn"] += 1
+        else:
+            why, updated = gate._fault(entries[0], received, cutoff)
+            if why:
+                reasons[why] += 1
+                continue
+            out[key][kind] = entries[0]["prices"]
+            updates.append(updated)
+            receipts.append(received)
+    return dict(out), dict(sorted(reasons.items())), max(updates, default=None), max(receipts, default=None)
+
+
+def distinct(lists):
+    """({bookmaker: list}, [names that only repeat another list]). A shared feed is one opinion."""
+    kept, copies = {}, []
+    for key in sorted(lists):
+        same = next((k for k, x in kept.items() if x == lists[key]), None)
+        if same is None:
+            kept[key] = lists[key]
+        else:
+            copies.append([key, same])
+    return kept, copies
+
+
+# ------------------------------------------------------------------ the grid
+
+def readings(lists, books, shape, method):
+    """The two complete grids of one method and the goal rates behind them: ({"scores", "goals"}, rates, fair goal markets)."""
+    fair = offers.offers(books, method)
+    rates = M.market_rates(fair, shape) if fair else None
+    scores = M.score_grid(lists, method, shape, rates)
+    if scores is None:
+        return None
+    source = "goal markets" if rates else "exact scores"
+    rates = rates or M.market_rates(M._marginals(scores), shape)
+    return {"scores": X.grid(scores), "goals": X.grid(M.goal_grid(*rates, shape))}, rates, fair, source
+
+
+def pooled(parts, share):
+    z = share*np.log(np.maximum(parts["scores"], 1e-15)) + (1 - share)*np.log(np.maximum(parts["goals"], 1e-15))
+    q = np.exp(z - z.max())
+    return X.grid(q/q.sum())
+
+
+def quoted_mask(lists):
+    """The exact scores that at least three accepted lists quote."""
+    count = Counter(s for x in lists.values() for s in x if max(s) < X.G - 1)
+    out = np.zeros((X.G, X.G), dtype=bool)
+    for s, n in count.items():
+        out[s] = n >= C.MIN_BOOKS
+    return out
+
+
+def rebuilt(lists, books, s):
+    """(grid, quoted scores) of accepted lists. ``lists``: {bookmaker: {(home, away): decimal price}}."""
+    got = readings(list(lists.values()), list(books.values()), s["shape"], s["margin_method"])
+    if got is None:
+        return None
+    return pooled(got[0], s["scores_share"]), quoted_mask(lists)
+
+
+def answer(root, fixture, cutoff, settings, saved=None):
+    """(the complete answer of one match at ``cutoff``, None) or (None, why there is none). Reads stored prices only."""
+    cutoff, kickoff, fid = C.utc(cutoff), C.utc(fixture["kickoff_utc"]), str(fixture["fixture_id"])
+    if not cutoff < kickoff:
+        return None, "the match has started"
+    saved = answers(root, fid) if saved is None else saved
+    ev = prices.evaluate(quotes(root, fid), cutoff=cutoff, kickoff=kickoff, fixture_id=fid)
+    lists, copies = distinct({k: b["prices"] for k, b in ev["books"].items()})
+    if not ev["ok"]:
+        return None, "prices: " + ev["state"].lower().replace("_", " ")
+    if len(lists) < C.MIN_BOOKS:
+        return None, "prices: fewer than three different lists"
+    books, refused, update, receipt = goal_lists(saved, fixture, cutoff)
+    got = readings(list(lists.values()), list(books.values()), settings["shape"], settings["margin_method"])
+    if got is None:
+        return None, "prices: no list with a margin"
+    parts, rates, fair, source = got
+    q, mask = pooled(parts, settings["scores_share"]), quoted_mask(lists)
+    if not mask.any():
+        return None, "prices: no score quoted by three lists"
+    return {"grid": q, "quoted": mask, "rates": [float(x) for x in rates], "rates_from": source, "version": VERSION,
+            "lists": lists, "goal_lists": books, "fair": {k: round(v, 6) for k, v in sorted(fair.items())}, "same_feed": copies,
+            "bookmakers": sorted(ev["books"][k]["bookmaker"] for k in lists), "age_minutes": round(median((cutoff - ev["books"][k]["provider_update"]).total_seconds()/60 for k in lists), 1),
+            "newest_update": max([ev["books"][k]["provider_update"] for k in lists] + ([update] if update else [])).isoformat(),
+            "newest_receipt": max([ev["books"][k]["receipt"] for k in lists] + ([receipt] if receipt else [])).isoformat(), "expires": ev["expires"].isoformat(),
+            "prices_sha256": C.digest(plain(lists, books)), "refused": {**{r["bookmaker"]: r["reason"] for r in ev["lists"] if r["reason"]}, **({"other markets": refused} if refused else {})}}, None
+
+
+def plain(lists, books):
+    """The accepted prices in JSON form, as a record keeps them."""
+    return {"scores": {k: {X.text(s): p for s, p in sorted(x.items())} for k, x in sorted(lists.items())}, "goals": {k: books[k] for k in sorted(books)}}
+
+
+def from_plain(saved):
+    return {k: {tuple(map(int, s.split("-"))): p for s, p in x.items()} for k, x in saved["scores"].items()}, saved["goals"]
+
+
+def moment(root, fid, now, age=C.PRICE_AGE):
+    """Just after the match's newest stored price answer, or None when that is older than ``age``."""
+    stamps = []
+    for rec in answers(root, fid):
+        try:
+            at = C.utc(rec["observed_at_utc"])
+        except C.BAD:
+            continue
+        if at <= now:
+            stamps.append(at)
+    last = max(stamps, default=None)
+    return min(now, last + C.timedelta(minutes=1)) if last and last >= now - age else None
+
+
+# ------------------------------------------------------------------ how sure the prices are
+
+def doubts(got, settings):
+    """Disagreement between bookmakers, methods and markets, and the grid without each bookmaker."""
+    lists, books, shape, share = got["lists"], got["goal_lists"], settings["shape"], settings["scores_share"]
+    q = got["grid"]
+    single = {}
+    for key, x in lists.items():
+        own = readings([x], [], shape, settings["margin_method"])
+        if own:
+            single[key] = round(X.X.moved(own[0]["scores"], q), 5)
+    without = {}
+    for key in lists:
+        rest = {k: v for k, v in lists.items() if k != key}
+        other = readings(list(rest.values()), [b for k, b in books.items() if k != key], shape, settings["margin_method"])
+        if other:
+            without[key] = pooled(other[0], share)
+    power = readings(list(lists.values()), list(books.values()), shape, "power")
+    parts = readings(list(lists.values()), list(books.values()), shape, settings["margin_method"])[0]
+    direct = {k: round(float(parts["scores"][m].sum()) - got["fair"][k], 5) for k, m in X.SIDES.items() if k in got["fair"]}
+    direct.update({f"over_{n}.5": round(float(parts["scores"][X.H + X.A > n].sum()) - got["fair"][f"over_{n}.5"], 5) for n in (1, 2, 3) if f"over_{n}.5" in got["fair"]})
+    return {"bookmakers": len(lists), "distance_from_middle": single, "outliers": sorted(k for k, d in single.items() if d > FAR), "largest_move_without_one": round(max((X.X.moved(g, q) for g in without.values()), default=0.), 5),
+            "power_method_moves": round(X.X.moved(pooled(power[0], share), q), 5), "exact_scores_against_other_markets": direct,
+            "concentration": round(float((q[X.EXACT]**2).sum()), 6), "entropy": round(float(-(q*np.log(np.maximum(q, 1e-300))).sum()), 5), "not_offered": list(NOT_OFFERED)}, without
+
+
+def movement(root, fixture, now, settings):
+    """The bookmakers' reading at each named moment before kickoff, from what had been received by then. A moment without
+    accepted prices stays empty. A later price never fills it."""
+    kickoff, out, saved = C.utc(fixture["kickoff_utc"]), [], answers(root, str(fixture["fixture_id"]))
+    for name, minutes in MOMENTS:
+        at = kickoff - C.timedelta(minutes=minutes)
+        if at > now:
+            break
+        got, why = answer(root, fixture, at, settings, saved)
+        out.append({"moment": name, "at": at.isoformat(), "why": why} if got is None else
+                   {"moment": name, "at": at.isoformat(), "bookmakers": len(got["lists"]), "rates": [round(x, 4) for x in got["rates"]], **{k: round(float(got["grid"][m].sum()), 5) for k, m in X.SIDES.items()}})
+    known = [r for r in out if "rates" in r]
+    move = [round(b - a, 4) for a, b in zip(known[0]["rates"], known[-1]["rates"])] if len(known) > 1 else None
+    return {"moments": out, "goal_rates_moved": move, "abnormal": bool(move and max(map(abs, move)) > .35)}
+
+
+__all__ = ["MOMENTS", "NOT_OFFERED", "answer", "answers", "distinct", "doubts", "from_plain", "goal_lists", "moment", "movement", "plain", "rebuilt"]

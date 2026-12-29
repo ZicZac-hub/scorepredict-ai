@@ -511,6 +511,7 @@
           el('span', { cls: 'grow' }, el('b', { cls: 'h' }, `${next.home} v ${next.away}`), next.live && next.state !== 'done'
             ? el('small', { cls: 'livetag' }, el('i', { cls: 'dot' }), liveText(next.live))
             : el('small', {}, `1 game pick · ${onDay(next.day, { weekday: 'short' })}`)), num(time(next.ko), 'time')),
+        link('V67 Testing Engine', 'Football and bookmakers, one test pick a day', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v67', '_blank', 'noopener')),
         link('V66 + Bookmakers', 'Price-assisted scores and evidence', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66&section=books', '_blank', 'noopener')),
         link('Compare the models', 'V65, V66 and V66 + Bookmakers on real results', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66&section=accuracy', '_blank', 'noopener')),
         link('V66 workers', 'Latest checks and schedules', () => window.open('https://ziczacscorepredict-ai.streamlit.app/?view=v66&section=agents', '_blank', 'noopener')),
