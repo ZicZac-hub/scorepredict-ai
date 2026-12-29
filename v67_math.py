@@ -25,7 +25,8 @@ CELLS = [(h, a) for h in range(G - 1) for a in range(G - 1)]
 SIDES = {"home": H > A, "draw": H == A, "away": H < A}
 RATIO = .95                                  # what a new fifth line must keep of the old one's chance
 STRATEGIES = {"A": "the five likeliest", "B": "fifth line moved when all five need one result", "C": "no score on more than three lines",
-              "D": "an uncovered underdog win on line five", "E": "best over the scenarios"}
+              "D": "an uncovered underdog win on line five", "E": "best over the scenarios", "F": "best over uncertain goal rates"}
+UNSURE = .15                                 # how far a team's log goal rate is moved up and down for F
 MAIN = "B"
 grid, text, cell = X.grid, X.text, X.cell
 
@@ -147,6 +148,18 @@ def over_scenarios(a, b, scenarios):
     return sorted(((float(qa[x]*qb[y]), x, y) for x, y in rows), key=lambda r: (-r[0], r[1], r[2]))
 
 
+def unsure(a, b):
+    """The two grids, and again with each of the four goal rates a little higher and a little lower. For strategy F."""
+    out = [(grid(a), grid(b), 1.)]
+    for side in (H, A):
+        for way in (UNSURE, -UNSURE):
+            tilt = np.exp(way*side)
+            for first in (True, False):
+                x, y = (grid(q*tilt/(q*tilt).sum()) if moved else grid(q) for q, moved in ((np.asarray(a, dtype=float), first), (np.asarray(b, dtype=float), not first)))
+                out.append((x, y, .5))
+    return out
+
+
 def five(a, b, strategy=MAIN, *, floor=.05, football=None, scenarios=None):
     """Exactly five different lines as (chance, first score, second score), or None when "10 or more" could outrank one."""
     lines = D.five(a, b, 3 if strategy == "C" else None)
@@ -158,6 +171,8 @@ def five(a, b, strategy=MAIN, *, floor=.05, football=None, scenarios=None):
         return underdog(a, b, lines, floor, football)
     if strategy == "E":
         return over_scenarios(a, b, scenarios) if scenarios else lines
+    if strategy == "F":
+        return over_scenarios(a, b, unsure(a, b))
     raise ValueError("unknown strategy")
 
 

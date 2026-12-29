@@ -26,6 +26,7 @@ import v67_football as F
 import v67_market as K
 import v67_math as X
 import v67_players as P
+import v67_trials as V
 
 VERSION = "v67-select-1"
 CODE = C.code_mark()                         # of the code this process runs, also when newer files arrive beside it
@@ -207,6 +208,31 @@ def saved_row(row):
     return {k: v for k, v in row.items() if not k.startswith("_")}
 
 
+def with_trials(rows, s, trials):
+    """Adds what the private trials say about each match (``v67_trials``). Returns every match's bookmaker doubts. A trial that
+    cannot be worked out is left out. It never costs the match."""
+    doubts = []
+    for row in rows:
+        doubt = K.doubts(row["_market"], s["market"])[0]
+        doubts.append(doubt)
+        try:
+            row["trial"] = V.evidence(row, doubt, trials) if trials else None
+        except C.BAD:
+            row["trial"] = None
+    return doubts
+
+
+KNOWN = ("both teams' last 20 matches", "five bookmakers", "prices of the last three hours", "absences", "home line-up", "away line-up")
+
+
+def completeness(row):
+    """{"known", "of", "missing"}: how much of what matters was really there. Counted, never filled in and without weight."""
+    p = row.get("players") or {}
+    has = (min(row["football"]["matches_known"]) >= 20, len(row["market"]["bookmakers"]) >= 5, row["market"]["age_minutes"] <= 180, (p.get("absences") or {}).get("state") in ("reported", "none listed"),
+           *((p.get(side) or {}).get("lineup") == "confirmed" for side in ("home", "away")))
+    return {"known": sum(has), "of": len(KNOWN), "missing": [k for k, ok in zip(KNOWN, has) if not ok]}
+
+
 # ------------------------------------------------------------------ pairs
 
 def known_team_news(root, row, cutoff):
@@ -247,7 +273,9 @@ def stability(a, b, lines, others):
         if again:
             kept.append(len(want & {r[1:] for r in again}))
         cover.append(sum(float(x[r[1]]*y[r[2]]) for r in lines))
-    return {"variants": len(others), "lines_kept_least": min(kept, default=None), "lines_kept_mean": round(sum(kept)/len(kept), 3) if kept else None,
+    base = {tuple(x) for x in X.D.text(X.five(a["_grid"], b["_grid"], "A") or [])}
+    without = {name: X.five(x, y, "A") for name, x, y in others if name.startswith("without ")}
+    return {"bookmakers_that_change_a_line": sorted(name[8:] for name, x in without.items() if x is None or {tuple(y) for y in X.D.text(x)} != base), "bookmakers_left_out_in_turn": len(without), "variants": len(others), "lines_kept_least": min(kept, default=None), "lines_kept_mean": round(sum(kept)/len(kept), 3) if kept else None,
             "coverage_lowest": round(min(cover, default=0.), 6), "coverage_highest": round(max(cover, default=0.), 6)}
 
 
@@ -326,7 +354,13 @@ def name_pair(root, day, foot, s, clock):
     plain = X.best_pairs([r["_grid"] for r in rows], [(r["fixture"]["home_team_id"], r["fixture"]["away_team_id"]) for r in rows], None, C.LEAST)[0][0]
     if not made < late:
         return None, "the match day has begun"
-    grids = C.seal({"day": str(day), "cutoff": now.isoformat(), "matches": [saved_row(r) for r in rows], "football_only": alone, **about_code(s)})
+    trials = V.settings(root)
+    doubts = with_trials(rows, s, trials)
+    try:
+        private = V.choices(rows, doubts, trials) if trials else None
+    except C.BAD:
+        private = None
+    grids = C.seal({"day": str(day), "cutoff": now.isoformat(), "matches": [saved_row(r) for r in rows], "football_only": alone, "choices": private, "trials": trials and trials["sha256"], **about_code(s)})
     words = lambda p: {"matches": [named(rows[k]) for k in p[2:]], "ranking_value": round(p[0], 6), "coverage": round(p[1], 6)}          # noqa: E731
     body = {"day": str(day), "testing": True, "official": False, "cutoff": now.isoformat(), "made": made.isoformat(), "pair": [r["fixture"] for r in (a, b)], "scores": "not published. They are worked out again and locked at midnight Sydney of the match day",
             "coverage": round(sum(r[0] for r in lines), 9), "ranking": {"rule": "coverage of the five likeliest lines times both discounts", "value": round(value, 9), "coverage": round(coverage, 9), "is_a_chance": False, "discounts": [r["reliability"] for r in (a, b)],
@@ -445,6 +479,7 @@ def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=Non
     if base is None or sum(r[0] for r in base) < C.LEAST:
         return None, f"five lines cover less than {C.LEAST:.0%}" if base else "ten or more goals could outrank a line"
     others = scenarios(a, b, s)
+    with_trials((a, b), s, V.settings(root))
     lines = X.five(a["_grid"], b["_grid"], X.MAIN, floor=C.LEAST)
     first, issued = first_kickoff([a["fixture"], b["fixture"]]), clock()
     if not cutoff <= issued <= first - C.LAST_LOCK:
@@ -457,7 +492,7 @@ def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=Non
         doubt, _ = K.doubts(got, s["market"])
         row = saved_row(r)
         row["market"] = {**row["market"], "at_lock": price_ages(r, issued)}
-        matches.append({**row, "prices": K.plain(got["lists"], got["goal_lists"]), "bookmaker_doubts": doubt, "grid": r["_grid"].round(12).tolist(), "missing": missing(r),
+        matches.append({**row, "prices": K.plain(got["lists"], got["goal_lists"]), "bookmaker_doubts": doubt, "handicaps": K.handicaps(K.answers(root, r["fixture"]["fixture_id"]), r["fixture"], cutoff, got["grid"]), "completeness": completeness(r), "grid": r["_grid"].round(12).tolist(), "missing": missing(r),
                         "views": {"football": X.view(r["_football"]["grid"]), "bookmakers": X.view(r["market"]["grid"]), "combined": X.view(r["_grid"])}})
     body = {"day": str(day), "engine": "V67", "testing": True, "official": False, "route": route, "nomination": source, "cutoff": cutoff.isoformat(), "issued": issued.isoformat(), "first_kickoff": first.isoformat(),
             "fixtures": [a["fixture"], b["fixture"]], "matches": matches, "lines": X.D.text(lines), "chances": [round(r[0], 9) for r in lines], "about": X.about(a["_grid"], b["_grid"], lines, sum(r[0] for r in base)),
@@ -563,6 +598,7 @@ def register(root, day, foot, s, clock):
     rows, alone = ([r for r in some if C.utc(r["fixture"]["kickoff_utc"]) > issued] for some in (rows, alone))
     if not rows and not alone:
         return "no match"
+    with_trials(rows, s, V.settings(root))
     C.write(path, C.seal({"day": str(day), "cutoff": foot.cutoff.isoformat(), "issued": issued.isoformat(), "published": False, "matches": [saved_row(r) for r in rows], "football_only": alone, "refused": reasons,
                           "training": {"results": foot.n, "sha256": foot.training}, **about_code(s)}), once=True)
     return f"{len(rows)} by both engines, {len(alone)} by football alone"

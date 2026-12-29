@@ -1,5 +1,21 @@
 # What V67 took over, from where, and what became of it
 
+**After the repair of 29 December 2026** (the tables below describe the first version):
+
+| Feature | Where | Status | Checked by |
+| --- | --- | --- | --- |
+| One cutoff for the whole pool, refresh of expired prices | `v67_select.both`, `v67_collect.refresh` | Live | `test_v67_repair` |
+| Expiry counts different lists only | `v67_market.lasting` | Live | `test_a_copy_of_a_list…` |
+| Snapshots before the lock, register before midnight kickoffs | `v67_agents.stages`, `v67_select.register_opens` | Research, live record | `test_v67_repair` |
+| Results learned once they had arrived | `research/v67/replay.py`, `in_time` | Replay | `test_v67_repair` |
+| Weight for each match, five pair rules, corrected grids | `v67_trials` | Research, weight 0 | `test_v67_trials`, `repair.py` |
+| Line rule F, uncertain goal rates | `v67_math.unsure` | Research | `test_the_uncertain_lines…`, `repair.py` |
+| Asian handicap beside the grid, almost equal lists | `v67_market.handicaps`, `alike` | Research | `test_v67_trials` |
+| Strength of the league | `repair.py` | Candidate: passed on 105,999 matches, not certain where V67 chooses | `repair.py` |
+| Last 50 matches, half-time course, finishing and goalkeeping | `repair.py` | Tried, not used | `repair.py` |
+| Corrections of favourites, draws, clean sheets, high scores | `repair.py` | Tried, not used: no gain in the mixture | `repair.py` |
+| What is missing, state of outside AI services by evidence | `v67_agents` | Shown | `test_every_worker_says…` |
+
 Read from the code on `main` at f459409ff4 on 29 December 2026. Only #490 changed code on `main` after that.
 
 **Live** moves the issued forecast or the choice of matches. **Research** is computed and compared, with weight zero. **Shown** is displayed only. **Not built** and **not available** mean exactly that.
@@ -124,7 +140,7 @@ Read from the code on `main` at f459409ff4 on 29 December 2026. Only #490 change
 | Weather, pitch, travel, time zones, altitude, derby, neutral ground | Not collected before kickoff |
 | Coach changes | Kept by the project since 28 December, too few to use |
 | Team totals, winning margins, traded volume | Not in the stored price answers |
-| Asian handicap | Stored since late December. Not used yet: too short a history to test |
+| Asian handicap | Stored since late December. Shown beside the grid since the repair, not used: too short a history to test |
 | Blind questions to outside AI services | Would add to the bill. Four of ten services answer: OpenAI, Gemini, GroqCloud, Cohere |
 | Calibrated chance of a valid lock | Needs 20 named days first |
 
