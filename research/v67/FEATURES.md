@@ -1,6 +1,6 @@
 # What V67 took over, from where, and what became of it
 
-Read from the code on `main` at f459409ff4 on 29 December 2026.
+Read from the code on `main` at f459409ff4 on 29 December 2026. Only #490 changed code on `main` after that.
 
 **Live** moves the issued forecast or the choice of matches. **Research** is computed and compared, with weight zero. **Shown** is displayed only. **Not built** and **not available** mean exactly that.
 
@@ -12,7 +12,7 @@ Read from the code on `main` at f459409ff4 on 29 December 2026.
 | #486 fifth-line rule | merged | the main line rule |
 | #488 V66 two-year replay | merged | half-lives, posterior goals |
 | #489 V66 + Bookmakers weight | merged | benchmark for the weight |
-| #490 V66 + Bookmakers preview refresh | **open**, not on main | nothing. It was left alone |
+| #490 V66 + Bookmakers preview refresh | merged at 11:09 am Sydney, during this work | nothing |
 
 ## From V63
 
