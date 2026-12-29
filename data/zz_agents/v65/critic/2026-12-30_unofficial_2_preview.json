@@ -5,16 +5,16 @@
  "own_view_first": true,
  "review": {
   "alternative": {
-   "chance": 0.011094,
-   "change_in_expected_hits": -0.000737,
+   "chance": 0.009618,
+   "change_in_expected_hits": -0.002067,
    "instead_of": [
-    "0-0",
-    "1-1"
-   ],
-   "its_chance": 0.011831,
-   "line": [
     "0-1",
     "1-2"
+   ],
+   "its_chance": 0.011684,
+   "line": [
+    "0-1",
+    "2-1"
    ],
    "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
    "used": false
@@ -22,12 +22,12 @@
   "changes_scores": false,
   "either_match_ends_all": {
    "assumes": "the two matches are independent",
-   "chance": 0.62762,
-   "event": "4 or more goals or 3 or more goals"
+   "chance": 0.5116,
+   "event": "4 or more goals or Tottenham score 2 or more"
   },
   "matches": [
    {
-    "distinct_scores": 5,
+    "distinct_scores": 4,
     "ending_events": [
      {
       "by_source": {
@@ -61,12 +61,12 @@
      },
      {
       "by_source": {
-       "V63": 0.19962,
-       "V64": 0.20337,
-       "exact-score prices": 0.20705
+       "V63": 0.21159,
+       "V64": 0.2067,
+       "exact-score prices": 0.20639
       },
-      "chance": 0.20093,
-      "event": "Leeds score 3 or more",
+      "chance": 0.20988,
+      "event": "Leeds fail to score",
       "match": "Hull City v Leeds"
      }
     ],
@@ -88,19 +88,19 @@
      "Leeds": {
       "chance_of_exactly_that": 0.33116,
       "chance_of_no_goal": 0.20988,
-      "lines_needing_no_goal": 1,
-      "lines_with_it": 2,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 3,
       "most_repeated_goals": 1
      }
     },
     "winners": {
      "away": {
       "chance": 0.51467,
-      "lines": 3
+      "lines": 4
      },
      "draw": {
       "chance": 0.26863,
-      "lines": 2
+      "lines": 1
      },
      "home": {
       "chance": 0.21669,
@@ -109,67 +109,67 @@
     }
    },
    {
-    "distinct_scores": 1,
+    "distinct_scores": 2,
     "ending_events": [
      {
       "by_source": {
-       "V63": 0.51141,
-       "V64": 0.51273,
-       "exact-score prices": 0.52155
+       "V63": 0.36171,
+       "V64": 0.35623,
+       "exact-score prices": 0.36807
       },
-      "chance": 0.51187,
-      "event": "3 or more goals",
-      "match": "Tottenham v Brighton"
-     },
-     {
-      "by_source": {
-       "V63": 0.41459,
-       "V64": 0.41987,
-       "exact-score prices": 0.42268
-      },
-      "chance": 0.41644,
-      "event": "Brighton score 2 or more",
-      "match": "Tottenham v Brighton"
-     },
-     {
-      "by_source": {
-       "V63": 0.38485,
-       "V64": 0.39513,
-       "exact-score prices": 0.38348
-      },
-      "chance": 0.38845,
-      "event": "Brighton win",
-      "match": "Tottenham v Brighton"
-     },
-     {
-      "by_source": {
-       "V63": 0.37614,
-       "V64": 0.37093,
-       "exact-score prices": 0.38426
-      },
-      "chance": 0.37432,
+      "chance": 0.35979,
       "event": "Tottenham score 2 or more",
+      "match": "Tottenham v Brighton"
+     },
+     {
+      "by_source": {
+       "V63": 0.30752,
+       "V64": 0.30334,
+       "exact-score prices": 0.3032
+      },
+      "chance": 0.30606,
+      "event": "Tottenham win",
+      "match": "Tottenham v Brighton"
+     },
+     {
+      "by_source": {
+       "V63": 0.30463,
+       "V64": 0.30188,
+       "exact-score prices": 0.31754
+      },
+      "chance": 0.30367,
+      "event": "4 or more goals",
+      "match": "Tottenham v Brighton"
+     },
+     {
+      "by_source": {
+       "V63": 0.27669,
+       "V64": 0.28039,
+       "exact-score prices": 0.26921
+      },
+      "chance": 0.27799,
+      "event": "Tottenham fail to score",
       "match": "Tottenham v Brighton"
      }
     ],
     "goals_ceiling": {
-     "chance_of_more": 0.51187,
-     "lines_with_two_goals_or_fewer": 5,
-     "most_goals_on_a_line": 2
+     "chance_of_more": 0.30367,
+     "lines_with_two_goals_or_fewer": 4,
+     "most_goals_on_a_line": 3
     },
     "lines": 5,
     "match": "Tottenham v Brighton",
     "teams": {
      "Brighton": {
-      "chance_of_exactly_that": 0.34586,
-      "chance_of_no_goal": 0.2377,
+      "chance_of_exactly_that": 0.33615,
+      "chance_of_no_goal": 0.21775,
       "lines_needing_no_goal": 0,
-      "lines_with_it": 5,
+      "lines_with_it": 4,
       "most_repeated_goals": 1
      },
      "Tottenham": {
-      "chance_of_exactly_that": 0.35714,
-      "chance_of_no_goal": 0.26854,
+      "chance_of_exactly_that": 0.36222,
+      "chance_of_no_goal": 0.27799,
       "lines_needing_no_goal": 0,
       "lines_with_it": 5,
       "most_repeated_goals": 1
@@ -177,43 +177,43 @@
     },
     "winners": {
      "away": {
-      "chance": 0.38845,
-      "lines": 0
+      "chance": 0.41781,
+      "lines": 1
      },
      "draw": {
-      "chance": 0.27914,
-      "lines": 5
+      "chance": 0.27613,
+      "lines": 4
      },
      "home": {
-      "chance": 0.33241,
+      "chance": 0.30606,
       "lines": 0
      }
     }
    }
   ],
   "must_stay_scoreless_on_every_line": [],
-  "no_line_hits": 0.92879,
+  "no_line_hits": 0.92976,
   "one_event_ends_all": {
-   "chance": 0.51187,
-   "event": "3 or more goals",
+   "chance": 0.35979,
+   "event": "Tottenham score 2 or more",
    "match": "Tottenham v Brighton"
   },
   "strongest_contrary_evidence": {
-   "event": "3 or more goals",
-   "its_chance": 0.52155,
+   "event": "Tottenham score 2 or more",
+   "its_chance": 0.36807,
    "match": "Tottenham v Brighton",
    "source": "exact-score prices",
-   "spread_between_sources": 0.01014,
-   "used_chance": 0.51187
+   "spread_between_sources": 0.01184,
+   "used_chance": 0.35979
   },
   "version": "zz-critic-1"
  },
- "source_sha256": "fcf8e1b70d9e709d7bcc0908a17848660204d7592f6ff869361b1bd0860b0e4b",
+ "source_sha256": "f5b6aa241aa7721c040b765f00b23dd6bfa2cab5074662b4ff3dc6c794ebe5ce",
  "text": [
-  "3 or more goals in Tottenham v Brighton: that alone ends every line. Chance 51%.",
-  "Either of the two likeliest endings happens with 63%.",
-  "The highest estimate of that is 52%, from the exact-score prices."
+  "Tottenham score 2 or more in Tottenham v Brighton: that alone ends every line. Chance 36%.",
+  "Either of the two likeliest endings happens with 51%.",
+  "The highest estimate of that is 37%, from the exact-score prices."
  ],
  "track": "unofficial_2",
- "written_at": "2026-12-29T08:15:00.879869+00:00"
+ "written_at": "2026-12-29T08:20:01.172425+00:00"
 }
