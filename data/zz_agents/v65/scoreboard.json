@@ -1,17 +1,17 @@
 {
  "ai_evidence": {
-  "legs_with_votes": 2,
+  "legs_with_votes": 5,
   "log_gain": {
-   "days": 1,
-   "high": null,
-   "low": null,
-   "mean": 0.00212,
-   "n": 1
+   "days": 2,
+   "high": 0.0087,
+   "low": 0.00212,
+   "mean": 0.00651,
+   "n": 3
   },
-  "pairs": 1,
+  "pairs": 3,
   "weight_tested": 0.1,
-  "with": 0,
-  "without": 0
+  "with": 1,
+  "without": 1
  },
  "alternative_pairs": {
   "alternative_hits": 0,
@@ -20,7 +20,7 @@
   "saved": 0,
   "verified": 0
  },
- "checked_at": "2026-12-29T19:55:09.874607+00:00",
+ "checked_at": "2026-12-29T20:10:09.874328+00:00",
  "decisions": {
   "official": {
    "2026-12-29": {
@@ -31,7 +31,7 @@
    "2026-12-30": {
     "engine_state": "combined",
     "sha256": "f6d38cec302b521b3308cc8a366b57c3fc4fafa3439bd3efea9fc15d23f86d15",
-    "state": "pending"
+    "state": "verified"
    }
   },
   "unofficial": {
@@ -43,7 +43,7 @@
    "2026-12-30": {
     "engine_state": "combined",
     "sha256": "0388a498b3d2222aa8f13d0840b3b89d5ca383f68f672467abc0897a491482c4",
-    "state": "pending"
+    "state": "verified"
    }
   },
   "unofficial_2": {
@@ -58,262 +58,260 @@
  "matches": {
   "arms": {
    "market": {
-    "brier": 0.93098,
-    "log_loss": 3.155
+    "brier": 0.92617,
+    "log_loss": 3.10253
    },
    "v63": {
-    "brier": 0.93037,
-    "log_loss": 2.93529
+    "brier": 0.92566,
+    "log_loss": 2.89409
    },
    "v64": {
-    "brier": 0.93029,
-    "log_loss": 2.92294
+    "brier": 0.92551,
+    "log_loss": 2.88187
    },
    "v65": {
-    "brier": 0.93033,
-    "log_loss": 2.92943
+    "brier": 0.92559,
+    "log_loss": 2.88835
    }
   },
   "challenger": {
    "gain_on_v65": {
     "days": 3,
     "high": 0.00382,
-    "low": 0.00041,
-    "mean": 0.00296,
-    "n": 94
+    "low": 0.00077,
+    "mean": 0.00293,
+    "n": 99
    },
-   "log_loss": 2.92647,
+   "log_loss": 2.88542,
    "shares": {
     "v63": 0.4,
     "v64": 0.6
    },
    "used": false
   },
-  "compared": 94,
+  "compared": 99,
   "days": 3,
   "gain_on": {
    "market": {
     "days": 3,
     "high": 0.31386,
     "low": 0.00455,
-    "mean": 0.22557,
-    "n": 94
+    "mean": 0.21418,
+    "n": 99
    },
    "v63": {
     "days": 3,
     "high": 0.00772,
-    "low": 0.00069,
-    "mean": 0.00586,
-    "n": 94
+    "low": 0.00118,
+    "mean": 0.00574,
+    "n": 99
    },
    "v64": {
     "days": 3,
-    "high": -0.00093,
+    "high": -0.00189,
     "low": -0.00829,
     "mean": -0.00648,
-    "n": 94
+    "n": 99
    }
   },
   "issued": {
-   "log_loss": 2.92943,
-   "matches": 94,
+   "log_loss": 2.88835,
+   "matches": 99,
    "without_v64": 0
   },
   "states": {
    "earlier_inputs": 2,
-   "pending": 52,
-   "verified": 94
+   "pending": 48,
+   "verified": 99
   }
  },
  "pairs": {
   "official": {
    "arms": {
     "market": {
-     "expected": 0.115,
-     "hits": 0,
-     "joint_brier": 0.967134,
-     "joint_log_loss": 3.83993,
+     "expected": 0.2346,
+     "hits": 1,
+     "joint_brier": 0.968358,
+     "joint_log_loss": 3.87207,
      "range": [
-      0.0,
-      0.7935
+      0.0945,
+      0.9055
      ]
     },
     "v63": {
-     "expected": 0.1124,
+     "expected": 0.2317,
      "hits": 0,
-     "joint_brier": 0.968601,
-     "joint_log_loss": 3.8783,
+     "joint_brier": 0.969364,
+     "joint_log_loss": 3.89628,
      "range": [
       0.0,
-      0.7935
+      0.6576
      ]
     },
     "v64": {
-     "expected": 0.1122,
+     "expected": 0.2354,
      "hits": 1,
-     "joint_brier": 0.966187,
-     "joint_log_loss": 3.81626,
+     "joint_brier": 0.967821,
+     "joint_log_loss": 3.85035,
      "range": [
-      0.2065,
-      1.0
+      0.0945,
+      0.9055
      ]
     },
     "v65": {
-     "expected": 0.1121,
-     "hits": 0,
-     "joint_brier": 0.967759,
-     "joint_log_loss": 3.85633,
+     "expected": 0.2317,
+     "hits": 1,
+     "joint_brier": 0.968824,
+     "joint_log_loss": 3.88004,
      "range": [
-      0.0,
-      0.7935
+      0.0945,
+      0.9055
      ]
     }
    },
-   "compared": 1,
+   "compared": 2,
    "fifth_line": {
-    "changed": 0,
-    "gained": 0,
+    "changed": 1,
+    "gained": 1,
     "lost": 0,
-    "verified": 0
+    "verified": 1
    },
    "issued": {
     "by_state": {
      "combined": {
-      "expected": 0.112101,
-      "hits": 0,
-      "picks": 1
+      "expected": 0.23173,
+      "hits": 1,
+      "picks": 2
      }
     },
-    "expected": 0.112101,
-    "hits": 0,
-    "picks": 1,
+    "expected": 0.23173,
+    "hits": 1,
+    "picks": 2,
     "range": [
-     0.0,
-     0.7935
+     0.0945,
+     0.9055
     ]
    },
    "states": {
-    "pending": 1,
     "skipped": 0,
-    "verified": 1
+    "verified": 2
    },
    "v65_against_market": {
     "gained": 0,
     "joint_log_gain": {
-     "days": 1,
-     "high": null,
-     "low": null,
-     "mean": -0.0164,
-     "n": 1
+     "days": 2,
+     "high": 0.00046,
+     "low": -0.0164,
+     "mean": -0.00797,
+     "n": 2
     },
     "lost": 0,
     "shared_lines": 5.0
    },
    "v65_against_v63": {
-    "gained": 0,
+    "gained": 1,
     "joint_log_gain": {
-     "days": 1,
-     "high": null,
-     "low": null,
-     "mean": 0.02197,
-     "n": 1
+     "days": 2,
+     "high": 0.02197,
+     "low": 0.01051,
+     "mean": 0.01624,
+     "n": 2
     },
     "lost": 0,
-    "shared_lines": 5.0
+    "shared_lines": 4.5
    },
    "v65_against_v64": {
-    "gained": 0,
+    "gained": 1,
     "joint_log_gain": {
-     "days": 1,
-     "high": null,
-     "low": null,
-     "mean": -0.04008,
-     "n": 1
+     "days": 2,
+     "high": -0.0193,
+     "low": -0.04008,
+     "mean": -0.02969,
+     "n": 2
     },
     "lost": 1,
     "shared_lines": 4.0
    },
-   "verified": 1
+   "verified": 2
   },
   "unofficial": {
    "arms": {
     "market": {
-     "expected": 0.0553,
+     "expected": 0.1839,
      "hits": 0,
-     "joint_brier": 1.000534,
-     "joint_log_loss": 6.34315,
+     "joint_brier": 0.992115,
+     "joint_log_loss": 5.33392,
      "range": [
       0.0,
-      0.7935
+      0.6576
      ]
     },
     "v63": {
-     "expected": 0.0561,
+     "expected": 0.1856,
      "hits": 0,
-     "joint_brier": 1.000272,
-     "joint_log_loss": 6.25313,
+     "joint_brier": 0.991979,
+     "joint_log_loss": 5.2841,
      "range": [
       0.0,
-      0.7935
+      0.6576
      ]
     },
     "v64": {
-     "expected": 0.0578,
+     "expected": 0.1923,
      "hits": 0,
-     "joint_brier": 1.00048,
-     "joint_log_loss": 6.26063,
+     "joint_brier": 0.991232,
+     "joint_log_loss": 5.24492,
      "range": [
       0.0,
-      0.7935
+      0.6576
      ]
     },
     "v65": {
-     "expected": 0.0567,
+     "expected": 0.1879,
      "hits": 0,
-     "joint_brier": 1.000344,
-     "joint_log_loss": 6.25569,
+     "joint_brier": 0.991718,
+     "joint_log_loss": 5.27011,
      "range": [
       0.0,
-      0.7935
+      0.6576
      ]
     }
    },
-   "compared": 1,
+   "compared": 2,
    "fifth_line": {
     "changed": 0,
     "gained": 0,
     "lost": 0,
-    "verified": 0
+    "verified": 1
    },
    "issued": {
     "by_state": {
      "combined": {
-      "expected": 0.056668,
+      "expected": 0.187928,
       "hits": 0,
-      "picks": 1
+      "picks": 2
      }
     },
-    "expected": 0.056668,
+    "expected": 0.187928,
     "hits": 0,
-    "picks": 1,
+    "picks": 2,
     "range": [
      0.0,
-     0.7935
+     0.6576
     ]
    },
    "states": {
-    "pending": 1,
     "skipped": 0,
-    "verified": 1
+    "verified": 2
    },
    "v65_against_market": {
     "gained": 0,
     "joint_log_gain": {
-     "days": 1,
-     "high": null,
-     "low": null,
-     "mean": 0.08746,
-     "n": 1
+     "days": 2,
+     "high": 0.08746,
+     "low": 0.04016,
+     "mean": 0.06381,
+     "n": 2
     },
     "lost": 0,
     "shared_lines": 5.0
@@ -321,11 +319,11 @@
    "v65_against_v63": {
     "gained": 0,
     "joint_log_gain": {
-     "days": 1,
-     "high": null,
-     "low": null,
-     "mean": -0.00257,
-     "n": 1
+     "days": 2,
+     "high": 0.03055,
+     "low": -0.00257,
+     "mean": 0.01399,
+     "n": 2
     },
     "lost": 0,
     "shared_lines": 5.0
@@ -333,16 +331,16 @@
    "v65_against_v64": {
     "gained": 0,
     "joint_log_gain": {
-     "days": 1,
-     "high": null,
-     "low": null,
-     "mean": 0.00494,
-     "n": 1
+     "days": 2,
+     "high": 0.00494,
+     "low": -0.05532,
+     "mean": -0.02519,
+     "n": 2
     },
     "lost": 0,
     "shared_lines": 5.0
    },
-   "verified": 1
+   "verified": 2
   },
   "unofficial_2": {
    "arms": {},
@@ -371,6 +369,6 @@
   "V65 clearly behind V63": false,
   "a V65 record fails its own validation": false
  },
- "sha256": "506583faf95210b83698a0123f9eb27d987e20190fdcd384f9303aa76fc0174f",
+ "sha256": "e857ddc0cbd1e0d092b0fbbec1998aeab1d5da906c55b166e0751a05a9731fe0",
  "superiority_proven": false
 }
