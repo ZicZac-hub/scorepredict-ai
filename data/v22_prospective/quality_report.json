@@ -197,7 +197,7 @@
       "verified_evaluated": 0
     }
   },
-  "checked_at_utc": "2026-12-29T03:57:44.965387+00:00",
+  "checked_at_utc": "2026-12-29T06:15:30.885956+00:00",
   "frozen_v22_vs_v8": {
     "baseline_v8": {
       "hit_rate": 0.25,
@@ -267,7 +267,7 @@
   "source_capture_daily_attempts_used": 4,
   "source_capture_eligible_legs": 37,
   "source_capture_enabled": true,
-  "source_capture_last_run": "2026-12-29T03:56:13.768470+00:00",
+  "source_capture_last_run": "2026-12-29T06:13:52.488931+00:00",
   "source_capture_reason": "no_new_source_evidence",
   "source_capture_saved_packets": 0,
   "source_capture_skipped_reasons": [
@@ -311,8 +311,8 @@
   ],
   "source_capture_source_queries": 0,
   "source_completeness": {
-    "packets_checked": 2171,
-    "with_2_market_types": 2161,
+    "packets_checked": 2173,
+    "with_2_market_types": 2163,
     "with_6_per_team": 181,
     "with_both_starting_XIs": 15,
     "with_historical_xg": 199,
@@ -325,75 +325,75 @@
     "attempt_number": 1,
     "both_sides_xg_packets": 21,
     "discovery_cached_pages": 0,
-    "discovery_pages_examined": 1,
+    "discovery_pages_examined": 0,
     "discovery_response_schema": {
       "body_kind": "object",
       "data_kind": "list",
       "error_present": false,
-      "has_more_kind": "bool",
-      "message_class": "absent",
-      "message_present": false,
+      "has_more_kind": "NoneType",
+      "message_class": "provider_access_or_subscription",
+      "message_present": true,
       "next_cursor_present": false,
       "next_page_present": false,
-      "pagination_kind": "dict",
-      "row_count": 1
+      "pagination_kind": "NoneType",
+      "row_count": 0
     },
     "discovery_scope": "team",
     "enabled": true,
     "frozen_evidence_packets": 21,
     "incremental_accuracy_not_yet_demonstrated": true,
     "last_provider_observation": {
-      "at_utc": "2026-12-29T03:40:44.814859+00:00",
+      "at_utc": "2026-12-29T05:55:09.851915+00:00",
       "captured": 0,
-      "http_status_category": "authentication_or_permission",
-      "matched_future_fixtures": 1,
+      "http_status_category": "not_reported",
+      "matched_future_fixtures": 0,
       "matched_historical_xg_fixtures": 0,
-      "reason": "provider_access_subscription_or_network_error",
-      "requests_this_run": 2,
+      "reason": "provider_access_or_subscription",
+      "requests_this_run": 1,
       "response_shape": {
         "data_kind": "list",
-        "message_class": "absent",
-        "pagination_kind": "dict",
-        "row_count": 1
+        "message_class": "provider_access_or_subscription",
+        "pagination_kind": "NoneType",
+        "row_count": 0
       }
     },
-    "last_run_utc": "2026-12-29T03:40:44.814859+00:00",
-    "matched_future_fixtures_last_run": 1,
+    "last_run_utc": "2026-12-29T05:55:09.851915+00:00",
+    "matched_future_fixtures_last_run": 0,
     "matched_historical_xg_last_run": 0,
-    "provider_error_type": "HTTPError",
+    "provider_error_type": null,
     "provider_subscription_not_assumed": true,
-    "reason": "provider_access_subscription_or_network_error",
+    "reason": "provider_access_or_subscription",
     "requests_limit_per_day": 36,
-    "requests_used_today": 6,
+    "requests_used_today": 7,
     "research_only_not_used_by_v22": true,
-    "selected_forecast_fixture_id": "1557545",
+    "selected_forecast_fixture_id": "1557537",
     "six_xg_for_both_teams_packets": 21,
     "token_present": true,
     "unverified_source_packet_count": 0,
     "unverified_source_packet_reasons": {}
   },
   "v23_early_market_capture_enabled": true,
-  "v23_early_market_last_run": "2026-12-29T03:56:07.477516+00:00",
+  "v23_early_market_last_run": "2026-12-29T06:13:47.645676+00:00",
   "v23_early_market_new_packets": 0,
   "v23_market_form_vs_v8": {
     "baseline_v8": {
-      "hit_rate": 0.08823529411764706,
+      "hit_rate": 0.0967741935483871,
       "hits": 3,
-      "pending": 4,
-      "verified": 34,
+      "pending": 7,
+      "verified": 31,
       "wilson_95": [
-        0.030465943674648555,
-        0.22960486562808868
+        0.03346464416319736,
+        0.24899938443392836
       ]
     },
     "v23_market_form": {
-      "hit_rate": 0.08823529411764706,
+      "hit_rate": 0.0967741935483871,
       "hits": 3,
-      "pending": 4,
-      "verified": 34,
+      "pending": 7,
+      "verified": 31,
       "wilson_95": [
-        0.030465943674648555,
-        0.22960486562808868
+        0.03346464416319736,
+        0.24899938443392836
       ]
     }
   },
@@ -401,10 +401,10 @@
   "v23_source_qualified_pairs": 275,
   "v24_broad_market_collection": {
     "enabled": true,
-    "last_run_utc": "2026-12-29T03:55:54.044210+00:00",
+    "last_run_utc": "2026-12-29T06:13:37.051342+00:00",
     "max_requests_per_day": 8,
     "new_fixture_markets_last_run": 0,
-    "new_v8_source_bindings_last_run": 1,
+    "new_v8_source_bindings_last_run": 2,
     "not_all_external_web_sources": true,
     "queries_last_run": 0,
     "requests_used_today": 6

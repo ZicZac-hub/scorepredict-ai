@@ -1,0 +1,660 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Blackburn",
+  "away_team_id": "67",
+  "baseline_predicted_score": [
+    1,
+    0
+  ],
+  "baseline_probabilities": {
+    "away": 0.21278679129803862,
+    "draw": 0.2432706862561928,
+    "home": 0.5439425224457682
+  },
+  "bound_to": null,
+  "captured_at_utc": "2026-12-29T06:14:14.335059+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.2127867912980387,
+      "draw": 0.24327068625619291,
+      "home": 0.5439425224457685
+    },
+    "provider_count": 4,
+    "suggested_score": [
+      1,
+      0
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1563370",
+  "home_team": "Wrexham",
+  "home_team_id": "1837",
+  "input_digest": "efa6720c941d7ee67b18167175788307b0fc96d2d7aa9c39567d3ea2b22872e7",
+  "kickoff_utc": "2026-12-29T18:00:00.000000Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "requests": {
+    "claude": {
+      "accepted": false,
+      "asked_at": "2026-12-29T06:14:09.062465+00:00",
+      "latency_ms": 256,
+      "model": "claude-haiku-4-5-20251001",
+      "reason": "billing_or_credit_required"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-29T06:14:11.978912+00:00",
+      "latency_ms": 2356,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2026-12-29T06:14:10.835082+00:00",
+      "latency_ms": 347,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-29T06:14:09.319426+00:00",
+      "latency_ms": 1333,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2026-12-29T06:14:10.652610+00:00",
+      "latency_ms": 182,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-29T06:14:11.443990+00:00",
+      "latency_ms": 535,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2026-12-29T06:14:11.184967+00:00",
+      "latency_ms": 258,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-29T06:14:05.665692+00:00",
+      "latency_ms": 3397,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-29T06:14:05.636403+00:00",
+  "research_history": [],
+  "research_history_digest": "d6c4b67b03fe4ddceb7f8b5c033547d169c0fe7d422a9c771cec1831068e7d59",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError).",
+    "API-Football season 2025 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "2cf5638ee05cdce3097520c7bcbaf1a30363de7f44d50137dde809dbf689acf8",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-27T20:02:01.475569+00:00",
+      "away": {
+        "finished_matches": 69,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-26T15:00:00+00:00",
+        "rest_days_since_last_kickoff": 3.12
+      },
+      "home": {
+        "finished_matches": 69,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-26T15:00:00+00:00",
+        "rest_days_since_last_kickoff": 3.12
+      },
+      "league_completed_matches": 833,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": 0.0,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Blackburn",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 0.9591867336459721,
+      "home": 1.6943936329510882
+    },
+    "historical_matches": 833,
+    "home_team": "Wrexham",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2026-12-29T18:00:00.000000Z",
+    "league": "ELC",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.21278679129803862,
+      "draw": 0.2432706862561928,
+      "home": 0.5439425224457682
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-29T06:14:05.636403+00:00",
+      "dossier_sha256": "84797f9a200ebb447c8bc42cbd43b9194e838c0dcc896fee90828a7e5f863564",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "available",
+          "value": [
+            {
+              "player": "L. Miller",
+              "reason": "Achilles Tendon Problems",
+              "team_id": "67"
+            },
+            {
+              "player": "R. Alebiosu",
+              "reason": "Jumpers Knee",
+              "team_id": "67"
+            },
+            {
+              "player": "S. Revan",
+              "reason": "Hamstring Injury",
+              "team_id": "1837"
+            },
+            {
+              "player": "C. O&apos;Hare",
+              "reason": "Sprained Ankle",
+              "team_id": "1837"
+            }
+          ]
+        },
+        "markets_1x2": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_totals_btts": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shot_xg_xga": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "source_fixture_ids": [
+                  "1563347",
+                  "1563342",
+                  "1563323",
+                  "1563312",
+                  "1563299",
+                  "1563288"
+                ],
+                "xg_against_per_match": 1.695,
+                "xg_for_per_match": 1.3883
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "source_fixture_ids": [
+                  "1563347",
+                  "1563342",
+                  "1563323",
+                  "1563312",
+                  "1563299",
+                  "1563288"
+                ],
+                "xg_against_per_match": 1.695,
+                "xg_for_per_match": 1.3883
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "source_fixture_ids": [
+                  "1563347",
+                  "1563342",
+                  "1563323",
+                  "1563312",
+                  "1563299"
+                ],
+                "xg_against_per_match": 1.922,
+                "xg_for_per_match": 1.318
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "source_fixture_ids": [
+                  "1563356",
+                  "1563346",
+                  "1563324",
+                  "1563318",
+                  "1563305",
+                  "1563298"
+                ],
+                "xg_against_per_match": 1.0683,
+                "xg_for_per_match": 1.28
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "source_fixture_ids": [
+                  "1563356",
+                  "1563346",
+                  "1563324",
+                  "1563318",
+                  "1563305",
+                  "1563298"
+                ],
+                "xg_against_per_match": 1.0683,
+                "xg_for_per_match": 1.28
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "source_fixture_ids": [
+                  "1563356",
+                  "1563346",
+                  "1563324",
+                  "1563318",
+                  "1563305"
+                ],
+                "xg_against_per_match": 0.994,
+                "xg_for_per_match": 1.406
+              }
+            }
+          }
+        },
+        "shots": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_against_per_match": 14.8333,
+                "shots_for_per_match": 14.0
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_against_per_match": 14.8333,
+                "shots_for_per_match": 14.0
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_against_per_match": 15.8,
+                "shots_for_per_match": 12.8
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_against_per_match": 11.0,
+                "shots_for_per_match": 9.1667
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_against_per_match": 11.0,
+                "shots_for_per_match": 9.1667
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_against_per_match": 11.2,
+                "shots_for_per_match": 9.6
+              }
+            }
+          }
+        },
+        "shots_on_target": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_on_target_against_per_match": 5.5,
+                "shots_on_target_for_per_match": 4.1667
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_on_target_against_per_match": 5.5,
+                "shots_on_target_for_per_match": 4.1667
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_on_target_against_per_match": 5.6,
+                "shots_on_target_for_per_match": 3.8
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_on_target_against_per_match": 3.5,
+                "shots_on_target_for_per_match": 3.0
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_on_target_against_per_match": 3.5,
+                "shots_on_target_for_per_match": 3.0
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_on_target_against_per_match": 3.4,
+                "shots_on_target_for_per_match": 3.4
+              }
+            }
+          }
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-28T01:52:15.747830+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "67",
+        "fixture_id": "1563370",
+        "home_team_id": "1837",
+        "kickoff_utc": "2026-12-29T18:00:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [],
+      "history_exclusions": {},
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 0.9591867336459721,
+        "home": 1.6943936329510882
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "f09875e27c8e1dda5b88aa8fe19a6db4b8426b13da46ee936f0dc58d67e2f965",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        1,
+        0,
+        0.11761273581626408
+      ],
+      [
+        1,
+        1,
+        0.11544686459486306
+      ],
+      [
+        2,
+        0,
+        0.10051434031370088
+      ],
+      [
+        2,
+        1,
+        0.09595725377959874
+      ],
+      [
+        0,
+        0,
+        0.07257510404393223
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "e11aac8f1d0322f5c14d49c2fd7ecc9fd0dbf586f5e79fd02cbbaefc5b650010",
+  "shared_prompt_sha256": "d9382ff3a4a8f5ca7a851a5737ddb358ac37eb2d1c0e628038dd00b93fc164c9",
+  "source_captured_at_utc": "2026-12-27T20:02:07.518285Z",
+  "source_forecast_id": "b83e54a7214a5d4390c9fb084fe929aa96dbbb4c726a46bcd60bdb9595262af1",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "f09875e27c8e1dda5b88aa8fe19a6db4b8426b13da46ee936f0dc58d67e2f965",
+  "votes": {
+    "cohere": {
+      "away": 0.2127867912980387,
+      "draw": 0.24327068625619291,
+      "factors": [
+        "Home team has a slight advantage in recent form.",
+        "Away team has a strong away record.",
+        "Both teams have a similar number of goals scored and conceded in recent matches."
+      ],
+      "home": 0.5439425224457685,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Medium"
+    },
+    "gemini": {
+      "away": 0.2127867912980387,
+      "draw": 0.24327068625619291,
+      "factors": [
+        "Frozen statistical model favors Wrexham at home with an expected goal model estimate of 1.69 vs 0.96 for Blackburn.",
+        "Blackburn shows higher defensive vulnerability in recent xG against metrics (1.922 per match in last 5).",
+        "Reported squad absences include L. Miller and R. Alebiosu for Blackburn, and S. Revan and C. O'Hare for Wrexham."
+      ],
+      "home": 0.5439425224457685,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Medium uncertainty due to partial sample windows in historical data and unverified starting line-ups."
+    },
+    "groqcloud": {
+      "away": 0.2127867912980387,
+      "draw": 0.24327068625619291,
+      "factors": [
+        "Higher home goal average (1.69)",
+        "Away lower xG (0.96)",
+        "Limited recent data (6 matches per side)"
+      ],
+      "home": 0.5439425224457685,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Data gaps in recent form and lineup"
+    },
+    "openai": {
+      "away": 0.2127867912980387,
+      "draw": 0.24327068625619291,
+      "factors": [
+        "Home advantage historically strong for Wrexham.",
+        "Wrexham's recent form better in their last matches.",
+        "Blackburn's scoring efficiency lower than Wrexham's."
+      ],
+      "home": 0.5439425224457685,
+      "score": [
+        2,
+        1
+      ],
+      "uncertainty": "High due to missing player impact data."
+    }
+  }
+}
