@@ -2,7 +2,7 @@
 
 V67 makes one test pick a day: two matches, five exact-score lines. V65 stays the official engine. V67 reads no pick, forecast or shortlist of another engine and writes only below `data/v67`.
 
-**It is not shown to hit more often than V65.** On finished matches its bookmaker half was better than V65 and its 50/50 mixture was slightly worse. The numbers are in [research/v67/REPORT.md](research/v67/REPORT.md).
+**It is not shown to hit more often than V65.** On finished matches the mixture it uses, 10% football and 90% bookmakers, was about level with V65. The numbers are in [research/v67/REPORT.md](research/v67/REPORT.md).
 
 ```mermaid
 flowchart TD
@@ -36,7 +36,7 @@ flowchart TD
 
 For a score that at least three bookmakers quote: `P = (1 - w) F + w q M / M(Q)`. `Q` is the set of quoted scores and `q` the football chance on it. A score nobody quotes keeps its football chance. `w` is the bookmakers' weight in `data/v67/weights.json`.
 
-`w` starts at 0.5, as the owner asked. That is an assumption, not a fitted value. Replays point to about 0.9. The scoreboard compares 0.4 to 0.9 on every match sealed before kickoff. Nothing changes the weight by itself.
+`w` is 0.9 by the owner's decision of 29 December 2026, made before the first pick was locked. It started at 0.5, which the replays showed to be worse. The earlier file is in `data/v67/versions`. The scoreboard compares 0.4 to 0.9 on every match sealed before kickoff. Nothing changes the weight by itself.
 
 A match is also refused when the two calculations differ by more than 25 points about win, draw and loss.
 

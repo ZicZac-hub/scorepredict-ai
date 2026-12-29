@@ -310,7 +310,7 @@ def write_settings(args, foot, players):
     made = {"football": {"version": F.VERSION, "made": now, "strength": Y.STRENGTH, "shape": Y.SHAPE, "ridge": Y.RIDGE, "coefficients": dict(zip(F.NAMES, map(float, b))), "trained": trained,
                          "players": {"version": P.VERSION, "used": False, "effect": players["effect"], "events": players["events"], "all_sides": players["all_sides"]}},
             "market": {"version": "v67-market-1", "made": now, "shape": Y.SHAPE, "scores_share": Y.RULES["scores_share"], "margin_method": Y.RULES["margin_method"]},
-            "weights": {"version": "v67-weights-1", "made": now, "bookmaker": Y.RULES["bookmaker_weight"], "from": Y.RULES["bookmaker_weight_from"], "compared": [.4, .6, .7, .8, .9]}}
+            "weights": C.settings(args.root)["weights"]}  # a decision, not a fit: the weight in use is carried over
     for name, body in made.items():
         path = args.work / DIRECTORY / f"{name}.json"
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -15,6 +15,8 @@ A gain is the difference in log probability of the real score per match. Above z
 5. **Player and line-up effects are too small to prove.** +0.0010 with the real elevens (-0.0005 to +0.0025).
 6. **The low-score bias was real in V66 and is mostly gone.** See below.
 
+The owner therefore set the weight to 90% bookmakers on 29 December 2026, before the first pick was locked. That choice rests on these replays, so only fresh matches can confirm it.
+
 ## Same matches, same moment (test A)
 
 972 matches, 13 to 28 December, an hour before kickoff, only prices that a lock accepts. V65's own weights were fitted on many of these matches, which favours V65.
@@ -26,8 +28,8 @@ A gain is the difference in log probability of the real score per match. Above z
 | V65 | 2.8998 | | 48.5% | 34 |
 | V67 football | 2.9296 | -0.0298 (-0.0521 to -0.0169) | 47.6% | 31 |
 | V67 bookmakers | 2.8958 | +0.0040 (+0.0007 to +0.0066) | 49.2% | 35 |
-| **V67, 50/50 (in use)** | 2.9061 | -0.0063 (-0.0162 to -0.0001) | 47.7% | 35 |
-| V67, 10/90 | 2.8961 | +0.0037 (-0.0006 to +0.0066) | 49.0% | 34 |
+| V67, 50/50 (first setting) | 2.9061 | -0.0063 (-0.0162 to -0.0001) | 47.7% | 35 |
+| **V67, 10/90 (in use)** | 2.8961 | +0.0037 (-0.0006 to +0.0066) | 49.0% | 34 |
 
 V65.1 forecasts with V65's grid. V66 was compared on the long history below.
 

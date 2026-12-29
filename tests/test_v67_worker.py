@@ -17,7 +17,7 @@ import v67_players as P
 import v67_results as R
 import v67_select as S
 import v67_worker as W
-from v67_world import DAY, MIDNIGHT, NAMING, answer, feed, finish, fixtures, price_lists, prices, put, true_rates, world
+from v67_world import DAY, MIDNIGHT, NAMING, REPO, answer, feed, finish, fixtures, price_lists, prices, put, true_rates, world
 from v66_data import digest
 
 LOCK = MIDNIGHT + timedelta(minutes=2)
@@ -452,7 +452,7 @@ def test_the_register_is_sealed_before_kickoff_and_compares_both_engines(tmp_pat
     finish(tmp_path, rows, {r["fixture_id"]: (1, i % 3) for i, r in enumerate(rows)}, after)
     W.run(tmp_path, lambda: after + timedelta(minutes=1), {}, only=["zz-audit"])
     board = C.read(tmp_path / "v67/scoreboard/board.json")
-    assert board["same_matches"]["football"]["matches"] == board["same_matches"]["bookmakers"]["matches"] == len(rows) and board["weights"]["in_use"] == .5
+    assert board["same_matches"]["football"]["matches"] == board["same_matches"]["bookmakers"]["matches"] == len(rows) and board["weights"]["in_use"] == C.settings(tmp_path)["weights"]["bookmaker"]
     assert set(board["others"]) >= {"V63", "V64", "V65", "V65.1", "V66"} and board["bias"]["findings"] == []
 
 
@@ -530,12 +530,19 @@ def test_the_switch_stops_everything(tmp_path, env, file):
 def test_damaged_settings_are_refused(tmp_path):
     world(tmp_path)
     rec = C.read(tmp_path / "v67/weights.json")
-    put(tmp_path / "v67/weights.json", {**rec, "bookmaker": .9})
+    put(tmp_path / "v67/weights.json", {**rec, "bookmaker": .3})
     with pytest.raises(ValueError):
         C.settings(tmp_path)
     put(tmp_path / "v67/weights.json", C.seal({**rec, "bookmaker": 1}))
     with pytest.raises(ValueError, match="positive weight"):
         C.settings(tmp_path)
+
+
+def test_the_weight_in_use_is_the_owners_and_the_earlier_file_is_kept():
+    now = C.settings((REPO / "data"))["weights"]
+    assert now["bookmaker"] == .9 and .5 in now["compared"] and .9 not in now["compared"]
+    before = [r for r in map(C.read, sorted(((REPO / "data") / "v67/versions").glob("weights-*.json"))) if r["sha256"] == now["before"]]
+    assert len(before) == 1 and C.intact(before[0]) and before[0]["bookmaker"] == .5
 
 
 # ------------------------------------------------------------------ requests
