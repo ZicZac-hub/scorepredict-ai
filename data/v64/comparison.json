@@ -1,7 +1,7 @@
 {
- "checked_at": "2026-12-29T20:08:51.521356+00:00",
+ "checked_at": "2026-12-29T20:13:04.116242+00:00",
  "preview": {
-  "cutoff": "2026-12-29T20:06:09.273755+00:00",
+  "cutoff": "2026-12-29T20:10:39.398983+00:00",
   "day": "2026-12-31",
   "eligible_for_grading": false,
   "expires": "2026-12-29T21:20:03.094646+00:00",
@@ -9,9 +9,9 @@
    "1611461",
    "1557541"
   ],
-  "made": "2026-12-29T20:08:57.969680+00:00",
+  "made": "2026-12-29T20:13:10.593853+00:00",
   "preview_only": true,
-  "source_sha256": "18111187bdb90d14b3364a99d48dbe79f99ea875e78f061fae5eb3d48bed3dd3",
+  "source_sha256": "2bcfcb65af7a3844bdef277c0c40b1135016802cc01289b19485385850f5a9fd",
   "state": "forecast",
   "v63": [
    [
@@ -58,12 +58,12 @@
     "0-2"
    ]
   ],
-  "v64_mass": 0.094166918,
+  "v64_mass": 0.094166911,
   "why": null
  },
  "primary": "V63",
  "promotion": "manual review only",
- "record_sha256": "f20ae00ff244b23e1f72b4e99d4a1f30b1c6420fed434b5b3ceaeeb284fab164",
+ "record_sha256": "c776221d4a7eb3247d67f356284cae384de24c304545151f3ad0b3abce6af828",
  "research_only": true,
  "rows": [
   {
@@ -131,9 +131,17 @@
    "news": "no qualifying absence",
    "primary_sha256": "abce701076ad72b46f9be34ff0c84866472c09e585b688ea073bb6b720c4c169",
    "same_lines": 5,
-   "state": "pending",
+   "scores": [
+    "1-1",
+    "1-0"
+   ],
+   "state": "verified",
    "track": "official",
+   "v63_hit": false,
+   "v63_loss": 3.91425,
    "v63_mass": 0.11932188928691578,
+   "v64_hit": false,
+   "v64_loss": 3.88444,
    "v64_mass": 0.123132851
   },
   {
@@ -201,9 +209,17 @@
    "news": "no qualifying absence",
    "primary_sha256": "170e4204501014eb8aa9972cfdfb856b5345d8ebfe3a67d8352ea19b54c2c1cd",
    "same_lines": 5,
-   "state": "pending",
+   "scores": [
+    "3-0",
+    "1-0"
+   ],
+   "state": "verified",
    "track": "unofficial",
+   "v63_hit": false,
+   "v63_loss": 4.31508,
    "v63_mass": 0.12954551178690268,
+   "v64_hit": false,
+   "v64_loss": 4.22921,
    "v64_mass": 0.134471601
   }
  ],
@@ -212,42 +228,42 @@
   "official": {
    "invalid": 0,
    "news_tested": 0,
-   "pending": 1,
+   "pending": 0,
    "v63": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.25055,
+    "expected_hits": 0.36987,
     "hits": 0,
-    "mean_joint_log_loss": 4.34026,
+    "mean_joint_log_loss": 4.19826,
     "news_hits": 0
    },
    "v64": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.25527,
+    "expected_hits": 0.37841,
     "hits": 1,
-    "mean_joint_log_loss": 4.31499,
+    "mean_joint_log_loss": 4.17147,
     "news_hits": 0
    },
-   "verified": 2
+   "verified": 3
   },
   "unofficial": {
    "invalid": 0,
    "news_tested": 0,
-   "pending": 1,
+   "pending": 0,
    "v63": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.11197,
+    "expected_hits": 0.24152,
     "hits": 0,
-    "mean_joint_log_loss": 5.71203,
+    "mean_joint_log_loss": 5.24638,
     "news_hits": 0
    },
    "v64": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.11589,
+    "expected_hits": 0.25036,
     "hits": 0,
-    "mean_joint_log_loss": 5.6932,
+    "mean_joint_log_loss": 5.2052,
     "news_hits": 0
    },
-   "verified": 2
+   "verified": 3
   }
  }
 }
