@@ -86,7 +86,7 @@ Every version found in the history, in the order it reached main. The code of a 
 | [V64](V64/manifest.json) | 2026-12-27 01:04 | `version/V64` | 7 | V64 predicts one thing: the exact five double of the two matches the owner names by hand as the unofficial pair (`v59_owner_pair.EXTRAS`). It never chooses a match. A day without such a pair has no V64 pick. V63 stays the official and primary engine, and none of its code, weights, folders, locks or provider requests are changed. |
 | [V65](V65/manifest.json) | 2026-12-28 02:17 | `version/V65` | 8 | V65 decides the official five and the separately labelled unofficial five for every Sydney day from 29 December 2026 that no engine had decided before. The owner ordered this release on 28 December 2026. Better accuracy than V63 is not proven. Its performance is under evaluation, and the page says so. |
 | [V66](V66/manifest.json) | 2026-12-28 13:46 | `version/V66` | 6 | V65 remains the official engine. No promotion is automatic. New forecasts are exploratory until prospective calibration, coverage, selection stability and an independent audit support a change approved by the owner. |
-| [V67](V67/manifest.json) | 2026-12-29 01:53 | `version/V67` | 5 | V67 makes one test pick a day: two matches, five exact-score lines. V65 stays the official engine. V67 reads no pick, forecast or shortlist of another engine and writes only below `data/v67`. |
+| [V67](V67/manifest.json) | 2026-12-29 01:53 | `version/V67` | 6 | V67 makes one test pick a day: two matches, five exact-score lines. V65 stays the official engine. V67 reads no pick, forecast or shortlist of another engine and writes only below `data/v67`. |
 
 ## Not found
 
