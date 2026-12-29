@@ -1,0 +1,126 @@
+{
+ "chance_of_real_pair": 0.000813,
+ "changed_afterwards": [
+  {
+   "away": 0.5213,
+   "draw": 0.2724,
+   "home": 0.2063,
+   "newest_receipt": "2026-12-29T19:09:18.424513+00:00"
+  },
+  {
+   "away": 0.4099,
+   "draw": 0.2818,
+   "home": 0.3084,
+   "newest_receipt": "2026-12-29T19:15:23.593495+00:00"
+  }
+ ],
+ "day": "2026-12-30",
+ "decision_sha256": "898ac5f93a0e24188376ef5204bb66543b9ecc375724d24727b29412345d3701",
+ "earlier": [],
+ "engine": "V65",
+ "explanations": [
+  {
+   "kind": "normal uncertainty",
+   "status": "finding",
+   "text": "The five lines had 7.1% together, so a miss was the normal outcome (93%)."
+  },
+  {
+   "kind": "fixture or score",
+   "status": "finding",
+   "text": "The real pair of scores was ranked 248 of 10,000 with a chance of 0.08%."
+  },
+  {
+   "kind": "shared dependence",
+   "status": "finding",
+   "text": "One event would have ended every line: Tottenham score 2 or more (36%)."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Hull City v Leeds: no match statistics and no goal and card minutes from the provider."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Tottenham v Brighton: no match statistics and no goal and card minutes from the provider."
+  }
+ ],
+ "facts": [
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  },
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  }
+ ],
+ "known_before_kickoff": {
+  "any_line": 0.07109831189996856,
+  "lines": [
+   [
+    "0-1",
+    "1-1"
+   ],
+   [
+    "1-1",
+    "1-1"
+   ],
+   [
+    "0-2",
+    "1-1"
+   ],
+   [
+    "1-2",
+    "1-1"
+   ],
+   [
+    "0-1",
+    "1-2"
+   ]
+  ],
+  "locked_at": "2026-12-29T13:00:20.076636+00:00",
+  "matches": [
+   {
+    "bookmakers": 8,
+    "expected_goals": [
+     0.91,
+     1.56
+    ],
+    "kickoff": "2026-12-29T19:30:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Hull City v Leeds"
+   },
+   {
+    "bookmakers": 9,
+    "expected_goals": [
+     1.27,
+     1.51
+    ],
+    "kickoff": "2026-12-29T19:30:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Tottenham v Brighton"
+   }
+  ],
+  "needs": [
+   "Tottenham score 2 or more in Tottenham v Brighton: that alone ends every line. Chance 36%.",
+   "Either of the two likeliest endings happens with 51%.",
+   "The highest estimate of that is 37%, from the exact-score prices."
+  ]
+ },
+ "next_test": "Would 0-1 & 2-1 (with Tottenham score 2 or more in Tottenham v Brighton) in place of 0-1 & 1-2 hit more often? Counted on matched pairs.",
+ "official": false,
+ "rank_of_real_pair": 248,
+ "result": "miss",
+ "scores": [
+  "0-5",
+  "1-1"
+ ],
+ "track": "unofficial_2",
+ "winning_line": null,
+ "written_at": "2026-12-29T21:40:02.434747+00:00"
+}
