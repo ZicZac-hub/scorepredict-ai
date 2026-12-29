@@ -133,6 +133,14 @@ EXTRAS = {
             {"home_team_id": "1835", "away_team_id": "1341", "home_team": "Sutton Utd", "away_team": "Southend"},
         ),
     },
+    # Named by the owner at 16:22 Sydney on 29 Dec. Both start at 06:30 on the 30th, so it locks from midnight.
+    "2026-12-30": {
+        "asked": "2026-12-29T05:22:00+00:00",
+        "games": (
+            {"home_team_id": "64", "away_team_id": "63", "home_team": "Hull City", "away_team": "Leeds"},
+            {"home_team_id": "47", "away_team_id": "51", "home_team": "Tottenham", "away_team": "Brighton"},
+        ),
+    },
 }
 AHEAD = timedelta(hours=30)              # the fixture list's own horizon
 LIST_RETRY = timedelta(minutes=30)       # while a named match is missing from the list
