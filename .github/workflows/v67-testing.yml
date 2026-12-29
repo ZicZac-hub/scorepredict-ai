@@ -1,0 +1,93 @@
+name: V67 testing engine
+
+# V67 forecasts as a test beside the official engine and writes only data/v67. Nothing here can make, change or delay an
+# official pick. Stop at once: repository variable V67_ENGINE=off. See V67_TESTING.md.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Follow the test pick, or fit the settings again as a candidate that changes nothing
+        type: choice
+        default: follow
+        options: [follow, train]
+  push:
+    branches: [main]
+    paths: ['v67_*.py', 'data/v67/*.json', 'tests/test_v67_*.py', '.github/workflows/v67-testing.yml']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: v67-testing-${{ (inputs.task == 'train' || github.event.schedule == '41 4 * * 1') && 'train' || 'follow' }}
+  # A pass in progress is never cut off. It looks for newer code itself and hands over between two passes.
+  cancel-in-progress: false
+
+jobs:
+  follow:
+    if: github.ref == 'refs/heads/main' && vars.V67_ENGINE != 'off' && inputs.task != 'train' && github.event.schedule != '41 4 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
+      - name: Test V67 before a new version starts
+        if: github.event_name == 'push'
+        run: python -m pytest -q tests/test_v67_*.py
+      # The key is the project's existing one. v67_collect.py counts V67's own requests and leaves the official reserve alone.
+      - name: Collect, choose, lock, check and grade
+        id: follow
+        env:
+          V67_ENGINE: ${{ vars.V67_ENGINE }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python v67_worker.py --watch 300
+      - name: Check every saved record
+        if: ${{ !cancelled() }}
+        run: python v67_worker.py --check
+      # Only after a good run: after a failing one the timer starts the next, never a tight circle.
+      - name: Go on with the next run
+        if: ${{ success() && steps.follow.outputs.again == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          waiting=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/v67-testing.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status == "pending" or .status == "queued" or .status == "waiting")] | length' || echo 0)
+          if [ "$waiting" = "0" ]; then
+            gh workflow run v67-testing.yml --ref main || echo '::warning::The next scheduled run will go on'
+          fi
+
+  train:
+    if: github.ref == 'refs/heads/main' && vars.V67_ENGINE != 'off' && (inputs.task == 'train' || github.event.schedule == '41 4 * * 1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r research-requirements.txt
+      # A candidate only. The engine keeps the reviewed settings until a person commits new ones.
+      - name: Fit the settings again as a candidate
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python research/v67/replay.py data "$RUNNER_TEMP/v67" --fit
+          day=$(date -u +%F)
+          mkdir -p "data/v67/training/$day"
+          cp "$RUNNER_TEMP"/v67/v67/*.json "data/v67/training/$day/"
+          python -c 'import v67_worker; assert v67_worker.publish()'

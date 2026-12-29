@@ -1,0 +1,19 @@
+{
+ "written": "2026-12-29",
+ "status": "Exploratory. The feature groups, the strength settings and the shares below were chosen on finished matches in the same session, before this file. The tables are walk-forward, but the days had been looked at. Only forecasts sealed from 30 December 2026 on are independent evidence.",
+ "known_after": "An old result counts as known three hours after kickoff. The archive does not hold the real receipt time of every old result.",
+ "strength": {"fade": 0.0002, "goals_per_shot": 0.31, "league_var": 0.1, "link": 0.9, "shot_share": 0.7, "team_var": 0.12, "xg_share": 0.85},
+ "strength_chosen": "On October 2025 to mid June 2026 among 22 settings, then checked on mid June to December 2026.",
+ "shape": {"rho": -0.03, "size": 40.0},
+ "ridge": 100.0,
+ "least_matches": 5,
+ "scores_share": 0.5,
+ "margin_method": "shin",
+ "bookmaker_weight": 0.5,
+ "bookmaker_weight_from": "The owner's starting assumption of 29 December 2026, not a fitted value.",
+ "tests": {
+  "A": "same matches and moment, different engines", "B": "each engine chooses its own pair", "C": "same grids, different five-line rules", "D": "same matches, different forecast times",
+  "E": "football only, bookmakers only, combined", "F": "with and without each group of football facts", "G": "shortlist against every match", "H": "reliability ranking against plain coverage"
+ },
+ "adoption": "A change of a live setting needs an advantage on fresh matches with a 95% range above zero after correction for the number of ideas tried, the same answer from separate code, and a reviewed release."
+}

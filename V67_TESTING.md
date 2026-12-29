@@ -1,0 +1,139 @@
+# V67, the testing engine beside the official one
+
+V67 makes one test pick a day: two matches, five exact-score lines. V65 stays the official engine. V67 reads no pick, forecast or shortlist of another engine and writes only below `data/v67`.
+
+**It is not shown to hit more often than V65.** On finished matches its bookmaker half was better than V65 and its 50/50 mixture was slightly worse. The numbers are in [research/v67/REPORT.md](research/v67/REPORT.md).
+
+```mermaid
+flowchart TD
+  R[Results, fixture lists, statistics] --> F[Football calculation]
+  P[Raw bookmaker prices] --> M[Bookmaker calculation]
+  F --> C[One combined grid per match]
+  M --> C
+  C --> A[Every pair of the day]
+  A --> N[Two matches named, two days before]
+  N --> L[Midnight Sydney: both calculations again, five lines locked]
+  L --> V[Checked by separate code]
+  V --> D[One V67 card]
+  D --> G[Verified 90-minute results]
+  G --> S[Grade, review, running record]
+  L -.-> T[120, 60, 30 and 25 minutes before: research only]
+```
+
+## The two calculations
+
+| | Football (`v67_football.py`) | Bookmakers (`v67_market.py`) |
+| --- | --- | --- |
+| Reads | Verified results, half-time scores, measured shots and expected goals, fixture lists | Exact-score, win/draw/win, goal-line and both-teams-to-score prices |
+| Never reads | A price, or anything of another engine | A team name, result, player or model |
+| Method | A Bayesian attack and defence for every team, rates with 90-day, 365-day and no forgetting, form against expectation, rest, what is at stake. One fitted equation for both sides | Shin's margin removal on every list. The middle of the exact-score lists and the goal rates of the other markets, mixed half and half |
+| Gives | Every score's chance | Every score's chance, including scores nobody quotes |
+| Refuses a match when | A team has fewer than 8 known matches | Fewer than three different lists pass: updated at most 6 hours and received at most 90 minutes before |
+
+`tests/test_v67_isolation.py` watches which files and modules each one really opens.
+
+## The mixture
+
+For a score that at least three bookmakers quote: `P = (1 - w) F + w q M / M(Q)`. `Q` is the set of quoted scores and `q` the football chance on it. A score nobody quotes keeps its football chance. `w` is the bookmakers' weight in `data/v67/weights.json`.
+
+`w` starts at 0.5, as the owner asked. That is an assumption, not a fitted value. Replays point to about 0.9. The scoreboard compares 0.4 to 0.9 on every match sealed before kickoff. Nothing changes the weight by itself.
+
+A match is also refused when the two calculations differ by more than 25 points about win, draw and loss.
+
+## A day
+
+| Sydney time | What happens |
+| --- | --- |
+| Up to 7 days before | Fixture lists, results and prices arrive |
+| From 6 pm two days before, normally by 9 pm | Every listed match is worked out or refused with its reason. Every possible pair is compared. Two matches are named, without scores, once the day's prices are in and at 9 pm at the latest. With too little data it is tried again every ten minutes until midnight |
+| 24 minutes before the lock | Fresh prices and absences of the two matches |
+| Midnight | Both calculations start again. The five lines lock once |
+| If that fails | Tried again until 20 minutes before the first kickoff |
+| If a match is called off or moved | The name is withdrawn. Between 25 and 20 minutes before a kickoff two matches at most 20 minutes apart can take its place |
+| 120, 60, 30 and 25 minutes before | The same calculation again, saved for research. It never changes the pick |
+| After the matches | Verified 90-minute scores, the grade and a review |
+
+A first kickoff before 1 am locks an hour before it. The pair needs four different teams and at least 5% for five lines, at the naming and at the lock.
+
+**The five lines.** The four likeliest, and the fifth. If all five need the same result in a match, line five moves to the likeliest line that breaks this. It must keep 95% of the old line's chance. Four other rules are saved in private and never shown as picks.
+
+**The ranking.** Five-line coverage times V65's two reliability discounts. It is a ranking value, not a chance. Below 20 named days the chance of a successful lock is only counted, not used.
+
+## Players, line-ups, absences
+
+`v67_players.py` keeps both squads: who started, minutes, goals, assists, chance to start, absences with their state. Before the line-ups are out it uses the team's own earlier elevens without the listed absentees and calls them predicted. An empty absence list is never read as a fit squad.
+
+**None of this moves the pick.** Even with the real elevens the gain on 14,788 later matches was +0.0010 a match (95% range -0.0005 to +0.0025). The rates with the effect are saved beside each decision, so it can prove itself.
+
+## Ten workers
+
+| Worker | Does |
+| --- | --- |
+| zz-data | Fixture lists, results, gaps, duplicates, V67's own requests |
+| zz-pairs | Compares all pairs, names, locks, research moments. The only one that writes a decision |
+| zz-scores | Every match of the day by both calculations, sealed before kickoff |
+| zz-news | Absences, line-ups and sourced news, each with its state |
+| zz-market | Prices at nine fixed moments, disagreement, unusual moves |
+| zz-tactics | Match courses, drawn and exact, formations |
+| zz-critic | Why all five could fail. Can ask once for missing absences before the lock |
+| zz-audit | Works each decision out again with separate code, results, reviews, the record |
+| zz-design | Checks what the page would show |
+| zz-update | Versions, freshness, other workers, outside services |
+
+A failed worker is tried again after 2, 5, 10 and then every 30 minutes. None can stop another.
+
+## Requests and money
+
+V67 uses the project's API-Football key for its own pair only: at most 90 requests a day and 12 a pass, never from the official reserve, and not once 85% of the account's day is used. If the shared collector stops, it fetches fixture lists and a day's prices itself while the account is below 60%. Its answers stay in `data/v67`, so no official engine sees them.
+
+It sends no request to a paid AI service. It shows sourced news that the project already has, with weight zero.
+
+## Switch and rollback
+
+| Do this | Effect |
+| --- | --- |
+| Repository variable `V67_ENGINE` = `off` | The next pass does nothing |
+| `data/v67/switch.json` with `"mode": "off"` | The same, by commit |
+| Revert the merge commit | Removes all of it. No other engine is affected |
+
+There is no setting that makes V67 official. Never delete files in `data/v67/decisions`, `nominations`, `selections` or `combined`: the archive raises an alarm.
+
+## Where things are
+
+| Folder below `data/v67` | Holds |
+| --- | --- |
+| `decisions` | The one pick a day, sealed, with prices, grids, players and reasons |
+| `nominations`, `selections` | The named pair, and the grids of every match it was chosen from |
+| `combined` | Every match of a day by both calculations, for the comparison |
+| `comparisons` | Private: other line rules, later moments, critic, price movement |
+| `results`, `reviews`, `skips` | Grades, reviews, days without a pick |
+| `scoreboard`, `agents`, `usage` | The running record, worker reports, requests |
+| `fixtures`, `bookmakers`, `lineups`, `injuries` | V67's own answers from the provider |
+| `football.json`, `market.json`, `weights.json` | The reviewed settings, sealed |
+| `training` | Weekly candidates. Nothing reads them |
+
+The history archive copies these records every hour, the private database copies the archive, and the Windows backup copies the repository. V67 needs none of the three.
+
+## When may anything be claimed
+
+* First look: 28 days and 400 matches.
+* Later look: 60 days, 60 finished doubles and 1,000 matches.
+* These numbers prove nothing by themselves. A better daily hit rate needs a 95% range above zero over whole Sydney days, corrected for the number of ideas, a second calculation and the owner's decision.
+* At a hit rate near 10% it takes years to prove one or two points more on daily doubles. The log loss of single matches answers sooner.
+
+## Known limits
+
+* Most days lose. Five lines cover about 8% to 14% of a pair.
+* The history was gathered mostly around matches that bookmakers cover, so the football side knows small leagues less well.
+* Prices for a match three or more days ahead are often too old to count.
+* The provider gives no team totals, winning margins, traded volume, pressing, set pieces, big chances, single players' expected goals, weather, travel or neutral-venue mark. Pages and records name what is missing.
+* GitHub can start a run late. V67 runs almost without a pause to make a missed window unlikely.
+
+## Check it
+
+```
+python -m pytest -q tests/test_v67_*.py
+python v67_worker.py --check
+python v67_worker.py --status
+python research/v67/replay.py data work/v67 --study
+```

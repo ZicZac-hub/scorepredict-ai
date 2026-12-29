@@ -1399,6 +1399,15 @@ def _component():
 
 
 def render(st):
+    if st.query_params.get("view") == "v67":       # the V67 testing engine's own page, from its own saved records
+        import v67_site
+        import website_data_sync
+        with _LOCK:
+            _STATE["sync_enabled"] = True
+        payload()
+        root = website_data_sync._MIRROR
+        v67_site.render(st, (root if root and (root / "data" / "v67").exists() else Path(__file__).parent) / "data")
+        return
     if st.query_params.get("view") == "v66":
         import v66_site
         import website_data_sync
