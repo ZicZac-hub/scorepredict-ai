@@ -111,7 +111,32 @@ Confirmed line-ups and complete absence lists are not among the signals: no old 
 
 A failed worker is tried again after 2, 5, 10 and then every 30 minutes. None can stop another. Each report holds its state, last good run, error, next try, what is missing and the evidence of its work.
 
-After each finished match and double, zz-audit writes the grade, the real score's chance and rank under each calculation, what every weight and line rule would have given, whether one team's goals alone broke the pick, and ideas for research once 400 matches support them. An idea is a line in a list. It never changes a setting.
+After each finished match and double, zz-audit writes the grade, the real score's chance and rank under each calculation, what every weight and line rule would have given, and whether one team's goals alone broke the pick.
+
+## From an error to a tested idea
+
+`v67_learning.py`, run by zz-audit. It sleeps until 400 matches that were sealed before kickoff have a verified score.
+
+| Step | What happens |
+| --- | --- |
+| Found | The records point at it: another fixed weight would have been better, a kind of score comes more or less often than said, the grids are too sharp or too flat |
+| Tested in order of time | Its number is fitted each day on earlier days only |
+| Rejected or on trial | Rejected with its numbers and the reason. On trial: its number is frozen, and only matches of later days count |
+| After 400 matches and 28 days on trial | Rejected, or `for review`. Review means that a person looks at it |
+
+Every idea is one file in `data/v67/candidates` with its number, the end of its data, each test and the reason. The same idea is not tested again before 400 new matches or a new method. Nothing reads these files but the scoreboard, and there is no step that applies one.
+
+**The stated chance of five lines** may be corrected on the page after 60 finished doubles on 28 days, from V67's own record alone. Until then the page says how many there are. A sealed decision always keeps its raw figure.
+
+## Second sources
+
+`v67_sources.py`, weight zero, looked at once a day by zz-update.
+
+| Source | State on 29 December 2026 | Needed |
+| --- | --- | --- |
+| Sportmonks, expected goals | The key gets a permission error. The last answer stored is of 5 December. 247 of our matches have one, and both sources differ by 0.24 goals a side on average | The xG add-on in the Sportmonks subscription |
+| Sportmonks, other data | No answer on record | A permitted included call |
+| A second price feed | The adapter is finished, tested offline and switched off | An entitled provider with bookmakers that API-Football does not carry |
 
 **Outside AI services.** zz-update calls one `working` only with a real answer of the last 24 hours. Otherwise it says billing problem, invalid credentials, rate-limited, not configured or unavailable.
 
@@ -141,7 +166,8 @@ There is no setting that makes V67 official. Never delete files in `data/v67/dec
 | `comparisons` | Private: other line rules, later moments, critic, price movement |
 | `tracks`, `track_results` | The three research tracks and their grades |
 | `results`, `reviews`, `skips` | Grades, reviews, days without a pick |
-| `scoreboard`, `agents`, `usage` | The running record, worker reports, requests |
+| `candidates` | Ideas from the records with their tests and reasons. Nothing applies them |
+| `scoreboard`, `agents`, `usage` | The running record, worker reports, requests, second sources |
 | `fixtures`, `bookmakers`, `lineups`, `injuries` | V67's own answers from the provider |
 | `football.json`, `market.json`, `weights.json` | The reviewed settings, sealed |
 | `trials.json` | The private trials' fitted numbers. No forecast reads it |
@@ -174,6 +200,18 @@ The two namings made before the repair stay as they were. Their matches lock onl
 
 `tests/test_v67_identity.py` holds a test for each row.
 
+**In the replays** (`tests/test_v67_lookahead.py`):
+
+| Found | Effect | Now |
+| --- | --- | --- |
+| Every old forecast read today's version of the shots and expected goals | A forecast of October knew facts first received in December | Every fact counts from its own receipt, a revision from its own. Before 12 December 2026 the replays work with goals alone |
+| A result that was corrected late counted as if it had been known the same day | 3 results | The first version counts until the correction arrived |
+| A match early on a Monday used rate tables made after its own cutoff | Small | It uses the tables of the week before |
+| The replay of whole days chose the pair of the evening before with the football rates of midnight | The naming knew about 27 hours too much | `research/v67/asof.py` runs the engine itself with its clock set back |
+| A saved step was made again only when the code had changed | New data could meet old steps | Also when the data, the form or the rule of the cutoffs has changed |
+
+The running engine never had these faults: it reads only what had arrived.
+
 ## When may anything be claimed
 
 * First look: 28 days and 400 matches.
@@ -197,4 +235,5 @@ python v67_worker.py --check
 python v67_worker.py --status
 python research/v67/replay.py data work/v67 --study
 python research/v67/repair.py data work/v67
+python research/v67/asof.py data work/v67
 ```

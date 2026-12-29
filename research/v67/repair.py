@@ -42,36 +42,33 @@ def gain(old, new, days, ideas=1):
 # ------------------------------------------------------------------ 1. what the leak was worth
 
 def before_after(args, foot, rates, found):
-    fault = Y.Football(args.root, args.work, name="features_fault", fault=True)
-    old = Y.kept(args.work / "forecast_fault.pkl", fault.forecast)
-    assert [r[2] for r in fault.rows] == [r[2] for r in foot.rows]
+    """The replay before and after every fact counted from its own receipt, and whether the live coefficients suffer from it."""
+    wrong, old = T.reconstructed(args)
+    assert [r[2] for r in wrong.rows] == [r[2] for r in foot.rows]
     use = np.isfinite(rates[:, 0]) & foot.ok & (foot.t >= Y.MONTHS[0])
     day, goals = foot.day[use], foot.goals[use]
     a, b = Y.loss(Y.grids(old[use]), goals), Y.loss(Y.grids(rates[use]), goals)
     moved = np.abs(np.log(old[use]/rates[use])).max(1)
-    # The live engine never had the leak. Its coefficients were fitted on inputs that had it: does that matter?
-    D, kept = foot.D, fault.D
-    crossed = np.full_like(rates, np.nan)
-    coefficients = None
+    # The running engine reads clean inputs. Its coefficients were fitted on inputs that held later statistics: does that matter?
+    D, crossed, coefficients = foot.D, np.full_like(rates, np.nan), None
     for low, high in zip(Y.MONTHS, [*Y.MONTHS[1:], 1e12]):
         past, held = foot.ok & (foot.known < low), (foot.t >= low) & (foot.t < high)
         if held.any():
-            coefficients = Y.solve(kept[past].reshape(-1, D.shape[2]), np.minimum(foot.goals[past], 6).ravel(), Y.RIDGE, coefficients)
+            coefficients = Y.solve(wrong.D[past].reshape(-1, D.shape[2]), np.minimum(foot.goals[past], 6).ravel(), Y.RIDGE, coefficients)
             crossed[held] = np.exp(D[held]@coefficients).clip(.05, 7)
     c = Y.loss(Y.grids(crossed[use]), goals)
-    bare = Y.Football(args.root, args.work, name="features_goals_only", extra={})
-    d = Y.loss(Y.grids(Y.kept(args.work / "forecast_goals_only.pkl", bare.forecast)[use]), goals)
-    live = np.array([C.settings(args.root)["football"]["coefficients"][k] for k in F.NAMES])
-    refit = foot.final()
-    apart = np.abs(np.log(np.exp(foot.D[use]@live)/np.exp(foot.D[use]@refit))).max(1)
-    out = {"matches": int(use.sum()), "days": len(set(day)), "log_loss": {"with the leak": round(float(a.mean()), 5), "repaired": round(float(b.mean()), 5)}, "the_leak_flattered_by": Y.spread(b - a, day),
+    live, refit = np.array([C.settings(args.root)["football"]["coefficients"][k] for k in F.NAMES]), foot.final()
+    apart = np.abs(np.log(np.exp(D[use]@live)/np.exp(D[use]@refit))).max(1)
+    late = foot.t[use] >= C.utc("2026-12-13T00:00:00Z").timestamp()                  # from here on the archive holds genuine receipts of statistics
+    out = {"matches": int(use.sum()), "days": len(set(day)), "log_loss": {"every fact known with its result": round(float(a.mean()), 5), "every fact from its own receipt": round(float(b.mean()), 5)}, "later_facts_flattered_by": Y.spread(b - a, day),
            "forecasts_moved": {"any": round(float((moved > 1e-9).mean()), 4), "by_more_than_1_percent": round(float((moved > .01).mean()), 4), "largest": round(float(np.expm1(moved.max())), 4)},
-           "coefficients": {"question": "the live engine reads clean inputs with coefficients fitted on leaky ones", "gain_of_a_refit": Y.spread(c - b, day), "live_against_refit_goal_rates": {"mean": round(float(apart.mean()), 5), "largest": round(float(apart.max()), 5)}},
-           "measured_statistics": {"question": "measured shots and expected goals count as known with the result. What if none were known?", "loss_without_them": Y.spread(d - b, day)}}
+           "since_13_december": {"matches": int(late.sum()), "log_loss": [round(float(a[late].mean()), 5), round(float(b[late].mean()), 5)], "later_facts_flattered_by": Y.spread((b - a)[late], day[late])},
+           "coefficients": {"question": "the running engine reads clean inputs with coefficients fitted on inputs that held later statistics", "gain_of_a_refit": Y.spread(c - b, day), "gain_of_a_refit_since_13_december": Y.spread((c - b)[late], day[late]),
+                            "live_against_refit_goal_rates": {"mean": round(float(apart.mean()), 5), "largest": round(float(apart.max()), 5)}, "refit": dict(zip(F.NAMES, (round(float(x), 6) for x in refit)))}}
     genuine = np.array([not Y.assumed(r) for r in foot.all])
-    out["arrival_times"] = {"results": len(foot.all), "genuine_receipt": int(genuine.sum()), "assumed_three_hours": int((~genuine).sum())}
+    out["arrival_times"] = {"results": len(foot.all), "genuine_receipt": int(genuine.sum()), "assumed_three_hours": int((~genuine).sum()), "corrected_later": len(foot.before), "statistics_from_their_receipt": len(F.statistics_log(args.root))}
     out["with_prices"] = {}
-    for name, r in (("with the leak", old), ("repaired", rates)):
+    for name, r in (("every fact known with its result", old), ("every fact from its own receipt", rates)):
         both = Y.Both(foot, r, found, "last")
         q = both.mixed(W)
         out["with_prices"][name] = {**Y.measure(q, both.goals), "football": Y.measure(both.F, both.goals)["log_loss"], "daily_pair": Y.tally(Y.daily(q, both, np.arange(len(both.t))), "B"), "separate_doubles": Y.tally(Y.disjoint(both, {"q": q})["q"], "B")}
@@ -101,7 +98,7 @@ def engines(args, foot, rates, old, last="2026-12-28"):
         import v65_train
         m, _, _ = v65_train.components(args.root, log=print)
         return [(int(r["id"]), r["kickoff"], tuple(map(int, r["score"])), a, b, c) for r, a, b, c in zip(m.rows, m.grids["v63"], m.grids["v64"], m.grids["market"])]
-    rows = Y.kept(args.work / "engines.pkl", make, ("v65_train.py", "v64_train.py", "v64_model.py", "v64_data.py", "v65_model.py", "v62_prices.py"))
+    rows = Y.kept(args.work / "engines.pkl", make, ("v65_train.py", "v64_train.py", "v64_model.py", "v64_data.py", "v65_model.py", "v62_prices.py"), data=[Y.data_mark(args.root), Y.data_mark(args.root, "prices")])
     settings = {"shape": Y.SHAPE, "scores_share": Y.RULES["scores_share"], "margin_method": Y.RULES["margin_method"]}
 
     def ours():
@@ -112,7 +109,7 @@ def engines(args, foot, rates, old, last="2026-12-28"):
             if got:
                 out[fid] = got["grid"], got["quoted"], v62_prices.consensus(v62_prices.evaluate(K.quotes(args.root, str(fid)), cutoff=at, kickoff=kickoff, fixture_id=str(fid)))["probs"]
         return out
-    priced = Y.kept(args.work / "engines_prices.pkl", ours, Y.MARKET)
+    priced = Y.kept(args.work / "engines_prices.pkl", ours, Y.MARKET, data=[Y.data_mark(args.root), Y.data_mark(args.root, "prices")])
     keep = [r for r in rows if r[0] in priced and r[0] in foot.at and np.isfinite(rates[foot.at[r[0]], 0])]
     out = {"asked": len(rows), "worked_out_by_all": len(keep), "missing": {"prices": sum(r[0] not in priced for r in rows), "football": sum(r[0] in priced and not (r[0] in foot.at and np.isfinite(rates[foot.at[r[0]], 0])) for r in rows)}}
     for name, some in ((f"the benchmark, to {last}", [r for r in keep if C.sydney_day(r[1]) <= last]), ("every day so far", keep)):
@@ -183,7 +180,7 @@ def quality(args, both):
     def make():
         with Pool(max(os.cpu_count() or 1, 1), _start, (args.root, settings)) as pool:
             return dict(pool.imap_unordered(_quality, list(zip(both.ids, both.t.tolist(), both.hours.tolist())), 20))
-    return Y.kept(args.work / "quality.pkl", make, Y.MARKET)
+    return Y.kept(args.work / "quality.pkl", make, Y.MARKET, data=[Y.data_mark(args.root), Y.data_mark(args.root, "prices")])
 
 
 def signals(foot, both, found, f, m):
@@ -326,7 +323,7 @@ def survival(args):
                     kept["pairs"] += len(x) >= 3
                     kept["still three"] += len(x) >= 3 and len(y) >= 3
         return dict(kept)
-    k = Y.kept(args.work / "survival.pkl", make, Y.MARKET)
+    k = Y.kept(args.work / "survival.pkl", make, Y.MARKET, data=[Y.data_mark(args.root), Y.data_mark(args.root, "prices")])
     return {"answers_compared": k["pairs"], "still_three_lists": round(k["still three"]/k["pairs"], 4), "a_list_still_counts": round(k["again"]/k["lists"], 4)}
 
 
@@ -508,39 +505,48 @@ NEW = {"last 50 matches": ("att50", "def50"), "goals after half-time by the stat
 def new_facts(args, foot, rates, pool):
     """Feature groups that the engine does not have, each added to its equation and walked forward month by month. ``pool``:
     the matches with prices, the only ones a pair can come from."""
-    def make():
-        halves = {r[2]: r[8] for r in F.results(args.root, datetime.now(timezone.utc))[0] if r[8]}
-        extra, past, course, out = F.statistics(args.root, datetime.now(timezone.utc)), F.Past(Y.STRENGTH), Course(), {}
-        shots, home_league, level = defaultdict(list), {}, defaultdict(lambda: [0., 0])
-        for step, r in Y.in_time(foot.all, foot.t[0]):
-            if step == "ask":
-                row = []
-                for team, other in ((r[3], r[4]), (r[4], r[3])):
-                    rows = list(past.rows[team])[-50:]
-                    s = shots[team][-20:]
-                    mine, theirs = home_league.get(team), home_league.get(other)
-                    lv = lambda lg: level[lg][0]/(level[lg][1] + 30) if lg is not None else 0.                 # noqa: E731
-                    row.append({"att50": F.ratio(rows, F.FOR, F.E_FOR) if len(rows) >= 25 else 0., "def50": F.ratio(rows, F.AGAINST, F.E_AGAINST) if len(rows) >= 25 else 0., **course.of(team), "league level": lv(mine) - lv(theirs), "stranger": float(mine is not None and mine != r[7]),
-                                "finishing": math.log((sum(x[0] for x in s) + 6)/(sum(x[1] for x in s) + 6)) if len(s) >= 5 else 0., "saves": math.log((sum(x[2] for x in s) + 6)/(sum(x[3] for x in s) + 6)) if len(s) >= 5 else 0.})
-                out[r[2]] = row
-                continue
-            before = {t: home_league.get(t) for t in r[3:5]}
-            expected = past.learn(F.model_form(r, extra))
-            if r[2] in halves:
-                course.learn(r, halves[r[2]], expected)
-            x = extra.get(str(r[2]))
+    halves = {}                                             # of every version of a result, with the first moment it was received
+    for o in F.raw.history(args.root, datetime.now(timezone.utc))[0]:
+        if o[8] and o[9] < halves.get((o[2], o[5], o[6]), (None, math.inf))[1]:
+            halves[o[2], o[5], o[6]] = o[8], o[9]
+
+    class Facts:
+        """The engine's own memory and the new facts beside it, learned in one walk (``replay.replayed``)."""
+
+        def __init__(self, at):
+            self.at, self.past, self.course = at, F.Past(Y.STRENGTH), Course()
+            self.shots, self.home_league, self.level = defaultdict(list), {}, defaultdict(lambda: [0., 0])
+
+        def ask(self, r):
+            row = []
+            lv = lambda lg: self.level[lg][0]/(self.level[lg][1] + 30) if lg is not None else 0.                 # noqa: E731
+            for team, other in ((r[3], r[4]), (r[4], r[3])):
+                rows, s = list(self.past.rows[team])[-50:], self.shots[team][-20:]
+                mine, theirs = self.home_league.get(team), self.home_league.get(other)
+                row.append({"att50": F.ratio(rows, F.FOR, F.E_FOR) if len(rows) >= 25 else 0., "def50": F.ratio(rows, F.AGAINST, F.E_AGAINST) if len(rows) >= 25 else 0., **self.course.of(team), "league level": lv(mine) - lv(theirs), "stranger": float(mine is not None and mine != r[7]),
+                            "finishing": math.log((sum(x[0] for x in s) + 6)/(sum(x[1] for x in s) + 6)) if len(s) >= 5 else 0., "saves": math.log((sum(x[2] for x in s) + 6)/(sum(x[3] for x in s) + 6)) if len(s) >= 5 else 0.})
+            return row
+
+        def learn(self, r, x):
+            before = {t: self.home_league.get(t) for t in r[3:5]}
+            expected = self.past.learn(F.model_form(r, {str(r[2]): x} if x else {}))
+            half, received = halves.get((r[2], r[5], r[6]), (None, math.inf))
+            if half and (received <= max(self.at, r[0]) or received - r[1] > Y.GENUINE):         # a bulk download says nothing about when it was known
+                self.course.learn(r, half, expected)
             if x and x[0] is not None and x[1] is not None:
-                shots[r[3]].append((r[5], x[0], r[6], x[1]))
-                shots[r[4]].append((r[6], x[1], r[5], x[0]))
+                self.shots[r[3]].append((r[5], x[0], r[6], x[1]))
+                self.shots[r[4]].append((r[6], x[1], r[5], x[0]))
             if None not in before.values() and before[r[3]] != before[r[4]]:
                 for t, d in ((r[3], (r[5] - expected[0]) - (r[6] - expected[1])), (r[4], (r[6] - expected[1]) - (r[5] - expected[0]))):
-                    level[before[t]][0] += d
-                    level[before[t]][1] += 1
+                    self.level[before[t]][0] += d
+                    self.level[before[t]][1] += 1
             for t in r[3:5]:
-                if past.tables[r[7]].rows and len(past.sides[r[7]]) >= 8 and sorted(past.sides[r[7]].values())[len(past.sides[r[7]])//2] >= F.CUP_LIKE:
-                    home_league[t] = r[7]
-        return out
-    facts = Y.kept(args.work / "new_facts.pkl", make, (*Y.FOOTBALL, "research/v67/repair.py"))
+                if self.past.tables[r[7]].rows and len(self.past.sides[r[7]]) >= 8 and sorted(self.past.sides[r[7]].values())[len(self.past.sides[r[7]])//2] >= F.CUP_LIKE:
+                    self.home_league[t] = r[7]
+
+    def make():
+        return {r[2]: state.ask(r) for r, state in Y.replayed(foot.all, foot.t[0], Facts, log=F.statistics_log(args.root), before=foot.before)}
+    facts = Y.kept(args.work / "new_facts.pkl", make, (*Y.FOOTBALL, "research/v67/repair.py"), data=foot.mark, policy="receipts")
     use = np.isfinite(rates[:, 0]) & foot.ok & (foot.t >= Y.MONTHS[0])
     goals, day = foot.goals[use], foot.day[use]
     base, D, out = Y.loss(Y.grids(rates[use]), goals), foot.D, {}
@@ -553,84 +559,6 @@ def new_facts(args, foot, rates, pool):
         finally:
             foot.D = D
         out[name] = {"known_for": round(float((np.abs(add[use]).sum((1, 2)) > 0).mean()), 4), "gain": gain(base, new, day, len(NEW) + 1), "gain_where_a_pair_can_come_from": gain(base[own], new[own], day[own], len(NEW) + 1), "known_there": round(float((np.abs(add[use][own]).sum((1, 2)) > 0).mean()), 4)}
-    return out
-
-
-# ------------------------------------------------------------------ 8. whole days at moments that were possible
-
-def _at(job):
-    """One match at the naming and at midnight: do its prices count, and what do they say?"""
-    fid, kickoff = job
-    ko, fixture = C.stamp(kickoff), {"fixture_id": str(fid), "kickoff_utc": C.stamp(kickoff).isoformat()}
-    day, out = C.sydney_day(ko), {}
-    midnight, first = C.midnight(day), C.opens(day) + C.TARGET
-    for name, at in (("midnight", midnight), ("naming", first)):
-        if at >= ko:
-            continue
-        got, _ = K.answer(_ROOT, fixture, at, _SET)
-        out[name] = None if got is None else (got["grid"], got["quoted"], got["age_minutes"])
-        last = K.received(_ROOT, fid, at)
-        if got is None and last and at - last <= C.PRICE_AGE:
-            old, _ = K.answer(_ROOT, fixture, min(at, last + timedelta(minutes=1)), _SET)
-            out[name + ", old rule"] = None if old is None else (old["grid"], old["quoted"], old["age_minutes"])
-        else:
-            out[name + ", old rule"] = out[name]
-    return fid, out
-
-
-def whole_days(args, foot, first="2026-12-06"):
-    """Each Sydney day once: one pair chosen at midnight from what the archive held at that moment, by the old and the repaired rule.
-
-    The archive refreshed prices for other engines, not for V67, so the number of days with a pick is a lower bound."""
-    walk = Y.Football(args.root, args.work, name="features_midnight", cutoff=lambda r: C.midnight(C.sydney_day(C.stamp(r[1]))).timestamp())
-    rates = Y.kept(args.work / "forecast_midnight.pkl", walk.forecast)
-    settings = {"shape": Y.SHAPE, "scores_share": Y.RULES["scores_share"], "margin_method": Y.RULES["margin_method"]}
-    names = {p.name for p in (Path(args.root) / "v47_pro_five" / "odds").iterdir()}
-    todo = [(r[2], r[1]) for r in walk.rows if str(r[2]) in names and C.sydney_day(C.stamp(r[1])) >= first]
-
-    def make():
-        with Pool(max(os.cpu_count() or 1, 1), _start, (args.root, settings)) as pool:
-            return dict(pool.imap_unordered(_at, todo, 10))
-    found = Y.kept(args.work / "whole_days.pkl", make, Y.MARKET)
-    out = {"from": first, "football_cutoff": "midnight Sydney of the match day", "moments": {}}
-    for moment in ("midnight", "naming"):
-        rules = {}
-        for rule, key in (("repaired: every price at the cutoff", moment), ("before: each price at its own receipt", moment + ", old rule")):
-            days, picked, locked, hits, said, pool_ = [], 0, 0, 0, 0., []
-            for d in sorted({walk.day[walk.at[f]] for f, _ in todo}):
-                rows = [(f, found[f][key], walk.at[f]) for f, _ in todo if walk.day[walk.at[f]] == d and found[f].get(key) and np.isfinite(rates[walk.at[f], 0]) and walk.seen[walk.at[f]] >= C.KNOWN_MATCHES]
-                days.append(d)
-                grids_, gaps, use = [], [], []
-                for f, (g, quoted, age), i in rows:
-                    own = Y.grids(rates[i][None])[0]
-                    gap = X.disagreement(own, g)
-                    if gap <= C.MAX_GAP:
-                        grids_.append(X.combine(own, g, quoted, W)[0])
-                        gaps.append((1 - .12*min(age/360, 1))*(1 - gap))
-                        use.append((f, i))
-                pool_.append(len(use))
-                if len(use) < C.LEAST_MATCHES:
-                    continue
-                pairs, _ = X.best_pairs(grids_, [walk.rows[i][3:5] for _, i in use], gaps, C.LEAST)
-                if not pairs:
-                    continue
-                picked += 1
-                _, _, i, j = pairs[0]
-                # The lock is at midnight either way and takes only prices that count then.
-                then = [found[use[k][0]].get("midnight") for k in (i, j)]
-                if not all(then):
-                    continue
-                q = [X.combine(Y.grids(rates[use[k][1]][None])[0], g, quoted, W)[0] for k, (g, quoted, _) in zip((i, j), then)]
-                lines = X.five(*q, "B")
-                if lines is None or sum(r[0] for r in lines) < C.LEAST:
-                    continue
-                locked += 1
-                said += sum(r[0] for r in lines)
-                real = [X.text(tuple(int(min(x, 10)) for x in walk.goals[use[k][1]])) for k in (i, j)]
-                hits += real in X.D.text(lines)
-            rules[rule] = {"days": len(days), "days_with_a_pair": picked, "pairs_that_could_lock": locked, "lock_rate_of_pairs": round(locked/picked, 4) if picked else None, "hits": hits, "said": round(said/locked, 4) if locked else None,
-                           "hits_per_day": round(hits/len(days), 4), "hits_per_lock": round(hits/locked, 4) if locked else None, "matches_to_choose_from": {"middle": float(np.median(pool_)), "most": int(max(pool_))}}
-        out["moments"][moment] = rules
     return out
 
 
@@ -670,7 +598,6 @@ def main(args):
     weeks = [(a, a + 7*86400) for a in np.arange(both.t[0], both.t[-1] + 1, 7*86400)]
     step("corrections_combined", lambda: corrections(q, both.goals, both.day, both.t, both.known, weeks, least=600))
     step("new_facts", lambda: new_facts(args, foot, rates, set(both.ids)))
-    step("whole_days", lambda: whole_days(args, foot))
 
 
     fit = out["adaptive_weight"]["ways"]["all signals"]["fitted_on_all"]

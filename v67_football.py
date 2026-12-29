@@ -49,11 +49,12 @@ PULL, SEASON, CUP_LIKE = 4., 200., 12
 
 # ------------------------------------------------------------------ what had been received
 
-def statistics(root, cutoff):
-    """{fixture: (home xG, away xG, home shots on target, away shots on target)}, the newest answer received by ``cutoff``."""
+def statistics_log(root):
+    """{fixture: [(received, (home xG, away xG, home shots on target, away shots on target))]}: every answer with the moment
+    it arrived, oldest first. A revision never takes the place of the answer that was known before it."""
     def number(x):
         return float(x) if type(x) in (int, float) and math.isfinite(x) and 0 <= x <= 50 else None
-    out, cut = {}, C.utc(cutoff)
+    out = defaultdict(list)
     for path in (Path(root) / "v47_pro_five" / "v51").glob("cache_*/stats_*.json"):
         rec = C.read(path)
         for answer in (rec, *(rec.get("versions") or ())) if isinstance(rec, dict) else ():
@@ -62,10 +63,15 @@ def statistics(root, cutoff):
                 row = tuple(number(sides[s].get(k)) for k in ("xg", "shots_on_target") for s in ("home", "away"))
             except C.BAD:
                 continue
-            fid = path.stem[6:]
-            if seen <= cut and any(x is not None for x in row) and (fid not in out or seen > out[fid][0]):
-                out[fid] = seen, row
-    return {k: v for k, (_, v) in out.items()}
+            if any(x is not None for x in row):
+                out[path.stem[6:]].append((seen.timestamp(), row))
+    return {k: sorted(set(v), key=lambda x: x[0]) for k, v in out.items()}
+
+
+def statistics(root, cutoff):
+    """{fixture: the newest measured statistics received by ``cutoff``}."""
+    cut = C.utc(cutoff).timestamp()
+    return {k: some[-1][1] for k, v in statistics_log(root).items() for some in [[x for x in v if x[0] <= cut]] if some}
 
 
 def results(root, cutoff):
@@ -302,4 +308,4 @@ def rebuilt(rates, shape):
     return X.grid(M.goal_grid(*rates, shape))
 
 
-__all__ = ["BASE", "BLOCKS", "FEATURES", "Football", "NAMES", "Past", "design", "fits", "rebuilt", "results", "statistics"]
+__all__ = ["BASE", "BLOCKS", "FEATURES", "Football", "NAMES", "Past", "design", "fits", "rebuilt", "results", "statistics", "statistics_log"]

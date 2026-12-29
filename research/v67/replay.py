@@ -7,14 +7,21 @@ The rules were written into ``protocol.json`` before the tables were made. Two t
 been looked at by earlier versions, and an old result counts as known three hours after kickoff because the archive does
 not say when each became known. Everything here is a replay. Nothing here is a live result.
 
-Every forecast is frozen an hour before its kickoff and uses results that had arrived by then (``in_time``). The equation is
+Every forecast is frozen an hour before its kickoff and uses only what had arrived by then (``replayed``). The equation is
 fitted again at the start of each month, the rate tables each week. A range draws whole Sydney days again.
 
-Until 29 December 2026 ``walk_features`` learned each match right after it was forecast, in the order of kickoff. A match then
-knew the final score of every match listed before it, also of one that started at the same minute or was still being played.
-``fault=True`` keeps that order so that the difference can be measured. Nothing else uses it.
+**What had arrived.** Three times are kept apart: when a match was played, when a fact about it was first received, and when it
+was revised. Measured shots and expected goals, team sheets and corrected results count from their own receipt. A fact that
+came after a match was learned makes everything be learned again at the next quarter day, as the running engine does at every
+pass. Before 12 December 2026 the archive holds no receipt of any statistic, so earlier forecasts work with goals alone.
+``receipts=False`` lets every fact count with its result. That is a reconstruction, never evidence, and says so in its name.
+
+**Two faults that were here.** Until 29 December 2026 ``walk_features`` learned in the order of kickoff, so a match knew the
+final score of one that was still being played (``fault=True`` keeps that order to measure it). Until 30 December 2026 it read
+today's version of every statistic, so a forecast of October knew shots that were first received in December.
 """
 import argparse
+from bisect import bisect_right
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -42,6 +49,8 @@ KNOWN_AFTER = 3*3600                         # a result without a genuine receip
 GENUINE = 48*3600                            # a receipt later than this after kickoff belongs to a bulk download, not to the result
 FROZEN = 3600                                # every replayed forecast is frozen this long before its own kickoff
 RIDGE, LEAST = RULES["ridge"], RULES["least_matches"]
+BATCH = 6*3600                               # late facts are taken in at these steps of the day, never before they arrived
+SCHEMA = 2                                   # of the saved steps
 MONTHS = [C.utc(f"{y}-{m:02d}-01T00:00:00Z").timestamp() for y in (2025, 2026) for m in range(1, 13) if (y, m) >= (2025, 10)]
 
 
@@ -49,9 +58,27 @@ FOOTBALL = ("research/v67/replay.py", "v67_football.py", "v67_players.py", "v64_
 MARKET = ("v67_market.py", "v62_prices.py", "v63_inputs.py", "v64_model.py", "v64_data.py", "v53_market.py")
 
 
-def kept(path, make, uses=FOOTBALL):
-    """A saved step. It is made again when any file it was made with has changed: an old cache never outlives a repair."""
-    mark = hashlib.sha256(b"".join((HERE.parents[1] / name).read_bytes() for name in uses)).hexdigest()
+INPUTS = {"football": ("v47_pro_five/v51/cache_*/league_*.json", "v47_pro_five/v51/cache_*/team_*.json", "v47_pro_five/v51/cache_*/stats_*.json", "v47_pro_five/v51/cache_*/lineup_*.json", "zz_agents/v66/raw/*.json", "zz_agents/v66/teams/*.json", "v67/fixtures/*.json"),
+          "prices": ("v47_pro_five/odds/*/*.json", "v24_market_catalog/fixtures/*/*.json", "v21_sources/*.json", "v21_sources/versions/*.json", "v67/bookmakers/odds/*/*.json")}
+_marks = {}
+
+
+def data_mark(root, kind="football"):
+    """The fingerprint of everything one kind of step reads: every file's name and content. Worked out once a run."""
+    key = str(Path(root).resolve()), kind
+    if key not in _marks:
+        h = hashlib.sha256()
+        for pattern in INPUTS[kind]:
+            for path in sorted(Path(root).glob(pattern)):
+                h.update(path.relative_to(root).as_posix().encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+        _marks[key] = h.hexdigest()
+    return _marks[key]
+
+
+def kept(path, make, uses=FOOTBALL, *, data="", policy=""):
+    """A saved step. It is made again when the code it was made with, the form of the steps, the data it read or the rule of
+    its cutoffs has changed: an old cache never outlives a repair, and a run without one gives the same."""
+    mark = hashlib.sha256(b"".join((HERE.parents[1] / name).read_bytes() for name in uses) + json.dumps([SCHEMA, data, policy], default=str).encode()).hexdigest()
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         old, got = pickle.loads(path.read_bytes())
@@ -69,19 +96,43 @@ def kept(path, make, uses=FOOTBALL):
 def past_rows(root):
     """All verified results, oldest first. The first number is when each became known: its genuine receipt where the archive
     has one from within 48 hours of kickoff, otherwise three hours after kickoff, which is an assumption (``assumed``)."""
+    return versions(root)[0]
+
+
+def versions(root):
+    """(the rows of ``past_rows``, the earlier versions of those that were corrected later).
+
+    A result that replaced another one counts from its own genuine receipt, however late that was. Until then the first version
+    was what anybody could know, so it is what a forecast of that time has to use."""
     now = datetime.now(timezone.utc)
     rows, _ = F.results(root, now)
-    final, first = {r[2]: tuple(r[1:8]) for r in rows}, {}
+    final, seen = {r[2]: tuple(r[1:8]) for r in rows}, {}
     for o in F.raw.history(root, now)[0]:
-        if final.get(o[2]) == tuple(o[1:8]):
-            first[o[2]] = min(o[0], first.get(o[2], math.inf))
-    known = lambda r: first[r[2]] if first.get(r[2], math.inf) - r[1] <= GENUINE else r[1] + KNOWN_AFTER       # noqa: E731
-    return [(known(r), *r[1:8], None, None) for r in rows]
+        some = seen.setdefault(o[2], {})
+        some[tuple(o[1:8])] = min(o[0], some.get(tuple(o[1:8]), math.inf))
+
+    def known(at, kickoff):
+        return at if at - kickoff <= GENUINE else kickoff + KNOWN_AFTER
+    out, before = [], []
+    for r in rows:
+        some = seen.get(r[2]) or {}
+        mine = some.get(final[r[2]], math.inf)
+        older = sorted((at, row) for row, at in some.items() if at < mine)
+        out.append((mine if older else known(mine, r[1]), *r[1:8], None, None))
+        before += [(known(at, row[0]) if n == 0 else at, *row, None, None) for n, (at, row) in enumerate(older)]
+    return out, before
 
 
 def assumed(row):
     """Is this row's time of arrival an assumption and not a receipt?"""
     return row[0] == row[1] + KNOWN_AFTER
+
+
+def standing(rows, before, cut):
+    """The version of every result that was known at ``cut``."""
+    now = {r[2]: r for r in sorted((r for r in before if r[0] <= cut), key=lambda r: r[0])}
+    now.update((r[2], r) for r in rows if r[0] <= cut)
+    return sorted(now.values(), key=lambda r: (r[1], r[2]))
 
 
 def frozen(row):
@@ -104,32 +155,92 @@ def by_kickoff(rows, start):
         yield "learn", r
 
 
-def walk_features(root, rows, start, watch=None, *, cutoff=frozen, fault=False, extra=None):
-    """[(row, Strength.rates, features, players)] of every match from ``start``, in the order of kickoff. Each is worked out
-    from the results that had arrived by ``cutoff(row)``. ``extra``: measured statistics, {} for none."""
-    extra, past, out = F.statistics(root, datetime.now(timezone.utc)) if extra is None else extra, F.Past(STRENGTH), []
-    for step, r in by_kickoff(rows, start) if fault else in_time(rows, start, cutoff):
-        if step == "ask":
-            seen = past.model.rates(r[3], r[4], r[7], F.day_number(r[1]))
-            out.append((r, seen, past.features(r[3], r[4], r[7], F.day_number(r[1])), watch.before(r) if watch else None))
+def replayed(rows, start, make, *, cutoff=frozen, log=None, receipts=True, batch=BATCH, before=(), sheets=(), fault=False):
+    """Yields (row, state) for every match from ``start``, the state holding exactly what had arrived by ``cutoff(row)``.
+
+    ``make(moment)``: an empty state with ``learn(row, statistics or None)``. ``moment``: up to when it may read other files. ``log``: ``v67_football.statistics_log``. ``before``: the
+    earlier versions of corrected results. ``sheets``: receipts of team sheets, which ``make`` reads itself. Every walk of this
+    folder goes through here, so one test covers them all. A late fact is taken in at the end of its ``batch``, never earlier."""
+    log, state = log or {}, make(0. if receipts and not fault else math.inf)
+    if fault or not receipts:                       # a reconstruction: every fact is known with its result, in today's version
+        newest = {k: v[-1][1] for k, v in log.items()}
+        for step, r in by_kickoff(rows, start) if fault else in_time(rows, start, cutoff):
+            if step == "ask":
+                yield r, state
+            else:
+                state.learn(r, newest.get(str(r[2])))
+        return
+    receipt = {k: [at for at, _ in v] for k, v in log.items()}
+
+    def statistic(fid, at):
+        n = bisect_right(receipt.get(str(fid), ()), at)
+        return log[str(fid)][n - 1][1] if n else None
+    known, late = {}, []                            # what was learned, and the receipts of later facts that are not in the state yet
+    steps = [(r[0], 0, r[1], r[2], r) for r in (*before, *rows)] + [(cutoff(r), 2, r[1], r[2], r) for r in rows if r[1] >= start]
+    steps += [(at, 1, 0, 0, k) for k, v in receipt.items() for at in v] + [(at, 1, 0, 0, None) for at in sorted(set(sheets))]
+    for at, kind, _, _, r in sorted(steps, key=lambda x: x[:4]):
+        if kind == 1:
+            if r is None or r in known:
+                late.append(at)
             continue
-        expected = past.learn(F.model_form(r, extra))
-        if watch:
-            watch.learn(r, expected)
-    return sorted(out, key=lambda x: (x[0][1], x[0][2]))
+        if kind == 0:
+            if str(r[2]) in known:                  # a correction of a result that was learned before
+                known[str(r[2])] = r
+                late.append(at)
+            else:
+                known[str(r[2])] = r
+                state.learn(r, statistic(r[2], r[0]))
+            continue
+        edge = math.floor(at/batch)*batch if batch else at
+        if any(x <= edge for x in late):
+            state = make(edge)
+            for x in sorted(known.values(), key=lambda x: (x[1], x[2])):
+                state.learn(x, statistic(x[2], max(edge, x[0])))
+            late = [x for x in late if x > edge]
+        yield r, state
 
 
-def walk_tables(rows, start):
-    """{fixture: {half-life: rates}} with the three tables fitted again each Sydney week."""
-    kicks, out = np.array([r[1] for r in rows]), {}
-    week = C.stamp(start).astimezone(C.SYDNEY).replace(hour=0, minute=0, second=0, microsecond=0)
+class Learner:
+    """The football engine's memory and, if wanted, the players' beside it. ``watch(moment)``: their files as of that moment."""
+
+    def __init__(self, watch=None, at=math.inf):
+        self.past, self.watch = F.Past(STRENGTH), watch(at) if watch else None
+
+    def learn(self, r, statistics):
+        expected = self.past.learn(F.model_form(r, {str(r[2]): statistics} if statistics else {}))
+        if self.watch:
+            self.watch.learn(r, expected)
+
+    def ask(self, r):
+        t = F.day_number(r[1])
+        return r, self.past.model.rates(r[3], r[4], r[7], t), self.past.features(r[3], r[4], r[7], t), self.watch.before(r) if self.watch else None
+
+
+def walk_features(root, rows, start, watch=None, *, extra=None, **how):
+    """[(row, Strength.rates, features, players)] of every match from ``start``, in the order of kickoff, each from what had
+    arrived by its cutoff. ``extra``: a log of measured statistics, {} for none. ``how``: see ``replayed``."""
+    log = F.statistics_log(root) if extra is None else extra
+    return sorted((state.ask(r) for r, state in replayed(rows, start, lambda at: Learner(watch, at), log=log, **how)), key=lambda x: (x[0][1], x[0][2]))
+
+
+def walk_tables(rows, start, *, cutoff=frozen, before=()):
+    """{fixture: {half-life: rates}} with the three tables fitted again each Sydney week. A match takes the tables of the last
+    week that had begun at its own cutoff: one that kicks off early on a Monday still has those of the week before."""
+    out, weeks = {}, []
+    week = C.stamp(start).astimezone(C.SYDNEY).replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=7)
     while week.timestamp() < rows[-1][1]:
-        cut, end = week.timestamp(), (week + timedelta(days=7)).timestamp()
+        weeks.append(week.timestamp())
         week += timedelta(days=7)
-        games = rows[np.searchsorted(kicks, cut): np.searchsorted(kicks, end)]
-        if not games:
+    due = {}
+    for r in rows:
+        if r[1] >= start:
+            due.setdefault(bisect_right(weeks, cutoff(r)) - 1, []).append(r)
+    for n, games in sorted(due.items()):
+        cut = weeks[n]
+        past = standing(rows, before, cut)
+        if not past:
             continue
-        tables = F.fits([r for r in rows[:np.searchsorted(kicks, cut)] if r[0] <= cut], cut)
+        tables = F.fits(past, cut)
         for r in games:
             row = {}
             for name, fit in tables.items():
@@ -161,12 +272,14 @@ class Football:
 
     def __init__(self, root, work, watch=None, *, name="features", **how):
         """``name`` and ``how``: another walk over the same results, kept under its own name (``walk_features``)."""
-        rows = kept(work / "rows.pkl", lambda: past_rows(root))
+        mark, policy = data_mark(root), {"name": name, "batch": BATCH, "frozen": FROZEN, "known_after": KNOWN_AFTER, "genuine": GENUINE, **{k: v for k, v in how.items() if not callable(v)}}
+        rows, before = kept(work / "rows.pkl", lambda: versions(root), data=mark, policy={k: policy[k] for k in ("known_after", "genuine")})
         start = C.utc("2025-07-07T00:00:00+10:00").timestamp()
-        walked = kept(work / f"{name}.pkl", lambda: walk_features(root, rows, start, watch() if callable(watch) else watch, **how))
-        tables = kept(work / "tables.pkl", lambda: walk_tables(rows, start))
+        walked = kept(work / f"{name}.pkl", lambda: walk_features(root, rows, start, watch, before=before, **how), data=mark, policy=policy)
+        when = "cutoff" in how
+        tables = kept(work / (f"tables_{name}.pkl" if when else "tables.pkl"), lambda: walk_tables(rows, start, before=before, **({"cutoff": how["cutoff"]} if when else {})), data=mark, policy=policy if when else "frozen")
         got = [(r, s, f, w, *tables[r[2]]) for r, s, f, w in walked if r[2] in tables]
-        self.all = rows
+        self.all, self.before, self.mark = rows, before, mark
         self.rows = [g[0] for g in got]
         self.seen = np.array([g[4 + 1] for g in got])
         self.watch = [g[3] for g in got]

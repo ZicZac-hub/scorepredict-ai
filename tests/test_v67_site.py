@@ -113,3 +113,25 @@ def test_the_archive_keeps_v67(tmp_path):
         assert integrity.LOCKED.match("data/v67/" + name), name
     assert not integrity.LOCKED.match("data/v67/agents/zz-data.json") and not integrity.LOCKED.match("data/v67/results/2026-12-31.json")
     assert S.VERSION and Path(REPO / "archive_tools/history.py").read_text(encoding="utf-8").count("shadow/V67") == 1
+
+
+def test_a_correction_is_shown_only_with_enough_of_its_own_evidence():
+    import v67_results as R
+    few = R.calibration({"settled": 12, "won": 1, "expected": 1.1, "range": None, "history": [{"day": f"2027-01-{n:02d}"} for n in range(1, 13)]})
+    assert few["available"] is False and few["factor"] is None and "12 of 60 finished doubles on 12 of 28 days" in few["why"]
+    crowd = R.calibration({"settled": 90, "won": 9, "expected": 7., "range": [.05, .18], "history": [{"day": "2027-01-01"}]*90})
+    assert crowd["available"] is False                                                     # many doubles of one day are no evidence
+    enough = R.calibration({"settled": 80, "won": 3, "expected": 8., "range": [.01, .1], "history": [{"day": C.later("2027-01-01", n)} for n in range(80)]})
+    assert enough["available"] and enough["factor"] == round(13/18, 4)                    # pulled halfway back to what was stated
+
+
+def test_the_card_says_why_there_is_no_correction_and_what_comes_next(tmp_path):
+    import v67_agents as A
+    from test_v67_worker import locked
+    from v67_world import DAY, MIDNIGHT
+    locked(tmp_path)
+    W.run(tmp_path, lambda: MIDNIGHT + timedelta(minutes=4), {}, only=["zz-audit", "zz-pairs"])
+    card = v67_site.card(tmp_path, DAY, MIDNIGHT + timedelta(minutes=5))
+    page = v67_site.card_html(card)
+    assert card["calibrated"] is None and "0 of 60 finished doubles" in page and "shadow, not official" in page
+    assert v67_site.next_step(tmp_path, MIDNIGHT + timedelta(minutes=5)).startswith("Next: ")

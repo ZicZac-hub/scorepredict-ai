@@ -75,7 +75,9 @@ def card(root, day, now):
         grade = C.read(S.path_of(root, "results", day)) or {}
         grade = grade if grade.get("decision") == rec["sha256"] else {}
         scores = grade.get("scores") or [None, None]
-        return {**base, "state": grade.get("state") or "pending", "route": rec["route"], "locked_at": rec["issued"], "first_kickoff": rec["first_kickoff"], "coverage": rec["coverage"], "calibrated": rec["calibrated"], "calibrated_why": rec["calibrated_why"],
+        fit = (C.read(C.folder(root) / "scoreboard" / "board.json") or {}).get("calibration") or {}
+        return {**base, "state": grade.get("state") or "pending", "route": rec["route"], "locked_at": rec["issued"], "first_kickoff": rec["first_kickoff"], "coverage": rec["coverage"],
+                "calibrated": min(rec["coverage"]*fit["factor"], 1.) if fit.get("available") else None, "calibrated_why": fit.get("why") or rec["calibrated_why"],
                 "matches": [{"home": f["home_team"], "away": f["away_team"], "league": " · ".join(str(x) for x in (f["country"], f["league"]) if x), "kickoff": f["kickoff_utc"], "score": s, "facts": facts(m)} for f, s, m in zip(rec["fixtures"], scores, rec["matches"])],
                 "moments": [k for k in C.STAGES if (C.read(S.snapshot_path(root, day, k, rec)) or {}).get("status") == "forecast"],
                 "lines": [{"n": i, "scores": x, "chance": c, "hit": grade.get("line") == i} for i, (x, c) in enumerate(zip(rec["lines"], rec["chances"]), 1)], "fifth_line_moved": rec["fifth_line_moved"]}
@@ -95,7 +97,7 @@ def card(root, day, now):
 
 def card_html(c):
     colour = COLOURS.get(c["state"])
-    out = [f'<div class="v67"><div class="top"><b>V67 test pick</b><span class="state"{f" style=background:{colour};color:#fff" if colour else ""}>{escape(STATES[c["state"]])}</span></div>']
+    out = [f'<div class="v67"><div class="top"><b>V67 test pick <small>shadow, not official</small></b><span class="state"{f" style=background:{colour};color:#fff" if colour else ""}>{escape(STATES[c["state"]])}</span></div>']
     if c.get("locked_at"):
         out.append(f'<small>Locked {sydney(c["locked_at"])}</small>')
     elif c.get("locks_at"):
@@ -107,7 +109,7 @@ def card_html(c):
     if c["lines"]:
         out.append("<table><tr><th>Line</th><th>Match A</th><th>Match B</th><th>Chance</th></tr>")
         out += [f'<tr{" class=hit" if x["hit"] else ""}><td>{x["n"]}</td><td class="s">{escape(x["scores"][0])}</td><td class="s">{escape(x["scores"][1])}</td><td>{pct(x["chance"], 2)}</td></tr>' for x in c["lines"]]
-        out.append(f'</table><div class="top"><b>All five together: {pct(c["coverage"])}</b><small>{escape("Corrected: " + pct(c["calibrated"]) if c["calibrated"] else "Raw estimate, not yet corrected")}</small></div>')
+        out.append(f'</table><div class="top"><b>All five together: {pct(c["coverage"])}</b><small>{escape("Corrected: " + pct(c["calibrated"]) if c["calibrated"] else "Raw estimate. Not corrected yet: " + str(c.get("calibrated_why") or "too few finished days"))}</small></div>')
         weight = next((m["facts"]["weight"] for m in c["matches"] if m.get("facts")), None)
         if weight:
             out.append(f'<div class="parts"><i style="width:{100*weight["football"]:.0f}%"></i></div><div class="note"><small>Football {weight["football"]:.0%}</small><small>Bookmakers {weight["bookmakers"]:.0%}</small></div>')
@@ -164,12 +166,23 @@ def research(st, m, fixture):
     st.caption("Not known: " + "; ".join(m["missing"]))
 
 
+def next_step(root, now):
+    """The next naming or lock in words, from the worker's own last report. Nothing is promised that it did not say."""
+    days = ((C.read(agents.report_path(root, "zz-pairs")) or {}).get("evidence") or {}).get("days") or {}
+    words = {"named": "the five scores of {d} lock", "too early": "the matches of {d} are chosen", "no pair yet": "the choice for {d} is tried again", "waiting to lock": "the lock of {d} is tried again", "automatic route": "the next chance for {d} opens"}
+    some = sorted((x["next"], words[x["state"]].format(d=date.fromisoformat(d).strftime("%a %d %b"))) for d, x in days.items() if x.get("next") and x["state"] in words and C.utc(x["next"]) > now)
+    return "Next: " + some[0][1] + " " + sydney(some[0][0]) if some else None
+
+
 def pick(st, root, now):
     today = max(C.sydney_day(now), C.FIRST_DAY)
     first = next((d for d in (C.later(today, n) for n in range(3)) if S.path_of(root, "decisions", d).exists() or S.nomination(root, d) and not S.withdrawn(root, d)), today)
     day = st.date_input("Match day in Sydney", value=date.fromisoformat(first)).isoformat()
     c = card(root, day, now)
     st.markdown(card_html(c), unsafe_allow_html=True)
+    step = next_step(root, now)
+    if step:
+        st.caption(step)
     if c["state"] == "named":
         st.caption(f"Chosen from {c['compared']['pairs_compared']:,} pairs of {c['compared']['worked_out']} matches that both calculations could work out, out of {c['compared']['listed']} listed.")
         if c["prices"]:
@@ -272,6 +285,22 @@ def accuracy(st, root):
     if ways:
         with st.expander("Other ways to choose the two matches, tested in private"):
             st.dataframe([{"Rule": x["rule"].capitalize(), "Days": x["days"], "Same pair": x["same_as_in_use"], "Could not lock": x["could_not_lock"], "Finished": x["settled"], "Hits": x["hits"], "Expected": x["expected"]} for x in ways.values()], hide_index=True, use_container_width=True)
+    t = b.get("tracks") or {}
+    if t.get("days"):
+        st.subheader("Three tracks")
+        st.caption("Football alone and bookmakers alone choose their own two matches in private. Their picks are not shown, only how they did. The combined track is the V67 pick itself.")
+        st.dataframe([{"Track": x["source"].capitalize(), "Days": x["days"], "No pick": x["no_pick"], "Open": x["open"], "Finished": x["settled"], "Hits": x["hits"], "Expected": x["expected"], "Matches to choose from": x["middle_pool"]} for x in t["table"].values()], hide_index=True, use_container_width=True)
+    same = {k: x for k, x in ((b.get("private") or {}).get("table") or {}).items() if k in ("football only", "bookmakers only")}
+    if same:
+        st.write("**The same locked pair under each source alone**, with one line rule")
+        st.dataframe([{"Source": k.capitalize(), "Pairs": x["pairs"], "Hits": x["hits"], "Hit when V67 missed": x["gained"], "Missed when V67 hit": x["lost"]} for k, x in same.items()] + [{"Source": "Combined, the V67 pick", "Pairs": p["settled"], "Hits": p["won"], "Hit when V67 missed": 0, "Missed when V67 hit": 0}], hide_index=True, use_container_width=True)
+    left = (b.get("private") or {}).get("left_out")
+    if left:
+        st.caption(f"{len(left)} research moments were left out of the comparison because they were made for other matches than the locked pair.")
+    ideas = b.get("candidates") or []
+    if ideas:
+        with st.expander("Ideas from the records, tested by themselves and never applied"):
+            st.dataframe([{"Idea": x["idea"], "State": x["state"].capitalize(), "Why": x["why"], "Found by": x["found_by"]} for x in ideas], hide_index=True, use_container_width=True)
     st.subheader("Beside the other engines")
     st.caption("Each row is that engine's own saved record. They chose different matches at different times, so the rows cannot be ranked against each other.")
     mine = {"kind": "shadow, its own pair", "settled": p["settled"], "won": p["won"], "expected": p["expected"], "range": p["range"], "matches": b["same_matches"]["combined"]["matches"], "log_loss": (b["same_matches"]["combined"].get("loss") or {}).get("mean")}
@@ -288,9 +317,13 @@ def replay(st):
         st.info("No replay is stored here.")
         return
     st.warning("Replays of finished matches. None of this is a V67 result.")
+    a = C.read(here / "asof.json")
+    if a:
+        st.write(f"**The engine itself on {a['scheduled_days']} real days**, {a['from']} to {a['to']}, with its clock set back. It saw only what had arrived by each moment.")
+        st.dataframe([{"Days": a["scheduled_days"], "Pair named": a["named"], "Locked": a["locked"], "No pick": a["no_pick"], "Finished": a["settled"], "Hits": a["hits"], "Expected": round(a["expected"], 1)}], hide_index=True, use_container_width=True)
     x = r["before_and_after"]
-    st.write(f"**Before and after the repair** on {x['matches']:,} matches. The first replay had known scores of matches that were still being played.")
-    st.dataframe([{"Football calculation": "First replay", "Log loss": f"{x['log_loss']['with the leak']:.5f}"}, {"Football calculation": "Repaired", "Log loss": f"{x['log_loss']['repaired']:.5f}"}], hide_index=True, use_container_width=True)
+    st.write(f"**Before and after the repair of 30 December** on {x['matches']:,} matches. Until then the replay knew shots and expected goals that arrived only later.")
+    st.dataframe([{"Football calculation": k.capitalize(), "Log loss": f"{v:.5f}"} for k, v in x["log_loss"].items()], hide_index=True, use_container_width=True)
     g = r["engines"][next(k for k in r["engines"] if k.startswith("the benchmark"))]
     st.write(f"**All engines on the same {g['matches']} matches**, an hour before kickoff, and the same {g['separate_doubles']} separate doubles")
     st.dataframe([{"Engine": k, "Log loss": f"{v['log_loss']:.4f}", "Gain on V65": span(v["gain_on_v65"]), "Exact score": pct(v["exact"]), "Doubles hit": f"{v['doubles']['B']['hits']} of {v['doubles']['B']['doubles']}"} for k, v in g["engines"].items() if "% bookmakers" not in k], hide_index=True, use_container_width=True)

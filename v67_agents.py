@@ -18,11 +18,13 @@ import v65_state as states
 import v67_collect as collector
 import v67_config as C
 import v67_football as F
+import v67_learning as learning
 import v67_market as K
 import v67_math as X
 import v67_players as P
 import v67_results as results
 import v67_select as S
+import v67_sources as sources
 import v67_tracks as T
 
 BACKOFF = (2, 5, 10, 30)
@@ -483,14 +485,19 @@ def audit(w):
     changed = results.settle(w.root, w.now, w.scores)
     reviewed, tracked = results.reviews(w.root, w.now, w.s), results.settle_tracks(w.root, w.now, w.scores)
     problems += T.wrong(w.root)
-    board = results.board(w.root, w.now, w.s, w.scores)
+    register, learned = results.register_rows(w.root, w.scores, w.s), []
+    try:
+        learned = learning.run(w.root, w.now, register[0], w.s)
+    except Exception as exc:  # noqa: BLE001  research must not cost the grades
+        problems.append(f"learning: {type(exc).__name__}: {exc}"[:200])
+    board = results.board(w.root, w.now, w.s, w.scores, register)
     path = C.folder(w.root) / "scoreboard" / "board.json"
     before = C.read(path) or {}
     if {k: v for k, v in before.items() if k != "at"} != C.json.loads(C.encode({k: v for k, v in board.items() if k != "at"})):
         C.write(path, board)
     p = board["pairs"]
     return {"summary": f"{checked} decisions worked out again, {len(problems)} faults. {p['won']} won, {p['lost']} lost, {board['matches']['combined'].get('matches', 0)} matches compared",
-            "evidence": {"decisions_reproduced": checked, "with_earlier_settings": old, "graded": changed, "reviewed": reviewed, "tracks_graded": tracked, "disputed_results": sorted(w.scores.results.conflicts), "ideas": len(board["ideas"])}, "problems": problems,
+            "evidence": {"decisions_reproduced": checked, "with_earlier_settings": old, "graded": changed, "reviewed": reviewed, "tracks_graded": tracked, "ideas_tested": [list(x) for x in learned], "disputed_results": sorted(w.scores.results.conflicts), "ideas": len(board["ideas"])}, "problems": problems,
             "missing": [f"{board['waiting']} compared matches have no verified result yet"]*bool(board["waiting"]) + [f"match {f}: two sources give different scores" for f in sorted(w.scores.results.conflicts)][:10]}
 
 
@@ -530,8 +537,24 @@ def service_state(row, now):
     return next((name for name, words in SERVICE if any(x in why for x in words)), "unavailable")
 
 
+def second_sources(w):
+    """The daily look at the sources beside API-Football. Research only: the forecast knows nothing of it."""
+    path = C.folder(w.root) / "usage" / "sources.json"
+    old = C.read(path) or {}
+    if old.get("at") and w.now - C.utc(old["at"]) < C.timedelta(hours=24):
+        return old
+    body = {"at": w.now.isoformat(), **sources.report(w.root, w.now, F.results(w.root, w.now)[0], F.statistics(w.root, w.now))}
+    C.write(path, body)
+    return body
+
+
 def update(w):
     problems, base = [], C.folder(w.root)
+    try:
+        second = second_sources(w)
+    except Exception as exc:  # noqa: BLE001  a second source must not cost the other checks
+        second = {"error": f"{type(exc).__name__}: {exc}"[:200]}
+        problems.append("second sources: " + second["error"])
     others = {a: C.read(base / "agents" / f"{a}.json") or {} for a in AGENTS if a != "zz-update"}
     late = [a for a, r in others.items() if r.get("last_success") and w.now - C.utc(r["last_success"]) > C.timedelta(minutes=STALE_AFTER)]
     failing = [a for a, r in others.items() if r.get("failures", 0) >= 3]
@@ -546,9 +569,9 @@ def update(w):
     if size > 400_000_000:
         problems.append("data/v67 is larger than 400 MB")
     return {"summary": f"mode {C.mode(w.root, w.env)}, {C.VERSION}, {size/1e6:.1f} MB. {sum(v['verified'] == 'working' for v in services.values())} of {len(services)} outside AI services answer",
-            "evidence": {**S.about_code(w.s), "bytes": size, "older_workers_last_seen": beat, "needs_older_workers": False, "outside_ai": {"checked": release.get("at"), "weight_in_forecast": 0, "asked_by_v67": 0, "services": services},
+            "evidence": {**S.about_code(w.s), "bytes": size, "older_workers_last_seen": beat, "needs_older_workers": False, "second_sources": second, "outside_ai": {"checked": release.get("at"), "weight_in_forecast": 0, "asked_by_v67": 0, "services": services},
                          "rollback": "set the repository variable V67_ENGINE to off, or data/v67/switch.json to off"}, "problems": problems,
-            "missing": [f"{k}: {v['verified']}" for k, v in sorted(services.items()) if v["verified"] != "working"]}
+            "missing": [f"{k}: {v['verified']}" for k, v in sorted(services.items()) if v["verified"] != "working"] + [f"{who}, {what}: {x['state']}" for who, some in (second.get("access") or {}).items() for what, x in some.items() if not x["state"].startswith(("supported", "on"))]}
 
 
 JOBS = {"zz-pairs": pairs, "zz-data": data, "zz-scores": scores, "zz-news": news, "zz-market": market, "zz-tactics": tactics, "zz-critic": critic, "zz-audit": audit, "zz-design": design, "zz-update": update}
