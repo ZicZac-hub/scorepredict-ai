@@ -5,16 +5,16 @@
  "own_view_first": true,
  "review": {
   "alternative": {
-   "chance": 0.011592,
-   "change_in_expected_hits": -0.005912,
+   "chance": 0.01768,
+   "change_in_expected_hits": -0.000291,
    "instead_of": [
+    "2-0",
+    "0-2"
+   ],
+   "its_chance": 0.017972,
+   "line": [
     "1-0",
     "1-2"
-   ],
-   "its_chance": 0.017504,
-   "line": [
-    "1-1",
-    "0-2"
    ],
    "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
    "used": false
@@ -22,8 +22,8 @@
   "changes_scores": false,
   "either_match_ends_all": {
    "assumes": "the two matches are independent",
-   "chance": 0.60725,
-   "event": "CS Constantine score or Arsenal score 3 or more"
+   "chance": 0.72529,
+   "event": "CS Constantine score or 3 or more goals"
   },
   "matches": [
    {
@@ -82,7 +82,7 @@
       "chance_of_exactly_that": 0.30788,
       "chance_of_no_goal": 0.18158,
       "lines_needing_no_goal": 0,
-      "lines_with_it": 4,
+      "lines_with_it": 3,
       "most_repeated_goals": 1
      },
      "CS Constantine": {
@@ -109,83 +109,83 @@
     }
    },
    {
-    "distinct_scores": 4,
+    "distinct_scores": 3,
     "ending_events": [
      {
       "by_source": {
-       "V63": 0.32092,
-       "V64": 0.32129,
-       "exact-score prices": 0.32699
+       "V63": 0.52692,
+       "V64": 0.52173,
+       "exact-score prices": 0.53573
       },
-      "chance": 0.32105,
+      "chance": 0.5251,
+      "event": "3 or more goals",
+      "match": "Fulham v Arsenal"
+     },
+     {
+      "by_source": {
+       "V63": 0.308,
+       "V64": 0.30865,
+       "exact-score prices": 0.31538
+      },
+      "chance": 0.30823,
       "event": "Arsenal score 3 or more",
       "match": "Fulham v Arsenal"
      },
      {
       "by_source": {
-       "V63": 0.31762,
-       "V64": 0.31173,
-       "exact-score prices": 0.32724
+       "V63": 0.30408,
+       "V64": 0.29837,
+       "exact-score prices": 0.31439
       },
-      "chance": 0.31556,
+      "chance": 0.30208,
       "event": "4 or more goals",
       "match": "Fulham v Arsenal"
      },
      {
       "by_source": {
-       "V63": 0.20597,
-       "V64": 0.19643,
-       "exact-score prices": 0.20801
+       "V63": 0.20157,
+       "V64": 0.19117,
+       "exact-score prices": 0.20372
       },
-      "chance": 0.20263,
+      "chance": 0.19793,
       "event": "Fulham score 2 or more",
-      "match": "Fulham v Arsenal"
-     },
-     {
-      "by_source": {
-       "V63": 0.15918,
-       "V64": 0.15354,
-       "exact-score prices": 0.16721
-      },
-      "chance": 0.1572,
-      "event": "5 or more goals",
       "match": "Fulham v Arsenal"
      }
     ],
     "goals_ceiling": {
-     "chance_of_more": 0.31556,
-     "lines_with_two_goals_or_fewer": 4,
-     "most_goals_on_a_line": 3
+     "chance_of_more": 0.5251,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
     },
     "lines": 5,
     "match": "Fulham v Arsenal",
     "teams": {
      "Arsenal": {
-      "chance_of_exactly_that": 0.27172,
-      "chance_of_no_goal": 0.13592,
+      "chance_of_exactly_that": 0.27887,
+      "chance_of_no_goal": 0.13978,
       "lines_needing_no_goal": 0,
       "lines_with_it": 3,
-      "most_repeated_goals": 2
+      "most_repeated_goals": 1
      },
      "Fulham": {
-      "chance_of_exactly_that": 0.43293,
-      "chance_of_no_goal": 0.43293,
-      "lines_needing_no_goal": 3,
-      "lines_with_it": 3,
+      "chance_of_exactly_that": 0.43919,
+      "chance_of_no_goal": 0.43919,
+      "lines_needing_no_goal": 4,
+      "lines_with_it": 4,
       "most_repeated_goals": 0
      }
     },
     "winners": {
      "away": {
-      "chance": 0.64093,
+      "chance": 0.63762,
       "lines": 4
      },
      "draw": {
-      "chance": 0.21545,
+      "chance": 0.21723,
       "lines": 1
      },
      "home": {
-      "chance": 0.14363,
+      "chance": 0.14514,
       "lines": 0
      }
     }
@@ -194,28 +194,28 @@
   "must_stay_scoreless_on_every_line": [
    "CS Constantine"
   ],
-  "no_line_hits": 0.90618,
+  "no_line_hits": 0.90339,
   "one_event_ends_all": {
-   "chance": 0.42154,
-   "event": "CS Constantine score",
-   "match": "CR Belouizdad v CS Constantine"
+   "chance": 0.5251,
+   "event": "3 or more goals",
+   "match": "Fulham v Arsenal"
   },
   "strongest_contrary_evidence": {
-   "event": "CS Constantine score",
-   "its_chance": 0.4274,
-   "match": "CR Belouizdad v CS Constantine",
+   "event": "3 or more goals",
+   "its_chance": 0.53573,
+   "match": "Fulham v Arsenal",
    "source": "exact-score prices",
-   "spread_between_sources": 0.01166,
-   "used_chance": 0.42154
+   "spread_between_sources": 0.014,
+   "used_chance": 0.5251
   },
   "version": "zz-critic-1"
  },
- "source_sha256": "7b020e558245c68bb8cd7cd7ec2d1237b1ff9f36d1fb2451a4998e0800d2cb71",
+ "source_sha256": "c881556db2cf8ad51a19f202e5c1b5e5bcc8ca3a7235b1719096e95320051cb7",
  "text": [
   "All 5 lines need CS Constantine to stay scoreless.",
-  "CS Constantine score in CR Belouizdad v CS Constantine: that alone ends every line. Chance 42%.",
-  "The highest estimate of that is 43%, from the exact-score prices."
+  "3 or more goals in Fulham v Arsenal: that alone ends every line. Chance 53%.",
+  "The highest estimate of that is 54%, from the exact-score prices."
  ],
  "track": "official",
- "written_at": "2026-12-29T22:15:06.123795+00:00"
+ "written_at": "2026-12-29T23:05:05.991429+00:00"
 }
