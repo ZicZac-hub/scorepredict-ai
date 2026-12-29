@@ -1099,23 +1099,30 @@
       n.state !== 'closed' && n.problems.map(p => el('p', { cls: 'warn' }, p)));
   }
   /* Prices and line-ups of the provisional pair, from the lock's own price check. */
-  // A second pair the owner follows. It is never the official pick and never counts in the record.
-  function unofficialBox(day) {
-    const u = (data.unofficial || []).find(x => x.day === day);
-    if (!u || (data.v64 && data.v64.mode === 'live' && v64Day(day))) return null;
+  // The pairs the owner names, one or two a day. Never the official pick and never counted in the record.
+  function unofficialBoxes(day) {
+    const rows = (data.unofficial || []).filter(x => x.day === day);
+    if (!rows.length || (data.v64 && data.v64.mode === 'live' && v64Day(day) && rows.length < 2)) return [];
+    return rows.map((u, i) => unofficialBox(u, rows.length > 1 ? `Unofficial pick ${i + 1}` : 'Unofficial pick'));
+  }
+  function unofficialBox(u, title) {
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
     const state = u.state === 'locked' ? 'Locked ' + stamp(u.issued) : u.state === 'verified' ? (u.won ? 'Hit' : 'Missed') :
       u.state === 'void' ? 'Void' : u.state === 'closed' ? 'Not locked in time' : u.state === 'invalid' ? 'Record failed its checks' : 'Not locked yet';
-    return el('section', { cls: 'card panel review unofficial' }, el('h2', {}, 'Unofficial pick'),
+    const key = u.track && u.track !== 'unofficial' ? `${u.day} ${u.track}` : u.day, service = data.service || {};
+    return el('section', { cls: 'card panel review unofficial' }, el('h2', {}, title),
       el('p', {}, 'Your own two matches. Not the official pick, which V65 chooses alone. It never counts in the official record.'),
       ...u.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))),
       row('Status', state),
       u.state === 'waiting' && u.opens && row('Locks', stamp(u.opens) + ' – ' + time(u.closes)),
+      u.provisional && row('Provisional scores', stamp(u.as_of)),
       ...u.lines.map(([a, b, p], i) => row(`${i + 1}. ${dash(a)} + ${dash(b)}`, p.toFixed(2) + '%')),
       u.coverage != null && row('Estimate, not a guarantee', u.coverage.toFixed(1) + '%'),
+      u.provisional && el('small', {}, 'These can change until the lock.'),
+      ...((service.unofficial_waits || {})[key] || []).map(p => el('p', { cls: 'warn' }, p)),
       u.scores && row('Final', u.scores.map(dash).join(' and ')),
-      ...madeRows(((data.service || {}).unofficial_made || {})[day]));
+      ...madeRows((service.unofficial_made || {})[key]));
   }
   /* How five lines were made and, after both finals, what the review found. ``m``: v65_site.of_record or of_preview. */
   function madeRows(m) {
@@ -1323,7 +1330,7 @@
       none(`${shortDay(d.day)}. ${d.note}`), n === 5 && d.skip && el('section', { cls: 'card panel review' }, el('h2', {}, 'Why there was no pick'),
         el('p', {}, `${plural(d.skip.checks, 'check')} before the deadline. ${d.skip.last_reason ? 'Last reason: ' + d.skip.last_reason + '.' : ''}`),
         el('p', {}, 'Could the data have arrived in time? ' + d.skip.could_data_have_arrived_in_time + '.'), el('small', {}, d.skip.recovery + '. A day without a pick is not a loss.')),
-      n === 5 && namedBox(d), n === 5 && aheadBox(d), n === 5 && unofficialBox(d.day), n === 5 && weekBox(), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
+      n === 5 && namedBox(d), n === 5 && aheadBox(d), ...(n === 5 ? unofficialBoxes(d.day) : []), n === 5 && weekBox(), mine(d.day), n === 5 && decisionBox(d), archiveButton()];
     // From 22 Dec 2026 (owner, 21 Dec) the daily pick has five lines only: say so instead of padding a ten.
     if (n === 10 && d.five_only) return [modes(page), title, days(),
       none(`${shortDay(d.day)}. This day's pick has five lines only, so there is no exact ten.`), archiveButton()];
@@ -1389,7 +1396,7 @@
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
       !ten && aheadBox(d),
-      why, !ten && unofficialBox(d.day), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
+      why, ...(ten ? [] : unofficialBoxes(d.day)), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
       !ten && weekBox(),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),

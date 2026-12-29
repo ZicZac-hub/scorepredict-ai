@@ -25,6 +25,11 @@ official choose by v65 auto"). It names it 30 to 54 hours ahead (``v65_early``),
 ordinary 5%. **Matches the owner gives go into ``EXTRAS``**: the unofficial pair, locked and graded apart. An entry in
 ``PAIRS`` for such a day is read as unofficial too, and can never replace V65's choice.
 
+Owner, 29 Dec 2026: "Unofficial pick also should give same time research and priority as official one". A day may hold
+two unofficial pairs (``EXTRAS`` and ``EXTRAS_2``). Each has its own record, and each gets what the official pair gets:
+prices and evidence in the same turns, the agents' reviews before the lock, the watch at the lock and comparison
+prices after it. None of them can take the official pair's place or change its scores.
+
 Entries must be committed before the day's decision and never edited or removed afterwards: the
 validator reads them again for every later check. This module imports nothing heavy, because the
 live loop and the fixture list use it too.
@@ -143,6 +148,17 @@ EXTRAS = {
         ),
     },
 }
+# One more pair of his on a day that already has one. Same rules, separate record (``unofficial_pairs_2``).
+EXTRAS_2 = {
+    # Named by the owner at 16:22 Sydney on 29 Dec, beside the pair above. Both start at 06:30 on the 30th: it locks from midnight.
+    "2026-12-30": {
+        "asked": "2026-12-29T05:22:00+00:00",
+        "games": (
+            {"home_team_id": "64", "away_team_id": "63", "home_team": "Hull City", "away_team": "Leeds"},
+            {"home_team_id": "47", "away_team_id": "51", "home_team": "Tottenham", "away_team": "Brighton"},
+        ),
+    },
+}
 AHEAD = timedelta(hours=30)              # the fixture list's own horizon
 LIST_RETRY = timedelta(minutes=30)       # while a named match is missing from the list
 PRICES_EARLY, PRICES_LATE = timedelta(minutes=60), timedelta(minutes=12)
@@ -198,17 +214,35 @@ def floor(day):
     return .05 if by(day) == "V65" else 0.
 
 
-def extra(day):
+def extra(day, track="unofficial"):
     """The unofficial pair: the matches the owner gave for this day. From 30 Dec 2026 that is every pair of his,
-    wherever it was written down; of two for one day the later one counts."""
+    wherever it was written down; of two for one day the later one counts. ``track``: "unofficial_2" is his second one."""
     day = str(day)
+    if track == "unofficial_2":
+        return EXTRAS_2.get(day)
     given = [EXTRAS.get(day)] + ([PAIRS.get(day)] if day in PAIRS and v65_chooses(day) else [])
     return max((g for g in given if g), key=lambda g: g.get("asked", ""), default=None)
 
 
+def extras(day):
+    """[(track, pair)] of every unofficial pair of this day."""
+    from zz_agent_tools import OWN_TRACKS
+    return [(track, found) for track in OWN_TRACKS if (found := extra(day, track))]
+
+
+def locking(day):
+    """[(track, pair)] of everything that locks at midnight: the official pair (its pair is None here), then the owner's."""
+    return [*([("official", None)] if early(day) else []), *extras(day)]
+
+
 def extra_days():
-    """Every day with an unofficial pair, in order."""
+    """Every day with a first unofficial pair, in order. V64's own test follows only that one."""
     return sorted({*EXTRAS, *(d for d in PAIRS if v65_chooses(d))})
+
+
+def own_days():
+    """Every day with any unofficial pair, in order."""
+    return sorted({*extra_days(), *EXTRAS_2})
 
 
 def _other(found):
@@ -362,10 +396,10 @@ def _last_request(root, fixture_id):
     return last, False
 
 
-def next_retry(root, now, day, fixture_id):
+def next_retry(root, now, day, fixture_id, found=None):
     """(time of the next price request, None) or (None, why there is none). Given in UTC; the live
     loop's own cycle and GitHub's delays come on top."""
-    first = first_kickoff(root, day)
+    first = first_kickoff(root, day, *_other(found))
     if first is None:
         return None, "a named match is missing from the fixture list"
     if first - _utc(now) <= DEADLINE:
@@ -373,12 +407,12 @@ def next_retry(root, now, day, fixture_id):
     last, failed = _last_request(root, fixture_id)
     if last is None:
         return _utc(now), None
-    due = lock_opens(day, first) if early(day) else first
+    due = lock_opens(day, first, found) if found or early(day) else first
     return max(_utc(now), last + _price_wait(due, _utc(now), failed)), None
 
 
-def readiness(root, now, day):
-    """What still stands between a named pair and its lock, in plain words. Reads stored files only.
+def readiness(root, now, day, found=None):
+    """What still stands between a named pair and its lock, in plain words. Reads stored files only. ``found``: an unofficial pair.
 
     The prices are judged by ``v62_prices.evaluate``, the lock's own check, so this can never say
     ready where the lock would refuse. Until 23 Dec 2026 it counted every stored list, and then, until
@@ -386,7 +420,7 @@ def readiness(root, now, day):
     import v62_prices as P
     now = _utc(now)
     rows = []
-    for game, f, why in resolve(root, now, day):
+    for game, f, why in resolve(root, now, day, *_other(found)):
         name = f"{game['home_team']} v {game['away_team']}"
         row = {"match": name, "found": why is None or why[0] not in ("missing", "moved", "swapped"), "usable": 0,
                "price_minutes": None, "good_until": None}
@@ -396,7 +430,7 @@ def readiness(root, now, day):
         fid = str(f["fixture_id"])
         ev = P.for_fixture(root, f, now)
         seen = P.view(ev)
-        last, (again, none) = attempt(root, fid) or {}, next_retry(root, now, day, fid)
+        last, (again, none) = attempt(root, fid) or {}, next_retry(root, now, day, fid, *_other(found))
         asked = _last_request(root, fid)[0]
         row.update(usable=ev["accepted"], stored=ev["stored"], good_until=seen["expires"], prices=seen,
                    last_attempt=last.get("at") or (asked.isoformat() if asked else None), last_outcome=last.get("outcome"),
@@ -441,12 +475,12 @@ def matches(fixture, day=None, found=None):
 
 
 def wanted(fixture):
-    """True for a match of either pair: the fixture lists keep it whatever its league."""
+    """True for a match of any named pair: the fixture lists keep it whatever its league."""
     try:
-        own = extra(sydney_day(fixture["kickoff_utc"]))
+        own = extras(sydney_day(fixture["kickoff_utc"]))
     except (KeyError, TypeError, ValueError):
         return False
-    return matches(fixture) or bool(own) and matches(fixture, found=own)
+    return matches(fixture) or any(matches(fixture, found=found) for _, found in own)
 
 
 def missing(fixtures, now, date):
@@ -455,7 +489,7 @@ def missing(fixtures, now, date):
     A named match may fall on the UTC date before its Sydney day, so a day's list is only short
     when neither date of the pair holds the match; ``fixtures`` are the rows of all known lists."""
     now = _utc(now)
-    for day, found in (*PAIRS.items(), *EXTRAS.items()):
+    for day, found in (*PAIRS.items(), *EXTRAS.items(), *EXTRAS_2.items()):
         first = datetime.fromisoformat(day).date() - timedelta(days=1)
         if date not in (first, first + timedelta(days=1)) or not first <= (now + AHEAD).date():
             continue
@@ -598,48 +632,46 @@ def after_lock(root, now, api, games, log=None):
 
 
 def prepare(root, now, api, log=None):
-    """Prices and match evidence of a named pair, before the cycle's other requests.
+    """Prices and match evidence of every named pair, before the cycle's other requests.
 
     Same client, ledger and stored parts as every other match. Prices: hourly, then nearly every
-    cycle from ``LATE`` before kickoff. Evidence: one match per cycle, in turns, only what is due.
+    cycle from ``LATE`` before the lock. Evidence: one match of each pair per cycle, in turns, only what is due.
+    The official pair and the owner's own pairs get the same requests: first the prices of all of them, the soonest
+    lock first and the official pair first at the same time, then one evidence turn for each.
 
     Until 26 Dec 2026 the match with fewer stored parts always came first, and on a tie the first one.
-    A match in a league without player statistics never catches up, so it could keep every turn."""
+    A match in a league without player statistics never catches up, so it could keep every turn.
+    Until 29 Dec 2026 an unofficial pair waited for the official one's evidence and got no comparison after its lock."""
     import v47_pro_five as V
     import v50_big_games as v50
     import v51_sources as S
-    from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR
+    from zz_agent_tools import DIR, TRACKS
     from pathlib import Path
     now = V.utc(now)
     record = getattr(api, "receipt_clock", None)
     report, before = {"named": 0, "prices": 0, "evidence": 0}, getattr(api, "priority", False)
     try:
         api.priority = True
-        saved = Path(root) / DIR
-        for day, name in [(d, name) for d in days_ahead(now) for name in (BIG_FIVE_DIR, UNOFFICIAL_DIR)]:     # the official pair first
-            found = extra(day) if name == UNOFFICIAL_DIR else None
-            if not (found or name == BIG_FIVE_DIR and pair(day)):
-                continue
-            if (saved / name / "decisions" / (day + ".json")).exists():
-                if name == BIG_FIVE_DIR:
-                    api.priority = before                  # a comparison never touches the reserve
-                    try:
-                        later = after_lock(root, now, api, fixtures(root, now, day), log)
-                    except Exception as exc:  # noqa: BLE001  the next day's pair must still get its turn
-                        later = {"error": type(exc).__name__}
-                    api.priority = True
-                    if any(later.values()):
-                        report["after_lock"] = later
-                continue
-            soon = bool(found) or early(day)
-            start = first_kickoff(root, day, found) if soon else None
-            if start and start - now <= DEADLINE:
-                continue                  # the pair is closed: nothing for its later match can count either
-            games = [f for f in fixtures(root, now, day, *_other(found)) if V.utc(f["kickoff_utc"]) - now > DEADLINE]
-            report["named"] += len(games)
+        saved, locked, waiting = Path(root) / DIR, [], []
+        for day in days_ahead(now):
+            for place, (track, found) in enumerate([*([("official", None)] if pair(day) else []), *extras(day)]):
+                if (saved / TRACKS[track] / "decisions" / (day + ".json")).exists():
+                    locked.append((day, found))
+                    continue
+                soon = bool(found) or early(day)
+                start = first_kickoff(root, day, *_other(found)) if soon else None
+                if start and start - now <= DEADLINE:
+                    continue                  # the pair is closed: nothing for its later match can count either
+                games = [f for f in fixtures(root, now, day, *_other(found)) if V.utc(f["kickoff_utc"]) - now > DEADLINE]
+                report["named"] += len(games)
+                if games:
+                    opens = lock_opens(day, min(V.utc(g["kickoff_utc"]) for g in games), found) if soon else min(V.utc(g["kickoff_utc"]) for g in games)
+                    waiting.append((opens, day, place, found, soon, start, games))
+        waiting.sort(key=lambda w: w[:3])
+        for opens, day, _, found, soon, _, games in waiting:
             for f in games:
                 last, failed = _last_request(root, f["fixture_id"])
-                due = V.utc(f["kickoff_utc"]) if not soon else lock_opens(day, min(V.utc(g["kickoff_utc"]) for g in games), found)
+                due = opens if soon else V.utc(f["kickoff_utc"])
                 wait = _price_wait(due, now, failed)
                 if last is not None and now - last < wait:
                     continue
@@ -654,9 +686,10 @@ def prepare(root, now, api, log=None):
                 if got or calls != getattr(api, "calls", None):
                     _note(root, f, seen, "no_usable_answer" if not got else "new_prices" if after != before_prices
                           else "same_prices_again", provider_update=after)
-            # One match per cycle, in turns. The reserve is for prices, locks and results: evidence may use
-            # it only while nothing is stored for the match yet or its lock is near.
-            turn = next_evidence(root, games, now) if games else None
+        # One match of each pair per cycle, in turns. The reserve is for prices, locks and results: evidence may use
+        # it only while nothing is stored for the match yet or its lock is near.
+        for _, day, _, found, soon, start, games in waiting:
+            turn = next_evidence(root, games, now)
             if turn:
                 f, due = turn
                 opens = lock_opens(day, start, found) if soon else V.utc(f["kickoff_utc"])
@@ -668,6 +701,16 @@ def prepare(root, now, api, log=None):
                     _collected(root, f, S.receipt_time(api, now), due, got, calls is None or api.calls > calls)
                     report["evidence"] += got["new_lists"] + len(got["new_parts"])
                 api.priority = True
+        # Pairs that are locked already, last of all: a comparison never touches the reserve.
+        api.priority = before
+        for day, found in locked:
+            try:
+                later = after_lock(root, now, api, fixtures(root, now, day, *_other(found)), log)
+            except Exception as exc:  # noqa: BLE001  the next pair must still get its turn
+                later = {"error": type(exc).__name__}
+            if any(later.values()):
+                old = report.get("after_lock", {})
+                report["after_lock"] = {k: old[k] + v if isinstance(old.get(k), int) and isinstance(v, int) else v for k, v in {**old, **later}.items()} if old else later
     finally:
         api.priority = before
     return report

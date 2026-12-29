@@ -25,6 +25,7 @@ def extra(named, monkeypatch):                                                  
     rows = L.rows
     monkeypatch.setattr(O, "PAIRS", {})
     monkeypatch.setattr(O, "EXTRAS", {DAY: CHOSEN})
+    monkeypatch.setattr(O, "EXTRAS_2", {})
     monkeypatch.setattr(O, "listed", lambda root, day, found=None: fixtures if day == DAY and found else [])
     monkeypatch.setattr(L, "rows", lambda root, now, day, found=None: asked.append(found) or rows(root, now, day))
     monkeypatch.setattr(U.official, "sources_problem", lambda root, leg, cutoff: None)
@@ -134,3 +135,143 @@ def test_the_two_pairs_of_boxing_day():
     assert names(O.pair(day)) == ["Al Nasr", "Kawkab Marrakech"] and names(O.extra(day)) == ["CA Bizertin", "Stade Tunisien"]
     assert O.lock_opens(day, O._utc("2026-12-25T15:45:00Z")).isoformat() == "2026-12-25T13:00:00+00:00"
     assert O.lock_opens(day, O._utc("2026-12-25T13:00:00Z"), O.extra(day)).isoformat() == "2026-12-25T12:00:00+00:00"
+
+
+# ------------------------------------------------------------------ two pairs a day, with the official pair's share of the work
+
+SECOND = "unofficial_2"
+
+
+@pytest.fixture
+def both(extra, monkeypatch):
+    """The same two matches named as both unofficial pairs of the day."""
+    monkeypatch.setattr(O, "EXTRAS_2", {DAY: {**CHOSEN, "asked": (MIDNIGHT - timedelta(hours=4)).isoformat()}})
+    return extra
+
+
+def test_the_second_pair_has_its_own_record_and_grade(both):
+    import hit_miss as H
+    assert both["lock"](MIDNIGHT) == [{"day": DAY, "state": "locked"}, {"day": DAY, "track": SECOND, "state": "locked"}]
+    root = both["root"]
+    first, second = saved(root), base.read(U.path_of(root, DAY, SECOND))
+    assert U.valid(first, DAY, root) and U.valid(second, DAY, root, SECOND)
+    assert not U.valid(second, DAY, root) and not U.valid(first, DAY, root, SECOND)              # neither may stand in for the other
+    assert [p.parent.parent.name for p in (U.path_of(root, DAY), U.path_of(root, DAY, SECOND))] == ["unofficial_pairs", "unofficial_pairs_2"]
+    kept = H.update(context(root, MIDNIGHT + MIN))
+    assert kept["unofficial"]["PENDING"] == kept[SECOND]["PENDING"] == 1 and kept["official"]["PENDING"] == 0 and not kept["not_saved"]
+    assert {r.split(",")[1] for r in (H.folder(root) / "record.csv").read_text().splitlines()[1:]} == {"unofficial", SECOND}
+    assert [r["track"] for r in M._unofficial(root, MIDNIGHT, {})] == ["unofficial", SECOND]
+    assert {(t, n) for t, n in watch.made(root)} == {("unofficial", DAY + ".json"), (SECOND, DAY + ".json")}
+
+
+def test_one_pair_that_fails_never_stops_the_other(both, monkeypatch):
+    scan = L.scan
+    monkeypatch.setattr(U.midnight, "scan", lambda root, now, day, found: 1/0 if found == O.EXTRAS[DAY] else scan(root, now, day, found))
+    rows = both["lock"](MIDNIGHT)
+    assert rows[0] == {"day": DAY, "state": "error", "reason": "ZeroDivisionError"} and rows[1]["state"] == "locked"
+    assert saved(both["root"]) is None
+
+
+def test_the_agents_review_a_preview_and_the_lock_replaces_it(both, monkeypatch):
+    import zz_agent_v65 as Z
+    root, at = both["root"], MIDNIGHT - 3*60*MIN
+    monkeypatch.setattr(U.v65, "active", lambda *a: {"record_sha256": "x"})
+    monkeypatch.setattr(U.v65, "weights", lambda root: {"mode": "baseline", "form": "linear", "weights": {"v63": .65, "v64": .35}})
+    monkeypatch.setattr(U.v65, "answers_for", lambda second, legs, leagues: [(None, "no answer")]*2)
+    monkeypatch.setattr(U.v65, "league_ids", lambda *a: {})
+    monkeypatch.setattr(O, "days_ahead", lambda now: [DAY])
+    monkeypatch.setattr(O, "readiness", lambda *a: [{"state": "too_old", "text": "Prices are old"}])
+    both["clock"]["now"], both["updated"] = at, at
+    rows = U.preview(context(root, at))
+    assert [(r["track"], r["state"], len(r.get("lines", ()))) for r in rows] == [("unofficial", "preview only", 5), (SECOND, "preview only", 5)]
+    seen = Z.sets(root, at + MIN)
+    assert [(s["track"], s["locked"], len(s["lines"])) for s in seen] == [("unofficial", False, 5), (SECOND, False, 5)]
+    shown = U.view(root, at + MIN, DAY, {}, SECOND)
+    assert shown["state"] == "waiting" and shown["provisional"] and len(shown["lines"]) == 5 and shown["problems"] == ["Prices are old"]
+    assert not U.path_of(root, DAY).exists() and U.open_preview(root, "unofficial", at + 91*MIN) is None      # it runs out with its prices
+    path = U._preview_path(root, SECOND)
+    good = path.read_text()
+    path.write_text(json.dumps({**json.loads(good), "coverage": .9}))
+    assert U.open_preview(root, SECOND, at + MIN) is None                                                      # changed: shown nowhere
+    path.write_text(good)
+    write = U.path_of(root, DAY, SECOND)
+    write.parent.mkdir(parents=True)
+    write.write_text("{}")
+    assert [s["track"] for s in Z.sets(root, at + MIN)] == ["unofficial"]                                      # decided: no preview any more
+
+
+def test_every_pair_gets_its_prices_and_a_turn_in_one_cycle(tmp_path, monkeypatch):
+    import v51_sources as S
+    now = KO - timedelta(hours=9)
+    game = lambda i: {"fixture_id": str(i), "home_team": f"H{i}", "away_team": f"A{i}", "home_team_id": str(2*i), "away_team_id": str(2*i + 1),      # noqa: E731
+                      "kickoff_utc": KO.isoformat(), "league_id": 1}
+    pools = {"official": [game(1), game(2)], "unofficial": [game(3), game(4)], SECOND: [game(5), game(6)]}
+    named = {t: {"asked": (now - 60*MIN).isoformat(), "games": (), "track": t} for t in pools}
+    monkeypatch.setattr(O, "PAIRS", {DAY: named["official"]})
+    monkeypatch.setattr(O, "EXTRAS", {DAY: named["unofficial"]})
+    monkeypatch.setattr(O, "EXTRAS_2", {DAY: named[SECOND]})
+    monkeypatch.setattr(O, "days_ahead", lambda at: [DAY])
+    monkeypatch.setattr(O, "fixtures", lambda root, at, day, found=None: pools[(found or named["official"])["track"]])
+    monkeypatch.setattr(O, "first_kickoff", lambda root, day, found=None: KO)
+    prices, turns, compared = [], [], []
+    monkeypatch.setattr(S, "refresh_odds", lambda root, api, f, at: prices.append(f["fixture_id"]) or True)
+    monkeypatch.setattr(S, "collect_leg", lambda root, f, at, **k: turns.append(f["fixture_id"]) or {"new_lists": 0, "new_parts": []})
+    api = SimpleNamespace(ready=True, calls=0, priority=False)
+    assert O.prepare(tmp_path, now, api)["named"] == 6
+    assert prices == ["1", "2", "3", "4", "5", "6"] and turns == ["1", "3", "5"] and api.priority is False
+    O.prepare(tmp_path, now + 5*MIN, api)
+    assert turns[3:] == ["2", "4", "6"]
+    # After the locks every pair is compared once more, never from the reserve.
+    monkeypatch.setattr(O, "after_lock", lambda root, at, api, games, log=None: compared.append((games[0]["fixture_id"], api.priority)) or {"lineups": 1, "prices": 1})
+    for sub in ("exact_five_big", "unofficial_pairs", "unofficial_pairs_2"):
+        path = tmp_path / "zz_agents" / sub / "decisions" / (DAY + ".json")
+        path.parent.mkdir(parents=True)
+        path.write_text("{}")
+    got = O.prepare(tmp_path, now + 10*MIN, api)
+    assert got["named"] == 0 and got["after_lock"] == {"lineups": 3, "prices": 3} and compared == [("1", False), ("3", False), ("5", False)]
+
+
+def test_the_lock_of_every_pair_is_watched(both, monkeypatch):
+    root = both["root"]
+    monkeypatch.setattr(O, "days_ahead", lambda now: [DAY])
+    opens, closes, first, day, track = watch.next_window(root, MIDNIGHT - 15*MIN)
+    assert (opens, closes, first, day, track) == (MIDNIGHT, MIDNIGHT + watch.STAY, KO, DAY, "unofficial")
+    clock, sent = {"now": MIDNIGHT - 15*MIN}, []
+
+    def sleep(seconds):
+        clock["now"] += timedelta(seconds=seconds)
+
+    def one(root):                                                                      # the second pair locks first
+        track = SECOND if not U.path_of(root, DAY, SECOND).exists() else "unofficial"
+        path = U.path_of(root, DAY, track)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}")
+        return True
+    monkeypatch.setattr(U, "valid", lambda rec, day, root=None, track="unofficial": True)
+    out = watch.watch(root, clock=lambda: clock["now"], sleep=sleep, refresh=lambda: None, ask=one, confirm=lambda root: None,
+                      publish=lambda root: sent.append(len(watch.made(root))) or True)
+    assert out["track"] == "unofficial" and out["locked"] and sent[0] == 1 and len(sent) == 3
+    assert watch.next_window(root, MIDNIGHT + MIN) is None
+
+
+def test_the_outside_panel_takes_the_next_pair_when_one_is_answered():
+    import llm_research_panel as P
+    import zz_agent_shadow as shadow
+    pairs = [([{"fixture_id": "1"}, {"fixture_id": "2"}], {"kind": "official preview"}), ([{"fixture_id": "3"}, {"fixture_id": "4"}], {"kind": "unofficial preview"})]
+    row = lambda i: {"provider": "API-Football", "fixture_id": str(i)}                                                                             # noqa: E731
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(shadow, "open_pairs", lambda root, now: pairs)
+        m.setattr(P, "_shared_pair", lambda clock, rows, frozen, slots, targets, bound:
+                  ([], {"state": "pair_not_eligible_or_already_frozen", "bound_to": bound}) if ("API-Football", targets[0]["fixture_id"]) in frozen else ([row(targets[0]["fixture_id"])], {"bound_to": bound}))
+        assert P.shared_pair(None, None, {}, set(), 2)[1]["bound_to"]["kind"] == "official preview"
+        assert P.shared_pair(None, None, {}, {("API-Football", "1")}, 2)[1]["bound_to"]["kind"] == "unofficial preview"
+        rows, status = P.shared_pair(None, None, {}, {("API-Football", "1"), ("API-Football", "3")}, 2)
+        assert rows == [] and status["bound_to"]["kind"] == "official preview"
+
+
+def test_the_pairs_of_30_december():
+    names = lambda found: [g["home_team"] for g in found["games"]]             # noqa: E731
+    day = "2026-12-30"
+    assert [(t, names(f)) for t, f in O.extras(day)] == [("unofficial", ["ASM Oran", "Masr"]), (SECOND, ["Hull City", "Tottenham"])]
+    assert [t for t, _ in O.locking(day)][-2:] == ["unofficial", SECOND]
+    assert O.lock_opens(day, O._utc("2026-12-29T19:30:00Z"), O.extra(day, SECOND)).isoformat() == "2026-12-29T13:00:00+00:00"

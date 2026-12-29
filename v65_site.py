@@ -12,7 +12,7 @@ from pathlib import Path
 
 import v65_double as v65
 from v56_double import V, read, slate
-from zz_agent_tools import BIG_FIVE_DIR, DIR
+from zz_agent_tools import BIG_FIVE_DIR, DIR, TRACKS
 
 SOURCES = {"exact-score prices": "exact-score prices", "goal prices": "win/draw/win and goal prices", "team strengths": "team strength from past matches",
            "measured expected goals": "measured expected goals", "injury list": "injury list", "confirmed line-ups": "confirmed line-ups"}
@@ -40,7 +40,7 @@ def release(root, now):
     tried = w["decision"]["tried"][-1]["gain_on_v63"] if w["decision"]["tried"] else None
     board = read(Path(root) / DIR / "v65" / "scoreboard.json") or {}
     pairs = {}
-    for track in ("official", "unofficial"):
+    for track in TRACKS:
         t = (board.get("pairs") or {}).get(track) or {}
         arms = t.get("arms") or {}
         pairs[track] = {"compared": t.get("compared", 0), "pending": (t.get("states") or {}).get("pending", 0), "void": (t.get("states") or {}).get("void", 0),

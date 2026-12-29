@@ -2,7 +2,7 @@
 
 Owner, 27 Dec 2026: "store this all hit miss data information to keep safe in my repo for future".
 
-One file per pick, ``data/zz_agents/hit_miss/<official|unofficial>/<day>.json``, and one table of all of
+One file per pick, ``data/zz_agents/hit_miss/<official|unofficial|unofficial_2>/<day>.json``, and one table of all of
 them, ``data/zz_agents/hit_miss/record.csv``. The decisions and finals stay where they are; this is a second,
 readable copy that no clean-up removes and that never drops an old day:
 
@@ -22,10 +22,10 @@ import v53_slate as slate
 import v56_double as base
 import v57_big_five as daily
 from v56_double import settle
-from zz_agent_tools import DIR, UNOFFICIAL_DIR, write
+from zz_agent_tools import DIR, OWN_TRACKS, write
 
 FOLDER = "hit_miss"
-KINDS = ("official", "unofficial")
+KINDS = ("official", *OWN_TRACKS)          # "unofficial_2": the owner's second pair of a day
 RESULT = {"void": "VOID", "pending": "PENDING", "skipped": "NO PICK"}
 FIELDS = ("day", "kind", "result", "match_1", "score_1", "match_2", "score_2", "winning_line", "line_1", "line_2", "line_3",
           "line_4", "line_5", "chance_any_line", "locked_at", "engine", "note", "decision_sha256")
@@ -36,7 +36,7 @@ def folder(root):
 
 
 def decisions(root, kind):
-    where = daily.folder(root) if kind == "official" else Path(root) / DIR / UNOFFICIAL_DIR
+    where = daily.folder(root) if kind == "official" else Path(root) / DIR / OWN_TRACKS[kind]
     return sorted((where / "decisions").glob("*.json"))
 
 
@@ -66,8 +66,8 @@ def grade(root, kind, day, rec, finals, now):
 
 
 def _checked(ctx, kind, day, rec, registration):
-    if kind == "unofficial":
-        return unofficial.valid(rec, day, ctx.root)
+    if kind in OWN_TRACKS:
+        return unofficial.valid(rec, day, ctx.root, kind)
     return daily.validate(ctx.root, rec, day, registration, ctx.now, archive=True)
 
 

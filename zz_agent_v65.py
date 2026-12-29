@@ -23,7 +23,7 @@ import v47_pro_five as V
 import v51_sources as S
 import v56_double as base
 from v56_double import read, settle, shape, slate
-from zz_agent_tools import BIG_FIVE_DIR, DIR, UNOFFICIAL_DIR, utc, wilson, write
+from zz_agent_tools import BIG_FIVE_DIR, DIR, OWN_TRACKS, TRACKS, utc, wilson, write
 
 FOLDER = "v65"
 ARMS = ("v63", "v64", "v65", "market")
@@ -40,7 +40,7 @@ def folder(root):
 
 
 def _decisions(root, track):
-    where = Path(root) / DIR / (BIG_FIVE_DIR if track == "official" else UNOFFICIAL_DIR) / "decisions"
+    where = Path(root) / DIR / TRACKS[track] / "decisions"
     for path in sorted(where.glob("????-??-??.json")):
         rec = read(path)
         if isinstance(rec, dict):
@@ -55,9 +55,10 @@ def _parts(rec):
 
 
 def sets(root, now):
-    """Open five-line sets, the nearest first: previews of V65 and decisions whose matches are not long over."""
+    """Open five-line sets, the nearest first: previews of V65 and decisions whose matches are not long over.
+    The owner's own pairs are in it from their preview on, like the official one."""
     out, now = [], utc(now)
-    for track in ("official", "unofficial"):
+    for track in TRACKS:
         for day, rec in _decisions(root, track):
             try:
                 kicks = [utc(x["fixture"]["kickoff_utc"]) for x in rec["legs"]]
@@ -79,13 +80,22 @@ def sets(root, now):
                         "coverage": view["coverage"], "cutoff": view["as_of"]})
     except (KeyError, TypeError, ValueError):
         pass
+    import unofficial_pair
+    for track in OWN_TRACKS:
+        view = unofficial_pair.open_preview(root, track, now)
+        if view:
+            out.append({"day": view["day"], "track": track, "locked": False, "engine": "V65", "fixtures": view["fixtures"], "grids": view["grids"], "lines": view["lines"],
+                        "parts": view["parts"], "sha256": view["record_sha256"], "first": min(utc(f["kickoff_utc"]) for f in view["fixtures"]),
+                        "coverage": view["coverage"], "cutoff": view["as_of"]})
     return sorted(out, key=lambda s: (s["first"], s["track"]))
 
 
 def watched(root, now, limit=8):
-    """[(why, fixture)] the market and tactics agents follow: both pairs, the preview, then the next most relevant."""
+    """[(why, fixture)] the market and tactics agents follow: every match of every pair, then the next most relevant."""
     import zz_agent_matches as matches
-    return matches.targets(root, now)[:limit]
+    found = matches.targets(root, now)
+    pairs = [x for x in found if x[0] in ("official", "unofficial")]
+    return pairs + [x for x in found if x[0] not in ("official", "unofficial")][:max(2, limit - len(pairs))]
 
 
 def coverage(grids, lines):
@@ -458,8 +468,8 @@ def audit(ctx):
     import v57_big_five as daily
     import v65_double as v65
     root, now, finals = ctx.root, ctx.now, V._results(ctx.root)
-    tables, bad, checked, rows, decided = {}, [], 0, {}, {"official": {}, "unofficial": {}}
-    for track in ("official", "unofficial"):
+    tables, bad, checked, rows, decided = {}, [], 0, {}, {track: {} for track in TRACKS}
+    for track in TRACKS:
         rows[track], counts = [], defaultdict(int)
         for day, rec in _decisions(root, track):
             if not v65.is_v65(rec):
@@ -477,7 +487,7 @@ def audit(ctx):
             checked += 1
             try:
                 why = reproduce(rec)
-                ok = daily.validate(root, rec, day, None, now, archive=True) if track == "official" else unofficial_pair.valid(rec, day, root)
+                ok = daily.validate(root, rec, day, None, now, archive=True) if track == "official" else unofficial_pair.valid(rec, day, root, track)
                 why = why or (None if ok else "the engine's own validator refuses it")
             except base.BAD as exc:
                 why = type(exc).__name__
@@ -502,7 +512,7 @@ def audit(ctx):
     write(folder(root) / "scoreboard.json", {**report, "sha256": V.digest(report)})
     o = tables["official"]
     text = (f"{checked} V65 decisions reproduced independently, {len(bad)} problems. Official pairs compared {o['compared']}, register matches compared {matches['compared']}")
-    return {"summary": text, "metrics": {"checked": checked, "problems": bad, "official": o, "unofficial": tables["unofficial"], "matches": matches, "rollback_triggers": found,
+    return {"summary": text, "metrics": {"checked": checked, "problems": bad, "official": o, **{track: tables[track] for track in OWN_TRACKS}, "matches": matches, "rollback_triggers": found,
                                          **done, "research_only": True, "live_change": False},
             "finding": {"sources": ["sealed decisions", "verified 90-minute results", "the prospective register"], "confidence": "ranges resample whole Sydney days",
                         "observations": [text], "recommendations": [], "influence": "none: a failed check opens an issue", "next": "the next verified result"}}
@@ -543,7 +553,7 @@ def _ai(root, now, finals):
     briefing, so their mean is one source. Compared with the same grid without it."""
     import v65_double as v65
     out, rows = {"pairs": 0, "legs_with_votes": 0, "with": 0, "without": 0, "log_gain": None, "weight_tested": AI_WEIGHT}, []
-    for track in ("official", "unofficial"):
+    for track in TRACKS:
         for day, rec in _decisions(root, track):
             if not v65.is_v65(rec):
                 continue
@@ -687,7 +697,7 @@ def reviews(root, now, finals):
     when a result is corrected or the provider delivers a missing part."""
     import zz_agent_critic as critic
     made = total = 0
-    for track in ("official", "unofficial"):
+    for track in TRACKS:
         for day, rec in _decisions(root, track):
             if day < REVIEW_FROM or not rec.get("legs"):
                 continue

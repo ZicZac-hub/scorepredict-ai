@@ -1,6 +1,7 @@
 """Match research: one dossier per match that matters, refreshed by the agents.
 
-Which matches: the official pair of today and tomorrow (locked, named or previewed), then the
+Which matches: the official pair of today and tomorrow (locked, named or previewed) and the owner's
+unofficial pairs of the same days, with the same share of the work, then the
 matches with the most predictable scores, then big-league matches of the coming days
 (``v60_ahead`` collects those). What is in it: both teams' stored seasons, home and away form,
 the usual scores, meetings, measured xG, rest, absences, line-ups, how the prices moved, and what
@@ -60,11 +61,9 @@ def targets(root, now):
                 add("official", f)
             for f in (O.outlook(root, now, day) or {}).get("fixtures") or []:
                 add("official", f)
-    # Both engines share the official fixtures. Also cover the separate named
-    # unofficial pair before spending a dossier slot on general research.
-    for day in owner.days_ahead(now):
-        if owner.extra(day):
-            for f in owner.fixtures(root, now, day, owner.extra(day)):
+        # Every unofficial pair of the day comes before the next day's matches and before all general research.
+        for _, found in owner.extras(day):
+            for f in owner.fixtures(root, now, day, found):
                 add("unofficial", f)
     preview = (read(base / "v52" / "games_preview.json") or {}).get("games") or []
     ranked = sorted((g for g in preview if g.get("core")), key=lambda g: -sum(p for _, p in g["top"][:5]))
@@ -355,7 +354,7 @@ def displaced_previews(root, now, wanted):
             if (received > now or utc(f["kickoff_utc"]) != utc(d["kickoff"])
                     or owner.sydney_day(f["kickoff_utc"]) != d["day"]
                     or f["home_team"] != d["home"] or f["away_team"] != d["away"]
-                    or owner.matches(f) or (owner.extra(d["day"]) and owner.matches(f, d["day"], owner.extra(d["day"])))
+                    or owner.wanted(f)
                     or official.fixture_problem(root, f, now, rows)):
                 continue
             replaced.append(("coming", {**f, "fixture_id": path.stem}))

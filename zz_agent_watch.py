@@ -30,7 +30,7 @@ import sys
 import tempfile
 import time
 
-from zz_agent_tools import BIG_FIVE_DIR, DIR, HERE, big_five_pending, read, utc
+from zz_agent_tools import BIG_FIVE_DIR, DIR, HERE, TRACKS, big_five_pending, read, utc
 
 AHEAD = timedelta(minutes=20)           # a run this long before a window opens stays for it
 EVERY = 45                              # seconds between two checks inside the window
@@ -57,21 +57,25 @@ def limits(day):
 def midnight_window(root, now):
     """(open, close, first kickoff, day) of the next midnight lock of a named pair, or None. After its
     first ``STAY`` the normal runs keep trying, and the last ``LAST`` before its deadline is watched again.
-    Both come from the fixture list alone: the preview often holds only the earlier of the two matches."""
+    Both come from the fixture list alone: the preview often holds only the earlier of the two matches.
+
+    A pair of the owner's own is watched in the same way. Its window has a fifth part, its track. The sooner window
+    comes first, and at the same time the official one: a check inside any window looks at every pair that is due."""
     import v59_owner_pair as owner
-    now = utc(now)
+    now, found = utc(now), []
     for day in owner.days_ahead(now):
-        if not owner.early(day) or decided(root, day):
-            continue
-        first = owner.first_kickoff(root, day)
-        opens = owner.lock_opens(day, first)
-        end = first - owner.LAST_LOCK if first else None
-        closes = min(opens + STAY, end) if end else opens + STAY
-        if closes > now:
-            return opens, closes, first or opens, day
-        if end and end > now:
-            return max(opens, end - LAST), end, first, day
-    return None
+        for place, (track, own) in enumerate(owner.locking(day)):
+            if decided(root, day, track):
+                continue
+            first = owner.first_kickoff(root, day, *owner._other(own))
+            opens = owner.lock_opens(day, first, own)
+            end, part = first - owner.LAST_LOCK if first else None, (track,) if own else ()
+            closes = min(opens + STAY, end) if end else opens + STAY
+            if closes > now:
+                found.append((opens, day, place, (opens, closes, first or opens, day, *part)))
+            elif end and end > now:
+                found.append((max(opens, end - LAST), day, place, (max(opens, end - LAST), end, first, day, *part)))
+    return min(found, key=lambda w: w[:3])[3] if found else None
 
 
 def next_window(root, now):
@@ -108,9 +112,20 @@ def kickoff_window(root, now):
     return None
 
 
-def decided(root, day):
+def decided(root, day, track="official"):
     """True once any decision file exists: nothing may be decided again. It does not mean locked."""
-    return (Path(root) / DIR / BIG_FIVE_DIR / "decisions" / (day + ".json")).exists()
+    return (Path(root) / DIR / TRACKS[track] / "decisions" / (day + ".json")).exists()
+
+
+def made(root):
+    """Every decision of every pair that this checkout holds."""
+    return {(track, p.name) for track, sub in TRACKS.items() for p in (Path(root) / DIR / sub / "decisions").glob("*.json")}
+
+
+def own_state(root, day, track):
+    """What the decision file of one of the owner's own pairs really is, in the words of ``lock_state``."""
+    import unofficial_pair
+    return "LOCALLY_SAVED" if unofficial_pair.valid(read(unofficial_pair.path_of(root, day, track)), day, root, track) else "INVALID"
 
 
 def lock_state(root, day, now):
@@ -222,8 +237,10 @@ def watch(root, *, clock=None, sleep=time.sleep, refresh=refresh, ask=ask, confi
     found = next_window(root, clock())
     if not found or found[0] - clock() > AHEAD:
         return {"watched": False, "next": found and found[0].isoformat()}
-    opens, closes, ko, day = found
-    report = {"watched": True, "day": day, "first_kickoff": ko.isoformat(), "checks": 0, "failed": 0, "locked": False}
+    opens, closes, ko, day = found[:4]
+    track, known = found[4] if len(found) > 4 else "official", made(root)
+    report = {"watched": True, "day": day, "first_kickoff": ko.isoformat(), "checks": 0, "failed": 0, "locked": False,
+              **({"track": track} if track != "official" else {})}
     while clock() < closes:
         wait = (opens - clock()).total_seconds()
         if wait > 0:
@@ -238,10 +255,17 @@ def watch(root, *, clock=None, sleep=time.sleep, refresh=refresh, ask=ask, confi
         except Exception as exc:  # noqa: BLE001  one failed check must not end the watch
             report["failed"] += 1
             print(f"::warning::A window check failed: {type(exc).__name__}")
-        if decided(root, day):               # whatever it is, nothing can be decided again
-            report["state"] = state(root, day, clock())
+        if decided(root, day, track):        # whatever it is, nothing can be decided again
+            report["state"] = state(root, day, clock()) if track == "official" else own_state(root, day, track)
             report["locked"] = report["state"] in LOCKED
             break
+        if made(root) - known:               # another pair locked in this window: sent now, not when the window ends
+            known = made(root)
+            try:
+                publish(root)
+            except (Conflict, OSError, subprocess.SubprocessError) as exc:
+                report["failed"] += 1
+                print(f"::warning::A lock beside the watched pair was not sent yet: {type(exc).__name__}")
         sleep(max(0, min(EVERY, (closes - clock()).total_seconds())))
     # The lock is sent first. The audit's own check follows and can never hold it back.
     try:

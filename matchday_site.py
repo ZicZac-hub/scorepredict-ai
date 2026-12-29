@@ -770,11 +770,11 @@ def _v65(what, *args):
 
 
 def _unofficial(root, cutoff, finals):
-    """The second pair the owner follows, by day. Never part of the official picks or their record."""
+    """The pairs the owner named himself, by day. Never part of the official picks or their record."""
     try:
         import unofficial_pair
         import v59_owner_pair as owner
-        rows = [unofficial_pair.view(root, cutoff, day, finals) for day in owner.extra_days()[-7:]]
+        rows = [unofficial_pair.view(root, cutoff, day, finals, track) for day in owner.own_days()[-7:] for track, _ in owner.extras(day)]
         return [{**r, "lines": [[a, b, round(100*p, 2)] for (a, b), p in zip(r.get("lines") or [], r.get("chances") or [])],
                  "coverage": round(100*r["coverage"], 1) if r.get("coverage") else None} for r in rows]
     except Exception:  # noqa: BLE001  the page never depends on it
@@ -782,12 +782,18 @@ def _unofficial(root, cutoff, finals):
         return []
 
 
+def _unofficial_waits(rows):
+    """What each open unofficial pick still waits for. With the pick's details, which may speak of prices and their sources."""
+    return {r["day"] if r["track"] == "unofficial" else f"{r['day']} {r['track']}": r.pop("problems") for r in rows if "problems" in r}
+
+
 def _unofficial_made(root, rows):
     """How each unofficial pick was made and what its review says: shown with the pick's details, which may name engines."""
     try:
         import unofficial_pair
-        saved = {r["day"]: _read(unofficial_pair.path_of(root, r["day"])) for r in rows if r["state"] in ("locked", "verified", "void")}
-        return {day: _v65("of_record", root, day, rec, "unofficial") for day, rec in saved.items() if rec}
+        first = unofficial_pair.FIRST          # its key is the plain day, the second pair's is "<day> unofficial_2"
+        saved = {(r["day"], r["track"]): _read(unofficial_pair.path_of(root, r["day"], r["track"])) for r in rows if r["state"] in ("locked", "verified", "void")}
+        return {day if track == first else f"{day} {track}": _v65("of_record", root, day, rec, track) for (day, track), rec in saved.items() if rec}
     except Exception:  # noqa: BLE001
         LOG.exception("Unofficial details unavailable")
         return {}
@@ -1094,6 +1100,7 @@ def build(root=None, now=None, *, history=True):
         except (KeyError, *v.BAD):
             continue
     unofficial = _unofficial(root, cutoff, finals)
+    waits = _unofficial_waits(unofficial)
     return {"now": cutoff.isoformat(), "today": today, "focus": focus,
             "latest_verified_at": max(verified_times).isoformat() if verified_times else None,
             "days": [(first + timedelta(days=i)).isoformat() for i in range(5)],
@@ -1101,7 +1108,7 @@ def build(root=None, now=None, *, history=True):
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": unofficial, "week": _week(root, cutoff) if website_routing.shows(website_routing.V56_BIG, today) else None,
             **_v64(root, cutoff, finals),
-            "prediction_archive": prediction_archive, "service": {**_service(base, doubles, today), "unofficial_made": _unofficial_made(root, unofficial)},
+            "prediction_archive": prediction_archive, "service": {**_service(base, doubles, today), "unofficial_made": _unofficial_made(root, unofficial), "unofficial_waits": waits},
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "agents": _agents(root, cutoff),
             "performance": {"single": _performance(picks, "won"),
