@@ -18,14 +18,11 @@ IDEAS = 6                                                    # single feature gr
 
 def prepared(args):
     work = args.work
-    squads = None
-    if not (work / "features.pkl").exists():
-        squads = P.Squads(args.root, datetime.now(timezone.utc))
-    foot = Y.Football(args.root, work, squads)
+    foot = Y.Football(args.root, work, lambda: P.Squads(args.root, datetime.now(timezone.utc)))
     rates = Y.kept(work / "forecast.pkl", foot.forecast)
     settings = {"shape": Y.SHAPE, "scores_share": Y.RULES["scores_share"], "margin_method": Y.RULES["margin_method"]}
     test = [r for r in foot.all if r[1] >= Y.MONTHS[0]]
-    found = Y.kept(work / "prices.pkl", lambda: Y.with_prices(args.root, test, settings))
+    found = Y.kept(work / "prices.pkl", lambda: Y.with_prices(args.root, test, settings), Y.MARKET)
     return foot, rates, found
 
 
@@ -48,7 +45,7 @@ def player_effect(foot, rates, ridge=30.):
         return b/size
     out, tested = rates[at].copy(), np.zeros(len(at), dtype=bool)
     for low, high in zip(Y.MONTHS, [*Y.MONTHS[1:], 1e12]):
-        past, held = t + Y.KNOWN_AFTER < low, (t >= low) & (t < high)
+        past, held = foot.known[at] < low, (t >= low) & (t < high)
         if past.sum() < 1000 or not held.any():
             continue
         out[held] = np.exp(off[held] + D[held]@fit(past))
@@ -117,10 +114,12 @@ def football_doubles(foot, rates):
 def elo(foot, k=20., home=65.):
     """A plain Elo rating on results alone, turned into goal rates by the same walk-forward equation."""
     rating, out = defaultdict(lambda: 1500.), {}
-    for r in foot.all:
+    for step, r in Y.in_time(foot.all, foot.t[0]):
         gap = rating[r[3]] + home - rating[r[4]]
-        if r[2] in foot.at:
-            out[foot.at[r[2]]] = gap
+        if step == "ask":
+            if r[2] in foot.at:
+                out[foot.at[r[2]]] = gap
+            continue
         share = 1/(1 + 10**(-gap/400))
         move = k*(1 + max(abs(r[5] - r[6]) - 1, 0)*.5)*((1. if r[5] > r[6] else .5 if r[5] == r[6] else 0.) - share)
         rating[r[3]] += move
@@ -167,7 +166,7 @@ def quality_weights(both, least=200):
     group = (both.books >= 7).astype(int)
     out, tested = np.zeros_like(both.F), np.zeros(len(both.t), dtype=bool)
     for d in sorted(set(both.day)):
-        past = both.t + Y.KNOWN_AFTER < C.midnight(d).timestamp()
+        past = both.known < C.midnight(d).timestamp()
         for g in (0, 1):
             some, held = past & (group == g), (both.day == d) & (group == g)
             if past.sum() < least or some.sum() < 50 or not held.any():

@@ -4,6 +4,8 @@
   the reason. No match is left out because it is not among the likeliest 14 or 24. Every pair of four different teams is compared.
 * **Naming.** From 6 pm Sydney two days before the match day, normally by 9 pm, tried again until midnight when too little
   is known. It names two matches and shows no scores.
+* **One moment.** Every match of a naming, a decision, a register or a snapshot is judged at the same cutoff. A price that is
+  too old at that cutoff does not count, however good it was when it came. Expired ones are asked for again first.
 * **Decision.** At midnight of the match day both engines start again from what had been received by that moment. The five
   lines are written once. A name that cannot lock is tried again until 20 minutes before the earlier kickoff.
 * **Automatic route.** Only when a day has no valid name: 25 to 20 minutes before a kickoff, two matches at most 20
@@ -104,17 +106,42 @@ def day_list(root, now, day):
     return sorted((f for f in found.values() if f["day"] == str(day)), key=lambda f: (f["ko"], f["id"])), about
 
 
+def open_matches(root, now, day):
+    """The day's matches that could still enter a forecast at ``now``."""
+    return [f for f in day_list(root, now, day)[0] if f["status"] == "NS" and f["ko"] > C.utc(now).timestamp() and senior(f)]
+
+
+def price_table(root, now, day):
+    """{"fresh", "expired", "none": [fixtures]} of the day's open matches at ``now``."""
+    out = {"fresh": [], "expired": [], "none": []}
+    for f in open_matches(root, now, day):
+        out[K.state(root, wide(f), now)].append(f)
+    return out
+
+
+def prices_in(root, day, now):
+    """Has the shared collector asked about every league of the day? From 9 pm the naming waits no longer, so it also works
+    when that collector is off."""
+    if now >= C.opens(day) + C.TARGET:
+        return True
+    note = C.read(C.Path(root) / "v47_pro_five" / "ahead_prices.json") or {}
+    try:
+        return note["day"] == str(day) and note["left"] == 0 and now - C.timedelta(hours=1) <= C.utc(note["at"]) <= now
+    except C.BAD:
+        return False
+
+
 # ------------------------------------------------------------------ one match by both engines
 
 def reliability(age, gap, absences, lineup):
     return (1 - .12*min(age/360, 1))*(1 - gap)*(1 if absences else .9)*(1 if lineup else .8)
 
 
-def both(root, f, foot, s, *, at=None, strict=False, neutral=False):
+def both(root, f, foot, s, *, at=None, neutral=False):
     """(one match worked out by both engines, None) or (what the football engine alone says, why there is no more).
 
-    ``at``: the common cutoff. ``strict``: prices must pass every limit at that very moment, as at a lock. Otherwise the
-    newest answer of the last 16 hours is judged at its own moment, as at the naming."""
+    ``at``: the common cutoff of both engines and of every match beside this one. Prices must pass every limit at that very
+    moment, at the naming as at the lock. Until 29 December 2026 the naming judged each price at its own receipt."""
     now, w = C.utc(at or foot.cutoff), wide(f)
     if f["status"] != "NS":
         return None, "not scheduled: " + str(f["status"])
@@ -128,10 +155,7 @@ def both(root, f, foot, s, *, at=None, strict=False, neutral=False):
     if foot_says is None:
         return None, "football: " + why
     alone = {"fixture": w, "football": {k: foot_says[k] for k in ("rates", "range_80", "matches_known", "neutral")}}
-    moment = now if strict else K.moment(root, w["fixture_id"], now)
-    if moment is None:
-        return alone, "prices: no answer in the last 16 hours"
-    market, why = K.answer(root, w, moment, s["market"])
+    market, why = K.answer(root, w, now, s["market"])
     if market is None:
         return alone, why
     # What is saved is what is used: the grid is rounded first, so the record gives the same combination again.
@@ -140,8 +164,8 @@ def both(root, f, foot, s, *, at=None, strict=False, neutral=False):
     gap = X.disagreement(foot_says["grid"], grid)
     if gap > C.MAX_GAP:
         return alone, "the two engines disagree about the result"
-    return {**alone, "market": {"grid": grid.tolist(), "quoted": [X.text(c) for c in X.CELLS if market["quoted"][c]], "judged_at": moment.isoformat(),
-                                **{k: market[k] for k in ("rates", "rates_from", "bookmakers", "age_minutes", "newest_update", "newest_receipt", "expires", "prices_sha256", "same_feed", "refused")}},
+    return {**alone, "market": {"grid": grid.tolist(), "quoted": [X.text(c) for c in X.CELLS if market["quoted"][c]], "judged_at": now.isoformat(),
+                                **{k: market[k] for k in ("rates", "rates_from", "bookmakers", "age_minutes", "ages", "newest_update", "newest_receipt", "expires", "prices_sha256", "same_feed", "refused")}},
             "weight": {"football": round(1 - s["weights"]["bookmaker"], 6), "bookmakers": s["weights"]["bookmaker"]}, "method": method, "gap": round(gap, 6), "_grid": q, "_market": market, "_football": foot_says}, None
 
 
@@ -153,21 +177,30 @@ def grids_of(row, s, w=None):
     return f, m, X.combine(f, m, quoted, row["weight"]["bookmakers"] if w is None else w)[0]
 
 
-def evaluate(root, matches, foot, s, *, at=None, strict=False):
+def evaluate(root, matches, foot, s, *, at=None):
     """(rows that both engines worked out, football-only rows, {reason: count}, [each refused match and why])."""
     rows, alone, refused = [], [], []
     for f in matches:
         try:
-            got, why = both(root, f, foot, s, at=at, strict=strict)
+            got, why = both(root, f, foot, s, at=at)
         except C.BAD as exc:                   # one unreadable match must not cost the others
             got, why = None, "could not be worked out: " + type(exc).__name__
         if why is None:
             rows.append(got)
             continue
         refused.append({"fixture_id": str(f["id"]), "match": f"{f['home']} v {f['away']}", "league": f["league"], "kickoff_utc": C.stamp(f["ko"]).isoformat(), "why": why})
+        if why.startswith("prices"):
+            last = K.received(root, f["id"], C.utc(at or foot.cutoff))
+            refused[-1]["prices_received"] = last and last.isoformat()
         if got:
             alone.append({**got, "why": why})
     return rows, alone, dict(sorted(Counter(r["why"] for r in refused).items())), refused
+
+
+def still_priced(rows, at):
+    """(the rows whose prices still count at ``at``, those whose prices ran out while the others were worked out)."""
+    fine = [C.utc(r["market"]["expires"]) >= C.utc(at) for r in rows]
+    return [r for r, ok in zip(rows, fine) if ok], [r for r, ok in zip(rows, fine) if not ok]
 
 
 def saved_row(row):
@@ -275,8 +308,15 @@ def name_pair(root, day, foot, s, clock):
     matches, about = day_list(root, now, day)
     late = C.midnight(day)
     rows, alone, reasons, refused = evaluate(root, matches, foot, s)
+    made = clock()
+    rows, gone = still_priced(rows, made)
+    for r in gone:
+        why = "prices: expired during the calculation"
+        reasons[why] = reasons.get(why, 0) + 1
+        refused.append({"fixture_id": r["fixture"]["fixture_id"], "match": named(r), "league": r["fixture"]["league"], "kickoff_utc": r["fixture"]["kickoff_utc"], "why": why})
+        alone.append({k: r[k] for k in ("fixture", "football")} | {"why": why})
     if len(rows) < C.LEAST_MATCHES:
-        return None, f"{len(rows)} of {len(matches)} matches were worked out by both engines, at least {C.LEAST_MATCHES} are needed"
+        return None, f"{len(rows)} of {len(matches)} matches were worked out by both engines, at least {C.LEAST_MATCHES} are needed" + (f" ({'; '.join(f'{k}: {n}' for k, n in sorted(reasons.items()))})" if reasons else "")
     pairs, compared = ranking(root, rows, now)
     if not pairs:
         return None, f"no pair of four different teams reached {C.LEAST:.0%}"
@@ -284,7 +324,6 @@ def name_pair(root, day, foot, s, clock):
     a, b = ordered(rows[i], rows[j])
     lines = X.five(a["_grid"], b["_grid"], X.MAIN, floor=C.LEAST)
     plain = X.best_pairs([r["_grid"] for r in rows], [(r["fixture"]["home_team_id"], r["fixture"]["away_team_id"]) for r in rows], None, C.LEAST)[0][0]
-    made = clock()
     if not made < late:
         return None, "the match day has begun"
     grids = C.seal({"day": str(day), "cutoff": now.isoformat(), "matches": [saved_row(r) for r in rows], "football_only": alone, **about_code(s)})
@@ -294,8 +333,15 @@ def name_pair(root, day, foot, s, clock):
                                                                        "lock_chance": lock_record(root)},
             "listed": len(matches), "worked_out": len(rows), "football_only": len(alone), "pairs_compared": compared, "pairs_eligible": len(pairs), "refused": reasons, "refused_matches": refused,
             "next_best": [words(p) for p in pairs[1:6]], "best_by_coverage_alone": words(plain), "same_as_coverage_alone": {plain[2], plain[3]} == {i, j}, "stability": stability(a, b, lines, scenarios(a, b, s)),
-            "why_these": why_these(a, b, coverage, len(rows), compared), "feed": {"newest": about["newest"].isoformat() if about["newest"] else None}, "training": {"results": foot.n, "sha256": foot.training}, "grids_sha256": grids["sha256"], **about_code(s)}
+            "why_these": why_these(a, b, coverage, len(rows), compared), "price_rule": C.PRICE_RULE, "prices": price_note(rows, made), "feed": {"newest": about["newest"].isoformat() if about["newest"] else None}, "training": {"results": foot.n, "sha256": foot.training}, "grids_sha256": grids["sha256"], **about_code(s)}
     return (C.seal(body), grids), None
+
+
+def price_note(rows, at):
+    """How old the prices behind a choice were at its cutoff, and how long the first of them still counted when it was made."""
+    left = [(C.utc(r["market"]["expires"]) - C.utc(at)).total_seconds()/60 for r in rows]
+    return {"judged_at": rows[0]["market"]["judged_at"], "matches": len(rows), "expired": sum(x < 0 for x in left), "oldest_update_minutes": max(r["market"]["ages"]["update"]["oldest"] for r in rows),
+            "oldest_receipt_minutes": max(r["market"]["ages"]["receipt"]["oldest"] for r in rows), "soonest_expiry_minutes": round(min(left), 1)}
 
 
 def why_these(a, b, coverage, matches, pairs):
@@ -373,15 +419,21 @@ def missing(row):
     return out + ["weather, pitch, travel, altitude, referee and derby status are not collected"]
 
 
+def same_match(f, new):
+    """Is ``new`` (a row of the newest list) still the match that was named: number, both teams, and kickoff within five minutes?"""
+    w = wide(new)
+    return all(str(w[k]) == str(f[k]) for k in ("fixture_id", "home_team_id", "away_team_id")) and abs(C.utc(w["kickoff_utc"]) - C.utc(f["kickoff_utc"])) <= C.timedelta(minutes=5)
+
+
 def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=None):
     """((the sealed decision, the private comparison), None) or (None, why not). Nothing is written here."""
     cutoff, found = foot.cutoff, slate(root, foot.cutoff)[0]
     rows = []
     for f in fixtures:
         new = found.get(str(f["fixture_id"]))
-        if new is None or any(str(wide(new)[k]) != str(f[k]) for k in ("fixture_id", "home_team_id", "away_team_id")) or abs(C.utc(wide(new)["kickoff_utc"]) - C.utc(f["kickoff_utc"])) > C.timedelta(minutes=5):
+        if new is None or not same_match(f, new):
             return None, f"{f['home_team']} v {f['away_team']} is not the same match in the newest list"
-        row, why = both(root, new, foot, s, strict=True)
+        row, why = both(root, new, foot, s)
         if why:
             return None, f"{f['home_team']} v {f['away_team']}: {why}"
         rows.append(row)
@@ -403,7 +455,9 @@ def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=Non
     for r in (a, b):
         got = r["_market"]
         doubt, _ = K.doubts(got, s["market"])
-        matches.append({**saved_row(r), "prices": K.plain(got["lists"], got["goal_lists"]), "bookmaker_doubts": doubt, "grid": r["_grid"].round(12).tolist(), "missing": missing(r),
+        row = saved_row(r)
+        row["market"] = {**row["market"], "at_lock": price_ages(r, issued)}
+        matches.append({**row, "prices": K.plain(got["lists"], got["goal_lists"]), "bookmaker_doubts": doubt, "grid": r["_grid"].round(12).tolist(), "missing": missing(r),
                         "views": {"football": X.view(r["_football"]["grid"]), "bookmakers": X.view(r["market"]["grid"]), "combined": X.view(r["_grid"])}})
     body = {"day": str(day), "engine": "V67", "testing": True, "official": False, "route": route, "nomination": source, "cutoff": cutoff.isoformat(), "issued": issued.isoformat(), "first_kickoff": first.isoformat(),
             "fixtures": [a["fixture"], b["fixture"]], "matches": matches, "lines": X.D.text(lines), "chances": [round(r[0], 9) for r in lines], "about": X.about(a["_grid"], b["_grid"], lines, sum(r[0] for r in base)),
@@ -415,6 +469,13 @@ def make_decision(root, day, fixtures, foot, squads, s, clock, route, source=Non
                "rules": X.strategies(a["_grid"], b["_grid"], floor=C.LEAST, football=fgrids, scenarios=[(a["_grid"], b["_grid"], 1.), *((x, y, 1/max(len(others), 1)) for _, x, y in others)]),
                "sources": {name: X.D.text(X.five(x, y, "A") or []) for name, x, y in (("football only", *fgrids), ("bookmakers only", *(X.grid(r["market"]["grid"]) for r in (a, b))), *others)}}
     return (rec, C.seal(private)), None
+
+
+def price_ages(row, at):
+    """The accepted prices' ages again at another moment, so a record says how old they were when the lines were written."""
+    more = (C.utc(at) - C.utc(row["market"]["judged_at"])).total_seconds()/60
+    return {"at": C.utc(at).isoformat(), "ages": {k: {n: round(x + more, 1) for n, x in v.items()} for k, v in row["market"]["ages"].items()},
+            "expires_in_minutes": round((C.utc(row["market"]["expires"]) - C.utc(at)).total_seconds()/60, 1)}
 
 
 def valid(rec, s=None):
@@ -457,11 +518,21 @@ def decide(root, day, fixtures, foot, squads, s, clock, route, source=None):
     return "decided", None
 
 
+def slot_matches(root, now, day):
+    """The matches of the next automatic slot while its prices can still be asked for: 50 to 25 minutes before its first
+    kickoff, every match that starts at most 20 minutes after it, and only where two or more can form a pair."""
+    ahead = [f for f in open_matches(root, now, day) if C.stamp(f["ko"]) - now > C.FALLBACK_OPENS]
+    if not ahead or C.stamp(ahead[0]["ko"]) - now > C.FALLBACK_OPENS*2:
+        return []
+    some = [f for f in ahead if f["ko"] - ahead[0]["ko"] <= C.FALLBACK_GAP.total_seconds()]
+    return some if len(some) > 1 else []
+
+
 def automatic(root, day, foot, s):
     """The best pair of the automatic route at this moment, or (None, why). Both kickoffs lie in one short slot."""
     now = foot.cutoff
     near = [f for f in day_list(root, now, day)[0] if C.LAST_LOCK <= C.stamp(f["ko"]) - now <= C.FALLBACK_OPENS + C.FALLBACK_GAP]
-    rows, _, reasons, _ = evaluate(root, near, foot, s, strict=True)
+    rows, _, reasons, _ = evaluate(root, near, foot, s)
     pairs, _ = ranking(root, rows, now)
     for _, _, i, j in pairs:
         two = [C.utc(rows[k]["fixture"]["kickoff_utc"]) for k in (i, j)]
@@ -471,6 +542,14 @@ def automatic(root, day, foot, s):
 
 
 # ------------------------------------------------------------------ research around the decision
+
+def register_opens(root, day, now):
+    """When the day's register is sealed: at midnight Sydney, or an hour before a first kickoff that comes sooner after it.
+    Until 29 December 2026 it was always midnight, so a match at midnight was never in it."""
+    first = min((f["ko"] for f in open_matches(root, now, day)), default=None)
+    start = C.midnight(day)
+    return start if first is None else min(start, C.stamp(first) - C.REGISTER_LEAD)
+
 
 def register(root, day, foot, s, clock):
     """Every match of the day by both engines at one moment before kickoff, and football alone where prices are missing.
@@ -489,28 +568,36 @@ def register(root, day, foot, s, clock):
     return f"{len(rows)} by both engines, {len(alone)} by football alone"
 
 
-def snapshot(root, day, stage, foot, squads, s, clock):
-    """What the same calculation says closer to kickoff. Research: it never changes or replaces the decision."""
+def snapshot(root, day, stage, foot, squads, s, clock, last=True):
+    """What the same calculation says at a named moment before kickoff. Research: it never changes or replaces the decision.
+
+    Before the lock it works on the named pair and says so. It is no decision then, and the lock does not read it. ``last``:
+    False while there is still time to try again, so an answer that is about to arrive is not written off."""
     rec, path = decision(root, day), path_of(root, "comparisons", day, stage)
-    if rec is None or path.exists():
-        return "saved" if rec else "no decision"
-    first, body = C.utc(rec["first_kickoff"]), {"day": str(day), "stage": stage, "published": False, "decision": rec["sha256"], "cutoff": foot.cutoff.isoformat()}
+    source = rec or (None if withdrawn(root, day) else nomination(root, day))
+    if source is None or path.exists():
+        return "saved" if source else "no pair"
+    pair = source["fixtures"] if rec else source["pair"]
+    first, body = first_kickoff(pair), {"day": str(day), "stage": stage, "published": False, "basis": "decision" if rec else "nomination", "decision": rec and rec["sha256"], "nomination": rec["nomination"] if rec else source["sha256"], "cutoff": foot.cutoff.isoformat()}
     found, rows, whys = slate(root, foot.cutoff)[0], [], []
-    for f in rec["fixtures"]:
+    for f in pair:
         new = found.get(f["fixture_id"])
-        row, why = both(root, new, foot, s, strict=True) if new else (None, "not in the newest list")
+        row, why = both(root, new, foot, s) if new and same_match(f, new) else (None, "not the same match in the newest list")
         if why:
             whys.append(f"{f['home_team']} v {f['away_team']}: {why}")
         else:
             rows.append(with_players(root, row, foot, squads, s))
+    if whys and not last:
+        return "waiting"
     if whys:
         body.update(status="no forecast", why=whys)
     else:
         a, b = rows
-        lines, old = X.five(a["_grid"], b["_grid"], X.MAIN, floor=C.LEAST), {tuple(x) for x in rec["lines"]}
-        body.update(status="forecast", lines=X.D.text(lines or []), coverage=round(sum(r[0] for r in lines or ()), 9), lines_kept=len(old & {tuple(x) for x in X.D.text(lines or [])}),
-                    matches=[{**saved_row(r), "moved": round(X.X.moved(r["_grid"], m["grid"]), 6), "lineups": [(r["players"] or {}).get(x, {}).get("lineup") for x in ("home", "away")],
-                              "expected_goals": [X.view(m["grid"])["expected_goals"], X.view(r["_grid"])["expected_goals"]]} for r, m in zip(rows, rec["matches"])])
+        lines, old = X.five(a["_grid"], b["_grid"], X.MAIN, floor=C.LEAST), {tuple(x) for x in rec["lines"]} if rec else None
+        before = [m["grid"] for m in rec["matches"]] if rec else [None, None]
+        body.update(status="forecast", lines=X.D.text(lines or []), coverage=round(sum(r[0] for r in lines or ()), 9), lines_kept=None if old is None else len(old & {tuple(x) for x in X.D.text(lines or [])}),
+                    matches=[{**saved_row(r), "moved": None if g is None else round(X.X.moved(r["_grid"], g), 6), "lineups": [(r["players"] or {}).get(x, {}).get("lineup") for x in ("home", "away")],
+                              "expected_goals": [g and X.view(g)["expected_goals"], X.view(r["_grid"])["expected_goals"]]} for r, g in zip(rows, before)])
     body["issued"] = clock().isoformat()
     if C.utc(body["issued"]) >= first:                # finished after the first kickoff: worthless, not saved
         return "missed"

@@ -16,13 +16,15 @@ import v67_market as K
 import v67_select as S
 
 PER_DAY, PER_PASS, BULK = 90, 12, 40
+PASS_USED = "V67's requests for this pass are used"      # the next pass goes on: nothing is given up for it
+PAGE = 10                                    # matches on a full page of the provider's price answers
 PAIR_SHARE, BACKGROUND_SHARE = .85, .6       # of the account's daily allowance
 NEAR_FEED, FAR_FEED = C.timedelta(hours=4), C.timedelta(hours=16)      # the shared collector refreshes after 2 and 12 hours
 BEFORE_LOCK = C.timedelta(minutes=24)     # one answer in this span is new enough for the moment it is for
 FRESH, RETRY = C.timedelta(minutes=25), C.timedelta(minutes=8)
 ABSENCES_AGAIN = C.timedelta(hours=3)
 LINEUPS_FROM = C.timedelta(minutes=75)
-FEW = 8                                      # matches with a recent price answer below which the shared collector counts as absent
+FEW = 8                                      # matches with a price answer below which the shared collector counts as absent
 
 
 class Client:
@@ -48,8 +50,10 @@ class Client:
             return "no provider key"
         if self.used["sent"] >= PER_DAY:
             return "V67's requests for today are used"
+        if background and self.used["sent"] >= PER_DAY - KEEP_FOR_PAIR:
+            return "the rest of V67's requests for today is kept for its pair"
         if self.sent >= PER_PASS:
-            return "V67's requests for this pass are used"
+            return PASS_USED
         from zz_agent_tools import priority_room
         status, room = self.account(), priority_room(self.account(), self.sent)
         if status.get("error") or not status.get("active") or room is None:
@@ -118,16 +122,6 @@ def feed(client, dates):
 
 # ------------------------------------------------------------------ prices
 
-def last_answer(root, fid, now):
-    got = []
-    for rec in K.answers(root, fid):
-        try:
-            got.append(C.utc(rec["observed_at_utc"]))
-        except C.BAD:
-            continue
-    return max((at for at in got if at <= now), default=None)
-
-
 def keep_prices(root, fixture, data, at):
     from v47_pro_five import _save_quotes
     out = C.folder(root) / "bookmakers"
@@ -139,31 +133,123 @@ def pair_prices(client, fixture):
     return bool(data) and bool(keep_prices(client.root, fixture, data, at))
 
 
-def day_prices(client, day):
-    """Backup for the naming: the day's prices by UTC date, page by page, when the shared archive has next to none."""
-    matches = {str(f["id"]): S.wide(f) for f in S.day_list(client.root, client.now, day)[0] if f["status"] == "NS" and S.senior(f)}
-    known = sum(K.moment(client.root, fid, client.now) is not None for fid in matches)
-    note = C.folder(client.root) / "usage" / f"{day}-day-prices.json"
-    state = C.read(note) or {"pages": {}, "asked": 0}
-    if known >= min(FEW, len(matches)) or state["asked"] >= BULK:
-        return {"known": known, "asked": 0}
-    asked = saved = 0
-    for date in sorted({f["kickoff_utc"][:10] for f in matches.values()}):
-        page = state["pages"].get(date, 0) + 1
-        while state["asked"] < BULK and page > 0:
-            data, at = client.get("/odds", {"date": date, "page": page}, "prices of a day", background=True)
-            if data is None:
+# Expired prices of a whole day are asked for again before V67 compares its matches: once for the naming, once for the
+# register of all matches, and for the few matches of an automatic slot. ``zz-pairs`` waits for the first of these.
+PURPOSES = {"naming": BULK, "register": 24, "automatic": 16}         # requests a day and purpose
+KEEP_FOR_PAIR = 26                           # of V67's own daily requests: never used for anything but the open pair
+ONE_BY_ONE, SLOT = 8, 8                      # up to so many matches are asked for one by one, more by whole pages
+ASK_AGAIN = C.timedelta(minutes=60)          # the same match for the same purpose
+BLOCKED = C.timedelta(minutes=10)            # how long "no request possible" is believed
+
+
+def note_path(root, day, purpose):
+    return C.folder(root) / "usage" / f"{day}-{purpose}-prices.json"
+
+
+def note(root, day, purpose):
+    return C.read(note_path(root, day, purpose)) or {"day": str(day), "purpose": purpose, "asked": {}, "pages": {}, "requests": 0, "saved": 0, "since": None, "blocked": None, "blocked_at": None}
+
+
+def wanted(root, now, day, purpose, matches=None):
+    """The matches whose prices should be asked for again: every one whose prices ran out, and when next to nothing is priced
+    also those that never had any. None twice within an hour."""
+    table, done = S.price_table(root, now, day), note(root, day, purpose)["asked"]
+    some = table["expired"] + (table["none"] if len(table["fresh"]) + len(table["expired"]) < FEW else [])
+    if matches is not None:
+        some = [f for f in table["expired"] + table["none"] if f["id"] in matches]
+    return [f for f in sorted(some, key=lambda f: (f["ko"], f["id"])) if str(f["id"]) not in done or now - C.utc(done[str(f["id"])]) >= ASK_AGAIN]
+
+
+def waiting(root, now, day):
+    """How many expired matches the naming should still wait for. Zero when they were all asked for, when no request is
+    possible, or when it has waited long enough. The first call notes the time, so the wait always ends."""
+    if now >= C.midnight(day) - C.timedelta(minutes=30):
+        return 0
+    state = note(root, day, "naming")
+    if state["blocked_at"] and now - C.utc(state["blocked_at"]) < BLOCKED or state["requests"] >= PURPOSES["naming"]:
+        return 0
+    if state["since"] and now - C.utc(state["since"]) >= C.REFRESH_WAIT:
+        return 0
+    n = len(wanted(root, now, day, "naming"))
+    if n and not state["since"]:
+        C.write(note_path(root, day, "naming"), {**state, "since": now.isoformat()})
+    return n
+
+
+def refresh(client, day, purpose, matches=None):
+    """Ask for the wanted matches of one day, one by one or by whole pages of a date. Never more than the limits allow."""
+    now, state, asked, saved = client.now, note(client.root, day, purpose), 0, 0
+    todo = wanted(client.root, now, day, purpose, matches)
+    if not todo or state["requests"] >= PURPOSES[purpose]:
+        return {"wanted": len(todo), "asked": 0, "saved": 0}
+
+    def ask(params):
+        nonlocal asked
+        if state["requests"] >= PURPOSES[purpose]:
+            return None, None
+        why = client.why_not(background=True)
+        if why != PASS_USED:
+            state.update(blocked=why, blocked_at=why and now.isoformat())
+        if why:
+            return None, None
+        data, at = client.get("/odds", params, purpose + " prices", background=True)
+        asked, state["requests"] = asked + 1, state["requests"] + 1
+        return data, at
+
+    known = {str(f["id"]): S.wide(f) for f in S.open_matches(client.root, now, day)}
+    if len(todo) <= ONE_BY_ONE:
+        for f in todo:
+            before = state["requests"]
+            data, at = ask({"fixture": f["id"]})
+            if state["requests"] == before:
                 break
-            asked, state["asked"] = asked + 1, state["asked"] + 1
-            for item in data:
-                fid = str((item.get("fixture") or {}).get("id")) if isinstance(item, dict) else None
-                if fid in matches:
-                    saved += bool(keep_prices(client.root, matches[fid], [item], at))
-            state["pages"][date] = page if data else -2      # an empty page is the end of that date
-            page = page + 1 if data else 0
-    if asked:
-        C.write(note, state)
-    return {"known": known, "asked": asked, "saved": saved}
+            state["asked"][str(f["id"])] = (now if data is not None else now - ASK_AGAIN + BLOCKED).isoformat()      # a fault is tried again sooner
+            saved += bool(data) and bool(keep_prices(client.root, known[str(f["id"])], data, at))
+    else:
+        count = {}
+        for f in todo:
+            count.setdefault(C.stamp(f["ko"]).date().isoformat(), []).append(str(f["id"]))
+        for date in sorted(count, key=lambda d: (-len(count[d]), d)):
+            page = state["pages"].get(date, 1)
+            while page:
+                before = state["requests"]
+                data, at = ask({"date": date, "page": page})
+                if state["requests"] == before or data is None:
+                    break
+                for item in data:
+                    fid = str((item.get("fixture") or {}).get("id")) if isinstance(item, dict) else None
+                    if fid in known:
+                        saved += bool(keep_prices(client.root, known[fid], [item], at))
+                page = page + 1 if len(data) >= PAGE else 0
+                state["pages"][date] = page
+            if page:
+                break                            # goes on with this page in the next pass
+            state["pages"].pop(date, None)
+            state["asked"].update({fid: now.isoformat() for fid in count[date]})
+    state["saved"] += saved
+    C.write(note_path(client.root, day, purpose), state)
+    return {"wanted": len(todo), "asked": asked, "saved": saved, **({"why_not": state["blocked"]} if state["blocked"] else {})}
+
+
+def purposes(root, now):
+    """[(day, purpose, matches or None)] whose prices are needed now."""
+    out, today = [], C.sydney_day(now)
+    for n in (0, 1, 2):
+        day = C.later(today, n)
+        if day < C.FIRST_DAY:
+            continue
+        named, start = S.nomination(root, day), C.opens(day)
+        if start <= now < C.midnight(day) and not named and (S.prices_in(root, day, now) or now >= start + C.timedelta(minutes=90)):
+            out.append((day, "naming", None))
+        if n < 2 and not S.path_of(root, "combined", day).exists():
+            at = S.register_opens(root, day, now)
+            if at - C.timedelta(minutes=35) <= now < at:
+                out.append((day, "register", None))
+        if n < 2 and not S.decision(root, day) and (S.withdrawn(root, day) or not named and now >= C.midnight(day)):
+            slot = S.slot_matches(root, now, day)
+            if slot:
+                out.append((day, "automatic", {f["id"] for f in slot[:SLOT]}))
+    return out
 
 
 # ------------------------------------------------------------------ line-ups and absences
@@ -227,7 +313,7 @@ def pair_needs(root, now):
         for f in fixtures:
             what = []
             if near:
-                last = last_answer(root, f["fixture_id"], now)
+                last = K.received(root, f["fixture_id"], now)
                 if last is None or near - last > FRESH:
                     what.append("prices")
             age = _age(root, "injuries", f, now)
@@ -246,19 +332,19 @@ def collect(root, now, env, request=None):
     """One pass of requests. Returns what was asked, what came and why nothing was."""
     client = Client(root, now, env, request)
     needs, dates = pair_needs(root, client.now), feed_due(root, client.now)
-    today = C.sydney_day(client.now)
-    naming = [C.later(today, n) for n in (0, 1, 2) if C.later(today, n) >= C.FIRST_DAY and C.opens(C.later(today, n)) + C.timedelta(minutes=90) <= client.now < C.midnight(C.later(today, n))]
-    naming = [d for d in naming if not S.nomination(root, d)]
-    out = {"pair": {}, "fixture_lists": [], "day_prices": {}, "due": {"pair": len(needs), "fixture_lists": len(dates)}}
-    if needs or dates or naming:
+    days = purposes(root, client.now)
+    out = {"pair": {}, "fixture_lists": [], "day_prices": {}, "due": {"pair": len(needs), "fixture_lists": len(dates), "days": [f"{d} {p}" for d, p, _ in days]}}
+    if needs or dates or days:
         if not client.key:
+            for day, purpose, _ in days:            # the naming must not wait for an answer that cannot come
+                C.write(note_path(root, day, purpose), {**note(root, day, purpose), "blocked": "no provider key", "blocked_at": client.now.isoformat()})
             return {**out, "why_not": "no provider key", "sent": 0, "sent_today": client.used["sent"], "faults": []}
         for f, what in needs:
             got = {"prices": pair_prices, "absences": absences, "line-ups": lineups}[what](client, f)
             out["pair"].setdefault(f"{f['home_team']} v {f['away_team']}", []).append(what if got else f"no {what}")
         out["fixture_lists"] = feed(client, dates)
-        for day in naming:
-            out["day_prices"][day] = day_prices(client, day)
+        for day, purpose, matches in days:
+            out["day_prices"][f"{day} {purpose}"] = refresh(client, day, purpose, matches)
         out["why_not"] = client.why_not()
     account = client.status or {}
     return {**out, "sent": client.sent, "sent_today": client.used["sent"], "faults": client.faults, "account": {k: account.get(k) for k in ("used_today", "limit_day")} if account else None}

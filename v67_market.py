@@ -148,6 +148,7 @@ def answer(root, fixture, cutoff, settings, saved=None):
     saved = answers(root, fid) if saved is None else saved
     ev = prices.evaluate(quotes(root, fid), cutoff=cutoff, kickoff=kickoff, fixture_id=fid)
     lists, copies = distinct({k: b["prices"] for k, b in ev["books"].items()})
+    kept = [ev["books"][k] for k in lists]
     if not ev["ok"]:
         return None, "prices: " + ev["state"].lower().replace("_", " ")
     if len(lists) < C.MIN_BOOKS:
@@ -162,10 +163,15 @@ def answer(root, fixture, cutoff, settings, saved=None):
         return None, "prices: no score quoted by three lists"
     return {"grid": q, "quoted": mask, "rates": [float(x) for x in rates], "rates_from": source, "version": VERSION,
             "lists": lists, "goal_lists": books, "fair": {k: round(v, 6) for k, v in sorted(fair.items())}, "same_feed": copies,
-            "bookmakers": sorted(ev["books"][k]["bookmaker"] for k in lists), "age_minutes": round(median((cutoff - ev["books"][k]["provider_update"]).total_seconds()/60 for k in lists), 1),
+            "bookmakers": sorted(ev["books"][k]["bookmaker"] for k in lists), "age_minutes": round(median((cutoff - b["provider_update"]).total_seconds()/60 for b in kept), 1), "ages": ages(kept, cutoff),
             "newest_update": max([ev["books"][k]["provider_update"] for k in lists] + ([update] if update else [])).isoformat(),
-            "newest_receipt": max([ev["books"][k]["receipt"] for k in lists] + ([receipt] if receipt else [])).isoformat(), "expires": ev["expires"].isoformat(),
+            "newest_receipt": max([ev["books"][k]["receipt"] for k in lists] + ([receipt] if receipt else [])).isoformat(), "expires": lasting(kept).isoformat(),
             "prices_sha256": C.digest(plain(lists, books)), "refused": {**{r["bookmaker"]: r["reason"] for r in ev["lists"] if r["reason"]}, **({"other markets": refused} if refused else {})}}, None
+
+
+def lasting(kept):
+    """Until when three different lists still count. A copy of another list does not keep a match usable."""
+    return sorted((min(b["provider_update"] + prices.PROVIDER_LIMIT, b["receipt"] + prices.RECEIPT_LIMIT) for b in kept), reverse=True)[C.MIN_BOOKS - 1]
 
 
 def plain(lists, books):
@@ -177,18 +183,39 @@ def from_plain(saved):
     return {k: {tuple(map(int, s.split("-"))): p for s, p in x.items()} for k, x in saved["scores"].items()}, saved["goals"]
 
 
-def moment(root, fid, now, age=C.PRICE_AGE):
-    """Just after the match's newest stored price answer, or None when that is older than ``age``."""
+def received(root, fid, now):
+    """When the match's newest stored price answer arrived, or None."""
     stamps = []
     for rec in answers(root, fid):
         try:
-            at = C.utc(rec["observed_at_utc"])
+            stamps.append(C.utc(rec["observed_at_utc"]))
         except C.BAD:
             continue
-        if at <= now:
-            stamps.append(at)
-    last = max(stamps, default=None)
-    return min(now, last + C.timedelta(minutes=1)) if last and last >= now - age else None
+    return max((at for at in stamps if at <= now), default=None)
+
+
+def _accepted(root, fixture, at):
+    ev = prices.evaluate(quotes(root, fixture["fixture_id"]), cutoff=at, kickoff=C.utc(fixture["kickoff_utc"]), fixture_id=str(fixture["fixture_id"]))
+    return ev["ok"] and len(distinct({k: b["prices"] for k, b in ev["books"].items()})[0]) >= C.MIN_BOOKS
+
+
+def state(root, fixture, now):
+    """``fresh``: its prices count now. ``expired``: they counted when they arrived in the last 16 hours and are too old now, so
+    asking again is worth a request. ``none``: nothing that ever counted. Never an answer about a forecast."""
+    now = C.utc(now)
+    if _accepted(root, fixture, now):
+        return "fresh"
+    last = received(root, fixture["fixture_id"], now)
+    return "expired" if last and last >= now - C.PRICE_AGE and _accepted(root, fixture, min(now, last + C.timedelta(minutes=1))) else "none"
+
+
+def ages(lists, at):
+    """How old the accepted lists are at ``at``, in minutes: since the bookmaker's own update and since the receipt."""
+    at, out = C.utc(at), {}
+    for name, key in (("update", "provider_update"), ("receipt", "receipt")):
+        old = [(at - b[key]).total_seconds()/60 for b in lists]
+        out[name] = {"middle": round(median(old), 1), "oldest": round(max(old), 1)}
+    return out
 
 
 # ------------------------------------------------------------------ how sure the prices are
@@ -233,4 +260,4 @@ def movement(root, fixture, now, settings):
     return {"moments": out, "goal_rates_moved": move, "abnormal": bool(move and max(map(abs, move)) > .35)}
 
 
-__all__ = ["MOMENTS", "NOT_OFFERED", "answer", "answers", "distinct", "doubts", "from_plain", "goal_lists", "moment", "movement", "plain", "rebuilt"]
+__all__ = ["MOMENTS", "NOT_OFFERED", "answer", "answers", "distinct", "doubts", "from_plain", "goal_lists", "movement", "plain", "rebuilt", "received", "state"]

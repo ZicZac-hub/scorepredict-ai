@@ -26,7 +26,7 @@ BACKOFF = (2, 5, 10, 30)
 DUTIES = {
     "zz-pairs": (0, "compares every pair of the day, names two matches, locks the one decision, research moments"),
     "zz-data": (0, "fixture lists, results, prices for the open pair, gaps, duplicates, requests"),
-    "zz-scores": (0, "every match of the day by both engines before kickoff"),
+    "zz-scores": (0, "every match of the day by both engines before the first kickoff"),
     "zz-news": (20, "absences, suspensions, returns, line-ups and sourced news of both teams"),
     "zz-market": (15, "prices at fixed moments, disagreement, margins, unusual moves"),
     "zz-tactics": (30, "formations, match courses, high and low scoring scenarios"),
@@ -81,7 +81,7 @@ def day_state(w, day):
     root, now = w.root, C.utc(w.clock())
     rec = S.decision(root, day)
     if rec:
-        return stages(w, day, rec)
+        return "locked", None, min(stages(w, day, C.utc(rec["first_kickoff"])), default=None)
     named, gone = S.nomination(root, day), S.withdrawn(root, day)
     if S.path_of(root, "nominations", day).exists() and not gone:
         why = S.problem(root, day, now)
@@ -92,10 +92,11 @@ def day_state(w, day):
             first = S.first_kickoff(named["pair"])
             opens = S.lock_opens(day, first)
             if now < opens:
-                return "named", None, opens
+                return "named", None, min([opens, *stages(w, day, first)])
             # Prices are looked at first: without them there is nothing to work out yet.
             whys = [f"{f['home_team']} v {f['away_team']}: {no}" for f in named["pair"] for got, no in [K.answer(root, f, now, w.s["market"])] if got is None]
             if whys:
+                stages(w, day, first)
                 return "waiting to lock", "; ".join(whys), now + C.timedelta(minutes=2)
             foot, squads = w.football()
             state, why = S.decide(root, day, named["pair"], foot, squads, w.s, w.clock, "named", named["sha256"])
@@ -106,8 +107,11 @@ def day_state(w, day):
         last = ((C.read(report_path(root, "zz-pairs")) or {}).get("evidence") or {}).get("days", {}).get(day, {})
         if last.get("state") == "no pair yet" and last.get("next") and now < C.utc(last["next"]):
             return last["state"], last["why"], C.utc(last["next"])       # tried again every ten minutes
-        if not prices_in(root, day, now):
+        if not S.prices_in(root, day, now):
             return "no pair yet", "the day's prices are still arriving", min(now + C.timedelta(minutes=10), C.opens(day) + C.TARGET)
+        old = collector.waiting(root, now, day)          # zz-data asks for them in this same pass
+        if old:
+            return "no pair yet", f"the prices of {old} matches ran out and are asked for again", now + C.timedelta(minutes=1)
         foot, _ = w.football()
         made, why = S.name_pair(root, day, foot, w.s, w.clock)
         if made is None:
@@ -132,26 +136,17 @@ def day_state(w, day):
     return "no pick", why, None
 
 
-def prices_in(root, day, now):
-    """Has the shared collector asked about every league of the day? From 9 pm the naming waits no longer, so it also works
-    when that collector is off."""
-    if now >= C.opens(day) + C.TARGET:
-        return True
-    note = C.read(root / "v47_pro_five" / "ahead_prices.json") or {}
-    try:
-        return note["day"] == str(day) and note["left"] == 0 and now - C.timedelta(hours=1) <= C.utc(note["at"]) <= now
-    except C.BAD:
-        return False
-
-
 def next_slot(w, day, now):
     """(the kickoff whose window is open or next, None) or (None, the next one after it)."""
     ahead = sorted({f["ko"] for f in S.day_list(w.root, now, day)[0] if f["status"] == "NS" and S.senior(f) and C.stamp(f["ko"]) - C.LAST_LOCK >= now})
     return (C.stamp(ahead[0]), None) if ahead else (None, None)
 
 
-def stages(w, day, rec):
-    first, now, after = C.utc(rec["first_kickoff"]), C.utc(w.clock()), []
+def stages(w, day, first):
+    """Make the research snapshot that is due, before the lock as after it. Returns the moments that are still to come.
+
+    A fault here is written down and never reaches the lock."""
+    now, after = C.utc(w.clock()), []
     for name, minutes in C.STAGES.items():
         at = first - C.timedelta(minutes=minutes)
         if S.path_of(w.root, "comparisons", day, name).exists() or now > at + C.STAGE_WAIT or now >= first:
@@ -159,9 +154,29 @@ def stages(w, day, rec):
         if now < at:
             after.append(at)
             continue
-        foot, squads = w.football(C.timedelta(minutes=2))
-        S.snapshot(w.root, day, name, foot, squads, w.s, w.clock)
-    return "locked", None, min(after, default=None)
+        try:
+            foot, squads = w.football(C.timedelta(minutes=2))
+            state = S.snapshot(w.root, day, name, foot, squads, w.s, w.clock, last=now > at + C.STAGE_WAIT - C.timedelta(minutes=3))
+        except C.BAD as exc:
+            w.notes.setdefault("snapshots", []).append(f"{day} {name}: {type(exc).__name__}: {exc}"[:200])
+            continue
+        if state == "waiting":
+            after.append(now + C.timedelta(minutes=1))
+    return after
+
+
+def moments(w, day):
+    """{moment: saved, not made, to come} of a day's pair. A moment that passed without a snapshot is said to be missed."""
+    rec, named = S.decision(w.root, day), None if S.withdrawn(w.root, day) else S.nomination(w.root, day)
+    pair = rec["fixtures"] if rec else named["pair"] if named else None
+    if not pair:
+        return {}
+    out, first, now = {}, S.first_kickoff(pair), C.utc(w.clock())
+    for name, minutes in C.STAGES.items():
+        got = C.read(S.path_of(w.root, "comparisons", day, name))
+        at = first - C.timedelta(minutes=minutes)
+        out[name] = {"at": at.isoformat(), "state": got["status"] if got else "to come" if now <= at + C.STAGE_WAIT else "missed"}
+    return out
 
 
 def close_days(w):
@@ -187,10 +202,11 @@ def pairs(w):
         except C.BAD as exc:                                # one day's fault must not cost the next day
             state, why, at = "failed", f"{type(exc).__name__}: {exc}"[:200], C.utc(w.clock()) + C.timedelta(minutes=2)
             problems.append(f"{day}: {why}")
-        out[day] = {"state": state, "why": why, "next": at and at.isoformat()}
+        out[day] = {"state": state, "why": why, "next": at and at.isoformat(), "moments": moments(w, day) if state != "failed" else {}}
         words.append(f"{day}: {state}")
         if at:
             due.append(at)
+    problems += w.notes.pop("snapshots", [])
     if not w.days():
         due.append(C.opens(C.FIRST_DAY))
     return {"summary": "; ".join(words) or "nothing is due", "evidence": {"days": out, "skipped": skipped}, "problems": problems, "next": min(due, default=None)}
@@ -217,11 +233,15 @@ def data(w):
 # ------------------------------------------------------------------ zz-scores
 
 def scores(w):
-    """At the start of each match day: every match by both engines, sealed before its kickoff."""
-    out = {}
+    """At the start of each match day, or an hour before a match at midnight: every match by both engines, before its kickoff."""
+    out, after = {}, []
     for day in w.days():
-        start = C.midnight(day)
-        if start <= w.now < start + C.timedelta(hours=4) and not S.path_of(w.root, "combined", day).exists():
+        if S.path_of(w.root, "combined", day).exists() or w.now >= C.midnight(day) + C.REGISTER_UNTIL:
+            continue
+        opens = S.register_opens(w.root, day, w.now)
+        if w.now < opens:
+            after.append(opens)
+        else:
             out[day] = S.register(w.root, day, w.football()[0], w.s, w.clock)
     done = sorted(p.stem for p in (C.folder(w.root) / "combined").glob("????-??-??.json"))
     last, about = (C.read(S.path_of(w.root, "combined", done[-1])) if done else None), {}
@@ -231,7 +251,7 @@ def scores(w):
                  "every_grid_sums_to_one": all(abs(float(q.sum()) - 1) < 1e-9 and np.isfinite(q).all() and (q >= 0).all() for g in grids for q in g),
                  "likeliest_scores": _count(X.view(g[2])["top"][0][0] for g in grids), "away_favourites": sum(X.view(g[2])["favourite"] == "away" for g in grids)}
     return {"summary": f"{sum(out.values() != {} for _ in out)} days registered now, {len(done)} in all" + (f". {about['day']}: {about['both']} matches by both engines" if about else ""),
-            "evidence": {"registered_now": out, "days": len(done), "newest": about}, "problems": [] if about.get("every_grid_sums_to_one", True) else ["a saved grid is not a distribution"]}
+            "next": min(after, default=None), "evidence": {"registered_now": out, "days": len(done), "newest": about}, "problems": [] if about.get("every_grid_sums_to_one", True) else ["a saved grid is not a distribution"]}
 
 
 def _count(items):

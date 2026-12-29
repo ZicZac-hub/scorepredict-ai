@@ -45,12 +45,13 @@ A match is also refused when the two calculations differ by more than 25 points 
 | Sydney time | What happens |
 | --- | --- |
 | Up to 7 days before | Fixture lists, results and prices arrive |
-| From 6 pm two days before, normally by 9 pm | Every listed match is worked out or refused with its reason. Every possible pair is compared. Two matches are named, without scores, once the day's prices are in and at 9 pm at the latest. With too little data it is tried again every ten minutes until midnight |
+| From 6 pm two days before, normally by 9 pm | Prices that ran out are asked for again first, for at most 25 minutes. Then every listed match is worked out or refused with its reason, all at one moment, with the prices that count at that moment. Every possible pair is compared. Two matches are named, without scores. With too little data it is tried again every ten minutes until midnight |
 | 24 minutes before the lock | Fresh prices and absences of the two matches |
-| Midnight | Both calculations start again. The five lines lock once |
+| Midnight | Both calculations start again. The five lines lock once. Each price's age is written down again at that moment |
+| Midnight | Every match of the day is sealed for the comparison of the calculations. An hour before the first kickoff when that comes sooner, so a match at midnight is in it |
 | If that fails | Tried again until 20 minutes before the first kickoff |
 | If a match is called off or moved | The name is withdrawn. Between 25 and 20 minutes before a kickoff two matches at most 20 minutes apart can take its place |
-| 120, 60, 30 and 25 minutes before | The same calculation again, saved for research. It never changes the pick |
+| 120, 60, 30 and 25 minutes before | The same calculation again, saved for research. It never changes the pick. For a kickoff soon after midnight the first of these comes before the lock: it works on the named pair, says so, and is no pick. A moment without fresh prices is tried again for a few minutes and then marked as missed |
 | After the matches | Verified 90-minute scores, the grade and a review |
 
 A first kickoff before 1 am locks an hour before it. The pair needs four different teams and at least 5% for five lines, at the naming and at the lock.
@@ -84,7 +85,7 @@ A failed worker is tried again after 2, 5, 10 and then every 30 minutes. None ca
 
 ## Requests and money
 
-V67 uses the project's API-Football key for its own pair only: at most 90 requests a day and 12 a pass, never from the official reserve, and not once 85% of the account's day is used. If the shared collector stops, it fetches fixture lists and a day's prices itself while the account is below 60%. Its answers stay in `data/v67`, so no official engine sees them.
+V67 uses the project's API-Football key: at most 90 requests a day and 12 a pass, never from the official reserve, and not once 85% of the account's day is used. 26 of the 90 are kept for its open pair. The rest may refresh prices that ran out, only while the account is below 60%: up to 40 for the naming, 24 for the day's register and 16 for an automatic slot. If the shared collector stops, V67 fetches fixture lists itself. Its answers stay in `data/v67`, so no official engine sees them.
 
 It sends no request to a paid AI service. It shows sourced news that the project already has, with weight zero.
 
@@ -113,6 +114,18 @@ There is no setting that makes V67 official. Never delete files in `data/v67/dec
 | `training` | Weekly candidates. Nothing reads them |
 
 The history archive copies these records every hour, the private database copies the archive, and the Windows backup copies the repository. V67 needs none of the three.
+
+## Repaired on 29 December 2026
+
+| Found | Effect | Now |
+| --- | --- | --- |
+| The naming judged each price at the moment it had come | 17 of 22 matches had expired prices when the pair of 30 December was named, 2 of 30 for 31 December. Without them 30 December would have been another pair | One cutoff for the whole pool. Expired prices are asked for again, then refused with their reason |
+| A copy of a price list could keep a match usable | A match could count after its third different list had expired | Only different lists count for the expiry |
+| No research moment before the lock | A kickoff at midnight had no 120-minute snapshot | Snapshots work on the named pair until the lock |
+| The day's register was sealed at midnight | A match at midnight was never compared | Sealed an hour before such a kickoff |
+| The replay learned matches in the order of kickoff | A forecast knew the scores of matches that were still being played | `research/v67/replay.py` learns a result once it had arrived |
+
+The two namings made before the repair stay as they were. Their matches lock only with prices that count at the lock. `tests/test_v67_repair.py` holds a test for each row.
 
 ## When may anything be claimed
 
