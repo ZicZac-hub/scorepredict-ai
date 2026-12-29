@@ -289,7 +289,7 @@ def accuracy(st, root):
     if t.get("days"):
         st.subheader("Three tracks")
         st.caption("Football alone and bookmakers alone choose their own two matches in private. Their picks are not shown, only how they did. The combined track is the V67 pick itself.")
-        st.dataframe([{"Track": x["source"].capitalize(), "Days": x["days"], "No pick": x["no_pick"], "Open": x["open"], "Finished": x["settled"], "Hits": x["hits"], "Expected": x["expected"], "Matches to choose from": x["middle_pool"]} for x in t["table"].values()], hide_index=True, use_container_width=True)
+        st.dataframe([{"Track": x["source"][:1].upper() + x["source"][1:], "Days": x["days"], "No pick": x["no_pick"], "Open": x["open"], "Finished": x["settled"], "Hits": x["hits"], "Expected": x["expected"], "Matches to choose from": x["middle_pool"]} for x in t["table"].values()], hide_index=True, use_container_width=True)
     same = {k: x for k, x in ((b.get("private") or {}).get("table") or {}).items() if k in ("football only", "bookmakers only")}
     if same:
         st.write("**The same locked pair under each source alone**, with one line rule")
