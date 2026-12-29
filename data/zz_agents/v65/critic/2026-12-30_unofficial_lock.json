@@ -1,0 +1,221 @@
+{
+ "day": "2026-12-30",
+ "engine": "V65",
+ "kind": "lock",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.017483,
+   "change_in_expected_hits": -0.006751,
+   "instead_of": [
+    "2-0",
+    "0-0"
+   ],
+   "its_chance": 0.024234,
+   "line": [
+    "1-1",
+    "1-0"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.60009,
+   "event": "WA Tlemcen score or Masr score 2 or more"
+  },
+  "matches": [
+   {
+    "distinct_scores": 2,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.44341,
+       "V64": 0.42774,
+       "exact-score prices": 0.45035
+      },
+      "chance": 0.43792,
+      "event": "WA Tlemcen score",
+      "match": "ASM Oran v WA Tlemcen"
+     },
+     {
+      "by_source": {
+       "V63": 0.40131,
+       "V64": 0.39069,
+       "exact-score prices": 0.40988
+      },
+      "chance": 0.39759,
+      "event": "3 or more goals",
+      "match": "ASM Oran v WA Tlemcen"
+     },
+     {
+      "by_source": {
+       "V63": 0.36986,
+       "V64": 0.35548,
+       "exact-score prices": 0.37805
+      },
+      "chance": 0.36483,
+      "event": "both teams score",
+      "match": "ASM Oran v WA Tlemcen"
+     },
+     {
+      "by_source": {
+       "V63": 0.24322,
+       "V64": 0.24132,
+       "exact-score prices": 0.24357
+      },
+      "chance": 0.24256,
+      "event": "a draw",
+      "match": "ASM Oran v WA Tlemcen"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.39759,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "ASM Oran v WA Tlemcen",
+    "teams": {
+     "ASM Oran": {
+      "chance_of_exactly_that": 0.31217,
+      "chance_of_no_goal": 0.18288,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 3,
+      "most_repeated_goals": 1
+     },
+     "WA Tlemcen": {
+      "chance_of_exactly_that": 0.56208,
+      "chance_of_no_goal": 0.56208,
+      "lines_needing_no_goal": 5,
+      "lines_with_it": 5,
+      "most_repeated_goals": 0
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.11483,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.24256,
+      "lines": 0
+     },
+     "home": {
+      "chance": 0.64261,
+      "lines": 5
+     }
+    }
+   },
+   {
+    "distinct_scores": 3,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.28975,
+       "V64": 0.28623,
+       "exact-score prices": 0.29452
+      },
+      "chance": 0.28852,
+      "event": "Masr score 2 or more",
+      "match": "Masr v Smouha SC"
+     },
+     {
+      "by_source": {
+       "V63": 0.28035,
+       "V64": 0.27029,
+       "exact-score prices": 0.2859
+      },
+      "chance": 0.27683,
+      "event": "3 or more goals",
+      "match": "Masr v Smouha SC"
+     },
+     {
+      "by_source": {
+       "V63": 0.24658,
+       "V64": 0.24285,
+       "exact-score prices": 0.24128
+      },
+      "chance": 0.24527,
+      "event": "Smouha SC win",
+      "match": "Masr v Smouha SC"
+     },
+     {
+      "by_source": {
+       "V63": 0.17773,
+       "V64": 0.16851,
+       "exact-score prices": 0.17782
+      },
+      "chance": 0.17451,
+      "event": "Smouha SC score 2 or more",
+      "match": "Masr v Smouha SC"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.27683,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Masr v Smouha SC",
+    "teams": {
+     "Masr": {
+      "chance_of_exactly_that": 0.37355,
+      "chance_of_no_goal": 0.33794,
+      "lines_needing_no_goal": 2,
+      "lines_with_it": 3,
+      "most_repeated_goals": 1
+     },
+     "Smouha SC": {
+      "chance_of_exactly_that": 0.4634,
+      "chance_of_no_goal": 0.4634,
+      "lines_needing_no_goal": 4,
+      "lines_with_it": 4,
+      "most_repeated_goals": 0
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.24527,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.33888,
+      "lines": 3
+     },
+     "home": {
+      "chance": 0.41584,
+      "lines": 2
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [
+   "WA Tlemcen"
+  ],
+  "no_line_hits": 0.86874,
+  "one_event_ends_all": {
+   "chance": 0.43792,
+   "event": "WA Tlemcen score",
+   "match": "ASM Oran v WA Tlemcen"
+  },
+  "strongest_contrary_evidence": {
+   "event": "WA Tlemcen score",
+   "its_chance": 0.45035,
+   "match": "ASM Oran v WA Tlemcen",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.02261,
+   "used_chance": 0.43792
+  },
+  "version": "zz-critic-1"
+ },
+ "source_sha256": "0388a498b3d2222aa8f13d0840b3b89d5ca383f68f672467abc0897a491482c4",
+ "text": [
+  "All 5 lines need WA Tlemcen to stay scoreless.",
+  "WA Tlemcen score in ASM Oran v WA Tlemcen: that alone ends every line. Chance 44%.",
+  "The highest estimate of that is 45%, from the exact-score prices."
+ ],
+ "track": "unofficial",
+ "written_at": "2026-12-29T12:00:41.349371+00:00"
+}
