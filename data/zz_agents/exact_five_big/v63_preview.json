@@ -1,6 +1,8 @@
 {
- "as_of": "2026-12-29T14:33:39.190712+00:00",
+ "as_of": "2026-12-29T14:38:09.334230+00:00",
+ "coverage": 0.08901350431702289,
  "day": "2026-12-31",
+ "expires": "2026-12-29T16:05:55.637336+00:00",
  "fixtures": [
   {
    "away_team": "CS Constantine",
@@ -27,27 +29,72 @@
    "league_id": 39
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.1695877853728304,
+   "joint_probability": 0.019558819845583376,
+   "score1": "1-0",
+   "score2": "0-2",
+   "second_probability": 0.11533153642276933
+  },
+  {
+   "first_probability": 0.1695877853728304,
+   "joint_probability": 0.01941867619625651,
+   "score1": "1-0",
+   "score2": "0-1",
+   "second_probability": 0.11450515821977099
+  },
+  {
+   "first_probability": 0.1695877853728304,
+   "joint_probability": 0.01689886361021351,
+   "score1": "1-0",
+   "score2": "1-1",
+   "second_probability": 0.09964670257980071
+  },
+  {
+   "first_probability": 0.1695877853728304,
+   "joint_probability": 0.016763809046288842,
+   "score1": "1-0",
+   "score2": "1-2",
+   "second_probability": 0.0988503329378023
+  },
+  {
+   "first_probability": 0.14196754960985802,
+   "joint_probability": 0.01637333561868065,
+   "score1": "2-0",
+   "score2": "0-2",
+   "second_probability": 0.11533153642276933
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
-   "books": 0,
+   "books": 4,
    "id": "1611461",
    "lineup": false,
    "match": "CR Belouizdad v CS Constantine",
-   "next_refresh": "2026-12-29T14:33:39.190712+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 3
+   "next_refresh": "2026-12-29T15:55:55.637336+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 4,
+   "support": {
+    "accepted": 16,
+    "books": {
+     "1x2": 6,
+     "btts": 5,
+     "over_under": 5
+    },
+    "rejected": {}
    },
-   "stored": 3
+   "usable_until": "2026-12-29T16:05:55.637336+00:00"
   },
   {
    "books": 9,
    "id": "1557541",
    "lineup": false,
    "match": "Fulham v Arsenal",
-   "next_refresh": "2026-12-29T14:53:38.869010+00:00",
+   "next_refresh": "2026-12-29T15:55:55.991568+00:00",
    "prices": "READY",
    "refused": {},
    "stored": 9,
@@ -60,9 +107,61 @@
     },
     "rejected": {}
    },
-   "usable_until": "2026-12-29T15:03:38.869010+00:00"
+   "usable_until": "2026-12-29T16:05:55.991568+00:00"
   }
  ],
- "record_sha256": "88e4a02debab7142924b8cdb72cc3ba3c9c63f3915daefcee1cd835eba4fe866",
- "state": "waiting for inputs"
+ "record_sha256": "08bcabc7a05c407487e0449b5bf6b7e5ef9f1ce147a26561b3f4e064adee08ca",
+ "risk": {
+  "any_line": 0.089014,
+  "matches": [
+   {
+    "covered": 0.311555,
+    "left_out": 0.688445,
+    "left_out_by_result": {
+     "away": 0.121789,
+     "draw": 0.24666,
+     "home": 0.319996
+    },
+    "match": "CR Belouizdad v CS Constantine",
+    "repeated": [
+     {
+      "lines": 4,
+      "score": "1-0"
+     }
+    ],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.553842,
+      "goals": 0,
+      "no_goal_chance": 0.553842,
+      "team": "CS Constantine"
+     }
+    ],
+    "scores": [
+     "1-0",
+     "2-0"
+    ]
+   },
+   {
+    "covered": 0.428334,
+    "left_out": 0.571666,
+    "left_out_by_result": {
+     "away": 0.310657,
+     "draw": 0.114391,
+     "home": 0.146618
+    },
+    "match": "Fulham v Arsenal",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "0-2",
+     "0-1",
+     "1-1",
+     "1-2"
+    ]
+   }
+  ],
+  "no_line": 0.910986
+ },
+ "state": "preview only"
 }
