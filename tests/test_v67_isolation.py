@@ -238,3 +238,11 @@ def test_later_information_changes_no_earlier_answer(tmp_path):
 
 def test_fixture_rows_helper_has_four_teams_a_pair():
     assert len({r[k] for r in fixtures(MIDNIGHT, 8) for k in ("home_team_id", "away_team_id")}) == 16
+
+
+def test_the_gate_before_a_new_version_needs_only_what_the_engine_has():
+    """The workflow runs these tests with ``requirements.txt`` alone. A test that cannot even be loaded there stops the engine."""
+    only_for_research = {"scipy", "sklearn"}
+    for path in [*(REPO / "tests").glob("test_v67_*.py"), *REPO.glob("v67_*.py"), *((REPO / "research" / "v67") / f"{n}.py" for n in ("replay", "study", "asof"))]:
+        first = {m.split(".")[0] for m in re.findall(r"^(?:from|import) ([\w.]+)", path.read_text(encoding="utf-8"), re.M)}
+        assert not first & only_for_research and "repair" not in first, path.name
