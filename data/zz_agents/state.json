@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 18993,
+   "completed": 18995,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T10:11:16.546686+00:00",
+   "last_heartbeat": "2026-12-29T10:12:24.965158+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-30: saved, not locked, 2 of 2 matches have prices the lock accepts · unofficial pair of 2026-12-30: saved, not locked, 2 of 2 matches have prices the lock accepts · second unofficial pair of 2026-12-30: saved, not locked, 2 of 2 matches have prices the lock accepts",
-   "last_success": "2026-12-29T10:11:16.546686+00:00",
+   "last_success": "2026-12-29T10:12:24.965158+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-29T10:00:26.091469+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 19351,
+   "completed": 19353,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T10:11:31.444442+00:00",
-   "last_result": "V66 shadow · 1482 fixtures checked · 0 updates · 0 dates need review",
-   "last_success": "2026-12-29T10:11:31.444442+00:00",
+   "last_heartbeat": "2026-12-29T10:12:23.091488+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2026-12-29T10:12:23.091488+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-29T10:05:25.717628+00:00",
@@ -480,12 +480,12 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 2694,
+   "completed": 2695,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T10:11:21.377781+00:00",
-   "last_result": "26 matches followed (4 official, 3 unofficial, 2 most predictable, 10 of V65's favourites for the week, 7 other matches of the coming days); 7 updated",
-   "last_success": "2026-12-29T10:11:21.377781+00:00",
+   "last_heartbeat": "2026-12-29T10:12:22.489455+00:00",
+   "last_result": "1420 eligible games, tested on 1301 later games. No clear gain, keeping the current model",
+   "last_success": "2026-12-29T10:12:22.489455+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-29T10:11:09.044412+00:00",
@@ -2143,21 +2143,16 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
-   "zz-critic",
    "zz-data",
-   "zz-market",
-   "zz-news",
    "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-scores"
   ],
-  "executor": "workflow_dispatch",
+  "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-29T10:11:31.458115+00:00",
+  "last_tick": "2026-12-29T10:12:24.978313+00:00",
   "left": 0,
-  "ran": 13,
-  "seconds": 26.3
+  "ran": 3,
+  "seconds": 4.3
  },
  "reviews": [
   {
@@ -2711,7 +2706,7 @@
   "zz-pairs.v66": 5995130,
   "zz-pairs.week_plan": 999188,
   "zz-scores.compare_models": 499594,
-  "zz-scores.fit": 499593,
+  "zz-scores.fit": 499594,
   "zz-scores.five_fit": 499594,
   "zz-scores.ideas": 499593,
   "zz-scores.matches": 2997565,
