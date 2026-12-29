@@ -133,7 +133,7 @@ EXTRAS = {
             {"home_team_id": "1835", "away_team_id": "1341", "home_team": "Sutton Utd", "away_team": "Southend"},
         ),
     },
-    # V67's own testing pair, given by the owner at 16:13 Sydney on 29 Dec to be researched like the official one.
+    # Named by the owner at 16:13 Sydney on 29 Dec, to be researched like the official pair.
     # Kickoffs at 00:00 and 05:00 on the 30th, so it locks from 23:00. Masr v Smouha is in V65's official pair too.
     "2026-12-30": {
         "asked": "2026-12-29T05:13:00+00:00",
