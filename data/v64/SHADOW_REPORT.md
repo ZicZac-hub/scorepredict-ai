@@ -8,7 +8,7 @@ A handful of doubles proves nothing in either direction.
 
 | Day | Pair | Five lines | Any line | V64 | Scores | V63's rule |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 | ASM Oran v WA Tlemcen + Masr v Smouha SC | 1-0 & 1-0; 1-0 & 0-0; 2-0 & 1-0; 2-0 & 0-0; 1-0 & 1-1 | 13.4% | pending |  |  |
+| 2026-12-30 | ASM Oran v WA Tlemcen + Masr v Smouha SC | 1-0 & 1-0; 1-0 & 0-0; 2-0 & 1-0; 2-0 & 0-0; 1-0 & 1-1 | 13.4% | pending | 3-0 |  |
 | 2026-12-29 | Carlisle v Hartlepool + Sutton Utd v Southend | 2-0 & 1-1; 2-1 & 1-1; 1-0 & 1-1; 1-1 & 1-1; 2-0 & 1-2 | 5.8% | miss | 1-2 & 0-3 | miss |
 | 2026-12-28 | Coventry v Chelsea + Crystal Palace v Arsenal | 1-1 & 0-2; 1-2 & 0-2; 1-1 & 0-1; 0-1 & 0-2; 1-1 & 1-2 | 5.8% | miss | 1-3 & 1-1 | miss |
 
