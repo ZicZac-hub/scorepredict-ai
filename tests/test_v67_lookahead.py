@@ -15,7 +15,6 @@ from test_v67_repair import past, scored
 from v67_world import DAY, MIDNIGHT, NAMING, REPO, feed, prices, put, results, settings, world
 
 sys.path.insert(0, str(REPO / "research" / "v67"))
-import repair as Z                                          # noqa: E402
 import replay as Y                                          # noqa: E402
 import study as T                                           # noqa: E402
 
@@ -183,6 +182,8 @@ def test_a_reconstruction_is_not_the_replay(plain):
 
 
 def test_the_other_walks_of_the_study_keep_the_same_rule(plain, tmp_path):
+    pytest.importorskip("scipy")                                                      # the running engine has none. The repository's own check installs it
+    import repair as Z
     root, _, (a, _) = plain
     b, _ = chain(archive(tmp_path / "data", ["late statistic", "late correction"]), tmp_path / "work")
     early = a.t - Y.FROZEN <= CUT.timestamp()
