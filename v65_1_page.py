@@ -10,7 +10,7 @@ from pathlib import Path
 import archive_admin_ui as admin
 
 BOARD = Path("v65_1") / "scoreboard.json"
-TRACKS = {"own": "Chosen by V65.1", "official": "V65's official pair", "unofficial": "Unofficial pair"}
+TRACKS = {"own": "Chosen by V65.1", "official": "V65's official pair", "unofficial": "Unofficial pair", "unofficial_2": "Second unofficial pair"}
 TIMES = {"1": "Midnight", "2": "60 min", "3": "25 min"}
 KINDS = {"official": "Official", "unofficial": "Unofficial", "shadow": "Private shadow"}
 STATES = {"locked": "Locked", "pending": "Waiting for results", "verified": "Finished", "void": "Void", "skipped": "No pick", "invalid": "Failed its checks"}
@@ -108,7 +108,7 @@ def show(st, board):
     st.subheader("Every engine")
     st.dataframe(engine_rows(board), hide_index=True)
     st.caption("Kinds are never added together. A void match, a day without a pick and a forecast still waiting count neither as won nor as lost.")
-    for track, title in (("official", "Official picks"), ("unofficial", "Unofficial picks")):
+    for track, title in (("official", "Official picks"), ("unofficial", "Unofficial picks"), ("unofficial_2", "Second unofficial picks")):
         st.subheader(title)
         st.dataframe(pick_rows(board, track), hide_index=True)
     st.subheader("V65.1 shadow forecasts")
@@ -132,6 +132,12 @@ def show(st, board):
         if got:
             st.subheader(title)
             st.dataframe(got, hide_index=True)
+    for title, rows in (("Individual AI services · result probabilities", board.get("agent_scores")),
+                        ("Three or more goals by one side and underdog wins", board.get("tails")),
+                        ("Fixture selection trials", [{"rule": k, **v} for k, v in board.get("selection", {}).get("rules", {}).items()])):
+        if rows:
+            st.subheader(title)
+            st.dataframe(rows, hide_index=True)
     if board["skipped_days"]:
         st.write("Days on which V65.1 found no pair: " + ", ".join(board["skipped_days"][-14:]))
 
@@ -139,4 +145,20 @@ def show(st, board):
 def render(st):
     if not admin.allowed(st):
         return
-    show(st, read(admin.folders()))
+    roots = list(admin.folders())
+    board = read(roots)
+    current = []
+    for root in roots:
+        try:
+            record = json.loads((Path(root) / "zz_agents/v65/scoreboard.json").read_text(encoding="utf-8"))
+            if isinstance(record, dict) and record.get("engine") == "V65" and isinstance(record.get("checked_at"), str) and isinstance(record.get("pairs"), dict):
+                current.append(record)
+        except (ValueError, OSError):
+            continue
+    latest = max(current, key=lambda r: r["checked_at"], default=None)
+    if latest and (not board or latest["checked_at"] > board["updated_at"]):
+        st.warning("The research table is older. Current V65 totals appear below and take precedence.")
+        st.caption("V65 checked at " + latest["checked_at"])
+        st.dataframe([{"Track": k, "Verified": v["verified"], "Won": v["issued"]["hits"]}
+                      for k, v in latest["pairs"].items() if isinstance(v, dict) and "verified" in v and isinstance(v.get("issued"), dict) and "hits" in v["issued"]], hide_index=True)
+    show(st, board)

@@ -72,7 +72,7 @@ def compare(first, second, floor=.05):
 def calibration(rows):
     """One track and one stage. Count both directions of a changed decision, and bin the unchanged forecast."""
     out = {}
-    for key in ("control", "v64", "fifth", "underdog", "intel", "cap3", "blend_40_60", "v63"):
+    for key in ("control", "football_only", "football_25", "v64", "fifth", "underdog", "intel", "cap3", "blend_40_60", "v63"):
         pairs = [(r["arms"][key], r["arms"]["control"]) for r in rows
                  if r["state"] == "verified" and key in r["arms"] and "control" in r["arms"]]
         if not pairs:

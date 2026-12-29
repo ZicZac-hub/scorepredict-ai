@@ -17,6 +17,7 @@ import v65_1_config as config
 import v65_1_choices as choices
 import v65_1_model as D
 import v65_1_worker as worker
+import v65_1_trials as trials
 import v65_model as X
 import zz_agent_v65 as shared
 from v64_worker import intact, read, renew
@@ -61,7 +62,7 @@ def _arm_rows(rec, scores):
     for arm, a in rec["arms"].items():
         if not a.get("lines"):
             continue
-        qa, qb = (D.arms(r["v63"], r["v64"], r["intel"]["moves"])[arm] for r in rec["matches"])
+        qa, qb = (trials.trials(r, D.arms(r["v63"], r["v64"], r["intel"]["moves"]))[arm] for r in rec["matches"])
         chance = max(float(qa[cells[0]]*qb[cells[1]]), 1e-15)
         out[arm] = {"hit": scores in a["lines"], "expected": a["coverage"], "loss": -math.log(chance), "rank": X.joint_rank(qa, qb, *cells)[0]}
     for name, variant in rec["choices"]["variants"].items():
@@ -117,7 +118,7 @@ def matches(root, now, finals):
 def decisions(root, now, finals):
     """Every official and unofficial pick with the engine that made it, for the comparison page. Read only."""
     out = []
-    for track, folder in (("official", BIG_FIVE_DIR), ("unofficial", UNOFFICIAL_DIR)):
+    for track, folder in (("official", BIG_FIVE_DIR), ("unofficial", UNOFFICIAL_DIR), ("unofficial_2", "unofficial_pairs_2")):
         for path in sorted((Path(root) / DIR / folder / "decisions").glob("????-??-??.json")):
             rec = read(path)
             if not isinstance(rec, dict):
@@ -135,6 +136,7 @@ def decisions(root, now, finals):
                     row.update(state="locked" if state == "pending" and now < first else state, matches=[f"{f['home_team']} v {f['away_team']}" for f in fixtures], scores=scores,
                                hit=scores in rec["lines"] if state == "verified" else None, chance=rec.get("coverage"), lines=rec["lines"], fixtures=[str(f["fixture_id"]) for f in fixtures])
                     if state == "verified":
+                        row.update(legs=rec["legs"], cutoff=rec["cutoff"])
                         row["arms"] = {k: {"hit": scores in a[1], "expected": round(a[2], 6)} for k, a in shared._arms(rec).items()}
             except BAD:
                 row["state"] = "invalid"
@@ -184,7 +186,7 @@ def _v64(root, now, finals):
 
 
 def selections(root, now, finals):
-    """The three ways to choose on V65's own information, each with its own best pair of the day and the lines it had then."""
+    """The ways to choose on V65's own information, each with its own best pair of the day and the lines it had then."""
     hits, days, other = defaultdict(lambda: [0, 0, 0.]), 0, 0
     for path in sorted((config.folder(root) / "selection").glob("????-??-??.json")):
         rec = read(path)
@@ -255,6 +257,7 @@ def board(root, now):
     skipped = [p.stem for p in sorted((config.folder(root) / "selection").glob("????-??-??.json")) if not (read(p) or {}).get("pair")]
     return {"version": config.VERSION, "updated_at": now.isoformat(), "updated_sydney": now.astimezone(ZoneInfo("Australia/Sydney")).strftime("%a %d %b %Y, %I:%M %p"), "official_engine": "V65",
             "research_only": True, "main": {"arm": config.MAIN, "choice": config.CHOICE, "stage": "1"}, "engines": engines(picks, own, v64), "tracks": {t: track_table(good, t) for t in worker.TRACKS},
+            "tails": trials.diagnostics(good), "agent_scores": trials.agents(root, picks, shared),
             "matches": table, "selection": selections(root, now, finals), "claim": claim(own, picks, table), "days": listed, "skipped_days": skipped, "failed_checks": broken, "reviews": made,
             "picks": [{k: p.get(k) for k in ("day", "track", "engine", "state", "matches", "scores", "hit", "chance")} for p in reversed(picks)]}
 

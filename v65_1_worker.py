@@ -32,12 +32,13 @@ import v65_1_choices as choices
 import v65_1_intel as intel
 import v65_1_model as D
 import v65_1_select as select
+import v65_1_trials as trials
 import v65_early as early
 import v65_model as X
 from v64_worker import intact, once, read, renew, seal
 
 BAD = (*V.BAD, IndexError, StopIteration)
-CODE = ("v65_1_choices.py", "v65_1_config.py", "v65_1_intel.py", "v65_1_model.py", "v65_1_select.py", "v65_1_worker.py")
+CODE = ("v65_1_trials.py", "v65_1_choices.py", "v65_1_config.py", "v65_1_intel.py", "v65_1_model.py", "v65_1_select.py", "v65_1_worker.py")
 TRACKS = ("own", "official", "unofficial")
 DONE, WAITING, MISSED = "done", "waiting", "missed"
 
@@ -220,6 +221,8 @@ def forecast(root, day, track, stage, fixtures, cutoff, clock, before=None):
     if not problems:
         rows, report = select.evaluate(root, cutoff, day, pool=pool)
         problems = [f"{r['match']}: {r['why']}" for r in report["refused"]]
+    if not problems and len(rows) != 2:
+        return none("incomplete pair at cutoff")
     if not problems and not select.distinct(rows[0]["fixture"], rows[1]["fixture"]):
         problems = ["the two matches share a team"]
     if problems:
@@ -227,6 +230,13 @@ def forecast(root, day, track, stage, fixtures, cutoff, clock, before=None):
     football = Football(root, cutoff)
     rows = [{**{k: v for k, v in r.items() if k != "intel"}, "intel": football.of(r["fixture"], full=True)} for r in select.ordered(*rows)]
     models = [D.arms(r["v63"], r["v64"], r["intel"]["moves"]) for r in rows]
+    if getattr(football, "past", None) is not None:
+        for row, model in zip(rows, models):
+            try:
+                row["team_grid"] = trials.football_grid(football.past.model, row["fixture"])
+                trials.trials(row, model)
+            except (ValueError, KeyError, TypeError, ArithmeticError, AttributeError):
+                row["team_grid"] = None
     arms = D.pair(*models)
     if not arms[config.MAIN]["lines"]:
         return none(arms[config.MAIN]["why"])
@@ -267,6 +277,8 @@ def valid(rec, day=None):
             if any(about.get(k) and V.utc(about[k]) > cutoff for k in ("lineups_received", "absences_received")):
                 return False
         models = [D.arms(r["v63"], r["v64"], r["intel"]["moves"]) for r in rec["matches"]]
+        for row, model in zip(rec["matches"], models):
+            trials.trials(row, model)
         again = D.pair(*models)
         return bool(again["control"].get("lines") and again == rec["arms"] and
                     choices.compare(*models, config.LEAST) == rec["choices"])
@@ -352,13 +364,18 @@ def run(root=V.ROOT, now=None, env=None):
             return "failed"
     for day in days(at):
         row = status["days"][day] = {}
+        # A full slate may take seven minutes. Freeze existing pairs first.
         if config.part(root, "selection"):
-            row["selection"] = guarded(f"{day} selection", lambda day=day: selection_step(root, day, at, clock))
             row["own"] = guarded(f"{day} own", lambda day=day: stage_step(root, day, "own", clock(), clock, (earlier.get(day) or {}).get("own")))
         if config.part(root, "official_track"):
             row["official"] = guarded(f"{day} official", lambda day=day: stage_step(root, day, "official", clock(), clock, (earlier.get(day) or {}).get("official")))
         if config.part(root, "unofficial_track"):
             row["unofficial"] = guarded(f"{day} unofficial", lambda day=day: stage_step(root, day, "unofficial", clock(), clock, (earlier.get(day) or {}).get("unofficial")))
+    for day, row in status["days"].items():
+        if config.part(root, "selection"):
+            row["selection"] = guarded(f"{day} selection", lambda day=day: selection_step(root, day, clock(), clock))
+            if not row.get("own") and row["selection"] == DONE:
+                row["own"] = guarded(f"{day} own", lambda day=day: stage_step(root, day, "own", clock(), clock))
     due = next_due(root, clock())
     status["next_due"] = due and due.isoformat()
 
@@ -390,7 +407,9 @@ def publish():
     if change != 1 or _git("commit", "-q", "-m", "data: V65.1 shadow [skip ci]", "--", place).returncode:
         return False
     for attempt in range(1, 6):
-        _git("fetch", "-q", "origin", "main")
+        if _git("fetch", "-q", "origin", "main:refs/remotes/origin/main").returncode:
+            time.sleep(3*attempt)
+            continue
         if _git("rebase", "-q", "origin/main").returncode:
             _git("rebase", "--abort")
             _git("reset", "-q", "--hard", "origin/main")            # another run saved these files first: its records count
@@ -408,8 +427,12 @@ def watch(minutes, pause=60):
     """Pass after pass while something is due soon. True when a stage is still open at the end."""
     end = time.monotonic() + 60*minutes
     while True:
-        if _git("pull", "-q", "--rebase", "origin", "main").returncode:
+        for delay in (5, 15, 30):
+            if not _git("pull", "-q", "--rebase", "origin", "main").returncode:
+                break
             _git("rebase", "--abort")
+            time.sleep(delay)
+        else:
             raise RuntimeError("Cannot refresh main before the shadow pass")
         status = run()
         print(json.dumps(status, sort_keys=True), flush=True)
@@ -418,9 +441,12 @@ def watch(minutes, pause=60):
         if not publish():
             raise RuntimeError("The shadow forecasts could not be published")
         due = status["next_due"] and V.utc(status["next_due"])
+        if status["problems"]:
+            retry = _now() + config.AGAIN
+            due = min(retry, due) if due else retry
         if due is None or due - _now() > NEAR:
             return False
-        wait = max(pause, min((due - _now()).total_seconds(), 600))
+        wait = max(pause, min((due - _now()).total_seconds(), 300))
         if time.monotonic() + wait >= end:
             return True
         time.sleep(wait)

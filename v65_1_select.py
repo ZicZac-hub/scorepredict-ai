@@ -11,10 +11,11 @@ moment and needs three independent bookmaker lists, updated at most 360 and rece
 history, at most 25 points between model and prices, four different teams, at least 5% for five lines. No limit is
 lowered to get a pair. A day without one is recorded as skipped.
 
-Three ways to rank are always written down side by side, each with its own best pair and lines:
+Four ways to rank are always written down side by side, each with its own best pair and lines:
 
     shortlist      the 14 matches with the most concentrated prices, coverage times both reliability discounts (V65)
     wide           every match, the same ranking
+    close_kickoffs the same ranking within a 30-minute kickoff gap
     wide_coverage  every match, the chance of five lines alone
 """
 from collections import Counter
@@ -37,7 +38,7 @@ import v65_early as early
 import v65_model as X
 
 VERSION = "v65.1-select-1"
-RULES = ("shortlist", "wide", "wide_coverage")
+RULES = ("close_kickoffs", "shortlist", "wide", "wide_coverage")
 KEEP = ("fixture_id", "home_team_id", "away_team_id", "home_team", "away_team", "kickoff_utc", "league_id", "competition", "provider")
 LATE = "not worked out: the time for this pass was used up"
 
@@ -147,6 +148,9 @@ def rank(rows, least=config.LEAST):
     out = {}
     for rule in RULES:
         use = [(i, j) for i, j in good if rule != "shortlist" or i in short and j in short]
+        if rule == "close_kickoffs":
+            use = [(i, j) for i, j in use if abs((V.utc(rows[i]["fixture"]["kickoff_utc"]) -
+                                                 V.utc(rows[j]["fixture"]["kickoff_utc"])).total_seconds()) <= 1800]
         worth = lambda i, j: float(mass[i, j]*(1 if rule == "wide_coverage" else rows[i]["reliability"]*rows[j]["reliability"]))         # noqa: B023,E731
         out[rule] = sorted(((worth(i, j), float(mass[i, j]), i, j) for i, j in use), key=lambda r: (-r[0], ids[r[2]], ids[r[3]]))
     return out
