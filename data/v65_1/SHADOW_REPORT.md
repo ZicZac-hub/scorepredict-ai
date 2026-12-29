@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Tue 29 Dec 2026, 10:39 PM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Wed 30 Dec 2026, 06:07 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -16,10 +16,12 @@ Pairs on 0 days: 0 finished, 0 pending, 0 void.
 
 ## Is it better than V65?
 
-Not proven. The shadow run goes on. 0 of 60 days, 0 of 60 finished doubles, 0 of 1000 matches.
+Not proven. The shadow run goes on. 1 of 60 days, 0 of 60 finished doubles, 2 of 1000 matches.
 
 ## Every day
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 | own | Wadi Degla v Asyut Petrol and Masr v Smouha SC | no pass ran between the cutoff and the kickoff |  | no forecast |
+| 2026-12-30 | official | Wadi Degla v Asyut Petrol and Masr v Smouha SC | no pass ran between the cutoff and the kickoff |  | no forecast |
 

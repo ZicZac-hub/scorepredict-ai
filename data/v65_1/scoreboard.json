@@ -1,7 +1,7 @@
 {
  "claim": {
   "better_chances": false,
-  "days": 0,
+  "days": 1,
   "doubles": 0,
   "first_review": {
    "days": 28,
@@ -11,7 +11,7 @@
   "hits": 0,
   "independent_reproduction": false,
   "lost": 0,
-  "matches": 0,
+  "matches": 2,
   "more_hits": false,
   "needs": {
    "days": 60,
@@ -24,7 +24,40 @@
   "statistics_met": false,
   "v65_hits": 0
  },
- "days": [],
+ "days": [
+  {
+   "chance": null,
+   "comparisons": [],
+   "day": "2026-12-30",
+   "known": null,
+   "lines": [],
+   "matches": [
+    "Wadi Degla v Asyut Petrol",
+    "Masr v Smouha SC"
+   ],
+   "result": "no forecast",
+   "scores": [],
+   "stages": [],
+   "track": "own",
+   "why": "no pass ran between the cutoff and the kickoff"
+  },
+  {
+   "chance": null,
+   "comparisons": [],
+   "day": "2026-12-30",
+   "known": null,
+   "lines": [],
+   "matches": [
+    "Wadi Degla v Asyut Petrol",
+    "Masr v Smouha SC"
+   ],
+   "result": "no forecast",
+   "scores": [],
+   "stages": [],
+   "track": "official",
+   "why": "no pass ran between the cutoff and the kickoff"
+  }
+ ],
  "engines": [
   {
    "engine": "V57",
@@ -85,8 +118,8 @@
    "kind": "official",
    "locked": 0,
    "losses": 1,
-   "pending": 0,
-   "picks": 1,
+   "pending": 1,
+   "picks": 2,
    "range": [
     0.0,
     0.7935
@@ -103,8 +136,8 @@
    "kind": "shadow",
    "locked": 0,
    "losses": 2,
-   "pending": 0,
-   "picks": 2,
+   "pending": 1,
+   "picks": 3,
    "range": [
     0.0,
     0.6576
@@ -139,8 +172,8 @@
    "kind": "unofficial",
    "locked": 0,
    "losses": 1,
-   "pending": 0,
-   "picks": 1,
+   "pending": 1,
+   "picks": 2,
    "range": [
     0.0,
     0.7935
@@ -157,13 +190,65 @@
   "stage": "1"
  },
  "matches": {
-  "compared": 0,
-  "days": 0,
-  "log_loss": {},
-  "pending": 60
+  "compared": 2,
+  "days": 1,
+  "gain_on_v65": {
+   "blend_40_60": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": -0.00152,
+    "n": 2
+   },
+   "intel": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": 1e-05,
+    "n": 2
+   },
+   "v63": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": 0.00212,
+    "n": 2
+   },
+   "v64": {
+    "days": 1,
+    "high": null,
+    "low": null,
+    "mean": -0.00396,
+    "n": 2
+   }
+  },
+  "log_loss": {
+   "blend_40_60": 2.0427,
+   "control": 2.04118,
+   "intel": 2.04117,
+   "v63": 2.03906,
+   "v64": 2.04514
+  },
+  "pending": 58
  },
  "official_engine": "V65",
  "picks": [
+  {
+   "chance": 0.1312595254141521,
+   "day": "2026-12-30",
+   "engine": "V65",
+   "hit": null,
+   "matches": [
+    "ASM Oran v WA Tlemcen",
+    "Masr v Smouha SC"
+   ],
+   "scores": [
+    "3-0",
+    null
+   ],
+   "state": "pending",
+   "track": "unofficial"
+  },
   {
    "chance": 0.05666754198846992,
    "day": "2026-12-29",
@@ -243,6 +328,22 @@
    ],
    "state": "verified",
    "track": "unofficial"
+  },
+  {
+   "chance": 0.11962948064473379,
+   "day": "2026-12-30",
+   "engine": "V65",
+   "hit": null,
+   "matches": [
+    "Wadi Degla v Asyut Petrol",
+    "Masr v Smouha SC"
+   ],
+   "scores": [
+    "1-1",
+    null
+   ],
+   "state": "pending",
+   "track": "official"
   },
   {
    "chance": 0.11210070956361286,
@@ -565,7 +666,7 @@
    "void": 0
   }
  },
- "updated_at": "2026-12-29T11:39:04.948548+00:00",
- "updated_sydney": "Tue 29 Dec 2026, 10:39 PM",
+ "updated_at": "2026-12-29T19:07:30.309721+00:00",
+ "updated_sydney": "Wed 30 Dec 2026, 06:07 AM",
  "version": "v65.1-shadow-1"
 }
