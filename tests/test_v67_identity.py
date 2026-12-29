@@ -20,7 +20,7 @@ import v67_select as S
 import v67_tracks as T
 import v67_worker as W
 from test_v67_repair import KEY, Provider, arrive, early, go, old_prices
-from v67_world import DAY, MIDNIGHT, NAMING, REPO, answer, feed, finish, fixtures, price_lists, prices, put, results, settings, true_rates, world
+from v67_world import DAY, MIDNIGHT, NAMING, REPO, answer, feed, finish, price_lists, prices, put, results, true_rates, world
 from v66_data import digest
 
 
