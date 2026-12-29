@@ -54,78 +54,78 @@
   "summary": "Win/draw/lose 50.8%, exact score 11.8%, exact five 3 of 22"
  },
  "zz-audit.engines": {
-  "at": "2026-12-29T20:40:12.784582+00:00",
+  "at": "2026-12-29T20:55:11.885930+00:00",
   "metrics": {
    "checked": 5,
    "live_change": false,
    "matches": {
     "arms": {
      "market": {
-      "brier": 0.92617,
-      "log_loss": 3.10253
+      "brier": 0.92669,
+      "log_loss": 3.10153
      },
      "v63": {
-      "brier": 0.92566,
-      "log_loss": 2.89409
+      "brier": 0.9262,
+      "log_loss": 2.89536
      },
      "v64": {
-      "brier": 0.92551,
-      "log_loss": 2.88187
+      "brier": 0.92607,
+      "log_loss": 2.8833
      },
      "v65": {
-      "brier": 0.92559,
-      "log_loss": 2.88835
+      "brier": 0.92614,
+      "log_loss": 2.88969
      }
     },
     "challenger": {
      "gain_on_v65": {
       "days": 3,
       "high": 0.00382,
-      "low": 0.00077,
-      "mean": 0.00293,
-      "n": 99
+      "low": 0.00072,
+      "mean": 0.00289,
+      "n": 100
      },
-     "log_loss": 2.88542,
+     "log_loss": 2.8868,
      "shares": {
       "v63": 0.4,
       "v64": 0.6
      },
      "used": false
     },
-    "compared": 99,
+    "compared": 100,
     "days": 3,
     "gain_on": {
      "market": {
       "days": 3,
       "high": 0.31386,
       "low": 0.00455,
-      "mean": 0.21418,
-      "n": 99
+      "mean": 0.21184,
+      "n": 100
      },
      "v63": {
       "days": 3,
       "high": 0.00772,
-      "low": 0.00118,
-      "mean": 0.00574,
-      "n": 99
+      "low": 0.0011,
+      "mean": 0.00567,
+      "n": 100
      },
      "v64": {
       "days": 3,
-      "high": -0.00189,
+      "high": -0.00177,
       "low": -0.00829,
-      "mean": -0.00648,
-      "n": 99
+      "mean": -0.00639,
+      "n": 100
      }
     },
     "issued": {
-     "log_loss": 2.88835,
-     "matches": 99,
+     "log_loss": 2.88969,
+     "matches": 100,
      "without_v64": 0
     },
     "states": {
      "earlier_inputs": 2,
-     "pending": 48,
-     "verified": 99
+     "pending": 47,
+     "verified": 100
     }
    },
    "official": {
@@ -379,11 +379,11 @@
     "verified": 0
    }
   },
-  "seconds": 2.97,
-  "summary": "5 V65 decisions reproduced independently, 0 problems. Official pairs compared 2, register matches compared 99"
+  "seconds": 2.18,
+  "summary": "5 V65 decisions reproduced independently, 0 problems. Official pairs compared 2, register matches compared 100"
  },
  "zz-audit.five_results": {
-  "at": "2026-12-29T20:50:15.512464+00:00",
+  "at": "2026-12-29T20:55:14.539535+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-29T20:46:04.081954+00:00",
@@ -2250,7 +2250,7 @@
     "wins": 2
    }
   },
-  "seconds": 5.76,
+  "seconds": 2.63,
   "summary": "Official five · 3 wins from 8 verified, 0 pending, 2 skipped"
  },
  "zz-audit.ideas_check": {
@@ -3441,7 +3441,7 @@
   "summary": "live over earlier: Needs more unseen games: 18 of 28 days"
  },
  "zz-audit.settlement": {
-  "at": "2026-12-29T20:50:09.701573+00:00",
+  "at": "2026-12-29T20:55:09.665639+00:00",
   "metrics": {
    "new_marks": 0,
    "official": {
@@ -3453,7 +3453,7 @@
    "verified": 89,
    "void": 3
   },
-  "seconds": 0.61,
+  "seconds": 0.62,
   "summary": "97 frozen picks checked, unchanged. V52 series (includes challenger days) won 2 of 16"
  },
  "zz-audit.trials": {
@@ -3492,7 +3492,7 @@
   "summary": "V66 shadow · 7 locks reviewed · 3 settled"
  },
  "zz-critic.review": {
-  "at": "2026-12-29T20:50:09.464781+00:00",
+  "at": "2026-12-29T20:55:09.627583+00:00",
   "metrics": {
    "asked": [],
    "cases": [
@@ -3640,11 +3640,11 @@
      }
     },
     {
-     "at": "2026-12-29T20:50:09.219751+00:00",
+     "at": "2026-12-29T20:55:09.120783+00:00",
      "day": "2026-12-31",
      "locked": false,
      "note": "shared evidence: compared, never averaged or counted as votes",
-     "set_sha256": "b9a762def875934a82cec061c4d9e1c8265062d6bfc7492c4e6725a859c4edcb",
+     "set_sha256": "8db091281c4858ab59e1155f2a11983a365b7dad4a4cf90fd3d2a33971597579",
      "spread": null,
      "track": "official",
      "views": {
@@ -3660,7 +3660,7 @@
     }
    ]
   },
-  "seconds": 0.22,
+  "seconds": 0.48,
   "summary": "2026-12-30 unofficial: every line needs WA Tlemcen scoreless; 2026-12-31 official: every line needs CS Constantine scoreless"
  },
  "zz-critic.v66": {
@@ -3710,7 +3710,7 @@
   "summary": "Checked 6 due matches: 4 finals stored, 0 void"
  },
  "zz-data.five_inputs": {
-  "at": "2026-12-29T20:51:10.584580+00:00",
+  "at": "2026-12-29T20:55:40.526122+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-29T20:46:04.081954+00:00",
@@ -3737,191 +3737,201 @@
     "matches": [
      {
       "found": true,
-      "good_until": "2026-12-29T21:20:03.094646+00:00",
-      "last_attempt": "2026-12-29T19:50:03.102138+00:00",
-      "last_outcome": "same_prices_again",
+      "good_until": "2026-12-29T22:24:10.236537+00:00",
+      "last_attempt": "2026-12-29T20:54:10.245142+00:00",
+      "last_outcome": "new_prices",
       "match": "CR Belouizdad v CS Constantine",
-      "next_retry": "2026-12-29T20:51:08.947964+00:00",
+      "next_retry": "2026-12-29T21:54:10.245142+00:00",
       "no_retry": null,
-      "price_minutes": 269,
+      "price_minutes": 37,
       "price_state": "READY",
       "prices": {
-       "accepted": 4,
+       "accepted": 5,
        "books": [
         {
          "bookmaker": "1xBet",
-         "expires": "2026-12-29T21:20:03.094646+00:00",
-         "provider_minutes": 268.8,
-         "provider_update": "2026-12-29T16:22:18+00:00",
+         "expires": "2026-12-29T22:24:10.236537+00:00",
+         "provider_minutes": 37.4,
+         "provider_update": "2026-12-29T20:18:16+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.094646+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.236537+00:00",
+         "receipt_minutes": 1.5,
          "state": "READY"
         },
         {
          "bookmaker": "Bet365",
-         "expires": "2026-12-29T21:20:03.094646+00:00",
-         "provider_minutes": 268.8,
-         "provider_update": "2026-12-29T16:22:18+00:00",
+         "expires": "2026-12-29T22:24:10.236537+00:00",
+         "provider_minutes": 37.4,
+         "provider_update": "2026-12-29T20:18:16+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.094646+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.236537+00:00",
+         "receipt_minutes": 1.5,
+         "state": "READY"
+        },
+        {
+         "bookmaker": "BetVictor",
+         "expires": "2026-12-29T22:24:10.236537+00:00",
+         "provider_minutes": 37.4,
+         "provider_update": "2026-12-29T20:18:16+00:00",
+         "reason": null,
+         "receipt": "2026-12-29T20:54:10.236537+00:00",
+         "receipt_minutes": 1.5,
          "state": "READY"
         },
         {
          "bookmaker": "Marathonbet",
-         "expires": "2026-12-29T21:20:03.094646+00:00",
-         "provider_minutes": 268.8,
-         "provider_update": "2026-12-29T16:22:18+00:00",
+         "expires": "2026-12-29T22:24:10.236537+00:00",
+         "provider_minutes": 37.4,
+         "provider_update": "2026-12-29T20:18:16+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.094646+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.236537+00:00",
+         "receipt_minutes": 1.5,
          "state": "READY"
         },
         {
          "bookmaker": "William Hill",
-         "expires": "2026-12-29T21:20:03.094646+00:00",
-         "provider_minutes": 268.8,
-         "provider_update": "2026-12-29T16:22:18+00:00",
+         "expires": "2026-12-29T22:24:10.236537+00:00",
+         "provider_minutes": 37.4,
+         "provider_update": "2026-12-29T20:18:16+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.094646+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.236537+00:00",
+         "receipt_minutes": 1.5,
          "state": "READY"
         }
        ],
-       "checked_at": "2026-12-29T20:51:08.947964+00:00",
-       "expires": "2026-12-29T21:20:03.094646+00:00",
+       "checked_at": "2026-12-29T20:55:38.952193+00:00",
+       "expires": "2026-12-29T22:24:10.236537+00:00",
        "rejected": 0,
        "state": "READY",
-       "stored": 4,
+       "stored": 5,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 61,
+      "receipt_minutes": 2,
       "state": "ready",
-      "stored": 4,
-      "text": "CR Belouizdad v CS Constantine: 4 of 4 price lists accepted, good until 08:20 Sydney time",
-      "usable": 4
+      "stored": 5,
+      "text": "CR Belouizdad v CS Constantine: 5 of 5 price lists accepted, good until 09:24 Sydney time",
+      "usable": 5
      },
      {
       "found": true,
-      "good_until": "2026-12-29T21:20:03.752978+00:00",
-      "last_attempt": "2026-12-29T19:50:03.764336+00:00",
-      "last_outcome": "new_prices",
+      "good_until": "2026-12-29T22:15:18+00:00",
+      "last_attempt": "2026-12-29T20:54:10.578367+00:00",
+      "last_outcome": "same_prices_again",
       "match": "Fulham v Arsenal",
-      "next_retry": "2026-12-29T20:51:08.947964+00:00",
+      "next_retry": "2026-12-29T21:54:10.578367+00:00",
       "no_retry": null,
-      "price_minutes": 276,
+      "price_minutes": 280,
       "price_state": "AGEING",
       "prices": {
        "accepted": 9,
        "books": [
         {
          "bookmaker": "1xBet",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "Bet365",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "Betano",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "Betfair",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "BetVictor",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "Marathonbet",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "Pinnacle",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "SBO",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         },
         {
          "bookmaker": "William Hill",
-         "expires": "2026-12-29T21:20:03.752978+00:00",
-         "provider_minutes": 275.8,
+         "expires": "2026-12-29T22:15:18+00:00",
+         "provider_minutes": 280.3,
          "provider_update": "2026-12-29T16:15:18+00:00",
          "reason": null,
-         "receipt": "2026-12-29T19:50:03.752978+00:00",
-         "receipt_minutes": 61.1,
+         "receipt": "2026-12-29T20:54:10.568182+00:00",
+         "receipt_minutes": 1.5,
          "state": "AGEING"
         }
        ],
-       "checked_at": "2026-12-29T20:51:08.947964+00:00",
-       "expires": "2026-12-29T21:20:03.752978+00:00",
+       "checked_at": "2026-12-29T20:55:38.952193+00:00",
+       "expires": "2026-12-29T22:15:18+00:00",
        "rejected": 0,
        "state": "AGEING",
        "stored": 9,
        "version": "v62-prices-1"
       },
-      "receipt_minutes": 61,
+      "receipt_minutes": 2,
       "state": "ageing",
       "stored": 9,
-      "text": "Fulham v Arsenal: prices are 4 h 36 min old, close to the 6-hour limit. 9 of 9 price lists accepted, good until 08:20 Sydney time",
+      "text": "Fulham v Arsenal: prices are 4 h 40 min old, close to the 6-hour limit. 9 of 9 price lists accepted, good until 09:15 Sydney time",
       "usable": 9
      }
     ],
     "opens": "2026-12-30T13:00:00+00:00",
-    "prices_good_until": "2026-12-29T21:20:03.094646+00:00",
+    "prices_good_until": "2026-12-29T22:15:18+00:00",
     "state": "REQUESTED",
     "summary": "named pair of 2026-12-31: saved, not locked, 2 of 2 matches have prices the lock accepts"
    },
@@ -3930,7 +3940,7 @@
    "research_only": true,
    "slates": []
   },
-  "seconds": 1.63,
+  "seconds": 1.57,
   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-31: saved, not locked, 2 of 2 matches have prices the lock accepts"
  },
  "zz-data.freshness": {
@@ -4153,7 +4163,7 @@
   "summary": "8 matches followed, 41 stored price answers; moved most: CR Belouizdad v CS Constantine: home +2.6%"
  },
  "zz-market.v66": {
-  "at": "2026-12-29T20:50:11.826570+00:00",
+  "at": "2026-12-29T20:55:11.441053+00:00",
   "metrics": {
    "compared": 0,
    "live_change": false,
@@ -4168,7 +4178,7 @@
       "RECEIPT_EXPIRED": 9,
       "eligible": 9
      },
-     "sha": "52ac7f7b46cf46a63a040c0f07a0183b76436e0d4d2cd1990c0b9253d4f07ba1",
+     "sha": "34c54ec8492aa06629a58bf75e35f9ae6631583345a0a19e7d14f4ea895cbad8",
      "state": "preview"
     },
     "2027-01-01": {
@@ -4183,11 +4193,11 @@
    "research_only": true,
    "state": "no comparable prices"
   },
-  "seconds": 2.56,
+  "seconds": 2.21,
   "summary": "V66 shadow · 2 price-assisted dates · 0 independent legs compared"
  },
  "zz-news.search": {
-  "at": "2026-12-29T20:50:15.324941+00:00",
+  "at": "2026-12-29T20:55:14.461652+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-29T20:46:04.081954+00:00",
@@ -4222,7 +4232,7 @@
     "openai": "working"
    }
   },
-  "seconds": 6.15,
+  "seconds": 5.4,
   "summary": "10 matches followed, 0 reported absences with a source, 48 of 48 searches used today"
  },
  "zz-news.v66": {
@@ -4273,18 +4283,18 @@
   "summary": "V52 challenger is locked; next: 406 pairs compared for 2026-12-31, best estimate 11.5%"
  },
  "zz-pairs.early_pick": {
-  "at": "2026-12-29T20:45:10.041395+00:00",
+  "at": "2026-12-29T20:55:09.710177+00:00",
   "metrics": {
    "days": {
     "2026-12-31": "named"
    },
    "on": true
   },
-  "seconds": 0.43,
+  "seconds": 0.6,
   "summary": "Pair a day ahead · 2026-12-31: CR Belouizdad v CS Constantine and Fulham v Arsenal named, the scores lock at midnight"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-29T20:51:10.367737+00:00",
+  "at": "2026-12-29T20:55:40.327983+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-29T20:46:04.081954+00:00",
@@ -4337,10 +4347,10 @@
    "unofficial_previews": [],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2026-12-29T20:51:08.958648+00:00",
-    "coverage": 0.09008455901639338,
+    "as_of": "2026-12-29T20:55:38.962758+00:00",
+    "coverage": 0.09276438749086043,
     "day": "2026-12-31",
-    "expires": "2026-12-29T21:20:03.094646+00:00",
+    "expires": "2026-12-29T22:15:18+00:00",
     "fixtures": [
      {
       "away_team": "CS Constantine",
@@ -4369,70 +4379,70 @@
     ],
     "lines": [
      {
-      "first_probability": 0.17073007494648781,
-      "joint_probability": 0.019774091043270502,
+      "first_probability": 0.1749387955478511,
+      "joint_probability": 0.020261548360753265,
       "score1": "1-0",
       "score2": "0-2",
       "second_probability": 0.11582078347630508
      },
      {
-      "first_probability": 0.17073007494648781,
-      "joint_probability": 0.01945040718295483,
+      "first_probability": 0.1749387955478511,
+      "joint_probability": 0.0199298852681221,
       "score1": "1-0",
       "score2": "0-1",
       "second_probability": 0.11392490273931644
      },
      {
-      "first_probability": 0.17073007494648781,
-      "joint_probability": 0.017272545432446464,
+      "first_probability": 0.1749387955478511,
+      "joint_probability": 0.017698336364842564,
       "score1": "1-0",
       "score2": "1-1",
       "second_probability": 0.10116873338139297
      },
      {
-      "first_probability": 0.17073007494648781,
-      "joint_probability": 0.016951124537640642,
-      "score1": "1-0",
-      "score2": "1-2",
-      "second_probability": 0.09928610728340427
-     },
-     {
-      "first_probability": 0.1436390803165691,
-      "joint_probability": 0.016636390820080945,
+      "first_probability": 0.1511440775042794,
+      "joint_probability": 0.01750562547434902,
       "score1": "2-0",
       "score2": "0-2",
       "second_probability": 0.11582078347630508
+     },
+     {
+      "first_probability": 0.1749387955478511,
+      "joint_probability": 0.017368992022793472,
+      "score1": "1-0",
+      "score2": "1-2",
+      "second_probability": 0.09928610728340427
      }
     ],
     "prediction_engine": "V63",
     "preview_only": true,
     "readiness": [
      {
-      "books": 4,
+      "books": 5,
       "id": "1611461",
       "lineup": false,
       "match": "CR Belouizdad v CS Constantine",
-      "next_refresh": "2026-12-29T21:10:03.094646+00:00",
+      "next_refresh": "2026-12-29T22:14:10.236537+00:00",
       "prices": "READY",
       "refused": {},
-      "stored": 4,
+      "stored": 5,
       "support": {
-       "accepted": 17,
+       "accepted": 20,
        "books": {
-        "1x2": 7,
-        "btts": 5,
-        "over_under": 5
+        "1x2": 8,
+        "btts": 6,
+        "over_under": 6
        },
        "rejected": {}
       },
-      "usable_until": "2026-12-29T21:20:03.094646+00:00"
+      "usable_until": "2026-12-29T22:24:10.236537+00:00"
      },
      {
       "books": 9,
       "id": "1557541",
       "lineup": false,
       "match": "Fulham v Arsenal",
-      "next_refresh": "2026-12-29T21:10:03.752978+00:00",
+      "next_refresh": "2026-12-29T22:05:18+00:00",
       "prices": "AGEING",
       "refused": {},
       "stored": 9,
@@ -4445,19 +4455,19 @@
        },
        "rejected": {}
       },
-      "usable_until": "2026-12-29T21:20:03.752978+00:00"
+      "usable_until": "2026-12-29T22:15:18+00:00"
      }
     ],
     "risk": {
-     "any_line": 0.090085,
+     "any_line": 0.092764,
      "matches": [
       {
-       "covered": 0.314369,
-       "left_out": 0.685631,
+       "covered": 0.326083,
+       "left_out": 0.673917,
        "left_out_by_result": {
-        "away": 0.117833,
-        "draw": 0.243504,
-        "home": 0.324294
+        "away": 0.111301,
+        "draw": 0.238744,
+        "home": 0.323872
        },
        "match": "CR Belouizdad v CS Constantine",
        "repeated": [
@@ -4468,9 +4478,9 @@
        ],
        "same_goals_on_every_line": [
         {
-         "chance": 0.560016,
+         "chance": 0.574983,
          "goals": 0,
-         "no_goal_chance": 0.560016,
+         "no_goal_chance": 0.574983,
          "team": "CS Constantine"
         }
        ],
@@ -4498,28 +4508,28 @@
        ]
       }
      ],
-     "no_line": 0.909915
+     "no_line": 0.907236
     },
     "state": "preview only"
    },
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "v65_from_day": "2026-12-29",
    "v65_preview": {
-    "as_of": "2026-12-29T20:50:09.419170+00:00",
+    "as_of": "2026-12-29T20:55:09.736811+00:00",
     "combination": {
      "fifth_line": {
       "changed": false,
       "original": [
-       "2-0",
-       "0-2"
+       "1-0",
+       "1-2"
       ],
-      "original_coverage": 0.091504161185303,
+      "original_coverage": 0.09376093525212628,
       "rule": "v65.1-fifth-1"
      },
      "form": "linear",
      "matches": [
       {
-       "moved_from_v63": 0.00677,
+       "moved_from_v63": 0.005926,
        "shared_evidence": {
         "only_v63": [],
         "only_v64": [],
@@ -4527,6 +4537,7 @@
         "shared_bookmakers": [
          "1xBet",
          "Bet365",
+         "BetVictor",
          "Marathonbet",
          "William Hill"
         ]
@@ -4562,48 +4573,48 @@
       "v64": 0.35
      }
     },
-    "coverage": 0.091504161185303,
+    "coverage": 0.09376093525212628,
     "day": "2026-12-31",
-    "expires": "2026-12-29T21:20:03.094646+00:00",
+    "expires": "2026-12-29T22:15:18+00:00",
     "lines": [
      {
-      "first_probability": 0.17248565953351744,
-      "joint_probability": 0.020087132239169175,
+      "first_probability": 0.1759203688235277,
+      "joint_probability": 0.020487127577321518,
       "score1": "1-0",
       "score2": "0-2",
       "second_probability": 0.11645682483688356
      },
      {
-      "first_probability": 0.17248565953351744,
-      "joint_probability": 0.01980925773385742,
+      "first_probability": 0.1759203688235277,
+      "joint_probability": 0.020203719753196868,
       "score1": "1-0",
       "score2": "0-1",
       "second_probability": 0.11484582421188518
      },
      {
-      "first_probability": 0.17248565953351744,
-      "joint_probability": 0.01753788058122637,
+      "first_probability": 0.1759203688235277,
+      "joint_probability": 0.017887112636356863,
       "score1": "1-0",
       "score2": "1-1",
       "second_probability": 0.10167732568989833
      },
      {
-      "first_probability": 0.17248565953351744,
-      "joint_probability": 0.017158348086500113,
-      "score1": "1-0",
-      "score2": "1-2",
-      "second_probability": 0.09947695439090054
-     },
-     {
-      "first_probability": 0.14521727316743566,
-      "joint_probability": 0.016911542544549924,
+      "first_probability": 0.1518412751174555,
+      "joint_probability": 0.01768295277936256,
       "score1": "2-0",
       "score2": "0-2",
       "second_probability": 0.11645682483688356
+     },
+     {
+      "first_probability": 0.1759203688235277,
+      "joint_probability": 0.017500022505888467,
+      "score1": "1-0",
+      "score2": "1-2",
+      "second_probability": 0.09947695439090054
      }
     ],
     "state": "preview only",
-    "v63_coverage": 0.09008455901639338,
+    "v63_coverage": 0.09276438749086043,
     "v63_lines": [
      [
       "1-0",
@@ -4618,12 +4629,12 @@
       "1-1"
      ],
      [
-      "1-0",
-      "1-2"
-     ],
-     [
       "2-0",
       "0-2"
+     ],
+     [
+      "1-0",
+      "1-2"
      ]
     ],
     "v64_lines": [
@@ -4640,12 +4651,12 @@
       "1-1"
      ],
      [
-      "1-0",
-      "1-2"
+      "2-0",
+      "0-2"
      ],
      [
       "2-0",
-      "0-2"
+      "0-1"
      ]
     ]
    },
@@ -4676,7 +4687,7 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 1.39,
+  "seconds": 1.35,
   "summary": "V65 Exact Five Double · Decision recorded"
  },
  "zz-pairs.study": {
@@ -4867,7 +4878,7 @@
   "summary": "2 of 16 V52 pairs won (includes challenger days). Most common miss: Neither real score was on any line"
  },
  "zz-pairs.v66": {
-  "at": "2026-12-29T20:50:17.680553+00:00",
+  "at": "2026-12-29T20:55:16.555953+00:00",
   "metrics": {
    "fixtures": 1496,
    "invalid": {},
@@ -5686,7 +5697,7 @@
   "summary": "26 matches followed (2 official, 0 unofficial, 6 most predictable, 12 of V65's favourites for the week, 6 other matches of the coming days); 5 updated"
  },
  "zz-scores.register": {
-  "at": "2026-12-29T20:45:10.352573+00:00",
+  "at": "2026-12-29T20:55:09.763067+00:00",
   "metrics": {
    "added": 0,
    "live_change": false,
@@ -5698,7 +5709,7 @@
    "waiting": 0,
    "without_v64": 0
   },
-  "seconds": 0.51,
+  "seconds": 0.69,
   "summary": "0 matches added to the register, 149 so far, 3 frozen matches seen too late"
  },
  "zz-scores.v66": {
@@ -5785,7 +5796,7 @@
   "summary": "3697 of 3697 key files readable"
  },
  "zz-update.release": {
-  "at": "2026-12-29T20:40:10.053259+00:00",
+  "at": "2026-12-29T20:55:09.505584+00:00",
   "metrics": {
    "decided_days": [
     "2026-12-29",
@@ -5797,14 +5808,14 @@
    "live_change": false,
    "mode": "combined",
    "preview": {
-    "as_of": "2026-12-29T20:38:09.077601+00:00",
+    "as_of": "2026-12-29T20:54:39.070900+00:00",
     "day": "2026-12-31",
     "expires": "2026-12-29T21:20:03.094646+00:00",
     "state": "preview only"
    },
    "problems": [],
    "research_only": true,
-   "revision": "8c8c60773f4db19f6e0b1907cd4df1bd7db7b91a",
+   "revision": "a8425e3f91ccd7c8a155df5a8a52dc57332b7735",
    "services": {
     "forecasts": {
      "claude": {
