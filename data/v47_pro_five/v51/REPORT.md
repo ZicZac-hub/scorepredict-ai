@@ -1,6 +1,6 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-28T23:24:31.126182+00:00. Settled games looked at: 4376 (330 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-29T08:22:27.368147+00:00. Settled games looked at: 4376 (330 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
@@ -13,9 +13,9 @@ Written 2026-12-28T23:24:31.126182+00:00. Settled games looked at: 4376 (330 big
 | V50 strong-team double | 17 | 1 | 6% | 1%-27% | 1.4 |  |
 | V50 Champions League Pro | 1 | 0 | 0% | 0%-79% | 0.06 |  |
 | V51 full evidence | 11 | 0 | 0% | 0%-26% | 0.77 |  |
-| V8 (original) | 34 | 1 | 3% | 1%-15% |  | matched pairs |
-| V25 | 34 | 2 | 6% | 2%-19% |  | matched pairs |
-| V45 daily selection | 7 | 1 | 14% | 3%-51% |  |  |
+| V8 (original) | 31 | 1 | 3% | 1%-16% |  | matched pairs |
+| V25 | 31 | 2 | 6% | 2%-21% |  | matched pairs |
+| V45 daily selection | 5 | 1 | 20% | 4%-62% |  |  |
 | V47 Exact70 (many lines, a different bet) | 21 | 14 | 67% | 45%-83% | 14.74 | not comparable: covers far more scorelines |
 
 ## 2. Sources, weights and the later-days test
@@ -95,7 +95,7 @@ Fitted on the training days, scored on the unseen test days; 95% ranges resample
 | Group | Games | Gain | 95% range |
 | --- | --- | --- | --- |
 | big games | 111 | -0.00471 | -0.01222 to 0.00165 |
-| other leagues | 1753 | 0.00072 | -0.00081 to 0.00211 |
+| other leagues | 1753 | 0.00072 | -0.00081 to 0.00216 |
 
 ## 6. Does a later lock help? (market odds only, same games)
 
