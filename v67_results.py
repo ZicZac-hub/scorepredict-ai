@@ -219,9 +219,17 @@ def register_rows(root, found, s):
                 grids = {w: S.grids_of(row, s, w) for w in WEIGHTS}
                 trial = (row.get("trial") or {}).get("weight")
                 r.update(books=len(row["market"]["bookmakers"]), price_age=row["market"]["age_minutes"], trial=None if trial is None else _loss(S.grids_of(row, s, trial)[2], score))
-                r.update(bookmakers=_measure(grids[.5][1], score), combined=_measure(S.grids_of(row, s)[2], score), weights={str(w): _loss(g[2], score) for w, g in grids.items()}, q=S.grids_of(row, s)[2])
+                own = S.grids_of(row, s)
+                r.update(bookmakers=_measure(own[1], score), combined=_measure(own[2], score), weights={str(w): _loss(g[2], score) for w, g in grids.items()}, q=own[2], grids=own, quoted=_quoted(row))
             out.append(r)
     return out, waiting, bad
+
+
+def _quoted(row):
+    out = np.zeros((X.G, X.G), dtype=bool)
+    for score in row["market"]["quoted"]:
+        out[X.cell(score)] = True
+    return out
 
 
 def _measure(q, score):
@@ -332,6 +340,19 @@ def same_pair(rec, s):
         return {}
     grids = [S.grids_of(m, s) for m in rec["matches"]]
     return {name: X.D.text(X.five(*(g[i] for g in grids), rec["line_rule"], floor=C.LEAST) or []) for i, name in enumerate(("football only", "bookmakers only"))}
+
+
+NEEDED = {"doubles": 60, "days": 28}         # finished V67 doubles before the stated chance may be corrected at all
+PRIOR = 10.                                  # expected hits that count as if they had come exactly as stated
+
+
+def calibration(pairs):
+    """How far V67's own stated chance of five lines may be corrected, from its own finished doubles alone. Until there are
+    enough it says why not. A sealed decision keeps its raw figure either way."""
+    n, days = pairs["settled"], len({r["day"] for r in pairs["history"]})
+    if n < NEEDED["doubles"] or days < NEEDED["days"]:
+        return {"available": False, "why": f"{n} of {NEEDED['doubles']} finished doubles on {days} of {NEEDED['days']} days. With fewer the correction would be a guess", "factor": None}
+    return {"available": True, "why": f"from {n} finished doubles on {days} days", "factor": round((pairs["won"] + PRIOR)/(pairs["expected"] + PRIOR), 4), "stated": round(pairs["expected"]/n, 4), "seen": round(pairs["won"]/n, 4), "range": pairs["range"]}
 
 
 def comparisons(root, found=None, s=None):
@@ -573,10 +594,11 @@ def other_engines(root):
     return out
 
 
-def board(root, now, s, found=None):
-    """Everything the accuracy page shows, from sealed records and verified results only."""
+def board(root, now, s, found=None, register=None):
+    """Everything the accuracy page shows, from sealed records and verified results only. ``register``: ``register_rows``."""
+    import v67_learning as L
     found = found or Scores(root, now)
-    rows, waiting, bad = register_rows(root, found, s)
+    rows, waiting, bad = register or register_rows(root, found, s)
     priced = [r for r in rows if "weights" in r]
     weights = trial = None
     if priced:
@@ -592,8 +614,8 @@ def board(root, now, s, found=None):
     for r in priced:
         leagues[r["league"]].append(r)
     bias, private, ways = bias_table(rows), comparisons(root, found, s), grade_choices(root, found, s)
-    return {"version": C.VERSION, "at": C.utc(now).isoformat(), "first_day": C.FIRST_DAY, "pairs": pairs, "matches": {k: _table(rows, k) for k in ("football", "bookmakers", "combined")},
-            "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights, "for_each_match": trial}, "bias": bias, "groups": groups(rows), "misses": misses(root), "choices": ways, "tracks": track_table(root), "ideas": ideas(rows, weights, trial, bias, private, ways),
+    return {"version": C.VERSION, "at": C.utc(now).isoformat(), "first_day": C.FIRST_DAY, "pairs": pairs, "calibration": calibration(pairs), "matches": {k: _table(rows, k) for k in ("football", "bookmakers", "combined")},
+            "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights, "for_each_match": trial}, "bias": bias, "groups": groups(rows), "misses": misses(root), "choices": ways, "tracks": track_table(root), "candidates": L.listed(root), "ideas": ideas(rows, weights, trial, bias, private, ways),
             "leagues": sorted(({"league": k, "matches": len(v), "log_loss": round(float(np.mean([r["combined"]["loss"] for r in v])), 4), "football": round(float(np.mean([r["football"]["loss"] for r in v])), 4), "bookmakers": round(float(np.mean([r["bookmakers"]["loss"] for r in v])), 4),
                                 "exact": sum(r["combined"]["exact"] for r in v), "in_five": sum(r["combined"]["five"] for r in v)} for k, v in leagues.items()), key=lambda r: (-r["matches"], r["league"]))[:25], "private": private, "others": other_engines(root),
             "milestones": {"first_review": {**FIRST_REVIEW, "reached": pairs["days"] >= FIRST_REVIEW["days"] and n >= FIRST_REVIEW["matches"]},

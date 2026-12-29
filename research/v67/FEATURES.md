@@ -1,5 +1,20 @@
 # What V67 took over, from where, and what became of it
 
+**After the repair of 30 December 2026:**
+
+| Feature | Where | Status | Checked by |
+| --- | --- | --- | --- |
+| Every price list in a grid counts when the file is written, last look at both matches | `v67_select.decide`, `last_look` | Live | `test_v67_identity` |
+| Copied and almost copied price feeds count once | `v67_market.distinct` | Live | `test_v67_identity` |
+| Forecasts tied to their matches by number, sides, kickoff and seal | `v67_select.identity`, `v67_results.not_comparable` | Live record | `test_v67_identity` |
+| Three tracks: football alone, bookmakers alone, combined | `v67_tracks` | Research, private | `test_v67_identity` |
+| Every fact from its own receipt | `research/v67/replay.py`, `replayed` | Replay | `test_v67_lookahead` |
+| Whole days with the engine's own clock set back | `research/v67/asof.py` | Replay | `test_v67_lookahead` |
+| Ideas found, tested, rejected or put on trial | `v67_learning` | Research, never applied | `test_v67_learning` |
+| Correction of the stated chance after 60 doubles on 28 days | `v67_results.calibration` | Shown, off until then | `test_v67_site` |
+| Sportmonks expected goals beside API-Football | `v67_sources` | Research, weight 0 | `test_v67_sources` |
+| Second price feed | `v67_sources` | Built, off: no entitled provider | `test_v67_sources` |
+
 **After the repair of 29 December 2026** (the tables below describe the first version):
 
 | Feature | Where | Status | Checked by |

@@ -18,12 +18,19 @@ IDEAS = 6                                                    # single feature gr
 
 def prepared(args):
     work = args.work
-    foot = Y.Football(args.root, work, lambda: P.Squads(args.root, datetime.now(timezone.utc)))
-    rates = Y.kept(work / "forecast.pkl", foot.forecast)
+    foot = Y.Football(args.root, work)
+    rates = Y.kept(work / "forecast.pkl", foot.forecast, data=foot.mark)
     settings = {"shape": Y.SHAPE, "scores_share": Y.RULES["scores_share"], "margin_method": Y.RULES["margin_method"]}
     test = [r for r in foot.all if r[1] >= Y.MONTHS[0]]
-    found = Y.kept(work / "prices.pkl", lambda: Y.with_prices(args.root, test, settings), Y.MARKET)
+    found = Y.kept(work / "prices.pkl", lambda: Y.with_prices(args.root, test, settings), Y.MARKET, data=[foot.mark, Y.data_mark(args.root, "prices")], policy="receipts")
     return foot, rates, found
+
+
+def reconstructed(args, **how):
+    """The same walk when every statistic and every real eleven is known with its result, in today's version. It is no evidence:
+    before December 2026 nobody had received them. It answers only what such facts could be worth."""
+    foot = Y.Football(args.root, args.work, lambda at: P.Squads(args.root, datetime.now(timezone.utc)), name="features_reconstructed", receipts=False, **how)
+    return foot, Y.kept(args.work / "forecast_reconstructed.pkl", foot.forecast, data=foot.mark)
 
 
 # ------------------------------------------------------------------ players
@@ -113,17 +120,19 @@ def football_doubles(foot, rates):
 
 def elo(foot, k=20., home=65.):
     """A plain Elo rating on results alone, turned into goal rates by the same walk-forward equation."""
-    rating, out = defaultdict(lambda: 1500.), {}
-    for step, r in Y.in_time(foot.all, foot.t[0]):
-        gap = rating[r[3]] + home - rating[r[4]]
-        if step == "ask":
-            if r[2] in foot.at:
-                out[foot.at[r[2]]] = gap
-            continue
-        share = 1/(1 + 10**(-gap/400))
-        move = k*(1 + max(abs(r[5] - r[6]) - 1, 0)*.5)*((1. if r[5] > r[6] else .5 if r[5] == r[6] else 0.) - share)
-        rating[r[3]] += move
-        rating[r[4]] -= move
+    class Elo:
+        def __init__(self, _):
+            self.rating = defaultdict(lambda: 1500.)
+
+        def gap(self, r):
+            return self.rating[r[3]] + home - self.rating[r[4]]
+
+        def learn(self, r, _):
+            share = 1/(1 + 10**(-self.gap(r)/400))
+            move = k*(1 + max(abs(r[5] - r[6]) - 1, 0)*.5)*((1. if r[5] > r[6] else .5 if r[5] == r[6] else 0.) - share)
+            self.rating[r[3]] += move
+            self.rating[r[4]] -= move
+    out = {foot.at[r[2]]: state.gap(r) for r, state in Y.replayed(foot.all, foot.t[0], Elo, before=foot.before) if r[2] in foot.at}
     gap = np.array([out[i] for i in range(len(foot.rows))])/400
     level = foot.D[:, :, F.NAMES.index("rate all matches")].mean(1)          # how many goals the two sides' matches have
     D = np.array([[np.ones(len(gap)), np.full(len(gap), 1. - side), gap*(1 - 2*side), level] for side in (0, 1)]).transpose(2, 0, 1)
@@ -191,7 +200,7 @@ def against_engines(args, foot, rates, log):
         import v65_train
         m, _, _ = v65_train.components(args.root, log=log)
         return [(int(r["id"]), r["kickoff"], tuple(map(int, r["score"])), a, b, c) for r, a, b, c in zip(m.rows, m.grids["v63"], m.grids["v64"], m.grids["market"])]
-    rows = Y.kept(args.work / "engines.pkl", make)
+    rows = Y.kept(args.work / "engines.pkl", make, ("v65_train.py", "v64_train.py", "v64_model.py", "v64_data.py", "v65_model.py", "v62_prices.py"), data=[foot.mark, Y.data_mark(args.root, "prices")])
     import v67_market as K
     settings = {"shape": Y.SHAPE, "scores_share": Y.RULES["scores_share"], "margin_method": Y.RULES["margin_method"]}
 
@@ -203,7 +212,7 @@ def against_engines(args, foot, rates, log):
             if got:
                 out[fid] = got["grid"], got["quoted"]
         return out
-    priced = Y.kept(args.work / "engines_v67.pkl", ours)
+    priced = Y.kept(args.work / "engines_v67.pkl", ours, Y.MARKET, data=[foot.mark, Y.data_mark(args.root, "prices")])
     keep = [r for r in rows if r[0] in priced and r[0] in foot.at and np.isfinite(rates[foot.at[r[0]], 0])]
     goals = np.array([r[2] for r in keep], dtype=float)
     day = np.array([C.sydney_day(r[1]) for r in keep])
@@ -265,7 +274,7 @@ def main(args):
     foot, rates, found = prepared(args)
     say = lambda *x: print(*x, flush=True)                                                                 # noqa: E731
     say("matches", len(foot.rows), "with prices", len(found))
-    players = Y.kept(args.work / "players.pkl", lambda: player_effect(foot, rates))
+    players = Y.kept(args.work / "players.pkl", lambda: player_effect(*reconstructed(args)), (*Y.FOOTBALL, "research/v67/study.py"), data=foot.mark, policy="reconstructed")
     if args.fit:
         write_settings(args, foot, players)
         return
@@ -274,7 +283,7 @@ def main(args):
     say("football", out["football"]["V67 football engine"])
     out["forms"] = forms(foot, rates)
     out["football_doubles"] = football_doubles(foot, rates)
-    out["players"] = {k: v for k, v in players.items() if k != "effect"}
+    out["players"] = {"kind": "reconstruction: the real elevens and today's statistics count as known. Nobody had them an hour before kickoff", **{k: v for k, v in players.items() if k != "effect"}}
     out["both"] = {}
     for lead in Y.LEADS:
         b = Y.Both(foot, rates, found, lead)
