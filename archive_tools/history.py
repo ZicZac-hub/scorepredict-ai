@@ -212,7 +212,7 @@ class Collector:
             (r"data/prematch/rescores/records/.+\.json$", self.match_forecast_revision),
             (r"data/v64/(?:locks|matched|forecasts)/.+\.json$", self.v64),
             (r"data/v65_1/(?:selection|grids|forecasts|reviews)/.+\.json$", self.v65_1),
-            (r"data/v67/(?:decisions|nominations|selections|combined|skips|results|reviews|comparisons)/.+\.json$", self.v67),
+            (r"data/v67/(?:decisions|nominations|selections|combined|skips|results|reviews|comparisons|tracks|track_results)/.+\.json$", self.v67),
             (r"data/v67/bookmakers/odds/\d+/.+\.json$", self.odds),
             (r"data/zz_agents/v65/register/[\d-]+\.jsonl$", self.v65_register),
             (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|nominations|weekly|market|tactics)/[^/]+\.json$", self.v65_study),

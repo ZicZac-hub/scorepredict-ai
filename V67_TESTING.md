@@ -47,7 +47,8 @@ A match is also refused when the two calculations differ by more than 25 points 
 | Up to 7 days before | Fixture lists, results and prices arrive |
 | From 6 pm two days before, normally by 9 pm | Prices that ran out are asked for again first, for at most 25 minutes. Then every listed match is worked out or refused with its reason, all at one moment, with the prices that count at that moment. Every possible pair is compared. Two matches are named, without scores. With too little data it is tried again every ten minutes until midnight |
 | 24 minutes before the lock | Fresh prices and absences of the two matches |
-| Midnight | Both calculations start again. The five lines lock once. Each price's age is written down again at that moment |
+| Midnight | Both calculations start again. The five lines lock once. Right before the file is written, both matches and every single price list are looked at again. A list that ran out meanwhile is left out and everything is worked out again, also when three others remain |
+| Midnight | Two private research tracks freeze their own pair and five lines: football alone and bookmakers alone. See "Three tracks" |
 | Midnight | Every match of the day is sealed for the comparison of the calculations. An hour before the first kickoff when that comes sooner, so a match at midnight is in it |
 | If that fails | Tried again until 20 minutes before the first kickoff |
 | If a match is called off or moved | The name is withdrawn. Between 25 and 20 minutes before a kickoff two matches at most 20 minutes apart can take its place |
@@ -71,6 +72,21 @@ A first kickoff before 1 am locks an hour before it. The pair needs four differe
 | Corrected grids | Each grid a little sharper or flatter | Under 0.0001 |
 
 Confirmed line-ups and complete absence lists are not among the signals: no old forecast had them, so nothing could be fitted. Asian handicap prices are compared with the grid beside each decision and have no weight.
+
+## Three tracks
+
+`v67_tracks.py`, from the matches of 31 December 2026. Each has its own number and is graded on its own two matches.
+
+| Track | Chooses from | Public |
+| --- | --- | --- |
+| `football` | Every senior match the football calculation answers. It is given no price and no folder to look for one | No |
+| `bookmakers` | Every senior match with accepted prices. It is given no football calculation | No |
+| `combined` | Nothing. It is a reference to the day's one decision, or to the note that there is none | The decision itself |
+
+* All use the same line rule, the same 5%, four different teams and the 20 minutes before kickoff. A track without a valid pair is tried every ten minutes until 4 am and then records its no-pick.
+* `zz-scores` makes them after the lock had its turn. A track that breaks off is written down and costs nothing else.
+* **Two questions, kept apart.** The tracks show what the choice of the matches is worth. The same three sources on the one locked pair, from the grids of the sealed decision, at its cutoff and under its line rule, show what the chances of the scores are worth.
+* The scoreboard shows their counts. No page shows their picks.
 
 ## Players, line-ups, absences
 
@@ -113,7 +129,7 @@ It sends no request to a paid AI service. It shows sourced news that the project
 | `data/v67/switch.json` with `"mode": "off"` | The same, by commit |
 | Revert the merge commit | Removes all of it. No other engine is affected |
 
-There is no setting that makes V67 official. Never delete files in `data/v67/decisions`, `nominations`, `selections` or `combined`: the archive raises an alarm.
+There is no setting that makes V67 official. Never delete files in `data/v67/decisions`, `nominations`, `selections`, `combined` or `tracks`: the archive raises an alarm.
 
 ## Where things are
 
@@ -123,6 +139,7 @@ There is no setting that makes V67 official. Never delete files in `data/v67/dec
 | `nominations`, `selections` | The named pair, and the grids of every match it was chosen from, with the pairs of the private trials |
 | `combined` | Every match of a day by both calculations, for the comparison |
 | `comparisons` | Private: other line rules, later moments, critic, price movement |
+| `tracks`, `track_results` | The three research tracks and their grades |
 | `results`, `reviews`, `skips` | Grades, reviews, days without a pick |
 | `scoreboard`, `agents`, `usage` | The running record, worker reports, requests |
 | `fixtures`, `bookmakers`, `lineups`, `injuries` | V67's own answers from the provider |
@@ -143,6 +160,19 @@ The history archive copies these records every hour, the private database copies
 | The replay learned matches in the order of kickoff | A forecast knew the scores of matches that were still being played | `research/v67/replay.py` learns a result once it had arrived |
 
 The two namings made before the repair stay as they were. Their matches lock only with prices that count at the lock. `tests/test_v67_repair.py` holds a test for each row.
+
+## Repaired on 30 December 2026
+
+| Found | Effect | Now |
+| --- | --- | --- |
+| A research moment was tied to a decision by the day alone | If a named pair was withdrawn, its 120-minute snapshot could be paid with the scores of the pair that took its place. It had not happened yet | Every forecast carries its ordered matches, teams, kickoffs and the seal of its naming or decision. What cannot be tied to the locked pair is left out of the comparison, listed with its reason and graded on its own matches |
+| The replacement pair found that moment's file already there | Its own snapshot was never made | Each pair has its own file |
+| The lock only checked that three price lists still counted | A fourth list that ran out during the calculation stayed in the grid | Every list in a grid must count when the file is written |
+| A match moved to another day was counted on its first day only | Its valid forecast of the later day was lost | Counted once, on the day it was played |
+| Football alone and bookmakers alone were compared under another line rule than the pick | The comparison mixed two differences | One rule for all three, from the sealed decision itself |
+| An attempt to renew a price left no trace when it failed | Nobody could see why a match was refused | Every attempt and its outcome is in the naming |
+
+`tests/test_v67_identity.py` holds a test for each row.
 
 ## When may anything be claimed
 

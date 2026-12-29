@@ -13,6 +13,7 @@ import v66_data as raw
 import v67_config as C
 import v67_math as X
 import v67_select as S
+import v67_tracks as T
 from v66_scoreboard import Results, interval, ranges, wilson
 
 CALLED_OFF = {"PST": "postponed", "CANC": "cancelled", "ABD": "abandoned", "AWD": "void", "WO": "void"}
@@ -183,7 +184,9 @@ def reviews(root, now, s):
         if grade.get("state") not in DONE or (C.read(target) or {}).get("scores") == grade["scores"]:
             continue
         rec = S.decision(root, path.stem)
-        C.write(target, {**review(rec, grade, s, C.read(S.path_of(root, "comparisons", path.stem, "lock"))), "scores": grade["scores"], "at": C.utc(now).isoformat()})
+        if rec is None or grade.get("decision") != rec["sha256"]:
+            continue
+        C.write(target, {**review(rec, grade, s, lock_file(root, rec)), "scores": grade["scores"], "at": C.utc(now).isoformat()})
         made.append(path.stem)
     return made
 
@@ -203,11 +206,11 @@ def register_rows(root, found, s):
             fid = row["fixture"]["fixture_id"]
             if fid in seen or C.utc(row["fixture"]["kickoff_utc"]) <= C.utc(rec["issued"]):
                 continue
-            seen.add(fid)
             state, score = found.of(row["fixture"], rec["issued"])
-            if state != "finished":
+            if state != "finished":                     # a match that was moved to another day is counted there, not lost here
                 waiting += state == "pending"
                 continue
+            seen.add(fid)
             import v67_football as F
             shape = s["football"]["shape"] if same else rec.get("shape") or s["football"]["shape"]
             f = F.rebuilt(row["football"]["rates"], shape)
@@ -276,25 +279,109 @@ def pair_table(root, now):
     return out
 
 
-def comparisons(root):
-    """The private five-line rules, sources and research moments on the same finished pairs as the decision."""
-    rows, table = 0, defaultdict(lambda: [0, 0, 0, 0])
-    for path in sorted((C.folder(root) / "results").glob("????-??-??.json")):
-        grade = C.read(path)
-        if grade.get("state") not in DONE:
-            continue
-        rows, won = rows + 1, grade["state"] == "won"
-        private = C.read(S.path_of(root, "comparisons", path.stem, "lock")) or {}
-        sets = {f"rule {k}": x["lines"] for k, x in (private.get("rules") or {}).items()}
-        sets.update({k: x for k, x in (private.get("sources") or {}).items() if "without" not in k})
-        for stage in C.STAGES:
-            snap = C.read(S.path_of(root, "comparisons", path.stem, stage)) or {}
-            if snap.get("status") == "forecast":
-                sets[stage] = snap["lines"]
-        for name, lines in sets.items():
-            hit, t = grade["scores"] in lines, table[name]
-            t[0], t[1], t[2], t[3] = t[0] + 1, t[1] + hit, t[2] + (hit and not won), t[3] + (won and not hit)
-    return {"finished_pairs": rows, "table": {k: dict(zip(("pairs", "hits", "gained", "lost"), v)) for k, v in sorted(table.items())}}
+def lock_file(root, rec):
+    """The private comparison made with this very decision, or None. One of another writer's decision is not this one's."""
+    private = C.read(S.path_of(root, "comparisons", rec["day"], "lock"))
+    return private if private and private.get("decision") == rec["sha256"] else None
+
+
+def snapshots(root, day):
+    """[(file name, record)] of every saved research moment of a day, also of a pair that was withdrawn."""
+    out = []
+    for path in sorted((C.folder(root) / "comparisons" / str(day)).glob("T-*.json")):
+        rec = C.read(path)
+        if rec:
+            out.append((path.stem, rec))
+    return out
+
+
+def snapshot_fixtures(snap):
+    """The two matches a snapshot was made for, in the order of its scores. Before 30 December 2026 only its rows name them."""
+    return snap.get("identity") or S.identity(m["fixture"] for m in snap.get("matches") or ())
+
+
+def not_comparable(snap, rec, grade):
+    """Why a snapshot says nothing about this decision, or None. Day and hour alone never tie two forecasts together."""
+    pair = snapshot_fixtures(snap)
+    if snap.get("sha256") and not C.intact(snap):
+        return "the snapshot was changed after it was saved"
+    if snap.get("status") != "forecast" or len(snap.get("lines") or ()) != 5:
+        return "no forecast at that moment"
+    if len(pair) != 2:
+        return "the snapshot does not say which matches it was made for"
+    if rec is None:
+        return "the day has no decision"
+    if not S.belongs(snap, rec):
+        return "made for another naming or decision"
+    if sorted(f["fixture_id"] for f in pair) != sorted(f["fixture_id"] for f in rec["fixtures"]):
+        return "made for other matches"
+    mine = {f["fixture_id"]: f for f in rec["fixtures"]}
+    if not all(S.same_fixture(f, mine[f["fixture_id"]]) for f in pair):
+        return "a team or the kickoff changed after the snapshot"
+    if C.utc(snap["issued"]) >= S.first_kickoff(rec["fixtures"]):
+        return "saved after the first kickoff"
+    if grade.get("decision") != rec["sha256"]:
+        return "the grade belongs to another decision"
+    return None
+
+
+def same_pair(rec, s):
+    """The five lines of football alone and of the bookmakers alone on the locked pair, from the grids of the sealed decision
+    itself: the same two matches, the same cutoff and the same line rule, so only the chances of the scores differ."""
+    if rec["settings"] != {k: v["sha256"] for k, v in s.items()}:
+        return {}
+    grids = [S.grids_of(m, s) for m in rec["matches"]]
+    return {name: X.D.text(X.five(*(g[i] for g in grids), rec["line_rule"], floor=C.LEAST) or []) for i, name in enumerate(("football only", "bookmakers only"))}
+
+
+def comparisons(root, found=None, s=None):
+    """The private five-line rules, sources and research moments on the same finished pairs as the decision.
+
+    A forecast counts here only when it was made for the ordered pair that was locked, by its own seals (``not_comparable``).
+    Until 30 December 2026 the day alone tied them together, so the snapshot of a withdrawn pair could be paid with the scores
+    of the pair that replaced it. Every snapshot left out is listed with its reason and graded on its own matches."""
+    rows, table, apart = 0, defaultdict(lambda: [0, 0, 0, 0]), []
+
+    def count(name, hit, won):
+        t = table[name]
+        t[0], t[1], t[2], t[3] = t[0] + 1, t[1] + hit, t[2] + (hit and not won), t[3] + (won and not hit)
+    days = {p.stem for p in (C.folder(root) / "results").glob("????-??-??.json")} | {p.name for p in (C.folder(root) / "comparisons").glob("????-??-??")}
+    for day in sorted(days):
+        grade, rec = C.read(S.path_of(root, "results", day)) or {}, C.read(S.path_of(root, "decisions", day))
+        rec = rec if C.intact(rec) else None
+        done = bool(rec) and grade.get("state") in DONE and grade.get("decision") == rec["sha256"]
+        won = done and grade["state"] == "won"
+        rows += done
+        if done:
+            private = lock_file(root, rec) or {}
+            for k, x in (private.get("rules") or {}).items():
+                count(f"rule {k}", grade["scores"] in x["lines"], won)
+            other = private.get("sources") or {} if private.get("source_rule") == rec["line_rule"] else {}      # another line rule is no fair comparison
+            for k, lines in {**other, **(same_pair(rec, s) if s else {})}.items():
+                if "without" not in k and len(lines) == 5:
+                    count(k, grade["scores"] in lines, won)
+        for name, snap in snapshots(root, day):
+            why = not_comparable(snap, rec, grade if done else {"decision": rec and rec["sha256"]})
+            if why is None:
+                if done:
+                    real = dict(zip((f["fixture_id"] for f in rec["fixtures"]), grade["scores"]))
+                    count(snap["stage"], [real[f["fixture_id"]] for f in snapshot_fixtures(snap)] in snap["lines"], won)
+            elif why != "no forecast at that moment" and (rec or S.path_of(root, "skips", day).exists()):
+                apart.append({"day": day, "moment": name, "why": why, **own_grade(snap, found)})
+    return {"finished_pairs": rows, "table": {k: dict(zip(("pairs", "hits", "gained", "lost"), v)) for k, v in sorted(table.items())}, "left_out": apart}
+
+
+def own_grade(snap, found):
+    """A snapshot on its own matches, whatever was locked in the end. Research only, never added to the table above."""
+    pair = snapshot_fixtures(snap)
+    out = {"snapshot": snap.get("sha256"), "fixtures": [f["fixture_id"] for f in pair], "state": "not graded", "scores": None}
+    if found is None or len(pair) != 2 or len(snap.get("lines") or ()) != 5:
+        return out
+    got = [found.of(f, snap["issued"]) for f in pair]
+    if [k for k, _ in got] != ["finished", "finished"]:
+        return {**out, "state": next(k for k, _ in got if k != "finished")}
+    scores = [X.text(s) for _, s in got]
+    return {**out, "state": "won" if scores in snap["lines"] else "lost", "scores": scores}
 
 
 def choices(root):
@@ -308,7 +395,8 @@ def choices(root):
         some = saved.get("choices")
         if not some or not C.intact(saved) or register is None or not C.intact(register):
             continue
-        rows, live = {m["fixture"]["fixture_id"]: m for m in register["matches"]}, set((some.get(V.LIVE) or {}).get("fixtures") or ())
+        named = {m["fixture"]["fixture_id"]: m["fixture"] for m in saved["matches"]}
+        rows, live = {m["fixture"]["fixture_id"]: m for m in register["matches"] if m["fixture"]["fixture_id"] in named and S.same_fixture(m["fixture"], named[m["fixture"]["fixture_id"]])}, set((some.get(V.LIVE) or {}).get("fixtures") or ())
         for way, x in some.items():
             t = table[way]
             t["days"] += 1
@@ -335,6 +423,87 @@ def grade_choices(root, found, s):
             t["hits"] += [X.text(score) for _, score in got] in X.D.text(lines)
         t["range"] = wilson(t["hits"], t["settled"]) if t["settled"] else None
     return table
+
+
+# ------------------------------------------------------------------ the three research tracks
+
+def settle_tracks(root, now, found):
+    """Grade each track on its own two matches. The combined one takes the grade of the decision it names, never its own."""
+    changed = []
+    for folder in sorted((C.folder(root) / "tracks").glob("????-??-??")):
+        day, target = folder.name, S.path_of(root, "track_results", folder.name)
+        old, new = C.read(target) or {}, {}
+        for track in T.TRACKS:
+            rec = T.saved(root, day, track)
+            if rec is None:
+                continue
+            if rec["status"] == "no pick":
+                new[track] = {"record": rec["sha256"], "state": "no pick"}
+            elif track == "combined":
+                grade = C.read(S.path_of(root, "results", day)) or {}
+                new[track] = {"record": rec["sha256"], "state": grade["state"], "scores": grade["scores"], "coverage": grade["coverage"]} if grade.get("decision") == rec["decision"] else {"record": rec["sha256"], "state": "pending"}
+            else:
+                got = [found.of(f, rec["issued"]) for f in rec["fixtures"]]
+                kinds, scores = [k for k, _ in got], [x and X.text(x) for _, x in got]
+                state = next((k for k in kinds if k in CLOSED), None) or ("disputed" if "disputed" in kinds else "pending" if kinds != ["finished", "finished"] else "won" if scores in rec["lines"] else "lost")
+                new[track] = {"record": rec["sha256"], "state": state, "scores": scores, "coverage": rec["coverage"], "line": rec["lines"].index(scores) + 1 if state == "won" else None}
+            was = (old.get("tracks") or {}).get(track) or {}
+            if was.get("state") in CLOSED and new[track]["state"] in ("pending", "disputed"):
+                new[track] = {k: v for k, v in was.items() if k != "corrections"}          # a silent source takes nothing back
+            before = was.get("corrections", [])
+            if was.get("state") in CLOSED and any(was.get(k) != new[track].get(k) for k in ("state", "scores")):
+                before = [*before, {k: was.get(k) for k in ("state", "scores")}]
+            new[track]["corrections"] = before
+        if new and new != old.get("tracks"):
+            C.write(target, {"day": day, "at": C.utc(now).isoformat(), "published": False, "tracks": new})
+            changed.append(day)
+    return changed
+
+
+def track_table(root):
+    """The three tracks side by side: days, days without a pick, settled doubles and hits of each, and how often two chose the
+    same pair. No pick is named here."""
+    table, same, days = {t: {"source": T.TRACKS[t], "days": 0, "no_pick": 0, "open": 0, "not_played": 0, "settled": 0, "hits": 0, "expected": 0., "matches_to_choose_from": []} for t in T.TRACKS}, defaultdict(int), 0
+    pools = defaultdict(int)
+    for folder in sorted((C.folder(root) / "tracks").glob("????-??-??")):
+        recs = {t: T.saved(root, folder.name, t) for t in T.TRACKS}
+        graded = (C.read(S.path_of(root, "track_results", folder.name)) or {}).get("tracks") or {}
+        if not any(recs.values()):
+            continue
+        days += 1
+        for t, rec in recs.items():
+            if rec is None:
+                continue
+            row, got = table[t], graded.get(t) or {}
+            state = got.get("state") if got.get("record") == rec["sha256"] else None
+            row["days"] += 1
+            if "pool" in rec:
+                row["matches_to_choose_from"].append(rec["pool"]["worked_out"])
+            if rec["status"] == "no pick":
+                row["no_pick"] += 1
+            elif state in DONE:
+                row["settled"] += 1
+                row["hits"] += state == "won"
+                row["expected"] = round(row["expected"] + got["coverage"], 4)
+            elif state in CLOSED:
+                row["not_played"] += 1
+            else:
+                row["open"] += 1
+        pairs = {t: frozenset(f["fixture_id"] for f in rec["identity"]) for t, rec in recs.items() if rec and rec["status"] == "pick"}
+        for a, b in (("football", "bookmakers"), ("football", "combined"), ("bookmakers", "combined")):
+            if a in pairs and b in pairs:
+                same[f"{a} and {b}"] += pairs[a] == pairs[b]
+                same[f"{a} and {b}, days compared"] += 1
+        same["all three"] += len(pairs) == 3 and len(set(pairs.values())) == 1
+        sets = [set(recs[t]["pool"]["fixtures"]) if recs[t] else None for t in T.PRIVATE]
+        if None not in sets:
+            pools["both sources"] += len(sets[0] & sets[1])
+            pools["football alone"] += len(sets[0] - sets[1])
+            pools["bookmakers alone"] += len(sets[1] - sets[0])
+    for row in table.values():
+        pool = row.pop("matches_to_choose_from")
+        row.update(range=wilson(row["hits"], row["settled"]) if row["settled"] else None, hits_per_day=round(row["hits"]/row["days"], 4) if row["days"] else None, middle_pool=float(np.median(pool)) if pool else None)
+    return {"days": days, "table": table, "same_pair": dict(same), "matches_known_to": dict(pools)}
 
 
 def misses(root):
@@ -422,9 +591,9 @@ def board(root, now, s, found=None):
     leagues = defaultdict(list)
     for r in priced:
         leagues[r["league"]].append(r)
-    bias, private, ways = bias_table(rows), comparisons(root), grade_choices(root, found, s)
+    bias, private, ways = bias_table(rows), comparisons(root, found, s), grade_choices(root, found, s)
     return {"version": C.VERSION, "at": C.utc(now).isoformat(), "first_day": C.FIRST_DAY, "pairs": pairs, "matches": {k: _table(rows, k) for k in ("football", "bookmakers", "combined")},
-            "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights, "for_each_match": trial}, "bias": bias, "groups": groups(rows), "misses": misses(root), "choices": ways, "ideas": ideas(rows, weights, trial, bias, private, ways),
+            "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights, "for_each_match": trial}, "bias": bias, "groups": groups(rows), "misses": misses(root), "choices": ways, "tracks": track_table(root), "ideas": ideas(rows, weights, trial, bias, private, ways),
             "leagues": sorted(({"league": k, "matches": len(v), "log_loss": round(float(np.mean([r["combined"]["loss"] for r in v])), 4), "football": round(float(np.mean([r["football"]["loss"] for r in v])), 4), "bookmakers": round(float(np.mean([r["bookmakers"]["loss"] for r in v])), 4),
                                 "exact": sum(r["combined"]["exact"] for r in v), "in_five": sum(r["combined"]["five"] for r in v)} for k, v in leagues.items()), key=lambda r: (-r["matches"], r["league"]))[:25], "private": private, "others": other_engines(root),
             "milestones": {"first_review": {**FIRST_REVIEW, "reached": pairs["days"] >= FIRST_REVIEW["days"] and n >= FIRST_REVIEW["matches"]},
