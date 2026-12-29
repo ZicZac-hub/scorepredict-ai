@@ -1,19 +1,18 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 6198,
+   "completed": 6202,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T15:00:19.660621+00:00",
-   "last_result": "67 match reports checked, 569 recent scores compared with verified finals, 0 wrong",
-   "last_success": "2026-12-29T15:00:19.660621+00:00",
+   "last_heartbeat": "2026-12-29T15:01:14.642348+00:00",
+   "last_result": "2 of 21 daily doubles won, 2.01 expected. Most common miss: neither real score was on any line (8 of 19)",
+   "last_success": "2026-12-29T15:01:14.642348+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-29T14:54:43.740299+00:00",
+    "at": "2026-12-29T15:01:14.251019+00:00",
     "baseline": 3.0,
     "follow_up": null,
     "samples": [
-     50,
      50,
      49,
      23,
@@ -60,10 +59,11 @@
      19,
      20,
      19,
-     18
+     18,
+     14
     ],
     "signal": "Unsettled matches",
-    "value": 18
+    "value": 14
    },
    "problems": {},
    "unavailable": 0
@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 19592,
+   "completed": 19601,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T15:00:17.119547+00:00",
-   "last_result": "V66 shadow · 1498 fixtures across 11 dates · 0 invalid sources",
-   "last_success": "2026-12-29T15:00:17.119547+00:00",
+   "last_heartbeat": "2026-12-29T15:04:40.676700+00:00",
+   "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2026-12-31: saved, not locked, 2 of 2 matches have prices the lock accepts",
+   "last_success": "2026-12-29T15:04:40.676700+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-29T15:00:11.214802+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 20029,
+   "completed": 20039,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T15:00:21.489735+00:00",
-   "last_result": "V66 shadow · 1498 fixtures checked · 1 updates · 0 dates need review",
-   "last_success": "2026-12-29T15:00:21.489735+00:00",
+   "last_heartbeat": "2026-12-29T15:04:40.375959+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2026-12-29T15:04:40.375959+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-29T14:50:09.620461+00:00",
@@ -480,19 +480,18 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 2794,
+   "completed": 2797,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-29T15:00:23.444149+00:00",
-   "last_result": "V66 shadow · 2 time-weighted grids · 181540 matches",
-   "last_success": "2026-12-29T15:00:23.444149+00:00",
+   "last_heartbeat": "2026-12-29T15:01:13.924638+00:00",
+   "last_result": "Five-line training used 615 historical pairs, 446 tested on later days",
+   "last_success": "2026-12-29T15:01:13.924638+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-29T14:54:41.018570+00:00",
+    "at": "2026-12-29T15:01:11.364938+00:00",
     "baseline": 2.9395,
     "follow_up": null,
     "samples": [
-     2.9401,
      2.9398,
      2.9411,
      2.944,
@@ -539,10 +538,11 @@
      2.939,
      2.9386,
      2.939,
-     2.9397
+     2.9397,
+     2.9401
     ],
     "signal": "Score prediction loss",
-    "value": 2.9397
+    "value": 2.9401
    },
    "problems": {},
    "unavailable": 0
@@ -1368,18 +1368,6 @@
    "subject": "status",
    "text": "The private comparison is stale or invalid"
   },
-  "zz-update.five_health|slow_window|2026-12-21T15:10:00+00:00": {
-   "code": "slow_window",
-   "first_seen": "2026-12-22T11:36:04.779776+00:00",
-   "last_seen": "2026-12-22T14:41:32.436318+00:00",
-   "level": "warn",
-   "owner": "zz-update",
-   "resolved_at": "2026-12-22T15:00:47.689898+00:00",
-   "source": "zz-update.five_health",
-   "status": "resolved",
-   "subject": "2026-12-21T15:10:00+00:00",
-   "text": "The pick was not checked for 5 minutes before the 15:10 UTC kickoff"
-  },
   "zz-update.five_health|slow_window|2026-12-21T17:00:00+00:00": {
    "code": "slow_window",
    "first_seen": "2026-12-22T11:36:04.779776+00:00",
@@ -2129,23 +2117,15 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
-   "zz-critic",
    "zz-data",
-   "zz-design",
-   "zz-market",
-   "zz-news",
-   "zz-pairs",
-   "zz-scores",
-   "zz-tactics",
-   "zz-update"
+   "zz-pairs"
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-29T15:00:24.524783+00:00",
+  "last_tick": "2026-12-29T15:04:40.686053+00:00",
   "left": 0,
-  "ran": 25,
-  "seconds": 15.1
+  "ran": 2,
+  "seconds": 1.5
  },
  "reviews": [
   {
