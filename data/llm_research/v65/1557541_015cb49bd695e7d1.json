@@ -1,0 +1,583 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Arsenal",
+  "away_team_id": "42",
+  "baseline_predicted_score": null,
+  "baseline_probabilities": null,
+  "bound_to": {
+    "as_of": "2026-12-29T19:50:39.031465+00:00",
+    "day": "2026-12-31",
+    "engine": "V65",
+    "kind": "official preview",
+    "sha256": "e5b9c5738846ebc087bf6daa63439c98275cd427ddd1d0f614ff164111af9e6e"
+  },
+  "captured_at_utc": "2026-12-29T20:07:11.924827+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "away",
+    "outcome_probabilities": {
+      "away": 0.5465,
+      "draw": 0.23625,
+      "home": 0.21725
+    },
+    "provider_count": 4,
+    "suggested_score": [
+      1,
+      2
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1557541",
+  "home_team": "Fulham",
+  "home_team_id": "36",
+  "input_digest": "015cb49bd695e7d1593e6cab3b8ddb4d2d4068a657ad618b5bf0cc4ebf0e22d4",
+  "kickoff_utc": "2026-12-30T19:30:00Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "requests": {
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-29T20:07:10.490197+00:00",
+      "latency_ms": 1435,
+      "model": "command-r7b-12-2024"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-29T20:07:03.333779+00:00",
+      "latency_ms": 6757,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-29T20:07:10.091020+00:00",
+      "latency_ms": 399,
+      "model": "openai/gpt-oss-20b"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-29T20:07:00.820003+00:00",
+      "latency_ms": 2514,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-29T20:07:00.819837+00:00",
+  "research_history": [],
+  "research_history_digest": "015cb49bd695e7d1593e6cab3b8ddb4d2d4068a657ad618b5bf0cc4ebf0e22d4",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "stored match facts of this project"
+  ],
+  "research_league_evidence_digest": null,
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "absences": {
+      "away": {
+        "listed_but_played": [],
+        "out": [
+          "K. Arrizabalaga",
+          "B. Saka"
+        ]
+      },
+      "home": {
+        "listed_but_played": [],
+        "out": [
+          "O. Bobb",
+          "J. King",
+          "B. Lecomte",
+          "R. Sessegnon"
+        ]
+      }
+    },
+    "ai_prompt_format": "compact_v3",
+    "away_results": {
+      "all": {
+        "both_scored": 86,
+        "clean_sheets": 65,
+        "conceded": 0.87,
+        "drawn": 40,
+        "lost": 23,
+        "matches": 162,
+        "no_goal": 17,
+        "over_2_5": 83,
+        "scored": 1.91,
+        "won": 99
+      },
+      "last_10": {
+        "both_scored": 9,
+        "clean_sheets": 1,
+        "conceded": 1.5,
+        "drawn": 6,
+        "lost": 1,
+        "matches": 10,
+        "no_goal": 0,
+        "over_2_5": 5,
+        "scored": 1.8,
+        "won": 3
+      },
+      "latest": [
+        {
+          "day": "2026-12-27",
+          "fixture_id": "1557529",
+          "home": false,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-12-20",
+          "fixture_id": "1557517",
+          "home": true,
+          "score": "3-2"
+        },
+        {
+          "day": "2026-12-13",
+          "fixture_id": "1557507",
+          "home": true,
+          "score": "4-1"
+        },
+        {
+          "day": "2026-12-09",
+          "fixture_id": "1635610",
+          "home": true,
+          "score": "2-4"
+        },
+        {
+          "day": "2026-12-06",
+          "fixture_id": "1557506",
+          "home": false,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-12-02",
+          "fixture_id": "1557489",
+          "home": false,
+          "score": "1-1"
+        }
+      ],
+      "usual_scores": [
+        [
+          "1-1",
+          14
+        ],
+        [
+          "0-1",
+          12
+        ],
+        [
+          "1-2",
+          7
+        ],
+        [
+          "0-2",
+          6
+        ],
+        [
+          "2-2",
+          6
+        ]
+      ],
+      "venue": {
+        "both_scored": 44,
+        "clean_sheets": 26,
+        "conceded": 0.91,
+        "drawn": 23,
+        "lost": 11,
+        "matches": 76,
+        "no_goal": 9,
+        "over_2_5": 36,
+        "scored": 1.79,
+        "won": 42
+      },
+      "venue_last_10": {
+        "both_scored": 7,
+        "clean_sheets": 2,
+        "conceded": 1.2,
+        "drawn": 6,
+        "lost": 1,
+        "matches": 10,
+        "no_goal": 1,
+        "over_2_5": 4,
+        "scored": 1.2,
+        "won": 3
+      }
+    },
+    "away_team": "Arsenal",
+    "bookmakers_home_draw_away_without_margin": [
+      {
+        "at": "2026-12-24T01:40:37.084519+00:00",
+        "bookmakers": 8,
+        "chances": [
+          0.177,
+          0.23,
+          0.593
+        ]
+      },
+      {
+        "at": "2026-12-29T18:49:56.832644+00:00",
+        "bookmakers": 9,
+        "chances": [
+          0.143,
+          0.214,
+          0.643
+        ]
+      }
+    ],
+    "confirmed_lineups": false,
+    "facts_made_at": "2026-12-29T19:50:09.091574+00:00",
+    "formations": null,
+    "home_results": {
+      "all": {
+        "both_scored": 72,
+        "clean_sheets": 25,
+        "conceded": 1.32,
+        "drawn": 28,
+        "lost": 45,
+        "matches": 120,
+        "no_goal": 27,
+        "over_2_5": 61,
+        "scored": 1.31,
+        "won": 47
+      },
+      "last_10": {
+        "both_scored": 6,
+        "clean_sheets": 0,
+        "conceded": 1.8,
+        "drawn": 5,
+        "lost": 5,
+        "matches": 10,
+        "no_goal": 4,
+        "over_2_5": 4,
+        "scored": 0.7,
+        "won": 0
+      },
+      "latest": [
+        {
+          "day": "2026-12-26",
+          "fixture_id": "1557531",
+          "home": true,
+          "score": "0-4"
+        },
+        {
+          "day": "2026-12-19",
+          "fixture_id": "1557522",
+          "home": false,
+          "score": "3-0"
+        },
+        {
+          "day": "2026-12-12",
+          "fixture_id": "1557511",
+          "home": true,
+          "score": "0-2"
+        },
+        {
+          "day": "2026-12-06",
+          "fixture_id": "1557501",
+          "home": false,
+          "score": "2-2"
+        },
+        {
+          "day": "2026-12-03",
+          "fixture_id": "1557496",
+          "home": false,
+          "score": "1-1"
+        },
+        {
+          "day": "2026-11-29",
+          "fixture_id": "1557481",
+          "home": true,
+          "score": "1-2"
+        }
+      ],
+      "usual_scores": [
+        [
+          "1-0",
+          8
+        ],
+        [
+          "0-1",
+          6
+        ],
+        [
+          "1-2",
+          6
+        ],
+        [
+          "2-1",
+          6
+        ],
+        [
+          "3-1",
+          6
+        ]
+      ],
+      "venue": {
+        "both_scored": 34,
+        "clean_sheets": 14,
+        "conceded": 1.33,
+        "drawn": 9,
+        "lost": 24,
+        "matches": 60,
+        "no_goal": 13,
+        "over_2_5": 33,
+        "scored": 1.42,
+        "won": 27
+      },
+      "venue_last_10": {
+        "both_scored": 5,
+        "clean_sheets": 2,
+        "conceded": 1.7,
+        "drawn": 2,
+        "lost": 6,
+        "matches": 10,
+        "no_goal": 3,
+        "over_2_5": 5,
+        "scored": 1.1,
+        "won": 2
+      }
+    },
+    "home_team": "Fulham",
+    "independent_sportmonks_xg": {
+      "status": "not_requested"
+    },
+    "kickoff_utc": "2026-12-30T19:30:00Z",
+    "league": "PL",
+    "meetings_seen_from_home": {
+      "home_side": {
+        "both_scored": 14,
+        "clean_sheets": 0,
+        "conceded": 2.15,
+        "drawn": 6,
+        "lost": 12,
+        "matches": 20,
+        "no_goal": 6,
+        "over_2_5": 14,
+        "scored": 1.0,
+        "won": 2
+      },
+      "latest": [
+        {
+          "at_this_ground": false,
+          "day": "2026-05-02",
+          "score": "3-0"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2025-10-18",
+          "score": "0-1"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2025-04-01",
+          "score": "2-1"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2024-12-08",
+          "score": "1-1"
+        },
+        {
+          "at_this_ground": true,
+          "day": "2023-12-31",
+          "score": "2-1"
+        },
+        {
+          "at_this_ground": false,
+          "day": "2023-08-26",
+          "score": "2-2"
+        }
+      ],
+      "matches": 20
+    },
+    "missing": [
+      "Line-ups: not out yet. The app asks for them from 90 minutes before kick-off."
+    ],
+    "players_this_season": {
+      "away": {
+        "cards": [
+          [
+            "Max Dowman",
+            1,
+            1
+          ],
+          [
+            "Bruno Guimaraes",
+            3,
+            0
+          ],
+          [
+            "E. Konsa",
+            3,
+            0
+          ]
+        ],
+        "goals": 26,
+        "goals_named": 26,
+        "last_known": true,
+        "line_ups": 15,
+        "matches": 15,
+        "of": 15,
+        "players_started": 26,
+        "regulars": 7,
+        "scorers": [
+          [
+            "K. Havertz",
+            5,
+            1
+          ],
+          [
+            "M. Odegaard",
+            4,
+            3
+          ],
+          [
+            "V. Gyokeres",
+            4,
+            3
+          ],
+          [
+            "E. Eze",
+            3,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      },
+      "home": {
+        "cards": [
+          [
+            "Antonee Robinson",
+            2,
+            1
+          ],
+          [
+            "R. Sessegnon",
+            1,
+            1
+          ],
+          [
+            "C. Bassey",
+            5,
+            0
+          ]
+        ],
+        "goals": 14,
+        "goals_named": 12,
+        "last_known": true,
+        "line_ups": 15,
+        "matches": 15,
+        "of": 15,
+        "players_started": 25,
+        "regulars": 7,
+        "scorers": [
+          [
+            "Rodrigo Muniz",
+            5,
+            1
+          ],
+          [
+            "O. Bobb",
+            2,
+            1
+          ],
+          [
+            "C\u00e9sar Palacios",
+            1,
+            1
+          ],
+          [
+            "A. Iwobi",
+            1,
+            0
+          ]
+        ],
+        "sent_off_last": []
+      }
+    },
+    "rest": {
+      "away_games_14d": 2,
+      "away_rest_days": 3.0,
+      "home_games_14d": 2,
+      "home_rest_days": 4.2
+    },
+    "statistical_forecast": "none is supplied, so that your answer stays independent"
+  },
+  "shared_evidence_sha256": "6e3270ea0152c60a2965ea12351e0d23e67b0968bf88298dd39cab6d2db5bc2a",
+  "shared_prompt_sha256": "09b756d891ea3376012009c0cd928b67337ae00cc93d318af8f02c7f5cb20ebe",
+  "source_captured_at_utc": "2026-12-29T19:50:09.091574+00:00",
+  "source_forecast_id": null,
+  "source_model": "v65-evidence-1",
+  "verified_source_packet_sha256": null,
+  "votes": {
+    "cohere": {
+      "away": 0.4,
+      "draw": 0.25,
+      "factors": [
+        "Recent form",
+        "Venue advantage",
+        "Missing key players"
+      ],
+      "home": 0.35,
+      "score": [
+        1,
+        2
+      ],
+      "uncertainty": "Medium"
+    },
+    "gemini": {
+      "away": 0.643,
+      "draw": 0.214,
+      "factors": [
+        "Arsenal holds a significantly superior overall win rate and stronger historical head-to-head record against Fulham.",
+        "Fulham's recent 10-match form shows a winless streak and defensive vulnerabilities, conceding 1.8 goals per game.",
+        "Bookmaker market consensus heavily favors Arsenal, aligning with their sustained high scoring output away from home."
+      ],
+      "home": 0.143,
+      "score": [
+        0,
+        2
+      ],
+      "uncertainty": "Missing 5 and 20 match historical windows for specific sub-metrics; lineups not yet confirmed."
+    },
+    "groqcloud": {
+      "away": 0.643,
+      "draw": 0.214,
+      "factors": [
+        "Arsenal recent win streak boosts attack",
+        "Fulham have struggled to score in last 10 matches",
+        "Fulham's defensive record is poorer than Arsenal's"
+      ],
+      "home": 0.143,
+      "score": [
+        1,
+        2
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.5,
+      "draw": 0.267,
+      "factors": [
+        "Fulham struggling with form and missing key players.",
+        "Arsenal showing recent scoring capabilities, despite some defensive vulnerabilities.",
+        "Recent head-to-heads favoring Arsenal."
+      ],
+      "home": 0.233,
+      "score": [
+        1,
+        2
+      ],
+      "uncertainty": "medium"
+    }
+  }
+}

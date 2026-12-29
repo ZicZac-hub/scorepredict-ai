@@ -7,23 +7,23 @@
     "The two games are treated as independent conditional on the saved distributions.",
     "Pending or unmatched final scores are never counted as losses."
   ],
-  "evaluated_at_utc": "2026-12-29T17:07:02.749838+00:00",
+  "evaluated_at_utc": "2026-12-29T20:08:04.197593+00:00",
   "five_model_coverage_max": 0.15117577588996275,
-  "five_model_coverage_mean": 0.07248901191572854,
+  "five_model_coverage_mean": 0.0723956247462274,
   "five_model_coverage_min": 0.048246931278932,
   "frontier_missing_sources_excluded": [],
   "max_number_of_combinations_to_70pct_model_mass": 209,
   "min_number_of_combinations_to_70pct_model_mass": 52,
-  "original_archived_sets": 37,
+  "original_archived_sets": 38,
   "original_v8_verified": {
-    "verified_pairs": 34,
+    "verified_pairs": 31,
     "wilson_95": [
-      0.0052109062762689395,
-      0.1491557329268593
+      0.005717221525416816,
+      0.16194105164724906
     ],
     "wins": 1
   },
-  "pending_original_pairs": 3,
+  "pending_original_pairs": 7,
   "promoted_production_model": false,
   "real_70pct_five_double_hit_rate_proven": false,
   "research_conclusion": "70pct_model_mass_not_reached_with_five_original_v8_combinations",
@@ -1366,8 +1366,8 @@
         "target_count_status": "exact",
         "target_met_by_five_model_choices": false
       },
-      "original_v8_five_double_hit": false,
-      "status": "verified",
+      "original_v8_five_double_hit": null,
+      "status": "pending",
       "sydney_date": "2026-12-15",
       "v25_frozen_probability_status": "frozen",
       "v25_originally_frozen_probability": {
@@ -1394,7 +1394,7 @@
         "target_count_status": "exact",
         "target_met_by_five_model_choices": false
       },
-      "v25_robust_five_double_hit": false
+      "v25_robust_five_double_hit": null
     },
     {
       "never_rewrite_original_five_choices": true,
@@ -1651,8 +1651,8 @@
         "target_count_status": "exact",
         "target_met_by_five_model_choices": false
       },
-      "original_v8_five_double_hit": false,
-      "status": "verified",
+      "original_v8_five_double_hit": null,
+      "status": "pending",
       "sydney_date": "2026-12-22",
       "v25_frozen_probability_status": "frozen",
       "v25_originally_frozen_probability": {
@@ -1679,7 +1679,7 @@
         "target_count_status": "exact",
         "target_met_by_five_model_choices": false
       },
-      "v25_robust_five_double_hit": false
+      "v25_robust_five_double_hit": null
     },
     {
       "never_rewrite_original_five_choices": true,
@@ -1708,8 +1708,8 @@
         "target_count_status": "exact",
         "target_met_by_five_model_choices": false
       },
-      "original_v8_five_double_hit": false,
-      "status": "verified",
+      "original_v8_five_double_hit": null,
+      "status": "pending",
       "sydney_date": "2026-12-23",
       "v25_frozen_probability_status": "frozen",
       "v25_originally_frozen_probability": {
@@ -1736,7 +1736,7 @@
         "target_count_status": "exact",
         "target_met_by_five_model_choices": false
       },
-      "v25_robust_five_double_hit": false
+      "v25_robust_five_double_hit": null
     },
     {
       "never_rewrite_original_five_choices": true,
@@ -2022,21 +2022,78 @@
         "target_met_by_five_model_choices": false
       },
       "v25_robust_five_double_hit": null
+    },
+    {
+      "never_rewrite_original_five_choices": true,
+      "original_v25_robust_five_mass_under_v8": 0.06289644111914397,
+      "original_v8": {
+        "checkpoints_model_mass": {
+          "1": 0.015772191675773584,
+          "10": 0.12540728618349306,
+          "100": 0.6254754060632299,
+          "1000": 0.9937125587963761,
+          "150": 0.7420488661301579,
+          "20": 0.21890484357321177,
+          "200": 0.8151377458549949,
+          "5": 0.06894029947468552,
+          "50": 0.4214180734045819,
+          "500": 0.9605625123984228
+        },
+        "computed_cells": 1000,
+        "goal": 0.7,
+        "higher_probability_model_does_not_prove_better_accuracy": true,
+        "joint_score_support_cells": 73984,
+        "minimum_joint_combinations_for_target_model_mass": 130,
+        "model_max_five_probability_mass": 0.06894029947468552,
+        "not_a_verified_hit_rate": true,
+        "scores_are_independent_conditional_on_model": true,
+        "target_count_status": "exact",
+        "target_met_by_five_model_choices": false
+      },
+      "original_v8_five_double_hit": null,
+      "status": "pending",
+      "sydney_date": "2026-12-31",
+      "v25_frozen_probability_status": "frozen",
+      "v25_originally_frozen_probability": {
+        "checkpoints_model_mass": {
+          "1": 0.014716484832632694,
+          "10": 0.11952411502898083,
+          "100": 0.6065545872080277,
+          "1000": 0.9849931122487853,
+          "150": 0.7163991780151797,
+          "20": 0.21220584260850178,
+          "200": 0.7878234172354834,
+          "5": 0.06428676581812434,
+          "50": 0.41294188015609884,
+          "500": 0.9404731669714971
+        },
+        "computed_cells": 1000,
+        "goal": 0.7,
+        "higher_probability_model_does_not_prove_better_accuracy": true,
+        "joint_score_support_cells": 73984,
+        "minimum_joint_combinations_for_target_model_mass": 142,
+        "model_max_five_probability_mass": 0.06428676581812434,
+        "not_a_verified_hit_rate": true,
+        "scores_are_independent_conditional_on_model": true,
+        "target_count_status": "exact",
+        "target_met_by_five_model_choices": false
+      },
+      "v25_robust_five_double_hit": null
     }
   ],
   "schema_version": 1,
-  "separately_frozen_v25_probability_pairs": 32,
+  "separately_frozen_v25_probability_pairs": 33,
   "sets_with_70pct_model_mass_in_only_five": 0,
   "source_invalid_excluded_sets": {},
   "study": "pre_match_original_v8_model_five_double_70pct_feasibility_frontier",
   "target_model_coverage": 0.7,
   "v25_robust_verified": {
-    "verified_pairs": 34,
+    "verified_pairs": 31,
     "wilson_95": [
-      0.016282655210122746,
-      0.19093606904280996
+      0.017874783521914572,
+      0.20718636736298127
     ],
     "wins": 2
   },
-  "verifiably_frozen_v25_completed_pairs": 29
+  "verifiably_frozen_v25_completed_pairs": 26
 }

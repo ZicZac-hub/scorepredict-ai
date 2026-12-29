@@ -1,0 +1,133 @@
+{
+  "calibration_bootstrap_only_not_premium_recommendation": true,
+  "policy_id": "professional-probability-five-v1",
+  "predicted_at_utc": "2026-12-29T20:06:05.560574+00:00",
+  "prospective": true,
+  "record_sha256": "8e7a82cb85e2c6703c5dea9d96b3e136ff49f9b1a36b6226052f3157fed4de30",
+  "schema_version": 1,
+  "selection": {
+    "choices": [
+      {
+        "first_probability": 0.12248417636218176,
+        "joint_probability": 0.021041486424953442,
+        "score1": "1-1",
+        "score2": "1-0",
+        "second_probability": 0.1717894266009876
+      },
+      {
+        "first_probability": 0.09291776287472231,
+        "joint_probability": 0.015962289205295077,
+        "score1": "0-1",
+        "score2": "1-0",
+        "second_probability": 0.1717894266009876
+      },
+      {
+        "first_probability": 0.09048651096076317,
+        "joint_probability": 0.015544625833073483,
+        "score1": "1-0",
+        "score2": "1-0",
+        "second_probability": 0.1717894266009876
+      },
+      {
+        "first_probability": 0.12248417636218176,
+        "joint_probability": 0.015304817976755961,
+        "score1": "1-1",
+        "score2": "2-0",
+        "second_probability": 0.12495343015982822
+      },
+      {
+        "first_probability": 0.12248417636218176,
+        "joint_probability": 0.014998106085107538,
+        "score1": "1-1",
+        "score2": "0-0",
+        "second_probability": 0.12244933615554243
+      }
+    ],
+    "coverage_is_calibrated": false,
+    "dependence_model_available": false,
+    "early_frozen_source": [
+      false,
+      false
+    ],
+    "estimated_coverage": 0.0828513255251855,
+    "expected_value": {
+      "available": false,
+      "reason": "executable_double_prices_not_supplied"
+    },
+    "first_fixture": {
+      "awayTeam": {
+        "id": "165",
+        "name": "Borussia Dortmund"
+      },
+      "competition": {
+        "code": "BL1",
+        "name": "BL1"
+      },
+      "homeTeam": {
+        "id": "192",
+        "name": "1. FC K\u00f6ln"
+      },
+      "id": "1575281",
+      "provider": "API-Football",
+      "utcDate": "2027-01-12T19:30:00+00:00"
+    },
+    "generated_at_utc": "2026-12-29T20:06:05.560511+00:00",
+    "matches_assumed_independent": true,
+    "model_versions": [
+      "ziczac-evidence-ensemble-v8-experimental",
+      "ziczac-evidence-ensemble-v8-experimental"
+    ],
+    "original_forecasts_changed": false,
+    "policy_id": "professional-probability-five-v1",
+    "realized_roi": null,
+    "second_fixture": {
+      "awayTeam": {
+        "id": "1356",
+        "name": "Blackpool"
+      },
+      "competition": {
+        "code": "EL1",
+        "name": "EL1"
+      },
+      "homeTeam": {
+        "id": "1376",
+        "name": "Notts County"
+      },
+      "id": "1564326",
+      "provider": "API-Football",
+      "utcDate": "2027-01-12T19:45:00+00:00"
+    },
+    "selection_scope": "auto_max_raw_coverage_same_day_v1",
+    "source_forecast_refs": {
+      "first": {
+        "away_team_id": "165",
+        "fixture_id": "1575281",
+        "forecast_id": "9eae45dd745b89f0dfa3b06497746530e69b09f179d44005c8550f927d20f6a5",
+        "home_team_id": "192",
+        "input_digest": "40c67e5b8a8d50aca0d2c0e68e88327461563e3a8e271ed45613f5983231c1a9",
+        "kickoff_utc": "2027-01-12T19:30:00.000000Z",
+        "provider": "API-Football"
+      },
+      "second": {
+        "away_team_id": "1356",
+        "fixture_id": "1564326",
+        "forecast_id": "474ff93be420e9c1f6dbbccd7a34bff23f3b1645c5cbd82a6fdf2ee3f5f0b69a",
+        "home_team_id": "1376",
+        "input_digest": "ad7613b55b160c92944ae944cc8ea9617a308e36779535df0cb42630ebf1ade6",
+        "kickoff_utc": "2027-01-12T19:45:00.000000Z",
+        "provider": "API-Football"
+      }
+    },
+    "source_times_utc": [
+      "2026-12-29T19:55:08.273594+00:00",
+      "2026-12-29T19:55:08.868563+00:00"
+    ],
+    "status": "ready",
+    "sydney_date": "2027-01-13",
+    "target_70_percent_proven": false
+  },
+  "selection_scope": "auto_max_raw_coverage_same_day_v1",
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2027-01-13",
+  "target_70_percent_proven": false
+}
