@@ -17,4 +17,4 @@ A handful of doubles proves nothing in either direction.
 | same as v63 | 3 | 0 | 2 | 0 | 5.693 |
 | 120 | 3 | 0 | 2 | 0 | 5.693 |
 | 60 | 3 | 0 | 2 | 0 | 5.693 |
-| 30 | 2 | 0 | 2 | 0 | 5.693 |
+| 30 | 3 | 0 | 2 | 0 | 5.693 |
