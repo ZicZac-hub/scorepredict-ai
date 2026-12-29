@@ -242,7 +242,7 @@ def about(st, root):
 
 **Bookmaker calculation.** At least three bookmakers' current prices, without their margin. No team fact is read.
 
-**Together.** Each score's chance is {1 - w:.0%} football and {w:.0%} bookmakers. The weight is a starting assumption under test.
+**Together.** Each score's chance is {1 - w:.0%} football and {w:.0%} bookmakers. The weight comes from tests on finished matches and is still being checked on new ones.
 
 **Choosing.** Every match that both can work out, every possible pair. The two matches are named from 6 pm two days before.
 
