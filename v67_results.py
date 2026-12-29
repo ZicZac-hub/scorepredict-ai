@@ -18,7 +18,8 @@ from v66_scoreboard import Results, interval, ranges, wilson
 CALLED_OFF = {"PST": "postponed", "CANC": "cancelled", "ABD": "abandoned", "AWD": "void", "WO": "void"}
 DONE = ("won", "lost")
 CLOSED = (*DONE, "postponed", "cancelled", "abandoned", "void", "invalid", "no pick")
-WEIGHTS = (.4, .5, .6, .7, .8, .9)
+WEIGHTS = (.4, .5, .6, .7, .8, .9, .95)
+WORTH_A_TEST = 400                            # settled matches before a difference may be called an idea at all
 FIRST_REVIEW, LATER_REVIEW = {"days": 28, "matches": 400}, {"days": 60, "doubles": 60, "matches": 1000}
 BANDS = (0, .05, .1, .15, .2, 1)
 KICKOFF_MOVED = 1800                                        # seconds: the project's own rule for a corrected kickoff
@@ -106,6 +107,23 @@ def _loss(q, score):
     return -math.log(max(float(X.grid(q)[X.cell(X.text(score))]), 1e-12))
 
 
+def _rank(q, cell):
+    flat = np.where(X.EXACT, X.grid(q), 0)
+    return int((flat > flat[cell]).sum()) + 1
+
+
+def _near(lines, scores):
+    """Lines that only one goal count of one team kept from winning: [[line, team that scored differently, said, real]]."""
+    real, out = [int(x) for s in scores for x in s.split("-")], []
+    for n, line in enumerate(lines, 1):
+        said = [int(x) for s in line for x in s.split("-")]
+        wrong = [i for i in range(4) if said[i] != real[i]]
+        if len(wrong) == 1:
+            i = wrong[0]
+            out.append([n, f"match {'AB'[i//2]}, {'home' if i % 2 == 0 else 'away'}", said[i], real[i]])
+    return out
+
+
 def review(rec, grade, s, private=None):
     """Why the pick came in or not. Facts only: a loss is no fault by itself, and most days lose."""
     scores = [tuple(map(int, x.split("-"))) for x in grade["scores"]]
@@ -118,6 +136,8 @@ def review(rec, grade, s, private=None):
         said = {n: round(float(q[mask].sum()), 4) for n, mask in X.SIDES.items()}
         won = X.result(real)
         leg = {"match": S.named(m), "score": grade["scores"][i], "chance": round(float(q[cell]), 5), "rank": int((flat > q[cell]).sum()) + 1, "on_a_line": grade["scores"][i] in {x[i] for x in rec["lines"]},
+               "real_score_ranked": {n: None if g is None else _rank(g, cell) for n, g in (("football", f), ("bookmakers", k), ("combined", q))}, "real_score_chance": {n: None if g is None else round(float(X.grid(g)[cell]), 5) for n, g in (("football", f), ("bookmakers", k), ("combined", q))},
+               "weights": None if f is None else {str(w): round(_loss(S.grids_of(m, s, w)[2], real), 4) for w in WEIGHTS}, "completeness": m.get("completeness"),
                "log_loss": {n: None if g is None else round(_loss(g, real), 4) for n, g in (("football", f), ("bookmakers", k), ("combined", q))},
                "attack_underestimated": [side for side, goals, r in zip(("home", "away"), real, rate) if goals >= r + 1.5], "attack_overestimated": [side for side, goals, r in zip(("home", "away"), real, rate) if goals <= r - 1.25],
                "unexpected_result": won if said[won] < max(said.values()) else None, "high_scoring": sum(real) >= 4, "gap_between_engines": m["gap"], "bookmakers": len(m["market"]["bookmakers"]),
@@ -146,11 +166,13 @@ def review(rec, grade, s, private=None):
         if any(x["log_loss"]["combined"] > 5.5 for x in legs):
             causes.append("open question about the model: a score with less than 0.4% came in")
         causes.append("normal football uncertainty: five lines covered " + f"{rec['coverage']:.1%}")
-    rules = {}
+    rules, near = {}, [] if grade["state"] == "won" else _near(rec["lines"], grade["scores"])
     for name, x in ((private or {}).get("rules") or {}).items():
         rules[name] = grade["scores"] in x["lines"]
+    if near:
+        notes.append(f"One team's goals kept {len(near)} of the five lines from winning")
     return {"day": rec["day"], "decision": rec["sha256"], "state": grade["state"], "kind": kind, "rank": rank, "rank_band": "1 to 5" if rank <= 5 else "6 to 10" if rank <= 10 else "11 to 20" if rank <= 20 else "later",
-            "matches": legs, "causes": causes, "notes": notes, "rules_that_hit": rules, "sources_that_hit": {n: grade["scores"] in x for n, x in ((private or {}).get("sources") or {}).items()},
+            "matches": legs, "causes": causes, "notes": notes, "one_goal_count_away": near, "one_team_broke_all_five": len({x[1] for x in near}) == 1 and len(near) == len(rec["lines"]), "rules_that_hit": rules, "sources_that_hit": {n: grade["scores"] in x for n, x in ((private or {}).get("sources") or {}).items()},
             "says": "One pick proves nothing about the model. Changes need the running record and a reviewed release."}
 
 
@@ -192,6 +214,8 @@ def register_rows(root, found, s):
             r = {"day": path.stem, "id": fid, "league": row["fixture"]["league"], "score": score, "football": _measure(f, score), "goals": [row["football"]["rates"], score], "known": min(row["football"]["matches_known"])}
             if "market" in row:
                 grids = {w: S.grids_of(row, s, w) for w in WEIGHTS}
+                trial = (row.get("trial") or {}).get("weight")
+                r.update(books=len(row["market"]["bookmakers"]), price_age=row["market"]["age_minutes"], trial=None if trial is None else _loss(S.grids_of(row, s, trial)[2], score))
                 r.update(bookmakers=_measure(grids[.5][1], score), combined=_measure(S.grids_of(row, s)[2], score), weights={str(w): _loss(g[2], score) for w, g in grids.items()}, q=S.grids_of(row, s)[2])
             out.append(r)
     return out, waiting, bad
@@ -273,6 +297,95 @@ def comparisons(root):
     return {"finished_pairs": rows, "table": {k: dict(zip(("pairs", "hits", "gained", "lost"), v)) for k, v in sorted(table.items())}}
 
 
+def choices(root):
+    """The private ways to choose a pair (``v67_trials.WAYS``) on finished matches: each named its pair before the engine's
+    own lock, and its five lines come from the grids of the day's sealed register. A pair the register does not hold in full
+    counts as one that could not lock."""
+    import v67_trials as V
+    table = {way: {"rule": V.WAYS[way], "days": 0, "could_not_lock": 0, "settled": 0, "hits": 0, "expected": 0., "same_as_in_use": 0} for way in V.WAYS}
+    for path in sorted((C.folder(root) / "selections").glob("????-??-??.json")):
+        saved, register = C.read(path) or {}, C.read(S.path_of(root, "combined", path.stem))
+        some = saved.get("choices")
+        if not some or not C.intact(saved) or register is None or not C.intact(register):
+            continue
+        rows, live = {m["fixture"]["fixture_id"]: m for m in register["matches"]}, set((some.get(V.LIVE) or {}).get("fixtures") or ())
+        for way, x in some.items():
+            t = table[way]
+            t["days"] += 1
+            t["same_as_in_use"] += set(x["fixtures"]) == live
+            if any(f not in rows for f in x["fixtures"]):
+                t["could_not_lock"] += 1
+                continue
+            t.setdefault("_pairs", []).append((register["issued"], [rows[f] for f in x["fixtures"]]))
+    return table
+
+
+def grade_choices(root, found, s):
+    table = choices(root)
+    for t in table.values():
+        for issued, pair in t.pop("_pairs", []):
+            got = [found.of(m["fixture"], issued) for m in pair]
+            if any(state != "finished" for state, _ in got):
+                continue
+            lines = X.five(*(S.grids_of(m, s)[2] for m in pair), X.MAIN, floor=C.LEAST)
+            if lines is None:
+                continue
+            t["settled"] += 1
+            t["expected"] = round(t["expected"] + sum(r[0] for r in lines), 4)
+            t["hits"] += [X.text(score) for _, score in got] in X.D.text(lines)
+        t["range"] = wilson(t["hits"], t["settled"]) if t["settled"] else None
+    return table
+
+
+def misses(root):
+    """How the finished doubles were missed, from their reviews."""
+    kinds, bands, near, broke, n = defaultdict(int), defaultdict(int), 0, 0, 0
+    for path in sorted((C.folder(root) / "reviews").glob("????-??-??.json")):
+        rec = C.read(path) or {}
+        if rec.get("state") not in DONE:
+            continue
+        n += 1
+        kinds["both correct" if rec["state"] == "won" else rec["kind"]] += 1
+        bands[rec["rank_band"]] += 1
+        near += bool(rec.get("one_goal_count_away"))
+        broke += bool(rec.get("one_team_broke_all_five"))
+    return {"doubles": n, "kinds": dict(kinds), "real_pair_ranked": dict(bands), "one_goal_count_away": near, "one_team_broke_all_five": broke}
+
+
+def groups(rows):
+    """The same losses by how much was known: bookmakers, age of the prices, football history."""
+    some = [r for r in rows if "weights" in r]
+    tests = {"fewer than 5 bookmakers": lambda r: r["books"] < 5, "5 to 7 bookmakers": lambda r: 5 <= r["books"] < 8, "8 bookmakers or more": lambda r: r["books"] >= 8, "prices up to 3 hours old": lambda r: r["price_age"] <= 180,
+             "prices older than 3 hours": lambda r: r["price_age"] > 180, "a team with under 20 known matches": lambda r: r["known"] < 20, "both teams with 20 or more": lambda r: r["known"] >= 20}
+    out = {}
+    for name, test in tests.items():
+        kept = [r for r in some if test(r)]
+        out[name] = {"matches": len(kept), **{k: round(float(np.mean([r[k]["loss"] for r in kept])), 4) for k in ("football", "bookmakers", "combined") if kept}}
+    return out
+
+
+def ideas(rows, weights, trial, bias, private, ways):
+    """Research ideas that the verified results themselves suggest. A list to test, never a change: ``applied`` is always False."""
+    out, n = [], len([r for r in rows if "weights" in r])
+    say = lambda what, evidence, matches: out.append({"idea": what, "evidence": evidence, "sample": matches, "applied": False, "needs": "a separate test on later matches and the owner's decision"})      # noqa: E731
+    if n >= WORTH_A_TEST:
+        for w, x in (weights or {}).items():
+            if (x["gain_on_the_weight_in_use"].get("low") or 0) > 0:
+                say(f"{float(w):.0%} bookmakers instead of the weight in use", x["gain_on_the_weight_in_use"], n)
+        if trial and (trial["gain_on_the_weight_in_use"].get("low") or 0) > 0:
+            say("a weight for each match", trial["gain_on_the_weight_in_use"], trial["matches"])
+        for k in (bias or {}).get("findings") or ():
+            say(f"{k} is forecast too {'often' if bias['table'][k]['said'] > bias['table'][k]['seen'] else 'rarely'}", bias["table"][k], bias["matches"])
+    for name, x in (private.get("table") or {}).items():
+        if x["pairs"] >= 60 and x["gained"] - x["lost"] >= 4:
+            say(f"{name}: more finished doubles than the lines in use", x, x["pairs"])
+    live = ways.get("B") or {}
+    for way, x in ways.items():
+        if x["settled"] >= 60 and x["hits"] - live.get("hits", 0) >= 4:
+            say(f"pairs by {x['rule']}", {k: x[k] for k in ("hits", "settled", "expected")}, x["settled"])
+    return out
+
+
 def other_engines(root):
     """What the older engines' own saved records say. Read for the comparison page only: no forecaster opens this."""
     out, base = {}, C.Path(root)
@@ -296,18 +409,24 @@ def board(root, now, s, found=None):
     found = found or Scores(root, now)
     rows, waiting, bad = register_rows(root, found, s)
     priced = [r for r in rows if "weights" in r]
-    weights = None
+    weights = trial = None
     if priced:
-        days = [r["day"] for r in priced]
-        weights = {w: {"log_loss": round(float(np.mean([r["weights"][w] for r in priced])), 5), "gain_on_half": interval([r["weights"]["0.5"] - r["weights"][w] for r in priced], days)} for w in map(str, WEIGHTS)}
+        days, own = [r["day"] for r in priced], [r["combined"]["loss"] for r in priced]
+        weights = {w: {"log_loss": round(float(np.mean([r["weights"][w] for r in priced])), 5), "gain_on_half": interval([r["weights"]["0.5"] - r["weights"][w] for r in priced], days),
+                       "gain_on_the_weight_in_use": interval([o - r["weights"][w] for o, r in zip(own, priced)], days)} for w in map(str, WEIGHTS)}
+        tried = [r for r in priced if r["trial"] is not None]
+        if tried:
+            trial = {"matches": len(tried), "log_loss": round(float(np.mean([r["trial"] for r in tried])), 5), "gain_on_the_weight_in_use": interval([r["combined"]["loss"] - r["trial"] for r in tried], [r["day"] for r in tried])}
     pairs = pair_table(root, now)
     n = len(rows)
     leagues = defaultdict(list)
     for r in priced:
-        leagues[r["league"]].append(r["combined"]["loss"])
+        leagues[r["league"]].append(r)
+    bias, private, ways = bias_table(rows), comparisons(root), grade_choices(root, found, s)
     return {"version": C.VERSION, "at": C.utc(now).isoformat(), "first_day": C.FIRST_DAY, "pairs": pairs, "matches": {k: _table(rows, k) for k in ("football", "bookmakers", "combined")},
-            "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights}, "bias": bias_table(rows),
-            "leagues": sorted(({"league": k, "matches": len(v), "log_loss": round(float(np.mean(v)), 4)} for k, v in leagues.items()), key=lambda r: -r["matches"])[:15], "private": comparisons(root), "others": other_engines(root),
+            "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights, "for_each_match": trial}, "bias": bias, "groups": groups(rows), "misses": misses(root), "choices": ways, "ideas": ideas(rows, weights, trial, bias, private, ways),
+            "leagues": sorted(({"league": k, "matches": len(v), "log_loss": round(float(np.mean([r["combined"]["loss"] for r in v])), 4), "football": round(float(np.mean([r["football"]["loss"] for r in v])), 4), "bookmakers": round(float(np.mean([r["bookmakers"]["loss"] for r in v])), 4),
+                                "exact": sum(r["combined"]["exact"] for r in v), "in_five": sum(r["combined"]["five"] for r in v)} for k, v in leagues.items()), key=lambda r: (-r["matches"], r["league"]))[:25], "private": private, "others": other_engines(root),
             "milestones": {"first_review": {**FIRST_REVIEW, "reached": pairs["days"] >= FIRST_REVIEW["days"] and n >= FIRST_REVIEW["matches"]},
                            "later_review": {**LATER_REVIEW, "reached": pairs["days"] >= LATER_REVIEW["days"] and pairs["settled"] >= LATER_REVIEW["doubles"] and n >= LATER_REVIEW["matches"]},
                            "note": "Reaching a number is no proof of better accuracy. Promotion needs the owner's decision."}}

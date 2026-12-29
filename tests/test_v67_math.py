@@ -102,7 +102,7 @@ def test_the_fifth_line_moves_only_inside_its_limits():
 def test_other_rules_give_five_different_lines_and_say_what_they_cost():
     a, b = grid(2.4, .5), grid(1.9, .7)
     got = X.strategies(a, b, football=(grid(2.0, .9), grid(1.5, 1.1)), scenarios=[(a, b, 1.), (grid(2.0, .8), grid(1.6, 1.), 1.)])
-    assert set(got) == set("ABCDE")
+    assert set(got) == set("ABCDEF")
     for x in got.values():
         assert len({tuple(r) for r in x["lines"]}) == 5 and x["given_up"] >= 0 and x["coverage"] <= got["A"]["coverage"] + 1e-12
     assert got["C"]["most_repeated"] <= 3

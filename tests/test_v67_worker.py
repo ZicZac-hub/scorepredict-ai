@@ -108,7 +108,7 @@ def test_10_one_decision_with_five_different_lines_from_both_engines(tmp_path):
     assert card["state"] == "pending" and len(card["lines"]) == 5 and v67_site.card_html(card).count('class="s"') == 10
     assert [p.name for p in (tmp_path / "v67/decisions").iterdir()] == [f"{DAY}.json"]
     private = C.read(tmp_path / "v67/comparisons" / DAY / "lock.json")
-    assert private["published"] is False and set(private["rules"]) == set("ABCDE") and "lines" not in private
+    assert private["published"] is False and set(private["rules"]) == set("ABCDEF") and "lines" not in private
 
 
 def test_6_many_runs_at_once_leave_one_decision(tmp_path):

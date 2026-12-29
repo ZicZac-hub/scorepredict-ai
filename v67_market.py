@@ -13,6 +13,7 @@ It opens stored price answers and nothing else. For one match at one instant:
 4. **One grid.** The geometric mean of both readings with the fitted share.
 
 What the provider's price answers do not hold (team totals, winning margins, traded volume) is named in ``NOT_OFFERED``.
+Asian handicap prices are kept since the end of December 2026. ``handicaps`` compares them with the grid and has no weight.
 """
 from collections import Counter, defaultdict
 import json
@@ -33,6 +34,7 @@ NOT_OFFERED = ("team total goals", "winning margins", "traded volume")
 MOMENTS = (("48 h", 2880), ("24 h", 1440), ("12 h", 720), ("6 h", 360), ("3 h", 180), ("120 min", 120), ("60 min", 60), ("30 min", 30), ("25 min", 25))
 KINDS = gate.KINDS
 FAR = .12                                    # total variation from the middle that marks a bookmaker as an outlier
+ALIKE = .004                                 # mean price difference below which two lists look like one feed. Said, never removed
 
 
 # ------------------------------------------------------------------ stored answers
@@ -239,9 +241,55 @@ def doubts(got, settings):
     parts = readings(list(lists.values()), list(books.values()), shape, settings["margin_method"])[0]
     direct = {k: round(float(parts["scores"][m].sum()) - got["fair"][k], 5) for k, m in X.SIDES.items() if k in got["fair"]}
     direct.update({f"over_{n}.5": round(float(parts["scores"][X.H + X.A > n].sum()) - got["fair"][f"over_{n}.5"], 5) for n in (1, 2, 3) if f"over_{n}.5" in got["fair"]})
-    return {"bookmakers": len(lists), "distance_from_middle": single, "outliers": sorted(k for k, d in single.items() if d > FAR), "largest_move_without_one": round(max((X.X.moved(g, q) for g in without.values()), default=0.), 5),
+    return {"bookmakers": len(lists), "distance_from_middle": single, "outliers": sorted(k for k, d in single.items() if d > FAR), "almost_the_same": alike(lists), "largest_move_without_one": round(max((X.X.moved(g, q) for g in without.values()), default=0.), 5),
             "power_method_moves": round(X.X.moved(pooled(power[0], share), q), 5), "exact_scores_against_other_markets": direct,
             "concentration": round(float((q[X.EXACT]**2).sum()), 6), "entropy": round(float(-(q*np.log(np.maximum(q, 1e-300))).sum()), 5), "not_offered": list(NOT_OFFERED)}, without
+
+
+def alike(lists):
+    """[[bookmaker, bookmaker, mean difference]] of lists that are almost the same. An identical one is already counted once."""
+    out, keys = [], sorted(lists)
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            both = lists[a].keys() & lists[b].keys()
+            if len(both) >= 10:
+                far = sum(abs(np.log(lists[a][s]/lists[b][s])) for s in both)/len(both)
+                if far < ALIKE:
+                    out.append([a, b, round(float(far), 5)])
+    return out
+
+
+def handicaps(saved, fixture, cutoff, grid):
+    """The half-goal Asian handicaps of at least three bookmakers against the grid's margins. Same limits of age as every price.
+    The provider names both sides of one line with the home side's handicap. Research: nothing here moves a forecast."""
+    fid, cutoff, kickoff, books = str(fixture["fixture_id"]), C.utc(cutoff), C.utc(fixture["kickoff_utc"]), {}
+    for rec in saved:
+        got = gate._capture(rec, fid, cutoff, kickoff)
+        if not isinstance(got, tuple) or cutoff - got[0] > gate.RECEIPT_LIMIT:
+            continue
+        for name, entry in (rec.get("handicap_markets") or {}).items():
+            key = names.book_key(name)
+            why, _ = gate._fault(entry, got[0], cutoff)
+            if key and not why and (key not in books or got[0] > books[key][0]):
+                books[key] = got[0], entry["prices"]
+    lines = defaultdict(list)
+    for _, prices_ in books.values():
+        for label, price in prices_.items():
+            side, _, line = label.partition(" ")
+            try:
+                line = float(line)
+            except ValueError:
+                continue
+            if side == "Home" and line % 1 == .5 and f"Away {label[5:]}" in prices_:
+                fair = M.fair({"home": price, "away": prices_[f"Away {label[5:]}"]}, "shin")
+                if fair:
+                    lines[line].append(fair["home"])
+    out = {}
+    for line, some in sorted(lines.items()):
+        if len(some) >= C.MIN_BOOKS:
+            said = float(X.grid(grid)[(X.H - X.A) + line > 0].sum())
+            out[f"home {line:+.1f}"] = {"bookmakers": len(some), "prices": round(median(some), 4), "grid": round(said, 4), "gap": round(said - median(some), 4)}
+    return out
 
 
 def movement(root, fixture, now, settings):
@@ -260,4 +308,4 @@ def movement(root, fixture, now, settings):
     return {"moments": out, "goal_rates_moved": move, "abnormal": bool(move and max(map(abs, move)) > .35)}
 
 
-__all__ = ["MOMENTS", "NOT_OFFERED", "answer", "answers", "distinct", "doubts", "from_plain", "goal_lists", "movement", "plain", "rebuilt", "received", "state"]
+__all__ = ["MOMENTS", "NOT_OFFERED", "answer", "answers", "distinct", "doubts", "from_plain", "goal_lists", "handicaps", "movement", "plain", "rebuilt", "received", "state"]

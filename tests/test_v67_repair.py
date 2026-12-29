@@ -5,7 +5,6 @@
 3. Nothing could be made before the lock, and a match at midnight Sydney was never in the day's register.
 """
 from datetime import timedelta
-from pathlib import Path
 import sys
 
 import numpy as np

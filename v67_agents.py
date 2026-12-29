@@ -2,6 +2,8 @@
 
 Only ``zz-pairs`` writes a naming or a decision. ``zz-audit`` works every decision out again with its own code, written in
 this file without ``v67_math``. ``zz-critic`` can ask once for missing data before the lock and cannot change a number.
+Each report holds the state of its last run, the last good run, the error and the time of the next try, what is missing, and
+the evidence of the work. ``missing`` is said also when nothing went wrong.
 A worker that fails is tried again after 2, 5, 10 and then every 30 minutes, and says so. A scheduled duty that did not run is
 never reported as done.
 """
@@ -209,7 +211,9 @@ def pairs(w):
     problems += w.notes.pop("snapshots", [])
     if not w.days():
         due.append(C.opens(C.FIRST_DAY))
-    return {"summary": "; ".join(words) or "nothing is due", "evidence": {"days": out, "skipped": skipped}, "problems": problems, "next": min(due, default=None)}
+    lost = [f"{d}: the moment {k} was missed" for d, x in out.items() for k, m in x["moments"].items() if m["state"] == "missed"]
+    lost += [f"{d}: {x['why']}" for d, x in out.items() if x["why"] and x["state"] in ("no pair yet", "waiting to lock", "automatic route", "no pick")]
+    return {"summary": "; ".join(words) or "nothing is due", "evidence": {"days": out, "skipped": skipped}, "problems": problems, "missing": lost, "next": min(due, default=None)}
 
 
 # ------------------------------------------------------------------ zz-data
@@ -227,7 +231,8 @@ def data(w):
         problems.append("the open pair needs fresh data: " + got["why_not"])
     sent = f"{got['sent']} requests now, {got['sent_today']} today"
     return {"summary": f"{about['matches']} matches on {about['dates']} dates, {finished} finished, {len(overdue)} results outstanding. {sent}",
-            "evidence": {**{k: (v.isoformat() if hasattr(v, 'isoformat') else v) for k, v in about.items()}, "finished": finished, "results_outstanding": len(overdue), "requests": got}, "problems": problems}
+            "evidence": {**{k: (v.isoformat() if hasattr(v, 'isoformat') else v) for k, v in about.items()}, "finished": finished, "results_outstanding": len(overdue), "requests": got}, "problems": problems,
+            "missing": [f"no 90-minute result yet: {f['home']} v {f['away']}" for f in overdue[:12]] + [f"no fresh {k} answer because {x['why_not']}" for k, x in got["day_prices"].items() if x.get("why_not")]}
 
 
 # ------------------------------------------------------------------ zz-scores
@@ -251,7 +256,8 @@ def scores(w):
                  "every_grid_sums_to_one": all(abs(float(q.sum()) - 1) < 1e-9 and np.isfinite(q).all() and (q >= 0).all() for g in grids for q in g),
                  "likeliest_scores": _count(X.view(g[2])["top"][0][0] for g in grids), "away_favourites": sum(X.view(g[2])["favourite"] == "away" for g in grids)}
     return {"summary": f"{sum(out.values() != {} for _ in out)} days registered now, {len(done)} in all" + (f". {about['day']}: {about['both']} matches by both engines" if about else ""),
-            "next": min(after, default=None), "evidence": {"registered_now": out, "days": len(done), "newest": about}, "problems": [] if about.get("every_grid_sums_to_one", True) else ["a saved grid is not a distribution"]}
+            "next": min(after, default=None), "evidence": {"registered_now": out, "days": len(done), "newest": about}, "problems": [] if about.get("every_grid_sums_to_one", True) else ["a saved grid is not a distribution"],
+            "missing": [f"{about['day']}: {n} matches without a full forecast, {why}" for why, n in (about.get("refused") or {}).items()]}
 
 
 def _count(items):
@@ -275,13 +281,14 @@ def news(w):
             out[f["fixture_id"]] = {"day": day, "match": f"{f['home_team']} v {f['away_team']}", "lineups": "confirmed" if sheet else "not published", "lineups_received": at,
                                     "absences": gone, "web": {"entries": sourced[:12], "state": "reported by a search with a source, not checked, no weight" if sourced else "nothing with a source"}}
             words.append(f"{out[f['fixture_id']]['match']}: absences {gone['state']}, line-ups {out[f['fixture_id']]['lineups']}")
-    return {"summary": "; ".join(words) or "no open pair", "evidence": {"matches": out, "weight_in_forecast": 0, "searches_by_v67": 0}, "problems": []}
+    return {"summary": "; ".join(words) or "no open pair", "evidence": {"matches": out, "weight_in_forecast": 0, "searches_by_v67": 0}, "problems": [],
+            "missing": [f"{x['match']}: " + what for x in out.values() for what, gone in (("no usable absence list", x["absences"]["state"] not in ("reported", "none listed")), ("line-ups not published", x["lineups"] != "confirmed"), ("no news with a source", not x["web"]["entries"])) if gone]}
 
 
 # ------------------------------------------------------------------ zz-market
 
 def market(w):
-    out, words, problems = {}, [], []
+    out, words, problems, gaps = {}, [], [], []
     for day, fixtures, *_ in w.open_rows():
         moves = {}
         for f in fixtures:
@@ -290,13 +297,17 @@ def market(w):
                 continue
             move = K.movement(w.root, f, w.now, w.s["market"])
             moves[f["fixture_id"]] = {"match": f"{f['home_team']} v {f['away_team']}", "now": {"why": why} if got is None else {"bookmakers": len(got["lists"]), "rates": [round(x, 4) for x in got["rates"]], "expires": got["expires"], **K.doubts(got, w.s["market"])[0]}, **move}
-            words.append(f"{f['home_team']} v {f['away_team']}: " + (why if got is None else f"{len(got['lists'])} bookmakers"))
+            name = f"{f['home_team']} v {f['away_team']}"
+            if got:
+                moves[f["fixture_id"]]["now"]["handicaps"] = K.handicaps(K.answers(w.root, f["fixture_id"]), f, w.now, got["grid"])
+            words.append(f"{name}: " + (why if got is None else f"{len(got['lists'])} bookmakers"))
+            gaps += [f"{name}: no accepted prices {m['moment']} before kickoff" for m in move["moments"] if m.get("why")] + ([f"{name}: {why}"] if got is None else [])
             if move["abnormal"]:
                 problems.append(f"{f['home_team']} v {f['away_team']}: the implied goals moved by more than a third of a goal")
         if moves:
             C.write(S.path_of(w.root, "comparisons", day, "market"), {"day": day, "at": w.now.isoformat(), "research_only": True, "matches": moves})
             out[day] = {k: {"moments": len(v["moments"]), "moved": v["goal_rates_moved"]} for k, v in moves.items()}
-    return {"summary": "; ".join(words) or "no open pair", "evidence": out, "problems": problems}
+    return {"summary": "; ".join(words) or "no open pair", "evidence": out, "problems": problems, "missing": gaps}
 
 
 # ------------------------------------------------------------------ zz-tactics
@@ -325,7 +336,7 @@ def tactics(w):
         C.write(target, {"day": day, "at": w.now.isoformat(), "research_only": True, "weight_in_forecast": 0, "matches": rows, "not_collected": ["pressing", "defensive line", "width", "tempo", "counterattacks", "set pieces"]}, once=True)
         out[day] = [{k: r[k] for k in ("match", "exact_against_drawn")} for r in rows]
         words.append(f"{day}: both matches worked out")
-    return {"summary": "; ".join(words) or "nothing new", "evidence": out, "problems": problems}
+    return {"summary": "; ".join(words) or "nothing new", "evidence": out, "problems": problems, "missing": ["not in the provider's answers: pressing, defensive line, width, tempo, counterattacks, set pieces"]}
 
 
 def _best(q, mask):
@@ -476,7 +487,8 @@ def audit(w):
         C.write(path, board)
     p = board["pairs"]
     return {"summary": f"{checked} decisions worked out again, {len(problems)} faults. {p['won']} won, {p['lost']} lost, {board['matches']['combined'].get('matches', 0)} matches compared",
-            "evidence": {"decisions_reproduced": checked, "with_earlier_settings": old, "graded": changed, "reviewed": reviewed, "disputed_results": sorted(w.scores.results.conflicts)}, "problems": problems}
+            "evidence": {"decisions_reproduced": checked, "with_earlier_settings": old, "graded": changed, "reviewed": reviewed, "disputed_results": sorted(w.scores.results.conflicts), "ideas": len(board["ideas"])}, "problems": problems,
+            "missing": [f"{board['waiting']} compared matches have no verified result yet"]*bool(board["waiting"]) + [f"match {f}: two sources give different scores" for f in sorted(w.scores.results.conflicts)][:10]}
 
 
 # ------------------------------------------------------------------ zz-design
@@ -496,10 +508,24 @@ def design(w):
             problems.append(f"{day}: a naming must not show scores")
         if size > 400_000:
             problems.append(f"{day}: the card is too large for a phone")
-    return {"summary": ", ".join(f"{d}: {x['state']}" for d, x in shown.items()), "evidence": {"cards": shown, "cards_per_day": 1}, "problems": problems}
+    return {"summary": ", ".join(f"{d}: {x['state']}" for d, x in shown.items()), "evidence": {"cards": shown, "cards_per_day": 1}, "problems": problems, "missing": [f"{d}: no scores to show ({x['state']})" for d, x in shown.items() if x["state"] in ("no pick", "looking", "invalid")]}
 
 
 # ------------------------------------------------------------------ zz-update
+
+SERVICE = (("billing problem", ("billing", "credit", "payment")), ("invalid credentials", ("invalid", "expired_key", "unauthor", "forbidden")), ("rate-limited", ("rate", "quota", "too_many", "429")), ("not configured", ("missing", "not configured")))
+VERIFIED = C.timedelta(hours=24)
+
+
+def service_state(row, now):
+    """What may be said about one outside AI service: ``working`` only with an answer of the last 24 hours as evidence."""
+    state, why, last = str(row.get("state") or ""), str(row.get("why") or "").casefold(), row.get("last_answer")
+    if state == "working":
+        return "working" if last and C.utc(now) - C.utc(last) <= VERIFIED else "configured, not verified"
+    if state == "not configured":
+        return "not configured"
+    return next((name for name, words in SERVICE if any(x in why for x in words)), "unavailable")
+
 
 def update(w):
     problems, base = [], C.folder(w.root)
@@ -512,11 +538,14 @@ def update(w):
     beat = max((r.get("last_heartbeat") or "" for r in (legacy.get("agents") or {}).values()), default="") or None
     release = (C.read(w.root / "zz_agents" / "results.json") or {}).get("zz-update.release") or {}
     services = {k: {"state": v.get("state"), "why": v.get("reason") or ("missing " + ", ".join(v["missing"]) if v.get("missing") else None), "last_answer": v.get("last_answer")} for k, v in (((release.get("metrics") or {}).get("services") or {}).get("forecasts") or {}).items()}
+    for x in services.values():
+        x["verified"] = service_state(x, w.now)
     if size > 400_000_000:
         problems.append("data/v67 is larger than 400 MB")
-    return {"summary": f"mode {C.mode(w.root, w.env)}, {C.VERSION}, {size/1e6:.1f} MB. {sum(v['state'] == 'working' for v in services.values())} of {len(services)} outside AI services answer",
+    return {"summary": f"mode {C.mode(w.root, w.env)}, {C.VERSION}, {size/1e6:.1f} MB. {sum(v['verified'] == 'working' for v in services.values())} of {len(services)} outside AI services answer",
             "evidence": {**S.about_code(w.s), "bytes": size, "older_workers_last_seen": beat, "needs_older_workers": False, "outside_ai": {"checked": release.get("at"), "weight_in_forecast": 0, "asked_by_v67": 0, "services": services},
-                         "rollback": "set the repository variable V67_ENGINE to off, or data/v67/switch.json to off"}, "problems": problems}
+                         "rollback": "set the repository variable V67_ENGINE to off, or data/v67/switch.json to off"}, "problems": problems,
+            "missing": [f"{k}: {v['verified']}" for k, v in sorted(services.items()) if v["verified"] != "working"]}
 
 
 JOBS = {"zz-pairs": pairs, "zz-data": data, "zz-scores": scores, "zz-news": news, "zz-market": market, "zz-tactics": tactics, "zz-critic": critic, "zz-audit": audit, "zz-design": design, "zz-update": update}
@@ -548,10 +577,10 @@ def run_agent(w, agent):
     try:
         got = JOBS[agent](w)
         after = got.get("next")
-        rec.update(status="successful", summary=got["summary"], evidence=got["evidence"], problems=got["problems"], failures=0, retry_at=None, error=None)
+        rec.update(status="successful", summary=got["summary"], evidence=got["evidence"], problems=got["problems"], missing=got.get("missing", []), failures=0, retry_at=None, error=None)
     except Exception as exc:  # noqa: BLE001  written down, and tried again by this worker alone
         n = old.get("failures", 0) + 1
-        rec.update(status="failed", summary=old.get("summary"), evidence=old.get("evidence"), problems=old.get("problems", []), failures=n, error=f"{type(exc).__name__}: {exc}"[:300],
+        rec.update(status="failed", summary=old.get("summary"), evidence=old.get("evidence"), problems=old.get("problems", []), missing=["this run broke off: what it had to do was not done"], failures=n, error=f"{type(exc).__name__}: {exc}"[:300],
                    retry_at=(started + C.timedelta(minutes=BACKOFF[min(n, len(BACKOFF)) - 1])).isoformat())
     done = C.utc(w.clock()).isoformat()
     rec.update(finished=done, last_success=done if rec["status"] == "successful" else old.get("last_success"), last_task=rec["summary"] if rec["status"] == "successful" else old.get("last_task"))

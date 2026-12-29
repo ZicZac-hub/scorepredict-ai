@@ -2,7 +2,7 @@
 
 V67 makes one test pick a day: two matches, five exact-score lines. V65 stays the official engine. V67 reads no pick, forecast or shortlist of another engine and writes only below `data/v67`.
 
-**It is not shown to hit more often than V65.** On finished matches the mixture it uses, 10% football and 90% bookmakers, was about level with V65. The numbers are in [research/v67/REPORT.md](research/v67/REPORT.md).
+**It is not shown to hit more often than V65.** On finished matches the mixture it uses, 10% football and 90% bookmakers, was about level with V65: 37 hits each on 482 separate doubles. The numbers are in [research/v67/REPORT.md](research/v67/REPORT.md).
 
 ```mermaid
 flowchart TD
@@ -36,7 +36,7 @@ flowchart TD
 
 For a score that at least three bookmakers quote: `P = (1 - w) F + w q M / M(Q)`. `Q` is the set of quoted scores and `q` the football chance on it. A score nobody quotes keeps its football chance. `w` is the bookmakers' weight in `data/v67/weights.json`.
 
-`w` is 0.9 by the owner's decision of 29 December 2026, made before the first pick was locked. It started at 0.5, which the replays showed to be worse. The earlier file is in `data/v67/versions`. The scoreboard compares 0.4 to 0.9 on every match sealed before kickoff. Nothing changes the weight by itself.
+`w` is 0.9 by the owner's decision of 29 December 2026, made before the first pick was locked. It started at 0.5, which the replays showed to be worse. The earlier file is in `data/v67/versions`. The scoreboard compares 0.4 to 0.95 on every match sealed before kickoff. Nothing changes the weight by itself.
 
 A match is also refused when the two calculations differ by more than 25 points about win, draw and loss.
 
@@ -56,9 +56,21 @@ A match is also refused when the two calculations differ by more than 25 points 
 
 A first kickoff before 1 am locks an hour before it. The pair needs four different teams and at least 5% for five lines, at the naming and at the lock.
 
-**The five lines.** The four likeliest, and the fifth. If all five need the same result in a match, line five moves to the likeliest line that breaks this. It must keep 95% of the old line's chance. Four other rules are saved in private and never shown as picks.
+**The five lines.** The four likeliest, and the fifth. If all five need the same result in a match, line five moves to the likeliest line that breaks this. It must keep 95% of the old line's chance. Five other rules are saved in private and never shown as picks.
 
 **The ranking.** Five-line coverage times V65's two reliability discounts. It is a ranking value, not a chance. Below 20 named days the chance of a successful lock is only counted, not used.
+
+## Private trials
+
+`v67_trials.py` runs three ideas beside the engine. They are written down before kickoff, graded on the same matches and have no say in any pick. `data/v67/trials.json` holds their fitted numbers. Without that file, or with a damaged one, the trials stop and nothing else changes.
+
+| Trial | What it does | In the replay |
+| --- | --- | --- |
+| A weight for each match | More or less trust in the bookmakers by the number of lists, their age and disagreement, the football history and its uncertainty, the gap of both sides and the league's record | +0.0001 a match (-0.0001 to +0.0004) |
+| Five ways to choose the pair | Coverage alone, the rule in use, the chance that the prices last, stability without any one bookmaker, corrected grids | The rule in use did best, all ranges overlap |
+| Corrected grids | Each grid a little sharper or flatter | Under 0.0001 |
+
+Confirmed line-ups and complete absence lists are not among the signals: no old forecast had them, so nothing could be fitted. Asian handicap prices are compared with the grid beside each decision and have no weight.
 
 ## Players, line-ups, absences
 
@@ -81,7 +93,11 @@ A first kickoff before 1 am locks an hour before it. The pair needs four differe
 | zz-design | Checks what the page would show |
 | zz-update | Versions, freshness, other workers, outside services |
 
-A failed worker is tried again after 2, 5, 10 and then every 30 minutes. None can stop another.
+A failed worker is tried again after 2, 5, 10 and then every 30 minutes. None can stop another. Each report holds its state, last good run, error, next try, what is missing and the evidence of its work.
+
+After each finished match and double, zz-audit writes the grade, the real score's chance and rank under each calculation, what every weight and line rule would have given, whether one team's goals alone broke the pick, and ideas for research once 400 matches support them. An idea is a line in a list. It never changes a setting.
+
+**Outside AI services.** zz-update calls one `working` only with a real answer of the last 24 hours. Otherwise it says billing problem, invalid credentials, rate-limited, not configured or unavailable.
 
 ## Requests and money
 
@@ -104,13 +120,14 @@ There is no setting that makes V67 official. Never delete files in `data/v67/dec
 | Folder below `data/v67` | Holds |
 | --- | --- |
 | `decisions` | The one pick a day, sealed, with prices, grids, players and reasons |
-| `nominations`, `selections` | The named pair, and the grids of every match it was chosen from |
+| `nominations`, `selections` | The named pair, and the grids of every match it was chosen from, with the pairs of the private trials |
 | `combined` | Every match of a day by both calculations, for the comparison |
 | `comparisons` | Private: other line rules, later moments, critic, price movement |
 | `results`, `reviews`, `skips` | Grades, reviews, days without a pick |
 | `scoreboard`, `agents`, `usage` | The running record, worker reports, requests |
 | `fixtures`, `bookmakers`, `lineups`, `injuries` | V67's own answers from the provider |
 | `football.json`, `market.json`, `weights.json` | The reviewed settings, sealed |
+| `trials.json` | The private trials' fitted numbers. No forecast reads it |
 | `training` | Weekly candidates. Nothing reads them |
 
 The history archive copies these records every hour, the private database copies the archive, and the Windows backup copies the repository. V67 needs none of the three.
@@ -149,4 +166,5 @@ python -m pytest -q tests/test_v67_*.py
 python v67_worker.py --check
 python v67_worker.py --status
 python research/v67/replay.py data work/v67 --study
+python research/v67/repair.py data work/v67
 ```

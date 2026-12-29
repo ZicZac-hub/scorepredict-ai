@@ -1,144 +1,164 @@
-# V67 on finished matches
+# V67 on finished matches, after the repair
 
-Made 29 December 2026 by `replay.py`. All numbers: `results.json`. Rules: `protocol.json`.
+Made 29 December 2026. `replay.py --study` gives `results.json`, `repair.py` gives `repair.json`. Rules: `protocol.json`. The first replay is kept with its fault in [first/REPORT.md](first/REPORT.md).
 
-**Everything here is a replay.** Each forecast uses only matches that were over before it, but the days had been looked at by earlier versions, and the feature groups and shares were chosen on them in the same session. Old results count as known three hours after kickoff, because the archive does not say when each arrived. Only records sealed from 30 December 2026 are independent evidence.
+**Everything here is a reconstructed replay, not a V67 result.** The days had been looked at by earlier versions. Of 181,517 results only 3,167 have a genuine time of arrival. The others count as known three hours after kickoff, which is an assumption. Prices carry their genuine receipts. Only records sealed from 30 December 2026 on are independent evidence.
 
-A gain is the difference in log probability of the real score per match. Above zero is better. Ranges are 95% and draw whole Sydney days again.
+A gain is the difference in log probability of the real score per match. Above zero is better. Ranges are 95%, draw whole Sydney days again, and are widened where several ideas answered one question.
 
 ## In short
 
-1. **The new football calculation is much better than V66's.** +0.0446 a match (+0.0424 to +0.0467) on 105,887 matches and 455 days.
-2. **The new bookmaker calculation is better than V65** on the same 972 matches an hour before kickoff: +0.0040 (+0.0007 to +0.0066).
-3. **The 50/50 mixture is not.** It was behind V65 by 0.0063 (0.0001 to 0.0162 behind) and behind the bookmakers alone by 0.0081 (0.0036 to 0.0130). With 90% bookmakers it was level with the bookmakers alone and 0.0037 ahead of V65 (-0.0006 to +0.0066).
-4. **No difference in hit rate can be shown.** On 482 separate doubles all engines hit 31 to 35.
-5. **Player and line-up effects are too small to prove.** +0.0010 with the real elevens (-0.0005 to +0.0025).
-6. **The low-score bias was real in V66 and is mostly gone.** See below.
+1. **The leak was real and very small.** It flattered the football calculation by 0.00008 a match (0.00002 to 0.00013) on 105,999 matches. On the 482 doubles nothing changes.
+2. **Expired prices were the larger fault.** They changed the named pair of 30 December, and in a replay of whole days only 6 of 24 pairs chosen that way could have been locked.
+3. **V67 is about level with V65.** +0.0037 a match (-0.0006 to +0.0066) and the same 37 hits on 482 separate doubles.
+4. **No engine, weight, pair rule or line rule is shown to hit more doubles.** The differences are far inside chance.
+5. **Nothing tried here moves the forecast.** One new football fact and one correction passed on the long history, but not where V67 chooses its pairs.
 
-The owner therefore set the weight to 90% bookmakers on 29 December 2026, before the first pick was locked. That choice rests on these replays, so only fresh matches can confirm it.
+## 1. Before and after
 
-## Same matches, same moment (test A)
+| Football calculation, 105,999 matches, 455 days | Log loss |
+| --- | --- |
+| First replay, with the leak | 2.91812 |
+| Repaired | 2.91820 |
 
-972 matches, 13 to 28 December, an hour before kickoff, only prices that a lock accepts. V65's own weights were fitted on many of these matches, which favours V65.
+* Every forecast moved a little, 5.6% of them by more than 1%, the largest by 23%.
+* **The running engine never had this fault.** It learns only what had arrived. Its coefficients had been fitted on leaky inputs, so they were fitted again on clean ones. That was no better (-0.00002, -0.00004 to -0.00001), so the live coefficients stay. The two sets differ by 0.1% in the goal rates at the mean and 1.3% at most.
+* Without any measured shots and expected goals the football side would lose 0.0005 a match. Their time of arrival is assumed, so that is the most this assumption can be worth.
 
-| Engine | Log loss | Gain on V65 | In its five likeliest | 482 separate doubles |
+## 2. All engines on the same matches
+
+972 matches, 13 to 28 December, an hour before kickoff, only prices a lock accepts, 482 separate doubles. V63 to V65 were fitted on many of these matches, which favours them. V65.1 uses V65's grid, so on a fixed list it equals V65.
+
+| Engine | Log loss | Gain on V65 | Brier | Exact | In five | Doubles hit (line rule in use) |
+| --- | --- | --- | --- | --- | --- | --- |
+| V63 | 2.9036 | -0.0038 (-0.0058 to -0.0009) | 0.9271 | 12.7% | 48.5% | 36 |
+| V64 | 2.8964 | +0.0034 (-0.0021 to +0.0069) | 0.9271 | 13.0% | 48.8% | 37 |
+| V65 and V65.1 | 2.8998 | | 0.9271 | 12.7% | 48.5% | 37 |
+| V66 | 2.9964 | -0.0966 (-0.1267 to -0.0652) | 0.9354 | 12.4% | 46.0% | 26 |
+| V66 + Bookmakers | 2.9125 | -0.0127 (-0.0190 to -0.0064) | 0.9274 | 12.6% | 48.8% | 35 |
+| Existing V67 | 2.8961 | +0.0037 (-0.0006 to +0.0067) | 0.9271 | 12.9% | 49.0% | 37 |
+| **Repaired V67** | 2.8961 | +0.0037 (-0.0006 to +0.0066) | 0.9271 | 12.9% | 49.0% | 37 |
+| V67 football alone | 2.9297 | -0.0299 (-0.0518 to -0.0170) | 0.9300 | 13.1% | 47.5% | 30 |
+| V67 bookmakers alone | 2.8958 | +0.0040 (+0.0007 to +0.0065) | 0.9270 | 13.1% | 49.2% | 37 |
+
+37 of 482 is 7.7% (5.6% to 10.4%). The stated chance was 6.6%.
+
+**High scores.** 31.9% of these matches had four goals or more. V67 said 31.5%, V66 26.9%. No engine except V64, V67's bookmakers alone and V67 with 95% bookmakers named the exact score of even one of those 310 matches as its likeliest: a high score is hardly ever the single likeliest one. V67 had it among its five likeliest in 6.8% of them. No high score is forced into a pick, and none is kept out.
+
+**Missing.** 995 matches had all older engines. 23 of them (2.3%) had a team with too little football history for V67.
+
+## 3. The weight
+
+3,279 matches with prices, 41 days, about three hours before kickoff.
+
+| Bookmakers | Log loss | Gain on 90% |
+| --- | --- | --- |
+| 0% | 2.9739 | -0.0318 (-0.0431 to -0.0227) |
+| 40% | 2.9537 | -0.0116 (-0.0167 to -0.0072) |
+| 50% | 2.9503 | -0.0082 (-0.0123 to -0.0047) |
+| 60% | 2.9475 | -0.0054 (-0.0084 to -0.0028) |
+| 70% | 2.9452 | -0.0031 (-0.0051 to -0.0013) |
+| 80% | 2.9434 | -0.0013 (-0.0023 to -0.0004) |
+| **90%, in use** | 2.9421 | |
+| 95% | 2.9417 | +0.0004 (-0.0000 to +0.0009) |
+| 100%, the bookmakers' own grid | 2.9421 | -0.0001 (-0.0021 to +0.0017) |
+
+**A weight for each match** from seven signals (number of bookmakers, age of the prices, their disagreement, football history, its uncertainty, disagreement of both sides, the league's own record), fitted each day on earlier days: +0.0001 (-0.0001 to +0.0004) on 2,813 matches. The weights it chose lay between 0.90 and 0.94, and no single signal did better. It now runs as a private trial. Confirmed line-ups and complete absence lists could not be tested, because no old forecast had them.
+
+## 4. Which two matches
+
+41 days. The second column takes five pairs a day without a common match, which says more than one.
+
+| Rule | The day's pair | Five pairs a day | Same pair as in use |
+| --- | --- | --- | --- |
+| A coverage | 2 of 41 | 16 of 204 | 21 days |
+| **B coverage times both discounts, in use** | 4 of 41 | 19 of 204 | 41 |
+| C times the chance that the prices last | 1 of 41 | 11 of 205 | 18 |
+| D times the stability without any one bookmaker | 1 of 41 | 16 of 204 | 26 |
+| E corrected grids | 2 of 41 | 16 of 204 | 22 |
+
+The rule in use did best, and all ranges overlap. When a match was asked for again 30 minutes to 30 hours later, 94.5% of its price lists still counted (4,843 answers). All five rules now name their pair in private each day.
+
+**Whole days at moments that were possible.** 24 days from 6 December, one pair at midnight Sydney from what the archive held then. The archive refreshed prices for other engines, not for V67, and it holds no league names, so cups are in it.
+
+| | Days with a pair | Could be locked | Hits | Expected |
 | --- | --- | --- | --- | --- |
-| V63 | 2.9036 | -0.0038 (-0.0057 to -0.0009) | 48.5% | 33 |
-| V64 | 2.8964 | +0.0034 (-0.0022 to +0.0069) | 48.8% | 34 |
-| V65 | 2.8998 | | 48.5% | 34 |
-| V67 football | 2.9296 | -0.0298 (-0.0521 to -0.0169) | 47.6% | 31 |
-| V67 bookmakers | 2.8958 | +0.0040 (+0.0007 to +0.0066) | 49.2% | 35 |
-| V67, 50/50 (first setting) | 2.9061 | -0.0063 (-0.0162 to -0.0001) | 47.7% | 35 |
-| **V67, 10/90 (in use)** | 2.8961 | +0.0037 (-0.0006 to +0.0066) | 49.0% | 34 |
+| Before: each price at its own receipt | 24 | 6 | 0 | 0.8 |
+| Repaired: every price at the cutoff | 17 | 17 | **0** | 1.7 |
 
-V65.1 forecasts with V65's grid. V66 was compared on the long history below.
+At the usual time of the naming, 9 pm two days before, the archive held hardly any price that still counted: the repaired rule had a pair on 6 of 24 days and the earlier one on 12, of which 0 and 3 could be locked (one hit). That is what the new refresh before the naming is for, and only coming days can show how well it works.
 
-## Football, bookmakers, together (test E)
+**The repaired rule hit none of 17.** With 1.7 expected that happens about one time in six, so it proves nothing either way. It is the most realistic replay there is, and it shows no gain in hits. The repair makes a named pair lockable. It does not make it win more often.
 
-3,276 matches with accepted prices, 41 days, prices 3 hours before kickoff at the median.
+## 5. Which five lines
 
-| Weights | Log loss | Gain on 50/50 |
+1,626 separate doubles.
+
+| Rule | Hits | Gained | Lost | Coverage given up |
+| --- | --- | --- | --- | --- |
+| A five likeliest | 92 (5.7%) | | | |
+| **B protected fifth line, in use** | 94 | 2 | 0 | 0.002 points |
+| C no score on more than three lines | 98 | 7 | 1 | 0.034 points |
+| D underdog win | 92 | 1 | 1 | 0.001 points |
+| E best over other weights and bookmakers left out | 92 | 2 | 2 | under 0.001 |
+| F best over uncertain goal rates | 93 | 1 | 0 | under 0.001 |
+
+* Rule C is the one to watch. Seven gained against one lost is not enough with five ideas tried.
+* The real pair stood 1st to 5th 92 times, 6th to 10th 102, 11th to 20th 141, 21st to 50th 310, later 981.
+* Of 1,532 misses 46 had both scores right on different lines, 709 had one score right, 777 none. In 464 one team's goals alone kept a line from winning.
+* One score on all five lines happened 28 times and never hit. 1.7 hits were expected, so this is no finding.
+
+## 6. Bias
+
+**The mixture V67 uses shows none.** On 3,279 matches no score or event was off by more than 2.7 standard errors in any of 16 groups: favourites of each strength, home and away, few or many goals, number of bookmakers, age of the prices, time to kickoff. With some 220 comparisons a few beyond two are expected.
+
+**The football calculation alone** has small, certain ones on 105,999 matches:
+
+| | Said | Seen |
 | --- | --- | --- |
-| Football only | 2.9744 | -0.0235 (-0.0309 to -0.0179) |
-| 60% football, 40% bookmakers | 2.9543 | -0.0034 |
-| 50/50 | 2.9509 | |
-| 40/60 | 2.9481 | +0.0028 |
-| 30/70 | 2.9458 | +0.0051 |
-| 20/80 | 2.9440 | +0.0069 |
-| 10/90 | 2.9427 | +0.0082 (+0.0047 to +0.0122) |
-| Bookmakers only | 2.9428 | +0.0081 (+0.0036 to +0.0130) |
+| Strong home favourites win | 66.0% | 67.8% |
+| Strong away favourites win | 61.3% | 63.9% |
+| Three goals or more | 49.4% | 50.6% |
+| Four goals or more | 28.6% | 29.3% |
+| Clean sheet of the away side | 25.3% | 24.3% |
+| Draw | 25.3% | 25.6% |
+| 0-1 | 8.3% | 7.7% |
+| 1-0 | 10.0% | 10.3% |
+| Away wins where few goals are expected | 31.0% | 28.2% |
 
-A weight learned each day from earlier days only settled at 95% bookmakers. It beat 50/50 by 0.0089 (0.0051 to 0.0134) and was level with the bookmakers alone (+0.0003, -0.0016 to +0.0024). A weight that depends on the number of lists did no better. The picture is the same with prices 10 and 30 hours before kickoff (test D), so an earlier moment does not favour the football side.
+So it does underrate strong favourites, three or more goals and goals against the run, a little. It does not overrate draws, 1-0 or 1-1.
 
-For comparison, V66's football model had 3.0314 and its prices 2.9553 on the same 3,276 matches (`research/v66/market_share.json`).
+**Corrections**, each fitted on earlier months and tested on later ones, ranges widened for seven ideas:
 
-## The football calculation
-
-105,887 matches from 1 October 2025.
-
-| Against | Its log loss | Gain of V67 (2.9181) |
+| | Football alone, 97,785 matches | The mixture in use, 2,304 matches |
 | --- | --- | --- |
-| V66 today | 2.9626 | +0.0446 (+0.0424 to +0.0467) |
-| V66 with a 365-day half-life | 2.9579 | +0.0398 |
-| The same, posterior predictive | 2.9554 | +0.0373 |
-| Elo ratings | 2.9412 | +0.0231 |
+| Clean sheets | +0.0002 (+0.0001 to +0.0004) | -0.0005 (-0.0015 to +0.0003) |
+| All six together | +0.0004 (+0.0001 to +0.0007) | -0.0014 (-0.0036 to +0.0006) |
+| Favourites, draws, home, four goals, one goal | none certain | none certain |
 
-What each part is worth, measured by leaving it out (test F):
+The football side has a tenth of the weight, and the mixture got no better. **No correction is applied.**
 
-| Left out | Loss |
-| --- | --- |
-| The Bayesian team strengths | 0.0145 (0.0134 to 0.0157) |
-| The three half-life tables | 0.0011 (0.0007 to 0.0015) |
-| Form against expectation | 0.0007 (0.0003 to 0.0011) |
-| What is at stake | 0.0002 (0.0000 to 0.0004) |
-| Rest and congestion | 0.0001 (-0.0001 to +0.0004) |
+## 7. New football facts
 
-Shots and finishing (0.0015 worse), tactics (0.0011 worse) and players (0.0008 worse) were tried first in an exploratory run and are not in the equation. That run is not in `results.json`.
+Each group was added to the equation and walked forward month by month. Ranges are widened for five ideas.
 
-Score distribution, same goal rates: independent Poisson 0.0008 worse, Dixon-Coles alone 0.0004 worse, negative binomial alone 0.0004 worse, bivariate Poisson 0.0015 to 0.0036 worse than the negative binomial with Dixon-Coles in use. A fully hierarchical sampler, a goalkeeper model and machine-learning methods beyond the ridge equation were not tested.
+| Group | Known for | Gain, 105,999 matches | Gain where a pair can come from |
+| --- | --- | --- | --- |
+| Strength of the league a team comes from | 10.6% | +0.0011 (+0.0006 to +0.0016) | +0.0013 (-0.0005 to +0.0039) |
+| Last 50 matches | 87.2% | -0.0000 (-0.0002 to +0.0002) | -0.0001 (-0.0008 to +0.0006) |
+| Goals after half-time when behind, level or ahead | 95.2% | -0.0000 (-0.0002 to +0.0001) | -0.0002 (-0.0009 to +0.0004) |
+| Finishing and goalkeeping against expected goals | 8.7% | -0.0008 (-0.0015 to -0.0002) | -0.0006 (-0.0019 to +0.0007) |
 
-## The bookmaker calculation
+The strength of the league helps where teams of different leagues meet, mostly in cups and after a promotion. Among the 3,279 matches with prices it was known for 5.6%, and the gain there is not certain. V67 chooses league matches only. So it is a candidate and has no weight. The others stay out.
 
-| Instead of the one in use (2.9428) | Loss |
-| --- | --- |
-| Shin, exact scores only | 0.0026 (0.0008 to 0.0045) |
-| Shin, goal markets only | 0.0029 (0.0012 to 0.0046) |
-| Power method, both readings | 0.0054 (0.0037 to 0.0070) |
-| Power method, exact scores only (the usual consensus) | 0.0129 (0.0098 to 0.0158) |
+Not tested, because the provider's answers do not hold them or hold too few: set pieces, pressing, coach changes (kept since 28 December), single players' expected goals. Formations, line-ups and absences were tested in the first replay and in `results.json` (+0.0010, -0.0005 to +0.0026 with the real elevens).
 
-## Bias
+## 8. What was carried over unchanged
 
-Said and seen over all 105,887 football forecasts. The last column counts standard errors.
+`results.json` repeats every table of the first report on clean inputs: score distributions, margin removal, half-lives, players, calibration. No conclusion changed. Shin's method on both readings is still the best of the seven ways to read the prices.
 
-| | V66 said | V67 said | Seen | V66 off by | V67 off by |
-| --- | --- | --- | --- | --- | --- |
-| 0-0 | 8.2% | 8.2% | 7.9% | -3.3 | -3.0 |
-| 1-0 | 10.8% | 10.0% | 10.3% | -5.5 | +2.9 |
-| 0-1 | 8.7% | 8.3% | 7.8% | -11.5 | -6.1 |
-| 1-1 | 11.6% | 11.5% | 11.7% | +1.5 | +2.6 |
-| Four or more goals | 27.4% | 28.6% | 29.3% | +13.9 | +5.1 |
-| Away side scores two or more | 32.7% | 33.3% | 33.5% | +5.2 | +1.3 |
-| Draw | 25.6% | 25.2% | 25.6% | +0.3 | +2.8 |
-| Away win | 31.3% | 31.5% | 30.8% | -3.4 | -5.2 |
+## Limits
 
-* V66 said 1-0 and 0-1 too often and high scores too rarely. That was a fault of the model, not of football.
-* What remains is small: clear favourites are still a little underrated (home 66% said, 68% seen; away 58% and 60%), away wins a little overrated in low-scoring matches.
-* On the 3,276 matches with prices no score or event of the mixture was off by more than 2.1 standard errors.
-* 1-1 is the single likeliest score of 60% of all matches. That is arithmetic, not a fault: it comes in more often than any other score.
-* No correction by hand was made. League by league the deviations are in `results.json`.
-
-## Daily doubles (tests B, C, G, H)
-
-| Football alone, 455 days | Hits | Stated |
-| --- | --- | --- |
-| V67 football | 70 (15.4%, range 12.4% to 19.0%) | 14.6% |
-| V66 today | 63 (13.8%, 11.0% to 17.3%) | 19.7% |
-
-V67's stated chance is honest here, V66's was not. The two ranges overlap.
-
-With prices there are only 41 days. The 50/50 pair hit 3 times (7.3%, range 2.5% to 19.4%) where 10.9% was stated. Every weight from football only to bookmakers only hit between 2 and 6 times. That shows nothing in either direction.
-
-* **Line rules** on 1,625 separate doubles: likeliest five 90 hits, moved fifth line 91 (1 gained, 0 lost), at most three lines per score 92 (8 gained, 6 lost). No rule is shown to be better.
-* **Where the real pair stood:** 90 times in the first five, 102 times 6th to 10th, 133 times 11th to 20th, 1,300 times later.
-* **Every match against a shortlist of 14:** the same pair on 40 of 41 days.
-* **A reliability discount** chose another pair on 22 of 41 days, with 2 or 3 hits instead of 3.
-
-## Players
-
-14,788 later matches with both real elevens. Goals against what the calculation expected, where all sides together stand at 1.026:
-
-| When | Own goals | Goals conceded |
-| --- | --- | --- |
-| Top scorer missing | 1.016 ± 0.012 | 1.016 ± 0.012 |
-| Best provider missing | 1.034 ± 0.011 | 1.022 ± 0.012 |
-| First goalkeeper missing | 1.005 ± 0.009 | 1.047 ± 0.009 |
-| A regular defender missing | 1.034 ± 0.008 | 1.031 ± 0.008 |
-| Five or more changes | 1.015 ± 0.010 | 1.045 ± 0.011 |
-
-A missing first goalkeeper or heavy rotation goes with about 2% more goals conceded. Nothing here is near a goal, or a tenth of one. Ten forms of a line-up effect were tried and none passed after correction for the number tried.
-
-## What was not possible
-
-* No test of the lock chance: the archive refreshes prices only for the matches it follows.
-* No comparison of the last 30 minutes: too few stored prices.
-* V67's pair rules on more than 41 days with prices.
+* Two weeks of matches carry the comparison with the older engines, 41 days the weight.
+* At a hit rate near 7% to 10% it takes years to prove one or two points more on doubles.
+* The numbers of ideas tried are written beside each table. Together they are more than thirty.

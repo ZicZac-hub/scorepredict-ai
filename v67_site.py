@@ -29,6 +29,8 @@ CSS = """<style>
 .v67 table,.v67 th,.v67 td{border-left:0!important;border-right:0!important}.v67 th{border-top:0!important}
 .v67 td.s{font-weight:700;font-size:1.2rem}.v67 td:last-child,.v67 th:last-child{text-align:right}
 .v67 tr.hit td{background:rgba(31,157,85,.16)}
+.v67 .parts{display:flex;height:8px;border-radius:99px;overflow:hidden;margin:12px 0 5px;background:#2f6fde}.v67 .parts i{display:block;background:#e0912f}
+.v67 .note{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:480px){h1{font-size:1.7rem!important}.v67{padding:14px 12px}.v67 td{padding:8px 4px}}
 </style>"""
 
@@ -38,8 +40,20 @@ def sydney(value, short=False):
     return at.strftime("%H:%M" if short else "%a %d %b, %H:%M") + ("" if short else " Sydney")
 
 
+def minutes(x):
+    return "–" if x is None else f"{x:.0f} min" if x < 120 else f"{x/60:.1f} h"
+
+
 def pct(x, digits=1):
     return "–" if x is None else f"{100*x:.{digits}f}%"
+
+
+def facts(m):
+    """How fresh and how complete one locked match was. Records from before a field existed simply lack it."""
+    market, p = m["market"], m.get("players") or {}
+    ages = ((market.get("at_lock") or {}).get("ages") or market.get("ages") or {})
+    return {"bookmakers": len(market["bookmakers"]), "price_minutes": (ages.get("update") or {}).get("middle", market.get("age_minutes")), "received_minutes": (ages.get("receipt") or {}).get("middle"), "known": m.get("completeness"),
+            "lineups": [(p.get(x) or {}).get("lineup") or "not known" for x in ("home", "away")], "absences": (p.get("absences") or {}).get("state") or "not known", "weight": m["weight"]}
 
 
 # ------------------------------------------------------------------ what the card says
@@ -62,7 +76,8 @@ def card(root, day, now):
         grade = grade if grade.get("decision") == rec["sha256"] else {}
         scores = grade.get("scores") or [None, None]
         return {**base, "state": grade.get("state") or "pending", "route": rec["route"], "locked_at": rec["issued"], "first_kickoff": rec["first_kickoff"], "coverage": rec["coverage"], "calibrated": rec["calibrated"], "calibrated_why": rec["calibrated_why"],
-                "matches": [{"home": f["home_team"], "away": f["away_team"], "league": " · ".join(str(x) for x in (f["country"], f["league"]) if x), "kickoff": f["kickoff_utc"], "score": s} for f, s in zip(rec["fixtures"], scores)],
+                "matches": [{"home": f["home_team"], "away": f["away_team"], "league": " · ".join(str(x) for x in (f["country"], f["league"]) if x), "kickoff": f["kickoff_utc"], "score": s, "facts": facts(m)} for f, s, m in zip(rec["fixtures"], scores, rec["matches"])],
+                "moments": [k for k in C.STAGES if (C.read(S.path_of(root, "comparisons", day, k)) or {}).get("status") == "forecast"],
                 "lines": [{"n": i, "scores": x, "chance": c, "hit": grade.get("line") == i} for i, (x, c) in enumerate(zip(rec["lines"], rec["chances"]), 1)], "fifth_line_moved": rec["fifth_line_moved"]}
     skipped = C.read(S.path_of(root, "skips", day))
     if skipped:
@@ -71,7 +86,7 @@ def card(root, day, now):
     last = ((C.read(agents.report_path(root, "zz-pairs")) or {}).get("evidence") or {}).get("days", {}).get(str(day)) or {}
     if named and not gone:
         first = S.first_kickoff(named["pair"])
-        return {**base, "state": "named", "named_at": named["made"], "locks_at": S.lock_opens(day, first).isoformat(), "first_kickoff": first.isoformat(), "why": last.get("why"), "compared": {k: named[k] for k in ("listed", "worked_out", "pairs_compared")}, "reasons": named["why_these"][:1],
+        return {**base, "state": "named", "named_at": named["made"], "locks_at": S.lock_opens(day, first).isoformat(), "latest": (first - C.LAST_LOCK).isoformat(), "prices": named.get("prices"), "first_kickoff": first.isoformat(), "why": last.get("why"), "compared": {k: named[k] for k in ("listed", "worked_out", "pairs_compared")}, "reasons": named["why_these"][:1],
                 "matches": [{"home": f["home_team"], "away": f["away_team"], "league": " · ".join(str(x) for x in (f["country"], f["league"]) if x), "kickoff": f["kickoff_utc"], "score": None} for f in named["pair"]]}
     if now < C.opens(day):
         return {**base, "state": "too early", "why": f"The two matches are chosen from {sydney(C.opens(day))}"}
@@ -84,13 +99,18 @@ def card_html(c):
     if c.get("locked_at"):
         out.append(f'<small>Locked {sydney(c["locked_at"])}</small>')
     elif c.get("locks_at"):
-        out.append(f'<small>Chosen {sydney(c["named_at"])}. The five scores lock {sydney(c["locks_at"])}</small>')
+        out.append(f'<small>Chosen {sydney(c["named_at"])}. The five scores lock {sydney(c["locks_at"])}, at the latest {sydney(c["latest"], short=True)}</small>')
     for letter, m in zip("AB", c.get("matches") or ()):
-        out.append(f'<div class="m"><span><small>Match {letter} · {escape(m["league"])}</small><b>{escape(m["home"])} v {escape(m["away"])}</b><small>{sydney(m["kickoff"])}</small></span><span class="fin">{escape(m["score"] or "")}</span></div>')
+        f = m.get("facts")
+        more = f'<br><small>{f["bookmakers"]} bookmakers, prices {minutes(f["price_minutes"])} old at the lock' + (f' · {f["known"]["known"]} of {f["known"]["of"]} key facts known' if f["known"] else "") + "</small>" if f else ""
+        out.append(f'<div class="m"><span><small>Match {letter} · {escape(m["league"])}</small><b>{escape(m["home"])} v {escape(m["away"])}</b><small>{sydney(m["kickoff"])}</small>{more}</span><span class="fin">{escape(m["score"] or "")}</span></div>')
     if c["lines"]:
         out.append("<table><tr><th>Line</th><th>Match A</th><th>Match B</th><th>Chance</th></tr>")
         out += [f'<tr{" class=hit" if x["hit"] else ""}><td>{x["n"]}</td><td class="s">{escape(x["scores"][0])}</td><td class="s">{escape(x["scores"][1])}</td><td>{pct(x["chance"], 2)}</td></tr>' for x in c["lines"]]
         out.append(f'</table><div class="top"><b>All five together: {pct(c["coverage"])}</b><small>{escape("Corrected: " + pct(c["calibrated"]) if c["calibrated"] else "Raw estimate, not yet corrected")}</small></div>')
+        weight = next((m["facts"]["weight"] for m in c["matches"] if m.get("facts")), None)
+        if weight:
+            out.append(f'<div class="parts"><i style="width:{100*weight["football"]:.0f}%"></i></div><div class="note"><small>Football {weight["football"]:.0%}</small><small>Bookmakers {weight["bookmakers"]:.0%}</small></div>')
     if c.get("why"):
         out.append(f'<div class="m"><span>{escape(c["why"])}</span></div>')
     return "".join(out) + "</div>"
@@ -117,6 +137,12 @@ def research(st, m, fixture):
         st.table([row("Attack (1 is average)", lambda t: f"{t['attack']:.2f}"), row("Goals allowed (1 is average, lower is better)", lambda t: f"{t['defence']:.2f}"), row("Last 5: won-drawn-lost", form(5)), row("Last 10", form(10)), row("Last 20", form(20)),
                   row("At home", lambda t: "{won}-{drawn}-{lost}".format(**t["home"])), row("Away", lambda t: "{won}-{drawn}-{lost}".format(**t["away"])), row("Rest", lambda t: f"{t['rest_days']:.0f} days" if t["rest_days"] else "–"),
                   row("League place", lambda t: "{position} of {teams}".format(**t["table"]) if t["table"] else "–")])
+    ages = (m["market"].get("at_lock") or {}).get("ages")
+    if ages:
+        st.caption(f"Prices at the lock: updated {minutes(ages['update']['middle'])} before in the middle, {minutes(ages['update']['oldest'])} at most. Received {minutes(ages['receipt']['oldest'])} before at most.")
+    if m.get("handicaps"):
+        st.write("**Handicap prices beside this forecast** (a check, not used)")
+        st.dataframe([{"Line": f"{home} {k[5:]}", "Bookmakers": x["bookmakers"], "Their chance": pct(x["prices"]), "This forecast": pct(x["grid"])} for k, x in m["handicaps"].items()], hide_index=True, use_container_width=True)
     players = m.get("players") or {}
     for side, team in (("home", home), ("away", away)):
         p = players.get(side)
@@ -132,6 +158,9 @@ def research(st, m, fixture):
     effect = m.get("lineup_effect")
     if effect:
         st.caption(f"With the line-up effect the goal rates would be {effect['rates'][0]:.2f} and {effect['rates'][1]:.2f} instead of {m['football']['rates'][0]:.2f} and {m['football']['rates'][1]:.2f}. It is measured, not used.")
+    known = m.get("completeness")
+    if known:
+        st.caption(f"{known['known']} of {known['of']} facts that matter were known" + (". Missing: " + ", ".join(known["missing"]) if known["missing"] else ""))
     st.caption("Not known: " + "; ".join(m["missing"]))
 
 
@@ -143,6 +172,10 @@ def pick(st, root, now):
     st.markdown(card_html(c), unsafe_allow_html=True)
     if c["state"] == "named":
         st.caption(f"Chosen from {c['compared']['pairs_compared']:,} pairs of {c['compared']['worked_out']} matches that both calculations could work out, out of {c['compared']['listed']} listed.")
+        if c["prices"]:
+            st.caption(f"Every price counted at that moment. The oldest had been received {minutes(c['prices']['oldest_receipt_minutes'])} before.")
+        elif c["day"] in ("2026-12-30", "2026-12-31"):
+            st.caption("Named before the repair of 29 December, when expired prices could still count. The five scores lock only with prices that count at the lock.")
     if not c["lines"]:
         return
     rec = S.decision(root, day)
@@ -153,10 +186,15 @@ def pick(st, root, now):
             for x in named["why_these"]:
                 st.write(x)
             st.write(f"The five lines stayed on {named['stability']['lines_kept_mean']} of 5 on average when one bookmaker or the weights were changed.")
+            one = rec["stability"].get("bookmakers_that_change_a_line")
+            if one is not None:
+                st.write("Without " + ", ".join(one) + " at least one of the five likeliest lines would be another." if one else "Leaving out any one bookmaker changes none of the five likeliest lines.")
             st.dataframe([{"Reason not used": k, "Matches": v} for k, v in named["refused"].items()], hide_index=True, use_container_width=True)
     for m, f in zip(rec["matches"], rec["fixtures"]):
         with st.expander(f"Research: {f['home_team']} v {f['away_team']}"):
             research(st, m, f)
+    if c["moments"]:
+        st.caption(f"Worked out again for research {', '.join(k[2:] for k in c['moments'])} minutes before the first kickoff. That never changes the five lines.")
     critic = C.read(S.path_of(root, "comparisons", day, "critic"))
     if critic:
         with st.expander("What could go wrong"):
@@ -171,7 +209,11 @@ def workers(st, root, now):
     state = {a: agents.liveness(r, now) for a, r in rows.items()}
     st.metric("Workers alive", f"{sum(s in ('running', 'successful') for s in state.values())} of {len(rows)}")
     st.caption("From each worker's own last report. Stale: no finished run for 90 minutes. Disconnected: none for six hours.")
-    st.dataframe([{"Worker": a, "State": state[a].capitalize(), "Last success": sydney(r["last_success"]) if r and r.get("last_success") else "–", "Last task": (r or {}).get("last_task") or "–"} for a, r in rows.items()], hide_index=True, use_container_width=True)
+    st.dataframe([{"Worker": a, "State": state[a].capitalize(), "Last success": sydney(r["last_success"]) if r and r.get("last_success") else "–", "Missing": len((r or {}).get("missing") or ()), "Last task": (r or {}).get("last_task") or "–"} for a, r in rows.items()], hide_index=True, use_container_width=True)
+    outside = (((rows["zz-update"] or {}).get("evidence") or {}).get("outside_ai") or {}).get("services") or {}
+    if any("verified" in x for x in outside.values()):
+        st.write("**Outside AI services** (asked by the project, not by V67. No say in any forecast)")
+        st.dataframe([{"Service": k, "State": x["verified"].capitalize(), "Last real answer": sydney(x["last_answer"]) if x.get("last_answer") else "none on record"} for k, x in sorted(outside.items())], hide_index=True, use_container_width=True)
     for a, r in rows.items():
         with st.expander(f"{a}: {agents.DUTIES[a][1]}"):
             if not r:
@@ -180,6 +222,8 @@ def workers(st, root, now):
             st.write(f"Updated {sydney(r['finished'])}. Runs {r['runs']}. " + (f"Error: {r['error']}. Tried again {sydney(r['retry_at'])}" if r["error"] else "No error."))
             for x in r["problems"]:
                 st.warning(x)
+            if r.get("missing"):
+                st.write("Missing: " + "; ".join(r["missing"][:12]) + (f" and {len(r['missing']) - 12} more" if len(r["missing"]) > 12 else ""))
             st.json(r["evidence"], expanded=False)
 
 
@@ -196,12 +240,14 @@ def accuracy(st, root):
         return
     p = b["pairs"]
     st.subheader("V67's own test picks")
-    one, two, three = st.columns(3)
+    one, two, three, four = st.columns(4)
     one.metric("Won / lost", f"{p['won']} / {p['lost']}")
-    two.metric("Expected wins", f"{p['expected']:.2f}")
-    three.metric("Days without a pick", p["states"].get("no pick", 0))
+    two.metric("Won, of finished", pct(p["rate"]))
+    three.metric("Lost, of finished", pct(None if p["rate"] is None else 1 - p["rate"]))
+    four.metric("Days without a pick", p["states"].get("no pick", 0))
+    st.caption(f"Expected wins from the stated chances: {p['expected']:.2f}. Won per scheduled day: {pct(p['rate_per_scheduled_day'])}. Named pairs that could lock: {p['lock_success']['locked']} of {p['lock_success']['days']}.")
     if p["range"]:
-        st.caption(f"Hit rate {pct(p['rate'])}, 95% range {pct(p['range'][0], 0)} to {pct(p['range'][1], 0)}.")
+        st.caption(f"With {p['settled']} finished, the real hit rate lies between {pct(p['range'][0], 0)} and {pct(p['range'][1], 0)} (95% range).")
     if p["history"]:
         st.dataframe([{"Day": r["day"], "Result": "Won" if r["won"] else "Lost", "Stated chance": pct(r["coverage"])} for r in reversed(p["history"])], hide_index=True, use_container_width=True)
     st.subheader("Every match forecast before kickoff")
@@ -211,6 +257,21 @@ def accuracy(st, root):
     if b["weights"]["table"]:
         st.write("**Would another weight have been better?**")
         st.dataframe([{"Bookmakers' weight": pct(float(w), 0) + (" (in use)" if float(w) == b["weights"]["in_use"] else ""), "Log loss": f"{x['log_loss']:.4f}", "Gain on half": span(x["gain_on_half"])} for w, x in b["weights"]["table"].items()], hide_index=True, use_container_width=True)
+        each = b["weights"].get("for_each_match")
+        if each:
+            st.caption(f"A weight fitted for each match, in private: log loss {each['log_loss']:.4f} on {each['matches']} matches, gain on the weight in use {span(each['gain_on_the_weight_in_use'])}.")
+    if b.get("leagues"):
+        with st.expander("League by league"):
+            st.dataframe([{"League": x["league"], "Matches": x["matches"], "Combined": x["log_loss"], "Football": x.get("football"), "Bookmakers": x.get("bookmakers"), "Exact": x.get("exact"), "In five": x.get("in_five")} for x in b["leagues"]], hide_index=True, use_container_width=True)
+    m = b.get("misses") or {}
+    if m.get("doubles"):
+        st.write("**How the finished doubles went**")
+        st.dataframe([{"What happened": k.capitalize(), "Doubles": n} for k, n in m["kinds"].items()], hide_index=True, use_container_width=True)
+        st.caption(f"One team's goals away from a win: {m['one_goal_count_away']}. One team broke all five lines: {m['one_team_broke_all_five']}. The real pair was ranked 6 to 10 in {m['real_pair_ranked'].get('6 to 10', 0)}, 11 to 20 in {m['real_pair_ranked'].get('11 to 20', 0)}.")
+    ways = {k: x for k, x in (b.get("choices") or {}).items() if x["days"]}
+    if ways:
+        with st.expander("Other ways to choose the two matches, tested in private"):
+            st.dataframe([{"Rule": x["rule"].capitalize(), "Days": x["days"], "Same pair": x["same_as_in_use"], "Could not lock": x["could_not_lock"], "Finished": x["settled"], "Hits": x["hits"], "Expected": x["expected"]} for x in ways.values()], hide_index=True, use_container_width=True)
     st.subheader("Beside the other engines")
     st.caption("Each row is that engine's own saved record. They chose different matches at different times, so the rows cannot be ranked against each other.")
     mine = {"kind": "shadow, its own pair", "settled": p["settled"], "won": p["won"], "expected": p["expected"], "range": p["range"], "matches": b["same_matches"]["combined"]["matches"], "log_loss": (b["same_matches"]["combined"].get("loss") or {}).get("mean")}
@@ -221,18 +282,21 @@ def accuracy(st, root):
 
 
 def replay(st):
-    r = C.read(Path(__file__).parent / "research" / "v67" / "results.json")
+    here = Path(__file__).parent / "research" / "v67"
+    r = C.read(here / "repair.json")
     if not r:
         st.info("No replay is stored here.")
         return
     st.warning("Replays of finished matches. None of this is a V67 result.")
-    e = r["both"]["last"]["weights"]
-    st.write(f"**The two calculations and their mixture** on {r['both']['last']['matches']:,} matches with prices")
-    st.dataframe([{"Weights": k, "Log loss": f"{x['log_loss']:.4f}", "Exact score": pct(x["exact"]), "In its five likeliest": pct(x["in_five"]), "Gain on half": span(x["gain_on_half"])} for k, x in e.items()], hide_index=True, use_container_width=True)
-    g = r["engines"]
-    st.write(f"**All engines on the same {g['matches']} matches**, an hour before kickoff")
-    st.dataframe([{"Engine": k, "Log loss": f"{x['log_loss']:.4f}", "Gain on V65": span(x["gain_on_v65"]), "Doubles hit": f"{g['disjoint_doubles'][k]['hits']} of {g['disjoint_doubles'][k]['doubles']}"} for k, x in g["engines"].items()], hide_index=True, use_container_width=True)
-    st.caption("Full tables and limits: research/v67/REPORT.md in the repository.")
+    x = r["before_and_after"]
+    st.write(f"**Before and after the repair** on {x['matches']:,} matches. The first replay had known scores of matches that were still being played.")
+    st.dataframe([{"Football calculation": "First replay", "Log loss": f"{x['log_loss']['with the leak']:.5f}"}, {"Football calculation": "Repaired", "Log loss": f"{x['log_loss']['repaired']:.5f}"}], hide_index=True, use_container_width=True)
+    g = r["engines"][next(k for k in r["engines"] if k.startswith("the benchmark"))]
+    st.write(f"**All engines on the same {g['matches']} matches**, an hour before kickoff, and the same {g['separate_doubles']} separate doubles")
+    st.dataframe([{"Engine": k, "Log loss": f"{v['log_loss']:.4f}", "Gain on V65": span(v["gain_on_v65"]), "Exact score": pct(v["exact"]), "Doubles hit": f"{v['doubles']['B']['hits']} of {v['doubles']['B']['doubles']}"} for k, v in g["engines"].items() if "% bookmakers" not in k], hide_index=True, use_container_width=True)
+    st.write(f"**Other weights** on {r['matches_with_prices']['matches']:,} matches with prices")
+    st.dataframe([{"Weight": k, "Log loss": f"{v['log_loss']:.4f}", "Exact score": pct(v["exact"]), "In its five likeliest": pct(v["in_five"]), "Gain on the weight in use": span(v["gain_on_the_weight_in_use"])} for k, v in r["weights"].items()], hide_index=True, use_container_width=True)
+    st.caption("Lower log loss is better. Full tables and limits: research/v67/REPORT.md in the repository.")
 
 
 def about(st, root):
@@ -244,9 +308,9 @@ def about(st, root):
 
 **Together.** Each score's chance is {1 - w:.0%} football and {w:.0%} bookmakers. The weight comes from tests on finished matches and is still being checked on new ones.
 
-**Choosing.** Every match that both can work out, every possible pair. The two matches are named from 6 pm two days before.
+**Choosing.** Every match that both can work out, every possible pair, all judged at one moment. Prices that ran out are asked for again first. The two matches are named from 6 pm two days before.
 
-**Locking.** The five scores lock once, at midnight Sydney of the match day. Later checks are kept for research and change nothing.
+**Locking.** The five scores lock once, at midnight Sydney of the match day, or an hour before a kickoff in the first hour. Checks at other moments are kept for research and change nothing.
 
 **A win** needs both exact 90-minute scores on the same line.
 
