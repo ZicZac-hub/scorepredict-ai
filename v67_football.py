@@ -293,7 +293,7 @@ class Football:
                         "last": {str(n): done(rows[-n:]) for n in (5, 10, 20, 50)}, "home": done([r for r in rows if r[SIDE] == 0]), "away": done([r for r in rows if r[SIDE] == 1]),
                         "against_stronger": done([r for r in rows if r[OTHER] > r[OWN] + .1]), "against_weaker": done([r for r in rows if r[OTHER] < r[OWN] - .1]),
                         "rest_days": x["rest_days"] and round(x["rest_days"], 2), "table": place and {"position": place[0], "teams": place[1], "played": place[2]},
-                        "against_expectation": {WORDS[k]: round(v, 4) for k, v in features.items()}, "not_known": [WORDS[k] for k in FEATURES if k not in features]})
+                        "against_expectation": {WORDS[k]: round(v, 4) for k, v in features.items()}, "not_known": [WORDS[k] for k in FEATURES if k not in features and (features.get("cup") or k not in ("leg2", "aggregate"))]})
         return {"teams": out, "meetings": [[C.stamp(r[0]).date().isoformat(), *r[2:6]] for r in facts["h2h"]]}
 
 
