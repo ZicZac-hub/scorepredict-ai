@@ -94,6 +94,13 @@ DAILY_LOCK_SYDNEY = dt_time(0, 0)
 EARLY_CAPTURE_HORIZON = timedelta(hours=30)
 EARLY_RECAPTURE_AFTER = timedelta(hours=8)
 LATE_RECAPTURE_AFTER = timedelta(minutes=18)
+# Owner, 29 Dec 2026: prices of the leagues in ``LEAGUE_IDS`` are looked at more often. The provider renews them about every
+# four hours and the locks accept six. Own daily share of the early bucket, after everything that was there before.
+TOP_RECAPTURE_AFTER = timedelta(hours=3)
+TOP_PER_DAY = 160
+# An answer whose prices are older than the ones of an answer that was received this recently is not stored: the provider's
+# pages can disagree. Later it is, because an older valid list is better than none (a receipt counts for 90 minutes).
+NEWER_KEPT = timedelta(minutes=75)
 DEFAULT_DAILY_REQUESTS = 600     # early pricing, fixture lists and research (paid plan: 7,500/day)
 AHEAD_RESERVE = 150              # of these: never used for a day whose pair is only being named
 DEFAULT_LIVE_REQUESTS = 60       # separate bucket: post-lineup re-pricing and finals
@@ -737,13 +744,37 @@ def _fixture_identity(forecast):
             "awayTeam": {"id": str(forecast["away_team_id"])}}
 
 
+def _older_than_stored(out, forecast, quotes, observed):
+    """True when a recent answer about this very match already holds newer bookmaker prices.
+
+    On 29 Dec 2026 Hull City v Leeds had prices of 11:01 Sydney time, and thirteen minutes later another page of the
+    provider brought back the ones of 07:02, which every reader then took as the newest."""
+    kickoff, observed = utc(forecast["kickoff_utc"]), utc(observed)
+    newest = lambda rows: max((utc(q["updated_at_utc"]) for q in rows if utc(q["kickoff_utc"]) == kickoff), default=None)  # noqa: E731
+    try:
+        mine = newest(quotes)
+    except BAD:
+        return False
+    for path in (out / "odds" / str(forecast["fixture_id"])).glob("*.json") if mine else ():
+        try:
+            named = datetime.strptime(path.name[:16], "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+            if not -LATE_RECAPTURE_AFTER <= observed - named <= NEWER_KEPT + LATE_RECAPTURE_AFTER:
+                continue                          # its name says when it was received: nothing to open
+            saved = json.loads(path.read_text())
+            if timedelta(0) <= observed - utc(saved["observed_at_utc"]) <= NEWER_KEPT and (newest(saved["correct_score_market_quotes"]) or mine) > mine:
+                return True
+        except BAD:
+            continue
+    return False
+
+
 def _save_quotes(out, forecast, raw, observed, fetched_at, phase, query):
     from correct_score_market import parse_correct_score_quotes
     if fetched_at:                   # an answer read from the cache keeps the time it was downloaded
         observed = min(utc(observed), utc(fetched_at))
     parsed = parse_correct_score_quotes(raw, _fixture_identity(forecast), observed_at=observed,
                                         verified_provider_fetched_at=fetched_at, max_age_hours=48)
-    if not parsed.get("ready"):
+    if not parsed.get("ready") or _older_than_stored(out, forecast, parsed["quotes"], observed):
         return 0
     record = {"version": VERSION, "phase": phase, "query": query,
               "fixture_id": str(forecast["fixture_id"]), "observed_at_utc": utc(observed).isoformat(),
@@ -800,7 +831,7 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
     worldwide = worldwide_enabled(env)
     cutoff, observed = capture_clock(now)
     report = {"checked_at_utc": cutoff.isoformat(), "requests": 0, "early_fixtures_priced": 0,
-              "late_fixtures_priced": 0, "ahead_fixtures_priced": 0, "world_fixture_lists": 0, "results_stored": 0,
+              "late_fixtures_priced": 0, "ahead_fixtures_priced": 0, "top_fixtures_priced": 0, "world_fixture_lists": 0, "results_stored": 0,
               "void_legs": 0, "skipped_recent_attempts": 0, "worldwide": worldwide, "errors": []}
     if str(env.get("V47_ENABLED", "")).lower() == "false":
         report["status"] = "disabled"
@@ -1027,6 +1058,20 @@ def capture_odds(*, root=ROOT, now=None, api_key=None, environ=None, request=Non
                     min(v65_early.PER_DAY - budget.kinds.get("ahead", 0), budget.limit - budget.used - AHEAD_RESERVE))
             except Exception as exc:  # noqa: BLE001  naming a day ahead must never stop the live work
                 report["errors"].append({"endpoint": "ahead", "type": type(exc).__name__})
+
+        # 4d) The top leagues again while their newest prices are more than three hours old.
+        groups = defaultdict(list)
+        for fc in latest_forecasts(root, cutoff, horizon=EARLY_CAPTURE_HORIZON).values():
+            code = fc.get("competition")
+            code = code.get("code") if isinstance(code, dict) else code
+            if code in LEAGUE_IDS and utc(fc["kickoff_utc"]) - cutoff > MIN_LEAD:
+                last = _last_capture(out, fc["fixture_id"])
+                if last is not None and cutoff - last >= TOP_RECAPTURE_AFTER:       # a first capture belongs to 4a
+                    groups[(utc(fc["kickoff_utc"]).date().isoformat(), code)].append(fc)
+        for (day, code), targets in sorted(groups.items(), key=lambda g: min(utc(f["kickoff_utc"]) for f in g[1])):
+            if budget.kinds.get("top", 0) >= TOP_PER_DAY or budget.limit - budget.used <= AHEAD_RESERVE:
+                break
+            fetch({"league": LEAGUE_IDS[code], "season": _season(code, targets[0]["kickoff_utc"]), "date": day}, "top", targets, "top", TOP_RECAPTURE_AFTER)
 
         # 5) Research finals for archived priced fixtures (daily cap, live reserve).
         research = [(fid, rec) for fid, rec in research
