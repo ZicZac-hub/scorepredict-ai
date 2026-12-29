@@ -2,26 +2,29 @@
   "protocol": "verified-xg-prospective-paired-v1",
   "collection_health": {
     "api_football": {
-      "at_utc": "2026-12-28T23:54:13.748502+00:00",
+      "at_utc": "2026-12-29T00:46:46.102684+00:00",
       "enabled": true,
-      "reason": "no_new_source_evidence",
+      "reason": "partial_or_complete_source_packets",
       "eligible_legs": 36,
-      "attempted_legs": 0,
+      "attempted_legs": 2,
       "daily_attempts_limit": 6,
-      "daily_attempts_used": 4,
-      "new_packets": []
+      "daily_attempts_used": 2,
+      "new_packets": [
+        "1575582",
+        "1557542"
+      ]
     },
     "sportmonks_independent_not_pooled": {
-      "at_utc": "2026-12-28T23:38:53.059364+00:00",
+      "at_utc": "2026-12-29T00:31:20.864711+00:00",
       "enabled": true,
-      "reason": "provider_access_subscription_or_network_error",
+      "reason": "provider_access_or_subscription",
       "eligible_frozen_forecasts": 34,
       "daily_request_limit": 36,
-      "daily_requests_used": 5,
+      "daily_requests_used": 1,
       "captured": 0,
       "matched_historical_xg_fixtures": 0
     },
-    "sportmonks_last_provider_reason": "provider_access_subscription_or_network_error"
+    "sportmonks_last_provider_reason": "provider_access_or_subscription"
   },
   "evidence_shortfall": {
     "training_cases_needed": 0,
@@ -31,18 +34,18 @@
   "lineup_comparison_is_observational": true,
   "holdout_start": "2026-12-15",
   "authenticated_archive": {
-    "packets_seen": 2098,
-    "authenticated_packets": 2098,
-    "packets_with_3_xg_rows_each_side": 195,
-    "packets_with_6_xg_rows_each_side": 177,
+    "packets_seen": 2129,
+    "authenticated_packets": 2129,
+    "packets_with_3_xg_rows_each_side": 197,
+    "packets_with_6_xg_rows_each_side": 179,
     "packets_with_both_provider_XIs": 15,
     "unique_fixtures_with_authenticated_packets": 585
   },
-  "frozen_history_records": 171,
+  "frozen_history_records": 173,
   "comparison_uses_original_pre_kickoff_probabilities": true,
   "independently_settled_candidate_cases": 135,
   "case_exclusions": {
-    "missing_verified_final": 19
+    "missing_verified_final": 21
   },
   "minimum_evidence": {
     "training_cases": 30,

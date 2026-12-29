@@ -1,32 +1,71 @@
 {
   "all_supported_odds_not_guaranteed": true,
-  "at_utc": "2026-12-28T23:53:54.393606+00:00",
-  "attempts": [],
+  "at_utc": "2026-12-29T00:46:25.400795+00:00",
+  "attempts": [
+    {
+      "date": "2026-12-29",
+      "league": 40,
+      "page": 1
+    },
+    {
+      "date": "2026-12-29",
+      "league": 40,
+      "page": 2
+    }
+  ],
   "binding": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 83
+      "market_quotes_stale": 84
     },
-    "fixtures_without_catalog": 169,
-    "missing_catalog": 221,
-    "new_bindings": [],
+    "fixtures_without_catalog": 165,
+    "missing_catalog": 196,
+    "new_bindings": [
+      "1563359",
+      "1563359",
+      "1563360",
+      "1563360",
+      "1563361",
+      "1563361",
+      "1563362",
+      "1563362",
+      "1563363",
+      "1563363",
+      "1563364",
+      "1563364",
+      "1563365",
+      "1563365",
+      "1563366",
+      "1563366",
+      "1563367",
+      "1563367",
+      "1563368",
+      "1563368",
+      "1563369",
+      "1563369",
+      "1563370",
+      "1563370",
+      "1563360",
+      "1563361",
+      "1563370"
+    ],
     "out_of_window": 1085,
-    "v8_checked": 221,
-    "v8_with_catalog": 0
+    "v8_checked": 223,
+    "v8_with_catalog": 27
   },
   "catalog_rejection_counts": {},
-  "completed_at_utc": "2026-12-28T23:54:06.465746+00:00",
+  "completed_at_utc": "2026-12-29T00:46:38.530468+00:00",
   "coverage_health": {
     "catalog_snapshot_rejections": {
-      "market_quotes_stale": 83
+      "market_quotes_stale": 84
     },
     "does_not_establish_accuracy_gain": true,
-    "eligible_frozen_forecasts": 221,
-    "fixtures_without_catalog": 169,
-    "matched_market_forecasts": 0,
-    "new_identity_validated_packets": 0,
+    "eligible_frozen_forecasts": 223,
+    "fixtures_without_catalog": 165,
+    "matched_market_forecasts": 27,
+    "new_identity_validated_packets": 27,
     "provider_request_errors": 0,
-    "reason": "market_not_matched_to_frozen_fixtures",
-    "unmatched_market_forecasts": 221
+    "reason": "market_available_for_some_fixtures",
+    "unmatched_market_forecasts": 196
   },
   "daily_limit": 8,
   "empty_pages": 0,
@@ -34,17 +73,17 @@
   "forecast_priority_dates": [
     "2026-12-29",
     "2026-12-30",
-    "2027-01-05",
-    "2027-01-06",
-    "2027-01-07",
-    "2027-01-08",
-    "2027-01-09",
     "2027-01-10",
     "2027-01-11",
     "2027-01-01",
     "2027-01-02",
     "2027-01-03",
-    "2027-01-04"
+    "2027-01-04",
+    "2027-01-05",
+    "2027-01-06",
+    "2027-01-07",
+    "2027-01-08",
+    "2027-01-09"
   ],
   "league_queries_planned": 5,
   "league_targets": [
@@ -74,20 +113,69 @@
       "season": 2026
     }
   ],
-  "new_catalog_fixtures": [],
-  "new_source_bindings": [],
+  "new_catalog_fixtures": [
+    "1563359",
+    "1563360",
+    "1563361",
+    "1563362",
+    "1563363",
+    "1563364",
+    "1563365",
+    "1563366",
+    "1563367",
+    "1563368",
+    "1563369",
+    "1563370"
+  ],
+  "new_source_bindings": [
+    "1563359",
+    "1563359",
+    "1563360",
+    "1563360",
+    "1563361",
+    "1563361",
+    "1563362",
+    "1563362",
+    "1563363",
+    "1563363",
+    "1563364",
+    "1563364",
+    "1563365",
+    "1563365",
+    "1563366",
+    "1563366",
+    "1563367",
+    "1563367",
+    "1563368",
+    "1563368",
+    "1563369",
+    "1563369",
+    "1563370",
+    "1563370",
+    "1563360",
+    "1563361",
+    "1563370"
+  ],
   "note": "Date pages capped by quota, market availability, original fixture identity and kickoff",
   "provider_errors": [],
-  "provider_fixture_rows": 0,
-  "queries": 0,
-  "quote_diagnostics": {},
-  "request_budget_date_utc": "2026-12-28",
+  "provider_fixture_rows": 12,
+  "queries": 2,
+  "quote_diagnostics": {
+    "accepted_bookmaker_market": 711,
+    "incomplete_supported_market": 139,
+    "unsupported_market_type": 3454
+  },
+  "request_budget_date_utc": "2026-12-29",
   "request_budget_per_run": 2,
-  "requests_used_today": 8,
+  "requests_used_today": 2,
   "skipped_stale": 0,
   "v45_candidate_market": {
+    "conflicting_fixture_identities": 0,
+    "history_ready_missing_market": 0,
+    "history_ready_missing_market_and_xg": 0,
+    "history_ready_preview_missing_market": 0,
     "queries": 0,
-    "reason": "daily_budget_exhausted",
+    "reason": "no_eligible_candidate",
     "saved": []
   }
 }
