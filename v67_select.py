@@ -26,6 +26,7 @@ import v67_math as X
 import v67_players as P
 
 VERSION = "v67-select-1"
+CODE = C.code_mark()                         # of the code this process runs, also when newer files arrive beside it
 FIELDS = ("fixture_id", "kickoff_utc", "home_team_id", "away_team_id", "home_team", "away_team", "league_id", "league", "country")
 SAME = ("fixture_id", "kickoff_utc", "home_team_id", "away_team_id")
 
@@ -263,7 +264,7 @@ def lock_opens(day, first):
 
 
 def about_code(s):
-    return {"version": C.VERSION, "code": C.code_mark(), "revision": os.environ.get("GITHUB_SHA"), "settings": {k: v["sha256"] for k, v in s.items()}}
+    return {"version": C.VERSION, "code": CODE, "revision": os.environ.get("GITHUB_SHA"), "settings": {k: v["sha256"] for k, v in s.items()}}
 
 
 # ------------------------------------------------------------------ naming the pair

@@ -99,12 +99,29 @@ def refresh():
         raise RuntimeError("main could not be refreshed before the pass")
 
 
+CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a timed step, for at most 25 minutes more
+
+
+def pause(left):
+    """Seconds until the next pass. ``left``: seconds until the next timed step, or None."""
+    if left is None:
+        return PAUSE
+    if left <= 0:
+        return 20
+    return min(NEAR if left < 1800 else PAUSE, max(left + 2, 15))
+
+
+def may_stop(left, over):
+    """May this run hand over now? A new run needs a few minutes to start, so not just before a lock."""
+    return left is None or left > CLOSE or left < -CLOSE or over > EXTRA
+
+
 def watch(minutes):
-    """Pass after pass. True when the time is over and the next run should go on."""
-    end, code = time.monotonic() + 60*minutes, C.code_mark()
+    """Pass after pass. True when the time is over, or newer code is on main, and the next run should go on."""
+    end, left = time.monotonic() + 60*minutes, None
     while True:
         refresh()
-        if C.code_mark() != code:
+        if C.code_mark() != S.CODE and may_stop(left, time.monotonic() - end):
             print("a newer version is on main: the next run takes over", flush=True)
             return True
         states, after = run()
@@ -114,10 +131,9 @@ def watch(minutes):
         print(json.dumps({"at": _now().isoformat(timespec="seconds"), "next": after and after.isoformat(), **{k: v["error"] or v["summary"] for k, v in states.items()}}, ensure_ascii=False), flush=True)
         if not publish():
             print("::warning::the records could not be published now, they stay for the next pass", flush=True)
-        left = (after - _now()).total_seconds() if after else PAUSE
-        wait = min(PAUSE, max(NEAR if left < 1800 else PAUSE, 15)) if left > 0 else 20
-        wait = min(wait, max(left + 2, 15)) if left > 0 else wait
-        if time.monotonic() + wait >= end:
+        left = (after - _now()).total_seconds() if after else None
+        wait = pause(left)
+        if time.monotonic() + wait >= end and may_stop(left, time.monotonic() - end):
             return True
         time.sleep(wait)
 

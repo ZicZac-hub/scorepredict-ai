@@ -77,3 +77,8 @@ def test_a_dead_connection_loses_nothing(clones, monkeypatch):
     W.refresh()
     put(one, "agents/a.json", {})
     assert W.publish() and show(main, "data/v67/decisions/2026-12-31.json") == {"by": "first"}
+
+
+def test_a_run_does_not_hand_over_just_before_a_lock():
+    assert W.may_stop(None, 0) and W.may_stop(3600, 0) and not W.may_stop(600, 0) and not W.may_stop(600, 1400) and W.may_stop(600, 1600)
+    assert W.pause(None) == W.PAUSE and W.pause(7200) == W.PAUSE and W.pause(900) == W.NEAR and W.pause(20) == 22 and W.pause(-5) == 20
