@@ -1,0 +1,219 @@
+{
+ "day": "2026-12-30",
+ "engine": "V65",
+ "kind": "lock",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.015448,
+   "change_in_expected_hits": -0.004718,
+   "instead_of": [
+    "1-1",
+    "1-0"
+   ],
+   "its_chance": 0.020166,
+   "line": [
+    "2-1",
+    "1-0"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.56445,
+   "event": "3 or more goals or Masr score 2 or more"
+  },
+  "matches": [
+   {
+    "distinct_scores": 3,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.3914,
+       "V64": 0.38117,
+       "exact-score prices": 0.40093
+      },
+      "chance": 0.38782,
+      "event": "3 or more goals",
+      "match": "Wadi Degla v Asyut Petrol"
+     },
+     {
+      "by_source": {
+       "V63": 0.20661,
+       "V64": 0.20849,
+       "exact-score prices": 0.20059
+      },
+      "chance": 0.20727,
+      "event": "Wadi Degla fail to score",
+      "match": "Wadi Degla v Asyut Petrol"
+     },
+     {
+      "by_source": {
+       "V63": 0.20104,
+       "V64": 0.1988,
+       "exact-score prices": 0.20685
+      },
+      "chance": 0.20025,
+      "event": "Wadi Degla score 3 or more",
+      "match": "Wadi Degla v Asyut Petrol"
+     },
+     {
+      "by_source": {
+       "V63": 0.18954,
+       "V64": 0.18032,
+       "exact-score prices": 0.19992
+      },
+      "chance": 0.18631,
+      "event": "4 or more goals",
+      "match": "Wadi Degla v Asyut Petrol"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.38782,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Wadi Degla v Asyut Petrol",
+    "teams": {
+     "Asyut Petrol": {
+      "chance_of_exactly_that": 0.50149,
+      "chance_of_no_goal": 0.50149,
+      "lines_needing_no_goal": 4,
+      "lines_with_it": 4,
+      "most_repeated_goals": 0
+     },
+     "Wadi Degla": {
+      "chance_of_exactly_that": 0.33314,
+      "chance_of_no_goal": 0.20727,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.15617,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.26525,
+      "lines": 1
+     },
+     "home": {
+      "chance": 0.57859,
+      "lines": 4
+     }
+    }
+   },
+   {
+    "distinct_scores": 3,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.28975,
+       "V64": 0.28623,
+       "exact-score prices": 0.29452
+      },
+      "chance": 0.28852,
+      "event": "Masr score 2 or more",
+      "match": "Masr v Smouha SC"
+     },
+     {
+      "by_source": {
+       "V63": 0.28035,
+       "V64": 0.27029,
+       "exact-score prices": 0.2859
+      },
+      "chance": 0.27683,
+      "event": "3 or more goals",
+      "match": "Masr v Smouha SC"
+     },
+     {
+      "by_source": {
+       "V63": 0.24658,
+       "V64": 0.24285,
+       "exact-score prices": 0.24128
+      },
+      "chance": 0.24527,
+      "event": "Smouha SC win",
+      "match": "Masr v Smouha SC"
+     },
+     {
+      "by_source": {
+       "V63": 0.17773,
+       "V64": 0.16851,
+       "exact-score prices": 0.17782
+      },
+      "chance": 0.17451,
+      "event": "Smouha SC score 2 or more",
+      "match": "Masr v Smouha SC"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.27683,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Masr v Smouha SC",
+    "teams": {
+     "Masr": {
+      "chance_of_exactly_that": 0.37355,
+      "chance_of_no_goal": 0.33794,
+      "lines_needing_no_goal": 1,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     },
+     "Smouha SC": {
+      "chance_of_exactly_that": 0.4634,
+      "chance_of_no_goal": 0.4634,
+      "lines_needing_no_goal": 4,
+      "lines_with_it": 4,
+      "most_repeated_goals": 0
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.24527,
+      "lines": 0
+     },
+     "draw": {
+      "chance": 0.33888,
+      "lines": 2
+     },
+     "home": {
+      "chance": 0.41584,
+      "lines": 3
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [],
+  "no_line_hits": 0.88037,
+  "one_event_ends_all": {
+   "chance": 0.38782,
+   "event": "3 or more goals",
+   "match": "Wadi Degla v Asyut Petrol"
+  },
+  "strongest_contrary_evidence": {
+   "event": "3 or more goals",
+   "its_chance": 0.40093,
+   "match": "Wadi Degla v Asyut Petrol",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.01976,
+   "used_chance": 0.38782
+  },
+  "version": "zz-critic-1"
+ },
+ "source_sha256": "f6d38cec302b521b3308cc8a366b57c3fc4fafa3439bd3efea9fc15d23f86d15",
+ "text": [
+  "3 or more goals in Wadi Degla v Asyut Petrol: that alone ends every line. Chance 39%.",
+  "Either of the two likeliest endings happens with 56%.",
+  "The highest estimate of that is 40%, from the exact-score prices."
+ ],
+ "track": "official",
+ "written_at": "2026-12-29T13:00:48.970876+00:00"
+}
