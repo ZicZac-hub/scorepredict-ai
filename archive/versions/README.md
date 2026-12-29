@@ -50,7 +50,7 @@ Every version found in the history, in the order it reached main. The code of a 
 | [V44](V44/manifest.json) | 2026-11-27 12:22 | `version/V44` | 20 | V8, score-driven opponent ratings and a 25% ratings blend; offline pooling, shrinkage, joint tilts, tempo and rest studies. |
 | [V45](V45/manifest.json) | 2026-11-28 09:33 | `version/V45` | 48 | V43 coverage times the weaker leg's evidence score; at least 55/100 per leg and 4% modeled coverage. |
 | [V46](V46/manifest.json) (inferred) | 2026-11-29 13:13 | `version/V46` | 0 | Archived grid against Poisson, Gamma mixtures and a shared match pace. |
-| [V47](V47/manifest.json) | 2026-12-04 22:36 | `version/V47` | 56 | Pro Five: power-method de-margined correct-score prices, median across books, sharpening, draw lift; five largest joint probabilities. |
+| [V47](V47/manifest.json) | 2026-12-04 22:36 | `version/V47` | 57 | Pro Five: power-method de-margined correct-score prices, median across books, sharpening, draw lift; five largest joint probabilities. |
 | [V47.2](V47.2/manifest.json) | 2026-12-04 23:29 | `version/V47.2` | 0 | Price sharpening 1.1 and worldwide market-only fixtures. |
 | [V47.3](V47.3/manifest.json) | 2026-12-05 00:43 | `version/V47.3` | 0 | Lock moved from 35 to 20 minutes before kickoff, strong-day labels, postponement and void handling. |
 | [V47.4](V47.4/manifest.json) | 2026-12-05 02:23 | `version/V47.4` | 0 | Lock moved from 35 to 20 minutes before kickoff, strong-day labels, postponement and void handling. |
