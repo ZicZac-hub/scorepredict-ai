@@ -14,7 +14,7 @@ import v67_select as S67
 import v68_config as C
 import v68_select as S
 
-PER_DAY, PER_PASS, SWEEP = 160, 60, 50       # requests a UTC day, a pass, and for one look at the whole day
+PER_DAY, PER_PASS, SWEEP = 160, 90, 80       # requests a UTC day, a pass, and for one look at the whole day
 SHARE = {"pair": .85, "sweep": .6}           # of the account's daily allowance: above it the rest belongs to official work
 PAGE = 10                                    # matches on a full page of price answers
 BEFORE = C.timedelta(minutes=14)             # the sweep starts so long before a lock

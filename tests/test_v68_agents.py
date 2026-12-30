@@ -377,9 +377,38 @@ def test_a_dead_connection_loses_nothing(clones, monkeypatch):
     assert W.publish() and show(main, "data/v68/decisions/2027-01-01.json") == {"by": "first"}
 
 
+def test_a_pass_that_changed_nothing_but_its_clock_is_published_only_now_and_then(clones, monkeypatch):
+    main, (one, _) = clones
+    monkeypatch.setattr(W.time, "sleep", lambda s: None)
+    monkeypatch.chdir(one)
+    report = {"agent": "pair-selection", "status": "successful", "summary": "researching", "started": "a", "finished": "b", "last_success": "b", "next_run": "c", "seconds": 1., "runs": 1}
+    put(one/"data/v68/agents/pair-selection.json", report)
+    assert W.publish() and W.worth_publishing(10_000) is False
+    put(one/"data/v68/agents/pair-selection.json", {**report, "finished": "d", "started": "c", "last_success": "d", "next_run": "e", "runs": 2, "seconds": 2.})
+    assert W.worth_publishing(60) is False and W.worth_publishing(W.HEARTBEAT + 1) is True
+    put(one/"data/v68/agents/pair-selection.json", {**report, "summary": "locked", "runs": 3})
+    assert W.worth_publishing(60) is True
+    put(one/"data/v68/agents/pair-selection.json", report)
+    put(one/"data/v68/decisions/2027-01-01.json", {"by": "first"})
+    assert W.worth_publishing(0) is True
+
+
 def test_no_hand_over_just_before_a_timed_step():
     assert W.may_stop(None, 0) and W.may_stop(3600, 0) and not W.may_stop(600, 0) and not W.may_stop(600, 1400) and W.may_stop(600, 1600)
-    assert W.pause(None) == W.PAUSE and W.pause(7200) == W.PAUSE and W.pause(900) == W.NEAR and W.pause(20) == 22 and W.pause(-5) == 15
+    assert W.pause(None) == W.PAUSE and W.pause(7200) == W.PAUSE and W.pause(900) == W.PAUSE and W.pause(20) == 22 and W.pause(-5) == 15
+
+
+def test_only_a_lock_holds_a_run_back_not_the_next_look_at_an_open_day(tmp_path):
+    """Seen live on 30 December: a look at an open day is always near, so every run stayed 25 minutes too long and passed every minute."""
+    world68(tmp_path, at=MIDNIGHT - timedelta(minutes=30))
+    at = MIDNIGHT - timedelta(hours=3)
+    _, after = W.run(tmp_path, ticking(at, .01), {}, only=["data-collection", "pair-selection"])
+    assert after < MIDNIGHT - timedelta(hours=2) and W.next_lock(tmp_path, at) == MIDNIGHT - Q.BEFORE
+    S.decide(tmp_path, DAY, "midnight", ticking(LOCK), C.settings(tmp_path))
+    first, late = C.utc(S.decision(tmp_path, DAY)["first_kickoff"]), LOCK + timedelta(minutes=5)
+    A.run_agent(A.Work(tmp_path, ticking(late, .01), {}), "pair-selection")
+    assert W.next_lock(tmp_path, late) == first - timedelta(minutes=120)
+    assert W.next_lock(tmp_path/"nothing", late) == C.midnight(C.later(DAY, 1)) - Q.BEFORE        # without any record: the next midnight
 
 
 def test_the_words_never_promise_a_win():
