@@ -13,7 +13,7 @@ Status words: **live** (runs on GitHub or the site today), **research** (runs, n
 | V67 football and bookmaker engine | V67 | research | no | yes | Shares V65's bookmakers | One of three engines, 92.1% | `test_v68_select` |
 | V67's adaptive trials and tracks | V67 | research | no | yes | Too few days yet | Left alone, not combined | V67's own tests |
 | Ten ZicZac agents | V65 | live | yes, the audit | no | Doubled register rows could count twice | Left alone. V68 has its own 25 | `test_v68_agents` |
-| Protected fifth line | V60, V65 | live | yes | no | One threshold, never compared live | Used, with eight others beside it | `test_v68_math` |
+| Protected fifth line | V65.1, V65 | live | yes | no | One threshold, never compared live | Used, with eight others beside it | `test_v68_math` |
 | Pair chosen early | V65 | live | yes | no | Asked "nothing left" while prices were missing | Chosen at the lock from every match | `test_v68_select` |
 | Price archive | V24, V47 | live | yes | no | Prices run out before a lock | Same archive, plus one look before the lock | `test_v68_agents` |
 | Injuries, line-ups, players | V51 | live | small | no | Many leagues have no list | Shown with its real state | `test_v68_agents` |
