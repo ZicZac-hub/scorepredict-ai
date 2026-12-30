@@ -130,7 +130,7 @@ def pay(root, day, dollars):
 
 
 def most(root, kind):
-    """What one question may cost: the set amount, or the dearest one that was ever seen."""
+    """What one question may cost: the set amount, or the dearest one of late."""
     return max(MOST[kind], ((C.read(state_path(root)) or {}).get("dearest") or {}).get(kind, 0.))
 
 
@@ -241,7 +241,7 @@ def ask_many(root, questions, key, clock, post=None):
             states[q[0], q[2]["fixture_id"]] = word
             total += paid
             dearest = state.setdefault("dearest", {})
-            dearest[q[0]] = round(max(dearest.get(q[0], 0.), min(paid, 1.)), 5)
+            dearest[q[0]] = round(max(.9*dearest.get(q[0], 0.), min(paid, 1.)), 5)      # one very dear question is forgotten with time
         pay(root, today, total)
         noted(root, state, [w for w, _ in done], C.utc(clock()))
     return states, total

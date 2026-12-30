@@ -89,8 +89,8 @@ def open_matches(root, now, day):
 
 
 def looked(root, day, fid, kind):
-    """How often this was asked, also when nothing usable came."""
-    return ((C.read(H.state_path(root)) or {}).get("tried") or {}).get(f"{day} {fid} {kind}", 0)
+    """How often this was asked, also when nothing usable came. A saved answer counts even when the run broke off before its note."""
+    return max(((C.read(H.state_path(root)) or {}).get("tried") or {}).get(f"{day} {fid} {kind}", 0), len(list((H.folder(root)/"asks"/str(day)).glob(f"{fid}-{kind}-*.json"))))
 
 
 def wanted(root, now, days, lock_of):
@@ -356,7 +356,7 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
         service, cost = H.check_key(root, key, now, post)
         fits, waiting = fits if service == "ready" else [], service != "ready"
     if fits and not waiting:
-        states, paid = H.ask_many(root, due, key, clock, post)
+        states, paid = H.ask_many(root, fits, key, clock, post)
         cost += paid
         state = C.read(H.state_path(root)) or {}
         tried = state.get("tried") or {}
@@ -369,12 +369,19 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
         service = state.get("state") or service
     elif not due and key and not off and not waiting and room and (not state.get("checked") or now - C.utc(state["checked"]) >= H.KEY_CHECK):
         service, cost = H.check_key(root, key, now, post)
-    later = C.utc(clock())
+    later, wrong, new = C.utc(clock()), [], []
+
+    def apart(do, *a):
+        """A comparison that breaks off is said, and costs neither the pick nor the rest."""
+        try:
+            return do(*a)
+        except Exception as exc:  # noqa: BLE001
+            wrong.append(f"{do.__name__ if hasattr(do, '__name__') else 'a comparison'}: {type(exc).__name__}: {exc}"[:200])
+            return None
     if not off:
-        used, wrong = ask_api(root, later, env, request)
-    else:
-        wrong = []
-    new = compare_prices(root, later, settings) + compare_lineups(root, later)
+        used, faults_ = apart(ask_api, root, later, env, request) or (0, [])
+        wrong += faults_
+    new = [x for do, a in ((compare_prices, (root, later, settings)), (compare_lineups, (root, later))) for x in apart(do, *a) or ()]
     for day in days:
         recs = None if pick_path(root, day).exists() else answers_at_the_lock(root, day)
         if recs is None or not (S.decision(root, day) or later >= S.opens(root, day, later)[0] + C.timedelta(minutes=20)):
@@ -383,7 +390,7 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
         broke = H.affordable(root, later.date().isoformat(), "prices") == 0
         if not open_ or broke or later - C.utc(recs["V67"]["cutoff"]) >= GIVE_UP:
             words.append(f"{day}: unofficial pick {make_pick(root, day, clock, s, service)}")
-    grade(root, scores(), later)
+    apart(grade, root, scores(), later)
     return {"service": service, "words": words, "dollars": cost, "requests": used, "faults": wrong, "compared": new, "spent_today": H.spent(root, later.date().isoformat()), "record": record(root)}
 
 

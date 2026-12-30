@@ -584,3 +584,37 @@ def test_no_research_question_runs_into_a_lock(gap, monkeypatch):
     A.claude_research(work(root, near - timedelta(minutes=5), None, KEY))
     A.claude_research(work(root, near - timedelta(minutes=3), None, KEY))
     assert len(got) == 1 and 0 < got[0] <= 120
+
+
+def test_a_question_that_was_paid_is_never_paid_twice_after_a_crash(gap):
+    """The answer is on disk, the note that it was asked is not: the run was cut off between the two."""
+    root, _, rec = gap
+    helped(root, LOCK + timedelta(minutes=2), Claude())
+    done = [a["fixture_id"] for f in rec["fixtures"] for a in H.asks(root, DAY, f["fixture_id"], "news")]
+    state = C.read(H.state_path(root))
+    C.write(H.state_path(root), {k: v for k, v in state.items() if k != "tried"})
+    claude = Claude()
+    helped(root, LOCK + timedelta(minutes=7), claude)
+    assert done and not any("who will miss" in b["messages"][0]["content"] and f"Match number: {fid}\n" in b["messages"][0]["content"] for b in claude.sent for fid in done)
+
+
+def test_a_comparison_that_breaks_off_costs_neither_the_pick_nor_the_worker(gap, monkeypatch):
+    root = gap[0]
+    monkeypatch.setattr(U, "compare_prices", lambda *a: 1/0)
+    got = passes(root, Claude())
+    assert any("ZeroDivisionError" in x for x in got["problems"]) and C.read(U.pick_path(root, DAY))["state"] == "no pick"
+
+
+def test_one_dear_question_is_forgotten_with_time(gap):
+    root = gap[0]
+    C.write(H.state_path(root), {"state": "ready", "dearest": {"news": .9}})
+    seen = []
+    for n in range(12):
+        H.ask_many(root, [("news", DAY, gap[2]["fixtures"][0], n + 1)], KEY["ANTHROPIC_API_KEY"], ticking(LOCK + timedelta(minutes=2), .01), _dated(Claude(use=(1000, 100, 1))))
+        seen.append(H.most(root, "news"))
+    assert seen[0] > .8 and seen[-1] == H.MOST["news"] and seen == sorted(seen, reverse=True)
+
+
+def _dated(claude):
+    claude.now = LOCK + timedelta(minutes=2)
+    return claude
