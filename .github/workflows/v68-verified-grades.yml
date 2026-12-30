@@ -1,0 +1,85 @@
+name: V68 verified scores after the training cutoff
+on:
+  push:
+    branches: ['audit/v68-settlement-check-20261231']
+    paths: ['.github/workflows/v68-verified-grades.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      OMP_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - run: |
+          python -u - <<'PY'
+          from collections import Counter
+          from pathlib import Path
+          import numpy as np
+          import v68_select as S
+          import v68_math as M
+          import v68_config as C
+          import v67_results as R
+          import v67_market as K
+          from v68_view import View
+
+          root = Path("data")
+          settings = C.settings(root)
+          market = C.read(root / "v67/market.json")
+          results = R.Scores(root, C.utc("2026-12-30T22:21:29Z"))
+          day = "2026-12-31"
+          at = C.midnight(day)+C.timedelta(minutes=36)
+          assert at > C.utc(settings["training_cutoff"])
+          _, games, reports, _ = S.ask_all(root, day, lambda: at)
+          eligible, refused = S.rows_of(games, reports, settings)
+          rows = [r for r in eligible if C.utc(r["fixture"]["kickoff_utc"]) >= at+C.LAST_LOCK+C.PRICE_LEAD and r["engines"]["V65"] and r["engines"]["V66"] and r["engines"]["V65"]["parts"]["V64"]]
+          print("CONTROL",at,len(games),len(eligible),len(rows),Counter(x["why"] for x in refused))
+          ids = [r["fixture"]["fixture_id"] for r in rows]
+          teams = [S.teams(r) for r in rows]
+          q = [r["engines"] for r in rows]
+          a,b,c = (np.array([r[k]["grid"] for r in q]) for k in C.ENGINES)
+          v64 = np.array([r["V65"]["parts"]["V64"] for r in q])
+          books = np.array([r["V67"]["parts"]["bookmakers"] for r in q])
+          w = settings["weights"]["V65"]/(1-settings["weights"]["V66"])
+          arms = {"V68":np.array([r["grid"] for r in rows]),"V67":c,"V67+V64":.5*(c+v64),"bookmakers+V64":.5*(books+v64),"noV66":w*a+(1-w)*c,"V64":v64,"market":books}
+          fixed = {}
+          for name,g in arms.items():
+              pairs, _ = M.best_pairs(g, teams)
+              _,_,i,j = pairs[0]
+              fixed[name] = (i,j,M.write(g[i],g[j],"B",floor=C.LEAST))
+              print("BEFORE",name,ids[i],ids[j],M.D.text(fixed[name][2]))
+          found = [results.of(r["fixture"], at) for r in rows]
+          print("RESULTS",Counter(x[0] for x in found))
+          for name,(i,j,lines) in fixed.items():
+              both = [found[i],found[j]]
+              hit = (tuple(tuple(x[1]) for x in both) in {r[1:] for r in lines} if all(x[0]=="finished" for x in both) else None)
+              print("GRADED",name,ids[i],ids[j],both,hit)
+          for day in ("2026-12-30","2026-12-31"):
+              at = C.midnight(day)
+              _,games,reports,_=S.ask_all(root,day,lambda:at)
+              rows,refused=S.rows_of(games,reports,settings)
+              accepted={r["fixture"]["fixture_id"] for r in rows}
+              with View(root) as view:
+                  for game in games:
+                      f=S.fixture(game)
+                      now,_=K.answer(view.root,f,at,market,until=at+C.PRICE_LEAD)
+                      if now is None:
+                          continue
+                      old,_=K.answer(view.root,f,at-C.timedelta(minutes=14),market,until=at+C.PRICE_LEAD)
+                      fid=f["fixture_id"]
+                      state="too close" if C.utc(f["kickoff_utc"]) < at+C.LAST_LOCK+C.PRICE_LEAD else "refused" if fid not in accepted else "already priced" if old else "added"
+                      print("INVENTORY",day,fid,f["home_team"],"v",f["away_team"],"|",len(now["lists"]),state)
+              print("REFUSALS",day,Counter(x["why"] for x in refused))
+          PY
+      - if: always()
+        run: git diff --exit-code -- data
