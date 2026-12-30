@@ -1,0 +1,98 @@
+# V68, the consensus testing engine
+
+V68 asks V65, V66 and V67 the same question at the same moment, seals each answer, and only then combines them into one test pick a day: two matches, five exact-score lines. **V65 stays the official engine.** V68 writes only below `data/v68`, and no other engine reads that folder.
+
+It is not shown to win more often than V65. A realistic rate for five exact-score lines is 8 to 12 in 100 days. See [research/v68/REPORT.md](research/v68/REPORT.md).
+
+Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v68`
+
+```mermaid
+flowchart TD
+  D[Stored results, prices, line-ups] --> V[One read-only view at one moment]
+  V --> A[V65 answers every match]
+  V --> B[V66 answers, no price]
+  V --> C[V67 answers]
+  A --> S[Three sealed answers]
+  B --> S
+  C --> S
+  S --> P[One combined grid per match]
+  P --> R[Every pair of the day, 10,000 score pairs each]
+  R --> L[Midnight Sydney: one pair, five lines, locked once]
+  L --> K[Checked by separate code]
+  L -.-> T[T-120, 90, 60, 45, 25: own records, never the pick]
+  L --> G[Verified 90-minute results, grade, review, running record]
+```
+
+## A day
+
+| Sydney time | What happens |
+| --- | --- |
+| Up to 7 days before | Every open senior match is worked out again and again. Without fresh prices a day is "researching", never a pick |
+| 14 minutes before the lock | Prices that would be too old at the lock are asked for again |
+| Midnight | All three engines at one cutoff. The best pair is locked once. If a pair starts before 1 am, an hour before its first kickoff |
+| Until 4 am | Tried again every ten minutes when no pair passes. Then the day has "no qualified pick" with its reasons |
+| 120, 90, 60, 45 and 25 minutes before | The same two matches again, each as its own record. A moment that passed is written down as missed and never made up |
+| After the matches | Verified scores, grade, review, running record. A correction adds to the record and keeps the earlier grade |
+
+## The rules
+
+- **What a match needs:** V67's forecast (three price lists that still count, eight earlier matches of each team) and one more engine.
+- **The combination:** 92.1% V67, 7.5% V65, 0.4% V66, sealed in `data/v68/weights.json`. When an engine has no answer the others keep their shares in proportion.
+- **The pair:** the highest chance of five lines, nothing taken off. Discounts for missing evidence were tested and are not supported. Open PR #509 would add more of them to V65 and count the same gap twice.
+- **The five lines:** the four likeliest and the fifth. If all five need one result, line five moves when it keeps 95% of its chance.
+- **Agreement** is three separate questions: the same pair, shared lines, and high confidence in an engine's own history (from 30 days). It has no weight. A missing engine never counts as agreement.
+- **The alternative five** and eight other ways to write the lines are saved and counted apart. There are never ten lines.
+
+## The parts
+
+| File | Does |
+| --- | --- |
+| `v68_config.py` | Switch, places, times, sealed settings |
+| `v68_view.py` | The read-only view that gives all engines the same evidence |
+| `v68_engines.py` | V65, V66 and V67 by their own code, each answer sealed |
+| `v68_math.py` | Combination, ranking of all score pairs, nine line strategies, shared risks |
+| `v68_consensus.py` | The three agreement questions and the levels |
+| `v68_select.py` | The one decision, the later moments, the open days |
+| `v68_collect.py` | V68's own few price requests, inside the account's reserve |
+| `v68_dossier.py` | The research file of both matches, with 100,000 drawn courses |
+| `v68_ai.py` | Claude and the other AI services: weight zero, sources checked, daily limits |
+| `v68_results.py` | Grades, reviews, record, promotion checklist |
+| `v68_agents.py` | The 25 workers. Each says whether it is a program, a calculation or an outside AI |
+| `v68_notify.py` | Telegram messages, a dry run until the owner names a place |
+| `v68_database.py` | What the PostgreSQL copy says about itself |
+| `v68_worker.py` | One pass, the loop, publishing, `--check` |
+| `v68_site.py`, `v68_web/` | The page |
+
+`.github/workflows/v68-testing.yml` keeps it running. A pass every five minutes, every minute near a lock.
+
+## Limits a day
+
+| What | Limit |
+| --- | --- |
+| Football provider, V68's own requests | 160. None when the account is over 85% (60% for the whole-day price look) or the official reserve is touched |
+| Claude | $2 and 8 questions |
+| Each other AI service | 8 questions |
+| Telegram | 20 messages, only after the owner turns it on |
+
+Turn AI off with the repository variable `V68_AI=off`. To send Telegram messages, add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` and set the variable `V68_TELEGRAM=send`.
+
+## Can it replace V65?
+
+Not by a program. `data/v68/protocol.json` was sealed before the first forecast. It asks for at least 60 days and doubles beside V65, 1,000 matches, more real hits than V65, an exact paired test at 0.05, an independent check and the owner's approval. A first look is allowed after 28 days and 400 matches.
+
+## Switch it off, or take it back
+
+1. At once: repository variable `V68_ENGINE=off`, and cancel the running "V68 testing engine" job.
+2. By commit: `{"mode": "off"}` in `data/v68/switch.json`.
+3. Completely: revert the pull request. Nothing else depends on it. Saved records can stay.
+4. Database: `select cron.unschedule('ziczac-v68');` stops the copy. The rows stay.
+
+V65, V66 and V67 go on unchanged in every case.
+
+## Check it
+
+```
+python v68_worker.py --check       every seal, time, identity, grid and chance, worked out again
+python v68_worker.py --status      the workers and the records
+python -m pytest -q tests/test_v68_*.py
+```

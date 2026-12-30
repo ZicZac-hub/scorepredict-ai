@@ -214,6 +214,10 @@ class Collector:
             (r"data/v65_1/(?:selection|grids|forecasts|reviews)/.+\.json$", self.v65_1),
             (r"data/v67/(?:decisions|nominations|selections|combined|skips|results|reviews|comparisons|tracks|track_results|candidates)/.+\.json$", self.v67),
             (r"data/v67/bookmakers/odds/\d+/.+\.json$", self.odds),
+            (r"data/v68/(?:decisions|slates|skips|stages|results|reviews|comparisons|candidates|dossiers|ai)/.+\.json$", self.v68),
+            (r"data/v68/bookmakers/odds/\d+/.+\.json$", self.odds),
+            (r"data/v68/lineups/\d+/lineups_\w+\.json$", self.lineup_evidence),
+            (r"data/v68/injuries/\d+/injuries_\w+\.json$", self.injuries),
             (r"data/zz_agents/v65/register/[\d-]+\.jsonl$", self.v65_register),
             (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|nominations|weekly|market|tactics)/[^/]+\.json$", self.v65_study),
             (r"data/zz_agents/findings/log/[\d-]+\.jsonl$", self.agent_reports),
@@ -521,6 +525,15 @@ class Collector:
         kind = path.split("data/v67/", 1)[1].split("/", 1)[0]
         day = x.get("day") or Path(path).stem[:10]
         self.store.add("prediction-history/shadow/V67", path, x.get("issued") or x.get("made") or x.get("at") or day,
+                       {"day": day, "kind": kind, "official": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
+
+    def v68(self, path, x):
+        """The V68 consensus engine's records, whole: the one decision a day, its later moments, grades, reviews and research.
+
+        The three engines' full answers stay on main under ``data/v68/engines`` and go into the database from there."""
+        kind = path.split("data/v68/", 1)[1].split("/", 1)[0]
+        day = x.get("day") or next(p for p in Path(path).with_suffix("").parts[::-1] if p[:2] == "20")[:10]
+        self.store.add("prediction-history/shadow/V68", path, x.get("issued") or x.get("received") or x.get("made") or x.get("at") or x.get("noted") or day,
                        {"day": day, "kind": kind, "official": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
 
     def v65_register(self, path, lines):

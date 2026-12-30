@@ -27,7 +27,8 @@ def imports(path):
 
 
 def test_no_official_module_knows_v65_1():
-    users = {p.name: imports(p) & OURS for p in ROOT.glob("*.py") if p.stem not in OURS and imports(p) & OURS}
+    # V68 is no official module either: it borrows V65.1's plain arithmetic, and tests/test_v68_select.py proves that nobody official reads V68.
+    users = {p.name: imports(p) & OURS for p in ROOT.glob("*.py") if p.stem not in OURS and not p.stem.startswith("v68_") and imports(p) & OURS}
     assert users == MAY_KNOW
 
 
