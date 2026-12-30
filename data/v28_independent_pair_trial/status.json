@@ -4,33 +4,26 @@
     "created": [],
     "no_live_model_change": true,
     "not_frozen_inspected": [],
-    "skipped": {
-      "already_frozen_day": 1
-    },
-    "source_ineligibility": {
-      "invalid_source_time": 1141,
-      "not_original_v8_model": 2882,
-      "outside_research_freeze_window": 154
-    },
-    "version": "v28-independent-paired-pair-policy-v1-research-only"
+    "skipped": {},
+    "source_ineligibility": {}
   },
-  "generated_at_utc": "2026-12-30T00:47:08.476540+00:00",
+  "generated_at_utc": "2026-12-30T02:37:41.636276+00:00",
   "no_additional_provider_or_llm_calls": true,
   "original_v8_v25_v26_v27_forecasts_changed": false,
   "prospective_accuracy_improvement_not_established": true,
   "verified_comparison": {
     "abstained_days": 4,
-    "both_policies_same_pair_days": 21,
+    "both_policies_same_pair_days": 23,
     "caution": "Same-day DIFFERENT-fixture pair-policy selection test, not same-fixture model calibration",
-    "control_hit_rate": 0.037037037037037035,
+    "control_hit_rate": 0.034482758620689655,
     "control_hit_wilson_95": [
-      0.006568145980785103,
-      0.18283465933575843
+      0.006113214292762653,
+      0.17175521879320288
     ],
     "control_only_wins": 0,
     "different_pair_days": 6,
     "do_not_treat_pending_as_losses": true,
-    "evaluated_at_utc": "2026-12-30T00:47:14.641209+00:00",
+    "evaluated_at_utc": "2026-12-30T02:37:41.636288+00:00",
     "exact_paired_test_two_sided_p": null,
     "excluded_invalid_or_tampered_files": {},
     "initial_review_ready": false,
@@ -38,11 +31,11 @@
     "invalid_verified_final_evidence": {},
     "no_promotion_to_live_model": true,
     "original_frozen_decisions": 35,
-    "pending_days": 4,
-    "quality_hit_rate": 0.037037037037037035,
+    "pending_days": 2,
+    "quality_hit_rate": 0.034482758620689655,
     "quality_hit_wilson_95": [
-      0.006568145980785103,
-      0.18283465933575843
+      0.006113214292762653,
+      0.17175521879320288
     ],
     "quality_only_wins": 0,
     "quality_wins": 1,
@@ -1224,6 +1217,11 @@
       },
       {
         "all_qualified_four_team_pairs": 3,
+        "control_actual_scores": [
+          "3-1",
+          "1-1"
+        ],
+        "control_five_double_hit": false,
         "control_pair": [
           [
             "API-Football",
@@ -1236,6 +1234,11 @@
         ],
         "eligible_fixtures": 3,
         "policy": "FROZEN",
+        "quality_actual_scores": [
+          "3-1",
+          "1-1"
+        ],
+        "quality_five_double_hit": false,
         "quality_pair": [
           [
             "API-Football",
@@ -1248,13 +1251,18 @@
         ],
         "same_fixture_pair": true,
         "same_pre_match_cutoff_for_both_arms": true,
-        "status": "pending",
+        "status": "verified",
         "sydney_day": "2026-12-29",
-        "verified_control": false,
-        "verified_quality": false
+        "verified_control": true,
+        "verified_quality": true
       },
       {
         "all_qualified_four_team_pairs": 6,
+        "control_actual_scores": [
+          "0-5",
+          "1-1"
+        ],
+        "control_five_double_hit": false,
         "control_pair": [
           [
             "API-Football",
@@ -1267,6 +1275,11 @@
         ],
         "eligible_fixtures": 4,
         "policy": "FROZEN",
+        "quality_actual_scores": [
+          "0-5",
+          "1-1"
+        ],
+        "quality_five_double_hit": false,
         "quality_pair": [
           [
             "API-Football",
@@ -1279,10 +1292,10 @@
         ],
         "same_fixture_pair": true,
         "same_pre_match_cutoff_for_both_arms": true,
-        "status": "pending",
+        "status": "verified",
         "sydney_day": "2026-12-30",
-        "verified_control": false,
-        "verified_quality": false
+        "verified_control": true,
+        "verified_quality": true
       },
       {
         "all_qualified_four_team_pairs": 10,
@@ -1319,8 +1332,8 @@
     "schema_version": 1,
     "seventy_percent_accuracy_demonstrated": false,
     "study": "standalone_genuinely_prospective_two_pair_selection_policies_same_slate",
-    "verified_final_conflicts_excluded": 0,
-    "verified_paired_days": 27,
+    "verified_final_conflicts_excluded": 7,
+    "verified_paired_days": 29,
     "version": "v28-independent-paired-pair-policy-v1-research-only"
   },
   "version": "v28-independent-paired-pair-policy-v1-research-only"
