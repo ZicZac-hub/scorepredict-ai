@@ -88,11 +88,39 @@ def experiments(m, foot, base, ids):
     return qs, tags
 
 
+def shared_results(m, base, pairs, label, *, floor=0.):
+    """Compare the protected fifth and the alternative on identical fixtures, never pick with hindsight."""
+    shared, broken, freed, changed, ungraded = 0, 0, 0, 0, 0
+    primary, alternative = [], []
+    for i, j in pairs:
+        b, h = (M.write(base[i], base[j], rule, keep=SETTINGS["lines"]["keep"], floor=floor)
+                for rule in ("B", "H"))
+        if not b or not h:
+            ungraded += 1
+            continue
+        needs = M.X.dependency(b)
+        if not any(needs):
+            continue
+        shared += 1
+        actual = (study.real(m, i), study.real(m, j))
+        broken += any(need and M.result(score) != need for need, score in zip(needs, actual))
+        freed += not any(M.X.dependency(h))
+        lines_b, lines_h = ({r[1:] for r in lines} for lines in (b, h))
+        changed += lines_b != lines_h
+        primary.append(actual in lines_b)
+        alternative.append(actual in lines_h)
+    print("SHARED", label, "pairs", len(pairs), "ungraded", ungraded, "dependent", shared,
+          "broken", broken, "changed", changed, "fully diversified", freed,
+          "B", sum(primary), "H", sum(alternative), study.paired(alternative, primary))
+
+
 def compare(m, qs, tags, ids, label):
     pairs = study.separate(m, ids)
     base = qs['V68']
     ref, expected = study.played(m, base, pairs, 'B')
     print('SAMPLE', label, len(ids), len(pairs), sum(ref), round(sum(expected), 3), sorted(set(m.day[ids])))
+    shared_results(m, base, pairs, "separate")
+    shared_results(m, base, study.best(m, base, ids, 1), "daily", floor=C.LEAST)
     for flag, flag_ids in tags.items():
         sub = [k for k, (i, j) in enumerate(pairs) if i in flag_ids or j in flag_ids]
         print('EXPOSED', flag, len(set(ids) & flag_ids), len(sub), sum(ref[k] for k in sub), round(sum(expected[k] for k in sub), 3))
@@ -116,17 +144,27 @@ def compare(m, qs, tags, ids, label):
         print('DATE', day, len(these), sum(ref[k] for k in these), round(sum(expected[k] for k in these), 3))
 
 
+def weights_at(m, w, day):
+    """Apply the same walk-forward rule even on a day without any T-60 outcomes yet."""
+    idx = np.flatnonzero(m.day == day)
+    if len(idx):
+        return w[idx[0]]
+    past = (m.day < day) & (m.known < C.midnight(day).timestamp())
+    if past.sum() < study.LEAST:
+        return study.PRIOR.copy()
+    history = SimpleNamespace(day=m.day[past], known=m.known[past])
+    p = study.chances(m)[past]
+    tested = [d for d in set(history.day) if (history.known < C.midnight(d).timestamp()).sum() >= study.LEAST]
+    strength = study.nested(history, p)[2] if len(tested) >= 2 else study.STRENGTH
+    return study.fit(p, strength=strength, steps=20000)
+
+
 def midnight(m, w):
     """Two actual common-cutoff slates. Use only earlier training days, both arms on midnight prices."""
     scores = results.Scores(ROOT, C.utc(C.read(ROOT / "v68/agents/pair-selection.json")["finished"]))
     for day in ('2026-12-30', '2026-12-31'):
         at = C.midnight(day)
-        idx = np.flatnonzero(m.day == day)
-        if len(idx):
-            weights = w[idx[0]]
-        else:
-            past = (m.day < day) & (m.known < at.timestamp())
-            weights = study.fit(study.chances(m)[past], steps=20000)
+        weights = weights_at(m, w, day)
         s = {**SETTINGS, "weights": dict(zip(C.ENGINES, weights))}
         _, games, recs, _ = selection.ask_all(ROOT, day, lambda: at)
         rows, lost = selection.rows_of(games, recs, s)
@@ -157,11 +195,14 @@ def run(work):
     ids = np.flatnonzero(np.isin(m.day, held))
     share = w[:, 0, None, None]/np.maximum(1-w[:, 1, None, None], 1e-12)
     qs = variants(*(m.q[k] for k in C.ENGINES), m.q['V64'], m.q['Bookmakers alone'], study.pooled(m, w), share)
+    qs['V65'] = m.q['V65']
     print('RECEIPTS', len(ids), int((m.known[ids] == m.t[ids]+3*3600).sum()))
     new, tags = experiments(m, foot, qs['V68'], ids)
     qs.update(new)
     compare(m, qs, tags, ids, 'all later dates')
-    late = ids[m.day[ids] > '2026-12-27']
+    # The first matches of 28 December were already over when V65 finished fitting.
+    fit_at = C.utc(C.read(ROOT / 'v65/weights.json')['fitted_at']).timestamp()
+    late = ids[m.t[ids] - study.Y.FROZEN > fit_at]
     if len(late):
         compare(m, qs, tags, late, 'after V65 fit')
     midnight(m, w)

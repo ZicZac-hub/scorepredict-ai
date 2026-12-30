@@ -83,6 +83,10 @@ class Work:
             rec = S.decision(self.root, day)
             view = None if rec else C.read(C.path_of(self.root, "outlook", day)) or {}
             got = rec or view.get("forecast") and {**view["forecast"], "cutoff": view["at"], "sha256": None}
+            if got and not rec:
+                expires = S.preview_expires(got)
+                if not expires or expires <= self.now or (C.read(S.waiting(self.root, day)) or {}).get("route") in ("midnight", "late"):
+                    continue
             if got and (rec is None or self.now < max(C.utc(f["kickoff_utc"]) for f in rec["fixtures"]) + C.timedelta(hours=3)):
                 out.append((day, got, bool(rec)))
         return out
@@ -211,7 +215,9 @@ def pair_selection(w):
 
 
 def result_settlement(w):
-    changed, reviewed = R.settle(w.root, w.now, w.scores), R.reviews(w.root, w.now, w.scores)
+    # Pair selection may have issued a lock since this pass started.
+    now = C.utc(w.clock())
+    changed, reviewed = R.settle(w.root, now, w.scores), R.reviews(w.root, now, w.scores)
     open_ = [f"{d} {t}" for d, t, _ in R.forecasts(w.root) if (C.read(R.result_path(w.root, d, t)) or {}).get("state") not in R.CLOSED]
     return result(f"{len(changed)} grades changed, {len(reviewed)} reviews written, {len(open_)} forecasts open", findings=[" ".join(x) for x in changed], missing=[f"no verified result yet: {x}" for x in open_], sources=["API-Football fixture answers", "the project's verified result files"], evidence={"changed": changed, "reviewed": reviewed, "disputed": sorted(w.scores.results.conflicts)})
 
@@ -360,7 +366,7 @@ def _risk(letter):
         for day, rec, _ in w.current():
             some = [x for x in rec["weaknesses"] if x["match"] == letter]
             found += [f"{day}: {x['text']}. That fails with {x['ends_all']:.0%}" if not x["kind"].endswith("not covered") else f"{day}: {x['text']}, which has {x['ends_all']:.0%}" for x in some]
-            evidence[day] = max((x["ends_all"] for x in some if not x["kind"].endswith("not covered")), default=0.)
+            evidence[day] = max((x["ends_all"] for x in some if S.shared_risk(rec, x)), default=0.)
         return result(f"largest shared risk of match {letter}: {max(evidence.values()):.0%}" if evidence else NOTHING, findings=found, sources=["the five lines and the combined grid"], matches=len(evidence), evidence={"largest_shared_risk": evidence})
     return run
 
@@ -539,9 +545,12 @@ def data_integrity(w):
     both = {p.stem for p in (base/"decisions").glob("*.json")} & {p.stem for p in (base/"skips").glob("*.json")}
     faults += [f"{d} has a forecast and a note that it has none" for d in sorted(both)]
     seen = {}
-    for day, track, rec in R.forecasts(w.root):
-        if not S.valid(rec):
+    for day, track, rec, valid in R.checked_forecasts(w.root):
+        if not valid:
             faults.append(f"{day} {track} fails its own check")
+            continue
+        if R.result_path(w.root, day, track).exists() and not R.saved_grade(w.root, rec).get("forecast"):
+            faults.append(f"{day} {track} has an inconsistent or unrelated grade")
         for f in rec["fixtures"] if track == C.MAIN else ():
             if f["fixture_id"] in seen and seen[f["fixture_id"]] != day:
                 faults.append(f"{S.named(f)} stands in the forecasts of {seen[f['fixture_id']]} and {day}")

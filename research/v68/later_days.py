@@ -85,6 +85,15 @@ def common_cutoff():
             hit = (tuple(tuple(x[1]) for x in actual) in {r[1:] for r in lines}
                    if lines and all(x[0] == "finished" for x in actual) else None)
             print("COMMON", name, len(full), [rows[full[k]]["fixture"]["fixture_id"] for k in (i, j)], actual, hit)
+            if name == "V68":
+                print("MATCHES", [selection.named(rows[full[k]]["fixture"]) for k in (i, j)])
+                for rule in ("A", "B", "H"):
+                    five = M.write(grids[i], grids[j], rule, keep=SETTINGS["lines"]["keep"], floor=C.LEAST)
+                    if five:
+                        landed = (tuple(tuple(x[1]) for x in actual) in {r[1:] for r in five}
+                                  if all(x[0] == "finished" for x in actual) else None)
+                        print("LINES", rule, M.D.text(five), round(sum(r[0] for r in five), 6),
+                              "shared result A/B", M.X.dependency(five), "hit", landed)
 
 
 def variants(a, b, c, v64, books, base, w):

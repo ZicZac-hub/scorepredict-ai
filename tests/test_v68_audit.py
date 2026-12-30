@@ -199,3 +199,111 @@ def test_bad_line_coverage_is_not_reported_as_an_expired_price(tmp_path, monkeyp
     monkeypatch.setattr(C, "LEAST", 1.0)
     assert S.stage(tmp_path, DAY, "T-60", ticking(at), C.settings(tmp_path), last=True) == "no forecast"
     assert "five" in str(C.read(S.stage_path(tmp_path, DAY, "T-60"))["why"])
+
+
+def test_conflict_after_a_win_removes_it_until_the_finals_agree(tmp_path):
+    from test_v68_results import LATER, grade, play
+    rows, rec = decided(tmp_path)
+    play(tmp_path, rows, rec, rec["lines"][0])
+    assert grade(tmp_path)["state"] == "won"
+    assert R.reviews(tmp_path, LATER+MIN, R.Scores(tmp_path, LATER+MIN)) == [DAY]
+    f = rec["fixtures"][0]
+    path = tmp_path/"v47_pro_five/results"/f"{f['fixture_id']}.json"
+    at = LATER + 2*MIN
+    saved = {**f, "provider": "API-Football", "score_basis": "regulation", "status": "FT",
+             "verified_at_utc": at.isoformat(), "home_goals": 8, "away_goals": 8}
+    put(path, saved)
+    found = R.Scores(tmp_path, at)
+    assert R.grade(rec, found)["state"] == "disputed"
+    assert R.settle(tmp_path, at, found) == [[DAY, C.MAIN, "disputed"]]
+    assert R.board(tmp_path, at, C.settings(tmp_path), found)["main"]["settled"] == 0
+    assert W.one_day(tmp_path, DAY, at, C.settings(tmp_path), {}, found)["review"] is None
+    assert grade(tmp_path)["corrections"][0]["state"] == "won"
+    home, away = map(int, rec["lines"][0][0].split("-"))
+    put(path, {**saved, "home_goals": home, "away_goals": away, "verified_at_utc": (at+MIN).isoformat()})
+    found = R.Scores(tmp_path, at+MIN)
+    assert R.settle(tmp_path, at+MIN, found) == [[DAY, C.MAIN, "won"]]
+    assert [g["state"] for g in grade(tmp_path)["corrections"]] == ["won", "disputed"]
+    assert R.board(tmp_path, at+MIN, C.settings(tmp_path), found)["main"]["won"] == 1
+    assert S.decision(tmp_path, DAY) == rec
+
+
+def test_a_matching_forecast_id_cannot_validate_an_inconsistent_grade(tmp_path):
+    import v68_notify as notify
+    from test_v68_results import LATER, grade, play
+    rows, rec = decided(tmp_path)
+    play(tmp_path, rows, rec, ["9-9", "9-9"])
+    good = grade(tmp_path)
+    at, settings = LATER+MIN, C.settings(tmp_path)
+    found = R.Scores(tmp_path, at)
+    assert good["state"] == "lost"
+    for change in ({"state": "won", "line": 1}, {"track": "T-25"}, {"day": "2000-01-01"},
+                   {"matches": good["matches"][::-1]}, {"alternative_five_won": True},
+                   {"scores": rec["lines"][0]}, {"scores": [None, None]}, {"at": rec["issued"]}):
+        put(R.result_path(tmp_path, DAY, C.MAIN), {**good, **change})
+        board = R.board(tmp_path, at, settings, found)
+        assert board["main"]["settled"] == 0 and board["main"]["states"] == {"invalid": 1}, change
+        assert W.day_state(tmp_path, DAY, at)[0] == "invalid"
+        assert W.record(tmp_path, {})["history"][0]["state"] == "invalid"
+        assert R.reviews(tmp_path, at, found) == []
+        assert not any("-result-" in key for key, _, _ in notify.events(tmp_path, at))
+    put(R.result_path(tmp_path, DAY, C.MAIN), good)
+    assert R.board(tmp_path, at, settings, found)["main"]["lost"] == 1
+
+
+def test_an_unlinked_stage_cannot_be_settled_or_reviewed(tmp_path):
+    from test_v68_results import LATER, play
+    from v68_world import reseal
+    rows, rec = decided(tmp_path)
+    at = later(tmp_path, rows, rec, 60)
+    assert S.stage(tmp_path, DAY, "T-60", ticking(at), C.settings(tmp_path)) == "forecast"
+    path = S.stage_path(tmp_path, DAY, "T-60")
+    put(path, reseal(C.read(path), decision="wrong"))
+    assert play(tmp_path, rows, rec, rec["lines"][0]) == [[DAY, C.MAIN, "won"]]
+    assert not R.result_path(tmp_path, DAY, "T-60").exists()
+    R.reviews(tmp_path, LATER+MIN, R.Scores(tmp_path, LATER+MIN))
+    assert C.read(C.path_of(tmp_path, "reviews", DAY))["later_moments"] == {}
+
+
+def test_first_grade_is_never_timestamped_before_the_lock(tmp_path):
+    import v68_worker as worker
+    world68(tmp_path)
+    worker.run(tmp_path, ticking(MIDNIGHT), {}, only=["pair-selection", "result-settlement"])
+    rec = S.decision(tmp_path, DAY)
+    g = C.read(R.result_path(tmp_path, DAY, C.MAIN))
+    assert g["state"] == "pending" and C.utc(g["at"]) >= C.utc(rec["issued"])
+    assert W.day_state(tmp_path, DAY, MIDNIGHT + MIN)[0] == "locked"
+
+
+def test_preview_expires_between_refreshes_even_on_a_cached_page(tmp_path):
+    world68(tmp_path)
+    at = MIDNIGHT - timedelta(seconds=50)
+    S.outlooks(tmp_path, [DAY], ticking(at), C.settings(tmp_path))
+    path = C.path_of(tmp_path, "outlook", DAY)
+    saved = C.read(path)
+    saved["forecast"]["matches"][0]["expires"] = (at + timedelta(seconds=20)).isoformat()
+    put(path, saved)
+    before = W.payload(tmp_path, at, DAY)
+    assert before["day"]["state"] == "provisional" and before["day"]["double"]
+    expired = at + timedelta(seconds=21)
+    after = W.payload(tmp_path, expired, DAY)
+    assert after["day"]["state"] == "researching" and "double" not in after["day"]
+    assert "expired" in after["day"]["seen"]["why"]
+    assert next(d for d in after["days"] if d["day"] == DAY)["state"] == "researching"
+    assert not next(d for d in after["ahead"] if d["day"] == DAY)["matches"]
+    assert not A.Work(tmp_path, ticking(expired), {}).current()
+    assert C.read(path) == saved
+
+
+def test_risk_summary_counts_uncovered_outcomes_but_not_a_four_line_risk(tmp_path):
+    from types import SimpleNamespace
+    _, rec = decided(tmp_path)
+    rec["lines"] = [["1-0", "1-0"], ["1-0", "0-1"], ["1-0", "1-1"], ["1-0", "2-1"], ["1-1", "0-0"]]
+    rec["weaknesses"] = [
+        {"match": "A", "kind": "one score on four or more lines", "text": "1-0 stands on 4 of 5 lines", "ends_all": .84},
+        {"match": "A", "kind": "away not covered", "text": "no line has an away win", "ends_all": .32}]
+    w = SimpleNamespace(current=lambda: [(DAY, rec, True)])
+    assert A.JOBS["match-a-risk"](w)["evidence"]["largest_shared_risk"][DAY] == .32
+    answers = W.explained(rec, {}, True, None, {}, C.settings(tmp_path))
+    summary = next(x["a"] for x in answers if x["q"] == "What would break every line?")
+    assert "away win" in str(summary) and "4 of 5" not in str(summary)

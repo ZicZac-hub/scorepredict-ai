@@ -62,7 +62,7 @@ const lamp = (name, v, fresh) => el('span', { cls: `lamp ${v == null ? 'none' : 
 function board(d) {
   const x = d.double, fresh = drawnDay !== d.day;
   const timer = !d.locked && d.lock_at ? el('span', {}, el('small', {}, 'Locks in '), el('span', { cls: 'big', id: 'timer', 'data-at': d.lock_at }, '')) : d.state === 'locked' ? el('span', {}, el('small', {}, 'First kickoff in '), el('span', { cls: 'big', id: 'timer', 'data-at': d.first_kickoff }, '')) : null;
-  const head = el('div', { cls: 'status' }, el('span', {}, el('b', {}, d.label), ' ', el('small', {}, d.locked ? `since ${when(d.issued)} Sydney` : x ? `worked out ${when(d.cutoff)} from ${whole(d.seen && d.seen.worked_out)} matches with fresh prices. It can change until the lock` : '')), timer);
+  const head = el('div', { cls: 'status' }, el('span', {}, el('b', {}, d.label), ' ', el('small', {}, d.locked ? `since ${when(d.issued)} Sydney` : x ? `worked out ${when(d.cutoff)} from ${whole(d.seen && d.seen.worked_out)} matches with fresh prices. Prices expire ${when(d.preview_expires)} Sydney. This pair can change` : '')), timer);
   if (!x) {
     const seen = d.seen || {};
     const why = d.why || [seen.why || 'V68 has not looked at this day yet'];
@@ -110,7 +110,7 @@ function officialPick(d) {
 
 function risks(d) {
   const x = d.double, f = x.fifth, a = x.alternative;
-  return section('Risk analysis', 'What all five lines need, and how often that goes wrong. A single such event ends the double.',
+  return section('Risk analysis', 'An uncovered result rules out all five lines. A score needed on four lines leaves one other chance.',
     el('div', { cls: 'cols' }, ['A', 'B'].map(letter => el('div', {}, el('h3', {}, `Match ${letter}`), x.weaknesses.filter(w => w.match === letter).map(w => el('div', { cls: 'risk' }, el('span', {}, w.text.split(': ').slice(1).join(': ')), el('span', { cls: 'nums' }, pct(w.ends_all, 0)), meter(w.ends_all)))))),
     el('p', { cls: 'small' }, f ? `Line five was changed from ${f.original.line.join(' and ')} to ${f.replacement.line.join(' and ')}. That costs ${pct(f.coverage_before - f.coverage_after, 2)} of chance.` : 'Line five is the fifth likeliest pair. Changing it would not have removed a shared risk at an acceptable cost.'),
     a.different ? [el('h3', {}, 'Alternative five'), el('p', {}, lines(a.lines)), el('p', { cls: 'small' }, `${pct(a.coverage)} together. ${a.rule}. It is shown for comparison and counted apart, and it is not the pick.`)] : null);

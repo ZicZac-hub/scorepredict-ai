@@ -42,6 +42,12 @@ def named(f):
     return f"{f['home_team']} v {f['away_team']}"
 
 
+def shared_risk(rec, warning):
+    """An uncovered result ends all five. A score repeated on just four leaves a fifth."""
+    side = "AB".index(warning["match"])
+    return warning["kind"] != "one score on four or more lines" or len({pair[side] for pair in rec["lines"]}) == 1
+
+
 def fixture(f):
     w = S67.wide(f)
     return {k: w.get(k) for k in KEEP}
@@ -448,6 +454,15 @@ def missed(root, day, name, now, why, s):
 
 
 # ------------------------------------------------------------------ the days that are still open
+
+def preview_expires(forecast):
+    """A preview can outlive a price between two passes. A sealed decision never expires."""
+    try:
+        a, b = forecast["matches"]
+        return min(C.utc(a["expires"]), C.utc(b["expires"]), C.utc(forecast["first_kickoff"]))
+    except C.BAD:
+        return None
+
 
 def outlooks(root, days, clock, s):
     """{day: its outlook}, all from one moment, so the football of both price-free calculations is learned once."""

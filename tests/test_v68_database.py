@@ -130,3 +130,22 @@ def test_github_away_or_a_damaged_download_is_repaired_by_the_next_run(hub, tmp_
     out = hub.call("select ziczac_archive.v68_sync()")
     assert out["copied"]["missing"] == 0 and out["rows"]["forecasts"] == 1 and hub.content("v68", path) == files[path]
     assert os.environ and LOCK
+
+
+def test_newer_dispute_or_wrong_line_hides_previous_win_without_deleting_it(hub, tmp_path):  # noqa: F811
+    from test_v68_results import grade, play
+    games, rec = decided(tmp_path)
+    play(tmp_path, games, rec, rec["lines"][0])
+    good = grade(tmp_path)
+    for n, (data, expected) in enumerate((
+        (good, "won"),
+        ({**good, "state": "disputed", "line": None}, None),
+        ({**good, "line": 2}, None),
+        ({**good, "state": "lost", "line": None}, None),
+        ({**good, "at": (MIDNIGHT + timedelta(hours=17)).isoformat()}, "won")
+    ), 1):
+        C.write(R.result_path(tmp_path, DAY, C.MAIN), data)
+        publish(hub, tmp_path, n)
+        hub.call("select ziczac_archive.v68_sync()")
+        assert rows(hub, "select state from ziczac_archive.v68_picks") == [(expected,)]
+    assert rows(hub, "select state from ziczac_archive.v68_outcomes where id=1") == [("won",)]
