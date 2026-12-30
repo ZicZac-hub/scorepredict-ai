@@ -204,7 +204,7 @@ def test_v66_keeps_every_lock_and_only_two_copies_a_day_of_a_provisional_preview
     assert (again["inserted"], again["pending"], again["held_back"], again["problems"]) == (1, 0, 3, {})      # the worker's new report alone
     with psycopg.connect(hub.url) as db:
         assert db.execute("select missing, held_back, frozen, agent_count, delayed from v66_private.health").fetchone() == (0, 3, 1, 10, False)
-        assert {r[0] for r in db.execute("select jobname from cron.job")} == {"ziczac-agents", "ziczac-history", "ziczac-verify"}
+        assert {r[0] for r in db.execute("select jobname from cron.job")} == {"ziczac-agents", "ziczac-history", "ziczac-v68", "ziczac-verify"}
 
 
 def _server():

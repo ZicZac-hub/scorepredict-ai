@@ -218,6 +218,46 @@ def locked_and_running():
                  if d["locked"] and d["status"] in ("locked", "pending") and d["ko"] > after), None)
 
 
+V68_SCREENS = {"Double 5": ("V68 Double 5", "Official V65 prediction", "next seven days"), "Matches": ("Match", "research"), "Models": ("V63 to V68 model comparison", "Model experiment centre"), "Record": ("Accuracy", "Can V68 replace V65?", "Historical results", "Backtesting"),
+               "System": ("AI agent live status", "API health", "Database health", "System monitoring", "Telegram notifications")}
+
+
+def check_v68(browser, problems):
+    """The V68 testing engine's page: every part opens, fits the screen, and says that V65 stays the official pick."""
+    for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
+        page = browser.new_page(viewport={"width": width, "height": height})
+        page.on("pageerror", lambda e: problems.append(f"V68 script error: {e}"))
+        page.on("response", lambda r: r.status >= 400 and "ziczac_v68" in r.url and problems.append(f"V68: missing page file: {r.url}"))
+        page.goto(f"http://localhost:{PORT}/?view=v68", wait_until="domcontentloaded")
+        handle = page.wait_for_selector('iframe[title*="ziczac_v68"]', timeout=120000)
+        frame = handle.content_frame()
+        frame.wait_for_selector("#main h1", timeout=90000)
+        box = handle.bounding_box()
+        if not box or box["x"] or box["y"] or abs(box["width"] - width) > 1 or abs(box["height"] - height) > 1:
+            problems.append(f"{device}: the V68 page does not fill the screen: {box}")
+        for name, words in V68_SCREENS.items():
+            frame.locator("#nav button", has_text=name).click()
+            page.wait_for_timeout(500)
+            text = frame.inner_text("#main")
+            page.screenshot(path=OUT / f"{device}-v68-{name.split()[0].lower()}.png")
+            missing = [w for w in (*words, "V65, which stays the official pick", "1800 858 858") if w not in text]
+            if missing:
+                problems.append(f"{device} V68 {name}: missing {missing}")
+            if re.search(r"undefined|NaN|\[object|Traceback", text):
+                problems.append(f"{device} V68 {name}: shows an unfinished value")
+            if frame.evaluate("document.documentElement.scrollWidth - innerWidth") > 1:
+                problems.append(f"{device} V68 {name}: too wide")
+        days = frame.locator("#nav button", has_text="Double 5")
+        days.click()
+        other = frame.locator('.days button[aria-pressed="false"]').first
+        if other.count():
+            want = other.inner_text().split("\n")[0]
+            other.click()
+            frame.locator('.days button[aria-pressed="true"]', has_text=want).wait_for(timeout=30000)
+        print(device, "V68 page opened, all five parts")
+        page.close()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     env = {k: val for k, val in os.environ.items() if k not in ("ZICZAC_STUDIO", "ZICZAC_ACCESS_PASSWORD")}
@@ -235,6 +275,7 @@ def main():
             browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
             check_outcome_highlight(browser)
             check_finished_matches(browser)
+            check_v68(browser, problems)
             for device, width, height in (("phone", 390, 844), ("laptop", 1440, 900)):
                 page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=2 if width < 500 else 1)
                 page.on("pageerror", lambda e: problems.append(f"script error: {e}"))

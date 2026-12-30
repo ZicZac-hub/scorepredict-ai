@@ -23,7 +23,7 @@ import v68_select as S
 
 ROOT = Path(__file__).resolve().parent/"data"
 PLACE = f"data/{C.DIR}"
-PAUSE, NEAR = 240, 60                        # seconds between passes, and close to a timed step
+PAUSE, NEAR = 300, 60                        # seconds between passes, and close to a timed step
 CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a timed step, for at most 25 minutes more
 ONCE = ("decisions", "skips", "stages", "comparisons", "ai")
 

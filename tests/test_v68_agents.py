@@ -211,6 +211,34 @@ def test_before_a_moment_the_pair_gets_fresh_prices_absences_and_lineups(tmp_pat
     assert Q.needs(tmp_path, at + timedelta(minutes=1)) == [] and Q.next_sweep(tmp_path, at) is None or Q.next_sweep(tmp_path, at) > at
 
 
+# ------------------------------------------------------------------ the database copy
+
+HEALTH = {"last_copy": "2026-12-30T13:00:00+00:00", "delayed": False, "records": 40, "versions": 50, "missing": 0, "forecasts": 1, "without_rows": 0, "damaged": 0, "size": "146 MB"}
+
+
+@pytest.mark.parametrize("change, state", [({}, "healthy"), ({"missing": 3}, "behind"), ({"delayed": True}, "behind"), ({"damaged": 1}, "damaged"), ({"last_copy": None}, "empty")])
+def test_the_database_copy_is_shown_as_it_says(tmp_path, change, state):
+    decided(tmp_path)
+    get = lambda url, **_: type("R", (), {"raise_for_status": lambda self: None, "json": lambda self: {**HEALTH, **change}})()      # noqa: E731
+    rec, _ = A.run_agent(A.Work(tmp_path, ticking(LOCK, .01), {"V68_DATABASE_HEALTH": "https://x.example/health"}, get=get), "data-integrity")
+    note = C.read(tmp_path/"v68/database.json")
+    assert rec["status"] == "successful" and note["state"] == state and note["records"] == 40 and state in rec["summary"]
+
+
+def test_a_database_that_is_away_stops_nothing_and_is_said(tmp_path):
+    decided(tmp_path)
+    tries = []
+
+    def get(url, **_):
+        tries.append(url)
+        raise OSError("down")
+    rec, _ = A.run_agent(A.Work(tmp_path, ticking(LOCK, .01), {"V68_DATABASE_HEALTH": "https://x.example/health"}, get=get), "data-integrity")
+    note = C.read(tmp_path/"v68/database.json")
+    assert rec["status"] == "successful" and len(tries) == 2 and note["state"] == "unreachable" and "GitHub still holds" in note["why"] and S.decision(tmp_path, DAY)
+    A.run_agent(A.Work(tmp_path, ticking(LOCK, .01), {}, get=get), "data-integrity")
+    assert len(tries) == 2
+
+
 # ------------------------------------------------------------------ messages
 
 def test_every_message_stays_a_dry_run_until_the_owner_names_a_place(tmp_path):

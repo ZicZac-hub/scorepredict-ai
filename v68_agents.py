@@ -19,6 +19,7 @@ import v68_ai as ai
 import v68_collect as collector
 import v68_config as C
 import v68_consensus as N
+import v68_database as database
 import v68_dossier as D
 import v68_math as M
 import v68_notify as notify
@@ -53,7 +54,7 @@ AGENTS = {
     "accuracy": (20, "Accuracy and calibration", STATISTICS, 15, "the running record of V68, the engines and the later moments", "nothing: it only counts"),
     "independent-auditor": (21, "Independent auditor", STATISTICS, 10, "works every forecast out again with separate code", "nothing: it raises an alarm"),
     "continuous-research": (24, "Continuous research", STATISTICS, 60, "turns the running record into questions for the next study", "nothing until a person reviews an idea"),
-    "data-integrity": (25, "Data integrity", PROGRAM, 30, "seals, duplicates, identities, times and leaks in every saved record", "nothing: it raises an alarm"),
+    "data-integrity": (25, "Data integrity", PROGRAM, 30, "seals, duplicates, identities, times and leaks in every saved record, and the state of the database copy", "nothing: it raises an alarm"),
     "system-health": (22, "System health", WATCH, 10, "late or failing workers, missed moments, allowances, messages", "nothing: it raises an alarm"),
 }
 
@@ -61,9 +62,10 @@ AGENTS = {
 class Work:
     """What one pass knows."""
 
-    def __init__(self, root, clock, env=None, request=None, post=None):
+    def __init__(self, root, clock, env=None, request=None, post=None, get=None):
         self.root, self.clock, self.now = Path(root), clock, C.utc(clock())
         self.env, self.request, self.post = os.environ if env is None else env, request, post
+        self.get = get
         self.s = C.settings(self.root)
 
     @cached_property
@@ -538,7 +540,9 @@ def data_integrity(w):
             if f["fixture_id"] in seen and seen[f["fixture_id"]] != day:
                 faults.append(f"{S.named(f)} stands in the forecasts of {seen[f['fixture_id']]} and {day}")
             seen[f["fixture_id"]] = day
-    return result(f"{n} records checked, {len(faults)} faults", findings=faults or ["every seal, day, identity and time is in order"], sources=["data/v68"], problems=faults, evidence={"records": n})
+    copy = database.check(w.root, w.now, w.env, w.get)
+    return result(f"{n} records checked, {len(faults)} faults" + (f". Database copy: {copy['state']}" if copy else ""), findings=faults or ["every seal, day, identity and time is in order"], sources=["data/v68", *(["the database's own counts"] if copy else [])], problems=faults, evidence={"records": n, "database": copy},
+                  missing=[f"database copy: {copy['why']}"] if copy and copy["why"] else [] if copy else ["the database copy was not asked"])
 
 
 def system_health(w):
