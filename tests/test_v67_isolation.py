@@ -171,10 +171,11 @@ def test_9_nothing_outside_its_own_folder_is_ever_written(tmp_path):
 
 
 def test_no_official_module_reads_v67():
-    """Only the page's door, the archive and V67 itself may name it."""
+    """Only the page's door, the archive, V67 itself and the V68 test that compares it may name it. Nobody official reads V68:
+    tests/test_v68_select.py."""
     allowed = {"matchday_site.py"}
     for path in REPO.glob("*.py"):
-        if not path.name.startswith("v67_") and path.name not in allowed:
+        if not path.name.startswith(("v67_", "v68_")) and path.name not in allowed:
             assert "v67" not in path.read_text(encoding="utf-8").casefold(), path.name
 
 
