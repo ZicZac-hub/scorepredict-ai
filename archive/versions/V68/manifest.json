@@ -1,0 +1,592 @@
+{
+ "schema": 1,
+ "version": "V68",
+ "tag": "version/V68",
+ "commit": "2bb31b386a8f232aea98d04c834f3863362ca94b",
+ "commit_time_utc": "2026-12-30T16:40:05+00:00",
+ "commit_subject": "Merge pull request #512 from ZicZac-hub/claude/v68-engine",
+ "pull_request": 512,
+ "first_commit": "2bb31b386a8f232aea98d04c834f3863362ca94b",
+ "identified_by": "label in the commit",
+ "note": "Registered automatically when its files reached main.",
+ "summary": "Status words: live (runs on GitHub or the site today), research (runs, no say in a pick), stopped (kept, not running).",
+ "stages": [],
+ "ai_use": null,
+ "source_tree": {
+  "git_tree": "ae7914f39a62305f78d80edd0250ba66cf1c9d8d",
+  "files_without_data": 1375
+ },
+ "own_code": [
+  {
+   "path": "research/v68/engines_study.py",
+   "bytes": 23763,
+   "sha256": "628c5193b102a01bd91990f84b516be0d8a63174271d706e27d6e15dee872a23"
+  },
+  {
+   "path": "tests/v68_world.py",
+   "bytes": 1751,
+   "sha256": "6fc053841c1a7203ae3edce35f9b39cd8363658c752a3052937dea955f3fa9df"
+  },
+  {
+   "path": "v68_agents.py",
+   "bytes": 43955,
+   "sha256": "25ac48e8ef865a32702fc44a9bec147de19f322e136482b5e4f25c0ed0f581c3"
+  },
+  {
+   "path": "v68_ai.py",
+   "bytes": 17927,
+   "sha256": "9de5ed98568b323cfa87cade478b8a3f43b8ab407273742a7ce70d00b3ad69b4"
+  },
+  {
+   "path": "v68_collect.py",
+   "bytes": 13895,
+   "sha256": "1c58c6456555d9193bbd152cf0f3bc4304a5a5b55772b5c1029ae0b7a2ccdfc0"
+  },
+  {
+   "path": "v68_config.py",
+   "bytes": 5194,
+   "sha256": "1ac15b9bc7c1bd1055fe0d9cd8dd47207b2fc2159a2dd629a419a7d4e7db8ede"
+  },
+  {
+   "path": "v68_consensus.py",
+   "bytes": 7328,
+   "sha256": "afb699ad07120616a3861e563b1c6926b697e81e7bf6662df1079ef489de3aa6"
+  },
+  {
+   "path": "v68_database.py",
+   "bytes": 3400,
+   "sha256": "9cb296ee770f7723dd5d42e56fe20e2556b80a84d18cf68f2072cad76700d9f3"
+  },
+  {
+   "path": "v68_dossier.py",
+   "bytes": 14784,
+   "sha256": "01ffe8d44d6d8a2017c0e8036c544350d96c8b4e0b0e3b263f68a9052e32ba58"
+  },
+  {
+   "path": "v68_engines.py",
+   "bytes": 12090,
+   "sha256": "749e2069ee585086318799aede94b7b308afe39d13ca6cff747e185bbb68f838"
+  },
+  {
+   "path": "v68_math.py",
+   "bytes": 14615,
+   "sha256": "212a76a0b424ca61ef9d8fc101253d47a03a9bb1347609e0b117043488746c07"
+  },
+  {
+   "path": "v68_notify.py",
+   "bytes": 7354,
+   "sha256": "13620410a793ccd4a7caf740e9e1b39537ad3c4166dfb7af097f86583373c8cb"
+  },
+  {
+   "path": "v68_results.py",
+   "bytes": 21636,
+   "sha256": "3b394c50d1daca8e2330ce54081c806ff3b3def9a8a677b5a29d343424317de0"
+  },
+  {
+   "path": "v68_select.py",
+   "bytes": 31043,
+   "sha256": "ded4954f7eea7d48d20263a1d412b8a5db873eca135c780d4c33215de263cf8d"
+  },
+  {
+   "path": "v68_site.py",
+   "bytes": 29773,
+   "sha256": "c6bd7f9033c1435755bdbaa81ae576c968cbf9fb92dbbeec2b0bfae281ee1739"
+  },
+  {
+   "path": "v68_view.py",
+   "bytes": 3297,
+   "sha256": "8328febbb48bdeebe06e7061e13a672ce113c1482c9b4fd72021a3a2c6ddf250"
+  },
+  {
+   "path": "v68_worker.py",
+   "bytes": 8857,
+   "sha256": "4eadcf9360529737f9283e58c55bc12b4f0da807876637eb13bb6fe03a3991d5"
+  }
+ ],
+ "own_notes": [
+  {
+   "path": "V68_FEATURES.md",
+   "bytes": 4765,
+   "sha256": "eaa37a3d4463b5a069da389ec0d79bbf644f0555769d08712f175d62c0115728"
+  },
+  {
+   "path": "V68_TESTING.md",
+   "bytes": 5737,
+   "sha256": "10f277d2ee7a56dc4534e0436efbaf98d9342256662e1e8b8519b8b38a4eaa92"
+  },
+  {
+   "path": "research/v68/REPORT.md",
+   "bytes": 5176,
+   "sha256": "4996e08a12483d63a9f2900b0408416d7e281335f3e48a9070bb6b3c78ca03c8"
+  }
+ ],
+ "own_tests": [
+  {
+   "path": "tests/test_v68_agents.py",
+   "bytes": 22717,
+   "sha256": "df80201ab8db15e16a59a706a8a8d5562853118fc63de8322d358c7369f86964"
+  },
+  {
+   "path": "tests/test_v68_ai.py",
+   "bytes": 8567,
+   "sha256": "a64d0280e2636dd405deef74db2ee8f38c15c60be39a37b9e82f7f7a403cb61d"
+  },
+  {
+   "path": "tests/test_v68_consensus.py",
+   "bytes": 4235,
+   "sha256": "c1b1dfc29d70d5e65fc242640959184afb45991307ab92a899840ec99afab647"
+  },
+  {
+   "path": "tests/test_v68_database.py",
+   "bytes": 7961,
+   "sha256": "d806c7868a5c0ac7b2f8fe59c0cde46a4f42904249c1be31c4a53601c92b8954"
+  },
+  {
+   "path": "tests/test_v68_known_weaknesses.py",
+   "bytes": 7691,
+   "sha256": "bfd7dde9c700c56a816b9402b87e50a870a295c9b69404edd1a02a01571dc060"
+  },
+  {
+   "path": "tests/test_v68_math.py",
+   "bytes": 8335,
+   "sha256": "1677a68783233e7f4063ab1506e252761f2883ca82b36b180d69db0c23b44928"
+  },
+  {
+   "path": "tests/test_v68_results.py",
+   "bytes": 9046,
+   "sha256": "43af4db8059b05384619dc7b4eb6031d95ebfe1819726ae265c305cace254f5a"
+  },
+  {
+   "path": "tests/test_v68_select.py",
+   "bytes": 17434,
+   "sha256": "da534f496fc30e92a11cf34dae29f5b252c360a5a92a3d01d287676432f3cd79"
+  },
+  {
+   "path": "tests/test_v68_site.py",
+   "bytes": 8106,
+   "sha256": "9e7ac4640356324f36cfd6624f1486e9d986c3049b2d696ad18e4771a3d9ddbd"
+  }
+ ],
+ "own_workflows": [
+  {
+   "path": ".github/workflows/v68-testing.yml",
+   "bytes": 4031,
+   "sha256": "3c8e8e5909c2fbd119d62c18026959264a2228b3152e9c94901203eb8b9bc2d2"
+  }
+ ],
+ "other_own_files": [
+  {
+   "path": "research/v68/protocol.json",
+   "bytes": 3519,
+   "sha256": "a002675f423d1439c5b676df69444a461609452fe16858628d7207adcc1c0628"
+  },
+  {
+   "path": "research/v68/results.json",
+   "bytes": 37607,
+   "sha256": "81959cba2a6e33d327a119e9c9b40ad0600879836604106577ff7a2358d59e6d"
+  },
+  {
+   "path": "supabase/functions/v68-health/index.ts",
+   "bytes": 1858,
+   "sha256": "37548a130a22ecc17b01841f9cc2df4c7be99675865f4e2ae311f95bf29351f0"
+  },
+  {
+   "path": "v68_web/app.css",
+   "bytes": 9435,
+   "sha256": "5193010a334519131794ec561891fe0fcdc86dca7136000639da75269ba7a8dd"
+  },
+  {
+   "path": "v68_web/app.js",
+   "bytes": 42262,
+   "sha256": "1d45541bd42e8cf4df3d285d944a731a5936a3bd3266eee4b95071a5cd91df93"
+  },
+  {
+   "path": "v68_web/fonts/anton-OFL.txt",
+   "bytes": 4484,
+   "sha256": "ee67e6ee22790b7929f1a3769ca2801d565c64b5a9096942c1adf5596de9c9e4"
+  },
+  {
+   "path": "v68_web/fonts/anton.woff",
+   "bytes": 30900,
+   "sha256": "f79fd2131d5d014ce1d103c4105fce4de7adeed59590ac456e84a6e5c6f35ca8"
+  },
+  {
+   "path": "v68_web/fonts/dmsans-OFL.txt",
+   "bytes": 4482,
+   "sha256": "9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1"
+  },
+  {
+   "path": "v68_web/fonts/dmsans.woff",
+   "bytes": 78344,
+   "sha256": "7574e360070b226596b0702107f1798fd4da3cdfcc62412a16e046cdf0f4776d"
+  },
+  {
+   "path": "v68_web/index.html",
+   "bytes": 414,
+   "sha256": "3ec8f21f27df72fd182ff9e36aa59d05b51f1571e829f0f5395b7a0033161da2"
+  }
+ ],
+ "saved_settings": [
+  {
+   "path": "data/v68/protocol.json",
+   "sha256": "08e0df0783dbdc248e5d1c10f63c3875d71df8923014d376129a5b0e23d1fc3d"
+  },
+  {
+   "path": "data/v68/weights.json",
+   "sha256": "661ef78c53785aa9243595cc3d3a52cad6bc8d919e4491819283fe15a144bc36"
+  }
+ ],
+ "dependencies": {
+  "requirements.txt": [
+   "streamlit>=1.36,<2",
+   "pandas>=2.1,<3",
+   "numpy>=1.26,<3",
+   "requests>=2.31,<3",
+   "pycountry>=24.6,<26",
+   "",
+   "psycopg[binary]>=3.2,<4"
+  ],
+  "research-requirements.txt": [
+   "-r requirements.txt",
+   "scikit-learn>=1.5,<2",
+   "scipy>=1.11,<2"
+  ]
+ },
+ "website_files": [
+  "app.py",
+  "matchday_site.py",
+  "matchday_web/app.css",
+  "matchday_web/app.js",
+  "matchday_web/ball.js",
+  "matchday_web/chatbot.js",
+  "matchday_web/index.html",
+  "matchday_web/motion.js",
+  "matchday_web/teams.js",
+  "matchday_web/version.txt"
+ ],
+ "workflows": [
+  ".github/workflows/all-methods-tournament.yml",
+  ".github/workflows/backfill-verified-results.yml",
+  ".github/workflows/continuous-five-double-bot.yml",
+  ".github/workflows/dc-ablation.yml",
+  ".github/workflows/dc-decay-study.yml",
+  ".github/workflows/deploy-pwa.yml",
+  ".github/workflows/diagnose-collection-health.yml",
+  ".github/workflows/dynamic-dc-replay.yml",
+  ".github/workflows/fast-website-results.yml",
+  ".github/workflows/goal-api-check.yml",
+  ".github/workflows/goal-distribution-2025-26.yml",
+  ".github/workflows/goal-distribution-study.yml",
+  ".github/workflows/history-archive.yml",
+  ".github/workflows/index-prediction-evidence.yml",
+  ".github/workflows/model-backtest.yml",
+  ".github/workflows/prediction-tests.yml",
+  ".github/workflows/prematch-evidence.yml",
+  ".github/workflows/professional-model-research.yml",
+  ".github/workflows/sportmonks-xg-access.yml",
+  ".github/workflows/sportmonks-xg-shadow.yml",
+  ".github/workflows/stale-collection-recovery.yml",
+  ".github/workflows/streamlit-live-smoke.yml",
+  ".github/workflows/test-verified-backfill-publication.yml",
+  ".github/workflows/v14-robust-validation.yml",
+  ".github/workflows/v15-source-audit.yml",
+  ".github/workflows/v21-historical-benchmark.yml",
+  ".github/workflows/v42-research-watchdog.yml",
+  ".github/workflows/v44-bayesian-rate-calibration.yml",
+  ".github/workflows/v44-bounded-recovery-activation.yml",
+  ".github/workflows/v44-evidence-audit.yml",
+  ".github/workflows/v44-fresh-history-research.yml",
+  ".github/workflows/v44-goal-calibration.yml",
+  ".github/workflows/v44-joint-pair-transfer.yml",
+  ".github/workflows/v44-joint-rate-tilt.yml",
+  ".github/workflows/v44-legacy-replay.yml",
+  ".github/workflows/v44-paired-uncertainty.yml",
+  ".github/workflows/v44-recovery-verification.yml",
+  ".github/workflows/v44-source-settlement-audit.yml",
+  ".github/workflows/v44-v37-batched-backfill.yml",
+  ".github/workflows/v45-calibration-audit.yml",
+  ".github/workflows/v45-common-pair-comparison.yml",
+  ".github/workflows/v45-common-pair-weight-audit.yml",
+  ".github/workflows/v45-daily-selection.yml",
+  ".github/workflows/v45-data-intelligence.yml",
+  ".github/workflows/v45-independent-leg-trial.yml",
+  ".github/workflows/v45-market-automation.yml",
+  ".github/workflows/v45-sydney-date-discovery.yml",
+  ".github/workflows/v45-v13-selection-trial.yml",
+  ".github/workflows/v46-shared-match-pace.yml",
+  ".github/workflows/v47-pro-five.yml",
+  ".github/workflows/v51-provider-diagnostics.yml",
+  ".github/workflows/v51-research.yml",
+  ".github/workflows/v52-1-diagnostics.yml",
+  ".github/workflows/v52-2-research.yml",
+  ".github/workflows/v52-2-shadow.yml",
+  ".github/workflows/v52-3-research.yml",
+  ".github/workflows/v52-4-research.yml",
+  ".github/workflows/v52-research.yml",
+  ".github/workflows/v59-research.yml",
+  ".github/workflows/v64-unofficial.yml",
+  ".github/workflows/v65-1-shadow.yml",
+  ".github/workflows/v65-research.yml",
+  ".github/workflows/v67-adaptive.yml",
+  ".github/workflows/v67-testing.yml",
+  ".github/workflows/v68-testing.yml",
+  ".github/workflows/v8-challenger-validation.yml",
+  ".github/workflows/verified-xg-evidence.yml",
+  ".github/workflows/verify-openai-api-billing-20261123.yml",
+  ".github/workflows/verify-prospective-results.yml",
+  ".github/workflows/website-check.yml",
+  ".github/workflows/windows-backup-test.yml",
+  ".github/workflows/ziczac-unified-audit.yml",
+  ".github/workflows/zz-agents.yml"
+ ],
+ "known_limits_from_its_notes": {},
+ "notes_added_later": [],
+ "changes": {
+  "since": "V67",
+  "added": [
+   ".github/workflows/v67-adaptive.yml",
+   ".github/workflows/v68-testing.yml",
+   "V68_FEATURES.md",
+   "V68_TESTING.md",
+   "archive/versions/V67/manifest.json",
+   "research/auto/2026-12-29.md",
+   "research/auto/2026-12-30.md",
+   "research/auto/v51_bench_2026-12-29.json",
+   "research/auto/v51_bench_2026-12-30.json",
+   "research/auto/v51_bench_leagues.py",
+   "research/auto/v51_bench_lowscores.py",
+   "research/v67/asof.json",
+   "research/v67/asof.py",
+   "research/v67/diversification.py",
+   "research/v67/first/REPORT.md",
+   "research/v67/first/results.json",
+   "research/v67/repair.json",
+   "research/v67/repair.py",
+   "research/v67/second/REPORT.md",
+   "research/v67/second/repair.json",
+   "research/v67/second/results.json",
+   "research/v68/REPORT.md",
+   "research/v68/engines_study.py",
+   "research/v68/protocol.json",
+   "research/v68/results.json",
+   "supabase/functions/v68-health/index.ts",
+   "supabase/migrations/20261231160000_v68_records.sql",
+   "tests/test_fresher_prices.py",
+   "tests/test_v65_1_trials.py",
+   "tests/test_v65_coverage.py",
+   "tests/test_v67_diversification.py",
+   "tests/test_v67_identity.py",
+   "tests/test_v67_learning.py",
+   "tests/test_v67_lookahead.py",
+   "tests/test_v67_repair.py",
+   "tests/test_v67_sources.py",
+   "tests/test_v67_trials.py",
+   "tests/test_v67_verified_comparison.py",
+   "tests/test_v68_agents.py",
+   "tests/test_v68_ai.py",
+   "tests/test_v68_consensus.py",
+   "tests/test_v68_database.py",
+   "tests/test_v68_known_weaknesses.py",
+   "tests/test_v68_math.py",
+   "tests/test_v68_results.py",
+   "tests/test_v68_select.py",
+   "tests/test_v68_site.py",
+   "tests/test_zz_agent_accuracy.py",
+   "tests/v68_world.py",
+   "v65_1_trials.py",
+   "v65_coverage.py",
+   "v67_diversification.py",
+   "v67_learning.py",
+   "v67_matched.py",
+   "v67_sources.py",
+   "v67_tracks.py",
+   "v67_trials.py",
+   "v68_agents.py",
+   "v68_ai.py",
+   "v68_collect.py",
+   "v68_config.py",
+   "v68_consensus.py",
+   "v68_database.py",
+   "v68_dossier.py",
+   "v68_engines.py",
+   "v68_math.py",
+   "v68_notify.py",
+   "v68_results.py",
+   "v68_select.py",
+   "v68_site.py",
+   "v68_view.py",
+   "v68_web/app.css",
+   "v68_web/app.js",
+   "v68_web/fonts/anton-OFL.txt",
+   "v68_web/fonts/anton.woff",
+   "v68_web/fonts/dmsans-OFL.txt",
+   "v68_web/fonts/dmsans.woff",
+   "v68_web/index.html",
+   "v68_worker.py",
+   "zz_agent_accuracy.py"
+  ],
+  "changed": [
+   ".github/workflows/backfill-verified-results.yml",
+   ".github/workflows/v65-1-shadow.yml",
+   ".github/workflows/website-check.yml",
+   "CONTINUOUS_FIVE_DOUBLE_BOT.md",
+   "README.md",
+   "V65_OFFICIAL.md",
+   "V67_TESTING.md",
+   "archive/versions/README.md",
+   "archive/versions/registry.json",
+   "archive/versions/revisions.jsonl",
+   "archive_tools/history.py",
+   "archive_tools/integrity.py",
+   "continuous_accuracy_bot.py",
+   "continuous_bot_ui.py",
+   "hit_miss.py",
+   "llm_research_panel.py",
+   "matchday_site.py",
+   "matchday_web/app.js",
+   "matchday_web/index.html",
+   "matchday_web/version.txt",
+   "research/auto/ideas.json",
+   "research/v52/DASHBOARD.md",
+   "research/v52/SETTLEMENT.md",
+   "research/v52/bug_registry.json",
+   "research/v52/failure_analysis.json",
+   "research/v52/historical_audit.json",
+   "research/v52/historical_audit.md",
+   "research/v52/registry_validation.json",
+   "research/v52/regressions_2026_12_12_13.json",
+   "research/v52/version_registry.json",
+   "research/v67/FEATURES.md",
+   "research/v67/REPORT.md",
+   "research/v67/replay.py",
+   "research/v67/results.json",
+   "research/v67/study.py",
+   "scripts/check_website.py",
+   "scripts/rebase_keep_reports.sh",
+   "supabase/README.md",
+   "tests/test_history_database.py",
+   "tests/test_unofficial_pair.py",
+   "tests/test_v30_full_slate_audit.py",
+   "tests/test_v51_v5_repairs.py",
+   "tests/test_v65_1_isolation.py",
+   "tests/test_v65_early.py",
+   "tests/test_v65_engine.py",
+   "tests/test_v67_isolation.py",
+   "tests/test_v67_math.py",
+   "tests/test_v67_site.py",
+   "tests/test_v67_worker.py",
+   "tests/test_zz_agent_v57.py",
+   "unofficial_pair.py",
+   "v28_independent_pair_trial.py",
+   "v29_pair_sensitivity.py",
+   "v30_full_slate_audit.py",
+   "v47_pro_five.py",
+   "v51_full_evidence.py",
+   "v51_model.py",
+   "v51_sources.py",
+   "v59_owner_pair.py",
+   "v63_evidence.py",
+   "v64_data.py",
+   "v65_1_choices.py",
+   "v65_1_collect.py",
+   "v65_1_intel.py",
+   "v65_1_page.py",
+   "v65_1_record.py",
+   "v65_1_select.py",
+   "v65_1_worker.py",
+   "v65_double.py",
+   "v65_early.py",
+   "v65_site.py",
+   "v66_scoreboard.py",
+   "v67_agents.py",
+   "v67_collect.py",
+   "v67_config.py",
+   "v67_football.py",
+   "v67_market.py",
+   "v67_math.py",
+   "v67_results.py",
+   "v67_select.py",
+   "v67_site.py",
+   "v67_worker.py",
+   "verified_result_index.py",
+   "zz_agent_critic.py",
+   "zz_agent_diagnosis.py",
+   "zz_agent_matches.py",
+   "zz_agent_shadow.py",
+   "zz_agent_tasks.py",
+   "zz_agent_tools.py",
+   "zz_agent_v65.py",
+   "zz_agent_watch.py"
+  ],
+  "removed": [],
+  "commits": [
+   "11b4f4e377 V68: the database's health answers only this repository's own job",
+   "d05f35f56d V68: plain wording of shared risks",
+   "613412a94f V68: show the pair V65 has already named",
+   "40ec83d13f V68: the isolation tests of V65.1 and V67 know the new test engine",
+   "806a052d83 V68: documents",
+   "0013b49d7c V68: page, workflow, archive and database copy",
+   "564516b2e5 V68: twenty-five workers, runner, protocol and tests",
+   "d05e6733b2 V68: consensus testing engine beside V65, first part",
+   "71162c8370 Repair five V65 and V65.1 faults still on main, each with a regression test",
+   "f986a896f1 Auto research 30 Dec 2026: league ideas vs V51, scoreboard, V65 status (#510)",
+   "5494ce6804 data: V52 research refit and audit [skip ci]",
+   "d36b8e0519 Guard V65 previews and allow a price-supported fifth line for the 31 December official pair (#508)",
+   "d1c041cf35 Verify regulation results, audit market coverage and compare sealed forecasts on matching fixtures (#506)",
+   "fe6847c597 V65.1 shadow reliability, team-strength forecasts and matched comparisons (#505)",
+   "c2961929be data: V52 research refit and audit [skip ci]",
+   "873b224b80 V67: the gate before a new version needs only what the engine has (#504)",
+   "aaab1dbad5 V67: run the adaptive fifth line in shadow alongside rule B (#503)",
+   "08a1652cf6 V67: replays count every fact from its own receipt, ideas are tested and written down, second sources (#502)",
+   "7d27a29406 V67: every forecast graded on its own matches, no old price in a grid, three research tracks (#501)",
+   "4634a0986d data: V52 research refit and audit [skip ci]",
+   "da45e9c294 Auto research 29 Dec 2026: low-score ideas vs V51, scoreboard, V65 status (#500)",
+   "5ace3d00b6 V67: corrected comparisons, private trials, fuller reviews, worker reports and page",
+   "b226d5561f V67: judge every price at the common cutoff, moments before the lock, no future results in the replay",
+   "7171030929 Fresher prices: top leagues every three hours, older prices never replace newer ones (#497)",
+   "c65c42b51e Two unofficial pairs a day, with the official pair's share of the work (#496)",
+   "8f580b3d5c Say who named the pair without naming another engine",
+   "d49721202c Unofficial pick for 30 December: ASM Oran v WA Tlemcen, Masr v Smouha",
+   "fea586716e V67 testing: 90% bookmakers, 10% football, by the owner's decision"
+  ],
+  "commits_total": 28,
+  "fixes": [
+   "71162c8370 Repair five V65 and V65.1 faults still on main, each with a regression test",
+   "d1c041cf35 Verify regulation results, audit market coverage and compare sealed forecasts on matching fixtures (#506)",
+   "5ace3d00b6 V67: corrected comparisons, private trials, fuller reviews, worker reports and page"
+  ],
+  "compare": "https://github.com/ZicZac-hub/scorepredict-ai/compare/7c95da66a5d8...2bb31b386a8f"
+ },
+ "checks_on_commit": [
+  {
+   "name": "archive",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "collect",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "follow",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "regression",
+   "conclusion": null,
+   "finished_at": null
+  },
+  {
+   "name": "website",
+   "conclusion": null,
+   "finished_at": null
+  }
+ ],
+ "deployment": {
+  "how": "Streamlit serves the main branch, so a version is live code from the time its commit reached main.",
+  "on_main_from_utc": "2026-12-30T16:40:05+00:00"
+ },
+ "recorded_at_utc": "2026-12-30T16:41:53+00:00"
+}
