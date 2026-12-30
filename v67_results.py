@@ -13,6 +13,7 @@ import v66_data as raw
 import v67_config as C
 import v67_diversification as diversification
 import v67_math as X
+import v67_matched as matched
 import v67_select as S
 import v67_tracks as T
 from v66_scoreboard import Results, interval, ranges, wilson
@@ -54,13 +55,31 @@ class Scores:
                 return CALLED_OFF[new["status"]], None
             if abs(new["ko"] - ko) > KICKOFF_MOVED:
                 return "postponed", None
+            if made >= new["ko"]:
+                return "void", None
+        if made >= ko:
+            return "void", None
         saved = C.read(self.results.root / "v47_pro_five" / "results" / f"{fid}.json") or {}
-        if saved.get("verified_at_utc") and C.utc(saved["verified_at_utc"]) > self.now:
-            return "pending", None                         # a replay of an earlier moment must not see it
-        state, score = self.results.of(fid, ko, made, KICKOFF_MOVED)
+        # A later receipt is invisible at this cutoff, including its identity and status.
+        # Judge the same bytes that were checked, even if a collector updates the file.
+        try:
+            if saved and C.utc(saved["verified_at_utc"]) <= self.now:
+                if (any(str(saved[k]) != str(fixture[k]) for k in ("home_team_id", "away_team_id"))
+                        or "fixture_id" in saved and str(saved["fixture_id"]) != str(fid)):
+                    return "invalid", None
+                if C.utc(saved["kickoff_utc"]).timestamp() <= made:
+                    return "void", None
+            else:
+                saved = {}
+        except C.BAD:
+            return "invalid", None
+        state, score = self.results.of(fid, ko, made, KICKOFF_MOVED, saved=saved)
         if fid in self.results.conflicts:
             return "disputed", None
-        return ("void", None) if state == "void" else (state, score)
+        # An old row without a fixture number can flag disagreement, never supply a final alone.
+        if saved and "fixture_id" not in saved:
+            state, score = self.results.of(fid, ko, made, KICKOFF_MOVED, saved={})
+        return state, score
 
 
 # ------------------------------------------------------------------ the decision's grade
@@ -182,10 +201,8 @@ def reviews(root, now, s):
     made = []
     for path in sorted((C.folder(root) / "results").glob("????-??-??.json")):
         grade, target = C.read(path), S.path_of(root, "reviews", path.stem)
-        if grade.get("state") not in DONE or (C.read(target) or {}).get("scores") == grade["scores"]:
-            continue
         rec = S.decision(root, path.stem)
-        if rec is None or grade.get("decision") != rec["sha256"]:
+        if grade_state(path.stem, rec, grade, now) not in DONE or (C.read(target) or {}).get("scores") == grade["scores"]:
             continue
         C.write(target, {**review(rec, grade, s, lock_file(root, rec)), "scores": grade["scores"], "at": C.utc(now).isoformat()})
         made.append(path.stem)
@@ -199,10 +216,18 @@ def register_rows(root, found, s):
     out, waiting, bad, seen = [], 0, 0, set()
     for path in sorted((C.folder(root) / "combined").glob("????-??-??.json")):
         rec = C.read(path)
-        if not C.intact(rec):
+        try:
+            if (not C.intact(rec) or rec["day"] != path.stem or rec.get("published") is not False
+                    or not C.utc(rec["cutoff"]) <= C.utc(rec["issued"]) <= found.now
+                    or any(C.sydney_day(r["fixture"]["kickoff_utc"]) != path.stem
+                           for r in (*rec["matches"], *rec["football_only"]))):
+                raise ValueError("register seal, date or clock")
+            same = rec["settings"].get("football") == s["football"]["sha256"]
+            shape = s["football"]["shape"] if same else rec["shape"]
+            frozen = {**s, "football": {**s["football"], "shape": shape}}
+        except C.BAD:
             bad += 1
             continue
-        same = rec["settings"].get("football") == s["football"]["sha256"]
         for row in (*rec["matches"], *rec["football_only"]):
             fid = row["fixture"]["fixture_id"]
             if fid in seen or C.utc(row["fixture"]["kickoff_utc"]) <= C.utc(rec["issued"]):
@@ -213,14 +238,21 @@ def register_rows(root, found, s):
                 continue
             seen.add(fid)
             import v67_football as F
-            shape = s["football"]["shape"] if same else rec.get("shape") or s["football"]["shape"]
             f = F.rebuilt(row["football"]["rates"], shape)
             r = {"day": path.stem, "id": fid, "league": row["fixture"]["league"], "score": score, "football": _measure(f, score), "goals": [row["football"]["rates"], score], "known": min(row["football"]["matches_known"])}
             if "market" in row:
-                grids = {w: S.grids_of(row, s, w) for w in WEIGHTS}
+                market = row["market"]
+                if (max(C.utc(market["newest_update"]), C.utc(market["newest_receipt"])) > C.utc(rec["cutoff"])
+                        or len(set(market["bookmakers"])) < C.MIN_BOOKS
+                        or C.utc(market.get("first_expiry", market["expires"])) < C.utc(rec["issued"])):
+                    bad += 1
+                    out.append(r)
+                    continue
+                r.update(fixture=row["fixture"], cutoff=C.utc(rec["cutoff"]), expiry_recorded="first_expiry" in market)
+                grids = {w: S.grids_of(row, frozen, w) for w in WEIGHTS}
                 trial = (row.get("trial") or {}).get("weight")
-                r.update(books=len(row["market"]["bookmakers"]), price_age=row["market"]["age_minutes"], trial=None if trial is None else _loss(S.grids_of(row, s, trial)[2], score))
-                own = S.grids_of(row, s)
+                r.update(books=len(row["market"]["bookmakers"]), price_age=row["market"]["age_minutes"], trial=None if trial is None else _loss(S.grids_of(row, frozen, trial)[2], score))
+                own = S.grids_of(row, frozen)
                 r.update(bookmakers=_measure(own[1], score), combined=_measure(own[2], score), weights={str(w): _loss(g[2], score) for w, g in grids.items()}, q=own[2], grids=own, quoted=_quoted(row))
             out.append(r)
     return out, waiting, bad
@@ -247,7 +279,7 @@ def _table(rows, key):
     for name in ("exact", "five", "result"):
         hits = sum(r[key][name] for r in some)
         out[name] = {"hits": hits, "rate": round(hits/n, 4), "range": wilson(hits, n)}
-    for name in ("loss", "brier", "result_loss"):
+    for name in ("loss", "brier", "result_loss", "result_brier"):
         out[name] = interval([r[key][name] for r in some], days)
     out["calibration"] = ranges([(r[key]["top"], r[key]["exact"]) for r in some], (0, .08, .1, .12, .15, .2, 1))
     return out
@@ -269,13 +301,49 @@ def bias_table(rows):
     return {"matches": n, "table": out, "findings": [k for k, v in out.items() if n >= 400 and abs(v["standard_errors"]) >= 3]}
 
 
-def pair_table(root, now):
+def grade_state(day, rec, grade, now=None, found=None):
+    """Check the link to a daily decision before using a saved grade in any comparison."""
+    try:
+        if rec.get("day") != day or not S.valid(rec):
+            return "invalid"
+        if not grade:
+            return "pending"
+        if grade["day"] != day or grade["decision"] != rec["sha256"]:
+            return "invalid"
+        if now is not None and C.utc(grade["at"]) > C.utc(now):
+            return "pending"
+        if grade["state"] not in DONE:
+            return grade["state"]
+        scores = grade["scores"]
+        if len(scores) != 2 or len(grade["matches"]) != 2:
+            return "invalid"
+        for f, m, score in zip(rec["fixtures"], grade["matches"], scores):
+            if (m["fixture_id"] != f["fixture_id"] or m["state"] != "finished" or m["score"] != score
+                    or len(score.split("-")) != 2 or not all(n.isdecimal() for n in score.split("-"))
+                    or C.utc(grade["at"]) < C.utc(f["kickoff_utc"])):
+                return "invalid"
+            if found:
+                state, actual = found.of(f, rec["issued"])
+                if state != "finished":
+                    return state
+                if X.text(actual) != score:
+                    return "disputed"
+        won = scores in rec["lines"]
+        if (grade["state"] == "won") != won or grade.get("line") != (rec["lines"].index(scores) + 1 if won else None):
+            return "invalid"
+        return grade["state"]
+    except C.BAD:
+        return "invalid"
+
+
+def pair_table(root, now, found=None):
     """The decisions alone: won, lost, open, void and days without a pick."""
     base, states, done = C.folder(root), defaultdict(int), []
     days = sorted({p.stem for k in ("decisions", "skips") for p in (base / k).glob("????-??-??.json")})
     for day in days:
         rec = C.read(S.path_of(root, "decisions", day))
-        state = (C.read(S.path_of(root, "results", day)) or {}).get("state") or "pending" if rec else "no pick"
+        state = (grade_state(day, rec, C.read(S.path_of(root, "results", day)), now, found)
+                 if S.path_of(root, "decisions", day).exists() else "no pick")
         states[state] += 1
         if state in DONE:
             done.append((day, rec["coverage"], state == "won", rec["route"]))
@@ -371,7 +439,7 @@ def comparisons(root, found=None, s=None):
     for day in sorted(days):
         grade, rec = C.read(S.path_of(root, "results", day)) or {}, C.read(S.path_of(root, "decisions", day))
         rec = rec if C.intact(rec) else None
-        done = bool(rec) and grade.get("state") in DONE and grade.get("decision") == rec["sha256"]
+        done = bool(rec) and grade_state(day, rec, grade, getattr(found, "now", None), found) in DONE
         won = done and grade["state"] == "won"
         rows += done
         if done:
@@ -585,6 +653,11 @@ def other_engines(root):
     for name, key in (("V63", "v63"), ("V64", "v64"), ("V65", "v65")):
         a, m = (arms.get("arms") or {}).get(key) or {}, ((v65.get("matches") or {}).get("arms") or {}).get(key) or {}
         out[name] = {"kind": "live, official" if name == "V65" else "reference on V65's official pair", "settled": arms.get("compared"), "won": a.get("hits"), "expected": a.get("expected"), "range": a.get("range"), "matches": (v65.get("matches") or {}).get("compared"), "log_loss": m.get("log_loss"), "at": v65.get("checked_at")}
+    # The four-arm comparison excludes degraded picks. The official line must include them.
+    issued, matches = arms.get("issued"), (v65.get("matches") or {}).get("issued") or {}
+    if isinstance(issued, dict):
+        out["V65"].update(settled=issued.get("picks"), won=issued.get("hits"), expected=issued.get("expected"),
+                          range=issued.get("range"), matches=matches.get("matches"), log_loss=matches.get("log_loss"))
     board = C.read(base / "v65_1" / "scoreboard.json") or {}
     row = next((r for r in board.get("engines") or () if r.get("engine") == "V65.1"), {})
     out["V65.1"] = {"kind": "shadow, its own pair", "settled": (row.get("wins") or 0) + (row.get("losses") or 0), "won": row.get("wins"), "expected": row.get("expected"), "range": row.get("range"), "matches": None, "log_loss": None, "at": board.get("updated_at")}
@@ -609,7 +682,12 @@ def board(root, now, s, found=None, register=None):
         tried = [r for r in priced if r["trial"] is not None]
         if tried:
             trial = {"matches": len(tried), "log_loss": round(float(np.mean([r["trial"] for r in tried])), 5), "gain_on_the_weight_in_use": interval([r["combined"]["loss"] - r["trial"] for r in tried], [r["day"] for r in tried])}
-    pairs = pair_table(root, now)
+    pairs = pair_table(root, now, found)
+    try:
+        head_to_head = {"matches": matched.matches(root, C.utc(now), priced, found),
+                        "pairs": matched.pairs(root, C.utc(now), pairs, found)}
+    except (OSError, *C.BAD):
+        head_to_head = None   # a missing comparison cannot stop an independent worker
     n = len(rows)
     leagues = defaultdict(list)
     for r in priced:
@@ -619,6 +697,7 @@ def board(root, now, s, found=None, register=None):
             "same_matches": {k: _table(priced, k) for k in ("football", "bookmakers", "combined")}, "waiting": waiting, "damaged_records": bad, "weights": {"in_use": s["weights"]["bookmaker"], "table": weights, "for_each_match": trial}, "bias": bias, "groups": groups(rows), "misses": misses(root), "choices": ways, "tracks": track_table(root), "candidates": L.listed(root), "ideas": ideas(rows, weights, trial, bias, private, ways),
             "leagues": sorted(({"league": k, "matches": len(v), "log_loss": round(float(np.mean([r["combined"]["loss"] for r in v])), 4), "football": round(float(np.mean([r["football"]["loss"] for r in v])), 4), "bookmakers": round(float(np.mean([r["bookmakers"]["loss"] for r in v])), 4),
                                 "exact": sum(r["combined"]["exact"] for r in v), "in_five": sum(r["combined"]["five"] for r in v)} for k, v in leagues.items()), key=lambda r: (-r["matches"], r["league"]))[:25], "private": private, "adaptive": adaptive_table(root, found), "others": other_engines(root),
+            "against_official": head_to_head,
             "milestones": {"first_review": {**FIRST_REVIEW, "reached": pairs["days"] >= FIRST_REVIEW["days"] and n >= FIRST_REVIEW["matches"]},
                            "later_review": {**LATER_REVIEW, "reached": pairs["days"] >= LATER_REVIEW["days"] and pairs["settled"] >= LATER_REVIEW["doubles"] and n >= LATER_REVIEW["matches"]},
                            "note": "Reaching a number is no proof of better accuracy. Promotion needs the owner's decision."}}

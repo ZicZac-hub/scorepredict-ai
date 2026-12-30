@@ -5,6 +5,7 @@ No link of the website leads here, and its numbers are not sent with the match p
 (``data/v65_1/scoreboard.json``) and works nothing out, so it opens fast and cannot change a pick.
 """
 import json
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import archive_admin_ui as admin
@@ -142,6 +143,53 @@ def show(st, board):
         st.write("Days on which V65.1 found no pair: " + ", ".join(board["skipped_days"][-14:]))
 
 
+def latest_audit(roots, now):
+    found = []
+    for root in roots:
+        try:
+            data = json.loads((Path(root) / "zz_agents/results.json").read_text(encoding="utf-8"))
+            row = data["zz-audit.accuracy"]
+            at = datetime.fromisoformat(row["at"].replace("Z", "+00:00"))
+            if at <= now and row["metrics"].get("wdl"):
+                found.append((at, row["metrics"]))
+        except (AttributeError, KeyError, TypeError, OSError, ValueError, OverflowError):
+            continue
+    return max(found, key=lambda item: item[0], default=None)
+
+
+def show_audit(st, roots):
+    now = datetime.now(timezone.utc)
+    audit = latest_audit(roots, now)
+    if not audit:
+        return
+    at, stats = audit
+    w = stats["wdl"]
+    st.subheader("Match forecasts · win, draw or loss")
+    st.caption(f"All production match forecasts since {stats['from_day']}. Checked {at:%d %b %Y %H:%M %Z}. "
+               "Each settled match counts once, separately from daily doubles.")
+    if now - at > timedelta(hours=3):
+        st.warning("This saved accuracy report is over three hours old.")
+    groups = [("All verified matches", "production"), ("Same matches as market", "on_market_matches"),
+              ("Saved market model", "frozen_market_model")]
+    st.dataframe([{"Sample": label, "Correct": f"{r['hits']}/{r['n']}", "Accuracy": percent(r["accuracy"]),
+                   "Log loss": r["log_loss"], "Brier": r["brier"]}
+                  for label, key in groups for r in [w[key]]], hide_index=True)
+    prices, xg = w["prices_at_cutoff"], w["measured_xg"]
+    st.caption(f"{stats['games_pending']} awaiting results · {stats['games_void']} void · "
+               f"{stats['games_mismatched']} mismatched · {w['invalid_predictions']} invalid forecasts.")
+    st.caption(f"The benchmark uses the saved market model where every contributing price was fresh. "
+               f"{prices.get('expired', 0)} expired · {prices.get('unknown', 0)} lacked timing evidence. "
+               "Lower log loss and Brier scores are better.")
+    st.caption(f"Measured xG · {xg.get('with_receipts', 0)} with linked receipts · "
+               f"{xg.get('reported_without_receipts', 0)} reported without receipt links.")
+    bands = w["production"]["calibration"]
+    if bands:
+        st.write("**How often the most likely result was correct**")
+        st.dataframe([{"Confidence": f"{percent(r['from'], 0)}–{percent(r['to'], 0)}", "Matches": r["n"],
+                       "Mean forecast": percent(r["expected"]), "Observed": percent(r["observed"])}
+                      for r in bands], hide_index=True)
+
+
 def render(st):
     if not admin.allowed(st):
         return
@@ -162,3 +210,4 @@ def render(st):
         st.dataframe([{"Track": k, "Verified": v["verified"], "Won": v["issued"]["hits"]}
                       for k, v in latest["pairs"].items() if isinstance(v, dict) and "verified" in v and isinstance(v.get("issued"), dict) and "hits" in v["issued"]], hide_index=True)
     show(st, board)
+    show_audit(st, roots)

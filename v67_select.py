@@ -580,6 +580,9 @@ def valid(rec, s=None):
         cutoff, issued, first = C.utc(rec["cutoff"]), C.utc(rec["issued"]), first_kickoff(rec["fixtures"])
         if not cutoff <= issued <= first - C.LAST_LOCK or C.utc(rec["first_kickoff"]) != first or len({t for f in rec["fixtures"] for t in (f["home_team_id"], f["away_team_id"])}) != 4:
             return False
+        if (len(rec["fixtures"]) != 2 or len({str(f["fixture_id"]) for f in rec["fixtures"]}) != 2
+                or identity(rec["fixtures"]) != identity([m["fixture"] for m in rec["matches"]])):
+            return False
         for m in rec["matches"]:
             if not 0 < m["weight"]["bookmakers"] < 1 or len(m["market"]["bookmakers"]) < C.MIN_BOOKS or max(C.utc(m["market"]["newest_update"]), C.utc(m["market"]["newest_receipt"])) > cutoff:
                 return False
@@ -698,6 +701,7 @@ def register(root, day, foot, s, clock):
         return "no match"
     with_trials(rows, s, V.settings(root))
     C.write(path, C.seal({"day": str(day), "cutoff": foot.cutoff.isoformat(), "issued": issued.isoformat(), "published": False, "matches": [saved_row(r) for r in rows], "football_only": alone, "refused": reasons,
+                          "shape": s["football"]["shape"],
                           "training": {"results": foot.n, "sha256": foot.training}, **about_code(s)}), once=True)
     return f"{len(rows)} by both engines, {len(alone)} by football alone"
 

@@ -166,7 +166,7 @@ def _raw_void(root, leg, now):
     return None
 
 
-def leg_final(root, leg, finals, now=None):
+def leg_final(root, leg, finals, now=None, *, issued=None):
     """("verified", "2-1"), ("void", None), ("pending", None) or ("mismatch", None) for one frozen match."""
     fid = str(leg["fixture_id"])
     now = utc(now or datetime.now(timezone.utc))
@@ -181,6 +181,8 @@ def leg_final(root, leg, finals, now=None):
         if (leg.get("home_team_id") and str(leg["home_team_id"]) != home) or \
                 (leg.get("away_team_id") and str(leg["away_team_id"]) != away):
             return "mismatch", None
+        if issued is not None and utc(issued) >= utc(ko):
+            return "void", None
         return "verified", f"{h}-{a}"
     return "pending", None
 
@@ -343,7 +345,7 @@ def frozen_games(ctx):
         leg = rec["fixture"]
         if digest(body) != rec.get("record_sha256") or not utc(rec["predicted_at_utc"]) < utc(leg["kickoff_utc"]):
             continue
-        state, score = leg_final(ctx.root, leg, finals, ctx.now)
+        state, score = leg_final(ctx.root, leg, finals, ctx.now, issued=rec["predicted_at_utc"])
         if state != "verified" or leg["fixture_id"] in seen:
             continue
         seen.add(leg["fixture_id"])
@@ -528,8 +530,10 @@ def audit_settlement(ctx):
 
 def audit_accuracy(ctx):
     """The four rates, each on its own, from raw files only. Then the website's numbers against them."""
+    import zz_agent_accuracy
     finals, _ = raw_finals(ctx.root, ctx.now)
     games = {}
+    records = {}
     for folder, last in (("v51_game_sets", V52_DAY), ("v52_game_sets", "9999")):
         for path, rec in frozen(ctx.base, folder):
             if not rec or not V51_DAY <= rec["sydney_date"] < last:
@@ -537,12 +541,15 @@ def audit_accuracy(ctx):
             if digest({k: v for k, v in rec.items() if k != "record_sha256"}) != rec.get("record_sha256") or \
                     not utc(rec["predicted_at_utc"]) < utc(rec["fixture"]["kickoff_utc"]):
                 continue
-            state, score = leg_final(ctx.root, rec["fixture"], finals, ctx.now)
-            games[str(rec["fixture"]["fixture_id"])] = (
+            state, score = leg_final(ctx.root, rec["fixture"], finals, ctx.now, issued=rec["predicted_at_utc"])
+            fid = str(rec["fixture"]["fixture_id"])
+            records[fid] = rec
+            games[fid] = (
                 state, score, rec.get("v52_prediction") or rec["v51_prediction"], rec["fixture"]["kickoff_utc"])
     late = sum(s == "pending" and utc(k) + timedelta(hours=4) < ctx.now for s, _, _, k in games.values())
     if late:
         ctx.ask("zz-data", "freshness", "check overdue finals", {"matches": late})
+    probabilities = zz_agent_accuracy.report((s, records[fid]) for fid, (st, s, _, _) in games.items() if st == "verified")
     settled = [(s, p) for st, s, p, _ in games.values() if st == "verified"]
     wdl = exact = 0
     for score, pred in settled:
@@ -556,7 +563,7 @@ def audit_accuracy(ctx):
         for path, rec in frozen(ctx.base, folder):
             if not rec or not routing.shows(series, path.stem):
                 continue
-            states = [leg_final(ctx.root, leg, finals, ctx.now) for leg in rec["fixtures"]]
+            states = [leg_final(ctx.root, leg, finals, ctx.now, issued=rec.get("predicted_at_utc")) for leg in rec["fixtures"]]
             if all(s == "verified" for s, _ in states):
                 for name, done in doubles.items():
                     hit = [x for _, x in states] in [[x["score1"], x["score2"]] for x in rec[name]["lines"]]
@@ -572,7 +579,7 @@ def audit_accuracy(ctx):
                 raise ValueError("unverified V57 decision")
             if record["status"] == "skipped":
                 continue
-            states = [leg_final(ctx.root, leg["fixture"], finals, ctx.now) for leg in record["legs"]]
+            states = [leg_final(ctx.root, leg["fixture"], finals, ctx.now, issued=record["issued"]) for leg in record["legs"]]
             if all(state == "verified" for state, _ in states):
                 scores = [score for _, score in states]
                 doubles["five"].append((day, scores in record["lines"], record["coverage"]))
@@ -600,7 +607,8 @@ def audit_accuracy(ctx):
             ctx.ask("zz-design", "website", f"counts differ {ctx.now:%Y-%m-%d}")
     return {"summary": f"Win/draw/lose {rates['win_draw_lose']['rate']}%, exact score {rates['exact_score']['rate']}%, "
                        f"exact five {rates['five']['wins']} of {rates['five']['settled']}",
-            "metrics": {"rates": rates, "games_void": sum(s == "void" for s, *_ in games.values()),
+            "metrics": {"rates": rates, "wdl": probabilities, "from_day": V51_DAY, "games_void": sum(s == "void" for s, *_ in games.values()),
+                        "games_mismatched": sum(s == "mismatch" for s, *_ in games.values()),
                         "games_pending": sum(s == "pending" for s, *_ in games.values()),
                         "after_extra_time": sum(v[3] in ("AET", "PEN") for v in finals.values()),
                         "website_agrees": checked, "finals": len(finals)}}

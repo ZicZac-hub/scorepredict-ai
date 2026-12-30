@@ -31,6 +31,7 @@ Rules
 """
 from datetime import datetime, timedelta, timezone
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -1879,7 +1880,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
     # v5: provider match statistics (xG, shots) of both teams' recent games, only records
     # received by the cutoff (research reconstructions: any stored record of a game that was
     # already in the history lists, i.e. finished and public by the cutoff).
-    stats = {}
+    stats, xg_receipts = {}, {}
     for team in (hid, aid):
         own = sorted((g for g in all_games if team in (str(g[2]), str(g[3]))), key=lambda g: g[1],
                      reverse=True)[:STATS_LOOKUP]
@@ -1887,7 +1888,15 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
             # The newest usable answer this forecast could have had: a later one never replaces it.
             rec = stats_record(root, g[0], None if backfilled else cutoff)
             if rec and rec.get("teams"):
-                stats[str(g[0])] = {**rec["teams"], "players": rec.get("players") or {}}
+                fid_past = str(g[0])
+                stats[fid_past] = {**rec["teams"], "players": rec.get("players") or {}}
+                # Bind the selected version, not the latest version or the request time.
+                if not backfilled and rec.get("key") == f"stats_{fid_past}" and has_xg(rec):
+                    values = [rec["teams"][side]["xg"] for side in ("home", "away")]
+                    if (all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values)
+                            and V.utc(g[1]) < V.utc(rec["fetched_at_utc"]) <= cutoff):
+                        xg_receipts[fid_past] = {"at": rec["fetched_at_utc"], "sha256": V.digest({
+                            "fixture_id": fid_past, "at": rec["fetched_at_utc"], "xg": values})}
     formations = {side: recent_formations(root, all_games, team, kickoff, cutoff, backfilled=backfilled)
                   for side, team in (("home", hid), ("away", aid))}
     impact = {}
@@ -1921,7 +1930,7 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
                     "away_changes": changes(xi.get("away"), prev.get("away")) if xi else None,
                     "seen_at_utc": (goal if source == "goal_api" else lu).get("seen_at_utc") if xi else None},
         "players": {"found": bool(impact.get("home") and impact.get("away")), **impact},
-        "stats": stats,
+        "stats": stats, "xg_receipts": xg_receipts,
         "xg_coverage": {side: xg_coverage(all_games, team, kickoff, stats) for side, team in (("home", hid), ("away", aid))},
         "formations": {**formations,
                        "confirmed": {side: (xi.get(side) or {}).get("formation") for side in ("home", "away")}

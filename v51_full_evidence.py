@@ -209,6 +209,7 @@ def components(root, market, ev, fixture, cutoff, half_life):
             comps["xg_provider"] = M.dc_matrix(*xgr["rates"])
             info["xg_provider"] = {"source": "API-Football expected_goals (provider-measured, not estimated)",
                                    "games": xgr["games"], "basis": xgr["basis"], "ratios": xgr["ratios"],
+                                   "fixtures": xgr["fixtures"],
                                    "expected_goals": [round(x, 3) for x in xgr["rates"]]}
         elif xgr:
             info["xg_provider_short"] = {"games": xgr["games"], "basis": xgr["basis"]}

@@ -8,6 +8,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 import os
+import re
 from pathlib import Path
 
 import requests
@@ -244,7 +245,7 @@ def assemble(v8, v25, v30, v34, v35, *, now, v36=None, v28=None, coverage=None, 
         },
         "v34_diagnosis": {
             "unique_verified_fixtures": (v34 or {}).get("unique_verified_physical_fixtures", 0),
-            "both_actual_leg_scores_missing": both_absent,
+            "verified_pairs_neither_score_selected": both_absent,
         },
         "v35_challengers": {
             "method_names": list(stats),
@@ -327,6 +328,46 @@ def classify_openai_http_error(response):
     return result
 
 
+def in_scope_memo(text):
+    """The settlement target ends at regulation time. Discard off-topic generated hypotheses."""
+    return isinstance(text, str) and bool(text.strip()) and not re.search(
+        r"\b(?:extra[\s-]*time|overtime|shoot[\s-]*outs?|penalt(?:ies|y kicks?)|AET)\b", text, re.I)
+
+
+def report_fresh(value, clock):
+    try:
+        stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return 0 <= (clock - stamp).total_seconds() <= 3 * 3600
+    except (ValueError, TypeError, AttributeError, OverflowError):
+        return False
+
+
+def settlement_health(clock):
+    """Read saved evidence only. Source clocks remain separate from the time of this report."""
+    from v44_source_settlement_audit import evaluate
+    audit = evaluate(now=clock)
+    counts = dict(audit["source_timing"]["breakdown"])
+    closed = counts.pop("fixture_already_started", 0)
+    health = {"already_started": closed, "invalid_timestamps": sum(counts.values()),
+              "timing_errors": counts, "v37_results": audit["v37"]["counts"],
+              "v37_unresolved": [row for row in audit["v37"]["rows"] if row["reason"] != "verified"],
+              "external_requests": 0}
+    worker = (load("data/zz_agents/results.json") or {}).get("zz-audit.accuracy") or {}
+    board = load("data/zz_agents/v65/scoreboard.json") or {}
+    for name, stamp in (("match_audit", worker.get("at")), ("official", board.get("checked_at"))):
+        health[name] = {"at": stamp, "recent": report_fresh(stamp, clock)}
+    if health["match_audit"]["recent"]:
+        metrics = worker.get("metrics") or {}
+        production = (metrics.get("wdl") or {}).get("production") or {}
+        if as_rate(production.get("hits"), production.get("n")) is not None:
+            health["match_audit"].update(from_day=metrics.get("from_day"), hits=production["hits"], n=production["n"])
+    if health["official"]["recent"] and board.get("engine") == "V65":
+        picks = ((board.get("pairs") or {}).get("official") or {}).get("issued") or {}
+        if as_rate(picks.get("hits"), picks.get("picks")) is not None:
+            health["official"].update(engine="V65", hits=picks["hits"], n=picks["picks"])
+    return health
+
+
 def api_research_memo(report, *, key, model=DEFAULT_AI_MODEL):
     """One bounded optional API request: recommendations are TEXT ONLY."""
     snapshot = {key: report[key] for key in (
@@ -341,6 +382,7 @@ def api_research_memo(report, *, key, model=DEFAULT_AI_MODEL):
         "input": [
             {"role":"system", "content": (
                 "You are a skeptical football-probability research reviewer. "
+                "Regulation time including stoppage time only. Exclude extra time and penalty shootouts. "
                 "Recommend ONE specific new method for future-only pre-kickoff research, "
                 "and ONE falsifiable validation test. No guarantees or betting advice. "
                 "Never treat overlapping candidate pairs as independent wins; never "
@@ -364,12 +406,19 @@ def api_research_memo(report, *, key, model=DEFAULT_AI_MODEL):
     answer = answer.strip()
     if not answer:
         raise ValueError("openai_api_returned_no_research_text")
+    if not in_scope_memo(answer):
+        raise ValueError("off_scope_research_text")
     return {"model": model, "memo": answer[:2000], "source": "OpenAI_API_not_the_ChatGPT_website",
             "authorizes_code_execution": False, "authorizes_model_promotion": False}
 
 
-def run(*, root=ROOT, now=None, use_ai=True, manual_retry=False):
+def run(*, root=ROOT, now=None, use_ai=True, manual_retry=False, settlement_report=False):
     clock = now or datetime.now(timezone.utc)
+    if settlement_report:
+        from v37_sparse_evaluation import evaluate
+        sparse = evaluate(now=clock)
+    else:
+        sparse = load("data/v37_sparse_prospective/status.json")
     data = assemble(
         load("data/accuracy_diagnosis/report.json"),
         load("data/accuracy_diagnosis/v8_v25_matched.json"),
@@ -379,7 +428,7 @@ def run(*, root=ROOT, now=None, use_ai=True, manual_retry=False):
         now=clock, v36=load("data/v36_prospective_challengers/status.json"),
         v28=load("data/v28_independent_pair_trial/status.json"),
         coverage=load("data/prospective_ledger/capture_coverage.json"),
-        v37=load("data/v37_sparse_prospective/status.json"),
+        v37=sparse,
         v38=load("data/v38_prospective_challengers/status.json"),
         v39=load("data/v39_prospective_challengers/status.json"),
         v41=load("data/v41_unified_ensemble/performance.json"),
@@ -400,9 +449,13 @@ def run(*, root=ROOT, now=None, use_ai=True, manual_retry=False):
                      not retry_path.exists())
     key = os.getenv("OPENAI_API_KEY", "")
     allowed = os.getenv("AI_RESEARCH_BOT_ENABLED", "").strip().lower() not in ("false", "0", "off", "no")
-    if note_path.is_file():
+    if settlement_report:
+        data.update(runtime_mode="verified_results_backfill", ai_connection="offline_settlement_only",
+                    priority="match_outcomes_then_daily_exact_five", settlement_health=settlement_health(clock),
+                    next_priority="Check unmatched finals and compare verified match forecasts on identical fixtures.")
+    elif note_path.is_file():
         existing = load(note_path)
-        if existing is None:
+        if existing is None or not in_scope_memo(existing.get("memo")):
             data["ai_connection"] = "saved_memo_invalid"
         else:
             data["ai_connection"] = "daily_research_memo_saved"
@@ -454,8 +507,9 @@ def run(*, root=ROOT, now=None, use_ai=True, manual_retry=False):
                    if "ai_http_error_diagnostic" in data else {}),
             }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     status = destination / "status.json"
-    status.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n",
-                      encoding="utf-8")
+    tmp = destination / f".status-{os.getpid()}.tmp"
+    tmp.write_text(json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    os.replace(tmp, status)
     return data
 
 
@@ -464,9 +518,10 @@ if __name__ == "__main__":
     parser.add_argument("--no-ai", action="store_true")
     parser.add_argument("--retry-after-key-rotation", action="store_true",
                         help="One manual retry only after a recorded 401; never for 429 or scheduled runs")
+    parser.add_argument("--settlement-report", action="store_true", help="Read-only settlement summary without AI or provider calls")
     args = parser.parse_args()
     result = run(use_ai=not args.no_ai,
-                 manual_retry=args.retry_after_key_rotation)
+                 manual_retry=args.retry_after_key_rotation, settlement_report=args.settlement_report)
     print(json.dumps({
         "target":result["target_five_double_hit_rate"],
         "verified_v8":result["original_v8_daily_five_doubles"]["verified_sets"],

@@ -249,6 +249,32 @@ def span(x, digits=4):
     return "–" if not x or x.get("mean") is None else f"{x['mean']:.{digits}f}" + (f" ({x['low']:.{digits}f} to {x['high']:.{digits}f})" if x.get("low") is not None else "")
 
 
+def matched_report(st, report):
+    m, p = report["matches"], report["pairs"]
+    counts = m["counts"]
+    st.subheader("V65 and V67 on the same fixtures")
+    st.caption(f"{m['matches']} verified match forecasts across {m['days']} Sydney days. "
+               f"{counts.get('same_cutoff', 0)} used the same cutoff. V65 had later data on "
+               f"{counts.get('V65_later', 0)}, V67 on {counts.get('V67_later', 0)}. "
+               "Differences in timing limit what these results tell us about model quality.")
+    if m["matches"]:
+        st.dataframe([{"Forecast": k, "W/D/L correct": f"{r['hits']}/{r['n']}",
+                       "W/D/L accuracy": pct(r["hits"]/r["n"]), "W/D/L log loss": r["result_loss"],
+                       "W/D/L Brier": r["result_brier"], "Score log loss": r["loss"]}
+                      for k, r in m["engines"].items()], hide_index=True, use_container_width=True)
+        st.caption("Lower log loss and Brier scores indicate better probabilities. The market row uses V65’s saved market grid.")
+        if counts.get("legacy_price_detail"):
+            st.caption(f"{counts['legacy_price_detail']} older forecasts lack individual price expiry details.")
+    n = p.get("matched", 0)
+    if n:
+        st.write(f"Exact Five doubles on identical pairs · V65 won {p['V65_hits']}/{n} · "
+                 f"V67 won {p['V67_hits']}/{n} · {p.get('same_cutoff', 0)} shared a cutoff.")
+    else:
+        st.write("No verified Exact Five doubles on identical pairs yet.")
+    if p.get("different_pair"):
+        st.caption(f"On {p['different_pair']} shared days the engines selected different pairs. Those days are excluded.")
+
+
 def accuracy(st, root):
     b = C.read(C.folder(root) / "scoreboard" / "board.json")
     if not b:
@@ -316,6 +342,8 @@ def accuracy(st, root):
     if ideas:
         with st.expander("Ideas from the records, tested by themselves and never applied"):
             st.dataframe([{"Idea": x["idea"], "State": x["state"].capitalize(), "Why": x["why"], "Found by": x["found_by"]} for x in ideas], hide_index=True, use_container_width=True)
+    if b.get("against_official"):
+        matched_report(st, b["against_official"])
     st.subheader("Beside the other engines")
     st.caption("Each row is that engine's own saved record. They chose different matches at different times, so the rows cannot be ranked against each other.")
     mine = {"kind": "shadow, its own pair", "settled": p["settled"], "won": p["won"], "expected": p["expected"], "range": p["range"], "matches": b["same_matches"]["combined"]["matches"], "log_loss": (b["same_matches"]["combined"].get("loss") or {}).get("mean")}

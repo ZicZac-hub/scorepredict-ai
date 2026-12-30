@@ -49,6 +49,26 @@ def _row(state, *, provider="API-Football", received=None, weight=0.0, coverage=
             "usable": state in USABLE, "model_weight": weight, **more}
 
 
+def _xg_proof(info, ev, cutoff):
+    """Only the measured games selected by the estimator, including the venue restriction."""
+    source, receipts = info.get("xg_provider") or {}, ev.get("xg_receipts") or {}
+    groups = source.get("fixtures") or {}
+    try:
+        if (ev.get("inputs") or {}).get("reconstructed") or any(
+                not groups[k] or len(set(groups[k])) != len(groups[k]) or len(groups[k]) != source["games"][k]
+                for k in ("h", "a")):
+            return {}
+        ids = sorted(set(groups["h"] + groups["a"]))
+        used = {key: receipts[key] for key in ids}
+        if any(V.utc(r["at"]) > V.utc(cutoff) or len(r["sha256"]) != 64
+               or not all(c in "0123456789abcdef" for c in r["sha256"]) for r in used.values()):
+            return {}
+        return {"received_at_utc": max(V.utc(r["at"]) for r in used.values()).isoformat(),
+                "fixtures": groups, "receipts": used, "receipts_verified": True}
+    except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+        return {}
+
+
 def states(model, cutoff, *, asked=None, coverage=None):
     """{input: row} for one match model at ``cutoff``. ``asked``: the collector's own note of its last
     requests for this match (``v59_owner_pair.asked``), so a failure is not shown as "nothing published"."""
@@ -91,6 +111,8 @@ def states(model, cutoff, *, asked=None, coverage=None):
                               weight=float("xg_provider" in used), both_teams=bool(info.get("xg_provider")),
                               used_in_goal_adjustment=bool(signal.get("relative_xg")))
     out["measured_xg"]["usable"] = bool(info.get("xg_provider"))
+    out["measured_xg"].update(receipts_verified=False)
+    out["measured_xg"].update(_xg_proof(info, ev, cutoff))
     out["totals_prices"] = _row(REPORTED if signal.get("totals") else NOT_CHECKED,
                                 used_in_goal_adjustment=bool(signal.get("totals")))
     return {"version": VERSION, "inputs": out, "usable": sum(r["usable"] for r in out.values()), "of": len(out),

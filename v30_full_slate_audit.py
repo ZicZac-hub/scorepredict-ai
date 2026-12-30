@@ -18,7 +18,7 @@ import math
 from pathlib import Path
 
 from five_double_accuracy import _final, utc
-from verified_result_index import index_verified_results
+from verified_result_index import index_slate_results
 from v28_independent_pair_trial import (
     ORIGINAL_ROOT, PREMATCH, OUT as V28_OUT, _key, _hit, verify_decision,
 )
@@ -207,7 +207,7 @@ def grade_day(file, *, root, indexed, clock):
 
 def analyze(*,root=ORIGINAL_ROOT,prematch=PREMATCH,v28_out=V28_OUT,now=None):
     clock = utc(now or datetime.now(timezone.utc))
-    index,conflicts,rejections = index_verified_results(root,prematch,clock)
+    index,conflicts,rejections = index_slate_results(root,prematch,clock)
     rows,errors = [],Counter()
     for file in sorted((Path(v28_out)/"decisions").glob("*.json")):
         try:

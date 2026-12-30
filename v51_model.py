@@ -403,8 +403,8 @@ def xg_rates(games, stats, strength, home_id, away_id, before, *, n=XG_WINDOW, k
         eh = math.exp(mu + home + att.get(hid, 0.0) - dfn.get(aid, 0.0))
         ea = math.exp(mu + att.get(aid, 0.0) - dfn.get(hid, 0.0))
         for team, venue, xf, xag, ef, eag in ((hid, "H", xh, xa, eh, ea), (aid, "A", xa, xh, ea, eh)):
-            per_team.setdefault(team, {})[fid] = (t, venue, xf, xag, ef, eag)
-    out = {"basis": {}, "games": {}}
+            per_team.setdefault(team, {})[fid] = (t, venue, xf, xag, ef, eag, fid)
+    out = {"basis": {}, "games": {}, "fixtures": {}}
     ratios = {}
     for side, team, venue in (("h", str(home_id), "H"), ("a", str(away_id), "A")):
         mine = sorted((per_team.get(team) or {}).values(), reverse=True)
@@ -416,7 +416,8 @@ def xg_rates(games, stats, strength, home_id, away_id, before, *, n=XG_WINDOW, k
         if len(use) < min_games:
             return {"rates": None, **out}
         sf = ef = sa = ea = 0.0
-        for t, _, xf, xag, e_f, e_a in use:
+        out["fixtures"][side] = [row[-1] for row in use]
+        for t, _, xf, xag, e_f, e_a, _ in use:
             w = 0.5 ** ((cutoff - t) / 86400.0 / half_life)
             sf, ef, sa, ea = sf + w * xf, ef + w * e_f, sa + w * xag, ea + w * e_a
         pf, pa = ef / len(use), ea / len(use)
