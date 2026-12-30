@@ -197,13 +197,14 @@ def pair_selection(w):
         if rec:
             found.append(f"{day}: {' and '.join(S.named(f) for f in rec['fixtures'])}, five lines {rec['coverage']:.1%}, chosen from {rec['selection']['pairs_compared']:,} pairs of {rec['selection']['worked_out']} matches")
             out[day]["moments"] = {k: (C.read(S.stage_path(w.root, day, k)) or {}).get("status") or "to come" for k in C.STAGES}
+    timed = min((x["next"] for x in out.values() if x["next"]), key=C.utc, default=None)      # locks and later moments alone
     try:
         look_ahead(w, out)
     except Exception as exc:  # noqa: BLE001  a provisional look costs no lock
         problems.append(f"outlook: {type(exc).__name__}: {exc}"[:200])
     words, due = [f"{d}: {x['state']}" for d, x in out.items()], [C.utc(x["next"]) for x in out.values() if x["next"]]
     lost = [f"{d}: {k} was missed" for d, x in out.items() for k, v in x.get("moments", {}).items() if v == "missed"]
-    return result("; ".join(words) or f"starts with the matches of {C.FIRST_DAY}", findings=found, missing=lost + [f"{d}: {x['why']}" for d, x in out.items() if x["why"] and d <= C.later(today, 1)], sources=["V65, V66 and V67, each sealed by itself in data/v68/engines"], problems=problems, evidence={"days": out},
+    return result("; ".join(words) or f"starts with the matches of {C.FIRST_DAY}", findings=found, missing=lost + [f"{d}: {x['why']}" for d, x in out.items() if x["why"] and d <= C.later(today, 1)], sources=["V65, V66 and V67, each sealed by itself in data/v68/engines"], problems=problems, evidence={"days": out, "timed": timed},
                   matches=sum((C.read(C.path_of(w.root, "outlook", d)) or {}).get("worked_out") or 0 for d in out), after=min(due, default=None))
 
 

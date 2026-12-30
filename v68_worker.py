@@ -17,14 +17,17 @@ import subprocess
 import time
 
 import v68_agents as agents
+import v68_collect as collector
 import v68_config as C
 import v68_results as R
 import v68_select as S
 
 ROOT = Path(__file__).resolve().parent/"data"
 PLACE = f"data/{C.DIR}"
-PAUSE, NEAR = 300, 60                        # seconds between passes, and close to a timed step
-CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a timed step, for at most 25 minutes more
+PAUSE = 300                                  # seconds between passes. A step that comes sooner wakes the loop by itself
+HEARTBEAT = 900                              # a pass that changed nothing but its clock is published no more often than this
+CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a lock, for at most 25 minutes more
+SAYS = ("status", "summary", "error", "findings", "missing", "problems", "recommendations")       # what a report says besides its times
 ONCE = ("decisions", "skips", "stages", "comparisons", "ai")
 
 
@@ -107,9 +110,27 @@ def _on_top():
     return git("commit", "-q", "-m", "data: V68 testing engine [skip ci]").returncode == 0
 
 
+def worth_publishing(since):
+    """Did this pass change more than the times in its reports? Otherwise it waits for the next heartbeat: main has other readers."""
+    rows = git("status", "--porcelain", "--untracked-files=all", "--", PLACE).stdout.splitlines()
+    if rows and since > HEARTBEAT:
+        return True
+    for row in rows:
+        path = row[3:]
+        if not path.startswith(f"{PLACE}/agents/") and path != f"{PLACE}/database.json" or row[:2].strip() != "M":
+            return True
+        try:
+            old, new = json.loads(git("show", f"HEAD:{path}").stdout), json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return True
+        if any(old.get(k) != new.get(k) for k in (*SAYS, "state", "why", "records", "forecasts")):
+            return True
+    return False
+
+
 def refresh(tries=4):
     for attempt in range(1, tries + 1):
-        if git("pull", "-q", "--rebase", "origin", "main").returncode == 0:
+        if git("pull", "-q", "--rebase", "--autostash", "origin", "main").returncode == 0:
             return
         git("rebase", "--abort")
         time.sleep(4*attempt)
@@ -117,25 +138,31 @@ def refresh(tries=4):
 
 
 def pause(left):
-    """Seconds until the next pass. ``left``: seconds until the next timed step, or None."""
-    if left is None:
-        return PAUSE
-    if left <= 0:
-        return 15
-    return min(NEAR if left < 1800 else PAUSE, max(left + 2, 10))
+    """Seconds until the next pass. ``left``: seconds until the next step of any kind, or None."""
+    return PAUSE if left is None else 15 if left <= 0 else min(PAUSE, max(left + 2, 10))
+
+
+def next_lock(root, now):
+    """The next lock, later moment or price look before a lock. A new look at an open day is none: it can wait for the next run."""
+    timed = ((C.read(agents.report_path(root, "pair-selection")) or {}).get("evidence") or {}).get("timed")
+    try:
+        found = [timed and C.utc(timed), collector.next_sweep(root, now)]
+    except (OSError, ValueError, KeyError, TypeError):
+        found = [timed and C.utc(timed)]
+    return min(filter(None, found), default=None)
 
 
 def may_stop(left, over):
-    """May this run hand over now? A new run needs a few minutes to start, so not just before a lock."""
+    """May this run hand over now? A new run needs a few minutes to start, so not just before a lock. ``left``: seconds until it."""
     return left is None or left > CLOSE or left < -CLOSE or over > EXTRA
 
 
 def watch(minutes):
     """Pass after pass. True when the time is over, or newer code is on main, and the next run should go on."""
-    end, left = time.monotonic() + 60*minutes, None
+    end, sent, lock = time.monotonic() + 60*minutes, float("-inf"), None
     while True:
         refresh()
-        if C.code_mark() != S.CODE and may_stop(left, time.monotonic() - end):
+        if C.code_mark() != S.CODE and may_stop(lock, time.monotonic() - end):
             print("a newer version is on main: the next run takes over", flush=True)
             return True
         states, after = run()
@@ -143,11 +170,16 @@ def watch(minutes):
             print("V68 is switched off", flush=True)
             return False
         print(json.dumps({"at": _now().isoformat(timespec="seconds"), "next": after and after.isoformat(), **{k: v["error"] or v["summary"] for k, v in states.items()}}, ensure_ascii=False), flush=True)
-        if not publish():
-            print("::warning::the records could not be published now, they stay for the next pass", flush=True)
-        left = (after - _now()).total_seconds() if after else None
-        wait = pause(left)
-        if time.monotonic() + wait >= end and may_stop(left, time.monotonic() - end):
+        if worth_publishing(time.monotonic() - sent):
+            if publish():
+                sent = time.monotonic()
+            else:
+                print("::warning::the records could not be published now, they stay for the next pass", flush=True)
+        now, at = _now(), next_lock(ROOT, _now())
+        lock = (at - now).total_seconds() if at else None
+        wait = pause((after - now).total_seconds() if after else None)
+        if time.monotonic() + wait >= end and may_stop(lock, time.monotonic() - end):
+            publish()
             return True
         time.sleep(wait)
 
