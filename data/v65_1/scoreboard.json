@@ -1,4 +1,30 @@
 {
+ "agent_scores": [
+  {
+   "V65 log loss": 1.0027,
+   "log loss": 1.05186,
+   "matches": 6,
+   "service": "cohere"
+  },
+  {
+   "V65 log loss": 1.0027,
+   "log loss": 1.11756,
+   "matches": 6,
+   "service": "gemini"
+  },
+  {
+   "V65 log loss": 1.0027,
+   "log loss": 1.10151,
+   "matches": 6,
+   "service": "groqcloud"
+  },
+  {
+   "V65 log loss": 1.0027,
+   "log loss": 1.11487,
+   "matches": 6,
+   "service": "openai"
+  }
+ ],
  "claim": {
   "better_chances": false,
   "days": 1,
@@ -11,7 +37,7 @@
   "hits": 0,
   "independent_reproduction": false,
   "lost": 0,
-  "matches": 2,
+  "matches": 38,
   "more_hits": false,
   "needs": {
    "days": 60,
@@ -112,35 +138,35 @@
   },
   {
    "engine": "V65",
-   "expected": 0.1121,
-   "hit_rate": 0.0,
+   "expected": 0.2317,
+   "hit_rate": 0.5,
    "invalid": 0,
    "kind": "official",
    "locked": 0,
    "losses": 1,
-   "pending": 1,
+   "pending": 0,
    "picks": 2,
    "range": [
-    0.0,
-    0.7935
+    0.0945,
+    0.9055
    ],
    "skipped": 0,
    "void": 0,
-   "wins": 0
+   "wins": 1
   },
   {
    "engine": "V64",
-   "expected": 0.1159,
+   "expected": 0.2504,
    "hit_rate": 0.0,
    "invalid": 0,
    "kind": "shadow",
    "locked": 0,
-   "losses": 2,
-   "pending": 1,
+   "losses": 3,
+   "pending": 0,
    "picks": 3,
    "range": [
     0.0,
-    0.6576
+    0.5615
    ],
    "skipped": 0,
    "void": 0,
@@ -166,14 +192,32 @@
   },
   {
    "engine": "V65",
-   "expected": 0.0567,
+   "expected": 0.188,
    "hit_rate": 0.0,
    "invalid": 0,
    "kind": "unofficial",
    "locked": 0,
-   "losses": 1,
-   "pending": 1,
+   "losses": 2,
+   "pending": 0,
    "picks": 2,
+   "range": [
+    0.0,
+    0.6576
+   ],
+   "skipped": 0,
+   "void": 0,
+   "wins": 0
+  },
+  {
+   "engine": "V65",
+   "expected": 0.0711,
+   "hit_rate": 0.0,
+   "invalid": 0,
+   "kind": "unofficial_2",
+   "locked": 0,
+   "losses": 1,
+   "pending": 0,
+   "picks": 1,
    "range": [
     0.0,
     0.7935
@@ -190,63 +234,79 @@
   "stage": "1"
  },
  "matches": {
-  "compared": 2,
+  "compared": 38,
   "days": 1,
   "gain_on_v65": {
    "blend_40_60": {
     "days": 1,
     "high": null,
     "low": null,
-    "mean": -0.00152,
-    "n": 2
+    "mean": 0.00033,
+    "n": 38
    },
    "intel": {
     "days": 1,
     "high": null,
     "low": null,
-    "mean": 1e-05,
-    "n": 2
+    "mean": -0.00085,
+    "n": 38
    },
    "v63": {
     "days": 1,
     "high": null,
     "low": null,
-    "mean": 0.00212,
-    "n": 2
+    "mean": -0.00061,
+    "n": 38
    },
    "v64": {
     "days": 1,
     "high": null,
     "low": null,
-    "mean": -0.00396,
-    "n": 2
+    "mean": 0.00069,
+    "n": 38
    }
   },
   "log_loss": {
-   "blend_40_60": 2.0427,
-   "control": 2.04118,
-   "intel": 2.04117,
-   "v63": 2.03906,
-   "v64": 2.04514
+   "blend_40_60": 2.80302,
+   "control": 2.80336,
+   "intel": 2.80421,
+   "v63": 2.80396,
+   "v64": 2.80267
   },
-  "pending": 58
+  "pending": 22
  },
  "official_engine": "V65",
  "picks": [
   {
+   "chance": 0.07109831189996856,
+   "day": "2026-12-30",
+   "engine": "V65",
+   "hit": false,
+   "matches": [
+    "Hull City v Leeds",
+    "Tottenham v Brighton"
+   ],
+   "scores": [
+    "0-5",
+    "1-1"
+   ],
+   "state": "verified",
+   "track": "unofficial_2"
+  },
+  {
    "chance": 0.1312595254141521,
    "day": "2026-12-30",
    "engine": "V65",
-   "hit": null,
+   "hit": false,
    "matches": [
     "ASM Oran v WA Tlemcen",
     "Masr v Smouha SC"
    ],
    "scores": [
     "3-0",
-    null
+    "1-0"
    ],
-   "state": "pending",
+   "state": "verified",
    "track": "unofficial"
   },
   {
@@ -333,16 +393,16 @@
    "chance": 0.11962948064473379,
    "day": "2026-12-30",
    "engine": "V65",
-   "hit": null,
+   "hit": true,
    "matches": [
     "Wadi Degla v Asyut Petrol",
     "Masr v Smouha SC"
    ],
    "scores": [
     "1-1",
-    null
+    "1-0"
    ],
-   "state": "pending",
+   "state": "verified",
    "track": "official"
   },
   {
@@ -487,9 +547,26 @@
  "selection": {
   "days": 2,
   "days_on_which_the_rules_differ": 1,
-  "rules": {}
+  "rules": {
+   "shortlist": {
+    "expected": 0.1194,
+    "hits": 0,
+    "verified": 1
+   },
+   "wide": {
+    "expected": 0.1194,
+    "hits": 0,
+    "verified": 1
+   },
+   "wide_coverage": {
+    "expected": 0.1194,
+    "hits": 0,
+    "verified": 1
+   }
+  }
  },
  "skipped_days": [],
+ "tails": [],
  "tracks": {
   "official": {
    "all_three_stages": {
@@ -666,7 +743,7 @@
    "void": 0
   }
  },
- "updated_at": "2026-12-29T19:07:30.309721+00:00",
- "updated_sydney": "Wed 30 Dec 2026, 06:07 AM",
+ "updated_at": "2026-12-30T00:15:59.392914+00:00",
+ "updated_sydney": "Wed 30 Dec 2026, 11:15 AM",
  "version": "v65.1-shadow-1"
 }
