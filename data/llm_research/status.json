@@ -1,9 +1,9 @@
 {
-  "actual_model_requests": 12,
-  "actual_successful_ai_votes": 8,
+  "actual_model_requests": 13,
+  "actual_successful_ai_votes": 7,
   "attempted": 2,
   "captured": 2,
-  "checked_at_utc": "2026-12-30T10:14:09.471595+00:00",
+  "checked_at_utc": "2026-12-30T16:45:35.690456+00:00",
   "configured_providers": [
     "openai",
     "claude",
@@ -14,15 +14,14 @@
     "groqcloud",
     "cohere"
   ],
-  "eligible_fixture_count": 6,
+  "eligible_fixture_count": 4,
   "enabled": true,
   "fixture_outcomes": {
-    "1557538": {
+    "1557544": {
       "claude": {
-        "http_status": 400,
-        "reason": "billing_or_credit_required",
+        "reason": "invalid_json_response",
         "state": "rejected",
-        "type": "HTTPError"
+        "type": "JSONDecodeError"
       },
       "cohere": {
         "state": "accepted"
@@ -34,7 +33,10 @@
         "type": "HTTPError"
       },
       "gemini": {
-        "state": "accepted"
+        "http_status": 503,
+        "reason": "provider_server_error",
+        "state": "rejected",
+        "type": "HTTPError"
       },
       "grok": {
         "http_status": 400,
@@ -55,30 +57,31 @@
         "state": "accepted"
       }
     },
-    "1557539": {
+    "1557545": {
       "claude": {
-        "retry_at": "2026-12-30T16:14:17.865933+00:00",
-        "state": "deferred"
+        "reason": "invalid_json_response",
+        "state": "rejected",
+        "type": "JSONDecodeError"
       },
       "cohere": {
         "state": "accepted"
       },
       "deepseek": {
-        "retry_at": "2026-12-30T16:14:19.617257+00:00",
+        "retry_at": "2026-12-30T22:45:52.351390+00:00",
         "state": "deferred"
       },
       "gemini": {
         "state": "accepted"
       },
       "grok": {
-        "retry_at": "2026-12-30T16:14:19.189562+00:00",
+        "retry_at": "2026-12-30T22:45:51.884243+00:00",
         "state": "deferred"
       },
       "groqcloud": {
         "state": "accepted"
       },
       "mistral": {
-        "retry_at": "2026-12-30T16:14:19.857451+00:00",
+        "retry_at": "2026-12-30T22:45:52.580367+00:00",
         "state": "deferred"
       },
       "openai": {
@@ -86,12 +89,11 @@
       }
     }
   },
-  "last_attempt_at_utc": "2026-12-30T10:14:23.134633+00:00",
+  "last_attempt_at_utc": "2026-12-30T16:45:55.393647+00:00",
   "last_attempt_errors": {
     "claude": {
-      "http_status": 400,
-      "reason": "billing_or_credit_required",
-      "type": "HTTPError"
+      "reason": "invalid_json_response",
+      "type": "JSONDecodeError"
     },
     "deepseek": {
       "http_status": 401,
@@ -110,12 +112,11 @@
     }
   },
   "last_attempt_fixture_outcomes": {
-    "1557538": {
+    "1557544": {
       "claude": {
-        "http_status": 400,
-        "reason": "billing_or_credit_required",
+        "reason": "invalid_json_response",
         "state": "rejected",
-        "type": "HTTPError"
+        "type": "JSONDecodeError"
       },
       "cohere": {
         "state": "accepted"
@@ -127,7 +128,10 @@
         "type": "HTTPError"
       },
       "gemini": {
-        "state": "accepted"
+        "http_status": 503,
+        "reason": "provider_server_error",
+        "state": "rejected",
+        "type": "HTTPError"
       },
       "grok": {
         "http_status": 400,
@@ -148,30 +152,31 @@
         "state": "accepted"
       }
     },
-    "1557539": {
+    "1557545": {
       "claude": {
-        "retry_at": "2026-12-30T16:14:17.865933+00:00",
-        "state": "deferred"
+        "reason": "invalid_json_response",
+        "state": "rejected",
+        "type": "JSONDecodeError"
       },
       "cohere": {
         "state": "accepted"
       },
       "deepseek": {
-        "retry_at": "2026-12-30T16:14:19.617257+00:00",
+        "retry_at": "2026-12-30T22:45:52.351390+00:00",
         "state": "deferred"
       },
       "gemini": {
         "state": "accepted"
       },
       "grok": {
-        "retry_at": "2026-12-30T16:14:19.189562+00:00",
+        "retry_at": "2026-12-30T22:45:51.884243+00:00",
         "state": "deferred"
       },
       "groqcloud": {
         "state": "accepted"
       },
       "mistral": {
-        "retry_at": "2026-12-30T16:14:19.857451+00:00",
+        "retry_at": "2026-12-30T22:45:52.580367+00:00",
         "state": "deferred"
       },
       "openai": {
@@ -180,7 +185,7 @@
     }
   },
   "matched_original_forecast_ids": [],
-  "maximum_prompt_bytes": 11506,
+  "maximum_prompt_bytes": 11110,
   "missing_provider_configuration": {
     "perplexity": [
       "API_KEY",
@@ -197,8 +202,8 @@
   "provider_coverage": {
     "claude": {
       "accepted": 0,
-      "attempts": 1,
-      "deferred": 1
+      "attempts": 2,
+      "deferred": 0
     },
     "cohere": {
       "accepted": 2,
@@ -211,7 +216,7 @@
       "deferred": 1
     },
     "gemini": {
-      "accepted": 2,
+      "accepted": 1,
       "attempts": 2,
       "deferred": 0
     },
@@ -238,13 +243,17 @@
   },
   "provider_error_details": {
     "claude": {
-      "http_status": 400,
-      "reason": "billing_or_credit_required",
-      "type": "HTTPError"
+      "reason": "invalid_json_response",
+      "type": "JSONDecodeError"
     },
     "deepseek": {
       "http_status": 401,
       "reason": "invalid_or_expired_key",
+      "type": "HTTPError"
+    },
+    "gemini": {
+      "http_status": 503,
+      "reason": "provider_server_error",
       "type": "HTTPError"
     },
     "grok": {
@@ -259,8 +268,9 @@
     }
   },
   "provider_error_types": {
-    "claude": "HTTPError",
+    "claude": "JSONDecodeError",
     "deepseek": "HTTPError",
+    "gemini": "HTTPError",
     "grok": "HTTPError",
     "mistral": "HTTPError"
   },
@@ -273,23 +283,22 @@
   "research_history_external_requests": 0,
   "same_day_pair_selected": true,
   "selected_fixture_ids": [
-    "1557538",
-    "1557539"
+    "1557544",
+    "1557545"
   ],
   "selected_original_frozen_pair_day": null,
   "services": {
     "claude": {
       "error": {
-        "http_status": 400,
-        "reason": "billing_or_credit_required",
-        "type": "HTTPError"
+        "reason": "invalid_json_response",
+        "type": "JSONDecodeError"
       },
-      "failures": 11,
-      "last_failure": "2026-12-30T10:14:17.865933+00:00",
-      "retry_at": "2026-12-30T16:14:17.865933+00:00"
+      "failures": 2,
+      "last_failure": "2026-12-30T16:46:03.815423+00:00",
+      "retry_at": null
     },
     "cohere": {
-      "last_success": "2026-12-30T10:14:33.151294+00:00"
+      "last_success": "2026-12-30T16:46:15.757041+00:00"
     },
     "deepseek": {
       "error": {
@@ -297,12 +306,12 @@
         "reason": "invalid_or_expired_key",
         "type": "HTTPError"
       },
-      "failures": 11,
-      "last_failure": "2026-12-30T10:14:19.617257+00:00",
-      "retry_at": "2026-12-30T16:14:19.617257+00:00"
+      "failures": 12,
+      "last_failure": "2026-12-30T16:45:52.351390+00:00",
+      "retry_at": "2026-12-30T22:45:52.351390+00:00"
     },
     "gemini": {
-      "last_success": "2026-12-30T10:14:27.665931+00:00"
+      "last_success": "2026-12-30T16:46:13.103361+00:00"
     },
     "grok": {
       "error": {
@@ -310,13 +319,13 @@
         "reason": "invalid_or_expired_key",
         "type": "HTTPError"
       },
-      "failures": 8,
-      "last_failure": "2026-12-30T10:14:19.189562+00:00",
-      "retry_at": "2026-12-30T16:14:19.189562+00:00",
+      "failures": 9,
+      "last_failure": "2026-12-30T16:45:51.884243+00:00",
+      "retry_at": "2026-12-30T22:45:51.884243+00:00",
       "transport": "responses"
     },
     "groqcloud": {
-      "last_success": "2026-12-30T10:14:28.312668+00:00"
+      "last_success": "2026-12-30T16:46:13.562973+00:00"
     },
     "mistral": {
       "error": {
@@ -324,22 +333,22 @@
         "reason": "billing_required",
         "type": "HTTPError"
       },
-      "failures": 11,
-      "last_failure": "2026-12-30T10:14:19.857451+00:00",
-      "retry_at": "2026-12-30T16:14:19.857451+00:00"
+      "failures": 12,
+      "last_failure": "2026-12-30T16:45:52.580367+00:00",
+      "retry_at": "2026-12-30T22:45:52.580367+00:00"
     },
     "openai": {
-      "last_success": "2026-12-30T10:14:26.589097+00:00"
+      "last_success": "2026-12-30T16:45:57.884507+00:00"
     }
   },
   "shared_preview": {
     "already_frozen": 1,
     "bound_to": {
-      "as_of": "2026-12-30T09:54:22.241123+00:00",
+      "as_of": "2026-12-30T13:00:03.895072+00:00",
       "day": "2026-12-31",
       "engine": "V65",
-      "kind": "official preview",
-      "sha256": "241a223845084843eae7728a9159872eaa39e58c7ef40ddfc2ed878647bc6259"
+      "kind": "official lock",
+      "sha256": "6ae96a95f25949ad071647a5a30647b55f3cf2923efec9b98abb53bdfc14fcda"
     },
     "eligible": 0,
     "fixture_ids": [
@@ -354,11 +363,11 @@
   "v45_pair_priority": false,
   "v65_pair": {
     "bound_to": {
-      "as_of": "2026-12-30T09:54:22.241123+00:00",
+      "as_of": "2026-12-30T13:00:03.895072+00:00",
       "day": "2026-12-31",
       "engine": "V65",
-      "kind": "official preview",
-      "sha256": "241a223845084843eae7728a9159872eaa39e58c7ef40ddfc2ed878647bc6259"
+      "kind": "official lock",
+      "sha256": "6ae96a95f25949ad071647a5a30647b55f3cf2923efec9b98abb53bdfc14fcda"
     },
     "fixture_ids": [
       "1611461",
