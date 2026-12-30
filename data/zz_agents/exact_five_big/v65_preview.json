@@ -1,14 +1,36 @@
 {
- "as_of": "2026-12-30T06:08:34.878904+00:00",
+ "as_of": "2026-12-30T06:13:47.506310+00:00",
  "combination": {
   "fifth_line": {
-   "changed": false,
+   "changed": true,
+   "coverage_rule": "v65-coverage-1",
+   "coverage_swap": {
+    "after": 0.0975282775,
+    "before": 0.0980489337,
+    "covered_events": [
+     [
+      1,
+      "over 2.5 goals"
+     ]
+    ],
+    "instead_of": [
+     "2-0",
+     "0-2"
+    ],
+    "line": [
+     "1-0",
+     "1-2"
+    ],
+    "lowest_after": 0.0966576707,
+    "lowest_before": 0.0963628983
+   },
    "original": [
     "2-0",
     "0-2"
    ],
    "original_coverage": 0.09804893365394729,
-   "rule": "v65.1-fifth-1"
+   "rule": "v65.1-fifth-1",
+   "selected_rank": 6
   },
   "form": "linear",
   "matches": [
@@ -58,19 +80,19 @@
    "v64": 0.35
   }
  },
- "coverage": 0.09804893365394729,
+ "coverage": 0.09752827749114151,
  "critic": {
   "alternative": {
-   "chance": 0.01744,
-   "change_in_expected_hits": -0.000521,
+   "chance": 0.013011,
+   "change_in_expected_hits": -0.004429,
    "instead_of": [
-    "2-0",
-    "0-2"
-   ],
-   "its_chance": 0.017961,
-   "line": [
     "1-0",
     "1-2"
+   ],
+   "its_chance": 0.01744,
+   "line": [
+    "1-1",
+    "0-1"
    ],
    "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
    "used": false
@@ -78,8 +100,8 @@
   "changes_scores": false,
   "either_match_ends_all": {
    "assumes": "the two matches are independent",
-   "chance": 0.7223,
-   "event": "CS Constantine score or 3 or more goals"
+   "chance": 0.60057,
+   "event": "CS Constantine score or Arsenal score 3 or more"
   },
   "matches": [
    {
@@ -138,7 +160,7 @@
       "chance_of_exactly_that": 0.31015,
       "chance_of_no_goal": 0.17916,
       "lines_needing_no_goal": 0,
-      "lines_with_it": 3,
+      "lines_with_it": 4,
       "most_repeated_goals": 1
      },
      "CS Constantine": {
@@ -165,18 +187,8 @@
     }
    },
    {
-    "distinct_scores": 3,
+    "distinct_scores": 4,
     "ending_events": [
-     {
-      "by_source": {
-       "V63": 0.51739,
-       "V64": 0.51286,
-       "exact-score prices": 0.52315
-      },
-      "chance": 0.5158,
-      "event": "3 or more goals",
-      "match": "Fulham v Arsenal"
-     },
      {
       "by_source": {
        "V63": 0.30306,
@@ -206,12 +218,22 @@
       "chance": 0.19095,
       "event": "Fulham score 2 or more",
       "match": "Fulham v Arsenal"
+     },
+     {
+      "by_source": {
+       "V63": 0.14602,
+       "V64": 0.14045,
+       "exact-score prices": 0.15552
+      },
+      "chance": 0.14407,
+      "event": "5 or more goals",
+      "match": "Fulham v Arsenal"
      }
     ],
     "goals_ceiling": {
-     "chance_of_more": 0.5158,
-     "lines_with_two_goals_or_fewer": 5,
-     "most_goals_on_a_line": 2
+     "chance_of_more": 0.29484,
+     "lines_with_two_goals_or_fewer": 4,
+     "most_goals_on_a_line": 3
     },
     "lines": 5,
     "match": "Fulham v Arsenal",
@@ -226,8 +248,8 @@
      "Fulham": {
       "chance_of_exactly_that": 0.44757,
       "chance_of_no_goal": 0.44757,
-      "lines_needing_no_goal": 4,
-      "lines_with_it": 4,
+      "lines_needing_no_goal": 3,
+      "lines_with_it": 3,
       "most_repeated_goals": 0
      }
     },
@@ -250,21 +272,21 @@
   "must_stay_scoreless_on_every_line": [
    "CS Constantine"
   ],
-  "no_line_hits": 0.90195,
+  "no_line_hits": 0.90247,
   "one_event_ends_all": {
-   "chance": 0.5158,
-   "event": "3 or more goals",
-   "match": "Fulham v Arsenal"
+   "chance": 0.42647,
+   "event": "CS Constantine score",
+   "match": "CR Belouizdad v CS Constantine"
   },
   "strongest_contrary_evidence": {
-   "event": "3 or more goals",
-   "its_chance": 0.52315,
-   "match": "Fulham v Arsenal",
+   "event": "CS Constantine score",
+   "its_chance": 0.43502,
+   "match": "CR Belouizdad v CS Constantine",
    "source": "exact-score prices",
-   "spread_between_sources": 0.01029,
-   "used_chance": 0.5158
+   "spread_between_sources": 0.01469,
+   "used_chance": 0.42647
   },
-  "version": "zz-critic-1"
+  "version": "zz-critic-2"
  },
  "day": "2026-12-31",
  "eligible_for_grading": false,
@@ -617,11 +639,11 @@
    "second_probability": 0.10357592136451788
   },
   {
-   "first_probability": 0.1511893960545464,
-   "joint_probability": 0.017960611856718937,
-   "score1": "2-0",
-   "score2": "0-2",
-   "second_probability": 0.11879544680659399
+   "first_probability": 0.17458542863047619,
+   "joint_probability": 0.01743995569391316,
+   "score1": "1-0",
+   "score2": "1-2",
+   "second_probability": 0.09989353539249946
   }
  ],
  "parts": [
@@ -1544,9 +1566,9 @@
    "usable_until": "2026-12-30T07:32:36.870945+00:00"
   }
  ],
- "record_sha256": "01e0257dac2fc11503ca07141378b1c36f9e724694318f2fefe1d841f30c8371",
+ "record_sha256": "464d450a2e4f08d735898b5aede54a505e81f94561eaf4ed3c7239b007642796",
  "risk": {
-  "any_line": 0.098049,
+  "any_line": 0.097528,
   "matches": [
    {
     "covered": 0.325775,
@@ -1557,7 +1579,12 @@
      "home": 0.325395
     },
     "match": "CR Belouizdad v CS Constantine",
-    "repeated": [],
+    "repeated": [
+     {
+      "lines": 4,
+      "score": "1-0"
+     }
+    ],
     "same_goals_on_every_line": [
      {
       "chance": 0.573534,
@@ -1572,10 +1599,10 @@
     ]
    },
    {
-    "covered": 0.34904,
-    "left_out": 0.65096,
+    "covered": 0.448934,
+    "left_out": 0.551066,
     "left_out_by_result": {
-     "away": 0.393677,
+     "away": 0.293783,
      "draw": 0.11592,
      "home": 0.141363
     },
@@ -1585,11 +1612,12 @@
     "scores": [
      "0-1",
      "0-2",
-     "1-1"
+     "1-1",
+     "1-2"
     ]
    }
   ],
-  "no_line": 0.901951
+  "no_line": 0.902472
  },
  "state": "preview only",
  "v63_coverage": 0.09713060626231584,
