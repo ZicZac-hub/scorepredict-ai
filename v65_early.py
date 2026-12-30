@@ -244,7 +244,8 @@ def collected(root, now, day):
         return True
     asked = _read(Path(root) / V.OUT_NAME / COLLECTED) or {}
     try:
-        return asked["day"] == day and asked["left"] == 0 and now - timedelta(hours=1) <= V.utc(asked["at"]) <= now
+        done = asked["left"] == 0 or asked.get("allowance_used") is True        # what cannot come any more is not waited for
+        return asked["day"] == day and done and now - timedelta(hours=1) <= V.utc(asked["at"]) <= now
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -301,7 +302,8 @@ def collect(root, now, fetch, asked, allowed):
     """Ask for the prices of the day to be named: at most ``PER_RUN`` league pages a cycle and ``PER_DAY`` a day.
 
     ``fetch``: (query, matches) -> False when the day's requests are used up. ``asked``: was this query just made?
-    ``allowed``: how many requests of this kind are left today. Leaves a note of what is still missing."""
+    ``allowed``: how many requests of this kind are left today. Leaves a note of what is still missing: ``left`` pages, and
+    whether the allowance ended first. Until 31 December 2026 the note said that nothing was left in that case."""
     import v47_pro_five as V
     from zz_agent_tools import write
     day, groups = price_targets(root, now)
@@ -314,7 +316,8 @@ def collect(root, now, fetch, asked, allowed):
         if not fetch(query, rows):
             break
         done += 1
-    note = {"day": day, "at": now.isoformat(), "asked": done, "left": len(queries) - done if allowed > done else 0}
+    left = len(queries) - done
+    note = {"day": day, "at": now.isoformat(), "asked": done, "left": left, "allowance_used": bool(left) and allowed <= done}
     write(Path(root) / V.OUT_NAME / COLLECTED, note)
     return note
 

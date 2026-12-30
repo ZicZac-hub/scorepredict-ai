@@ -148,15 +148,19 @@ def prices_at(root, fixture, cutoff):
 # ------------------------------------------------------------------ line-ups and injuries (shown, never scored)
 
 def team_news(root, fixture, cutoff):
-    """Confirmed line-ups and listed absences known at ``cutoff``, each with its receipt time."""
+    """Confirmed line-ups and listed absences known at ``cutoff``, each with its receipt time.
+
+    ``missing`` stays None unless the answer says something: a player is listed, or the provider covers injuries in this
+    league and listed nobody. Until 31 December 2026 an empty answer counted as a list also where the provider has none."""
     fid = str(fixture["fixture_id"])
     lineups, injuries = (S.latest_part(root, fid, part, cutoff) for part in ("lineups", "injuries"))
     teams = (lineups or {}).get("teams") or {}
     full = all(len((teams.get(side) or {}).get("ids") or ()) == 11 for side in ("home", "away"))
     out = {"lineups_confirmed": full, "lineups_received": (lineups or {}).get("seen_at_utc") if full else None,
            "formations": {side: (teams.get(side) or {}).get("formation") for side in ("home", "away")} if full else None,
-           "injuries_received": (injuries or {}).get("seen_at_utc"), "missing": None}
-    if injuries:
+           "injuries_received": (injuries or {}).get("seen_at_utc"), "missing": None,
+           "injury_status": S.injury_status(injuries, S.league_coverage(root, fixture.get("league_id"), cutoff) if injuries else None)}
+    if out["injury_status"] in ("reported", "none_reported"):
         out["missing"] = {side: sum(str(r.get("type") or "").lower().startswith("missing") for r in ((injuries.get("teams") or {}).get(side) or ()))
                           for side in ("home", "away")}
     return out

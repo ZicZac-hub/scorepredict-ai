@@ -1,7 +1,7 @@
 """V65.1's shadow worker: one selection a day, three frozen forecasts per pair, their results and the private record.
 
     python v65_1_worker.py                  one pass: what is due, results, reports
-    python v65_1_worker.py --watch 280      pass after pass while a stage is near (the workflow does this)
+    python v65_1_worker.py --watch 280      pass after pass until the next run takes over (the workflow does this)
     python v65_1_worker.py --status         what is saved, without writing
 
 * It writes only below ``data/v65_1`` and sends no request. The live loop fetches the few prices and line-ups that its pair
@@ -420,11 +420,15 @@ def publish():
     return False
 
 
-NEAR = timedelta(minutes=75)                                     # the timer comes every half hour, and can be late
+NEAR = timedelta(minutes=75)                                     # nearer than this a pass looks every few minutes
+FAR = 1800                                                       # seconds between two passes while the next stage is further away
 
 
 def watch(minutes, pause=60):
-    """Pass after pass while something is due soon. True when a stage is still open at the end."""
+    """Pass after pass, also while the next stage is still hours away. True when something is still to come at the end.
+
+    Until 31 December 2026 a run ended when nothing was due within ``NEAR`` and left the stage to the timer. GitHub started
+    that timer 7 times in 60 hours, so midnight, 60 and 25 minutes before kickoff were missed day after day."""
     end = time.monotonic() + 60*minutes
     while True:
         for delay in (5, 15, 30):
@@ -444,9 +448,10 @@ def watch(minutes, pause=60):
         if status["problems"]:
             retry = _now() + config.AGAIN
             due = min(retry, due) if due else retry
-        if due is None or due - _now() > NEAR:
+        if due is None:
             return False
-        wait = max(pause, min((due - _now()).total_seconds(), 300))
+        left = (due - _now()).total_seconds()
+        wait = max(pause, min(left, 300) if left <= NEAR.total_seconds() else min(left - NEAR.total_seconds() + pause, FAR))
         if time.monotonic() + wait >= end:
             return True
         time.sleep(wait)

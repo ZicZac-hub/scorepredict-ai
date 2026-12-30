@@ -130,7 +130,8 @@ def prices_in(root, day, now):
         return True
     note = C.read(C.Path(root) / "v47_pro_five" / "ahead_prices.json") or {}
     try:
-        return note["day"] == str(day) and note["left"] == 0 and now - C.timedelta(hours=1) <= C.utc(note["at"]) <= now
+        done = note["left"] == 0 or note.get("allowance_used") is True            # what cannot come any more is not waited for
+        return note["day"] == str(day) and done and now - C.timedelta(hours=1) <= C.utc(note["at"]) <= now
     except C.BAD:
         return False
 
