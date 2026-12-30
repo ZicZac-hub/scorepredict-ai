@@ -86,7 +86,7 @@ def review(rec, g, lines_file=None, stages=(), official=None):
         said = v["result"][M.result(real)]
         legs.append({"match": name, "score": text, "chance": round(float(q[cell]), 5), "rank": int((np.where(M.EXACT, q, 0) > q[cell]).sum()) + 1, "result_had": said, "expected_goals": v["expected_goals"], "chance_by_engine": {k: x and round(float(M.grid(x)[cell]), 5) for k, x in m["engines"].items()}, "missing_evidence": m["quality"]["missing"]})
         if said < max(v["result"].values()):
-            notes.append(f"{name} ended with {'a draw' if M.result(real) == 'draw' else 'a ' + M.result(real) + ' win'}, which had {said:.0%}")
+            notes.append(f"{name} ended with {M.WIN[M.result(real)]}, which had {said:.0%}")
         if sum(real) >= 4:
             notes.append(f"{name} had four goals or more, which had {float(q[M.H + M.A >= 4].sum()):.0%}")
     hit = [w["text"] for w in rec["weaknesses"] if _happened(w, [tuple(map(int, x.split("-"))) for x in g["scores"]])]

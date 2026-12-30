@@ -62,7 +62,7 @@ const lamp = (name, v, fresh) => el('span', { cls: `lamp ${v == null ? 'none' : 
 function board(d) {
   const x = d.double, fresh = drawnDay !== d.day;
   const timer = !d.locked && d.lock_at ? el('span', {}, el('small', {}, 'Locks in '), el('span', { cls: 'big', id: 'timer', 'data-at': d.lock_at }, '')) : d.state === 'locked' ? el('span', {}, el('small', {}, 'First kickoff in '), el('span', { cls: 'big', id: 'timer', 'data-at': d.first_kickoff }, '')) : null;
-  const head = el('div', { cls: 'status' }, el('span', {}, el('b', {}, d.label), ' ', el('small', {}, d.locked ? `since ${when(d.issued)} Sydney` : x ? `worked out ${when(d.cutoff)}, can change until the lock` : '')), timer);
+  const head = el('div', { cls: 'status' }, el('span', {}, el('b', {}, d.label), ' ', el('small', {}, d.locked ? `since ${when(d.issued)} Sydney` : x ? `worked out ${when(d.cutoff)} from ${whole(d.seen && d.seen.worked_out)} matches with fresh prices. It can change until the lock` : '')), timer);
   if (!x) {
     const seen = d.seen || {};
     const why = d.why || [seen.why || 'V68 has not looked at this day yet'];

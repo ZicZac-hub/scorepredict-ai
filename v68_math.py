@@ -20,6 +20,7 @@ G, H, A, EXACT, CELLS, SIDES = X.G, X.H, X.A, X.EXACT, X.CELLS, X.SIDES
 grid, text, cell, result, ranked, tail = X.grid, X.text, X.cell, X.result, X.ranked, X.tail
 RETENTION = (.99, .975, .95, .925, .9)       # what a new fifth line must keep of the old one's chance
 KEPT_PAIRS = 45                              # the pairs ranked 6 to 50 stay in the record with their reason
+WIN = {"draw": "a draw", "home": "a home win", "away": "an away win"}
 STRATEGIES = {"A": "the five likeliest", "B": "line five moved when all five need one result (V65's rule)", "C": "line five moved only where the exact-score prices favour it",
               "D": "line five moved to remove a shared requirement of either match", "E": "best over the three engines", "F": "an uncovered underdog win on line five",
               "G": "line five from the pairs that two engines rank in their own ten", "H": "all five chosen together without one shared result", "I": "as B, with a threshold that follows the engines' disagreement"}
@@ -100,11 +101,11 @@ def weaknesses(grids, lines, names=("Match A", "Match B")):
         said = {k: float(q[m].sum()) for k, m in SIDES.items()}
         if len(kinds) == 1:
             kind = kinds.pop()
-            add(f"needs {'draw' if kind == 'draw' else kind + ' win'}", f"every line needs {'a draw' if kind == 'draw' else 'a ' + kind + ' win'}", 1 - said[kind])
+            add(f"needs {'draw' if kind == 'draw' else kind + ' win'}", f"every line needs {WIN[kind]}", 1 - said[kind])
         else:
             for kind in SIDES:
                 if kind not in kinds and said[kind] >= .2:
-                    add(f"{kind} not covered", f"no line has {'a draw' if kind == 'draw' else 'a ' + kind + ' win'}", said[kind])
+                    add(f"{kind} not covered", f"no line has {WIN[kind]}", said[kind])
         if all(min(s) == 0 for s in scores):
             add("needs clean sheet", "every line needs a clean sheet", q[1:, 1:].sum())
         for side, axis, mask in (("home", 0, H), ("away", 1, A)):

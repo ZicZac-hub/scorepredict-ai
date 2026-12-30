@@ -7,6 +7,7 @@ import pytest
 
 import v68_math as M
 import v67_math as X
+from v64_model import goal_grid
 
 
 def grid(home, away, *, size=40.):
@@ -160,3 +161,10 @@ def test_the_day_scan_compares_every_pair_of_four_different_teams():
     assert compared == 6 and len(pairs) == 5 and pairs[0][1] == max(p[1] for p in pairs)
     for value, coverage, i, j in pairs:
         assert coverage == pytest.approx(sum(r[0] for r in M.write(grids[i], grids[j], "A")), abs=1e-9)
+
+
+def test_a_shared_risk_is_said_in_plain_english():
+    away, home = goal_grid(.4, 2.4, {"size": 40., "rho": -.03}), goal_grid(1.6, 1., {"size": 40., "rho": -.03})
+    lines = [["0-1", "1-0"], ["0-2", "1-0"], ["0-1", "2-0"], ["0-1", "1-1"], ["0-3", "1-0"]]
+    text = " ".join(w["text"] for w in M.weaknesses((away, home), lines, ("X v Y", "Z v W")))
+    assert "X v Y: every line needs an away win" in text and "Z v W: no line has an away win" in text and " a away" not in text
