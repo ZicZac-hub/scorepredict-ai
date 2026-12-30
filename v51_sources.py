@@ -1958,7 +1958,8 @@ def evidence(root, fixture, cutoff, *, league_id=None, backfilled=False, backfil
 
 STAT_NAMES = {"Shots on Goal": "shots_on_target", "Total Shots": "shots", "expected_goals": "xg",
               "Goalkeeper Saves": "saves", "Corner Kicks": "corners", "Ball Possession": "possession",
-              "goals_prevented": "goals_prevented"}
+              "Shots insidebox": "shots_inside_box", "Shots outsidebox": "shots_outside_box",
+              "Blocked Shots": "blocked_shots", "goals_prevented": "goals_prevented"}
 
 
 def parse_statistics(data, home_id, away_id):

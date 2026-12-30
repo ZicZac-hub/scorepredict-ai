@@ -8,6 +8,22 @@ is out". For reading only: no model, price, lock or grade looks here.
 from zz_agent_tools import utc
 
 NEWS = {
+    "1611461": {
+        "checked": "2026-12-30T07:41:22+00:00",
+        "kickoff": "2026-12-30T19:00:00+00:00", "teams": ["904", "911"],
+        "home": {"out": [
+            {"name": "Bilal Boukerchaoui", "why": "reported one-match suspension after the Akbou game",
+             "reported": "2026-12-29", "sources": [
+                 ["El Khabar · Arabic", "https://www.elkhabar.com/Ar/sport/%D8%A3%D9%87%D9%85-%D9%82%D8%B1%D8%A7%D8%B1%D8%AA-%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%A7%D9%86%D8%B6%D8%A8%D8%A7%D8%B7-277530"],
+                 ["Compétition · French", "https://www.competition.dz/actualites/ligue-1/deux-matchs-a-huis-clos-pour-lusma-abdellaoui-suspendu.html"]]},
+            *[{"name": name, "why": "reported long-term absences, awaiting squad confirmation",
+             "reported": "2026-12-29", "sources": [
+                 ["AfricaFoot", "https://africafoot.com/belouizdad-constantine-les-compos-probables-avant-le-choc/"],
+                 ["226foot", "https://226foot.com/belouizdad-constantine-les-compos-probables-avant-le-choc/"]]}
+              for name in ("Abderrahmane Meziane", "Houssem Tka")]],
+            "unknown": "Reports also raised fitness doubts. Those players are not counted as out."},
+        "away": {"out": [], "unknown": "No confirmed list of absences for Constantine. Availability is unknown."},
+    },
     "1607497": {                                               # Olympique Béja v CS Sfaxien, 24 Dec 2026
         "checked": "2026-12-24T06:22:00+00:00",
         "home": {"out": [], "unknown": "No team news for this match was found. Older reports (28 November and 5 December) name "
@@ -68,10 +84,14 @@ NEWS = {
 }
 
 
-def of(fixture_id, now):
+def of(fixture_id, now, fixture=None):
     """The news known at ``now`` for one match, or None. Never news checked later than that."""
     found = NEWS.get(str(fixture_id))
     if not found or utc(found["checked"]) > utc(now):
         return None
+    if fixture is not None and found.get("teams"):
+        if ([str(fixture.get(k + "_team_id")) for k in ("home", "away")] != found["teams"]
+                or utc(fixture["kickoff_utc"]) != utc(found["kickoff"])):
+            return None
     known = lambda side: {**side, "out": [x for x in side["out"] if x["reported"] <= utc(now).date().isoformat()]}  # noqa: E731
     return {"checked": found["checked"], "home": known(found["home"]), "away": known(found["away"])}

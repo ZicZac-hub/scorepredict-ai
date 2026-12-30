@@ -50,6 +50,7 @@ def release(root, now):
     return {"engine": "V65", "since": reg["started"], "from_day": v65.FIRST, "mode": w["mode"], "how": _words(w["form"], w["weights"]) if w["mode"] == "combined" else
             "the blend of match model and prices alone, until a combination passes its test", "trained": [first, last, w["training"]["matches"]],
             "tested": {"matches": tried["matches"], "days": tried["days"], "gain": tried["gain"], "low": tried["low"], "high": tried["high"]} if tried else None,
+            "evidence_comparison": board.get("evidence_comparison"),
             "proven_better": bool(w.get("superiority_proven")), "pairs": pairs, "matches_compared": (board.get("matches") or {}).get("compared", 0), "checked": board.get("checked_at")}
 
 

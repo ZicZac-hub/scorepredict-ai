@@ -4,7 +4,7 @@ data and fullfill it").
 API-Football has no player statistics for leagues such as Tunisia's, but it does have each match's line-ups, goals and
 cards. This counts them for the official matches' teams: who scores, who starts, who was sent off last time. One
 request returns up to 20 finished matches, a finished match is asked for once, and the task has its own small cap.
-Minutes, shots, ratings and expected goals are not in these records and are never estimated here.
+When the batch includes shots, keep the measured counts for the dossier. Never infer xG from them.
 
 Also used for identity checks in the private absence experiment.
 """
@@ -58,7 +58,12 @@ def compact(item, now):
     events = [{"minute": (e.get("time") or {}).get("elapsed"), "team": str((e.get("team") or {}).get("id")), "type": e.get("type"),
                "detail": e.get("detail"), "player": _who(e.get("player")), "assist": _who(e.get("assist"))}
               for e in item.get("events") or [] if e.get("type") in ("Goal", "Card")]
-    return {"fixture_id": str(fixture.get("id")), "kickoff": utc(fixture["date"]).isoformat(), "xi": xi, "events": events,
+    import v65_shots
+    try:
+        shots = v65_shots.compact(item)
+    except (TypeError, ValueError, KeyError, AttributeError, OverflowError, IndexError):
+        shots = {}  # Bad optional stats must not discard a valid card or starting XI.
+    return {"shots": shots, "fixture_id": str(fixture.get("id")), "kickoff": utc(fixture["date"]).isoformat(), "xi": xi, "events": events,
             "seen_at": utc(now).isoformat()}
 
 

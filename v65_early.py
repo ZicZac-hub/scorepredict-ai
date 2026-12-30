@@ -2,7 +2,7 @@
 
 Until then V65 took the first kickoff slot of the day with a pair that qualified, 25 to 20 minutes before it. Now it
 compares every match of a Sydney day at 6 pm Sydney two days before, and names the pair with the highest chance,
-reduced for old prices, disagreement and missing team news exactly as before (``v56_double.reliability``). The names are
+reduced for price age, disagreement, missing team news and missing evidence at the cutoff. The names are
 normally given by 9 pm, so at least a day before the first match. ``v65_week`` follows each day from a week ahead.
 
 * **V65 alone chooses the official pair** (owner, 28 December 2026). Matches the owner gives are followed as the
@@ -23,6 +23,8 @@ from itertools import combinations
 import json
 import os
 from pathlib import Path
+
+import v65_evidence as evidence
 
 DATA = Path(__file__).resolve().parent / "data"
 VERSION = "v65-early-2"
@@ -156,11 +158,15 @@ def shortlist(root, now, day, pool=None, age=PRICE_AGE):
     ``pool``: only these matches (``v65_week``), otherwise every listed one."""
     import v62_prices as P
     rows, count = [], {"listed": 0, "without_recent_prices": 0, "priced": 0}
+    if pool is None:
+        count["screened"] = {}
     for fid, f in (fixtures(root, now, day) if pool is None else pool).items():
         count["listed"] += 1
         at = _moment(root, fid, now, age)
         ev = P.for_fixture(root, f, at) if at else None
         market = P.consensus(ev) if ev and ev["ok"] else None
+        if pool is None:
+            count["screened"][str(fid)] = evidence.screen(f, at or now, market)
         if not market:
             count["without_recent_prices"] += 1
             continue
@@ -201,11 +207,19 @@ def legs(root, now, day, pool=None, age=PRICE_AGE):
             leg = v63.blend(leg)
             answer, no = second.grid({**leg["fixture"], "league_id": f.get("league_id")}, cutoff=at)
             whole, note = v65.combined(leg, answer, no, w)
-            made.append({"fixture": {**leg["fixture"], "league_id": f.get("league_id"), "competition": f.get("competition")}, "grid": whole["grid"], "state": note["state"],
-                         "reliability": leg["reliability"], "as_of": at.isoformat(), "bookmakers": len(leg["books"])})
+            item = {"fixture": {**leg["fixture"], "league_id": f.get("league_id"), "competition": f.get("competition")},
+                    "grid": whole["grid"], "state": note["state"], "reliability": leg["reliability"],
+                    "as_of": at.isoformat(), "bookmakers": len(leg["books"])}
+            if pool is None:  # Official nominations only. The week-ahead research pool has price-only legs.
+                proof = evidence.profile(game, at, prices=len(leg["books"]) >= 3)
+                item.update(evidence=proof, base_reliability=leg["reliability"],
+                            reliability=round(leg["reliability"] * evidence.factor(proof), 8))
+            made.append(item)
         except (*base.BAD, IndexError) as exc:
             why = str(exc)[:80] if isinstance(exc, ValueError) else type(exc).__name__
             count["refused"][why] = count["refused"].get(why, 0) + 1
+            if str(fid) in count.get("screened", {}):
+                count["screened"][str(fid)]["stage"] = "failed input checks"
     return made, count
 
 
@@ -253,13 +267,21 @@ def name(root, now, day):
     """(the sealed nomination, None) or (None, why there is none yet)."""
     import v47_pro_five as V
     made, count = legs(root, now, day)
+    screened = count.pop("screened", {})
     pairs = ranked(made)
     if len(made) < LEAST_MATCHES or not pairs:
+        # An unfinished screen is replaceable and never enters the comparison.
+        if screened:
+            from zz_agent_tools import write
+            rows = evidence.for_page(evidence.snapshot(made, screened, [], day))
+            write(_folder(root).parent / "screens" / f"{day}.json", {"at": now.isoformat(), "candidates": rows})
         return None, f"{count['priced']} of {count['listed']} matches have recent prices, {len(made)} passed every check"
     a, b = pairs[0][3:]
     found = described(a, b, day)
     a, b = found.pop("legs")
-    body = {"version": VERSION, "day": day, "by": BY, "asked": now.isoformat(), "rule": "highest V65 chance of five lines times both reliability discounts, all matches of the day",
+    body = {"version": VERSION, "day": day, "by": BY, "asked": now.isoformat(),
+            "rule": "highest raw V65 five-line probability times both evidence-adjusted reliability factors",
+            "field": evidence.snapshot(made, screened, pairs, day),
             **found, "legs": [{k: x[k] for k in ("grid", "state", "reliability", "as_of", "bookmakers")} for x in (a, b)],
             "compared": {**count, "worked_out": len(made), "pairs": len(pairs)},
             "next_best": [{"matches": [f"{x['fixture']['home_team']} v {x['fixture']['away_team']}" for x in (p[3], p[4])], "coverage": round(p[1], 5), "ranking_score": round(p[0], 5)}
@@ -406,8 +428,13 @@ def about(root, day, now=None):
     if not rec:
         if now is None or str(day) < FIRST or not switched_on(root, {}) or owner.pair(day) or not opens(day) <= now < owner.midnight(day):
             return None
+        screen = _read(_folder(root).parent / "screens" / f"{day}.json") or {}
+        if screen.get("at") and opens(day) <= owner._utc(screen["at"]) <= now:
+            return {"state": "comparing", "at": screen["at"], "candidates": screen["candidates"]}
         return {"state": "comparing"}
     gone, count = withdrawn(root, day), rec["compared"]
     return {"state": "withdrawn" if gone else "named", "at": rec["asked"], "teams": [f"{g['home_team']} v {g['away_team']}" for g in rec["games"]], "listed": count["listed"],
             "priced": count["priced"], "worked_out": count["worked_out"], "estimate": round(100*rec["coverage"], 1), "next": [round(100*x["coverage"], 1) for x in rec["next_best"]],
+            "candidates": evidence.for_page(rec.get("field")),
+            "selected": [str(g["fixture_id"]) for g in rec["games"]],
             "reason": gone and gone.get("reason")}
