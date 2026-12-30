@@ -393,6 +393,16 @@ def stage_path(root, day, stage):
     return C.path_of(root, "stages", day, stage)
 
 
+def linked_stage(x, name, rec):
+    """A later forecast must belong to this decision, in the same A/B order and time window."""
+    if (not rec or name not in C.STAGES or not valid(x) or x.get("status") != "forecast"
+            or x["track"] != name or x["day"] != rec["day"] or x.get("decision") != rec["sha256"]):
+        return False
+    at = C.utc(rec["first_kickoff"]) - C.timedelta(minutes=C.STAGES[name])
+    return (C.utc(rec["issued"]) <= at <= C.utc(x["cutoff"]) <= C.utc(x["issued"]) <= at + C.STAGE_WAIT
+            and all(S67.same_fixture(f, g) for f, g in zip(rec["fixtures"], x["fixtures"])))
+
+
 def stage(root, day, name, clock, s, last=False):
     """The same calculation again for the locked pair at a named moment. It never changes the decision and has its own number."""
     rec, path = decision(root, day), stage_path(root, day, name)
@@ -420,7 +430,10 @@ def stage(root, day, name, clock, s, last=False):
     if body is None or any(C.utc(m["expires"]) < issued for m in body["matches"]):
         if not last:
             return "waiting"
-        why = [f"{named(x)}: {x['why']}" for x in out] or ["a match is no longer open" if len(rows) < 2 else "a price list expired during the calculation"]
+        fallback = ("a match is no longer open" if len(rows) < 2 else
+                    "no valid five lines meet the coverage threshold" if body is None else
+                    "a price list expired during the calculation")
+        why = [f"{named(x)}: {x['why']}" for x in out] or [fallback]
         C.write(path, C.seal({**head, "status": "no forecast", "why": why, **about_code(s)}), once=True)
         return "no forecast"
     old = {tuple(x) for x in rec["lines"]}

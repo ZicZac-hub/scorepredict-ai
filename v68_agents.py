@@ -411,7 +411,10 @@ def _outside(w, names):
     rows = {k: v for k, v in ((C.read(ai.state_path(w.root)) or {}).get("services") or {}).items() if k in names}
     conf = ai.configured(w.env)
     for k in names:
-        rows.setdefault(k, {"state": "not configured", "missing": conf[k]} if isinstance(conf[k], list) else {"state": "waiting for a pair"})
+        if ai.disabled(w.env):
+            rows[k] = {**rows.get(k, {}), "state": "switched off"}
+        else:
+            rows.setdefault(k, {"state": "not configured", "missing": conf[k]} if isinstance(conf[k], list) else {"state": "waiting for a pair"})
     found = [f"{ai.NAMES[n]} on {a['match']}: likely {', '.join(a['answer']['likely_scores'][:3])}. {a['answer']['how_the_favourite_could_fail']}" for day, _, _ in w.dossiers() for some in ai.answers(w.root, day).values() for n, a in some.items() if n in names]
     dollars = sum(a["dollars"] for day, _, _ in w.dossiers() for some in ai.answers(w.root, day).values() for n, a in some.items() if n in names)
     return result("; ".join(f"{ai.NAMES[k]}: {v['state']}" for k, v in rows.items()), findings=found, missing=[f"{ai.NAMES[k]}: {v['state']}" + (f" ({', '.join(v['missing'])})" if v.get("missing") else "") for k, v in rows.items() if v["state"] not in ("answered", "waiting for a pair")],

@@ -234,6 +234,14 @@ def board(root, now, s, found):
     all_, main, tracks = forecasts(root), {}, defaultdict(list)
     states = defaultdict(lambda: defaultdict(int))
     for day, track, rec in all_:
+        # A grade pointing at an old digest cannot validate a changed record.
+        if track == C.MAIN:
+            valid = S.valid(rec) and rec["track"] == track and rec["day"] == day
+        else:
+            valid = S.linked_stage(rec, track, main.get(day, (None,))[0])
+        if not valid:
+            states[track]["invalid"] += 1
+            continue
         g = C.read(result_path(root, day, track)) or {}
         g = g if g.get("forecast") == rec["sha256"] else {}
         states[track][g.get("state") or "pending"] += 1

@@ -1,7 +1,7 @@
 """Offline V68 diagnostics. Run from the repository root with python research/v68/later_days.py.
 
 Never writes a forecast. Price inventory is at one Sydney midnight. The separate T-60
-study in evidence_test.py reconstructs matches at different times.
+study in evidence_trials.py reconstructs matches at different times.
 """
 from collections import Counter
 from datetime import timedelta

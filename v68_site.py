@@ -82,7 +82,7 @@ def days(root, now, chosen):
     out = []
     for d in some:
         path = C.path_of(root, "decisions", d)
-        if path.exists():
+        if path.exists() or S.waiting(root, d).exists():
             state, _, _, _ = day_state(root, d, now)
             out.append({"day": d, "state": state, "today": d == today})
             continue
@@ -209,7 +209,7 @@ def moments(root, day, rec, now):
         x, at = C.read(S.stage_path(root, day, name)), C.utc(rec["first_kickoff"]) - C.timedelta(minutes=minutes)
         g = C.read(R.result_path(root, day, name)) or {}
         if x and (not C.intact(x) or x.get("day") != day or x.get("track") != name or
-                  x.get("status") == "forecast" and (not S.valid(x) or x.get("decision") != rec["sha256"])):
+                  x.get("status") == "forecast" and not S.linked_stage(x, name, rec)):
             x = {"status": "invalid", "why": ["The check does not match the sealed decision."]}
         if not x or not x.get("sha256") or g.get("forecast") != x["sha256"]:
             g = {}
@@ -273,7 +273,10 @@ def system(root, now, s):
     for agent in ("claude-research", "outside-ai"):
         report = C.read(agents.report_path(root, agent)) or {}
         for name, row in ((report.get("evidence") or {}).get("services") or {}).items():
-            services.setdefault(name, row)
+            if row.get("state") == "switched off":
+                services[name] = {**services.get(name, {}), **row}
+            else:
+                services.setdefault(name, row)
     return {"agents": sorted(rows, key=lambda r: r["n"]), "ai": [{"name": ai.NAMES[k], **pick(services.get(k) or {"state": "not asked yet"}, "state", "model", "last_answer", "answers", "retry_at", "missing", "checked")} for k in ai.SERVICES], "ai_spent": state.get("spent") or {}, "ai_limit": ai.DAILY_USD, "ai_questions": ai.PER_DAY,
             "api": {"account": asked.get("account"), "own_used": used.get("sent", 0), "own_limit": collector.PER_DAY, "by": used.get("by") or {}, "faults": asked.get("faults") or [], "why_not": asked.get("why_not"), "newest_fixture_list": health.get("newest_fixture_list")},
             "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),

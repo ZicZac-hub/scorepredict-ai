@@ -1,6 +1,6 @@
 """Extra pre-match evidence on the same later dates. No production imports this file.
 
-Run with python research/v68/evidence_test.py. Small fixed perturbations, no
+Install research-requirements.txt. Run with python research/v68/evidence_trials.py. Small fixed perturbations, no
 coefficient search. Each feature falls back to the baseline if evidence is missing.
 """
 from collections import defaultdict

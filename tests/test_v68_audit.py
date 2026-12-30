@@ -150,3 +150,52 @@ def test_missing_strategy_file_cannot_be_counted_as_a_loss(tmp_path):
     put(path, broken)
     board = R.board(tmp_path, at+MIN, settings, found)
     assert board["main"]["won"] == 1 and board["strategies"] == {}
+
+
+def test_a_disabled_ai_service_cannot_look_ready_without_a_pair(tmp_path):
+    world68(tmp_path)
+    env = {"V68_AI": "off", "ANTHROPIC_API_KEY": "test"}
+    rec, _ = A.run_agent(A.Work(tmp_path, ticking(AT), env), "claude-research")
+    assert rec["evidence"]["services"]["claude"]["state"] == "switched off"
+    assert not rec["requests"]
+
+
+def test_the_date_strip_drops_yesterdays_provisional_after_a_refused_lock(tmp_path):
+    world68(tmp_path)
+    put(C.path_of(tmp_path, "outlook", DAY), {"forecast": {"lines": [["1-0","1-0"]]}})
+    put(S.waiting(tmp_path, DAY), {"route": "midnight", "worked_out": 0})
+    assert next(x for x in W.days(tmp_path, MIDNIGHT+MIN, DAY) if x["day"] == DAY)["state"] == "researching"
+
+
+def test_a_resealed_foreign_stage_does_not_appear_in_accuracy(tmp_path):
+    from v68_world import reseal
+    rows, rec = decided(tmp_path)
+    at = later(tmp_path, rows, rec, 60)
+    s = C.settings(tmp_path)
+    assert S.stage(tmp_path, DAY, "T-60", ticking(at), s) == "forecast"
+    path = S.stage_path(tmp_path, DAY, "T-60")
+    other = reseal(C.read(path), decision="wrong")
+    put(path, other)
+    put(R.result_path(tmp_path, DAY, "T-60"), {"state":"won", "forecast":other["sha256"]})
+    board = R.board(tmp_path, at, s, R.Scores(tmp_path, at))
+    assert board["tracks"]["T-60"]["settled"] == 0
+    assert board["tracks"]["T-60"]["states"] == {"invalid": 1}
+
+
+def test_board_rejects_a_changed_lock_even_if_the_grade_still_refers_to_its_old_digest(tmp_path):
+    rows, rec = decided(tmp_path)
+    at = MIDNIGHT + 14*60*MIN
+    finish(tmp_path, rows, {f["fixture_id"]: tuple(map(int, t.split("-"))) for f, t in zip(rec["fixtures"], rec["lines"][0])}, at)
+    found, settings = R.Scores(tmp_path, at+MIN), C.settings(tmp_path)
+    R.settle(tmp_path, at+MIN, found)
+    put(C.path_of(tmp_path, "decisions", DAY), {**rec, "lines": [["4-4","4-4"]]*5})
+    board = R.board(tmp_path, at+MIN, settings, found)
+    assert board["main"]["settled"] == 0 and board["main"]["states"] == {"invalid": 1}
+
+
+def test_bad_line_coverage_is_not_reported_as_an_expired_price(tmp_path, monkeypatch):
+    rows, rec = decided(tmp_path)
+    at = later(tmp_path, rows, rec, 60)
+    monkeypatch.setattr(C, "LEAST", 1.0)
+    assert S.stage(tmp_path, DAY, "T-60", ticking(at), C.settings(tmp_path), last=True) == "no forecast"
+    assert "five" in str(C.read(S.stage_path(tmp_path, DAY, "T-60"))["why"])
