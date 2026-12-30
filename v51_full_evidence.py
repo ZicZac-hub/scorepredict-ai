@@ -1185,7 +1185,7 @@ def freeze(*, root=None, now=None, publish=True, collect_evidence=True, environ=
                 report["errors"].append({"step": "week", "type": type(exc).__name__})
             try:
                 import v65_1_collect      # last of all: a few requests for the private shadow's own pair, capped a day
-                report["shadow_pair"] = v65_1_collect.collect(root, cutoff, api, account, log)
+                report["shadow_pair"] = v65_1_collect.collect(root, cutoff, api, account, log, goal=goal)
             except Exception as exc:  # noqa: BLE001  an experiment can never stop the live work
                 report["errors"].append({"step": "shadow_pair", "type": type(exc).__name__})
         if log:
