@@ -392,12 +392,12 @@ def model_consensus(w):
 # ------------------------------------------------------------------ 17, 18: the only two that ask an AI model
 
 def _outside(w, names):
-    """Ask about the nearest pair within ten hours of its lock, or after it. Provisional pairs far ahead cost nothing."""
+    """Ask about a locked pair, or about a provisional one in the last three hours before its lock. Nothing earlier costs money."""
     env = {k: v for k, v in w.env.items() if not any(k.startswith(p + "_") for n, p in ai.SERVICES.items() if n not in names)}
     state, asked = None, 0
     for day, d, locked in w.dossiers():
         lock = S.opens(w.root, day, w.now)[0]
-        if locked or lock - w.now < C.timedelta(hours=10):
+        if locked or lock - w.now < C.timedelta(hours=3):
             before = C.read(ai.state_path(w.root)) or {}
             state = ai.run(w.root, day, d["matches"], env, w.clock, w.post)
             asked += state["asked"]

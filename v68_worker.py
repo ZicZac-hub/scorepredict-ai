@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent/"data"
 PLACE = f"data/{C.DIR}"
 PAUSE, NEAR = 240, 60                        # seconds between passes, and close to a timed step
 CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a timed step, for at most 25 minutes more
-SEALED = ("decisions", "slates", "skips", "stages", "engines", "comparisons", "ai")
+ONCE = ("decisions", "skips", "stages", "comparisons", "ai")
 
 
 def _now():
@@ -77,15 +77,29 @@ def publish(tries=6):
     return False
 
 
+def theirs(path):
+    """Does main's version of this record win? ``path`` is the working tree's, which holds main's files here.
+
+    Every forecast that main has stays, and with it the engines' answers and the day's table it was made from."""
+    parts = Path(path).parts
+    kind, day = parts[2], Path(parts[3]).stem if len(parts) > 3 else ""
+    if kind in ONCE:
+        return Path(path).exists()
+    if kind == "slates":
+        return Path(PLACE, "decisions", f"{day}.json").exists()
+    if kind == "engines":
+        track = Path(path).stem.rsplit("-", 1)[0]
+        return Path(PLACE, "decisions", f"{day}.json").exists() if track == C.MAIN else Path(PLACE, "stages", day, f"{track}.json").exists()
+    return False
+
+
 def _on_top():
     """After a clash: main's files win for every sealed record, ours for the rest."""
     ours = git("rev-parse", "HEAD").stdout.strip()
     changed = sorted({x for x in git("log", "--format=", "--name-only", "--diff-filter=AM", "origin/main..HEAD", "--", PLACE).stdout.splitlines() if x})
     if git("reset", "-q", "--hard", "origin/main").returncode:
         return False
-    for path in changed:
-        if path.split("/")[2] in SEALED and Path(path).exists():
-            continue
+    for path in [x for x in changed if not theirs(x)]:       # decided before the first of ours arrives
         git("checkout", "-q", ours, "--", path)
     git("add", "--", PLACE)
     if git("diff", "--cached", "--quiet").returncode == 0:

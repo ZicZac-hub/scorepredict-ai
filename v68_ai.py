@@ -22,6 +22,7 @@ DAILY_USD = 2.
 CLAUDE = "claude-opus-5-6"                   # used when ANTHROPIC_MODEL is not set. From docs.claude.com, 31 December 2026
 PRICES = {"opus": (4., 20.), "sonnet": (2., 10.), "haiku": (.1, .5), "fable": (10., 50.)}     # dollars a million tokens in and out, same source. An unknown model counts as the dearest
 SEARCH_USD, SEARCHES = .01, 6
+PER_DAY = 8                                  # questions a UTC day to each service, answered or not
 SERVICES = {"claude": "ANTHROPIC", "openai": "OPENAI", "gemini": "GEMINI", "groqcloud": "GROQ", "cohere": "COHERE", "deepseek": "DEEPSEEK", "mistral": "MISTRAL"}
 NAMES = {"claude": "Claude", "openai": "OpenAI", "gemini": "Google Gemini", "groqcloud": "Groq", "cohere": "Cohere", "deepseek": "DeepSeek", "mistral": "Mistral"}
 AGAIN = {"billing problem": C.timedelta(hours=6), "invalid credentials": C.timedelta(hours=12), "rate-limited": C.timedelta(minutes=45), "unavailable": C.timedelta(minutes=30), "answer not usable": C.timedelta(hours=2)}
@@ -195,7 +196,7 @@ def ask(root, day, match, name, key, model, clock, post=None):
 def run(root, day, matches, env, clock, post=None, seconds=420.):
     """Ask every configured service about each match that it has not answered yet. ``matches``: the dossier's. Returns the state of all."""
     now, state = C.utc(clock()), C.read(state_path(root)) or {}
-    rows, spent = state.get("services") or {}, state.get("spent") or {}
+    rows, spent, used = state.get("services") or {}, state.get("spent") or {}, state.get("questions") or {}
     today, services = now.date().isoformat(), configured(env)
     off = str(env.get("V68_AI") or "").strip().lower() == "off" or str(env.get("LLM_RESEARCH_ENABLED") or "true").strip().lower() == "false"
     asked = 0
@@ -215,6 +216,10 @@ def run(root, day, matches, env, clock, post=None, seconds=420.):
             if name == "claude" and spent.get(today, 0.) >= DAILY_USD:
                 row.update(state="today's budget is used", checked=now.isoformat())
                 break
+            if used.get(today, {}).get(name, 0) >= PER_DAY:
+                row.update(state="today's questions are used", checked=now.isoformat())
+                break
+            used.setdefault(today, {})[name] = used.get(today, {}).get(name, 0) + 1
             word, dollars = ask(root, day, m, name, *got, clock, post)
             asked += 1
             spent[today] = round(spent.get(today, 0.) + dollars, 5)
@@ -225,7 +230,7 @@ def run(root, day, matches, env, clock, post=None, seconds=420.):
                 row["retry_at"] = (C.utc(clock()) + AGAIN.get(word, C.timedelta(hours=2))).isoformat()
                 break
         rows[name] = row or {"state": "waiting for a pair", "checked": now.isoformat()}
-    state = {"at": now.isoformat(), "services": rows, "spent": {k: v for k, v in sorted(spent.items())[-40:]}, "daily_limit": DAILY_USD, "weight_in_the_forecast": 0}
+    state = {"at": now.isoformat(), "services": rows, "spent": dict(sorted(spent.items())[-40:]), "questions": dict(sorted(used.items())[-10:]), "daily_limit": DAILY_USD, "daily_questions": PER_DAY, "weight_in_the_forecast": 0}
     C.write(state_path(root), state)
     return {**state, "asked": asked}
 

@@ -114,12 +114,27 @@ def sweep_due(root, day, now):
 
 
 def sweep(client, day, route, lock):
-    """Ask for every match of the day whose newest prices will be too old at the lock, by whole pages of a date."""
+    """Ask for every match of the day whose newest prices will be too old at the lock.
+
+    One by one, the likeliest first, when the allowance reaches for all. Otherwise by whole pages of a date."""
     root, now, path = client.root, client.now, sweep_path(client.root, day, route)
-    state = C.read(path) or {"day": str(day), "route": route, "requests": 0, "saved": 0, "pages": {}, "done": False}
+    state = C.read(path) or {"day": str(day), "route": route, "requests": 0, "saved": 0, "pages": {}, "asked": [], "done": False}
     known = {str(f["id"]): S67.wide(f) for f in S67.open_matches(root, now, day)}
     old = {fid for fid in known if (newest(root, fid) or C.datetime.min.replace(tzinfo=C.UTC)) < lock - OLD}
-    state["wanted"] = len(old)
+    state["wanted"] = max(state.get("wanted", 0), len(old))
+    if len(old) <= SWEEP - state["requests"] and not state["pages"]:
+        rank = {c["fixture_id"]: n for n, c in enumerate((C.read(C.path_of(root, "outlook", day)) or {}).get("candidates") or ())}
+        for fid in sorted(old - set(state["asked"]), key=lambda x: (rank.get(x, 999), int(x))):
+            data, at = client.get("/odds", {"fixture": int(fid)}, "the day's prices", "sweep")
+            if data is None and client.why_not("sweep"):
+                state["why_not"] = client.why_not("sweep")
+                break
+            state["requests"] += 1
+            state["asked"].append(fid)
+            state["saved"] += bool(data) and bool(keep_prices(root, known[fid], data, at))
+        state.update(at=now.isoformat(), done=not old - set(state["asked"]))
+        C.write(path, state)
+        return state
     dates = {}
     for fid in old:
         dates.setdefault(C.utc(known[fid]["kickoff_utc"]).date().isoformat(), []).append(fid)
