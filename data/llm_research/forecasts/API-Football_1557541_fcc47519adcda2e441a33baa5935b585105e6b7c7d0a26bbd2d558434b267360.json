@@ -1,0 +1,6252 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Arsenal",
+  "away_team_id": "42",
+  "baseline_predicted_score": [
+    0,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.5534493446488473,
+    "draw": 0.24996176944719264,
+    "home": 0.19658888590395984
+  },
+  "bound_to": null,
+  "captured_at_utc": "2026-12-30T03:06:12.011016+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "away",
+    "outcome_probabilities": {
+      "away": 0.5534493446488474,
+      "draw": 0.2499617694471927,
+      "home": 0.1965888859039599
+    },
+    "provider_count": 4,
+    "suggested_score": [
+      0,
+      1
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1557541",
+  "home_team": "Fulham",
+  "home_team_id": "36",
+  "input_digest": "fcc47519adcda2e441a33baa5935b585105e6b7c7d0a26bbd2d558434b267360",
+  "kickoff_utc": "2026-12-30T19:30:00.000000Z",
+  "models": {
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 4,
+  "requests": {
+    "claude": {
+      "accepted": false,
+      "asked_at": "2026-12-30T03:06:05.936555+00:00",
+      "latency_ms": 242,
+      "model": "claude-haiku-4-5-20251001",
+      "reason": "billing_or_credit_required"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-30T03:06:09.790161+00:00",
+      "latency_ms": 2221,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2026-12-30T03:06:08.633235+00:00",
+      "latency_ms": 408,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-30T03:06:06.179909+00:00",
+      "latency_ms": 2340,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2026-12-30T03:06:08.519716+00:00",
+      "latency_ms": 113,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-30T03:06:09.274662+00:00",
+      "latency_ms": 515,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2026-12-30T03:06:09.042158+00:00",
+      "latency_ms": 232,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-30T03:06:02.310652+00:00",
+      "latency_ms": 3626,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-30T03:06:02.239606+00:00",
+  "research_history": [
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 52,
+        "name": "Crystal Palace",
+        "shortName": "Crystal Palace"
+      },
+      "id": 1557529,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-27T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 51,
+        "name": "Brighton",
+        "shortName": "Brighton"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557531,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 4,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-26T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 33,
+        "name": "Manchester United",
+        "shortName": "Manchester United"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557517,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-20T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 63,
+        "name": "Leeds",
+        "shortName": "Leeds"
+      },
+      "id": 1557522,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-19T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 35,
+        "name": "Bournemouth",
+        "shortName": "Bournemouth"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557507,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 4
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-13T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 55,
+        "name": "Brentford",
+        "shortName": "Brentford"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557511,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-12T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 47,
+        "name": "Tottenham",
+        "shortName": "Tottenham"
+      },
+      "id": 1557506,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-06T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 45,
+        "name": "Everton",
+        "shortName": "Everton"
+      },
+      "id": 1557501,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-06T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 47,
+        "name": "Tottenham",
+        "shortName": "Tottenham"
+      },
+      "id": 1557496,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-03T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 55,
+        "name": "Brentford",
+        "shortName": "Brentford"
+      },
+      "id": 1557489,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-12-02T20:15:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 50,
+        "name": "Manchester City",
+        "shortName": "Manchester City"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557477,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-11-29T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 35,
+        "name": "Bournemouth",
+        "shortName": "Bournemouth"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557481,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-11-29T14:05:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 34,
+        "name": "Newcastle",
+        "shortName": "Newcastle"
+      },
+      "id": 1557475,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-11-21T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 50,
+        "name": "Manchester City",
+        "shortName": "Manchester City"
+      },
+      "id": 1557474,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-11-21T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 34,
+        "name": "Newcastle",
+        "shortName": "Newcastle"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557461,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-11-07T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 64,
+        "name": "Hull City",
+        "shortName": "Hull City"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557457,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-11-07T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 40,
+        "name": "Liverpool",
+        "shortName": "Liverpool"
+      },
+      "id": 1557453,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-11-01T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 66,
+        "name": "Aston Villa",
+        "shortName": "Aston Villa"
+      },
+      "id": 1557447,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-10-31T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 1346,
+        "name": "Coventry",
+        "shortName": "Coventry"
+      },
+      "id": 1557440,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-10-24T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 45,
+        "name": "Everton",
+        "shortName": "Everton"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557437,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-10-24T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 65,
+        "name": "Nottingham Forest",
+        "shortName": "Nottingham Forest"
+      },
+      "id": 1557435,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-10-18T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 64,
+        "name": "Hull City",
+        "shortName": "Hull City"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557431,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-10-17T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 57,
+        "name": "Ipswich",
+        "shortName": "Ipswich"
+      },
+      "id": 1557423,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-10-10T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 63,
+        "name": "Leeds",
+        "shortName": "Leeds"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557417,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-10-10T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 33,
+        "name": "Manchester United",
+        "shortName": "Manchester United"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557411,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-09-20T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 51,
+        "name": "Brighton",
+        "shortName": "Brighton"
+      },
+      "id": 1557409,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-09-19T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 746,
+        "name": "Sunderland",
+        "shortName": "Sunderland"
+      },
+      "id": 1557405,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-09-12T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 40,
+        "name": "Liverpool",
+        "shortName": "Liverpool"
+      },
+      "id": 1557403,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-09-12T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 49,
+        "name": "Chelsea",
+        "shortName": "Chelsea"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557387,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-09-06T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 52,
+        "name": "Crystal Palace",
+        "shortName": "Crystal Palace"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557391,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-09-05T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 66,
+        "name": "Aston Villa",
+        "shortName": "Aston Villa"
+      },
+      "id": 1557377,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-08-31T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 746,
+        "name": "Sunderland",
+        "shortName": "Sunderland"
+      },
+      "id": 1557385,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-08-30T13:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 49,
+        "name": "Chelsea",
+        "shortName": "Chelsea"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1557376,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-08-24T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 1346,
+        "name": "Coventry",
+        "shortName": "Coventry"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2026
+      },
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1557367,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2026,
+      "status": "FINISHED",
+      "utcDate": "2026-08-21T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 34,
+        "name": "Newcastle",
+        "shortName": "Newcastle"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379342,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-24T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 52,
+        "name": "Crystal Palace",
+        "shortName": "Crystal Palace"
+      },
+      "id": 1379341,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-24T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 44,
+        "name": "Burnley",
+        "shortName": "Burnley"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379329,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-18T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 39,
+        "name": "Wolves",
+        "shortName": "Wolves"
+      },
+      "id": 1379338,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-17T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 48,
+        "name": "West Ham",
+        "shortName": "West Ham"
+      },
+      "id": 1379328,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-10T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 35,
+        "name": "Bournemouth",
+        "shortName": "Bournemouth"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379322,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-09T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379309,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-02T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 34,
+        "name": "Newcastle",
+        "shortName": "Newcastle"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379299,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-25T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 66,
+        "name": "Aston Villa",
+        "shortName": "Aston Villa"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379303,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-25T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 50,
+        "name": "Manchester City",
+        "shortName": "Manchester City"
+      },
+      "id": 1379295,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-19T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 55,
+        "name": "Brentford",
+        "shortName": "Brentford"
+      },
+      "id": 1379290,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-18T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 40,
+        "name": "Liverpool",
+        "shortName": "Liverpool"
+      },
+      "id": 1379284,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-11T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 35,
+        "name": "Bournemouth",
+        "shortName": "Bournemouth"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379279,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-11T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 44,
+        "name": "Burnley",
+        "shortName": "Burnley"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379273,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-21T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 65,
+        "name": "Nottingham Forest",
+        "shortName": "Nottingham Forest"
+      },
+      "id": 1379266,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-15T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 45,
+        "name": "Everton",
+        "shortName": "Everton"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379259,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-14T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 48,
+        "name": "West Ham",
+        "shortName": "West Ham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379253,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-04T19:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 51,
+        "name": "Brighton",
+        "shortName": "Brighton"
+      },
+      "id": 1379251,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-04T19:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 49,
+        "name": "Chelsea",
+        "shortName": "Chelsea"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379239,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-01T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 47,
+        "name": "Tottenham",
+        "shortName": "Tottenham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379243,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-01T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 47,
+        "name": "Tottenham",
+        "shortName": "Tottenham"
+      },
+      "id": 1379237,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 4,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-22T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 746,
+        "name": "Sunderland",
+        "shortName": "Sunderland"
+      },
+      "id": 1379236,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-22T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 39,
+        "name": "Wolves",
+        "shortName": "Wolves"
+      },
+      "id": 1379278,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-18T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 55,
+        "name": "Brentford",
+        "shortName": "Brentford"
+      },
+      "id": 1379220,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-12T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 50,
+        "name": "Manchester City",
+        "shortName": "Manchester City"
+      },
+      "id": 1379224,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-11T19:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 45,
+        "name": "Everton",
+        "shortName": "Everton"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379213,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-07T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 746,
+        "name": "Sunderland",
+        "shortName": "Sunderland"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379209,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-07T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 33,
+        "name": "Manchester United",
+        "shortName": "Manchester United"
+      },
+      "id": 1379204,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-01T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 63,
+        "name": "Leeds",
+        "shortName": "Leeds"
+      },
+      "id": 1379202,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 4,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-31T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 33,
+        "name": "Manchester United",
+        "shortName": "Manchester United"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379189,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-25T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 51,
+        "name": "Brighton",
+        "shortName": "Brighton"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379195,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-24T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 65,
+        "name": "Nottingham Forest",
+        "shortName": "Nottingham Forest"
+      },
+      "id": 1379185,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-17T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 63,
+        "name": "Leeds",
+        "shortName": "Leeds"
+      },
+      "id": 1379182,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-17T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 40,
+        "name": "Liverpool",
+        "shortName": "Liverpool"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379169,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-08T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 49,
+        "name": "Chelsea",
+        "shortName": "Chelsea"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379175,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-07T19:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 40,
+        "name": "Liverpool",
+        "shortName": "Liverpool"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379163,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-04T15:15:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 35,
+        "name": "Bournemouth",
+        "shortName": "Bournemouth"
+      },
+      "id": 1379160,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-03T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 52,
+        "name": "Crystal Palace",
+        "shortName": "Crystal Palace"
+      },
+      "id": 1379153,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-01T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 66,
+        "name": "Aston Villa",
+        "shortName": "Aston Villa"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379149,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 4
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-30T20:15:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 48,
+        "name": "West Ham",
+        "shortName": "West Ham"
+      },
+      "id": 1379148,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-27T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 51,
+        "name": "Brighton",
+        "shortName": "Brighton"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379139,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-27T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 65,
+        "name": "Nottingham Forest",
+        "shortName": "Nottingham Forest"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379133,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-22T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 45,
+        "name": "Everton",
+        "shortName": "Everton"
+      },
+      "id": 1379132,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-20T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 39,
+        "name": "Wolves",
+        "shortName": "Wolves"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379119,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-13T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 44,
+        "name": "Burnley",
+        "shortName": "Burnley"
+      },
+      "id": 1379121,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-13T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 52,
+        "name": "Crystal Palace",
+        "shortName": "Crystal Palace"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379113,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-07T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 66,
+        "name": "Aston Villa",
+        "shortName": "Aston Villa"
+      },
+      "id": 1379109,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-06T12:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 55,
+        "name": "Brentford",
+        "shortName": "Brentford"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379099,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-03T19:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 50,
+        "name": "Manchester City",
+        "shortName": "Manchester City"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379103,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 5,
+          "home": 4
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-02T19:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 49,
+        "name": "Chelsea",
+        "shortName": "Chelsea"
+      },
+      "id": 1379091,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-30T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 47,
+        "name": "Tottenham",
+        "shortName": "Tottenham"
+      },
+      "id": 1379097,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-29T20:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 47,
+        "name": "Tottenham",
+        "shortName": "Tottenham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379079,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 4
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-23T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 746,
+        "name": "Sunderland",
+        "shortName": "Sunderland"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379083,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-22T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 746,
+        "name": "Sunderland",
+        "shortName": "Sunderland"
+      },
+      "id": 1379076,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-08T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 45,
+        "name": "Everton",
+        "shortName": "Everton"
+      },
+      "id": 1379073,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-08T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 39,
+        "name": "Wolves",
+        "shortName": "Wolves"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379062,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-01T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 44,
+        "name": "Burnley",
+        "shortName": "Burnley"
+      },
+      "id": 1379060,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-01T15:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 52,
+        "name": "Crystal Palace",
+        "shortName": "Crystal Palace"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379049,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-26T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 34,
+        "name": "Newcastle",
+        "shortName": "Newcastle"
+      },
+      "id": 1379057,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-25T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379042,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-18T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 48,
+        "name": "West Ham",
+        "shortName": "West Ham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379029,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-04T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 35,
+        "name": "Bournemouth",
+        "shortName": "Bournemouth"
+      },
+      "id": 1379031,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-03T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 34,
+        "name": "Newcastle",
+        "shortName": "Newcastle"
+      },
+      "id": 1379026,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-28T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 66,
+        "name": "Aston Villa",
+        "shortName": "Aston Villa"
+      },
+      "id": 1379019,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-28T13:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 50,
+        "name": "Manchester City",
+        "shortName": "Manchester City"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1379009,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-21T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 55,
+        "name": "Brentford",
+        "shortName": "Brentford"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379013,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-20T19:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 63,
+        "name": "Leeds",
+        "shortName": "Leeds"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1379005,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-13T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 65,
+        "name": "Nottingham Forest",
+        "shortName": "Nottingham Forest"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1378999,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-13T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 40,
+        "name": "Liverpool",
+        "shortName": "Liverpool"
+      },
+      "id": 1378993,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-31T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 49,
+        "name": "Chelsea",
+        "shortName": "Chelsea"
+      },
+      "id": 1378991,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-30T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 33,
+        "name": "Manchester United",
+        "shortName": "Manchester United"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "id": 1378985,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-24T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 63,
+        "name": "Leeds",
+        "shortName": "Leeds"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "id": 1378979,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 5
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-23T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 42,
+        "name": "Arsenal",
+        "shortName": "Arsenal"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 33,
+        "name": "Manchester United",
+        "shortName": "Manchester United"
+      },
+      "id": 1378977,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-17T15:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 36,
+        "name": "Fulham",
+        "shortName": "Fulham"
+      },
+      "competition": {
+        "code": "PL",
+        "id": 39,
+        "name": "Premier League",
+        "season": 2025
+      },
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "homeTeam": {
+        "id": 51,
+        "name": "Brighton",
+        "shortName": "Brighton"
+      },
+      "id": 1378971,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-16T14:00:00+00:00"
+    }
+  ],
+  "research_history_digest": "26ac3cfb9f1dc021a9786f15f1b016a36f2e4a3679d8b22e3525e961f93a9a7e",
+  "research_history_external_requests": 0,
+  "research_history_matches": 108,
+  "research_history_sources": [
+    {
+      "age_seconds": 13.309947,
+      "cache_status": "fresh_cache",
+      "endpoint": "/fixtures",
+      "fetched_at_utc": "2026-12-30T03:05:48.929659+00:00",
+      "freshness_known": true,
+      "provider": "API-Football",
+      "retrieved_at_utc": "2026-12-30T03:06:02.239606+00:00",
+      "season": 2026,
+      "stale": false,
+      "ttl_seconds": 900
+    },
+    {
+      "age_seconds": 13.161918,
+      "cache_status": "fresh_cache",
+      "endpoint": "/fixtures",
+      "fetched_at_utc": "2026-12-30T03:05:49.077688+00:00",
+      "freshness_known": true,
+      "provider": "API-Football",
+      "retrieved_at_utc": "2026-12-30T03:06:02.239606+00:00",
+      "season": 2025,
+      "stale": false,
+      "ttl_seconds": 900
+    }
+  ],
+  "research_history_warnings": [],
+  "research_league_evidence_digest": "6c85d77c2fa920f9d45ea19faca57af8e2ff848a2c94e9488a20d5966a7ec1cb",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-28T22:42:53.567097+00:00",
+      "away": {
+        "finished_matches": 55,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-27T19:00:00+00:00",
+        "rest_days_since_last_kickoff": 3.02
+      },
+      "home": {
+        "finished_matches": 55,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-26T15:00:00+00:00",
+        "rest_days_since_last_kickoff": 4.19
+      },
+      "league_completed_matches": 550,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": 1.17,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Arsenal",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.658223736175666,
+      "home": 0.8802756729910052
+    },
+    "historical_matches": 550,
+    "home_team": "Fulham",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2026-12-30T19:30:00.000000Z",
+    "league": "PL",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.5534493446488473,
+      "draw": 0.24996176944719264,
+      "home": 0.19658888590395984
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-30T03:06:02.239606+00:00",
+      "dossier_sha256": "3deccb6278bbc71084a17e919e90ae802107c6549627cb1d95ab978aa553f64a",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00",
+          "status": "available",
+          "value": {
+            "away": {
+              "last10": {
+                "btts_rate": 0.7,
+                "clean_sheet_rate": 0.3,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.3,
+                "goals_against_per_match": 1.0,
+                "goals_for_per_match": 1.8,
+                "last_scores_for_against": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.5,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557517",
+                  "1557507",
+                  "1557506",
+                  "1557489",
+                  "1557477",
+                  "1557475",
+                  "1557457",
+                  "1557453",
+                  "1557437"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.5,
+                "clean_sheet_rate": 0.45,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.2,
+                "goals_against_per_match": 0.8,
+                "goals_for_per_match": 1.65,
+                "last_scores_for_against": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    3,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.45,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.5,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557517",
+                  "1557507",
+                  "1557506",
+                  "1557489",
+                  "1557477",
+                  "1557475",
+                  "1557457",
+                  "1557453",
+                  "1557437",
+                  "1557435",
+                  "1557417",
+                  "1557409",
+                  "1557405",
+                  "1557387",
+                  "1557377",
+                  "1557367",
+                  "1379341",
+                  "1379329",
+                  "1379328"
+                ]
+              },
+              "last5": {
+                "btts_rate": 1.0,
+                "clean_sheet_rate": 0.0,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.2,
+                "goals_against_per_match": 1.2,
+                "goals_for_per_match": 2.0,
+                "last_scores_for_against": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.4,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557517",
+                  "1557507",
+                  "1557506",
+                  "1557489"
+                ]
+              }
+            },
+            "home": {
+              "last10": {
+                "btts_rate": 0.6,
+                "clean_sheet_rate": 0.1,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.5,
+                "goals_against_per_match": 1.7,
+                "goals_for_per_match": 0.8,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.1,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557522",
+                  "1557511",
+                  "1557501",
+                  "1557496",
+                  "1557481",
+                  "1557474",
+                  "1557461",
+                  "1557447",
+                  "1557440"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.55,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.4,
+                "goals_against_per_match": 1.45,
+                "goals_for_per_match": 0.9,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.35,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.2,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557522",
+                  "1557511",
+                  "1557501",
+                  "1557496",
+                  "1557481",
+                  "1557474",
+                  "1557461",
+                  "1557447",
+                  "1557440",
+                  "1557431",
+                  "1557423",
+                  "1557411",
+                  "1557403",
+                  "1557391",
+                  "1557385",
+                  "1557376",
+                  "1379342",
+                  "1379338",
+                  "1379322"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.4,
+                "clean_sheet_rate": 0.0,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.8,
+                "goals_against_per_match": 2.4,
+                "goals_for_per_match": 0.6,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.6,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.2,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557522",
+                  "1557511",
+                  "1557501",
+                  "1557496"
+                ]
+              }
+            }
+          }
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00",
+          "status": "available",
+          "value": [
+            {
+              "away": "Fulham",
+              "away_team_id": "36",
+              "fixture_id": "1379309",
+              "home": "Arsenal",
+              "home_team_id": "42",
+              "kickoff_utc": "2026-05-02T16:30:00+00:00",
+              "provider": "API-Football",
+              "regulation_score": [
+                3,
+                0
+              ],
+              "result_availability_basis": "conservative_kickoff_plus_3h",
+              "result_available_at_utc": "2026-05-02T19:30:00+00:00",
+              "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+            },
+            {
+              "away": "Arsenal",
+              "away_team_id": "42",
+              "fixture_id": "1379042",
+              "home": "Fulham",
+              "home_team_id": "36",
+              "kickoff_utc": "2025-10-18T16:30:00+00:00",
+              "provider": "API-Football",
+              "regulation_score": [
+                0,
+                1
+              ],
+              "result_availability_basis": "conservative_kickoff_plus_3h",
+              "result_available_at_utc": "2025-10-18T19:30:00+00:00",
+              "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+            }
+          ]
+        },
+        "injuries_absences": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "available",
+          "value": [
+            {
+              "player": "O. Bobb",
+              "reason": "Groin Injury",
+              "team_id": "36"
+            },
+            {
+              "player": "J. King",
+              "reason": "Ankle Injury",
+              "team_id": "36"
+            },
+            {
+              "player": "B. Lecomte",
+              "reason": "Achilles Tendon Injury",
+              "team_id": "36"
+            },
+            {
+              "player": "R. Sessegnon",
+              "reason": "Hamstring Injury",
+              "team_id": "36"
+            },
+            {
+              "player": "K. Arrizabalaga",
+              "reason": "Personal Reasons",
+              "team_id": "42"
+            },
+            {
+              "player": "B. Saka",
+              "reason": "Thigh Injury",
+              "team_id": "42"
+            },
+            {
+              "player": "J. Timber",
+              "reason": "Injury",
+              "team_id": "42"
+            }
+          ]
+        },
+        "markets_1x2": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "available",
+          "value": {
+            "last_source_update_utc": "2026-12-30T00:04:16+00:00",
+            "n_bookmakers": 10,
+            "probabilities": {
+              "away": 0.6371402,
+              "draw": 0.2182229,
+              "home": 0.1446369
+            },
+            "quote_timestamp_basis": [
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at"
+            ],
+            "quotes": [
+              {
+                "bookmaker": "1xBet",
+                "fair": {
+                  "away": 0.64086373,
+                  "draw": 0.21834738,
+                  "home": 0.14078889
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "Bet365",
+                "fair": {
+                  "away": 0.64381967,
+                  "draw": 0.22005846,
+                  "home": 0.13612187
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "BetVictor",
+                "fair": {
+                  "away": 0.64186916,
+                  "draw": 0.21494464,
+                  "home": 0.1431862
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "Betano",
+                "fair": {
+                  "away": 0.62717149,
+                  "draw": 0.22093541,
+                  "home": 0.1518931
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "Betfair",
+                "fair": {
+                  "away": 0.64537284,
+                  "draw": 0.21909886,
+                  "home": 0.1355283
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "Dafabet",
+                "fair": {
+                  "away": 0.63633752,
+                  "draw": 0.21352659,
+                  "home": 0.15013588
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "Marathonbet",
+                "fair": {
+                  "away": 0.64177997,
+                  "draw": 0.21777253,
+                  "home": 0.1404475
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "Pinnacle",
+                "fair": {
+                  "away": 0.63527632,
+                  "draw": 0.21797291,
+                  "home": 0.14675076
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "SBO",
+                "fair": {
+                  "away": 0.6252877,
+                  "draw": 0.22421933,
+                  "home": 0.15049297
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              },
+              {
+                "bookmaker": "William Hill",
+                "fair": {
+                  "away": 0.62222222,
+                  "draw": 0.22222222,
+                  "home": 0.15555556
+                },
+                "market": "1x2",
+                "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2026-12-30T00:04:16+00:00"
+              }
+            ]
+          }
+        },
+        "markets_totals_btts": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "available",
+          "value": {
+            "over_2_5": {
+              "last_source_update_utc": "2026-12-30T00:04:16+00:00",
+              "n_bookmakers": 9,
+              "probabilities": {
+                "no": 0.4702842,
+                "yes": 0.5297158
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.46969697,
+                    "yes": 0.53030303
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.47368421,
+                    "yes": 0.52631579
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.47282609,
+                    "yes": 0.52717391
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.47028424,
+                    "yes": 0.52971576
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.46666667,
+                    "yes": 0.53333333
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.46997389,
+                    "yes": 0.53002611
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.47286822,
+                    "yes": 0.52713178
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "SBO",
+                  "fair": {
+                    "no": 0.4611399,
+                    "yes": 0.5388601
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.81433225,
+                    "yes": 0.18566775
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                }
+              ]
+            },
+            "over_3_5": {
+              "last_source_update_utc": "2026-12-30T00:04:16+00:00",
+              "n_bookmakers": 8,
+              "probabilities": {
+                "no": 0.6839059,
+                "yes": 0.3160941
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.68409091,
+                    "yes": 0.31590909
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.68181818,
+                    "yes": 0.31818182
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.66828087,
+                    "yes": 0.33171913
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.67873303,
+                    "yes": 0.32126697
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.68807339,
+                    "yes": 0.31192661
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.68372093,
+                    "yes": 0.31627907
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.68609865,
+                    "yes": 0.31390135
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.91438071,
+                    "yes": 0.08561929
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2026-12-30T00:04:16+00:00"
+                }
+              ]
+            }
+          }
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "days_since_latest_known_kickoff": 3.021,
+              "latest_known_fixture_id": "1557529",
+              "latest_known_kickoff_utc": "2026-12-27T19:00:00+00:00",
+              "schedule_complete": false,
+              "scope": "supplied provider/competition history only"
+            },
+            "home": {
+              "days_since_latest_known_kickoff": 4.188,
+              "latest_known_fixture_id": "1557531",
+              "latest_known_kickoff_utc": "2026-12-26T15:00:00+00:00",
+              "schedule_complete": false,
+              "scope": "supplied provider/competition history only"
+            }
+          }
+        },
+        "shot_xg_xga": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557517",
+                  "1557507",
+                  "1557506",
+                  "1557489",
+                  "1557477"
+                ],
+                "xg_against_per_match": 1.535,
+                "xg_for_per_match": 2.0217
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557517",
+                  "1557507",
+                  "1557506",
+                  "1557489",
+                  "1557477"
+                ],
+                "xg_against_per_match": 1.535,
+                "xg_for_per_match": 2.0217
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557517",
+                  "1557507",
+                  "1557506",
+                  "1557489"
+                ],
+                "xg_against_per_match": 1.634,
+                "xg_for_per_match": 2.036
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557522",
+                  "1557511",
+                  "1557501",
+                  "1557496",
+                  "1557481"
+                ],
+                "xg_against_per_match": 2.3717,
+                "xg_for_per_match": 1.155
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557522",
+                  "1557511",
+                  "1557501",
+                  "1557496",
+                  "1557481"
+                ],
+                "xg_against_per_match": 2.3717,
+                "xg_for_per_match": 1.155
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557522",
+                  "1557511",
+                  "1557501",
+                  "1557496"
+                ],
+                "xg_against_per_match": 2.476,
+                "xg_for_per_match": 1.066
+              }
+            }
+          }
+        },
+        "shots": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_against_per_match": 13.5,
+                "shots_for_per_match": 12.1667
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_against_per_match": 13.5,
+                "shots_for_per_match": 12.1667
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_against_per_match": 13.2,
+                "shots_for_per_match": 12.0
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_against_per_match": 15.1667,
+                "shots_for_per_match": 10.5
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_against_per_match": 15.1667,
+                "shots_for_per_match": 10.5
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_against_per_match": 16.0,
+                "shots_for_per_match": 11.0
+              }
+            }
+          }
+        },
+        "shots_on_target": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_on_target_against_per_match": 3.8333,
+                "shots_on_target_for_per_match": 6.0
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_on_target_against_per_match": 3.8333,
+                "shots_on_target_for_per_match": 6.0
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_on_target_against_per_match": 3.6,
+                "shots_on_target_for_per_match": 6.2
+              }
+            },
+            "home": {
+              "last10": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 10,
+                "shots_on_target_against_per_match": 5.3333,
+                "shots_on_target_for_per_match": 4.1667
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 6,
+                "requested_matches": 20,
+                "shots_on_target_against_per_match": 5.3333,
+                "shots_on_target_for_per_match": 4.1667
+              },
+              "last5": {
+                "complete_window": true,
+                "matches": 5,
+                "requested_matches": 5,
+                "shots_on_target_against_per_match": 5.2,
+                "shots_on_target_for_per_match": 4.4
+              }
+            }
+          }
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-30T03:05:51.062643+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00",
+          "status": "available",
+          "value": {
+            "away": {
+              "last10": {
+                "btts_rate": 0.5,
+                "clean_sheet_rate": 0.4,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.2,
+                "goals_against_per_match": 0.9,
+                "goals_for_per_match": 1.2,
+                "last_scores_for_against": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.3,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.3,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557506",
+                  "1557489",
+                  "1557475",
+                  "1557453",
+                  "1557435",
+                  "1557409",
+                  "1557405",
+                  "1557377",
+                  "1379341"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.5,
+                "clean_sheet_rate": 0.45,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.25,
+                "goals_against_per_match": 0.85,
+                "goals_for_per_match": 1.5,
+                "last_scores_for_against": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    4,
+                    0
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.35,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557506",
+                  "1557489",
+                  "1557475",
+                  "1557453",
+                  "1557435",
+                  "1557409",
+                  "1557405",
+                  "1557377",
+                  "1379341",
+                  "1379328",
+                  "1379295",
+                  "1379251",
+                  "1379237",
+                  "1379278",
+                  "1379220",
+                  "1379202",
+                  "1379185",
+                  "1379160",
+                  "1379132"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.8,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.2,
+                "goals_against_per_match": 1.0,
+                "goals_for_per_match": 1.2,
+                "last_scores_for_against": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.2,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.2,
+                "source_fixture_ids": [
+                  "1557529",
+                  "1557506",
+                  "1557489",
+                  "1557475",
+                  "1557453"
+                ]
+              }
+            },
+            "home": {
+              "last10": {
+                "btts_rate": 0.5,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.5,
+                "goals_against_per_match": 1.7,
+                "goals_for_per_match": 1.0,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.3,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557511",
+                  "1557481",
+                  "1557461",
+                  "1557431",
+                  "1557411",
+                  "1557391",
+                  "1557376",
+                  "1379342",
+                  "1379322"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.6,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.4,
+                "goals_against_per_match": 1.4,
+                "goals_for_per_match": 1.25,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    0,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.55,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.4,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557511",
+                  "1557481",
+                  "1557461",
+                  "1557431",
+                  "1557411",
+                  "1557391",
+                  "1557376",
+                  "1379342",
+                  "1379322",
+                  "1379303",
+                  "1379273",
+                  "1379253",
+                  "1379243",
+                  "1379213",
+                  "1379195",
+                  "1379175",
+                  "1379163",
+                  "1379133",
+                  "1379113"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.4,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.6,
+                "goals_against_per_match": 1.8,
+                "goals_for_per_match": 0.6,
+                "last_scores_for_against": [
+                  [
+                    0,
+                    4
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.4,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.0,
+                "source_fixture_ids": [
+                  "1557531",
+                  "1557511",
+                  "1557481",
+                  "1557461",
+                  "1557431"
+                ]
+              }
+            }
+          }
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "42",
+        "fixture_id": "1557541",
+        "home_team_id": "36",
+        "kickoff_utc": "2026-12-30T19:30:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557529",
+          "home": "Crystal Palace",
+          "home_team_id": "52",
+          "kickoff_utc": "2026-12-27T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-27T22:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Brighton",
+          "away_team_id": "51",
+          "fixture_id": "1557531",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-12-26T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            4
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-26T18:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Manchester United",
+          "away_team_id": "33",
+          "fixture_id": "1557517",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-12-20T16:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-20T19:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557522",
+          "home": "Leeds",
+          "home_team_id": "63",
+          "kickoff_utc": "2026-12-19T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-19T18:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Bournemouth",
+          "away_team_id": "35",
+          "fixture_id": "1557507",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-12-13T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            4,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-13T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Brentford",
+          "away_team_id": "55",
+          "fixture_id": "1557511",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-12-12T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-12T18:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557506",
+          "home": "Tottenham",
+          "home_team_id": "47",
+          "kickoff_utc": "2026-12-06T16:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-06T19:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557501",
+          "home": "Everton",
+          "home_team_id": "45",
+          "kickoff_utc": "2026-12-06T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-06T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557496",
+          "home": "Tottenham",
+          "home_team_id": "47",
+          "kickoff_utc": "2026-12-03T20:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-03T23:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557489",
+          "home": "Brentford",
+          "home_team_id": "55",
+          "kickoff_utc": "2026-12-02T20:15:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-12-02T23:15:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Manchester City",
+          "away_team_id": "50",
+          "fixture_id": "1557477",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-11-29T16:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-11-29T19:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Bournemouth",
+          "away_team_id": "35",
+          "fixture_id": "1557481",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-11-29T14:05:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-11-29T17:05:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557475",
+          "home": "Newcastle",
+          "home_team_id": "34",
+          "kickoff_utc": "2026-11-21T17:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-11-21T20:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557474",
+          "home": "Manchester City",
+          "home_team_id": "50",
+          "kickoff_utc": "2026-11-21T12:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-11-21T15:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Newcastle",
+          "away_team_id": "34",
+          "fixture_id": "1557461",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-11-07T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-11-07T18:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Hull City",
+          "away_team_id": "64",
+          "fixture_id": "1557457",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-11-07T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-11-07T18:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557453",
+          "home": "Liverpool",
+          "home_team_id": "40",
+          "kickoff_utc": "2026-11-01T16:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-11-01T19:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557447",
+          "home": "Aston Villa",
+          "home_team_id": "66",
+          "kickoff_utc": "2026-10-31T20:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-10-31T23:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557440",
+          "home": "Coventry",
+          "home_team_id": "1346",
+          "kickoff_utc": "2026-10-24T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-10-24T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Everton",
+          "away_team_id": "45",
+          "fixture_id": "1557437",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-10-24T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-10-24T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557435",
+          "home": "Nottingham Forest",
+          "home_team_id": "65",
+          "kickoff_utc": "2026-10-18T15:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-10-18T18:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Hull City",
+          "away_team_id": "64",
+          "fixture_id": "1557431",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-10-17T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-10-17T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557423",
+          "home": "Ipswich",
+          "home_team_id": "57",
+          "kickoff_utc": "2026-10-10T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-10-10T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Leeds",
+          "away_team_id": "63",
+          "fixture_id": "1557417",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-10-10T11:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-10-10T14:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Manchester United",
+          "away_team_id": "33",
+          "fixture_id": "1557411",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-09-20T15:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-09-20T18:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557409",
+          "home": "Brighton",
+          "home_team_id": "51",
+          "kickoff_utc": "2026-09-19T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-09-19T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557405",
+          "home": "Sunderland",
+          "home_team_id": "746",
+          "kickoff_utc": "2026-09-12T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-09-12T22:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557403",
+          "home": "Liverpool",
+          "home_team_id": "40",
+          "kickoff_utc": "2026-09-12T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-09-12T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Chelsea",
+          "away_team_id": "49",
+          "fixture_id": "1557387",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-09-06T15:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-09-06T18:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Crystal Palace",
+          "away_team_id": "52",
+          "fixture_id": "1557391",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-09-05T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-09-05T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1557377",
+          "home": "Aston Villa",
+          "home_team_id": "66",
+          "kickoff_utc": "2026-08-31T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-08-31T22:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1557385",
+          "home": "Sunderland",
+          "home_team_id": "746",
+          "kickoff_utc": "2026-08-30T13:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-08-30T16:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Chelsea",
+          "away_team_id": "49",
+          "fixture_id": "1557376",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-08-24T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-08-24T22:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Coventry",
+          "away_team_id": "1346",
+          "fixture_id": "1557367",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-08-21T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-08-21T22:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:48.929659+00:00"
+        },
+        {
+          "away": "Newcastle",
+          "away_team_id": "34",
+          "fixture_id": "1379342",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-05-24T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-24T18:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1379341",
+          "home": "Crystal Palace",
+          "home_team_id": "52",
+          "kickoff_utc": "2026-05-24T15:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-24T18:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+        },
+        {
+          "away": "Burnley",
+          "away_team_id": "44",
+          "fixture_id": "1379329",
+          "home": "Arsenal",
+          "home_team_id": "42",
+          "kickoff_utc": "2026-05-18T19:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-18T22:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+        },
+        {
+          "away": "Fulham",
+          "away_team_id": "36",
+          "fixture_id": "1379338",
+          "home": "Wolves",
+          "home_team_id": "39",
+          "kickoff_utc": "2026-05-17T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-17T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+        },
+        {
+          "away": "Arsenal",
+          "away_team_id": "42",
+          "fixture_id": "1379328",
+          "home": "West Ham",
+          "home_team_id": "48",
+          "kickoff_utc": "2026-05-10T15:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-10T18:30:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+        },
+        {
+          "away": "Bournemouth",
+          "away_team_id": "35",
+          "fixture_id": "1379322",
+          "home": "Fulham",
+          "home_team_id": "36",
+          "kickoff_utc": "2026-05-09T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-09T17:00:00+00:00",
+          "source_observed_at_utc": "2026-12-30T03:05:49.077688+00:00"
+        }
+      ],
+      "history_exclusions": {
+        "duplicate": 0
+      },
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.658223736175666,
+        "home": 0.8802756729910052
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "a095f65f85fc54c258358da11142d9db67fecbd35de43be45f8288034d440042",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        0,
+        1,
+        0.12778222628630953
+      ],
+      [
+        1,
+        1,
+        0.11751087002641007
+      ],
+      [
+        0,
+        2,
+        0.10924522954369387
+      ],
+      [
+        1,
+        2,
+        0.09375164042810037
+      ],
+      [
+        0,
+        0,
+        0.08365698878509846
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "65011a348b1b76cedc4e491db3cd10f1767c237cf7803283edf4848f30a4ea9e",
+  "shared_prompt_sha256": "e48748e764460c085915933c10617062956c1a6dd61077f6588708fdbc2078fb",
+  "source_captured_at_utc": "2026-12-28T22:42:53.670186Z",
+  "source_forecast_id": "0876040244bfa81e51a93ef5d910c0fd802be9e116e0e527ca73d74703633062",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "a095f65f85fc54c258358da11142d9db67fecbd35de43be45f8288034d440042",
+  "votes": {
+    "cohere": {
+      "away": 0.5534493446488474,
+      "draw": 0.2499617694471927,
+      "factors": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times."
+      ],
+      "home": 0.1965888859039599,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "High"
+    },
+    "gemini": {
+      "away": 0.5534493446488474,
+      "draw": 0.2499617694471927,
+      "factors": [
+        "Arsenal model expected goals and market probabilities favor the away side.",
+        "Fulham defensive recent form shows high goals conceded per match (2.4 in last 5).",
+        "Key injuries impact both squads, including Arsenal missing Saka and Timber."
+      ],
+      "home": 0.1965888859039599,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "Moderate uncertainty due to missing confirmed starting lineups and partial shot xG coverage."
+    },
+    "groqcloud": {
+      "away": 0.5534493446488474,
+      "draw": 0.2499617694471927,
+      "factors": [
+        "Key players missing for Arsenal (B. Saka, J. Timber etc.)",
+        "Recent Fulham defensive struggles (high goals conceded in last 5)",
+        "Betting odds favor Arsenal strongly (0.6371)"
+      ],
+      "home": 0.1965888859039599,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "moderate"
+    },
+    "openai": {
+      "away": 0.5534493446488474,
+      "draw": 0.2499617694471927,
+      "factors": [
+        "Home team struggling defensively, conceding 1.8 goals on average in the last 5 matches.",
+        "Away team has a higher expected goal rate, averaging over 2 goals in last matches.",
+        "Draw probability indicates a competitive match between these sides."
+      ],
+      "home": 0.1965888859039599,
+      "score": [
+        0,
+        1
+      ],
+      "uncertainty": "Missing features; historical data suggests unpredictability."
+    }
+  }
+}
