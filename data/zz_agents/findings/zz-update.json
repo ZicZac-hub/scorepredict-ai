@@ -35,28 +35,28 @@
    "agent": "zz-update",
    "asked_by": "schedule",
    "attempt": 1,
-   "completed": "2026-12-30T10:00:28.118267+00:00",
+   "completed": "2026-12-30T10:15:30.376833+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
    "issues": [],
-   "job": 62913,
+   "job": 63018,
    "next": "at its next scheduled time",
    "observations": [
     "Official five schedule checked · 0 overdue"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-30T10:00:22.267190+00:00",
+   "received": "2026-12-30T10:15:22.354552+00:00",
    "recommendations": [],
    "requests_to_agents": [],
-   "seconds": 0.86,
+   "seconds": 0.42,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-30T10:00:27.230624+00:00",
+   "started": "2026-12-30T10:15:29.920277+00:00",
    "summary": "Official five schedule checked · 0 overdue",
    "task": "five_health",
    "version": "zz-agents-v4"
@@ -127,29 +127,29 @@
    "agent": "zz-update",
    "asked_by": "zz-update",
    "attempt": 1,
-   "completed": "2026-12-30T09:30:39.165039+00:00",
+   "completed": "2026-12-30T10:15:29.884259+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
    "issues": [],
-   "job": 62718,
+   "job": 63025,
    "next": "at its next scheduled time",
    "observations": [
-    "Skipped restart after rechecking Final scores back-fill"
+    "Started Private shadow check; its result is not known yet"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-30T09:30:37.858626+00:00",
+   "received": "2026-12-30T10:15:27.802072+00:00",
    "recommendations": [],
    "requests_to_agents": [],
-   "seconds": 1.29,
+   "seconds": 2.02,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-30T09:30:37.870395+00:00",
-   "summary": "Skipped restart after rechecking Final scores back-fill",
+   "started": "2026-12-30T10:15:27.835271+00:00",
+   "summary": "Started Private shadow check; its result is not known yet",
    "task": "restart_job",
    "version": "zz-agents-v4"
   },
@@ -157,29 +157,29 @@
    "agent": "zz-update",
    "asked_by": "schedule",
    "attempt": 1,
-   "completed": "2026-12-30T10:00:28.797270+00:00",
+   "completed": "2026-12-30T10:15:30.533729+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
    "issues": [],
-   "job": 62919,
+   "job": 63022,
    "next": "at its next scheduled time",
    "observations": [
-    "V66 shadow · Daily lock saved · collection collected"
+    "V66 shadow · Daily lock saved · collection current"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-30T10:00:22.267190+00:00",
+   "received": "2026-12-30T10:15:22.354552+00:00",
    "recommendations": [],
    "requests_to_agents": [],
-   "seconds": 0.58,
+   "seconds": 0.13,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-30T10:00:28.172299+00:00",
-   "summary": "V66 shadow · Daily lock saved · collection collected",
+   "started": "2026-12-30T10:15:30.388423+00:00",
+   "summary": "V66 shadow · Daily lock saved · collection current",
    "task": "v66",
    "version": "zz-agents-v4"
   },
@@ -187,29 +187,33 @@
    "agent": "zz-update",
    "asked_by": "schedule",
    "attempt": 1,
-   "completed": "2026-12-30T10:00:27.178268+00:00",
+   "completed": "2026-12-30T10:15:27.802072+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
-   "issues": [],
-   "job": 62900,
+   "issues": [
+    "'Private shadow check' has not started for 45 minutes"
+   ],
+   "job": 63006,
    "next": "at its next scheduled time",
    "observations": [
-    "10 of 11 main jobs passed their last run"
+    "10 of 11 main jobs passed their last run; restarting Private shadow check"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-30T10:00:22.267190+00:00",
+   "received": "2026-12-30T10:15:22.354552+00:00",
    "recommendations": [],
-   "requests_to_agents": [],
-   "seconds": 4.9,
+   "requests_to_agents": [
+    "zz-update.restart_job"
+   ],
+   "seconds": 5.44,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-30T10:00:22.267363+00:00",
-   "summary": "10 of 11 main jobs passed their last run",
+   "started": "2026-12-30T10:15:22.354695+00:00",
+   "summary": "10 of 11 main jobs passed their last run; restarting Private shadow check",
    "task": "workflows",
    "version": "zz-agents-v4"
   }
