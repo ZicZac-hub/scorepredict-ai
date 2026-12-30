@@ -44,10 +44,38 @@ def folder(root):
     return Path(root) / DIR / FOLDER
 
 
+# Use the same budgeted search call for local-language sources. Match the
+# provider identity, not just a broad label such as "Ligue 1".
+ALIASES = {
+    "904": ("CR Belouizdad", "CRB", "شباب بلوزداد", "شباب بلوزداد الرياضي"),
+    "911": ("CS Constantine", "CSC", "شباب قسنطينة", "النادي الرياضي القسنطيني"),
+}
+
+
+def local_search(f):
+    league = str(f.get("competition") or f.get("league") or "").casefold()
+    is_dz = str(f.get("league_id")) == "186" or "algeria" in league or any(
+        f[side + "_team"] in (v[0] for v in ALIASES.values()) for side in ("home", "away"))
+    if not is_dz and not any(k in league for k in ("tunisia", "morocco", "mauritania")):
+        return ""
+    names = " / ".join(", ".join(ALIASES.get(str(f.get(side + "_team_id")), (f[side + "_team"],)))
+                       for side in ("home", "away"))
+    sources = ("Check LFP Algeria (lfp.dz) discipline bulletins, FAF, Compétition (competition.dz) "
+               "and El Khabar (elkhabar.com). " if is_dz else "")
+    return (f"Search in BOTH Arabic and French for {names}. Use the local match date. "
+            "Arabic queries: غيابات إصابة عقوبة إيقاف لجنة الانضباط عودة للتدريبات. "
+            "French queries: blessés, forfait, suspension, commission de discipline, retour. "
+            + sources + "Use the requested team names and describe the reason in English. ")
+
+
 def prompt(f):
     return (f"Search the web for the latest team news before the football match {f['home_team']} v {f['away_team']} "
             f"({f.get('competition') or f.get('league') or 'league match'}), kick-off {utc(f['kickoff_utc']):%d %B %Y %H:%M} UTC. "
-            "Search in the clubs' own languages too. List only players whom a page reports as injured, suspended or otherwise "
+            + local_search(f) +
+            "Check official club medical and squad bulletins, league disciplinary decisions and local sports reporting. "
+            "Confirm each ban applies to this match. A previous dismissal alone is insufficient. Put fitness doubts, "
+            "conflicting reports and pending decisions in NOTE only. Search in the clubs' own languages too. "
+            "List only players whom a page reports as injured, suspended or otherwise "
             "unavailable for this match. Write one line per player, exactly in this form and nothing else:\n"
             "OUT | team | player | reason in at most 12 words | date of the report as YYYY-MM-DD\n"
             "Then list at most three other facts per team that could matter for this match (a new coach, a changed venue, a "
@@ -104,8 +132,11 @@ ASK = {"gemini": _ask_gemini, "openai": _ask_openai}
 # ------------------------------------------------------------------ reading an answer
 
 def _plain(text):
-    text = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().casefold()
-    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+    # Preserve letters across scripts. Removing non-ASCII used to turn
+    # distinct Arabic player names into the same empty identity.
+    value = unicodedata.normalize("NFKD", str(text)).casefold()
+    plain = "".join(c for c in value if not unicodedata.combining(c) and c != "ـ")
+    return re.sub(r"[\W_]+", " ", plain).strip()
 
 
 def _clean(text, limit):
@@ -119,8 +150,9 @@ def _side(name, f):
     said, hits = _plain(name), []
     for side in ("home", "away"):
         team = _plain(f[side + "_team"])
+        aliases = ALIASES.get(str(f.get(side + "_team_id")), ())
         words = {w for w in team.split() if len(w) > 3}
-        if said and (said == team or said in team or team in said or words & set(said.split())):
+        if said and (said == team or said in {_plain(a) for a in aliases} or words & set(said.split())):
             hits.append(side)
     return hits[0] if len(hits) == 1 else None
 
@@ -139,11 +171,13 @@ def reports(answer, cites, f, now):
             said = date.fromisoformat(day.group()) if day else None
         except ValueError:
             said = None
-        if not (side and player and why and said) or not utc(f["kickoff_utc"]).date() - OLDEST <= said <= utc(now).date():
+        if not (side and _plain(player) and why and said) or not utc(f["kickoff_utc"]).date() - OLDEST <= said <= utc(now).date():
+            continue
+        if re.search(r"\b(doubtful|uncertain|possible|pending|incertain|douteux|probable|may miss|could miss|fit again|not suspended|not injured)\b|محل شك|غير مؤكد", why, re.I):
             continue
         sources = []
         for part, title, url in cites:
-            mine = _plain(player) in _plain(part) and (part in line or line in part or _plain(cells[1]) in _plain(part))
+            mine = _plain(player) in _plain(part) and (part in line or line in part)
             if mine and re.fullmatch(r"https://[^\s\"'<>]{4,900}", str(url or "")) and url not in [u for _, u in sources]:
                 sources.append([_clean(title or "", 60) or "Source", url])
         if sources:
@@ -207,10 +241,21 @@ def wait_for(left):
     return next((gap for limit, gap in SPACING if left <= limit), SPACING[-1][1])
 
 
+def same_fixture(saved, f):
+    """A postponement or team change needs a new search, even under the same fixture ID."""
+    try:
+        return (str(saved["fixture_id"]) == str(f["fixture_id"]) and utc(saved["kickoff"]) == utc(f["kickoff_utc"])
+                and all(saved[k] == f[k + "_team"] and
+                        (not saved.get(k + "_id") or str(saved[k + "_id"]) == str(f.get(k + "_team_id")))
+                        for k in ("home", "away")))
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def due(saved, service, f, now):
     """How long this search is overdue, or None."""
     last = (saved.get("last") or {}).get(service)
-    if not last:
+    if not last or (last.get("problem") not in SETUP and not same_fixture(saved, f)):
         return timedelta(days=9)
     gap = SETUP_WAIT if last.get("problem") in SETUP else wait_for(utc(f["kickoff_utc"]) - now)
     late = now - utc(last["at"]) - gap
@@ -251,24 +296,28 @@ def search(ctx, post=None):
         if (pause and now < utc(pause["until"])) or used["searches"] >= room(f):
             continue
         path = base / (f["fixture_id"] + ".json")
-        saved = read(path) or {"fixture_id": f["fixture_id"], "home": f["home_team"], "away": f["away_team"],
-                               "kickoff": utc(f["kickoff_utc"]).isoformat(), "found": [], "last": {}, "searches": 0}
+        saved = read(path) or {}
+        if not same_fixture(saved, f):
+            saved = {"fixture_id": f["fixture_id"], "home": f["home_team"], "away": f["away_team"],
+                     "home_id": f.get("home_team_id"), "away_id": f.get("away_team_id"),
+                     "kickoff": utc(f["kickoff_utc"]).isoformat(), "found": [], "last": {}, "searches": 0}
         used["searches"] += 1
         write(base / "usage.json", used)                       # counted before it is sent: a crash never resets the cap
-        note = {"at": now.isoformat()}
+        note = {"at": now.isoformat(), "requested_languages": ["ar", "fr"] if local_search(f) else ["local"]}
         try:
             answer, cites, searched = ASK[name](post or requests.post, *keys[name], prompt(f))
             pauses.pop(name, None)
             received = now if ctx.o.fixed else datetime.now(timezone.utc)
             note["at"] = received.isoformat()
-            new = reports(answer, cites, f, received) if searched else []
+            in_time = received < utc(f["kickoff_utc"])
+            new = reports(answer, cites, f, received) if searched and in_time else []
             # A later edit of the merged card must never be attributed to an earlier cutoff.
             if searched and received < utc(f["kickoff_utc"]):
                 checks = saved.setdefault("checks", [])
                 checks.append({"service": name, "received": received.isoformat(), "out": new})
                 saved["checks"] = checks[-24:]
             saved["found"] = merge(saved["found"], new, name, received)
-            if searched:                                       # the newest search replaces that service's older notes
+            if searched and in_time:                           # newest search replaces older notes
                 saved.setdefault("notes", {})[name] = notes(answer, cites, f, now)
             note.update(searched=searched, named=len(new), problem=None if searched else "answered_without_searching")
         except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
@@ -314,15 +363,19 @@ def search(ctx, post=None):
                         "failing": sum(v not in ("working", "not asked yet") for v in health.values()), "live_change": False}}
 
 
-def of(root, fixture_id):
+def of(root, fixture_id, fixture=None, now=None):
     """What the match card shows: absences with sources, and when each service last really searched."""
     saved = read(folder(root) / (str(fixture_id) + ".json"))
-    if not isinstance(saved, dict):
+    if not isinstance(saved, dict) or (fixture is not None and not same_fixture(saved, fixture)):
+        return None
+    if now is not None and any(utc(v["at"]) > utc(now) for v in (saved.get("last") or {}).values()):
         return None
     good = {SERVICES[k][0]: v["at"] for k, v in (saved.get("last") or {}).items() if k in SERVICES and v.get("searched")}
     if not good and not saved.get("found"):
         return None
     other = sorted((x for rows in (saved.get("notes") or {}).values() for x in rows), key=lambda x: x["said"], reverse=True)
-    return {"searched": good, "home": [x for x in saved["found"] if x["side"] == "home"],
+    requested = sorted({lang for x in (saved.get("last") or {}).values() if x.get("searched")
+                        for lang in x.get("requested_languages", []) if lang in ("ar", "fr")})
+    return {"searched": good, "requested_languages": requested, "home": [x for x in saved["found"] if x["side"] == "home"],
             "away": [x for x in saved["found"] if x["side"] == "away"],
             "notes": {side: [x for x in other if x["side"] == side][:4] for side in ("home", "away")}}

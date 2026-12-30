@@ -116,7 +116,7 @@ def ready(a, b, lead):
     return bool(both or (one and lead <= 30*MINUTE) or lead <= LAST_CALL*MINUTE)
 
 
-def scan(root, now, day, weight):
+def scan(root, now, day, weight, *, checklist=None):
     """Priced legs and the reasons for every other match. For V58's official days a match forecast must
     also have been made from accepted prices at its own cutoff, and the match must still stand as listed."""
     blocked, legs = {}, []
@@ -133,6 +133,9 @@ def scan(root, now, day, weight):
                 reason = reason or official.engine_problem(game) or inputs.problem(game, V.utc(rec["cutoff_utc"]))
             if not reason:
                 item, reason = leg(root, game, now, weight, proof=bool(strict))
+            if checklist is not None:
+                import v65_evidence
+                checklist[str(rec["fixture"]["fixture_id"])] = v65_evidence.late_row(game or rec, item, now)
             if item:
                 item["fixture"]["big"] = rec["fixture"].get("big")
                 legs.append((ko, item, slate._leg_top(item["grid"])))
@@ -300,12 +303,17 @@ def select(ctx):
         active = primary_registration(root, start=now) if primary else registration
         input_reg = official.registration(folder(root), start=now) if primary else None
         weight, trained_at = (0., None) if primary else base.prior(ctx, day)
-        legs, status = scan(root, now, day, weight)
         protocol = hybrid.active(folder(root), day, now) if primary else None
         release = v65.active(root, folder(root), day, now, getattr(ctx, "env", None)) if protocol else None
-        if release:                              # V63's own rules choose, V65's grid must reach the floor as well
+        if release:
+            import v65_evidence
+            checklist = {}
+            legs, status = scan(root, now, day, weight, checklist=checklist)
+        else:
+            legs, status = scan(root, now, day, weight)
+        if release:
             second, chosen_weights = adapters.Second(root, now), v65.weights(root)
-            best, answers, reason = v65.rank(root, day, legs, now, floor(day), second, chosen_weights)
+            best, answers, reason = v65_evidence.late_rank(root, day, legs, now, floor(day), second, chosen_weights, checklist)
         elif protocol:
             best, reason = hybrid.rank(legs, now, floor(day))
         elif primary:

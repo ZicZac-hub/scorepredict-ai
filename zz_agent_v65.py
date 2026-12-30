@@ -467,6 +467,8 @@ def pair_table(rows):
 def match_table(root, now, finals):
     """Every engine on the same registered matches with a verified final."""
     loss, brier, days, states = {k: [] for k in (*ARMS, "challenger")}, {k: [] for k in ARMS}, [], defaultdict(int)
+    import v65_evidence
+    by_evidence, seen = {k: v65_evidence._counts() for k in ("full", "partial")}, set()
     issued, alone = [], 0
     for row in register_rows(root):
         rec = read(Path(root) / V.OUT_NAME / "v52_game_sets" / row["day"] / (row["fixture"] + ".json"))
@@ -482,7 +484,9 @@ def match_table(root, now, finals):
             if got["state"] != "verified":
                 continue
             c = tuple(min(10, int(n)) for n in got["score"].split("-"))
-            issued.append(-math.log(max(float(shape.grid(np.array(row["v65"]).reshape(11, 11))[c]), 1e-12)))
+            q65 = shape.grid(np.array(row["v65"]).reshape(11, 11))
+            issued.append(-math.log(max(float(q65[c]), 1e-12)))
+            v65_evidence.registered(by_evidence, seen, row, rec, q65, got["score"])
             if row["v64"] is None:
                 states["without_v64"] += 1
                 alone += 1
@@ -497,6 +501,8 @@ def match_table(root, now, finals):
             brier[k].append(float((q**2).sum() - 2*q[c] + 1))
         loss["challenger"].append(-math.log(max(float(sum(w*grids[k][c] for k, w in CHALLENGER.items())), 1e-12)))
     out = {"states": dict(states), "compared": len(days), "days": len(set(days)), "arms": {}}
+    if seen:
+        out["by_evidence"] = by_evidence
     if issued:                                     # V65's own forecasts, with and without V64's answer
         out["issued"] = {"matches": len(issued), "without_v64": alone, "log_loss": round(float(np.mean(issued)), 5)}
     if days:
@@ -572,7 +578,9 @@ def audit(ctx):
     if found["V65 clearly behind V63"]:
         ctx.issue("v65_behind", "register", "On the fresh matches V65 is clearly behind V63. The protocol asks for a rollback decision", "zz-update", "fail")
     done = {"reviews": reviews(root, now, finals), "skips": skips(root, now)}
-    report = {"coverage_trial": {**trial, "version": v65_coverage.VERSION, "research_only": True},
+    import v65_evidence
+    report = {"evidence_comparison": {**v65_evidence.compare(root, now, finals), "registered": matches.get("by_evidence")},
+              "coverage_trial": {**trial, "version": v65_coverage.VERSION, "research_only": True},
               "checked_at": now.isoformat(), "engine": "V65", "research_only": True, "pairs": tables, "matches": matches, "decisions": decided, "rollback_triggers": found,
               "superiority_proven": False, "alternative_pairs": _alternatives(root, now, finals), "ai_evidence": _ai(root, now, finals)}
     write(folder(root) / "scoreboard.json", {**report, "sha256": V.digest(report)})

@@ -701,6 +701,8 @@ def _v56_doubles(root, cutoff, finals, v, big):
         item["risk"] = _risk_view(row["risk"])
         item["standing"]["made"] = _v65("of_record", root, day, row["record"])
         item["ahead"] = _ahead(root, day)
+        if row["record"].get("late_evidence"):
+            item["late_evidence"] = row["record"]["late_evidence"]
         out[day] = item
     for day in O.closed_days(root, cutoff):
         out.setdefault(day, _no_double(day, O.NOT_RECORDED, O.end_of_day_utc(day).isoformat()))

@@ -323,6 +323,7 @@
       ...rows.map(x => el('p', {}, `${x.player}: ${x.why} (reported ${x.said}). `, el('small', {}, `Found by ${x.services.length > 1 ? 'both services' : 'one service'}. Source: `, ...links(x.sources))))];
     return el('details', { cls: 'review' }, el('summary', {}, 'Team news found by AI search'),
       el('p', {}, el('small', {}, 'Not checked by a person, and it does not change the scores.' + (when ? ` Last search: ${when}.` : ''))),
+      (n.requested_languages || []).includes('ar') && el('p', {}, 'Arabic and French searches requested. Only sourced reports are shown.'),
       ...(side(m.home, n.home, 'home') || []), ...(side(m.away, n.away, 'away') || []),
       !n.home.length && !n.away.length && el('p', {}, 'No reported absences found.'));
   }
@@ -331,6 +332,60 @@
       el('div', { cls: 'reviewrow' }, el('span', {}, `${name}, player data`), el('b', {}, `${s.players} players`,
         el('small', { style: 'display:block;font-weight:400' }, `up to ${s.matches} ${s.matches === 1 ? 'match' : 'matches'}` +
           (s.best.length ? ' · ' + s.best.map(([p, g, a]) => `${p} ${plural(g, 'goal')}, ${plural(a, 'assist')}`).join(' · ') : '')))));
+  }
+  function checklist(r, label) {
+    const fields = { prices: 'Prices', history: 'Team and venue history', injuries: 'Injury feed', measured_xg: 'Measured xG', players: 'Player data' };
+    const reasons = { none_reported: 'Covered, none reported', unsupported: 'League unsupported', unknown: 'Unknown coverage', failed: 'Request failed', stale: 'Too old', not_checked: 'No receipt' };
+    const ok = Object.values(r.checks).filter(x => x === true).length;
+    const checked = Object.values(r.checks).filter(x => typeof x === 'boolean').length;
+    const text = checked === 5 ? ok + '/5 · ' + (ok === 5 ? 'Full' : 'Partial') : ok + '/5 confirmed · ' + (5 - checked) + ' unchecked';
+    return el('details', { cls: 'review', style: 'overflow-wrap:anywhere' }, el('summary', {}, label + ' · ' + text),
+      r.stage && el('p', {}, r.stage + (r.as_of ? ' · ' + new Date(r.as_of).toLocaleString('en-AU', { timeZone: ZONE }) + ' Sydney' : '')),
+      ...Object.entries(fields).map(([k, title]) => el('div', { cls: 'reviewrow' }, el('span', {}, title),
+        el('b', {}, (k === 'injuries' && reasons[r.injury_status]) || (r.checks[k] === true ? 'Available' : r.checks[k] === false ? 'Missing' : 'Unchecked')))),
+      r.lineups != null && el('small', {}, 'Starting line-ups ' + (r.lineups ? 'confirmed' : 'unconfirmed') + ' · tracked separately'),
+      r.factor != null && el('p', {}, 'Extra ranking discount ' + pc(1 - r.factor, 2) + ' · ' + plural(r.books, 'bookmaker')));
+  }
+  function candidateBox(a) {
+    const rows = a.candidates || [];
+    if (!rows.length) return a.at && el('p', {}, el('small', {}, 'The original selection has no saved checklist. See match research for current evidence.'));
+    const chosen = r => (a.selected || []).includes(r.id);
+    const full = rows.filter(x => x.complete === true).length;
+    const modelled = rows.filter(x => x.stage === 'modelled').length;
+    return el('details', { cls: 'review' }, el('summary', {}, 'Candidate evidence · ' + rows.length + ' matches'),
+      el('p', {}, full + ' full · ' + (modelled - full) + ' partial · ' + (rows.length - modelled) + ' screened out'),
+      el('p', {}, el('small', {}, 'Each match uses the evidence available at its cutoff. Missing injury data, measured xG and player data reduce the ranking by 10%, 10% and 5% respectively. The discounts multiply. Score probabilities stay the same.')),
+      ...rows.slice().sort((a, b) => Number(chosen(b)) - Number(chosen(a))).map(r => checklist(r, (chosen(r) ? 'Selected · ' : '') + r.match)));
+  }
+  function shotBox(m) {
+    const rows = ['home', 'away'].filter(k => (m.shot_quality || {})[k]);
+    if (!rows.length) return null;
+    return el('details', { cls: 'review' }, el('summary', {}, 'Historical shot quality'),
+      el('p', {}, el('small', {}, 'Shot placement and location in up to 20 previous games. These counts do not supply measured xG.')),
+      ...rows.flatMap(k => {
+        const t = m.shot_quality[k];
+        const rate = x => x == null ? 'Unavailable' : pc(x);
+        return [el('p', {}, el('b', {}, m[k]), ' · ' + t.games + ' of ' + t.looked_at + ' games with shots'),
+          t.games ? el('p', {}, t.target + ' of ' + t.shots + ' on target · ' + rate(t.on_target_rate),
+            el('br'), 'Inside the box · ' + rate(t.inside_box_rate) + ' (' + plural(t.box_games, 'game') + ')') : el('p', {}, 'No usable shot counts'),
+          t.disputed > 0 && el('p', {}, plural(t.disputed, 'game') + ' excluded because the sources disagree.'),
+          ...(t.reports || []).map(r => el('p', {}, el('small', {}, r.opponent + ' · ' + r.source + ' · ' + r.shots_on_target + ' on target from ' + r.shots + ' shots')))];
+      }));
+  }
+  function evidenceResults(c) {
+    if (!c) return null;
+    const section = (label, groups, waiting) => !groups ? [] : [el('p', {}, el('b', {}, label)),
+      ...['full', 'partial'].map(k => {
+        const r = groups[k];
+        return el('div', { cls: 'reviewrow' }, el('span', {}, k === 'full' ? 'Full evidence' : 'Partial evidence'),
+          el('b', {}, r.verified ? r.hits + '/' + r.verified + ' · ' + pc(r.hits / r.verified) : 'No verified results',
+            waiting && el('small', { style: 'display:block;font-weight:400' }, r.pending + ' pending · ' + r.void + ' void')));
+      })];
+    return el('details', { cls: 'review' }, el('summary', {}, 'Results by evidence coverage'),
+      el('p', {}, 'Research only. A single match hits when its regulation score is in the top five. Doubles need both scores on the same line.'),
+      ...section('Early candidates', c.matches, true), ...section('Registered matches near kick-off', c.registered, false),
+      ...section('Doubles on the same days', c.doubles, false),
+      el('small', {}, c.unpaired_days + ' days without both groups · ' + c.unsettled_days + ' days without all verified finals · ' + c.excluded + ' invalid records. A full double needs both matches at 5/5. The groups can share a match.'));
   }
   function researchCard(m, open) {
     const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
@@ -347,6 +402,7 @@
       ...team(m.home, m.home_view, 'at home', m.absences.home), ...team(m.away, m.away_view, 'away', m.absences.away),
       m.rest && row('Days since the last match', `${m.rest.home_rest_days} and ${m.rest.away_rest_days}`),
       row('Line-ups', m.lineups ? 'Confirmed' : 'Not out yet'),
+      m.checklist && checklist(m.checklist, 'Evidence at last update'), shotBox(m),
       ...squadRows(m), playerFacts(m), teamNews(m), aiNews(m),
       (m.missing || []).length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What is missing'), ...m.missing.map(t => el('p', {}, t))),
       m.sources.length > 0 && el('details', { cls: 'review' }, el('summary', {}, 'What each source expects'),
@@ -1052,14 +1108,14 @@
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const row = (name, value) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value));
     if (a.state === 'comparing') return el('section', { cls: 'card panel review aheadbox', role: 'status' }, el('h2', {}, 'V65 is choosing two matches'),
-      el('p', {}, 'It compares every match of this day and names the two with the highest chance as soon as enough bookmakers have published. If no pair is good enough, the ordinary choice shortly before kick-off decides.'));
+      el('p', {}, 'It ranks pairs using the chance of covering five scores and the evidence for each match. If no pair qualifies, the later selection window stays open.'), candidateBox(a));
     if (a.state === 'withdrawn') return el('section', { cls: 'card panel review aheadbox' }, el('h2', {}, 'The named pair was taken back'),
-      ...a.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))), el('p', {}, `Reason: ${a.reason}.`));
+      ...a.teams.map(t => el('div', { cls: 'reviewrow' }, el('b', {}, t))), el('p', {}, `Reason: ${a.reason}.`), candidateBox(a));
     return el('section', { cls: 'card panel review aheadbox' }, el('h2', {}, 'Named a day ahead by V65'),
       row('Named', stamp(a.at)), row('Compared', `${plural(a.listed, 'match')}, ${a.priced} with usable prices`),
       row('Estimated chance when named', a.estimate.toFixed(1) + '%'),
       a.next.length > 0 && row('Next best pairs then', a.next.map(x => x.toFixed(1) + '%').join(' · ')),
-      el('small', {}, 'The highest estimate of the day, not a promise: on most days no line comes in. The two matches stay. The five scores lock later, with fresh prices.'));
+      el('small', {}, 'Reliability also affects the ranking. This estimate is not a promise. The five scores lock later, with fresh prices.'), candidateBox(a));
   }
   /* The coming days: named pairs are official, favourites are not. */
   function weekBox() {
@@ -1158,7 +1214,7 @@
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const p = s.pairs.official, t = s.tested;
     return el('details', { cls: 'card panel review' }, el('summary', {}, s.engine + ' engine · since ' + stamp(s.since)),
-      row('How it combines', s.how),
+      row('How it combines', s.how), evidenceResults(s.evidence_comparison),
       t && row('Earlier matches tested', `${t.matches} on ${plural(t.days, 'day')}`, 'a replay, not live results'),
       row('Better than the earlier engine?', s.proven_better ? 'Yes, shown on fresh matches' : 'Not proven', 'It decides because the owner chose it. Fresh results are being counted.'),
       row('Official picks finished', String((p.issued || {}).picks || 0), p.issued && p.issued.picks ? `${plural(p.issued.hits, 'hit')} · every pick that was issued, also without the second model` : 'none is finished yet'),
@@ -1396,6 +1452,7 @@
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
       !ten && aheadBox(d),
+      !ten && d.late_evidence && el('section', { cls: 'card panel' }, el('h2', {}, 'Automatic selection'), candidateBox(d.late_evidence)),
       why, ...(ten ? [] : unofficialBoxes(d.day)), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
       !ten && weekBox(),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),

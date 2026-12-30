@@ -204,9 +204,9 @@ def dossier(root, fixture, now, why="official"):
     strength = M.fit_strength(games, ko, half_life=180)
     rates = M.match_rates(strength, hid, aid) if strength else None
     market = M.to_matrix(C.smooth(prices["probs"])) if enough else (M.dc_matrix(*rates) if rates else None)
-    sources = {}
+    sources, comps, info = {}, {}, {}
     if market is not None:
-        comps, _ = F.components(root, market, ev, fixture, now, 180)
+        comps, info = F.components(root, market, ev, fixture, now, 180)
         for name, grid in {**({"prices": market} if enough else {}), **comps}.items():
             if grid is None:
                 continue
@@ -238,8 +238,19 @@ def dossier(root, fixture, now, why="official"):
            "scores": scores, "scores_locked": bool(pred), "changes_the_chances": False}
     out["player_facts"] = {"home": zz_agent_players.team_facts(root, hid, ko), "away": zz_agent_players.team_facts(root, aid, ko)}
     out["squads"] = {"home": squad(root, hid, ko), "away": squad(root, aid, ko)}
-    out["news"] = press_news.of(fid, now)
-    out["ai_news"] = zz_agent_news.of(root, fid)
+    import v62_prices
+    import v63_evidence
+    import v65_evidence
+    import v65_shots
+    if now < ko:
+        inputs = v63_evidence.states({"evidence": ev, "info": info}, now, coverage=S.league_coverage(root, lid, now))
+        core = all(comps.get(k) is not None for k in ("history", "venue"))
+        model = {"evidence": {"core_evidence": core, "lineups_confirmed": bool(xi["found"])}, "input_states": inputs}
+        out["checklist"] = v65_evidence.profile(model, now, prices=bool(v62_prices.consensus(v62_prices.for_fixture(root, fixture, now))))
+    out["shot_quality"] = {side: v65_shots.history(root, games, team, min(now, ko))
+                           for side, team in (("home", hid), ("away", aid))}
+    out["news"] = press_news.of(fid, now, fixture)
+    out["ai_news"] = zz_agent_news.of(root, fid, fixture, now)
     out["missing"] = gaps(out, S.league_coverage(root, lid, now) or {})
     out["notes"] = notes(out)
     return out
@@ -302,7 +313,9 @@ def brief(d):
                           "usual": d["home_view"]["usual_scores"][:3]},
             "away_view": {"all": small(d["away_view"]["all"]), "venue_last_10": small(d["away_view"]["venue_last_10"]),
                           "usual": d["away_view"]["usual_scores"][:3]},
-            **{k: d.get(k) for k in ("squads", "player_facts", "news", "ai_news", "missing")},
+            **{k: d.get(k) for k in ("squads", "player_facts", "news", "ai_news", "missing", "checklist")},
+            "shot_quality": {side: {**{k: v for k, v in r.items() if k not in ("observations", "conflicts")},
+                                    "disputed": len(r["conflicts"])} for side, r in (d.get("shot_quality") or {}).items()},
             "sources": [[SOURCE_WORDS.get(k, "bookmakers"), v["hda"], v["goals"]] for k, v in d["sources"].items()
                         if k == "prices" or k in SOURCE_WORDS]}
 

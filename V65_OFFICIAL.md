@@ -6,7 +6,7 @@ V63 and V64 go on beside it, unchanged and read-only, on the same matches at the
 
 ## How a pick is made
 
-1. **V63 runs exactly as before.** Owner's pair, eligibility, price checks, reliability ranking, the 5% floor, the decision window and one decision a day are V63's own rules. Its complete lock is stored inside the V65 record as `v63_reference`.
+1. **V63 still checks eligibility, prices, the 5% floor and timing.** V65 applies additional evidence discounts when choosing between qualifying fixtures. Its complete lock is stored inside the V65 record as `v63_reference`.
 2. **V64 answers for the same two matches at the same cutoff.** It works from its own team strengths, goal model and margin removal. It gets 45 seconds.
 3. **The two complete 11 by 11 grids are combined** as `0.65 x V63 + 0.35 x V64`. The weights are frozen in `data/v65/weights.json`. They were fitted, not chosen.
 4. **Rank all exact score pairs** using the independent match probabilities. The original top five still determine fixture selection.
@@ -17,6 +17,24 @@ The sealed decision stores the original fifth line and coverage in `v65.fifth_li
 If V64 has no answer for a match, that match keeps V63's grid and the record says **degraded** with the reason. If a mandatory V63 check fails there is no pick. The day is then recorded as skipped with the checks that failed.
 
 V63 and V64 read many of the same bookmakers, so their agreement is not independent evidence. The combination is a weighted mean, not a product, and each record lists the shared bookmakers.
+
+## Evidence when choosing a pair
+
+The first new nomination after this release records the matches considered and the information available for each one. Earlier nominations stay sealed. The page separates the original decision from later match research.
+
+| Check | What qualifies | Effect on selection |
+| --- | --- | --- |
+| Prices | At least three accepted bookmakers | Existing requirement |
+| History | Team strength and venue models both available | Existing requirement |
+| Injury feed | A current covered response, including an explicit report of no absences | Multiply by 0.90 if missing |
+| Measured xG | At least five distinct measured fixtures per side with verified receipts available at cutoff | Multiply by 0.90 if missing |
+| Players | Usable player evidence for both teams | Multiply by 0.95 if missing |
+
+These are provisional policy settings. Each missing check reduces that match's existing reliability before the two factors are multiplied into the pair ranking. Missing all three reduces one match's ranking contribution by 23.05%. The original injury and lineup discounts still apply. A starting XI is shown separately because early nominations usually precede its publication. The five score probabilities, eligibility rules and minimum coverage stay unchanged. Automatic late selections use the same additional discounts on temporary ranking copies. The original inputs remain available for replay. Weekly favourites and explicitly named unofficial pairs keep their own rules.
+
+**Candidate evidence** shows every screened match, including which checks were never reached. Only fully modelled matches enter the comparison. The first five individual scores and the best early double in each group are saved with the original nomination. A full double needs both matches at 5/5. The scoreboard compares those doubles only on days with both groups and verified regulation results. Unsettled, disputed, void, withdrawn or damaged records cannot become losses. Near-kickoff registered matches use their own frozen input reports and appear separately. The groups can share teams and differ by league. Raw hit rates alone cannot establish whether the discounts improve accuracy.
+
+**Match research** adds cited club, disciplinary and local reporting, including Arabic and French searches for relevant North African fixtures within the existing search limits. Press reports are leads for availability. They cannot certify complete injury coverage. Historical team and player shot counts and dated match reports provide on-target and inside-box shares. Each match counts once, disagreements are excluded and missing values remain unknown. None of these descriptive figures substitutes for measured xG.
 
 ## When one event could rule out all five lines
 
