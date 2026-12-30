@@ -1,15 +1,13 @@
 {
- "checked_at_utc": "2026-12-29T21:52:11.192095+00:00",
+ "checked_at_utc": "2026-12-30T10:18:20.007744+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 44,
-    "void": 1,
-    "pending": 1
+    "verified": 45,
+    "void": 1
    },
    "v51_big": {
-    "verified": 23,
-    "pending": 1
+    "verified": 24
    },
    "v52_big": {
     "verified": 34
@@ -23,36 +21,34 @@
     "void": 2
    },
    "v51_single": {
-    "verified": 12,
-    "pending": 1
+    "verified": 13
    },
    "v52_single": {
     "verified": 15
    },
    "v51_every_game": {
-    "verified": 1247,
-    "void": 19,
-    "pending": 47
+    "verified": 1294,
+    "void": 19
    },
    "v52_every_game": {
-    "verified": 1520,
+    "verified": 1568,
     "void": 22,
-    "pending": 48
+    "pending": 1
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 44,
+    "verified_legs": 45,
     "median_minutes_after_full_time": 8.2,
     "p90_minutes": 37.1,
-    "within_60_minutes": 43,
+    "within_60_minutes": 44,
     "over_4_hours": 1
    },
    "v51_big": {
-    "verified_legs": 23,
+    "verified_legs": 24,
     "median_minutes_after_full_time": 4.1,
     "p90_minutes": 12.2,
-    "within_60_minutes": 22,
+    "within_60_minutes": 23,
     "over_4_hours": 1
    },
    "v52_big": {
@@ -77,10 +73,10 @@
     "over_4_hours": 0
    },
    "v51_single": {
-    "verified_legs": 12,
+    "verified_legs": 13,
     "median_minutes_after_full_time": 3.4,
     "p90_minutes": 9.6,
-    "within_60_minutes": 12,
+    "within_60_minutes": 13,
     "over_4_hours": 0
    },
    "v52_single": {
@@ -91,17 +87,17 @@
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 1247,
-    "median_minutes_after_full_time": 7.0,
+    "verified_legs": 1294,
+    "median_minutes_after_full_time": 6.8,
     "p90_minutes": 278.5,
-    "within_60_minutes": 1030,
+    "within_60_minutes": 1077,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 1520,
-    "median_minutes_after_full_time": 6.2,
-    "p90_minutes": 293.5,
-    "within_60_minutes": 1247,
+    "verified_legs": 1568,
+    "median_minutes_after_full_time": 6.1,
+    "p90_minutes": 278.5,
+    "within_60_minutes": 1295,
     "over_4_hours": 174
    }
   },
@@ -109,7 +105,7 @@
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 2893,
+  "games_checked": 2894,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -146,10 +142,10 @@
     "rate": 65.0
    },
    "exact": {
-    "wins": 218,
-    "losses": 1625,
-    "settled": 1843,
-    "pending": 48,
+    "wins": 224,
+    "losses": 1667,
+    "settled": 1891,
+    "pending": 1,
     "void": 21,
     "rate": 11.8
    },
@@ -171,59 +167,59 @@
    }
   },
   "outcome_summary": {
-   "total": 1843,
-   "correct": 940,
-   "incorrect": 903,
-   "accuracy": 51.0,
-   "loss_rate": 49.0,
+   "total": 1891,
+   "correct": 962,
+   "incorrect": 929,
+   "accuracy": 50.9,
+   "loss_rate": 49.1,
    "counts": {
-    "win": 795,
-    "draw": 460,
-    "loss": 588
+    "win": 814,
+    "draw": 475,
+    "loss": 602
    },
    "rates": {
-    "win": 43.1,
-    "draw": 25.0,
-    "loss": 31.9
+    "win": 43.0,
+    "draw": 25.1,
+    "loss": 31.8
    }
   }
  },
  "data_sources": {
-  "legs": 1638,
+  "legs": 1639,
   "by_item": {
    "head_to_head": {
-    "API-Football": 1289,
+    "API-Football": 1290,
     "none": 349
    },
    "injuries": {
-    "API-Football": 558,
+    "API-Football": 559,
     "none": 1080
    },
    "lineups": {
-    "none": 1627,
+    "none": 1628,
     "GOAL API (fallback)": 10,
     "API-Football": 1
    },
    "odds": {
-    "API-Football": 1638
+    "API-Football": 1639
    },
    "outside_prediction": {
-    "API-Football": 767,
+    "API-Football": 768,
     "none": 871
    },
    "players": {
-    "API-Football": 397,
+    "API-Football": 398,
     "none": 1241
    },
    "provider_xg": {
-    "API-Football": 577,
+    "API-Football": 578,
     "none": 1061
    },
    "results_and_settlement": {
-    "API-Football": 1638
+    "API-Football": 1639
    },
    "team_history": {
-    "API-Football": 1574,
+    "API-Football": 1575,
     "none": 64
    }
   },
