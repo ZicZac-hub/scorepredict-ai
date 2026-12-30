@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Thu 31 Dec 2026, 04:35 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Thu 31 Dec 2026, 04:39 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -22,7 +22,7 @@ Not proven. The shadow run goes on. 2 of 60 days, 0 of 60 finished doubles, 39 o
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 | own | Feirense v Tondela and CR Belouizdad v CS Constantine | 2 | ? and ? | pending |
+| 2026-12-31 | own | Feirense v Tondela and CR Belouizdad v CS Constantine | 2, 3 | ? and ? | pending |
 | 2026-12-31 | official | CR Belouizdad v CS Constantine and Fulham v Arsenal | no pass ran between the cutoff and the kickoff |  | no forecast |
 | 2026-12-30 | own | Wadi Degla v Asyut Petrol and Masr v Smouha SC | no pass ran between the cutoff and the kickoff |  | no forecast |
 | 2026-12-30 | official | Wadi Degla v Asyut Petrol and Masr v Smouha SC | no pass ran between the cutoff and the kickoff |  | no forecast |
