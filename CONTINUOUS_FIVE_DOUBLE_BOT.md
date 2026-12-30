@@ -1,4 +1,19 @@
-# ZicZac Continuous Five-Double Bot (V35)
+# ZicZac result checks
+
+The former V35 research controller was paused on 5 December 2026. Its configuration
+below is retained for historical reference. Keep it paused. The hourly result
+backfill now runs `python continuous_accuracy_bot.py --settlement-report --no-ai`
+after grading. This step reads saved evidence and publishes only the derived
+`data/autobot/status.json`. It cannot issue predictions, call an AI service or
+modify a result. The independent match audit and V65 board keep their own clocks.
+A missing or stale report cannot confirm that the corresponding worker is healthy.
+
+Use `?view=compare` for private match calibration and `?view=v67` for comparisons
+on the same matches. Five-line doubles only qualify for direct comparison when
+both engines locked the same two physical fixtures. The model and market sample
+uses the original saved price timestamps. Missing timestamps are never imputed.
+
+## Archived V35 configuration
 
 The owner asked for a single bot to **continue researching and testing every day
 even when the ChatGPT conversation is closed**, with verified five exact-score

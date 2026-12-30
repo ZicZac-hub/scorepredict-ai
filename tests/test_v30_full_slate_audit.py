@@ -225,3 +225,36 @@ def test_frozen_catalog_not_issued_by_new_readonly_grade(tmp_path):
         "frozen_candidate_pair_rows"]==3
     assert frozen.read_bytes()==frozen_before
     assert not (out/"decisions"/"2020-01-01.json").exists()
+
+
+def test_live_receipts_reconcile_frozen_games_without_rewriting_the_slate(tmp_path):
+    root, prematch, out, source, selected = fixture(tmp_path)
+    before = selected.read_bytes()
+    results = tmp_path / "v47_pro_five/results"
+    results.mkdir(parents=True)
+    for original_row in source:
+        saved = dict(final(original_row), source="API-Football /fixtures?ids (V47), score.fulltime")
+        (results / (saved["fixture_id"] + ".json")).write_text(json.dumps(saved))
+    def grade(hours):
+        return analyze(root=root, prematch=prematch, v28_out=out, now=NOW + timedelta(hours=hours))
+    assert grade(7)["candidate_pair_rows_independently_verified"] == 0
+    assert grade(10)["candidate_pair_rows_independently_verified"] == 6
+    assert selected.read_bytes() == before and not (prematch / "verified_results.json").exists()
+    (prematch / "verified_results.json").write_text(json.dumps({"1": final(source[0], goals=(0, 0))}))
+    check = grade(10)
+    assert check["verified_result_conflicts_excluded"] == 1
+    assert check["candidate_pair_rows_independently_verified"] == 3
+
+
+@pytest.mark.parametrize("bad", [{"fixture_id": 81}, {"home_team_id": "700"}, {"score_basis": "penalties"},
+                                {"away_goals": True}, {"kickoff_utc": (NOW+timedelta(hours=5)).isoformat()},
+                                {"verified_at_utc": (NOW+timedelta(hours=6)).isoformat()}])
+def test_live_results_never_override_the_frozen_identity_or_regulation_gate(tmp_path, bad):
+    root, prematch, out, source, _ = fixture(tmp_path)
+    results = tmp_path / "v47_pro_five/results"
+    results.mkdir(parents=True)
+    rec = dict(final(source[0]), source="API-Football /fixtures?ids (V47), score.fulltime")
+    (results / "1.json").write_text(json.dumps({**rec, **bad}))
+    (results / "2.json").write_text(json.dumps({**final(source[1]), "source": rec["source"]}))
+    audit = analyze(root=root, prematch=prematch, v28_out=out, now=NOW + timedelta(hours=10))
+    assert audit["candidate_pair_rows_independently_verified"] == 0

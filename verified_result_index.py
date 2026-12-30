@@ -43,3 +43,45 @@ def index_verified_results(root, prematch_root, clock):
         conflicts,
         rejected,
     )
+
+
+def index_slate_results(root, prematch_root, clock):
+    """Reconcile the frozen slate audits with the live provider's regulation receipts.
+
+    The caller still checks every frozen identity and original kickoff with _final.
+    A second archive is not a second match. Disagreements are never resolved by
+    file order. Nothing here feeds an estimator or creates a historical receipt.
+    """
+    from datetime import timedelta
+    from result_recheck import steps
+
+    indexed, conflicts, rejected = index_verified_results(root, prematch_root, clock)
+    base = Path(prematch_root).parent / "v47_pro_five"
+    for path in (base / "results").glob("*.json"):
+        key = ("API-Football", path.stem)
+        if key in conflicts:
+            continue
+        try:
+            row = _load(path, {})
+            if not isinstance(row, dict) or str(row.get("fixture_id")) != path.stem or row.get("provider") != key[0]:
+                raise ValueError("identity")
+            if utc(row["verified_at_utc"]) > clock:
+                continue
+            goals = _final(row, row, clock)
+            teams = [str(row[k]) for k in ("home_team_id", "away_team_id")]
+            if (goals is None or not path.stem.isdecimal() or not all(t.isdecimal() for t in teams)
+                    or teams[0] == teams[1] or not str(row.get("source", "")).startswith("API-Football /fixtures")
+                    or utc(row["verified_at_utc"]) < utc(row["kickoff_utc"]) + timedelta(minutes=90)):
+                raise ValueError("receipt")
+            changes = _load(base / "result_corrections" / path.name, {})
+            void = _load(base / "void" / path.name, {})
+            if (any(utc(s["at"]) <= clock for s in steps(changes))
+                    or void and utc(void["recorded_at_utc"]) <= clock
+                    or key in indexed and _final(row, indexed[key], clock) != goals):
+                conflicts.add(key)
+                indexed.pop(key, None)
+                continue
+            indexed.setdefault(key, row)
+        except (OSError, KeyError, AttributeError, TypeError, OverflowError, ValueError):
+            rejected["invalid_live_receipt"] += 1
+    return indexed, conflicts, rejected

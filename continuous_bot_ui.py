@@ -1,10 +1,12 @@
 """Read-only Streamlit dashboard for the scheduled five-double research bot."""
 import json
 from pathlib import Path
+from datetime import datetime, timezone
+from continuous_accuracy_bot import in_scope_memo, report_fresh
 
 
 STATUS = Path("data/autobot/status.json")
-ACTIONS = "https://github.com/ZicZac-hub/scorepredict-ai/actions/workflows/continuous-five-double-bot.yml"
+ACTIONS = "https://github.com/ZicZac-hub/scorepredict-ai/actions/workflows/backfill-verified-results.yml"
 REPO_SETTINGS = "https://github.com/ZicZac-hub/scorepredict-ai/settings/secrets/actions"
 
 
@@ -20,7 +22,7 @@ def _pct(x):
 
 
 def render(st):
-    st.subheader("🤖 24/7 Five-Double Research Bot")
+    st.subheader("Forecast and settlement checks")
     st.caption("Automated scheduled research · immutable pre-kickoff forecasts · independently verified full-time results")
     status = _read()
     if not status:
@@ -28,7 +30,25 @@ def render(st):
         st.link_button("Open the bot workflow", ACTIONS)
         return
     st.caption("Latest saved run: " + status.get("last_run_utc", "unavailable") + " (UTC)")
-    st.info("GitHub Actions runs the bot at scheduled intervals, not as a permanently running Streamlit process. Schedules depend on GitHub service availability, quotas, and repository settings.")
+    now = datetime.now(timezone.utc)
+    current = status.get("runtime_mode") == "verified_results_backfill"
+    recent = report_fresh(status.get("last_run_utc"), now)
+    if not current or not recent:
+        st.warning("Archived report. A current result check has yet to be confirmed.")
+    if current:
+        st.caption("The scheduled result check reads saved records. The original AI research controller remains paused.")
+        health = status["settlement_health"]
+        for key, name in (("match_audit", "Win, draw or loss"), ("official", "V65 official doubles")):
+            row = health.get(key) or {}
+            if recent and report_fresh(row.get("at"), now) and row.get("n"):
+                st.write(f"{name} · {row['hits']} of {row['n']} correct · checked {row['at']}")
+        st.write(f"{health['already_started']} fixtures had already started · {health['invalid_timestamps']} invalid timestamps")
+        if health.get("v37_unresolved"):
+            st.caption("V37 results awaiting review")
+            st.dataframe(health["v37_unresolved"], hide_index=True, use_container_width=True)
+        st.subheader("Historical research")
+        st.caption("Older studies retain their original data collection windows. Their results are separate from the official engine.")
+
     baseline = status.get("original_v8_daily_five_doubles") or {}
     v25 = status.get("v8_v25_same_pair") or {}
     v35 = status.get("v35_challengers") or {}
@@ -154,10 +174,13 @@ def render(st):
     st.write("**Next research priority:** " + str(status.get("next_priority", "Collect verified, frozen outcomes.")))
     st.caption("Source-integrity status: " + str(status.get("integrity", "Unknown")))
     st.caption("OpenAI research connection: " + str(status.get("ai_connection", "Not configured")))
+    if current or not recent:
+        st.link_button("View result checks", ACTIONS, use_container_width=True)
+        return
     if status.get("ai_connection") == "api_http_401":
         st.warning("The last saved OpenAI authentication test returned 401. If the API key was updated after that test, use the bot workflow's Run workflow option with 'retry_openai_after_key_rotation' checked. Only one manual retry is allowed for a recorded 401 each UTC day.")
         st.caption("Never paste your API key into the website or this chat. A new key is managed in GitHub Actions secrets, not in the bot dashboard.")
-    if status.get("ai_memo"):
+    if in_scope_memo(status.get("ai_memo")):
         with st.expander("Daily ChatGPT/OpenAI research analysis", expanded=False):
             st.write(status["ai_memo"])
             st.caption("This is a text-only hypothesis. AI never changes code, historic scores, verified results, or production model weights.")

@@ -56,7 +56,7 @@ class Results:
     def __init__(self, root, current):
         self.root, self.current, self.conflicts = root, current, set()
 
-    def of(self, fid, ko, issued, tolerance=0):
+    def of(self, fid, ko, issued, tolerance=0, *, saved=None):
         """("finished", [x, y]) | ("void", None) | ("pending", None)"""
         found = []
         r = self.current.get(fid)
@@ -65,7 +65,7 @@ class Results:
                 return "void", None
             if r["status"] in FINAL and r["seen"] >= r["ko"] + 5400 and valid(*r["score"]):
                 found.append(list(r["score"]))
-        g = read(self.root / "v47_pro_five" / "results" / f"{fid}.json", {})
+        g = saved if saved is not None else read(self.root / "v47_pro_five" / "results" / f"{fid}.json", {})
         try:
             if (
                 g.get("provider") == "API-Football"

@@ -17,7 +17,7 @@ from pathlib import Path
 import json
 
 from five_double_accuracy import _final, utc, wilson
-from verified_result_index import index_verified_results
+from verified_result_index import index_slate_results
 from v28_independent_pair_trial import (
     ORIGINAL_ROOT, PREMATCH, OUT as V28_OUT,
     _discordance_p, _hit, _key, _real_scores, verify_decision,
@@ -247,7 +247,7 @@ def _progress_for_v28(v28_out, *, root, finals, clock):
 def evaluate(*, root=ORIGINAL_ROOT, prematch=PREMATCH,
              v28_out=V28_OUT, out=OUT, now=None):
     clock = utc(now or datetime.now(timezone.utc))
-    final_index, conflicts, result_errors = index_verified_results(
+    final_index, conflicts, result_errors = index_slate_results(
         root, prematch, clock)
     progress = _progress_for_v28(
         v28_out,root=root,finals=final_index,clock=clock)

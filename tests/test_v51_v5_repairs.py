@@ -371,3 +371,37 @@ def test_statistics_backfill_has_its_own_budget_and_reaches_every_day(tmp_path, 
     report2 = {"errors": []}
     R.statistics_backfill(tmp_path, rows, KO, api, report2)
     assert report2["statistics_backfill"]["stopped"] == "account_daily_allowance_share_reached"
+
+
+def test_only_actual_xg_sample_receipts_are_frozen(tmp_path):
+    import v63_evidence as inputs
+    games, stats = _xg_world()
+    info = M.xg_rates(games, stats, M.fit_strength(games, KO), "A", "B", KO)
+    assert set(info["fixtures"]["h"]) == {f"h{i}" for i in range(12)}
+    assert set(info["fixtures"]["a"]) == {f"w{i}" for i in range(12)}
+    early, late = (CUT - timedelta(minutes=5)).isoformat(), (CUT + timedelta(minutes=5)).isoformat()
+    rows = {key: {"at": early, "sha256": "a"*64} for key in stats}
+    rows["unused"] = {"at": late, "sha256": "c"*64}
+    model = {"info": {"xg_provider": info}, "evidence": {"xg_receipts": rows}}
+    measured = lambda: inputs.states(model, CUT)["inputs"]["measured_xg"]
+    assert measured()["received_at_utc"] == early and measured()["receipts_verified"]
+    assert set(measured()["receipts"]) == set(stats)
+    rows["h0"]["at"] = late
+    assert not measured()["receipts_verified"] and measured()["received_at_utc"] is None
+    del rows["h0"]
+    assert not measured()["receipts_verified"]
+
+
+def test_xg_receipt_stays_with_the_version_known_by_cutoff(tmp_path):
+    ko = (KO - timedelta(days=3)).isoformat()
+    S._write(S.base(tmp_path) / "cache_live" / "team_A_2026.json",
+             {"fetched_at_utc": (KO - timedelta(days=2)).isoformat(), "games": [["33", ko, "A", "B", 1, 0, 39]], "names": {}})
+    early = (CUT - timedelta(hours=1)).isoformat()
+    fx = {"fixture_id": "99", "kickoff_utc": KO.isoformat(), "home_team_id": "A", "away_team_id": "B"}
+    for when, value in [(early, 1.), (CUT + timedelta(minutes=5), 2.)]:
+        S.store_statistics(tmp_path, "33", {"teams": {"home": {"xg": value}, "away": {"xg": .5}}}, when, "live")
+    ev = S.evidence(tmp_path, fx, CUT)
+    assert ev["xg_receipts"]["33"]["at"] == early
+    assert ev["stats"]["33"]["home"]["xg"] == 1.
+    assert S.evidence(tmp_path, fx, CUT + timedelta(minutes=6))["xg_receipts"] != ev["xg_receipts"]
+    assert not S.evidence(tmp_path, fx, CUT, backfilled=True)["xg_receipts"]

@@ -29,7 +29,7 @@ from v27_pair_selection import (
     canonical, digest, receipt,
 )
 from v26_temporal_score import _write_once
-from verified_result_index import index_verified_results
+from verified_result_index import index_slate_results
 
 VERSION = "v28-independent-paired-pair-policy-v1-research-only"
 OUT = Path("data/v28_independent_pair_trial")
@@ -56,6 +56,12 @@ def eligible_slate(source_rows, cutoff, *, day=None):
     for source in rows:
         item, why = _eligible(source, clock)
         if item is None:
+            # The eligibility gate also rejects healthy receipts once the match has begun.
+            if why == "invalid_source_time":
+                evidence, captured, kickoff = (utc(source[k]) for k in
+                                                ("evidence_as_of_utc", "captured_at_utc", "kickoff_utc"))
+                if evidence <= captured < kickoff <= clock:
+                    why = "fixture_already_started"
             excluded[why] += 1
             continue
         if day is not None and item["day"] != day:
@@ -302,7 +308,7 @@ def _discordance_p(quality_only, control_only):
 
 def evaluate(*, root=ORIGINAL_ROOT, prematch=PREMATCH, out=OUT, now=None):
     clock = utc(now or datetime.now(timezone.utc))
-    final_index, conflicts, invalid_results = index_verified_results(
+    final_index, conflicts, invalid_results = index_slate_results(
         root, prematch, clock)
     rows, errors = [], Counter()
     for file in sorted((Path(out)/"decisions").glob("*.json")):
