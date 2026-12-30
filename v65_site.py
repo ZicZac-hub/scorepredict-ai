@@ -57,9 +57,11 @@ def _evidence(note, leg):
     """What stood behind one match: used, known without weight, and missing with the reason."""
     a = note.get("v64")
     have = set((a or {}).get("evidence", {}).get("have") or ())
+    if not leg.get("injury_feed"):               # records before 31 December 2026 called an empty answer a list
+        have.discard("injury list")
     used = ["match model", SOURCES["exact-score prices"]] + [SOURCES[k] for k in list(SOURCES)[1:] if k in have and k not in NOT_SCORED]
     seen = [SOURCES[k] for k in NOT_SCORED if k in have]
-    missing = [SOURCES[k] for k in SOURCES if a and k not in have]
+    missing = [SOURCES[k] + (" (no usable list from the provider)" if k == "injury list" else "") for k in SOURCES if a and k not in have]
     if a is None:
         missing.append(f"second model ({(note.get('why') or 'no answer').replace('V64: ', '').replace('V64 ', 'it ')})")
     f = leg["fixture"]

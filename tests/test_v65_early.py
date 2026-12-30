@@ -266,7 +266,8 @@ def test_prices_are_asked_once_per_league_page_and_only_while_a_day_is_due(ahead
     asked = lambda q: q["league"] in seen                                                  # noqa: E731
     assert E.collect(root, OPENS - 2*HOUR, fetch, asked, 100) == {} and not sent
     note = E.collect(root, OPENS, fetch, asked, 1)
-    assert sent == [(11, 1)] and note == {"day": DAY, "at": OPENS.isoformat(), "asked": 1, "left": 0}      # nothing left to spend: do not wait for more
+    assert sent == [(11, 1)] and note == {"day": DAY, "at": OPENS.isoformat(), "asked": 1, "left": 1, "allowance_used": True}
+    assert E.collected(root, OPENS + MIN, DAY)                                             # nothing left to spend: do not wait for more
     note = E.collect(root, OPENS + 5*MIN, fetch, asked, 100)
     assert sent == [(11, 1), (10, 2)] and note["left"] == 0 and E.collected(root, OPENS + 10*MIN, DAY)
     E.collect(root, OPENS + 10*MIN, fetch, asked, 100)

@@ -467,7 +467,7 @@ def pair_table(rows):
 def match_table(root, now, finals):
     """Every engine on the same registered matches with a verified final."""
     loss, brier, days, states = {k: [] for k in (*ARMS, "challenger")}, {k: [] for k in ARMS}, [], defaultdict(int)
-    issued, alone = [], 0
+    issued, alone, once = [], 0, set()
     for row in register_rows(root):
         rec = read(Path(root) / V.OUT_NAME / "v52_game_sets" / row["day"] / (row["fixture"] + ".json"))
         try:
@@ -481,6 +481,11 @@ def match_table(root, now, finals):
             states[got["state"]] += 1
             if got["state"] != "verified":
                 continue
+            if row["fixture"] in once:                 # one match is one observation: its first sealed forecast counts
+                states["verified"] -= 1
+                states["duplicate"] += 1
+                continue
+            once.add(row["fixture"])
             c = tuple(min(10, int(n)) for n in got["score"].split("-"))
             issued.append(-math.log(max(float(shape.grid(np.array(row["v65"]).reshape(11, 11))[c]), 1e-12)))
             if row["v64"] is None:
