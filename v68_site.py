@@ -39,7 +39,7 @@ _COMPONENT, _CACHE, _LOCK = None, {}, threading.Lock()
 
 
 def pick(x, *keys):
-    return {k: x.get(k) for k in keys} if x else None
+    return None if x is None else {k: x.get(k) for k in keys}
 
 
 # ------------------------------------------------------------------ one day
@@ -154,6 +154,10 @@ def official(root, day, now, found=None):
     """V65's official double of the day, only from its own saved record."""
     v = R.official(root, day)
     if not v:
+        import v65_early
+        named = v65_early.nomination(day, Path(root))
+        if named:
+            return {"state": "named", "matches": [f"{g['home_team']} v {g['away_team']}" for g in named["games"]], "asked": named.get("asked")}
         return {"state": "none", "why": "V65 has no saved official double for this day yet"}
     state = R._official_state(v, found) if found else "pending"
     return {"state": state, "engine": v["engine"], "matches": [{"name": S.named(f), "kickoff": f["kickoff_utc"], "league": f.get("league") or f.get("competition")} for f in v["fixtures"]], "lines": v["lines"], "coverage": v["coverage"], "issued": v["issued"]}

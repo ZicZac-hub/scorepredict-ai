@@ -34,6 +34,7 @@ def test_a_day_without_a_pair_shows_no_scores_and_says_why(tmp_path):
     assert p["day"]["day"] == DAY and p["day"]["state"] == "researching" and "double" not in p["day"] and p["day"]["lock_at"] == MIDNIGHT.isoformat()
     assert p["day"]["official"] == {"state": "none", "why": "V65 has no saved official double for this day yet"}
     assert p["record"]["history"] == [] and len(p["system"]["agents"]) == 25 and {a["state"] for a in p["system"]["agents"]} == {"not started"} and p["system"]["database"] is None
+    assert p["system"]["integrity"] == {"summary": None, "problems": None, "finished": None} == p["system"]["auditor"]      # the page reads these before the first pass
 
 
 def test_a_provisional_pair_is_marked_as_one(tmp_path):
@@ -87,6 +88,14 @@ def test_a_damaged_record_shows_no_scores(tmp_path):
     (tmp_path/"v68/decisions"/f"{DAY}.json").write_text(json.dumps({**rec, "lines": [["5-5", "5-5"]]*5}))
     d = shown(tmp_path, LOCK + timedelta(minutes=5))["day"]
     assert d["state"] == "invalid" and "double" not in d and "withheld" in d["why"][0]
+
+
+def test_a_pair_v65_has_only_named_shows_no_scores(tmp_path, monkeypatch):
+    import v65_early
+    world68(tmp_path)
+    monkeypatch.setattr(v65_early, "nomination", lambda day, root=None: {"asked": "2026-12-29T07:00:00+00:00", "games": [{"home_team": "Home 1", "away_team": "Away 1"}, {"home_team": "Home 2", "away_team": "Away 2"}]} if day == DAY else None)
+    o = shown(tmp_path, MIDNIGHT - timedelta(hours=8))["day"]["official"]
+    assert o == {"state": "named", "matches": ["Home 1 v Away 1", "Home 2 v Away 2"], "asked": "2026-12-29T07:00:00+00:00"}
 
 
 def test_v65_stands_as_the_official_pick(tmp_path):

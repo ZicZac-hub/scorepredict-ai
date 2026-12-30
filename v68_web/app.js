@@ -102,7 +102,7 @@ function consensus(d) {
 function officialPick(d) {
   const o = d.official;
   return section('Official V65 prediction', 'The official pick. V68 runs beside it and cannot change it.',
-    o.state === 'none' ? el('p', {}, o.why + '.') : [
+    o.state === 'none' ? el('p', {}, o.why + '.') : o.state === 'named' ? [el('p', {}, el('b', {}, o.matches.join(' and ')), ' ', tag('Matches chosen')), el('p', { cls: 'small' }, 'V65 has chosen these two matches. Its five scores lock at midnight Sydney.')] : [
       el('p', {}, el('b', {}, o.matches.map(m => m.name).join(' and ')), ' ', tag(data.states[o.state] || 'Locked', good(o.state))),
       el('p', { class: 'nums' }, lines(o.lines)),
       el('p', { cls: 'small' }, `All five together ${pct(o.coverage)}. Locked ${when(o.issued)}. ${o.engine || ''}`)]);
