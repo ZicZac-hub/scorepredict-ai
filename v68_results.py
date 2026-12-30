@@ -10,6 +10,7 @@ Decisions, later moments, single matches, other engines and replays are counted 
 from collections import defaultdict
 from itertools import combinations
 import math
+import re
 
 import numpy as np
 
@@ -33,13 +34,47 @@ def grade(rec, found):
     """The grade of one sealed forecast from its two verified scores."""
     states = [found.of(f, rec["issued"]) for f in rec["fixtures"]]
     kinds, scores = [s for s, _ in states], [s and M.text(s) for _, s in states]
-    state = ("invalid" if not S.valid(rec) or "invalid" in kinds else next((k for k in kinds if k in CLOSED), None) or ("disputed" if "disputed" in kinds else "pending" if kinds != ["finished"]*2 else "won" if scores in rec["lines"] else "lost"))
+    return _grade(rec, kinds, scores, S.valid(rec))
+
+
+def _grade(rec, kinds, scores, valid):
+    state = ("invalid" if not valid or "invalid" in kinds else next((k for k in kinds if k in CLOSED), None) or ("disputed" if "disputed" in kinds else "pending" if kinds != ["finished"]*2 else "won" if scores in rec["lines"] else "lost"))
     return {"day": rec["day"], "track": rec["track"], "forecast": rec["sha256"], "state": state, "scores": scores, "matches": [{"fixture_id": f["fixture_id"], "state": k, "score": s} for f, k, s in zip(rec["fixtures"], kinds, scores)],
             "line": rec["lines"].index(scores) + 1 if state == "won" else None, "coverage": rec["coverage"], "alternative_five_won": state in DONE and scores in rec["alternative_five"]["lines"], "level": rec["consensus"]["classification"]["level"]}
 
 
 def result_path(root, day, track):
     return C.path_of(root, "results", day, track)
+
+
+def saved_grade(root, rec):
+    """Read a grade only for this validated forecast. Recompute it from the two ordered match records."""
+    path = result_path(root, rec["day"], rec["track"])
+    if not path.exists():
+        return {}
+    g = C.read(path)
+    try:
+        if g.get("forecast") != rec["sha256"]:
+            return {}
+        at = C.utc(g["at"])
+        if at < C.utc(rec["issued"]) or len(g["matches"]) != 2:
+            return {"state": "invalid"}
+        kinds, scores = [], []
+        for m, f in zip(g["matches"], rec["fixtures"]):
+            kind, score = m["state"], m["score"]
+            if kind == "finished":
+                if at <= C.utc(f["kickoff_utc"]) or not re.fullmatch(r"(0|[1-9][0-9]*)-(0|[1-9][0-9]*)", score):
+                    return {"state": "invalid"}
+            elif score is not None or kind not in ("pending", "disputed", "postponed", "cancelled", "abandoned", "void", "invalid"):
+                return {"state": "invalid"}
+            kinds.append(kind)
+            scores.append(score)
+        expected = _grade(rec, kinds, scores, True)
+        if C.encode(expected) == C.encode({k: g[k] for k in expected}):
+            return g
+    except C.BAD:
+        pass
+    return {"state": "invalid"}
 
 
 def forecasts(root):
@@ -49,18 +84,36 @@ def forecasts(root):
     return out
 
 
+def checked_forecasts(root):
+    """Only a valid decision can have later forecasts. Keep invalid rows visible to the audit."""
+    main = {}
+    for day, track, rec in forecasts(root):
+        if track == C.MAIN:
+            valid = S.valid(rec) and rec["track"] == track and rec["day"] == day
+            if valid:
+                main[day] = rec
+        else:
+            valid = S.linked_stage(rec, track, main.get(day))
+        yield day, track, rec, valid
+
+
 def settle(root, now, found):
     """Grade what is open, and look again at finished ones of the last ten days for corrections."""
     changed = []
-    for day, track, rec in forecasts(root):
+    for day, track, rec, valid in checked_forecasts(root):
+        if not valid or C.utc(now) < C.utc(rec["issued"]):
+            continue
         path = result_path(root, day, track)
-        old = C.read(path) or {}
+        old = saved_grade(root, rec)
+        if path.exists() and "at" not in old:
+            continue  # retain a damaged or unrelated grade for investigation
         if old.get("state") in CLOSED and C.midnight(day) < C.utc(now) - C.timedelta(days=10):
             continue
         new = grade(rec, found)
-        if new == {k: v for k, v in old.items() if k not in ("at", "corrections")} or old.get("state") in CLOSED and new["state"] in ("pending", "disputed"):
-            continue                             # a source that has gone quiet takes no verified result back
-        before = [*old.get("corrections", ()), {k: old[k] for k in ("at", "state", "scores")}] if old.get("state") in CLOSED else old.get("corrections", [])
+        prior = old.get("state") in (*CLOSED, "disputed")
+        if new == {k: v for k, v in old.items() if k not in ("at", "corrections")} or prior and new["state"] == "pending":
+            continue  # silence preserves a grade, conflicting evidence suspends it
+        before = [*old.get("corrections", ()), {k: old[k] for k in ("at", "state", "scores")}] if prior else old.get("corrections", [])
         C.write(path, {**new, "at": C.utc(now).isoformat(), "corrections": before})
         changed.append([day, track, new["state"]])
     return changed
@@ -118,18 +171,32 @@ def official(root, day):
         return None
 
 
+def saved_review(root, rec, g):
+    if g.get("state") in DONE:
+        row = C.read(C.path_of(root, "reviews", rec["day"]))
+        if isinstance(row, dict) and all(row.get(k) == g[k] for k in ("day", "forecast", "state", "scores")) and row.get("winning_line") == g["line"]:
+            return row
+    return None
+
+
 def reviews(root, now, found):
     made = []
     for path in sorted((C.folder(root)/"decisions").glob("????-??-??.json")):
-        day, rec, g = path.stem, C.read(path), C.read(result_path(root, path.stem, C.MAIN)) or {}
-        target = C.path_of(root, "reviews", day)
-        if g.get("state") not in DONE or (C.read(target) or {}).get("scores") == g["scores"]:
+        day, rec = path.stem, C.read(path)
+        if not S.valid(rec) or rec["day"] != day or rec["track"] != C.MAIN:
             continue
-        stages = [s for d, t, s in forecasts(root) if d == day and t != C.MAIN]
+        g = saved_grade(root, rec)
+        target = C.path_of(root, "reviews", day)
+        if g.get("state") not in DONE or saved_review(root, rec, g):
+            continue
+        stages = [s for t in C.STAGES if S.linked_stage(s := C.read(S.stage_path(root, day, t)), t, rec)]
         v65 = official(root, day)
         if v65:
             v65 = {k: v65[k] for k in ("matches", "lines", "coverage", "engine")} | {"same_pair": v65["pair"] == sorted((f["fixture_id"] for f in rec["fixtures"]), key=int), "state": _official_state(v65, found)}
-        C.write(target, {**review(rec, g, C.read(C.path_of(root, "comparisons", day, "lines")), stages, v65), "at": C.utc(now).isoformat()})
+        comp = C.read(C.path_of(root, "comparisons", day, "lines"))
+        if not C.intact(comp) or comp.get("decision") != rec["sha256"]:
+            comp = None
+        C.write(target, {**review(rec, g, comp, stages, v65), "at": C.utc(now).isoformat()})
         made.append(day)
     return made
 
@@ -165,8 +232,14 @@ def register(root, found, s):
         rec = C.read(C.path_of(root, "decisions", folder.name))
         recs = {k: C.read(folder/f"{C.MAIN}-{k}.json") for k in C.ENGINES}
         slate = C.read(C.path_of(root, "slates", folder.name)) or {}
-        if rec is None or not all(r and C.intact(r) and rec["engines"][k]["sealed"] == r["sha256"] for k, r in recs.items()):
+        if not S.valid(rec) or rec["day"] != folder.name or rec["track"] != C.MAIN:
             continue
+        if not C.intact(slate) or slate["sha256"] != rec.get("slate_sha256") or slate.get("cutoff") != rec["cutoff"]:
+            continue
+        if not all(E.valid(r, k, folder.name, rec["cutoff"]) and rec["engines"][k]["sealed"] == r["sha256"]
+                   and slate["engines"][k] == r["sha256"] for k, r in recs.items()):
+            continue
+        frozen = C.checked_weights(rec["weights"]["used"])
         for f in slate.get("matches") or ():
             fid = f["fixture_id"]
             got = {k: r["answers"].get(fid) for k, r in recs.items()}
@@ -178,7 +251,7 @@ def register(root, found, s):
                 continue
             seen.add(fid)
             parts = got["V65"]["parts"]
-            grids = {**{k: x["grid"] for k, x in got.items()}, "V63": parts["V63"], "V64": parts["V64"], "Bookmakers alone": got["V67"]["parts"]["bookmakers"], "Football alone": got["V67"]["parts"]["football"], "V68": M.pool({k: x["grid"] for k, x in got.items()}, s["weights"]), "equal weights": M.pool({k: x["grid"] for k, x in got.items()}, {k: 1/3 for k in C.ENGINES[:2]} | {"V67": 1 - 2/3})}
+            grids = {**{k: x["grid"] for k, x in got.items()}, "V63": parts["V63"], "V64": parts["V64"], "Bookmakers alone": got["V67"]["parts"]["bookmakers"], "Football alone": got["V67"]["parts"]["football"], "V68": M.pool({k: x["grid"] for k, x in got.items()}, frozen), "equal weights": M.pool({k: x["grid"] for k, x in got.items()}, {k: 1/3 for k in C.ENGINES[:2]} | {"V67": 1 - 2/3})}
             out.append({"day": folder.name, "fixture_id": fid, "league": f["league"], "score": M.text(score), "bookmakers": f["bookmakers"], "absence_list": f["absence_list"], "kickoff_utc": f["kickoff_utc"], "arms": {k: None if q is None else measure(M.grid(q), score) for k, q in grids.items()}})
     return out, waiting
 
@@ -225,11 +298,13 @@ def compared(root, found, main):
 
 def board(root, now, s, found):
     """The running record. V68's own sealed forecasts only. No replay is ever added."""
-    all_, main, tracks = forecasts(root), {}, defaultdict(list)
+    main, tracks = {}, defaultdict(list)
     states = defaultdict(lambda: defaultdict(int))
-    for day, track, rec in all_:
-        g = C.read(result_path(root, day, track)) or {}
-        g = g if g.get("forecast") == rec["sha256"] else {}
+    for day, track, rec, valid in checked_forecasts(root):
+        if not valid:
+            states[track]["invalid"] += 1
+            continue
+        g = saved_grade(root, rec)
         states[track][g.get("state") or "pending"] += 1
         if track == C.MAIN:
             main[day] = rec, g
@@ -241,7 +316,7 @@ def board(root, now, s, found):
             states[path.stem][status] += 1
     skipped = sorted(p.stem for p in (C.folder(root)/"skips").glob("????-??-??.json"))
     done = {d: x for d, x in main.items() if x[1].get("state") in DONE}
-    levels, shared, ways, alternative = defaultdict(list), defaultdict(list), defaultdict(lambda: [0, 0, 0]), [0, 0, 0, 0]
+    levels, shared, ways, alternative = defaultdict(list), defaultdict(list), defaultdict(lambda: [0, 0, 0, 0]), [0, 0, 0, 0]
     seen = defaultdict(int)
     for day, (rec, g) in main.items():
         level = rec["consensus"]["classification"]["level"]
@@ -252,17 +327,23 @@ def board(root, now, s, found):
         levels[level].append(row)
         shared[str(rec["consensus"]["shared_lines"]["all_three"])].append(row)
         alternative = [alternative[0] + 1, alternative[1] + g["alternative_five_won"], alternative[2] + (g["alternative_five_won"] and not won), alternative[3] + (won and not g["alternative_five_won"])]
-        for k, x in ((C.read(C.path_of(root, "comparisons", day, "lines")) or {}).get("strategies") or {}).items():
+        comparison = C.read(C.path_of(root, "comparisons", day, "lines"))
+        if not C.intact(comparison) or comparison.get("decision") != rec["sha256"]:
+            continue
+        for k, x in comparison["strategies"].items():
             hit, w = g["scores"] in x["lines"], ways[k]
-            w[0], w[1], w[2] = w[0] + 1, w[1] + hit, w[2] + (hit and not won)
+            w[0] += 1
+            w[1] += hit
+            w[2] += hit and not won
+            w[3] += won and not hit
     rows, waiting = register(root, found, s)
     table = match_table(rows)
-    ranks = [(C.read(C.path_of(root, "reviews", d)) or {}).get("rank") for d in done]
+    ranks = [(saved_review(root, rec, g) or {}).get("rank") for rec, g in done.values()]
     protocol = C.read(C.folder(root)/"protocol.json") or {}
     against = compared(root, found, main)
     return {"at": C.utc(now).isoformat(), "version": C.VERSION, "kind": "prospective: every forecast was sealed before its first kickoff", "days": {"decided": len(main), "no_qualified_pick": len(skipped), "finished": len(done)}, "main": {**tally(tracks[C.MAIN]), "states": dict(states[C.MAIN]), "history": [{"day": d, "won": x[1]["state"] == "won", "coverage": x[0]["coverage"], "level": x[0]["consensus"]["classification"]["level"]} for d, x in sorted(done.items())]},
             "tracks": {k: {**tally(tracks[k]), "states": dict(states[k])} for k in (C.MAIN, *C.STAGES)}, "levels": {k: {"forecasts": seen[k], **tally(levels[k])} for k in N.LEVELS}, "shared_lines": {k: tally(v) for k, v in sorted(shared.items())},
-            "alternative_five": dict(zip(("pairs", "hits", "gained", "lost"), alternative)), "strategies": {k: {"pairs": n, "hits": h, "gained": a, "lost": a + sum(x[1] for x in tracks[C.MAIN]) - h} for k, (n, h, a) in sorted(ways.items())},
+            "alternative_five": dict(zip(("pairs", "hits", "gained", "lost"), alternative)), "strategies": {k: {"pairs": n, "hits": h, "gained": a, "lost": lost} for k, (n, h, a, lost) in sorted(ways.items())},
             "ranks": {"1 to 5": sum(r is not None and r <= 5 for r in ranks), "6 to 10": sum(r is not None and 5 < r <= 10 for r in ranks), "11 to 20": sum(r is not None and 10 < r <= 20 for r in ranks), "later": sum(r is not None and r > 20 for r in ranks)},
             "matches": table, "matches_waiting": waiting, "against_V65": against, "promotion": promotion(protocol, len(done), table, against, C.utc(now))}
 

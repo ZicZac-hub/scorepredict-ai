@@ -42,6 +42,12 @@ def named(f):
     return f"{f['home_team']} v {f['away_team']}"
 
 
+def shared_risk(rec, warning):
+    """An uncovered result ends all five. A score repeated on just four leaves a fifth."""
+    side = "AB".index(warning["match"])
+    return warning["kind"] != "one score on four or more lines" or len({pair[side] for pair in rec["lines"]}) == 1
+
+
 def fixture(f):
     w = S67.wide(f)
     return {k: w.get(k) for k in KEEP}
@@ -307,7 +313,11 @@ def decide(root, day, route, clock, s):
     note = {"day": str(day), "route": route, "at": now.isoformat(), "matches": len(matches), "worked_out": len(rows), "pairs": len(pairs)}
 
     def not_yet(why):
-        C.write(waiting(root, day), {**note, "why": why})
+        C.write(waiting(root, day), {**note, "why": why, "open_senior_matches": len(matches),
+                                     "listed": len(matches) + sum(extra["refused"].values()),
+                                     "pairs_compared": compared, "pairs_eligible": len(pairs),
+                                     "candidates": sorted((card(r) for r in rows), key=lambda c: -c["five_scores"])[:40],
+                                     "refused": _count([x["why"] for x in out], extra["refused"])})
         return "not yet", why
     if not pairs:
         return not_yet(f"{len(rows)} of {len(matches)} matches have V67's and one more forecast, and no pair of four different teams reaches {C.LEAST:.0%}")
@@ -355,7 +365,7 @@ def _count(whys, before):
 def skip(root, day, now, why, s):
     """The sealed note that a day has no qualified pick."""
     last = C.read(waiting(root, day)) or {}
-    return C.write(C.path_of(root, "skips", day), C.seal({"day": str(day), "at": C.utc(now).isoformat(), "state": "no qualified pick", "why": [x for x in (why, last.get("why")) if x], "last_look": {k: last.get(k) for k in ("at", "matches", "worked_out", "pairs")}, **about_code(s)}), once=True)
+    return C.write(C.path_of(root, "skips", day), C.seal({"day": str(day), "at": C.utc(now).isoformat(), "state": "no qualified pick", "why": [x for x in (why, last.get("why")) if x], "last_look": {k: last.get(k) for k in ("at", "matches", "worked_out", "pairs", "refused", "open_senior_matches", "listed", "pairs_compared", "pairs_eligible", "candidates")}, **about_code(s)}), once=True)
 
 
 def valid(rec, s=None):
@@ -389,6 +399,16 @@ def stage_path(root, day, stage):
     return C.path_of(root, "stages", day, stage)
 
 
+def linked_stage(x, name, rec):
+    """A later forecast must belong to this decision, in the same A/B order and time window."""
+    if (not rec or name not in C.STAGES or not valid(x) or x.get("status") != "forecast"
+            or x["track"] != name or x["day"] != rec["day"] or x.get("decision") != rec["sha256"]):
+        return False
+    at = C.utc(rec["first_kickoff"]) - C.timedelta(minutes=C.STAGES[name])
+    return (C.utc(rec["issued"]) <= at <= C.utc(x["cutoff"]) <= C.utc(x["issued"]) <= at + C.STAGE_WAIT
+            and all(S67.same_fixture(f, g) for f, g in zip(rec["fixtures"], x["fixtures"])))
+
+
 def stage(root, day, name, clock, s, last=False):
     """The same calculation again for the locked pair at a named moment. It never changes the decision and has its own number."""
     rec, path = decision(root, day), stage_path(root, day, name)
@@ -398,16 +418,28 @@ def stage(root, day, name, clock, s, last=False):
     rows, out = rows_of(matches, recs, s)
     body = None
     if len(rows) == 2:
-        a, b = ordered(*rows)
-        body = forecast(root, day, a, b, recs, matches, s, extra)
+        by_id = {r["fixture"]["fixture_id"]: r for r in rows}
+        same = [by_id.get(f["fixture_id"]) for f in rec["fixtures"]]
+        if all(r and S67.same_fixture(f, r["fixture"]) for f, r in zip(rec["fixtures"], same)):
+            body = forecast(root, day, *same, recs, matches, s, extra)
+        else:
+            out = [{**f, "why": "fixture identity or kickoff changed"} for f, r in zip(rec["fixtures"], same)
+                   if not r or not S67.same_fixture(f, r["fixture"])]
     issued = C.utc(clock())
-    if issued >= C.utc(rec["first_kickoff"]):
+    first = C.utc(rec["first_kickoff"])
+    if issued >= first:
+        return "missed"
+    if issued > first - C.timedelta(minutes=C.STAGES[name]) + C.STAGE_WAIT:
+        missed(root, day, name, issued, None, s)
         return "missed"
     head = {"id": f"v68-{day}-{name}", "day": str(day), "engine": "V68", "track": name, "testing": True, "official": False, "decision": rec["sha256"], "cutoff": now.isoformat(), "issued": issued.isoformat()}
     if body is None or any(C.utc(m["expires"]) < issued for m in body["matches"]):
         if not last:
             return "waiting"
-        why = [f"{named(x)}: {x['why']}" for x in out] or ["a match is no longer open" if len(rows) < 2 else "a price list expired during the calculation"]
+        fallback = ("a match is no longer open" if len(rows) < 2 else
+                    "no valid five lines meet the coverage threshold" if body is None else
+                    "a price list expired during the calculation")
+        why = [f"{named(x)}: {x['why']}" for x in out] or [fallback]
         C.write(path, C.seal({**head, "status": "no forecast", "why": why, **about_code(s)}), once=True)
         return "no forecast"
     old = {tuple(x) for x in rec["lines"]}
@@ -422,6 +454,15 @@ def missed(root, day, name, now, why, s):
 
 
 # ------------------------------------------------------------------ the days that are still open
+
+def preview_expires(forecast):
+    """A preview can outlive a price between two passes. A sealed decision never expires."""
+    try:
+        a, b = forecast["matches"]
+        return min(C.utc(a["expires"]), C.utc(b["expires"]), C.utc(forecast["first_kickoff"]))
+    except C.BAD:
+        return None
+
 
 def outlooks(root, days, clock, s):
     """{day: its outlook}, all from one moment, so the football of both price-free calculations is learned once."""

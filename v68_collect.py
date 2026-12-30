@@ -10,7 +10,9 @@ day that is already used. Order of the account's day: official locks, results, l
 from types import SimpleNamespace
 
 import v66_data as raw
+import v67_market as market
 import v67_select as S67
+from v68_view import View
 import v68_config as C
 import v68_select as S
 
@@ -53,8 +55,10 @@ class Client:
         status, room = self.account(), priority_room(self.account(), self.sent)
         if status.get("error") or not status.get("active") or room is None:
             return "the account's state is not known"
-        if room <= 0 or float(status["used_today"]) + self.sent >= SHARE[purpose]*float(status["limit_day"]):
+        if room <= 0:
             return "the rest of the account's day is kept for official work"
+        if float(status["used_today"]) + self.sent >= SHARE[purpose]*float(status["limit_day"]):
+            return f"{purpose} reached the {SHARE[purpose]:.0%} limit. The rest is kept for official work"
         return None
 
     def get(self, endpoint, params, what, purpose="pair"):
@@ -91,6 +95,31 @@ def newest(root, fid):
     return max(stamps, default=None)
 
 
+def refresh_reasons(root, fixtures, now, target, age):
+    """Which receipts need another look, using only evidence already available.
+
+    A recent download may carry old updates, too few distinct books or a
+    suspension. Apply the same market gate as the lock through its write window.
+    """
+    until = max(now, target) + C.PRICE_LEAD
+    due, recent = {}, []
+    for f in fixtures:
+        fid = str(f["fixture_id"])
+        stamp = newest(root, fid)
+        if not stamp or stamp > now or stamp < max(now, target) - age:
+            due[fid] = "missing or old receipt"
+        else:
+            recent.append(f)
+    if recent:
+        settings = C.read(C.Path(root)/"v67/market.json")
+        with View(root) as view:
+            for f in recent:
+                _, why = market.answer(view.root, f, now, settings, until=until)
+                if why:
+                    due[str(f["fixture_id"])] = why
+    return due
+
+
 def keep_prices(root, fixture, data, at):
     from v47_pro_five import _save_quotes
     return _save_quotes(C.folder(root)/"bookmakers", fixture, data, at, at.isoformat(), "v68", {"fixture": int(fixture["fixture_id"])})
@@ -120,16 +149,20 @@ def sweep(client, day, route, lock):
     root, now, path = client.root, client.now, sweep_path(client.root, day, route)
     state = C.read(path) or {"day": str(day), "route": route, "requests": 0, "saved": 0, "pages": {}, "asked": [], "done": False}
     known = {str(f["id"]): S67.wide(f) for f in S67.open_matches(root, now, day)}
-    old = {fid for fid in known if (newest(root, fid) or C.datetime.min.replace(tzinfo=C.UTC)) < lock - OLD}
+    state.pop("why_not", None)
+    reasons = refresh_reasons(root, known.values(), now, lock, OLD)
+    state.setdefault("reasons", {}).update(reasons)
+    old = set(reasons) - set(state["asked"])
     state["wanted"] = max(state.get("wanted", 0), len(old))
     if len(old) <= SWEEP - state["requests"] and not state["pages"]:
         rank = {c["fixture_id"]: n for n, c in enumerate((C.read(C.path_of(root, "outlook", day)) or {}).get("candidates") or ())}
-        for fid in sorted(old - set(state["asked"]), key=lambda x: (rank.get(x, 999), int(x))):
+        for fid in sorted(old, key=lambda x: (rank.get(x, 999), int(x))):
+            before = client.sent
             data, at = client.get("/odds", {"fixture": int(fid)}, "the day's prices", "sweep")
-            if data is None and client.why_not("sweep"):
-                state["why_not"] = client.why_not("sweep")
+            state["requests"] += client.sent - before
+            if data is None:
+                state["why_not"] = client.why_not("sweep") or "no fresh answer"
                 break
-            state["requests"] += 1
             state["asked"].append(fid)
             state["saved"] += bool(data) and bool(keep_prices(root, known[fid], data, at))
         state.update(at=now.isoformat(), done=not old - set(state["asked"]))
@@ -141,28 +174,33 @@ def sweep(client, day, route, lock):
     for date in sorted(dates, key=lambda d: (-len(dates[d]), d)):
         page = state["pages"].get(date, 1)
         while page and state["requests"] < SWEEP:
+            before = client.sent
             data, at = client.get("/odds", {"date": date, "page": page}, "the day's prices", "sweep")
+            state["requests"] += client.sent - before
             if data is None:
                 state["why_not"] = client.why_not("sweep") or "no fresh answer"
                 break
-            state["requests"] += 1
             for item in data:
                 fid = str((item.get("fixture") or {}).get("id")) if isinstance(item, dict) else None
                 if fid in known and keep_prices(root, known[fid], [item], at):
                     state["saved"] += 1
             page = page + 1 if len(data) >= PAGE else 0
             state["pages"][date] = page
-    state.update(at=now.isoformat(), done=all(state["pages"].get(d) == 0 for d in dates) or state["requests"] >= SWEEP)
+    complete = all(state["pages"].get(d) == 0 for d in dates)
+    if not complete and state["requests"] >= SWEEP:
+        state["why_not"] = "the sweep request limit was reached"
+    state.update(at=now.isoformat(), done=complete or state["requests"] >= SWEEP)
     C.write(path, state)
     return state
 
 
 # ------------------------------------------------------------------ the pair
 
-def _last_part(root, part, fid):
+def _last_part(root, part, fid, now):
     stamps = [p.stem.split("_", 1)[1] for folder in (C.folder(root)/part, C.Path(root)/"v67"/part, C.Path(root)/"v47_pro_five/v51/evidence") for p in (folder/str(fid)).glob(f"{part}_*.json")]
     try:
-        return C.datetime.strptime(max(stamps), "%Y%m%dT%H%M%SZ").replace(tzinfo=C.UTC) if stamps else None
+        at = [C.datetime.strptime(t, "%Y%m%dT%H%M%SZ").replace(tzinfo=C.UTC) for t in stamps]
+        return max((t for t in at if t <= now), default=None)
     except ValueError:
         return None
 
@@ -187,13 +225,10 @@ def ask(client, fixture, what):
 
 
 def both_elevens(root, fixture, now):
-    """Is a complete line-up of both sides already stored?"""
-    for folder in (C.folder(root)/"lineups", C.Path(root)/"v67/lineups", C.Path(root)/"v47_pro_five/v51/evidence"):
-        for path in (folder/str(fixture["fixture_id"])).glob("lineups_*.json"):
-            teams = (C.read(path) or {}).get("teams") or {}
-            if all(len(set((teams.get(s) or {}).get("ids") or ())) == 11 for s in ("home", "away")):
-                return True
-    return False
+    """Use the forecast reader's receipt, identity and distinct-player checks."""
+    from v67_players import published
+    with View(root) as view:
+        return published(view.root, fixture, now)[0] is not None
 
 
 def needs(root, now):
@@ -208,17 +243,18 @@ def needs(root, now):
             view = (C.read(C.path_of(root, "outlook", day)) or {}).get("forecast")
             lock = S.opens(root, day, now)[0]
             if view and lock - C.timedelta(hours=6) <= now < lock:
-                out += [(lock, f, "absences") for f in view["fixtures"] if (_last_part(root, "injuries", f["fixture_id"]) or C.datetime.min.replace(tzinfo=C.UTC)) < now - ABSENCES_AGAIN]
+                out += [(lock, f, "absences") for f in view["fixtures"] if (_last_part(root, "injuries", f["fixture_id"], now) or C.datetime.min.replace(tzinfo=C.UTC)) < now - ABSENCES_AGAIN]
             continue
         first = C.utc(rec["first_kickoff"])
         near = next((at for at in (first - C.timedelta(minutes=m) for m in C.STAGES.values()) if at - C.timedelta(minutes=8) <= now < at + C.STAGE_WAIT), None)
+        due = refresh_reasons(root, rec["fixtures"], now, near, FRESH) if near else {}
         for f in rec["fixtures"]:
-            if near and (newest(root, f["fixture_id"]) or C.datetime.min.replace(tzinfo=C.UTC)) < near - FRESH:
+            if str(f["fixture_id"]) in due:
                 out.append((near, f, "prices"))
-            last = _last_part(root, "injuries", f["fixture_id"])
+            last = _last_part(root, "injuries", f["fixture_id"], now)
             if near and (last is None or now - last > ABSENCES_AGAIN):
                 out.append((near, f, "absences"))
-            kickoff, last = C.utc(f["kickoff_utc"]), _last_part(root, "lineups", f["fixture_id"])
+            kickoff, last = C.utc(f["kickoff_utc"]), _last_part(root, "lineups", f["fixture_id"], now)
             if kickoff - LINEUPS_FROM <= now < kickoff and now < first and (last is None or now - last > LINEUPS_AGAIN) and not both_elevens(root, f, now):
                 out.append((first, f, "line-ups"))
     return [(f, w) for _, f, w in sorted(out, key=lambda x: (x[0], x[2] != "prices", x[1]["fixture_id"]))]
@@ -248,6 +284,7 @@ def collect(root, now, env, request=None):
         for day, route, lock in sweeps:
             got = sweep(client, day, route, lock)
             out["sweeps"][f"{day} {route}"] = {k: got.get(k) for k in ("wanted", "requests", "saved", "done", "why_not")}
-        out["why_not"] = client.why_not()
+        blocked = [r["why_not"] for r in out["sweeps"].values() if r.get("why_not")]
+        out["why_not"] = blocked[0] if blocked else client.why_not() if wanted else None
     account = client.status or {}
     return {**out, "sent": client.sent, "sent_today": client.used["sent"], "allowance": PER_DAY, "faults": client.faults, "account": {k: account.get(k) for k in ("used_today", "limit_day")} if account else None}

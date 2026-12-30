@@ -51,21 +51,30 @@ def day_state(root, day, now):
         return "off", None, {}, {}
     try:
         rec = S.decision(root, day)
-        fine = rec is None or S.valid(rec)
+        fine = rec is None or S.valid(rec) and rec["track"] == C.MAIN
     except ValueError:
         rec, fine = None, False
     if not fine:
         return "invalid", None, {}, out
     if rec:
-        g = C.read(R.result_path(root, day, C.MAIN)) or {}
-        g = g if g.get("forecast") == rec["sha256"] else {}
+        g = R.saved_grade(root, rec)
+        if g.get("state") == "invalid":
+            return "invalid", None, {}, out
         state = g.get("state") or "pending"
         return ("locked" if state == "pending" and now < C.utc(rec["first_kickoff"]) else state), rec, g, out
     if C.path_of(root, "skips", day).exists():
-        return "skipped", None, {}, out
+        skip = C.read(C.path_of(root, "skips", day)) or {}
+        return "skipped", None, {}, skip.get("last_look") or out
+    attempt = C.read(S.waiting(root, day)) or {}
+    if attempt.get("route") in ("midnight", "late"):
+        return "researching", None, {}, attempt
     if out.get("forecast"):
+        expires = S.preview_expires(out["forecast"])
+        if not expires or now >= expires:
+            return "researching", None, {}, {**out, "why": "The preview prices expired or could not be verified. Waiting for a fresh comparison."}
         lock = S.opens(root, day, now)[0]
-        return ("ready" if C.timedelta(0) <= lock - now < C.timedelta(hours=1) else "provisional"), {**out["forecast"], "cutoff": out["at"]}, {}, out
+        ready = C.timedelta(0) <= lock - now < C.timedelta(hours=1) and expires >= lock + C.PRICE_LEAD
+        return ("ready" if ready else "provisional"), {**out["forecast"], "cutoff": out["at"]}, {}, out
     return "researching", None, {}, out
 
 
@@ -78,8 +87,11 @@ def days(root, now, chosen):
     out = []
     for d in some:
         path = C.path_of(root, "decisions", d)
-        g = (C.read(R.result_path(root, d, C.MAIN)) or {}).get("state") if path.exists() else None
-        out.append({"day": d, "state": g if g and g != "pending" else "locked" if path.exists() else "skipped" if C.path_of(root, "skips", d).exists() else "provisional" if (C.read(C.path_of(root, "outlook", d)) or {}).get("forecast") else "researching", "today": d == today})
+        if path.exists() or S.waiting(root, d).exists() or (C.read(C.path_of(root, "outlook", d)) or {}).get("forecast"):
+            state, _, _, _ = day_state(root, d, now)
+            out.append({"day": d, "state": state, "today": d == today})
+            continue
+        out.append({"day": d, "state": "skipped" if C.path_of(root, "skips", d).exists() else "researching", "today": d == today})
     return out
 
 
@@ -131,15 +143,17 @@ def explained(rec, out, locked, dossier, answers, s):
         some = [(a["match"], a["answer"], a["received"]) for x in answers.values() for n, a in x.items() if n == name]
         if some or name == "claude":
             rows.append([f"What did {ai.NAMES[name]} find?", [f"{m}: likely {', '.join(a['likely_scores'][:3])}. {a['how_the_favourite_could_fail']}" + "".join(f" {n['fact']} ({n['source']})" for n in a["news"][:3]) for m, a, _ in some] or "Nothing yet. No answer of this service is stored for these matches, and none is made up."])
-    used = rec["matches"][0]["shares"]
-    rows.append(["How were the engines weighted?", ", ".join(f"{k} {pct(used.get(k) or 0)}" for k in C.ENGINES) + f". {s['why']}"])
+    weights = [f"Match {letter} " + ", ".join(f"{k} {pct(m['shares'][k])}" for k in C.ENGINES)
+               for letter, m in zip("AB", rec["matches"])]
+    rows.append(["How were the engines weighted?", [*weights, (rec.get("weights") or s)["why"]]])
     rows.append(["How many goals were expected?", [f"{n}: {m['comparison']['engines']['V68']['expected_goals'][0]:.2f} to {m['comparison']['engines']['V68']['expected_goals'][1]:.2f}" for n, m in zip(names, rec["matches"])]])
     rows.append(["Why these exact scores?", "All 10,000 pairs of a score of match A and a score of match B were ranked. " + " ".join(f"Line {d['line']}: {line(d['scores'])}, {pct(d['chance_a'])} times {pct(d['chance_b'])} is {pct(d['chance'], 2)}." for d in rec["detail"])])
     f5 = rec["fifth_line"]
     rows.append(["Was line five changed?", "No. It is the fifth likeliest pair, because the likeliest five do not all need one result, or another line would have cost too much." if not f5 else
                  f"Yes. {line(f5['replacement']['line'])} stands there instead of {line(f5['original']['line'])}. It costs {pct(f5['coverage_before'] - f5['coverage_after'], 2)} of chance and removes: {', '.join(k.replace(':', ' ') for k in f5['risk_removed']) or 'nothing'}."])
-    top = max((w for w in rec["weaknesses"] if "not covered" not in w["kind"]), key=lambda w: w["ends_all"], default=None)
-    rows.append(["What would break every line?", [f"{w['text']}. That goes wrong with {pct(w['ends_all'], 0)}" for w in rec["weaknesses"] if "not covered" not in w["kind"]][:6] or "No single event breaks all five lines."])
+    shared = sorted((w for w in rec["weaknesses"] if S.shared_risk(rec, w)), key=lambda w: -w["ends_all"])
+    top = shared[0] if shared else None
+    rows.append(["What would break every line?", [f"{w['text']}. Risk to all five is {pct(w['ends_all'], 0)}" for w in shared[:6]] or "No shared risk was flagged."])
     spread = [m["comparison"]["engines"]["V68"]["entropy"] for m in rec["matches"]]
     rows.append(["Which match is less certain?", f"{names[spread.index(max(spread))]}: its chance is spread over more scores." + (f" The largest shared risk is in match {top['match']}." if top else "")])
     rows.append(["What was missing?", rec["consensus"]["evidence_missing"] + [f"{n}: {x}" for n, m in zip(names, rec["matches"]) for x in m["quality"]["missing"] if x not in S.MANDATORY] or "Every counted piece of evidence was there."])
@@ -166,11 +180,20 @@ def official(root, day, now, found=None):
 def one_day(root, day, now, s, board, found):
     state, rec, g, out = day_state(root, day, now)
     locked = bool(rec and rec.get("sha256"))
+    if locked:
+        # The last preview can be hours older than the final comparison.
+        slate = C.read(C.path_of(root, "slates", day)) or {}
+        linked = C.intact(slate) and slate["sha256"] == rec.get("slate_sha256")
+        cards = sorted(slate["matches"], key=lambda c: -c["five_scores"]) if linked else []
+        out = {**rec["selection"], "at": rec["cutoff"], "candidates": cards}
     base = {"day": day, "state": state, "label": STATES[state], "official": official(root, day, now, found), "seen": pick(out, "at", "listed", "open_senior_matches", "worked_out", "pairs_compared", "pairs_eligible", "why", "football") if out else None, "refused": (out or {}).get("refused"), "engines_now": (out or {}).get("engines"), "candidates": ((out or {}).get("candidates") or [])[:24],
             "timeline": ((C.read(C.folder(root)/"timeline"/f"{day}.json") or {}).get("changes") or [])[-14:][::-1]}
     if state not in ("off", "skipped", "invalid") and not locked:
+        if rec:
+            base["preview_expires"] = S.preview_expires(rec).isoformat()
         first, midnight = S.opens(root, day, now)
-        base["lock_at"] = (first if now < first else midnight).isoformat()
+        if now < midnight:
+            base["lock_at"] = (first if now < first else midnight).isoformat()
     if state == "invalid":
         base["why"] = ["The saved record failed its check, so its scores are withheld"]
     if state == "skipped":
@@ -181,8 +204,10 @@ def one_day(root, day, now, s, board, found):
     answers = {k: v for k, v in ai.answers(root, day).items() if k in {f["fixture_id"] for f in rec["fixtures"]}}
     sel = rec.get("selection") or {}
     extra = C.read(C.path_of(root, "comparisons", day, "lines")) if locked else None
+    if extra and (not C.intact(extra) or extra.get("decision") != rec.get("sha256")):
+        extra = None
     base.update(double=double(root, day, rec, g, board), locked=locked, issued=rec.get("issued"), cutoff=rec["cutoff"], first_kickoff=rec["first_kickoff"], id=rec.get("id"), seal=rec.get("sha256"), revision=rec.get("revision"), route=rec.get("route"), why_this=explained(rec, out, locked, dossier, answers, s),
-                alternatives=(sel.get("alternatives") or (out or {}).get("alternatives") or [])[:8], rules=sel.get("other_rules"), moments=moments(root, day, rec, now) if locked else [], review=C.read(C.path_of(root, "reviews", day)) if locked else None, corrections=g.get("corrections") or [],
+                alternatives=(sel.get("alternatives") or (out or {}).get("alternatives") or [])[:8], rules=sel.get("other_rules"), moments=moments(root, day, rec, now) if locked else [], review=R.saved_review(root, rec, g) if locked else None, corrections=g.get("corrections") or [],
                 ways=[{"name": k, "about": M.STRATEGIES.get(k) or f"line five may cost at most {100 - float(k[5:-1]):g}% of the chance", **pick(x, "lines", "coverage")} for k, x in ((extra or {}).get("strategies") or {}).items()], left_out=((extra or {}).get("left_out") or {}).get("pairs", [])[:15],
                 research=[research(m, n, f["fixture_id"], answers) for m, n, f in zip(rec["matches"], (dossier or {}).get("matches") or (None, None), rec["fixtures"])], research_at=dossier and dossier["cutoff"])
     return base
@@ -192,7 +217,10 @@ def moments(root, day, rec, now):
     out = []
     for name, minutes in C.STAGES.items():
         x, at = C.read(S.stage_path(root, day, name)), C.utc(rec["first_kickoff"]) - C.timedelta(minutes=minutes)
-        g = C.read(R.result_path(root, day, name)) or {}
+        if x and (not C.intact(x) or x.get("day") != day or x.get("track") != name or
+                  x.get("status") == "forecast" and not S.linked_stage(x, name, rec)):
+            x = {"status": "invalid", "why": ["The check does not match the sealed decision."]}
+        g = R.saved_grade(root, x) if x and x.get("status") == "forecast" else {}
         out.append({"name": name, "at": at.isoformat(), "state": (x or {}).get("status") or ("to come" if now < at + C.STAGE_WAIT else "not made"), "why": (x or {}).get("why"), "coverage": (x or {}).get("coverage"), "kept": (x or {}).get("kept_lines"), "lines": (x or {}).get("lines"), "moved": (x or {}).get("moved"), "result": g.get("state")})
     return out
 
@@ -230,8 +258,9 @@ def research(m, d, fid, answers):
 def record(root, board):
     rows = []
     for path in sorted((C.folder(root)/"decisions").glob("????-??-??.json"), reverse=True)[:200]:
-        rec, g = C.read(path) or {}, C.read(R.result_path(root, path.stem, C.MAIN)) or {}
-        if rec.get("lines"):
+        rec = C.read(path) or {}
+        if S.valid(rec) and rec["day"] == path.stem and rec["track"] == C.MAIN:
+            g = R.saved_grade(root, rec)
             rows.append({"day": path.stem, "matches": [S.named(f) for f in rec["fixtures"]], "leagues": [f["league"] for f in rec["fixtures"]], "kickoffs": [f["kickoff_utc"] for f in rec["fixtures"]], "lines": rec["lines"], "coverage": rec["coverage"], "level": rec["consensus"]["classification"]["name"], "state": g.get("state") or "pending", "scores": g.get("scores"), "line": g.get("line"), "issued": rec["issued"], "seal": rec["sha256"][:16]})
     study = C.read(agents.STUDY) or {}
     return {"board": {k: v for k, v in board.items() if k != "outside_ai"}, "outside_ai": board.get("outside_ai") or {}, "history": rows, "skipped": [{"day": p.stem, "why": (C.read(p) or {}).get("why")} for p in sorted((C.folder(root)/"skips").glob("????-??-??.json"), reverse=True)[:60]], "protocol": C.read(C.folder(root)/"protocol.json"),
@@ -247,7 +276,14 @@ def system(root, now, s):
     base, health = C.folder(root), (C.read(agents.report_path(root, "system-health")) or {}).get("evidence") or {}
     state, asked = C.read(ai.state_path(root)) or {}, (C.read(agents.report_path(root, "data-collection")) or {}).get("evidence") or {}
     used = C.read(base/"usage"/f"{C.utc(now).date().isoformat()}.json") or {}
-    services = state.get("services") or {}
+    services = dict(state.get("services") or {})
+    for agent in ("claude-research", "outside-ai"):
+        report = C.read(agents.report_path(root, agent)) or {}
+        for name, row in ((report.get("evidence") or {}).get("services") or {}).items():
+            if row.get("state") == "switched off":
+                services[name] = {**services.get(name, {}), **row}
+            else:
+                services.setdefault(name, row)
     return {"agents": sorted(rows, key=lambda r: r["n"]), "ai": [{"name": ai.NAMES[k], **pick(services.get(k) or {"state": "not asked yet"}, "state", "model", "last_answer", "answers", "retry_at", "missing", "checked")} for k in ai.SERVICES], "ai_spent": state.get("spent") or {}, "ai_limit": ai.DAILY_USD, "ai_questions": ai.PER_DAY,
             "api": {"account": asked.get("account"), "own_used": used.get("sent", 0), "own_limit": collector.PER_DAY, "by": used.get("by") or {}, "faults": asked.get("faults") or [], "why_not": asked.get("why_not"), "newest_fixture_list": health.get("newest_fixture_list")},
             "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),
@@ -268,7 +304,7 @@ def first_shown(root, now):
     today = max(C.sydney_day(now), C.FIRST_DAY)
     for d in (today, C.later(today, 1)):
         rec = C.path_of(root, "decisions", d)
-        if not rec.exists() or (C.read(R.result_path(root, d, C.MAIN)) or {}).get("state") not in R.CLOSED:
+        if not rec.exists() or day_state(root, d, now)[0] not in set(R.CLOSED) - {"invalid"}:
             return d
     return today
 
@@ -280,7 +316,7 @@ def payload(root, now=None, day=None):
     key, at = (str(root), day), time.monotonic()
     with _LOCK:
         held = _CACHE.get(key)
-        if held and at - held[0] < KEEP and held[2] == now.date():
+        if held and at - held[0] < KEEP and held[2] == C.sydney_day(now) and (held[3] is None or now < held[3]):
             return {**held[1], "now": now.isoformat()}
     s, board = C.settings(root), C.read(C.folder(root)/"scoreboard.json") or {}
     found = R.Scores(root, now)
@@ -290,13 +326,15 @@ def payload(root, now=None, day=None):
     with _LOCK:
         if len(_CACHE) > 12:
             _CACHE.clear()
-        _CACHE[key] = at, out, now.date()
+        expiry = min((C.utc(d["preview_expires"]) for d in (out["day"], *out["ahead"]) if d.get("preview_expires")), default=None)
+        _CACHE[key] = at, out, C.sydney_day(now), expiry
     return out
 
 
 def ahead(root, day, now):
     state, rec, _, out = day_state(root, day, now)
-    return {"day": day, "state": state, "label": STATES[state], "matches": rec and [S.named(f) for f in rec["fixtures"]], "kickoffs": rec and [f["kickoff_utc"] for f in rec["fixtures"]], "coverage": rec and rec["coverage"], "level": rec and rec["consensus"]["classification"]["name"], "open": out.get("open_senior_matches"), "worked": out.get("worked_out"), "at": out.get("at"), "football": (out.get("football") or [])[:2] if rec is None else None}
+    expires = S.preview_expires(rec).isoformat() if state in ("ready", "provisional") else None
+    return {"day": day, "state": state, "label": STATES[state], "preview_expires": expires, "matches": rec and [S.named(f) for f in rec["fixtures"]], "kickoffs": rec and [f["kickoff_utc"] for f in rec["fixtures"]], "coverage": rec and rec["coverage"], "level": rec and rec["consensus"]["classification"]["name"], "open": out.get("open_senior_matches"), "worked": out.get("worked_out"), "at": out.get("at"), "football": (out.get("football") or [])[:2] if rec is None else None}
 
 
 def clean(x):

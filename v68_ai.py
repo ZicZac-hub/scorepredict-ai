@@ -151,6 +151,10 @@ def fault(exc):
 
 # ------------------------------------------------------------------ asking
 
+def disabled(env):
+    return str(env.get("V68_AI") or "").strip().lower() == "off" or str(env.get("LLM_RESEARCH_ENABLED") or "true").strip().lower() == "false"
+
+
 def configured(env):
     """{service: (key, model) or what is missing}. Keys stay in memory and are never written."""
     out = {}
@@ -198,7 +202,7 @@ def run(root, day, matches, env, clock, post=None, seconds=420.):
     now, state = C.utc(clock()), C.read(state_path(root)) or {}
     rows, spent, used = state.get("services") or {}, state.get("spent") or {}, state.get("questions") or {}
     today, services = now.date().isoformat(), configured(env)
-    off = str(env.get("V68_AI") or "").strip().lower() == "off" or str(env.get("LLM_RESEARCH_ENABLED") or "true").strip().lower() == "false"
+    off = disabled(env)
     asked = 0
     for name, got in services.items():
         row = rows.get(name) or {}
