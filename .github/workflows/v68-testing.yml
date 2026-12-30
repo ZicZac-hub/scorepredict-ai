@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   actions: write
+  id-token: write        # proves to the database's health function that this repository is asking. No key is stored
 
 concurrency:
   group: v68-testing

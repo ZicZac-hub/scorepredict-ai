@@ -225,6 +225,21 @@ def test_the_database_copy_is_shown_as_it_says(tmp_path, change, state):
     assert rec["status"] == "successful" and note["state"] == state and note["records"] == 40 and state in rec["summary"]
 
 
+def test_the_job_shows_githubs_identity_and_writes_it_nowhere(tmp_path):
+    decided(tmp_path)
+    asked = []
+
+    def get(url, headers=None, **_):
+        asked.append((url, headers))
+        body = {"value": "SIGNED-IDENTITY"} if "actions" in url else HEALTH
+        return type("R", (), {"raise_for_status": lambda self: None, "json": lambda self: body})()
+    env = {"V68_DATABASE_HEALTH": "https://x.example/health", "ACTIONS_ID_TOKEN_REQUEST_URL": "https://actions.example/token?v=1", "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "REQUEST-SECRET"}
+    A.run_agent(A.Work(tmp_path, ticking(LOCK, .01), env, get=get), "data-integrity")
+    assert asked == [("https://actions.example/token?v=1&audience=v68-health", {"Authorization": "Bearer REQUEST-SECRET"}), ("https://x.example/health", {"Authorization": "Bearer SIGNED-IDENTITY"})]
+    for p in (tmp_path/"v68").rglob("*.json"):
+        assert "SIGNED-IDENTITY" not in p.read_text() and "REQUEST-SECRET" not in p.read_text()
+
+
 def test_a_database_that_is_away_stops_nothing_and_is_said(tmp_path):
     decided(tmp_path)
     tries = []

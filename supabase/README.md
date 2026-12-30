@@ -2,7 +2,7 @@
 
 One free Supabase project in Sydney ("ZicZac Predict V66") holds a second copy of the project's records. GitHub stays the original. No pick needs the database, so it can be away without any effect. The V68 page shows its health.
 
-The database reads the public repository by itself. No password or key is stored on GitHub, and neither schema can be reached through the project's public API. One small function, `functions/v68-health`, answers anyone with counts and times of the V68 copy: no record, no name, no score, no way to write.
+The database reads the public repository by itself. No password or key is stored on GitHub, and neither schema can be reached through the project's public API. One small function, `functions/v68-health`, gives counts and times of the V68 copy: no record, no name, no score, no way to write. It answers only a job of this repository's main branch, proved by the identity GitHub signs for that job, so no key exists for it. Supabase's own token check is off for it because it checks the caller itself.
 
 | Schema | What it copies | When |
 | --- | --- | --- |

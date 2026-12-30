@@ -3,13 +3,15 @@
 The database reads ``data/v68`` from GitHub by itself (``supabase/migrations/20261231160000_v68_records.sql``). GitHub is the
 original and the queue: while the database is away nothing is lost, and its next run copies what is missing. So a fault here is
 shown and stops nothing. ``V68_DATABASE_HEALTH`` is the address of ``supabase/functions/v68-health``: counts and times, no record.
+It answers only a job of this repository. The job proves that with the identity GitHub signs for it for a few minutes
+(``permissions: id-token: write``), so no password or key exists for it.
 """
 import requests
 
 import v68_config as C
 
 KEEP = ("last_copy", "records", "versions", "forecasts", "newest_forecast", "outcomes", "missing", "held_back", "problems", "without_rows", "last_check", "damaged", "checked_versions", "size", "nearly_full")
-TRIES = 2
+TRIES, AUDIENCE = 2, "v68-health"
 
 
 def judged(x):
@@ -25,6 +27,16 @@ def judged(x):
     return "healthy", None
 
 
+def identity(env, get):
+    """The job's own signed identity for this one function, or None outside GitHub. It is never written anywhere."""
+    url, token = env.get("ACTIONS_ID_TOKEN_REQUEST_URL"), env.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN")
+    if not url or not token:
+        return None
+    r = get(url + "&audience=" + AUDIENCE, headers={"Authorization": "Bearer " + token}, timeout=20, allow_redirects=False)
+    r.raise_for_status()
+    return r.json()["value"]
+
+
 def check(root, now, env, get=None):
     """Ask once, twice at most, and write down what came. Returns the note, or None when no address is set."""
     url = str(env.get("V68_DATABASE_HEALTH") or "").strip()
@@ -34,7 +46,8 @@ def check(root, now, env, get=None):
     old = C.read(path) or {}
     for _ in range(TRIES):
         try:
-            r = (get or requests.get)(url, timeout=20, allow_redirects=False)
+            who = identity(env, get or requests.get)
+            r = (get or requests.get)(url, headers={"Authorization": "Bearer " + who} if who else {}, timeout=20, allow_redirects=False)
             r.raise_for_status()
             x = r.json()
             if not isinstance(x, dict) or "records" not in x:
