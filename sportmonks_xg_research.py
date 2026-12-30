@@ -61,6 +61,18 @@ def _http_status_category(exc):
     return "other_http_status"
 
 
+def safe_access_failure(status):
+    """Keep only the request phase and one of two HTTP codes. Older observations lack the code."""
+    if status.get("http_status_category") != "authentication_or_permission":
+        return {}
+    code = status.get("access_http_status")
+    stage = status.get("access_stage")
+    result = {"http_status_category": "authentication_or_permission"}
+    if type(code) is int and code in (401, 403) and stage in ("fixture_discovery", "historical_xg"):
+        result.update(access_http_status=code, access_stage=stage)
+    return result
+
+
 def _safe_provider_observation(status):
     """Keep only allowlisted, non-sensitive descriptors after a real request."""
     schema = status.get("fixture_discovery_response_schema")
@@ -83,6 +95,7 @@ def _safe_provider_observation(status):
             "message_class": classification if classification in allowed_categories else "not_recorded",
         },
         "http_status_category": status.get("http_status_category", "not_reported"),
+        **safe_access_failure(status),
         "matched_future_fixtures": status["matched_future_fixtures"],
         "matched_historical_xg_fixtures": status["matched_historical_xg_fixtures"],
         "captured": status["captured"],
@@ -1082,8 +1095,14 @@ def capture(*, now=None, environ=None, root=ROOT, original_root=ORIGINAL_ROOT,
                            response_schema=_schema_diagnostic(body))
             return body
         except requests.RequestException as exc:
-            receipt.update(outcome="request_exception",
-                           http_status_category=_http_status_category(exc))
+            # The immutable outcome format and daily reservation accounting stay unchanged.
+            # A discovery response does not demonstrate access to the separate xG include.
+            category = _http_status_category(exc)
+            if category == "authentication_or_permission":
+                status["access_http_status"] = exc.response.status_code
+                status["access_stage"] = ("historical_xg" if "xGFixture" in params.get("include", "").split(";")
+                                          else "fixture_discovery")
+            receipt.update(outcome="request_exception", http_status_category=category)
             raise
         except Exception:
             receipt.update(outcome="request_or_decode_error")
