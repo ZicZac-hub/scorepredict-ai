@@ -251,13 +251,13 @@
     {
      "coverage": 0.137,
      "day": "2026-12-29",
-     "fixtures": 81,
+     "fixtures": 82,
      "hit": false
     },
     {
      "coverage": 0.1527,
      "day": "2026-12-30",
-     "fixtures": 80,
+     "fixtures": 88,
      "hit": false
     }
    ],
@@ -268,18 +268,18 @@
   },
   "exact_coverage_buckets": [
    {
-    "actual_hit_rate": 0.1193,
-    "hits": 1599,
+    "actual_hit_rate": 0.1197,
+    "hits": 1615,
     "mean_estimated": 0.1204,
     "min_coverage": 0.11,
-    "pairs": 13401
+    "pairs": 13494
    },
    {
-    "actual_hit_rate": 0.1366,
-    "hits": 284,
+    "actual_hit_rate": 0.1371,
+    "hits": 288,
     "mean_estimated": 0.1383,
     "min_coverage": 0.13,
-    "pairs": 2079
+    "pairs": 2100
    },
    {
     "actual_hit_rate": 0.1314,
@@ -289,31 +289,31 @@
     "pairs": 175
    }
   ],
-  "fixtures": 6177,
+  "fixtures": 6186,
   "multi_market_check": {
    "days": 24,
    "from_day": "2026-12-07",
-   "games": 3080,
+   "games": 3089,
    "log_loss_change": -0.0084,
    "ready": true,
    "rule": "after 10 days and 1500 games with other-market prices: switch off if the blend's log loss is worse",
-   "top30_hits_with_blend": 77,
-   "top30_hits_without_blend": 79,
+   "top30_hits_with_blend": 78,
+   "top30_hits_without_blend": 78,
    "verdict": "keep"
   },
   "pool_size_effect": [
    {
-    "best_pair_mean_coverage": 0.123,
+    "best_pair_mean_coverage": 0.1232,
     "fixtures_per_day": 25,
     "samples": 400
    },
    {
-    "best_pair_mean_coverage": 0.1331,
+    "best_pair_mean_coverage": 0.1332,
     "fixtures_per_day": 50,
     "samples": 370
    },
    {
-    "best_pair_mean_coverage": 0.1354,
+    "best_pair_mean_coverage": 0.1355,
     "fixtures_per_day": 100,
     "samples": 130
    },
@@ -327,14 +327,14 @@
    "days": 42,
    "hit_rate": 1.0,
    "hits": 42,
-   "mean_estimated": 0.9835
+   "mean_estimated": 0.9842
   },
   "rule": "bookmaker prices last updated >= 20 min before kickoff; market only; exact-score pairs from senior league games only",
   "single_match": {
-   "fixtures": 5078,
-   "score_log_loss": 2.9437,
+   "fixtures": 5087,
+   "score_log_loss": 2.9428,
    "top1_predicted": 0.1299,
-   "top1_rate": 0.1266
+   "top1_rate": 0.1268
   },
   "single_match_excluded_games": {
    "fixtures": 1099,
@@ -343,21 +343,21 @@
    "top1_rate": 0.1156
   },
   "sources": {
-   "archive": 2568,
-   "archive_rejected_late_or_short_lists": 259,
-   "exact_pool": 5078,
+   "archive": 2577,
+   "archive_rejected_late_or_short_lists": 261,
+   "exact_pool": 5087,
    "live": 3609,
    "not_exact_pool": 1099,
-   "with_other_markets": 5097
+   "with_other_markets": 5106
   },
   "temper_check": {
    "days": 24,
-   "days_better": 4,
+   "days_better": 3,
    "days_worse": 1,
    "from_day": "2026-12-07",
-   "games": 3089,
+   "games": 3098,
    "hits_with_rule": 85,
-   "hits_without_rule": 82,
+   "hits_without_rule": 83,
    "ready": true,
    "rule": "after 10 days and 1500 games: switch off if the rule's top-30 pairs won fewer times than without it",
    "top_pairs_per_day": 30,
@@ -379,9 +379,9 @@
     "top": 10
    },
    {
-    "actual_hit_rate": 0.1057,
-    "hits": 444,
-    "mean_estimated": 0.1159,
+    "actual_hit_rate": 0.1081,
+    "hits": 454,
+    "mean_estimated": 0.116,
     "pairs": 4200,
     "top": 100
    }
@@ -685,9 +685,9 @@
   ]
  },
  "first_day": "2026-11-19",
- "generated_at_utc": "2026-12-30T05:47:14.585976+00:00",
+ "generated_at_utc": "2026-12-30T10:40:24.186985+00:00",
  "last_day": "2026-12-30",
- "report_sha256": "a83e316d6366ebeddbb76d6837e82153d33f233a634b22ccdb710ec8269237bf",
+ "report_sha256": "35d671338f1aa2e05e617770088db4da853fae3b5f5d25113e0aff1e67f4ff81",
  "result_five_double": {
   "best_pair_days": 42,
   "best_pair_hit_rate": 0.9762,
@@ -806,12 +806,12 @@
      0.1579
     ]
    },
-   "fixtures": 6177,
+   "fixtures": 6186,
    "result_best_pair_per_day": {
     "days": 42,
     "hit_rate": 1.0,
     "hits": 42,
-    "mean_estimated": 0.9835
+    "mean_estimated": 0.9842
    }
   },
   "result_five_double": {
