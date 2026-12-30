@@ -242,7 +242,7 @@ def needs(root, now):
         if rec is None:
             view = (C.read(C.path_of(root, "outlook", day)) or {}).get("forecast")
             lock = S.opens(root, day, now)[0]
-            if view and lock - C.timedelta(hours=6) <= now < lock:
+            if view and (S.preview_expires(view) or now) > now and lock - C.timedelta(hours=6) <= now < lock:
                 out += [(lock, f, "absences") for f in view["fixtures"] if (_last_part(root, "injuries", f["fixture_id"], now) or C.datetime.min.replace(tzinfo=C.UTC)) < now - ABSENCES_AGAIN]
             continue
         first = C.utc(rec["first_kickoff"])

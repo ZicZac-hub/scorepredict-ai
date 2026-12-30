@@ -24,5 +24,3 @@ select p.day, p.track, p.issued, p.first_kickoff, p.coverage, p.consensus,
            where l.prediction = p.id and l.score_a = o.score_a and l.score_b = o.score_b
        )
    ));
-
-revoke all on ziczac_archive.v68_picks from public, anon, authenticated, service_role;

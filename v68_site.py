@@ -284,7 +284,8 @@ def system(root, now, s):
                 services[name] = {**services.get(name, {}), **row}
             else:
                 services.setdefault(name, row)
-    return {"agents": sorted(rows, key=lambda r: r["n"]), "ai": [{"name": ai.NAMES[k], **pick(services.get(k) or {"state": "not asked yet"}, "state", "model", "last_answer", "answers", "retry_at", "missing", "checked")} for k in ai.SERVICES], "ai_spent": state.get("spent") or {}, "ai_limit": ai.DAILY_USD, "ai_questions": ai.PER_DAY,
+    audit = ((C.read(agents.report_path(root, "claude-research")) or {}).get("evidence") or {}).get("data_review")
+    return {"data_review": audit, "agents": sorted(rows, key=lambda r: r["n"]), "ai": [{"name": ai.NAMES[k], **pick(services.get(k) or {"state": "not asked yet"}, "state", "model", "last_answer", "answers", "retry_at", "missing", "checked")} for k in ai.SERVICES], "ai_spent": state.get("spent") or {}, "ai_limit": ai.DAILY_USD, "ai_questions": ai.PER_DAY,
             "api": {"account": asked.get("account"), "own_used": used.get("sent", 0), "own_limit": collector.PER_DAY, "by": used.get("by") or {}, "faults": asked.get("faults") or [], "why_not": asked.get("why_not"), "newest_fixture_list": health.get("newest_fixture_list")},
             "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),
             "integrity": pick(C.read(agents.report_path(root, "data-integrity")) or {}, "summary", "problems", "finished"), "auditor": pick(C.read(agents.report_path(root, "independent-auditor")) or {}, "summary", "problems", "finished"), "telegram": {"mode": (health.get("telegram") or {}).get("mode") or "dry run", "log": [pick(r, "kind", "text", "written", "state") for r in notify.log(root, 12)]},

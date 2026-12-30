@@ -260,9 +260,24 @@ function pageRecord() {
 }
 
 /* ---------- System ---------- */
+function dataReview(r) {
+  if (!r || !Array.isArray(r.rows)) return null;
+  const priorities = (r.priority || []).filter(p => r.rows[p.row]);
+  const label = row => row.engine + ' · ' + row.match;
+  const samples = (row, k) => row.teams ? row.teams.map(t => whole(t[k])).join(' / ') : '–';
+  return section('V65 and V68 data checks', 'Snapshot at ' + when(r.at) + ' Sydney. Counts show home / away. Unknown absences do not mean a full squad. Claude can prioritise verified gaps and cannot change a pick.',
+    el('p', {}, el('b', {}, 'Claude data review '), tag(r.state), r.received ? ' · ' + when(r.received) + ' Sydney' : null),
+    table(['Match', 'Prices at check', 'Absences', 'Lineups', 'xG games', 'Shot games', 'Flags'], r.rows.map(row => [
+      [el('b', {}, label(row)), el('div', { cls: 'small' }, row.kind + ' · ' + when(row.kickoff))],
+      row.price_problem || (row.books == null ? '–' : whole(row.books) + ' books' + (row.expires ? ' until ' + clock(row.expires) : '')),
+      row.absences || '–', row.lineup || '–', samples(row, 'xg'), samples(row, 'shots'), row.issues.join(', ') || 'None'])),
+    priorities.length ? list(priorities.map(p => label(r.rows[p.row]) + ' · ' + p.action)) : null);
+}
+
 function pageSystem() {
   const s = data.system, alive = s.agents.filter(a => ['running', 'successful'].includes(a.state)).length, a = s.api.account || {}, db = s.database;
   return [
+    dataReview(s.data_review),
     section('AI agent live status', `${alive} of ${s.agents.length} workers reported recently. A worker can be waiting for a pair or a result. Only two workers ask external AI services. Check their answers below.`,
       s.agents.map(w => more('w' + w.id, `${w.n}. ${w.name}`, tag(w.state, good(w.state)), el('p', {}, w.summary || 'No report yet.'), w.error ? el('p', { cls: 'bad' }, `${w.error}. Tried again ${when(w.next_run)}.`) : null, w.problems.length ? el('div', { cls: 'bad' }, list(w.problems)) : null,
         el('dl', {}, [['Kind', w.kind], ['Does', w.duty], ['Can change', w.influence], ['Version', w.version], ['Last success', when(w.last_success)], ['Next run', when(w.next_run)], ['Matches', whole(w.matches)], ['Took', w.seconds == null ? '–' : `${w.seconds} s`], ['Requests', whole(w.requests)], ['Cost', w.dollars == null ? '–' : `$${num(w.dollars)}`], ['Sources', w.sources.join('; ') || '–']].map(([k, v]) => [el('dt', {}, k), el('dd', {}, v || '–')])),

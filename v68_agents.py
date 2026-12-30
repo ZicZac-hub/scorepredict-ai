@@ -21,6 +21,7 @@ import v68_config as C
 import v68_consensus as N
 import v68_database as database
 import v68_dossier as D
+import v68_gaps as gaps
 import v68_math as M
 import v68_notify as notify
 import v68_results as R
@@ -48,7 +49,7 @@ AGENTS = {
     "match-b-risk": (14, "Match B risk", STATISTICS, 10, "what all lines need from match B and how often that goes wrong", "nothing: a warning"),
     "contrarian": (15, "Contrarian research", PROGRAM, 15, "collects everything that speaks against the pair", "nothing: a warning"),
     "model-consensus": (16, "Model consensus", STATISTICS, 10, "how far V65, V66 and V67 agree on the pair, the lines and their confidence", "nothing: agreement has no weight"),
-    "claude-research": (17, "Claude research", OUTSIDE, 15, "asks Claude for evidence-based research with web search", "nothing: weight zero, counted against real results"),
+    "claude-research": (17, "Claude research", OUTSIDE, 15, "checks missing V65 and V68 evidence and asks Claude to prioritise gaps and research matches", "nothing: weight zero, counted against real results"),
     "outside-ai": (18, "Other AI services", OUTSIDE, 15, "asks the other configured AI services the same question, each alone", "nothing: weight zero, counted against real results"),
     "backtesting": (19, "Historical backtesting", STATISTICS, 240, "reads the replay of finished matches and says how old it is", "nothing: a replay is never counted as a result"),
     "accuracy": (20, "Accuracy and calibration", STATISTICS, 15, "the running record of V68, the engines and the later moments", "nothing: it only counts"),
@@ -159,6 +160,11 @@ def look_ahead(w, out):
         old = C.read(C.path_of(w.root, "outlook", day)) or {}
         every = C.OUTLOOK_EVERY.get((C.date.fromisoformat(day) - C.date.fromisoformat(C.sydney_day(now))).days, C.OUTLOOK_FAR)
         again_at = C.utc(old["at"]) + every if old.get("at") else now
+        # A provisional pair can lose its prices before the normal preview interval.
+        # Recompare the stored data at expiry, with a five-minute minimum between reads.
+        if old.get("forecast") and old.get("at"):
+            expiry = S.preview_expires(old["forecast"]) or now
+            again_at = min(again_at, max(expiry, C.utc(old["at"]) + C.timedelta(minutes=5)))
         if again_at <= now:
             if min(timed, default=now + 2*QUIET) - now >= QUIET:
                 due_.append(day)
@@ -429,8 +435,21 @@ def _outside(w, names):
 
 def claude_research(w):
     out = _outside(w, ("claude",))
-    if ((out["evidence"]["services"].get("claude") or {}).get("state")) == "billing problem":
-        out["recommendations"] = ["The key works, but its Console organisation has no credit. The monthly API credit of a Claude Max plan arrives only after that organisation is linked to the plan: claude.ai, Settings, Billing, API credits"]
+    report = gaps.review(w)
+    out["evidence"]["data_review"] = report
+    out["requests"] += report["requests"]
+    out["dollars"] = round(out["dollars"] + report["dollars"], 5)
+    out["summary"] += f". Evidence review {report['state']} across {len(report['rows'])} match records"
+    if report["rows"]:
+        out["sources"].append("V65 nominations and V68 stored match evidence")
+        for row in report["rows"]:
+            if row["issues"]:
+                out["missing"].append(f"{row['engine']} {row['match']} - " + ", ".join(row["issues"]))
+        for entry in report.get("priority", ()):
+            row = report["rows"][entry["row"]]
+            out["recommendations"].append(f"{row['engine']} {row['match']} - " + entry["action"])
+    if "billing problem" in (report["state"], (out["evidence"]["services"].get("claude") or {}).get("state")):
+        out["recommendations"].append("Claude reported a billing issue. Review its existing account limits.")
     return out
 
 
