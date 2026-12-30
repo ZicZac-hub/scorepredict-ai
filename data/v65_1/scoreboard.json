@@ -52,18 +52,229 @@
  },
  "days": [
   {
-   "chance": null,
-   "comparisons": [],
+   "chance": 0.108351456,
+   "comparisons": [
+    {
+     "control": [
+      [
+       "0-1",
+       "1-0"
+      ],
+      [
+       "1-1",
+       "1-0"
+      ],
+      [
+       "0-1",
+       "2-0"
+      ],
+      [
+       "1-1",
+       "2-0"
+      ],
+      [
+       "0-2",
+       "1-0"
+      ]
+     ],
+     "cutoff": "2026-12-30T17:00:00+00:00",
+     "known": {
+      "bookmakers": [
+       8,
+       6
+      ],
+      "both_engines": [
+       true,
+       true
+      ],
+      "football_blocks": {
+       "A": 1.0,
+       "B": 0.3,
+       "C": 0.79,
+       "D": 0.68,
+       "E": 1.0,
+       "F": 0.67
+      },
+      "injury_lists": [
+       false,
+       false
+      ],
+      "line_ups": [
+       false,
+       false
+      ]
+     },
+     "legs": [
+      {
+       "all_require": null,
+       "lines": {
+        "away": 3,
+        "draw": 2,
+        "home": 0
+       },
+       "probability": {
+        "away": 0.50856983,
+        "draw": 0.27687886,
+        "home": 0.21455131
+       },
+       "underdog": "home"
+      },
+      {
+       "all_require": "home",
+       "lines": {
+        "away": 0,
+        "draw": 0,
+        "home": 5
+       },
+       "probability": {
+        "away": 0.10652779,
+        "draw": 0.24157801,
+        "home": 0.65189421
+       },
+       "underdog": "away"
+      }
+     ],
+     "stage": "2",
+     "v64_available": true,
+     "v64_only": [],
+     "variants": {
+      "fifth": {
+       "chances": [
+        0.025061061,
+        0.023285658,
+        0.021582505,
+        0.020053534,
+        0.018368698
+       ],
+       "changed": false,
+       "cost": 0.0,
+       "coverage": 0.108351456,
+       "lines": [
+        [
+         "0-1",
+         "1-0"
+        ],
+        [
+         "1-1",
+         "1-0"
+        ],
+        [
+         "0-1",
+         "2-0"
+        ],
+        [
+         "1-1",
+         "2-0"
+        ],
+        [
+         "0-2",
+         "1-0"
+        ]
+       ],
+       "proposed_by": "different result",
+       "v65_rank": 5
+      },
+      "underdog": {
+       "chances": [
+        0.025061061,
+        0.023285658,
+        0.021582505,
+        0.020053534,
+        0.018368698
+       ],
+       "changed": false,
+       "cost": 0.0,
+       "coverage": 0.108351456,
+       "lines": [
+        [
+         "0-1",
+         "1-0"
+        ],
+        [
+         "1-1",
+         "1-0"
+        ],
+        [
+         "0-1",
+         "2-0"
+        ],
+        [
+         "1-1",
+         "2-0"
+        ],
+        [
+         "0-2",
+         "1-0"
+        ]
+       ],
+       "proposed_by": "V64 and uncovered underdog",
+       "v65_rank": 5
+      }
+     },
+     "version": "v65.1-choices-1"
+    }
+   ],
    "day": "2026-12-31",
-   "known": null,
-   "lines": [],
+   "known": {
+    "bookmakers": [
+     8,
+     6
+    ],
+    "both_engines": [
+     true,
+     true
+    ],
+    "football_blocks": {
+     "A": 1.0,
+     "B": 0.3,
+     "C": 0.79,
+     "D": 0.68,
+     "E": 1.0,
+     "F": 0.67
+    },
+    "injury_lists": [
+     false,
+     false
+    ],
+    "line_ups": [
+     false,
+     false
+    ]
+   },
+   "lines": [
+    [
+     "0-1",
+     "1-0"
+    ],
+    [
+     "1-1",
+     "1-0"
+    ],
+    [
+     "0-1",
+     "2-0"
+    ],
+    [
+     "1-1",
+     "2-0"
+    ],
+    [
+     "0-2",
+     "1-0"
+    ]
+   ],
    "matches": [
     "Feirense v Tondela",
     "CR Belouizdad v CS Constantine"
    ],
-   "result": "no forecast",
-   "scores": [],
-   "stages": [],
+   "result": "pending",
+   "scores": [
+    null,
+    null
+   ],
+   "stages": [
+    "2"
+   ],
    "track": "own",
    "why": "no pass ran between the cutoff and the kickoff"
   },
@@ -722,8 +933,8 @@
      }
     }
    },
-   "days": 0,
-   "pending": 0,
+   "days": 1,
+   "pending": 1,
    "stages": {
     "1": {},
     "2": {},
@@ -791,7 +1002,7 @@
    "void": 0
   }
  },
- "updated_at": "2026-12-30T17:01:40.836838+00:00",
- "updated_sydney": "Thu 31 Dec 2026, 04:01 AM",
+ "updated_at": "2026-12-30T17:04:22.224561+00:00",
+ "updated_sydney": "Thu 31 Dec 2026, 04:04 AM",
  "version": "v65.1-shadow-1"
 }
