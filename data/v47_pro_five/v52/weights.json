@@ -1,20 +1,20 @@
 {
  "base_counts": {
-  "full_evidence": 3249,
+  "full_evidence": 3350,
   "market": 1206
  },
  "base_in_research": "V51 full-evidence grid rebuilt with weights from earlier days, priced 60 minutes before kickoff (market base where a game has no evidence)",
  "base_live": "V51 full-evidence grid",
- "days": 41,
- "file_sha256": "5c64ca650d624391e3b9d3f836a8f534bf4684b66adbd0efd7dd5b007f4e4b1a",
- "fitted_at_utc": "2026-12-30T09:52:13.887103+00:00",
- "fitted_through_day": "2026-12-29",
- "games": 4455,
+ "days": 42,
+ "file_sha256": "8940b477468e5fa5ef77d4b5a9ca07c40b206044d2ddfd4329c37d64918b507d",
+ "fitted_at_utc": "2026-12-30T20:53:43.728996+00:00",
+ "fitted_through_day": "2026-12-30",
+ "games": 4556,
  "goal_lines": {
-  "blocks_better": 4,
-  "days": 24,
-  "gain_per_game_held_out": 0.00053,
-  "games": 2615,
+  "blocks_better": 3,
+  "days": 25,
+  "gain_per_game_held_out": 0.000709,
+  "games": 2716,
   "used": true
  },
  "goal_lines_version": "v54-goal-lines-v2",
@@ -23,21 +23,21 @@
   "goal_lines"
  ],
  "inner": {
-  "base_log_loss": 2.925633,
-  "chosen_log_loss": 2.923963,
-  "gain_per_game": 0.00167,
+  "base_log_loss": 2.931836,
+  "chosen_log_loss": 2.929773,
+  "gain_per_game": 0.002062,
   "steps": [
    {
     "added": "pool_dc",
-    "gain_vs_previous": 0.00167,
-    "inner_test_log_loss": 2.923963
+    "gain_vs_previous": 0.002062,
+    "inner_test_log_loss": 2.929773
    }
   ],
   "test_days": [
    "2026-12-14",
-   "2026-12-29"
+   "2026-12-30"
   ],
-  "test_games": 1676,
+  "test_games": 1777,
   "train_days": [
    "2026-11-19",
    "2026-12-13"
@@ -46,11 +46,11 @@
  "min_gain_per_game": 1e-05,
  "nb_size": 12.0,
  "params": {
-  "w_dc": 0.368328,
-  "w_goals": 0.272713
+  "w_dc": 0.397227,
+  "w_goals": 0.305572
  },
  "params_without_goal_lines": {
-  "w_dc": 0.456015
+  "w_dc": 0.493524
  },
  "reason": null,
  "ridge": 20.0,

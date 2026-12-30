@@ -1,20 +1,20 @@
 # V52 research dashboard
 
-Updated 2026-12-30T10:06:45.404890+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
+Updated 2026-12-30T21:09:29.797303+00:00. Checking happens here in GitHub; the website shows only locked predictions and their verified results.
 
 ## Status
 
 | | |
 | --- | --- |
 | Production designation | **V52** for every game locking from the deployment, and the double and one-game pick from 2026-12-14 (owner's decision, 13 Dec 2026) |
-| Research approval | **Not approved**: prospective V52 picks settled so far: 17; on 3,921 unseen settled games the layer's log-loss gain was 0.001456 nats per game (95% 0.000137 to 0.002842), not significant after a Holm correction, and no five-double gain is shown |
+| Research approval | **Not approved**: prospective V52 picks settled so far: 17; on 4,022 unseen settled games the layer's log-loss gain was 0.001843 nats per game (95% 0.000534 to 0.003165), not significant after a Holm correction, and no five-double gain is shown |
 | V51 | keeps locking its own picks every day as the shadow comparison |
 
 ## V52 live record (locked, verified only)
 
-* Exact five: 2 won of 17 verified (model expected 1.948), 0 pending, 0 already lost awaiting the second leg, 0 void.
-* Exact ten: 3 won of 17 verified (model expected 3.472), 0 pending, 0 already lost awaiting the second leg, 0 void.
-* Every game: 1568 verified, exact top score 186, top seven 950, win/draw/loss 799.
+* Exact five: 2 won of 17 verified (model expected 1.948), 1 pending, 1 already lost awaiting the second leg, 0 void.
+* Exact ten: 3 won of 17 verified (model expected 3.472), 1 pending, 1 already lost awaiting the second leg, 0 void.
+* Every game: 1607 verified, exact top score 192, top seven 980, win/draw/loss 819.
 
 Selection arms on the same verified V52 pairs: A_v51_max_probability 2/17; B3_diversified_cap3 2/17; B_v13_diversified_cap2 4/17; C_balanced_marginal 2/17; D_uncertainty_adjusted 2/17; E_v52_calibrated_joint 2/17; F_bayesian_model_average 2/17; G_scenario_robust 2/17; H_conditional_score_shape_v1 1/3; J_double_eligible_strength_v1 2/13; K_xg_totals_v1 2/9; market_exact_five_v526 2/16
 
@@ -22,37 +22,37 @@ Selection arms on the same verified V52 pairs: A_v51_max_probability 2/17; B3_di
 
 See `historical_audit.md` (per series) and `version_registry.json` (V1-V52). Every-game records:
 
-* v51_every_game: 1294 verified, exact top score 151 (expected 156.58), win/draw/loss 658 (0.5085).
-* v52_every_game: 1568 verified, exact top score 186 (expected 193.59), win/draw/loss 799 (0.5096).
+* v51_every_game: 1309 verified, exact top score 155 (expected 158.84), win/draw/loss 668 (0.5103).
+* v52_every_game: 1607 verified, exact top score 192 (expected 199.06), win/draw/loss 819 (0.5096).
 
 ## Calibration (walk-forward, V52 against its base)
 
 | Outcome | V52 expected / observed (z) |
 | --- | --- |
-| 0-0 | 275.1 / 280 (0.31) |
-| 1-1 | 447.9 / 460 (0.61) |
-| both_score | 2076.6 / 2087 (0.34) |
-| draw | 963.6 / 1029 (2.44) |
-| four_plus | 1221.9 / 1259 (1.31) |
-| under_1_5 | 926.4 / 946 (0.75) |
-| under_2_5 | 1858.6 / 1851 (-0.25) |
+| 0-0 | 283.3 / 291 (0.48) |
+| 1-1 | 459.5 / 471 (0.57) |
+| both_score | 2126.6 / 2135 (0.27) |
+| draw | 988.8 / 1057 (2.51) |
+| four_plus | 1250.2 / 1291 (1.42) |
+| under_1_5 | 953.1 / 977 (0.9) |
+| under_2_5 | 1910.1 / 1901 (-0.3) |
 
 ## Provider health (V51 collector, last cycle)
 
-* API-Football Pro: 1385 of 7500 requests used today (whole account).
+* API-Football Pro: 4679 of 7500 requests used today (whole account).
 * api_football: working
-* goal_api: no_requests_today
-* V47 live loop: live bucket 10/60, daily 77/600, status ok; finals from the daily bucket today: 0.
+* goal_api: working
+* V47 live loop: live bucket 60/60, daily 191/600, status live_request_budget_used; finals from the daily bucket today: 1.
 
 ## Missing evidence at V51/V52 locks (share of locked legs)
 
 * api_football_prediction: 1.0
-* goal_api_matched: 0.833
-* head_to_head: 0.875
-* history_100_plus_games_each: 0.958
+* goal_api_matched: 0.846
+* head_to_head: 0.885
+* history_100_plus_games_each: 0.962
 * injuries: 1.0
-* legs: 24
-* lineups_at_lock: 0.042
+* legs: 26
+* lineups_at_lock: 0.038
 * xg: 0.0
 
 ## Failure explanations (settled, lost frozen doubles)

@@ -1,20 +1,20 @@
 # Settlement and display audit of official predictions
 
-Checked 2026-12-30T10:18:20.007744+00:00. A leg is overdue when it is still pending four hours after kickoff.
+Checked 2026-12-30T21:20:42.558923+00:00. A leg is overdue when it is still pending four hours after kickoff.
 
 ## Legs by state
 
 | Series | Verified | Pending | Void |
 | --- | --- | --- | --- |
-| v48_daily | 45 | 0 | 1 |
-| v51_big | 24 | 0 | 0 |
-| v52_big | 34 | 0 | 0 |
-| v51_world | 36 | 0 | 2 |
-| v52_world | 32 | 0 | 2 |
-| v51_single | 13 | 0 | 0 |
-| v52_single | 15 | 0 | 0 |
-| v51_every_game | 1294 | 0 | 19 |
-| v52_every_game | 1568 | 1 | 22 |
+| v48_daily | 45 | 2 | 1 |
+| v51_big | 24 | 2 | 0 |
+| v52_big | 35 | 1 | 0 |
+| v51_world | 36 | 2 | 2 |
+| v52_world | 32 | 2 | 2 |
+| v51_single | 13 | 1 | 0 |
+| v52_single | 16 | 0 | 0 |
+| v51_every_game | 1309 | 17 | 21 |
+| v52_every_game | 1607 | 21 | 24 |
 
 ## Time from full time to the verified result
 
@@ -22,32 +22,33 @@ Checked 2026-12-30T10:18:20.007744+00:00. A leg is overdue when it is still pend
 | --- | --- | --- | --- | --- | --- |
 | v48_daily | 45 | 8.2 | 37.1 | 44 | 1 |
 | v51_big | 24 | 4.1 | 12.2 | 23 | 1 |
-| v52_big | 34 | 8.9 | 20.2 | 32 | 0 |
+| v52_big | 35 | 8.8 | 20.2 | 33 | 0 |
 | v51_world | 36 | 8.8 | 20.8 | 35 | 0 |
 | v52_world | 32 | 8.9 | 16.9 | 32 | 0 |
 | v51_single | 13 | 3.4 | 9.6 | 13 | 0 |
-| v52_single | 15 | 9.6 | 15.3 | 14 | 0 |
-| v51_every_game | 1294 | 6.8 | 278.5 | 1077 | 142 |
-| v52_every_game | 1568 | 6.1 | 278.5 | 1295 | 174 |
+| v52_single | 16 | 9.6 | 15.3 | 15 | 0 |
+| v51_every_game | 1309 | 6.8 | 263.5 | 1092 | 142 |
+| v52_every_game | 1607 | 6.1 | 278.5 | 1334 | 174 |
 
 ## Overdue legs (0)
 
 
 ## Website against the grader
 
-Doubles checked: 10; locked games checked: 2894; problems: 4.
+Doubles checked: 10; locked games checked: 2989; problems: 5.
 
 * {"kind": "game_final_differs", "fixture_id": "1604098", "site": "0-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1554241", "site": "2-3", "grader": "void"}
 * {"kind": "game_final_differs", "fixture_id": "1641385", "site": "0-0", "grader": "void"}
+* {"kind": "game_final_differs", "fixture_id": "1613451", "site": null, "grader": "void"}
 
 ## Registry validation
 
 Registry totals match a fresh recount.
 
 Series without a version number: {"pro_study1_baseline_v8": 3, "pro_study1_market_only": 1, "pro_study1_xg_market": 1, "pro_study1_xg_only": 1, "pro_study2_baseline_v8": 2, "pro_study3_baseline_v8": 4, "pro_study3_market_only": 3, "pro_study3_xg_market": 1, "pro_study3_xg_only": 1, "pro_study4_baseline_v8": 6, "pro_study4_market_only": 5, "pro_study4_xg_market": 4, "pro_study4_xg_only": 4, "professional": 35, "smart_double": 31}.
-Identical line sets frozen by more than one series on the same pair and day: 1149 (these rows are not independent trials).
+Identical line sets frozen by more than one series on the same pair and day: 1154 (these rows are not independent trials).
 
 | Series | Verified | Hits | Expected | z | Reading |
 | --- | --- | --- | --- | --- | --- |
@@ -108,14 +109,14 @@ Identical line sets frozen by more than one series on the same pair and day: 114
 
 ## Data sources of locked V52 predictions (main source: API-Football)
 
-Legs: 1639; mean share of evidence items from API-Football: 0.9993.
+Legs: 1703; mean share of evidence items from API-Football: 0.9993.
 
-* head_to_head: API-Football 1290, none 349
-* injuries: API-Football 559, none 1080
-* lineups: API-Football 1, GOAL API (fallback) 10, none 1628
-* odds: API-Football 1639
-* outside_prediction: API-Football 768, none 871
-* players: API-Football 398, none 1241
-* provider_xg: API-Football 578, none 1061
-* results_and_settlement: API-Football 1639
-* team_history: API-Football 1575, none 64
+* head_to_head: API-Football 1345, none 358
+* injuries: API-Football 566, none 1137
+* lineups: API-Football 1, GOAL API (fallback) 10, none 1692
+* odds: API-Football 1703
+* outside_prediction: API-Football 824, none 879
+* players: API-Football 423, none 1280
+* provider_xg: API-Football 595, none 1108
+* results_and_settlement: API-Football 1703
+* team_history: API-Football 1639, none 64

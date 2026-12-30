@@ -1,6 +1,6 @@
 # V53: production against the alternatives, at the live lock
 
-Generated 2026-12-30T10:01:04.552242+00:00. 3921 settled league games over 33 Sydney days (2026-11-27 to 2026-12-29), each scored by numbers fitted on earlier, already public results. Historical replay: research only, not a record of issued picks.
+Generated 2026-12-30T21:03:18.412180+00:00. 4022 settled league games over 34 Sydney days (2026-11-27 to 2026-12-30), each scored by numbers fitted on earlier, already public results. Historical replay: research only, not a record of issued picks.
 
 ## Score models
 
@@ -8,39 +8,39 @@ Gain is the daily mean log score against production on the same games; a method 
 
 | Method | Games | Log loss | Brier | Top five hits (expected) | Gain per day (95%) |
 | --- | --- | --- | --- | --- | --- |
-| Market, smoothed | 3921 | 2.93088 | 0.92922 | 1921 (1938.5) | -0.00130 (-0.00274 to +0.00016) |
-| V51 full evidence | 3921 | 2.93104 | 0.92928 | 1920 (1941.3) | -0.00146 (-0.00276 to -0.00009) |
-| V52 (production) | 3921 | 2.92905 | 0.92924 | 1926 (1925.2) | +0.00000 (+0.00000 to +0.00000) |
-| V52 without goal lines | 3921 | 2.92937 | 0.92925 | 1921 (1932.2) | -0.00019 (-0.00080 to +0.00044) |
-| Independent Poisson | 3921 | 2.92927 | 0.92942 | 1923 (1911.2) | +0.00033 (-0.00213 to +0.00249) |
-| Dixon-Coles | 3921 | 2.92849 | 0.92931 | 1918 (1907.7) | +0.00049 (-0.00139 to +0.00235) |
-| Bivariate Poisson | 3921 | 2.93539 | 0.92968 | 1904 (1947.2) | -0.00806 (-0.01895 to -0.00120) |
-| Negative binomial | 3921 | 2.93663 | 0.93 | 1903 (1867.6) | -0.00722 (-0.01222 to -0.00254) |
-| Model average | 3921 | 2.92903 | 0.92938 | 1922 (1908.5) | +0.00004 (-0.00192 to +0.00187) |
-| Score families (H) | 3751 | 2.92583 | 0.92894 | 1853 (1828.3) | -0.00024 (-0.00137 to +0.00092) |
-| Strength-conditioned families (V52.5) | 3751 | 2.9271 | 0.92906 | 1860 (1827.0) | -0.00030 (-0.00364 to +0.00280) |
+| Market, smoothed | 4022 | 2.93316 | 0.92926 | 1967 (1992.1) | -0.00130 (-0.00254 to -0.00000) |
+| V51 full evidence | 4022 | 2.93369 | 0.92934 | 1967 (1994.6) | -0.00184 (-0.00317 to -0.00053) |
+| V52 (production) | 4022 | 2.93137 | 0.92929 | 1968 (1977.9) | +0.00000 (+0.00000 to +0.00000) |
+| V52 without goal lines | 4022 | 2.93178 | 0.9293 | 1969 (1985.3) | -0.00030 (-0.00090 to +0.00027) |
+| Independent Poisson | 4022 | 2.93175 | 0.92948 | 1969 (1963.6) | +0.00012 (-0.00215 to +0.00221) |
+| Dixon-Coles | 4022 | 2.93064 | 0.92935 | 1964 (1960.6) | +0.00068 (-0.00112 to +0.00249) |
+| Bivariate Poisson | 4022 | 2.93769 | 0.92972 | 1949 (2000.3) | -0.00762 (-0.01624 to -0.00136) |
+| Negative binomial | 4022 | 2.93872 | 0.93005 | 1950 (1918.9) | -0.00698 (-0.01206 to -0.00231) |
+| Model average | 4022 | 2.93131 | 0.92942 | 1969 (1961.0) | +0.00008 (-0.00186 to +0.00190) |
+| Score families (H) | 3852 | 2.92834 | 0.929 | 1903 (1881.0) | -0.00023 (-0.00135 to +0.00091) |
+| Strength-conditioned families (V52.5) | 3852 | 2.92955 | 0.92912 | 1909 (1880.2) | -0.00032 (-0.00369 to +0.00290) |
 
 ## Which two matches
 
-Best pair of the day on the 24 days both pools had one.
+Best pair of the day on the 25 days both pools had one.
 
 | Pool | Mean estimated chance | Hits |
 | --- | --- | --- |
-| Major leagues only (official rule) | 0.0747 | 0 of 24 |
-| Every league | 0.1207 | 2 of 24 |
+| Major leagues only (official rule) | 0.0746 | 0 of 25 |
+| Every league | 0.1222 | 2 of 25 |
 
 | Pairs per day, by rank | Days | Predicted | Observed |
 | --- | --- | --- | --- |
-| Top 1 | 33 | 0.1236 | 0.0606 |
-| Top 10 | 33 | 0.1151 | 0.0727 |
-| Top 100 | 33 | 0.0986 | 0.0933 |
+| Top 1 | 34 | 0.1246 | 0.0588 |
+| Top 10 | 34 | 0.1161 | 0.0706 |
+| Top 100 | 34 | 0.0995 | 0.0929 |
 
 | Kickoff gap | Pairs | Predicted | Observed |
 | --- | --- | --- | --- |
-| same kickoff | 28694 | 0.0606 | 0.0536 |
-| up to 3 hours apart | 67594 | 0.0648 | 0.0645 |
-| 3 to 12 hours apart | 34005 | 0.0659 | 0.0666 |
-| over 12 hours apart | 52565 | 0.0658 | 0.0614 |
+| same kickoff | 29622 | 0.0608 | 0.055 |
+| up to 3 hours apart | 68783 | 0.0649 | 0.0648 |
+| 3 to 12 hours apart | 35203 | 0.0663 | 0.067 |
+| over 12 hours apart | 54003 | 0.0662 | 0.0625 |
 
 Pairs of one day share matches, so these rows are far from independent.
 
@@ -48,42 +48,42 @@ Pairs of one day share matches, so these rows are far from independent.
 
 | Games | Predicted top five | Observed |
 | --- | --- | --- |
-| 525 | 0.4095 | 0.4324 |
-| 525 | 0.4486 | 0.4381 |
-| 525 | 0.4767 | 0.461 |
-| 524 | 0.5128 | 0.5458 |
-| 524 | 0.5861 | 0.6069 |
+| 545 | 0.4101 | 0.4275 |
+| 544 | 0.4491 | 0.4393 |
+| 544 | 0.4776 | 0.4669 |
+| 544 | 0.5142 | 0.5368 |
+| 544 | 0.5888 | 0.5993 |
 
 ## Single scores
 
 | Score | Expected | Observed | z | Off after correction |
 | --- | --- | --- | --- | --- |
-| 0-0 | 275.1 | 280 | 0.31 | no |
-| 1-0 | 356.4 | 375 | 1.04 | no |
-| 0-1 | 294.9 | 291 | -0.24 | no |
-| 1-1 | 447.9 | 460 | 0.61 | no |
-| 2-0 | 283.8 | 262 | -1.36 | no |
-| 0-2 | 200.5 | 183 | -1.28 | no |
-| 2-1 | 318.3 | 317 | -0.08 | no |
-| 1-2 | 267.4 | 233 | -2.19 | no |
-| 2-2 | 193.1 | 231 | 2.8 | no |
-| 3-0 | 158.4 | 158 | -0.03 | no |
-| 0-3 | 96.3 | 103 | 0.7 | no |
-| 3-1 | 168.5 | 152 | -1.31 | no |
-| 1-3 | 120.7 | 117 | -0.34 | no |
-| 3-2 | 97.6 | 116 | 1.89 | no |
-| 2-3 | 82.5 | 84 | 0.16 | no |
-| 4-0 | 72.4 | 76 | 0.43 | no |
-| 0-4 | 38.7 | 41 | 0.37 | no |
-| 4-1 | 73.0 | 69 | -0.47 | no |
-| 1-4 | 45.2 | 42 | -0.48 | no |
-| 5-0 | 29.2 | 27 | -0.41 | no |
-| 5-1 | 27.7 | 26 | -0.32 | no |
-| any other score | 273.3 | 278 | 0.3 | no |
+| 0-0 | 283.3 | 291 | 0.48 | no |
+| 1-0 | 366.9 | 387 | 1.11 | no |
+| 0-1 | 303.0 | 299 | -0.24 | no |
+| 1-1 | 459.5 | 471 | 0.57 | no |
+| 2-0 | 292.0 | 267 | -1.53 | no |
+| 0-2 | 205.6 | 186 | -1.41 | no |
+| 2-1 | 326.4 | 325 | -0.08 | no |
+| 1-2 | 273.8 | 236 | -2.38 | no |
+| 2-2 | 197.6 | 235 | 2.73 | no |
+| 3-0 | 162.8 | 161 | -0.14 | no |
+| 0-3 | 98.6 | 108 | 0.96 | no |
+| 3-1 | 172.7 | 158 | -1.15 | no |
+| 1-3 | 123.4 | 119 | -0.41 | no |
+| 3-2 | 99.8 | 121 | 2.15 | no |
+| 2-3 | 84.3 | 86 | 0.18 | no |
+| 4-0 | 74.3 | 77 | 0.32 | no |
+| 0-4 | 39.6 | 41 | 0.22 | no |
+| 4-1 | 74.8 | 71 | -0.44 | no |
+| 1-4 | 46.2 | 42 | -0.63 | no |
+| 5-0 | 29.9 | 28 | -0.35 | no |
+| 5-1 | 28.3 | 26 | -0.44 | no |
+| any other score | 279.0 | 287 | 0.5 | no |
 
 ## Reliability model (shadow arm M)
 
-Weights {"constant": -0.0218, "concentration": 0.051, "disagreement": -0.0187}. Walk-forward gain per day +0.00044 (-0.00133 to +0.00211); best daily pair hit 1 of 26 days against 1 for production. Shadow only.
+Weights {"constant": -0.0278, "concentration": 0.043, "disagreement": 0.0577}. Walk-forward gain per day +0.00015 (-0.00159 to +0.00181); best daily pair hit 1 of 27 days against 1 for production. Shadow only.
 
 ## Combining the bookmakers
 
