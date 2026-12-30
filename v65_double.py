@@ -42,6 +42,15 @@ FIFTH_RULE = "v65.1-fifth-1"
 FIFTH_RATIO, FIFTH_FLOOR = .95, .05
 
 
+def coverage_approved(day, fixtures, version):
+    """Owner-authorised Sydney day and named official pair, with home and away identity."""
+    if str(day) != "2026-12-31" or version != NAMED:
+        return False
+    keys = ("fixture_id", "home_team_id", "away_team_id")
+    return sorted(tuple(str(f.get(k)) for k in keys) for f in fixtures) == [
+        ("1557541", "36", "42"), ("1611461", "904", "911")]
+
+
 # ------------------------------------------------------------------ switch, weights, registration
 
 def switch(root):
@@ -169,13 +178,37 @@ def published_five(legs, day):
     return mass, lines, {"fifth_line": note}
 
 
+def _selected_five(made, day, version, parts):
+    """The preview and the lock use the same unrounded inputs. No trial file is read."""
+    import v65_coverage as coverage
+    legs = [leg for leg, _ in made]
+    picked = published_five(legs, day)
+    if not picked or not coverage_approved(day, [leg["fixture"] for leg in legs], version):
+        return picked
+    _, lines, policy = picked
+    note = policy["fifth_line"]
+    note["coverage_rule"] = coverage.VERSION
+    if note["changed"] or any(info["state"] != COMBINED for _, info in made):
+        return picked
+    grids = [leg["grid"] for leg in legs]
+    choice = coverage.compare(grids, lines, parts)
+    if choice is None:
+        return picked
+    issued = lines[:4] + [choice["line"]]
+    a, b = map(X.grid, grids)
+    mass = sum(float(a[X.cell(x)] * b[X.cell(y)]) for x, y in issued)
+    rank, _ = X.joint_rank(a, b, *map(X.cell, issued[4]))
+    note.update(changed=True, selected_rank=rank, coverage_swap=choice)
+    return mass, issued, policy
+
+
 def promote(ref, reg, w, answers, *, version=VERSION):
     """V63's sealed lock turned into V65's, or None when a "10 or more" cell could outrank a line.
 
     ``answers``: for each of the two matches (V64's adapter answer or None, why not)."""
     made = [combined(leg, a, why, w) for leg, (a, why) in zip(ref["legs"], answers)]
     legs = [m[0] for m in made]
-    got = published_five(legs, ref["day"])
+    got = _selected_five(made, ref["day"], version, _parts(ref["legs"], answers))
     if not got:
         return None
     mass, lines, policy = got
@@ -327,7 +360,7 @@ def preview(root, folder, now, day, view, legs):
     leagues = {str(f["fixture_id"]): f.get("league_id") for f in view["fixtures"]}
     got = answers_for(second, legs, leagues)
     made = [combined(leg, a, why, w) for leg, (a, why) in zip(legs, got)]
-    lines = published_five([m[0] for m in made], day)
+    lines = _selected_five(made, day, NAMED, _parts(legs, got))
     if not lines:
         return {**state, "state": "a folded score could outrank a line"}
     qa, qb = (X.grid(m[0]["grid"]) for m in made)
@@ -339,7 +372,7 @@ def preview(root, folder, now, day, view, legs):
     return {**state, "state": "preview only", "prediction_engine": "V65", "coverage": lines[0], "lines": rows, "expires": view["expires"],
             "combination": {**lines[2], "state": COMBINED if all(m[1]["state"] == COMBINED for m in made) else DEGRADED, "weights": dict(w["weights"]), "form": w["form"],
                             "matches": [{k: m[1][k] for k in ("state", "why", "moved_from_v63", "shared_evidence")} for m in made]},
-            "grids": [m[0]["grid"] for m in made], "parts": [{k: [[round(float(x), 8) for x in row] for row in q] for k, q in p.items()} for p in _parts(legs, got)], "v63_lines": [[x["score1"], x["score2"]] for x in view["lines"]], "v63_coverage": view["coverage"],
+            "grids": [m[0]["grid"] for m in made], "parts": _preview_parts(legs, got), "v63_lines": [[x["score1"], x["score2"]] for x in view["lines"]], "v63_coverage": view["coverage"],
             "v64_lines": _lines_of(got), "risk": v63.concentration([m[0] for m in made], lines[1]),
             "critic": critic.review([m[0]["fixture"] for m in made], [m[0]["grid"] for m in made], lines[1], parts=_parts(legs, got))}
 
@@ -361,13 +394,40 @@ def parts_of(rec):
     return _parts(rec["v63_reference"]["legs"], [(m["v64"], m["why"]) for m in rec["v65"]["matches"]])
 
 
-def fresh_enough(saved, view, now):
+def _preview_parts(legs, answers):
+    return [{k: [[round(float(x), 8) for x in row] for row in q] for k, q in p.items()} for p in _parts(legs, answers)]
+
+
+def preview_open(view, now):
+    import v65_coverage
+    return (len(view["fixtures"]) == 2
+            and (not coverage_approved(view["day"], view["fixtures"], NAMED)
+                 or view["combination"]["fifth_line"].get("coverage_rule") == v65_coverage.VERSION)
+            and V.utc(view["as_of"]) <= now < V.utc(view["expires"])
+            and all(now < V.utc(f["kickoff_utc"]) for f in view["fixtures"]))
+
+
+def fresh_enough(saved, view, now, legs=None):
     """May the last V65 preview stay? Yes while it is young, unexpired and V63 still shows the same thing."""
+    import zz_agent_critic as critic
     try:
+        # A new price receipt, lineup or kickoff can matter even when V63's top
+        # five happen to be unchanged. Do not carry its old warning forward.
+        fields = ("fixture_id", "kickoff_utc", "home_team_id", "away_team_id", "home_team", "away_team")
+        def identity(row):
+            return tuple(row.get(k) for k in fields)
+        def evidence(row):
+            return {k: row.get(k) for k in ("id", "books", "prices", "lineup", "usable_until", "refused")}
+        def same_inputs():
+            return legs is None or (len(legs) == 2 and _preview_parts(legs, [(None, None)] * 2)
+                                    == [{k: v for k, v in p.items() if k != "V64"} for p in saved["parts"]])
         return (slate.intact(saved) and saved["prediction_engine"] == "V65" and saved["day"] == view["day"] and view.get("prediction_engine") == "V63"
                 and (str(view["day"]) < FIFTH_FROM or saved["combination"]["fifth_line"]["rule"] == FIFTH_RULE)
-                and (now - V.utc(saved["as_of"])).total_seconds() < PREVIEW_AGE and now < V.utc(saved["expires"])
-                and [f["fixture_id"] for f in saved["fixtures"]] == [f["fixture_id"] for f in view["fixtures"]]
+                and saved["critic"]["version"] == critic.VERSION
+                and preview_open(saved, now) and (now - V.utc(saved["as_of"])).total_seconds() < PREVIEW_AGE
+                and V.utc(saved["expires"]) == V.utc(view["expires"]) and same_inputs()
+                and list(map(evidence, saved["readiness"])) == list(map(evidence, view["readiness"]))
+                and list(map(identity, saved["fixtures"])) == list(map(identity, view["fixtures"]))
                 and saved["v63_lines"] == [[x["score1"], x["score2"]] for x in view["lines"]] and abs(saved["v63_coverage"] - view["coverage"]) < 1e-6)
     except (KeyError, TypeError, ValueError, AttributeError):
         return False

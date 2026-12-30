@@ -862,12 +862,15 @@ def v65_preview(ctx, directory, day, view, legs):
     from zz_agent_tools import write
     path = directory / v65.PREVIEW
     saved = read(path)
-    if not v65.fresh_enough(saved, view, ctx.now):
+    if not v65.fresh_enough(saved, view, ctx.now, legs):
         try:
             saved = v65.seal(v65.preview(ctx.root, directory, ctx.now, day, view, legs))
             write(path, saved)
         except v65.base.BAD + (OSError, RuntimeError) as exc:
             ctx.issue("v65_preview", day, f"The combined preview is unavailable: {type(exc).__name__}", "zz-pairs")
+            # Retire the previous forecast when its inputs have changed but recomputation failed.
+            write(path, v65.seal({"day": day, "as_of": ctx.now.isoformat(), "prediction_engine": None,
+                                  "state": "unavailable", "preview_only": True, "eligible_for_grading": False}))
             return {"day": day, "state": "unavailable"}
     return {k: saved.get(k) for k in ("day", "as_of", "expires", "state", "coverage", "lines", "combination", "v63_lines", "v63_coverage", "v64_lines")}
 

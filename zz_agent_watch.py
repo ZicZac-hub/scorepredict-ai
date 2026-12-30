@@ -175,7 +175,8 @@ def refresh():
 def write_once(folder):
     """The agents' records that are made once: every decision and every registration."""
     folder = Path(folder)
-    return sorted({p.relative_to(folder) for pattern in ("*/decisions/*.json", "v66/market_locks/*.json", "*/*registration*.json") for p in folder.glob(pattern)})
+    patterns = ("*/decisions/*.json", "v66/market_locks/*.json", "v65/coverage_trial/*.json", "*/*registration*.json")
+    return sorted({p.relative_to(folder) for pattern in patterns for p in folder.glob(pattern)})
 
 
 def publish(root):

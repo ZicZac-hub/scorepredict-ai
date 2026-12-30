@@ -17,7 +17,8 @@ import numpy as np
 import v65_model as X
 from zz_agent_tools import DIR, read, utc, write
 
-VERSION = "zz-critic-1"
+VERSION = "zz-critic-2"
+SHARED_RISK = .40  # review trigger only; never a change to a score or model weight
 FOLDER = "v65/critic"
 RECHECK = timedelta(minutes=30)                 # no recheck is asked for later than this before the first kickoff
 FAR_APART = .06                                 # chances of the ending event by two sources this far apart: look again
@@ -126,13 +127,20 @@ def sentences(r):
         out.append(f"All {n} lines need {' and '.join(teams)} to stay scoreless.")
     one = r.get("one_event_ends_all")
     if one:
-        out.append(f"{one['event']} in {one['match']}: that alone ends every line. Chance {one['chance']:.0%}.")
+        out.append(f"All {n} lines miss if this happens in {one['match']} — {one['event']} ({one['chance']:.0%}).")
+    # A shared clean sheet can be in the other match. Name each exposed leg
+    # and quantify it even if that leg did not contain the largest event.
+    for match in r.get("matches", []):
+        events = match.get("ending_events", [])
+        if events and events[0]["chance"] >= SHARED_RISK and (not one or events[0]["match"] != one["match"]):
+            event = events[0]
+            out.append(f"Another event also rules out every line in {event['match']} — {event['event']} ({event['chance']:.0%}).")
     both = r.get("either_match_ends_all")
     if both and len(teams) != 1:
-        out.append(f"Either of the two likeliest endings happens with {both['chance']:.0%}.")
+        out.append(f"Assuming independent matches, the chance of at least one of these events ({both['event']}) is {both['chance']:.0%}.")
     other = r.get("strongest_contrary_evidence")
     if other and other["spread_between_sources"] >= .01:
-        out.append(f"The highest estimate of that is {other['its_chance']:.0%}, from {SOURCE_WORDS.get(other['source'], other['source'])}.")
+        out.append(f"The highest estimate for {other['event']} in {other['match']} is {other['its_chance']:.0%}, from {SOURCE_WORDS.get(other['source'], other['source'])}.")
     if not one:
         out.append("No single plain event ends every line.")
     return out
@@ -160,24 +168,32 @@ def _cases(root):
 def task(ctx):
     """Review what is about to lock and what has just locked. Own view first, then the others' views beside it."""
     import zz_agent_v65 as shared
+    import v65_coverage
     found, asked, summary = [], [], []
     for item in shared.sets(ctx.root, ctx.now):
         r = review(item["fixtures"], item["grids"], item["lines"], item["parts"])
+        try:
+            v65_coverage.capture(ctx.root, item, ctx.now)
+        except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError) as exc:
+            ctx.issue("coverage_trial", item["day"], f"Could not record the separate trial ({type(exc).__name__})", "zz-critic")
         kind = "lock" if item["locked"] else "preview"
         path = _path(ctx.root, item["day"], item["track"], kind)
         old = read(path)
         row = {"day": item["day"], "track": item["track"], "kind": kind, "engine": item["engine"], "source_sha256": item["sha256"], "review": r, "text": sentences(r)}
-        if not old or old.get("source_sha256") != item["sha256"]:
+        if not old or old.get("source_sha256") != item["sha256"] or old.get("review", {}).get("version") != VERSION:
             if not (item["locked"] and old):             # a lock is reviewed once, and that review stays
                 write(path, {**row, "written_at": ctx.now.isoformat(), "own_view_first": True})
         found.append(row)
         contrary = r["strongest_contrary_evidence"]
         soon = item["first"] - ctx.now
-        if not item["locked"] and contrary and contrary["spread_between_sources"] >= FAR_APART and RECHECK < soon <= timedelta(hours=12):
+        split = contrary and contrary["spread_between_sources"] >= FAR_APART
+        exposed = (item["track"] == "official" and item["engine"] == "V65" and
+                   (r["one_event_ends_all"] or {}).get("chance", 0) >= SHARED_RISK)
+        if not item["locked"] and (split or exposed) and RECHECK < soon <= timedelta(hours=12):
             # One recheck of prices and one of the news for a pair. ``ask`` refuses a repeat inside six hours.
             pair = "/".join(str(f["fixture_id"]) for f in item["fixtures"])
             for agent, kind_of in (("zz-market", "history"), ("zz-news", "search")):
-                if ctx.ask(agent, kind_of, f"Sources disagree about {pair}"):
+                if ctx.ask(agent, kind_of, f"Review shared score risks for {pair}"):
                     asked.append(f"{agent}.{kind_of}")
         if r["must_stay_scoreless_on_every_line"]:
             summary.append(f"{item['day']} {item['track']}: every line needs {' and '.join(r['must_stay_scoreless_on_every_line'])} scoreless")

@@ -72,7 +72,7 @@ def sets(root, now):
     try:
         import v65_double as v65
         view = read(Path(root) / DIR / BIG_FIVE_DIR / v65.PREVIEW)
-        if view and slate.intact(view) and view.get("prediction_engine") == "V65" and now < utc(view["expires"]) and not any(
+        if view and slate.intact(view) and view.get("prediction_engine") == "V65" and v65.preview_open(view, now) and not any(
                 s["day"] == view["day"] and s["track"] == "official" for s in out):
             kicks = [utc(f["kickoff_utc"]) for f in view["fixtures"]]
             out.append({"day": view["day"], "track": "official", "locked": False, "engine": "V65", "fixtures": view["fixtures"], "grids": view["grids"],
@@ -248,6 +248,55 @@ def register(ctx):
 
 # ------------------------------------------------------------------ zz-audit's own arithmetic
 
+def _check_price_swap(rec, pairs, grids):
+    """Independent search over the original ranking. No saved fifth-line decision is an input."""
+    legs, details = rec["v63_reference"]["legs"], rec["v65"]["matches"]
+    if any(m["state"] != "combined" for m in details) or any(not leg.get("market_grid") for leg in legs):
+        return None
+    best = pairs[:5]
+
+    def exposures(rows):
+        required = set()
+        for i in (1, 2):
+            scores = [r[i] for r in rows]
+            if max(h + a for h, a in scores) < 3:
+                required.add((i, "under"))
+            if max(h for h, _ in scores) == 0:
+                required.add((i, "no home goal"))
+            if max(a for _, a in scores) == 0:
+                required.add((i, "no away goal"))
+            results = {int(np.sign(h - a)) for h, a in scores}
+            if len(results) == 1:
+                required.add((i, results.pop()))
+        return required
+
+    before = exposures(best)
+    if not before:
+        return None
+    sources = [[shape.grid(leg["grid"]) for leg in legs],
+               [shape.grid(m["v64"]["grid"]) for m in details],
+               [shape.grid(leg["market_grid"]) for leg in legs]]
+
+    def totals(rows):
+        return [sum(float(a[x] * b[y]) for _, x, y in rows) for a, b in sources]
+
+    base_totals = totals(best)
+    upper = max(max(max(q[10]), max(r[10] for r in q)) * max(map(max, grids[1-i])) for i, q in enumerate(grids))
+    candidates = []
+    for p, a, b in pairs[5:]:
+        if -p < -.95*best[4][0] or -p <= upper:
+            break
+        rows = best[:4] + [(p, a, b)]
+        if -sum(r[0] for r in rows) < .05 or not exposures(rows) < before:
+            continue
+        totals_now = totals(rows)
+        if totals_now[2] > base_totals[2] + 1e-12 and min(totals_now) > min(base_totals) + 1e-12:
+            candidates.append((p, -min(totals_now), a, b))
+    if candidates:
+        p, _, a, b = min(candidates)
+        return p, a, b
+
+
 def _again(rec):
     """V65's grids and lines from the record's two parts, with plain loops. Deliberately not the engine's code."""
     own, grids = rec["v65"], []
@@ -296,6 +345,9 @@ def _again(rec):
                 if any(result(row[i]) != result(best[0][i]) for i in same):
                     best[4] = row
                     break
+        import v65_double as v65
+        if best[4] == pairs[4] and v65.coverage_approved(rec["day"], [x["fixture"] for x in rec["v63_reference"]["legs"]], rec["version"]):
+            best[4] = _check_price_swap(rec, pairs, grids) or best[4]
     return grids, [[f"{x[0]}-{x[1]}", f"{y[0]}-{y[1]}"] for _, x, y in best], -sum(p for p, _, _ in best)
 
 
@@ -468,6 +520,8 @@ def audit(ctx):
     import v57_big_five as daily
     import v65_double as v65
     root, now, finals = ctx.root, ctx.now, V._results(ctx.root)
+    import v65_coverage
+    trial = dict(verified=0, invalid=0, changed=0, official_hits=0, trial_hits=0, gained=0, lost=0)
     tables, bad, checked, rows, decided = {}, [], 0, {}, {track: {} for track in TRACKS}
     for track in TRACKS:
         rows[track], counts = [], defaultdict(int)
@@ -500,14 +554,26 @@ def audit(ctx):
             counts[state] += 1
             decided[track][day] = {"state": state, "engine_state": rec["v65"]["state"], "sha256": rec["record_sha256"]}
             if state == "verified":
-                rows[track].append({**_row(day, rec, [s["score"] for s in states]), "state": rec["v65"]["state"]})
+                scores = [s["score"] for s in states]
+                rows[track].append({**_row(day, rec, scores), "state": rec["v65"]["state"]})
+                if track == "official":
+                    try:
+                        result = v65_coverage.grade(root, rec, scores)
+                        if result:
+                            trial["verified"] += 1
+                            for key, value in result.items():
+                                trial[key] += int(value)
+                    except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError):
+                        trial["invalid"] += 1
+                        ctx.issue("coverage_trial", day, "The trial could not be reproduced. Excluded from comparison.", "zz-audit")
         tables[track] = {**pair_table(rows[track]), "states": dict(counts)}
     matches = match_table(root, now, finals)
     found = triggers(root, tables, matches, bad)
     if found["V65 clearly behind V63"]:
         ctx.issue("v65_behind", "register", "On the fresh matches V65 is clearly behind V63. The protocol asks for a rollback decision", "zz-update", "fail")
     done = {"reviews": reviews(root, now, finals), "skips": skips(root, now)}
-    report = {"checked_at": now.isoformat(), "engine": "V65", "research_only": True, "pairs": tables, "matches": matches, "decisions": decided, "rollback_triggers": found,
+    report = {"coverage_trial": {**trial, "version": v65_coverage.VERSION, "research_only": True},
+              "checked_at": now.isoformat(), "engine": "V65", "research_only": True, "pairs": tables, "matches": matches, "decisions": decided, "rollback_triggers": found,
               "superiority_proven": False, "alternative_pairs": _alternatives(root, now, finals), "ai_evidence": _ai(root, now, finals)}
     write(folder(root) / "scoreboard.json", {**report, "sha256": V.digest(report)})
     o = tables["official"]
