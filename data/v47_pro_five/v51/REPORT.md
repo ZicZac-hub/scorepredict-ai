@@ -1,22 +1,22 @@
 # V51 full-evidence research (generated)
 
-Written 2026-12-29T20:48:27.208543+00:00. Settled games looked at: 4455 (330 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
+Written 2026-12-30T00:15:24.316448+00:00. Settled games looked at: 4455 (330 big games). Historical research and held-out tests below are NOT genuine predictions; only picks locked before kickoff (section 1) are.
 
 ## 1. Genuine pre-kickoff exact five-double records, every version
 
 | Version | Verified | Hits | Hit rate | 95% range | Model expected hits | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| V47 pro five (sets) | 23 | 3 | 13% | 5%-32% | 2.78 |  |
-| Official daily pair (V48, big games from 11 Dec) | 21 | 1 | 5% | 1%-23% | 1.89 |  |
-| V49 challenger | 19 | 1 | 5% | 1%-25% | 2.14 |  |
-| V50 big-game double | 13 | 0 | 0% | 0%-23% | 0.89 |  |
-| V50 strong-team double | 17 | 1 | 6% | 1%-27% | 1.4 |  |
+| V47 pro five (sets) | 24 | 3 | 12% | 4%-31% | 2.94 |  |
+| Official daily pair (V48, big games from 11 Dec) | 22 | 1 | 4% | 1%-22% | 1.97 |  |
+| V49 challenger | 20 | 1 | 5% | 1%-24% | 2.28 |  |
+| V50 big-game double | 14 | 0 | 0% | 0%-22% | 0.96 |  |
+| V50 strong-team double | 18 | 1 | 6% | 1%-26% | 1.53 |  |
 | V50 Champions League Pro | 1 | 0 | 0% | 0%-79% | 0.06 |  |
-| V51 full evidence | 11 | 0 | 0% | 0%-26% | 0.77 |  |
-| V8 (original) | 31 | 1 | 3% | 1%-16% |  | matched pairs |
-| V25 | 31 | 2 | 6% | 2%-21% |  | matched pairs |
-| V45 daily selection | 7 | 1 | 14% | 3%-51% |  |  |
-| V47 Exact70 (many lines, a different bet) | 21 | 14 | 67% | 45%-83% | 14.74 | not comparable: covers far more scorelines |
+| V51 full evidence | 12 | 0 | 0% | 0%-24% | 0.85 |  |
+| V8 (original) | 34 | 1 | 3% | 1%-15% |  | matched pairs |
+| V25 | 34 | 2 | 6% | 2%-19% |  | matched pairs |
+| V45 daily selection | 6 | 1 | 17% | 3%-56% |  |  |
+| V47 Exact70 (many lines, a different bet) | 22 | 14 | 64% | 43%-80% | 15.44 | not comparable: covers far more scorelines |
 
 ## 2. Sources, weights and the later-days test
 
