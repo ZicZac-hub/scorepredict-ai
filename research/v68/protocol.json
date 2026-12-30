@@ -1,0 +1,86 @@
+{
+ "written": "2026-12-31, before any table of this study was made",
+ "question": "Which mixture of V65, V66 and V67, which pair and which five lines hit most often on matches the choice had not seen?",
+ "kind": "reconstructed replay of finished matches. Not prospective evidence. Earlier studies had looked at most of these days",
+ "matches": "every match with a verified 90-minute score for which V65, V66 and V67 all have a forecast one hour before kickoff from prices a lock accepts",
+ "engines": {
+  "V65": "0.65 V63 + 0.35 V64, the live weights. They were fitted on 13 to 27 December, which favours V65 here",
+  "V66": "football results alone",
+  "V67": "0.1 football + 0.9 bookmakers, the live weight"
+ },
+ "weights": {
+  "form": "linear pool, weights not negative, together one",
+  "fit": "maximum likelihood with a Dirichlet prior, by expectation maximisation",
+  "prior": {
+   "V65": 0.45,
+   "V66": 0.1,
+   "V67": 0.45
+  },
+  "prior_strength_in_matches": 200,
+  "walk_forward": "the weights of a day are fitted on results known before its midnight",
+  "least_training_matches": 200,
+  "compared_with": [
+   "V65",
+   "V66",
+   "V67",
+   "equal weights",
+   "the prior",
+   "bookmakers alone",
+   "V63",
+   "V64",
+   "V66 + Bookmakers",
+   "0.4 V63 + 0.6 V64"
+  ],
+  "rule": "The fitted pool is used when its walk-forward log loss is not worse than that of the prior. Otherwise the prior is used. The live weights are the fit on all matches."
+ },
+ "conditions": {
+  "signals": [
+   "fewer than five bookmakers",
+   "V65 and V67 more than 3 points apart",
+   "fewer than 30 known matches of one team"
+  ],
+  "form": "each group's weights shrunk to the common ones with 300 matches",
+  "rule": "Used only when the 95% range of the walk-forward gain on the common weights lies above zero. Otherwise saved as a private comparison."
+ },
+ "lines": {
+  "strategies": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F",
+   "G",
+   "H",
+   "I"
+  ],
+  "thresholds": [
+   0.99,
+   0.975,
+   0.95,
+   0.925,
+   0.9
+  ],
+  "doubles": "all matches of a day paired one after the other by kickoff, so no match counts twice. Also the 5 best separate pairs of each day",
+  "rule": "The five likeliest are issued unless another way gains hits net and its exact paired test, corrected for the number of ways tried, is below 0.05. V65's own line-five rule may be kept as the incumbent when it lost no hit, because it is the rule of the official pick and costs almost nothing."
+ },
+ "agreement": "For each double: how many lines the three engines share in their own fives. The hit rate of each count is compared with the stated chance.",
+ "claims": "No claim of better accuracy comes from this study. The record of V68 begins with its first sealed forecast.",
+ "amendment": {
+  "written": "2026-12-31, after the first table and before the second",
+  "why": "With a prior worth 200 matches the fitted shares never left the prior: the engines' forecasts are so alike that 1,120 matches hold little evidence against any mixture. The first table showed V67 alone ahead of the pool by 0.0033 a match (-0.0015 to +0.0065).",
+  "prior_strengths_compared": [
+   0.5,
+   1,
+   2,
+   5,
+   10,
+   25,
+   50,
+   100,
+   200
+  ],
+  "rule": "The strength of the prior is chosen each day on earlier days only, from the third tested day on. The live weights use the strength that did best on all tested days.",
+  "said_plainly": "This was decided after seeing a result. The walk-forward numbers of the second table are therefore exploratory."
+ }
+}
