@@ -42,6 +42,15 @@ FIFTH_RULE = "v65.1-fifth-1"
 FIFTH_RATIO, FIFTH_FLOOR = .95, .05
 
 
+def coverage_approved(day, fixtures, version):
+    """Owner-authorised Sydney day and named official pair, with home and away identity."""
+    if str(day) != "2026-12-31" or version != NAMED:
+        return False
+    keys = ("fixture_id", "home_team_id", "away_team_id")
+    return sorted(tuple(str(f.get(k)) for k in keys) for f in fixtures) == [
+        ("1557541", "36", "42"), ("1611461", "904", "911")]
+
+
 # ------------------------------------------------------------------ switch, weights, registration
 
 def switch(root):
@@ -169,13 +178,37 @@ def published_five(legs, day):
     return mass, lines, {"fifth_line": note}
 
 
+def _selected_five(made, day, version, parts):
+    """The preview and the lock use the same unrounded inputs. No trial file is read."""
+    import v65_coverage as coverage
+    legs = [leg for leg, _ in made]
+    picked = published_five(legs, day)
+    if not picked or not coverage_approved(day, [leg["fixture"] for leg in legs], version):
+        return picked
+    _, lines, policy = picked
+    note = policy["fifth_line"]
+    note["coverage_rule"] = coverage.VERSION
+    if note["changed"] or any(info["state"] != COMBINED for _, info in made):
+        return picked
+    grids = [leg["grid"] for leg in legs]
+    choice = coverage.compare(grids, lines, parts)
+    if choice is None:
+        return picked
+    issued = lines[:4] + [choice["line"]]
+    a, b = map(X.grid, grids)
+    mass = sum(float(a[X.cell(x)] * b[X.cell(y)]) for x, y in issued)
+    rank, _ = X.joint_rank(a, b, *map(X.cell, issued[4]))
+    note.update(changed=True, selected_rank=rank, coverage_swap=choice)
+    return mass, issued, policy
+
+
 def promote(ref, reg, w, answers, *, version=VERSION):
     """V63's sealed lock turned into V65's, or None when a "10 or more" cell could outrank a line.
 
     ``answers``: for each of the two matches (V64's adapter answer or None, why not)."""
     made = [combined(leg, a, why, w) for leg, (a, why) in zip(ref["legs"], answers)]
     legs = [m[0] for m in made]
-    got = published_five(legs, ref["day"])
+    got = _selected_five(made, ref["day"], version, _parts(ref["legs"], answers))
     if not got:
         return None
     mass, lines, policy = got
@@ -327,7 +360,7 @@ def preview(root, folder, now, day, view, legs):
     leagues = {str(f["fixture_id"]): f.get("league_id") for f in view["fixtures"]}
     got = answers_for(second, legs, leagues)
     made = [combined(leg, a, why, w) for leg, (a, why) in zip(legs, got)]
-    lines = published_five([m[0] for m in made], day)
+    lines = _selected_five(made, day, NAMED, _parts(legs, got))
     if not lines:
         return {**state, "state": "a folded score could outrank a line"}
     qa, qb = (X.grid(m[0]["grid"]) for m in made)
@@ -366,7 +399,11 @@ def _preview_parts(legs, answers):
 
 
 def preview_open(view, now):
-    return (len(view["fixtures"]) == 2 and V.utc(view["as_of"]) <= now < V.utc(view["expires"])
+    import v65_coverage
+    return (len(view["fixtures"]) == 2
+            and (not coverage_approved(view["day"], view["fixtures"], NAMED)
+                 or view["combination"]["fifth_line"].get("coverage_rule") == v65_coverage.VERSION)
+            and V.utc(view["as_of"]) <= now < V.utc(view["expires"])
             and all(now < V.utc(f["kickoff_utc"]) for f in view["fixtures"]))
 
 

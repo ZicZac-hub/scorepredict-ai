@@ -1,6 +1,6 @@
-"""Pre-kickoff comparison of official V65 lines with a less concentrated fifth line.
+"""Price-supported V65 coverage for an authorised pair and a separate pre-kickoff comparison.
 
-Only the critic records a trial. The audit can read and reproduce it, never backfill it.
+Only the critic records a trial for other pairs. The audit never backfills one.
 """
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,7 +40,7 @@ def compare(grids, lines, parts):
     if not risks:
         return None
     sources = ("V63", "V64", "exact-score prices")
-    if not all(all(k in part for k in sources) for part in parts):
+    if len(parts) != 2 or not all(all(k in part for k in sources) for part in parts):
         return None
     a, b = map(X.grid, grids)
     joint = np.outer(a.ravel(), b.ravel())
@@ -65,7 +65,7 @@ def compare(grids, lines, parts):
             continue
         mass = before - old + probability(pair)
         other = held + support(pair)
-        if mass < FIFTH_FLOOR or other[-1] <= base[-1] or other.min() <= base.min() + 1e-12:
+        if mass < FIFTH_FLOOR or other[-1] <= base[-1] + 1e-12 or other.min() <= base.min() + 1e-12:
             continue
         key = (-mass, -float(other.min()), pair)
         if best is None or key < best[0]:
@@ -89,6 +89,8 @@ def _body(rec, at):
             and rec["version"] in (v65.NAMED, v65.VERSION) and rec["v65"]["state"] == v65.COMBINED
             and utc(rec["cutoff"]) <= utc(rec["issued"]) <= at < min(utc(f["kickoff_utc"]) for f in fixtures)):
         return None
+    if v65.coverage_approved(rec["day"], fixtures, rec["version"]):
+        return None  # Already graded as an official fifth-line decision. Never count it as a trial.
     swap = None
     if not rec["v65"].get("fifth_line", {}).get("changed"):
         swap = compare([leg["grid"] for leg in rec["legs"]], rec["lines"], v65.parts_of(rec))

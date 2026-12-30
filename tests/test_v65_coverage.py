@@ -128,3 +128,85 @@ def test_agreement_does_not_suppress_review_or_bypass_limits(tmp_path, locked, m
     assert not run(NOW)["asked"] and not path.exists()
     item.update(track="official", locked=True)
     assert not run(NOW)["asked"] and read(path)["source"] == rec["record_sha256"]
+
+
+def authorised_inputs():
+    grids, parts = sample()
+    ids = [("1611461", "904", "911"), ("1557541", "36", "42")]
+    legs, answers = [], []
+    at = "2026-12-30T13:00:00+00:00"
+    for i, (fid, home, away) in enumerate(ids):
+        fixture = {"fixture_id": fid, "home_team_id": home, "away_team_id": away,
+                   "home_team": "H" + home, "away_team": "A" + away, "kickoff_utc": f"2026-12-30T19:{30*i:02d}:00Z"}
+        legs.append({"fixture": fixture, "grid": grids[i], "market_grid": parts[i]["exact-score prices"],
+                     "reliability": .85, "lineup": False, "player_adjustment": None})
+        answers.append(({"grid": grids[i], "fixture": fixture, "cutoff": at,
+                         "prices": {"newest_update": at, "newest_receipt": at}}, None))
+    return {"day": "2026-12-31", "prediction_engine": "V63", "status": "frozen", "legs": legs,
+            "cutoff": at, "issued": "2026-12-30T13:00:04+00:00"}, answers
+
+
+def issue(body, answers, version=engine.NAMED):
+    data = Path(__file__).resolve().parents[1] / "data"
+    folder = data / "zz_agents/exact_five_big"
+    ref = engine.seal(body)
+    rec = engine.promote(ref, engine.registration(folder), engine.weights(data), answers, version=version)
+    assert engine.unwrap(rec, folder, body["day"], version=version) == ref
+    assert shared.reproduce(rec) is None
+    return rec
+
+
+def test_authorised_pair_has_same_preview_lock_grade_and_independent_replay(monkeypatch):
+    import v65_site
+    body, answers = authorised_inputs()
+    rec = issue(body, answers)
+    assert rec["lines"] == LINES[:4] + [["1-0", "1-2"]]
+    note = rec["v65"]["fifth_line"]
+    assert note["selected_rank"] == 6 and note["coverage_swap"]["instead_of"] == LINES[4]
+    assert note["original_coverage"] > rec["coverage"] >= .05
+    assert rec["ranking_score"] == pytest.approx(.85 ** 2 * rec["coverage"])
+    assert trial._body(rec, engine.V.utc(rec["issued"])) is None
+    rows = [shared._row(body["day"], rec, s) for s in (LINES[4], rec["lines"][4])]
+    assert shared.pair_table(rows)["fifth_line"] == {"verified": 2, "changed": 2, "gained": 1, "lost": 1}
+    data = Path(__file__).resolve().parents[1] / "data"
+    at = engine.V.utc(body["cutoff"])
+    monkeypatch.setattr(engine.adapters, "Second", lambda *args: None)
+    monkeypatch.setattr(engine, "answers_for", lambda *args: answers)
+    view = {**body, "fixtures": [x["fixture"] for x in body["legs"]], "readiness": [], "coverage": .1,
+            "expires": (at + timedelta(minutes=10)).isoformat(), "lines": [dict(score1=a, score2=b) for a, b in LINES]}
+    preview = engine.preview(data, data / "zz_agents/exact_five_big", at, body["day"], view, body["legs"])
+    assert [[x["score1"], x["score2"]] for x in preview["lines"]] == rec["lines"]
+    assert preview["coverage"] == rec["coverage"] and sum(x["joint_probability"] for x in preview["lines"]) == rec["coverage"]
+    assert "Exact-score prices favour" in v65_site.of_preview(preview)["points"][0]
+    assert engine.fresh_enough(engine.seal(preview), view, at, body["legs"])
+    del preview["combination"]["fifth_line"]["coverage_rule"]
+    assert not engine.fresh_enough(engine.seal(preview), view, at, body["legs"])
+    tampered = {k: v for k, v in rec.items() if k != "record_sha256"}
+    tampered.update(lines=LINES, coverage=note["original_coverage"])
+    assert shared.reproduce(engine.seal(tampered))
+    with pytest.raises(ValueError):
+        engine.unwrap(engine.seal(tampered), data / "zz_agents/exact_five_big", rec["day"], version=engine.NAMED)
+
+
+@pytest.mark.parametrize("case", ["other_day", "other_pair", "wrong_team", "unofficial", "automatic", "missing_price", "no_support", "degraded"])
+def test_price_swap_requires_exact_authorisation_and_current_support(case):
+    body, answers = authorised_inputs()
+    version = engine.NAMED
+    if case == "other_day":
+        body["day"] = "2027-01-01"
+    if case == "other_pair":
+        body["legs"][0]["fixture"]["fixture_id"] = "100"
+    if case == "wrong_team":
+        body["legs"][0]["fixture"]["home_team_id"] = "100"
+    if case == "unofficial":
+        version = engine.UNOFFICIAL
+    if case == "automatic":
+        version = engine.VERSION
+    if case == "missing_price":
+        del body["legs"][0]["market_grid"]
+    if case == "no_support":
+        body["legs"][1]["market_grid"] = body["legs"][1]["grid"]
+    if case == "degraded":
+        answers[0] = (None, "missing")
+    rec = issue(body, answers, version)
+    assert rec["lines"] == LINES and not rec["v65"]["fifth_line"]["changed"]

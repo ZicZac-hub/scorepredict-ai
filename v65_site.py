@@ -75,6 +75,11 @@ def _line_notes(details, points):
     note = details.get("fifth_line")
     if not note or not note["changed"]:
         return points
+    swap = note.get("coverage_swap")
+    if swap:
+        return [f"Line 5 now covers {' and '.join(swap['line'])} instead of {' and '.join(note['original'])}. "
+                f"Exact-score prices favour the change. V65 estimates {swap['after']:.2%} for all five lines combined, "
+                f"down from {swap['before']:.2%}.", *points]
     return [f"Line 5 covers a different match result. Its original scores were {' and '.join(note['original'])}.", *points]
 
 

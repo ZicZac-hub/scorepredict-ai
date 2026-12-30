@@ -248,6 +248,55 @@ def register(ctx):
 
 # ------------------------------------------------------------------ zz-audit's own arithmetic
 
+def _check_price_swap(rec, pairs, grids):
+    """Independent search over the original ranking. No saved fifth-line decision is an input."""
+    legs, details = rec["v63_reference"]["legs"], rec["v65"]["matches"]
+    if any(m["state"] != "combined" for m in details) or any(not leg.get("market_grid") for leg in legs):
+        return None
+    best = pairs[:5]
+
+    def exposures(rows):
+        required = set()
+        for i in (1, 2):
+            scores = [r[i] for r in rows]
+            if max(h + a for h, a in scores) < 3:
+                required.add((i, "under"))
+            if max(h for h, _ in scores) == 0:
+                required.add((i, "no home goal"))
+            if max(a for _, a in scores) == 0:
+                required.add((i, "no away goal"))
+            results = {int(np.sign(h - a)) for h, a in scores}
+            if len(results) == 1:
+                required.add((i, results.pop()))
+        return required
+
+    before = exposures(best)
+    if not before:
+        return None
+    sources = [[shape.grid(leg["grid"]) for leg in legs],
+               [shape.grid(m["v64"]["grid"]) for m in details],
+               [shape.grid(leg["market_grid"]) for leg in legs]]
+
+    def totals(rows):
+        return [sum(float(a[x] * b[y]) for _, x, y in rows) for a, b in sources]
+
+    base_totals = totals(best)
+    upper = max(max(max(q[10]), max(r[10] for r in q)) * max(map(max, grids[1-i])) for i, q in enumerate(grids))
+    candidates = []
+    for p, a, b in pairs[5:]:
+        if -p < -.95*best[4][0] or -p <= upper:
+            break
+        rows = best[:4] + [(p, a, b)]
+        if -sum(r[0] for r in rows) < .05 or not exposures(rows) < before:
+            continue
+        totals_now = totals(rows)
+        if totals_now[2] > base_totals[2] + 1e-12 and min(totals_now) > min(base_totals) + 1e-12:
+            candidates.append((p, -min(totals_now), a, b))
+    if candidates:
+        p, _, a, b = min(candidates)
+        return p, a, b
+
+
 def _again(rec):
     """V65's grids and lines from the record's two parts, with plain loops. Deliberately not the engine's code."""
     own, grids = rec["v65"], []
@@ -296,6 +345,9 @@ def _again(rec):
                 if any(result(row[i]) != result(best[0][i]) for i in same):
                     best[4] = row
                     break
+        import v65_double as v65
+        if best[4] == pairs[4] and v65.coverage_approved(rec["day"], [x["fixture"] for x in rec["v63_reference"]["legs"]], rec["version"]):
+            best[4] = _check_price_swap(rec, pairs, grids) or best[4]
     return grids, [[f"{x[0]}-{x[1]}", f"{y[0]}-{y[1]}"] for _, x, y in best], -sum(p for p, _, _ in best)
 
 
