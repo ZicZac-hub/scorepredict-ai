@@ -118,7 +118,9 @@ RESEARCH = "data/v68/dossiers"
 
 def data_collection(w):
     got = collector.collect(w.root, w.now, w.env, w.request)
-    words = [f"{k}: {', '.join(v)}" for k, v in got["pair"].items()] + [f"{k}: {v['saved']} matches got fresh prices with {v['requests']} requests" for k, v in got["sweeps"].items()]
+    words = [f"{k}: {', '.join(v)}" for k, v in got["pair"].items()] + [f"{k}: {v['saved']} price snapshots saved with {v['requests']} requests" for k, v in got["sweeps"].items()]
+    if got.get("why_not"):
+        words.append(got["why_not"])
     return result("; ".join(words) or "nothing is needed now", findings=words, missing=[got["why_not"]] if got.get("why_not") and (got["due"]["pair"] or got["due"]["sweeps"]) else [], sources=["API-Football", "the shared archive", "V67's stored answers"], matches=len(got["pair"]),
                   problems=got["faults"], evidence=got, after=collector.next_sweep(w.root, w.now), requests=got["sent"])
 
@@ -553,12 +555,12 @@ def system_health(w):
     faults += [f"{AGENTS[k][1]}: {s}" for k, s in state.items() if s in ("failed", "stale", "disconnected") and others[k]]
     sent = notify.run(w.root, w.now, w.env, w.post)
     used = C.read(base/"usage"/f"{w.now.date().isoformat()}.json") or {}
-    newest = max((p.stat().st_mtime for p in (w.root/"zz_agents/v66/raw").glob("*.json")), default=None)
+    newest = max((at for at, _, _ in S.S67.feeds(w.root, w.now)), default=None)
     size = sum(p.stat().st_size for p in base.rglob("*") if p.is_file())
     if size > 400_000_000:
         faults.append("data/v68 is larger than 400 MB")
     return result(f"{sum(s in ('running', 'successful') for s in state.values())} of {len(state)} workers alive. Messages: {sent['mode']}, {sent['new_messages']} new. {used.get('sent', 0)} of {collector.PER_DAY} own requests used", findings=[f"Telegram: {sent['mode']}"], problems=faults + [f"Telegram: {x}" for x in sent["faults"]], sources=["the workers' own reports"], missing=["no Telegram place is named: messages stay a dry run"] if sent["mode"] != "send" else [],
-                  evidence={"workers": state, "telegram": sent, "bytes": size, "requests": used, "newest_fixture_list": newest and C.stamp(newest).isoformat(), "code": S.CODE, "revision": w.env.get("GITHUB_SHA"), "rollback": "repository variable V68_ENGINE=off, or data/v68/switch.json to off"})
+                  evidence={"workers": state, "telegram": sent, "bytes": size, "requests": used, "newest_fixture_list": newest and newest.isoformat(), "code": S.CODE, "revision": w.env.get("GITHUB_SHA"), "rollback": "repository variable V68_ENGINE=off, or data/v68/switch.json to off"})
 
 
 JOBS = {"data-collection": data_collection, "pair-selection": pair_selection, "result-settlement": result_settlement, "team-performance": team_performance, "opponent-analysis": opponent_analysis, "player-intelligence": player_intelligence, "injuries-and-lineups": injuries_and_lineups, "tactical-analysis": tactical_analysis,

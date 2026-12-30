@@ -165,8 +165,14 @@ def register(root, found, s):
         rec = C.read(C.path_of(root, "decisions", folder.name))
         recs = {k: C.read(folder/f"{C.MAIN}-{k}.json") for k in C.ENGINES}
         slate = C.read(C.path_of(root, "slates", folder.name)) or {}
-        if rec is None or not all(r and C.intact(r) and rec["engines"][k]["sealed"] == r["sha256"] for k, r in recs.items()):
+        if not S.valid(rec) or rec["day"] != folder.name or rec["track"] != C.MAIN:
             continue
+        if not C.intact(slate) or slate["sha256"] != rec.get("slate_sha256") or slate.get("cutoff") != rec["cutoff"]:
+            continue
+        if not all(E.valid(r, k, folder.name, rec["cutoff"]) and rec["engines"][k]["sealed"] == r["sha256"]
+                   and slate["engines"][k] == r["sha256"] for k, r in recs.items()):
+            continue
+        frozen = C.checked_weights(rec["weights"]["used"])
         for f in slate.get("matches") or ():
             fid = f["fixture_id"]
             got = {k: r["answers"].get(fid) for k, r in recs.items()}
@@ -178,7 +184,7 @@ def register(root, found, s):
                 continue
             seen.add(fid)
             parts = got["V65"]["parts"]
-            grids = {**{k: x["grid"] for k, x in got.items()}, "V63": parts["V63"], "V64": parts["V64"], "Bookmakers alone": got["V67"]["parts"]["bookmakers"], "Football alone": got["V67"]["parts"]["football"], "V68": M.pool({k: x["grid"] for k, x in got.items()}, s["weights"]), "equal weights": M.pool({k: x["grid"] for k, x in got.items()}, {k: 1/3 for k in C.ENGINES[:2]} | {"V67": 1 - 2/3})}
+            grids = {**{k: x["grid"] for k, x in got.items()}, "V63": parts["V63"], "V64": parts["V64"], "Bookmakers alone": got["V67"]["parts"]["bookmakers"], "Football alone": got["V67"]["parts"]["football"], "V68": M.pool({k: x["grid"] for k, x in got.items()}, frozen), "equal weights": M.pool({k: x["grid"] for k, x in got.items()}, {k: 1/3 for k in C.ENGINES[:2]} | {"V67": 1 - 2/3})}
             out.append({"day": folder.name, "fixture_id": fid, "league": f["league"], "score": M.text(score), "bookmakers": f["bookmakers"], "absence_list": f["absence_list"], "kickoff_utc": f["kickoff_utc"], "arms": {k: None if q is None else measure(M.grid(q), score) for k, q in grids.items()}})
     return out, waiting
 
@@ -241,7 +247,7 @@ def board(root, now, s, found):
             states[path.stem][status] += 1
     skipped = sorted(p.stem for p in (C.folder(root)/"skips").glob("????-??-??.json"))
     done = {d: x for d, x in main.items() if x[1].get("state") in DONE}
-    levels, shared, ways, alternative = defaultdict(list), defaultdict(list), defaultdict(lambda: [0, 0, 0]), [0, 0, 0, 0]
+    levels, shared, ways, alternative = defaultdict(list), defaultdict(list), defaultdict(lambda: [0, 0, 0, 0]), [0, 0, 0, 0]
     seen = defaultdict(int)
     for day, (rec, g) in main.items():
         level = rec["consensus"]["classification"]["level"]
@@ -252,9 +258,15 @@ def board(root, now, s, found):
         levels[level].append(row)
         shared[str(rec["consensus"]["shared_lines"]["all_three"])].append(row)
         alternative = [alternative[0] + 1, alternative[1] + g["alternative_five_won"], alternative[2] + (g["alternative_five_won"] and not won), alternative[3] + (won and not g["alternative_five_won"])]
-        for k, x in ((C.read(C.path_of(root, "comparisons", day, "lines")) or {}).get("strategies") or {}).items():
+        comparison = C.read(C.path_of(root, "comparisons", day, "lines"))
+        if not C.intact(comparison) or comparison.get("decision") != rec["sha256"]:
+            continue
+        for k, x in comparison["strategies"].items():
             hit, w = g["scores"] in x["lines"], ways[k]
-            w[0], w[1], w[2] = w[0] + 1, w[1] + hit, w[2] + (hit and not won)
+            w[0] += 1
+            w[1] += hit
+            w[2] += hit and not won
+            w[3] += won and not hit
     rows, waiting = register(root, found, s)
     table = match_table(rows)
     ranks = [(C.read(C.path_of(root, "reviews", d)) or {}).get("rank") for d in done]
@@ -262,7 +274,7 @@ def board(root, now, s, found):
     against = compared(root, found, main)
     return {"at": C.utc(now).isoformat(), "version": C.VERSION, "kind": "prospective: every forecast was sealed before its first kickoff", "days": {"decided": len(main), "no_qualified_pick": len(skipped), "finished": len(done)}, "main": {**tally(tracks[C.MAIN]), "states": dict(states[C.MAIN]), "history": [{"day": d, "won": x[1]["state"] == "won", "coverage": x[0]["coverage"], "level": x[0]["consensus"]["classification"]["level"]} for d, x in sorted(done.items())]},
             "tracks": {k: {**tally(tracks[k]), "states": dict(states[k])} for k in (C.MAIN, *C.STAGES)}, "levels": {k: {"forecasts": seen[k], **tally(levels[k])} for k in N.LEVELS}, "shared_lines": {k: tally(v) for k, v in sorted(shared.items())},
-            "alternative_five": dict(zip(("pairs", "hits", "gained", "lost"), alternative)), "strategies": {k: {"pairs": n, "hits": h, "gained": a, "lost": a + sum(x[1] for x in tracks[C.MAIN]) - h} for k, (n, h, a) in sorted(ways.items())},
+            "alternative_five": dict(zip(("pairs", "hits", "gained", "lost"), alternative)), "strategies": {k: {"pairs": n, "hits": h, "gained": a, "lost": lost} for k, (n, h, a, lost) in sorted(ways.items())},
             "ranks": {"1 to 5": sum(r is not None and r <= 5 for r in ranks), "6 to 10": sum(r is not None and 5 < r <= 10 for r in ranks), "11 to 20": sum(r is not None and 10 < r <= 20 for r in ranks), "later": sum(r is not None and r > 20 for r in ranks)},
             "matches": table, "matches_waiting": waiting, "against_V65": against, "promotion": promotion(protocol, len(done), table, against, C.utc(now))}
 

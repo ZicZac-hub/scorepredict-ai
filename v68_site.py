@@ -62,7 +62,11 @@ def day_state(root, day, now):
         state = g.get("state") or "pending"
         return ("locked" if state == "pending" and now < C.utc(rec["first_kickoff"]) else state), rec, g, out
     if C.path_of(root, "skips", day).exists():
-        return "skipped", None, {}, out
+        skip = C.read(C.path_of(root, "skips", day)) or {}
+        return "skipped", None, {}, skip.get("last_look") or out
+    attempt = C.read(S.waiting(root, day)) or {}
+    if attempt.get("route") in ("midnight", "late"):
+        return "researching", None, {}, attempt
     if out.get("forecast"):
         lock = S.opens(root, day, now)[0]
         return ("ready" if C.timedelta(0) <= lock - now < C.timedelta(hours=1) else "provisional"), {**out["forecast"], "cutoff": out["at"]}, {}, out
@@ -78,8 +82,11 @@ def days(root, now, chosen):
     out = []
     for d in some:
         path = C.path_of(root, "decisions", d)
-        g = (C.read(R.result_path(root, d, C.MAIN)) or {}).get("state") if path.exists() else None
-        out.append({"day": d, "state": g if g and g != "pending" else "locked" if path.exists() else "skipped" if C.path_of(root, "skips", d).exists() else "provisional" if (C.read(C.path_of(root, "outlook", d)) or {}).get("forecast") else "researching", "today": d == today})
+        if path.exists():
+            state, _, _, _ = day_state(root, d, now)
+            out.append({"day": d, "state": state, "today": d == today})
+            continue
+        out.append({"day": d, "state": "skipped" if C.path_of(root, "skips", d).exists() else "provisional" if (C.read(C.path_of(root, "outlook", d)) or {}).get("forecast") else "researching", "today": d == today})
     return out
 
 
@@ -131,8 +138,9 @@ def explained(rec, out, locked, dossier, answers, s):
         some = [(a["match"], a["answer"], a["received"]) for x in answers.values() for n, a in x.items() if n == name]
         if some or name == "claude":
             rows.append([f"What did {ai.NAMES[name]} find?", [f"{m}: likely {', '.join(a['likely_scores'][:3])}. {a['how_the_favourite_could_fail']}" + "".join(f" {n['fact']} ({n['source']})" for n in a["news"][:3]) for m, a, _ in some] or "Nothing yet. No answer of this service is stored for these matches, and none is made up."])
-    used = rec["matches"][0]["shares"]
-    rows.append(["How were the engines weighted?", ", ".join(f"{k} {pct(used.get(k) or 0)}" for k in C.ENGINES) + f". {s['why']}"])
+    weights = [f"Match {letter} " + ", ".join(f"{k} {pct(m['shares'][k])}" for k in C.ENGINES)
+               for letter, m in zip("AB", rec["matches"])]
+    rows.append(["How were the engines weighted?", [*weights, (rec.get("weights") or s)["why"]]])
     rows.append(["How many goals were expected?", [f"{n}: {m['comparison']['engines']['V68']['expected_goals'][0]:.2f} to {m['comparison']['engines']['V68']['expected_goals'][1]:.2f}" for n, m in zip(names, rec["matches"])]])
     rows.append(["Why these exact scores?", "All 10,000 pairs of a score of match A and a score of match B were ranked. " + " ".join(f"Line {d['line']}: {line(d['scores'])}, {pct(d['chance_a'])} times {pct(d['chance_b'])} is {pct(d['chance'], 2)}." for d in rec["detail"])])
     f5 = rec["fifth_line"]
@@ -166,11 +174,18 @@ def official(root, day, now, found=None):
 def one_day(root, day, now, s, board, found):
     state, rec, g, out = day_state(root, day, now)
     locked = bool(rec and rec.get("sha256"))
+    if locked:
+        # The last preview can be hours older than the final comparison.
+        slate = C.read(C.path_of(root, "slates", day)) or {}
+        linked = C.intact(slate) and slate["sha256"] == rec.get("slate_sha256")
+        cards = sorted(slate["matches"], key=lambda c: -c["five_scores"]) if linked else []
+        out = {**rec["selection"], "at": rec["cutoff"], "candidates": cards}
     base = {"day": day, "state": state, "label": STATES[state], "official": official(root, day, now, found), "seen": pick(out, "at", "listed", "open_senior_matches", "worked_out", "pairs_compared", "pairs_eligible", "why", "football") if out else None, "refused": (out or {}).get("refused"), "engines_now": (out or {}).get("engines"), "candidates": ((out or {}).get("candidates") or [])[:24],
             "timeline": ((C.read(C.folder(root)/"timeline"/f"{day}.json") or {}).get("changes") or [])[-14:][::-1]}
     if state not in ("off", "skipped", "invalid") and not locked:
         first, midnight = S.opens(root, day, now)
-        base["lock_at"] = (first if now < first else midnight).isoformat()
+        if now < midnight:
+            base["lock_at"] = (first if now < first else midnight).isoformat()
     if state == "invalid":
         base["why"] = ["The saved record failed its check, so its scores are withheld"]
     if state == "skipped":
@@ -193,6 +208,11 @@ def moments(root, day, rec, now):
     for name, minutes in C.STAGES.items():
         x, at = C.read(S.stage_path(root, day, name)), C.utc(rec["first_kickoff"]) - C.timedelta(minutes=minutes)
         g = C.read(R.result_path(root, day, name)) or {}
+        if x and (not C.intact(x) or x.get("day") != day or x.get("track") != name or
+                  x.get("status") == "forecast" and (not S.valid(x) or x.get("decision") != rec["sha256"])):
+            x = {"status": "invalid", "why": ["The check does not match the sealed decision."]}
+        if not x or not x.get("sha256") or g.get("forecast") != x["sha256"]:
+            g = {}
         out.append({"name": name, "at": at.isoformat(), "state": (x or {}).get("status") or ("to come" if now < at + C.STAGE_WAIT else "not made"), "why": (x or {}).get("why"), "coverage": (x or {}).get("coverage"), "kept": (x or {}).get("kept_lines"), "lines": (x or {}).get("lines"), "moved": (x or {}).get("moved"), "result": g.get("state")})
     return out
 
@@ -231,7 +251,9 @@ def record(root, board):
     rows = []
     for path in sorted((C.folder(root)/"decisions").glob("????-??-??.json"), reverse=True)[:200]:
         rec, g = C.read(path) or {}, C.read(R.result_path(root, path.stem, C.MAIN)) or {}
-        if rec.get("lines"):
+        if S.valid(rec) and rec["day"] == path.stem and rec["track"] == C.MAIN:
+            if g.get("forecast") != rec["sha256"]:
+                g = {}
             rows.append({"day": path.stem, "matches": [S.named(f) for f in rec["fixtures"]], "leagues": [f["league"] for f in rec["fixtures"]], "kickoffs": [f["kickoff_utc"] for f in rec["fixtures"]], "lines": rec["lines"], "coverage": rec["coverage"], "level": rec["consensus"]["classification"]["name"], "state": g.get("state") or "pending", "scores": g.get("scores"), "line": g.get("line"), "issued": rec["issued"], "seal": rec["sha256"][:16]})
     study = C.read(agents.STUDY) or {}
     return {"board": {k: v for k, v in board.items() if k != "outside_ai"}, "outside_ai": board.get("outside_ai") or {}, "history": rows, "skipped": [{"day": p.stem, "why": (C.read(p) or {}).get("why")} for p in sorted((C.folder(root)/"skips").glob("????-??-??.json"), reverse=True)[:60]], "protocol": C.read(C.folder(root)/"protocol.json"),
@@ -247,7 +269,11 @@ def system(root, now, s):
     base, health = C.folder(root), (C.read(agents.report_path(root, "system-health")) or {}).get("evidence") or {}
     state, asked = C.read(ai.state_path(root)) or {}, (C.read(agents.report_path(root, "data-collection")) or {}).get("evidence") or {}
     used = C.read(base/"usage"/f"{C.utc(now).date().isoformat()}.json") or {}
-    services = state.get("services") or {}
+    services = dict(state.get("services") or {})
+    for agent in ("claude-research", "outside-ai"):
+        report = C.read(agents.report_path(root, agent)) or {}
+        for name, row in ((report.get("evidence") or {}).get("services") or {}).items():
+            services.setdefault(name, row)
     return {"agents": sorted(rows, key=lambda r: r["n"]), "ai": [{"name": ai.NAMES[k], **pick(services.get(k) or {"state": "not asked yet"}, "state", "model", "last_answer", "answers", "retry_at", "missing", "checked")} for k in ai.SERVICES], "ai_spent": state.get("spent") or {}, "ai_limit": ai.DAILY_USD, "ai_questions": ai.PER_DAY,
             "api": {"account": asked.get("account"), "own_used": used.get("sent", 0), "own_limit": collector.PER_DAY, "by": used.get("by") or {}, "faults": asked.get("faults") or [], "why_not": asked.get("why_not"), "newest_fixture_list": health.get("newest_fixture_list")},
             "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),
@@ -268,7 +294,7 @@ def first_shown(root, now):
     today = max(C.sydney_day(now), C.FIRST_DAY)
     for d in (today, C.later(today, 1)):
         rec = C.path_of(root, "decisions", d)
-        if not rec.exists() or (C.read(R.result_path(root, d, C.MAIN)) or {}).get("state") not in R.CLOSED:
+        if not rec.exists() or day_state(root, d, now)[0] not in set(R.CLOSED) - {"invalid"}:
             return d
     return today
 
@@ -280,7 +306,7 @@ def payload(root, now=None, day=None):
     key, at = (str(root), day), time.monotonic()
     with _LOCK:
         held = _CACHE.get(key)
-        if held and at - held[0] < KEEP and held[2] == now.date():
+        if held and at - held[0] < KEEP and held[2] == C.sydney_day(now):
             return {**held[1], "now": now.isoformat()}
     s, board = C.settings(root), C.read(C.folder(root)/"scoreboard.json") or {}
     found = R.Scores(root, now)
@@ -290,7 +316,7 @@ def payload(root, now=None, day=None):
     with _LOCK:
         if len(_CACHE) > 12:
             _CACHE.clear()
-        _CACHE[key] = at, out, now.date()
+        _CACHE[key] = at, out, C.sydney_day(now)
     return out
 
 
