@@ -188,7 +188,7 @@ def view(at, lines=None):
     return {"day": DAY, "prediction_engine": "V63", "state": "preview only", "fixtures": f, "lines": lines, "coverage": .2, "expires": (at + 60*M).isoformat(), "readiness": []}
 
 
-def test_a_preview_expires_and_can_never_be_graded_or_locked(live):
+def test_a_preview_expires_and_can_never_be_graded_or_locked(live, monkeypatch):
     live["tick"](NOW - 200*M)
     root, at = live["root"], NOW - 100*M
     q = v63.shape.grid(np.outer(*[[.4, .3, .2, .1] + [0]*7]*2))
@@ -197,10 +197,27 @@ def test_a_preview_expires_and_can_never_be_graded_or_locked(live):
     assert got["prediction_engine"] == "V65" and got["preview_only"] is True and got["eligible_for_grading"] is False and len(got["lines"]) == 5
     assert got["combination"]["state"] == "combined" and got["v64_lines"] and got["critic"]["changes_scores"] is False
     assert v65.fresh_enough(got, view(at), at + 2*M) and not v65.fresh_enough(got, view(at), at + 5*M) and not v65.fresh_enough(got, view(at), at + 61*M)
+    assert v65.fresh_enough(got, view(at), at, legs)
+    assert not v65.fresh_enough(got, view(at), at - M, legs)
+    assert not v65.fresh_enough(got, view(at), at, [])
+    assert not v65.fresh_enough(got, view(at), at, [{**legs[0], "market_grid": q.tolist()}, legs[1]])
+    assert not v65.fresh_enough(got, view(at), at, [{**legs[0], "grid": q[::-1].tolist()}, legs[1]])
+    changed = view(at)
+    changed["fixtures"][0]["kickoff_utc"] = (KO + M).isoformat()
+    assert not v65.fresh_enough(got, changed, at, legs)
+    assert not v65.fresh_enough(got, {**view(at), "readiness": [{"lineup": True}]}, at, legs)
     write(D.folder(root) / v65.PREVIEW, got)
     import v65_site
     assert v65_site.preview(root, at + M, DAY) and v65_site.preview(root, at + 61*M, DAY) is None
     assert Z65.sets(root, at + M)[0]["locked"] is False and Z65.sets(root, at + 61*M) == []
+    for t in (at - M, at + 60*M):
+        assert not Z65.sets(root, t) and v65_site.preview(root, t, DAY) is None
+    assert not v65.preview_open({**got, "expires": (KO + M).isoformat()}, KO)
+    def fail(*args):
+        raise ValueError("bad grid")
+    monkeypatch.setattr(v65, "preview", fail)
+    assert tasks.v65_preview(context(root, at), D.folder(root), DAY, changed, legs)["state"] == "unavailable"
+    assert not Z65.sets(root, at) and v65_site.preview(root, at, DAY) is None
     assert live["saved"]() is None and Z65.audit(context(root, at, agent="zz-audit"))["metrics"]["checked"] == 0
 
 
@@ -230,6 +247,30 @@ def final(f, home, away, *, at=KO + 130*M, status="FT", **more):
 def graded(live, finals, at=KO + 200*M):
     row, = site.rows(live["root"], at, finals)
     return row["status"], row["actual_scores"], row["hit"], row["winning_line"]
+
+
+def test_trial_waits_for_verified_finals_and_bad_trial_cannot_disqualify_an_official_hit(live, monkeypatch):
+    import v65_coverage as trial
+    live["tick"]()
+    rec, root = live["saved"](), live["root"]
+    body = trial._body(rec, NOW + M)
+    path = trial._path(root, DAY)
+    base.slate._once(path, body)
+    a, b = (x["fixture"] for x in rec["legs"])
+    hit = [[int(n) for n in s.split("-")] for s in rec["lines"][0]]
+    finals = final(a, *hit[0])
+    monkeypatch.setattr(V, "_results", lambda _: finals)
+    def audit():
+        Z65.audit(context(root, KO + 200*M, agent="zz-audit"))
+        return read(Z65.folder(root) / "scoreboard.json")
+    assert audit()["coverage_trial"]["verified"] == 0
+    finals.update(final(b, *hit[1]))
+    counts = audit()["coverage_trial"]
+    assert counts["verified"] == counts["official_hits"] == counts["trial_hits"] == 1
+    path.write_text("corrupt")
+    report = audit()
+    assert report["coverage_trial"]["invalid"] == 1
+    assert report["decisions"]["official"][DAY]["state"] == "verified"
 
 
 def test_a_v65_pick_is_graded_on_both_regulation_scores_of_one_line(live):

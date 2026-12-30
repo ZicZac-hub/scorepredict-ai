@@ -111,7 +111,7 @@ def preview(root, now, day):
     view = read(_folder(root) / v65.PREVIEW) or {}
     try:
         if not (view["day"] == day and slate.intact(view) and view["prediction_engine"] == "V65" and view["preview_only"] is True
-                and V.utc(view["as_of"]) <= now <= V.utc(view["expires"]) and v65.active(root, _folder(root), day, V.utc(view["as_of"]))):
+                and v65.preview_open(view, now) and v65.active(root, _folder(root), day, V.utc(view["as_of"]))):
             return None
     except (KeyError, TypeError, ValueError, AttributeError):
         return None

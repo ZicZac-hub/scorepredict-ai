@@ -18,6 +18,20 @@ If V64 has no answer for a match, that match keeps V63's grid and the record say
 
 V63 and V64 read many of the same bookmakers, so their agreement is not independent evidence. The combination is a weighted mean, not a product, and each record lists the shared bookmakers.
 
+## When one event could rule out all five lines
+
+The critic shows the largest shared risk and flags the other match too if its largest risk is at least 40%. On an open official V65 preview, that threshold triggers a request to review stored prices and news even when the models agree. The existing window runs from 12 hours before the first kickoff until 30 minutes before it, excluding that final half hour. Existing queue limits and provider budgets apply. The 40% threshold is a review setting. It has no effect on probability estimates or sealed decisions.
+
+The preview refreshes when fixtures, kickoff, lineup status, accepted prices or the V63 grid change. The page and agents both reject previews from the future, expired previews and previews at or after kickoff. A failed recomputation retires the old preview.
+
+### Separate fifth-line comparison
+
+Only a fully combined official lock seen before kickoff can enter this comparison. The critic saves one sealed observation per Sydney day under `data/zz_agents/v65/coverage_trial/`. It preserves the four leading lines and any fifth line already changed by V65.1. Otherwise it tests whether a close alternative removes a shared dependency on a clean sheet, at most two goals, or a single match result without introducing any of those dependencies elsewhere.
+
+The replacement must meet the same 95% line threshold, 5% total floor and grouped-score check. Exact-score prices must favour the change and the lowest of the V63, V64 and price estimates for the five lines must increase. Among qualifying alternatives the trial prefers the highest combined probability. The combined estimate can still decrease. These sources share information.
+
+After both regulation scores are verified, the audit reproduces the observation against the sealed decision and counts hits gained and lost in `coverage_trial` in `data/zz_agents/v65/scoreboard.json`. Damaged comparisons are excluded and flagged. Missing observations stay missing. No result automatically changes the official five. To stop this experiment, revert the change and retain the sealed files for independent review.
+
 ## V65 chooses the two matches itself, days ahead
 
 From **30 December 2026** only V65 chooses the official pair (owner, 28 December 2026). Matches the owner gives go into `v59_owner_pair.EXTRAS` and are the **unofficial** pair, locked and graded apart. An entry in `PAIRS` for such a day is read as unofficial too.
