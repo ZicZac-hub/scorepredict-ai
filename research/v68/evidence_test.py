@@ -12,7 +12,11 @@ from types import SimpleNamespace
 import numpy as np
 
 import engines_study as study
-from later_days import C, M, MARKET, ROOT, football, market, news, variants
+from later_days import C, M, MARKET, ROOT, SETTINGS, market, variants
+import v64_data as news
+import v67_football as football
+import v67_results as results
+import v68_select as selection
 import v67_players as players
 
 
@@ -104,6 +108,45 @@ def compare(m, qs, tags, ids, label):
         daily = study.best(m, base, ids, 1)
         one = study.played(m, base, daily, name)[0]
         print('WRITE', name, sum(hits), study.paired(hits, ref), 'one', sum(one), len(one))
+    for keep in (.9, .925, .975, .99):
+        hits, _ = study.played(m, base, pairs, 'B', keep)
+        print('KEEP', keep, sum(hits), study.paired(hits, ref))
+    for day in sorted(set(m.day[ids])):
+        these = [k for k, (i, _) in enumerate(pairs) if m.day[i] == day]
+        print('DATE', day, len(these), sum(ref[k] for k in these), round(sum(expected[k] for k in these), 3))
+
+
+def midnight(m, w):
+    """Two actual common-cutoff slates. Use only earlier training days, both arms on midnight prices."""
+    scores = results.Scores(ROOT, C.utc(C.read(ROOT / "v68/agents/pair-selection.json")["finished"]))
+    for day in ('2026-12-30', '2026-12-31'):
+        at = C.midnight(day)
+        idx = np.flatnonzero(m.day == day)
+        if len(idx):
+            weights = w[idx[0]]
+        else:
+            past = (m.day < day) & (m.known < at.timestamp())
+            weights = study.fit(study.chances(m)[past], steps=20000)
+        s = {**SETTINGS, "weights": dict(zip(C.ENGINES, weights))}
+        _, games, recs, _ = selection.ask_all(ROOT, day, lambda: at)
+        rows, lost = selection.rows_of(games, recs, s)
+        rows = [r for r in rows if C.utc(r["fixture"]["kickoff_utc"]) >= at+C.LAST_LOCK+C.PRICE_LEAD]
+        earlier = at - timedelta(minutes=14)
+        stable = [r for r in rows if market.answer(ROOT, r["fixture"], earlier, MARKET, until=at+C.PRICE_LEAD)[0]]
+        print('MIDNIGHT', day, weights, [r['fixture']['fixture_id'] for r in rows],
+              [r['fixture_id'] for r in lost if not r['why'].startswith('V67: prices')])
+        for which, eligible in [('already priced', stable), ('wider', rows)]:
+            pairs, _ = selection.pairs_of(eligible)
+            if not pairs:
+                print('PICK', day, which, len(eligible), 'no pair')
+                continue
+            _, i, j = pairs[0]
+            a, b = selection.ordered(eligible[i], eligible[j])
+            found = [scores.of(x['fixture'], at) for x in (a, b)]
+            lines = selection.lines_for(a, b, s)
+            hit = (tuple(tuple(x[1]) for x in found) in {r[1:] for r in lines}
+                   if lines and all(x[0] == 'finished' for x in found) else None)
+            print('PICK', day, which, len(eligible), [x['fixture']['fixture_id'] for x in (a,b)], found, hit)
 
 
 def run(work):
@@ -114,12 +157,14 @@ def run(work):
     ids = np.flatnonzero(np.isin(m.day, held))
     share = w[:, 0, None, None]/np.maximum(1-w[:, 1, None, None], 1e-12)
     qs = variants(*(m.q[k] for k in C.ENGINES), m.q['V64'], m.q['Bookmakers alone'], study.pooled(m, w), share)
+    print('RECEIPTS', len(ids), int((m.known[ids] == m.t[ids]+3*3600).sum()))
     new, tags = experiments(m, foot, qs['V68'], ids)
     qs.update(new)
     compare(m, qs, tags, ids, 'all later dates')
     late = ids[m.day[ids] > '2026-12-27']
     if len(late):
         compare(m, qs, tags, late, 'after V65 fit')
+    midnight(m, w)
 
 
 if __name__ == '__main__':

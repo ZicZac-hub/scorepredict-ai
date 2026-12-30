@@ -1,19 +1,15 @@
 """Offline V68 diagnostics. Run from the repository root with python research/v68/later_days.py.
 
 Never writes a forecast. Price inventory is at one Sydney midnight. The separate T-60
-study is a reconstruction of single matches, not a simultaneous daily ticket.
+study in evidence_test.py reconstructs matches at different times.
 """
 from collections import Counter
 from datetime import timedelta
 from pathlib import Path
-from types import SimpleNamespace
-from tempfile import TemporaryDirectory
 
 import numpy as np
 
-import engines_study as study
-import v64_data as news
-import v67_football as football
+import engines_study as study  # noqa: F401  adds the project and V67 research imports to the path
 import v67_market as market
 import v67_results as results
 import v67_select as prior
@@ -44,6 +40,8 @@ def inventory():
                 counts[why or "usable"] += 1
                 if answer:
                     usable.append(fid)
+                    print("PRICED", day, fid, fixture["home_team"], "v", fixture["away_team"], len(answer["lists"]),
+                          "time OK" if C.stamp(f["ko"]) >= at+C.LAST_LOCK+C.PRICE_LEAD else "too close")
                 when = lock - timedelta(minutes=14)
                 if at == lock and f["seen"] <= when.timestamp():
                     saved = [q for q in market.quotes(view.root, fid)
@@ -57,7 +55,7 @@ def inventory():
 
 
 def common_cutoff():
-    """First complete cutoff after the training freeze, evaluated even if some results are pending."""
+    """Sample cutoff after the training freeze, evaluated even if some results are pending."""
     day = "2026-12-31"
     at = C.midnight(day) + timedelta(minutes=36)
     assert at > C.utc(SETTINGS["training_cutoff"])
@@ -69,7 +67,8 @@ def common_cutoff():
     found = [scores.of(r["fixture"], at) for r in rows]
     print("RESULTS", Counter(x[0] for x in found))
     full = [i for i, r in enumerate(rows) if r["engines"]["V65"] and r["engines"]["V66"]
-            and r["engines"]["V65"]["parts"]["V64"]]
+            and r["engines"]["V65"]["parts"]["V64"]
+            and C.utc(r["fixture"]["kickoff_utc"]) >= at+C.LAST_LOCK+C.PRICE_LEAD]
     if len(full) < 2:
         return
     q = [r["engines"] for r in rows]
@@ -93,85 +92,6 @@ def variants(a, b, c, v64, books, base, w):
             "no V66": w*a+(1-w)*c, "market": books, "V64": v64}
 
 
-def audit(args):
-    m, _, foot = study.gathered(args)
-    p = study.chances(m)
-    weights = np.zeros_like(p)
-    held = []
-    for day in sorted(set(m.day)):
-        past = (m.day < day) & (m.known < C.midnight(day).timestamp())
-        if past.sum() < study.LEAST:
-            continue
-        # Nested prior selection sees earlier days and earlier received results only.
-        prior_days = [d for d in held if (past & (m.day == d)).any()]
-        strength = study.STRENGTH
-        if len(prior_days) >= 2:
-            def loss(s):
-                out = []
-                for d in prior_days:
-                    train = (m.day < d) & (m.known < C.midnight(d).timestamp())
-                    w = study.fit(p[train], strength=s, steps=20000)
-                    out.extend(-np.log(p[past & (m.day == d)] @ w))
-                return np.mean(out)
-            strength = min(study.STRENGTHS, key=loss)
-        weights[m.day == day] = study.fit(p[past], strength=strength, steps=20000)
-        held.append(day)
-    ids = np.flatnonzero(np.isin(m.day, held))
-    print("HELD", len(ids), held)
-    if not len(ids):
-        return
-    w = weights[:, 0, None, None] / np.maximum(1-weights[:, 1, None, None], 1e-12)
-    q = variants(*(m.q[k] for k in C.ENGINES), m.q["V64"], m.q["Bookmakers alone"], study.pooled(m, weights), w)
-    # No fixed all-sample V68 weights in the historical comparison.
-    pairs = study.separate(m, ids)
-    base = study.played(m, q["V68"], pairs, "B")[0]
-    for name, grids in q.items():
-        hits, _ = study.played(m, grids, pairs, "B")
-        print("ENGINE", name, len(ids), round(float(-np.log(grids[ids, *m.at[ids].T]).mean()), 6),
-              sum(hits), len(hits), study.paired(hits, base))
-    for name in M.STRATEGIES:
-        hits, _ = study.played(m, q["V68"], pairs, name)
-        print("LINES", name, sum(hits), len(hits), study.paired(hits, base))
-    for keep in (.9, .925, .975, .99):
-        hits, _ = study.played(m, q["V68"], pairs, "B", keep)
-        print("KEEP", keep, sum(hits), len(hits), study.paired(hits, base))
-    features(m, foot, q["V68"], ids)
-
-
-def features(m, foot, grids, ids):
-    history = football.statistics_log(ROOT)
-    groups = {}
-    for i in ids:
-        ko = C.stamp(m.t[i])
-        cutoff = ko - timedelta(hours=1)
-        league = m.league[i]
-        before = (foot.known < C.midnight(m.day[i]).timestamp()) & (foot.t >= m.t[i]-365*86400)
-        same = [r for r in np.flatnonzero(before) if foot.rows[r][7] == league]
-        low = len(same) >= 30 and foot.goals[same].sum()/len(same) < 2.4
-        small = len(same) < 100
-        recent = [foot.rows[r] for r in np.flatnonzero(before) if set(foot.rows[r][3:5]) & set(m.teams[i])][-10:]
-        xg = sum(any(at <= cutoff.timestamp() and None not in values[:2] for at, values in history.get(str(r[2]), ())) for r in recent)
-        f = {"fixture_id": str(m.ids[i]), "league_id": league, "kickoff_utc": ko.isoformat()}
-        n = news.team_news(ROOT, f, cutoff)
-        earlier, _ = market.answer(ROOT, f, ko-timedelta(hours=6), MARKET)
-        flags = {"low": low, "small": small, "lineup": n["lineups_confirmed"], "injuries": n["missing"] is not None,
-                 "xG5": xg >= 5, "two prices": bool(earlier)}
-        g = grids[i]
-        top = np.argsort(-g[M.EXACT], kind="stable")[:5]
-        for label, yes in flags.items():
-            groups.setdefault((label, bool(yes)), []).append((int(tuple(m.at[i]) in {M.CELLS[j] for j in top}), g[M.EXACT][top].sum()))
-        if earlier:
-            # Fixed, modest continuation of the observed six-hour to one-hour move.
-            delta = m.q["Bookmakers alone"][i] - earlier["grid"]
-            alt = np.maximum(g + .1*delta, 1e-12)
-            alt /= alt.sum()
-            groups.setdefault(("movement log gain", True), []).append((1, np.log(alt[tuple(m.at[i])]/g[tuple(m.at[i])])))
-    for k, rows in groups.items():
-        print("GROUP", k, len(rows), sum(x[0] for x in rows), round(float(sum(x[1] for x in rows)), 5))
-
-
 if __name__ == "__main__":
     inventory()
     common_cutoff()
-    with TemporaryDirectory() as scratch:
-        audit(SimpleNamespace(root=ROOT, work=Path(scratch)))
