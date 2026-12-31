@@ -1,0 +1,125 @@
+{
+ "made": "2026-12-31T00:50:28+00:00",
+ "day": "2026-12-31",
+ "kind": "live matches only, each forecast sealed before its kickoff",
+ "changes_nothing": true,
+ "rules": {
+  "fixed": "2026-12-31",
+  "by": "the owner",
+  "why": "V64 alone was ahead of V65 by 0.0070 log loss a match on 203 live matches of 4 days. That is where the idea came from, so those days cannot prove it",
+  "incumbent": "V65: 0.65 V63 + 0.35 V64",
+  "challengers": {
+   "0.40 V63 + 0.60 V64": {
+    "fixed": "2026-12-28",
+    "source": "V65's register"
+   },
+   "V64 alone": {
+    "fixed": "2026-12-31",
+    "source": "V65's register"
+   },
+   "V68's grid": {
+    "fixed": "2026-12-31",
+    "source": "V68's sealed midnight answers. V65's own answer of the same moment stands on the other side"
+   }
+  },
+  "measure": "log loss of the real 90-minute score, V65 minus the challenger, on the same matches at the same moment. Above zero: the challenger is better",
+  "range": "95%, whole Sydney days drawn again",
+  "report_on": "2027-01-25",
+  "needs": {
+   "days": 28,
+   "matches": 400
+  },
+  "recommend_only_if": [
+   "the whole 95% range is above zero",
+   "the matches after the day on which the challenger was fixed point the same way",
+   "separate code gives the same numbers"
+  ],
+  "three_questions": "Three challengers are asked at once. The range of each is also shown at 98.3%, which takes that into account",
+  "decides": "the owner. No program changes V65"
+ },
+ "challengers": {
+  "0.40 V63 + 0.60 V64": {
+   "matches": 203,
+   "days": 4,
+   "gain": 0.003058,
+   "low": 0.002036,
+   "high": 0.004298,
+   "low_983": 0.002004,
+   "high_983": 0.004376,
+   "log_loss": {
+    "V65": 2.88159,
+    "challenger": 2.87854
+   },
+   "fresh": {
+    "after": "2026-12-28",
+    "matches": 199,
+    "days": 3,
+    "gain": 0.0030554616345977036
+   },
+   "confirmed_by_the_audits_code": true,
+   "verdict": {
+    "state": "waiting",
+    "recommend": false,
+    "why": [
+     "the report is due on 2027-01-25",
+     "4 of 28 days",
+     "203 of 400 matches"
+    ]
+   }
+  },
+  "V64 alone": {
+   "matches": 203,
+   "days": 4,
+   "gain": 0.007014,
+   "low": 0.004526,
+   "high": 0.011057,
+   "low_983": 0.004424,
+   "high_983": 0.011256,
+   "log_loss": {
+    "V65": 2.88159,
+    "challenger": 2.87458
+   },
+   "fresh": {
+    "after": "2026-12-31",
+    "matches": 0,
+    "days": 0,
+    "gain": null
+   },
+   "confirmed_by_the_audits_code": true,
+   "verdict": {
+    "state": "waiting",
+    "recommend": false,
+    "why": [
+     "the report is due on 2027-01-25",
+     "4 of 28 days",
+     "203 of 400 matches"
+    ]
+   }
+  },
+  "V68's grid": {
+   "matches": 0,
+   "days": 0,
+   "gain": null,
+   "low": null,
+   "high": null,
+   "low_983": null,
+   "high_983": null,
+   "fresh": {
+    "after": "2026-12-31",
+    "matches": 0,
+    "days": 0,
+    "gain": null
+   },
+   "confirmed_by_the_audits_code": false,
+   "verdict": {
+    "state": "waiting",
+    "recommend": false,
+    "why": [
+     "the report is due on 2027-01-25",
+     "0 of 28 days",
+     "0 of 400 matches"
+    ]
+   }
+  }
+ }
+}
