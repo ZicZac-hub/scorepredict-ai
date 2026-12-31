@@ -134,9 +134,14 @@ function risks(d) {
   const x = d.double, f = x.fifth, a = x.alternative;
   return section('Risk analysis', 'An uncovered result rules out all five lines. A score needed on four lines leaves one other chance.',
     el('div', { cls: 'cols' }, ['A', 'B'].map(letter => el('div', {}, el('h3', {}, `Match ${letter}`), x.weaknesses.filter(w => w.match === letter).map(w => el('div', { cls: 'risk' }, el('span', {}, w.text.split(': ').slice(1).join(': ')), el('span', { cls: 'nums' }, pct(w.ends_all, 0)), meter(w.ends_all)))))),
-    el('p', { cls: 'small' }, f ? `Line five was changed from ${f.original.line.join(' and ')} to ${f.replacement.line.join(' and ')}. That costs ${pct(f.coverage_before - f.coverage_after, 2)} of chance.` : 'Line five is the fifth likeliest pair. Changing it would not have removed a shared risk at an acceptable cost.'),
-    a.different ? [el('h3', {}, 'Alternative five'), el('p', {}, lines(a.lines)), el('p', { cls: 'small' }, `${pct(a.coverage)} together. ${a.rule}. It is shown for comparison and counted apart, and it is not the pick.`)] : null);
+    el('p', { cls: 'small' }, `${STEPS[(x.rule || {}).step] || 'Line five may move when all five need one result.'} ${f ? `${(f.swaps || [{ out: f.original, in: f.replacement }]).map(s => `${s.in.line.join(' and ')} stands instead of ${s.out.line.join(' and ')}`).join(', and ')}. That costs ${pct(f.coverage_before - f.coverage_after, 2)} of chance.` : 'These are the five likeliest pairs.'}`),
+    (x.beside || []).length ? [el('h3', {}, 'The older rules on this pair'), table(['Rule', 'Five lines', 'Together'], x.beside.map(k => [[el('b', {}, k.name), ' ', k.rule], k.different ? lines(k.lines) : 'the same five', pct(k.coverage, 2)]), [2]), el('p', { cls: 'small' }, 'Shown for comparison and counted apart. They are not the pick.')]
+      : a.different ? [el('h3', {}, 'Alternative five'), el('p', {}, lines(a.lines)), el('p', { cls: 'small' }, `${pct(a.coverage)} together. ${a.rule}. It is shown for comparison and counted apart, and it is not the pick.`)] : null);
 }
+const STEPS = {
+  'both teams': 'Both teams are covered: in neither match do all five lines need one result, and no team stands on zero goals in all five.',
+  'result only': 'In neither match do all five lines need one result. A line with a goal for every team would have cost too much here.',
+  'rule B': 'Covering both teams would have cost too much here, so the older rule for line five was used.' };
 
 function timeline(d) {
   const rows = d.timeline || [];
@@ -152,7 +157,7 @@ function review(d) {
     el('p', {}, el('b', {}, `${r.scores.join(' and ')}: ${r.kind}`), `. The real pair stood ${r.rank}${['th', 'st', 'nd', 'rd'][r.rank % 100 > 10 && r.rank % 100 < 14 ? 0 : r.rank % 10] || 'th'} of 10,000.`),
     table(['', 'Match A', 'Match B'], [['Real score', ...r.matches.map(m => m.score)], ['Its chance before', ...r.matches.map(m => pct(m.chance))], ['Its rank', ...r.matches.map(m => m.rank)], ['On a line', r.covered.A ? 'yes' : 'no', r.covered.B ? 'yes' : 'no']]),
     el('p', {}, `With their own five on this pair: ${Object.entries(r.each_model_would_have_won).map(([k, v]) => `${k} ${v ? 'would have won' : 'would have lost'}`).join(', ')}. The alternative five ${r.alternative_five_won ? 'would have won' : 'would have lost'}.`),
-    r.fifth_line_change ? el('p', {}, `The change of line five ${r.fifth_line_change}.`) : null, list([...r.what_broke_the_lines, ...r.notes, ...r.explanation], 'Nothing to add.'), el('p', { cls: 'small' }, r.says + '.'));
+    r.fifth_line_change ? el('p', {}, `The changed lines ${r.fifth_line_change}.`) : null, list([...r.what_broke_the_lines, ...r.notes, ...r.explanation], 'Nothing to add.'), el('p', { cls: 'small' }, r.says + '.'));
 }
 
 function pageDouble() {
@@ -245,7 +250,7 @@ function pageModels() {
       r && r[0].dossier ? [el('h3', {}, 'Score distributions from the same goals'), r.map(m => m.dossier && table([m.name, 'Likeliest scores', 'Differs from V68 by'], Object.entries(m.dossier.families).map(([k, q]) => [k, q.top.map(t => `${t[0]} ${pct(t[1], 0)}`).join(', '), pct(q.apart)]), [2]))] : null)];
 }
 function strategyRecord() {
-  const rows = Object.entries((data.record.board || {}).strategies || {}).filter(([, v]) => v.pairs);
+  const rows = Object.entries((data.record.board || {}).strategies || {}).filter(([, v]) => v.pairs);     // gained and lost: against the issued five
   return rows.length ? [el('h3', {}, 'How those ways have done on finished doubles'), table(['Way', 'Doubles', 'Hits', 'Gained', 'Lost'], rows.map(([k, v]) => [k, v.pairs, v.hits, v.gained, v.lost]), [1, 2, 3, 4])] : null;
 }
 

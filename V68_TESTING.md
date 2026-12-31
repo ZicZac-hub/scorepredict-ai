@@ -40,9 +40,9 @@ flowchart TD
 - **What a match needs:** V67's forecast (three price lists that still count, eight earlier matches of each team) and one more engine.
 - **The combination:** 92.1% V67, 7.5% V65, 0.4% V66, sealed in `data/v68/weights.json`. When an engine has no answer the others keep their shares in proportion.
 - **The pair:** the highest chance of five lines, nothing taken off. Discounts for missing evidence were tested and are not supported. Open PR #509 would add more of them to V65 and count the same gap twice.
-- **The five lines:** the four likeliest and the fifth. If all five need one result, line five moves when it keeps 95% of its chance.
+- **The five lines** cover both teams (owner, 31 December 2026). In neither match may all five need one result or leave one team without a goal. The likeliest five that meets this is used, with at most two of the five likeliest replaced by pairs ranked 6 to 40, when it keeps 92.5% of their chance and at least 5%. Otherwise only the result is covered, otherwise rule B stays (line five moves when all five need one result and it keeps 95% of its chance). In the replay the hits were level: [research/v68/BALANCED.md](research/v68/BALANCED.md).
 - **Agreement** is three separate questions: the same pair, shared lines, and high confidence in an engine's own history (from 30 days). It has no weight. A missing engine never counts as agreement.
-- **The alternative five** and eight other ways to write the lines are saved and counted apart. There are never ten lines.
+- **Rule B and rule H** are worked out on the same pair, saved in the same decision and counted apart, like seven more ways to write the lines. There are never ten lines.
 
 ## The Claude helper, unofficial
 
@@ -62,7 +62,8 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | `v68_config.py` | Switch, places, times, sealed settings |
 | `v68_view.py` | The read-only view that gives all engines the same evidence |
 | `v68_engines.py` | V65, V66 and V67 by their own code, each answer sealed |
-| `v68_math.py` | Combination, ranking of all score pairs, nine line strategies, shared risks |
+| `v68_math.py` | Combination, ranking of all score pairs, ten line strategies, shared risks |
+| `balanced_five.py` | The rule that covers both teams, one place for V68 and for the comparison beside V65 |
 | `v68_consensus.py` | The three agreement questions and the levels |
 | `v68_select.py` | The one decision, the later moments, the open days |
 | `v68_collect.py` | V68's own few price requests, inside the account's reserve |
@@ -92,14 +93,15 @@ Turn all AI off with the repository variable `V68_AI=off`, or the helper alone w
 
 ## Can it replace V65?
 
-Not by a program. `data/v68/protocol.json` was sealed before the first forecast. It asks for at least 60 days and doubles beside V65, 1,000 matches, more real hits than V65, an exact paired test at 0.05, an independent check and the owner's approval. A first look is allowed after 28 days and 400 matches.
+Not by a program. `data/v68/protocol.json` was sealed before the first forecast. It is protocol 2: the five lines changed before any day was locked, and protocol 1 is kept in `data/v68/protocols`. It asks for at least 60 days and doubles beside V65, 1,000 matches, more real hits than V65, an exact paired test at 0.05, an independent check and the owner's approval. A first look is allowed after 28 days and 400 matches.
 
 ## Switch it off, or take it back
 
 1. At once: repository variable `V68_ENGINE=off`, and cancel the running "V68 testing engine" job.
 2. By commit: `{"mode": "off"}` in `data/v68/switch.json`.
 3. Completely: revert the pull request. Nothing else depends on it. Saved records can stay.
-4. Database: `select cron.unschedule('ziczac-v68');` stops the copy. The rows stay.
+4. The balanced five alone: put `data/v68/protocols/v68-weights-1.json` and `v68-protocol-1.json` back as `weights.json` and `protocol.json`. Rule B is then issued again. Do it between two locks, and start a new protocol number if a day was locked.
+5. Database: `select cron.unschedule('ziczac-v68');` stops the copy. The rows stay.
 
 V65, V66 and V67 go on unchanged in every case.
 

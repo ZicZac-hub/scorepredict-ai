@@ -168,3 +168,121 @@ def test_a_shared_risk_is_said_in_plain_english():
     lines = [["0-1", "1-0"], ["0-2", "1-0"], ["0-1", "2-0"], ["0-1", "1-1"], ["0-3", "1-0"]]
     text = " ".join(w["text"] for w in M.weaknesses((away, home), lines, ("X v Y", "Z v W")))
     assert "X v Y: every line needs an away win" in text and "Z v W: no line has an away win" in text and " a away" not in text
+
+
+# ------------------------------------------------------------------ J: both teams of both matches covered
+
+BOTH = {"keep": .925, "floor": 0.}
+
+
+def _open(five, i):
+    """What all five lines need in match ``i``: (one result?, home side on 0 in all?, away side on 0 in all?)."""
+    s = [r[i] for r in five]
+    return len({X.result(x) for x in s}) == 1, all(x[0] == 0 for x in s), all(x[1] == 0 for x in s)
+
+
+def _by_hand(a, b, zero=True):
+    """The likeliest allowed five, found one by one without the module's own search."""
+    from itertools import combinations
+    rows = [(-p, x, y) for p, x, y in _slow(a, b)[:40]]
+    best = None
+    for out in range(3):
+        for gone in combinations(range(5), out):
+            for come in combinations(range(5, 40), out):
+                five = [rows[k] for k in range(5) if k not in gone] + [rows[k] for k in come]
+                bad = [_open(five, i) for i in (1, 2)]
+                if any(x[0] or zero and (x[1] or x[2]) for x in bad) or min(r[0] for r in five) <= M.tail(a, b):
+                    continue
+                total = sum(r[0] for r in five)
+                if best is None or total > best[0] + 1e-15:
+                    best = total, five
+    return best
+
+
+CASES = [(grid(1.6, .7), grid(1.4, .9)), (grid(1.9, .6), grid(1.5, .8)), (grid(1.2, .8), grid(1.1, .9)), (grid(.7, 1.7), grid(1.8, .7)), (grid(2.2, .5), grid(.6, 1.8)), (grid(1.4, 1.3), grid(1.7, 1.2))]
+
+
+@pytest.mark.parametrize("a, b", CASES)
+def test_both_teams_are_covered_by_the_likeliest_five_that_allows_it(a, b):
+    base, five, best = M.write(a, b, "A"), M.write(a, b, "J", keep=.5, floor=0.), _by_hand(a, b)
+    assert len({r[1:] for r in five}) == 5 and five == sorted(five, key=lambda r: (-r[0], r[1], r[2]))
+    assert not any(any(_open(five, i)) for i in (1, 2))
+    assert sum(r[0] for r in five) == pytest.approx(best[0], abs=1e-12)
+    assert len({r[1:] for r in five} & {r[1:] for r in base}) >= 3
+
+
+def test_nothing_is_replaced_when_the_five_likeliest_cover_both_teams_already():
+    a, b = grid(.9, .9), grid(.9, .9)
+    base = M.write(a, b, "A")
+    if any(any(_open(base, i)) for i in (1, 2)):
+        pytest.fail("the example has to be an open one")
+    assert M.write(a, b, "J", **BOTH) == base
+
+
+@pytest.mark.parametrize("a, b", CASES)
+def test_the_rule_never_gives_up_more_than_it_may(a, b):
+    base = sum(r[0] for r in M.write(a, b, "A"))
+    five, step = M.balanced(a, b, .925, 0.)
+    if step in ("both teams", "result only"):
+        assert sum(r[0] for r in five) >= .925*base - 1e-12
+    want = _by_hand(a, b)
+    assert (step == "both teams") == (want is not None and want[0] >= .925*base - 1e-12)
+
+
+def test_a_dear_goal_leaves_only_the_result_and_a_dear_result_leaves_rule_b():
+    steps = set()
+    for strong in np.arange(1.2, 4.2, .15):
+        for weak in (.15, .25, .4, .6, .8):
+            a, b = grid(strong, weak), grid(1.3, .9)
+            five, step = M.balanced(a, b, .925, 0.)
+            steps.add(step)
+            if step == "result only":
+                assert not any(_open(five, i)[0] for i in (1, 2)) and any(any(_open(five, i)[1:]) for i in (1, 2))
+                assert sum(r[0] for r in five) == pytest.approx(_by_hand(a, b, zero=False)[0], abs=1e-12)
+            if step == "rule B":
+                assert M.D.text(five) == M.D.text(M.write(a, b, "B", keep=.95, floor=0.))
+    assert steps == {"both teams", "result only", "rule B"}
+
+
+def test_the_floor_holds_for_the_five_that_is_issued_and_not_only_for_the_likeliest():
+    a, b = CASES[0]
+    base, best = sum(r[0] for r in M.write(a, b, "A")), sum(r[0] for r in M.write(a, b, "J", keep=.5, floor=0.))
+    assert best < base
+    five, step = M.balanced(a, b, .5, (best + base)/2)
+    assert step != "both teams" and sum(r[0] for r in five) >= (best + base)/2
+
+
+def test_no_line_of_the_balanced_five_can_be_outranked_by_ten_or_more_goals():
+    for a, b in CASES:
+        assert M.write(a, b, "J", keep=.5, floor=0.)[4][0] > M.tail(a, b)
+    a = CASES[0][0].copy()
+    a[10, 0] = M.write(*CASES[0], "J", keep=.5, floor=0.)[4][0]/CASES[0][1].max()*1.02      # a grouped cell just above the last line
+    a = X.grid(a/a.sum())
+    five = M.write(a, CASES[0][1], "J", keep=.5, floor=0.)
+    assert five is None or five[4][0] > M.tail(a, CASES[0][1])
+
+
+def test_a_five_with_two_new_lines_names_both():
+    for a, b in CASES:
+        base, five = M.write(a, b, "A"), M.write(a, b, "J", keep=.5, floor=0.)
+        new = [r for r in five if r[1:] not in {x[1:] for x in base}]
+        note = M.replacement((a, b), base, five, {})
+        assert (note is None) == (not new)
+        if note:
+            assert len(note["swaps"]) == len(new) and {tuple(x["in"]["line"]) for x in note["swaps"]} == {(X.text(r[1]), X.text(r[2])) for r in new}
+            assert note["risk_added"] == []
+
+
+def test_the_same_five_lines_are_no_change_even_when_a_chance_differs_in_its_last_digit():
+    a, b = goal_grid(4., .15, {"size": 40., "rho": -.03}), goal_grid(1.3, .9, {"size": 40., "rho": -.03})
+    base = M.write(a, b, "A")
+    again = [(np.nextafter(r[0], 1), *r[1:]) for r in base]
+    assert M.replacement((a, b), base, again, {}) is None
+    for name, x in M.strategies(a, b, floor=0.).items():
+        assert x["same_as_the_five_likeliest"] == (x["lines"] == M.D.text(base)), name
+
+
+def test_the_shared_rule_ranks_the_pairs_as_every_engine_does():
+    import balanced_five
+    for a, b in CASES:
+        assert [r[1:] for r in balanced_five.ranked(a, b, 40)] == [r[1:] for r in M.ranked(a, b, 40)] and balanced_five.tail(a, b) == M.tail(a, b)

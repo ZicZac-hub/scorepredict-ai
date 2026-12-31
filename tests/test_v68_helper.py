@@ -279,6 +279,17 @@ def test_a_web_match_enters_the_unofficial_pick_when_it_is_the_best(gap, monkeyp
     assert S.decision(root, DAY) == rec
 
 
+def test_the_unofficial_five_are_written_by_the_rule_that_v68_issues(gap, monkeypatch):
+    """V68's own way to choose means its own way to write the lines as well. The web match here is an even one, so the rule can be met."""
+    root, rows, _ = gap
+    monkeypatch.setattr(H, "FAR", .9)
+    passes(root, Claude({"106": real_books((.6, .6), seed=9)}))
+    pick, s = C.read(U.pick_path(root, DAY)), C.settings(root)["lines"]
+    a, b = (np.array(m["grid"]) for m in pick["matches"])
+    issued, older = (H.X.D.text(S.M.write(a, b, k, keep=keep, floor=C.LEAST)) for k, keep in ((s["strategy"], s["keep"]), ("B", s["keep_of_the_others"])))
+    assert issued != older and pick["lines"] == issued
+
+
 def test_nothing_is_asked_when_a_lock_or_a_moment_is_near(gap):
     root, _, rec = gap
     first = C.utc(rec["first_kickoff"])

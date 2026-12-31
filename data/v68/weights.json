@@ -22,8 +22,23 @@
  "kind": "replay of finished matches, not prospective",
  "lines": {
   "alternative": "H",
-  "keep": 0.95,
-  "strategy": "B"
+  "beside": [
+   "B",
+   "H"
+  ],
+  "from_ranks": [
+   6,
+   40
+  ],
+  "keep": 0.925,
+  "keep_of_the_others": 0.95,
+  "otherwise": [
+   "result only",
+   "rule B"
+  ],
+  "replaces_at_most": 2,
+  "rule": "balanced-1",
+  "strategy": "J"
  },
  "matches": 1120,
  "prior": {
@@ -32,6 +47,7 @@
   "V67": 0.45
  },
  "prior_strength": 0.5,
+ "protocol": "v68-protocol-2",
  "range_when_days_are_drawn_again": {
   "V65": [
    0.037,
@@ -46,11 +62,16 @@
    0.96
   ]
  },
+ "replaces": {
+  "changed": "the lines alone. Weights, training and pair rule are the same",
+  "sha256": "899602f8500f75b1395dce797a828368e5543ec6f2288ff9ce8d07e6e2a0f790",
+  "version": "v68-weights-1"
+ },
  "reviewed": "2026-12-31",
- "sha256": "899602f8500f75b1395dce797a828368e5543ec6f2288ff9ce8d07e6e2a0f790",
+ "sha256": "c63ef5662fd660a164c9699962152c947e080b78238c84635fb0d836d3f9336b",
  "through_day": "2026-12-30",
  "training_cutoff": "2026-12-30T13:35:15.321186+00:00",
- "version": "v68-weights-1",
+ "version": "v68-weights-2",
  "weights": {
   "V65": 0.07488,
   "V66": 0.00408,
