@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 25290,
+   "completed": 25299,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T11:15:30.973919+00:00",
-   "last_result": "V66 shadow · 1745 fixtures across 13 dates · 0 invalid sources",
-   "last_success": "2026-12-31T11:15:30.973919+00:00",
+   "last_heartbeat": "2026-12-31T11:19:56.150663+00:00",
+   "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-01: saved, not locked, 1 of 2 matches have prices the lock accepts · unofficial pair of 2027-01-01: saved, not locked, 2 of 2 matches have prices the lock accepts",
+   "last_success": "2026-12-31T11:19:56.150663+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T11:15:25.036195+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 26426,
+   "completed": 26436,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T11:15:37.127286+00:00",
-   "last_result": "V66 shadow · 1745 fixtures checked · 0 updates · 1 dates need review",
-   "last_success": "2026-12-31T11:15:37.127286+00:00",
+   "last_heartbeat": "2026-12-31T11:19:55.382295+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2026-12-31T11:19:55.382295+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T11:05:23.139618+00:00",
@@ -1074,13 +1074,13 @@
   "zz-data.five_inputs|named_ready|Al-Ittihad FC v Al Taawon": {
    "code": "named_ready",
    "first_seen": "2026-12-31T10:30:27.790604+00:00",
-   "last_seen": "2026-12-31T11:15:30.226691+00:00",
+   "last_seen": "2026-12-31T11:19:56.150663+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.five_inputs",
    "status": "open",
    "subject": "Al-Ittihad FC v Al Taawon",
-   "text": "Unofficial pair of 2027-01-01 not locked yet. Al-Ittihad FC v Al Taawon: prices are 5 h 15 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 23:00 Sydney time"
+   "text": "Unofficial pair of 2027-01-01 not locked yet. Al-Ittihad FC v Al Taawon: prices are 5 h 20 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 23:00 Sydney time"
   },
   "zz-data.five_inputs|named_ready|CR Belouizdad v CS Constantine": {
    "code": "named_ready",
@@ -1157,13 +1157,13 @@
   "zz-data.five_inputs|named_ready|Millwall v Wolves": {
    "code": "named_ready",
    "first_seen": "2026-12-31T10:00:25.651620+00:00",
-   "last_seen": "2026-12-31T11:15:30.226691+00:00",
+   "last_seen": "2026-12-31T11:19:56.150663+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.five_inputs",
    "status": "open",
    "subject": "Millwall v Wolves",
-   "text": "Named pair of 2027-01-01 not locked yet. Millwall v Wolves: prices are 8 h 58 min old and the limit is 6 hours. 0 of 8 price lists accepted. Waiting for the bookmakers' next update"
+   "text": "Named pair of 2027-01-01 not locked yet. Millwall v Wolves: prices are 9 h 02 min old and the limit is 6 hours. 0 of 8 price lists accepted. Waiting for the bookmakers' next update"
   },
   "zz-data.five_inputs|named_ready|Tottenham v Brighton": {
    "code": "named_ready",
@@ -2124,22 +2124,15 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
-   "zz-critic",
    "zz-data",
-   "zz-design",
-   "zz-market",
-   "zz-news",
-   "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-pairs"
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-31T11:15:37.139528+00:00",
+  "last_tick": "2026-12-31T11:19:56.163243+00:00",
   "left": 0,
-  "ran": 19,
-  "seconds": 13.7
+  "ran": 2,
+  "seconds": 2.9
  },
  "reviews": [
   {
@@ -2707,7 +2700,7 @@
   "zz-pairs.daily_pick": 1998572,
   "zz-pairs.early_pick": 2997859,
   "zz-pairs.five_select": 5995719,
-  "zz-pairs.study": 499642,
+  "zz-pairs.study": 499643,
   "zz-pairs.v66": 5995719,
   "zz-pairs.week_plan": 999286,
   "zz-scores.compare_models": 499643,
