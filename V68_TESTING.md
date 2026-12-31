@@ -67,6 +67,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 - **Prices need three bookmakers with different win/draw/win prices.** Eight names on one comparison page had one and the same list.
 - **The unofficial pick:** V68's own way to choose, once a day after the lock, on V68's matches and those that only the web had prices for. Without a web price there is none.
 - **Compared with API-Football by itself:** web prices of V68's own two matches at once, the others when API-Football's prices arrive, line-ups after the match. After 100 price comparisons the owner can judge whether Claude may be a backup. No program decides it.
+- **An answer that cannot be used** is asked for again before a lock, three times at most for each match. `data/v68/helper/rejected` says why: cut off, broken JSON and where, or no answer at all. The next question asks for a shorter answer. On 31 December 2026 two answers about Millwall v Wolves were lost without a reason.
 - **Never in the way:** no question starts within 200 seconds of a lock or a later moment. The one exception is the check that V68's lock is waiting for.
 
 ## The parts

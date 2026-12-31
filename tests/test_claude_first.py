@@ -295,13 +295,43 @@ def test_the_official_pair_is_checked_first_and_also_when_nothing_is_missing(tmp
     assert [q for q in U.before_the_lock(tmp_path, at, DAY, C.midnight(DAY))] == []
 
 
-def test_an_answer_that_cannot_be_used_is_asked_for_twice_at_most(tmp_path, monkeypatch):
+def test_an_answer_that_cannot_be_used_is_asked_for_three_times_at_most(tmp_path, monkeypatch):
     at = LOCK - timedelta(hours=2)
     world68(tmp_path, at=at - timedelta(minutes=1))
     rows = nominated(tmp_path, monkeypatch)
-    for n, left in ((1, True), (2, False)):
+    for n, left in ((1, True), (2, True), (3, False)):
         C.write(H.state_path(tmp_path), {"state": "ready", "tried": {f"{DAY} {r['fixture_id']} news": n for r in rows}})
         assert bool(U.before_the_lock(tmp_path, at, DAY, C.midnight(DAY))) is left
+
+
+def test_two_lost_answers_say_why_and_the_third_question_asks_for_a_shorter_one(tmp_path, monkeypatch):
+    """31 December 2026, Millwall v Wolves: both answers were lost, nobody could say why, and no third question was asked."""
+    at = LOCK - timedelta(hours=2)
+    world68(tmp_path, at=at - timedelta(minutes=1))
+    rows = nominated(tmp_path, monkeypatch)
+    lost = rows[0]["fixture_id"]
+
+    class Breaks(Claude):
+        """The first two answers about one match hold a quotation mark that ends a text too soon."""
+        count = 0
+
+        def __call__(self, url, headers, json, timeout, allow_redirects):
+            got = super().__call__(url, headers, json, timeout, allow_redirects)
+            if json["max_tokens"] > 1 and f"Match number: {lost}\n" in json["messages"][0]["content"]:
+                self.count += 1
+                if self.count < 3:
+                    got.body["content"][-1]["text"] = '{"opened": ["https://one.example/n"], "absent": [{"side": "home", "latin": "Gary "the wall" Back"}]}'
+            return got
+    claude, words = Breaks(), []
+    for k in range(3):
+        rec, _ = helped(tmp_path, at + timedelta(minutes=5*k), claude)
+        words.append(rec["summary"])
+        assert bool(F.answer(tmp_path, DAY, rows[0], at + timedelta(minutes=5*k + 4))) is (k == 2)
+    assert claude.count == 3 and "broken JSON" in words[0] and "broken JSON" in words[1] and "broken JSON" not in words[2]
+    asked = [b["messages"][0]["content"] for b in claude.sent if b["max_tokens"] > 1 and f"Match number: {lost}\n" in b["messages"][0]["content"]]
+    assert [H.SHORTER in a for a in asked] == [False, True, True] and sum(H.SHORTER in b["messages"][0]["content"] for b in claude.sent) == 2      # no other match is told that
+    note = C.read(H.rejected_path(tmp_path, DAY, lost, "news", 1))
+    assert C.intact(note) and "the wall" in note["near"] and note["stopped"] == "end_turn" and note["dollars"] > 0 and KEY["ANTHROPIC_API_KEY"] not in json.dumps(note)
 
 
 def test_the_check_still_runs_after_a_dear_day_and_both_together_stay_below_the_limit(tmp_path, monkeypatch):

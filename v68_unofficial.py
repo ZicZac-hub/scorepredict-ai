@@ -40,7 +40,7 @@ GIVE_UP = C.timedelta(hours=2)               # after the lock: no longer waiting
 SHEETS = ((C.timedelta(minutes=52), 1), (C.timedelta(minutes=24), 2))      # {from so long before a kickoff: how many looks for the line-ups}
 LAST_SHEET = C.timedelta(minutes=12)
 FIRST_MOST = 10                              # checks before a lock a day: pairs change, and money is short
-FIRST_TRIES = 2                              # for each match, when an answer could not be used
+FIRST_TRIES = 3                              # for each match, when an answer could not be used
 API_AGAIN = C.timedelta(minutes=60)          # API-Football is asked for a web match's prices no more often than this, three times at most
 
 
@@ -427,6 +427,7 @@ def step(root, clock, env, post, request, days, nearest, s, scores, github=None)
         C.write(H.state_path(root), {**state, "tried": dict(list(tried.items())[-400:])})
         said = sorted(set(states.values()))
         words.append(f"{len(states)} question{'s'*(len(states) != 1)}: {', '.join(said)}")
+        words += [f"{f['home_team']} v {f['away_team']}, {kind}: {H.rejected(root, day, f['fixture_id'], kind, n) or 'no reason was kept'}" for kind, day, f, n in due if states.get((kind, f["fixture_id"])) == "answer not usable"]
         service = state.get("state") or service
     elif not due and key and not off and not waiting and room and (not state.get("checked") or now - C.utc(state["checked"]) >= H.KEY_CHECK):
         service, cost = H.check_key(root, key, now, post)
