@@ -1,10 +1,10 @@
 # V65.1 shadow record
 
-Updated Fri 01 Jan 2027, 12:01 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Fri 01 Jan 2027, 12:05 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
-Pairs on 1 days: 1 finished, 0 pending, 0 void.
+Pairs on 2 days: 1 finished, 1 pending, 0 void.
 
 Stage 2:
 
@@ -38,7 +38,7 @@ Stage 3:
 
 ## V65's official pair, V65.1's grids
 
-Pairs on 1 days: 1 finished, 0 pending, 0 void.
+Pairs on 2 days: 1 finished, 1 pending, 0 void.
 
 Stage 2:
 
@@ -57,7 +57,7 @@ Stage 2:
 
 ## Unofficial pair
 
-Pairs on 0 days: 0 finished, 0 pending, 0 void.
+Pairs on 1 days: 0 finished, 1 pending, 0 void.
 
 ## Is it better than V65?
 
@@ -67,6 +67,9 @@ Not proven. The shadow run goes on. 2 of 60 days, 0 of 60 finished doubles, 60 o
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 | unofficial | Al Kholood v Al-Hazm and Al-Ittihad FC v Al Taawon | 1 | ? and ? | pending |
+| 2027-01-01 | own | Millwall v Wolves and Abha v Al-Fateh | 1 | ? and ? | pending |
+| 2027-01-01 | official | Millwall v Wolves and Abha v Al-Fateh | 1 | ? and ? | pending |
 | 2026-12-31 | own | Feirense v Tondela and CR Belouizdad v CS Constantine | 2, 3 | 2-3 and 1-1 | miss |
 | 2026-12-31 | official | CR Belouizdad v CS Constantine and Fulham v Arsenal | 2 | 1-1 and 1-2 | miss |
 | 2026-12-30 | own | Wadi Degla v Asyut Petrol and Masr v Smouha SC | no pass ran between the cutoff and the kickoff |  | no forecast |
