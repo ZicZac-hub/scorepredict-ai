@@ -2,8 +2,8 @@
 
 * **After the lock**, never before it: the prices of matches that API-Football had none for, with V68's own two matches beside them,
   for which both sources have prices. From these comes one separate pick a day, the *unofficial* one. V68's pick stays as it is.
-* **Before the lock** (``claude_first``): in the last three hours Claude checks V65's official pair and V68's pair in any case, before
-  every other question. A lock waits for it, half an hour at most, so this question may also start while V68's lock is held for it.
+* **Before the lock** (``claude_first``): in the last three hours Claude checks V65's official pair, the owner's own and V68's in any case,
+  before every other question. A lock waits for it, half an hour at most, so this question may also start while V68's lock is held for it.
 * **Absences** that are missing for any chosen match in the last three hours before the lock, or right after it.
 * **Line-ups** from 52 minutes before each kickoff, twice at most.
 * **Compared later** with API-Football, by itself: web prices with its next prices, found line-ups with the real ones after the match.
@@ -101,15 +101,17 @@ def looked(root, day, fid, kind):
 
 
 def before_the_lock(root, now, day, lock, env=None):
-    """The checks a lock of this day waits for (``claude_first``): V65's official pair first, then V68's. Each match once."""
+    """The checks a lock of this day waits for (``claude_first``): V65's official pair first, then the owner's own, then V68's. Each match once."""
     if not claude_first.on(root, day, env) or lock - now >= BEFORE_LOCK:
         return []
     from v68_results import official
-    open_ = {name for name, done in ((K68.WHO["official"], official(root, day)), ("V68", S.decision(root, day) or C.path_of(root, "skips", day).exists())) if not done}
+    from zz_agent_tools import OWN_TRACKS
+    done = {K68.WHO["official"]: official(root, day), **{K68.WHO[t]: (C.Path(root)/"zz_agents"/place/"decisions"/f"{day}.json").exists() for t, place in OWN_TRACKS.items()}, "V68": S.decision(root, day) or C.path_of(root, "skips", day).exists()}
+    open_ = {name for name, made in done.items() if not made}
     if not open_:
         return []
     asked, out = len(list((H.folder(root)/"asks"/str(day)).glob("*-news-*.json"))), []
-    for f, who in K68.subjects(root, day, now):               # the pairs as they are now. A card can be of a pair that was dropped
+    for f, who in sorted(K68.subjects(root, day, now), key=lambda r: min(list(done).index(name) for name in r[1])):       # the pairs as they are now. A card can be of a pair that was dropped
         n = looked(root, day, f["fixture_id"], "news")
         if open_ & set(who) and n < FIRST_TRIES and not claude_first.answer(root, day, f, now) and C.utc(f["kickoff_utc"]) - now > LEAD and asked + len(out) < FIRST_MOST:
             out.append(("news", day, {**f, "missing": list(K68.ASKED), "first": True}, n + 1))

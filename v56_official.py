@@ -286,11 +286,7 @@ def _waits_for_claude(root, now, day, opens, closes):
     """[why] while the lock waits for Claude's check of the two matches (``claude_first``), else []."""
     import claude_first
     _, _, _, study = _modules()
-    fixtures = [f for _, f, _ in study.owner.resolve(root, now, day) if f]
-    if len(fixtures) != 2 or not claude_first.on(root, day):
-        return []
-    got = claude_first.look(root, day, fixtures, now, claude_first.until(opens, (closes, claude_first.LEAVE)))
-    return [claude_first.why(got)] if got["state"] == "waiting" else []
+    return claude_first.waits(root, day, [f for _, f, _ in study.owner.resolve(root, now, day) if f], now, opens, closes)
 
 
 def owner_status(root, now, day):

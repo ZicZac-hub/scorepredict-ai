@@ -7,6 +7,7 @@ import pytest
 import claude_costs as money
 import claude_first as F
 import matchday_site as site
+import unofficial_pair as own
 import v56_official as page
 import v59_owner_pair as owner
 import v68_agents as A
@@ -18,6 +19,7 @@ import v68_helper as H
 import v68_select as S
 import v68_unofficial as U
 from test_v61_owner_lock import DAY as DAY65, GAMES, KO, MIDNIGHT as MIDNIGHT65, MIN, decision, named, pytestmark      # noqa: F401
+from test_unofficial_pair import extra, saved                                              # noqa: F401
 from test_v68_helper import KEY, Claude, helped
 from v68_world import DAY, LOCK, decided, first_day, ticking, world68                       # noqa: F401
 
@@ -164,11 +166,49 @@ def test_the_page_says_why_a_pair_waits_and_what_was_checked(named, monkeypatch)
     assert shown["first"][DAY65]["state"] == "checked" and "Not confirmed" in shown["first"][DAY65]["said"]
 
 
-def test_the_owners_own_pairs_and_the_automatic_rule_lock_as_before():
+def test_only_these_know_the_rule():
     from pathlib import Path
     home = Path(F.__file__).parent
     users = sorted(p.name for p in home.glob("*.py") if "import claude_first" in p.read_text(encoding="utf-8"))
-    assert users == ["matchday_site.py", "v56_official.py", "v61_owner_lock.py", "v68_select.py", "v68_unofficial.py"]
+    assert users == ["matchday_site.py", "unofficial_pair.py", "v56_official.py", "v61_owner_lock.py", "v68_select.py", "v68_unofficial.py"]
+
+
+# ------------------------------------------------------------------ the owner's own pairs: the official pair's priority
+
+def test_the_owners_own_pair_waits_and_locks_like_the_official_one(extra):                     # noqa: F811
+    row = extra["lock"](MIDNIGHT65)[0]
+    assert row["state"] == "waiting" and "Claude" in row["reason"] and "00:30" in row["reason"] and saved(extra["root"]) is None
+    both(extra, MIDNIGHT65 + 2*MIN)
+    assert extra["lock"](MIDNIGHT65 + 3*MIN)[0]["state"] == "locked"
+    rec, note = saved(extra["root"]), F.kept(extra["root"], DAY65, "unofficial")
+    assert own.valid(rec, DAY65) and note["decision_sha256"] == rec["record_sha256"] and note["state"] == "checked"
+    assert F.kept(extra["root"], DAY65) is None                                                # never taken for the official one's
+    assert "Not confirmed" in site._data_check(extra["root"], MIDNIGHT65 + 4*MIN)["first"][f"{DAY65} unofficial"]["said"]
+
+
+def test_the_owners_own_pair_locks_without_the_check_after_half_an_hour_with_the_same_lines(extra):      # noqa: F811
+    switch = extra["root"]/"claude_first.json"
+    switch.write_text('{"mode": "off"}')
+    at = MIDNIGHT65 + 30*MIN
+    assert extra["lock"](at)[0]["state"] == "locked"
+    plain = saved(extra["root"])
+    own.path_of(extra["root"], DAY65).unlink()
+    switch.unlink()
+    assert extra["lock"](MIDNIGHT65 + 29*MIN)[0]["state"] == "waiting" and extra["lock"](at)[0]["state"] == "locked"
+    assert saved(extra["root"]) == plain and F.kept(extra["root"], DAY65, "unofficial")["state"] == "not checked"
+
+
+def test_the_order_is_official_then_the_owners_then_v68s(tmp_path, monkeypatch):
+    at = LOCK - timedelta(hours=2)
+    world68(tmp_path, at=at - timedelta(minutes=1))
+    rows = [S.fixture(f) for f in S.S67.open_matches(tmp_path, LOCK, DAY)][:6]
+    monkeypatch.setattr(K, "subjects", lambda root, day, now: [(rows[0], ["V65 official"]), (rows[1], ["V68"]), (rows[2], ["V68", "V65 official"]), (rows[3], ["V65 unofficial 2"]), (rows[4], ["V65 unofficial"]), (rows[5], ["V68", "V65 unofficial"])])
+    ids = lambda: [q[2]["fixture_id"] for q in U.before_the_lock(tmp_path, at, DAY, C.midnight(DAY))]                                              # noqa: E731
+    assert ids() == [rows[n]["fixture_id"] for n in (0, 2, 4, 5, 3, 1)]
+    path = tmp_path/"zz_agents/unofficial_pairs/decisions"/f"{DAY}.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("{}")                                                                      # locked: only V68 still waits for this match
+    assert ids() == [rows[n]["fixture_id"] for n in (0, 2, 5, 3, 1)]
 
 
 # ------------------------------------------------------------------ V68's lock

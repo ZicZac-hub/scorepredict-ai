@@ -1,7 +1,7 @@
 name: V68 testing engine
 
 # V68 compares and combines V65, V66 and V67 as a test beside the official engine. It writes only data/v68. Nothing here can
-# make or change an official pick. Its Claude helper checks the official pair before midnight, and the official lock waits for that
+# make or change an official pick. Its Claude helper checks the official and the owner's pairs before midnight, and their locks wait for that
 # check for half an hour at most (claude_first.py, repository variable CLAUDE_FIRST=off). Stop V68 at once: V68_ENGINE=off. See V68_TESTING.md.
 on:
   schedule:

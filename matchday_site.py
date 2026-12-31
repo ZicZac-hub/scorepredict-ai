@@ -799,7 +799,9 @@ def _data_check(root, now):
             if rows:
                 out[later(today, n)] = rows
         import claude_first
-        first = {day: {"state": note["state"], "said": note["said"]} for n in range(-3, 3) for day in [later(today, n)] for note in [claude_first.kept(root, day)] if note}
+        from zz_agent_tools import TRACKS
+        first = {day if track == "official" else f"{day} {track}": {"state": note["state"], "said": note["said"]}
+                 for n in range(-3, 3) for day in [later(today, n)] for track in TRACKS for note in [claude_first.kept(root, day, track)] if note}
         return {"days": out, "today": v68_ai.day_record(root, now.date().isoformat()), "first": first}
     except Exception:  # noqa: BLE001  the page never depends on it
         LOG.exception("The data check is unavailable")

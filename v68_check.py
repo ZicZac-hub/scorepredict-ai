@@ -8,7 +8,7 @@ items (``ITEMS``) with a state, a source and a time:
 * **missing**  not received, or an answer that says nothing. An empty injury list is "not known", never "nobody is out"
 * **conflict** two sources say different things
 
-Before the lock Claude checks V65's official pair and V68's pair in any case (``claude_first``), after it only what is missing is asked
+Before the lock Claude checks V65's official pair, the owner's own and V68's in any case (``claude_first``), after it only what is missing is asked
 (``missing``). A fact of his counts only with a page he really opened (``v68_helper``). The card says which it is. Nothing here has any
 weight: no engine, pair or line reads a card. A card is written again until the kickoff and
 never afterwards, so that it can be compared with the real line-ups and the score (``v68_unofficial``).
