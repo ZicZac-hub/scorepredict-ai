@@ -89,6 +89,7 @@ A lock's price grid is the plain middle value of the accepted bookmaker lists. T
 * **The register and the weekly refit now use the lock's own prices.** Rows from before are kept as `earlier_inputs` and are not compared. A match whose prices a lock would refuse is not registered.
 * **On the right inputs** (528 matches, 7 days) V65's 65/35 is ahead of V63 by +0.0046 per match, range +0.0024 to +0.0076. V64 alone is ahead of V65 by +0.0059, range +0.0023 to +0.0105. With 19 and 20 December included the second range contains zero. The five likeliest scores came in equally often, 276 of 528 for both.
 * **A challenger with 60% V64** was fixed that evening. The scoreboard compares it on fresh matches only. It decides nothing.
+* **Two more challengers** were fixed on 31 December 2026: V64 alone, and V68's grid. The conditions are in [research/v65/challengers.json](research/v65/challengers.json), the running comparison in [research/v65/CHALLENGERS.md](research/v65/CHALLENGERS.md). Every Monday it is worked out again with separate code. The report is due on 25 January 2027, after 28 days and 400 matches. A change is recommended only when the whole 95% range is above zero, and the owner decides.
 
 Six new ideas, the capped prices of some bookmakers and the accuracy of V65's estimates on low-scoring matches: [research/v65/INPUT_CHECK.md](research/v65/INPUT_CHECK.md).
 
