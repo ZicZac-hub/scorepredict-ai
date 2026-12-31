@@ -130,7 +130,15 @@ function dataCheck(d) {
       table(['', 'State', 'What', 'Source'], c.items.map(x => [x.item, tag(x.state, CHECKED[x.state] || ''), x.item === 'kickoff time' && x.state !== 'conflict' && x.state !== 'missing' ? when(x.words) : x.words, x.source ? [x.source, el('div', { cls: 'small' }, x.at ? when(x.at) : '')] : '–'])),
       c.conflicts.length ? [el('h3', {}, 'Sources that disagree'), list(c.conflicts.map(k => `${k.about} "${k.one}" (${k.sites[0]}) against "${k.other}" (${k.sites[1]})`))] : null,
       c.favourite && c.favourite_could_fail ? el('p', {}, el('b', {}, `How ${c.favourite.team} could fail, Claude's opinion: `), c.favourite_could_fail) : null)) : el('p', {}, 'No chosen match of this day has been checked yet.'),
-    el('p', { cls: 'small' }, `Claude today (UTC): $${num(t.total, 2)} of $${num(t.limit, 2)}.`));
+    el('p', { cls: 'small' }, `Claude today (UTC): $${num(t.total, 2)} of $${num(t.limit, 2)}.`), moreMoney(t.question));
+}
+/* More than the daily limit needs the owner's own answer on GitHub (``v68_budget``). */
+function moreMoney(q) {
+  if (!q) return null;
+  const at = /^https:\/\/github\.com\//.test(q.address || '') ? el('a', { href: q.address, target: '_blank', rel: 'noopener' }, 'Answer on GitHub') : null;
+  return q.state === 'asked' ? el('p', {}, el('b', {}, `Claude has questions waiting and today's money is used. Allow up to $${num(q.suggested, 2)}? `), at) :
+    q.state === 'allowed' ? el('p', { cls: 'small' }, 'You allowed more for today. Tomorrow the usual limit counts again.') :
+    q.state === 'refused' ? el('p', { cls: 'small' }, 'You said no to more for today.') : null;
 }
 function claudeFinds(f) {
   if (!f) return null;

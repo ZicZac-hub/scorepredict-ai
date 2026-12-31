@@ -18,6 +18,7 @@ import numpy as np
 import claude_first
 import v67_config as C67
 import v67_market as K
+import v68_budget as budget
 import v68_check as K68
 import v68_collect as collector
 import v68_config as C
@@ -386,8 +387,8 @@ def faults(root):
 
 # ------------------------------------------------------------------ one pass
 
-def step(root, clock, env, post, request, days, nearest, s, scores):
-    """Everything that is due for the helper now. ``nearest``: the next lock or later moment of V68."""
+def step(root, clock, env, post, request, days, nearest, s, scores, github=None):
+    """Everything that is due for the helper now. ``nearest``: the next lock or later moment of V68. ``github``: how the owner is asked (``v68_budget``)."""
     now, words, cost, used = C.utc(clock()), [], 0., 0
     settings = C67.settings(root)
     key, off = str(env.get("ANTHROPIC_API_KEY") or "").strip(), H.switched_off(env)
@@ -400,12 +401,16 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
             K68.refresh(root, day, now)
         except Exception as exc:  # noqa: BLE001  a card that cannot be made costs no question and no comparison
             broken.append(f"data check of {day}: {type(exc).__name__}: {exc}"[:200])
-    due = wanted(root, now, days, lambda d: S.opens(root, d, now)[0], env) if (room or any(S.held(root, d) for d in days)) and not off and key else []
+    may = (room or any(S.held(root, d) for d in days)) and not off and key
+    words += budget.listen(root, now, env, github) if may else []          # the owner may have allowed more for today
+    due = wanted(root, now, days, lambda d: S.opens(root, d, now)[0], env) if may else []
     due = due if room else [q for q in due if q[2].get("first")]      # V68's lock is held for this check: nothing else may start now
     service = "switched off" if off else "not configured" if not key else str(state.get("state") or "ready")
     fits = [q for q in due if H.affordable(root, now.date().isoformat(), q[0], bool(q[2].get("first")))]
     if due and not fits:
         words.append(f"{len(due)} question{'s'*(len(due) != 1)} waiting: today's budget is used")
+    if not waiting:
+        words += budget.ask(root, now, env, [q for q in due if q not in fits and H.used_up(root, now.date().isoformat(), q[0], bool(q[2].get("first")))], github)
     if fits and not waiting and state.get("state") != "ready":       # one word first: without credit nothing else is tried
         service, cost = H.check_key(root, key, now, post)
         fits, waiting = fits if service == "ready" else [], service != "ready"

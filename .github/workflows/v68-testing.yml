@@ -14,6 +14,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write          # asks the owner on GitHub before Claude costs more than the daily limit (v68_budget.py)
   id-token: write        # proves to the database's health function that this repository is asking. No key is stored
 
 concurrency:
@@ -49,6 +50,7 @@ jobs:
           V68_HELPER: ${{ vars.V68_HELPER }}
           CLAUDE_FIRST: ${{ vars.CLAUDE_FIRST }}
           V68_TELEGRAM: ${{ vars.V68_TELEGRAM }}
+          GH_TOKEN: ${{ github.token }}
           V68_DATABASE_HEALTH: https://quvgqsapfyqicgfkouvu.supabase.co/functions/v1/v68-health
           LLM_RESEARCH_ENABLED: ${{ vars.LLM_RESEARCH_ENABLED }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}

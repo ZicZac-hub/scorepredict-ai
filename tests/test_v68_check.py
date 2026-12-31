@@ -181,7 +181,7 @@ def test_both_pages_show_found_missing_source_time_and_cost(tmp_path):
     assert len(day["helper"]["checks"]) == 2 and own["days"][DAY] == [c for c in day["helper"]["checks"] if "V65 official" in c["for"]]
     c = own["days"][DAY][0]
     assert "injuries" in c["found"] and "line-ups" in c["still_missing"] and all({"item", "state", "words", "source", "at"} == set(x) for x in c["items"]) and c["cost"] > 0
-    assert own["today"]["limit"] == 2. and own["today"]["total"] > 0
+    assert own["today"]["limit"] == 5. and own["today"]["total"] > 0
     for text in ((page68.WEB/"app.js").read_text(), (page68.WEB.parent/"matchday_web/app.js").read_text()):
         assert "Data check" in text and "not known" in text
 

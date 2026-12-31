@@ -51,7 +51,7 @@ Every chosen match gets a card (`v68_check.py`): V65's official pair, V68's pair
 
 - **Before the lock Claude checks V65's official pair and V68's pair in any case** (owner, 31 December 2026), V65's first, from three hours before. Both locks wait for it, half an hour at most: [V61_OWNER_LOCK.md](V61_OWNER_LOCK.md). Players that API-Football's list does not have are added to the card.
 - **Otherwise he is asked only for what is missing**, also for the owner's own pairs. Line-ups about 50 and 24 minutes before the kickoff.
-- **Money for the check.** It may also use what V65's outside panel has not spent of the day's US$2, and the panel then stops sooner by as much. The one limit stays.
+- **Money for the check.** It may also use what V65's outside panel has not spent of the day's US$5, and the panel then stops sooner by as much. The one limit stays.
 - **An empty injury list is "not known"**, never "nobody is out".
 - A fact counts only with a page Claude really opened, a line-up only with two different sites. A disagreement counts only when both sides stand on opened pages of different sites.
 - Claude also says in one sentence how the favourite could fail. The page calls it an opinion.
@@ -86,6 +86,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | `v68_ai.py` | Claude and the other AI services: weight zero, sources checked, daily limits |
 | `v68_helper.py` | The Claude helper: its questions, what counts as found, its money |
 | `v68_check.py` | The data check of every chosen match, for V65 and V68 |
+| `v68_budget.py` | Asks the owner on GitHub before Claude costs more than the daily limit, and reads his answer |
 | `v68_unofficial.py` | When the helper is asked, the unofficial pick, the comparisons and their record |
 | `v68_results.py` | Grades, reviews, record, promotion checklist |
 | `v68_agents.py` | The 26 workers. Each says whether it is a program, a calculation or an outside AI |
@@ -101,9 +102,12 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | What | Limit |
 | --- | --- |
 | Football provider, V68's own requests | 160. None when the account is over 85% (60% for the whole-day price look) or the official reserve is touched |
-| Claude | $2 a UTC day for V65 and V68 together, by the exact model's price (`claude_costs.py`). V65's outside panel has $0.30 of it and V68 $1.70: the research on the pair stops at $0.70 and takes at most 8 questions, the helper uses what is left. The day's record of both: `data/v68/usage/claude.json` |
+| Claude | $5 a UTC day for V65 and V68 together (owner, 31 December 2026, before that $2), by the exact model's price (`claude_costs.py`). V65's outside panel has $0.75 of it and V68 $4.25: the research on the pair stops at $1.75 and takes at most 8 questions, the helper uses what is left. The day's record of both: `data/v68/usage/claude.json` |
+| Claude beyond that | Only after the owner's own answer, for that one day. See below |
 | Each other AI service | 8 questions |
 | Telegram | 20 messages, only after the owner turns it on |
+
+**Asking the owner for more** (`v68_budget.py`). When a question that is due no longer fits into the day's money, the worker opens an issue on GitHub that is assigned to him. He answers under it: `yes` (up to $2 more), a number (his own total for the day, at most $20) or `no`. Only a comment from his own account counts, because the repository is public. The addition holds until the UTC day ends, 11 am in Sydney's summer, and the next day starts at $5. Without an answer nothing more is spent and the picks lock as usual. He is asked again only when an allowed total is used up too, never after a `no` that day. V68's page shows an open question with its address. State: `data/v68/usage/claude_budget.json`.
 
 Turn all AI off with the repository variable `V68_AI=off`, or the helper alone with `V68_HELPER=off`. To send Telegram messages, add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` and set the variable `V68_TELEGRAM=send`.
 
