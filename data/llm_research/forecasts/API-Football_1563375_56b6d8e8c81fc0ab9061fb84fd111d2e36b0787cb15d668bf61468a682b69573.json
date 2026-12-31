@@ -1,0 +1,450 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Preston",
+  "away_team_id": "59",
+  "baseline_predicted_score": [
+    1,
+    1
+  ],
+  "baseline_probabilities": {
+    "away": 0.23700310691197854,
+    "draw": 0.23037962505156423,
+    "home": 0.5326172680364574
+  },
+  "bound_to": null,
+  "captured_at_utc": "2026-12-31T23:24:47.905146+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.23760248552958285,
+      "draw": 0.2323037000412514,
+      "home": 0.5300938144291658
+    },
+    "provider_count": 5,
+    "suggested_score": [
+      2,
+      1
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1563375",
+  "home_team": "Middlesbrough",
+  "home_team_id": "70",
+  "input_digest": "56b6d8e8c81fc0ab9061fb84fd111d2e36b0787cb15d668bf61468a682b69573",
+  "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+  "models": {
+    "claude": "claude-sonnet-5-6",
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 5,
+  "requests": {
+    "claude": {
+      "accepted": true,
+      "asked_at": "2026-12-31T23:24:39.975775+00:00",
+      "dollars": 0.01186,
+      "input_tokens": 3507,
+      "latency_ms": 4293,
+      "model": "claude-sonnet-5-6",
+      "output_tokens": 485,
+      "stop_reason": "end_turn"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2026-12-31T23:24:45.844899+00:00",
+      "latency_ms": 2060,
+      "model": "command-r7b-12-2024"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2026-12-31T23:24:44.268974+00:00",
+      "latency_ms": 874,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2026-12-31T23:24:45.143057+00:00",
+      "latency_ms": 702,
+      "model": "openai/gpt-oss-20b"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2026-12-31T23:24:37.318057+00:00",
+      "latency_ms": 2657,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2026-12-31T23:24:37.295392+00:00",
+  "research_history": [],
+  "research_history_digest": "b933870f6637d85faf8539f9f8465b3e2f971de801004849be13910f9f4e93ed",
+  "research_history_external_requests": 0,
+  "research_history_matches": 0,
+  "research_history_sources": [],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError).",
+    "API-Football season 2025 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "93b7013cb31c3d08a83b52f1218891dd1da2c1ca2992b195a5792e8d275d5ca0",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-30T16:32:15.146937+00:00",
+      "away": {
+        "finished_matches": 70,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-29T19:45:00+00:00",
+        "rest_days_since_last_kickoff": 2.8
+      },
+      "home": {
+        "finished_matches": 73,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-29T19:45:00+00:00",
+        "rest_days_since_last_kickoff": 2.8
+      },
+      "league_completed_matches": 845,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": 0.0,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Preston",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 1.1022346985365445,
+      "home": 1.786457897228241
+    },
+    "historical_matches": 845,
+    "home_team": "Middlesbrough",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+    "league": "ELC",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.23700310691197854,
+      "draw": 0.23037962505156423,
+      "home": 0.5326172680364574
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2026-12-31T23:24:37.295392+00:00",
+      "dossier_sha256": "abf23b8f99aa633004bba39032235a033590988dd81b359258e3e31e3f926d7b",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_1x2": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_totals_btts": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "shot_xg_xga": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots_on_target": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2026-12-31T03:52:12.042225+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "59",
+        "fixture_id": "1563375",
+        "home_team_id": "70",
+        "kickoff_utc": "2027-01-01T15:00:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [],
+      "history_exclusions": {},
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 1.1022346985365445,
+        "home": 1.786457897228241
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "f1b37b3fd4c42f835a132d22ee0750e7ba08da50d1a5179bf337fc9b55d30242",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        1,
+        1,
+        0.10856805090324957
+      ],
+      [
+        1,
+        0,
+        0.09852757579492533
+      ],
+      [
+        2,
+        1,
+        0.09545083304772292
+      ],
+      [
+        2,
+        0,
+        0.08966924749899138
+      ],
+      [
+        0,
+        1,
+        0.06050132057924095
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "92d9be7a350aa866d7d5c1f6148e2ead6d7705807b17ac539759e353b2430cb7",
+  "shared_prompt_sha256": "faa1f0e1c3613dbf0b15e43463aaa189cdfe16e1fa04b29e48414ac578deae75",
+  "source_captured_at_utc": "2026-12-30T16:32:19.322788Z",
+  "source_forecast_id": "4b4e0b33a7e70b2af688ef551028bec04c5c45e0b9dc3a609097a4bbe29e0daf",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "f1b37b3fd4c42f835a132d22ee0750e7ba08da50d1a5179bf337fc9b55d30242",
+  "votes": {
+    "claude": {
+      "away": 0.24,
+      "draw": 0.24,
+      "factors": [
+        "The frozen statistical model favours Middlesbrough (53% home, goal rates 1.79 v 1.10, not true xG). My judgement shrinks this slightly towards a draw and relies heavily on that pri",
+        "Both sides last kicked off on 29 December, so the recorded schedule shows no rest advantage, though competition history may be incomplete.",
+        "1-1 is the model's most likely single score (about 10.9%), even though a home win is the most likely overall outcome."
+      ],
+      "home": 0.52,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High: 5/10/20-match results are not supplied (only a count of 10 observed matches per side), and xG, lineups, injuries, suspensions, shots, venue form, head-to-head, odds and weather are all missing, meaning unknown rath"
+    },
+    "cohere": {
+      "away": 0.23700310691197854,
+      "draw": 0.23037962505156423,
+      "factors": [
+        "Home team has a slight edge in recent form.",
+        "Away team has a strong away record.",
+        "Both teams have a similar number of goals scored and conceded."
+      ],
+      "home": 0.5326172680364574,
+      "score": [
+        2,
+        1
+      ],
+      "uncertainty": "Moderate"
+    },
+    "gemini": {
+      "away": 0.23700310691197854,
+      "draw": 0.23037962505156423,
+      "factors": [
+        "Statistical model projects higher expected goals for Middlesbrough (1.79) compared to Preston (1.10).",
+        "Model probabilities favor a home win at approximately 53.3%.",
+        "Top exact score line options point towards narrow home wins such as 2-1 or 2-0."
+      ],
+      "home": 0.5326172680364574,
+      "score": [
+        2,
+        1
+      ],
+      "uncertainty": "Missing verified starting XIs, tactical formations, and true live xG feeds limit precision."
+    },
+    "groqcloud": {
+      "away": 0.23700310691197854,
+      "draw": 0.23037962505156423,
+      "factors": [
+        "home advantage",
+        "recent form",
+        "expected goals"
+      ],
+      "home": 0.5326172680364574,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "limited data"
+    },
+    "openai": {
+      "away": 0.23700310691197854,
+      "draw": 0.23037962505156423,
+      "factors": [
+        "Home advantage for Middlesbrough.",
+        "Slightly higher expected goals for Middlesbrough.",
+        "Recent form slightly favors the home team."
+      ],
+      "home": 0.5326172680364574,
+      "score": [
+        2,
+        1
+      ],
+      "uncertainty": "Missing features may affect overall confidence."
+    }
+  }
+}
