@@ -314,9 +314,10 @@ def _extract(response, name):
                        (payload.get("message") or {}).get("content", [])
                        if isinstance(part, dict) and part.get("type") == "text")
     elif name == "claude":
-        parts = payload.get("content") or []
-        text = "".join(part.get("text", "") for part in parts
-                       if isinstance(part, dict) and part.get("type") == "text")
+        # Claude may write a sentence before its answer. The answer is the last text block.
+        texts = [part.get("text") or "" for part in payload.get("content") or []
+                 if isinstance(part, dict) and part.get("type") == "text"]
+        text = texts[-1] if texts else ""
     elif name == "gemini":
         parts = ((payload.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
         text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
@@ -338,6 +339,8 @@ def _extract(response, name):
             text = text[:-3].rstrip()
     if not text or len(text) > 30000:
         raise ValueError("Empty or oversized AI answer")
+    if name == "claude" and "{" in text and "}" in text:
+        text = text[text.index("{"):text.rindex("}") + 1] or text      # a sentence before or after the one object is no fault
     return json.loads(text)
 
 
@@ -391,7 +394,20 @@ def _vote_schema():
     return {"type": "object", "properties": fields, "required": list(fields)}
 
 
-def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=False):
+CLAUDE_TOKENS, CLAUDE_SECONDS = 4000, 90      # thinking counts against the limit too: 650 tokens ended answers early
+CLAUDE_ENDS = ("end_turn", "stop_sequence", "max_tokens", "model_context_window_exceeded", "refusal", "tool_use", "pause_turn",
+               "schema_enforcement_failed", "server_timeout")
+
+
+def _noted(note, payload):
+    """How Claude's answer ended and what it used. Only the documented words and two counts, never a text of the answer."""
+    end, use = payload.get("stop_reason"), payload.get("usage") or {}
+    note["stop_reason"] = end if end in CLAUDE_ENDS else "other"
+    note.update({k: int(use.get(k) or 0) for k in ("input_tokens", "output_tokens")})
+
+
+def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=False, note=None):
+    """One vote of one service. ``note``: a dictionary that gets how Claude's answer ended and its token counts."""
     post = request or requests.post
     if not re.fullmatch(r"[A-Za-z0-9._/-]{1,120}", model) or ".." in model or "//" in model:
         raise ValueError("Invalid configured model identifier")
@@ -422,8 +438,9 @@ def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=Fals
     elif name == "claude":
         url = "https://api.anthropic.com/v1/messages"
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
-        body = {"model": model, "max_tokens": 650,
-                "messages": [{"role": "user", "content": prompt}]}
+        body = {"model": model, "max_tokens": CLAUDE_TOKENS,
+                "messages": [{"role": "user", "content": prompt}],
+                "output_config": {"format": {"type": "json_schema", "schema": {**_vote_schema(), "additionalProperties": False}}}}
     elif name == "gemini":
         url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"
         headers = {"x-goog-api-key": key}
@@ -455,8 +472,11 @@ def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=Fals
             body["reasoning_effort"] = "low"
             body["reasoning_format"] = "hidden"
             body["max_tokens"] = 1024
-    response = post(url, headers=headers, json=body, timeout=40 if name == "cohere" else 25, allow_redirects=False)
+    response = post(url, headers=headers, json=body, timeout={"cohere": 40, "claude": CLAUDE_SECONDS}.get(name, 25), allow_redirects=False)
     response.raise_for_status()
+    if name == "claude" and note is not None:
+        payload = response.json()
+        _noted(note, payload if isinstance(payload, dict) else {})
     return validate_vote(_extract(response, name))
 
 
@@ -915,13 +935,15 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             asked_at = observation_time()
             about = {"model": model, "asked_at": asked_at.isoformat()}
             took = lambda: round((observation_time() - asked_at).total_seconds()*1000)        # noqa: B023,E731  used in this turn only
+            note = {}
             try:
                 votes[name] = ask(name, key, model, prompt, request=request,
                                   endpoint=env.get("QWEN_API_URL") if name == "qwen" else None,
-                                  **({"responses": True} if modern else {}))
+                                  **({"responses": True} if modern else {}), **({"note": note} if name == "claude" else {}))
                 counts["accepted"] += 1
-                outcomes[name] = {"state": "accepted"}
-                timing[name] = {**about, "latency_ms": took(), "accepted": True}
+                ended = {k: note[k] for k in ("stop_reason",) if k in note}
+                outcomes[name] = {"state": "accepted", **ended}
+                timing[name] = {**about, "latency_ms": took(), "accepted": True, **note}
                 health.clear()
                 health.update(last_success=observation_time().isoformat())
                 if modern:
@@ -931,8 +953,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             except (requests.RequestException, ValueError, KeyError, TypeError, RuntimeError) as exc:
                 status["provider_error_types"][name] = type(exc).__name__
                 detail = status["provider_error_details"][name] = classify_provider_error(exc)
-                outcomes[name] = {"state": "rejected", **detail}
-                timing[name] = {**about, "latency_ms": took(), "accepted": False, "reason": detail["reason"]}
+                outcomes[name] = {"state": "rejected", **detail, **{k: note[k] for k in ("stop_reason",) if k in note}}
+                timing[name] = {**about, "latency_ms": took(), "accepted": False, "reason": detail["reason"], **note}
                 seen = observation_time()
                 repeated = (health.get("error") or {}).get("reason") == detail["reason"]
                 failures = health.get("failures", 0) + 1 if repeated else 1
