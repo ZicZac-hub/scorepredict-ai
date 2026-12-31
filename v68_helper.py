@@ -37,7 +37,7 @@ import v68_config as C
 VERSION = "v68-helper-1"
 SONNET, HAIKU = "claude-sonnet-5-6", "claude-haiku-5-5"
 MODELS = {"news": HAIKU, "line-ups": SONNET, "prices": HAIKU}      # the small model named the same absent players for a tenth of the price. Announced or predicted needs the larger one
-CEILING = {"prices": 1.05, "news": 1.15, "line-ups": 1.7}      # of V68's share of the day's one limit: a question of this kind starts only below it
+CEILING = {"prices": 2.6, "news": 2.85, "line-ups": 4.25}      # of V68's share of the day's one limit: a question of this kind starts only below it
 MOST = {"news": .15, "line-ups": .3, "prices": .15}        # dollars one question is expected to cost at most. A dearer one that was seen counts instead
 SECONDS = 170                                # how long one question may take, with everything it is continued with
 ROOM = 9000                                  # tokens an answer may have
@@ -139,7 +139,13 @@ def most(root, kind):
 
 def ceiling(root, day, kind, first=False):
     """Up to what V68's account of the day a question of this kind may start. ``first``: it is the check before a lock."""
-    return ai.limit_before_a_lock(root, day) if first else min(CEILING[kind], ai.limit(root, day))
+    return ai.limit_before_a_lock(root, day) if first else min(CEILING[kind] + money.extra(root, day), ai.limit(root, day))
+
+
+def used_up(root, day, kind, first=False):
+    """Is it the day's whole money that a question of this kind lacks? Not when only the part kept for the line-ups holds it back."""
+    whole = ai.limit_before_a_lock(root, day) if first else ai.limit(root, day)
+    return spent(root, day) + most(root, kind) > whole + 1e-9
 
 
 def affordable(root, day, kind, first=False):
@@ -555,4 +561,4 @@ def web_grid(found, s, football=None):
 
 
 CHECK = {"news": checked_news, "line-ups": checked_lineups, "prices": checked_prices}
-__all__ = ["ASK", "CEILING", "MODELS", "MOST", "address", "affordable", "ask", "ask_many", "asks", "check_key", "checked_lineups", "checked_news", "checked_prices", "odd", "overlap", "site", "spent", "stands", "state_path", "switched_off", "web_grid"]
+__all__ = ["ASK", "CEILING", "MODELS", "MOST", "address", "affordable", "ask", "ask_many", "asks", "check_key", "checked_lineups", "checked_news", "checked_prices", "odd", "overlap", "site", "spent", "stands", "state_path", "switched_off", "used_up", "web_grid"]

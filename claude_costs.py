@@ -2,17 +2,22 @@
 
 * **The price of the exact model.** Prices are looked up by the whole model name. "haiku" alone is no price: Haiku 4.5 costs ten
   times as much as Haiku 5.5. A name that is not in the table counts as the dearest model there is.
-* **One limit.** ``DAILY_USD`` a UTC day for both engines. V65's outside panel and V68's worker run on different machines and
-  cannot see each other's latest cent, so each has a fixed share and the two shares are the limit. V68 also takes off whatever
-  the panel spent beyond its share. The day's record of both is ``usage/claude.json`` in V68's folder (``v68_ai.day_record``).
+* **One limit.** ``DAILY_USD`` a UTC day for both engines (owner, 31 December 2026: $5, before that $2). V65's outside panel and V68's
+  worker run on different machines and cannot see each other's latest cent, so each has a fixed share and the two shares are the limit.
+  V68 also takes off whatever the panel spent beyond its share. The day's record of both is ``usage/claude.json`` in V68's folder (``v68_ai.day_record``).
+* **More than that only when the owner says so.** ``v68_budget`` asks him on GitHub and writes his answer to ``usage/claude_budget.json``.
+  ``day_limit`` reads it: a higher total for that one UTC day, never above ``MOST_A_DAY``. The addition goes to V68's checks. Without an
+  answer, or with a file that says anything else, the limit stays ``DAILY_USD``.
 * **The check before the lock** (``claude_first``) may also use what the panel has not spent, so it still runs after a dear day.
   The panel then stops sooner by as much (``panel_limit``). The one limit stays the same.
 """
 import json
+import math
 from pathlib import Path
 
-DAILY_USD = 2.
-SHARES = {"V65": .3, "V68": 1.7}
+DAILY_USD = 5.
+SHARES = {"V65": .75, "V68": 4.25}
+MOST_A_DAY = 20.                             # no answer of the owner lifts a day above this: a typing error must not cost hundreds
 # Dollars a million tokens: in, out, written to the cache, read from it. platform.claude.com/docs/en/about-claude/pricing, 31 December 2026
 PRICES = {"claude-fable-5-2": (8., 40., 10., .2), "claude-opus-5-6": (4., 20., 5., .2), "claude-sonnet-5-6": (2., 10., 2.5, .1),
           "claude-haiku-5-5": (.1, .5, .125, .01), "claude-haiku-4-5-20251001": (1., 5., 1.25, .1)}
@@ -54,13 +59,33 @@ def of_check(folder, day):
         return 0.
 
 
-def panel_limit(folder, day):
-    """What V65's outside panel may spend that UTC day: its share, less whatever V68 has spent beyond its own share."""
+def day_limit(root, day):
+    """What Claude may cost that UTC day: ``DAILY_USD``, or the higher total the owner has allowed for this day. ``root``: the data folder."""
     try:
-        used = float(json.loads((Path(folder).parent/"v68"/"usage"/"ai.json").read_text(encoding="utf-8"))["spent"].get(day, 0.))
+        row = json.loads((Path(root)/"v68"/"usage"/"claude_budget.json").read_text(encoding="utf-8"))["days"][str(day)]
+        allowed = row["limit"]
+        if isinstance(allowed, bool) or not math.isfinite(allowed) or not DAILY_USD < allowed <= MOST_A_DAY or not row["allowed_by"] or not row["allowed_at"]:
+            return DAILY_USD
+        return float(allowed)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return DAILY_USD
+
+
+def extra(root, day):
+    """What the owner has allowed that day beyond the daily limit."""
+    return day_limit(root, day) - DAILY_USD
+
+
+def panel_limit(folder, day):
+    """What V65's outside panel may spend that UTC day: its share, less whatever V68 has spent beyond its own share. An addition the
+    owner has allowed is V68's."""
+    root = Path(folder).parent
+    try:
+        used = float(json.loads((root/"v68"/"usage"/"ai.json").read_text(encoding="utf-8"))["spent"].get(day, 0.))
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         used = 0.
-    return max(0., DAILY_USD - max(SHARES["V68"], used))
+    more = extra(root, day)
+    return max(0., DAILY_USD + more - max(SHARES["V68"] + more, used))
 
 
 def of_panel(folder, day):

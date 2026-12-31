@@ -310,15 +310,15 @@ def test_the_check_still_runs_after_a_dear_day_and_both_together_stay_below_the_
     nominated(tmp_path, monkeypatch)
     (tmp_path/"llm_research").mkdir()
     (tmp_path/"llm_research/status.json").write_text(json.dumps({"claude_spend": {day: .014}}))
-    C.write(ai.state_path(tmp_path), {"services": {}, "spent": {day: 1.66945}, "questions": {}})         # the evening of 31 December 2026
+    C.write(ai.state_path(tmp_path), {"services": {}, "spent": {day: money.DAILY_USD - .33055}, "questions": {}})         # as on the evening of 31 December 2026: 33 cents are left
     assert [H.affordable(tmp_path, day, k) for k in ("news", "prices", "line-ups")] == [0, 0, 0] and H.affordable(tmp_path, day, "news", True) == 2
     claude = Claude()
     helped(tmp_path, at, claude)
     assert len([b for b in claude.sent if b["max_tokens"] > 1]) == 2 and H.asks(tmp_path, DAY, S.fixture(S.S67.open_matches(tmp_path, LOCK, DAY)[0])["fixture_id"], "news")
     spent = H.spent(tmp_path, day)
-    assert spent > 1.67 and ai.day_record(tmp_path, day)["total"] <= money.DAILY_USD
+    assert spent > money.DAILY_USD - .33 and ai.day_record(tmp_path, day)["total"] <= money.DAILY_USD
     assert money.panel_limit(tmp_path/"llm_research", day) == pytest.approx(money.DAILY_USD - max(money.SHARES["V68"], spent))
-    C.write(ai.state_path(tmp_path), {"services": {}, "spent": {day: 1.9}, "questions": {}})
+    C.write(ai.state_path(tmp_path), {"services": {}, "spent": {day: money.DAILY_USD - .1}, "questions": {}})
     assert H.affordable(tmp_path, day, "news", True) == 0 and money.panel_limit(tmp_path/"llm_research", day) == pytest.approx(.1)
     assert money.panel_limit(tmp_path/"llm_research", "2026-12-01") == pytest.approx(money.SHARES["V65"])
 

@@ -52,7 +52,7 @@ def test_the_old_model_is_replaced_by_a_current_one_and_any_other_choice_stays()
 # ------------------------------------------------------------------ one limit for both
 
 def test_the_two_shares_can_never_pass_the_one_limit():
-    assert sum(money.SHARES.values()) == pytest.approx(money.DAILY_USD) == 2. and set(money.SHARES) == {"V65", "V68"} and ai.DAILY_USD == money.SHARES["V68"]
+    assert sum(money.SHARES.values()) == pytest.approx(money.DAILY_USD) == 5. and set(money.SHARES) == {"V65", "V68"} and ai.DAILY_USD == money.SHARES["V68"]
 
 
 def world(monkeypatch):
@@ -107,11 +107,11 @@ def test_a_question_that_ran_out_of_time_counts_as_the_most(tmp_path, monkeypatc
 
 def test_v68_leaves_out_what_the_panel_has_spent_beyond_its_share(tmp_path, monkeypatch):
     (tmp_path/"llm_research").mkdir()
-    (tmp_path/"llm_research/status.json").write_text(json.dumps({"claude_spend": {"2026-12-31": .5}}))
-    assert ai.limit(tmp_path, "2026-12-31") == pytest.approx(1.5) and ai.limit(tmp_path, "2026-12-30") == pytest.approx(1.7)
+    (tmp_path/"llm_research/status.json").write_text(json.dumps({"claude_spend": {"2026-12-31": 1.}}))
+    assert ai.limit(tmp_path, "2026-12-31") == pytest.approx(4.) and ai.limit(tmp_path, "2026-12-30") == pytest.approx(4.25)
     ai.pay(tmp_path, "2026-12-31", .25)
     both = ai.day_record(tmp_path, "2026-12-31")
-    assert both == {"day": "2026-12-31", "V65": .5, "V68": .25, "total": .75, "limit": 2., "left": 1.25}
+    assert both == {"day": "2026-12-31", "V65": 1., "V68": .25, "total": 1.25, "limit": 5., "left": 3.75}
 
 
 # ------------------------------------------------------------------ one real check on GitHub
@@ -149,7 +149,7 @@ def test_the_check_says_why_an_answer_was_refused_and_asks_nothing_without_money
     from scripts import claude_answer_check as check
     facts_of(tmp_path)
     (tmp_path/"llm_research").mkdir()
-    (tmp_path/"llm_research/status.json").write_text(json.dumps({"claude_spend": {"2026-12-31": .29}}))
+    (tmp_path/"llm_research/status.json").write_text(json.dumps({"claude_spend": {"2026-12-31": money.SHARES["V65"] - .01}}))
     env = {"ANTHROPIC_API_KEY": "k", "ANTHROPIC_MODEL": "claude-sonnet-5-6"}
     assert check.run(tmp_path, NOW, env, None) is None and check.run(tmp_path, NOW, {}, None) is None
     (tmp_path/"llm_research/status.json").write_text("{}")
@@ -159,6 +159,6 @@ def test_the_check_says_why_an_answer_was_refused_and_asks_nothing_without_money
 
 def test_the_panel_counts_the_check_as_well(tmp_path, monkeypatch):
     world(monkeypatch)
-    (tmp_path/"claude_check.json").write_text(json.dumps({"day": "2026-12-31", "answer": {"dollars": .28}}))
+    (tmp_path/"claude_check.json").write_text(json.dumps({"day": "2026-12-31", "answer": {"dollars": money.SHARES["V65"] - .02}}))
     got = capture(tmp_path, None)
     assert got["fixture_outcomes"]["7"]["claude"]["reason"] == "daily_budget_used"

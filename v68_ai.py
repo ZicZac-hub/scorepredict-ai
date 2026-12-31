@@ -21,7 +21,7 @@ import v68_config as C
 
 VERSION = "v68-ai-1"
 DAILY_USD, SEARCH_USD = money.SHARES["V68"], money.SEARCH_USD          # V68's share of the one limit that V65's outside panel shares
-RESEARCH_USD, MOST_USD = .7, .35             # this module stops at the first of them: the rest of the share is the helper's (``v68_helper``). One question costs at most about the second
+RESEARCH_USD, MOST_USD = 1.75, .35             # this module stops at the first of them: the rest of the share is the helper's (``v68_helper``). One question costs at most about the second
 SEARCHES = 6
 PER_DAY = 8                                  # questions a UTC day to each service, answered or not
 SERVICES = {"claude": "ANTHROPIC", "openai": "OPENAI", "gemini": "GEMINI", "groqcloud": "GROQ", "cohere": "COHERE", "deepseek": "DEEPSEEK", "mistral": "MISTRAL"}
@@ -107,19 +107,23 @@ def cost(model, use):
 
 
 def limit(root, day):
-    """What V68 may spend that UTC day: its share, less whatever the outside panel spent beyond its own share."""
-    return min(DAILY_USD, money.DAILY_USD - max(money.SHARES["V65"], money.of_panel(C.Path(root)/"llm_research", day)))
+    """What V68 may spend that UTC day: its share with what the owner has added, less whatever the outside panel spent beyond its own share."""
+    if not DAILY_USD > 0:
+        return 0.
+    return min(DAILY_USD + money.extra(root, day), money.day_limit(root, day) - max(money.SHARES["V65"], money.of_panel(C.Path(root)/"llm_research", day)))
 
 
 def limit_before_a_lock(root, day):
     """The same limit for Claude's check of a pair before its lock (``claude_first``): also what the outside panel has not spent of its share."""
-    return max(limit(root, day), money.DAILY_USD - money.of_panel(C.Path(root)/"llm_research", day)) if DAILY_USD > 0 else 0.
+    return max(limit(root, day), money.day_limit(root, day) - money.of_panel(C.Path(root)/"llm_research", day)) if DAILY_USD > 0 else 0.
 
 
 def day_record(root, day):
     """What Claude cost that UTC day for both engines, with the one limit."""
     v65, v68 = money.of_panel(C.Path(root)/"llm_research", day), ((C.read(state_path(root)) or {}).get("spent") or {}).get(day, 0.)
-    return {"day": day, "V65": round(v65, 5), "V68": round(v68, 5), "total": round(v65 + v68, 5), "limit": money.DAILY_USD, "left": round(max(money.DAILY_USD - v65 - v68, 0.), 5)}
+    most, asked = money.day_limit(root, day), ((C.read(C.folder(root)/"usage"/"claude_budget.json") or {}).get("days") or {}).get(day)
+    return {"day": day, "V65": round(v65, 5), "V68": round(v68, 5), "total": round(v65 + v68, 5), "limit": most, "left": round(max(most - v65 - v68, 0.), 5),
+            **({"question": {k: asked.get(k) for k in ("state", "suggested", "address", "asked_at")}} if asked else {})}
 
 
 def note_day(root, day):
