@@ -2,6 +2,26 @@
 
 From 30 December 2026 the pair V65 names a day ahead locks the same way, with the ordinary 5% floor. See [V65](V65_OFFICIAL.md).
 
+From 1 January 2027 the official lock is made only after Claude has checked both matches, or half an hour later without that check.
+
+## Claude checks first, then the scores lock (owner, 31 December 2026)
+
+The owner asked that missing data is confirmed and cross-checked with Claude before the games lock.
+
+| When (Sydney) | What |
+| --- | --- |
+| From about 9 pm (three hours before the lock) | V68's worker asks Claude about both matches: injuries, suspensions, goalkeepers and the kickoff time, also when API-Football has an answer. Names API-Football does not have are added on the data check |
+| Midnight | Both checked: the five lock at once, as before. Otherwise the lock waits and is tried on every run |
+| 00:30 at the latest | It locks without the check and says so. It waits less when a price list would expire (8 minutes stay free) or when the deadline is near (10 minutes) |
+
+* **What Claude does not find is "not confirmed"**, and the pick locks all the same. For many leagues nobody publishes suspensions, so a rule that needs every fact would leave most days without a pick.
+* **No weight.** The check changes no pair, line, chance or price. A replay with and without it gives the same record to the last digit.
+* **Only the official pair and V68's pair wait.** The owner's own unofficial pairs, and a day that went back to the automatic rule shortly before a kickoff, lock as before.
+* **The note** stands beside the decision in `data/zz_agents/claude_first/<day>.json`. The sealed decision keeps its form.
+* **Off:** repository variable `CLAUDE_FIRST=off`, or `data/claude_first.json` with `"mode": "off"`. Code: `claude_first.py`.
+
+It has not been shown to raise the chance of a hit. Bookmakers usually know the same news, so the prices already hold it.
+
 ## What went wrong on 23 December 2026
 
 The owner named Mansfield Town v Leyton Orient and Inter v Lazio at 20:31 Sydney the evening before. The day got no official pick.

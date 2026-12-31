@@ -11,6 +11,8 @@ answers below ``data/v68/helper``. No engine, no decision and no later moment of
 * **Money.** One limit a UTC day for everything Claude does for V68 (``v68_ai.limit``). A question starts only when the most
   it can be expected to cost still fits, and prices leave room for the line-ups. A question without an answer counts as the most.
 * **Never in the way.** Nothing starts shortly before a lock or a later moment of V68. ``v68_unofficial`` decides when to ask.
+* **The check before a lock** (``claude_first``) is the one question a lock waits for, half an hour at most. It is asked about V65's
+  official pair and V68's pair, goes before everything else and may use what V65's outside panel has not spent of the day's limit.
 * Off: repository variable ``V68_HELPER=off``, or ``V68_AI=off`` for every outside AI.
 """
 from collections import Counter
@@ -135,9 +137,14 @@ def most(root, kind):
     return max(MOST[kind], ((C.read(state_path(root)) or {}).get("dearest") or {}).get(kind, 0.))
 
 
-def affordable(root, day, kind):
+def ceiling(root, day, kind, first=False):
+    """Up to what V68's account of the day a question of this kind may start. ``first``: it is the check before a lock."""
+    return ai.limit_before_a_lock(root, day) if first else min(CEILING[kind], ai.limit(root, day))
+
+
+def affordable(root, day, kind, first=False):
     """How many questions of this kind still fit into the day's limit."""
-    left = min(CEILING[kind], ai.limit(root, day)) - spent(root, day)
+    left = ceiling(root, day, kind, first) - spent(root, day)
     return max(0, int((left + 1e-9)//most(root, kind)))
 
 
@@ -238,7 +245,7 @@ def ask_many(root, questions, key, clock, post=None):
     planned = spent(root, today)
     for q in questions[:TOGETHER]:               # every accepted question holds its own most until it is paid
         cost = most(root, q[0])
-        if planned + cost <= min(CEILING[q[0]], ai.limit(root, today)) + 1e-9:
+        if planned + cost <= ceiling(root, today, q[0], bool(q[2].get("first"))) + 1e-9:
             chosen.append(q)
             planned += cost
         else:

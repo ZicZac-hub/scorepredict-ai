@@ -1131,7 +1131,7 @@
     const all = (data.service || {}).data_check || {}, cards = ((all.days || {})[day] || []).filter(c => c.for.includes(who));
     if (!cards.length) return [];
     const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', hour: 'numeric', minute: '2-digit' });
-    const word = { present: 'Found', old: 'Old', missing: 'Missing', conflict: 'Sources disagree' };
+    const word = { present: 'Found', old: 'Old', missing: 'Not confirmed', conflict: 'Sources disagree' };
     const what = x => x.item === 'kickoff time' && (x.state === 'present' || x.state === 'old') ? stamp(x.words) : x.words;
     return [...cards.map(c => el('details', { cls: 'review' }, el('summary', {}, `${c.match}: ${c.found.length} of ${c.items.length} facts found`),
       ...c.items.map(x => el('div', { cls: 'reviewrow', style: 'display:block' }, el('b', { style: 'display:block;text-align:left' }, `${x.item[0].toUpperCase() + x.item.slice(1)}: ${word[x.state]}`), el('span', {}, what(x)),
@@ -1143,7 +1143,8 @@
   }
   function checkBox(day) {
     const rows = checkRows(day, 'V65 official');
-    return rows.length ? el('section', { cls: 'card panel review datacheck' }, el('h2', {}, 'Data check'), el('p', {}, 'What is known about the two matches, and what Claude looked up because it was missing.'), ...rows) : null;
+    const first = (((data.service || {}).data_check || {}).first || {})[day];
+    return rows.length || first ? el('section', { cls: 'card panel review datacheck' }, el('h2', {}, 'Data check'), el('p', {}, 'What is known about the two matches, and what Claude found on the web. Claude checks both before the scores lock. The lock waits for him for half an hour at most.'), first && el('p', { cls: first.state === 'checked' ? '' : 'warn' }, el('b', {}, `${first.said}.`)), ...rows) : null;
   }
   /* How five lines were made and, after both finals, what the review found. ``m``: v65_site.of_record or of_preview. */
   function madeRows(m) {

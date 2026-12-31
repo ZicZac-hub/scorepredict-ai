@@ -230,7 +230,7 @@ def helper(root, day, rec):
         best = next((a for a in reversed(sheets) if a["found"]["state"] == "confirmed by two sites"), sheets[-1] if sheets else None)
         finds.append({"match": S.named(f), "teams": [f["home_team"], f["away_team"]], "news": news and {"received": news[-1]["received"], "absent": news[-1]["found"]["absent"], "opened": len(news[-1]["pages"])} or None,
                       "lineups": best and {"received": best["received"], **pick(best["found"], "state", "home", "away", "sites"), "opened": len(best["pages"])}, "real": pick(C.read(U.compared_path(root, day, fid, "line-ups")), "right", "of", "state", "said_absent_but_started"), "prices": pick(C.read(U.compared_path(root, day, fid, "prices")), "state", "apart", "shared_of_five", "five_likeliest", "minutes_between", "why")})
-    return {"pick": shown, "damaged": bool(p) and fine is None, "finds": finds, "checks": [check.view(c) for c in check.cards(root, day)]}
+    return {"pick": shown, "damaged": bool(p) and fine is None, "finds": finds, "checks": [check.view(c) for c in check.cards(root, day)], "before_the_lock": pick((rec or {}).get("claude_check"), "state", "said") if (rec or {}).get("claude_check") else None}
 
 
 def moments(root, day, rec, now):

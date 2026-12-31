@@ -47,7 +47,7 @@ def run(root, now, env, post=None):
     key, model = configured
     prompt = panel._briefing_text({**facts, "ai_prompt_format": "compact_v3"})
     dearest = money.most(model, len(prompt.encode("utf-8")), panel.CLAUDE_TOKENS)
-    if money.of_panel(folder, day) + dearest > money.SHARES["V65"]:
+    if money.of_panel(folder, day) + dearest > money.panel_limit(folder, day):
         return None
     note, out = {}, {"day": day, "at": now.isoformat(), "match": f"{facts['home_team']} v {facts['away_team']}", "fixture_id": fixture["fixture_id"], "kickoff_utc": fixture["kickoff_utc"], "model": model, "weight_in_any_forecast": 0}
     try:

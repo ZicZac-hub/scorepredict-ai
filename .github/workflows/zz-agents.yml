@@ -13,7 +13,7 @@ on:
         options: [all, zz-data, zz-scores, zz-pairs, zz-audit, zz-design, zz-update, zz-news, zz-tactics, zz-market, zz-critic]
   push:
     branches: [main]
-    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'v62_prices.py', 'v62_official.py', 'v63_double.py', 'v63_inputs.py', 'v63_evidence.py', 'v65_*.py', 'balanced_five.py', 'data/v65/*.json', 'unofficial_pair.py', 'v54_prices.py', 'v56_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
+    paths: ['zz_agent*.py', 'v56_double.py', 'v57_big_five.py', 'v59_owner_pair.py', 'v61_owner_lock.py', 'claude_first.py', 'v62_prices.py', 'v62_official.py', 'v63_double.py', 'v63_inputs.py', 'v63_evidence.py', 'v65_*.py', 'balanced_five.py', 'data/v65/*.json', 'unofficial_pair.py', 'v54_prices.py', 'v56_official.py', 'website_routing.py', 'scripts/claude_website_repair.py', 'tests/test_zz_agent_claude.py', '.github/workflows/zz-agents.yml']
 permissions:
   contents: write
   actions: write
@@ -36,7 +36,7 @@ jobs:
       - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
       - name: Test agent changes before starting the workers
         if: github.event_name == 'push'
-        run: python -m pytest -q tests/test_zz_agent*.py tests/test_v57_late_prices.py tests/test_v61_owner_lock.py tests/test_v62_*.py tests/test_v63_*.py tests/test_v65_*.py tests/test_unofficial_pair.py
+        run: python -m pytest -q tests/test_zz_agent*.py tests/test_v57_late_prices.py tests/test_v61_owner_lock.py tests/test_claude_first.py tests/test_v62_*.py tests/test_v63_*.py tests/test_v65_*.py tests/test_unofficial_pair.py
       - name: Run the agents
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
@@ -50,6 +50,7 @@ jobs:
           V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
           V65_ENGINE: ${{ vars.V65_ENGINE }}
           V65_EARLY: ${{ vars.V65_EARLY }}
+          CLAUDE_FIRST: ${{ vars.CLAUDE_FIRST }}
         run: |
           # A release interrupted before its first publish is retried by the next full pass.
           has_current_state() {
@@ -170,6 +171,7 @@ jobs:
           V63_INPUT_POLICY: ${{ vars.V63_INPUT_POLICY }}
           V65_ENGINE: ${{ vars.V65_ENGINE }}
           V65_EARLY: ${{ vars.V65_EARLY }}
+          CLAUDE_FIRST: ${{ vars.CLAUDE_FIRST }}
           HISTORY_ARCHIVE_ENABLED: ${{ vars.HISTORY_ARCHIVE_ENABLED }}
           MINUTES: ${{ (vars.ZZ_CONTINUOUS == 'false' || (inputs.agent || 'all') != 'all') && '0' || '290' }}
         run: |

@@ -45,7 +45,7 @@ LEARN = (("zz-audit", "settlement"), ("zz-audit", "five_results"), ("zz-audit", 
          ("zz-scores", "compare_models"), ("zz-scores", "fit"), ("zz-scores", "five_fit"), ("zz-pairs", "study"))
 FINALS = tuple("data/v47_pro_five/" + name for name in ("results", "void", "result_receipts", "result_waits"))
 NIGHTLY = "research"                       # in the agents' folder, but written only by v59-research.yml
-FRESH = ("data/v47_pro_five", "data/v64", "data/llm_research/status.json", "data/v10_prospective", "data/prematch", "data/" + DIR + "/" + NIGHTLY)   # what other jobs write
+FRESH = ("data/v47_pro_five", "data/v68/helper", "data/claude_first.json", "data/v64", "data/llm_research/status.json", "data/v10_prospective", "data/prematch", "data/" + DIR + "/" + NIGHTLY)   # what other jobs write
 
 
 def limits(day):

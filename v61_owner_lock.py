@@ -21,7 +21,9 @@ From ``v59_owner_pair.LOCK_FROM``:
   The grid is made from exactly the lists that pass (``v62_prices``): a refused list has no effect;
 * history, model-agreement and independence checks are unchanged. There is no fallback pair;
 * the two kickoffs may be any distance apart, because nothing is decided near kickoff any more;
-* line-ups are used only if they are already out, which at midnight they are not.
+* line-ups are used only if they are already out, which at midnight they are not;
+* from 1 Jan 2027 the official lock is made only after Claude has checked both matches, or half an hour later without that check
+  (``claude_first``). The check has no weight: it moves the minute of the lock and nothing else.
 
 The record is written once, sealed, and re-checked from its own contents before it is shown or graded.
 Only ``v57_big_five.select`` (zz-pairs) calls ``decide``. This does not raise the chance of a hit.
@@ -29,6 +31,7 @@ Only ``v57_big_five.select`` (zz-pairs) calls ``decide``. This does not raise th
 Version 2 (23 Dec 2026) added the fixture check, the accepted-lists rule and the stored proof. Version 1
 never made a lock; its reader stays for a record made before version 2 was registered.
 """
+import claude_first
 import v56_double as base
 import v59_owner_pair as owner
 import v62_official as official
@@ -150,6 +153,21 @@ def _when(value):
     return f"{at:%a} {at.day} {at:%b %H:%M}"
 
 
+def claude_look(ctx, day, legs, now, opens, first):
+    """What Claude has found for the two matches (``claude_first``), or None when this day's lock does not wait for him.
+
+    Nothing here may cost a lock: any fault means that the lock goes on."""
+    try:
+        if not claude_first.on(ctx.root, day, getattr(ctx, "env", None)):
+            return None
+        fixtures = [leg["fixture"] for leg in legs]
+        expires = [pricing.for_fixture(ctx.root, f, now)["expires"] for f in fixtures]
+        last = claude_first.until(opens, (first - owner.LAST_LOCK, claude_first.LEAVE), *((at, claude_first.PRICES) for at in expires))
+        return claude_first.look(ctx.root, day, fixtures, now, last)
+    except BAD + (OSError, AttributeError):
+        return None
+
+
 def decide(ctx, day, folder):
     """Make the day's lock if every rule is met. Returns the slate report for the website."""
     root, now = ctx.root, ctx.now
@@ -180,6 +198,9 @@ def decide(ctx, day, folder):
     joint = slate.five_of(*(slate._leg_top(x["grid"]) for x in legs))
     if not joint:
         return {**status, "reason": "The five most likely lines are not exact scores"}
+    checked = claude_look(ctx, day, legs, now, opens, first)
+    if checked and checked["state"] == "waiting":
+        return {**status, "reason": claude_first.why(checked)}
     protocol = hybrid.active(folder, day, now)
     release = v65.active(root, folder, day, now, getattr(ctx, "env", None)) if protocol else None
     if release:                                  # asked before the moment of issue, so that moment stays the last step
@@ -204,7 +225,14 @@ def decide(ctx, day, folder):
         return {**status, "reason": "A folded score could outrank a line"}
     if min(reached, lock["coverage"]) < least:   # only a pair V65 named itself has a floor
         return {**status, "reason": f"Trying again on the next run. The five lines are worth {min(reached, lock['coverage']):.2%}, the least is {least:.0%}"}
-    return {**status, **publishable(ctx, folder, day, lock, lambda rec: validate(rec, day, folder, issued, root=root))}
+    result = publishable(ctx, folder, day, lock, lambda rec: validate(rec, day, folder, issued, root=root))
+    if checked and result["status"] == "saved":
+        try:
+            claude_first.keep(root, day, checked, lock.get("record_sha256"))
+            result = {**result, "reason": f"{result['reason']}. {claude_first.said(checked)}"}
+        except BAD + (OSError,):                 # the five are saved: a note beside them may fail
+            pass
+    return {**status, **result}
 
 
 def publishable(ctx, folder, day, lock, valid):

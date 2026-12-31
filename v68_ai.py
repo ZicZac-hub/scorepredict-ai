@@ -111,6 +111,11 @@ def limit(root, day):
     return min(DAILY_USD, money.DAILY_USD - max(money.SHARES["V65"], money.of_panel(C.Path(root)/"llm_research", day)))
 
 
+def limit_before_a_lock(root, day):
+    """The same limit for Claude's check of a pair before its lock (``claude_first``): also what the outside panel has not spent of its share."""
+    return max(limit(root, day), money.DAILY_USD - money.of_panel(C.Path(root)/"llm_research", day)) if DAILY_USD > 0 else 0.
+
+
 def day_record(root, day):
     """What Claude cost that UTC day for both engines, with the one limit."""
     v65, v68 = money.of_panel(C.Path(root)/"llm_research", day), ((C.read(state_path(root)) or {}).get("spent") or {}).get(day, 0.)

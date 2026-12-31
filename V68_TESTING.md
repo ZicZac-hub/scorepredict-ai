@@ -1,6 +1,6 @@
 # V68, the consensus testing engine
 
-V68 asks V65, V66 and V67 the same question at the same moment, seals each answer, and only then combines them into one test pick a day: two matches, five exact-score lines. **V65 stays the official engine.** V68 writes only below `data/v68`, and no other engine reads that folder.
+V68 asks V65, V66 and V67 the same question at the same moment, seals each answer, and only then combines them into one test pick a day: two matches, five exact-score lines. **V65 stays the official engine.** V68 writes only below `data/v68`, and no other engine reads a forecast there. V65's lock only looks whether Claude has checked its two matches.
 
 It is not shown to win more often than V65. A realistic rate for five exact-score lines is 8 to 12 in 100 days. See [research/v68/REPORT.md](research/v68/REPORT.md).
 
@@ -29,7 +29,8 @@ flowchart TD
 | --- | --- |
 | Up to 7 days before | Every open senior match is worked out again and again. Without fresh prices a day is "researching", never a pick |
 | 14 minutes before the lock | Prices that would be too old at the lock are asked for again |
-| Midnight | All three engines at one cutoff. The best pair is locked once. If a pair starts before 1 am, an hour before its first kickoff |
+| From three hours before | Claude checks V65's official pair and V68's pair: injuries, suspensions, goalkeepers, kickoff time |
+| Midnight | All three engines at one cutoff. The best pair is locked once, after Claude has checked it. A pair he has not checked yet is held and worked out again every four minutes, 30 minutes at most (`claude_first.py`). If a pair starts before 1 am, an hour before its first kickoff |
 | Until 4 am | Tried again every ten minutes when no pair passes. Then the day has "no qualified pick" with its reasons |
 | 120, 90, 60, 45 and 25 minutes before | The same two matches again, each as its own record. A moment that passed is written down as missed and never made up |
 | After the lock, unofficial | Claude looks for prices API-Football did not have, and for absences. About 50 and 24 minutes before each kickoff it looks for the line-ups |
@@ -48,7 +49,9 @@ flowchart TD
 
 Every chosen match gets a card (`v68_check.py`): V65's official pair, V68's pair and the owner's own pairs, each match once. Eight items: kickoff time, teams, prices, injuries, suspensions, line-ups, goalkeepers, expected goals. Each is present, old, missing or in conflict, with source and time.
 
-- **Claude is asked only for what is missing**, in the last three hours before the lock or after it, V65's official pair first. Line-ups about 50 and 24 minutes before the kickoff.
+- **Before the lock Claude checks V65's official pair and V68's pair in any case** (owner, 31 December 2026), V65's first, from three hours before. Both locks wait for it, half an hour at most: [V61_OWNER_LOCK.md](V61_OWNER_LOCK.md). Players that API-Football's list does not have are added to the card.
+- **Otherwise he is asked only for what is missing**, also for the owner's own pairs. Line-ups about 50 and 24 minutes before the kickoff.
+- **Money for the check.** It may also use what V65's outside panel has not spent of the day's US$2, and the panel then stops sooner by as much. The one limit stays.
 - **An empty injury list is "not known"**, never "nobody is out".
 - A fact counts only with a page Claude really opened, a line-up only with two different sites. A disagreement counts only when both sides stand on opened pages of different sites.
 - Claude also says in one sentence how the favourite could fail. The page calls it an opinion.
@@ -57,14 +60,14 @@ Every chosen match gets a card (`v68_check.py`): V65's official pair, V68's pair
 
 ## The Claude helper, unofficial
 
-Claude looks on the web for what API-Football does not have yet: line-ups, absences, and prices of matches without any. It has weight zero. It changes no forecast, no lock and no later moment of V68, and nothing of V65. Everything it writes lies in `data/v68/helper` with a record of its own.
+Claude looks on the web for what API-Football does not have yet: line-ups, absences, and prices of matches without any. It has weight zero. It changes no forecast and no later moment of V68, and no pick of V65. A lock waits for its check of the pair, half an hour at most. Everything it writes lies in `data/v68/helper` with a record of its own.
 
 - **Only what stands on an opened page counts.** A name, date or price must be found in the text of a page Claude really opened. The rest is left out and counted. The text of pages is never stored.
 - **Line-ups need two different sites with the same announced players.** On 30 December 2026 a match report gave the predicted players as the real ones, and five of 22 were wrong. Each team is judged by itself, because club news often shows one team alone. Two pages that differ about one team confirm nothing together.
 - **Prices need three bookmakers with different win/draw/win prices.** Eight names on one comparison page had one and the same list.
 - **The unofficial pick:** V68's own way to choose, once a day after the lock, on V68's matches and those that only the web had prices for. Without a web price there is none.
 - **Compared with API-Football by itself:** web prices of V68's own two matches at once, the others when API-Football's prices arrive, line-ups after the match. After 100 price comparisons the owner can judge whether Claude may be a backup. No program decides it.
-- **Never in the way:** no question starts within 200 seconds of a lock or a later moment.
+- **Never in the way:** no question starts within 200 seconds of a lock or a later moment. The one exception is the check that V68's lock is waiting for.
 
 ## The parts
 

@@ -284,7 +284,10 @@ def test_the_engines_never_see_v68(tmp_path):
 
 
 def test_no_other_engine_reads_v68():
-    allowed = {"matchday_site.py", "website_data_sync.py"}
+    # claude_first reads Claude's sealed answers for the minute of the lock, and claude_costs V68's account of the day for the one limit
+    # of both. The agents' loop fetches the folder of those answers and no other one. None of the three hands on a forecast (test_claude_first).
+    allowed = {"matchday_site.py", "website_data_sync.py", "claude_first.py", "claude_costs.py", "zz_agent_watch.py"}
+    assert (REPO/"zz_agent_watch.py").read_text(encoding="utf-8").count("data/v68") == 1 and '"data/v68/helper"' in (REPO/"zz_agent_watch.py").read_text(encoding="utf-8")
     guilty = [p.name for p in REPO.glob("*.py") if not p.name.startswith("v68_") and p.name not in allowed and ("import v68" in (t := p.read_text(encoding="utf-8")) or "data/v68" in t or '"v68"' in t)]
     assert guilty == []
 
