@@ -16,6 +16,6 @@ A handful of doubles proves nothing in either direction.
 | Forecast | Saved | Too little evidence | Settled | Hits | Mean joint log loss |
 | --- | --- | --- | --- | --- | --- |
 | same as v63 | 4 | 0 | 3 | 0 | 5.205 |
-| 120 | 3 | 0 | 3 | 0 | 5.205 |
+| 120 | 4 | 0 | 3 | 0 | 5.205 |
 | 60 | 3 | 0 | 3 | 0 | 5.205 |
 | 30 | 3 | 0 | 3 | 0 | 5.205 |
