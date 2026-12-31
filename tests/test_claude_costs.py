@@ -105,13 +105,14 @@ def test_a_question_that_ran_out_of_time_counts_as_the_most(tmp_path, monkeypatc
     assert got["claude_spend"]["2026-12-31"] > .04
 
 
-def test_v68_leaves_out_what_the_panel_has_spent_beyond_its_share(tmp_path):
+def test_v68_leaves_out_what_the_panel_has_spent_beyond_its_share(tmp_path, monkeypatch):
+    monkeypatch.setattr(money, "OUTSIDE", {})
     (tmp_path/"llm_research").mkdir()
     (tmp_path/"llm_research/status.json").write_text(json.dumps({"claude_spend": {"2026-12-31": .5}}))
     assert ai.limit(tmp_path, "2026-12-31") == pytest.approx(1.5) and ai.limit(tmp_path, "2026-12-30") == pytest.approx(1.7)
     ai.pay(tmp_path, "2026-12-31", .25)
     both = ai.day_record(tmp_path, "2026-12-31")
-    assert both == {"day": "2026-12-31", "V65": .5, "V68": .25, "total": .75, "limit": 2., "left": 1.25}
+    assert both == {"day": "2026-12-31", "V65": .5, "V68": .25, "tests": 0., "total": .75, "limit": 2., "left": 1.25}
 
 
 # ------------------------------------------------------------------ one real check on GitHub

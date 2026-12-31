@@ -107,14 +107,15 @@ def cost(model, use):
 
 
 def limit(root, day):
-    """What V68 may spend that UTC day: its share, less whatever the outside panel spent beyond its own."""
-    return min(DAILY_USD, money.DAILY_USD - money.of_panel(C.Path(root)/"llm_research", day))
+    """What V68 may spend that UTC day: its share, less tests outside the worker and whatever the outside panel spent beyond its own share."""
+    return min(DAILY_USD, money.DAILY_USD - money.OUTSIDE.get(day, 0.) - max(money.SHARES["V65"], money.of_panel(C.Path(root)/"llm_research", day)))
 
 
 def day_record(root, day):
     """What Claude cost that UTC day for both engines, with the one limit."""
     v65, v68 = money.of_panel(C.Path(root)/"llm_research", day), ((C.read(state_path(root)) or {}).get("spent") or {}).get(day, 0.)
-    return {"day": day, "V65": round(v65, 5), "V68": round(v68, 5), "total": round(v65 + v68, 5), "limit": money.DAILY_USD, "left": round(max(money.DAILY_USD - v65 - v68, 0.), 5)}
+    tests = money.OUTSIDE.get(day, 0.)
+    return {"day": day, "V65": round(v65, 5), "V68": round(v68, 5), "tests": tests, "total": round(v65 + v68 + tests, 5), "limit": money.DAILY_USD, "left": round(max(money.DAILY_USD - v65 - v68 - tests, 0.), 5)}
 
 
 def note_day(root, day):

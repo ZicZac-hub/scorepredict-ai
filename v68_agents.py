@@ -470,7 +470,7 @@ def claude_helper(w):
         for path in sorted((U.H.folder(w.root)/"asks"/day).glob("*.json")):
             a = C.read(path) or {}
             x = a.get("found") or {}
-            found.append(f"{a.get('match')}: " + (f"line-ups {x['state']}" if a.get("kind") == "line-ups" else f"{_many(len(x.get('lists') or ()), 'different price list')} on {_many(len(x.get('sites') or ()), 'site')}" if a.get("kind") == "prices" else ", ".join(f"{n['name']} {'out' if n['sure'] else 'doubtful'} ({n['why']}, {_many(len(n['sites']), 'site')})" for n in x.get("absent") or ()) or "nobody found who will miss it"))
+            found.append(f"{a.get('match')}: " + (f"line-ups {x['state']}" if a.get("kind") == "line-ups" else f"{_many(len(x.get('lists') or ()), 'different price list')} on {_many(len(x.get('sites') or ()), 'site')}" if a.get("kind") == "prices" else ", ".join(f"{n['name']} {'out' if n['sure'] else 'doubtful'} ({n['why']}, {_many(len(n['sites']), 'site')})" for n in x.get("absent") or ()) or "no absence found, so who is out is not known"))
         pick = C.read(U.pick_path(w.root, day)) or {}
         if pick.get("state") == "made":
             found.append(f"{day}: unofficial pick {' and '.join(S.named(f) for f in pick['fixtures'])}, five lines {pick['coverage']:.1%}, {pick['web_matches_in_the_pair']} of its matches with web prices")

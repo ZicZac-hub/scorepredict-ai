@@ -17,6 +17,7 @@ PRICES = {"claude-fable-5-2": (8., 40., 10., .2), "claude-opus-5-6": (4., 20., 5
 DEAREST = (15., 75., 18.75, 1.5)             # the dearest price on that page, for a name that is not in the table
 LONG = {"claude-haiku-5-5": (100_000, 5.)}   # a question of more tokens than this costs this many times as much
 SEARCH_USD = .01
+OUTSIDE = {"2026-12-31": .93}                # what tests of a person or another session cost on a UTC day, written in by hand: it belongs to the day's limit too
 MODEL = "claude-sonnet-5-6"
 REPLACED = ("claude-haiku-4-5-20251001", "claude-haiku-4-5")      # the owner moved from it on 31 December 2026
 

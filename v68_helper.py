@@ -62,14 +62,17 @@ RULES = """Rules:
 - Answer with one JSON object alone: no summary before it and nothing after it."""
 
 ASK = {
-    "news": """Find out who will miss a football match, and why: injured, suspended, or away. Look for team news of the last days, also in the language of the country.
+    "news": """Find out who will miss a football match, and why: injured, suspended, or away, and who will stand in goal. Look for team news of the last days, also in the language of the country.
 
 {match}
 
+The football data provider lacks some facts about this match. Look only for: {missing}. On the way, note the kickoff time each opened page gives, and where two pages say opposite things about this match.
+
 """ + RULES + """
 
-{{"opened": [address of each page you opened and use], "absent": [{{"side": "home" | "away", "latin": name, "why": "injury" | "suspension" | "other", "sure": true when certainly out, false when doubtful, "pages": [[number, name as written there]]}}], "pages": [{{"source": address, "kind": "predicted", "match_date": date, "date_as_written": text, "home": [eleven of {{"as_written": name, "latin": name}}], "away": [eleven]}}]}}
-"absent" holds at most 12 players. Its "pages" lists every opened page that says he is out or doubtful: its number in "opened", counted from 1, and his name as written there. The other "pages" holds predicted line-ups you met on the way, at most 2. Say who will miss the match, not who missed an older one.""",
+{{"opened": [address of each page you opened and use], "absent": [{{"side": "home" | "away", "latin": name, "why": "injury" | "suspension" | "other", "sure": true when certainly out, false when doubtful, "pages": [[number, name as written there]]}}], "pages": [{{"source": address, "kind": "predicted", "match_date": date, "date_as_written": text, "home": [eleven of {{"as_written": name, "latin": name}}], "away": [eleven]}}],
+"goalkeepers": [{{"side": "home" | "away", "latin": name, "pages": [[number, name as written there]]}}], "kickoff": [[number, the kickoff in UTC as HH:MM, the time as written there]], "conflicts": [{{"about": question, "one": [number, a few words as written there], "other": [number, a few words as written there]}}], "favourite_could_fail": text}}
+"absent" holds at most 12 players. Its "pages" lists every opened page that says he is out or doubtful: its number in "opened", counted from 1, and his name as written there. The other "pages" holds predicted line-ups you met on the way, at most 2. Say who will miss the match, not who missed an older one. "goalkeepers" holds the goalkeeper each team is expected to start with. "favourite_could_fail" is your own judgement in one sentence of at most 200 letters: how the stronger team could fail to win.""",
     "line-ups": """Find the announced starting line-ups of a football match that starts soon. Clubs, leagues and live-score sites publish them about an hour before the kickoff.
 
 {match}
@@ -211,7 +214,7 @@ def ask(root, day, fixture, kind, n, key, clock, post=None):
     """One question about one match: (its state, dollars). The checked answer is written once and sealed, before the kickoff."""
     began, kickoff = C.utc(clock()), C.utc(fixture["kickoff_utc"])
     try:
-        said, pages, paid, searches, model = converse(key, kind, ASK[kind].format(match=match_text(fixture)), post)
+        said, pages, paid, searches, model = converse(key, kind, ASK[kind].format(match=match_text(fixture), missing=", ".join(fixture.get("missing") or ("injuries", "suspensions", "goalkeepers"))), post)
     except Exception as exc:  # noqa: BLE001  an outside service may fail in any way
         unsure = isinstance(exc, requests.Timeout) and not isinstance(exc, requests.ConnectTimeout)
         return ai.fault(exc), getattr(exc, "paid", 0.) + (MOST[kind] if unsure else 0.)      # it may have worked and been billed all the same
@@ -396,7 +399,34 @@ def checked_news(x, pages, fixture, now):
             continue
         out.append({"side": a["side"], "name": " ".join(str(a.get("latin") or "").split())[:60], "why": a.get("why") if a.get("why") in ("injury", "suspension") else "other", "sure": a.get("sure") is True, "sites": sorted(sites), "sources": sorted(set(sources))})
     expected, more = sheets(x, pages, fixture, "news", now)
-    return {"absent": out[:12], "expected": [{**p, "kind": "predicted"} for p in expected[:2]]}, {k: v for k, v in (left + more).items() if v}
+    listed = x.get("opened") if isinstance(x.get("opened"), list) else []
+
+    def stands(row, at):
+        """(the page's address, the words as written) when the words at ``at`` of [number, ..., words] stand on that opened page, else None."""
+        if not isinstance(row, list) or len(row) <= at or type(row[0]) is not int or not 0 < row[0] <= len(listed):
+            left["an address it never opened"] += 1
+            return None
+        text, why = usable({"source": listed[row[0] - 1]}, pages, fixture, "news", now, dated=False)
+        words = plain(row[at])
+        if why or len(words) < 3 or words not in text:
+            left[why or "names that do not stand on the page"] += 1
+            return None
+        return address(listed[row[0] - 1]), " ".join(str(row[at]).split())[:80]
+    keepers, times, apart = [], [], []
+    for g in rows(x, "goalkeepers")[:4]:
+        seen = [got for r in (g.get("pages") or ())[:6] for got in [stands(r, 1)] if got] if isinstance(g.get("pages"), list) else []
+        if seen and g.get("side") in ("home", "away") and g["side"] not in {k["side"] for k in keepers}:
+            keepers.append({"side": g["side"], "name": " ".join(str(g.get("latin") or "").split())[:60], "sites": sorted({site(u) for u, _ in seen}), "sources": sorted({u[:300] for u, _ in seen})})
+    for r in (x.get("kickoff") if isinstance(x.get("kickoff"), list) else [])[:8]:
+        got = stands(r, 2)
+        if got and re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(r[1])):
+            times.append({"utc": str(r[1]), "as_written": got[1], "site": site(got[0])})
+    for c in rows(x, "conflicts")[:6]:
+        one, other = stands(c.get("one"), 1), stands(c.get("other"), 1)
+        if one and other and site(one[0]) != site(other[0]):
+            apart.append({"about": " ".join(str(c.get("about") or "").split())[:160], "one": one[1], "other": other[1], "sites": [site(one[0]), site(other[0])]})
+    return {"absent": out[:12], "expected": [{**p, "kind": "predicted"} for p in expected[:2]], "goalkeepers": keepers, "kickoff": times, "conflicts": apart[:4],
+            "favourite_could_fail": " ".join(str(x.get("favourite_could_fail") or "").split())[:220]}, {k: v for k, v in (left + more).items() if v}
 
 
 # ------------------------------------------------------------------ prices
