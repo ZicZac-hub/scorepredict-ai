@@ -37,6 +37,9 @@ def test_only_the_website_view_and_v65_know_v64():
     # The V67 testing engine uses V64's mathematics, and its price side the function that reads raw goal markets. It is no
     # official module either (test_v67_isolation), and it reads none of V64's forecasts.
     assert users.pop("v67_football.py") == {"v64_model"} and users.pop("v67_market.py") == {"v64_model", "v64_data"}
+    # V68's Claude helper turns web prices into a grid with the same mathematics as V67. It is a test without weight and reads no
+    # forecast of V64 either (test_v68_helper).
+    assert users.pop("v68_helper.py") == {"v64_model"}
     assert {name for name in users if not name.startswith("v65_1_")} == {"v65_train.py", "v65_research.py", "zz_agent_market.py", "zz_agent_tactics.py"}
     assert not {p.name for p in ROOT.glob("v6[0-3]_*.py") if imports(p) & OURS}
     for path in [*(ROOT / ".github/workflows").glob("*.yml"), *(ROOT / "scripts").glob("*")]:

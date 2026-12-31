@@ -1,10 +1,10 @@
-"""V68's twenty-five responsibilities. Each has its own duties, clock, retries, errors and report. None can stop another.
+"""V68's twenty-six responsibilities. Each has its own duties, clock, retries, errors and report. None can stop another.
 
 Four kinds, and the page says which one each is. Only ``outside AI`` means that a real AI model was asked:
 
 * ``program``     fixed rules on stored records
 * ``statistics``  a fitted or exact calculation
-* ``outside AI``  a request to an outside AI service (``v68_ai``)
+* ``outside AI``  a request to an outside AI service (``v68_ai``, ``v68_helper``)
 * ``watch``       looks after the others
 
 Only ``pair-selection`` writes a forecast. Each worker writes one report, its own (``report``), and reads the others' records.
@@ -25,6 +25,7 @@ import v68_math as M
 import v68_notify as notify
 import v68_results as R
 import v68_select as S
+import v68_unofficial as U
 
 BACKOFF = (2, 5, 10, 30)
 STALE_AFTER, GONE_AFTER = 90, 360            # minutes without a finished run before the page says stale, and disconnected
@@ -55,6 +56,7 @@ AGENTS = {
     "independent-auditor": (21, "Independent auditor", STATISTICS, 10, "works every forecast out again with separate code", "nothing: it raises an alarm"),
     "continuous-research": (24, "Continuous research", STATISTICS, 60, "turns the running record into questions for the next study", "nothing until a person reviews an idea"),
     "data-integrity": (25, "Data integrity", PROGRAM, 30, "seals, duplicates, identities, times and leaks in every saved record, and the state of the database copy", "nothing: it raises an alarm"),
+    "claude-helper": (26, "Claude helper", OUTSIDE, 4, "asks Claude for line-ups, absences and prices that API-Football does not have yet, and compares its finds with API-Football later", "nothing: it has its own unofficial pick and its own record"),
     "system-health": (22, "System health", WATCH, 10, "late or failing workers, missed moments, allowances, messages", "nothing: it raises an alarm"),
 }
 
@@ -400,17 +402,28 @@ def model_consensus(w):
     return result("; ".join(f"{d}: {x['level']}" for d, x in evidence.items()) or NOTHING, findings=found, missing=missing, sources=["the three sealed answers in data/v68/engines"], matches=2*len(evidence), evidence=evidence)
 
 
-# ------------------------------------------------------------------ 17, 18: the only two that ask an AI model
+# ------------------------------------------------------------------ 17, 18 and 26: the only three that ask an AI model
+
+def timed(root, now):
+    """The next lock, later moment or price look before a lock. A new look at an open day is none: it can wait."""
+    at = ((C.read(report_path(root, "pair-selection")) or {}).get("evidence") or {}).get("timed")
+    try:
+        found = [at and C.utc(at), collector.next_sweep(root, now)]
+    except (OSError, ValueError, KeyError, TypeError):
+        found = [at and C.utc(at)]
+    return min(filter(None, found), default=None)
+
 
 def _outside(w, names):
     """Ask about a locked pair, or about a provisional one in the last three hours before its lock. Nothing earlier costs money."""
     env = {k: v for k, v in w.env.items() if not any(k.startswith(p + "_") for n, p in ai.SERVICES.items() if n not in names)}
-    state, asked = None, 0
+    state, asked, near = None, 0, timed(w.root, w.now)
+    free = near is None or near - w.now > C.timedelta(seconds=U.QUIET)          # an answer may take three minutes: a lock never waits for one
     for day, d, locked in w.dossiers():
         lock = S.opens(w.root, day, w.now)[0]
-        if locked or lock - w.now < C.timedelta(hours=3):
+        if free and (locked or lock - w.now < C.timedelta(hours=3)):
             before = C.read(ai.state_path(w.root)) or {}
-            state = ai.run(w.root, day, d["matches"], env, w.clock, w.post)
+            state = ai.run(w.root, day, d["matches"], env, w.clock, w.post, seconds=420. if near is None else min(420., (near - w.now).total_seconds() - 180.))
             asked += state["asked"]
             keep = {**(before.get("services") or {}), **{k: v for k, v in state["services"].items() if k in names}}       # the other worker's rows stay as they were
             C.write(ai.state_path(w.root), {**{k: v for k, v in state.items() if k != "asked"}, "services": keep})
@@ -427,11 +440,35 @@ def _outside(w, names):
                   sources=["the research file of the pair", "Claude's own web search"] if "claude" in names else ["the research file of the pair"], matches=len(found), evidence={"services": rows, "weight_in_the_forecast": 0}, requests=asked, dollars=round(dollars, 4))
 
 
+NO_CREDIT = "The key works, but its Console organisation has no credit. The monthly API credit of a Claude Max plan arrives only after that organisation is linked to the plan: claude.ai, Settings, Billing, API credits"
+
+
 def claude_research(w):
     out = _outside(w, ("claude",))
     if ((out["evidence"]["services"].get("claude") or {}).get("state")) == "billing problem":
-        out["recommendations"] = ["The key works, but its Console organisation has no credit. The monthly API credit of a Claude Max plan arrives only after that organisation is linked to the plan: claude.ai, Settings, Billing, API credits"]
+        out["recommendations"] = [NO_CREDIT]
     return out
+
+
+def _many(n, what):
+    return f"{n} {what}{'s'*(n != 1)}"
+
+
+def claude_helper(w):
+    """What API-Football does not have yet, looked up on the web. Unofficial, with a record of its own."""
+    days = w.days()
+    got = U.step(w.root, w.clock, w.env, w.post, w.request, days, timed(w.root, w.now), w.s, lambda: w.scores)
+    r, found = got["record"], []
+    for day in days:
+        for path in sorted((U.H.folder(w.root)/"asks"/day).glob("*.json")):
+            a = C.read(path) or {}
+            x = a.get("found") or {}
+            found.append(f"{a.get('match')}: " + (f"line-ups {x['state']}" if a.get("kind") == "line-ups" else f"{_many(len(x.get('lists') or ()), 'different price list')} on {_many(len(x.get('sites') or ()), 'site')}" if a.get("kind") == "prices" else ", ".join(f"{n['name']} {'out' if n['sure'] else 'doubtful'} ({n['why']}, {_many(len(n['sites']), 'site')})" for n in x.get("absent") or ()) or "nobody found who will miss it"))
+        pick = C.read(U.pick_path(w.root, day)) or {}
+        if pick.get("state") == "made":
+            found.append(f"{day}: unofficial pick {' and '.join(S.named(f) for f in pick['fixtures'])}, five lines {pick['coverage']:.1%}, {pick['web_matches_in_the_pair']} of its matches with web prices")
+    return result(f"Claude: {got['service']}. {'; '.join(got['words']) or 'nothing is due'}. {r['prices']['compared']} of {U.NEEDED} price comparisons, unofficial", findings=found, missing=[] if got["service"] == "ready" else [f"Claude: {got['service']}"], sources=["web pages that Claude opened, each named in its answer", "API-Football for the comparison"], problems=got["faults"],
+                  matches=len(found), evidence={k: got[k] for k in ("service", "words", "spent_today", "record")}, after=U.next_look(w.root, w.now, days), requests=got["requests"], dollars=round(got["dollars"], 5), advice=[NO_CREDIT] if got["service"] == "billing problem" else ["the owner can now judge whether Claude may be a backup for prices"] if r["prices"]["ready_for_the_owner"] else [])
 
 
 def outside_ai(w):
@@ -555,6 +592,7 @@ def data_integrity(w):
             if f["fixture_id"] in seen and seen[f["fixture_id"]] != day:
                 faults.append(f"{S.named(f)} stands in the forecasts of {seen[f['fixture_id']]} and {day}")
             seen[f["fixture_id"]] = day
+    faults += U.faults(w.root)
     copy = database.check(w.root, w.now, w.env, w.get)
     return result(f"{n} records checked, {len(faults)} faults" + (f". Database copy: {copy['state']}" if copy else ""), findings=faults or ["every seal, day, identity and time is in order"], sources=["data/v68", *(["the database's own counts"] if copy else [])], problems=faults, evidence={"records": n, "database": copy},
                   missing=[f"database copy: {copy['why']}"] if copy and copy["why"] else [] if copy else ["the database copy was not asked"])
@@ -577,7 +615,7 @@ def system_health(w):
 
 JOBS = {"data-collection": data_collection, "pair-selection": pair_selection, "result-settlement": result_settlement, "team-performance": team_performance, "opponent-analysis": opponent_analysis, "player-intelligence": player_intelligence, "injuries-and-lineups": injuries_and_lineups, "tactical-analysis": tactical_analysis,
         "expected-goals": expected_goals, "bookmaker-intelligence": bookmaker_intelligence, "mathematical-modelling": mathematical_modelling, "match-simulation": match_simulation, "exact-five": exact_five, "match-a-risk": _risk("A"), "match-b-risk": _risk("B"), "contrarian": contrarian, "model-consensus": model_consensus, "claude-research": claude_research,
-        "outside-ai": outside_ai, "backtesting": backtesting, "accuracy": accuracy, "independent-auditor": independent_auditor, "continuous-research": continuous_research, "data-integrity": data_integrity, "system-health": system_health}
+        "outside-ai": outside_ai, "backtesting": backtesting, "accuracy": accuracy, "independent-auditor": independent_auditor, "claude-helper": claude_helper, "continuous-research": continuous_research, "data-integrity": data_integrity, "system-health": system_health}
 
 
 # ------------------------------------------------------------------ running them
