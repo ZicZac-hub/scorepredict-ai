@@ -32,6 +32,7 @@ flowchart TD
 | Midnight | All three engines at one cutoff. The best pair is locked once. If a pair starts before 1 am, an hour before its first kickoff |
 | Until 4 am | Tried again every ten minutes when no pair passes. Then the day has "no qualified pick" with its reasons |
 | 120, 90, 60, 45 and 25 minutes before | The same two matches again, each as its own record. A moment that passed is written down as missed and never made up |
+| After the lock, unofficial | Claude looks for prices API-Football did not have, and for absences. About 50 and 24 minutes before each kickoff it looks for the line-ups |
 | After the matches | Verified scores, grade, review, running record. A correction adds to the record and keeps the earlier grade |
 
 ## The rules
@@ -42,6 +43,17 @@ flowchart TD
 - **The five lines** cover both teams (owner, 31 December 2026). In neither match may all five need one result or leave one team without a goal. The likeliest five that meets this is used, with at most two of the five likeliest replaced by pairs ranked 6 to 40, when it keeps 92.5% of their chance and at least 5%. Otherwise only the result is covered, otherwise rule B stays (line five moves when all five need one result and it keeps 95% of its chance). In the replay the hits were level: [research/v68/BALANCED.md](research/v68/BALANCED.md).
 - **Agreement** is three separate questions: the same pair, shared lines, and high confidence in an engine's own history (from 30 days). It has no weight. A missing engine never counts as agreement.
 - **Rule B and rule H** are worked out on the same pair, saved in the same decision and counted apart, like seven more ways to write the lines. There are never ten lines.
+
+## The Claude helper, unofficial
+
+Claude looks on the web for what API-Football does not have yet: line-ups, absences, and prices of matches without any. It has weight zero. It changes no forecast, no lock and no later moment of V68, and nothing of V65. Everything it writes lies in `data/v68/helper` with a record of its own.
+
+- **Only what stands on an opened page counts.** A name, date or price must be found in the text of a page Claude really opened. The rest is left out and counted. The text of pages is never stored.
+- **Line-ups need two different sites with the same announced players.** On 30 December 2026 a match report gave the predicted players as the real ones, and five of 22 were wrong.
+- **Prices need three bookmakers with different win/draw/win prices.** Eight names on one comparison page had one and the same list.
+- **The unofficial pick:** V68's own way to choose, once a day after the lock, on V68's matches and those that only the web had prices for. Without a web price there is none.
+- **Compared with API-Football by itself:** web prices of V68's own two matches at once, the others when API-Football's prices arrive, line-ups after the match. After 100 price comparisons the owner can judge whether Claude may be a backup. No program decides it.
+- **Never in the way:** no question starts within 200 seconds of a lock or a later moment.
 
 ## The parts
 
@@ -57,8 +69,10 @@ flowchart TD
 | `v68_collect.py` | V68's own few price requests, inside the account's reserve |
 | `v68_dossier.py` | The research file of both matches, with 100,000 drawn courses |
 | `v68_ai.py` | Claude and the other AI services: weight zero, sources checked, daily limits |
+| `v68_helper.py` | The Claude helper: its questions, what counts as found, its money |
+| `v68_unofficial.py` | When the helper is asked, the unofficial pick, the comparisons and their record |
 | `v68_results.py` | Grades, reviews, record, promotion checklist |
-| `v68_agents.py` | The 25 workers. Each says whether it is a program, a calculation or an outside AI |
+| `v68_agents.py` | The 26 workers. Each says whether it is a program, a calculation or an outside AI |
 | `v68_notify.py` | Telegram messages, a dry run until the owner names a place |
 | `v68_database.py` | What the PostgreSQL copy says about itself |
 | `v68_worker.py` | One pass, the loop, publishing, `--check` |
@@ -71,11 +85,11 @@ flowchart TD
 | What | Limit |
 | --- | --- |
 | Football provider, V68's own requests | 160. None when the account is over 85% (60% for the whole-day price look) or the official reserve is touched |
-| Claude | $2 and 8 questions |
+| Claude | $2 for everything: the research on the pair stops at $1 and takes at most 8 questions, the helper uses what is left |
 | Each other AI service | 8 questions |
 | Telegram | 20 messages, only after the owner turns it on |
 
-Turn AI off with the repository variable `V68_AI=off`. To send Telegram messages, add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` and set the variable `V68_TELEGRAM=send`.
+Turn all AI off with the repository variable `V68_AI=off`, or the helper alone with `V68_HELPER=off`. To send Telegram messages, add the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` and set the variable `V68_TELEGRAM=send`.
 
 ## Can it replace V65?
 

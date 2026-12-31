@@ -1,4 +1,4 @@
-"""The twenty-five workers: own reports, own faults, own clocks. And collector, messages, research file and publishing."""
+"""The twenty-six workers: own reports, own faults, own clocks. And collector, messages, research file and publishing."""
 from datetime import timedelta
 import json
 import re
@@ -22,9 +22,9 @@ FIELDS = {"agent", "name", "version", "status", "last_success", "next_run", "sou
 
 # ------------------------------------------------------------------ the workers
 
-def test_there_are_twenty_five_with_a_function_each():
-    assert sorted(n for n, *_ in A.AGENTS.values()) == list(range(1, 26)) and set(A.JOBS) == set(A.AGENTS)
-    assert [k for k, v in A.AGENTS.items() if v[2] == A.OUTSIDE] == ["claude-research", "outside-ai"]      # only these two ask an AI model
+def test_there_are_twenty_six_with_a_function_each():
+    assert sorted(n for n, *_ in A.AGENTS.values()) == list(range(1, 27)) and set(A.JOBS) == set(A.AGENTS)
+    assert [k for k, v in A.AGENTS.items() if v[2] == A.OUTSIDE] == ["claude-research", "outside-ai", "claude-helper"]      # only these three ask an AI model
 
 
 def test_a_whole_pass_locks_the_day_and_every_worker_reports(tmp_path):
@@ -343,14 +343,14 @@ def test_the_first_forecast_on_main_stays_with_its_own_engines(clones, monkeypat
     main, places = clones
     monkeypatch.setattr(W.time, "sleep", lambda s: None)
     for at, who in zip(places, ("first", "second")):
-        for name in ("decisions/2027-01-01", "slates/2027-01-01", "engines/2027-01-01/midnight-V65", "agents/pair-selection", f"reviews/{who}", "stages/2027-01-01/T-60", "engines/2027-01-01/T-60-V65"):
+        for name in ("decisions/2027-01-01", "slates/2027-01-01", "engines/2027-01-01/midnight-V65", "agents/pair-selection", f"reviews/{who}", "stages/2027-01-01/T-60", "engines/2027-01-01/T-60-V65", "helper/picks/2027-01-01", "helper/asks/2027-01-01/7-news-1", "helper/results/2027-01-01"):
             put(at/f"data/v68/{name}.json", {"by": who})
         put(at/"official.json", who)
         monkeypatch.chdir(at)
         assert W.publish()
-    for name in ("decisions/2027-01-01", "slates/2027-01-01", "engines/2027-01-01/midnight-V65", "stages/2027-01-01/T-60", "engines/2027-01-01/T-60-V65", "reviews/first"):
+    for name in ("decisions/2027-01-01", "slates/2027-01-01", "engines/2027-01-01/midnight-V65", "stages/2027-01-01/T-60", "engines/2027-01-01/T-60-V65", "reviews/first", "helper/picks/2027-01-01", "helper/asks/2027-01-01/7-news-1"):
         assert show(main, f"data/v68/{name}.json") == {"by": "first"}, name
-    assert show(main, "data/v68/agents/pair-selection.json") == {"by": "second"} and show(main, "data/v68/reviews/second.json") == {"by": "second"} and show(main, "official.json") == 1
+    assert show(main, "data/v68/agents/pair-selection.json") == {"by": "second"} and show(main, "data/v68/reviews/second.json") == {"by": "second"} == show(main, "data/v68/helper/results/2027-01-01.json") and show(main, "official.json") == 1
 
 
 def test_engine_answers_of_a_look_without_a_forecast_are_replaced(clones, monkeypatch):
