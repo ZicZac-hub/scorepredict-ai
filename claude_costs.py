@@ -5,6 +5,8 @@
 * **One limit.** ``DAILY_USD`` a UTC day for both engines. V65's outside panel and V68's worker run on different machines and
   cannot see each other's latest cent, so each has a fixed share and the two shares are the limit. V68 also takes off whatever
   the panel spent beyond its share. The day's record of both is ``usage/claude.json`` in V68's folder (``v68_ai.day_record``).
+* **The check before the lock** (``claude_first``) may also use what the panel has not spent, so it still runs after a dear day.
+  The panel then stops sooner by as much (``panel_limit``). The one limit stays the same.
 """
 import json
 from pathlib import Path
@@ -50,6 +52,15 @@ def of_check(folder, day):
         return float(x["answer"].get("dollars") or 0.) if x["day"] == day else 0.
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return 0.
+
+
+def panel_limit(folder, day):
+    """What V65's outside panel may spend that UTC day: its share, less whatever V68 has spent beyond its own share."""
+    try:
+        used = float(json.loads((Path(folder).parent/"v68"/"usage"/"ai.json").read_text(encoding="utf-8"))["spent"].get(day, 0.))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        used = 0.
+    return max(0., DAILY_USD - max(SHARES["V68"], used))
 
 
 def of_panel(folder, day):

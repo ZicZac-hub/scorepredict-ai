@@ -16,6 +16,7 @@ import os
 
 import numpy as np
 
+import claude_first
 import v67_market as K
 import v67_select as S67
 import v68_config as C
@@ -31,6 +32,7 @@ RULE = "highest chance of five lines among all pairs, nothing taken off"
 WHY_NOT = "every engine's refusal stands beside the match"
 AGAIN = C.timedelta(minutes=10)              # a day without a pair at midnight is tried again
 UNTIL = C.timedelta(hours=4)                 # after midnight. Then the day has no pick
+CLAUDE_AGAIN = C.timedelta(minutes=4)        # a pair that waits for Claude's check (``claude_first``) is worked out again after this
 WIDE = 300                                   # pairs that are compared under the other rules as well
 
 
@@ -308,17 +310,38 @@ def due(root, day, now):
         return None, early
     if now < midnight:
         done = C.read(waiting(root, day)) or {}
+        if done.get("route") == "early" and done.get("claude"):      # this pair starts too soon to wait for midnight
+            again = C.utc(done["at"]) + CLAUDE_AGAIN
+            return (None, again) if now < again else ("early", midnight)
         return (None, midnight) if done.get("route") == "early" else ("early", midnight)
     if now >= midnight + UNTIL:
         return "over", None
     last = C.read(waiting(root, day)) or {}
-    if last.get("route") in ("midnight", "late") and now - C.utc(last["at"]) < AGAIN:
-        return None, C.utc(last["at"]) + AGAIN
+    pause = CLAUDE_AGAIN if last.get("claude") else AGAIN
+    if last.get("route") in ("midnight", "late") and now - C.utc(last["at"]) < pause:
+        return None, C.utc(last["at"]) + pause
     return ("midnight" if last.get("route") not in ("midnight", "late") else "late"), now + AGAIN
 
 
 def waiting(root, day):
     return C.folder(root)/"usage"/f"{day}-lock.json"
+
+
+def held(root, day):
+    """The two fixtures whose lock waits for Claude's check, or []."""
+    return ((C.read(waiting(root, day)) or {}).get("claude") or {}).get("fixtures") or []
+
+
+def claude_look(root, day, body, now, env=None):
+    """(what Claude has found for this pair (``claude_first``), since when the lock waits for him). (None, None) when it does not wait. A fault costs no lock."""
+    try:
+        if not claude_first.on(root, day, env):
+            return None, None
+        since = (C.read(waiting(root, day)) or {}).get("claude_since") or C.utc(now).isoformat()      # from the first pair that waited: another pair starts no new wait
+        last = claude_first.until(since, (C.utc(body["first_kickoff"]) - C.LAST_LOCK, claude_first.LEAVE), *((m["expires"], claude_first.PRICES) for m in body["matches"]))
+        return claude_first.look(root, day, body["fixtures"], now, last), since
+    except (*C.BAD, OSError, AttributeError):
+        return None, None
 
 
 def decide(root, day, route, clock, s):
@@ -331,8 +354,10 @@ def decide(root, day, route, clock, s):
     pairs, compared = pairs_of(enough)
     note = {"day": str(day), "route": route, "at": now.isoformat(), "matches": len(matches), "worked_out": len(rows), "pairs": len(pairs)}
 
-    def not_yet(why):
-        C.write(waiting(root, day), {**note, "why": why, "open_senior_matches": len(matches),
+    began = (C.read(waiting(root, day)) or {}).get("claude_since")
+
+    def not_yet(why, **more):
+        C.write(waiting(root, day), {**note, **({"claude_since": began} if began else {}), **more, "why": why, "open_senior_matches": len(matches),
                                      "listed": len(matches) + sum(extra["refused"].values()),
                                      "pairs_compared": compared, "pairs_eligible": len(pairs),
                                      "candidates": sorted((card(r) for r in rows), key=lambda c: -c["five_scores"])[:40],
@@ -359,8 +384,11 @@ def decide(root, day, route, clock, s):
         new = found.get(f["fixture_id"])
         if new is None or new["status"] != "NS" or not S67.same_match(f, new):
             return not_yet(f"{named(f)} is not the same open match in the newest list")
+    checked, since = claude_look(root, day, body, issued)
+    if checked and checked["state"] == "waiting":
+        return not_yet(claude_first.why(checked), claude={"until": checked["until"], "fixtures": body["fixtures"]}, claude_since=since)
     slate = C.seal({"day": str(day), "track": C.MAIN, "cutoff": now.isoformat(), "matches": [card(r) for r in rows], "without_a_forecast": out, "refused_before": extra["refused"], "newest_list": extra["newest_list"], "engines": {k: r["sha256"] for k, r in recs.items()}, **about_code(s)})
-    rec = C.seal({"id": f"v68-{day}-{C.MAIN}", "day": str(day), "engine": "V68", "track": C.MAIN, "route": route, "testing": True, "official": False, "cutoff": now.isoformat(), "issued": issued.isoformat(), **body,
+    rec = C.seal({"id": f"v68-{day}-{C.MAIN}", "day": str(day), "engine": "V68", "track": C.MAIN, "route": route, "testing": True, "official": False, "cutoff": now.isoformat(), "issued": issued.isoformat(), **body, **({"claude_check": {**checked, "said": claude_first.said(checked)}} if checked else {}),
                   "selection": {"rule": RULE, "listed": len(matches) + sum(extra["refused"].values()), "open_senior_matches": len(matches), "with_every_engine": sum(all(r["engines"].values()) for r in rows), "worked_out": len(rows), "without_a_forecast": len(out), "pairs_possible": len(matches)*(len(matches) - 1)//2, "pairs_compared": compared, "pairs_eligible": len(pairs),
                                 "refused": _count([x["why"] for x in out], extra["refused"]), "alternatives": alternatives(enough, pairs), "other_rules": under_each_rule(enough, pairs)},
                   "weights": {"used": s["weights"], "training_cutoff": s["training_cutoff"], "matches": s["matches"], "why": s["why"]}, "slate_sha256": slate["sha256"], **about_code(s)})

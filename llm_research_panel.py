@@ -937,7 +937,7 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                 continue
             today = observation_time().date().isoformat()
             dearest = claude_costs.most(model, len(prompt.encode("utf-8")), CLAUDE_TOKENS) if name == "claude" else 0.
-            if name == "claude" and spend.get(today, 0.) + claude_costs.of_check(root, today) + dearest > claude_costs.SHARES["V65"]:
+            if name == "claude" and spend.get(today, 0.) + claude_costs.of_check(root, today) + dearest > claude_costs.panel_limit(root, today):
                 counts["deferred"] += 1
                 status["provider_error_details"][name] = {"reason": "daily_budget_used"}
                 outcomes[name] = {"state": "deferred", "reason": "daily_budget_used"}

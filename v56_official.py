@@ -282,6 +282,17 @@ def _price_line(r):
             "next_retry": r["next_retry"], "no_retry": r["no_retry"]}
 
 
+def _waits_for_claude(root, now, day, opens, closes):
+    """[why] while the lock waits for Claude's check of the two matches (``claude_first``), else []."""
+    import claude_first
+    _, _, _, study = _modules()
+    fixtures = [f for _, f, _ in study.owner.resolve(root, now, day) if f]
+    if len(fixtures) != 2 or not claude_first.on(root, day):
+        return []
+    got = claude_first.look(root, day, fixtures, now, claude_first.until(opens, (closes, claude_first.LEAVE)))
+    return [claude_first.why(got)] if got["state"] == "waiting" else []
+
+
 def owner_status(root, now, day):
     """What the website says about a pair the owner named that has no decision yet, or None.
 
@@ -302,8 +313,9 @@ def owner_status(root, now, day):
     opens = owner.lock_opens(day, first)
     rows = owner.readiness(root, now, day)
     ready = all(r["state"] in ("ready", "ageing") for r in rows)
+    waits = _waits_for_claude(root, now, day, opens, closes) if ready and now >= opens else []
     return {**out, "opens": opens.isoformat(), "state": "saved" if now < opens else "trying", "retry": True,
-            "problems": [r["text"] for r in rows if r["state"] != "ready"],
+            "problems": [r["text"] for r in rows if r["state"] != "ready"] + waits,
             # Shown apart from the lock deadline: when the first of the two matches runs out of prices.
             "prices_good_until": min(r["good_until"] for r in rows) if ready else None,
             "prices": [_price_line(r) for r in rows if r.get("prices")]}

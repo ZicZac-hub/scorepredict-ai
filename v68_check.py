@@ -8,8 +8,9 @@ items (``ITEMS``) with a state, a source and a time:
 * **missing**  not received, or an answer that says nothing. An empty injury list is "not known", never "nobody is out"
 * **conflict** two sources say different things
 
-Claude is asked only for what is missing (``missing``), and a fact of his counts only with a page he really opened (``v68_helper``). The
-card says which it is. Nothing here has any weight: no engine, pair or line reads a card. A card is written again until the kickoff and
+Before the lock Claude checks V65's official pair and V68's pair in any case (``claude_first``), after it only what is missing is asked
+(``missing``). A fact of his counts only with a page he really opened (``v68_helper``). The card says which it is. Nothing here has any
+weight: no engine, pair or line reads a card. A card is written again until the kickoff and
 never afterwards, so that it can be compared with the real line-ups and the score (``v68_unofficial``).
 """
 from collections import defaultdict
@@ -65,7 +66,8 @@ def subjects(root, day, now):
     add([str(f["fixture_id"]) for f in v65["fixtures"]] if v65 else [str(g["fixture_id"]) for g in (v65_early.nomination(day, C.Path(root)) or {}).get("games") or ()], WHO["official"])
     rec = S.decision(root, day)
     view = {} if rec else (C.read(C.path_of(root, "outlook", day)) or {}).get("forecast") or {}
-    add([f["fixture_id"] for f in rec["fixtures"]] if rec else [f["fixture_id"] for f in view["fixtures"]] if view and (S.preview_expires(view) or now) > now else [], "V68")
+    held = [] if rec else S.held(root, day)            # the pair V68's lock waits with, until Claude has checked it
+    add([f["fixture_id"] for f in rec["fixtures"]] if rec else [f["fixture_id"] for f in held] or ([f["fixture_id"] for f in view["fixtures"]] if view and (S.preview_expires(view) or now) > now else []), "V68")
     for track, pair in owner.extras(day):
         teams = {(str(g["home_team_id"]), str(g["away_team_id"])) for g in pair["games"]}
         add([i for i, f in rows.items() if (str(f["h"]), str(f["a"])) in teams and C.sydney_day(C.stamp(f["ko"])) == str(day)], WHO.get(track, track))
@@ -136,10 +138,14 @@ def with_finds(card, asks):
     for a in asks:
         x, at = a["found"], a["received"]
         if a["kind"] == "news":
+            listed = [p.split(" (")[0] for name in ("injuries", "suspensions") if items[name]["source"] == "API-Football" for p in items[name]["words"].split("), ")]
             for name in ("injuries", "suspensions"):
                 rows = [n for n in x["absent"] if (n["why"] == "suspension") == (name == "suspensions")]
+                more = [n for n in rows if not any(H.alike(n["name"], p) >= H.ALIKE for p in listed)]
                 if rows and items[name]["state"] != "present":
                     items[name] = _item(name, "present", _names(rows), ", ".join(sorted({s for n in rows for s in n["sites"]})), at)
+                elif more and items[name]["source"] == "API-Football":      # both were asked: who is missing in API-Football's list is said
+                    items[name] = {**items[name], "words": f"{items[name]['words']}. Also found by Claude: {_names(more)}", "source": ", ".join(["API-Football", *sorted({s for n in more for s in n["sites"]})])}
             keepers = x.get("goalkeepers") or []
             if keepers and items["goalkeepers"]["state"] != "present":
                 both = {k["side"] for k in keepers} == {"home", "away"}

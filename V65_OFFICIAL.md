@@ -61,7 +61,7 @@ From **30 December 2026** only V65 chooses the official pair (owner, 28 December
 
 1. **What is compared.** Every listed match of the day between senior first teams with at least three bookmakers' exact-score prices that passed the ordinary price limits when they arrived (at most 16 hours before the naming). The 14 matches with the most concentrated prices are worked out in full by V63 and V64.
 2. **Which pair.** The highest chance of five lines times both reliability discounts. Four different teams, at least 5%, at least four matches worked out. The two kickoffs may be any time apart on that day. If too few bookmakers have published by 9 pm it is tried again every ten minutes until the day begins.
-3. **The scores are not fixed then.** They lock through `V61_OWNER_LOCK.md`. The page shows provisional scores until then and says so. The floor of 5% applies again at the lock.
+3. **The scores are not fixed then.** They lock through `V61_OWNER_LOCK.md`, from 1 January 2027 after Claude has checked both matches, half an hour after midnight at the latest. The page shows provisional scores until then and says so. The floor of 5% applies again at the lock.
 4. **Nothing is swapped.** A name is written once. It is withdrawn, with the reason, only when a match is called off or moved, when the scores could not be locked before the deadline, or when this is switched off. The day then goes back to the automatic rule, 25 to 20 minutes before a kickoff.
 5. **One official decision a day**, as before. Every new favourite is saved once in `data/zz_agents/v65/weekly/`, so early choices can be compared with later ones.
 

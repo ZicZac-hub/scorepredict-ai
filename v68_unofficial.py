@@ -2,7 +2,9 @@
 
 * **After the lock**, never before it: the prices of matches that API-Football had none for, with V68's own two matches beside them,
   for which both sources have prices. From these comes one separate pick a day, the *unofficial* one. V68's pick stays as it is.
-* **Absences** of V68's two matches in the last three hours before the lock, or right after it.
+* **Before the lock** (``claude_first``): in the last three hours Claude checks V65's official pair and V68's pair in any case, before
+  every other question. A lock waits for it, half an hour at most, so this question may also start while V68's lock is held for it.
+* **Absences** that are missing for any chosen match in the last three hours before the lock, or right after it.
 * **Line-ups** from 52 minutes before each kickoff, twice at most.
 * **Compared later** with API-Football, by itself: web prices with its next prices, found line-ups with the real ones after the match.
   From ``NEEDED`` price comparisons on, the owner can judge whether Claude may be a backup. No program decides it.
@@ -13,6 +15,7 @@ from statistics import median
 
 import numpy as np
 
+import claude_first
 import v67_config as C67
 import v67_market as K
 import v68_check as K68
@@ -35,6 +38,8 @@ PICK_LEAD = C.timedelta(minutes=5)           # the unofficial pick is sealed so 
 GIVE_UP = C.timedelta(hours=2)               # after the lock: no longer waiting for prices of the web
 SHEETS = ((C.timedelta(minutes=52), 1), (C.timedelta(minutes=24), 2))      # {from so long before a kickoff: how many looks for the line-ups}
 LAST_SHEET = C.timedelta(minutes=12)
+FIRST_MOST = 10                              # checks before a lock a day: pairs change, and money is short
+FIRST_TRIES = 2                              # for each match, when an answer could not be used
 API_AGAIN = C.timedelta(minutes=60)          # API-Football is asked for a web match's prices no more often than this, three times at most
 
 
@@ -94,11 +99,29 @@ def looked(root, day, fid, kind):
     return max(((C.read(H.state_path(root)) or {}).get("tried") or {}).get(f"{day} {fid} {kind}", 0), len(list((H.folder(root)/"asks"/str(day)).glob(f"{fid}-{kind}-*.json"))))
 
 
-def wanted(root, now, days, lock_of):
+def before_the_lock(root, now, day, lock, env=None):
+    """The checks a lock of this day waits for (``claude_first``): V65's official pair first, then V68's. Each match once."""
+    if not claude_first.on(root, day, env) or lock - now >= BEFORE_LOCK:
+        return []
+    from v68_results import official
+    open_ = {name for name, done in ((K68.WHO["official"], official(root, day)), ("V68", S.decision(root, day) or C.path_of(root, "skips", day).exists())) if not done}
+    if not open_:
+        return []
+    asked, out = len(list((H.folder(root)/"asks"/str(day)).glob("*-news-*.json"))), []
+    for f, who in K68.subjects(root, day, now):               # the pairs as they are now. A card can be of a pair that was dropped
+        n = looked(root, day, f["fixture_id"], "news")
+        if open_ & set(who) and n < FIRST_TRIES and not claude_first.answer(root, day, f, now) and C.utc(f["kickoff_utc"]) - now > LEAD and asked + len(out) < FIRST_MOST:
+            out.append(("news", day, {**f, "missing": list(K68.ASKED), "first": True}, n + 1))
+    return out
+
+
+def wanted(root, now, days, lock_of, env=None):
     """[(kind, day, fixture, number of the look)] that are due now, the most pressing first."""
-    sheets, news, prices = [], [], []
+    first, sheets, news, prices = [], [], [], []
     for day in days:
         rec, lock = S.decision(root, day), lock_of(day)
+        first += before_the_lock(root, now, day, lock, env)
+        done = {q[2]["fixture_id"] for q in first}
         chosen = [(c["fixture"], c) for c in K68.cards(root, day)]             # V65's official pair, V68's and the owner's own, each match once
         pair = [f for f, c in chosen if rec or c["for"] != ["V68"]]
         for f in pair:
@@ -109,14 +132,14 @@ def wanted(root, now, days, lock_of):
                 sheets.append((left, ("line-ups", day, f, n + 1)))
         if lock - now < BEFORE_LOCK:
             wants = {c["fixture_id"]: K68.missing(c) for _, c in chosen}
-            news += [("news", day, {**f, "missing": wants[f["fixture_id"]]}, 1) for f, _ in chosen if wants[f["fixture_id"]] and not looked(root, day, f["fixture_id"], "news") and C.utc(f["kickoff_utc"]) - now > LEAD]
+            news += [("news", day, {**f, "missing": wants[f["fixture_id"]]}, 1) for f, _ in chosen if wants[f["fixture_id"]] and f["fixture_id"] not in done and not looked(root, day, f["fixture_id"], "news") and C.utc(f["kickoff_utc"]) - now > LEAD]
         if not pick_path(root, day).exists() and (rec or now >= lock + C.timedelta(minutes=20)):
             recs = answers_at_the_lock(root, day)
             if recs and now - C.utc(recs["V67"]["cutoff"]) < GIVE_UP:
                 some = without_prices(root, day, now, recs, open_matches(root, now, day))[:GAPS]
                 own = [f for f in (rec["fixtures"] if rec else ()) if C.utc(f["kickoff_utc"]) - now > LEAD]
                 prices += [("prices", day, f, 1) for f in (*some, *own) if not looked(root, day, f["fixture_id"], "prices")]
-    return [q for _, q in sorted(sheets, key=lambda r: r[0])] + news + prices
+    return first + [q for _, q in sorted(sheets, key=lambda r: r[0])] + news + prices
 
 
 # ------------------------------------------------------------------ the unofficial pick
@@ -372,14 +395,15 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
     waiting = state.get("retry_at") and now < C.utc(state["retry_at"])
     room = nearest is None or (nearest - now).total_seconds() >= QUIET
     broken = []
-    for day in days if room else ():             # what is present, missing or old at every chosen match, before anything is asked
+    for day in [d for d in days if room or S.held(root, d)]:             # what is present, missing or old at every chosen match, before anything is asked
         try:
             K68.refresh(root, day, now)
         except Exception as exc:  # noqa: BLE001  a card that cannot be made costs no question and no comparison
             broken.append(f"data check of {day}: {type(exc).__name__}: {exc}"[:200])
-    due = wanted(root, now, days, lambda d: S.opens(root, d, now)[0]) if room and not off and key else []
+    due = wanted(root, now, days, lambda d: S.opens(root, d, now)[0], env) if (room or any(S.held(root, d) for d in days)) and not off and key else []
+    due = due if room else [q for q in due if q[2].get("first")]      # V68's lock is held for this check: nothing else may start now
     service = "switched off" if off else "not configured" if not key else str(state.get("state") or "ready")
-    fits = [q for q in due if H.affordable(root, now.date().isoformat(), q[0])]
+    fits = [q for q in due if H.affordable(root, now.date().isoformat(), q[0], bool(q[2].get("first")))]
     if due and not fits:
         words.append(f"{len(due)} question{'s'*(len(due) != 1)} waiting: today's budget is used")
     if fits and not waiting and state.get("state") != "ready":       # one word first: without credit nothing else is tried

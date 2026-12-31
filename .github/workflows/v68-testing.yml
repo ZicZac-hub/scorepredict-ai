@@ -1,14 +1,15 @@
 name: V68 testing engine
 
 # V68 compares and combines V65, V66 and V67 as a test beside the official engine. It writes only data/v68. Nothing here can
-# make, change or delay an official pick. Stop at once: repository variable V68_ENGINE=off. See V68_TESTING.md.
+# make or change an official pick. Its Claude helper checks the official pair before midnight, and the official lock waits for that
+# check for half an hour at most (claude_first.py, repository variable CLAUDE_FIRST=off). Stop V68 at once: V68_ENGINE=off. See V68_TESTING.md.
 on:
   schedule:
     - cron: '3,18,33,48 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v68_*.py', 'balanced_five.py', 'claude_costs.py', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', '.github/workflows/v68-testing.yml']
+    paths: ['v68_*.py', 'balanced_five.py', 'claude_costs.py', 'claude_first.py', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', 'tests/test_claude_first.py', '.github/workflows/v68-testing.yml']
 
 permissions:
   contents: write
@@ -36,7 +37,7 @@ jobs:
       - run: python -m pip install -r requirements.txt 'pytest>=8,<10'
       - name: Test V68 before a new version starts
         if: github.event_name == 'push'
-        run: python -m pytest -q tests/test_v68_*.py
+        run: python -m pytest -q tests/test_v68_*.py tests/test_claude_first.py tests/test_claude_costs.py
       # All keys are the project's existing ones and only the environment of this step holds them. v68_collect.py counts V68's own
       # requests and leaves the official reserve alone. v68_ai.py and v68_helper.py share one daily limit for Claude. Telegram stays a dry run until the
       # owner sets V68_TELEGRAM=send with a bot and a place of his own.
@@ -46,6 +47,7 @@ jobs:
           V68_ENGINE: ${{ vars.V68_ENGINE }}
           V68_AI: ${{ vars.V68_AI }}
           V68_HELPER: ${{ vars.V68_HELPER }}
+          CLAUDE_FIRST: ${{ vars.CLAUDE_FIRST }}
           V68_TELEGRAM: ${{ vars.V68_TELEGRAM }}
           V68_DATABASE_HEALTH: https://quvgqsapfyqicgfkouvu.supabase.co/functions/v1/v68-health
           LLM_RESEARCH_ENABLED: ${{ vars.LLM_RESEARCH_ENABLED }}

@@ -798,10 +798,12 @@ def _data_check(root, now):
             rows = [v68_check.view(c) for c in v68_check.cards(root, later(today, n)) if any(w.startswith("V65") for w in c["for"])]
             if rows:
                 out[later(today, n)] = rows
-        return {"days": out, "today": v68_ai.day_record(root, now.date().isoformat())}
+        import claude_first
+        first = {day: {"state": note["state"], "said": note["said"]} for n in range(-3, 3) for day in [later(today, n)] for note in [claude_first.kept(root, day)] if note}
+        return {"days": out, "today": v68_ai.day_record(root, now.date().isoformat()), "first": first}
     except Exception:  # noqa: BLE001  the page never depends on it
         LOG.exception("The data check is unavailable")
-        return {"days": {}, "today": None}
+        return {"days": {}, "today": None, "first": {}}
 
 
 def _unofficial_made(root, rows):
