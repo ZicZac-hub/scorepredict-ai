@@ -1,9 +1,9 @@
 {
- "checked_at": "2026-12-31T19:09:19.708898+00:00",
+ "checked_at": "2026-12-31T19:13:28.742940+00:00",
  "preview": null,
  "primary": "V63",
  "promotion": "manual review only",
- "record_sha256": "296d89a56b7a5fd65888eb385cd1226e53c070ae848cfa8721388fcca3f81948",
+ "record_sha256": "8aa5bd858642838357cbabc16b00a843865059d0aa9504c72c785902aae7090e",
  "research_only": true,
  "rows": [
   {
@@ -219,9 +219,17 @@
    "news": "no qualifying absence",
    "primary_sha256": "fb6ff5abe8c65d7f8f0702150f26b56ea954729d9739ad4a88d6d6d48ffe2823",
    "same_lines": 5,
-   "state": "pending",
+   "scores": [
+    "1-3",
+    "2-2"
+   ],
+   "state": "verified",
    "track": "unofficial",
+   "v63_hit": false,
+   "v63_loss": 6.52263,
    "v63_mass": 0.056238412189820744,
+   "v64_hit": false,
+   "v64_loss": 6.50559,
    "v64_mass": 0.05620628
   }
  ],
@@ -250,22 +258,22 @@
   "unofficial": {
    "invalid": 0,
    "news_tested": 0,
-   "pending": 1,
+   "pending": 0,
    "v63": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.24152,
+    "expected_hits": 0.29776,
     "hits": 0,
-    "mean_joint_log_loss": 5.24638,
+    "mean_joint_log_loss": 5.56544,
     "news_hits": 0
    },
    "v64": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.25036,
+    "expected_hits": 0.30657,
     "hits": 0,
-    "mean_joint_log_loss": 5.2052,
+    "mean_joint_log_loss": 5.5303,
     "news_hits": 0
    },
-   "verified": 3
+   "verified": 4
   }
  }
 }
