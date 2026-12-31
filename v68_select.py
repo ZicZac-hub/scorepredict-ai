@@ -119,6 +119,8 @@ def beside(a, b, s, rows):
     for k in s["lines"].get("beside", ()):
         other = lines_for(a, b, s, k)
         out[k] = {"lines": M.D.text(other), "coverage": round(sum(r[0] for r in other), 9), "rule": M.STRATEGIES[k], "different": {r[1:] for r in other} != {r[1:] for r in rows}, "is_the_pick": False}
+    second = M.ranked(a["grid"], b["grid"], 10)[5:]
+    out["6 to 10"] = {"lines": M.D.text(second), "coverage": round(sum(r[0] for r in second), 9), "rule": "the second five: the pairs ranked 6 to 10", "different": True, "is_the_pick": False}
     return out
 
 

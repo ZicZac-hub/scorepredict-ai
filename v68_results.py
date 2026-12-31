@@ -19,6 +19,7 @@ import v68_config as C
 import v68_consensus as N
 import v68_engines as E
 import v68_math as M
+import v68_named as P
 import v68_select as S
 from v66_scoreboard import interval, measure, ranges, wilson
 
@@ -317,7 +318,7 @@ def board(root, now, s, found):
     skipped = sorted(p.stem for p in (C.folder(root)/"skips").glob("????-??-??.json"))
     done = {d: x for d, x in main.items() if x[1].get("state") in DONE}
     levels, shared, ways, alternative = defaultdict(list), defaultdict(list), defaultdict(lambda: [0, 0, 0, 0]), [0, 0, 0, 0]
-    seen, older = defaultdict(int), defaultdict(lambda: [0, 0, 0, 0])
+    seen, older = defaultdict(int), defaultdict(lambda: [0, 0, 0, 0, 0.])
     for day, (rec, g) in main.items():
         level = rec["consensus"]["classification"]["level"]
         seen[level] += 1
@@ -328,7 +329,7 @@ def board(root, now, s, found):
         shared[str(rec["consensus"]["shared_lines"]["all_three"])].append(row)
         alternative = [alternative[0] + 1, alternative[1] + g["alternative_five_won"], alternative[2] + (g["alternative_five_won"] and not won), alternative[3] + (won and not g["alternative_five_won"])]
         for k, hit in g["beside_won"].items():
-            older[k] = [n + x for n, x in zip(older[k], (1, hit, hit and not won, won and not hit))]
+            older[k] = [n + x for n, x in zip(older[k], (1, hit, hit and not won, won and not hit, rec["beside"][k]["coverage"]))]
         comparison = C.read(C.path_of(root, "comparisons", day, "lines"))
         if not C.intact(comparison) or comparison.get("decision") != rec["sha256"]:
             continue
@@ -345,7 +346,7 @@ def board(root, now, s, found):
     against = compared(root, found, main)
     return {"at": C.utc(now).isoformat(), "version": C.VERSION, "kind": "prospective: every forecast was sealed before its first kickoff", "days": {"decided": len(main), "no_qualified_pick": len(skipped), "finished": len(done)}, "main": {**tally(tracks[C.MAIN]), "states": dict(states[C.MAIN]), "history": [{"day": d, "won": x[1]["state"] == "won", "coverage": x[0]["coverage"], "level": x[0]["consensus"]["classification"]["level"]} for d, x in sorted(done.items())]},
             "tracks": {k: {**tally(tracks[k]), "states": dict(states[k])} for k in (C.MAIN, *C.STAGES)}, "levels": {k: {"forecasts": seen[k], **tally(levels[k])} for k in N.LEVELS}, "shared_lines": {k: tally(v) for k, v in sorted(shared.items())},
-            "alternative_five": dict(zip(("pairs", "hits", "gained", "lost"), alternative)), "beside": {k: dict(zip(("pairs", "hits", "gained", "lost"), v)) for k, v in sorted(older.items())}, "strategies": {k: {"pairs": n, "hits": h, "gained": a, "lost": lost} for k, (n, h, a, lost) in sorted(ways.items())},
+            "alternative_five": dict(zip(("pairs", "hits", "gained", "lost"), alternative)), "beside": {k: {**dict(zip(("pairs", "hits", "gained", "lost"), v)), "expected": round(v[4], 6)} for k, v in sorted(older.items())}, "named_pair": P.table(root, found), "strategies": {k: {"pairs": n, "hits": h, "gained": a, "lost": lost} for k, (n, h, a, lost) in sorted(ways.items())},
             "ranks": {"1 to 5": sum(r is not None and r <= 5 for r in ranks), "6 to 10": sum(r is not None and 5 < r <= 10 for r in ranks), "11 to 20": sum(r is not None and 10 < r <= 20 for r in ranks), "later": sum(r is not None and r > 20 for r in ranks)},
             "matches": table, "matches_waiting": waiting, "against_V65": against, "promotion": promotion(protocol, len(done), table, against, C.utc(now))}
 

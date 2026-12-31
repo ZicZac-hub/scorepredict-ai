@@ -27,7 +27,7 @@ PAUSE = 300                                  # seconds between passes. A step th
 HEARTBEAT = 900                              # a pass that changed nothing but its clock is published no more often than this
 CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a lock, for at most 25 minutes more
 SAYS = ("status", "summary", "error", "findings", "missing", "problems", "recommendations")       # what a report says besides its times
-ONCE = ("decisions", "skips", "stages", "comparisons", "ai")
+ONCE = ("decisions", "skips", "stages", "comparisons", "ai", "named")
 
 
 def _now():

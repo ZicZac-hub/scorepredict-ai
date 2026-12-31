@@ -23,6 +23,7 @@ import v68_consensus as N
 import v68_database as database
 import v68_dossier as D
 import v68_math as M
+import v68_named as P
 import v68_notify as notify
 import v68_results as R
 import v68_select as S
@@ -202,6 +203,10 @@ def pair_selection(w):
             state, why, at = "failed", f"{type(exc).__name__}: {exc}"[:200], C.utc(w.clock()) + C.timedelta(minutes=2)
             problems.append(f"{day}: {why}")
         out[day] = {"state": state, "why": why, "next": at and at.isoformat()}
+        try:
+            P.record(w.root, day, w.clock)
+        except Exception as exc:  # noqa: BLE001  a comparison costs no lock
+            problems.append(f"{day}: the pair of all matches: {type(exc).__name__}: {exc}"[:200])
         rec = S.decision(w.root, day) if state == "locked" else None
         if rec:
             found.append(f"{day}: {' and '.join(S.named(f) for f in rec['fixtures'])}, five lines {rec['coverage']:.1%}, chosen from {rec['selection']['pairs_compared']:,} pairs of {rec['selection']['worked_out']} matches")
@@ -616,7 +621,7 @@ def continuous_research(w):
 
 def data_integrity(w):
     base, faults, n = C.folder(w.root), [], 0
-    for kind in ("decisions", "slates", "skips"):
+    for kind in ("decisions", "slates", "skips", "named"):
         for path in (base/kind).glob("????-??-??.json"):
             n += 1
             rec = C.read(path)

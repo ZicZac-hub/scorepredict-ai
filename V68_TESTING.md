@@ -42,7 +42,7 @@ flowchart TD
 - **The pair:** the highest chance of five lines, nothing taken off. Discounts for missing evidence were tested and are not supported. Open PR #509 would add more of them to V65 and count the same gap twice.
 - **The five lines** cover both teams (owner, 31 December 2026). In neither match may all five need one result or leave one team without a goal. The likeliest five that meets this is used, with at most two of the five likeliest replaced by pairs ranked 6 to 40, when it keeps 92.5% of their chance and at least 5%. Otherwise only the result is covered, otherwise rule B stays (line five moves when all five need one result and it keeps 95% of its chance). In the replay the hits were level: [research/v68/BALANCED.md](research/v68/BALANCED.md).
 - **Agreement** is three separate questions: the same pair, shared lines, and high confidence in an engine's own history (from 30 days). It has no weight. A missing engine never counts as agreement.
-- **Rule B and rule H** are worked out on the same pair, saved in the same decision and counted apart, like seven more ways to write the lines. There are never ten lines.
+- **Rule B and rule H** are worked out on the same pair, saved in the same decision and counted apart, like seven more ways to write the lines. The pairs ranked 6 to 10 are counted as a "second five". There are never ten lines.
 
 ## The Claude helper, unofficial
 
@@ -64,6 +64,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | `v68_engines.py` | V65, V66 and V67 by their own code, each answer sealed |
 | `v68_math.py` | Combination, ranking of all score pairs, ten line strategies, shared risks |
 | `balanced_five.py` | The rule that covers both teams, one place for V68 and for the comparison beside V65 |
+| `v68_named.py` | V65's best pair of all matches at midnight beside the pair it had named, counted on the same days |
 | `v68_consensus.py` | The three agreement questions and the levels |
 | `v68_select.py` | The one decision, the later moments, the open days |
 | `v68_collect.py` | V68's own few price requests, inside the account's reserve |
