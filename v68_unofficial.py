@@ -25,6 +25,7 @@ import v68_config as C
 import v68_engines as E
 import v68_helper as H
 import v68_math as M
+import v68_pairs as L
 import v68_select as S
 from v66_scoreboard import wilson
 from v68_view import View
@@ -397,16 +398,17 @@ def step(root, clock, env, post, request, days, nearest, s, scores, github=None)
     state = C.read(H.state_path(root)) or {}
     waiting = state.get("retry_at") and now < C.utc(state["retry_at"])
     room = nearest is None or (nearest - now).total_seconds() >= QUIET
+    held = {d for d in days if S.held(root, d) or L.held(root, d, now)}          # V68's own lock, or its five for a named pair, waits for Claude
     broken = []
-    for day in [d for d in days if room or S.held(root, d)]:             # what is present, missing or old at every chosen match, before anything is asked
+    for day in [d for d in days if room or d in held]:             # what is present, missing or old at every chosen match, before anything is asked
         try:
             K68.refresh(root, day, now)
         except Exception as exc:  # noqa: BLE001  a card that cannot be made costs no question and no comparison
             broken.append(f"data check of {day}: {type(exc).__name__}: {exc}"[:200])
-    may = (room or any(S.held(root, d) for d in days)) and not off and key
+    may = (room or held) and not off and key
     words += budget.listen(root, now, env, github) if may else []          # the owner may have allowed more for today
     due = wanted(root, now, days, lambda d: S.opens(root, d, now)[0], env) if may else []
-    due = due if room else [q for q in due if q[2].get("first")]      # V68's lock is held for this check: nothing else may start now
+    due = due if room else [q for q in due if q[2].get("first")]      # a lock is held for this check: nothing else may start now
     service = "switched off" if off else "not configured" if not key else str(state.get("state") or "ready")
     fits = [q for q in due if H.affordable(root, now.date().isoformat(), q[0], bool(q[2].get("first")))]
     if due and not fits:

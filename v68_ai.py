@@ -293,7 +293,7 @@ def record(root, found):
     """How often each service named the real score, beside V68's own five likeliest for the same matches."""
     out = {}
     for folder in sorted((C.folder(root)/"ai").glob("????-??-??")):
-        rec = C.read(C.path_of(root, "decisions", folder.name)) or {}
+        rec = {"matches": [m for p in (C.path_of(root, "decisions", folder.name), *sorted((C.folder(root)/"pairs"/folder.name).glob("*.json"))) for m in (C.read(p) or {}).get("matches") or ()]}       # V68's own pair and the named ones
         own = {m["fixture"]["fixture_id"]: [s for s, _ in m["comparison"]["engines"]["V68"]["top"][:5]] for m in rec.get("matches") or ()}
         for fid, some in answers(root, folder.name).items():
             for name, a in some.items():

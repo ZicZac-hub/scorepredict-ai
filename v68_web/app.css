@@ -37,6 +37,7 @@ header p{margin:6px 0 0;color:var(--dim)}
 footer{padding:20px 0 0;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
 section{padding:20px 0;border-top:1px solid var(--line)}
 .board+section{margin-top:24px}
+.board.named{margin-top:14px}.board.named .status b{font-size:18px}.board.named .seg{margin-top:12px}
 section>p:first-of-type{color:var(--dim)}
 
 /* days */
@@ -104,8 +105,8 @@ details{border-top:1px solid var(--line)}
 summary{padding:12px 0;cursor:pointer;list-style-position:outside}
 summary .r{float:right;padding-left:10px}
 details>div{padding:0 0 14px}
-.seg{display:flex;gap:6px;margin:0 0 6px}.seg button{flex:1;padding:11px 14px;border-radius:8px;background:rgba(238,243,239,.06)}
-.seg button[aria-pressed=true]{background:var(--grass);font-weight:700}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.seg button{flex:1 1 180px;padding:11px 14px;border-radius:8px;background:rgba(238,243,239,.06)}
+.seg button[aria-pressed=true]{background:var(--grass);font-weight:700}.seg button[aria-pressed=true] small{color:inherit}
 .tag{display:inline-block;padding:1px 8px;border-radius:4px;background:rgba(238,243,239,.1);font-size:13px;white-space:nowrap}
 .tag.good{background:rgba(22,160,90,.35);color:#fff}.tag.bad{background:rgba(255,157,148,.2)}
 .why dt{grid-column:1/-1;font-size:15px;line-height:1.4;font-weight:700;color:var(--chalk);margin-top:12px}

@@ -12,7 +12,7 @@ Status words: **live** (runs on GitHub or the site today), **research** (runs, n
 | V66 + Bookmakers | V66 | research | no | yes | Behind V65 on common matches | A benchmark beside each match | `test_v68_site` |
 | V67 football and bookmaker engine | V67 | research | no | yes | Shares V65's bookmakers | One of three engines, 92.1% | `test_v68_select` |
 | V67's adaptive trials and tracks | V67 | research | no | yes | Too few days yet | Left alone, not combined | V67's own tests |
-| Ten ZicZac agents | V65 | live | yes, the audit | no | Doubled register rows could count twice | Left alone. V68 has its own 26 | `test_v68_agents` |
+| Ten ZicZac agents | V65 | live | yes, the audit | no | Doubled register rows could count twice | Left alone. V68 has its own 27 | `test_v68_agents` |
 | Protected fifth line | V65.1, V65 | live | yes | no | One threshold, never compared live | Used, with eight others beside it | `test_v68_math` |
 | Pair chosen early | V65 | live | yes | no | Asked "nothing left" while prices were missing | Chosen at the lock from every match | `test_v68_select` |
 | Price archive | V24, V47 | live | yes | no | Prices run out before a lock | Same archive, plus one look before the lock | `test_v68_agents` |
@@ -20,7 +20,7 @@ Status words: **live** (runs on GitHub or the site today), **research** (runs, n
 | Measured shots and expected goals | V51, V66 | research | no | yes | Few leagues | Shown with the number of matches, never filled in | `test_v68_agents` |
 | Outside AI panel | V52 | research | no | yes | Three services have key or billing faults | Asked about V68's pair, weight zero | `test_v68_ai` |
 | Sportmonks expected goals | V52 | research | no | yes | Five leagues | Left alone | its own tests |
-| Owner's own pair | V59 | live | no | no | | Left alone on the site | `test_matchday_site` |
+| Owner's own pair | V59 | live | no | no | | Left alone on the site. V68 writes its own five for it and for the official pair | `test_matchday_site`, `test_v68_pairs` |
 | Win, draw or lose and single games | site | live | no | no | | Left alone on the site | `test_matchday_site` |
 | CSV export, dates, archive | site | live | no | no | | Kept. V68 has its own CSV | `check_website.py` |
 | Private access and chat helper | site | live | no | no | | Kept as it is | `test_matchday_site` |

@@ -48,9 +48,9 @@ def result_path(root, day, track):
     return C.path_of(root, "results", day, track)
 
 
-def saved_grade(root, rec):
-    """Read a grade only for this validated forecast. Recompute it from the two ordered match records."""
-    path = result_path(root, rec["day"], rec["track"])
+def saved_grade(root, rec, path=None):
+    """Read a grade only for this validated forecast. Recompute it from the two ordered match records. ``path``: when it is not V68's own pick."""
+    path = path or result_path(root, rec["day"], rec["track"])
     if not path.exists():
         return {}
     g = C.read(path)
@@ -104,20 +104,26 @@ def settle(root, now, found):
     for day, track, rec, valid in checked_forecasts(root):
         if not valid or C.utc(now) < C.utc(rec["issued"]):
             continue
-        path = result_path(root, day, track)
-        old = saved_grade(root, rec)
-        if path.exists() and "at" not in old:
-            continue  # retain a damaged or unrelated grade for investigation
-        if old.get("state") in CLOSED and C.midnight(day) < C.utc(now) - C.timedelta(days=10):
-            continue
-        new = grade(rec, found)
-        prior = old.get("state") in (*CLOSED, "disputed")
-        if new == {k: v for k, v in old.items() if k not in ("at", "corrections")} or prior and new["state"] == "pending":
-            continue  # silence preserves a grade, conflicting evidence suspends it
-        before = [*old.get("corrections", ()), {k: old[k] for k in ("at", "state", "scores")}] if prior else old.get("corrections", [])
-        C.write(path, {**new, "at": C.utc(now).isoformat(), "corrections": before})
-        changed.append([day, track, new["state"]])
+        state = settle_one(root, now, found, rec, result_path(root, day, track))
+        if state:
+            changed.append([day, track, state])
     return changed
+
+
+def settle_one(root, now, found, rec, path):
+    """The new state of one valid forecast when its grade changed, else None."""
+    old = saved_grade(root, rec, path)
+    if path.exists() and "at" not in old:
+        return None  # retain a damaged or unrelated grade for investigation
+    if old.get("state") in CLOSED and C.midnight(rec["day"]) < C.utc(now) - C.timedelta(days=10):
+        return None
+    new = grade(rec, found)
+    prior = old.get("state") in (*CLOSED, "disputed")
+    if new == {k: v for k, v in old.items() if k not in ("at", "corrections")} or prior and new["state"] == "pending":
+        return None  # silence preserves a grade, conflicting evidence suspends it
+    before = [*old.get("corrections", ()), {k: old[k] for k in ("at", "state", "scores")}] if prior else old.get("corrections", [])
+    C.write(path, {**new, "at": C.utc(now).isoformat(), "corrections": before})
+    return new["state"]
 
 
 # ------------------------------------------------------------------ the review of a finished pair
@@ -163,9 +169,12 @@ def _happened(w, scores):
             "needs under 2.5": total > 2, "needs over 2.5": total < 3, "home win not covered": s[0] > s[1], "away win not covered": s[0] < s[1], "draw not covered": s[0] == s[1]}.get(kind, False)
 
 
-def official(root, day):
-    """V65's own official record of the day in plain values, read for the comparison only after V68 was sealed."""
-    rec = C.read(C.Path(root)/"zz_agents/exact_five_big/decisions"/f"{day}.json") or {}
+def official(root, day, track="official"):
+    """V65's own official record of the day in plain values, read for the comparison only after V68 was sealed.
+
+    ``track``: "unofficial" or "unofficial_2" is V65's five for the owner's own pair."""
+    from zz_agent_tools import TRACKS
+    rec = C.read(C.Path(root)/"zz_agents"/TRACKS[track]/"decisions"/f"{day}.json") or {}
     try:
         return {"pair": sorted((str(x["fixture"]["fixture_id"]) for x in rec["legs"]), key=int), "matches": [S.named(x["fixture"]) for x in rec["legs"]], "fixtures": [x["fixture"] for x in rec["legs"]], "lines": rec["lines"], "coverage": rec["coverage"], "cutoff": rec["cutoff"], "issued": rec["issued"], "engine": rec.get("prediction_engine")}
     except (KeyError, TypeError, ValueError):

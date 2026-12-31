@@ -18,6 +18,7 @@ import v68_consensus as N
 import v68_dossier as D
 import v68_math as M
 import v68_notify as notify
+import v68_pairs as L
 import v68_results as R
 import v68_select as S
 import v68_unofficial as U
@@ -26,7 +27,7 @@ WEB = Path(__file__).resolve().parent/"v68_web"
 SITE = "https://ziczacscorepredict-ai.streamlit.app/"
 KEEP = 20.                                   # seconds one day's payload is used again
 STATES = {"researching": "Researching", "provisional": "Provisional", "ready": "Ready to lock", "locked": "Locked", "pending": "Pending settlement", "won": "Won", "lost": "Lost", "postponed": "Postponed", "cancelled": "Cancelled", "abandoned": "Abandoned", "void": "Void",
-          "disputed": "Result in dispute", "invalid": "Failed its check", "skipped": "No qualified pick", "off": "Not started"}
+          "disputed": "Result in dispute", "invalid": "Failed its check", "skipped": "No qualified pick", "off": "Not started", "waiting": "Waiting", "none": "No five was made"}
 SHORT = {"V65": "Hybrid", "V66": "Football results only", "V67": "Bookmakers with football"}
 ALL = ("V63", "V64", "V65", "V66", "V66 + Bookmakers", "V67", "V68")
 PAGE_CSS = """<style>
@@ -190,7 +191,7 @@ def one_day(root, day, now, s, board, found):
         linked = C.intact(slate) and slate["sha256"] == rec.get("slate_sha256")
         cards = sorted(slate["matches"], key=lambda c: -c["five_scores"]) if linked else []
         out = {**rec["selection"], "at": rec["cutoff"], "candidates": cards}
-    base = {"day": day, "state": state, "label": STATES[state], "helper": helper(root, day, rec), "official": official(root, day, now, found), "seen": pick(out, "at", "listed", "open_senior_matches", "worked_out", "pairs_compared", "pairs_eligible", "why", "football") if out else None, "refused": (out or {}).get("refused"), "engines_now": (out or {}).get("engines"), "candidates": ((out or {}).get("candidates") or [])[:24],
+    base = {"day": day, "state": state, "label": STATES[state], "helper": helper(root, day, rec), "official": official(root, day, now, found), "named": named_pairs(root, day, now, found), "seen": pick(out, "at", "listed", "open_senior_matches", "worked_out", "pairs_compared", "pairs_eligible", "why", "football") if out else None, "refused": (out or {}).get("refused"), "engines_now": (out or {}).get("engines"), "candidates": ((out or {}).get("candidates") or [])[:24],
             "timeline": ((C.read(C.folder(root)/"timeline"/f"{day}.json") or {}).get("changes") or [])[-14:][::-1]}
     if state not in ("off", "skipped", "invalid") and not locked:
         if rec:
@@ -223,24 +224,85 @@ def helper(root, day, rec):
     fine = p if p and U.sound(p) else None
     shown = fine and {**pick(fine, "state", "why", "lines", "chances", "coverage", "made", "first_kickoff", "web_matches_in_the_pair", "same_pair_as_V68", "V68_coverage"), "matches": [{**pick(f, "home_team", "away_team", "league", "kickoff_utc"), "prices": m["prices"], "bookmakers": m.get("bookmakers"), "sites": m.get("sites")} for f, m in zip(fine.get("fixtures") or (), fine.get("matches") or ())],
                       "result": r.get("state") if r.get("pick") == fine["sha256"] else None, "scores": r.get("scores") if r.get("pick") == fine["sha256"] else None}
+    return {"pick": shown, "damaged": bool(p) and fine is None, "finds": finds_of(root, day, (rec or {}).get("fixtures") or ()), "checks": [check.view(c) for c in check.cards(root, day)], "before_the_lock": pick((rec or {}).get("claude_check"), "state", "said") if (rec or {}).get("claude_check") else None}
+
+
+def finds_of(root, day, fixtures):
+    """What Claude found for these matches, one entry for each."""
     finds = []
-    for f in (rec or {}).get("fixtures") or ():
+    for f in fixtures:
         fid = f["fixture_id"]
         news, sheets = U.H.asks(root, day, fid, "news"), U.H.asks(root, day, fid, "line-ups")
         best = next((a for a in reversed(sheets) if a["found"]["state"] == "confirmed by two sites"), sheets[-1] if sheets else None)
         finds.append({"match": S.named(f), "teams": [f["home_team"], f["away_team"]], "news": news and {"received": news[-1]["received"], "absent": news[-1]["found"]["absent"], "opened": len(news[-1]["pages"])} or None,
                       "lineups": best and {"received": best["received"], **pick(best["found"], "state", "home", "away", "sites"), "opened": len(best["pages"])}, "real": pick(C.read(U.compared_path(root, day, fid, "line-ups")), "right", "of", "state", "said_absent_but_started"), "prices": pick(C.read(U.compared_path(root, day, fid, "prices")), "state", "apart", "shared_of_five", "five_likeliest", "minutes_between", "why")})
-    return {"pick": shown, "damaged": bool(p) and fine is None, "finds": finds, "checks": [check.view(c) for c in check.cards(root, day)], "before_the_lock": pick((rec or {}).get("claude_check"), "state", "said") if (rec or {}).get("claude_check") else None}
+    return finds
 
 
-def moments(root, day, rec, now):
+# ------------------------------------------------------------------ V68's five for the pairs that others named
+
+def named_pairs(root, day, now, found):
+    """V68's five for V65's official pair and the owner's own pairs. A pair without one says why. No score of a damaged record."""
+    out, answers = [], None
+    try:
+        rows = L.chosen(root, day, now)
+    except (*C.BAD, OSError):
+        return [{"title": "Named pairs", "state": "invalid", "label": STATES["invalid"], "matches": [], "why": ["The saved record of a named pair could not be read, so its scores are withheld"]}]
+    for row in rows:
+        base = {"track": row["track"], "title": L.TRACKS[row["track"]], "named_at": row["asked"], "matches": [{"name": x} for x in row["matches"]]}
+        name, fixtures = row["name"], row["fixtures"]
+        if fixtures is None:
+            out.append({**base, "state": "waiting", "label": STATES["waiting"], "why": [row["why"]]})
+            continue
+        base["matches"] = [{"name": S.named(f), "kickoff_utc": f["kickoff_utc"], "league": f["league"]} for f in fixtures]
+        base.update(opens=L.opens(day, row).isoformat(), closes=L.closes(row).isoformat())
+        try:
+            rec = L.saved(root, day, name)
+            if L.made(rec) and not L.valid(rec):
+                raise ValueError("it fails its own check")
+        except ValueError:
+            out.append({**base, "state": "invalid", "label": STATES["invalid"], "why": ["The saved record failed its check, so its scores are withheld"]})
+            continue
+        locked = L.made(rec)
+        one = rec if locked else C.read(L.view_path(root, day, name)) or {}
+        if not locked and (rec or now >= L.closes(row)):
+            out.append({**base, "state": "none", "label": STATES["none"], "why": (rec or {}).get("why") or ["The deadline passed without a five"]})
+            continue
+        if not locked and one.get("status") == "provisional" and not (S.preview_expires(one) and now < S.preview_expires(one)):
+            one = {"why": ["The provisional five had prices that are now too old. A new look follows"]}
+        if not one.get("lines"):
+            waits = (C.read(L.notes_path(root, day)) or {}).get(name) or {}
+            out.append({**base, "state": "waiting", "label": STATES["waiting"], "why": [waits["why"]] if waits.get("why") and now >= L.opens(day, row) else one.get("why") or ["V68 has not looked at this pair yet"]})
+            continue
+        g = L.grade_of(root, day, name, rec) if locked else {}
+        state = "provisional" if not locked else g.get("state") or "pending"
+        state = "locked" if locked and state == "pending" and now < C.utc(rec["first_kickoff"]) else state
+        v65 = L.rival(root, day, one, found) if locked else None
+        theirs = {tuple(x) for x in v65["lines"]} if v65 and v65["same_pair"] else None
+        scores, later = g.get("scores") or [None, None], L.moments(root, day, name, rec) if locked else []
+        answers = ai.answers(root, day) if answers is None else answers
+        dossier = L.dossier(root, day, name, one)
+        base["matches"] = [{**x, "score": s, "bookmakers": m["quality"]["bookmakers"], "missing": m["quality"]["missing"]} for x, s, m in zip(base["matches"], scores, one["matches"])]
+        done = locked and g.get("state") in R.DONE
+        out.append({**base, "state": state, "label": STATES[state], "locked": locked, "issued": one.get("issued"), "cutoff": one.get("cutoff") or one.get("at"), "seal": (one.get("sha256") or "")[:16], "coverage": one["coverage"], "miss": one["miss"], "step": one["line_rule"]["step"], "claude": pick(one.get("claude_check"), "state", "said") if one.get("claude_check") else None,
+                    "lines": [{"n": d["line"], "a": d["scores"][0], "b": d["scores"][1], "chance": d["chance"], "in_V65": None if theirs is None else tuple(d["scores"]) in theirs, "hit": g.get("line") == d["line"]} for d in one["detail"]],
+                    "V65": v65 and {**pick(v65, "lines", "coverage", "same_pair", "state", "matches"), "not_in_V68": [x for x in v65["lines"] if x not in one["lines"]] if v65["same_pair"] else []},
+                    "engines": [{"name": k, "coverage": one["engines"][k].get("coverage"), "lines": one["engines"][k].get("lines"), "why": one["engines"][k].get("why")} for k in C.ENGINES], "shared_by_all": one["consensus"]["shared_lines"]["all_three"], "missing": one["consensus"]["evidence_missing"],
+                    "risks": sorted((w for w in one["weaknesses"] if S.shared_risk(one, w)), key=lambda w: -w["ends_all"])[:5], "second": pick(one["beside"]["6 to 10"], "lines", "coverage"), "moments": moments(root, day, rec, now, lambda t: L.moment_path(root, day, name, t)) if locked else [],
+                    "review": {**pick(R.review(rec, g, None, later, None), "kind", "rank", "what_broke_the_lines", "notes", "explanation"), "scores": scores} if done else None,
+                    "research": [research(m, n, f["fixture_id"], answers) for m, n, f in zip(one["matches"], (dossier or {}).get("matches") or (None, None), fixtures)], "research_at": dossier and dossier["cutoff"], "finds": finds_of(root, day, fixtures)})
+    return out
+
+
+def moments(root, day, rec, now, where=None):
+    """``where``: gives the file of a moment when the pair is not V68's own."""
     out = []
     for name, minutes in C.STAGES.items():
-        x, at = C.read(S.stage_path(root, day, name)), C.utc(rec["first_kickoff"]) - C.timedelta(minutes=minutes)
+        x, at = C.read(where(name) if where else S.stage_path(root, day, name)), C.utc(rec["first_kickoff"]) - C.timedelta(minutes=minutes)
         if x and (not C.intact(x) or x.get("day") != day or x.get("track") != name or
                   x.get("status") == "forecast" and not S.linked_stage(x, name, rec)):
             x = {"status": "invalid", "why": ["The check does not match the sealed decision."]}
-        g = R.saved_grade(root, x) if x and x.get("status") == "forecast" else {}
+        g = R.saved_grade(root, x) if where is None and x and x.get("status") == "forecast" else {}
         out.append({"name": name, "at": at.isoformat(), "state": (x or {}).get("status") or ("to come" if now < at + C.STAGE_WAIT else "not made"), "why": (x or {}).get("why"), "coverage": (x or {}).get("coverage"), "kept": (x or {}).get("kept_lines"), "lines": (x or {}).get("lines"), "moved": (x or {}).get("moved"), "result": g.get("state")})
     return out
 
@@ -306,7 +368,7 @@ def system(root, now, s):
                 services.setdefault(name, row)
     return {"agents": sorted(rows, key=lambda r: r["n"]), "ai": [{"name": ai.NAMES[k], **pick(services.get(k) or {"state": "not asked yet"}, "state", "model", "last_answer", "answers", "retry_at", "missing", "checked")} for k in ai.SERVICES], "ai_spent": state.get("spent") or {}, "claude_today": ai.day_record(root, now.date().isoformat()), "ai_questions": ai.PER_DAY,
             "api": {"account": asked.get("account"), "own_used": used.get("sent", 0), "own_limit": collector.PER_DAY, "by": used.get("by") or {}, "faults": asked.get("faults") or [], "why_not": asked.get("why_not"), "newest_fixture_list": health.get("newest_fixture_list")},
-            "helper": {**pick(C.read(U.H.state_path(root)) or {}, "state", "checked", "retry_at"), "record": U.record(root)}, "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "named", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "helper", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),
+            "helper": {**pick(C.read(U.H.state_path(root)) or {}, "state", "checked", "retry_at"), "record": U.record(root)}, "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "named", "pairs", "pair_moments", "pair_results", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "helper", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),
             "integrity": pick(C.read(agents.report_path(root, "data-integrity")) or {}, "summary", "problems", "finished"), "auditor": pick(C.read(agents.report_path(root, "independent-auditor")) or {}, "summary", "problems", "finished"), "telegram": {"mode": (health.get("telegram") or {}).get("mode") or "dry run", "log": [pick(r, "kind", "text", "written", "state") for r in notify.log(root, 12)]},
             "code": S.CODE, "ran": health.get("code"), "revision": health.get("revision"), "version": C.VERSION, "mode": C.mode(root), "weights": pick(s, "weights", "matches", "training_cutoff", "why", "lines", "range_when_days_are_drawn_again", "sha256"), "rollback": health.get("rollback") or "repository variable V68_ENGINE=off, or data/v68/switch.json to off",
             "candidate": next((C.read(p) for p in sorted((base/"candidates").glob("*.json"), reverse=True)), None)}
