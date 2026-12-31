@@ -1124,6 +1124,7 @@
       ...((service.unofficial_waits || {})[key] || []).map(p => el('p', { cls: 'warn' }, p)),
       u.scores && row('Final', u.scores.map(dash).join(' and ')),
       ...madeRows((service.unofficial_made || {})[key]),
+      ...[((service.data_check || {}).first || {})[`${u.day} ${u.track || 'unofficial'}`]].filter(Boolean).map(f => el('p', { cls: f.state === 'checked' ? '' : 'warn' }, el('b', {}, `${f.said}.`))),
       ...checkRows(u.day, u.track && u.track !== 'unofficial' ? 'V65 unofficial 2' : 'V65 unofficial'));
   }
   /* What had been received for each match and what Claude found for it (``v68_check``). Never part of a forecast. */

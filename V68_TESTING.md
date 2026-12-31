@@ -29,7 +29,7 @@ flowchart TD
 | --- | --- |
 | Up to 7 days before | Every open senior match is worked out again and again. Without fresh prices a day is "researching", never a pick |
 | 14 minutes before the lock | Prices that would be too old at the lock are asked for again |
-| From three hours before | Claude checks V65's official pair and V68's pair: injuries, suspensions, goalkeepers, kickoff time |
+| From three hours before | Claude checks V65's official pair, the owner's own and V68's pair: injuries, suspensions, goalkeepers, kickoff time |
 | Midnight | All three engines at one cutoff. The best pair is locked once, after Claude has checked it. A pair he has not checked yet is held and worked out again every four minutes, 30 minutes at most (`claude_first.py`). If a pair starts before 1 am, an hour before its first kickoff |
 | Until 4 am | Tried again every ten minutes when no pair passes. Then the day has "no qualified pick" with its reasons |
 | 120, 90, 60, 45 and 25 minutes before | The same two matches again, each as its own record. A moment that passed is written down as missed and never made up |
@@ -49,8 +49,8 @@ flowchart TD
 
 Every chosen match gets a card (`v68_check.py`): V65's official pair, V68's pair and the owner's own pairs, each match once. Eight items: kickoff time, teams, prices, injuries, suspensions, line-ups, goalkeepers, expected goals. Each is present, old, missing or in conflict, with source and time.
 
-- **Before the lock Claude checks V65's official pair and V68's pair in any case** (owner, 31 December 2026), V65's first, from three hours before. Both locks wait for it, half an hour at most: [V61_OWNER_LOCK.md](V61_OWNER_LOCK.md). Players that API-Football's list does not have are added to the card.
-- **Otherwise he is asked only for what is missing**, also for the owner's own pairs. Line-ups about 50 and 24 minutes before the kickoff.
+- **Before the lock Claude checks V65's official pair, the owner's own pairs and V68's pair in any case** (owner, 31 December 2026), in this order, from three hours before. The locks wait for it, half an hour at most: [V61_OWNER_LOCK.md](V61_OWNER_LOCK.md). Players that API-Football's list does not have are added to the card.
+- **Otherwise he is asked only for what is missing.** Line-ups about 50 and 24 minutes before the kickoff.
 - **Money for the check.** It may also use what V65's outside panel has not spent of the day's US$2, and the panel then stops sooner by as much. The one limit stays.
 - **An empty injury list is "not known"**, never "nobody is out".
 - A fact counts only with a page Claude really opened, a line-up only with two different sites. A disagreement counts only when both sides stand on opened pages of different sites.

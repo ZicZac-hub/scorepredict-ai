@@ -16,9 +16,12 @@ same moment stays sealed inside the record.
 From 29 Dec 2026 (owner: "same time research and priority as official one") each open pair also has a preview, made
 by every run while its prices are fresh: five provisional lines that the reviewing agents read long before the lock, as
 they read the official preview. A preview is never a pick, is never graded and is not read by any lock.
+
+From 1 Jan 2027 their locks wait for Claude's check of both matches like the official one, half an hour at most (``claude_first``).
 """
 from pathlib import Path
 
+import claude_first
 import v47_pro_five as V
 import v53_slate as slate
 import v56_double as base
@@ -104,6 +107,9 @@ def _lock_one(ctx, day, track, found, second):
     joint = slate.five_of(*(slate._leg_top(x["grid"]) for x in legs))
     if not joint:
         return {**row, "state": "waiting", "reason": "The five most likely lines are not exact scores"}
+    checked = midnight.claude_look(ctx, day, legs, now, owner.lock_opens(day, first, found), first)
+    if checked and checked["state"] == "waiting":
+        return {**row, "state": "waiting", "reason": claude_first.why(checked)}
     mass, lines = joint
     release, answers = v65.active(root, Path(root) / DIR / BIG_FIVE_DIR, day, now, getattr(ctx, "env", None)), None
     if release:
@@ -120,6 +126,11 @@ def _lock_one(ctx, day, track, found, second):
     if rec is None or not valid(rec, day, root, track):
         return {**row, "state": "waiting", "reason": "The new record failed its own checks"}
     V._once(path, rec)
+    if checked:
+        try:
+            claude_first.keep(root, day, checked, rec.get("record_sha256"), track)
+        except (*BAD, OSError):                  # the five are saved: a note beside them may fail
+            pass
     return {**row, "state": "locked"}
 
 
@@ -236,6 +247,8 @@ def view(root, now, day, finals, track=FIRST):
     if first and first - now <= owner.AHEAD:
         # What the lock would refuse at this moment, in the words of the official pair's own check.
         out["problems"] = [r["text"] for r in owner.readiness(root, now, day, found) if r["state"] not in ("ready", "ageing")]
+        if not out["problems"] and now >= V.utc(out["opens"]):
+            out["problems"] = claude_first.waits(root, day, [f for _, f, _ in owner.resolve(root, now, day, found) if f], now, out["opens"], out["closes"])
     early = open_preview(root, track, now)
     if early and early["day"] == str(day):
         out.update(lines=early["lines"], chances=early["chances"], coverage=early["coverage"], as_of=early["as_of"], provisional=True,

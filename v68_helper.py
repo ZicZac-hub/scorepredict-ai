@@ -12,7 +12,7 @@ answers below ``data/v68/helper``. No engine, no decision and no later moment of
   it can be expected to cost still fits, and prices leave room for the line-ups. A question without an answer counts as the most.
 * **Never in the way.** Nothing starts shortly before a lock or a later moment of V68. ``v68_unofficial`` decides when to ask.
 * **The check before a lock** (``claude_first``) is the one question a lock waits for, half an hour at most. It is asked about V65's
-  official pair and V68's pair, goes before everything else and may use what V65's outside panel has not spent of the day's limit.
+  official pair, the owner's own and V68's, goes before everything else and may use what V65's outside panel has not spent of the day's limit.
 * Off: repository variable ``V68_HELPER=off``, or ``V68_AI=off`` for every outside AI.
 """
 from collections import Counter

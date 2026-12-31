@@ -124,7 +124,7 @@ function claudeHelper(d) {
 const CHECKED = { present: 'good', conflict: 'bad' };
 function dataCheck(d) {
   const cards = (d.helper || {}).checks || [], t = data.system.claude_today;
-  return section('Data check of the chosen matches', 'What had been received for each match of V65\'s official pair, V68\'s pair and your own pairs. Claude checks V65\'s official pair and V68\'s pair before they lock. A lock waits for that check for half an hour at most. After it he looks only for what is missing. A fact counts only with a page it really opened, a line-up only with two sites. Weight zero.',
+  return section('Data check of the chosen matches', 'What had been received for each match of V65\'s official pair, V68\'s pair and your own pairs. Claude checks V65\'s official pair, your own pairs and V68\'s pair before they lock. A lock waits for that check for half an hour at most. After it he looks only for what is missing. A fact counts only with a page it really opened, a line-up only with two sites. Weight zero.',
     (d.helper || {}).before_the_lock ? el('p', {}, el('b', {}, `${d.helper.before_the_lock.said}.`)) : null,
     cards.length ? cards.map(c => more('check' + c.fixture_id, c.match, `${c.found.length} of ${c.items.length} there`, el('p', { cls: 'small' }, `${c.for.join(', ')}. Checked ${when(c.at)}. Claude's cost for this match: $${num(c.cost, 2)}.`),
       table(['', 'State', 'What', 'Source'], c.items.map(x => [x.item, tag(x.state, CHECKED[x.state] || ''), x.item === 'kickoff time' && x.state !== 'conflict' && x.state !== 'missing' ? when(x.words) : x.words, x.source ? [x.source, el('div', { cls: 'small' }, x.at ? when(x.at) : '')] : '–'])),
