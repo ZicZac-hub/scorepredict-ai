@@ -19,6 +19,7 @@ import v68_math as M
 import v68_notify as notify
 import v68_results as R
 import v68_select as S
+import v68_unofficial as U
 
 WEB = Path(__file__).resolve().parent/"v68_web"
 SITE = "https://ziczacscorepredict-ai.streamlit.app/"
@@ -186,7 +187,7 @@ def one_day(root, day, now, s, board, found):
         linked = C.intact(slate) and slate["sha256"] == rec.get("slate_sha256")
         cards = sorted(slate["matches"], key=lambda c: -c["five_scores"]) if linked else []
         out = {**rec["selection"], "at": rec["cutoff"], "candidates": cards}
-    base = {"day": day, "state": state, "label": STATES[state], "official": official(root, day, now, found), "seen": pick(out, "at", "listed", "open_senior_matches", "worked_out", "pairs_compared", "pairs_eligible", "why", "football") if out else None, "refused": (out or {}).get("refused"), "engines_now": (out or {}).get("engines"), "candidates": ((out or {}).get("candidates") or [])[:24],
+    base = {"day": day, "state": state, "label": STATES[state], "helper": helper(root, day, rec), "official": official(root, day, now, found), "seen": pick(out, "at", "listed", "open_senior_matches", "worked_out", "pairs_compared", "pairs_eligible", "why", "football") if out else None, "refused": (out or {}).get("refused"), "engines_now": (out or {}).get("engines"), "candidates": ((out or {}).get("candidates") or [])[:24],
             "timeline": ((C.read(C.folder(root)/"timeline"/f"{day}.json") or {}).get("changes") or [])[-14:][::-1]}
     if state not in ("off", "skipped", "invalid") and not locked:
         if rec:
@@ -211,6 +212,22 @@ def one_day(root, day, now, s, board, found):
                 ways=[{"name": k, "about": M.STRATEGIES.get(k) or f"line five may cost at most {100 - float(k[5:-1]):g}% of the chance", **pick(x, "lines", "coverage")} for k, x in ((extra or {}).get("strategies") or {}).items()], left_out=((extra or {}).get("left_out") or {}).get("pairs", [])[:15],
                 research=[research(m, n, f["fixture_id"], answers) for m, n, f in zip(rec["matches"], (dossier or {}).get("matches") or (None, None), rec["fixtures"])], research_at=dossier and dossier["cutoff"])
     return base
+
+
+def helper(root, day, rec):
+    """What Claude found on the web for this day, its unofficial pick and how its finds compare with API-Football so far."""
+    p, r = C.read(U.pick_path(root, day)), C.read(U.H.folder(root)/"results"/f"{day}.json") or {}
+    fine = p if p and U.sound(p) else None
+    shown = fine and {**pick(fine, "state", "why", "lines", "chances", "coverage", "made", "first_kickoff", "web_matches_in_the_pair", "same_pair_as_V68", "V68_coverage"), "matches": [{**pick(f, "home_team", "away_team", "league", "kickoff_utc"), "prices": m["prices"], "bookmakers": m.get("bookmakers"), "sites": m.get("sites")} for f, m in zip(fine.get("fixtures") or (), fine.get("matches") or ())],
+                      "result": r.get("state") if r.get("pick") == fine["sha256"] else None, "scores": r.get("scores") if r.get("pick") == fine["sha256"] else None}
+    finds = []
+    for f in (rec or {}).get("fixtures") or ():
+        fid = f["fixture_id"]
+        news, sheets = U.H.asks(root, day, fid, "news"), U.H.asks(root, day, fid, "line-ups")
+        best = next((a for a in reversed(sheets) if a["found"]["state"] == "confirmed by two sites"), sheets[-1] if sheets else None)
+        finds.append({"match": S.named(f), "teams": [f["home_team"], f["away_team"]], "news": news and {"received": news[-1]["received"], "absent": news[-1]["found"]["absent"], "opened": len(news[-1]["pages"])} or None,
+                      "lineups": best and {"received": best["received"], **pick(best["found"], "state", "home", "away", "sites"), "opened": len(best["pages"])}, "real": pick(C.read(U.compared_path(root, day, fid, "line-ups")), "right", "of", "state", "said_absent_but_started"), "prices": pick(C.read(U.compared_path(root, day, fid, "prices")), "state", "apart", "shared_of_five", "five_likeliest", "minutes_between", "why")})
+    return {"pick": shown, "damaged": bool(p) and fine is None, "finds": finds}
 
 
 def moments(root, day, rec, now):
@@ -286,7 +303,7 @@ def system(root, now, s):
                 services.setdefault(name, row)
     return {"agents": sorted(rows, key=lambda r: r["n"]), "ai": [{"name": ai.NAMES[k], **pick(services.get(k) or {"state": "not asked yet"}, "state", "model", "last_answer", "answers", "retry_at", "missing", "checked")} for k in ai.SERVICES], "ai_spent": state.get("spent") or {}, "claude_today": ai.day_record(root, now.date().isoformat()), "ai_questions": ai.PER_DAY,
             "api": {"account": asked.get("account"), "own_used": used.get("sent", 0), "own_limit": collector.PER_DAY, "by": used.get("by") or {}, "faults": asked.get("faults") or [], "why_not": asked.get("why_not"), "newest_fixture_list": health.get("newest_fixture_list")},
-            "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),
+            "helper": {**pick(C.read(U.H.state_path(root)) or {}, "state", "checked", "retry_at"), "record": U.record(root)}, "database": C.read(base/"database.json"), "records": {k: sum(1 for _ in (base/k).rglob("*.json")) for k in ("decisions", "stages", "engines", "slates", "comparisons", "dossiers", "results", "reviews", "skips", "ai", "helper", "bookmakers", "lineups", "injuries")}, "bytes": health.get("bytes"),
             "integrity": pick(C.read(agents.report_path(root, "data-integrity")) or {}, "summary", "problems", "finished"), "auditor": pick(C.read(agents.report_path(root, "independent-auditor")) or {}, "summary", "problems", "finished"), "telegram": {"mode": (health.get("telegram") or {}).get("mode") or "dry run", "log": [pick(r, "kind", "text", "written", "state") for r in notify.log(root, 12)]},
             "code": S.CODE, "ran": health.get("code"), "revision": health.get("revision"), "version": C.VERSION, "mode": C.mode(root), "weights": pick(s, "weights", "matches", "training_cutoff", "why", "lines", "range_when_days_are_drawn_again", "sha256"), "rollback": health.get("rollback") or "repository variable V68_ENGINE=off, or data/v68/switch.json to off",
             "candidate": next((C.read(p) for p in sorted((base/"candidates").glob("*.json"), reverse=True)), None)}
