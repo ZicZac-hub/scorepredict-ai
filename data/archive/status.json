@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "updated_at": "2026-12-31T17:26:04+00:00",
- "source_commit": "9416014a923cc4ac867e5223cdb7e1655acb76e9",
+ "updated_at": "2026-12-31T20:40:26+00:00",
+ "source_commit": "d4e14d71d967b918f10b4980bc0d28ca3baba39a",
  "versions": {
   "archived": 84,
   "latest": "V68",
@@ -33,13 +33,13 @@
   "revisions": 619
  },
  "matches": {
-  "finished": 219740,
-  "checked_results": 3866,
-  "with_half_time": 192193,
+  "finished": 219767,
+  "checked_results": 3871,
+  "with_half_time": 192209,
   "first": "2010-05-08T21:30:00+00:00",
-  "last": "2026-12-31T15:20:00+00:00",
+  "last": "2026-12-31T17:00:00+00:00",
   "fixtures": 2400,
-  "teams": 7988,
+  "teams": 7989,
   "disagreements": 2,
   "impossible": 1
  },
@@ -49,8 +49,8 @@
   "lineups": 25422,
   "injuries": 658,
   "events": 679,
-  "provider-forecasts": 931,
-  "odds-index": 13456
+  "provider-forecasts": 939,
+  "odds-index": 13546
  },
  "predictions": {
   "official_engine": "V65",
@@ -318,15 +318,15 @@
    "V50": 1455,
    "V51": 1356,
    "V52": 963,
-   "V58": 712,
+   "V58": 717,
    "V6": 1340,
    "V7": 2503,
-   "V8": 2613,
+   "V8": 2617,
    "V9": 710,
    "other-always-1-1": 1310,
    "other-league-poisson": 1310
   },
-  "single_matches_total": 17708,
+  "single_matches_total": 17717,
   "recalculations": 722
  },
  "agents": {
@@ -337,70 +337,70 @@
   },
   "zz-audit": {
    "findings": 107,
-   "tasks_done": 8339,
+   "tasks_done": 8480,
    "tasks_failed": 0
   },
   "zz-critic": {
    "findings": 25,
-   "tasks_done": 1219,
+   "tasks_done": 1265,
    "tasks_failed": 0
   },
   "zz-data": {
    "findings": 78,
-   "tasks_done": 26067,
+   "tasks_done": 26498,
    "tasks_failed": 0
   },
   "zz-design": {
    "findings": 28,
-   "tasks_done": 1588,
+   "tasks_done": 1611,
    "tasks_failed": 0
   },
   "zz-market": {
    "findings": 19,
-   "tasks_done": 1203,
+   "tasks_done": 1255,
    "tasks_failed": 0
   },
   "zz-news": {
    "findings": 66,
-   "tasks_done": 2276,
+   "tasks_done": 2328,
    "tasks_failed": 0
   },
   "zz-pairs": {
    "findings": 105,
-   "tasks_done": 27310,
+   "tasks_done": 27789,
    "tasks_failed": 0
   },
   "zz-scores": {
    "findings": 74,
-   "tasks_done": 3908,
+   "tasks_done": 3977,
    "tasks_failed": 0
   },
   "zz-tactics": {
    "findings": 20,
-   "tasks_done": 289,
+   "tasks_done": 299,
    "tasks_failed": 0
   },
   "zz-update": {
-   "findings": 116,
-   "tasks_done": 3658,
+   "findings": 117,
+   "tasks_done": 3717,
    "tasks_failed": 0
   }
  },
  "storage": {
-  "github_bytes": 561135616,
+  "github_bytes": 567603200,
   "visibility": "public",
   "level": "ok",
   "watch_gb": 1.0,
   "warning_gb": 3.0,
   "limit_gb": 5.0,
   "main_uncompressed": {
-   "bytes": 4829108022,
-   "files": 404390,
-   "largest_file": 28794756
+   "bytes": 4847602640,
+   "files": 404910,
+   "largest_file": 29340894
   },
   "archive": {
-   "files": 380,
-   "bytes": 125504248
+   "files": 381,
+   "bytes": 126769681
   },
   "new_data_by_day": {
    "2026-12-02": 38695279,
@@ -431,20 +431,20 @@
    "2026-12-27": 110486628,
    "2026-12-28": 167957294,
    "2026-12-29": 231703030,
-   "2026-12-30": 155713198,
-   "2026-12-31": 141400165
+   "2026-12-30": 155713186,
+   "2026-12-31": 158846411
   },
-  "average_per_day": 100928983,
-  "last_30_days": 3128798470
+  "average_per_day": 101491765,
+  "last_30_days": 3146244704
  },
  "integrity": {
-  "archive_files_checked": 380,
+  "archive_files_checked": 381,
   "problems": [],
   "problem_count": 0,
-  "files_hashed_this_run": 248,
-  "files_on_record": 403035,
-  "locked_files": 142468,
-  "bytes_on_record": 4810748571,
+  "files_hashed_this_run": 836,
+  "files_on_record": 403555,
+  "locked_files": 142567,
+  "bytes_on_record": 4829243229,
   "locked_records_changed": 0
  },
  "missing_data": [
@@ -461,7 +461,11 @@
    "why": "Only the starting eleven is saved. Substitutions made during a match are in the events."
   }
  ],
- "not_available": {},
+ "not_available": {
+  "line-ups not published or not covered": 12,
+  "match statistics the provider did not have": 4,
+  "injury lists with nobody on them": 15
+ },
  "could_not_read": 0,
  "windows_backup": {
   "reported": false,
