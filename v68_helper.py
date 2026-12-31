@@ -42,6 +42,7 @@ ROOM = 9000                                  # tokens an answer may have
 TOGETHER = 3                                 # questions at the same time, and in one pass
 NEW = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 4}, {"type": "web_fetch_20260318", "name": "web_fetch", "max_uses": 5, "max_content_tokens": 9000, "use_cache": False, "allowed_callers": ["direct"]}]
 OLD = [NEW[0], {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 5, "max_content_tokens": 9000}]
+KEEP = {"type": "ephemeral"}                  # with this mark the service reads earlier results of the same question from its cache. Without it every step pays for all of them again
 OLD_TYPES = tuple(t["type"] for t in OLD)
 KEY_CHECK = C.timedelta(hours=6)
 WAIT = {"billing problem": C.timedelta(hours=1), "invalid credentials": C.timedelta(hours=1), "rate-limited": C.timedelta(minutes=10), "unavailable": C.timedelta(minutes=10), "refused": C.timedelta(hours=6)}
@@ -195,7 +196,7 @@ def converse(key, kind, text, post):
                 left = end - time.monotonic()
                 if left < 10:
                     raise TimeoutError("this question took too long")
-                got = request(key, {"model": model, "max_tokens": ROOM, "messages": talk, "tools": NEW if form == "new" else OLD}, post, left)
+                got = request(key, {"model": model, "max_tokens": ROOM, "messages": talk, "tools": NEW if form == "new" else OLD, "cache_control": KEEP}, post, left)
                 use = got.get("usage") or {}
                 paid, n = paid + dollars_of(model, use), n + int((use.get("server_tool_use") or {}).get("web_search_requests") or 0)
                 blocks += got["content"]
