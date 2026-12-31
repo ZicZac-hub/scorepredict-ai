@@ -13,6 +13,8 @@ answers below ``data/v68/helper``. No engine, no decision and no later moment of
 * **Never in the way.** Nothing starts shortly before a lock or a later moment of V68. ``v68_unofficial`` decides when to ask.
 * **The check before a lock** (``claude_first``) is the one question a lock waits for, half an hour at most. It is asked about V65's
   official pair, the owner's own and V68's, goes before everything else and may use what V65's outside panel has not spent of the day's limit.
+* **An answer that could not be used says why** (``rejected``): cut off, broken JSON and where, or no answer at all. The next question
+  about that match asks for a shorter one.
 * Off: repository variable ``V68_HELPER=off``, or ``V68_AI=off`` for every outside AI.
 """
 from collections import Counter
@@ -94,6 +96,11 @@ The football data provider lacks some facts about this match. Look only for: {mi
 Every price is text exactly as the page writes it: "7.50", "13/2" or "+650". One entry for each bookmaker the page names, with that bookmaker's own prices only. Leave out a market the page does not show, and best prices without a bookmaker's name. "scores" uses home goals first, such as "2-1". At most 4 pages."""}
 
 
+SHORTER = """
+
+An earlier answer to this question could not be read as one whole JSON object. Keep this one short: "pages" and "conflicts" stay empty lists, and inside a text no double quotation mark and no line break stands."""
+
+
 # ------------------------------------------------------------------ what is written, and where
 
 def folder(root):
@@ -108,6 +115,16 @@ def asks(root, day, fid, kind):
     """The sealed answers to one kind of question about one match, in the order they were asked. A damaged one is left out."""
     found = [C.read(p) for p in sorted((folder(root)/"asks"/str(day)).glob(f"{fid}-{kind}-*.json"))]
     return [r for r in found if C.intact(r)]
+
+
+def rejected_path(root, day, fid, kind, n):
+    return folder(root)/"rejected"/str(day)/f"{fid}-{kind}-{n}.json"
+
+
+def rejected(root, day, fid, kind, n):
+    """Why this answer could not be used, in words, or None."""
+    rec = C.read(rejected_path(root, day, fid, kind, n))
+    return rec["why"] if C.intact(rec) else None
 
 
 def state_path(root):
@@ -185,8 +202,8 @@ def last_words(blocks):
 
 def answer_in(text, needs="pages"):
     """The one JSON object of an answer, also after some talk or in a code block. ``needs``: a key only the whole object has.
-    ValueError when the whole one is not there: a part of an answer that was cut off is none."""
-    at, reader = text.find("{"), json.JSONDecoder()
+    ValueError when the whole one is not there: a part of an answer that was cut off is none. A line break inside a text is no fault."""
+    at, reader = text.find("{"), json.JSONDecoder(strict=False)
     while at >= 0:
         try:
             x, end = reader.raw_decode(text, at)
@@ -199,8 +216,22 @@ def answer_in(text, needs="pages"):
     raise ValueError("no whole answer")
 
 
+def why_unread(text, stop):
+    """(why ``answer_in`` found no whole answer, the few letters around the fault)."""
+    at = text.find("{")
+    if stop == "max_tokens":
+        return "cut off: it was longer than an answer may be", text[-80:]
+    if at < 0:
+        return "no text after the last page" if not text.strip() else "no JSON object in it", text.strip()[:120]
+    try:
+        json.JSONDecoder(strict=False).raw_decode(text, at)
+    except json.JSONDecodeError as exc:
+        return f"broken JSON: {exc.msg} at letter {exc.pos} of {len(text)}", text[max(0, exc.pos - 60):exc.pos + 60]
+    return "the JSON object lacks a part it must have", text[at:at + 120]
+
+
 def converse(key, kind, text, post):
-    """(what Claude said, the opened pages, dollars, searches, model). Raises what the service raised, with the dollars so far in ``paid``."""
+    """(what Claude said, the opened pages, dollars, searches, model, why it stopped). Raises what the service raised, with the dollars so far in ``paid``."""
     ways, paid, n, end = list(dict.fromkeys(((MODELS[kind], "new"), (MODELS[kind], "old"), (SONNET, "old")))), 0., 0, time.monotonic() + SECONDS
     for model, form in ways:
         talk, blocks = [{"role": "user", "content": text}], []
@@ -214,7 +245,7 @@ def converse(key, kind, text, post):
                 paid, n = paid + dollars_of(model, use), n + int((use.get("server_tool_use") or {}).get("web_search_requests") or 0)
                 blocks += got["content"]
                 if got.get("stop_reason") != "pause_turn":
-                    return last_words(blocks), opened(blocks), paid, n, model
+                    return last_words(blocks), opened(blocks), paid, n, model, got.get("stop_reason")
                 talk = [talk[0], {"role": "assistant", "content": list(blocks)}]
             raise ValueError("it paused too often")
         except Exception as exc:
@@ -227,16 +258,33 @@ def converse(key, kind, text, post):
 def ask(root, day, fixture, kind, n, key, clock, post=None):
     """One question about one match: (its state, dollars). The checked answer is written once and sealed, before the kickoff."""
     began, kickoff = C.utc(clock()), C.utc(fixture["kickoff_utc"])
+    text = ASK[kind].format(match=match_text(fixture), missing=", ".join(fixture.get("missing") or ("injuries", "suspensions", "goalkeepers")))
+    if kind == "news" and n > 1 and not asks(root, day, fixture["fixture_id"], kind):       # it was asked before, and nothing of it could be kept
+        text += SHORTER
+
+    def unused(why, near="", paid=0., **more):
+        """Write down why an answer that was paid for is not kept. Never the service's own words: those can hold parts of a key."""
+        try:
+            C.write(rejected_path(root, day, fixture["fixture_id"], kind, n), C.seal({"day": str(day), "fixture_id": fixture["fixture_id"], "match": f"{fixture['home_team']} v {fixture['away_team']}", "kind": kind, "n": n, "asked": began.isoformat(),
+                                                                                      "received": C.utc(clock()).isoformat(), "why": why, "near": near, "dollars": round(paid, 5), **more, "version": VERSION}))
+        except OSError:                          # a note that cannot be written is no fault of the question
+            pass
+        return "answer not usable", paid
     try:
-        said, pages, paid, searches, model = converse(key, kind, ASK[kind].format(match=match_text(fixture), missing=", ".join(fixture.get("missing") or ("injuries", "suspensions", "goalkeepers"))), post)
+        said, pages, paid, searches, model, stop = converse(key, kind, text, post)
     except Exception as exc:  # noqa: BLE001  an outside service may fail in any way
         unsure = isinstance(exc, requests.Timeout) and not isinstance(exc, requests.ConnectTimeout)
-        return ai.fault(exc), getattr(exc, "paid", 0.) + (MOST[kind] if unsure else 0.)      # it may have worked and been billed all the same
+        word, cost = ai.fault(exc), getattr(exc, "paid", 0.) + (MOST[kind] if unsure else 0.)      # it may have worked and been billed all the same
+        return unused(str(exc) if type(exc) is ValueError else f"the service's reply had another form ({type(exc).__name__})", paid=cost) if word == "answer not usable" else (word, cost)
+    about = {"model": model, "searches": searches, "stopped": stop, "letters": len(said), "pages_opened": len(pages)}
     try:
         x, done = answer_in(said, "absent" if kind == "news" else "pages"), C.utc(clock())
+    except ValueError:
+        return unused(*why_unread(said, stop), paid=paid, **about)
+    try:
         found, left = CHECK[kind](x, pages, fixture, done)
-    except (ValueError, KeyError, TypeError, AttributeError):
-        return "answer not usable", paid
+    except (ValueError, KeyError, TypeError, AttributeError) as exc:
+        return unused(f"a part of it had another form ({type(exc).__name__})", paid=paid, **about)
     if done >= kickoff:
         return "too late", paid
     C.write(ask_path(root, day, fixture["fixture_id"], kind, n), C.seal({"day": str(day), "fixture_id": fixture["fixture_id"], "match": f"{fixture['home_team']} v {fixture['away_team']}", "fixture": {k: fixture.get(k) for k in ("fixture_id", "kickoff_utc", "home_team_id", "away_team_id", "home_team", "away_team", "league_id", "league", "country")}, "kind": kind, "n": n,

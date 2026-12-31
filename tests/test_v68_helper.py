@@ -608,6 +608,38 @@ def test_a_pass_never_takes_longer_than_the_room_it_checked(gap, monkeypatch):
     assert seen == [H.SECONDS - 1, H.SECONDS - 60]
 
 
+@pytest.mark.parametrize("text, stop, why", [
+    ("", "end_turn", "no text after the last page"), ("I found nothing.", "end_turn", "no JSON object"), ('{"absent": [{"side": "ho', "max_tokens", "cut off"),
+    ('{"absent": ["a "b" c"]}', "end_turn", "broken JSON"), ('{"absent": [', "end_turn", "broken JSON"), ('{"pages": []}', "end_turn", "lacks a part")])
+def test_an_answer_that_cannot_be_read_says_why(text, stop, why):
+    with pytest.raises(ValueError):
+        H.answer_in(text, "absent")
+    said, near = H.why_unread(text, stop)
+    assert why in said and len(near) <= 120
+
+
+def test_a_line_break_inside_a_text_is_no_fault():
+    assert H.answer_in('{"absent": [], "favourite_could_fail": "one\ntwo"}', "absent")["favourite_could_fail"] == "one\ntwo"
+
+
+@pytest.mark.parametrize("reply, why", [
+    ({"content": [{"type": "text", "text": "wait"}], "stop_reason": "pause_turn", "usage": {}}, "it paused too often"),
+    ({"stop_reason": "end_turn", "usage": {}}, "had another form (KeyError)"),
+    ({"content": [{"type": "text", "text": '{"absent": [{"side": "home", "pages": [[1, null]]}], "pages": 5, "opened": 3}'}], "stop_reason": "end_turn", "usage": {}}, None)])
+def test_a_reply_in_another_form_leaves_its_reason_and_never_the_services_words(tmp_path, reply, why):
+    got = H.ask(tmp_path, DAY, FIX, "news", 1, "sk-ant-SECRET-1", lambda: NOW, lambda *a, **k: Answer(reply))
+    if why is None:                              # odd parts are left out one by one, and the answer stays
+        assert got[0] == "answered" and H.rejected(tmp_path, DAY, "7", "news", 1) is None
+        return
+    assert got[0] == "answer not usable" and why in H.rejected(tmp_path, DAY, "7", "news", 1)
+    assert "SECRET" not in H.rejected_path(tmp_path, DAY, "7", "news", 1).read_text()
+
+
+def test_a_service_that_is_down_is_no_lost_answer(tmp_path):
+    assert H.ask(tmp_path, DAY, FIX, "news", 1, "k", lambda: NOW, lambda *a, **k: Answer({}, 500))[0] == "unavailable"
+    assert not (tmp_path/"v68").exists()
+
+
 # ------------------------------------------------------------------ found when reading it again
 
 def test_prices_of_another_match_are_counted_as_refused_and_never_as_a_comparison(gap):
