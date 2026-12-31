@@ -1,52 +1,60 @@
 {
   "by_source": {
+    "ai_claude": {
+      "hit": 0,
+      "hit_rate": null,
+      "miss": 0,
+      "pending": 2,
+      "recorded": 2,
+      "verified": 0
+    },
     "ai_cohere": {
       "hit": 15,
-      "hit_rate": 0.10948905109489052,
-      "miss": 122,
-      "pending": 11,
-      "recorded": 148,
-      "verified": 137
+      "hit_rate": 0.11538461538461539,
+      "miss": 115,
+      "pending": 20,
+      "recorded": 150,
+      "verified": 130
     },
     "ai_gemini": {
       "hit": 24,
-      "hit_rate": 0.15,
-      "miss": 136,
-      "pending": 12,
-      "recorded": 172,
-      "verified": 160
+      "hit_rate": 0.1568627450980392,
+      "miss": 129,
+      "pending": 21,
+      "recorded": 174,
+      "verified": 153
     },
     "ai_groqcloud": {
       "hit": 16,
-      "hit_rate": 0.12030075187969924,
-      "miss": 117,
-      "pending": 12,
-      "recorded": 145,
-      "verified": 133
+      "hit_rate": 0.12698412698412698,
+      "miss": 110,
+      "pending": 21,
+      "recorded": 147,
+      "verified": 126
     },
     "ai_openai": {
       "hit": 21,
-      "hit_rate": 0.14482758620689656,
-      "miss": 124,
-      "pending": 12,
-      "recorded": 157,
-      "verified": 145
+      "hit_rate": 0.15217391304347827,
+      "miss": 117,
+      "pending": 21,
+      "recorded": 159,
+      "verified": 138
     },
     "automatic_five_double": {
       "hit": 1,
-      "hit_rate": 0.030303030303030304,
-      "miss": 32,
-      "pending": 6,
+      "hit_rate": 0.03225806451612903,
+      "miss": 30,
+      "pending": 8,
       "recorded": 39,
-      "verified": 33
+      "verified": 31
     },
     "frozen_v10": {
       "hit": 48,
-      "hit_rate": 0.10126582278481013,
-      "miss": 426,
-      "pending": 23,
-      "recorded": 497,
-      "verified": 474
+      "hit_rate": 0.10457516339869281,
+      "miss": 411,
+      "pending": 42,
+      "recorded": 501,
+      "verified": 459
     },
     "frozen_v12": {
       "hit": 72,
@@ -74,27 +82,27 @@
     },
     "frozen_v8_control": {
       "hit": 46,
-      "hit_rate": 0.12432432432432433,
-      "miss": 324,
-      "pending": 13,
-      "recorded": 383,
-      "verified": 370
+      "hit_rate": 0.12777777777777777,
+      "miss": 314,
+      "pending": 27,
+      "recorded": 387,
+      "verified": 360
     },
     "frozen_v8_near": {
-      "hit": 66,
-      "hit_rate": 0.12692307692307692,
-      "miss": 454,
-      "pending": 35,
+      "hit": 65,
+      "hit_rate": 0.12871287128712872,
+      "miss": 440,
+      "pending": 50,
       "recorded": 555,
-      "verified": 520
+      "verified": 505
     },
     "frozen_v9": {
-      "hit": 66,
-      "hit_rate": 0.13865546218487396,
-      "miss": 410,
-      "pending": 23,
-      "recorded": 499,
-      "verified": 476
+      "hit": 65,
+      "hit_rate": 0.14099783080260303,
+      "miss": 396,
+      "pending": 42,
+      "recorded": 503,
+      "verified": 461
     },
     "website_original": {
       "hit": 61,
@@ -105,14 +113,14 @@
       "verified": 496
     }
   },
-  "checked_at_utc": "2026-12-31T03:53:44.701745+00:00",
+  "checked_at_utc": "2026-12-31T06:57:56.446994+00:00",
   "five_doubles": {
     "hit": 1,
-    "hit_rate": 0.030303030303030304,
-    "miss": 32,
-    "pending": 6,
+    "hit_rate": 0.03225806451612903,
+    "miss": 30,
+    "pending": 8,
     "recorded": 39,
-    "verified": 33
+    "verified": 31
   },
   "identity_conflicts": 0,
   "legacy_records_without_verifiable_identity": 0,
@@ -18102,6 +18110,64 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:33:55.598640+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563380', 'v9')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "QPR",
+          "away_team_id": "72",
+          "fixture_id": "1563380",
+          "home_team": "Watford",
+          "home_team_id": "38",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v9",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v9",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:33:55.598640+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563380', 'v8_control')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "QPR",
+          "away_team_id": "72",
+          "fixture_id": "1563380",
+          "home_team": "Watford",
+          "home_team_id": "38",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_control",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v8_control",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T15:57:24.105173+00:00",
       "choices": [
         [
@@ -18127,6 +18193,35 @@
       "private": false,
       "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
       "source": "frozen_v13",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:33:55.641622+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563380', 'v10')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "QPR",
+          "away_team_id": "72",
+          "fixture_id": "1563380",
+          "home_team": "Watford",
+          "home_team_id": "38",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v10",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v10",
       "status": "pending"
     },
     {
@@ -18189,6 +18284,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:09.078507+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563381', 'v10')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Stoke City",
+          "away_team_id": "75",
+          "fixture_id": "1563381",
+          "home_team": "West Brom",
+          "home_team_id": "60",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v10",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v10",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-30T20:46:54.228289+00:00",
       "choices": [
         [
@@ -18243,6 +18367,64 @@
       "private": false,
       "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
       "source": "frozen_v12",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:09.044258+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563381', 'v8_control')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Stoke City",
+          "away_team_id": "75",
+          "fixture_id": "1563381",
+          "home_team": "West Brom",
+          "home_team_id": "60",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_control",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v8_control",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:09.044258+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563381', 'v9')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Stoke City",
+          "away_team_id": "75",
+          "fixture_id": "1563381",
+          "home_team": "West Brom",
+          "home_team_id": "60",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v9",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v9",
       "status": "pending"
     },
     {
@@ -18334,6 +18516,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:22.213247+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563382', 'v9')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Bolton",
+          "away_team_id": "68",
+          "fixture_id": "1563382",
+          "home_team": "Wrexham",
+          "home_team_id": "1837",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v9",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v9",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T15:57:24.534404+00:00",
       "choices": [
         [
@@ -18359,6 +18570,35 @@
       "private": false,
       "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
       "source": "frozen_v12",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:22.246282+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563382', 'v10')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Bolton",
+          "away_team_id": "68",
+          "fixture_id": "1563382",
+          "home_team": "Wrexham",
+          "home_team_id": "1837",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v10",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v10",
       "status": "pending"
     },
     {
@@ -18421,6 +18661,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:22.213247+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1563382', 'v8_control')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Bolton",
+          "away_team_id": "68",
+          "fixture_id": "1563382",
+          "home_team": "Wrexham",
+          "home_team_id": "1837",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_control",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v8_control",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T15:57:25.177339+00:00",
       "choices": [
         [
@@ -18479,6 +18748,35 @@
     },
     {
       "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:36.224925+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1564499', 'v8_control')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Peterborough",
+          "away_team_id": "1350",
+          "fixture_id": "1564499",
+          "home_team": "AFC Wimbledon",
+          "home_team_id": "1333",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v8_control",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v8_control",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T15:57:25.155628+00:00",
       "choices": [
         [
@@ -18504,6 +18802,64 @@
       "private": false,
       "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
       "source": "frozen_v8",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:36.257747+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1564499', 'v10')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Peterborough",
+          "away_team_id": "1350",
+          "fixture_id": "1564499",
+          "home_team": "AFC Wimbledon",
+          "home_team_id": "1333",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v10",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v10",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:34:36.224925+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "",
+      "id": "('API-Football', '1564499', 'v9')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Peterborough",
+          "away_team_id": "1350",
+          "fixture_id": "1564499",
+          "home_team": "AFC Wimbledon",
+          "home_team_id": "1333",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "v9",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "frozen_v9",
       "status": "pending"
     },
     {
@@ -19461,6 +19817,296 @@
       "private": false,
       "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
       "source": "frozen_v8_near",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:07.677695+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563371', 'claude')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Portsmouth",
+          "away_team_id": "1355",
+          "fixture_id": "1563371",
+          "home_team": "Birmingham",
+          "home_team_id": "54",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "claude-sonnet-5-6",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_claude",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:07.677695+00:00",
+      "choices": [
+        [
+          "1-0"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563371', 'cohere')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Portsmouth",
+          "away_team_id": "1355",
+          "fixture_id": "1563371",
+          "home_team": "Birmingham",
+          "home_team_id": "54",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "command-r7b-12-2024",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_cohere",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:07.677695+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563371', 'gemini')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Portsmouth",
+          "away_team_id": "1355",
+          "fixture_id": "1563371",
+          "home_team": "Birmingham",
+          "home_team_id": "54",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_gemini",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:07.677695+00:00",
+      "choices": [
+        [
+          "1-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563371', 'groqcloud')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Portsmouth",
+          "away_team_id": "1355",
+          "fixture_id": "1563371",
+          "home_team": "Birmingham",
+          "home_team_id": "54",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_groqcloud",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:07.677695+00:00",
+      "choices": [
+        [
+          "2-1"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563371', 'openai')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "Portsmouth",
+          "away_team_id": "1355",
+          "fixture_id": "1563371",
+          "home_team": "Birmingham",
+          "home_team_id": "54",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_openai",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:20.474386+00:00",
+      "choices": [
+        [
+          "1-2"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563372', 'claude')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "West Ham",
+          "away_team_id": "48",
+          "fixture_id": "1563372",
+          "home_team": "Bristol City",
+          "home_team_id": "56",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "claude-sonnet-5-6",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_claude",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:20.474386+00:00",
+      "choices": [
+        [
+          "0-2"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563372', 'cohere')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "West Ham",
+          "away_team_id": "48",
+          "fixture_id": "1563372",
+          "home_team": "Bristol City",
+          "home_team_id": "56",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "command-r7b-12-2024",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_cohere",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:20.474386+00:00",
+      "choices": [
+        [
+          "0-2"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563372', 'gemini')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "West Ham",
+          "away_team_id": "48",
+          "fixture_id": "1563372",
+          "home_team": "Bristol City",
+          "home_team_id": "56",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gemini-3.5-flash-lite",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_gemini",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:20.474386+00:00",
+      "choices": [
+        [
+          "0-2"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563372', 'groqcloud')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "West Ham",
+          "away_team_id": "48",
+          "fixture_id": "1563372",
+          "home_team": "Bristol City",
+          "home_team_id": "56",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "openai/gpt-oss-20b",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_groqcloud",
+      "status": "pending"
+    },
+    {
+      "actual_scores": [],
+      "captured_at_utc": "2026-12-31T06:56:20.474386+00:00",
+      "choices": [
+        [
+          "0-2"
+        ]
+      ],
+      "detail": "scheduled_verified_evidence",
+      "id": "('ai', 'API-Football', '1563372', 'openai')",
+      "kind": "single",
+      "legs": [
+        {
+          "away_team": "West Ham",
+          "away_team_id": "48",
+          "fixture_id": "1563372",
+          "home_team": "Bristol City",
+          "home_team_id": "56",
+          "kickoff_utc": "2027-01-01T15:00:00.000000Z",
+          "provider": "API-Football"
+        }
+      ],
+      "model": "gpt-4o-mini",
+      "option_hits": [],
+      "private": false,
+      "scheduled_kickoff_utc": "2027-01-01T15:00:00.000000Z",
+      "source": "ai_openai",
       "status": "pending"
     },
     {
@@ -30034,9 +30680,7 @@
       "status": "hit"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T20:02:19.182201+00:00",
       "choices": [
         [
@@ -30058,18 +30702,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-29T18:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T20:02:24.816678+00:00",
       "choices": [
         [
@@ -30091,18 +30731,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-29T18:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T20:02:24.838559+00:00",
       "choices": [
         [
@@ -30124,18 +30760,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-29T18:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T20:02:24.816678+00:00",
       "choices": [
         [
@@ -30157,13 +30789,11 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-29T18:45:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -30562,9 +31192,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-26T21:40:11.511953+00:00",
       "choices": [
         [
@@ -30586,18 +31214,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-28T20:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T07:02:05.263757+00:00",
       "choices": [
         [
@@ -30619,18 +31243,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-28T20:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T07:02:05.235414+00:00",
       "choices": [
         [
@@ -30652,18 +31272,14 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-28T20:45:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T07:02:05.235414+00:00",
       "choices": [
         [
@@ -30685,13 +31301,11 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-28T20:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [],
@@ -33242,9 +33856,7 @@
       "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-25T16:01:06.637029+00:00",
       "choices": [
         [
@@ -33266,18 +33878,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-26T15:16:43.599857+00:00",
       "choices": [
         [
@@ -33299,18 +33907,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-26T15:16:43.574958+00:00",
       "choices": [
         [
@@ -33332,18 +33936,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -33365,18 +33965,14 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_cohere",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -33398,18 +33994,14 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_gemini",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -33431,18 +34023,14 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-27T07:21:52.106115+00:00",
       "choices": [
         [
@@ -33464,13 +34052,11 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-27T15:30:00.000000Z",
       "source": "ai_openai",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -42610,9 +43196,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:24.090844+00:00",
       "choices": [
         [
@@ -42634,18 +43218,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:24.074092+00:00",
       "choices": [
         [
@@ -42667,18 +43247,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:19.538507+00:00",
       "choices": [
         [
@@ -42700,18 +43276,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:24.074092+00:00",
       "choices": [
         [
@@ -42733,18 +43305,14 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -42766,18 +43334,14 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_cohere",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -42799,18 +43363,14 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_gemini",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -42832,18 +43392,14 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T20:51:55.343048+00:00",
       "choices": [
         [
@@ -42865,13 +43421,11 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T20:45:00.000000Z",
       "source": "ai_openai",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -43270,9 +43824,7 @@
       "status": "hit"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T18:56:29.520032+00:00",
       "choices": [
         [
@@ -43294,18 +43846,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:15.096801+00:00",
       "choices": [
         [
@@ -43327,18 +43875,14 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:15.115186+00:00",
       "choices": [
         [
@@ -43360,18 +43904,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:16:15.096801+00:00",
       "choices": [
         [
@@ -43393,18 +43933,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -43426,18 +43962,14 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_cohere",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -43459,18 +43991,14 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_gemini",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -43492,18 +44020,14 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T14:11:53.017481+00:00",
       "choices": [
         [
@@ -43525,19 +44049,14 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "ai_openai",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "1-1",
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T20:40:08.224169+00:00",
       "choices": [
         [
@@ -43585,17 +44104,11 @@
         }
       ],
       "model": "v8",
-      "option_hits": [
-        false,
-        false,
-        false,
-        false,
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-22T18:45:00.000000Z",
       "source": "automatic_five_double",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [],
@@ -44061,9 +44574,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "2-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T03:37:16.383946+00:00",
       "choices": [
         [
@@ -44085,18 +44596,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T20:14:03.145648+00:00",
       "choices": [
         [
@@ -44118,18 +44625,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T20:14:03.123612+00:00",
       "choices": [
         [
@@ -44151,18 +44654,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -44184,18 +44683,14 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_cohere",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -44217,18 +44712,14 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_gemini",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -44250,18 +44741,14 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T22:27:51.532247+00:00",
       "choices": [
         [
@@ -44283,13 +44770,11 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T20:00:00.000000Z",
       "source": "ai_openai",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -44479,9 +44964,7 @@
       "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-5"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T01:53:26.193829+00:00",
       "choices": [
         [
@@ -44503,18 +44986,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-5"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T18:32:58.643003+00:00",
       "choices": [
         [
@@ -44536,18 +45015,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-5"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T18:32:58.624060+00:00",
       "choices": [
         [
@@ -44569,18 +45044,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-5"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -44602,18 +45073,14 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_cohere",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-5"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -44635,18 +45102,14 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_gemini",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-5"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -44668,18 +45131,14 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-5"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-21T05:21:59.707408+00:00",
       "choices": [
         [
@@ -44701,13 +45160,11 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-21T18:45:00.000000Z",
       "source": "ai_openai",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [],
@@ -49286,9 +49743,7 @@
       "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-19T14:40:35.774297+00:00",
       "choices": [
         [
@@ -49310,18 +49765,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T15:15:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T14:17:52.079750+00:00",
       "choices": [
         [
@@ -49343,18 +49794,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T15:15:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T14:17:52.050496+00:00",
       "choices": [
         [
@@ -49376,13 +49823,11 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T15:15:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -51332,9 +51777,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T21:51:16.523606+00:00",
       "choices": [
         [
@@ -51356,18 +51799,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T01:53:03.410351+00:00",
       "choices": [
         [
@@ -51389,18 +51828,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T01:53:03.423181+00:00",
       "choices": [
         [
@@ -51422,18 +51857,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T01:53:03.410351+00:00",
       "choices": [
         [
@@ -51455,18 +51886,14 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -51488,18 +51915,14 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_cohere",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -51521,18 +51944,14 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_gemini",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -51554,18 +51973,14 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-20T08:40:48.883999+00:00",
       "choices": [
         [
@@ -51587,13 +52002,11 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-20T13:00:00.000000Z",
       "source": "ai_openai",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -59581,9 +59994,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T05:58:45.926717+00:00",
       "choices": [
         [
@@ -59605,18 +60016,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-17T15:02:58.987166+00:00",
       "choices": [
         [
@@ -59638,18 +60045,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T05:58:45.906936+00:00",
       "choices": [
         [
@@ -59671,18 +60074,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "4-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-18T05:58:45.906936+00:00",
       "choices": [
         [
@@ -59704,13 +60103,11 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-19T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -66969,9 +67366,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-13T08:43:41.139313+00:00",
       "choices": [
         [
@@ -66993,18 +67388,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-14T02:32:32.749676+00:00",
       "choices": [
         [
@@ -67026,18 +67417,14 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-14T02:32:32.765080+00:00",
       "choices": [
         [
@@ -67059,18 +67446,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-14T02:32:32.749676+00:00",
       "choices": [
         [
@@ -67092,13 +67475,11 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        true
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "hit"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -67233,10 +67614,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "2-0",
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-13T18:32:28.475853+00:00",
       "choices": [
         [
@@ -67284,17 +67662,11 @@
         }
       ],
       "model": "v8",
-      "option_hits": [
-        false,
-        false,
-        false,
-        false,
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-14T20:00:00.000000Z",
       "source": "automatic_five_double",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -74528,9 +74900,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-12T20:14:12.035616+00:00",
       "choices": [
         [
@@ -74552,18 +74922,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-12T01:55:54.309343+00:00",
       "choices": [
         [
@@ -74585,18 +74951,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-12T20:14:12.016012+00:00",
       "choices": [
         [
@@ -74618,18 +74980,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "2-2"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-12T20:14:12.016012+00:00",
       "choices": [
         [
@@ -74651,13 +75009,11 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-13T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -81885,9 +82241,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "3-3"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T21:25:04.511716+00:00",
       "choices": [
         [
@@ -81909,18 +82263,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-3"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T04:22:52.280850+00:00",
       "choices": [
         [
@@ -81942,18 +82292,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-3"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T21:25:04.541624+00:00",
       "choices": [
         [
@@ -81975,18 +82321,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "3-3"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T21:25:04.511716+00:00",
       "choices": [
         [
@@ -82008,13 +82350,11 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-12T13:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -84195,9 +84535,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-10T14:37:33.176646+00:00",
       "choices": [
         [
@@ -84219,18 +84557,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T05:16:29.942879+00:00",
       "choices": [
         [
@@ -84252,18 +84586,14 @@
         }
       ],
       "model": "v8_control",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v8_control",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T05:16:29.970802+00:00",
       "choices": [
         [
@@ -84285,18 +84615,14 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T05:16:29.942879+00:00",
       "choices": [
         [
@@ -84318,13 +84644,11 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -84459,9 +84783,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -84483,18 +84805,14 @@
         }
       ],
       "model": "command-r7b-12-2024",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_cohere",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -84516,18 +84834,14 @@
         }
       ],
       "model": "gemini-3.5-flash-lite",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_gemini",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -84549,18 +84863,14 @@
         }
       ],
       "model": "openai/gpt-oss-20b",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_groqcloud",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "0-0"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-11T11:54:31.987595+00:00",
       "choices": [
         [
@@ -84582,13 +84892,11 @@
         }
       ],
       "model": "gpt-4o-mini",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-11T20:00:00.000000Z",
       "source": "ai_openai",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -98891,9 +99199,7 @@
       "status": "miss"
     },
     {
-      "actual_scores": [
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-06T02:18:23.096420+00:00",
       "choices": [
         [
@@ -98915,18 +99221,14 @@
         }
       ],
       "model": "v9",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-07T02:07:00.000000Z",
       "source": "frozen_v9",
-      "status": "miss"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-05T20:53:55.615092+00:00",
       "choices": [
         [
@@ -98948,18 +99250,14 @@
         }
       ],
       "model": "v8_near",
-      "option_hits": [
-        true
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-07T02:07:00.000000Z",
       "source": "frozen_v8_near",
-      "status": "hit"
+      "status": "pending"
     },
     {
-      "actual_scores": [
-        "1-1"
-      ],
+      "actual_scores": [],
       "captured_at_utc": "2026-12-06T02:18:23.112137+00:00",
       "choices": [
         [
@@ -98981,13 +99279,11 @@
         }
       ],
       "model": "v10",
-      "option_hits": [
-        false
-      ],
+      "option_hits": [],
       "private": false,
       "scheduled_kickoff_utc": "2026-12-07T02:07:00.000000Z",
       "source": "frozen_v10",
-      "status": "miss"
+      "status": "pending"
     },
     {
       "actual_scores": [
@@ -182942,12 +183238,12 @@
   "schema_version": 1,
   "single_record_counts_include_multiple_models": true,
   "singles": {
-    "hit": 580,
-    "hit_rate": 0.12502694546238413,
-    "miss": 4059,
-    "pending": 941,
-    "recorded": 5580,
-    "verified": 4639
+    "hit": 578,
+    "hit_rate": 0.12686567164179105,
+    "miss": 3978,
+    "pending": 1046,
+    "recorded": 5602,
+    "verified": 4556
   },
-  "unique_verified_single_fixtures": 596
+  "unique_verified_single_fixtures": 581
 }
