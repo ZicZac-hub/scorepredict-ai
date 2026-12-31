@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 25213,
+   "completed": 25215,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T10:35:26.385336+00:00",
+   "last_heartbeat": "2026-12-31T10:38:27.325675+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-01: saved, not locked, 1 of 2 matches have prices the lock accepts · unofficial pair of 2027-01-01: saved, not locked, 2 of 2 matches have prices the lock accepts",
-   "last_success": "2026-12-31T10:35:26.385336+00:00",
+   "last_success": "2026-12-31T10:38:27.325675+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T10:30:17.702441+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 26340,
+   "completed": 26342,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T10:35:26.519141+00:00",
-   "last_result": "V66 shadow · 1745 fixtures checked · 0 updates · 1 dates need review",
-   "last_success": "2026-12-31T10:35:26.519141+00:00",
+   "last_heartbeat": "2026-12-31T10:38:26.581491+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2026-12-31T10:38:26.581491+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T10:35:15.329009+00:00",
@@ -1059,18 +1059,6 @@
    "subject": "1654404",
    "text": "The research on Göztepe v Çorum FK is over an hour old"
   },
-  "zz-data.five_inputs|named_ready|Al Ittihad v Masr": {
-   "code": "named_ready",
-   "first_seen": "2026-12-24T10:30:23.201780+00:00",
-   "last_seen": "2026-12-24T10:36:22.063735+00:00",
-   "level": "warn",
-   "owner": "zz-data",
-   "resolved_at": "2026-12-24T10:36:52.124965+00:00",
-   "source": "zz-data.five_inputs",
-   "status": "resolved",
-   "subject": "Al Ittihad v Masr",
-   "text": "Named pair of 2026-12-25 not locked yet. Al Ittihad v Masr: prices are 4 h 36 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 22:51 Sydney time"
-  },
   "zz-data.five_inputs|named_ready|Al Nasr v Fanja": {
    "code": "named_ready",
    "first_seen": "2026-12-25T12:53:32.395174+00:00",
@@ -1086,13 +1074,13 @@
   "zz-data.five_inputs|named_ready|Al-Ittihad FC v Al Taawon": {
    "code": "named_ready",
    "first_seen": "2026-12-31T10:30:27.790604+00:00",
-   "last_seen": "2026-12-31T10:35:26.385336+00:00",
+   "last_seen": "2026-12-31T10:38:27.325675+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.five_inputs",
    "status": "open",
    "subject": "Al-Ittihad FC v Al Taawon",
-   "text": "Unofficial pair of 2027-01-01 not locked yet. Al-Ittihad FC v Al Taawon: prices are 4 h 35 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 22:52 Sydney time"
+   "text": "Unofficial pair of 2027-01-01 not locked yet. Al-Ittihad FC v Al Taawon: prices are 4 h 38 min old, close to the 6-hour limit. 8 of 8 price lists accepted, good until 22:52 Sydney time"
   },
   "zz-data.five_inputs|named_ready|CR Belouizdad v CS Constantine": {
    "code": "named_ready",
@@ -1169,13 +1157,13 @@
   "zz-data.five_inputs|named_ready|Millwall v Wolves": {
    "code": "named_ready",
    "first_seen": "2026-12-31T10:00:25.651620+00:00",
-   "last_seen": "2026-12-31T10:35:26.385336+00:00",
+   "last_seen": "2026-12-31T10:38:27.325675+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.five_inputs",
    "status": "open",
    "subject": "Millwall v Wolves",
-   "text": "Named pair of 2027-01-01 not locked yet. Millwall v Wolves: prices are 8 h 18 min old and the limit is 6 hours. 0 of 8 price lists accepted. Waiting for the bookmakers' next update"
+   "text": "Named pair of 2027-01-01 not locked yet. Millwall v Wolves: prices are 8 h 21 min old and the limit is 6 hours. 0 of 8 price lists accepted. Waiting for the bookmakers' next update"
   },
   "zz-data.five_inputs|named_ready|Tottenham v Brighton": {
    "code": "named_ready",
@@ -2136,13 +2124,16 @@
   }
  ],
  "orchestrator": {
-  "agents": [],
-  "executor": "workflow_dispatch",
+  "agents": [
+   "zz-data",
+   "zz-pairs"
+  ],
+  "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-31T10:37:26.553069+00:00",
+  "last_tick": "2026-12-31T10:38:27.338380+00:00",
   "left": 0,
-  "ran": 0,
-  "seconds": 0.0
+  "ran": 2,
+  "seconds": 2.9
  },
  "reviews": [
   {
