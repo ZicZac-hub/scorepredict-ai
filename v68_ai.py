@@ -107,8 +107,8 @@ def cost(model, use):
 
 
 def limit(root, day):
-    """What V68 may spend that UTC day: its share, less whatever the outside panel spent beyond its own."""
-    return min(DAILY_USD, money.DAILY_USD - money.of_panel(C.Path(root)/"llm_research", day))
+    """What V68 may spend that UTC day: its share, less whatever the outside panel spent beyond its own share."""
+    return min(DAILY_USD, money.DAILY_USD - max(money.SHARES["V65"], money.of_panel(C.Path(root)/"llm_research", day)))
 
 
 def day_record(root, day):

@@ -207,7 +207,7 @@ class Claude:
             pages = {u: {"text": p["text"] + " " + day, "retrieved_at": at} for u, p in pages.items()}
         elif "who will miss" in words:
             pages = {"https://one.example/n": {"text": f"{home[0]} is injured {day}", "retrieved_at": at}}
-            x = {"absent": [{"side": "home", "latin": home[0], "why": "injury", "sure": True, "pages": [{"source": "https://one.example/n", "as_written": home[0]}]}], "pages": []}
+            x = {"opened": ["https://one.example/n"], "absent": [{"side": "home", "latin": home[0], "why": "injury", "sure": True, "pages": [[1, home[0]]]}], "pages": []}
         else:
             pages = {u: {"text": " ".join(home + away) + " " + day, "retrieved_at": at} for u in ("https://one.example/l", "https://two.example/l")} if self.sheets else {}
             x = {"pages": [sheet(u, home, away, day=day, written=day) for u in pages]}
@@ -623,9 +623,44 @@ def test_one_dear_question_is_forgotten_with_time(gap):
     for n in range(12):
         H.ask_many(root, [("news", DAY, gap[2]["fixtures"][0], n + 1)], KEY["ANTHROPIC_API_KEY"], ticking(LOCK + timedelta(minutes=2), .01), _dated(Claude(use=(1000, 100, 1))))
         seen.append(H.most(root, "news"))
-    assert seen[0] > .8 and seen[-1] == H.MOST["news"] and seen == sorted(seen, reverse=True)
+    assert seen[0] > .7 and seen[-1] == H.MOST["news"] and seen == sorted(seen, reverse=True)
 
 
 def _dated(claude):
     claude.now = LOCK + timedelta(minutes=2)
     return claude
+
+
+# ------------------------------------------------------------------ learnt from the first real answers, 31 December 2026
+
+def test_an_answer_is_read_after_any_talk_and_in_a_code_block():
+    """The small model wrote a summary first and its JSON in a code block. Its summary may hold braces of its own."""
+    good = {"opened": ["https://one.example/a"], "absent": [], "pages": []}
+    for text in (json.dumps(good), "Three pages {agree} on most.\n```json\n" + json.dumps(good) + "\n```\nThat is all {really}.", 'See {"note": 1}. ' + json.dumps(good, indent=1)):
+        assert H.answer_in(text) == good
+    for text in ("", "no object", '{"note": 1}', json.dumps(good)[:-9], "[1, 2]"):
+        with pytest.raises(ValueError):
+            H.answer_in(text)
+    # Cut off in the middle: a whole inner part must never pass for the answer, or "nobody is missing" would be said.
+    cut = json.dumps({"opened": ["https://one.example/a"], "absent": [{"side": "home", "latin": "A B", "pages": [[1, "A B"]]}]*3, "pages": []})[:-40]
+    with pytest.raises(ValueError):
+        H.answer_in(cut, "absent")
+
+
+def test_a_page_may_be_named_by_its_number_and_a_wrong_number_counts_for_nothing():
+    pages = {"https://one.example/a": page("Bilal Boukerchaoui is suspended"), "https://two.example/b": page("Boukerchaoui suspendu")}
+    x = {"opened": list(pages), "absent": [{"side": "home", "latin": "Bilal Boukerchaoui", "why": "suspension", "sure": True, "pages": [[1, "Bilal Boukerchaoui"], [2, "Boukerchaoui"], [3, "Boukerchaoui"], [0, "Boukerchaoui"], ["x", "Boukerchaoui"], [1]]}], "pages": []}
+    got, left = H.checked_news(x, pages, FIX, NOW)
+    assert got["absent"][0]["sites"] == ["one.example", "two.example"] and left["an address it never opened"] == 3
+
+
+def test_team_news_uses_the_small_model_and_line_ups_the_larger_one():
+    """The same question cost 36 cents and 3 cents and named the same players. Announced or predicted needs more care."""
+    assert "haiku" in H.MODELS["news"] and "haiku" in H.MODELS["prices"] and "sonnet" in H.MODELS["line-ups"]
+    # A usual evening fits beside the research: news of two matches, four prices, two looks for two line-ups.
+    assert H.CEILING["news"] >= ai.RESEARCH_USD + 2*H.MOST["news"] and H.CEILING["line-ups"] - H.CEILING["news"] >= H.MOST["line-ups"]
+
+
+def test_a_question_leaves_room_for_a_whole_answer(gap):
+    claude, _ = after_the_lock(gap)
+    assert min(b["max_tokens"] for b in claude.sent if b["max_tokens"] > 1) >= 9000

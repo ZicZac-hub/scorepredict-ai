@@ -44,6 +44,17 @@ flowchart TD
 - **Agreement** is three separate questions: the same pair, shared lines, and high confidence in an engine's own history (from 30 days). It has no weight. A missing engine never counts as agreement.
 - **Rule B and rule H** are worked out on the same pair, saved in the same decision and counted apart, like seven more ways to write the lines. The pairs ranked 6 to 10 are counted as a "second five". There are never ten lines.
 
+## Claude as data checker, for V65 and V68
+
+Every chosen match gets a card (`v68_check.py`): V65's official pair, V68's pair and the owner's own pairs, each match once. Eight items: kickoff time, teams, prices, injuries, suspensions, line-ups, goalkeepers, expected goals. Each is present, old, missing or in conflict, with source and time.
+
+- **Claude is asked only for what is missing**, in the last three hours before the lock or after it, V65's official pair first. Line-ups about 50 and 24 minutes before the kickoff.
+- **An empty injury list is "not known"**, never "nobody is out".
+- A fact counts only with a page Claude really opened, a line-up only with two different sites. A disagreement counts only when both sides stand on opened pages of different sites.
+- Claude also says in one sentence how the favourite could fail. The page calls it an opinion.
+- **Weight zero.** No engine, pair or line reads a card. The last card before the kickoff stays and is compared with the real line-ups and the score.
+- Shown on V68's page and beside V65's official and unofficial picks: found, still missing, source, time, cost. Off: `V68_HELPER=off`.
+
 ## The Claude helper, unofficial
 
 Claude looks on the web for what API-Football does not have yet: line-ups, absences, and prices of matches without any. It has weight zero. It changes no forecast, no lock and no later moment of V68, and nothing of V65. Everything it writes lies in `data/v68/helper` with a record of its own.
@@ -71,6 +82,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | `v68_dossier.py` | The research file of both matches, with 100,000 drawn courses |
 | `v68_ai.py` | Claude and the other AI services: weight zero, sources checked, daily limits |
 | `v68_helper.py` | The Claude helper: its questions, what counts as found, its money |
+| `v68_check.py` | The data check of every chosen match, for V65 and V68 |
 | `v68_unofficial.py` | When the helper is asked, the unofficial pick, the comparisons and their record |
 | `v68_results.py` | Grades, reviews, record, promotion checklist |
 | `v68_agents.py` | The 26 workers. Each says whether it is a program, a calculation or an outside AI |

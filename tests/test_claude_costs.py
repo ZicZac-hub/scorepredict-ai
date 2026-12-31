@@ -105,7 +105,7 @@ def test_a_question_that_ran_out_of_time_counts_as_the_most(tmp_path, monkeypatc
     assert got["claude_spend"]["2026-12-31"] > .04
 
 
-def test_v68_leaves_out_what_the_panel_has_spent_beyond_its_share(tmp_path):
+def test_v68_leaves_out_what_the_panel_has_spent_beyond_its_share(tmp_path, monkeypatch):
     (tmp_path/"llm_research").mkdir()
     (tmp_path/"llm_research/status.json").write_text(json.dumps({"claude_spend": {"2026-12-31": .5}}))
     assert ai.limit(tmp_path, "2026-12-31") == pytest.approx(1.5) and ai.limit(tmp_path, "2026-12-30") == pytest.approx(1.7)

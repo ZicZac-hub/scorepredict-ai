@@ -15,6 +15,7 @@ import numpy as np
 
 import v67_config as C67
 import v67_market as K
+import v68_check as K68
 import v68_collect as collector
 import v68_config as C
 import v68_engines as E
@@ -97,19 +98,18 @@ def wanted(root, now, days, lock_of):
     """[(kind, day, fixture, number of the look)] that are due now, the most pressing first."""
     sheets, news, prices = [], [], []
     for day in days:
-        rec = S.decision(root, day)
-        pair = rec["fixtures"] if rec else ()
+        rec, lock = S.decision(root, day), lock_of(day)
+        chosen = [(c["fixture"], c) for c in K68.cards(root, day)]             # V65's official pair, V68's and the owner's own, each match once
+        pair = [f for f, c in chosen if rec or c["for"] != ["V68"]]
         for f in pair:
             left = C.utc(f["kickoff_utc"]) - now
             n = looked(root, day, f["fixture_id"], "line-ups")
             most = max((k for since, k in SHEETS if left <= since), default=0)
             if n < most and left > LAST_SHEET and not any(a["found"]["state"] == "confirmed by two sites" for a in H.asks(root, day, f["fixture_id"], "line-ups")):
                 sheets.append((left, ("line-ups", day, f, n + 1)))
-        lock = lock_of(day)
-        if not rec and C.timedelta(0) < lock - now < BEFORE_LOCK:
-            view = (C.read(C.path_of(root, "outlook", day)) or {}).get("forecast") or {}
-            pair = view["fixtures"] if view and (S.preview_expires(view) or now) > now else ()
-        news += [("news", day, f, 1) for f in pair if not looked(root, day, f["fixture_id"], "news") and C.utc(f["kickoff_utc"]) - now > LEAD]
+        if lock - now < BEFORE_LOCK:
+            wants = {c["fixture_id"]: K68.missing(c) for _, c in chosen}
+            news += [("news", day, {**f, "missing": wants[f["fixture_id"]]}, 1) for f, _ in chosen if wants[f["fixture_id"]] and not looked(root, day, f["fixture_id"], "news") and C.utc(f["kickoff_utc"]) - now > LEAD]
         if not pick_path(root, day).exists() and (rec or now >= lock + C.timedelta(minutes=20)):
             recs = answers_at_the_lock(root, day)
             if recs and now - C.utc(recs["V67"]["cutoff"]) < GIVE_UP:
@@ -270,10 +270,30 @@ def compare_lineups(root, now):
             continue
         right = [H.overlap(best[2], real["home"]), H.overlap(best[3], real["away"])]
         absent = [n["name"] for a in some if a["kind"] == "news" for n in a["found"]["absent"] if n["sure"]]
+        keepers = {k["side"]: k["name"] for a in some if a["kind"] == "news" for k in a["found"].get("goalkeepers") or ()}
         wrong = [n for n in absent if H.overlap([n], real["home"] + real["away"])]
-        row = {"day": day, "fixture_id": fid, "match": some[0]["match"], "kind": "line-ups", "state": best[1], "sites": best[4], "right": sum(right), "of": 22, "right_by_side": right, "said_absent": len(absent), "said_absent_but_started": wrong, "at": now.isoformat()}
+        row = {"day": day, "fixture_id": fid, "match": some[0]["match"], "kind": "line-ups", "state": best[1], "sites": best[4], "right": sum(right), "of": 22, "right_by_side": right, "said_absent": len(absent), "said_absent_but_started": wrong, "goalkeepers_said": len(keepers), "goalkeepers_right": sum(bool(H.overlap([n], real[s][:1])) for s, n in keepers.items()), "at": now.isoformat()}
         C.write(path, row)
         made.append(row)
+    return made
+
+
+def compare_scores(root, now, scores):
+    """Each finished chosen match once: did the favourite win, what was said about how he could fail, and what was still missing at the kickoff."""
+    made = []
+    for folder in sorted((H.folder(root)/"cards").glob("????-??-??"))[-4:]:
+        for c in K68.cards(root, folder.name):
+            path = compared_path(root, folder.name, c["fixture_id"], "score")
+            if path.exists() or not c["favourite"] or now < C.utc(c["fixture"]["kickoff_utc"]) + C.timedelta(minutes=100):
+                continue
+            state, score = scores().of(c["fixture"], c["at"])
+            if state != "finished":
+                continue
+            side = c["favourite"]["side"]
+            row = {"day": folder.name, "fixture_id": c["fixture_id"], "match": c["match"], "for": c["for"], "kind": "score", "state": "compared", "card": C.digest(c), "score": M.text(score), "favourite": side, "favourites_chance": c["favourite"]["chance"], "favourite_won": M.result(tuple(score)) == side,
+                   "said": c["favourite_could_fail"], "missing_at_kickoff": [x["item"] for x in c["items"] if x["state"] != "present"], "cost": c["cost"], "at": now.isoformat()}
+            C.write(path, row)
+            made.append(row)
     return made
 
 
@@ -316,7 +336,7 @@ def ask_api(root, now, env, request):
 
 def record(root):
     """What the helper is worth so far. Counted apart from everything else of V68."""
-    prices, sheets = compared(root, "prices"), compared(root, "line-ups")
+    prices, sheets, ends = compared(root, "prices"), compared(root, "line-ups"), compared(root, "score")
     picks = [r for p in sorted((H.folder(root)/"picks").glob("????-??-??.json")) for r in [C.read(p)] if sound(r)]
     done = [r for p in sorted((H.folder(root)/"results").glob("????-??-??.json")) for r in [C.read(p)] if (r or {}).get("state") in ("won", "lost")]
     apart = sorted(r["apart"] for r in prices)
@@ -328,6 +348,8 @@ def record(root):
     return {"prices": {"compared": len(prices), "refused": sum(r.get("state") == "refused" for r in _notes(root, "prices")), "needed": NEEDED, "ready_for_the_owner": len(prices) >= NEEDED, "apart": {"middle": round(median(apart), 5), "nine_of_ten_below": apart[min(len(apart) - 1, int(.9*len(apart)))]} if apart else None, "shared_of_five": round(float(np.mean([r["shared_of_five"] for r in prices])), 3) if prices else None,
                        "same_likeliest": sum(r["same_likeliest"] for r in prices)},
             "line-ups": {"matches": len(sheets), "right": sum(r["right"] for r in sheets), "of": sum(r["of"] for r in sheets), "by_state": by_state, "said_absent_but_started": sum(len(r["said_absent_but_started"]) for r in sheets)},
+            "score": {"matches": len(ends), "favourite_failed": sum(not r["favourite_won"] for r in ends), "failures_expected": round(sum(1 - r["favourites_chance"] for r in ends), 2), "failed_with_a_reason_named_before": sum(not r["favourite_won"] and bool(r["said"]) for r in ends)},
+            "goalkeepers": {"said": sum(r.get("goalkeepers_said", 0) for r in sheets), "right": sum(r.get("goalkeepers_right", 0) for r in sheets)},
             "pick": {"made": sum(r["state"] == "made" for r in picks), "with_a_web_match": sum(r.get("web_matches_in_the_pair", 0) > 0 for r in picks), "days_without": sum(r["state"] == "no pick" for r in picks), "finished": len(done), "won": won, "expected": round(sum(r["coverage"] for r in done), 3), "range": wilson(won, len(done))}}
 
 
@@ -348,6 +370,12 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
     state = C.read(H.state_path(root)) or {}
     waiting = state.get("retry_at") and now < C.utc(state["retry_at"])
     room = nearest is None or (nearest - now).total_seconds() >= QUIET
+    broken = []
+    for day in days if room else ():             # what is present, missing or old at every chosen match, before anything is asked
+        try:
+            K68.refresh(root, day, now)
+        except Exception as exc:  # noqa: BLE001  a card that cannot be made costs no question and no comparison
+            broken.append(f"data check of {day}: {type(exc).__name__}: {exc}"[:200])
     due = wanted(root, now, days, lambda d: S.opens(root, d, now)[0]) if room and not off and key else []
     service = "switched off" if off else "not configured" if not key else str(state.get("state") or "ready")
     fits = [q for q in due if H.affordable(root, now.date().isoformat(), q[0])]
@@ -370,7 +398,7 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
         service = state.get("state") or service
     elif not due and key and not off and not waiting and room and (not state.get("checked") or now - C.utc(state["checked"]) >= H.KEY_CHECK):
         service, cost = H.check_key(root, key, now, post)
-    later, wrong, new = C.utc(clock()), [], []
+    later, wrong, new = C.utc(clock()), broken, []
 
     def apart(do, *a):
         """A comparison that breaks off is said, and costs neither the pick nor the rest."""
@@ -382,7 +410,10 @@ def step(root, clock, env, post, request, days, nearest, s, scores):
     if not off:
         used, faults_ = apart(ask_api, root, later, env, request) or (0, [])
         wrong += faults_
-    new = [x for do, a in ((compare_prices, (root, later, settings)), (compare_lineups, (root, later))) for x in apart(do, *a) or ()]
+    new = [x for do, a in ((compare_prices, (root, later, settings)), (compare_lineups, (root, later)), (compare_scores, (root, later, scores))) for x in apart(do, *a) or ()]
+    if fits:
+        for day in days:
+            apart(K68.refresh, root, day, later)              # the cards with what was just found
     for day in days:
         recs = None if pick_path(root, day).exists() else answers_at_the_lock(root, day)
         if recs is None or not (S.decision(root, day) or later >= S.opens(root, day, later)[0] + C.timedelta(minutes=20)):
@@ -399,8 +430,7 @@ def next_look(root, now, days):
     """When line-ups are due next, so that the worker is awake."""
     out = []
     for day in days:
-        rec = S.decision(root, day)
-        for f in rec["fixtures"] if rec else ():
+        for f in {f["fixture_id"]: f for f in [*(S.decision(root, day) or {"fixtures": ()})["fixtures"], *(c["fixture"] for c in K68.cards(root, day) if c["for"] != ["V68"])]}.values():
             out += [at for since, _ in SHEETS if (at := C.utc(f["kickoff_utc"]) - since) > now]
     return min(out, default=None)
 

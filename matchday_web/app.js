@@ -1123,7 +1123,27 @@
       u.provisional && el('small', {}, 'These can change until the lock.'),
       ...((service.unofficial_waits || {})[key] || []).map(p => el('p', { cls: 'warn' }, p)),
       u.scores && row('Final', u.scores.map(dash).join(' and ')),
-      ...madeRows((service.unofficial_made || {})[key]));
+      ...madeRows((service.unofficial_made || {})[key]),
+      ...checkRows(u.day, u.track && u.track !== 'unofficial' ? 'V65 unofficial 2' : 'V65 unofficial'));
+  }
+  /* What had been received for each match and what Claude found for it (``v68_check``). Never part of a forecast. */
+  function checkRows(day, who) {
+    const all = (data.service || {}).data_check || {}, cards = ((all.days || {})[day] || []).filter(c => c.for.includes(who));
+    if (!cards.length) return [];
+    const stamp = iso => new Date(iso).toLocaleString('en-AU', { timeZone: ZONE, weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    const word = { present: 'Found', old: 'Old', missing: 'Missing', conflict: 'Sources disagree' };
+    const what = x => x.item === 'kickoff time' && (x.state === 'present' || x.state === 'old') ? stamp(x.words) : x.words;
+    return [...cards.map(c => el('details', { cls: 'review' }, el('summary', {}, `${c.match}: ${c.found.length} of ${c.items.length} facts found`),
+      ...c.items.map(x => el('div', { cls: 'reviewrow', style: 'display:block' }, el('b', { style: 'display:block;text-align:left' }, `${x.item[0].toUpperCase() + x.item.slice(1)}: ${word[x.state]}`), el('span', {}, what(x)),
+        el('small', { style: 'display:block' }, x.source ? `${x.source}${x.at ? ' · ' + stamp(x.at) : ''}` : 'No source yet'))),
+      ...c.conflicts.map(k => el('p', { cls: 'warn' }, `${k.about} "${k.one}" (${k.sites[0]}) against "${k.other}" (${k.sites[1]})`)),
+      c.favourite && c.favourite_could_fail && el('p', {}, el('b', {}, `How ${c.favourite.team} could fail (Claude's opinion). `), c.favourite_could_fail),
+      el('small', { style: 'display:block' }, `Checked ${stamp(c.at)} · Claude's cost for this match $${c.cost.toFixed(2)}`))),
+      all.today && el('small', { style: 'display:block' }, `Claude today: $${all.today.total.toFixed(2)} of $${all.today.limit.toFixed(2)}. An empty injury list means "not known". Nothing here changes a chance, a pair or a line.`)].filter(Boolean);
+  }
+  function checkBox(day) {
+    const rows = checkRows(day, 'V65 official');
+    return rows.length ? el('section', { cls: 'card panel review datacheck' }, el('h2', {}, 'Data check'), el('p', {}, 'What is known about the two matches, and what Claude looked up because it was missing.'), ...rows) : null;
   }
   /* How five lines were made and, after both finals, what the review found. ``m``: v65_site.of_record or of_preview. */
   function madeRows(m) {
@@ -1411,7 +1431,7 @@
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
       !ten && aheadBox(d),
-      why, ...(ten ? [] : unofficialBoxes(d.day)), mine(d.day), !ten && balancedBox(((d.standing || {}).made || {}).balanced), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
+      why, ...(ten ? [] : unofficialBoxes(d.day)), mine(d.day), !ten && balancedBox(((d.standing || {}).made || {}).balanced), !ten && checkBox(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
       !ten && weekBox(),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),
