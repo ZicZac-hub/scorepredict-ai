@@ -657,6 +657,16 @@ def test_a_day_on_which_claude_could_not_be_asked_says_that_and_not_that_it_foun
     assert pick["state"] == "no pick" and pick["why"] == "Claude could not be asked: billing problem"
 
 
+def test_a_day_whose_money_for_prices_was_used_says_that_and_not_that_it_found_nothing(gap):
+    """Seen live at the first lock, 31 December 2026: six price questions waited, none was asked, and the record said that Claude had found no price."""
+    root, claude = gap[0], Claude()
+    C.write(ai.state_path(root), {"spent": {LOCK.date().isoformat(): H.CEILING["prices"] - .01}})
+    helped(root, LOCK + timedelta(minutes=2), claude)
+    pick = C.read(U.pick_path(root, DAY))
+    assert not any(H.ASK["prices"][:60] in str(x["messages"]) for x in claude.sent) and pick["looked_for"] == []
+    assert pick["state"] == "no pick" and pick["why"] == "Claude could not be asked: the day's money for price questions was used"
+
+
 def test_only_the_last_days_are_read_again(gap):
     root = gap[0]
     passes(root, Claude())
