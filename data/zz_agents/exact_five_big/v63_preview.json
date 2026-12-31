@@ -1,6 +1,8 @@
 {
- "as_of": "2026-12-31T06:47:46.522155+00:00",
+ "as_of": "2026-12-31T06:52:16.658744+00:00",
+ "coverage": 0.06471804824707347,
  "day": "2027-01-01",
+ "expires": "2026-12-31T08:15:43.081318+00:00",
  "fixtures": [
   {
    "away_team": "Wolves",
@@ -27,6 +29,44 @@
    "league_id": 307
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.1257956452383583,
+   "joint_probability": 0.016449068091432165,
+   "score1": "1-1",
+   "score2": "1-1",
+   "second_probability": 0.13076023466682316
+  },
+  {
+   "first_probability": 0.09958779606990864,
+   "joint_probability": 0.013022123584052983,
+   "score1": "0-1",
+   "score2": "1-1",
+   "second_probability": 0.13076023466682316
+  },
+  {
+   "first_probability": 0.09651519721997318,
+   "joint_probability": 0.01262034983739841,
+   "score1": "1-2",
+   "score2": "1-1",
+   "second_probability": 0.13076023466682316
+  },
+  {
+   "first_probability": 0.1257956452383583,
+   "joint_probability": 0.011646113748362268,
+   "score1": "1-1",
+   "score2": "1-0",
+   "second_probability": 0.0925796256801668
+  },
+  {
+   "first_probability": 0.1257956452383583,
+   "joint_probability": 0.010980392985827642,
+   "score1": "1-1",
+   "score2": "0-1",
+   "second_probability": 0.08728754453321443
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
@@ -52,16 +92,64 @@
   {
    "books": 8,
    "id": "1603116",
-   "lineup": null,
+   "lineup": false,
    "match": "Abha v Al-Fateh",
    "next_refresh": "2026-12-31T08:05:43.793641+00:00",
    "prices": "READY",
-   "reason": "waiting for current forecast",
    "refused": {},
    "stored": 8,
+   "support": {
+    "accepted": 25,
+    "books": {
+     "1x2": 10,
+     "btts": 7,
+     "over_under": 8
+    },
+    "rejected": {}
+   },
    "usable_until": "2026-12-31T08:15:43.793641+00:00"
   }
  ],
- "record_sha256": "b38f011ca3e2156bfa6261b00ff86ffcddc074ef474c8dafb778510b67a9fe2a",
- "state": "waiting for inputs"
+ "record_sha256": "808bee5b13fd9f25cbb725dfa2a2930bb610d2a22d673c85bb1c5af7053fde1d",
+ "risk": {
+  "any_line": 0.064718,
+  "matches": [
+   {
+    "covered": 0.321899,
+    "left_out": 0.678101,
+    "left_out_by_result": {
+     "away": 0.268553,
+     "draw": 0.137285,
+     "home": 0.272263
+    },
+    "match": "Millwall v Wolves",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "1-1",
+     "0-1",
+     "1-2"
+    ]
+   },
+   {
+    "covered": 0.310627,
+    "left_out": 0.689373,
+    "left_out_by_result": {
+     "away": 0.256514,
+     "draw": 0.14198,
+     "home": 0.290879
+    },
+    "match": "Abha v Al-Fateh",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "1-1",
+     "1-0",
+     "0-1"
+    ]
+   }
+  ],
+  "no_line": 0.935282
+ },
+ "state": "preview only"
 }
