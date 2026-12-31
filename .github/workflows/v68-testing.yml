@@ -1,6 +1,8 @@
 name: V68 testing engine
 on:
   workflow_dispatch:
+    inputs:
+      jobs: {type: string, default: 'news:millwall'}
 permissions:
   contents: read
 concurrency:
@@ -19,4 +21,5 @@ jobs:
       - name: Four real questions
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          JOBS: ${{ inputs.jobs }}
         run: python live_check.py
