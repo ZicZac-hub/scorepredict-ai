@@ -16,8 +16,8 @@ The owner asked that missing data is confirmed and cross-checked with Claude bef
 
 * **What Claude does not find is "not confirmed"**, and the pick locks all the same. For many leagues nobody publishes suspensions, so a rule that needs every fact would leave most days without a pick.
 * **No weight.** The check changes no pair, line, chance or price. A replay with and without it gives the same record to the last digit.
-* **Only the official pair and V68's pair wait.** The owner's own unofficial pairs, and a day that went back to the automatic rule shortly before a kickoff, lock as before.
-* **The note** stands beside the decision in `data/zz_agents/claude_first/<day>.json`. The sealed decision keeps its form.
+* **The order:** the official pair, the owner's own unofficial pairs (same priority as the official one, owner, 31 December 2026), then V68's pair. A day that went back to the automatic rule shortly before a kickoff locks as before.
+* **The note** stands beside the decision in `data/zz_agents/claude_first/<day>.json`, for the owner's pairs `<day>-unofficial.json`. The sealed decision keeps its form.
 * **Off:** repository variable `CLAUDE_FIRST=off`, or `data/claude_first.json` with `"mode": "off"`. Code: `claude_first.py`.
 
 It has not been shown to raise the chance of a hit. Bookmakers usually know the same news, so the prices already hold it.

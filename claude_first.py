@@ -1,4 +1,4 @@
-"""Claude checks both matches first, then the five scores lock. For V65's official pick and for V68's test pick.
+"""Claude checks both matches first, then the five scores lock. For V65's official pick, the owner's own pairs and V68's test pick.
 
 Owner, 31 December 2026: "If anything is missing like data confirm and cross check with claude as well for data and only
 locked the games", and "Yes do it" to these rules:
@@ -12,8 +12,10 @@ locked the games", and "Yes do it" to these rules:
 * **No hand on the pick.** The check changes no pair, line, chance or price. It moves only the minute of the lock.
 * A fault in here never stops a lock: ``look`` then says "not checked".
 
-Off: repository variable ``CLAUDE_FIRST=off``, or ``data/claude_first.json`` with ``{"mode": "off"}``. The owner's own unofficial
-pairs lock as before.
+The owner's own unofficial pairs have the official pair's priority here too (owner, 31 December 2026). Order: V65's official pair, his
+pairs, V68's pair.
+
+Off: repository variable ``CLAUDE_FIRST=off``, or ``data/claude_first.json`` with ``{"mode": "off"}``.
 """
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -29,7 +31,7 @@ PRICES = timedelta(minutes=8)                # and that much of the life of the 
 FRESH = timedelta(hours=6)                   # an older answer is no check of this lock
 KICKOFF = timedelta(minutes=5)               # a page's kickoff time this close is the same
 ASKS = ("v68", "helper", "asks")             # below ``data``: V68's worker is the only one that holds Claude's key
-NOTES = ("zz_agents", "claude_first")        # what stood there when the official five were locked, one file a day
+NOTES = ("zz_agents", "claude_first")        # what stood there when a five was locked, one file a day and track
 ITEMS = ("injuries", "suspensions", "goalkeepers", "kickoff time")
 BAD = (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError)
 
@@ -140,6 +142,14 @@ def why(got):
     return f"Waiting for Claude's check of {' and '.join(open_)}. Without it the scores lock from {sydney(got['until'])} Sydney time"
 
 
+def waits(root, day, fixtures, now, opens, closes):
+    """[why] for the page while a pair whose lock is open waits for Claude, else []."""
+    if len(fixtures) != 2 or utc(now) < utc(opens) or not on(root, day):
+        return []
+    got = look(root, day, fixtures, now, until(opens, (closes, LEAVE)))
+    return [why(got)] if got["state"] == "waiting" else []
+
+
 def said(got):
     """One sentence about a lock that was made."""
     if got["state"] != "checked":
@@ -148,17 +158,17 @@ def said(got):
     return "Claude checked both matches before the lock" + (f". Not confirmed: {'; '.join(gaps)}" if gaps else "")
 
 
-# ------------------------------------------------------------------ the note beside the official five
+# ------------------------------------------------------------------ the note beside a locked five
 
-def note_path(root, day):
-    return Path(root).joinpath(*NOTES, f"{day}.json")
+def note_path(root, day, track="official"):
+    return Path(root).joinpath(*NOTES, f"{day}.json" if track == "official" else f"{day}-{track}.json")
 
 
-def keep(root, day, got, decision):
-    """Written once beside a new official lock. The decision itself stays as every engine reads it."""
-    path = note_path(root, day)
+def keep(root, day, got, decision, track="official"):
+    """Written once beside a new lock. The decision itself stays as every engine reads it."""
+    path = note_path(root, day, track)
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(seal({**got, "said": said(got), "decision_sha256": decision}), sort_keys=True, ensure_ascii=False, indent=1) + "\n"
+    text = json.dumps(seal({**got, "track": track, "said": said(got), "decision_sha256": decision}), sort_keys=True, ensure_ascii=False, indent=1) + "\n"
     try:
         with open(path, "x", encoding="utf-8") as f:
             f.write(text)
@@ -167,10 +177,10 @@ def keep(root, day, got, decision):
         return False
 
 
-def kept(root, day):
-    """The intact note of a day, or None."""
-    rec = read(note_path(root, day))
-    return rec if intact(rec) and rec.get("day") == str(day) else None
+def kept(root, day, track="official"):
+    """The intact note of a day's lock, or None."""
+    rec = read(note_path(root, day, track))
+    return rec if intact(rec) and rec.get("day") == str(day) and rec.get("track") == track else None
 
 
-__all__ = ["FROM_DAY", "ITEMS", "WAIT", "answer", "intact", "keep", "kept", "look", "on", "said", "seal", "until", "why"]
+__all__ = ["FROM_DAY", "ITEMS", "WAIT", "answer", "intact", "keep", "kept", "look", "on", "said", "seal", "until", "waits", "why"]
