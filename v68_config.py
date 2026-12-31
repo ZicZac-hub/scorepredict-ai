@@ -107,7 +107,7 @@ def lock_opens(day, first):
 
 def code_mark():
     here = Path(__file__).parent
-    return digest({p.name: p.read_text(encoding="utf-8") for p in (*sorted(here.glob("v68_*.py")), here/"claude_costs.py")})[:16]
+    return digest({p.name: p.read_text(encoding="utf-8") for p in (*sorted(here.glob("v68_*.py")), here/"balanced_five.py", here/"claude_costs.py")})[:16]
 
 
 __all__ = [k for k in dir() if not k.startswith("_")]

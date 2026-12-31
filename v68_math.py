@@ -3,7 +3,7 @@
 No file, clock, network or engine is opened here. A grid is 11 by 11: 0 to 9 goals exactly, and a last row and column for
 "10 or more" that keeps its chance and can never be a line. The two matches are treated as independent.
 
-**Why nine ways to write five lines.** If the grid were right, the five likeliest pairs (A) could not be beaten. Every other
+**Why ten ways to write five lines.** If the grid were right, the five likeliest pairs (A) could not be beaten. Every other
 way gives up a little stated chance in case the grid is wrong in a certain manner. Which one is issued is a setting that has to
 be earned on finished matches (``research/v68``). The others are saved beside each decision and never shown as picks.
 """
@@ -11,6 +11,7 @@ from collections import Counter
 
 import numpy as np
 
+import balanced_five
 import v65_1_model as D
 import v67_diversification as V
 import v67_math as X
@@ -23,7 +24,10 @@ KEPT_PAIRS = 45                              # the pairs ranked 6 to 50 stay in 
 WIN = {"draw": "a draw", "home": "a home win", "away": "an away win"}
 STRATEGIES = {"A": "the five likeliest", "B": "line five moved when all five need one result (V65's rule)", "C": "line five moved only where the exact-score prices favour it",
               "D": "line five moved to remove a shared requirement of either match", "E": "best over the three engines", "F": "an uncovered underdog win on line five",
-              "G": "line five from the pairs that two engines rank in their own ten", "H": "all five chosen together without one shared result", "I": "as B, with a threshold that follows the engines' disagreement"}
+              "G": "line five from the pairs that two engines rank in their own ten", "H": "all five chosen together without one shared result", "I": "as B, with a threshold that follows the engines' disagreement",
+              "J": "both teams covered: in no match one result, and no team on zero goals, in all five"}
+OLD_KEEP = .95                               # what V65's rule B and the other older ways keep
+BALANCED_KEEP, one_sided = balanced_five.KEEP, balanced_five.one_sided       # what J must keep of the five likeliest lines' chance
 
 
 # ------------------------------------------------------------------ one grid
@@ -176,7 +180,19 @@ def _together(a, b, grids, keep, floor):
     return best[1]
 
 
-def write(a, b, strategy="A", *, keep=.95, floor=0., prices=None, views=(), football=None):
+def balanced(a, b, keep=BALANCED_KEEP, floor=0.):
+    """(J's five lines, which of its three steps gave them), or None without five proper lines. The rule itself: ``balanced_five``.
+
+    "both teams": in no match do all five need one result, and no team stands on zero goals in all five. When that costs more than
+    ``keep`` and ``floor`` allow, "result only" asks for the first half alone. When that is too dear as well, "rule B" is V65's own."""
+    a, b = grid(a), grid(b)
+    if D.five(a, b) is None:
+        return None
+    rows, step = balanced_five.five(a, b, keep, floor)
+    return rows or write(a, b, "B", keep=OLD_KEEP, floor=floor), step
+
+
+def write(a, b, strategy="A", *, keep=OLD_KEEP, floor=0., prices=None, views=(), football=None):
     """Exactly five different lines as (chance, first score, second score), or None when "10 or more" could outrank one.
 
     ``prices``: the two grids of the exact-score prices. ``views``: the engines' own pairs of grids. ``football``: grids that
@@ -189,6 +205,8 @@ def write(a, b, strategy="A", *, keep=.95, floor=0., prices=None, views=(), foot
         raise ValueError("unknown strategy")
     if strategy == "E":
         return X.over_scenarios(a, b, [(x, y, 1.) for x, y in views]) if views else base
+    if strategy == "J":
+        return balanced(a, b, keep, floor)[0]
     if strategy == "H":
         return _together(a, b, (a, b), keep, floor)
     if strategy == "I":
@@ -213,14 +231,14 @@ def write(a, b, strategy="A", *, keep=.95, floor=0., prices=None, views=(), foot
     return next(([*base[:4], r] for r in _options(a, b, base, keep, floor) if good(r)), base)
 
 
-def strategies(a, b, *, keep=.95, floor=LEAST, **inputs):
-    """{strategy: lines, chances, coverage, requirements}. Only the setting's strategy is ever issued."""
+def strategies(a, b, *, keep=OLD_KEEP, floor=LEAST, balance=BALANCED_KEEP, **inputs):
+    """{strategy: lines, chances, coverage, requirements}. Only the setting's strategy is ever issued. ``balance``: what J must keep."""
     out, base = {}, write(a, b, "A")
     if base is None:
         return None
     for name in STRATEGIES:
-        rows = write(a, b, name, keep=keep, floor=floor, **inputs)
-        out[name] = {"lines": D.text(rows), "chances": [round(r[0], 9) for r in rows], "coverage": round(sum(r[0] for r in rows), 9), "same_as_the_five_likeliest": rows == base, "requirements": sorted(requirements((a, b), rows))}
+        rows = write(a, b, name, keep=balance if name == "J" else keep, floor=floor, **inputs)
+        out[name] = {"lines": D.text(rows), "chances": [round(r[0], 9) for r in rows], "coverage": round(sum(r[0] for r in rows), 9), "same_as_the_five_likeliest": D.text(rows) == D.text(base), "requirements": sorted(requirements((a, b), rows))}
     for k in RETENTION:
         rows = write(a, b, "B", keep=k, floor=floor)
         out[f"B at {100*k:g}%"] = {"lines": D.text(rows), "coverage": round(sum(r[0] for r in rows), 9), "same_as_the_five_likeliest": rows == base}
@@ -238,7 +256,7 @@ def left_out(a, b, five, most=KEPT_PAIRS):
             continue
         if len(out) == most:
             break
-        why = "likelier than line five, but it shares the one result that all other lines need" if r[0] > last*(1 + 1e-12) else f"{r[0]/last:.0%} of line five's chance"
+        why = "likelier than line five, but with it all five would lean on one result or leave one team without a goal" if r[0] > last*(1 + 1e-12) else f"{r[0]/last:.0%} of line five's chance"
         out.append({"rank": n, "line": [text(r[1]), text(r[2])], "chance": round(r[0], 8), "why": why})
     scores = []
     for i, q in enumerate((a, b), 1):
@@ -249,20 +267,20 @@ def left_out(a, b, five, most=KEPT_PAIRS):
 
 
 def replacement(grids, base, new, engines):
-    """What changing the fifth line costs, removes and adds, and which engines rate it higher. None without a change.
+    """What changing lines costs, removes and adds, and which engines rate the new one higher. None without a change.
 
-    ``engines``: {name: (first grid, second grid) or None}."""
-    if base == new:
-        return None
+    ``engines``: {name: (first grid, second grid) or None}. ``swaps``: every line that went and came, the likeliest first."""
     old_set, new_set = {r[1:] for r in base}, {r[1:] for r in new}
+    if old_set == new_set:
+        return None
     gone, come = [r for r in base if r[1:] not in new_set], [r for r in new if r[1:] not in old_set]
     before, after = requirements(grids, base), requirements(grids, new)
     line = lambda r: {"line": [text(r[1]), text(r[2])], "chance": round(r[0], 9)}                                        # noqa: E731
     prefer = [k for k, q in engines.items() if q is not None and float(grid(q[0])[come[0][1]]*grid(q[1])[come[0][2]]) > float(grid(q[0])[gone[-1][1]]*grid(q[1])[gone[-1][2]])]
-    return {"original": line(gone[-1]), "replacement": line(come[0]), "coverage_before": round(sum(r[0] for r in base), 9), "coverage_after": round(sum(r[0] for r in new), 9),
+    return {"original": line(gone[-1]), "replacement": line(come[0]), "swaps": [{"out": line(x), "in": {**line(y), "rank": X.joint_rank(*grids, *y[1:])[0]}} for x, y in zip(gone, come)], "coverage_before": round(sum(r[0] for r in base), 9), "coverage_after": round(sum(r[0] for r in new), 9),
             "risk_removed": {k: round(v, 6) for k, v in before.items() if k not in after}, "risk_added": sorted(after.keys() - before.keys()), "models_that_prefer_it": prefer,
             "models_without_an_answer": [k for k, q in engines.items() if q is None], "rank": X.joint_rank(*grids, *come[0][1:])[0]}
 
 
-__all__ = ["A", "CELLS", "ENGINES", "EXACT", "G", "H", "KEPT_PAIRS", "RETENTION", "STRATEGIES", "best_pairs", "cell", "coverage", "dynamic_keep", "every", "grid", "joint", "left_out", "pool", "rank_of", "ranked", "replacement",
+__all__ = ["A", "BALANCED_KEEP", "CELLS", "ENGINES", "EXACT", "G", "H", "KEPT_PAIRS", "OLD_KEEP", "RETENTION", "STRATEGIES", "balanced", "best_pairs", "cell", "coverage", "dynamic_keep", "every", "grid", "joint", "left_out", "one_sided", "pool", "rank_of", "ranked", "replacement",
            "requirements", "result", "rows_of", "shares", "strategies", "tail", "text", "weaknesses", "write"]

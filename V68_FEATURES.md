@@ -40,5 +40,5 @@ Status words: **live** (runs on GitHub or the site today), **research** (runs, n
 | 8. A second evidence discount | Open PR #509 | Not merged, not used. The owner decides |
 | 9. A single registered forecast had another moment than the official one | Confirmed | V68 compares only answers with one common cutoff |
 | 10. Exact-score prices can give a score no chance | Confirmed: log loss 2.99 against 2.86 | V68 combines whole grids, never those prices alone |
-| 11. Lines that all need one event | Confirmed | Shared risks are measured for both matches, nine strategies counted |
+| 11. Lines that all need one event | Confirmed | Shared risks are measured for both matches. The issued five cover both teams, ten ways are counted |
 | 12. Too few common matches in old comparisons | Confirmed | Every match all three engines answered is counted once, with whole days redrawn |

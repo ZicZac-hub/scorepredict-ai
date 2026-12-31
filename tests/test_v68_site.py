@@ -57,7 +57,7 @@ def test_the_locked_pick_is_the_record_and_nothing_else(tmp_path):
             assert x["votes"][k] is ([x["a"], x["b"]] in rec["engines"][k]["lines"])
         assert x["agree"] == sum(x["votes"].values())
     assert len(d["alternatives"]) >= 5 and len(d["left_out"]) == 15 and {w["name"] for w in d["ways"]} >= set("ABCDEFGHI")
-    want = ("How many matches", "How many pairs", "left out", "Why these two", "likelier pair", "V65 say", "V66 say", "V67 say", "Claude", "weighted", "goals", "exact scores", "line five", "break every line", "less certain", "missing", "locked")
+    want = ("How many matches", "How many pairs", "left out", "Why these two", "likelier pair", "V65 say", "V66 say", "V67 say", "Claude", "weighted", "goals", "exact scores", "the five likeliest", "break every line", "less certain", "missing", "locked")
     asked = " ".join(r["q"] for r in d["why_this"])
     assert [w for w in want if w not in asked] == []
     claude = next(r["a"] for r in d["why_this"] if "Claude" in r["q"])

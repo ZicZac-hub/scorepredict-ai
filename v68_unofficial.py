@@ -156,7 +156,8 @@ def make_pick(root, day, clock, s, service="ready"):
     body = None
     if pairs:
         a, b = S.ordered(pool[pairs[0][2]], pool[pairs[0][3]])
-        five = M.write(a["grid"], b["grid"], "B", keep=s["lines"]["keep"], floor=C.LEAST)
+        issued = s["lines"]["strategy"]
+        five = M.write(a["grid"], b["grid"], issued, keep=S.keep_of(s, issued), floor=C.LEAST)
         first = min(C.utc(r["fixture"]["kickoff_utc"]) for r in (a, b))
         made = C.utc(clock())
         if five and first - made >= PICK_LEAD:

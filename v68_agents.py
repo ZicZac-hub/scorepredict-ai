@@ -11,6 +11,7 @@ Only ``pair-selection`` writes a forecast. Each worker writes one report, its ow
 A worker that fails is tried again after 2, 5, 10 and then every 30 minutes. No duty that did not run is reported as done.
 """
 from functools import cached_property
+from itertools import combinations
 import math
 import os
 from pathlib import Path
@@ -44,7 +45,7 @@ AGENTS = {
     "bookmaker-intelligence": (8, "Bookmaker intelligence", STATISTICS, 10, "price movement, disagreement, outliers, artificial highest prices", "nothing: research only"),
     "mathematical-modelling": (9, "Mathematical modelling", STATISTICS, 20, "compares six score distributions and fits the shares again as a candidate", "nothing until a person reviews a candidate"),
     "match-simulation": (10, "Match simulation", STATISTICS, 20, "100,000 drawn courses of each match, checked against the exact calculation", "nothing: research only"),
-    "exact-five": (12, "Exact five optimisation", STATISTICS, 10, "nine ways to write five lines and five thresholds for line five", "the reviewed way is used by the lock, the others are compared"),
+    "exact-five": (12, "Exact five optimisation", STATISTICS, 10, "ten ways to write five lines and five thresholds for line five", "the reviewed way is used by the lock, the others are compared"),
     "match-a-risk": (13, "Match A risk", STATISTICS, 10, "what all lines need from match A and how often that goes wrong", "nothing: a warning"),
     "match-b-risk": (14, "Match B risk", STATISTICS, 10, "what all lines need from match B and how often that goes wrong", "nothing: a warning"),
     "contrarian": (15, "Contrarian research", PROGRAM, 15, "collects everything that speaks against the pair", "nothing: a warning"),
@@ -354,7 +355,8 @@ def exact_five(w):
         found.append(f"{day}: {'locked' if locked else 'provisional'} five {rec['coverage']:.2%}, the five likeliest {rule['five_likeliest_coverage']:.2%}")
         if rec["fifth_line"]:
             x = rec["fifth_line"]
-            found.append(f"{day}: line five is {' and '.join(x['replacement']['line'])} instead of {' and '.join(x['original']['line'])}. It costs {x['coverage_before'] - x['coverage_after']:.2%} and removes {len(x['risk_removed'])} shared requirement")
+            swaps = ", ".join(f"{' and '.join(y['in']['line'])} instead of {' and '.join(y['out']['line'])}" for y in x["swaps"])
+            found.append(f"{day}: {swaps}. That costs {x['coverage_before'] - x['coverage_after']:.2%} and removes {len(x['risk_removed'])} shared {'requirement' if len(x['risk_removed']) == 1 else 'requirements'}")
         if alt["different"]:
             found.append(f"{day}: the alternative five would have {alt['coverage']:.2%}")
         grids = [m["grid"] for m in rec["matches"]]
@@ -500,6 +502,47 @@ def accuracy(w):
     return result(f"{m['won']} of {m['settled']} finished doubles won, {m['expected']:.2f} expected. {b['matches']['matches']} matches compared", findings=[f"{k}: {x['won']} of {x['settled']}" for k, x in b["tracks"].items() if x["settled"]], missing=[f"{b['matches_waiting']} compared matches have no verified result yet"]*bool(b["matches_waiting"]), sources=["V68's sealed forecasts", "verified 90-minute results"], matches=b["matches"]["matches"], evidence={"promotion": b["promotion"], "days": b["days"]})
 
 
+def _leans(lines, zero):
+    """Plain reading of the balanced rule: does one result, or one team without a goal, stand behind all lines of a match?"""
+    for i in (0, 1):
+        goals = [tuple(map(int, x[i].split("-"))) for x in lines]
+        if all(h > a for h, a in goals) or all(h == a for h, a in goals) or all(h < a for h, a in goals) or zero and (not any(h for h, _ in goals) or not any(a for _, a in goals)):
+            return True
+    return False
+
+
+def _balance(rec, order, edge):
+    """Does the issued five follow the balanced rule, and is there no likelier one? Every set is tried, without ``balanced_five``."""
+    rule, out = rec["line_rule"], []
+    first, later = order[:5], [r for r in order[rule["from_ranks"][0] - 1:rule["from_ranks"][1]] if -r[0] > edge]
+    least, best = max(-rule["keep"]*math.fsum(r[0] for r in first), C.LEAST)*(1 - 1e-9), {}
+    for step, zero in (("both teams", True), ("result only", False)):
+        found = 0.
+        for n in range(rule["replaces_at_most"] + 1):
+            for kept in combinations(first, 5 - n):
+                for new in combinations(later, n):
+                    total = -math.fsum(r[0] for r in (*kept, *new))
+                    if total > max(found, least) and not _leans([r[1:] for r in (*kept, *new)], zero):
+                        found = total
+        best[step] = found
+    lines, said = [tuple(x) for x in rec["lines"]], rule["step"]
+    right = "both teams" if best["both teams"] else "result only" if best["result only"] else "rule B"
+    if said != right:
+        out.append(f"the rule's step should be '{right}'")
+    if said == "rule B":
+        return out
+    fresh = [x for x in lines if x not in {r[1:] for r in first}]
+    if len(fresh) > rule["replaces_at_most"]:
+        out.append("more than two of the five likeliest were replaced")
+    if any(x not in {r[1:] for r in later} for x in fresh):
+        out.append("a new line is not among the pairs ranked 6 to 40")
+    if _leans(lines, said == "both teams"):
+        out.append("in one match all lines need one result or leave one team without a goal")
+    if rec["coverage"] < best.get(said, 0.) - 1e-7:
+        out.append("there is a likelier five that follows the rule")
+    return out
+
+
 def again(rec):
     """[] when a forecast follows from what it stores. Written without ``v68_math``: plain numbers, all 10,000 pairs, one by one."""
     out, grids = [], []
@@ -521,15 +564,20 @@ def again(rec):
     first = [[x, y] for _, x, y in order[:5]]
     if first != rec["line_rule"]["five_likeliest"]:
         out.append("the five likeliest pairs differ")
-    if rec["lines"][:4] != first[:4] or len({tuple(x) for x in rec["lines"]}) != 5:
-        out.append("the first four lines differ")
     chance = {(x, y): -p for p, x, y in order}
-    fifth, old = chance[tuple(rec["lines"][4])], -order[4][0]
-    if rec["lines"][4] != first[4] and fifth < rec["line_rule"]["keep"]*old*(1 - 1e-9):
-        out.append("line five gives up more than its rule allows")
+    edge = max(max(max(g[10]), max(r[10] for r in g))*max(max(r) for r in o) for g, o in (grids, grids[::-1]))
+    fifth, old, rule = min(chance[tuple(x)] for x in rec["lines"]), -order[4][0], rec["line_rule"]
+    if len({tuple(x) for x in rec["lines"]}) != 5:
+        out.append("not five different lines")
+    if rule["strategy"] == "J":
+        out += _balance(rec, order, edge)
+    if rule["strategy"] == "B" or rule["strategy"] == "J" and rule["step"] == "rule B":
+        if rec["lines"][:4] != first[:4]:
+            out.append("the first four lines differ")
+        if rec["lines"][4] != first[4] and fifth < (rule["keep"] if rule["strategy"] == "B" else rule["keep_of_the_others"])*old*(1 - 1e-9):
+            out.append("line five gives up more than its rule allows")
     if abs(math.fsum(chance[tuple(x)] for x in rec["lines"]) - rec["coverage"]) > 1e-7 or abs(1 - rec["coverage"] - rec["miss"]) > 1e-8:
         out.append("the stated chance differs")
-    edge = max(max(max(g[10]), max(r[10] for r in g))*max(max(r) for r in o) for g, o in (grids, grids[::-1]))
     if fifth <= edge:
         out.append("ten or more goals could outrank line five")
     cutoff, first_ = C.utc(rec["cutoff"]), min(C.utc(f["kickoff_utc"]) for f in rec["fixtures"])
