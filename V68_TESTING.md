@@ -36,6 +36,26 @@ flowchart TD
 | After the lock, unofficial | Claude looks for prices API-Football did not have, and for absences. About 50 and 24 minutes before each kickoff it looks for the line-ups |
 | After the matches | Verified scores, grade, review, running record. A correction adds to the record and keeps the earlier grade |
 
+## V68 on V65's official pair and on the owner's own pairs
+
+Owner, 1 January 2027: V68 scores these pairs every day with the priority of an official pick, and V65 stays official. Code: `v68_pairs.py`, worker 27 "Named pairs".
+
+| What | How |
+| --- | --- |
+| Which pairs | V65's official pair, and every pair written into `v59_owner_pair.EXTRAS` and `EXTRAS_2`. Only the two matches are read before the lock, never V65's lines |
+| The evening before | A provisional five from 30 hours before the lock, every 45 minutes while three price lists count. A research file for both matches |
+| Midnight | Locked once, before V68's own pick is worked out, from three sealed engine answers at one moment. It waits for Claude's check of the pair, half an hour at most. A pair named later follows at once |
+| No fresh prices | Asked for again every 40 minutes and tried on every pass until five minutes before the first kickoff. Then a sealed note says that there is no five, and why |
+| 120, 90, 60, 45 and 25 minutes before | The same calculation again, each as its own record. It never changes the five |
+| After the matches | Graded from the same verified scores, beside V65's locked five for the same pair |
+
+- **The same rules as V68's own pick**: combination, five lines, price limits, seals and audit. Only the 5% floor is missing, because the pair was named by somebody and not chosen by V68. The record says so (`line_rule.floor`).
+- **Outside research**: Claude and the other AI services are asked about these pairs before V68's own. The day's limits stay as they are, so on a day with several pairs V68's own pair can go without. Weight zero as before.
+- **When V65's official pair changes**, the new pair gets a file of its own and the old one is no longer counted.
+- **Counted apart** (`named_by_others` in `scoreboard.json`). Nothing of it is part of V68's record or of `protocol.json`.
+- **Records**: `pairs` and `pair_moments` (written once), `pair_results`, `pair_views` (provisional). GitHub holds them. The PostgreSQL copy does not list these folders yet.
+- It has not been shown to win more often than V65's five on the same pair.
+
 ## The rules
 
 - **What a match needs:** V67's forecast (three price lists that still count, eight earlier matches of each team) and one more engine.
@@ -79,6 +99,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | `v68_engines.py` | V65, V66 and V67 by their own code, each answer sealed |
 | `v68_math.py` | Combination, ranking of all score pairs, ten line strategies, shared risks |
 | `balanced_five.py` | The rule that covers both teams, one place for V68 and for the comparison beside V65 |
+| `v68_pairs.py` | V68's five for V65's official pair and the owner's own pairs: lock, later moments, research, record |
 | `v68_named.py` | V65's best pair of all matches at midnight beside the pair it had named, counted on the same days |
 | `v68_consensus.py` | The three agreement questions and the levels |
 | `v68_select.py` | The one decision, the later moments, the open days |
@@ -90,7 +111,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | `v68_budget.py` | Asks the owner on GitHub before Claude costs more than the daily limit, and reads his answer |
 | `v68_unofficial.py` | When the helper is asked, the unofficial pick, the comparisons and their record |
 | `v68_results.py` | Grades, reviews, record, promotion checklist |
-| `v68_agents.py` | The 26 workers. Each says whether it is a program, a calculation or an outside AI |
+| `v68_agents.py` | The 27 workers. Each says whether it is a program, a calculation or an outside AI |
 | `v68_notify.py` | Telegram messages, a dry run until the owner names a place |
 | `v68_database.py` | What the PostgreSQL copy says about itself |
 | `v68_worker.py` | One pass, the loop, publishing, `--check` |
@@ -102,7 +123,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 
 | What | Limit |
 | --- | --- |
-| Football provider, V68's own requests | 160. None when the account is over 85% (60% for the whole-day price look) or the official reserve is touched |
+| Football provider, V68's own requests | 240 (160 before the named pairs came, 1 January 2027). None when the account is over 85% (60% for the whole-day price look) or the official reserve is touched |
 | Claude | $5 a UTC day for V65 and V68 together (owner, 31 December 2026, before that $2), by the exact model's price (`claude_costs.py`). V65's outside panel has $0.75 of it and V68 $4.25: the research on the pair stops at $1.75 and takes at most 8 questions, the helper uses what is left. The day's record of both: `data/v68/usage/claude.json` |
 | Claude beyond that | Only after the owner's own answer, for that one day. See below |
 | Each other AI service | 8 questions |
@@ -121,8 +142,9 @@ Not by a program. `data/v68/protocol.json` was sealed before the first forecast.
 1. At once: repository variable `V68_ENGINE=off`, and cancel the running "V68 testing engine" job.
 2. By commit: `{"mode": "off"}` in `data/v68/switch.json`.
 3. Completely: revert the pull request. Nothing else depends on it. Saved records can stay.
-4. The balanced five alone: put `data/v68/protocols/v68-weights-1.json` and `v68-protocol-1.json` back as `weights.json` and `protocol.json`. Rule B is then issued again. Do it between two locks, and start a new protocol number if a day was locked.
-5. Database: `select cron.unschedule('ziczac-v68');` stops the copy. The rows stay.
+4. The fives for named pairs alone: revert their pull request. V68's own pick, V65 and every saved record stay.
+5. The balanced five alone: put `data/v68/protocols/v68-weights-1.json` and `v68-protocol-1.json` back as `weights.json` and `protocol.json`. Rule B is then issued again. Do it between two locks, and start a new protocol number if a day was locked.
+6. Database: `select cron.unschedule('ziczac-v68');` stops the copy. The rows stay.
 
 V65, V66 and V67 go on unchanged in every case.
 

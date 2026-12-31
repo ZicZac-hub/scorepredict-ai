@@ -1,4 +1,4 @@
-"""The twenty-six workers: own reports, own faults, own clocks. And collector, messages, research file and publishing."""
+"""The twenty-seven workers: own reports, own faults, own clocks. And collector, messages, research file and publishing."""
 from datetime import timedelta
 import json
 import re
@@ -22,8 +22,8 @@ FIELDS = {"agent", "name", "version", "status", "last_success", "next_run", "sou
 
 # ------------------------------------------------------------------ the workers
 
-def test_there_are_twenty_six_with_a_function_each():
-    assert sorted(n for n, *_ in A.AGENTS.values()) == list(range(1, 27)) and set(A.JOBS) == set(A.AGENTS)
+def test_there_are_twenty_seven_with_a_function_each():
+    assert sorted(n for n, *_ in A.AGENTS.values()) == list(range(1, 28)) and set(A.JOBS) == set(A.AGENTS)
     assert [k for k, v in A.AGENTS.items() if v[2] == A.OUTSIDE] == ["claude-research", "outside-ai", "claude-helper"]      # only these three ask an AI model
 
 
@@ -74,7 +74,7 @@ def test_a_restart_goes_on_where_the_files_stand(tmp_path):
     W.run(tmp_path, ticking(LOCK, .01), {})
     before = (tmp_path/"v68/decisions"/f"{DAY}.json").read_bytes()
     states, _ = W.run(tmp_path, ticking(LOCK + timedelta(minutes=3), .01), {})
-    assert set(states) == {"data-collection", "pair-selection"} and (tmp_path/"v68/decisions"/f"{DAY}.json").read_bytes() == before
+    assert set(states) == {"data-collection", "named-pairs", "pair-selection"} and (tmp_path/"v68/decisions"/f"{DAY}.json").read_bytes() == before
     states, _ = W.run(tmp_path, ticking(LOCK + timedelta(minutes=12), .01), {})
     assert "result-settlement" in states and "independent-auditor" in states and "backtesting" not in states
 

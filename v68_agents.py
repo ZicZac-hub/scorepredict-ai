@@ -1,4 +1,4 @@
-"""V68's twenty-six responsibilities. Each has its own duties, clock, retries, errors and report. None can stop another.
+"""V68's twenty-seven responsibilities. Each has its own duties, clock, retries, errors and report. None can stop another.
 
 Four kinds, and the page says which one each is. Only ``outside AI`` means that a real AI model was asked:
 
@@ -7,7 +7,7 @@ Four kinds, and the page says which one each is. Only ``outside AI`` means that 
 * ``outside AI``  a request to an outside AI service (``v68_ai``, ``v68_helper``)
 * ``watch``       looks after the others
 
-Only ``pair-selection`` writes a forecast. Each worker writes one report, its own (``report``), and reads the others' records.
+Only ``pair-selection`` writes V68's own forecast, and only ``named-pairs`` a five for a pair that others named (``v68_pairs``). Each worker writes one report, its own (``report``), and reads the others' records.
 A worker that fails is tried again after 2, 5, 10 and then every 30 minutes. No duty that did not run is reported as done.
 """
 from functools import cached_property
@@ -25,6 +25,7 @@ import v68_dossier as D
 import v68_math as M
 import v68_named as P
 import v68_notify as notify
+import v68_pairs as L
 import v68_results as R
 import v68_select as S
 import v68_unofficial as U
@@ -35,6 +36,7 @@ PROGRAM, STATISTICS, OUTSIDE, WATCH = "program", "statistics", "outside AI", "wa
 # {id: (number, name, kind, minutes between runs, what it does, what it can change)}
 AGENTS = {
     "data-collection": (1, "Data collection", PROGRAM, 0, "asks for the prices, absences and line-ups that V68's own pair and lock still need, within its allowance", "which matches have fresh prices at the lock"),
+    "named-pairs": (27, "Named pairs", STATISTICS, 0, "gives V65's official pair and the owner's own pairs V68's five at the same midnight, with the later moments and a research file", "its own five for these pairs. V65's lines and V68's own pick stay as they are"),
     "pair-selection": (11, "Pair selection", STATISTICS, 0, "gives every match to all three engines at one moment, compares every pair, locks the one forecast and makes the later moments", "the forecast itself"),
     "result-settlement": (23, "Result settlement", PROGRAM, 8, "grades every sealed forecast from verified 90-minute scores", "nothing before a kickoff"),
     "team-performance": (2, "Team performance", STATISTICS, 10, "builds the research file of both matches and reads form, seasons, home and away", "nothing: research only"),
@@ -95,6 +97,10 @@ class Work:
                 out.append((day, got, bool(rec)))
         return out
 
+    def researched(self):
+        """The same for every pair that AI services are asked about: V65's official pair and the owner's own first, then V68's."""
+        return [*L.researched(self.root, self.days(), self.now), *self.dossiers()]
+
     def dossiers(self):
         """[(day, research file, is the pair locked)] of the open pairs."""
         out = []
@@ -133,6 +139,20 @@ def data_collection(w):
                   problems=got["faults"], evidence=got, after=collector.next_sweep(w.root, w.now), requests=got["sent"])
 
 
+def named_pairs(w):
+    """V68's five for the pairs that V65 and the owner named. Goes before V68's own pick, and no fault here costs that one."""
+    own = _timed(w.root, "pair-selection")
+    got = L.step(w.root, w.days(), w.clock, w.s, w.env, own)
+    rows = [(day, x) for day in w.days() for x in L.chosen(w.root, day, w.now)]
+    found, wait = [], [f"{k}: {v}" for k, v in got["waiting"].items()]
+    for day, x in rows:
+        rec = x["name"] and C.read(L.path(w.root, day, x["name"]))
+        if L.made(rec):
+            found.append(f"{day}: {L.TRACKS[x['track']]}, {' and '.join(x['matches'])}: five lines {rec['coverage']:.1%}")
+    return result("; ".join([f"{len(got['made'])} fives made", f"{len(rows)} named pairs open", *got["notes"], *wait]) if rows else "no pair is named", findings=found, missing=wait, sources=["V65, V66 and V67, each sealed by itself in data/v68/engines", "V65's named pair and the owner's own"], problems=got["faults"],
+                  matches=2*len(rows), evidence={"made": got["made"], "waiting": got["waiting"], "timed": got["timed"] and got["timed"].isoformat()}, after=got["timed"])
+
+
 def day_state(w, day):
     """What is due for one day now: (state, why, moment of the next step)."""
     root, now = w.root, C.utc(w.clock())
@@ -157,6 +177,8 @@ QUIET = C.timedelta(minutes=9)               # no long look at the open days whe
 def look_ahead(w, out):
     """Work out the open days again that are old enough, all at one moment. Never when a lock or a later moment is near."""
     now, timed, due_ = C.utc(w.clock()), [C.utc(x["next"]) for x in out.values() if x["next"]], []
+    named = _timed(w.root, "named-pairs")
+    timed += [named] if named and named > now else []
     for day, x in out.items():
         if x["state"] != "open":
             continue
@@ -225,7 +247,7 @@ def pair_selection(w):
 def result_settlement(w):
     # Pair selection may have issued a lock since this pass started.
     now = C.utc(w.clock())
-    changed, reviewed = R.settle(w.root, now, w.scores), R.reviews(w.root, now, w.scores)
+    changed, reviewed = R.settle(w.root, now, w.scores) + L.settle(w.root, now, w.scores), R.reviews(w.root, now, w.scores)
     open_ = [f"{d} {t}" for d, t, _ in R.forecasts(w.root) if (C.read(R.result_path(w.root, d, t)) or {}).get("state") not in R.CLOSED]
     return result(f"{len(changed)} grades changed, {len(reviewed)} reviews written, {len(open_)} forecasts open", findings=[" ".join(x) for x in changed], missing=[f"no verified result yet: {x}" for x in open_], sources=["API-Football fixture answers", "the project's verified result files"], evidence={"changed": changed, "reviewed": reviewed, "disputed": sorted(w.scores.results.conflicts)})
 
@@ -411,13 +433,18 @@ def model_consensus(w):
 
 # ------------------------------------------------------------------ 17, 18 and 26: the only three that ask an AI model
 
+def _timed(root, agent):
+    at = ((C.read(report_path(root, agent)) or {}).get("evidence") or {}).get("timed")
+    return at and C.utc(at)
+
+
 def timed(root, now):
-    """The next lock, later moment or price look before a lock. A new look at an open day is none: it can wait."""
-    at = ((C.read(report_path(root, "pair-selection")) or {}).get("evidence") or {}).get("timed")
+    """The next lock, later moment or price look before a lock, the named pairs' included. A new look at an open day is none: it can wait."""
+    found = [_timed(root, "pair-selection"), _timed(root, "named-pairs")]
     try:
-        found = [at and C.utc(at), collector.next_sweep(root, now)]
+        found.append(collector.next_sweep(root, now))
     except (OSError, ValueError, KeyError, TypeError):
-        found = [at and C.utc(at)]
+        pass
     return min(filter(None, found), default=None)
 
 
@@ -426,7 +453,8 @@ def _outside(w, names):
     env = {k: v for k, v in w.env.items() if not any(k.startswith(p + "_") for n, p in ai.SERVICES.items() if n not in names)}
     state, asked, near = None, 0, timed(w.root, w.now)
     free = near is None or near - w.now > C.timedelta(seconds=U.QUIET)          # an answer may take three minutes: a lock never waits for one
-    for day, d, locked in w.dossiers():
+    some = w.researched()
+    for day, d, locked in some:
         lock = S.opens(w.root, day, w.now)[0]
         if free and (locked or lock - w.now < C.timedelta(hours=3)):
             before = C.read(ai.state_path(w.root)) or {}
@@ -441,8 +469,8 @@ def _outside(w, names):
             rows[k] = {**rows.get(k, {}), "state": "switched off"}
         else:
             rows.setdefault(k, {"state": "not configured", "missing": conf[k]} if isinstance(conf[k], list) else {"state": "waiting for a pair"})
-    found = [f"{ai.NAMES[n]} on {a['match']}: likely {', '.join(a['answer']['likely_scores'][:3])}. {a['answer']['how_the_favourite_could_fail']}" for day, _, _ in w.dossiers() for some in ai.answers(w.root, day).values() for n, a in some.items() if n in names]
-    dollars = sum(a["dollars"] for day, _, _ in w.dossiers() for some in ai.answers(w.root, day).values() for n, a in some.items() if n in names)
+    found = [f"{ai.NAMES[n]} on {a['match']}: likely {', '.join(a['answer']['likely_scores'][:3])}. {a['answer']['how_the_favourite_could_fail']}" for day in dict.fromkeys(d for d, _, _ in some) for x in ai.answers(w.root, day).values() for n, a in x.items() if n in names]
+    dollars = sum(a["dollars"] for day in dict.fromkeys(d for d, _, _ in some) for x in ai.answers(w.root, day).values() for n, a in x.items() if n in names)
     return result("; ".join(f"{ai.NAMES[k]}: {v['state']}" for k, v in rows.items()), findings=found, missing=[f"{ai.NAMES[k]}: {v['state']}" + (f" ({', '.join(v['missing'])})" if v.get("missing") else "") for k, v in rows.items() if v["state"] not in ("answered", "waiting for a pair")],
                   sources=["the research file of the pair", "Claude's own web search"] if "claude" in names else ["the research file of the pair"], matches=len(found), evidence={"services": rows, "weight_in_the_forecast": 0}, requests=asked, dollars=round(dollars, 4))
 
@@ -499,6 +527,7 @@ def backtesting(w):
 def accuracy(w):
     b = R.board(w.root, w.now, w.s, w.scores)
     b["outside_ai"] = ai.record(w.root, w.scores)
+    b["named_by_others"] = L.table(w.root, w.scores)
     path = C.folder(w.root)/"scoreboard.json"
     old = C.read(path) or {}
     if {k: v for k, v in old.items() if k != "at"} != C.json.loads(C.encode({k: v for k, v in b.items() if k != "at"})):
@@ -520,7 +549,7 @@ def _balance(rec, order, edge):
     """Does the issued five follow the balanced rule, and is there no likelier one? Every set is tried, without ``balanced_five``."""
     rule, out = rec["line_rule"], []
     first, later = order[:5], [r for r in order[rule["from_ranks"][0] - 1:rule["from_ranks"][1]] if -r[0] > edge]
-    least, best = max(-rule["keep"]*math.fsum(r[0] for r in first), C.LEAST)*(1 - 1e-9), {}
+    least, best = max(-rule["keep"]*math.fsum(r[0] for r in first), rule.get("floor", C.LEAST))*(1 - 1e-9), {}
     for step, zero in (("both teams", True), ("result only", False)):
         found = 0.
         for n in range(rule["replaces_at_most"] + 1):
@@ -601,7 +630,18 @@ def independent_auditor(w):
                 own = C.read(C.path_of(w.root, "engines", day, f"{C.MAIN}-{k}")) or {}
                 if own.get("sha256") != rec["engines"][k]["sealed"] or not C.intact(own):
                     faults.append(f"{day}: the sealed answer of {k} is not the one that was combined")
-    return result(f"{n} forecasts worked out again, {len(faults)} faults", findings=faults or [f"{n} of {n} forecasts follow from what they store"]*bool(n), sources=["data/v68/decisions", "data/v68/stages", "data/v68/engines"], matches=2*n, problems=faults, evidence={"checked": n})
+    for day, name, rec in L.forecasts(w.root)[-40:]:
+        if not L.made(rec):
+            continue
+        some = [(name, rec, name)] + [(f"{name} {x['track']}", x, f"{name}-{x['track']}") for x in L.moments(w.root, day, name, rec)]
+        for words, x, files in some:
+            n += 1
+            faults += [f"{day} {words}: {y}" for y in again(x)]
+            for k in C.ENGINES:
+                own = C.read(C.path_of(w.root, "engines", day, f"{files}-{k}")) or {}
+                if own.get("sha256") != x["engines"][k]["sealed"] or not C.intact(own):
+                    faults.append(f"{day} {words}: the sealed answer of {k} is not the one that was combined")
+    return result(f"{n} forecasts worked out again, {len(faults)} faults", findings=faults or [f"{n} of {n} forecasts follow from what they store"]*bool(n), sources=["data/v68/decisions", "data/v68/stages", "data/v68/pairs", "data/v68/engines"], matches=2*n, problems=faults, evidence={"checked": n})
 
 
 def continuous_research(w):
@@ -646,6 +686,8 @@ def data_integrity(w):
                 faults.append(f"{S.named(f)} stands in the forecasts of {seen[f['fixture_id']]} and {day}")
             seen[f["fixture_id"]] = day
     faults += U.faults(w.root)
+    more, wrong = L.faults(w.root)
+    n, faults = n + more, faults + wrong
     copy = database.check(w.root, w.now, w.env, w.get)
     return result(f"{n} records checked, {len(faults)} faults" + (f". Database copy: {copy['state']}" if copy else ""), findings=faults or ["every seal, day, identity and time is in order"], sources=["data/v68", *(["the database's own counts"] if copy else [])], problems=faults, evidence={"records": n, "database": copy},
                   missing=[f"database copy: {copy['why']}"] if copy and copy["why"] else [] if copy else ["the database copy was not asked"])
@@ -666,7 +708,7 @@ def system_health(w):
                   evidence={"workers": state, "telegram": sent, "bytes": size, "requests": used, "newest_fixture_list": newest and newest.isoformat(), "code": S.CODE, "revision": w.env.get("GITHUB_SHA"), "rollback": "repository variable V68_ENGINE=off, or data/v68/switch.json to off"})
 
 
-JOBS = {"data-collection": data_collection, "pair-selection": pair_selection, "result-settlement": result_settlement, "team-performance": team_performance, "opponent-analysis": opponent_analysis, "player-intelligence": player_intelligence, "injuries-and-lineups": injuries_and_lineups, "tactical-analysis": tactical_analysis,
+JOBS = {"data-collection": data_collection, "named-pairs": named_pairs, "pair-selection": pair_selection, "result-settlement": result_settlement, "team-performance": team_performance, "opponent-analysis": opponent_analysis, "player-intelligence": player_intelligence, "injuries-and-lineups": injuries_and_lineups, "tactical-analysis": tactical_analysis,
         "expected-goals": expected_goals, "bookmaker-intelligence": bookmaker_intelligence, "mathematical-modelling": mathematical_modelling, "match-simulation": match_simulation, "exact-five": exact_five, "match-a-risk": _risk("A"), "match-b-risk": _risk("B"), "contrarian": contrarian, "model-consensus": model_consensus, "claude-research": claude_research,
         "outside-ai": outside_ai, "backtesting": backtesting, "accuracy": accuracy, "independent-auditor": independent_auditor, "claude-helper": claude_helper, "continuous-research": continuous_research, "data-integrity": data_integrity, "system-health": system_health}
 

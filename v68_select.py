@@ -109,17 +109,18 @@ def keep_of(s, strategy):
     return own["keep"] if strategy == own["strategy"] else own.get("keep_of_the_others", M.OLD_KEEP)
 
 
-def lines_for(a, b, s, strategy=None):
+def lines_for(a, b, s, strategy=None, floor=None):
     """The five lines of the setting's strategy with everything the strategies may read."""
+    floor = C.LEAST if floor is None else floor
     strategy = strategy or s["lines"]["strategy"]
-    return M.write(a["grid"], b["grid"], strategy, keep=keep_of(s, strategy), floor=C.LEAST, **inputs(a, b))
+    return M.write(a["grid"], b["grid"], strategy, keep=keep_of(s, strategy), floor=floor, **inputs(a, b))
 
 
-def beside(a, b, s, rows):
+def beside(a, b, s, rows, floor=None):
     """The older ways on the same pair, each with its own record. Never the pick."""
     out = {}
     for k in s["lines"].get("beside", ()):
-        other = lines_for(a, b, s, k)
+        other = lines_for(a, b, s, k, floor)
         out[k] = {"lines": M.D.text(other), "coverage": round(sum(r[0] for r in other), 9), "rule": M.STRATEGIES[k], "different": {r[1:] for r in other} != {r[1:] for r in rows}, "is_the_pick": False}
     second = M.ranked(a["grid"], b["grid"], 10)[5:]
     out["6 to 10"] = {"lines": M.D.text(second), "coverage": round(sum(r[0] for r in second), 9), "rule": "the second five: the pairs ranked 6 to 10", "different": True, "is_the_pick": False}
@@ -249,18 +250,27 @@ def ask_all(root, day, clock, *, only=None, track=None, moment=None):
 
 # ------------------------------------------------------------------ a forecast for one pair
 
-def forecast(root, day, a, b, recs, matches, s, extra):
-    """Everything V68 says about two matches, in values. Nothing is written here. None when no five lines can be written."""
+def forecast(root, day, a, b, recs, matches, s, extra, *, floor=None, by_others=False):
+    """Everything V68 says about two matches, in values. Nothing is written here. None when no five lines can be written.
+
+    ``by_others``: others chose the two matches (``v68_pairs``), so no engine was asked whether it would choose them. ``floor``: the
+    least chance of five lines. V68's own choice needs 5%, a named pair none."""
+    floor = C.LEAST if floor is None else floor
     base, rows = M.write(a["grid"], b["grid"]), None
-    if base is None or sum(r[0] for r in base) < C.LEAST:
+    if base is None or sum(r[0] for r in base) < floor:
         return None
-    rows = lines_for(a, b, s)
+    rows = lines_for(a, b, s, floor=floor)
     grids, lines = (a["grid"], b["grid"]), M.D.text(rows)
     engines = {k: (a["engines"][k]["grid"], b["engines"][k]["grid"]) if a["engines"][k] and b["engines"][k] else None for k in C.ENGINES}
     voice = voices(root, day, recs, matches, a, b)
-    other = lines_for(a, b, s, s["lines"]["alternative"])
+    if by_others:
+        voice = {k: {**v, "own_pair": None, "own_matches": None, "own_best_coverage": None} for k, v in voice.items()}
+    agreed = agreement(voice, a, b)
+    if by_others:
+        agreed["classification"] = {"level": "named", "name": "Matches named by others", "why": f"{agreed['shared_lines']['all_three']} of 5 lines are shared by all three engines"}
+    other = lines_for(a, b, s, s["lines"]["alternative"], floor)
     names = [named(r["fixture"]) for r in (a, b)]
-    step = M.balanced(*grids, s["lines"]["keep"], C.LEAST)[1] if s["lines"]["strategy"] == "J" else None
+    step = M.balanced(*grids, s["lines"]["keep"], floor)[1] if s["lines"]["strategy"] == "J" else None
     q = [M.grid(x) for x in grids]
     detail = [{"line": n, "scores": [M.text(x), M.text(y)], "chance_a": round(float(q[0][x]), 9), "chance_b": round(float(q[1][y]), 9), "chance": round(p, 9), "models": [k for k, v in voice.items() if v.get("lines") and [M.text(x), M.text(y)] in v["lines"]]} for n, (p, x, y) in enumerate(rows, 1)]
     cover = float(sum(r[0] for r in rows))
@@ -272,9 +282,9 @@ def forecast(root, day, a, b, recs, matches, s, extra):
         matches_.append({"fixture": r["fixture"], "grid": np.asarray(r["grid"]).tolist(), "shares": r["shares"], "engines": {k: x and x["grid"] for k, x in r["engines"].items()}, "why_not": r["why_not"], "benchmarks": parts, "quality": quality(r), "expires": r["engines"]["V67"]["expires"],
                          "newest_receipt": r["engines"]["V67"]["newest_receipt"], "newest_update": r["engines"]["V67"]["newest_update"], "price_ages": r["engines"]["V67"]["ages"], "gap": r["engines"]["V67"]["gap"], "rates": r["engines"]["V67"]["rates"], "range_80": r["engines"]["V67"]["range_80"], "comparison": N.compare({**{k: x and x["grid"] for k, x in r["engines"].items()}, "V68": r["grid"]})})
     return {"fixtures": [r["fixture"] for r in (a, b)], "identity": S67.identity([r["fixture"] for r in (a, b)]), "first_kickoff": min(C.utc(r["fixture"]["kickoff_utc"]) for r in (a, b)).isoformat(), "matches": matches_, "lines": lines, "detail": detail, "coverage": round(cover, 9), "miss": round(1 - cover, 9),
-            "line_rule": {**s["lines"], "step": step, "five_likeliest": M.D.text(base), "five_likeliest_coverage": round(sum(r[0] for r in base), 9)}, "fifth_line": M.replacement(grids, base, rows, engines), "beside": beside(a, b, s, rows),
+            "line_rule": {**s["lines"], **({"floor": floor} if by_others else {}), "step": step, "five_likeliest": M.D.text(base), "five_likeliest_coverage": round(sum(r[0] for r in base), 9)}, "fifth_line": M.replacement(grids, base, rows, engines), "beside": beside(a, b, s, rows, floor),
             "alternative_five": {"lines": M.D.text(other), "coverage": round(sum(r[0] for r in other), 9), "rule": M.STRATEGIES[s["lines"]["alternative"]], "different": changed, "is_the_pick": False, "swap": M.replacement(grids, rows, other, engines) if changed else None},
-            "all_pairs": M.every(*grids), "weaknesses": M.weaknesses(grids, lines, names), "engines": voice, "consensus": agreement(voice, a, b), "assumption": "the two matches are independent"}
+            "all_pairs": M.every(*grids), "weaknesses": M.weaknesses(grids, lines, names), "engines": voice, "consensus": agreed, "assumption": "the two matches are independent"}
 
 
 def research_file(day, rec, a, b, s):
@@ -456,19 +466,21 @@ def linked_stage(x, name, rec):
             and all(S67.same_fixture(f, g) for f, g in zip(rec["fixtures"], x["fixtures"])))
 
 
-def stage(root, day, name, clock, s, last=False):
-    """The same calculation again for the locked pair at a named moment. It never changes the decision and has its own number."""
-    rec, path = decision(root, day), stage_path(root, day, name)
+def stage(root, day, name, clock, s, last=False, of=None):
+    """The same calculation again for the locked pair at a named moment. It never changes the decision and has its own number.
+
+    ``of``: (the sealed five of a pair that others named, where its moment is written, the name of its engines' files). See ``v68_pairs``."""
+    rec, path, track = of or (decision(root, day), stage_path(root, day, name), name)
     if rec is None or path.exists():
         return "no decision" if rec is None else "saved"
-    now, matches, recs, extra = ask_all(root, day, clock, only={f["fixture_id"] for f in rec["fixtures"]}, track=name)
+    now, matches, recs, extra = ask_all(root, day, clock, only={f["fixture_id"] for f in rec["fixtures"]}, track=track)
     rows, out = rows_of(matches, recs, s)
     body = None
     if len(rows) == 2:
         by_id = {r["fixture"]["fixture_id"]: r for r in rows}
         same = [by_id.get(f["fixture_id"]) for f in rec["fixtures"]]
         if all(r and S67.same_fixture(f, r["fixture"]) for f, r in zip(rec["fixtures"], same)):
-            body = forecast(root, day, *same, recs, matches, s, extra)
+            body = forecast(root, day, *same, recs, matches, s, extra, **({"floor": rec["line_rule"].get("floor", C.LEAST), "by_others": True} if of else {}))
         else:
             out = [{**f, "why": "fixture identity or kickoff changed"} for f, r in zip(rec["fixtures"], same)
                    if not r or not S67.same_fixture(f, r["fixture"])]
@@ -477,9 +489,9 @@ def stage(root, day, name, clock, s, last=False):
     if issued >= first:
         return "missed"
     if issued > first - C.timedelta(minutes=C.STAGES[name]) + C.STAGE_WAIT:
-        missed(root, day, name, issued, None, s)
+        missed(root, day, name, issued, None, s, of)
         return "missed"
-    head = {"id": f"v68-{day}-{name}", "day": str(day), "engine": "V68", "track": name, "testing": True, "official": False, "decision": rec["sha256"], "cutoff": now.isoformat(), "issued": issued.isoformat()}
+    head = {"id": f"{rec['id']}-{name}" if of else f"v68-{day}-{name}", "day": str(day), "engine": "V68", "track": name, "testing": True, "official": False, "decision": rec["sha256"], "cutoff": now.isoformat(), "issued": issued.isoformat()}
     if body is None or any(C.utc(m["expires"]) < issued for m in body["matches"]):
         if not last:
             return "waiting"
@@ -495,9 +507,9 @@ def stage(root, day, name, clock, s, last=False):
     return "forecast"
 
 
-def missed(root, day, name, now, why, s):
+def missed(root, day, name, now, why, s, of=None):
     """A moment that passed without a forecast is written down and never made up afterwards."""
-    return C.write(stage_path(root, day, name), C.seal({"id": f"v68-{day}-{name}", "day": str(day), "track": name, "status": "missed" if why is None else "unavailable", "why": [why or "no pass ran in time"], "noted": C.utc(now).isoformat(), **about_code(s)}), once=True)
+    return C.write(of[1] if of else stage_path(root, day, name), C.seal({"id": f"{of[0]['id']}-{name}" if of else f"v68-{day}-{name}", "day": str(day), "track": name, "status": "missed" if why is None else "unavailable", "why": [why or "no pass ran in time"], "noted": C.utc(now).isoformat(), **about_code(s)}), once=True)
 
 
 # ------------------------------------------------------------------ the days that are still open

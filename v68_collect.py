@@ -1,8 +1,8 @@
 """The few provider requests V68 makes itself: fresh prices for the whole day right before its lock, and what its own pair needs.
 
 The shared archive and V67's answers come first (``v68_view``). V68 asks API-Football only for what is too old at its own lock:
-one sweep over the day's price pages, then prices, absences and line-ups of its two matches before each later moment. Every
-answer lies in ``data/v68``, so no other engine sees a price that V68 asked for.
+one sweep over the day's price pages, then prices, absences and line-ups of its two matches before each later moment. The pairs that
+V65 and the owner named (``v68_pairs``) get the same looks, and fresh prices while V68's five for them waits for some. Every answer lies in ``data/v68``, so no other engine sees a price that V68 asked for.
 
 Checked before each request: ``PER_DAY`` a UTC day, the account's reserve for the official pick, and the share of the account's
 day that is already used. Order of the account's day: official locks, results, line-ups, V68, research. No key: nothing is asked.
@@ -14,15 +14,17 @@ import v67_market as market
 import v67_select as S67
 from v68_view import View
 import v68_config as C
+import v68_pairs as L
 import v68_select as S
 
-PER_DAY, PER_PASS, SWEEP = 160, 90, 80       # requests a UTC day, a pass, and for one look at the whole day
+PER_DAY, PER_PASS, SWEEP = 240, 90, 80       # requests a UTC day, a pass, and for one look at the whole day
 SHARE = {"pair": .85, "sweep": .6}           # of the account's daily allowance: above it the rest belongs to official work
 PAGE = 10                                    # matches on a full page of price answers
 BEFORE = C.timedelta(minutes=14)             # the sweep starts so long before a lock
 OLD = C.timedelta(minutes=55)                # a receipt older than this at the lock is asked for again
 FRESH = C.timedelta(minutes=20)              # one answer this young is new enough for a moment of the pair
 ABSENCES_AGAIN = C.timedelta(hours=3)
+PRICES_AGAIN = C.timedelta(minutes=40)       # a named pair whose bookmakers are too old is looked at again after this
 LINEUPS_FROM, LINEUPS_AGAIN = C.timedelta(minutes=130), C.timedelta(minutes=9)
 
 
@@ -231,13 +233,53 @@ def both_elevens(root, fixture, now):
         return published(view.root, fixture, now)[0] is not None
 
 
+def _for_moments(root, now, rec):
+    """[(moment, fixture, what)] that the next later moment of a locked pair still needs."""
+    out, first = [], C.utc(rec["first_kickoff"])
+    near = next((at for at in (first - C.timedelta(minutes=m) for m in C.STAGES.values()) if at - C.timedelta(minutes=8) <= now < at + C.STAGE_WAIT), None)
+    due = refresh_reasons(root, rec["fixtures"], now, near, FRESH) if near else {}
+    for f in rec["fixtures"]:
+        if str(f["fixture_id"]) in due:
+            out.append((near, f, "prices"))
+        last = _last_part(root, "injuries", f["fixture_id"], now)
+        if near and (last is None or now - last > ABSENCES_AGAIN):
+            out.append((near, f, "absences"))
+        kickoff, last = C.utc(f["kickoff_utc"]), _last_part(root, "lineups", f["fixture_id"], now)
+        if kickoff - LINEUPS_FROM <= now < kickoff and now < first and (last is None or now - last > LINEUPS_AGAIN) and not both_elevens(root, f, now):
+            out.append((first, f, "line-ups"))
+    return out
+
+
+def for_named(root, now, day):
+    """[(moment, fixture, what)] for the pairs that others named: fresh prices until V68's five is made, then the same as for V68's own pair."""
+    out = []
+    for row in L.chosen(root, day, now):
+        if row["fixtures"] is None or now >= L.closes(row):
+            continue
+        rec = C.read(L.path(root, day, row["name"]))
+        if L.made(rec):
+            out += _for_moments(root, now, rec)
+        elif rec is None and now >= L.opens(day, row) - BEFORE:
+            at = max(now, L.opens(day, row))
+            due = refresh_reasons(root, row["fixtures"], now, at, OLD)
+            for f in row["fixtures"]:
+                last = newest(root, f["fixture_id"])
+                if str(f["fixture_id"]) in due and (last is None or now - last > PRICES_AGAIN):
+                    out.append((at, f, "prices"))
+    return out
+
+
 def needs(root, now):
-    """[(fixture, what)] of V68's own pairs, the nearest moment first. Before the lock: absences of the provisional pair."""
+    """[(fixture, what)] of V68's own pairs and the named ones, the nearest moment first. Before the lock: absences of the provisional pair."""
     out, today = [], C.sydney_day(now)
     for n in (0, 1, 2):
         day = C.later(today, n)
         if day < C.FIRST_DAY:
             continue
+        try:
+            out += for_named(root, now, day)
+        except (*C.BAD, OSError):                # a damaged named pair costs V68's own pair no request
+            pass
         rec = S.decision(root, day)
         if rec is None:
             view = (C.read(C.path_of(root, "outlook", day)) or {}).get("forecast")
@@ -245,19 +287,11 @@ def needs(root, now):
             if view and lock - C.timedelta(hours=6) <= now < lock:
                 out += [(lock, f, "absences") for f in view["fixtures"] if (_last_part(root, "injuries", f["fixture_id"], now) or C.datetime.min.replace(tzinfo=C.UTC)) < now - ABSENCES_AGAIN]
             continue
-        first = C.utc(rec["first_kickoff"])
-        near = next((at for at in (first - C.timedelta(minutes=m) for m in C.STAGES.values()) if at - C.timedelta(minutes=8) <= now < at + C.STAGE_WAIT), None)
-        due = refresh_reasons(root, rec["fixtures"], now, near, FRESH) if near else {}
-        for f in rec["fixtures"]:
-            if str(f["fixture_id"]) in due:
-                out.append((near, f, "prices"))
-            last = _last_part(root, "injuries", f["fixture_id"], now)
-            if near and (last is None or now - last > ABSENCES_AGAIN):
-                out.append((near, f, "absences"))
-            kickoff, last = C.utc(f["kickoff_utc"]), _last_part(root, "lineups", f["fixture_id"], now)
-            if kickoff - LINEUPS_FROM <= now < kickoff and now < first and (last is None or now - last > LINEUPS_AGAIN) and not both_elevens(root, f, now):
-                out.append((first, f, "line-ups"))
-    return [(f, w) for _, f, w in sorted(out, key=lambda x: (x[0], x[2] != "prices", x[1]["fixture_id"]))]
+        out += _for_moments(root, now, rec)
+    once = {}
+    for at, f, w in sorted(out, key=lambda x: (x[0], x[2] != "prices", x[1]["fixture_id"])):       # a match can stand in several pairs
+        once.setdefault((f["fixture_id"], w), (f, w))
+    return list(once.values())
 
 
 def next_sweep(root, now):

@@ -170,7 +170,7 @@ def test_only_these_know_the_rule():
     from pathlib import Path
     home = Path(F.__file__).parent
     users = sorted(p.name for p in home.glob("*.py") if "import claude_first" in p.read_text(encoding="utf-8"))
-    assert users == ["matchday_site.py", "unofficial_pair.py", "v56_official.py", "v61_owner_lock.py", "v68_select.py", "v68_unofficial.py"]
+    assert users == ["matchday_site.py", "unofficial_pair.py", "v56_official.py", "v61_owner_lock.py", "v68_pairs.py", "v68_select.py", "v68_unofficial.py"]
 
 
 # ------------------------------------------------------------------ the owner's own pairs: the official pair's priority

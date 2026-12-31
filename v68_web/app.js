@@ -108,6 +108,39 @@ function officialPick(d) {
       el('p', { cls: 'small' }, `All five together ${pct(o.coverage)}. Locked ${when(o.issued)}. ${o.engine || ''}`)]);
 }
 
+/* V68's five for the pairs that V65 and the owner named. The same engines, prices and rules as its own pick. */
+function namedPairs(d) {
+  const rows = d.named || [];
+  if (!rows.length) return null;
+  return section('V68 on the official pair and your pairs', 'V68 scores the pairs that V65 and you named with the same engines, prices, checks and priority as its own pick. V65\'s official five stays as it is.', rows.map(p => {
+    const v = p.V65, only = v ? v.not_in_V68 : [], added = v && v.same_pair ? (p.lines || []).filter(l => l.in_V65 === false) : [];
+    const top = el('div', { cls: 'status' }, el('span', {}, el('b', {}, p.title), ' ', tag(p.label, good(p.state)), ' ', el('small', {}, p.locked ? `locked ${when(p.issued)} Sydney` : p.lines ? `provisional, worked out ${when(p.cutoff)}. It locks from ${when(p.opens)}` : p.opens && p.state === 'waiting' && new Date(p.opens) > new Date(data.now) ? `locks from ${when(p.opens)} Sydney` : '')));
+    const pair = el('div', { cls: 'pair' }, p.matches.map(m => el('div', {}, m.league && el('small', {}, m.league), el('b', {}, m.name), m.score ? el('div', { cls: 'big score' }, m.score) : null, m.kickoff_utc && el('small', {}, when(m.kickoff_utc)))));
+    if (!p.lines) return el('div', { cls: 'board named' }, top, pair, (p.why || []).map(w => el('p', {}, w + (/[.!?]$/.test(w) ? '' : '.'))));
+    return el('div', { cls: 'board named' }, top, pair,
+      el('table', { cls: 'lines' }, el('thead', {}, el('tr', {}, el('th', {}, 'Line'), el('th', {}, 'Match 1'), el('th', {}, 'Match 2'), el('th', {}, v && v.same_pair ? 'In V65' : ''), el('th', { cls: 'odds' }, 'Chance'))),
+        el('tbody', {}, p.lines.map(l => el('tr', { cls: l.hit && 'hit' }, el('td', { cls: 'no' }, l.n), el('td', {}, digit(l.a)), el('td', {}, digit(l.b)), el('td', {}, l.in_V65 == null ? '' : l.in_V65 ? 'yes' : el('b', {}, 'new')), el('td', { cls: 'odds' }, pct(l.chance, 2)))))),
+      el('div', { cls: 'sum' }, el('div', {}, el('small', {}, 'One of the five comes in'), el('div', { cls: 'big' }, pct(p.coverage))), el('div', {}, el('small', {}, 'All five miss'), el('div', { cls: 'big' }, pct(p.miss)))), meter(p.coverage),
+      v ? el('p', {}, !v.same_pair ? `V65 locked other matches later: ${v.matches.join(' and ')}. This five is no longer counted.` : only.length ? `V65 has ${lines(only)} where V68 has ${lines(added.map(l => [l.a, l.b]))}. V65 gives its own five ${pct(v.coverage)}.` : `The same five as V65, which gives them ${pct(v.coverage)}.`,
+        v.same_pair && ['won', 'lost'].includes(v.state) ? [' V65 ', tag(data.states[v.state], good(v.state))] : null) : p.locked ? el('p', { cls: 'small' }, 'V65 has no locked five for this pair yet.') : null,
+      p.claude ? el('p', { cls: 'small' }, `${p.claude.said}.`) : null,
+      p.review ? el('p', {}, el('b', {}, `${p.review.scores.join(' and ')}: ${p.review.kind}. `), `The real pair stood at rank ${whole(p.review.rank)} of 10,000. `, [...p.review.what_broke_the_lines, ...p.review.notes].join('. ')) : null,
+      more(`named-${p.track}`, 'Risks, engines and later looks', null,
+        p.risks.length ? [el('h3', {}, 'What would end all five lines'), p.risks.map(w => el('div', { cls: 'risk' }, el('span', {}, w.text), el('span', { cls: 'nums' }, pct(w.ends_all, 0)), meter(w.ends_all)))] : null,
+        el('h3', {}, 'The three engines on this pair'), table(['Engine', 'Its own five', 'Together'], p.engines.map(e => [e.name, e.lines ? lines(e.lines) : e.why || 'no answer', pct(e.coverage)]), [2]), el('p', { cls: 'small' }, `${p.shared_by_all} of 5 lines are shared by all three. ${STEPS[p.step] || ''}`),
+        el('h3', {}, 'Second five, for comparison'), el('p', {}, `${lines(p.second.lines)}, together ${pct(p.second.coverage)}.`),
+        p.moments.length ? [el('h3', {}, 'The same calculation later'), table(['Before the first kickoff', 'Time', 'State', 'Lines kept', 'Chance'], p.moments.map(m => [m.name, clock(m.at), [m.state, m.why && m.state !== 'forecast' ? el('div', { cls: 'small' }, m.why.join('; ')) : null], m.kept == null ? '–' : `${m.kept} of 5`, pct(m.coverage)]), [4])] : null,
+        p.missing.length ? el('p', { cls: 'small' }, `Missing: ${p.missing.join(', ')}.`) : null),
+      p.research ? el('div', { cls: 'seg' }, p.research.map((m, i) => el('button', { on: () => { state.tab = 'matches'; state.leg = legs().findIndex(x => x.pair === p.track && x.n === i); draw(); document.getElementById('main').scrollTo({ top: 0 }); } }, `Research: ${m.name}`))) : null);
+  }));
+}
+/* Every match with research of this day: V68's own two, then the named pairs'. */
+function legs() {
+  const d = data.day;
+  return [...(d.research || []).map((m, i) => ({ m, n: i, pair: 'V68', name: `Match ${'AB'[i]}`, on: d.double.lines.map(l => l['ab'[i]]), at: d.research_at || d.cutoff, finds: ((d.helper || {}).finds || [])[i] })),
+    ...(d.named || []).flatMap(p => (p.research || []).map((m, i) => ({ m, n: i, pair: p.track, name: p.title, on: p.lines.map(l => l['ab'[i]]), at: p.research_at || p.cutoff, finds: (p.finds || [])[i] })))];
+}
+
 /* What Claude found on the web. It never touches the pick above. */
 const share = (a, b) => b ? `${a} of ${b}` : '–';
 function claudeHelper(d) {
@@ -184,7 +217,7 @@ function pageDouble() {
   const d = data.day, x = d.double;
   return [
     el('div', { cls: 'days', role: 'group', 'aria-label': 'Match days in Sydney' }, data.days.map(r => el('button', { 'aria-pressed': String(r.day === d.day), on: () => ask(r.day) }, el('b', {}, r.today ? 'Today' : onDay(r.day, { weekday: 'short', day: 'numeric', month: 'short' })), el('small', {}, data.states[r.state])))),
-    board(d), x ? consensus(d) : null, review(d),
+    board(d), namedPairs(d), x ? consensus(d) : null, review(d),
     x ? section('Why this pick?', 'From V68\'s saved records. A gap is said as a gap.', more('why', 'Read the whole explanation', null, el('dl', { cls: 'why' }, d.why_this.map(r => [el('dt', {}, r.q), el('dd', {}, Array.isArray(r.a) ? list(r.a) : r.a)])))) : null,
     x ? risks(d) : null, officialPick(d), dataCheck(d), claudeHelper(d),
     x && d.alternatives.length ? section('Alternative pairs', 'The next best pairs of the day. They were eligible and not chosen.', table(['Pair', 'Kickoffs', 'Five lines'], d.alternatives.map(a => [[a.matches.join(' and '), el('div', { cls: 'small' }, a.leagues.join(', '))], a.kickoffs.map(clock).join(', '), pct(a.coverage, 2)]), [2]),
@@ -198,8 +231,8 @@ function pageDouble() {
 }
 
 /* ---------- Matches ---------- */
-function heat(m, side) {
-  const on = new Set((data.day.double.lines).map(l => l[side])), top = Math.max(...m.grid.flat());
+function heat(m, scores) {
+  const on = new Set(scores), top = Math.max(...m.grid.flat());
   const cells = [el('span', { cls: 'ax' }, '')].concat([0, 1, 2, 3, 4, 5].map(a => el('span', { cls: 'ax' }, a)));
   m.grid.forEach((row, h) => { cells.push(el('span', { cls: 'ax' }, h)); row.forEach((p, a) => cells.push(el('span', { cls: on.has(`${h}-${a}`) ? 'on' : '', fill: `rgba(22,160,90,${(.06 + .82 * p / top).toFixed(3)})`, title: `${h}-${a}: ${pct(p, 2)}` }, p >= .005 ? (100 * p).toFixed(p < .0995 ? 1 : 0) : ''))); });
   return el('div', { cls: 'scroll' }, el('div', { cls: 'heat', role: 'img', 'aria-label': 'Chance of every score up to 5-5 in percent' }, cells));
@@ -230,14 +263,15 @@ function aiResearch(m) {
 }
 
 function pageMatches() {
-  const r = data.day.research;
-  if (!r) return section('Match research', null, el('p', {}, 'V68 has no pair for this day yet, so there are no two matches to look at. Choose another day on Double 5.'));
-  const m = r[state.leg], d = m.dossier, side = state.leg ? 'b' : 'a', v = m.view, f = m.fixture;
+  const r = legs();
+  if (!r.length) return section('Match research', null, el('p', {}, 'V68 has no pair for this day yet, so there are no two matches to look at. Choose another day on Double 5.'));
+  if (!r[state.leg]) state.leg = 0;
+  const leg = r[state.leg], m = leg.m, d = m.dossier, v = m.view, f = m.fixture;
   const both = (label, get) => [label, ...d.teams.map(get)];
-  return [el('div', { cls: 'seg', role: 'group', 'aria-label': 'Match' }, r.map((x, i) => el('button', { 'aria-pressed': String(i === state.leg), on: () => { state.leg = i; draw(); } }, `${'AB'[i]}: ${x.name}`))),
-    section(`Match ${'AB'[state.leg]} research`, `${f.league}, ${when(f.kickoff_utc)} Sydney. Evidence received by ${when(data.day.research_at || data.day.cutoff)}.`,
+  return [el('div', { cls: 'seg', role: 'group', 'aria-label': 'Match' }, r.map((x, i) => el('button', { 'aria-pressed': String(i === state.leg), on: () => { state.leg = i; draw(); } }, el('small', {}, x.name), ' ', x.m.name))),
+    section(`${leg.name} research`, `${f.league}, ${when(f.kickoff_utc)} Sydney. Evidence received by ${when(leg.at)}.`,
       d && d.findings.length ? list(d.findings) : el('p', { cls: 'small' }, d ? 'Nothing unusual stands out.' : 'The research file of this match is being written. It appears a few minutes after the pair is chosen.'),
-      el('div', { cls: 'cols' }, el('div', {}, el('h3', {}, 'Chance of every score, in percent'), el('p', { cls: 'small' }, `${f.home_team} down, ${f.away_team} across. Outlined scores stand on a line.`), heat(m, side)),
+      el('div', { cls: 'cols' }, el('div', {}, el('h3', {}, 'Chance of every score, in percent'), el('p', { cls: 'small' }, `${f.home_team} down, ${f.away_team} across. Outlined scores stand on a line.`), heat(m, leg.on)),
         el('div', {}, el('h3', {}, 'What V68 expects'), table(['', ''], [[`${f.home_team} win`, pct(v.result.home)], ['Draw', pct(v.result.draw)], [`${f.away_team} win`, pct(v.result.away)], ['Goals', `${num(v.goals[0])} : ${num(v.goals[1])}`], ['Both teams score', pct(v.both)], ['Over 2.5 goals', pct(v.over['2.5'])], [`${f.home_team} without conceding`, pct(v.home_clean)], [`${f.away_team} without conceding`, pct(v.away_clean)]], [1])))),
     d ? section('Team comparison', 'Verified results known at that moment. Won-drawn-lost, and goals a match.', table(['', ...d.teams.map(t => t.team)], [...['5', '10', '20', '50'].flatMap(n => [both(`Last ${n}`, t => t.windows[n] ? [wdl(t.windows[n]), el('div', { cls: 'small' }, goals(t.windows[n]))] : '–')]),
       both('At home', t => `${wdl(t.home)}, ${goals(t.home)}`), both('Away', t => `${wdl(t.away)}, ${goals(t.away)}`), both('This season', t => `${wdl(t.season)}, ${goals(t.season)}`), both('Clean sheets in 20', t => t.windows['20'] ? t.windows['20'].clean_sheets : '–'), both('Without a goal in 20', t => t.windows['20'] ? t.windows['20'].without_a_goal : '–'),
@@ -247,7 +281,7 @@ function pageMatches() {
       el('h3', {}, 'Meetings'), d.meetings.known ? table(['Day', 'Score', 'Ground'], d.meetings.latest.slice(0, 6).map(x => [x.day, x.score, x.at_this_ground ? 'here' : 'away'])) : el('p', { cls: 'small' }, 'No earlier meeting is known.'), el('p', { cls: 'small' }, d.meetings.note + '.')) : null,
     d ? section('Player analysis', 'Only numbers the provider really delivered.', el('div', { cls: 'cols' }, squad(d.home, f.home_team), squad(d.away, f.away_team))) : null,
     d ? section('Injuries and line-ups', `Absence list: ${(d.absences || {}).state || 'not known'}. An empty list does not mean that everybody is fit.`, el('div', { cls: 'cols' }, [['home', f.home_team], ['away', f.away_team]].map(([k, name]) => el('div', {}, el('h3', {}, name), list(d[k].absent.map(a => `${a.name}: ${a.state || 'listed'}${a.reason ? ', ' + a.reason : ''}`), 'Nobody is listed.'))))) : null,
-    claudeFinds(((data.day.helper || {}).finds || [])[state.leg]),
+    claudeFinds(leg.finds),
     d ? bookmakers(d) : null,
     d && d.courses.draws ? section('Match simulation', `${whole(d.courses.draws)} drawn courses of this match, at most ${pct(d.courses.largest_gap_to_exact, 2)} away from the exact calculation. Research only.`, table(['If', f.home_team, 'Draw', f.away_team], [['from the start', pct(d.courses.result.home), pct(d.courses.result.draw), pct(d.courses.result.away)], ...Object.entries(d.courses.what_if).map(([k, w]) => [k, pct(w.home), pct(w.draw), pct(w.away)])], [1, 2, 3]),
       el('p', { cls: 'small' }, `No goal by half-time ${pct(d.courses.no_goal_by_half_time)}. Four goals or more ${pct(d.courses.four_goals_or_more)}. The side that scores first wins ${pct(d.courses.scorer_of_first_goal_wins)}.`)) : null,
@@ -291,6 +325,12 @@ function helperRecord() {
     ...Object.entries(l.by_state).map(([k, v]) => [`Line-ups ${k}: players right`, share(v.right, v.of)]), ['Said to be out but started', l.matches ? l.said_absent_but_started : '–'], ['Unofficial picks made', p.made], ['Finished', p.finished], ['Won', p.finished ? `${p.won} (${num(p.expected, 1)} expected)` : '–']], [1])];
 }
 
+function namedRecord(t) {
+  const rows = t ? [['V65\'s official pair', t.official], ['Your own pairs', t.own]].filter(([, x]) => x && (x.sealed || x.without_a_five)) : [];
+  return rows.length ? [el('h3', {}, 'V68 on the official pair and your pairs'), table(['Pairs', 'Locked', 'Finished', 'V68 won', 'Expected', 'V65 won on the same', 'V68 won when V65 lost', 'V68 lost when V65 won'], rows.map(([k, x]) => [k, x.sealed, x.settled, x.won, num(x.expected, 1), x.against_V65.both_finished ? `${x.against_V65.V65} of ${x.against_V65.both_finished}` : '–', x.against_V65.gained, x.against_V65.lost]), [1, 2, 3, 4, 5, 6, 7]),
+    el('p', { cls: 'small' }, 'Counted apart from V68\'s own pick. A few pairs prove nothing about either engine.')] : null;
+}
+
 function pageRecord() {
   const b = data.record.board || {}, m = b.main || {}, p = b.promotion || { checks: {} }, t = b.matches || {}, r = data.record.replay, v = (b.against_V65 || {}).daily_double || {};
   const finished = data.record.history.filter(h => h.state !== 'pending');
@@ -305,6 +345,7 @@ function pageRecord() {
       Object.keys(b.beside || {}).length ? [el('h3', {}, 'Other fives on the same pairs'), table(['Rule', 'Finished', 'Won', 'Expected', 'Won when V68 lost', 'Lost when V68 won'], ordered(b.beside, ['B', 'H', '6 to 10']).map(([k, a]) => [OTHERS[k] || k, a.pairs, a.hits, num(a.expected, 1), a.gained, a.lost]), [1, 2, 3, 4, 5])] : null,
       b.named_pair && (b.named_pair.days || b.named_pair.waiting) ? [el('h3', {}, "V65's named pair against its best pair of all matches at midnight"), table(['Pair', 'Finished days', 'Won', 'Expected'], [['The pair V65 named early (official)', b.named_pair.days, b.named_pair.named.hits, num(b.named_pair.named.expected, 1)], ['Best pair of all matches at midnight', b.named_pair.days, b.named_pair.all_matches.hits, num(b.named_pair.all_matches.expected, 1)]], [1, 2, 3]),
         el('p', { cls: 'small' }, `Both chosen by V65's own ranking. The same pair on ${b.named_pair.same_pair} of these days. ${b.named_pair.waiting} waiting for results. This is a comparison and changes no pick.`)] : null,
+      namedRecord(b.named_by_others),
       b.levels ? [el('h3', {}, 'Agreement levels'), table(['Level', 'Forecasts', 'Finished', 'Won', 'Expected'], ordered(b.levels, LEVELS).map(([k, a]) => [k[0].toUpperCase() + k.slice(1), a.forecasts, a.settled, a.won, num(a.expected, 1)]), [1, 2, 3, 4])] : null,
       helperRecord(),
       Object.keys(data.record.outside_ai).length ? [el('h3', {}, 'Outside AI models'), table(['Service', 'Matches', 'Score in its five', 'V68 on the same'], Object.entries(data.record.outside_ai).map(([k, a]) => [k, a.matches, a.in_its_five, a.in_V68s_five]), [1, 2, 3])] : null),
