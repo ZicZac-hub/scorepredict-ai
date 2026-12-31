@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Fri 01 Jan 2027, 06:07 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Fri 01 Jan 2027, 06:37 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -57,17 +57,47 @@ Stage 2:
 
 ## Unofficial pair
 
-Pairs on 1 days: 0 finished, 1 pending, 0 void.
+Pairs on 1 days: 1 finished, 0 pending, 0 void.
+
+Stage 1:
+
+| Arm | Hits | Expected | Gained | Lost | Joint log loss |
+| --- | --- | --- | --- | --- | --- |
+| main: V65's grid | 0 of 1 | 0.056227 | 0 | 0 | 6.51664 |
+| football_only | 0 of 1 | 0.045995 | 0 | 0 | 6.64672 |
+| football_25 | 0 of 1 | 0.053428 | 0 | 0 | 6.54668 |
+| V64 alone | 0 of 1 | 0.056206 | 0 | 0 | 6.50559 |
+| change result on line five | 0 of 1 | 0.056227 | 0 | 0 | 6.51664 |
+| V64 underdog alternative | 0 of 1 | 0.056227 | 0 | 0 | 6.51664 |
+| with the football blocks | 0 of 1 | 0.055688 | 0 | 0 | 6.5327 |
+| no score on more than three lines | 0 of 1 | 0.054812 | 0 | 0 | 6.51664 |
+| 40% V63, 60% V64 | 0 of 1 | 0.056219 | 0 | 0 | 6.51238 |
+| V63 alone | 0 of 1 | 0.056238 | 0 | 0 | 6.52263 |
+
+Stage 3:
+
+| Arm | Hits | Expected | Gained | Lost | Joint log loss |
+| --- | --- | --- | --- | --- | --- |
+| main: V65's grid | 0 of 1 | 0.056134 | 0 | 0 | 6.52683 |
+| football_only | 0 of 1 | 0.045995 | 0 | 0 | 6.64672 |
+| football_25 | 0 of 1 | 0.053373 | 0 | 0 | 6.55458 |
+| V64 alone | 0 of 1 | 0.056522 | 0 | 0 | 6.52168 |
+| change result on line five | 0 of 1 | 0.056134 | 0 | 0 | 6.52683 |
+| V64 underdog alternative | 0 of 1 | 0.056134 | 0 | 0 | 6.52683 |
+| with the football blocks | 0 of 1 | 0.055606 | 0 | 0 | 6.54271 |
+| no score on more than three lines | 0 of 1 | 0.054717 | 0 | 0 | 6.52683 |
+| 40% V63, 60% V64 | 0 of 1 | 0.056283 | 0 | 0 | 6.52483 |
+| V63 alone | 0 of 1 | 0.055927 | 0 | 0 | 6.52965 |
 
 ## Is it better than V65?
 
-Not proven. The shadow run goes on. 3 of 60 days, 0 of 60 finished doubles, 62 of 1000 matches.
+Not proven. The shadow run goes on. 3 of 60 days, 0 of 60 finished doubles, 63 of 1000 matches.
 
 ## Every day
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | unofficial | Al Kholood v Al-Hazm and Al-Ittihad FC v Al Taawon | 1, 3 | 1-3 and ? | pending |
+| 2027-01-01 | unofficial | Al Kholood v Al-Hazm and Al-Ittihad FC v Al Taawon | 1, 3 | 1-3 and 2-2 | miss |
 | 2027-01-01 | own | Millwall v Wolves and Abha v Al-Fateh | 1 | ? and ? | pending |
 | 2027-01-01 | official | Millwall v Wolves and Abha v Al-Fateh | 1 | ? and ? | pending |
 | 2026-12-31 | own | Feirense v Tondela and CR Belouizdad v CS Constantine | 2, 3 | 2-3 and 1-1 | miss |
