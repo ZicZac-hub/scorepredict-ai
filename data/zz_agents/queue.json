@@ -1990,22 +1990,6 @@
    "summary": "V66 shadow · 1742 fixtures checked · 0 updates · 1 dates need review"
   },
   {
-   "agent": "zz-audit",
-   "attempts": 1,
-   "created_at": "2026-12-31T12:40:28.363396+00:00",
-   "finished_at": "2026-12-31T12:40:33.684140+00:00",
-   "from": "schedule",
-   "id": 73892,
-   "key": "schedule:zz-audit.engines",
-   "kind": "engines",
-   "not_before": "2026-12-31T12:40:28.363396+00:00",
-   "payload": {},
-   "started_at": "2026-12-31T12:40:29.243723+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "6 V65 decisions reproduced independently, 0 problems. Official pairs compared 3, register matches compared 205"
-  },
-  {
    "agent": "zz-scores",
    "attempts": 1,
    "created_at": "2026-12-31T12:40:28.363396+00:00",
@@ -3924,8 +3908,38 @@
    "status": "done",
    "subject": null,
    "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · 15 provisional pair(s) before final checks · named pair of 2027-01-01: saved, not locked, 2 of 2 matches have prices the lock accepts · unofficial pair of 2027-01-01: saved, not locked, 2 of 2 matches have prices the lock accepts"
+  },
+  {
+   "agent": "zz-pairs",
+   "attempts": 1,
+   "created_at": "2026-12-31T13:00:05.830695+00:00",
+   "finished_at": "2026-12-31T13:00:23.496330+00:00",
+   "from": "schedule",
+   "id": 74014,
+   "key": "window:five_select",
+   "kind": "five_select",
+   "not_before": "2026-12-31T13:00:05.830695+00:00",
+   "payload": {},
+   "started_at": "2026-12-31T13:00:05.833377+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "V65 Exact Five Double · Five lines recorded. Claude checked both matches before the lock. Not confirmed: Abha v Al-Fateh: suspensions"
   }
  ],
- "next": 74014,
- "open": []
+ "next": 74016,
+ "open": [
+  {
+   "agent": "zz-audit",
+   "attempts": 0,
+   "created_at": "2026-12-31T13:00:23.496330+00:00",
+   "from": "zz-pairs",
+   "id": 74015,
+   "key": "zz-pairs>zz-audit.five_results:Check official five for 2027-01-01",
+   "kind": "five_results",
+   "not_before": "2026-12-31T13:00:23.496330+00:00",
+   "payload": {},
+   "status": "queued",
+   "subject": "Check official five for 2027-01-01"
+  }
+ ]
 }

@@ -4903,7 +4903,7 @@
   "summary": "Pair a day ahead · 2027-01-01: Millwall v Wolves and Abha v Al-Fateh named, the scores lock at midnight; 2027-01-02: Wigan v Bradford and Cagliari v Genoa named, the scores lock at midnight"
  },
  "zz-pairs.five_select": {
-  "at": "2026-12-31T12:59:23.555887+00:00",
+  "at": "2026-12-31T13:00:23.496330+00:00",
   "metrics": {
    "engine_check": {
     "as_of": "2026-12-31T12:57:33.451649+00:00",
@@ -4923,8 +4923,9 @@
    "live_change": false,
    "named_study": [
     {
-     "day": "2026-12-31",
-     "state": "recorded"
+     "day": "2027-01-01",
+     "reason": "worked out in the next run, never beside a lock being saved",
+     "state": "waiting"
     }
    ],
    "official_engine": "V65",
@@ -4933,144 +4934,66 @@
    "research_only": true,
    "slates": [
     {
-     "day": "2026-12-31",
-     "phase": "OFFICIALLY_LOCKED",
-     "pool": "owner_pair",
-     "reason": "Decision recorded",
-     "retry": false,
-     "status": "saved"
-    },
-    {
-     "checked": 0,
+     "checked": 2,
      "closes": "2027-01-01T12:10:00+00:00",
      "confirmed": 0,
      "day": "2027-01-01",
-     "eligible": 0,
+     "eligible": 2,
      "excluded": {},
      "opens": "2026-12-31T13:00:00+00:00",
-     "phase": "REQUESTED",
+     "phase": "LOCALLY_SAVED",
      "pool": "owner_pair",
-     "reason": "The named pair is saved. It locks from Fri 1 Jan 00:00 to Fri 1 Jan 23:10 Sydney time",
-     "retry": true,
-     "status": "waiting"
+     "reason": "Five lines recorded. Claude checked both matches before the lock. Not confirmed: Abha v Al-Fateh: suspensions",
+     "retry": false,
+     "status": "saved"
     }
    ],
    "started": "2026-12-21T09:47:03.396317+00:00",
    "unofficial": [
     {
      "day": "2027-01-01",
-     "reason": "It locks when its window opens",
-     "state": "waiting"
+     "state": "locked"
     }
    ],
-   "unofficial_previews": [
-    {
-     "coverage": 0.05622669229575151,
-     "day": "2027-01-01",
-     "lines": [
-      [
-       "1-1",
-       "2-1"
-      ],
-      [
-       "1-1",
-       "2-0"
-      ],
-      [
-       "1-1",
-       "1-1"
-      ],
-      [
-       "1-1",
-       "1-0"
-      ],
-      [
-       "2-1",
-       "2-1"
-      ]
-     ],
-     "state": "preview only",
-     "track": "unofficial"
-    }
-   ],
+   "unofficial_previews": [],
    "v63_from_day": "2026-12-24",
    "v63_preview": {
-    "as_of": "2026-12-31T12:59:20.658501+00:00",
-    "coverage": 0.06486990758472684,
-    "day": "2027-01-01",
-    "expires": "2026-12-31T14:15:56+00:00",
+    "as_of": "2026-12-31T13:00:05.833377+00:00",
+    "day": "2027-01-02",
     "fixtures": [
      {
-      "away_team": "Wolves",
-      "away_team_id": "39",
-      "competition": "England · Championship",
-      "day": "2027-01-01",
-      "fixture_id": "1563376",
-      "home_team": "Millwall",
-      "home_team_id": "58",
-      "kickoff_utc": "2027-01-01T12:30:00Z",
-      "league": "England · Championship",
-      "league_id": 40
+      "away_team": "Bradford",
+      "away_team_id": "1343",
+      "competition": "England · League One",
+      "day": "2027-01-02",
+      "fixture_id": "1564509",
+      "home_team": "Wigan",
+      "home_team_id": "61",
+      "kickoff_utc": "2027-01-01T15:00:00Z",
+      "league": "England · League One",
+      "league_id": 41
      },
      {
-      "away_team": "Al-Fateh",
-      "away_team_id": "2931",
-      "competition": "Saudi-Arabia · Pro League",
-      "day": "2027-01-01",
-      "fixture_id": "1603116",
-      "home_team": "Abha",
-      "home_team_id": "2951",
-      "kickoff_utc": "2027-01-01T12:50:00Z",
-      "league": "Saudi-Arabia · Pro League",
-      "league_id": 307
+      "away_team": "Genoa",
+      "away_team_id": "495",
+      "competition": "Italy · Serie A",
+      "day": "2027-01-02",
+      "fixture_id": "1550249",
+      "home_team": "Cagliari",
+      "home_team_id": "490",
+      "kickoff_utc": "2027-01-02T11:30:00Z",
+      "league": "Italy · Serie A",
+      "league_id": 135
      }
     ],
-    "lines": [
-     {
-      "first_probability": 0.12606398252699147,
-      "joint_probability": 0.016522277085787327,
-      "score1": "1-1",
-      "score2": "1-1",
-      "second_probability": 0.1310626299010485
-     },
-     {
-      "first_probability": 0.09933499300220532,
-      "joint_probability": 0.013019105424071278,
-      "score1": "0-1",
-      "score2": "1-1",
-      "second_probability": 0.1310626299010485
-     },
-     {
-      "first_probability": 0.09621598302723026,
-      "joint_probability": 0.012610319774063444,
-      "score1": "1-2",
-      "score2": "1-1",
-      "second_probability": 0.1310626299010485
-     },
-     {
-      "first_probability": 0.12606398252699147,
-      "joint_probability": 0.011673953463421769,
-      "score1": "1-1",
-      "score2": "1-0",
-      "second_probability": 0.09260340050674083
-     },
-     {
-      "first_probability": 0.12606398252699147,
-      "joint_probability": 0.01104425183738302,
-      "score1": "1-1",
-      "score2": "0-1",
-      "second_probability": 0.08760830505270087
-     }
-    ],
-    "prediction_engine": "V63",
     "preview_only": true,
     "readiness": [
      {
       "books": 8,
-      "id": "1563376",
+      "id": "1564509",
       "lineup": false,
-      "match": "Millwall v Wolves",
-      "next_refresh": "2026-12-31T14:05:56+00:00",
+      "match": "Wigan v Bradford",
+      "next_refresh": "2026-12-31T13:48:40.085408+00:00",
       "prices": "AGEING",
       "refused": {},
       "stored": 8,
@@ -5083,220 +5006,37 @@
        },
        "rejected": {}
       },
-      "usable_until": "2026-12-31T14:15:56+00:00"
+      "usable_until": "2026-12-31T13:58:40.085408+00:00"
      },
      {
-      "books": 8,
-      "id": "1603116",
-      "lineup": false,
-      "match": "Abha v Al-Fateh",
-      "next_refresh": "2026-12-31T14:05:56+00:00",
-      "prices": "AGEING",
-      "refused": {},
-      "stored": 8,
-      "support": {
-       "accepted": 25,
-       "books": {
-        "1x2": 10,
-        "btts": 7,
-        "over_under": 8
-       },
-       "rejected": {}
+      "books": 0,
+      "id": "1550249",
+      "lineup": null,
+      "match": "Cagliari v Genoa",
+      "next_refresh": "2026-12-31T13:00:05.833377+00:00",
+      "prices": "PROVIDER_EXPIRED",
+      "reason": "PROVIDER_EXPIRED",
+      "refused": {
+       "PROVIDER_EXPIRED": 9
       },
-      "usable_until": "2026-12-31T14:15:56+00:00"
+      "stored": 9
      }
     ],
-    "risk": {
-     "any_line": 0.06487,
-     "matches": [
-      {
-       "covered": 0.321615,
-       "left_out": 0.678385,
-       "left_out_by_result": {
-        "away": 0.265814,
-        "draw": 0.139504,
-        "home": 0.273067
-       },
-       "match": "Millwall v Wolves",
-       "repeated": [],
-       "same_goals_on_every_line": [],
-       "scores": [
-        "1-1",
-        "0-1",
-        "1-2"
-       ]
-      },
-      {
-       "covered": 0.311274,
-       "left_out": 0.688726,
-       "left_out_by_result": {
-        "away": 0.255895,
-        "draw": 0.142488,
-        "home": 0.290343
-       },
-       "match": "Abha v Al-Fateh",
-       "repeated": [],
-       "same_goals_on_every_line": [],
-       "scores": [
-        "1-1",
-        "1-0",
-        "0-1"
-       ]
-      }
-     ],
-     "no_line": 0.93513
-    },
-    "state": "preview only"
+    "state": "waiting for inputs"
    },
    "v63_started": "2026-12-23T03:18:19.850548+00:00",
    "v65_from_day": "2026-12-29",
    "v65_preview": {
-    "as_of": "2026-12-31T12:56:51.149436+00:00",
-    "combination": {
-     "fifth_line": {
-      "changed": false,
-      "original": [
-       "1-1",
-       "0-1"
-      ],
-      "original_coverage": 0.06507205973199139,
-      "rule": "v65.1-fifth-1"
-     },
-     "form": "linear",
-     "matches": [
-      {
-       "moved_from_v63": 0.005588,
-       "shared_evidence": {
-        "only_v63": [],
-        "only_v64": [],
-        "same_exact_score_lists": true,
-        "shared_bookmakers": [
-         "1xBet",
-         "Bet365",
-         "BetVictor",
-         "Betano",
-         "Betfair",
-         "Marathonbet",
-         "SBO",
-         "William Hill"
-        ]
-       },
-       "state": "combined",
-       "why": null
-      },
-      {
-       "moved_from_v63": 0.005062,
-       "shared_evidence": {
-        "only_v63": [],
-        "only_v64": [],
-        "same_exact_score_lists": true,
-        "shared_bookmakers": [
-         "1xBet",
-         "Bet365",
-         "BetVictor",
-         "Betano",
-         "Betfair",
-         "Marathonbet",
-         "SBO",
-         "William Hill"
-        ]
-       },
-       "state": "combined",
-       "why": null
-      }
-     ],
-     "state": "combined",
-     "weights": {
-      "v63": 0.65,
-      "v64": 0.35
-     }
-    },
-    "coverage": 0.06507205973199139,
-    "day": "2027-01-01",
-    "expires": "2026-12-31T14:15:56+00:00",
-    "lines": [
-     {
-      "first_probability": 0.12655191179025313,
-      "joint_probability": 0.01657227749195286,
-      "score1": "1-1",
-      "score2": "1-1",
-      "second_probability": 0.13095240725734525
-     },
-     {
-      "first_probability": 0.10027487559620056,
-      "joint_probability": 0.013131236346753287,
-      "score1": "0-1",
-      "score2": "1-1",
-      "second_probability": 0.13095240725734525
-     },
-     {
-      "first_probability": 0.09591411255419184,
-      "joint_probability": 0.01256018392892338,
-      "score1": "1-2",
-      "score2": "1-1",
-      "second_probability": 0.13095240725734525
-     },
-     {
-      "first_probability": 0.12655191179025313,
-      "joint_probability": 0.011804523167731845,
-      "score1": "1-1",
-      "score2": "1-0",
-      "second_probability": 0.09327811015053361
-     },
-     {
-      "first_probability": 0.12655191179025313,
-      "joint_probability": 0.01100383879663001,
-      "score1": "1-1",
-      "score2": "0-1",
-      "second_probability": 0.08695118580956525
-     }
-    ],
-    "state": "preview only",
-    "v63_coverage": 0.06486990758472684,
-    "v63_lines": [
-     [
-      "1-1",
-      "1-1"
-     ],
-     [
-      "0-1",
-      "1-1"
-     ],
-     [
-      "1-2",
-      "1-1"
-     ],
-     [
-      "1-1",
-      "1-0"
-     ],
-     [
-      "1-1",
-      "0-1"
-     ]
-    ],
-    "v64_lines": [
-     [
-      "1-1",
-      "1-1"
-     ],
-     [
-      "0-1",
-      "1-1"
-     ],
-     [
-      "1-2",
-      "1-1"
-     ],
-     [
-      "1-1",
-      "1-0"
-     ],
-     [
-      "1-1",
-      "2-1"
-     ]
-    ]
+    "as_of": "2026-12-31T13:00:05.833377+00:00",
+    "combination": null,
+    "coverage": null,
+    "day": "2027-01-02",
+    "expires": null,
+    "lines": null,
+    "state": "waiting for inputs",
+    "v63_coverage": null,
+    "v63_lines": null,
+    "v64_lines": null
    },
    "v65_started": "2026-12-28T02:20:19.657681+00:00",
    "version": "v65-double-1",
@@ -5304,11 +5044,6 @@
     "live_change": false,
     "research_only": true,
     "slates": [
-     {
-      "day": "2026-12-31",
-      "reason": "Decision recorded",
-      "status": "saved"
-     },
      {
       "day": "2027-01-01",
       "reason": "Decision recorded",
@@ -5322,11 +5057,6 @@
     "research_only": true,
     "slates": [
      {
-      "day": "2026-12-31",
-      "reason": "Decision recorded",
-      "status": "saved"
-     },
-     {
       "day": "2027-01-01",
       "reason": "Decision recorded",
       "status": "saved"
@@ -5335,8 +5065,8 @@
     "started": "2026-12-22T10:38:14.217102+00:00"
    }
   },
-  "seconds": 2.88,
-  "summary": "V65 Exact Five Double · Decision recorded · The named pair is saved. It locks from Fri 1 Jan 00:00 to Fri 1 Jan 23:10 Sydney time"
+  "seconds": 17.65,
+  "summary": "V65 Exact Five Double · Five lines recorded. Claude checked both matches before the lock. Not confirmed: Abha v Al-Fateh: suspensions"
  },
  "zz-pairs.study": {
   "at": "2026-12-31T12:18:24.720438+00:00",
