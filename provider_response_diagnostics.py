@@ -55,6 +55,10 @@ def check_completion(payload, provider):
             raise ProviderResponseError("provider_tool_output_unavailable")
         if status == "pause_turn":
             raise ProviderResponseError("provider_turn_incomplete")
+        if status == "schema_enforcement_failed":
+            raise ProviderResponseError("provider_generation_failed")
+        if status == "server_timeout":
+            raise ProviderResponseError("provider_timeout")
     elif provider == "cohere":
         status = _reason(payload.get("finish_reason"))
         if status == "max_tokens":
