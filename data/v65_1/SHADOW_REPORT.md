@@ -1,6 +1,6 @@
 # V65.1 shadow record
 
-Updated Fri 01 Jan 2027, 01:44 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
+Updated Fri 01 Jan 2027, 01:49 AM Sydney time. Mode: shadow. **V65 is the official engine. Nothing here is an official pick.**
 
 ## The pair V65.1 chose
 
@@ -67,7 +67,7 @@ Not proven. The shadow run goes on. 2 of 60 days, 0 of 60 finished doubles, 60 o
 
 | Day | Track | Matches | Stages | Scores | Main arm |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 | unofficial | Al Kholood v Al-Hazm and Al-Ittihad FC v Al Taawon | 1 | ? and ? | pending |
+| 2027-01-01 | unofficial | Al Kholood v Al-Hazm and Al-Ittihad FC v Al Taawon | 1, 3 | ? and ? | pending |
 | 2027-01-01 | own | Millwall v Wolves and Abha v Al-Fateh | 1 | ? and ? | pending |
 | 2027-01-01 | official | Millwall v Wolves and Abha v Al-Fateh | 1 | ? and ? | pending |
 | 2026-12-31 | own | Feirense v Tondela and CR Belouizdad v CS Constantine | 2, 3 | 2-3 and 1-1 | miss |
