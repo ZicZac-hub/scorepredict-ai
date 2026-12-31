@@ -70,7 +70,7 @@ flowchart TD
 | What | Limit |
 | --- | --- |
 | Football provider, V68's own requests | 160. None when the account is over 85% (60% for the whole-day price look) or the official reserve is touched |
-| Claude | $2 and 8 questions |
+| Claude | $2 a UTC day for V65 and V68 together. V65's outside panel has $0.30 of it, V68 the rest and at most 8 questions. Prices by the exact model (`claude_costs.py`). The day's record of both: `data/v68/usage/claude.json` |
 | Each other AI service | 8 questions |
 | Telegram | 20 messages, only after the owner turns it on |
 

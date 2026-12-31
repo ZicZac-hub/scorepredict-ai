@@ -59,7 +59,7 @@ def test_an_answer_without_json_is_still_refused():
 def test_the_end_of_the_answer_is_noted_and_its_text_never():
     note = {}
     ask(Answer("secret words", json.dumps(VOTE)), note)
-    assert note == {"stop_reason": "end_turn", "input_tokens": 1200, "output_tokens": 180}
+    assert note == {"stop_reason": "end_turn", "input_tokens": 1200, "output_tokens": 180, "dollars": .0042}
     note = {}
     with pytest.raises(ProviderResponseError):
         ask(Answer('{"home_win": .5', stop="max_tokens"), note)
