@@ -1,34 +1,34 @@
 {
   "conflicting_results": 0,
-  "hit_rate": 0.125,
+  "hit_rate": 0.16666666666666666,
   "hits": 1,
   "invalid_details": [
     {
-      "day": "2026-12-22",
+      "day": "2026-12-19",
       "reason": "daily_probability_grid_changed",
       "replay_numeric_details": {
         "choices_equal": true,
         "coverage_delta": {
-          "different_cells": 1,
-          "l1": 6.938893903907228e-18,
-          "max_abs": 6.938893903907228e-18,
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
           "shape": [
             1
           ]
         },
         "first_probability_delta": {
           "different_cells": 5,
-          "l1": 6.938893903907228e-17,
-          "max_abs": 1.3877787807814457e-17,
+          "l1": 8.326672684688674e-17,
+          "max_abs": 2.7755575615628914e-17,
           "shape": [
             5
           ]
         },
         "grid_deltas": [
           {
-            "different_cells": 275,
-            "l1": 3.680561429585335e-16,
-            "max_abs": 5.551115123125783e-17,
+            "different_cells": 297,
+            "l1": 4.120515031163869e-16,
+            "max_abs": 4.85722573273506e-17,
             "shape": [
               18,
               18
@@ -36,18 +36,142 @@
           },
           {
             "different_cells": 1,
-            "l1": 8.470329472543003e-22,
-            "max_abs": 8.470329472543003e-22,
+            "l1": 2.117582368135751e-22,
+            "max_abs": 2.117582368135751e-22,
             "shape": [
-              21,
-              21
+              18,
+              18
             ]
           }
         ],
         "joint_probability_delta": {
-          "different_cells": 5,
-          "l1": 8.673617379884035e-18,
+          "different_cells": 3,
+          "l1": 5.204170427930421e-18,
           "max_abs": 1.734723475976807e-18,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      }
+    },
+    {
+      "day": "2026-12-27",
+      "reason": "daily_probability_grid_changed",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 1,
+          "l1": 4.163336342344337e-17,
+          "max_abs": 4.163336342344337e-17,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 3,
+          "l1": 2.498001805406602e-16,
+          "max_abs": 8.326672684688674e-17,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 173,
+            "l1": 1.98561528361511e-16,
+            "max_abs": 8.326672684688674e-17,
+            "shape": [
+              16,
+              16
+            ]
+          },
+          {
+            "different_cells": 0,
+            "l1": 0.0,
+            "max_abs": 0.0,
+            "shape": [
+              15,
+              15
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 3,
+          "l1": 3.122502256758253e-17,
+          "max_abs": 1.0408340855860843e-17,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      }
+    },
+    {
+      "day": "2026-12-31",
+      "reason": "daily_probability_grid_changed",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 1,
+          "l1": 1.3877787807814457e-17,
+          "max_abs": 1.3877787807814457e-17,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 4,
+          "l1": 1.1102230246251565e-16,
+          "max_abs": 4.163336342344337e-17,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 221,
+            "l1": 2.3652949938953527e-16,
+            "max_abs": 4.163336342344337e-17,
+            "shape": [
+              18,
+              18
+            ]
+          },
+          {
+            "different_cells": 3,
+            "l1": 1.1011428314305904e-20,
+            "max_abs": 6.776263578034403e-21,
+            "shape": [
+              17,
+              17
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 4,
+          "l1": 1.214306433183765e-17,
+          "max_abs": 5.204170427930421e-18,
           "shape": [
             5
           ]
@@ -67,12 +191,14 @@
     }
   ],
   "invalid_reasons": {
-    "daily_probability_grid_changed": 1
+    "daily_probability_grid_changed": 3
   },
-  "invalid_records": 1,
+  "invalid_records": 3,
   "pending_pairs": 0,
   "replay_modes": {
-    "exact_digest": 8
+    "exact_digest": 3,
+    "v45-dec04-authenticated-tail-roundoff-v1": 1,
+    "v45-grid-only-binary64-2ulp-v1": 2
   },
   "replay_policy": "v45-grid-only-binary64-2ulp-v1",
   "research_only": true,
@@ -188,7 +314,65 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "exact_digest",
+      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 1,
+            "l1": 8.470329472543003e-22,
+            "max_abs": 8.470329472543003e-22,
+            "shape": [
+              16,
+              16
+            ]
+          },
+          {
+            "different_cells": 1,
+            "l1": 2.6469779601696886e-23,
+            "max_abs": 2.6469779601696886e-23,
+            "shape": [
+              15,
+              15
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      },
       "status": "verified"
     },
     {
@@ -301,7 +485,65 @@
           "xg_provider": "Sportmonks"
         }
       ],
-      "replay_mode": "exact_digest",
+      "replay_mode": "v45-grid-only-binary64-2ulp-v1",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 11,
+            "l1": 1.9119239265952643e-17,
+            "max_abs": 6.938893903907228e-18,
+            "shape": [
+              16,
+              16
+            ]
+          },
+          {
+            "different_cells": 1,
+            "l1": 4.1359030627651384e-25,
+            "max_abs": 4.1359030627651384e-25,
+            "shape": [
+              17,
+              17
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      },
       "status": "verified"
     },
     {
@@ -415,7 +657,65 @@
           }
         }
       ],
-      "replay_mode": "exact_digest",
+      "replay_mode": "v45-dec04-authenticated-tail-roundoff-v1",
+      "replay_numeric_details": {
+        "choices_equal": true,
+        "coverage_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            1
+          ]
+        },
+        "first_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "grid_deltas": [
+          {
+            "different_cells": 1,
+            "l1": 1.3234889800848443e-23,
+            "max_abs": 1.3234889800848443e-23,
+            "shape": [
+              15,
+              15
+            ]
+          },
+          {
+            "different_cells": 6,
+            "l1": 1.432676820941844e-21,
+            "max_abs": 8.470329472543003e-22,
+            "shape": [
+              15,
+              15
+            ]
+          }
+        ],
+        "joint_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        },
+        "machine": "x86_64",
+        "numpy_version": "2.4.6",
+        "python_version": "3.11.18",
+        "second_probability_delta": {
+          "different_cells": 0,
+          "l1": 0.0,
+          "max_abs": 0.0,
+          "shape": [
+            5
+          ]
+        }
+      },
       "status": "verified"
     },
     {
@@ -647,302 +947,78 @@
     },
     {
       "actual_scores": [
-        "2-6",
-        "2-0"
-      ],
-      "day": "2026-12-19",
-      "estimated_coverage": 0.04903303607753684,
-      "five_doubles": [
-        {
-          "first_probability": 0.100242169576008,
-          "joint_probability": 0.011204261573603894,
-          "score1": "1-1",
-          "score2": "1-1",
-          "second_probability": 0.11177193810742825
-        },
-        {
-          "first_probability": 0.100242169576008,
-          "joint_probability": 0.010209144316717187,
-          "score1": "1-1",
-          "score2": "2-0",
-          "second_probability": 0.10184480603221749
-        },
-        {
-          "first_probability": 0.100242169576008,
-          "joint_probability": 0.009566126264948282,
-          "score1": "1-1",
-          "score2": "1-0",
-          "second_probability": 0.09543015983602417
-        },
-        {
-          "first_probability": 0.08294987747844054,
-          "joint_probability": 0.009271468571539012,
-          "score1": "1-2",
-          "score2": "1-1",
-          "second_probability": 0.11177193810742825
-        },
-        {
-          "first_probability": 0.100242169576008,
-          "joint_probability": 0.008782035350728468,
-          "score1": "1-1",
-          "score2": "2-1",
-          "second_probability": 0.08760819311746385
-        }
-      ],
-      "fixtures": [
-        {
-          "away_team": "Lazio",
-          "away_team_id": "487",
-          "fixture_id": "1550241",
-          "forecast_id": "b2e14a2711504f2b8ad4484f8d5c860296c4c08c9971845a41e77dfd68a6de00",
-          "home_team": "Frosinone",
-          "home_team_id": "512",
-          "input_digest": "299fe9ee3e83b081c7b11f3fd918823f80ab921ecdd431ce0fadcf84e3f5d1e8",
-          "kickoff_utc": "2026-12-18T17:30:00.000000Z",
-          "provider": "API-Football"
-        },
-        {
-          "away_team": "Willem II",
-          "away_team_id": "195",
-          "fixture_id": "1552268",
-          "forecast_id": "218448b3155df301208bda568a0cd978d99c4908d1564f9cb7c44fba151b5db9",
-          "home_team": "Telstar",
-          "home_team_id": "427",
-          "input_digest": "6a4a00f5f7eed835691b3ed75a6f853d5c8a20007cfc8892c9d516119ad53af6",
-          "kickoff_utc": "2026-12-18T19:00:00.000000Z",
-          "provider": "API-Football"
-        }
-      ],
-      "hit": false,
-      "predicted_at_utc": "2026-12-18T16:32:08.226994+00:00",
-      "quality": [
-        {
-          "evidence_captured_utc": {
-            "market": "2026-12-18T14:54:41.602934+00:00"
-          },
-          "points": {
-            "history": 35,
-            "lineup": 0,
-            "market": 20,
-            "xg": 0
-          },
-          "score": 55,
-          "statuses": {
-            "history": "ready",
-            "lineup": "missing",
-            "market": "qualified",
-            "xg": "missing_or_stale"
-          }
-        },
-        {
-          "evidence_captured_utc": {
-            "market": "2026-12-18T16:05:45.600180+00:00"
-          },
-          "points": {
-            "history": 35,
-            "lineup": 0,
-            "market": 20,
-            "xg": 0
-          },
-          "score": 55,
-          "statuses": {
-            "history": "ready",
-            "lineup": "window_not_open",
-            "market": "qualified",
-            "xg": "missing_or_stale"
-          }
-        }
-      ],
-      "replay_mode": "exact_digest",
-      "status": "verified"
-    },
-    {
-      "actual_scores": [
         "0-2",
-        "1-2"
+        "2-5"
       ],
-      "day": "2026-12-27",
-      "estimated_coverage": 0.0870724884322066,
+      "day": "2026-12-22",
+      "estimated_coverage": 0.05539869591534376,
       "five_doubles": [
         {
-          "first_probability": 0.1317499639081724,
-          "joint_probability": 0.01839194278124297,
+          "first_probability": 0.11904152235760858,
+          "joint_probability": 0.012833547288383245,
           "score1": "1-1",
-          "score2": "1-1",
-          "second_probability": 0.13959732690372392
+          "score2": "0-3",
+          "second_probability": 0.10780731827194232
         },
         {
-          "first_probability": 0.13091258576383621,
-          "joint_probability": 0.01827504703068604,
-          "score1": "1-0",
-          "score2": "1-1",
-          "second_probability": 0.13959732690372392
-        },
-        {
-          "first_probability": 0.1317499639081724,
-          "joint_probability": 0.017338060655279843,
+          "first_probability": 0.11904152235760858,
+          "joint_probability": 0.011838154016179535,
           "score1": "1-1",
-          "score2": "1-0",
-          "second_probability": 0.13159821939203104
+          "score2": "0-2",
+          "second_probability": 0.09944558656278722
         },
         {
-          "first_probability": 0.13091258576383621,
-          "joint_probability": 0.017227863182527395,
-          "score1": "1-0",
-          "score2": "1-0",
-          "second_probability": 0.13159821939203104
-        },
-        {
-          "first_probability": 0.1317499639081724,
-          "joint_probability": 0.015839574782470348,
+          "first_probability": 0.11904152235760858,
+          "joint_probability": 0.011453861208319753,
           "score1": "1-1",
-          "score2": "0-0",
-          "second_probability": 0.12022450946180355
+          "score2": "0-4",
+          "second_probability": 0.09621736165227793
+        },
+        {
+          "first_probability": 0.11904152235760858,
+          "joint_probability": 0.00994728781891231,
+          "score1": "1-1",
+          "score2": "1-3",
+          "second_probability": 0.08356149704663555
+        },
+        {
+          "first_probability": 0.08650475434352806,
+          "joint_probability": 0.009325845583548913,
+          "score1": "2-1",
+          "score2": "0-3",
+          "second_probability": 0.10780731827194232
         }
       ],
       "fixtures": [
         {
-          "away_team": "Sunderland",
-          "away_team_id": "746",
-          "fixture_id": "1557530",
-          "forecast_id": "aafe50f08d1f1f7c54f37ad577372e35b3d6efbe0ffecf23dc4746f27925c099",
-          "home_team": "Everton",
-          "home_team_id": "45",
-          "input_digest": "d90cfeb30d8e7e7650f36df21695793f9e3d3cee11714e8a77b8035de86f5da0",
-          "kickoff_utc": "2026-12-26T15:00:00.000000Z",
+          "away_team": "Aston Villa",
+          "away_team_id": "66",
+          "fixture_id": "1557521",
+          "forecast_id": "5048b0e0ac93b5645acce4b3b7e456bd310b58fe5fea275e0a60847c04a56e1d",
+          "home_team": "Chelsea",
+          "home_team_id": "49",
+          "input_digest": "5846e66c5ba006faa6ed7b397753d2aeb3563bef0825a031f8d6ca4bcfc2970a",
+          "kickoff_utc": "2026-12-21T20:00:00.000000Z",
           "provider": "API-Football"
         },
         {
-          "away_team": "Wrexham",
-          "away_team_id": "1837",
-          "fixture_id": "1563356",
-          "forecast_id": "e01b96eb50f201b7828d074a081c4cc77e12b7565f684751394e0a0a855d102d",
-          "home_team": "Stoke City",
-          "home_team_id": "75",
-          "input_digest": "04c7fe458c2a6484abfef5694d2ad9a66719728bd6b1dcf7748e8d5981d26d88",
-          "kickoff_utc": "2026-12-26T15:00:00.000000Z",
-          "provider": "API-Football"
-        }
-      ],
-      "hit": false,
-      "predicted_at_utc": "2026-12-26T14:08:31.073542+00:00",
-      "quality": [
-        {
-          "evidence_captured_utc": {
-            "market": "2026-12-26T14:04:53.085390+00:00"
-          },
-          "points": {
-            "history": 35,
-            "lineup": 0,
-            "market": 20,
-            "xg": 0
-          },
-          "score": 55,
-          "statuses": {
-            "history": "ready",
-            "lineup": "missing",
-            "market": "qualified",
-            "xg": "missing_or_stale"
-          }
-        },
-        {
-          "evidence_captured_utc": {
-            "market": "2026-12-26T14:05:04.899714+00:00",
-            "xg": "2026-12-26T14:05:04.899714+00:00"
-          },
-          "points": {
-            "history": 35,
-            "lineup": 0,
-            "market": 20,
-            "xg": 25
-          },
-          "score": 80,
-          "statuses": {
-            "history": "ready",
-            "lineup": "missing",
-            "market": "qualified",
-            "xg": "qualified"
-          },
-          "xg_provider": "API-Football"
-        }
-      ],
-      "replay_mode": "exact_digest",
-      "status": "verified"
-    },
-    {
-      "actual_scores": [
-        "1-3",
-        "0-2"
-      ],
-      "day": "2026-12-31",
-      "estimated_coverage": 0.05700876841335485,
-      "five_doubles": [
-        {
-          "first_probability": 0.10863880379943218,
-          "joint_probability": 0.013749399674261193,
-          "score1": "1-1",
-          "score2": "1-1",
-          "second_probability": 0.1265606688715497
-        },
-        {
-          "first_probability": 0.09385316626581748,
-          "joint_probability": 0.011878119498314625,
-          "score1": "1-2",
-          "score2": "1-1",
-          "second_probability": 0.1265606688715497
-        },
-        {
-          "first_probability": 0.08537996257733046,
-          "joint_probability": 0.010805745172014826,
-          "score1": "0-1",
-          "score2": "1-1",
-          "second_probability": 0.1265606688715497
-        },
-        {
-          "first_probability": 0.08447179737314287,
-          "joint_probability": 0.010690807176326977,
-          "score1": "0-2",
-          "score2": "1-1",
-          "second_probability": 0.1265606688715497
-        },
-        {
-          "first_probability": 0.10863880379943218,
-          "joint_probability": 0.009884696892437227,
-          "score1": "1-1",
-          "score2": "0-1",
-          "second_probability": 0.09098679796480685
-        }
-      ],
-      "fixtures": [
-        {
-          "away_team": "Brentford",
-          "away_team_id": "55",
-          "fixture_id": "1557538",
-          "forecast_id": "92eaef6b61d16ca91f8c974e324bd9863b76429f729c7392cfcfbf7cd2c7924e",
-          "home_team": "Coventry",
-          "home_team_id": "1346",
-          "input_digest": "01f6aeb43502a8d4b21c53834480bc9cd61fcad6a6606eb4255430b6242462ac",
-          "kickoff_utc": "2026-12-30T19:30:00.000000Z",
-          "provider": "API-Football"
-        },
-        {
-          "away_team": "Bournemouth",
-          "away_team_id": "35",
-          "fixture_id": "1557539",
-          "forecast_id": "071dd34b1cd2e0237631b9d1b35aca587d7da45777d2cb85b05bb346ff4b1638",
-          "home_team": "Crystal Palace",
-          "home_team_id": "52",
-          "input_digest": "b533c19aaf6ce5916f6bdf30690913d4d456ed3fa64688a0394f304e06a3b34a",
-          "kickoff_utc": "2026-12-30T19:30:00.000000Z",
+          "away_team": "Benfica",
+          "away_team_id": "211",
+          "fixture_id": "1575578",
+          "forecast_id": "9cd102a7b2540e9a09f7285989ed35b840a2032d0b0a60bdf2e1f71077821dd8",
+          "home_team": "Rio Ave",
+          "home_team_id": "226",
+          "input_digest": "7aac8a53b276acb3f6ffc3ac955aa5d6fdcbc2f94547e219fbb608a66d09c97d",
+          "kickoff_utc": "2026-12-21T18:45:00.000000Z",
           "provider": "API-Football"
         }
       ],
       "hit": false,
-      "predicted_at_utc": "2026-12-30T17:52:53.745816+00:00",
+      "predicted_at_utc": "2026-12-21T18:02:47.261773+00:00",
       "quality": [
         {
           "evidence_captured_utc": {
-            "market": "2026-12-30T16:45:27.017200+00:00"
+            "market": "2026-12-21T18:00:04.036027+00:00"
           },
           "points": {
             "history": 35,
@@ -960,7 +1036,7 @@
         },
         {
           "evidence_captured_utc": {
-            "market": "2026-12-30T17:49:46.519424+00:00"
+            "market": "2026-12-21T17:10:18.139444+00:00"
           },
           "points": {
             "history": 35,
@@ -971,7 +1047,7 @@
           "score": 55,
           "statuses": {
             "history": "ready",
-            "lineup": "window_not_open",
+            "lineup": "missing",
             "market": "qualified",
             "xg": "missing_or_stale"
           }
@@ -982,7 +1058,7 @@
     }
   ],
   "scan": {
-    "checked_at_utc": "2026-12-31T08:17:40.634028+00:00",
+    "checked_at_utc": "2026-12-31T11:25:50.752406+00:00",
     "days": {},
     "external_requests": 0,
     "fixture_evidence": [],
@@ -1196,10 +1272,10 @@
     }
   },
   "target_70_percent_proven": false,
-  "verified_pairs": 8,
+  "verified_pairs": 6,
   "version": "v45-daily-evidence-pair-v3",
   "wilson_95": [
-    0.02241749145005667,
-    0.4708881822128535
+    0.030053369748306635,
+    0.5635028221864702
   ]
 }
