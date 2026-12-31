@@ -6,7 +6,7 @@ answers below ``data/v68/helper``. No engine, no decision and no later moment of
 * **Only what stands on an opened page.** Claude searches and opens pages. A name, a date or a price counts when the text of a
   page that was really opened holds it, written as Claude says. Everything else is left out and counted.
 * **A line-up needs two sites.** On 30 December 2026 a match report named the players that had been predicted, and five of 22
-  were wrong. So two different sites must show the same announced eleven. One site alone is shown as one site alone.
+  were wrong. So two different sites must show the same announced eleven, each team by itself. One site alone is shown as one site alone.
 * **A price list needs three bookmakers.** Names with the same win/draw/win prices are one feed and count once.
 * **Money.** One limit a UTC day for everything Claude does for V68 (``v68_ai.limit``). A question starts only when the most
   it can be expected to cost still fits, and prices leave room for the line-ups. A question without an answer counts as the most.
@@ -74,14 +74,14 @@ The football data provider lacks some facts about this match. Look only for: {mi
 {{"opened": [address of each page you opened and use], "absent": [{{"side": "home" | "away", "latin": name, "why": "injury" | "suspension" | "other", "sure": true when certainly out, false when doubtful, "pages": [[number, name as written there]]}}], "pages": [{{"source": address, "kind": "predicted", "match_date": date, "date_as_written": text, "home": [eleven of {{"as_written": name, "latin": name}}], "away": [eleven]}}],
 "goalkeepers": [{{"side": "home" | "away", "latin": name, "pages": [[number, name as written there]]}}], "kickoff": [[number, the kickoff in UTC as HH:MM, the time as written there]], "conflicts": [{{"about": question, "one": [number, a few words as written there], "other": [number, a few words as written there]}}], "favourite_could_fail": text}}
 "absent" holds at most 12 players. Its "pages" lists every opened page that says he is out or doubtful: its number in "opened", counted from 1, and his name as written there. The other "pages" holds predicted line-ups you met on the way, at most 2. Say who will miss the match, not who missed an older one. "goalkeepers" holds the goalkeeper each team is expected to start with. "favourite_could_fail" is your own judgement in one sentence of at most 200 letters: how the stronger team could fail to win.""",
-    "line-ups": """Find the announced starting line-ups of a football match that starts soon. Clubs, leagues and live-score sites publish them about an hour before the kickoff.
+    "line-ups": """Find the announced starting line-ups of a football match that starts soon. Clubs, leagues, newspapers and live-score sites publish them about an hour before the kickoff.
 
 {match}
 
 """ + RULES + """
 
 {{"pages": [{{"source": address, "kind": "announced" | "predicted", "match_date": date, "date_as_written": text, "home": [eleven of {{"as_written": name, "latin": name}}], "away": [eleven]}}]}}
-"announced" means the page shows the line-up as the published one of this match. Anything called probable, possible, expected or predicted, or written before the teams published it, is "predicted". Look for at least two different websites. At most 5 pages.""",
+"announced" means the page shows the line-up as the published one of this match. Anything called probable, possible, expected or predicted, or written before the teams published it, is "predicted". A page that shows one team alone, as clubs do, is good: give its eleven and leave the other list empty. Each team needs two different websites. At most 5 pages.""",
     "prices": """Find bookmakers' odds for a football match, for the result after 90 minutes: win/draw/win, over/under 2.5 goals, both teams to score, and the correct score.
 
 {match}
@@ -354,7 +354,7 @@ def usable(p, pages, fixture, kind, now, dated=True):
 # ------------------------------------------------------------------ line-ups and absences
 
 def sheets(x, pages, fixture, kind, now):
-    """([each page's two elevens that really stand on it], {reason: count} of the rest)."""
+    """([each page's elevens that really stand on it, of both teams or of one], {reason: count} of the rest)."""
     out, left = [], Counter()
     for p in rows(x, "pages")[:8]:
         text, why = usable(p, pages, fixture, kind, now)
@@ -362,9 +362,9 @@ def sheets(x, pages, fixture, kind, now):
             left[why] += 1
             continue
         sides = {s: [(str(n.get("as_written") or ""), str(n.get("latin") or n.get("as_written") or "")) for n in rows(p, s)] for s in ("home", "away")}
-        if any(len(v) != 11 or len({plain(a) for a, _ in v}) != 11 for v in sides.values()):
+        if not any(sides.values()) or any(v and (len(v) != 11 or len({plain(a) for a, _ in v}) != 11) for v in sides.values()):
             left["not eleven names a side"] += 1
-        elif any(sum(len(plain(a)) > 1 and plain(a) in text for a, _ in v) < AGREE for v in sides.values()):
+        elif any(v and sum(len(plain(a)) > 1 and plain(a) in text for a, _ in v) < AGREE for v in sides.values()):
             left["names that do not stand on the page"] += 1
         else:
             out.append({"site": site(p["source"]), "source": address(p["source"])[:300], "kind": "announced" if p.get("kind") == "announced" else "predicted", "retrieved_at": pages[address(p["source"])]["retrieved_at"], **{s: [" ".join(b.split())[:60] for _, b in v] for s, v in sides.items()}})
@@ -372,13 +372,18 @@ def sheets(x, pages, fixture, kind, now):
 
 
 def checked_lineups(x, pages, fixture, now):
-    """The announced line-ups: confirmed only when two different sites show the same players."""
+    """The announced line-ups, each team by itself: its eleven is confirmed only when two different sites show the same players.
+
+    Two pages that differ about one team confirm nothing together: one of them may show the expected players."""
     found, left = sheets(x, pages, fixture, "line-ups", now)
     said = [p for p in found if p["kind"] == "announced"]
-    both = next(((a, b) for i, a in enumerate(said) for b in said[i + 1:] if a["site"] != b["site"] and all(overlap(a[s], b[s]) >= AGREE for s in ("home", "away"))), None)
-    n = len({p["site"] for p in said})
-    state = "confirmed by two sites" if both else "two sites differ" if n > 1 else "found at one site" if n else "not found"
-    return {"state": state, "home": both and both[0]["home"], "away": both and both[0]["away"], "sites": sorted(p["site"] for p in both) if both else sorted({p["site"] for p in said}), "pages": found}, dict(left)
+    sides = ("home", "away")
+    fit = [(a, b) for i, a in enumerate(said) for b in said[i + 1:] if a["site"] != b["site"] and all(overlap(a[s], b[s]) >= AGREE for s in sides if a[s] and b[s])]
+    pair = {s: next(((a, b) for a, b in fit if a[s] and b[s]), None) for s in sides}
+    sure = [p for v in pair.values() if v for p in v]
+    state = ("confirmed by two sites" if all(pair.values()) else "one team confirmed by two sites" if sure else "two sites differ" if any(len({p["site"] for p in said if p[s]}) > 1 for s in sides)
+             else "found at one site" if said else "not found")
+    return {"state": state, **{s: v and v[0][s] for s, v in pair.items()}, "sites": sorted({p["site"] for p in sure or said}), "pages": found}, dict(left)
 
 
 def checked_news(x, pages, fixture, now):

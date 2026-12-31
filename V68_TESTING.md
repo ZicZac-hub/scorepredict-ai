@@ -60,7 +60,7 @@ Every chosen match gets a card (`v68_check.py`): V65's official pair, V68's pair
 Claude looks on the web for what API-Football does not have yet: line-ups, absences, and prices of matches without any. It has weight zero. It changes no forecast, no lock and no later moment of V68, and nothing of V65. Everything it writes lies in `data/v68/helper` with a record of its own.
 
 - **Only what stands on an opened page counts.** A name, date or price must be found in the text of a page Claude really opened. The rest is left out and counted. The text of pages is never stored.
-- **Line-ups need two different sites with the same announced players.** On 30 December 2026 a match report gave the predicted players as the real ones, and five of 22 were wrong.
+- **Line-ups need two different sites with the same announced players.** On 30 December 2026 a match report gave the predicted players as the real ones, and five of 22 were wrong. Each team is judged by itself, because club news often shows one team alone. Two pages that differ about one team confirm nothing together.
 - **Prices need three bookmakers with different win/draw/win prices.** Eight names on one comparison page had one and the same list.
 - **The unofficial pick:** V68's own way to choose, once a day after the lock, on V68's matches and those that only the web had prices for. Without a web price there is none.
 - **Compared with API-Football by itself:** web prices of V68's own two matches at once, the others when API-Football's prices arrive, line-ups after the match. After 100 price comparisons the owner can judge whether Claude may be a backup. No program decides it.

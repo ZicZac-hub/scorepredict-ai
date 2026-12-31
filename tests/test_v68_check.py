@@ -189,3 +189,10 @@ def test_both_pages_show_found_missing_source_time_and_cost(tmp_path):
 def test_a_page_without_any_card_still_opens(tmp_path):
     import matchday_site as site
     assert site._data_check(tmp_path, LOCK)["days"] == {}
+
+
+def test_one_confirmed_team_is_said_and_the_other_stays_missing():
+    card = {"items": [{"item": k, "state": "missing", "words": "", "source": None, "at": None} for k in K.ITEMS], "fixture": {"kickoff_utc": "2026-12-31T19:00:00+00:00"}, "conflicts": [], "favourite_could_fail": None, "expected_line_ups": []}
+    ask = {"kind": "line-ups", "received": "2026-12-31T18:10:00+00:00", "model": "m", "dollars": .1, "pages": [], "found": {"state": "one team confirmed by two sites", "home": ["a"]*11, "away": None, "sites": ["one.example", "two.example"], "pages": []}}
+    x = item(K.with_finds(card, [ask]), "line-ups")
+    assert x["state"] == "missing" and x["words"] == "one team's is confirmed by two sites, the other team's is not"

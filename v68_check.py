@@ -155,7 +155,8 @@ def with_finds(card, asks):
             if x["state"] == "confirmed by two sites":
                 items["line-ups"] = _item("line-ups", "present", "announced, the same players on two sites", ", ".join(x["sites"]), at)
             elif x["state"] != "not found":
-                items["line-ups"] = _item("line-ups", "conflict" if x["state"] == "two sites differ" else "missing", "the sites name different players" if x["state"] == "two sites differ" else "on one site only. Two different sites are needed", ", ".join(x["sites"]), at)
+                words = {"two sites differ": "the sites name different players", "one team confirmed by two sites": "one team's is confirmed by two sites, the other team's is not"}.get(x["state"], "on one site only. Two different sites are needed")
+                items["line-ups"] = _item("line-ups", "conflict" if x["state"] == "two sites differ" else "missing", words, ", ".join(x["sites"]), at)
     return {**card, "items": [items[k] for k in ITEMS]}
 
 

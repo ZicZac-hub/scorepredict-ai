@@ -264,15 +264,16 @@ def compare_lineups(root, now):
         best = None
         for a in some:
             x = a["found"]
-            pages = [(3, x["state"], x["home"], x["away"], x["sites"])] if a["kind"] == "line-ups" and x["home"] else [({"announced": 2}.get(p["kind"], 1), "found at one site" if p["kind"] == "announced" else "predicted by a site", p["home"], p["away"], [p["site"]]) for p in x.get("pages", x.get("expected")) or ()]
+            pages = [((3, sum(map(bool, (x["home"], x["away"])))), x["state"], x["home"], x["away"], x["sites"])] if a["kind"] == "line-ups" and (x["home"] or x["away"]) else [
+                (({"announced": 2}.get(p["kind"], 1), sum(map(bool, (p["home"], p["away"])))), "found at one site" if p["kind"] == "announced" else "predicted by a site", p["home"], p["away"], [p["site"]]) for p in x.get("pages", x.get("expected")) or ()]
             best = max([best, *pages] if best else pages, key=lambda r: r[0], default=best)
         if best is None:
             continue
-        right = [H.overlap(best[2], real["home"]), H.overlap(best[3], real["away"])]
+        right = [names and H.overlap(names, real[s]) for s, names in (("home", best[2] or None), ("away", best[3] or None))]      # None for a team that nobody showed
         absent = [n["name"] for a in some if a["kind"] == "news" for n in a["found"]["absent"] if n["sure"]]
         keepers = {k["side"]: k["name"] for a in some if a["kind"] == "news" for k in a["found"].get("goalkeepers") or ()}
         wrong = [n for n in absent if H.overlap([n], real["home"] + real["away"])]
-        row = {"day": day, "fixture_id": fid, "match": some[0]["match"], "kind": "line-ups", "state": best[1], "sites": best[4], "right": sum(right), "of": 22, "right_by_side": right, "said_absent": len(absent), "said_absent_but_started": wrong, "goalkeepers_said": len(keepers), "goalkeepers_right": sum(bool(H.overlap([n], real[s][:1])) for s, n in keepers.items()), "at": now.isoformat()}
+        row = {"day": day, "fixture_id": fid, "match": some[0]["match"], "kind": "line-ups", "state": best[1], "sites": best[4], "right": sum(n or 0 for n in right), "of": 11*sum(n is not None for n in right), "right_by_side": right, "said_absent": len(absent), "said_absent_but_started": wrong, "goalkeepers_said": len(keepers), "goalkeepers_right": sum(bool(H.overlap([n], real[s][:1])) for s, n in keepers.items()), "at": now.isoformat()}
         C.write(path, row)
         made.append(row)
     return made

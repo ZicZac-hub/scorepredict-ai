@@ -48,6 +48,32 @@ def test_a_lineup_counts_only_when_two_sites_that_were_opened_agree():
     assert got["state"] == "found at one site" and got["home"] is None
 
 
+def test_each_team_is_confirmed_by_itself():
+    """Seen live on 31 December: a newspaper showed Cartagines' eleven alone, the same as on another site, and that page was thrown away."""
+    both, one, other = "https://one.example/a", "https://two.example/b", "https://three.example/c"
+    pages = {both: page(*HOME, *AWAY), one: page(*HOME), other: page(*AWAY)}
+    got, left = H.checked_lineups({"pages": [sheet(both), sheet(one, away=[])]}, pages, FIX, NOW)
+    assert got["state"] == "one team confirmed by two sites" and got["home"] == HOME and got["away"] is None and got["sites"] == ["one.example", "two.example"] and not left
+    got, _ = H.checked_lineups({"pages": [sheet(both), sheet(one, away=[]), sheet(other, home=[])]}, pages, FIX, NOW)
+    assert got["state"] == "confirmed by two sites" and (got["home"], got["away"]) == (HOME, AWAY) and got["sites"] == ["one.example", "three.example", "two.example"]
+    got, _ = H.checked_lineups({"pages": [sheet(one, away=[]), sheet(other, home=[])]}, pages, FIX, NOW)
+    assert got["state"] == "found at one site" and got["home"] is None and got["away"] is None
+    for home, away in (([], []), (HOME[:9], []), (HOME, AWAY[:10])):
+        assert H.checked_lineups({"pages": [sheet(both, home=home, away=away)]}, pages, FIX, NOW) == ({"state": "not found", "home": None, "away": None, "sites": [], "pages": []}, {"not eleven names a side": 1})
+
+
+def test_a_page_that_is_wrong_about_one_team_confirms_nothing_about_the_other():
+    """Such a page may show the expected players. A third site that agrees with the first on everything still confirms both teams."""
+    wrong = [f"Other{chr(65 + i)} Name{chr(65 + i)}ov" for i in range(11)]
+    one, two, three = "https://one.example/a", "https://two.example/b", "https://three.example/c"
+    pages = {one: page(*HOME, *AWAY), two: page(*HOME, *wrong), three: page(*HOME, *AWAY)}
+    said = [sheet(one), sheet(two, away=wrong)]
+    got, _ = H.checked_lineups({"pages": said}, pages, FIX, NOW)
+    assert got["state"] == "two sites differ" and got["home"] is None and got["away"] is None
+    got, _ = H.checked_lineups({"pages": [*said, sheet(three)]}, pages, FIX, NOW)
+    assert got["state"] == "confirmed by two sites" and (got["home"], got["away"]) == (HOME, AWAY) and got["sites"] == ["one.example", "three.example"]
+
+
 def test_two_pages_of_one_site_are_one_voice():
     same = {"https://www.one.example/a": page(*HOME, *AWAY), "https://live.one.example/b": page(*HOME, *AWAY)}
     assert H.checked_lineups({"pages": [sheet(u) for u in same]}, same, FIX, NOW)[0]["state"] == "found at one site"
@@ -483,6 +509,18 @@ def test_found_lineups_are_compared_with_the_real_ones(gap):
     c = next(x for x in U.compared(root, "line-ups") if x["fixture_id"] == fid)
     assert c["right"] == 21 and c["of"] == 22 and c["state"] == "confirmed by two sites"
     assert U.record(root)["line-ups"]["right"] >= 21
+
+
+@pytest.mark.parametrize("shown, right, of, state", [
+    ({"home": HOME, "away": None, "state": "one team confirmed by two sites", "pages": []}, 10, 11, "one team confirmed by two sites"),
+    ({"home": None, "away": None, "state": "found at one site", "pages": [{"site": "one.example", "kind": "announced", "home": [], "away": AWAY}]}, 11, 11, "found at one site"),
+    ({"home": None, "away": None, "state": "found at one site", "pages": [{"site": "one.example", "kind": "announced", "home": [], "away": AWAY}, {"site": "two.example", "kind": "predicted", "home": HOME, "away": AWAY}]}, 11, 11, "found at one site")])
+def test_a_team_nobody_showed_is_not_counted_as_wrong(tmp_path, monkeypatch, shown, right, of, state):
+    answer = {"day": DAY, "fixture_id": "7", "fixture": FIX, "match": "a match", "kind": "line-ups", "found": {"sites": ["one.example"], **shown}}
+    monkeypatch.setattr(U, "recent", lambda root, now: [answer])
+    monkeypatch.setattr(U, "real_names", lambda root, fid: {"home": [*HOME[:10], "Someone Else"], "away": AWAY})
+    row, = U.compare_lineups(tmp_path, C.utc("2026-12-30T23:00:00Z"))
+    assert (row["right"], row["of"], row["state"]) == (right, of, state)
 
 
 def test_the_unofficial_pick_has_its_own_record_and_none_of_v68s(gap):
