@@ -35,28 +35,28 @@
    "agent": "zz-update",
    "asked_by": "schedule",
    "attempt": 1,
-   "completed": "2026-12-31T16:30:25.966052+00:00",
+   "completed": "2026-12-31T16:45:27.342064+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
    "issues": [],
-   "job": 75504,
+   "job": 75607,
    "next": "at its next scheduled time",
    "observations": [
     "Official five schedule checked · 0 overdue"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-31T16:30:20.042952+00:00",
+   "received": "2026-12-31T16:45:19.840234+00:00",
    "recommendations": [],
    "requests_to_agents": [],
-   "seconds": 0.69,
+   "seconds": 0.28,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-31T16:30:25.254046+00:00",
+   "started": "2026-12-31T16:45:27.051101+00:00",
    "summary": "Official five schedule checked · 0 overdue",
    "task": "five_health",
    "version": "zz-agents-v4"
@@ -127,29 +127,29 @@
    "agent": "zz-update",
    "asked_by": "zz-update",
    "attempt": 1,
-   "completed": "2026-12-31T07:30:35.022827+00:00",
+   "completed": "2026-12-31T16:45:27.035807+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
    "issues": [],
-   "job": 71817,
+   "job": 75614,
    "next": "at its next scheduled time",
    "observations": [
-    "Started Private shadow check; its result is not known yet"
+    "Started Pre-match collection; its result is not known yet"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-31T07:30:32.908566+00:00",
+   "received": "2026-12-31T16:45:24.954486+00:00",
    "recommendations": [],
    "requests_to_agents": [],
    "seconds": 2.03,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-31T07:30:32.949733+00:00",
-   "summary": "Started Private shadow check; its result is not known yet",
+   "started": "2026-12-31T16:45:24.983827+00:00",
+   "summary": "Started Pre-match collection; its result is not known yet",
    "task": "restart_job",
    "version": "zz-agents-v4"
   },
@@ -157,29 +157,29 @@
    "agent": "zz-update",
    "asked_by": "schedule",
    "attempt": 1,
-   "completed": "2026-12-31T16:30:26.326213+00:00",
+   "completed": "2026-12-31T16:45:27.467705+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
    "issues": [],
-   "job": 75509,
+   "job": 75611,
    "next": "at its next scheduled time",
    "observations": [
-    "V66 shadow · Daily lock saved · collection current"
+    "V66 shadow · Daily lock saved · collection collected"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-31T16:30:20.042952+00:00",
+   "received": "2026-12-31T16:45:19.840234+00:00",
    "recommendations": [],
    "requests_to_agents": [],
-   "seconds": 0.31,
+   "seconds": 0.11,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-31T16:30:25.994043+00:00",
-   "summary": "V66 shadow · Daily lock saved · collection current",
+   "started": "2026-12-31T16:45:27.351733+00:00",
+   "summary": "V66 shadow · Daily lock saved · collection collected",
    "task": "v66",
    "version": "zz-agents-v4"
   },
@@ -187,29 +187,33 @@
    "agent": "zz-update",
    "asked_by": "schedule",
    "attempt": 1,
-   "completed": "2026-12-31T16:30:25.225399+00:00",
+   "completed": "2026-12-31T16:45:24.954486+00:00",
    "confidence": "counts and checks of saved records; no estimate",
    "cost": null,
    "cost_note": "no paid request",
    "error": null,
    "influence": "none on a pick",
-   "issues": [],
-   "job": 75491,
+   "issues": [
+    "'Pre-match collection' has not started for 3 hours"
+   ],
+   "job": 75594,
    "next": "at its next scheduled time",
    "observations": [
-    "11 of 11 main jobs passed their last run"
+    "11 of 11 main jobs passed their last run; restarting Pre-match collection"
    ],
    "outcome": "done",
    "provider_requests": 0,
-   "received": "2026-12-31T16:30:20.042952+00:00",
+   "received": "2026-12-31T16:45:19.840234+00:00",
    "recommendations": [],
-   "requests_to_agents": [],
-   "seconds": 5.17,
+   "requests_to_agents": [
+    "zz-update.restart_job"
+   ],
+   "seconds": 5.11,
    "sources": [
     "saved project records"
    ],
-   "started": "2026-12-31T16:30:20.043141+00:00",
-   "summary": "11 of 11 main jobs passed their last run",
+   "started": "2026-12-31T16:45:19.840387+00:00",
+   "summary": "11 of 11 main jobs passed their last run; restarting Pre-match collection",
    "task": "workflows",
    "version": "zz-agents-v4"
   }
