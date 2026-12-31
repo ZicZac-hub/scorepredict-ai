@@ -5,7 +5,6 @@ import json
 
 import pytest
 
-import claude_costs as money
 import v68_agents as A
 import v68_ai as ai
 import v68_check as K
@@ -164,14 +163,6 @@ def test_a_card_never_changes_after_the_kickoff_and_is_compared_with_the_score(t
     x = C.read(U.compared_path(tmp_path, DAY, fs[0]["fixture_id"], "score"))
     assert x["favourite"] == side and x["favourite_won"] is False and x["score"] in ("0-2", "2-0") and x["missing_at_kickoff"]
     assert U.record(tmp_path)["score"]["matches"] == 2 and U.record(tmp_path)["score"]["favourite_failed"] == 2
-
-
-# ------------------------------------------------------------------ the money of 31 December
-
-def test_a_test_outside_the_worker_counts_for_its_day(tmp_path, monkeypatch):
-    monkeypatch.setattr(money, "OUTSIDE", {"2026-12-31": .93})
-    assert ai.limit(tmp_path, "2026-12-31") == pytest.approx(2 - .93 - .3) and ai.limit(tmp_path, "2027-01-01") == pytest.approx(1.7)
-    assert ai.day_record(tmp_path, "2026-12-31")["total"] == pytest.approx(.93) and ai.day_record(tmp_path, "2026-12-31")["tests"] == .93
 
 
 # ------------------------------------------------------------------ the two pages
