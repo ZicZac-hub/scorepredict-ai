@@ -35,9 +35,14 @@
    "text": "One event would have ended every line: Tottenham score 2 or more (36%)."
   },
   {
+   "kind": "finishing",
+   "status": "hypothesis",
+   "text": "Leeds scored 5 from 2.3 expected goals."
+  },
+  {
    "kind": "missing evidence",
    "status": "finding",
-   "text": "Hull City v Leeds: no match statistics and no goal and card minutes from the provider."
+   "text": "Hull City v Leeds: no goal and card minutes from the provider."
   },
   {
    "kind": "missing evidence",
@@ -48,9 +53,24 @@
  "facts": [
   {
    "missing": [
-    "match statistics",
     "goal and card minutes"
-   ]
+   ],
+   "statistics": {
+    "away": {
+     "corners": 7.0,
+     "possession": 0.72,
+     "shots": 15.0,
+     "shots_on_target": 6.0,
+     "xg": 2.33
+    },
+    "home": {
+     "corners": 2.0,
+     "possession": 0.28,
+     "shots": 2.0,
+     "shots_on_target": 2.0,
+     "xg": 0.18
+    }
+   }
   },
   {
    "missing": [
@@ -107,9 +127,9 @@
    }
   ],
   "needs": [
-   "Tottenham score 2 or more in Tottenham v Brighton: that alone ends every line. Chance 36%.",
-   "Either of the two likeliest endings happens with 51%.",
-   "The highest estimate of that is 37%, from the exact-score prices."
+   "All 5 lines miss if this happens in Tottenham v Brighton — Tottenham score 2 or more (36%).",
+   "Assuming independent matches, the chance of at least one of these events (4 or more goals or Tottenham score 2 or more) is 51%.",
+   "The highest estimate for Tottenham score 2 or more in Tottenham v Brighton is 37%, from the exact-score prices."
   ]
  },
  "next_test": "Would 0-1 & 2-1 (with Tottenham score 2 or more in Tottenham v Brighton) in place of 0-1 & 1-2 hit more often? Counted on matched pairs.",
@@ -122,5 +142,5 @@
  ],
  "track": "unofficial_2",
  "winning_line": null,
- "written_at": "2026-12-29T21:40:02.434747+00:00"
+ "written_at": "2026-12-31T14:10:20.196041+00:00"
 }
