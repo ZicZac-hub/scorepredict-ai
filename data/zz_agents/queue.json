@@ -1960,38 +1960,6 @@
    "summary": "Started Private shadow check; its result is not known yet"
   },
   {
-   "agent": "zz-audit",
-   "attempts": 1,
-   "created_at": "2026-12-31T05:55:27.820588+00:00",
-   "finished_at": "2026-12-31T05:55:28.555870+00:00",
-   "from": "schedule",
-   "id": 71143,
-   "key": "schedule:zz-audit.settlement",
-   "kind": "settlement",
-   "not_before": "2026-12-31T05:55:27.820588+00:00",
-   "payload": {},
-   "started_at": "2026-12-31T05:55:27.820711+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "103 frozen picks checked, unchanged. V52 series (includes challenger days) won 2 of 18"
-  },
-  {
-   "agent": "zz-pairs",
-   "attempts": 1,
-   "created_at": "2026-12-31T05:55:27.820588+00:00",
-   "finished_at": "2026-12-31T05:55:31.832806+00:00",
-   "from": "schedule",
-   "id": 71151,
-   "key": "schedule:zz-pairs.five_select",
-   "kind": "five_select",
-   "not_before": "2026-12-31T05:55:27.820588+00:00",
-   "payload": {},
-   "started_at": "2026-12-31T05:55:28.466841+00:00",
-   "status": "done",
-   "subject": null,
-   "summary": "V65 Exact Five Double · Decision recorded"
-  },
-  {
    "agent": "zz-news",
    "attempts": 1,
    "created_at": "2026-12-31T05:55:27.820588+00:00",
@@ -3928,8 +3896,40 @@
    "status": "done",
    "subject": null,
    "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-01: saved, not locked, 2 of 2 matches have prices the lock accepts"
+  },
+  {
+   "agent": "zz-pairs",
+   "attempts": 1,
+   "created_at": "2026-12-31T06:12:57.560021+00:00",
+   "finished_at": "2026-12-31T06:12:59.013119+00:00",
+   "from": "schedule",
+   "id": 71271,
+   "key": "schedule:zz-pairs.five_select",
+   "kind": "five_select",
+   "not_before": "2026-12-31T06:12:57.560021+00:00",
+   "payload": {},
+   "started_at": "2026-12-31T06:12:57.573140+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "V65 Exact Five Double · Decision recorded"
+  },
+  {
+   "agent": "zz-data",
+   "attempts": 1,
+   "created_at": "2026-12-31T06:12:57.560021+00:00",
+   "finished_at": "2026-12-31T06:12:59.841030+00:00",
+   "from": "schedule",
+   "id": 71270,
+   "key": "schedule:zz-data.five_inputs",
+   "kind": "five_inputs",
+   "not_before": "2026-12-31T06:12:57.560021+00:00",
+   "payload": {},
+   "started_at": "2026-12-31T06:12:57.560097+00:00",
+   "status": "done",
+   "subject": null,
+   "summary": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-01: saved, not locked, 2 of 2 matches have prices the lock accepts"
   }
  ],
- "next": 71270,
+ "next": 71272,
  "open": []
 }
