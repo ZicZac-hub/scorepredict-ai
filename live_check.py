@@ -1,0 +1,25 @@
+"""One live check of the Claude helper with four real questions. On this branch only, never merged. Prints what the checks keep. No key."""
+import json, os, tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+import v68_helper as H
+FIX = {"millwall": {"fixture_id": "1563376", "kickoff_utc": "2027-01-01T12:30:00+00:00", "home_team": "Millwall", "away_team": "Wolves", "home_team_id": "58", "away_team_id": "39", "league": "Championship", "country": "England"},
+       "gharraf": {"fixture_id": "1628089", "kickoff_utc": "2026-12-31T13:30:00+00:00", "home_team": "Gharraf", "away_team": "Al-Karma", "home_team_id": "26600", "away_team_id": "25063", "league": "Iraqi League", "country": "Iraq"}}
+real, seen = H.converse, {}
+def talk(key, kind, text, post):
+    try:
+        out = real(key, kind, text, post)
+    except Exception as exc:
+        r = getattr(exc, "response", None)
+        seen[text] = {"fault": type(exc).__name__, "status": getattr(r, "status_code", None), "said": (r.text[:600] if r is not None else str(exc)[:300])}
+        raise
+    seen[text] = {"answer": out[0][:2500], "model": out[4], "dollars": out[2], "searches": out[3], "pages": {u: [len(p["text"]), p["retrieved_at"]] for u, p in out[1].items()}}
+    return out
+H.converse = talk
+root = Path(tempfile.mkdtemp())/"data"; key = os.environ["ANTHROPIC_API_KEY"].strip(); clock = lambda: datetime.now(timezone.utc)
+jobs = [("news", "2027-01-01", FIX["millwall"], 1), ("prices", "2027-01-01", FIX["gharraf"], 1), ("line-ups", "2027-01-01", FIX["millwall"], 1), ("prices", "2027-01-01", FIX["millwall"], 1)]
+for q in jobs:
+    states, paid = H.ask_many(root, [q], key, clock)
+    text = H.ASK[q[0]].format(match=H.match_text(q[2])); a = (H.asks(root, q[1], q[2]["fixture_id"], q[0]) or [None])[-1]
+    print("CHECK " + json.dumps({"kind": q[0], "match": q[2]["home_team"], "state": list(states.values()), "dollars": round(paid, 4), "seconds": a and a["seconds"], "raw": seen.get(text), "found": a and a["found"], "left_out": a and a["left_out"]}, ensure_ascii=False).replace(key, "***"), flush=True)
+print("TOTAL", H.spent(root, clock().date().isoformat()))
