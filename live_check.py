@@ -5,6 +5,7 @@ from pathlib import Path
 import v68_helper as H
 FIX = {"millwall": {"fixture_id": "1563376", "kickoff_utc": "2027-01-01T12:30:00+00:00", "home_team": "Millwall", "away_team": "Wolves", "home_team_id": "58", "away_team_id": "39", "league": "Championship", "country": "England"},
        "gharraf": {"fixture_id": "1628089", "kickoff_utc": "2026-12-31T13:30:00+00:00", "home_team": "Gharraf", "away_team": "Al-Karma", "home_team_id": "26600", "away_team_id": "25063", "league": "Iraqi League", "country": "Iraq"}}
+H.MODELS = {k: H.HAIKU for k in H.MODELS}
 real, seen = H.converse, {}
 def talk(key, kind, text, post):
     try:
@@ -17,7 +18,7 @@ def talk(key, kind, text, post):
     return out
 H.converse = talk
 root = Path(tempfile.mkdtemp())/"data"; key = os.environ["ANTHROPIC_API_KEY"].strip(); clock = lambda: datetime.now(timezone.utc)
-jobs = [("news", "2027-01-01", FIX["millwall"], 1), ("prices", "2027-01-01", FIX["gharraf"], 1), ("line-ups", "2027-01-01", FIX["millwall"], 1), ("prices", "2027-01-01", FIX["millwall"], 1)]
+jobs = [("news", "2027-01-01", FIX["millwall"], 1), ("line-ups", "2027-01-01", FIX["millwall"], 1), ("news", "2027-01-01", FIX["gharraf"], 1)]
 for q in jobs:
     states, paid = H.ask_many(root, [q], key, clock)
     text = H.ASK[q[0]].format(match=H.match_text(q[2])); a = (H.asks(root, q[1], q[2]["fixture_id"], q[0]) or [None])[-1]
