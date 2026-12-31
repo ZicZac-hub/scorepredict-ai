@@ -5,6 +5,11 @@ from pathlib import Path
 import v68_helper as H
 FIX = {"millwall": {"fixture_id": "1563376", "kickoff_utc": "2027-01-01T12:30:00+00:00", "home_team": "Millwall", "away_team": "Wolves", "home_team_id": "58", "away_team_id": "39", "league": "Championship", "country": "England"},
        "gharraf": {"fixture_id": "1628089", "kickoff_utc": "2026-12-31T13:30:00+00:00", "home_team": "Gharraf", "away_team": "Al-Karma", "home_team_id": "26600", "away_team_id": "25063", "league": "Iraqi League", "country": "Iraq"}}
+USE = []
+_request = H.request
+def watched(*a, **k):
+    got = _request(*a, **k); USE.append({k: v for k, v in (got.get("usage") or {}).items() if v}); return got
+H.request = watched
 real, seen = H.converse, {}
 def talk(key, kind, text, post):
     try:
@@ -23,4 +28,5 @@ for q in jobs:
     states, paid = H.ask_many(root, [q], key, clock)
     text = H.ASK[q[0]].format(match=H.match_text(q[2])); a = (H.asks(root, q[1], q[2]["fixture_id"], q[0]) or [None])[-1]
     print("CHECK " + json.dumps({"kind": q[0], "match": q[2]["home_team"], "state": list(states.values()), "dollars": round(paid, 4), "seconds": a and a["seconds"], "raw": seen.get(text), "found": a and a["found"], "left_out": a and a["left_out"]}, ensure_ascii=False).replace(key, "***"), flush=True)
+print("USAGE " + json.dumps(USE))
 print("TOTAL", H.spent(root, clock().date().isoformat()))
