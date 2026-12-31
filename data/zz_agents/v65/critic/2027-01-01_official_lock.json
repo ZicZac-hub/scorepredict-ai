@@ -1,0 +1,218 @@
+{
+ "day": "2027-01-01",
+ "engine": "V65",
+ "kind": "lock",
+ "own_view_first": true,
+ "review": {
+  "alternative": {
+   "chance": 0.010913,
+   "change_in_expected_hits": -6.7e-05,
+   "instead_of": [
+    "1-1",
+    "0-1"
+   ],
+   "its_chance": 0.01098,
+   "line": [
+    "1-1",
+    "2-1"
+   ],
+   "test": "matched on the same pair in the prospective register; five likeliest lines stay unless this wins there",
+   "used": false
+  },
+  "changes_scores": false,
+  "either_match_ends_all": {
+   "assumes": "the two matches are independent",
+   "chance": 0.65581,
+   "event": "Millwall score 2 or more or 3 or more goals"
+  },
+  "matches": [
+   {
+    "distinct_scores": 3,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.32114,
+       "V64": 0.3191,
+       "exact-score prices": 0.32235
+      },
+      "chance": 0.32042,
+      "event": "Millwall score 2 or more",
+      "match": "Millwall v Wolves"
+     },
+     {
+      "by_source": {
+       "V63": 0.29079,
+       "V64": 0.28463,
+       "exact-score prices": 0.30073
+      },
+      "chance": 0.28863,
+      "event": "4 or more goals",
+      "match": "Millwall v Wolves"
+     },
+     {
+      "by_source": {
+       "V63": 0.27307,
+       "V64": 0.2752,
+       "exact-score prices": 0.26743
+      },
+      "chance": 0.27381,
+      "event": "Millwall win",
+      "match": "Millwall v Wolves"
+     },
+     {
+      "by_source": {
+       "V63": 0.20607,
+       "V64": 0.20908,
+       "exact-score prices": 0.20066
+      },
+      "chance": 0.20712,
+      "event": "Wolves fail to score",
+      "match": "Millwall v Wolves"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.28863,
+     "lines_with_two_goals_or_fewer": 4,
+     "most_goals_on_a_line": 3
+    },
+    "lines": 5,
+    "match": "Millwall v Wolves",
+    "teams": {
+     "Millwall": {
+      "chance_of_exactly_that": 0.3688,
+      "chance_of_no_goal": 0.31077,
+      "lines_needing_no_goal": 1,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     },
+     "Wolves": {
+      "chance_of_exactly_that": 0.33144,
+      "chance_of_no_goal": 0.20712,
+      "lines_needing_no_goal": 0,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.46021,
+      "lines": 2
+     },
+     "draw": {
+      "chance": 0.26598,
+      "lines": 3
+     },
+     "home": {
+      "chance": 0.27381,
+      "lines": 0
+     }
+    }
+   },
+   {
+    "distinct_scores": 3,
+    "ending_events": [
+     {
+      "by_source": {
+       "V63": 0.49377,
+       "V64": 0.49307,
+       "exact-score prices": 0.50068
+      },
+      "chance": 0.49353,
+      "event": "3 or more goals",
+      "match": "Abha v Al-Fateh"
+     },
+     {
+      "by_source": {
+       "V63": 0.39658,
+       "V64": 0.40268,
+       "exact-score prices": 0.40237
+      },
+      "chance": 0.39871,
+      "event": "Abha score 2 or more",
+      "match": "Abha v Al-Fateh"
+     },
+     {
+      "by_source": {
+       "V63": 0.36596,
+       "V64": 0.35838,
+       "exact-score prices": 0.36988
+      },
+      "chance": 0.36331,
+      "event": "Al-Fateh score 2 or more",
+      "match": "Abha v Al-Fateh"
+     },
+     {
+      "by_source": {
+       "V63": 0.27328,
+       "V64": 0.27152,
+       "exact-score prices": 0.28209
+      },
+      "chance": 0.27267,
+      "event": "4 or more goals",
+      "match": "Abha v Al-Fateh"
+     }
+    ],
+    "goals_ceiling": {
+     "chance_of_more": 0.49353,
+     "lines_with_two_goals_or_fewer": 5,
+     "most_goals_on_a_line": 2
+    },
+    "lines": 5,
+    "match": "Abha v Al-Fateh",
+    "teams": {
+     "Abha": {
+      "chance_of_exactly_that": 0.35221,
+      "chance_of_no_goal": 0.24907,
+      "lines_needing_no_goal": 1,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     },
+     "Al-Fateh": {
+      "chance_of_exactly_that": 0.36062,
+      "chance_of_no_goal": 0.27607,
+      "lines_needing_no_goal": 1,
+      "lines_with_it": 4,
+      "most_repeated_goals": 1
+     }
+    },
+    "winners": {
+     "away": {
+      "chance": 0.34022,
+      "lines": 1
+     },
+     "draw": {
+      "chance": 0.2734,
+      "lines": 3
+     },
+     "home": {
+      "chance": 0.38638,
+      "lines": 1
+     }
+    }
+   }
+  ],
+  "must_stay_scoreless_on_every_line": [],
+  "no_line_hits": 0.93506,
+  "one_event_ends_all": {
+   "chance": 0.49353,
+   "event": "3 or more goals",
+   "match": "Abha v Al-Fateh"
+  },
+  "strongest_contrary_evidence": {
+   "event": "3 or more goals",
+   "its_chance": 0.50068,
+   "match": "Abha v Al-Fateh",
+   "source": "exact-score prices",
+   "spread_between_sources": 0.00761,
+   "used_chance": 0.49353
+  },
+  "version": "zz-critic-2"
+ },
+ "source_sha256": "8126ee40fb41956030771051e69431fcdef2ffe38aa3a379ba9328bf28c78667",
+ "text": [
+  "All 5 lines miss if this happens in Abha v Al-Fateh — 3 or more goals (49%).",
+  "Assuming independent matches, the chance of at least one of these events (Millwall score 2 or more or 3 or more goals) is 66%."
+ ],
+ "track": "official",
+ "written_at": "2026-12-31T13:00:57.886271+00:00"
+}
