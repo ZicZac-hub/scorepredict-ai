@@ -454,7 +454,8 @@ def step(root, clock, env, post, request, days, nearest, s, scores, github=None)
         open_ = any(q[0] == "prices" and q[1] == day for q in wanted(root, later, [day], lambda d: S.opens(root, d, later)[0])) if key and not off else False
         broke = H.affordable(root, later.date().isoformat(), "prices") == 0
         if not open_ or broke or later - C.utc(recs["V67"]["cutoff"]) >= GIVE_UP:
-            words.append(f"{day}: unofficial pick {make_pick(root, day, clock, s, service)}")
+            unasked = "the day's money for price questions was used" if open_ and broke and service == "ready" else service
+            words.append(f"{day}: unofficial pick {make_pick(root, day, clock, s, unasked)}")
     apart(grade, root, scores(), later)
     return {"service": service, "words": words, "dollars": cost, "requests": used, "faults": wrong, "compared": new, "spent_today": H.spent(root, later.date().isoformat()), "record": record(root)}
 
