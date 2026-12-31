@@ -1151,6 +1151,20 @@
         ...r.why.map(w => el('p', {}, el('b', {}, w.kind[0].toUpperCase() + w.kind.slice(1) + (w.sure ? '. ' : ' (a guess, not proven). ')), w.text)),
         el('p', {}, el('b', {}, 'Next test. '), r.next))].filter(Boolean);
   }
+  /* The same two matches with lines that do not all lean on one team. For comparison: never the pick. ``b``: v65_beside.view or of_grids. */
+  function balancedBox(b) {
+    if (!b) return null;
+    const row = (name, value, note) => el('div', { cls: 'reviewrow' }, el('span', {}, name), el('b', {}, value, note && el('small', { style: 'display:block;font-weight:400' }, note)));
+    const why = { 'both teams': 'In neither match do all five need one result, and no team stands on 0 goals in all five.', 'result only': 'In neither match do all five need one result. A goal for every team would have cost too much.',
+      'rule B': 'Covering both teams would have cost too much here, so these are the official lines.' }[b.step];
+    return el('section', { cls: 'card panel review balanced' }, el('h2', {}, 'Balanced five'),
+      el('p', {}, 'The same two matches, for comparison. Not the official pick, and it has its own record.'),
+      ...b.lines.map(([x, y], i) => row(`${i + 1}. ${dash(x)} + ${dash(y)}`, '')),
+      row('Estimate, not a guarantee', (100 * b.coverage).toFixed(1) + '%'), why && el('small', { style: 'display:block' }, why),
+      b.provisional && el('small', { style: 'display:block' }, 'Provisional. These can change until the lock.'),
+      b.result && row('Result', b.result === 'won' ? 'Hit' : 'Missed'),
+      b.record ? row('Its own record', `${b.record.won} won, ${b.record.lost} lost`, `${b.record.expected.toFixed(1)} expected · the official five won ${b.record.official_won} on the same days`) : !b.provisional && row('Its own record', 'none finished yet'));
+  }
   /* The engine that makes the picks now: since when, how it was tested, its own record. */
   function releaseBox(d) {
     const s = (data.service || {}).release;
@@ -1397,7 +1411,7 @@
       el('section', { cls: 'glass facts' }, ...facts.filter(Boolean)),
       !ten && namedBox(d),
       !ten && aheadBox(d),
-      why, ...(ten ? [] : unofficialBoxes(d.day)), mine(d.day), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
+      why, ...(ten ? [] : unofficialBoxes(d.day)), mine(d.day), !ten && balancedBox(((d.standing || {}).made || {}).balanced), !ten && riskBox(d), !ten && standingBox(d), !ten && releaseBox(d), !ten && readyBox(d),
       !ten && weekBox(),
       !ten && !done && matchResearch(((data.agents || {}).matches || []).filter(m => d.games.some(g => g.id === m.fixture_id)), 'Match research'),
       !ten && decisionBox(d),

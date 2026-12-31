@@ -344,3 +344,49 @@ def test_a_restart_after_a_lost_publication_keeps_the_same_record(live):
 def test_sydney_midnight_follows_daylight_saving(day, utc):
     at = O.midnight(day)
     assert at == V.utc(utc) and V.sydney_day(at) == day and V.sydney_day(at - M) < day
+
+
+# ------------------------------------------------------------------ the balanced five beside the official one
+
+def critics(root, at):
+    o = agents.Orchestrator(root, now=at, env={})
+    o.load()
+    return agents.Context(o, "zz-critic", {"kind": "review"})
+
+
+def test_the_critic_seals_it_after_a_real_lock_and_the_audit_counts_each_apart(live, monkeypatch):
+    import v65_beside
+    import v65_site as page
+    import zz_agent_critic as critic
+    live["tick"]()
+    rec, root = live["saved"](), live["root"]
+    monkeypatch.setattr(v65_beside, "datetime", type("Clock", (), {"now": staticmethod(lambda tz=None: NOW + M)}))
+    critic.task(critics(root, NOW + M))
+    x = read(v65_beside.path(root, DAY))
+    assert x["source"] == rec["record_sha256"] and x["fives"]["official"]["lines"] == rec["lines"] and live["saved"]() == rec
+    a, b = (leg["fixture"] for leg in rec["legs"])
+    scores = x["fives"]["second"]["lines"][0]
+    hit = [[int(n) for n in s.split("-")] for s in scores]
+    monkeypatch.setattr(V, "_results", lambda _: {**final(a, *hit[0]), **final(b, *hit[1])})
+
+    def audit():
+        Z65.audit(context(root, KO + 200*M, agent="zz-audit"))
+        return read(Z65.folder(root)/"scoreboard.json")["beside"]
+    t = audit()
+    assert t["days"] == 1 and t["second"]["hits"] == 1 and t["official"]["hits"] == int(scores in rec["lines"]) and t["invalid"] == 0
+    made = page.of_record(root, DAY, rec, "official", scores)["balanced"]
+    assert made["result"] == ("won" if scores in made["lines"] else "lost") and made["record"]["won"] + made["record"]["lost"] == 1
+    v65_beside.path(root, DAY).write_text("corrupt")
+    t = audit()
+    assert t["days"] == 0 and t["invalid"] == 1 and page.of_record(root, DAY, rec)["balanced"] is None
+
+
+def test_a_fault_beside_the_five_never_stops_the_critic(live, monkeypatch):
+    import v65_beside
+    import zz_agent_critic as critic
+    live["tick"]()
+
+    def broken(*a):
+        raise ValueError("broken")
+    monkeypatch.setattr(v65_beside, "capture", broken)
+    assert critic.task(critics(live["root"], NOW + M))["metrics"]["reviewed"]
