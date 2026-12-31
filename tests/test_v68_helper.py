@@ -217,6 +217,16 @@ class Claude:
                        "usage": {"input_tokens": self.use[0], "output_tokens": self.use[1], "server_tool_use": {"web_search_requests": self.use[2]}}})
 
 
+def test_every_question_asks_the_service_to_keep_what_it_has_read(tmp_path):
+    """Without the mark each search or opened page makes Claude read everything before it again at the full price. The first real question
+    about announced line-ups cost US$0.61 that way on 31 December 2026."""
+    service = Claude()
+    service.now = C.utc("2026-12-31T11:00:00Z")
+    for kind in H.ASK:
+        H.converse(KEY["ANTHROPIC_API_KEY"], kind, "\n".join(("Match number: 1", "Kickoff: 2026-12-31T12:00:00+00:00", H.ASK[kind])), service)
+    assert len(service.sent) == 3 and all(x["cache_control"] == {"type": "ephemeral"} for x in service.sent)
+
+
 def work(root, at, claude, env=KEY, request=None):
     clock = ticking(at, .01)
     if claude:

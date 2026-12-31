@@ -35,13 +35,14 @@ import v68_config as C
 VERSION = "v68-helper-1"
 SONNET, HAIKU = "claude-sonnet-5-6", "claude-haiku-5-5"
 MODELS = {"news": HAIKU, "line-ups": SONNET, "prices": HAIKU}      # the small model named the same absent players for a tenth of the price. Announced or predicted needs the larger one
-CEILING = {"prices": 1.1, "news": 1.3, "line-ups": 1.7}     # of V68's share of the day's one limit: a question of this kind starts only below it
+CEILING = {"prices": 1.05, "news": 1.15, "line-ups": 1.7}      # of V68's share of the day's one limit: a question of this kind starts only below it
 MOST = {"news": .15, "line-ups": .3, "prices": .15}        # dollars one question is expected to cost at most. A dearer one that was seen counts instead
 SECONDS = 170                                # how long one question may take, with everything it is continued with
 ROOM = 9000                                  # tokens an answer may have
 TOGETHER = 3                                 # questions at the same time, and in one pass
 NEW = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 4}, {"type": "web_fetch_20260318", "name": "web_fetch", "max_uses": 5, "max_content_tokens": 9000, "use_cache": False, "allowed_callers": ["direct"]}]
 OLD = [NEW[0], {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 5, "max_content_tokens": 9000}]
+KEEP = {"type": "ephemeral"}                  # with this mark the service reads earlier results of the same question from its cache. Without it every step pays for all of them again
 OLD_TYPES = tuple(t["type"] for t in OLD)
 KEY_CHECK = C.timedelta(hours=6)
 WAIT = {"billing problem": C.timedelta(hours=1), "invalid credentials": C.timedelta(hours=1), "rate-limited": C.timedelta(minutes=10), "unavailable": C.timedelta(minutes=10), "refused": C.timedelta(hours=6)}
@@ -192,7 +193,7 @@ def converse(key, kind, text, post):
                 left = end - time.monotonic()
                 if left < 10:
                     raise TimeoutError("this question took too long")
-                got = request(key, {"model": model, "max_tokens": ROOM, "messages": talk, "tools": NEW if form == "new" else OLD}, post, left)
+                got = request(key, {"model": model, "max_tokens": ROOM, "messages": talk, "tools": NEW if form == "new" else OLD, "cache_control": KEEP}, post, left)
                 use = got.get("usage") or {}
                 paid, n = paid + dollars_of(model, use), n + int((use.get("server_tool_use") or {}).get("web_search_requests") or 0)
                 blocks += got["content"]
