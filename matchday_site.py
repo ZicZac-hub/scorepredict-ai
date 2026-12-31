@@ -699,7 +699,7 @@ def _v56_doubles(root, cutoff, finals, v, big):
                          "measured_xg": None, "missing": 0, "checks": 0, "prices": prices}
                         for f, lineup, known, prices in zip(row["fixtures"], row["lineups"], row["known"], row["prices"])]}
         item["risk"] = _risk_view(row["risk"])
-        item["standing"]["made"] = _v65("of_record", root, day, row["record"])
+        item["standing"]["made"] = _v65("of_record", root, day, row["record"], "official", row["actual_scores"])
         item["ahead"] = _ahead(root, day)
         out[day] = item
     for day in O.closed_days(root, cutoff):

@@ -38,6 +38,15 @@ The replacement must meet the same 95% line threshold, 5% total floor and groupe
 
 After both regulation scores are verified, the audit reproduces the observation against the sealed decision and counts hits gained and lost in `coverage_trial` in `data/zz_agents/v65/scoreboard.json`. Damaged comparisons are excluded and flagged. Missing observations stay missing. No result automatically changes the official five. Before a lock this release can be reverted. After a lock preserve the validator and its date-specific rule for replay. The approved change expires automatically for later match days.
 
+### Beside the official five: "Balanced five" and "second five"
+
+Owner, 31 December 2026. The official lines do not change. After a real official lock the critic seals one record a day in `data/zz_agents/v65/beside/`, before the first kickoff:
+
+- **Balanced five:** the same two matches and grids. In neither match may all five lines need one result, or leave one team on 0 goals. At most two of the five likeliest pairs are replaced by pairs ranked 6 to 40, only when 92.5% of their chance and the 5% floor stay. Otherwise only the result is covered, otherwise the official five stand. The rule is `balanced_five.py`, the one V68 issues.
+- **Second five:** the pairs ranked 6 to 10.
+
+The page shows the balanced five with its own wins and losses. The audit works each record out again from the sealed decision before it grades it (`beside` in `data/zz_agents/v65/scoreboard.json`). A day without a sealed record is not counted. A replay of 3,432 matches showed level hits: [research/v68/BALANCED.md](research/v68/BALANCED.md). To take it back, revert the pull request: no official record refers to it.
+
 ## V65 chooses the two matches itself, days ahead
 
 From **30 December 2026** only V65 chooses the official pair (owner, 28 December 2026). Matches the owner gives go into `v59_owner_pair.EXTRAS` and are the **unofficial** pair, locked and graded apart. An entry in `PAIRS` for such a day is read as unofficial too.

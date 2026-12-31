@@ -168,6 +168,7 @@ def _cases(root):
 def task(ctx):
     """Review what is about to lock and what has just locked. Own view first, then the others' views beside it."""
     import zz_agent_v65 as shared
+    import v65_beside
     import v65_coverage
     found, asked, summary = [], [], []
     for item in shared.sets(ctx.root, ctx.now):
@@ -176,6 +177,10 @@ def task(ctx):
             v65_coverage.capture(ctx.root, item, ctx.now)
         except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError) as exc:
             ctx.issue("coverage_trial", item["day"], f"Could not record the separate trial ({type(exc).__name__})", "zz-critic")
+        try:
+            v65_beside.capture(ctx.root, item, ctx.now)
+        except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError) as exc:
+            ctx.issue("beside_the_five", item["day"], f"Could not record the balanced five ({type(exc).__name__})", "zz-critic")
         kind = "lock" if item["locked"] else "preview"
         path = _path(ctx.root, item["day"], item["track"], kind)
         old = read(path)
