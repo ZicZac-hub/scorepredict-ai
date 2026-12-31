@@ -135,7 +135,7 @@ function risks(d) {
   return section('Risk analysis', 'An uncovered result rules out all five lines. A score needed on four lines leaves one other chance.',
     el('div', { cls: 'cols' }, ['A', 'B'].map(letter => el('div', {}, el('h3', {}, `Match ${letter}`), x.weaknesses.filter(w => w.match === letter).map(w => el('div', { cls: 'risk' }, el('span', {}, w.text.split(': ').slice(1).join(': ')), el('span', { cls: 'nums' }, pct(w.ends_all, 0)), meter(w.ends_all)))))),
     el('p', { cls: 'small' }, `${STEPS[(x.rule || {}).step] || 'Line five may move when all five need one result.'} ${f ? `${(f.swaps || [{ out: f.original, in: f.replacement }]).map(s => `${s.in.line.join(' and ')} stands instead of ${s.out.line.join(' and ')}`).join(', and ')}. That costs ${pct(f.coverage_before - f.coverage_after, 2)} of chance.` : 'These are the five likeliest pairs.'}`),
-    (x.beside || []).length ? [el('h3', {}, 'The older rules on this pair'), table(['Rule', 'Five lines', 'Together'], x.beside.map(k => [[el('b', {}, k.name), ' ', k.rule], k.different ? lines(k.lines) : 'the same five', pct(k.coverage, 2)]), [2]), el('p', { cls: 'small' }, 'Shown for comparison and counted apart. They are not the pick.')]
+    (x.beside || []).length ? [el('h3', {}, 'Other fives on this pair'), table(['Rule', 'Five lines', 'Together'], x.beside.map(k => [[el('b', {}, k.name), ' ', k.rule], k.different ? lines(k.lines) : 'the same five', pct(k.coverage, 2)]), [2]), el('p', { cls: 'small' }, 'Shown for comparison and counted apart. They are not the pick.')]
       : a.different ? [el('h3', {}, 'Alternative five'), el('p', {}, lines(a.lines)), el('p', { cls: 'small' }, `${pct(a.coverage)} together. ${a.rule}. It is shown for comparison and counted apart, and it is not the pick.`)] : null);
 }
 const STEPS = {
@@ -262,6 +262,7 @@ function csv() {
   const link = el('a', { href: URL.createObjectURL(new Blob([rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'v68-testing-record.csv' });
   document.body.append(link); link.click(); link.remove();
 }
+const OTHERS = { B: 'Rule B, the earlier rule', H: 'Rule H, all five chosen together', '6 to 10': 'Second five, ranks 6 to 10' };
 const span = g => g && g.mean != null ? `${g.mean > 0 ? '+' : ''}${num(g.mean, 4)}${g.low != null ? ` (${num(g.low, 4)} to ${num(g.high, 4)})` : ''}` : '–';
 
 function helperRecord() {
@@ -281,6 +282,9 @@ function pageRecord() {
       m.calibration ? [el('h3', {}, 'Said and happened'), table(['Stated chance', 'Doubles', 'Said', 'Won'], m.calibration.map(c => [`${pct(c.low, 0)} to ${pct(c.high, 0)}`, c.n, pct(c.stated), `${c.hits} (${pct(c.actual)})`]), [1, 2, 3])] : null,
       t.arms ? [el('h3', {}, 'Every match all engines had forecast'), table(['Model', 'Log loss', 'In its five', 'Exact', 'V68 is better by'], ordered(t.arms, KNOWN).map(([k, a]) => ({ own: k === 'V68', cells: [k, num(a.log_loss, 4), a.in_five, a.exact, k === 'V68' ? '–' : span(a.gain_of_V68)] })), [1, 2, 3])] : null,
       b.tracks ? [el('h3', {}, 'Lock moments, counted apart'), table(['Moment', 'Finished', 'Won', 'Expected', 'Not made'], ordered(b.tracks, MOMENTS).map(([k, a]) => [k === 'midnight' ? 'Midnight, the main one' : k, a.settled, a.won, num(a.expected, 1), ['missed', 'unavailable', 'no forecast'].reduce((n, s) => n + (a.states[s] || 0), 0)]), [1, 2, 3, 4])] : null,
+      Object.keys(b.beside || {}).length ? [el('h3', {}, 'Other fives on the same pairs'), table(['Rule', 'Finished', 'Won', 'Expected', 'Won when V68 lost', 'Lost when V68 won'], ordered(b.beside, ['B', 'H', '6 to 10']).map(([k, a]) => [OTHERS[k] || k, a.pairs, a.hits, num(a.expected, 1), a.gained, a.lost]), [1, 2, 3, 4, 5])] : null,
+      b.named_pair && (b.named_pair.days || b.named_pair.waiting) ? [el('h3', {}, "V65's named pair against its best pair of all matches at midnight"), table(['Pair', 'Finished days', 'Won', 'Expected'], [['The pair V65 named early (official)', b.named_pair.days, b.named_pair.named.hits, num(b.named_pair.named.expected, 1)], ['Best pair of all matches at midnight', b.named_pair.days, b.named_pair.all_matches.hits, num(b.named_pair.all_matches.expected, 1)]], [1, 2, 3]),
+        el('p', { cls: 'small' }, `Both chosen by V65's own ranking. The same pair on ${b.named_pair.same_pair} of these days. ${b.named_pair.waiting} waiting for results. This is a comparison and changes no pick.`)] : null,
       b.levels ? [el('h3', {}, 'Agreement levels'), table(['Level', 'Forecasts', 'Finished', 'Won', 'Expected'], ordered(b.levels, LEVELS).map(([k, a]) => [k[0].toUpperCase() + k.slice(1), a.forecasts, a.settled, a.won, num(a.expected, 1)]), [1, 2, 3, 4])] : null,
       helperRecord(),
       Object.keys(data.record.outside_ai).length ? [el('h3', {}, 'Outside AI models'), table(['Service', 'Matches', 'Score in its five', 'V68 on the same'], Object.entries(data.record.outside_ai).map(([k, a]) => [k, a.matches, a.in_its_five, a.in_V68s_five]), [1, 2, 3])] : null),

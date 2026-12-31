@@ -122,11 +122,11 @@ def test_each_rule_has_its_own_wins_and_losses(tmp_path, close_teams, won):
     score = next((x for x in five[won] if all(x not in five[k] for k in five if k != won)), five[won][0])
     play(tmp_path, games, rec, score)
     g = grade(tmp_path)
-    assert g["beside_won"] == {k: score in five[k] for k in ("B", "H")}
+    assert {k: g["beside_won"][k] for k in ("B", "H")} == {k: score in five[k] for k in ("B", "H")}
     b = R.board(tmp_path, LATER, C.settings(tmp_path), R.Scores(tmp_path, LATER))
     for k in ("B", "H"):
         hit = score in five[k]
-        assert b["beside"][k] == {"pairs": 1, "hits": int(hit), "gained": int(hit and g["state"] != "won"), "lost": int(g["state"] == "won" and not hit)}
+        assert b["beside"][k] == {"pairs": 1, "hits": int(hit), "gained": int(hit and g["state"] != "won"), "lost": int(g["state"] == "won" and not hit), "expected": round(rec["beside"][k]["coverage"], 6)}
     assert b["main"]["settled"] == 1
 
 
@@ -135,7 +135,7 @@ def test_each_rule_has_its_own_wins_and_losses(tmp_path, close_teams, won):
 def test_the_page_names_the_rule_and_shows_both_older_fives(tmp_path, close_teams):
     _, rec = decided(tmp_path)
     d = W.double(tmp_path, DAY, rec, {}, {})
-    assert d["rule"]["step"] == rec["line_rule"]["step"] and [x["name"] for x in d["beside"]] == ["B", "H"] and all(len(x["lines"]) == 5 for x in d["beside"])
+    assert d["rule"]["step"] == rec["line_rule"]["step"] and [x["name"] for x in d["beside"]] == ["B", "H", "6 to 10"] and all(len(x["lines"]) == 5 for x in d["beside"])
     old = {k: v for k, v in rec.items() if k != "beside"}
     assert W.double(tmp_path, DAY, {**old, "line_rule": {k: v for k, v in rec["line_rule"].items() if k != "step"}}, {}, {})["beside"] == []          # a preview from before this version
 
