@@ -2,6 +2,8 @@
 from datetime import timedelta
 import json
 import re
+import shutil
+import subprocess
 
 import pytest
 
@@ -152,3 +154,12 @@ def test_the_page_never_writes(tmp_path):
     shown(tmp_path, LOCK + timedelta(minutes=5))
     assert {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*") if p.is_file()} == before
     assert R and S
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_page_script_can_be_read_by_a_browser(tmp_path):
+    """One apostrophe in a sentence leaves the whole page empty, and no other test here runs the script."""
+    copy = tmp_path/"app.mjs"
+    copy.write_bytes((REPO/"v68_web/app.js").read_bytes())
+    got = subprocess.run(["node", "--check", str(copy)], capture_output=True, text=True, timeout=60)
+    assert got.returncode == 0, got.stderr
