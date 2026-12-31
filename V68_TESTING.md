@@ -85,7 +85,7 @@ Claude looks on the web for what API-Football does not have yet: line-ups, absen
 | What | Limit |
 | --- | --- |
 | Football provider, V68's own requests | 160. None when the account is over 85% (60% for the whole-day price look) or the official reserve is touched |
-| Claude | $2 for everything: the research on the pair stops at $1 and takes at most 8 questions, the helper uses what is left |
+| Claude | $2 a UTC day for V65 and V68 together, by the exact model's price (`claude_costs.py`). V65's outside panel has $0.30 of it and V68 $1.70: the research on the pair stops at $0.70 and takes at most 8 questions, the helper uses what is left. The day's record of both: `data/v68/usage/claude.json` |
 | Each other AI service | 8 questions |
 | Telegram | 20 messages, only after the owner turns it on |
 

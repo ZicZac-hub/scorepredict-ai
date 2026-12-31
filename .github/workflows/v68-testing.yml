@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v68_*.py', 'balanced_five.py', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', '.github/workflows/v68-testing.yml']
+    paths: ['v68_*.py', 'balanced_five.py', 'claude_costs.py', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', '.github/workflows/v68-testing.yml']
 
 permissions:
   contents: write

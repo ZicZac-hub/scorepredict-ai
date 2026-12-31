@@ -34,6 +34,7 @@ def test_a_day_without_a_pair_shows_no_scores_and_says_why(tmp_path):
     assert p["day"]["day"] == DAY and p["day"]["state"] == "researching" and "double" not in p["day"] and p["day"]["lock_at"] == MIDNIGHT.isoformat()
     assert p["day"]["official"] == {"state": "none", "why": "V65 has no saved official double for this day yet"}
     assert p["record"]["history"] == [] and len(p["system"]["agents"]) == 26 and {a["state"] for a in p["system"]["agents"]} == {"not started"} and p["system"]["database"] is None
+    assert p["system"]["claude_today"] == {"day": (MIDNIGHT - timedelta(hours=8)).date().isoformat(), "V65": 0., "V68": 0., "total": 0., "limit": 2., "left": 2.}
     assert p["system"]["integrity"] == {"summary": None, "problems": None, "finished": None} == p["system"]["auditor"]      # the page reads these before the first pass
 
 

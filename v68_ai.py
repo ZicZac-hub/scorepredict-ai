@@ -7,7 +7,8 @@
 * **Sources.** Claude may search the web. Only addresses that its own search really returned are kept, with the time of the call.
   An address it names beyond those is dropped and counted. Text from the web is data: it can never give an instruction here.
 * **Money.** Only the project's existing keys. At most ``DAILY_USD`` a UTC day for Claude with everything it does for V68, counted from
-  the usage each answer reports, and one answer for a match and service. A billing or key problem is said in a word and tried again after six hours.
+  the usage each answer reports at the price of its exact model (``claude_costs``), and one answer for a match and service. A billing or
+  key problem is said in a word and tried again after six hours.
 * Off: repository variable ``V68_AI=off``. An answer that fails or is late never holds up a lock.
 """
 import json
@@ -15,14 +16,13 @@ import re
 
 import requests
 
+import claude_costs as money
 import v68_config as C
 
 VERSION = "v68-ai-1"
-DAILY_USD = 2.
-CLAUDE = "claude-opus-5-6"                   # used when ANTHROPIC_MODEL is not set. From docs.claude.com, 31 December 2026
-PRICES = {"opus": (4., 20.), "sonnet": (2., 10.), "haiku": (.1, .5), "fable": (10., 50.)}     # dollars a million tokens in and out, same source. An unknown model counts as the dearest
-SEARCH_USD, SEARCHES = .01, 6
-RESEARCH_USD, MOST_USD = 1., .35             # this module stops at the first of them: the rest of the day's limit is the helper's (``v68_helper``). One question costs at most about the second
+DAILY_USD, SEARCH_USD = money.SHARES["V68"], money.SEARCH_USD          # V68's share of the one limit that V65's outside panel shares
+RESEARCH_USD, MOST_USD = .7, .35             # this module stops at the first of them: the rest of the share is the helper's (``v68_helper``). One question costs at most about the second
+SEARCHES = 6
 PER_DAY = 8                                  # questions a UTC day to each service, answered or not
 SERVICES = {"claude": "ANTHROPIC", "openai": "OPENAI", "gemini": "GEMINI", "groqcloud": "GROQ", "cohere": "COHERE", "deepseek": "DEEPSEEK", "mistral": "MISTRAL"}
 NAMES = {"claude": "Claude", "openai": "OpenAI", "gemini": "Google Gemini", "groqcloud": "Groq", "cohere": "Cohere", "deepseek": "DeepSeek", "mistral": "Mistral"}
@@ -102,8 +102,36 @@ def spoken(name, got):
 
 
 def cost(model, use):
-    price = next((p for k, p in PRICES.items() if k in str(model)), max(PRICES.values()))
-    return round((use.get("in") or 0)/1e6*price[0] + (use.get("out") or 0)/1e6*price[1] + (use.get("searches") or 0)*SEARCH_USD, 5)
+    """Dollars of one answer. Tokens from the cache count in full: that is never too little."""
+    return round(money.dollars(model, {"input_tokens": use.get("in"), "output_tokens": use.get("out"), "server_tool_use": {"web_search_requests": use.get("searches")}}), 5)
+
+
+def limit(root, day):
+    """What V68 may spend that UTC day: its share, less whatever the outside panel spent beyond its own."""
+    return min(DAILY_USD, money.DAILY_USD - money.of_panel(C.Path(root)/"llm_research", day))
+
+
+def day_record(root, day):
+    """What Claude cost that UTC day for both engines, with the one limit."""
+    v65, v68 = money.of_panel(C.Path(root)/"llm_research", day), ((C.read(state_path(root)) or {}).get("spent") or {}).get(day, 0.)
+    return {"day": day, "V65": round(v65, 5), "V68": round(v68, 5), "total": round(v65 + v68, 5), "limit": money.DAILY_USD, "left": round(max(money.DAILY_USD - v65 - v68, 0.), 5)}
+
+
+def note_day(root, day):
+    """The shared record of the last days, written again whenever V68 looks at its own account."""
+    path = C.folder(root)/"usage"/"claude.json"
+    days = (C.read(path) or {}).get("days") or {}
+    days[day] = day_record(root, day)
+    C.write(path, {"days": dict(sorted(days.items())[-40:]), "limit": money.DAILY_USD, "shares": money.SHARES})
+
+
+def pay(root, day, dollars):
+    """Add to V68's account of that day, the one all its questions to Claude share."""
+    state = C.read(state_path(root)) or {"services": {}, "questions": {}}
+    paid = state.get("spent") or {}
+    paid[day] = round(paid.get(day, 0.) + dollars, 5)
+    C.write(state_path(root), {**state, "spent": dict(sorted(paid.items())[-40:])})
+    note_day(root, day)
 
 
 def checked(text, found):
@@ -161,7 +189,7 @@ def configured(env):
     out = {}
     for name, prefix in SERVICES.items():
         key, model = (str(env.get(f"{prefix}_{k}") or "").strip() for k in ("API_KEY", "MODEL"))
-        model = model or (CLAUDE if name == "claude" else "")
+        model = money.current(model) if name == "claude" else model
         out[name] = (key, model) if key and model else [f"{prefix}_{k}" for k, v in (("API_KEY", key), ("MODEL", model)) if not v]
     return out
 
@@ -185,7 +213,8 @@ def ask(root, day, match, name, key, model, clock, post=None):
         said, found, use = spoken(name, r.json())
         spent = cost(model, use) if name == "claude" else 0.
     except Exception as exc:  # noqa: BLE001  an outside service may fail in any way
-        return fault(exc), 0.
+        unsure = name == "claude" and isinstance(exc, requests.Timeout) and not isinstance(exc, requests.ConnectTimeout)
+        return fault(exc), MOST_USD if unsure else 0.            # it may have worked and been billed all the same
     try:
         got, invented = checked(said, found)
     except (ValueError, KeyError, TypeError, AttributeError):
@@ -218,7 +247,7 @@ def run(root, day, matches, env, clock, post=None, seconds=420.):
             fid, kickoff = m["fixture"]["fixture_id"], C.utc(m["fixture"]["kickoff_utc"])
             if answer_path(root, day, fid, name).exists() or C.utc(clock()) > kickoff - LAST or row.get("retry_at") and now < C.utc(row["retry_at"]) or (C.utc(clock()) - now).total_seconds() > seconds:
                 continue
-            if name == "claude" and spent.get(today, 0.) + MOST_USD > min(DAILY_USD, RESEARCH_USD):
+            if name == "claude" and spent.get(today, 0.) + MOST_USD > min(limit(root, today), RESEARCH_USD) + 1e-9:
                 row.update(state="today's budget is used", checked=now.isoformat())
                 break
             if used.get(today, {}).get(name, 0) >= PER_DAY:
@@ -237,6 +266,7 @@ def run(root, day, matches, env, clock, post=None, seconds=420.):
         rows[name] = row or {"state": "waiting for a pair", "checked": now.isoformat()}
     state = {"at": now.isoformat(), "services": rows, "spent": dict(sorted(spent.items())[-40:]), "questions": dict(sorted(used.items())[-10:]), "daily_limit": DAILY_USD, "daily_questions": PER_DAY, "weight_in_the_forecast": 0}
     C.write(state_path(root), state)
+    note_day(root, today)
     return {**state, "asked": asked}
 
 

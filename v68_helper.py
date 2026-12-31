@@ -8,7 +8,7 @@ answers below ``data/v68/helper``. No engine, no decision and no later moment of
 * **A line-up needs two sites.** On 30 December 2026 a match report named the players that had been predicted, and five of 22
   were wrong. So two different sites must show the same announced eleven. One site alone is shown as one site alone.
 * **A price list needs three bookmakers.** Names with the same win/draw/win prices are one feed and count once.
-* **Money.** One limit a UTC day for everything Claude does for V68 (``v68_ai.DAILY_USD``). A question starts only when the most
+* **Money.** One limit a UTC day for everything Claude does for V68 (``v68_ai.limit``). A question starts only when the most
   it can be expected to cost still fits, and prices leave room for the line-ups. A question without an answer counts as the most.
 * **Never in the way.** Nothing starts shortly before a lock or a later moment of V68. ``v68_unofficial`` decides when to ask.
 * Off: repository variable ``V68_HELPER=off``, or ``V68_AI=off`` for every outside AI.
@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 import numpy as np
 import requests
 
+import claude_costs as money
 import v64_model as M64
 import v67_market as K
 import v67_math as X
@@ -34,7 +35,7 @@ import v68_config as C
 VERSION = "v68-helper-1"
 SONNET, HAIKU = "claude-sonnet-5-6", "claude-haiku-5-5"
 MODELS = {"news": SONNET, "line-ups": SONNET, "prices": HAIKU}
-CEILING = {"prices": 1.3, "news": 1.6, "line-ups": 2.}      # of the day's one limit: a question of this kind starts only below it
+CEILING = {"prices": 1., "news": 1.3, "line-ups": 1.7}      # of V68's share of the day's one limit: a question of this kind starts only below it
 MOST = {"news": .35, "line-ups": .35, "prices": .2}         # dollars one question is expected to cost at most. A dearer one that was seen counts instead
 SECONDS = 170                                # how long one question may take, with everything it is continued with
 TOGETHER = 3                                 # questions at the same time, and in one pass
@@ -121,12 +122,7 @@ def spent(root, day):
     return ((C.read(ai.state_path(root)) or {}).get("spent") or {}).get(day, 0.)
 
 
-def pay(root, day, dollars):
-    """Add to the one account that the research and the helper share."""
-    state = C.read(ai.state_path(root)) or {"services": {}, "questions": {}}
-    paid = state.get("spent") or {}
-    paid[day] = round(paid.get(day, 0.) + dollars, 5)
-    C.write(ai.state_path(root), {**state, "spent": dict(sorted(paid.items())[-40:])})
+pay = ai.pay                                 # one account for the research and the helper
 
 
 def most(root, kind):
@@ -136,16 +132,11 @@ def most(root, kind):
 
 def affordable(root, day, kind):
     """How many questions of this kind still fit into the day's limit."""
-    left = min(CEILING[kind], ai.DAILY_USD) - spent(root, day)
+    left = min(CEILING[kind], ai.limit(root, day)) - spent(root, day)
     return max(0, int((left + 1e-9)//most(root, kind)))
 
 
-def dollars_of(model, use):
-    """The price of one request from its reported usage. The small model is dearer above 100,000 tokens."""
-    price = next((p for k, p in ai.PRICES.items() if k in str(model)), max(ai.PRICES.values()))
-    asked, made, again = (float(use.get(k) or 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-    many = 5. if "haiku" in str(model) and asked + made + again > 100_000 else 1.
-    return many*((asked + 1.25*made + .1*again)*price[0] + float(use.get("output_tokens") or 0)*price[1])/1e6 + int((use.get("server_tool_use") or {}).get("web_search_requests") or 0)*ai.SEARCH_USD
+dollars_of = money.dollars
 
 
 # ------------------------------------------------------------------ one question to Claude
@@ -227,7 +218,7 @@ def ask_many(root, questions, key, clock, post=None):
     planned = spent(root, today)
     for q in questions[:TOGETHER]:               # every accepted question holds its own most until it is paid
         cost = most(root, q[0])
-        if planned + cost <= min(CEILING[q[0]], ai.DAILY_USD) + 1e-9:
+        if planned + cost <= min(CEILING[q[0]], ai.limit(root, today)) + 1e-9:
             chosen.append(q)
             planned += cost
         else:

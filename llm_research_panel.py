@@ -21,6 +21,7 @@ import requests
 from persist_prematch import load_json, verified_result, write_json
 from v10_prospective import ROOT as V10_ROOT, read_latest, utc
 from source_capture_clock import capture_clock
+import claude_costs
 import v65_panel
 
 ROOT = Path("data/llm_research")
@@ -46,7 +47,7 @@ def settings(environ=None):
         key, model = ((env.get(prefix + "_" + field) or "").strip()
                       for field in ("API_KEY", "MODEL"))
         if key and model:
-            result[name] = (key, model)
+            result[name] = (key, claude_costs.current(model) if name == "claude" else model)
     return result
 
 
@@ -399,11 +400,12 @@ CLAUDE_ENDS = ("end_turn", "stop_sequence", "max_tokens", "model_context_window_
                "schema_enforcement_failed", "server_timeout")
 
 
-def _noted(note, payload):
-    """How Claude's answer ended and what it used. Only the documented words and two counts, never a text of the answer."""
+def _noted(note, payload, model):
+    """How Claude's answer ended, what it used and what that cost. Only documented words and counts, never a text of the answer."""
     end, use = payload.get("stop_reason"), payload.get("usage") or {}
     note["stop_reason"] = end if end in CLAUDE_ENDS else "other"
     note.update({k: int(use.get(k) or 0) for k in ("input_tokens", "output_tokens")})
+    note["dollars"] = round(claude_costs.dollars(model, use), 5)
 
 
 def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=False, note=None):
@@ -476,7 +478,7 @@ def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=Fals
     response.raise_for_status()
     if name == "claude" and note is not None:
         payload = response.json()
-        _noted(note, payload if isinstance(payload, dict) else {})
+        _noted(note, payload if isinstance(payload, dict) else {}, model)
     return validate_vote(_extract(response, name))
 
 
@@ -725,6 +727,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     previous_status = load_json(Path(root)/"status.json", {})
     # Retain the last actual provider diagnostic across scheduled passes with
     # no eligible fixture; an empty 15-minute run must not hide API failures.
+    # What Claude cost each UTC day. It must outlive a pass that asks nothing: the day's limit rests on it.
+    spend = (previous_status if isinstance(previous_status, dict) else {}).get("claude_spend")
+    spend = status["claude_spend"] = dict(sorted(spend.items())[-40:]) if isinstance(spend, dict) else {}
+    status["claude_limit"] = claude_costs.SHARES["V65"]
     if isinstance(previous_status, dict) and previous_status.get("last_attempt_at_utc"):
         status["last_attempt_at_utc"] = previous_status["last_attempt_at_utc"]
         status["last_attempt_errors"] = previous_status.get("last_attempt_errors") or {}
@@ -929,6 +935,13 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                 status["provider_error_details"][name] = health["error"]
                 outcomes[name] = {"state": "deferred", "retry_at": health["retry_at"]}
                 continue
+            today = observation_time().date().isoformat()
+            dearest = claude_costs.most(model, len(prompt.encode("utf-8")), CLAUDE_TOKENS) if name == "claude" else 0.
+            if name == "claude" and spend.get(today, 0.) + claude_costs.of_check(root, today) + dearest > claude_costs.SHARES["V65"]:
+                counts["deferred"] += 1
+                status["provider_error_details"][name] = {"reason": "daily_budget_used"}
+                outcomes[name] = {"state": "deferred", "reason": "daily_budget_used"}
+                continue
             counts["attempts"] += 1
             status["actual_model_requests"] += 1
             modern = name == "grok" and health.get("transport") == "responses"
@@ -963,6 +976,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                               retry_at=pause.isoformat() if pause else None)
                 if name == "grok" and not modern and detail["reason"] in LEGACY_REJECTED:
                     health.update(transport="responses", retry_at=None)
+                if name == "claude" and isinstance(exc, requests.Timeout) and not isinstance(exc, requests.ConnectTimeout):
+                    note["dollars"] = dearest        # it may have been worked out and billed all the same
+            if note.get("dollars"):
+                spend[today] = round(spend.get(today, 0.) + note["dollars"], 5)
         frozen = observation_time()
         if not votes or frozen >= utc(row["kickoff_utc"]):
             for name in votes:
