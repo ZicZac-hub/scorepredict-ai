@@ -1,19 +1,18 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 8382,
+   "completed": 8387,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T18:10:34.052097+00:00",
-   "last_result": "Official five · 3 wins from 9 verified, 1 pending, 2 skipped",
-   "last_success": "2026-12-31T18:10:34.052097+00:00",
+   "last_heartbeat": "2026-12-31T18:13:31.237763+00:00",
+   "last_result": "3 of 23 daily doubles won, 2.23 expected. Most common miss: neither real score was on any line (9 of 20)",
+   "last_success": "2026-12-31T18:13:31.237763+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-31T18:07:29.132745+00:00",
-    "baseline": 2.5,
+    "at": "2026-12-31T18:13:30.511622+00:00",
+    "baseline": 2.0,
     "follow_up": null,
     "samples": [
-     7,
      6,
      4,
      1,
@@ -60,10 +59,11 @@
      4,
      3,
      2,
-     1
+     1,
+     0
     ],
     "signal": "Unsettled matches",
-    "value": 1
+    "value": 0
    },
    "problems": {},
    "unavailable": 0
@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 26174,
+   "completed": 26183,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T18:10:27.545806+00:00",
+   "last_heartbeat": "2026-12-31T18:14:51.462074+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-02: saved, not locked, 2 of 2 matches have prices the lock accepts",
-   "last_success": "2026-12-31T18:10:27.545806+00:00",
+   "last_success": "2026-12-31T18:14:51.462074+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T18:00:22.087607+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 27432,
+   "completed": 27442,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T18:10:25.741598+00:00",
-   "last_result": "V66 shadow · 1742 fixtures checked · 0 updates · 0 dates need review",
-   "last_success": "2026-12-31T18:10:25.741598+00:00",
+   "last_heartbeat": "2026-12-31T18:14:50.612459+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2026-12-31T18:14:50.612459+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T18:05:18.895605+00:00",
@@ -480,19 +480,18 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 3931,
+   "completed": 3935,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T18:10:32.145835+00:00",
-   "last_result": "26 matches followed (4 official, 0 unofficial, 3 most predictable, 12 of V65's favourites for the week, 7 other matches of the coming days); 7 updated",
-   "last_success": "2026-12-31T18:10:32.145835+00:00",
+   "last_heartbeat": "2026-12-31T18:13:26.637246+00:00",
+   "last_result": "Five-line training used 672 historical pairs, 503 tested on later days",
+   "last_success": "2026-12-31T18:13:26.637246+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2026-12-31T18:10:24.540745+00:00",
+    "at": "2026-12-31T18:13:22.165059+00:00",
     "baseline": 2.9348,
     "follow_up": null,
     "samples": [
-     2.9339,
      2.9326,
      2.9326,
      2.9335,
@@ -539,10 +538,11 @@
      2.9355,
      2.9361,
      2.9362,
-     2.9362
+     2.9362,
+     2.9359
     ],
     "signal": "Score prediction loss",
-    "value": 2.9362
+    "value": 2.9359
    },
    "problems": {},
    "unavailable": 0
@@ -1560,15 +1560,6 @@
  },
  "messages": [
   {
-   "about": "match research 2026-12-31 03",
-   "answer": "76 match reports checked, 679 recent scores compared with verified finals, 0 wrong",
-   "at": "2026-12-31T03:00:37.835593+00:00",
-   "from": "zz-scores",
-   "outcome": "done",
-   "task": "matches_check",
-   "to": "zz-audit"
-  },
-  {
    "about": "2026-12-31T03:20:27.200739+00:00",
    "answer": "V66 shadow · 1740 fixtures checked · 0 updates · 1 dates need review",
    "at": "2026-12-31T03:20:44.593932+00:00",
@@ -2098,45 +2089,30 @@
    "outcome": "done",
    "task": "matches_check",
    "to": "zz-audit"
+  },
+  {
+   "about": "live over earlier",
+   "answer": "live over earlier: Needs more unseen games: 20 of 28 days",
+   "at": "2026-12-31T18:13:28.355635+00:00",
+   "from": "zz-scores",
+   "outcome": "done",
+   "task": "review",
+   "to": "zz-audit"
   }
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
-   "zz-critic",
    "zz-data",
-   "zz-market",
-   "zz-news",
-   "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-pairs"
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-31T18:10:34.066787+00:00",
+  "last_tick": "2026-12-31T18:14:51.475873+00:00",
   "left": 0,
-  "ran": 13,
-  "seconds": 15.7
+  "ran": 2,
+  "seconds": 3.0
  },
  "reviews": [
-  {
-   "at": "2026-12-21T16:23:03.811015+00:00",
-   "by": "zz-audit",
-   "changes_the_live_model": false,
-   "decision": "more_data",
-   "from": "zz-scores",
-   "gain": {
-    "better": "live",
-    "days": 10,
-    "gain": 0.00375,
-    "games": 909,
-    "high": 0.00656,
-    "low": 0.00051,
-    "worse": "earlier"
-   },
-   "subject": "live over earlier",
-   "why": "Needs more unseen games: 909 of 1,000 games and 10 of 28 days"
-  },
   {
    "at": "2026-12-21T20:21:40.872859+00:00",
    "by": "zz-audit",
@@ -2658,6 +2634,24 @@
    },
    "subject": "live over earlier",
    "why": "Needs more unseen games: 19 of 28 days"
+  },
+  {
+   "at": "2026-12-31T18:13:26.976861+00:00",
+   "by": "zz-audit",
+   "changes_the_live_model": false,
+   "decision": "more_data",
+   "from": "zz-scores",
+   "gain": {
+    "better": "live",
+    "days": 20,
+    "gain": 0.00352,
+    "games": 1651,
+    "high": 0.00558,
+    "low": 0.00082,
+    "worse": "earlier"
+   },
+   "subject": "live over earlier",
+   "why": "Needs more unseen games: 20 of 28 days"
   }
  ],
  "slots": {
@@ -2688,7 +2682,7 @@
   "zz-pairs.v66": 5995802,
   "zz-pairs.week_plan": 999300,
   "zz-scores.compare_models": 499650,
-  "zz-scores.fit": 499649,
+  "zz-scores.fit": 499650,
   "zz-scores.five_fit": 499650,
   "zz-scores.ideas": 499649,
   "zz-scores.matches": 2997901,
