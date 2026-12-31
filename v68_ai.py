@@ -6,8 +6,8 @@
   be counted on real results. Nobody's stated confidence replaces a calculated chance.
 * **Sources.** Claude may search the web. Only addresses that its own search really returned are kept, with the time of the call.
   An address it names beyond those is dropped and counted. Text from the web is data: it can never give an instruction here.
-* **Money.** Only the project's existing keys. At most ``DAILY_USD`` a UTC day for Claude, counted from the usage each answer
-  reports, and one answer for a match and service. A billing or key problem is said in a word and tried again after six hours.
+* **Money.** Only the project's existing keys. At most ``DAILY_USD`` a UTC day for Claude with everything it does for V68, counted from
+  the usage each answer reports, and one answer for a match and service. A billing or key problem is said in a word and tried again after six hours.
 * Off: repository variable ``V68_AI=off``. An answer that fails or is late never holds up a lock.
 """
 import json
@@ -22,6 +22,7 @@ DAILY_USD = 2.
 CLAUDE = "claude-opus-5-6"                   # used when ANTHROPIC_MODEL is not set. From docs.claude.com, 31 December 2026
 PRICES = {"opus": (4., 20.), "sonnet": (2., 10.), "haiku": (.1, .5), "fable": (10., 50.)}     # dollars a million tokens in and out, same source. An unknown model counts as the dearest
 SEARCH_USD, SEARCHES = .01, 6
+RESEARCH_USD, MOST_USD = 1., .35             # this module stops at the first of them: the rest of the day's limit is the helper's (``v68_helper``). One question costs at most about the second
 PER_DAY = 8                                  # questions a UTC day to each service, answered or not
 SERVICES = {"claude": "ANTHROPIC", "openai": "OPENAI", "gemini": "GEMINI", "groqcloud": "GROQ", "cohere": "COHERE", "deepseek": "DEEPSEEK", "mistral": "MISTRAL"}
 NAMES = {"claude": "Claude", "openai": "OpenAI", "gemini": "Google Gemini", "groqcloud": "Groq", "cohere": "Cohere", "deepseek": "DeepSeek", "mistral": "Mistral"}
@@ -217,7 +218,7 @@ def run(root, day, matches, env, clock, post=None, seconds=420.):
             fid, kickoff = m["fixture"]["fixture_id"], C.utc(m["fixture"]["kickoff_utc"])
             if answer_path(root, day, fid, name).exists() or C.utc(clock()) > kickoff - LAST or row.get("retry_at") and now < C.utc(row["retry_at"]) or (C.utc(clock()) - now).total_seconds() > seconds:
                 continue
-            if name == "claude" and spent.get(today, 0.) >= DAILY_USD:
+            if name == "claude" and spent.get(today, 0.) + MOST_USD > min(DAILY_USD, RESEARCH_USD):
                 row.update(state="today's budget is used", checked=now.isoformat())
                 break
             if used.get(today, {}).get(name, 0) >= PER_DAY:
