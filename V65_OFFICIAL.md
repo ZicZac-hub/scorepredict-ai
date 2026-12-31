@@ -172,6 +172,10 @@ Live means it can change a V65 score or decision. Research means it is computed,
 
 The panel of outside services asks about V65's two matches first. If they have no record in the older V8 study, which covers fewer leagues, `v65_panel.py` gives the services the project's own stored facts: form, meetings, rest, players, line-ups, bookmakers' result prices and what is missing. They never get an engine's scores or lines, or text found on the web. A match is asked about once, inside the panel's existing two places per run and its six-hour rhythm. The answers are in `data/llm_research/v65`, have weight 0, and count for a pick only if they arrived before its cutoff.
 
+## Claude as data checker
+
+V68's worker keeps a card for each match of V65's official and unofficial pairs: what is present, old, missing or in conflict, and what Claude found for it on pages it really opened. It has no weight and V65 never reads it. See `V68_TESTING.md`. Off: repository variable `V68_HELPER=off`.
+
 ## Register and criteria, fixed on 28 December 2026
 
 * **Compared:** V63, V64, V65 and exact-score prices, on the same matches and moments. Official and unofficial pairs have separate tables. The pair V65 would have chosen alone is a third, private study.

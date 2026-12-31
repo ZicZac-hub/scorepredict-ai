@@ -35,6 +35,7 @@ MEASURED = 5                                 # matches with measured expected go
 AGAIN = C.timedelta(minutes=15)              # a card is worked out again after this, sooner when an answer arrived or a kickoff is near
 NEAR = C.timedelta(minutes=95)
 NOT_KNOWN = "not known. An empty or missing list says nothing about who is out"
+PRICE_WORDS = {"provider expired": "the bookmakers changed them too long ago to count", "receipt expired": "downloaded too long ago to count", "missing": "none received"}
 WHO = {"official": "V65 official", "unofficial": "V65 unofficial", "unofficial_2": "V65 unofficial 2"}
 
 
@@ -112,7 +113,7 @@ def _one(root, view, day, fixture, who, now, row, settings, old, results):
         items += [_item("kickoff time", state, C.stamp(row["ko"]).isoformat(), "API-Football", seen.isoformat()), _item("teams", state, f"{row['home']} v {row['away']}, numbers {row['h']} and {row['a']}", "API-Football", seen.isoformat())]
     got, why = K.answer(view, fixture, now, settings)
     newest = collector.newest(root, fid)
-    items.append(_item("prices", "present", f"{len(got['lists'])} bookmakers", "API-Football", got["newest_receipt"]) if got else _item("prices", "old" if newest else "missing", str(why).replace("prices: ", ""), "API-Football" if newest else None, newest and newest.isoformat()))
+    items.append(_item("prices", "present", f"{len(got['lists'])} bookmakers", "API-Football", got["newest_receipt"]) if got else _item("prices", "old" if newest else "missing", PRICE_WORDS.get(str(why).replace("prices: ", ""), str(why).replace("prices: ", "")), "API-Football" if newest else None, newest and newest.isoformat()))
     gone = P.absences(view, fixture, now)
     items += [_absent(gone, name, now) for name in ("injuries", "suspensions")]
     sheet, at = P.published(view, fixture, now)

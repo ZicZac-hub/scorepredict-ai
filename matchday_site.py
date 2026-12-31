@@ -787,6 +787,23 @@ def _unofficial_waits(rows):
     return {r["day"] if r["track"] == "unofficial" else f"{r['day']} {r['track']}": r.pop("problems") for r in rows if "problems" in r}
 
 
+def _data_check(root, now):
+    """What had been received for each match of the official and the owner's own pairs, and what Claude found for it. Weight zero."""
+    try:
+        import v68_ai
+        import v68_check
+        from v68_config import later, sydney_day
+        today, out = sydney_day(now), {}
+        for n in range(-3, 3):
+            rows = [v68_check.view(c) for c in v68_check.cards(root, later(today, n)) if any(w.startswith("V65") for w in c["for"])]
+            if rows:
+                out[later(today, n)] = rows
+        return {"days": out, "today": v68_ai.day_record(root, now.date().isoformat())}
+    except Exception:  # noqa: BLE001  the page never depends on it
+        LOG.exception("The data check is unavailable")
+        return {"days": {}, "today": None}
+
+
 def _unofficial_made(root, rows):
     """How each unofficial pick was made and what its review says: shown with the pick's details, which may name engines."""
     try:
@@ -1108,7 +1125,7 @@ def build(root=None, now=None, *, history=True):
             "results": [p for p in reversed(picks) if isinstance(p["won"], bool)],
             "picks": picks, "highlight_games": all_games, "doubles": doubles, "unofficial": unofficial, "week": _week(root, cutoff) if website_routing.shows(website_routing.V56_BIG, today) else None,
             **_v64(root, cutoff, finals),
-            "prediction_archive": prediction_archive, "service": {**_service(base, doubles, today), "unofficial_made": _unofficial_made(root, unofficial), "unofficial_waits": waits},
+            "prediction_archive": prediction_archive, "service": {**_service(base, doubles, today), "unofficial_made": _unofficial_made(root, unofficial), "data_check": _data_check(root, datetime.now(timezone.utc)), "unofficial_waits": waits},
             "outcome_results": outcome_results, "outcome_summary": _outcome_summary(outcome_results),
             "agents": _agents(root, cutoff),
             "performance": {"single": _performance(picks, "won"),

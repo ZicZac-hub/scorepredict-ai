@@ -172,3 +172,29 @@ def test_a_test_outside_the_worker_counts_for_its_day(tmp_path, monkeypatch):
     monkeypatch.setattr(money, "OUTSIDE", {"2026-12-31": .93})
     assert ai.limit(tmp_path, "2026-12-31") == pytest.approx(2 - .93 - .3) and ai.limit(tmp_path, "2027-01-01") == pytest.approx(1.7)
     assert ai.day_record(tmp_path, "2026-12-31")["total"] == pytest.approx(.93) and ai.day_record(tmp_path, "2026-12-31")["tests"] == .93
+
+
+# ------------------------------------------------------------------ the two pages
+
+def test_both_pages_show_found_missing_source_time_and_cost(tmp_path):
+    import matchday_site as site
+    import v68_site as page68
+    rows, rec = decided(tmp_path)
+    named(tmp_path, [f["fixture_id"] for f in rec["fixtures"]])
+    A.run_agent(A.Work(tmp_path, ticking(LOCK + timedelta(seconds=30), .01), {}), "pair-selection")
+    helped(tmp_path, LOCK + timedelta(minutes=2), Claude())
+    page68._CACHE.clear()
+    day = page68.payload(tmp_path, LOCK + timedelta(minutes=4), DAY)["day"]
+    own = site._data_check(tmp_path, LOCK + timedelta(minutes=4))
+    json.dumps([day, own], allow_nan=False)
+    assert len(day["helper"]["checks"]) == 2 and own["days"][DAY] == [c for c in day["helper"]["checks"] if "V65 official" in c["for"]]
+    c = own["days"][DAY][0]
+    assert "injuries" in c["found"] and "line-ups" in c["still_missing"] and all({"item", "state", "words", "source", "at"} == set(x) for x in c["items"]) and c["cost"] > 0
+    assert own["today"]["limit"] == 2. and own["today"]["total"] > 0
+    for text in ((page68.WEB/"app.js").read_text(), (page68.WEB.parent/"matchday_web/app.js").read_text()):
+        assert "Data check" in text and "not known" in text
+
+
+def test_a_page_without_any_card_still_opens(tmp_path):
+    import matchday_site as site
+    assert site._data_check(tmp_path, LOCK)["days"] == {}

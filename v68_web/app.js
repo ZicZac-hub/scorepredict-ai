@@ -120,6 +120,17 @@ function claudeHelper(d) {
       el('p', {}, p ? `No unofficial pick for this day: ${p.why}.` : 'The unofficial pick is made after V68\'s lock, when Claude finds prices for a match that API-Football has none for.'),
     el('p', { cls: 'small' }, `Compared with API-Football so far: ${r.prices.compared} of the ${r.prices.needed} price lists needed before you can judge it${r.prices.apart ? `. Middle difference ${pct(r.prices.apart.middle)} of the chance, ${num(r.prices.shared_of_five, 1)} of the five likeliest scores the same` : ''}. Line-ups: ${r['line-ups'].of ? `${share(r['line-ups'].right, r['line-ups'].of)} players right` : 'none compared yet'}.`));
 }
+/* What is present, missing or old at every chosen match, V65's and the owner's own as well. */
+const CHECKED = { present: 'good', conflict: 'bad' };
+function dataCheck(d) {
+  const cards = (d.helper || {}).checks || [], t = data.system.claude_today;
+  return section('Data check of the chosen matches', 'What had been received for each match of V65\'s official pair, V68\'s pair and your own pairs. Claude looks only for what is missing. A fact counts only with a page it really opened, a line-up only with two sites. Weight zero.',
+    cards.length ? cards.map(c => more('check' + c.fixture_id, c.match, `${c.found.length} of ${c.items.length} there`, el('p', { cls: 'small' }, `${c.for.join(', ')}. Checked ${when(c.at)}. Claude's cost for this match: $${num(c.cost, 2)}.`),
+      table(['', 'State', 'What', 'Source'], c.items.map(x => [x.item, tag(x.state, CHECKED[x.state] || ''), x.item === 'kickoff time' && x.state !== 'conflict' && x.state !== 'missing' ? when(x.words) : x.words, x.source ? [x.source, el('div', { cls: 'small' }, x.at ? when(x.at) : '')] : '–'])),
+      c.conflicts.length ? [el('h3', {}, 'Sources that disagree'), list(c.conflicts.map(k => `${k.about} "${k.one}" (${k.sites[0]}) against "${k.other}" (${k.sites[1]})`))] : null,
+      c.favourite && c.favourite_could_fail ? el('p', {}, el('b', {}, `How ${c.favourite.team} could fail, Claude's opinion: `), c.favourite_could_fail) : null)) : el('p', {}, 'No chosen match of this day has been checked yet.'),
+    el('p', { cls: 'small' }, `Claude today (UTC): $${num(t.total, 2)} of $${num(t.limit, 2)}.`));
+}
 function claudeFinds(f) {
   if (!f) return null;
   const n = f.news, l = f.lineups, real = f.real, p = f.prices;
@@ -166,7 +177,7 @@ function pageDouble() {
     el('div', { cls: 'days', role: 'group', 'aria-label': 'Match days in Sydney' }, data.days.map(r => el('button', { 'aria-pressed': String(r.day === d.day), on: () => ask(r.day) }, el('b', {}, r.today ? 'Today' : onDay(r.day, { weekday: 'short', day: 'numeric', month: 'short' })), el('small', {}, data.states[r.state])))),
     board(d), x ? consensus(d) : null, review(d),
     x ? section('Why this pick?', 'From V68\'s saved records. A gap is said as a gap.', more('why', 'Read the whole explanation', null, el('dl', { cls: 'why' }, d.why_this.map(r => [el('dt', {}, r.q), el('dd', {}, Array.isArray(r.a) ? list(r.a) : r.a)])))) : null,
-    x ? risks(d) : null, officialPick(d), claudeHelper(d),
+    x ? risks(d) : null, officialPick(d), dataCheck(d), claudeHelper(d),
     x && d.alternatives.length ? section('Alternative pairs', 'The next best pairs of the day. They were eligible and not chosen.', table(['Pair', 'Kickoffs', 'Five lines'], d.alternatives.map(a => [[a.matches.join(' and '), el('div', { cls: 'small' }, a.leagues.join(', '))], a.kickoffs.map(clock).join(', '), pct(a.coverage, 2)]), [2]),
       d.rules && more('rules', 'What other ways of choosing would have taken', null, table(['Rule', 'Pair', 'Five lines'], Object.entries(d.rules).map(([k, r]) => [k, r.matches.join(' and '), pct(r.coverage, 2)]), [2]))) : null,
     x ? section('Alternative exact scores', 'Score pairs that stood close to the five and why each is no line.', d.left_out.length ? table(['Rank', 'Pair of scores', 'Chance', 'Why not'], d.left_out.map(l => [l.rank, l.line.join(' and '), pct(l.chance, 2), l.why])) : el('p', { cls: 'small' }, 'Written down at the lock.')) : null,
@@ -267,7 +278,7 @@ const span = g => g && g.mean != null ? `${g.mean > 0 ? '+' : ''}${num(g.mean, 4
 
 function helperRecord() {
   const r = data.system.helper.record, l = r['line-ups'], p = r.pick;
-  return [el('h3', {}, 'Claude helper, unofficial'), el('p', { cls: 'small' }, 'Counted apart. Nothing of it is part of V68\'s record.'), table(['', 'So far'], [['Price lists compared with API-Football', `${r.prices.compared} of ${r.prices.needed}`], ['Middle difference of the chance', r.prices.apart ? pct(r.prices.apart.middle) : '–'], ['Same likeliest score', share(r.prices.same_likeliest, r.prices.compared)], ['Web prices refused: far from the teams\' results', r.prices.refused],
+  return [el('h3', {}, 'Claude helper, unofficial'), el('p', { cls: 'small' }, 'Counted apart. Nothing of it is part of V68\'s record.'), table(['', 'So far'], [['Chosen matches finished, favourite failed', r.score.matches ? `${r.score.favourite_failed} of ${r.score.matches}, ${num(r.score.failures_expected, 1)} expected` : '–'], ['Goalkeepers named right', share(r.goalkeepers.right, r.goalkeepers.said)], ['Price lists compared with API-Football', `${r.prices.compared} of ${r.prices.needed}`], ['Middle difference of the chance', r.prices.apart ? pct(r.prices.apart.middle) : '–'], ['Same likeliest score', share(r.prices.same_likeliest, r.prices.compared)], ['Web prices refused: far from the teams\' results', r.prices.refused],
     ...Object.entries(l.by_state).map(([k, v]) => [`Line-ups ${k}: players right`, share(v.right, v.of)]), ['Said to be out but started', l.matches ? l.said_absent_but_started : '–'], ['Unofficial picks made', p.made], ['Finished', p.finished], ['Won', p.finished ? `${p.won} (${num(p.expected, 1)} expected)` : '–']], [1])];
 }
 
