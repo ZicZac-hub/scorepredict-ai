@@ -1,0 +1,60 @@
+{
+ "chosen": "V68",
+ "conditions": {
+  "gain": {
+   "days": 10,
+   "high": 6e-05,
+   "low": -0.00015,
+   "matches": 717,
+   "mean": -2e-05
+  },
+  "used": false
+ },
+ "from": "research/v68/engines_study.py",
+ "from_day": "2026-12-13",
+ "gain_on_the_prior": {
+  "days": 10,
+  "high": 0.00316,
+  "low": -0.0044,
+  "matches": 717,
+  "mean": 0.00042
+ },
+ "kind": "replay of finished matches, not prospective",
+ "lines": {
+  "alternative": "H",
+  "keep": 0.95,
+  "strategy": "B"
+ },
+ "matches": 1120,
+ "prior": {
+  "V65": 0.45,
+  "V66": 0.1,
+  "V67": 0.45
+ },
+ "prior_strength": 0.5,
+ "range_when_days_are_drawn_again": {
+  "V65": [
+   0.037,
+   0.422
+  ],
+  "V66": [
+   0.001,
+   0.152
+  ],
+  "V67": [
+   0.523,
+   0.96
+  ]
+ },
+ "reviewed": "2026-12-31",
+ "sha256": "899602f8500f75b1395dce797a828368e5543ec6f2288ff9ce8d07e6e2a0f790",
+ "through_day": "2026-12-30",
+ "training_cutoff": "2026-12-30T13:35:15.321186+00:00",
+ "version": "v68-weights-1",
+ "weights": {
+  "V65": 0.07488,
+  "V66": 0.00408,
+  "V67": 0.92104
+ },
+ "why": "Fitted on 1,120 finished matches of 13 to 30 December 2026. V67 carries the bookmakers and was ahead of V65 by 0.0056 a match on later days (0.0034 to 0.0087). V66 knows no price: every tenth part of it made the forecast worse by 0.0015 on 3,372 matches (0.0001 to 0.0029). The shares of one match are worked out again when an engine has no answer."
+}

@@ -1,16 +1,17 @@
-"""V68's twenty-five responsibilities. Each has its own duties, clock, retries, errors and report. None can stop another.
+"""V68's twenty-six responsibilities. Each has its own duties, clock, retries, errors and report. None can stop another.
 
 Four kinds, and the page says which one each is. Only ``outside AI`` means that a real AI model was asked:
 
 * ``program``     fixed rules on stored records
 * ``statistics``  a fitted or exact calculation
-* ``outside AI``  a request to an outside AI service (``v68_ai``)
+* ``outside AI``  a request to an outside AI service (``v68_ai``, ``v68_helper``)
 * ``watch``       looks after the others
 
 Only ``pair-selection`` writes a forecast. Each worker writes one report, its own (``report``), and reads the others' records.
 A worker that fails is tried again after 2, 5, 10 and then every 30 minutes. No duty that did not run is reported as done.
 """
 from functools import cached_property
+from itertools import combinations
 import math
 import os
 from pathlib import Path
@@ -22,9 +23,11 @@ import v68_consensus as N
 import v68_database as database
 import v68_dossier as D
 import v68_math as M
+import v68_named as P
 import v68_notify as notify
 import v68_results as R
 import v68_select as S
+import v68_unofficial as U
 
 BACKOFF = (2, 5, 10, 30)
 STALE_AFTER, GONE_AFTER = 90, 360            # minutes without a finished run before the page says stale, and disconnected
@@ -43,7 +46,7 @@ AGENTS = {
     "bookmaker-intelligence": (8, "Bookmaker intelligence", STATISTICS, 10, "price movement, disagreement, outliers, artificial highest prices", "nothing: research only"),
     "mathematical-modelling": (9, "Mathematical modelling", STATISTICS, 20, "compares six score distributions and fits the shares again as a candidate", "nothing until a person reviews a candidate"),
     "match-simulation": (10, "Match simulation", STATISTICS, 20, "100,000 drawn courses of each match, checked against the exact calculation", "nothing: research only"),
-    "exact-five": (12, "Exact five optimisation", STATISTICS, 10, "nine ways to write five lines and five thresholds for line five", "the reviewed way is used by the lock, the others are compared"),
+    "exact-five": (12, "Exact five optimisation", STATISTICS, 10, "ten ways to write five lines and five thresholds for line five", "the reviewed way is used by the lock, the others are compared"),
     "match-a-risk": (13, "Match A risk", STATISTICS, 10, "what all lines need from match A and how often that goes wrong", "nothing: a warning"),
     "match-b-risk": (14, "Match B risk", STATISTICS, 10, "what all lines need from match B and how often that goes wrong", "nothing: a warning"),
     "contrarian": (15, "Contrarian research", PROGRAM, 15, "collects everything that speaks against the pair", "nothing: a warning"),
@@ -55,6 +58,7 @@ AGENTS = {
     "independent-auditor": (21, "Independent auditor", STATISTICS, 10, "works every forecast out again with separate code", "nothing: it raises an alarm"),
     "continuous-research": (24, "Continuous research", STATISTICS, 60, "turns the running record into questions for the next study", "nothing until a person reviews an idea"),
     "data-integrity": (25, "Data integrity", PROGRAM, 30, "seals, duplicates, identities, times and leaks in every saved record, and the state of the database copy", "nothing: it raises an alarm"),
+    "claude-helper": (26, "Claude helper", OUTSIDE, 4, "asks Claude for line-ups, absences and prices that API-Football does not have yet, and compares its finds with API-Football later", "nothing: it has its own unofficial pick and its own record"),
     "system-health": (22, "System health", WATCH, 10, "late or failing workers, missed moments, allowances, messages", "nothing: it raises an alarm"),
 }
 
@@ -83,6 +87,10 @@ class Work:
             rec = S.decision(self.root, day)
             view = None if rec else C.read(C.path_of(self.root, "outlook", day)) or {}
             got = rec or view.get("forecast") and {**view["forecast"], "cutoff": view["at"], "sha256": None}
+            if got and not rec:
+                expires = S.preview_expires(got)
+                if not expires or expires <= self.now or (C.read(S.waiting(self.root, day)) or {}).get("route") in ("midnight", "late"):
+                    continue
             if got and (rec is None or self.now < max(C.utc(f["kickoff_utc"]) for f in rec["fixtures"]) + C.timedelta(hours=3)):
                 out.append((day, got, bool(rec)))
         return out
@@ -118,7 +126,9 @@ RESEARCH = "data/v68/dossiers"
 
 def data_collection(w):
     got = collector.collect(w.root, w.now, w.env, w.request)
-    words = [f"{k}: {', '.join(v)}" for k, v in got["pair"].items()] + [f"{k}: {v['saved']} matches got fresh prices with {v['requests']} requests" for k, v in got["sweeps"].items()]
+    words = [f"{k}: {', '.join(v)}" for k, v in got["pair"].items()] + [f"{k}: {v['saved']} price snapshots saved with {v['requests']} requests" for k, v in got["sweeps"].items()]
+    if got.get("why_not"):
+        words.append(got["why_not"])
     return result("; ".join(words) or "nothing is needed now", findings=words, missing=[got["why_not"]] if got.get("why_not") and (got["due"]["pair"] or got["due"]["sweeps"]) else [], sources=["API-Football", "the shared archive", "V67's stored answers"], matches=len(got["pair"]),
                   problems=got["faults"], evidence=got, after=collector.next_sweep(w.root, w.now), requests=got["sent"])
 
@@ -193,6 +203,10 @@ def pair_selection(w):
             state, why, at = "failed", f"{type(exc).__name__}: {exc}"[:200], C.utc(w.clock()) + C.timedelta(minutes=2)
             problems.append(f"{day}: {why}")
         out[day] = {"state": state, "why": why, "next": at and at.isoformat()}
+        try:
+            P.record(w.root, day, w.clock)
+        except Exception as exc:  # noqa: BLE001  a comparison costs no lock
+            problems.append(f"{day}: the pair of all matches: {type(exc).__name__}: {exc}"[:200])
         rec = S.decision(w.root, day) if state == "locked" else None
         if rec:
             found.append(f"{day}: {' and '.join(S.named(f) for f in rec['fixtures'])}, five lines {rec['coverage']:.1%}, chosen from {rec['selection']['pairs_compared']:,} pairs of {rec['selection']['worked_out']} matches")
@@ -209,7 +223,9 @@ def pair_selection(w):
 
 
 def result_settlement(w):
-    changed, reviewed = R.settle(w.root, w.now, w.scores), R.reviews(w.root, w.now, w.scores)
+    # Pair selection may have issued a lock since this pass started.
+    now = C.utc(w.clock())
+    changed, reviewed = R.settle(w.root, now, w.scores), R.reviews(w.root, now, w.scores)
     open_ = [f"{d} {t}" for d, t, _ in R.forecasts(w.root) if (C.read(R.result_path(w.root, d, t)) or {}).get("state") not in R.CLOSED]
     return result(f"{len(changed)} grades changed, {len(reviewed)} reviews written, {len(open_)} forecasts open", findings=[" ".join(x) for x in changed], missing=[f"no verified result yet: {x}" for x in open_], sources=["API-Football fixture answers", "the project's verified result files"], evidence={"changed": changed, "reviewed": reviewed, "disputed": sorted(w.scores.results.conflicts)})
 
@@ -344,7 +360,8 @@ def exact_five(w):
         found.append(f"{day}: {'locked' if locked else 'provisional'} five {rec['coverage']:.2%}, the five likeliest {rule['five_likeliest_coverage']:.2%}")
         if rec["fifth_line"]:
             x = rec["fifth_line"]
-            found.append(f"{day}: line five is {' and '.join(x['replacement']['line'])} instead of {' and '.join(x['original']['line'])}. It costs {x['coverage_before'] - x['coverage_after']:.2%} and removes {len(x['risk_removed'])} shared requirement")
+            swaps = ", ".join(f"{' and '.join(y['in']['line'])} instead of {' and '.join(y['out']['line'])}" for y in x["swaps"])
+            found.append(f"{day}: {swaps}. That costs {x['coverage_before'] - x['coverage_after']:.2%} and removes {len(x['risk_removed'])} shared {'requirement' if len(x['risk_removed']) == 1 else 'requirements'}")
         if alt["different"]:
             found.append(f"{day}: the alternative five would have {alt['coverage']:.2%}")
         grids = [m["grid"] for m in rec["matches"]]
@@ -358,7 +375,7 @@ def _risk(letter):
         for day, rec, _ in w.current():
             some = [x for x in rec["weaknesses"] if x["match"] == letter]
             found += [f"{day}: {x['text']}. That fails with {x['ends_all']:.0%}" if not x["kind"].endswith("not covered") else f"{day}: {x['text']}, which has {x['ends_all']:.0%}" for x in some]
-            evidence[day] = max((x["ends_all"] for x in some if not x["kind"].endswith("not covered")), default=0.)
+            evidence[day] = max((x["ends_all"] for x in some if S.shared_risk(rec, x)), default=0.)
         return result(f"largest shared risk of match {letter}: {max(evidence.values()):.0%}" if evidence else NOTHING, findings=found, sources=["the five lines and the combined grid"], matches=len(evidence), evidence={"largest_shared_risk": evidence})
     return run
 
@@ -392,35 +409,73 @@ def model_consensus(w):
     return result("; ".join(f"{d}: {x['level']}" for d, x in evidence.items()) or NOTHING, findings=found, missing=missing, sources=["the three sealed answers in data/v68/engines"], matches=2*len(evidence), evidence=evidence)
 
 
-# ------------------------------------------------------------------ 17, 18: the only two that ask an AI model
+# ------------------------------------------------------------------ 17, 18 and 26: the only three that ask an AI model
+
+def timed(root, now):
+    """The next lock, later moment or price look before a lock. A new look at an open day is none: it can wait."""
+    at = ((C.read(report_path(root, "pair-selection")) or {}).get("evidence") or {}).get("timed")
+    try:
+        found = [at and C.utc(at), collector.next_sweep(root, now)]
+    except (OSError, ValueError, KeyError, TypeError):
+        found = [at and C.utc(at)]
+    return min(filter(None, found), default=None)
+
 
 def _outside(w, names):
     """Ask about a locked pair, or about a provisional one in the last three hours before its lock. Nothing earlier costs money."""
     env = {k: v for k, v in w.env.items() if not any(k.startswith(p + "_") for n, p in ai.SERVICES.items() if n not in names)}
-    state, asked = None, 0
+    state, asked, near = None, 0, timed(w.root, w.now)
+    free = near is None or near - w.now > C.timedelta(seconds=U.QUIET)          # an answer may take three minutes: a lock never waits for one
     for day, d, locked in w.dossiers():
         lock = S.opens(w.root, day, w.now)[0]
-        if locked or lock - w.now < C.timedelta(hours=3):
+        if free and (locked or lock - w.now < C.timedelta(hours=3)):
             before = C.read(ai.state_path(w.root)) or {}
-            state = ai.run(w.root, day, d["matches"], env, w.clock, w.post)
+            state = ai.run(w.root, day, d["matches"], env, w.clock, w.post, seconds=420. if near is None else min(420., (near - w.now).total_seconds() - 180.))
             asked += state["asked"]
             keep = {**(before.get("services") or {}), **{k: v for k, v in state["services"].items() if k in names}}       # the other worker's rows stay as they were
             C.write(ai.state_path(w.root), {**{k: v for k, v in state.items() if k != "asked"}, "services": keep})
     rows = {k: v for k, v in ((C.read(ai.state_path(w.root)) or {}).get("services") or {}).items() if k in names}
     conf = ai.configured(w.env)
     for k in names:
-        rows.setdefault(k, {"state": "not configured", "missing": conf[k]} if isinstance(conf[k], list) else {"state": "waiting for a pair"})
+        if ai.disabled(w.env):
+            rows[k] = {**rows.get(k, {}), "state": "switched off"}
+        else:
+            rows.setdefault(k, {"state": "not configured", "missing": conf[k]} if isinstance(conf[k], list) else {"state": "waiting for a pair"})
     found = [f"{ai.NAMES[n]} on {a['match']}: likely {', '.join(a['answer']['likely_scores'][:3])}. {a['answer']['how_the_favourite_could_fail']}" for day, _, _ in w.dossiers() for some in ai.answers(w.root, day).values() for n, a in some.items() if n in names]
     dollars = sum(a["dollars"] for day, _, _ in w.dossiers() for some in ai.answers(w.root, day).values() for n, a in some.items() if n in names)
     return result("; ".join(f"{ai.NAMES[k]}: {v['state']}" for k, v in rows.items()), findings=found, missing=[f"{ai.NAMES[k]}: {v['state']}" + (f" ({', '.join(v['missing'])})" if v.get("missing") else "") for k, v in rows.items() if v["state"] not in ("answered", "waiting for a pair")],
                   sources=["the research file of the pair", "Claude's own web search"] if "claude" in names else ["the research file of the pair"], matches=len(found), evidence={"services": rows, "weight_in_the_forecast": 0}, requests=asked, dollars=round(dollars, 4))
 
 
+NO_CREDIT = "The key works, but its Console organisation has no credit. The monthly API credit of a Claude Max plan arrives only after that organisation is linked to the plan: claude.ai, Settings, Billing, API credits"
+
+
 def claude_research(w):
     out = _outside(w, ("claude",))
     if ((out["evidence"]["services"].get("claude") or {}).get("state")) == "billing problem":
-        out["recommendations"] = ["The key works, but its Console organisation has no credit. The monthly API credit of a Claude Max plan arrives only after that organisation is linked to the plan: claude.ai, Settings, Billing, API credits"]
+        out["recommendations"] = [NO_CREDIT]
     return out
+
+
+def _many(n, what):
+    return f"{n} {what}{'s'*(n != 1)}"
+
+
+def claude_helper(w):
+    """What API-Football does not have yet, looked up on the web. Unofficial, with a record of its own."""
+    days = w.days()
+    got = U.step(w.root, w.clock, w.env, w.post, w.request, days, timed(w.root, w.now), w.s, lambda: w.scores)
+    r, found = got["record"], []
+    for day in days:
+        for path in sorted((U.H.folder(w.root)/"asks"/day).glob("*.json")):
+            a = C.read(path) or {}
+            x = a.get("found") or {}
+            found.append(f"{a.get('match')}: " + (f"line-ups {x['state']}" if a.get("kind") == "line-ups" else f"{_many(len(x.get('lists') or ()), 'different price list')} on {_many(len(x.get('sites') or ()), 'site')}" if a.get("kind") == "prices" else ", ".join(f"{n['name']} {'out' if n['sure'] else 'doubtful'} ({n['why']}, {_many(len(n['sites']), 'site')})" for n in x.get("absent") or ()) or "no absence found, so who is out is not known"))
+        pick = C.read(U.pick_path(w.root, day)) or {}
+        if pick.get("state") == "made":
+            found.append(f"{day}: unofficial pick {' and '.join(S.named(f) for f in pick['fixtures'])}, five lines {pick['coverage']:.1%}, {pick['web_matches_in_the_pair']} of its matches with web prices")
+    return result(f"Claude: {got['service']}. {'; '.join(got['words']) or 'nothing is due'}. {r['prices']['compared']} of {U.NEEDED} price comparisons, unofficial", findings=found, missing=[] if got["service"] == "ready" else [f"Claude: {got['service']}"], sources=["web pages that Claude opened, each named in its answer", "API-Football for the comparison"], problems=got["faults"],
+                  matches=len(found), evidence={k: got[k] for k in ("service", "words", "spent_today", "record")}, after=U.next_look(w.root, w.now, days), requests=got["requests"], dollars=round(got["dollars"], 5), advice=[NO_CREDIT] if got["service"] == "billing problem" else ["the owner can now judge whether Claude may be a backup for prices"] if r["prices"]["ready_for_the_owner"] else [])
 
 
 def outside_ai(w):
@@ -452,6 +507,47 @@ def accuracy(w):
     return result(f"{m['won']} of {m['settled']} finished doubles won, {m['expected']:.2f} expected. {b['matches']['matches']} matches compared", findings=[f"{k}: {x['won']} of {x['settled']}" for k, x in b["tracks"].items() if x["settled"]], missing=[f"{b['matches_waiting']} compared matches have no verified result yet"]*bool(b["matches_waiting"]), sources=["V68's sealed forecasts", "verified 90-minute results"], matches=b["matches"]["matches"], evidence={"promotion": b["promotion"], "days": b["days"]})
 
 
+def _leans(lines, zero):
+    """Plain reading of the balanced rule: does one result, or one team without a goal, stand behind all lines of a match?"""
+    for i in (0, 1):
+        goals = [tuple(map(int, x[i].split("-"))) for x in lines]
+        if all(h > a for h, a in goals) or all(h == a for h, a in goals) or all(h < a for h, a in goals) or zero and (not any(h for h, _ in goals) or not any(a for _, a in goals)):
+            return True
+    return False
+
+
+def _balance(rec, order, edge):
+    """Does the issued five follow the balanced rule, and is there no likelier one? Every set is tried, without ``balanced_five``."""
+    rule, out = rec["line_rule"], []
+    first, later = order[:5], [r for r in order[rule["from_ranks"][0] - 1:rule["from_ranks"][1]] if -r[0] > edge]
+    least, best = max(-rule["keep"]*math.fsum(r[0] for r in first), C.LEAST)*(1 - 1e-9), {}
+    for step, zero in (("both teams", True), ("result only", False)):
+        found = 0.
+        for n in range(rule["replaces_at_most"] + 1):
+            for kept in combinations(first, 5 - n):
+                for new in combinations(later, n):
+                    total = -math.fsum(r[0] for r in (*kept, *new))
+                    if total > max(found, least) and not _leans([r[1:] for r in (*kept, *new)], zero):
+                        found = total
+        best[step] = found
+    lines, said = [tuple(x) for x in rec["lines"]], rule["step"]
+    right = "both teams" if best["both teams"] else "result only" if best["result only"] else "rule B"
+    if said != right:
+        out.append(f"the rule's step should be '{right}'")
+    if said == "rule B":
+        return out
+    fresh = [x for x in lines if x not in {r[1:] for r in first}]
+    if len(fresh) > rule["replaces_at_most"]:
+        out.append("more than two of the five likeliest were replaced")
+    if any(x not in {r[1:] for r in later} for x in fresh):
+        out.append("a new line is not among the pairs ranked 6 to 40")
+    if _leans(lines, said == "both teams"):
+        out.append("in one match all lines need one result or leave one team without a goal")
+    if rec["coverage"] < best.get(said, 0.) - 1e-7:
+        out.append("there is a likelier five that follows the rule")
+    return out
+
+
 def again(rec):
     """[] when a forecast follows from what it stores. Written without ``v68_math``: plain numbers, all 10,000 pairs, one by one."""
     out, grids = [], []
@@ -473,15 +569,20 @@ def again(rec):
     first = [[x, y] for _, x, y in order[:5]]
     if first != rec["line_rule"]["five_likeliest"]:
         out.append("the five likeliest pairs differ")
-    if rec["lines"][:4] != first[:4] or len({tuple(x) for x in rec["lines"]}) != 5:
-        out.append("the first four lines differ")
     chance = {(x, y): -p for p, x, y in order}
-    fifth, old = chance[tuple(rec["lines"][4])], -order[4][0]
-    if rec["lines"][4] != first[4] and fifth < rec["line_rule"]["keep"]*old*(1 - 1e-9):
-        out.append("line five gives up more than its rule allows")
+    edge = max(max(max(g[10]), max(r[10] for r in g))*max(max(r) for r in o) for g, o in (grids, grids[::-1]))
+    fifth, old, rule = min(chance[tuple(x)] for x in rec["lines"]), -order[4][0], rec["line_rule"]
+    if len({tuple(x) for x in rec["lines"]}) != 5:
+        out.append("not five different lines")
+    if rule["strategy"] == "J":
+        out += _balance(rec, order, edge)
+    if rule["strategy"] == "B" or rule["strategy"] == "J" and rule["step"] == "rule B":
+        if rec["lines"][:4] != first[:4]:
+            out.append("the first four lines differ")
+        if rec["lines"][4] != first[4] and fifth < (rule["keep"] if rule["strategy"] == "B" else rule["keep_of_the_others"])*old*(1 - 1e-9):
+            out.append("line five gives up more than its rule allows")
     if abs(math.fsum(chance[tuple(x)] for x in rec["lines"]) - rec["coverage"]) > 1e-7 or abs(1 - rec["coverage"] - rec["miss"]) > 1e-8:
         out.append("the stated chance differs")
-    edge = max(max(max(g[10]), max(r[10] for r in g))*max(max(r) for r in o) for g, o in (grids, grids[::-1]))
     if fifth <= edge:
         out.append("ten or more goals could outrank line five")
     cutoff, first_ = C.utc(rec["cutoff"]), min(C.utc(f["kickoff_utc"]) for f in rec["fixtures"])
@@ -520,7 +621,7 @@ def continuous_research(w):
 
 def data_integrity(w):
     base, faults, n = C.folder(w.root), [], 0
-    for kind in ("decisions", "slates", "skips"):
+    for kind in ("decisions", "slates", "skips", "named"):
         for path in (base/kind).glob("????-??-??.json"):
             n += 1
             rec = C.read(path)
@@ -534,13 +635,17 @@ def data_integrity(w):
     both = {p.stem for p in (base/"decisions").glob("*.json")} & {p.stem for p in (base/"skips").glob("*.json")}
     faults += [f"{d} has a forecast and a note that it has none" for d in sorted(both)]
     seen = {}
-    for day, track, rec in R.forecasts(w.root):
-        if not S.valid(rec):
+    for day, track, rec, valid in R.checked_forecasts(w.root):
+        if not valid:
             faults.append(f"{day} {track} fails its own check")
+            continue
+        if R.result_path(w.root, day, track).exists() and not R.saved_grade(w.root, rec).get("forecast"):
+            faults.append(f"{day} {track} has an inconsistent or unrelated grade")
         for f in rec["fixtures"] if track == C.MAIN else ():
             if f["fixture_id"] in seen and seen[f["fixture_id"]] != day:
                 faults.append(f"{S.named(f)} stands in the forecasts of {seen[f['fixture_id']]} and {day}")
             seen[f["fixture_id"]] = day
+    faults += U.faults(w.root)
     copy = database.check(w.root, w.now, w.env, w.get)
     return result(f"{n} records checked, {len(faults)} faults" + (f". Database copy: {copy['state']}" if copy else ""), findings=faults or ["every seal, day, identity and time is in order"], sources=["data/v68", *(["the database's own counts"] if copy else [])], problems=faults, evidence={"records": n, "database": copy},
                   missing=[f"database copy: {copy['why']}"] if copy and copy["why"] else [] if copy else ["the database copy was not asked"])
@@ -553,17 +658,17 @@ def system_health(w):
     faults += [f"{AGENTS[k][1]}: {s}" for k, s in state.items() if s in ("failed", "stale", "disconnected") and others[k]]
     sent = notify.run(w.root, w.now, w.env, w.post)
     used = C.read(base/"usage"/f"{w.now.date().isoformat()}.json") or {}
-    newest = max((p.stat().st_mtime for p in (w.root/"zz_agents/v66/raw").glob("*.json")), default=None)
+    newest = max((at for at, _, _ in S.S67.feeds(w.root, w.now)), default=None)
     size = sum(p.stat().st_size for p in base.rglob("*") if p.is_file())
     if size > 400_000_000:
         faults.append("data/v68 is larger than 400 MB")
     return result(f"{sum(s in ('running', 'successful') for s in state.values())} of {len(state)} workers alive. Messages: {sent['mode']}, {sent['new_messages']} new. {used.get('sent', 0)} of {collector.PER_DAY} own requests used", findings=[f"Telegram: {sent['mode']}"], problems=faults + [f"Telegram: {x}" for x in sent["faults"]], sources=["the workers' own reports"], missing=["no Telegram place is named: messages stay a dry run"] if sent["mode"] != "send" else [],
-                  evidence={"workers": state, "telegram": sent, "bytes": size, "requests": used, "newest_fixture_list": newest and C.stamp(newest).isoformat(), "code": S.CODE, "revision": w.env.get("GITHUB_SHA"), "rollback": "repository variable V68_ENGINE=off, or data/v68/switch.json to off"})
+                  evidence={"workers": state, "telegram": sent, "bytes": size, "requests": used, "newest_fixture_list": newest and newest.isoformat(), "code": S.CODE, "revision": w.env.get("GITHUB_SHA"), "rollback": "repository variable V68_ENGINE=off, or data/v68/switch.json to off"})
 
 
 JOBS = {"data-collection": data_collection, "pair-selection": pair_selection, "result-settlement": result_settlement, "team-performance": team_performance, "opponent-analysis": opponent_analysis, "player-intelligence": player_intelligence, "injuries-and-lineups": injuries_and_lineups, "tactical-analysis": tactical_analysis,
         "expected-goals": expected_goals, "bookmaker-intelligence": bookmaker_intelligence, "mathematical-modelling": mathematical_modelling, "match-simulation": match_simulation, "exact-five": exact_five, "match-a-risk": _risk("A"), "match-b-risk": _risk("B"), "contrarian": contrarian, "model-consensus": model_consensus, "claude-research": claude_research,
-        "outside-ai": outside_ai, "backtesting": backtesting, "accuracy": accuracy, "independent-auditor": independent_auditor, "continuous-research": continuous_research, "data-integrity": data_integrity, "system-health": system_health}
+        "outside-ai": outside_ai, "backtesting": backtesting, "accuracy": accuracy, "independent-auditor": independent_auditor, "claude-helper": claude_helper, "continuous-research": continuous_research, "data-integrity": data_integrity, "system-health": system_health}
 
 
 # ------------------------------------------------------------------ running them

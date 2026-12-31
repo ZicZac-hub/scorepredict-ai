@@ -38,6 +38,15 @@ The replacement must meet the same 95% line threshold, 5% total floor and groupe
 
 After both regulation scores are verified, the audit reproduces the observation against the sealed decision and counts hits gained and lost in `coverage_trial` in `data/zz_agents/v65/scoreboard.json`. Damaged comparisons are excluded and flagged. Missing observations stay missing. No result automatically changes the official five. Before a lock this release can be reverted. After a lock preserve the validator and its date-specific rule for replay. The approved change expires automatically for later match days.
 
+### Beside the official five: "Balanced five" and "second five"
+
+Owner, 31 December 2026. The official lines do not change. After a real official lock the critic seals one record a day in `data/zz_agents/v65/beside/`, before the first kickoff:
+
+- **Balanced five:** the same two matches and grids. In neither match may all five lines need one result, or leave one team on 0 goals. At most two of the five likeliest pairs are replaced by pairs ranked 6 to 40, only when 92.5% of their chance and the 5% floor stay. Otherwise only the result is covered, otherwise the official five stand. The rule is `balanced_five.py`, the one V68 issues.
+- **Second five:** the pairs ranked 6 to 10.
+
+The page shows the balanced five with its own wins and losses. The audit works each record out again from the sealed decision before it grades it (`beside` in `data/zz_agents/v65/scoreboard.json`). A day without a sealed record is not counted. A replay of 3,432 matches showed level hits: [research/v68/BALANCED.md](research/v68/BALANCED.md). To take it back, revert the pull request: no official record refers to it.
+
 ## V65 chooses the two matches itself, days ahead
 
 From **30 December 2026** only V65 chooses the official pair (owner, 28 December 2026). Matches the owner gives go into `v59_owner_pair.EXTRAS` and are the **unofficial** pair, locked and graded apart. An entry in `PAIRS` for such a day is read as unofficial too.
@@ -80,6 +89,7 @@ A lock's price grid is the plain middle value of the accepted bookmaker lists. T
 * **The register and the weekly refit now use the lock's own prices.** Rows from before are kept as `earlier_inputs` and are not compared. A match whose prices a lock would refuse is not registered.
 * **On the right inputs** (528 matches, 7 days) V65's 65/35 is ahead of V63 by +0.0046 per match, range +0.0024 to +0.0076. V64 alone is ahead of V65 by +0.0059, range +0.0023 to +0.0105. With 19 and 20 December included the second range contains zero. The five likeliest scores came in equally often, 276 of 528 for both.
 * **A challenger with 60% V64** was fixed that evening. The scoreboard compares it on fresh matches only. It decides nothing.
+* **Two more challengers** were fixed on 31 December 2026: V64 alone, and V68's grid. The conditions are in [research/v65/challengers.json](research/v65/challengers.json), the running comparison in [research/v65/CHALLENGERS.md](research/v65/CHALLENGERS.md). Every Monday it is worked out again with separate code. The report is due on 25 January 2027, after 28 days and 400 matches. A change is recommended only when the whole 95% range is above zero, and the owner decides.
 
 Six new ideas, the capped prices of some bookmakers and the accuracy of V65's estimates on low-scoring matches: [research/v65/INPUT_CHECK.md](research/v65/INPUT_CHECK.md).
 
@@ -161,6 +171,10 @@ Live means it can change a V65 score or decision. Research means it is computed,
 ## Outside AI services
 
 The panel of outside services asks about V65's two matches first. If they have no record in the older V8 study, which covers fewer leagues, `v65_panel.py` gives the services the project's own stored facts: form, meetings, rest, players, line-ups, bookmakers' result prices and what is missing. They never get an engine's scores or lines, or text found on the web. A match is asked about once, inside the panel's existing two places per run and its six-hour rhythm. The answers are in `data/llm_research/v65`, have weight 0, and count for a pick only if they arrived before its cutoff.
+
+## Claude as data checker
+
+V68's worker keeps a card for each match of V65's official and unofficial pairs: what is present, old, missing or in conflict, and what Claude found for it on pages it really opened. It has no weight and V65 never reads it. See `V68_TESTING.md`. Off: repository variable `V68_HELPER=off`.
 
 ## Register and criteria, fixed on 28 December 2026
 

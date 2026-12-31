@@ -17,7 +17,6 @@ import subprocess
 import time
 
 import v68_agents as agents
-import v68_collect as collector
 import v68_config as C
 import v68_results as R
 import v68_select as S
@@ -28,7 +27,7 @@ PAUSE = 300                                  # seconds between passes. A step th
 HEARTBEAT = 900                              # a pass that changed nothing but its clock is published no more often than this
 CLOSE, EXTRA = 1200, 1500                    # no hand-over within 20 minutes of a lock, for at most 25 minutes more
 SAYS = ("status", "summary", "error", "findings", "missing", "problems", "recommendations")       # what a report says besides its times
-ONCE = ("decisions", "skips", "stages", "comparisons", "ai")
+ONCE = ("decisions", "skips", "stages", "comparisons", "ai", "named")
 
 
 def _now():
@@ -86,7 +85,7 @@ def theirs(path):
     Every forecast that main has stays, and with it the engines' answers and the day's table it was made from."""
     parts = Path(path).parts
     kind, day = parts[2], Path(parts[3]).stem if len(parts) > 3 else ""
-    if kind in ONCE:
+    if kind in ONCE or kind == "helper" and parts[3] in ("asks", "picks"):
         return Path(path).exists()
     if kind == "slates":
         return Path(PLACE, "decisions", f"{day}.json").exists()
@@ -144,12 +143,7 @@ def pause(left):
 
 def next_lock(root, now):
     """The next lock, later moment or price look before a lock. A new look at an open day is none: it can wait for the next run."""
-    timed = ((C.read(agents.report_path(root, "pair-selection")) or {}).get("evidence") or {}).get("timed")
-    try:
-        found = [timed and C.utc(timed), collector.next_sweep(root, now)]
-    except (OSError, ValueError, KeyError, TypeError):
-        found = [timed and C.utc(timed)]
-    return min(filter(None, found), default=None)
+    return agents.timed(root, now)
 
 
 def may_stop(left, over):

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['v68_*.py', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', '.github/workflows/v68-testing.yml']
+    paths: ['v68_*.py', 'balanced_five.py', 'claude_costs.py', 'data/v68/weights.json', 'data/v68/switch.json', 'data/v68/protocol.json', 'tests/test_v68_*.py', '.github/workflows/v68-testing.yml']
 
 permissions:
   contents: write
@@ -38,13 +38,14 @@ jobs:
         if: github.event_name == 'push'
         run: python -m pytest -q tests/test_v68_*.py
       # All keys are the project's existing ones and only the environment of this step holds them. v68_collect.py counts V68's own
-      # requests and leaves the official reserve alone. v68_ai.py has its own daily limits. Telegram stays a dry run until the
+      # requests and leaves the official reserve alone. v68_ai.py and v68_helper.py share one daily limit for Claude. Telegram stays a dry run until the
       # owner sets V68_TELEGRAM=send with a bot and a place of his own.
       - name: Research, compare, lock, check and grade
         id: follow
         env:
           V68_ENGINE: ${{ vars.V68_ENGINE }}
           V68_AI: ${{ vars.V68_AI }}
+          V68_HELPER: ${{ vars.V68_HELPER }}
           V68_TELEGRAM: ${{ vars.V68_TELEGRAM }}
           V68_DATABASE_HEALTH: https://quvgqsapfyqicgfkouvu.supabase.co/functions/v1/v68-health
           LLM_RESEARCH_ENABLED: ${{ vars.LLM_RESEARCH_ENABLED }}

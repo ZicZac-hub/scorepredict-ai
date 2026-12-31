@@ -70,7 +70,7 @@ def test_each_service_is_asked_once_for_each_match_and_sees_no_forecast(day):
             assert word not in text, word
         assert "Never invent" in text
     body = next(b for u, _, b in sent if "anthropic" in u)
-    assert body["model"] == ai.CLAUDE and body["tools"][0]["type"] == "web_search_20250305"
+    assert body["model"] == "claude-sonnet-5-6" and body["tools"][0]["type"] == "web_search_20250305"
     before = len(sent)
     run(root, matches, sent=sent)
     assert len(sent) == before
@@ -83,7 +83,7 @@ def test_an_invented_source_is_dropped_and_counted(day):
     assert [n["source"] for n in a["answer"]["news"]] == [FOUND] and a["sources_dropped"] == 1 and a["searched_the_web"] and "extra" not in a["answer"]
     assert a["answer"]["likely_scores"] == ["1-0", "2-0", "1-1", "2-1", "0-0"] and a["weight_in_the_forecast"] == 0 and C.intact(a)
     assert C.utc(a["received"]) < C.utc(matches[0]["fixture"]["kickoff_utc"])
-    assert a["dollars"] == pytest.approx(.1*4 + .01*20 + .03) and ai.cost("unknown-model", {"in": 1e6, "out": 0}) == max(p for p, _ in ai.PRICES.values())
+    assert a["dollars"] == pytest.approx(.1*2 + .01*10 + .03) and ai.cost("unknown-model", {"in": 1e6, "out": 0}) == 15.
 
 
 def test_no_key_stands_in_any_file(day):
@@ -117,7 +117,7 @@ def test_the_days_money_and_questions_end(day, monkeypatch):
     monkeypatch.setattr(ai, "DAILY_USD", .5)
     sent = []
     state = run(root, matches, {"ANTHROPIC_API_KEY": "k"}, sent)
-    assert len(sent) == 1 and state["services"]["claude"]["state"] == "today's budget is used" and sum(state["spent"].values()) == pytest.approx(.63)
+    assert len(sent) == 1 and state["services"]["claude"]["state"] == "today's budget is used" and sum(state["spent"].values()) == pytest.approx(.33)
     monkeypatch.setattr(ai, "PER_DAY", 1)
     state = run(root, matches, {"OPENAI_API_KEY": "k", "OPENAI_MODEL": "m"}, sent)
     assert len(sent) == 2 and state["services"]["openai"]["state"] == "today's questions are used"

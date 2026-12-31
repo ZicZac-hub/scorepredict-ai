@@ -21,6 +21,7 @@ import requests
 from persist_prematch import load_json, verified_result, write_json
 from v10_prospective import ROOT as V10_ROOT, read_latest, utc
 from source_capture_clock import capture_clock
+import claude_costs
 import v65_panel
 
 ROOT = Path("data/llm_research")
@@ -46,7 +47,7 @@ def settings(environ=None):
         key, model = ((env.get(prefix + "_" + field) or "").strip()
                       for field in ("API_KEY", "MODEL"))
         if key and model:
-            result[name] = (key, model)
+            result[name] = (key, claude_costs.current(model) if name == "claude" else model)
     return result
 
 
@@ -314,9 +315,10 @@ def _extract(response, name):
                        (payload.get("message") or {}).get("content", [])
                        if isinstance(part, dict) and part.get("type") == "text")
     elif name == "claude":
-        parts = payload.get("content") or []
-        text = "".join(part.get("text", "") for part in parts
-                       if isinstance(part, dict) and part.get("type") == "text")
+        # Claude may write a sentence before its answer. The answer is the last text block.
+        texts = [part.get("text") or "" for part in payload.get("content") or []
+                 if isinstance(part, dict) and part.get("type") == "text"]
+        text = texts[-1] if texts else ""
     elif name == "gemini":
         parts = ((payload.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
         text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
@@ -338,6 +340,8 @@ def _extract(response, name):
             text = text[:-3].rstrip()
     if not text or len(text) > 30000:
         raise ValueError("Empty or oversized AI answer")
+    if name == "claude" and "{" in text and "}" in text:
+        text = text[text.index("{"):text.rindex("}") + 1] or text      # a sentence before or after the one object is no fault
     return json.loads(text)
 
 
@@ -391,7 +395,21 @@ def _vote_schema():
     return {"type": "object", "properties": fields, "required": list(fields)}
 
 
-def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=False):
+CLAUDE_TOKENS, CLAUDE_SECONDS = 4000, 90      # thinking counts against the limit too: 650 tokens ended answers early
+CLAUDE_ENDS = ("end_turn", "stop_sequence", "max_tokens", "model_context_window_exceeded", "refusal", "tool_use", "pause_turn",
+               "schema_enforcement_failed", "server_timeout")
+
+
+def _noted(note, payload, model):
+    """How Claude's answer ended, what it used and what that cost. Only documented words and counts, never a text of the answer."""
+    end, use = payload.get("stop_reason"), payload.get("usage") or {}
+    note["stop_reason"] = end if end in CLAUDE_ENDS else "other"
+    note.update({k: int(use.get(k) or 0) for k in ("input_tokens", "output_tokens")})
+    note["dollars"] = round(claude_costs.dollars(model, use), 5)
+
+
+def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=False, note=None):
+    """One vote of one service. ``note``: a dictionary that gets how Claude's answer ended and its token counts."""
     post = request or requests.post
     if not re.fullmatch(r"[A-Za-z0-9._/-]{1,120}", model) or ".." in model or "//" in model:
         raise ValueError("Invalid configured model identifier")
@@ -422,8 +440,9 @@ def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=Fals
     elif name == "claude":
         url = "https://api.anthropic.com/v1/messages"
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
-        body = {"model": model, "max_tokens": 650,
-                "messages": [{"role": "user", "content": prompt}]}
+        body = {"model": model, "max_tokens": CLAUDE_TOKENS,
+                "messages": [{"role": "user", "content": prompt}],
+                "output_config": {"format": {"type": "json_schema", "schema": {**_vote_schema(), "additionalProperties": False}}}}
     elif name == "gemini":
         url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"
         headers = {"x-goog-api-key": key}
@@ -455,8 +474,11 @@ def ask(name, key, model, prompt, request=None, endpoint=None, *, responses=Fals
             body["reasoning_effort"] = "low"
             body["reasoning_format"] = "hidden"
             body["max_tokens"] = 1024
-    response = post(url, headers=headers, json=body, timeout=40 if name == "cohere" else 25, allow_redirects=False)
+    response = post(url, headers=headers, json=body, timeout={"cohere": 40, "claude": CLAUDE_SECONDS}.get(name, 25), allow_redirects=False)
     response.raise_for_status()
+    if name == "claude" and note is not None:
+        payload = response.json()
+        _noted(note, payload if isinstance(payload, dict) else {}, model)
     return validate_vote(_extract(response, name))
 
 
@@ -705,6 +727,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
     previous_status = load_json(Path(root)/"status.json", {})
     # Retain the last actual provider diagnostic across scheduled passes with
     # no eligible fixture; an empty 15-minute run must not hide API failures.
+    # What Claude cost each UTC day. It must outlive a pass that asks nothing: the day's limit rests on it.
+    spend = (previous_status if isinstance(previous_status, dict) else {}).get("claude_spend")
+    spend = status["claude_spend"] = dict(sorted(spend.items())[-40:]) if isinstance(spend, dict) else {}
+    status["claude_limit"] = claude_costs.SHARES["V65"]
     if isinstance(previous_status, dict) and previous_status.get("last_attempt_at_utc"):
         status["last_attempt_at_utc"] = previous_status["last_attempt_at_utc"]
         status["last_attempt_errors"] = previous_status.get("last_attempt_errors") or {}
@@ -909,19 +935,28 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                 status["provider_error_details"][name] = health["error"]
                 outcomes[name] = {"state": "deferred", "retry_at": health["retry_at"]}
                 continue
+            today = observation_time().date().isoformat()
+            dearest = claude_costs.most(model, len(prompt.encode("utf-8")), CLAUDE_TOKENS) if name == "claude" else 0.
+            if name == "claude" and spend.get(today, 0.) + claude_costs.of_check(root, today) + dearest > claude_costs.SHARES["V65"]:
+                counts["deferred"] += 1
+                status["provider_error_details"][name] = {"reason": "daily_budget_used"}
+                outcomes[name] = {"state": "deferred", "reason": "daily_budget_used"}
+                continue
             counts["attempts"] += 1
             status["actual_model_requests"] += 1
             modern = name == "grok" and health.get("transport") == "responses"
             asked_at = observation_time()
             about = {"model": model, "asked_at": asked_at.isoformat()}
             took = lambda: round((observation_time() - asked_at).total_seconds()*1000)        # noqa: B023,E731  used in this turn only
+            note = {}
             try:
                 votes[name] = ask(name, key, model, prompt, request=request,
                                   endpoint=env.get("QWEN_API_URL") if name == "qwen" else None,
-                                  **({"responses": True} if modern else {}))
+                                  **({"responses": True} if modern else {}), **({"note": note} if name == "claude" else {}))
                 counts["accepted"] += 1
-                outcomes[name] = {"state": "accepted"}
-                timing[name] = {**about, "latency_ms": took(), "accepted": True}
+                ended = {k: note[k] for k in ("stop_reason",) if k in note}
+                outcomes[name] = {"state": "accepted", **ended}
+                timing[name] = {**about, "latency_ms": took(), "accepted": True, **note}
                 health.clear()
                 health.update(last_success=observation_time().isoformat())
                 if modern:
@@ -931,8 +966,8 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
             except (requests.RequestException, ValueError, KeyError, TypeError, RuntimeError) as exc:
                 status["provider_error_types"][name] = type(exc).__name__
                 detail = status["provider_error_details"][name] = classify_provider_error(exc)
-                outcomes[name] = {"state": "rejected", **detail}
-                timing[name] = {**about, "latency_ms": took(), "accepted": False, "reason": detail["reason"]}
+                outcomes[name] = {"state": "rejected", **detail, **{k: note[k] for k in ("stop_reason",) if k in note}}
+                timing[name] = {**about, "latency_ms": took(), "accepted": False, "reason": detail["reason"], **note}
                 seen = observation_time()
                 repeated = (health.get("error") or {}).get("reason") == detail["reason"]
                 failures = health.get("failures", 0) + 1 if repeated else 1
@@ -941,6 +976,10 @@ def capture(now=None, *, environ=None, root=ROOT, source=V10_ROOT, request=None,
                               retry_at=pause.isoformat() if pause else None)
                 if name == "grok" and not modern and detail["reason"] in LEGACY_REJECTED:
                     health.update(transport="responses", retry_at=None)
+                if name == "claude" and isinstance(exc, requests.Timeout) and not isinstance(exc, requests.ConnectTimeout):
+                    note["dollars"] = dearest        # it may have been worked out and billed all the same
+            if note.get("dollars"):
+                spend[today] = round(spend.get(today, 0.) + note["dollars"], 5)
         frozen = observation_time()
         if not votes or frozen >= utc(row["kickoff_utc"]):
             for name in votes:

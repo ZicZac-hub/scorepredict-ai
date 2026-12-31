@@ -72,7 +72,7 @@ H looks best on separate doubles, but on the five best pairs of each day it won 
 
 ## Every finished day, one by one
 
-Added on 31 December 2026. V68's own rule on each day: the best pair of all matches, five lines, graded. For 13 to 30 December each match is frozen one hour before its own kickoff, not at midnight. 31 December is the released V68, whole, at its real lock time. The shares were fitted on these same days, so this flatters V68 a little. With shares fitted only on earlier days it won 1 of 18 instead of 2 of 18.
+Added on 31 December 2026. V68's first rule (`v68-protocol-1`, line rule B) on each day: the best pair of all matches, five lines, graded. Since the same day V68 writes its lines by the balanced rule (`BALANCED.md`), so these are not the lines it would issue now. For 13 to 30 December each match is frozen one hour before its own kickoff, not at midnight. 31 December is the released V68, whole, at its real lock time. The shares were fitted on these same days, so this flatters V68 a little. With shares fitted only on earlier days it won 1 of 18 instead of 2 of 18.
 
 | Day | Matches | Match A | Match B | Five lines | Said | Real scores | Result | Rank of the real pair |
 | --- | ---: | --- | --- | --- | ---: | --- | --- | ---: |

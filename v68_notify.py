@@ -10,6 +10,7 @@ import re
 import requests
 
 import v68_config as C
+import v68_results as R
 import v68_select as S
 
 SITE = "https://ziczacscorepredict-ai.streamlit.app/?view=v68"
@@ -49,6 +50,8 @@ def events(root, now):
             continue
         try:
             rec = S.decision(root, day)
+            if rec and (not S.valid(rec) or rec["track"] != C.MAIN):
+                raise ValueError("invalid decision")
         except ValueError:
             out.append((f"{day}-damaged", "Record failed its check", message("Record failed its check", day, ["The saved forecast was changed after it was saved. Its scores are withheld."])))
             continue
@@ -67,11 +70,11 @@ def events(root, now):
             out.append((f"{day}-{level}", rec["consensus"]["classification"]["name"], message(rec["consensus"]["classification"]["name"], day, [*pair_text(rec), "More agreement has not been shown to mean more hits."])))
         for stage in C.STAGES:
             s = C.read(S.stage_path(root, day, stage)) or {}
-            if s.get("status") == "forecast" and all("confirmed line-ups" in m["quality"]["known"] for m in s["matches"]):
+            if S.linked_stage(s, stage, rec) and all("confirmed line-ups" in m["quality"]["known"] for m in s["matches"]):
                 out.append((f"{day}-lineups", "Line-ups confirmed", message("Line-ups confirmed", day, [f"{S.named(m['fixture'])}: both elevens are out" for m in s["matches"]] + [f"The same calculation now keeps {s['kept_lines']} of the 5 locked lines. The lock stays as it is."])))
                 break
-        g = C.read(C.path_of(root, "results", day, C.MAIN)) or {}
-        if g.get("state") in ("won", "lost") and g.get("forecast") == rec["sha256"]:
+        g = R.saved_grade(root, rec)
+        if g.get("state") in R.DONE:
             word = "Double 5 won" if g["state"] == "won" else "Double 5 lost"
             out.append((f"{day}-result-{'-'.join(g['scores'])}", word, message(word, day, [f"{S.named(f)}: {s}" for f, s in zip(rec["fixtures"], g["scores"])] + ([f"Line {g['line']} came in"] if g["line"] else ["None of the five lines came in"]))))
     board = C.read(C.folder(root)/"scoreboard.json") or {}

@@ -42,6 +42,12 @@ def named(f):
     return f"{f['home_team']} v {f['away_team']}"
 
 
+def shared_risk(rec, warning):
+    """An uncovered result ends all five. A score repeated on just four leaves a fifth."""
+    side = "AB".index(warning["match"])
+    return warning["kind"] != "one score on four or more lines" or len({pair[side] for pair in rec["lines"]}) == 1
+
+
 def fixture(f):
     w = S67.wide(f)
     return {k: w.get(k) for k in KEEP}
@@ -95,9 +101,27 @@ def ordered(a, b):
     return sorted((a, b), key=lambda r: (r["fixture"]["kickoff_utc"], int(r["fixture"]["fixture_id"])))
 
 
+def keep_of(s, strategy):
+    """What a way to write the lines must keep: the issued one has its own limit, the older ones share theirs."""
+    own = s["lines"]
+    return own["keep"] if strategy == own["strategy"] else own.get("keep_of_the_others", M.OLD_KEEP)
+
+
 def lines_for(a, b, s, strategy=None):
     """The five lines of the setting's strategy with everything the strategies may read."""
-    return M.write(a["grid"], b["grid"], strategy or s["lines"]["strategy"], keep=s["lines"]["keep"], floor=C.LEAST, **inputs(a, b))
+    strategy = strategy or s["lines"]["strategy"]
+    return M.write(a["grid"], b["grid"], strategy, keep=keep_of(s, strategy), floor=C.LEAST, **inputs(a, b))
+
+
+def beside(a, b, s, rows):
+    """The older ways on the same pair, each with its own record. Never the pick."""
+    out = {}
+    for k in s["lines"].get("beside", ()):
+        other = lines_for(a, b, s, k)
+        out[k] = {"lines": M.D.text(other), "coverage": round(sum(r[0] for r in other), 9), "rule": M.STRATEGIES[k], "different": {r[1:] for r in other} != {r[1:] for r in rows}, "is_the_pick": False}
+    second = M.ranked(a["grid"], b["grid"], 10)[5:]
+    out["6 to 10"] = {"lines": M.D.text(second), "coverage": round(sum(r[0] for r in second), 9), "rule": "the second five: the pairs ranked 6 to 10", "different": True, "is_the_pick": False}
+    return out
 
 
 def inputs(a, b):
@@ -234,6 +258,7 @@ def forecast(root, day, a, b, recs, matches, s, extra):
     voice = voices(root, day, recs, matches, a, b)
     other = lines_for(a, b, s, s["lines"]["alternative"])
     names = [named(r["fixture"]) for r in (a, b)]
+    step = M.balanced(*grids, s["lines"]["keep"], C.LEAST)[1] if s["lines"]["strategy"] == "J" else None
     q = [M.grid(x) for x in grids]
     detail = [{"line": n, "scores": [M.text(x), M.text(y)], "chance_a": round(float(q[0][x]), 9), "chance_b": round(float(q[1][y]), 9), "chance": round(p, 9), "models": [k for k, v in voice.items() if v.get("lines") and [M.text(x), M.text(y)] in v["lines"]]} for n, (p, x, y) in enumerate(rows, 1)]
     cover = float(sum(r[0] for r in rows))
@@ -245,7 +270,7 @@ def forecast(root, day, a, b, recs, matches, s, extra):
         matches_.append({"fixture": r["fixture"], "grid": np.asarray(r["grid"]).tolist(), "shares": r["shares"], "engines": {k: x and x["grid"] for k, x in r["engines"].items()}, "why_not": r["why_not"], "benchmarks": parts, "quality": quality(r), "expires": r["engines"]["V67"]["expires"],
                          "newest_receipt": r["engines"]["V67"]["newest_receipt"], "newest_update": r["engines"]["V67"]["newest_update"], "price_ages": r["engines"]["V67"]["ages"], "gap": r["engines"]["V67"]["gap"], "rates": r["engines"]["V67"]["rates"], "range_80": r["engines"]["V67"]["range_80"], "comparison": N.compare({**{k: x and x["grid"] for k, x in r["engines"].items()}, "V68": r["grid"]})})
     return {"fixtures": [r["fixture"] for r in (a, b)], "identity": S67.identity([r["fixture"] for r in (a, b)]), "first_kickoff": min(C.utc(r["fixture"]["kickoff_utc"]) for r in (a, b)).isoformat(), "matches": matches_, "lines": lines, "detail": detail, "coverage": round(cover, 9), "miss": round(1 - cover, 9),
-            "line_rule": {**s["lines"], "five_likeliest": M.D.text(base), "five_likeliest_coverage": round(sum(r[0] for r in base), 9)}, "fifth_line": M.replacement(grids, base, rows, engines),
+            "line_rule": {**s["lines"], "step": step, "five_likeliest": M.D.text(base), "five_likeliest_coverage": round(sum(r[0] for r in base), 9)}, "fifth_line": M.replacement(grids, base, rows, engines), "beside": beside(a, b, s, rows),
             "alternative_five": {"lines": M.D.text(other), "coverage": round(sum(r[0] for r in other), 9), "rule": M.STRATEGIES[s["lines"]["alternative"]], "different": changed, "is_the_pick": False, "swap": M.replacement(grids, rows, other, engines) if changed else None},
             "all_pairs": M.every(*grids), "weaknesses": M.weaknesses(grids, lines, names), "engines": voice, "consensus": agreement(voice, a, b), "assumption": "the two matches are independent"}
 
@@ -253,7 +278,7 @@ def forecast(root, day, a, b, recs, matches, s, extra):
 def research_file(day, rec, a, b, s):
     """What goes beside a decision and is never a pick: every way to write the lines and everything that was left out."""
     five = M.rows_of(a["grid"], b["grid"], rec["lines"])
-    return {"day": str(day), "decision": rec["sha256"], "published_as_pick": False, "strategies": M.strategies(a["grid"], b["grid"], keep=s["lines"]["keep"], **inputs(a, b)), "left_out": M.left_out(a["grid"], b["grid"], five)}
+    return {"day": str(day), "decision": rec["sha256"], "published_as_pick": False, "strategies": M.strategies(a["grid"], b["grid"], keep=keep_of(s, "B"), balance=keep_of(s, "J") if s["lines"]["strategy"] == "J" else M.BALANCED_KEEP, **inputs(a, b)), "left_out": M.left_out(a["grid"], b["grid"], five)}
 
 
 # ------------------------------------------------------------------ the day's one decision
@@ -307,7 +332,11 @@ def decide(root, day, route, clock, s):
     note = {"day": str(day), "route": route, "at": now.isoformat(), "matches": len(matches), "worked_out": len(rows), "pairs": len(pairs)}
 
     def not_yet(why):
-        C.write(waiting(root, day), {**note, "why": why})
+        C.write(waiting(root, day), {**note, "why": why, "open_senior_matches": len(matches),
+                                     "listed": len(matches) + sum(extra["refused"].values()),
+                                     "pairs_compared": compared, "pairs_eligible": len(pairs),
+                                     "candidates": sorted((card(r) for r in rows), key=lambda c: -c["five_scores"])[:40],
+                                     "refused": _count([x["why"] for x in out], extra["refused"])})
         return "not yet", why
     if not pairs:
         return not_yet(f"{len(rows)} of {len(matches)} matches have V67's and one more forecast, and no pair of four different teams reaches {C.LEAST:.0%}")
@@ -355,7 +384,7 @@ def _count(whys, before):
 def skip(root, day, now, why, s):
     """The sealed note that a day has no qualified pick."""
     last = C.read(waiting(root, day)) or {}
-    return C.write(C.path_of(root, "skips", day), C.seal({"day": str(day), "at": C.utc(now).isoformat(), "state": "no qualified pick", "why": [x for x in (why, last.get("why")) if x], "last_look": {k: last.get(k) for k in ("at", "matches", "worked_out", "pairs")}, **about_code(s)}), once=True)
+    return C.write(C.path_of(root, "skips", day), C.seal({"day": str(day), "at": C.utc(now).isoformat(), "state": "no qualified pick", "why": [x for x in (why, last.get("why")) if x], "last_look": {k: last.get(k) for k in ("at", "matches", "worked_out", "pairs", "refused", "open_senior_matches", "listed", "pairs_compared", "pairs_eligible", "candidates")}, **about_code(s)}), once=True)
 
 
 def valid(rec, s=None):
@@ -389,6 +418,16 @@ def stage_path(root, day, stage):
     return C.path_of(root, "stages", day, stage)
 
 
+def linked_stage(x, name, rec):
+    """A later forecast must belong to this decision, in the same A/B order and time window."""
+    if (not rec or name not in C.STAGES or not valid(x) or x.get("status") != "forecast"
+            or x["track"] != name or x["day"] != rec["day"] or x.get("decision") != rec["sha256"]):
+        return False
+    at = C.utc(rec["first_kickoff"]) - C.timedelta(minutes=C.STAGES[name])
+    return (C.utc(rec["issued"]) <= at <= C.utc(x["cutoff"]) <= C.utc(x["issued"]) <= at + C.STAGE_WAIT
+            and all(S67.same_fixture(f, g) for f, g in zip(rec["fixtures"], x["fixtures"])))
+
+
 def stage(root, day, name, clock, s, last=False):
     """The same calculation again for the locked pair at a named moment. It never changes the decision and has its own number."""
     rec, path = decision(root, day), stage_path(root, day, name)
@@ -398,16 +437,28 @@ def stage(root, day, name, clock, s, last=False):
     rows, out = rows_of(matches, recs, s)
     body = None
     if len(rows) == 2:
-        a, b = ordered(*rows)
-        body = forecast(root, day, a, b, recs, matches, s, extra)
+        by_id = {r["fixture"]["fixture_id"]: r for r in rows}
+        same = [by_id.get(f["fixture_id"]) for f in rec["fixtures"]]
+        if all(r and S67.same_fixture(f, r["fixture"]) for f, r in zip(rec["fixtures"], same)):
+            body = forecast(root, day, *same, recs, matches, s, extra)
+        else:
+            out = [{**f, "why": "fixture identity or kickoff changed"} for f, r in zip(rec["fixtures"], same)
+                   if not r or not S67.same_fixture(f, r["fixture"])]
     issued = C.utc(clock())
-    if issued >= C.utc(rec["first_kickoff"]):
+    first = C.utc(rec["first_kickoff"])
+    if issued >= first:
+        return "missed"
+    if issued > first - C.timedelta(minutes=C.STAGES[name]) + C.STAGE_WAIT:
+        missed(root, day, name, issued, None, s)
         return "missed"
     head = {"id": f"v68-{day}-{name}", "day": str(day), "engine": "V68", "track": name, "testing": True, "official": False, "decision": rec["sha256"], "cutoff": now.isoformat(), "issued": issued.isoformat()}
     if body is None or any(C.utc(m["expires"]) < issued for m in body["matches"]):
         if not last:
             return "waiting"
-        why = [f"{named(x)}: {x['why']}" for x in out] or ["a match is no longer open" if len(rows) < 2 else "a price list expired during the calculation"]
+        fallback = ("a match is no longer open" if len(rows) < 2 else
+                    "no valid five lines meet the coverage threshold" if body is None else
+                    "a price list expired during the calculation")
+        why = [f"{named(x)}: {x['why']}" for x in out] or [fallback]
         C.write(path, C.seal({**head, "status": "no forecast", "why": why, **about_code(s)}), once=True)
         return "no forecast"
     old = {tuple(x) for x in rec["lines"]}
@@ -422,6 +473,15 @@ def missed(root, day, name, now, why, s):
 
 
 # ------------------------------------------------------------------ the days that are still open
+
+def preview_expires(forecast):
+    """A preview can outlive a price between two passes. A sealed decision never expires."""
+    try:
+        a, b = forecast["matches"]
+        return min(C.utc(a["expires"]), C.utc(b["expires"]), C.utc(forecast["first_kickoff"]))
+    except C.BAD:
+        return None
+
 
 def outlooks(root, days, clock, s):
     """{day: its outlook}, all from one moment, so the football of both price-free calculations is learned once."""

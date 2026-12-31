@@ -525,7 +525,9 @@ def audit(ctx):
     import v57_big_five as daily
     import v65_double as v65
     root, now, finals = ctx.root, ctx.now, V._results(ctx.root)
+    import v65_beside
     import v65_coverage
+    beside, damaged = [], 0
     trial = dict(verified=0, invalid=0, changed=0, official_hits=0, trial_hits=0, gained=0, lost=0)
     tables, bad, checked, rows, decided = {}, [], 0, {}, {track: {} for track in TRACKS}
     for track in TRACKS:
@@ -571,6 +573,12 @@ def audit(ctx):
                     except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError):
                         trial["invalid"] += 1
                         ctx.issue("coverage_trial", day, "The trial could not be reproduced. Excluded from comparison.", "zz-audit")
+                    try:
+                        got = v65_beside.grade(root, rec, scores)
+                        beside += [got] if got else []
+                    except (OSError, ValueError, TypeError, KeyError, IndexError, ArithmeticError):
+                        damaged += 1
+                        ctx.issue("beside_the_five", day, "The balanced five of this day could not be reproduced. Not counted.", "zz-audit")
         tables[track] = {**pair_table(rows[track]), "states": dict(counts)}
     matches = match_table(root, now, finals)
     found = triggers(root, tables, matches, bad)
@@ -578,6 +586,7 @@ def audit(ctx):
         ctx.issue("v65_behind", "register", "On the fresh matches V65 is clearly behind V63. The protocol asks for a rollback decision", "zz-update", "fail")
     done = {"reviews": reviews(root, now, finals), "skips": skips(root, now)}
     report = {"coverage_trial": {**trial, "version": v65_coverage.VERSION, "research_only": True},
+              "beside": {**v65_beside.table(beside), "invalid": damaged, "version": v65_beside.VERSION, "research_only": True},
               "checked_at": now.isoformat(), "engine": "V65", "research_only": True, "pairs": tables, "matches": matches, "decisions": decided, "rollback_triggers": found,
               "superiority_proven": False, "alternative_pairs": _alternatives(root, now, finals), "ai_evidence": _ai(root, now, finals)}
     write(folder(root) / "scoreboard.json", {**report, "sha256": V.digest(report)})
