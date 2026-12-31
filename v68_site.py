@@ -110,8 +110,9 @@ def double(root, day, rec, g, board):
     level = c["classification"]["level"]
     lines = [{"n": d["line"], "a": d["scores"][0], "b": d["scores"][1], "chance_a": d["chance_a"], "chance_b": d["chance_b"], "chance": d["chance"], "votes": {k: tuple(d["scores"]) in votes[k] if rec["engines"][k].get("lines") else None for k in C.ENGINES},
               "agree": sum(tuple(d["scores"]) in x for x in votes.values()), "hit": g.get("line") == d["line"], "moved": d["scores"] not in five} for d in rec["detail"]]
-    missing = c["evidence_missing"]
-    return {"matches": [{"letter": letter, **pick(m["fixture"], "fixture_id", "home_team", "away_team", "league", "country", "kickoff_utc"), "score": s, "bookmakers": m["quality"]["bookmakers"], "price_age": m["quality"]["price_age_minutes"], "missing": m["quality"]["missing"], "lineups": "confirmed line-ups" in m["quality"]["known"], "gap": m["gap"]} for letter, m, s in zip("AB", rec["matches"], scores)],
+    missing, rule = c["evidence_missing"], rec["line_rule"]
+    return {"rule": {"name": M.STRATEGIES[rule["strategy"]], "step": rule.get("step"), "keep": rule["keep"]}, "beside": [{"name": k, **pick(x, "lines", "coverage", "rule", "different")} for k, x in (rec.get("beside") or {}).items()],
+            "matches": [{"letter": letter, **pick(m["fixture"], "fixture_id", "home_team", "away_team", "league", "country", "kickoff_utc"), "score": s, "bookmakers": m["quality"]["bookmakers"], "price_age": m["quality"]["price_age_minutes"], "missing": m["quality"]["missing"], "lineups": "confirmed line-ups" in m["quality"]["known"], "gap": m["gap"]} for letter, m, s in zip("AB", rec["matches"], scores)],
             "lines": lines, "coverage": rec["coverage"], "miss": rec["miss"], "engines": [engine(k, rec["engines"][k]) for k in C.ENGINES],
             "alignment": {"same_pair": c["same_pair"]["count"], "same_pair_engines": c["same_pair"]["engines"], "available": len(c["answered"]), "shared_by_all": c["shared_lines"]["all_three"], "shared_by_two": c["shared_lines"]["two_of_three"], "between": c["shared_lines"]["between"], "high": c["high_confidence"], "level": level, "name": c["classification"]["name"], "why": c["classification"]["why"],
                           "shared_bookmakers": {k: len(v) for k, v in c["shared_bookmakers"].items()}, "so_far": pick((board.get("levels") or {}).get(level) or {}, "settled", "won", "range", "expected")},
@@ -149,8 +150,9 @@ def explained(rec, out, locked, dossier, answers, s):
     rows.append(["How many goals were expected?", [f"{n}: {m['comparison']['engines']['V68']['expected_goals'][0]:.2f} to {m['comparison']['engines']['V68']['expected_goals'][1]:.2f}" for n, m in zip(names, rec["matches"])]])
     rows.append(["Why these exact scores?", "All 10,000 pairs of a score of match A and a score of match B were ranked. " + " ".join(f"Line {d['line']}: {line(d['scores'])}, {pct(d['chance_a'])} times {pct(d['chance_b'])} is {pct(d['chance'], 2)}." for d in rec["detail"])])
     f5 = rec["fifth_line"]
-    rows.append(["Was line five changed?", "No. It is the fifth likeliest pair, because the likeliest five do not all need one result, or another line would have cost too much." if not f5 else
-                 f"Yes. {line(f5['replacement']['line'])} stands there instead of {line(f5['original']['line'])}. It costs {pct(f5['coverage_before'] - f5['coverage_after'], 2)} of chance and removes: {', '.join(k.replace(':', ' ') for k in f5['risk_removed']) or 'nothing'}."])
+    swaps = f5 and (f5.get("swaps") or [{"in": f5["replacement"], "out": f5["original"]}])
+    rows.append(["Are these the five likeliest?", "Yes. They cover both teams already, or other lines would have cost too much." if not f5 else
+                 f"Not all. {'. '.join(line(x['in']['line']) + ' stands there instead of ' + line(x['out']['line']) for x in swaps)}. That is so the five do not all lean on one team. It costs {pct(f5['coverage_before'] - f5['coverage_after'], 2)} of chance and removes: {', '.join(k.replace(':', ' ') for k in f5['risk_removed']) or 'nothing'}."])
     shared = sorted((w for w in rec["weaknesses"] if S.shared_risk(rec, w)), key=lambda w: -w["ends_all"])
     top = shared[0] if shared else None
     rows.append(["What would break every line?", [f"{w['text']}. Risk to all five is {pct(w['ends_all'], 0)}" for w in shared[:6]] or "No shared risk was flagged."])
