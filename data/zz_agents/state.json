@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 24105,
+   "completed": 24107,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T01:56:50.287652+00:00",
+   "last_heartbeat": "2026-12-31T01:59:53.037035+00:00",
    "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-01: saved, not locked, 1 of 2 matches have prices the lock accepts",
-   "last_success": "2026-12-31T01:56:50.287652+00:00",
+   "last_success": "2026-12-31T01:59:53.037035+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T01:48:36.374836+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 25101,
+   "completed": 25103,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2026-12-31T01:56:49.354054+00:00",
+   "last_heartbeat": "2026-12-31T01:59:51.921117+00:00",
    "last_result": "V65 Exact Five Double · Decision recorded",
-   "last_success": "2026-12-31T01:56:49.354054+00:00",
+   "last_success": "2026-12-31T01:59:51.921117+00:00",
    "learning": {
     "anomalous": false,
     "at": "2026-12-31T01:50:18.084335+00:00",
@@ -2126,13 +2126,16 @@
   }
  ],
  "orchestrator": {
-  "agents": [],
-  "executor": "workflow_dispatch",
+  "agents": [
+   "zz-data",
+   "zz-pairs"
+  ],
+  "executor": "continuous",
   "independent": true,
-  "last_tick": "2026-12-31T01:59:05.769158+00:00",
+  "last_tick": "2026-12-31T01:59:53.050750+00:00",
   "left": 0,
-  "ran": 0,
-  "seconds": 0.0
+  "ran": 2,
+  "seconds": 2.9
  },
  "reviews": [
   {
