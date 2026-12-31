@@ -87,7 +87,7 @@ Every version found in the history, in the order it reached main. The code of a 
 | [V65](V65/manifest.json) | 2026-12-28 02:17 | `version/V65` | 14 | V65 decides the official five and the separately labelled unofficial five for every Sydney day from 29 December 2026 that no engine had decided before. The owner ordered this release on 28 December 2026. Better accuracy than V63 is not proven. Its performance is under evaluation, and the page says so. |
 | [V66](V66/manifest.json) | 2026-12-28 13:46 | `version/V66` | 7 | V65 remains the official engine. No promotion is automatic. New forecasts are exploratory until prospective calibration, coverage, selection stability and an independent audit support a change approved by the owner. |
 | [V67](V67/manifest.json) | 2026-12-29 01:53 | `version/V67` | 10 | V67 makes one test pick a day: two matches, five exact-score lines. V65 stays the official engine. V67 reads no pick, forecast or shortlist of another engine and writes only below `data/v67`. |
-| [V68](V68/manifest.json) | 2026-12-30 16:40 | `version/V68` | 10 | Status words: live (runs on GitHub or the site today), research (runs, no say in a pick), stopped (kept, not running). |
+| [V68](V68/manifest.json) | 2026-12-30 16:40 | `version/V68` | 11 | Status words: live (runs on GitHub or the site today), research (runs, no say in a pick), stopped (kept, not running). |
 
 ## Not found
 
