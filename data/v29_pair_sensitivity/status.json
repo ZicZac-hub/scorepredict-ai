@@ -7,10 +7,10 @@
     },
     "live_forecast_changed": false
   },
-  "generated_at_utc": "2027-01-01T17:09:54.627988+00:00",
+  "generated_at_utc": "2027-01-01T20:09:22.030132+00:00",
   "no_new_provider_or_llm_requests": true,
   "research": {
-    "evaluated_at_utc": "2027-01-01T17:09:54.627988+00:00",
+    "evaluated_at_utc": "2027-01-01T20:09:22.030132+00:00",
     "invalid_final_result_sources_excluded": {},
     "live_predictions_unchanged": true,
     "no_source_or_forecast_changes": true,
@@ -1123,28 +1123,34 @@
           "eligible_pairs": 171,
           "fixture_statuses": [
             {
-              "final_status": "awaiting_independently_verified_result",
+              "final_status": "verified_final",
               "fixture_id": "1564502",
               "kickoff_utc": "2027-01-01T15:00:00+00:00",
               "provider": "API-Football",
-              "verified_goals": null
+              "verified_goals": [
+                1,
+                2
+              ]
             },
             {
-              "final_status": "awaiting_independently_verified_result",
+              "final_status": "verified_final",
               "fixture_id": "1564509",
               "kickoff_utc": "2027-01-01T15:00:00+00:00",
               "provider": "API-Football",
-              "verified_goals": null
+              "verified_goals": [
+                1,
+                1
+              ]
             }
           ],
           "policy": "FROZEN",
           "quality_and_robustness_identical_pair": true,
-          "status": "pending",
+          "status": "verified",
           "sydney_day": "2027-01-02",
           "unique_fixture_count": 2,
           "unique_fixtures_awaiting_kickoff": 0,
-          "unique_fixtures_awaiting_verified_final": 2,
-          "verified_unique_fixtures": 0
+          "unique_fixtures_awaiting_verified_final": 0,
+          "verified_unique_fixtures": 2
         },
         {
           "eligible_pairs": 66,
@@ -1178,12 +1184,12 @@
       "next_saved_fixture_kickoff_utc": "2027-01-02T14:00:00+00:00",
       "v28_distinct_policy_pair_days": 6,
       "v28_fixtures_before_kickoff": 2,
-      "v28_fixtures_past_kickoff_awaiting_verified_result": 4,
+      "v28_fixtures_past_kickoff_awaiting_verified_result": 2,
       "v28_frozen_active_days": 33,
       "v28_identical_policy_pair_days": 27,
       "v28_total_distinct_fixture_count": 72,
-      "v28_verified_day_count": 30,
-      "v28_verified_distinct_fixture_count": 66,
+      "v28_verified_day_count": 31,
+      "v28_verified_distinct_fixture_count": 68,
       "verified_fixture_count_is_not_five_double_win_rate": true
     },
     "v29_distinct_pair_experiment": {
@@ -1191,17 +1197,17 @@
       "alternative_five_wins": 2,
       "alternative_only_wins": 1,
       "alternative_wilson95": [
-        0.022220401284847563,
-        0.24966108950395313
+        0.0213550884722762,
+        0.2414155377162906
       ],
-      "both_arms_verified_days": 25,
+      "both_arms_verified_days": 26,
       "decisions": 28,
       "frozen_alternatives": 28,
       "initial_review_ready": false,
       "invalid_or_modified_set_exclusions": {},
       "minimum_initial_verified_day_review": 100,
       "paired_exact_p": 1.0,
-      "pending_alternatives": 3,
+      "pending_alternatives": 2,
       "rows": [
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
@@ -2468,6 +2474,7 @@
         },
         {
           "alt_pair_shares_fixtures_with_v28_quality": 1,
+          "alternative_five_hit": false,
           "alternative_fixture_keys": [
             [
               "API-Football",
@@ -2478,10 +2485,20 @@
               "1564509"
             ]
           ],
-          "alternative_verified_legs": 1,
-          "control_verified_legs": 0,
+          "alternative_scores": [
+            "0-3",
+            "1-1"
+          ],
+          "alternative_verified_legs": 2,
+          "control_scores": [
+            "1-2",
+            "1-1"
+          ],
+          "control_verified_legs": 2,
           "decision": "DISTINCT_PAIR_FROZEN",
-          "status": "pending",
+          "original_robustness_five_hit": false,
+          "quality_control_five_hit": false,
+          "status": "verified",
           "sydney_day": "2027-01-02",
           "v28_quality_fixture_keys": [
             [
@@ -2546,8 +2563,8 @@
       "v28_quality_control_five_wins": 1,
       "v28_quality_only_wins": 0,
       "v28_quality_wilson95": [
-        0.007096233501987265,
-        0.19544063736193734
+        0.006821984993543487,
+        0.18892778903034757
       ]
     },
     "verified_final_evidence_conflicts_excluded": 10,

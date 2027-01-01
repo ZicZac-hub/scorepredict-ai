@@ -1,0 +1,133 @@
+{
+  "calibration_bootstrap_only_not_premium_recommendation": true,
+  "policy_id": "professional-probability-five-v1",
+  "predicted_at_utc": "2027-01-01T20:13:26.981000+00:00",
+  "prospective": true,
+  "record_sha256": "b52e4ad28661473867f92e31dc8ee05a1928338e3d35f53947e8b87eaeb50daf",
+  "schema_version": 1,
+  "selection": {
+    "choices": [
+      {
+        "first_probability": 0.11784758995139939,
+        "joint_probability": 0.014500361216497388,
+        "score1": "1-1",
+        "score2": "1-1",
+        "second_probability": 0.1230433411703826
+      },
+      {
+        "first_probability": 0.10320529102676106,
+        "joint_probability": 0.012698723834394385,
+        "score1": "1-0",
+        "score2": "1-1",
+        "second_probability": 0.1230433411703826
+      },
+      {
+        "first_probability": 0.09298001768297356,
+        "joint_probability": 0.011440572037794323,
+        "score1": "2-1",
+        "score2": "1-1",
+        "second_probability": 0.1230433411703826
+      },
+      {
+        "first_probability": 0.11784758995139939,
+        "joint_probability": 0.010451044811347983,
+        "score1": "1-1",
+        "score2": "0-1",
+        "second_probability": 0.08868271990677126
+      },
+      {
+        "first_probability": 0.08143421644693029,
+        "joint_probability": 0.010019938077222425,
+        "score1": "2-0",
+        "score2": "1-1",
+        "second_probability": 0.1230433411703826
+      }
+    ],
+    "coverage_is_calibrated": false,
+    "dependence_model_available": false,
+    "early_frozen_source": [
+      false,
+      false
+    ],
+    "estimated_coverage": 0.059110639977256504,
+    "expected_value": {
+      "available": false,
+      "reason": "executable_double_prices_not_supplied"
+    },
+    "first_fixture": {
+      "awayTeam": {
+        "id": "79",
+        "name": "Lille"
+      },
+      "competition": {
+        "code": "FL1",
+        "name": "FL1"
+      },
+      "homeTeam": {
+        "id": "81",
+        "name": "Marseille"
+      },
+      "id": "1552867",
+      "provider": "API-Football",
+      "utcDate": "2027-01-15T19:45:00+00:00"
+    },
+    "generated_at_utc": "2027-01-01T20:13:26.980916+00:00",
+    "matches_assumed_independent": true,
+    "model_versions": [
+      "ziczac-evidence-ensemble-v8-experimental",
+      "ziczac-evidence-ensemble-v8-experimental"
+    ],
+    "original_forecasts_changed": false,
+    "policy_id": "professional-probability-five-v1",
+    "realized_roi": null,
+    "second_fixture": {
+      "awayTeam": {
+        "id": "540",
+        "name": "Espanyol"
+      },
+      "competition": {
+        "code": "PD",
+        "name": "PD"
+      },
+      "homeTeam": {
+        "id": "539",
+        "name": "Levante"
+      },
+      "id": "1570528",
+      "provider": "API-Football",
+      "utcDate": "2027-01-15T20:00:00+00:00"
+    },
+    "selection_scope": "auto_max_raw_coverage_same_day_v1",
+    "source_forecast_refs": {
+      "first": {
+        "away_team_id": "79",
+        "fixture_id": "1552867",
+        "forecast_id": "ea4b66eed272e37637168ff5b41de1e84dc3bcde325fa7cbe5cfe47c184622ff",
+        "home_team_id": "81",
+        "input_digest": "9e7ce8f6e97a60c91299dc91efd7a40be857a0501c3bbff0f1af25807fb80181",
+        "kickoff_utc": "2027-01-15T19:45:00.000000Z",
+        "provider": "API-Football"
+      },
+      "second": {
+        "away_team_id": "540",
+        "fixture_id": "1570528",
+        "forecast_id": "1f9e31a08bc20f4c871d8f0d43370dbf97fdd580d0db6d0371f675e2f0f90553",
+        "home_team_id": "539",
+        "input_digest": "d5e93302a8b5f92ec9458e5ecef6058d17993c7db3aefdd6f8da88470d0030d7",
+        "kickoff_utc": "2027-01-15T20:00:00.000000Z",
+        "provider": "API-Football"
+      }
+    },
+    "source_times_utc": [
+      "2027-01-01T20:01:43.364635+00:00",
+      "2027-01-01T20:01:43.505549+00:00"
+    ],
+    "status": "ready",
+    "sydney_date": "2027-01-16",
+    "target_70_percent_proven": false
+  },
+  "selection_scope": "auto_max_raw_coverage_same_day_v1",
+  "status": "frozen_pre_kickoff",
+  "sydney_date": "2027-01-16",
+  "target_70_percent_proven": false
+}
