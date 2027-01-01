@@ -3,7 +3,7 @@
   "api_call_limit": 120,
   "budget_skipped": [],
   "captured_fixtures": 1,
-  "collector_started_at_utc": "2027-01-01T15:26:23.508546+00:00",
+  "collector_started_at_utc": "2027-01-01T16:09:48.104419+00:00",
   "coverage_complete": false,
   "cross_competition_source_refresh": {
     "attempted_fixtures": 0,
@@ -19,7 +19,7 @@
     "domestic_retry_entries": 0,
     "eligible_fixtures": 0,
     "extra_adapter_calls": 0,
-    "extra_call_limit": 20,
+    "extra_call_limit": 0,
     "new_league_history_audit": {
       "attempted_groups": 0,
       "candidate_groups": 0,
@@ -33,16 +33,14 @@
     "source_groups": {},
     "sparse_context_gaps": {}
   },
-  "daily_pick_days_written": [
-    "2027-01-03"
-  ],
+  "daily_pick_days_written": [],
   "daily_research_candidates": 1,
   "database_records_written": 0,
   "database_recovered_forecasts": 0,
   "database_recovered_settlements": 0,
   "database_status": "not_configured",
   "discovery_budget_skipped": [],
-  "discovery_cache_hits": 0,
+  "discovery_cache_hits": 14,
   "eligible_horizon_fixtures": 3,
   "fixture_limit": 0,
   "history_source_errors": [],
@@ -68,7 +66,7 @@
   "prediction_errors": [],
   "prediction_unavailable": 2,
   "processed_fixtures": 3,
-  "provider_adapter_calls": 32,
+  "provider_adapter_calls": 9,
   "provider_fixture_counts": {
     "BL1": 19,
     "BSA": 0,
@@ -89,15 +87,11 @@
   "uefa_history_audit_errors": [],
   "uefa_two_season_history_coverage": [],
   "upcoming_fixtures": 141,
-  "v10_market_calls": 4,
-  "v10_market_refresh_checked": 8,
+  "v10_market_calls": 1,
+  "v10_market_refresh_checked": 0,
   "v10_market_refresh_errors": [],
-  "v10_market_refresh_reasons": {
-    "near_research_already_frozen": 5,
-    "verified_market_comparison_saved": 3
-  },
-  "v10_market_refresh_v10_saved": 3,
-  "v10_market_refresh_v9_saved": 3,
+  "v10_market_refresh_v10_saved": 0,
+  "v10_market_refresh_v9_saved": 0,
   "v10_near_research_saved": 0,
   "v10_research_backfill_checked": 0,
   "v10_research_backfill_errors": [],
@@ -111,14 +105,14 @@
       "team_history_below_five": 2
     }
   },
-  "v10_shadow_v10_saved": 4,
+  "v10_shadow_v10_saved": 1,
   "v10_shadow_v12_saved": 1,
   "v10_shadow_v13_saved": 1,
   "v10_shadow_v8_saved": 1,
   "v10_shadow_v8_saved_by_league": {
-    "PD": 1
+    "FL1": 1
   },
-  "v10_shadow_v9_saved": 4,
+  "v10_shadow_v9_saved": 1,
   "v37_sparse_shadow_coverage": {
     "CIT": {
       "sparse_evidence_not_eligible": 2
@@ -127,42 +121,39 @@
   "v37_sparse_shadow_saved": 0,
   "v37_sparse_shadow_saved_by_league": {},
   "v44_cache_only_recovery": {
-    "attempted": 1,
+    "attempted": 0,
     "external_requests": 0,
     "max_attempts": 1,
     "reasons": {
+      "already_recovered": 1,
       "authenticated_targets_in_discovery": 2,
-      "existing_history_usable_or_not_blocked": 1,
-      "recovery_written": 1
+      "existing_history_usable_or_not_blocked": 1
     }
   },
   "v44_early_history": {
-    "near:written": 8,
     "original:written": 3
   },
-  "v44_pair_refresh_reserved": 0,
-  "v44_recovery_reasons": {},
-  "v44_recovery_reserved": 0,
   "v45_staged_refresh": {
     "checked": 2,
-    "deferred_by_limit": 32,
+    "deferred_by_limit": 33,
     "due_by_phase": {
-      "h24": 14,
+      "h1": 1,
+      "h24": 15,
       "h48": 18,
-      "h6": 2
+      "h6": 1
     },
-    "due_fixtures": 34,
+    "due_fixtures": 35,
     "enabled": true,
     "evidence_backed_expired_due": 0,
     "evidence_backed_expired_planned": 0,
     "fixture_readiness": {
-      "due": 34,
-      "window_not_open": 107
+      "due": 35,
+      "window_not_open": 106
     },
     "per_run_limit": 2,
     "planned_fixture_ids": [
       "1563373",
-      "1552855"
+      "1550247"
     ],
     "planned_fixtures": 2,
     "reasons": {
@@ -171,7 +162,7 @@
     "recorded": 2
   },
   "v66_postgres": {
-    "at": "2027-01-01T15:27:49.592936+00:00",
+    "at": "2027-01-01T16:10:04.801760+00:00",
     "state": "not configured"
   },
   "v8_min_team_history_bins_by_league": {
