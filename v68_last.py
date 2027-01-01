@@ -159,20 +159,33 @@ def open_(root, kind, fid, state):
     return not path(root, kind, fid).exists() and (state.get("tried") or {}).get(f"{fid} {kind}", 0) < TRIES
 
 
+def still_chosen(root, day, now):
+    """(matches chosen now, matches of V65's locked pair and the owner's own). A card can be of a pair that was dropped: no request for it."""
+    import v59_owner_pair as owner
+    import v68_check as K68
+    from v68_results import official
+    made = {str(f["fixture_id"]) for f in (official(root, day) or {"fixtures": ()})["fixtures"]}
+    own = {(str(g["home_team_id"]), str(g["away_team_id"])) for _, pair in owner.extras(day) for g in pair["games"]}
+    made |= {c["fixture_id"] for c in K68.cards(root, day) if (str(c["fixture"]["home_team_id"]), str(c["fixture"]["away_team_id"])) in own}
+    return {f["fixture_id"] for f, _ in K68.subjects(root, day, now)}, made
+
+
 def due(root, now, days, lock_of, env, state):
     """[(kind, day, fixture, is it V65's official pair)], the official pair first, the nearest kickoff first."""
     import v68_check as K68
     before, after = [], []
     claude = bool(str(env.get("ANTHROPIC_API_KEY") or "").strip()) and not H.switched_off(env)
     for day in days:
-        for c in K68.cards(root, day):
+        cards = K68.cards(root, day)
+        now_chosen, locked = still_chosen(root, day, now) if cards else ((), ())
+        for c in cards:
             f, fid = c["fixture"], c["fixture_id"]
             left, official = C.utc(f["kickoff_utc"]) - now, K68.WHO["official"] in c["for"]
-            if UNTIL < left <= FROM and _state(c, "goalkeepers") == "missing" and open_(root, "line-ups", fid, state):
+            if fid in now_chosen and UNTIL < left <= FROM and _state(c, "goalkeepers") == "missing" and open_(root, "line-ups", fid, state):
                 his_turn_is_over = not claude or bool(H.asks(root, day, fid, "news")) or now >= lock_of(day) + AFTER_LOCK
                 if his_turn_is_over and not _others_have_it(root, fid, now):
                     before.append((not official, left, int(fid), ("line-ups", day, f, official)))
-            elif any(w.startswith("V65") for w in c["for"]) and PLAYED <= -left <= TOO_OLD and open_(root, "statistics", fid, state) and not _measured(root, fid, now):
+            elif fid in locked and PLAYED <= -left <= TOO_OLD and open_(root, "statistics", fid, state) and not _measured(root, fid, now):
                 after.append((not official, left, int(fid), ("statistics", day, f, official)))
     once = {}
     for *_, q in [*sorted(before, key=lambda r: r[:3]), *sorted(after, key=lambda r: r[:3])]:
@@ -183,7 +196,7 @@ def due(root, now, days, lock_of, env, state):
 def kept_for_the_official(root, now, days, state):
     """Requests that V65's official matches of the next hours could still need today: everybody else leaves these."""
     import v68_check as K68
-    some = {c["fixture_id"]: c for day in days for c in K68.cards(root, day) if K68.WHO["official"] in c["for"] and _state(c, "goalkeepers") == "missing" and open_(root, "line-ups", c["fixture_id"], state)
+    some = {c["fixture_id"]: c for day in days for c in K68.cards(root, day) if K68.WHO["official"] in c["for"] and c["fixture_id"] in still_chosen(root, day, now)[0] and _state(c, "goalkeepers") == "missing" and open_(root, "line-ups", c["fixture_id"], state)
             and now + UNTIL < C.utc(c["fixture"]["kickoff_utc"]) and (C.utc(c["fixture"]["kickoff_utc"]) - FROM).date() <= now.date()}
     lists = {their_day(c["fixture"]) for c in some.values()} - {d for c in some.values() for d in [their_day(c["fixture"])] if fresh_list(root, d, now)}
     return 2*len(some) + len(lists)

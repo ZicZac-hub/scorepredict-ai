@@ -172,6 +172,14 @@ def test_other_pairs_leave_what_the_official_pair_may_still_need(tmp_path):
     assert "900" not in asked
 
 
+def test_a_match_of_a_pair_that_was_dropped_costs_no_request(tmp_path):
+    """Seen live on 1 January 2027: the card of an earlier provisional pair was still there, and its match was asked about."""
+    pair, now = ready(tmp_path)
+    other = next(S.fixture(f) for f in S.S67.open_matches(tmp_path, LOCK, DAY) if str(f["id"]) not in {x["fixture_id"] for x in pair})
+    C.write(K.path(tmp_path, DAY, other["fixture_id"]), K.build(tmp_path, DAY, [(other, ["V68"])], now)[0])
+    assert {q[2]["fixture_id"] for q in Z.due(tmp_path, now, [DAY], lambda d: LOCK, ENV, {})} == {f["fixture_id"] for f in pair}
+
+
 def test_statistics_come_after_the_match_and_only_when_api_football_measured_none(tmp_path, monkeypatch):
     pair, now = ready(tmp_path)
     late = max(C.utc(f["kickoff_utc"]) for f in pair) + timedelta(hours=6)
