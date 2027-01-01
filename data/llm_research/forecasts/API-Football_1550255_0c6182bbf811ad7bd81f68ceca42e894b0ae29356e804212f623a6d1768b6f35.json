@@ -1,0 +1,3229 @@
+{
+  "ai_numeric_weight": 0.0,
+  "away_team": "Venezia",
+  "away_team_id": "517",
+  "baseline_predicted_score": [
+    1,
+    0
+  ],
+  "baseline_probabilities": {
+    "away": 0.23076408412724575,
+    "draw": 0.25006970528804867,
+    "home": 0.5191662105847056
+  },
+  "bound_to": null,
+  "captured_at_utc": "2027-01-01T15:47:29.656521+00:00",
+  "configured_provider_count": 8,
+  "consensus": {
+    "complete_five_provider_panel": false,
+    "complete_ten_provider_panel": false,
+    "note": "Independent AI interpretation of the same supplied evidence; not measured exact-score accuracy or a substitute for the baseline.",
+    "outcome": "home",
+    "outcome_probabilities": {
+      "away": 0.24445845047634748,
+      "draw": 0.2640418231728292,
+      "home": 0.49149972635082334
+    },
+    "provider_count": 5,
+    "suggested_score": [
+      1,
+      0
+    ]
+  },
+  "disclaimer": "No independent browsing by LLMs. All provider facts were supplied in the same time-checked packet; AI-only exact scores are not validated as superior.",
+  "fixture_id": "1550255",
+  "home_team": "Torino",
+  "home_team_id": "503",
+  "input_digest": "0c6182bbf811ad7bd81f68ceca42e894b0ae29356e804212f623a6d1768b6f35",
+  "kickoff_utc": "2027-01-02T14:00:00.000000Z",
+  "models": {
+    "claude": "claude-sonnet-5-6",
+    "cohere": "command-r7b-12-2024",
+    "gemini": "gemini-3.5-flash-lite",
+    "groqcloud": "openai/gpt-oss-20b",
+    "openai": "gpt-4o-mini"
+  },
+  "provider": "API-Football",
+  "provider_count": 5,
+  "requests": {
+    "claude": {
+      "accepted": true,
+      "asked_at": "2027-01-01T15:47:19.861673+00:00",
+      "dollars": 0.01388,
+      "input_tokens": 4194,
+      "latency_ms": 4072,
+      "model": "claude-sonnet-5-6",
+      "output_tokens": 549,
+      "stop_reason": "end_turn"
+    },
+    "cohere": {
+      "accepted": true,
+      "asked_at": "2027-01-01T15:47:27.334370+00:00",
+      "latency_ms": 2322,
+      "model": "command-r7b-12-2024"
+    },
+    "deepseek": {
+      "accepted": false,
+      "asked_at": "2027-01-01T15:47:26.378285+00:00",
+      "latency_ms": 284,
+      "model": "deepseek-flash",
+      "reason": "invalid_or_expired_key"
+    },
+    "gemini": {
+      "accepted": true,
+      "asked_at": "2027-01-01T15:47:23.933806+00:00",
+      "latency_ms": 2334,
+      "model": "gemini-3.5-flash-lite"
+    },
+    "grok": {
+      "accepted": false,
+      "asked_at": "2027-01-01T15:47:26.267782+00:00",
+      "latency_ms": 110,
+      "model": "grok-4.3",
+      "reason": "invalid_or_expired_key"
+    },
+    "groqcloud": {
+      "accepted": true,
+      "asked_at": "2027-01-01T15:47:26.924143+00:00",
+      "latency_ms": 410,
+      "model": "openai/gpt-oss-20b"
+    },
+    "mistral": {
+      "accepted": false,
+      "asked_at": "2027-01-01T15:47:26.662810+00:00",
+      "latency_ms": 260,
+      "model": "mistral-small-latest",
+      "reason": "billing_required"
+    },
+    "openai": {
+      "accepted": true,
+      "asked_at": "2027-01-01T15:47:16.116783+00:00",
+      "latency_ms": 3745,
+      "model": "gpt-4o-mini"
+    }
+  },
+  "research_as_of_utc": "2027-01-01T15:47:15.962037+00:00",
+  "research_history": [
+    {
+      "awayTeam": {
+        "id": 496,
+        "name": "Juventus",
+        "shortName": "Juventus"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378242,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-24T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 490,
+        "name": "Cagliari",
+        "shortName": "Cagliari"
+      },
+      "id": 1378225,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-17T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 488,
+        "name": "Sassuolo",
+        "shortName": "Sassuolo"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378222,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-08T18:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 494,
+        "name": "Udinese",
+        "shortName": "Udinese"
+      },
+      "id": 1378213,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-05-02T13:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 505,
+        "name": "Inter",
+        "shortName": "Inter"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378202,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-26T16:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 520,
+        "name": "Cremonese",
+        "shortName": "Cremonese"
+      },
+      "id": 1378184,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-19T10:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 504,
+        "name": "Hellas Verona",
+        "shortName": "Hellas Verona"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378183,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-11T13:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 801,
+        "name": "Pisa",
+        "shortName": "Pisa"
+      },
+      "id": 1378170,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-04-05T16:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 489,
+        "name": "AC Milan",
+        "shortName": "AC Milan"
+      },
+      "id": 1378161,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-21T17:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 523,
+        "name": "Parma",
+        "shortName": "Parma"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378151,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 4
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-13T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 492,
+        "name": "Napoli",
+        "shortName": "Napoli"
+      },
+      "id": 1378143,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-06T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 487,
+        "name": "Lazio",
+        "shortName": "Lazio"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378131,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-03-01T17:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 495,
+        "name": "Genoa",
+        "shortName": "Genoa"
+      },
+      "id": 1378118,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-22T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 500,
+        "name": "Bologna",
+        "shortName": "Bologna"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378112,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-15T17:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 502,
+        "name": "Fiorentina",
+        "shortName": "Fiorentina"
+      },
+      "id": 1378096,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-07T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 867,
+        "name": "Lecce",
+        "shortName": "Lecce"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378092,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-02-01T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 895,
+        "name": "Como",
+        "shortName": "Como"
+      },
+      "id": 1378075,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 6
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-24T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 497,
+        "name": "AS Roma",
+        "shortName": "AS Roma"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378072,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-18T17:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 499,
+        "name": "Atalanta",
+        "shortName": "Atalanta"
+      },
+      "id": 1378054,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-10T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 494,
+        "name": "Udinese",
+        "shortName": "Udinese"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378053,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-07T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 504,
+        "name": "Hellas Verona",
+        "shortName": "Hellas Verona"
+      },
+      "id": 1378043,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2026-01-04T17:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 490,
+        "name": "Cagliari",
+        "shortName": "Cagliari"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378032,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-27T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 488,
+        "name": "Sassuolo",
+        "shortName": "Sassuolo"
+      },
+      "id": 1378022,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-21T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 520,
+        "name": "Cremonese",
+        "shortName": "Cremonese"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378012,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-13T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 489,
+        "name": "AC Milan",
+        "shortName": "AC Milan"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1378001,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-12-08T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 867,
+        "name": "Lecce",
+        "shortName": "Lecce"
+      },
+      "id": 1377989,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-30T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 895,
+        "name": "Como",
+        "shortName": "Como"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1377981,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 5,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-24T17:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 496,
+        "name": "Juventus",
+        "shortName": "Juventus"
+      },
+      "id": 1377969,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-08T17:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 801,
+        "name": "Pisa",
+        "shortName": "Pisa"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1377961,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 2,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-11-02T14:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 500,
+        "name": "Bologna",
+        "shortName": "Bologna"
+      },
+      "id": 1377945,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-29T19:45:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 495,
+        "name": "Genoa",
+        "shortName": "Genoa"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1377941,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-26T11:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 492,
+        "name": "Napoli",
+        "shortName": "Napoli"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1377933,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 1
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-18T16:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 487,
+        "name": "Lazio",
+        "shortName": "Lazio"
+      },
+      "id": 1377919,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 3
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-10-04T13:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 523,
+        "name": "Parma",
+        "shortName": "Parma"
+      },
+      "id": 1377910,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 2
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-29T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 499,
+        "name": "Atalanta",
+        "shortName": "Atalanta"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1377901,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 3,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-21T13:00:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 497,
+        "name": "AS Roma",
+        "shortName": "AS Roma"
+      },
+      "id": 1377891,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 1,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-09-14T10:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 502,
+        "name": "Fiorentina",
+        "shortName": "Fiorentina"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "id": 1377883,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 0
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-31T16:30:00+00:00"
+    },
+    {
+      "awayTeam": {
+        "id": 503,
+        "name": "Torino",
+        "shortName": "Torino"
+      },
+      "competition": {
+        "code": "SA",
+        "id": 135,
+        "name": "Serie A",
+        "season": 2025
+      },
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "homeTeam": {
+        "id": 505,
+        "name": "Inter",
+        "shortName": "Inter"
+      },
+      "id": 1377868,
+      "provider": "API-Football",
+      "provider_status": "FT",
+      "score": {
+        "duration": "REGULAR",
+        "fullTime": {
+          "away": 0,
+          "home": 5
+        }
+      },
+      "score_basis": "regulation",
+      "season": 2025,
+      "status": "FINISHED",
+      "utcDate": "2025-08-25T18:45:00+00:00"
+    }
+  ],
+  "research_history_digest": "b033a88c8fd5b661a6cf6d51973fe180943a3444c1e0f8624075bab82f586c91",
+  "research_history_external_requests": 0,
+  "research_history_matches": 38,
+  "research_history_sources": [
+    {
+      "age_seconds": 1235.742471,
+      "cache_status": "fresh_cache",
+      "endpoint": "/fixtures",
+      "fetched_at_utc": "2027-01-01T15:26:40.219566+00:00",
+      "freshness_known": true,
+      "provider": "API-Football",
+      "retrieved_at_utc": "2027-01-01T15:47:15.962037+00:00",
+      "season": 2025,
+      "stale": false,
+      "ttl_seconds": 86400
+    }
+  ],
+  "research_history_warnings": [
+    "Provider fetch freshness is unknown for at least one history source.",
+    "API-Football season 2026 history unavailable (ValueError)."
+  ],
+  "research_league_evidence_digest": "68dc16766e733523e36718cbd156cab6474e19f16481037b3bc99b1722ab4b46",
+  "research_only": true,
+  "schema_version": 1,
+  "score_basis": "regulation",
+  "shared_evidence": {
+    "ai_prompt_format": "compact_v3",
+    "available_schedule_and_form_context": {
+      "as_of_utc": "2026-12-31T19:05:58.577751+00:00",
+      "away": {
+        "finished_matches": 16,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-20T14:00:00+00:00",
+        "rest_days_since_last_kickoff": 13.0
+      },
+      "home": {
+        "finished_matches": 54,
+        "last10_observed": 10,
+        "last_match_utc": "2026-12-20T14:00:00+00:00",
+        "rest_days_since_last_kickoff": 13.0
+      },
+      "league_completed_matches": 540,
+      "market_context": {
+        "available": null,
+        "note": "See separate source-stamped market snapshot on v9 forecasts."
+      },
+      "numeric_adjustments_applied": [],
+      "research_status": "descriptive_verified_schedule_context_only",
+      "rest_days_differential": 0.0,
+      "verified_lineup_adjustments": {
+        "applied": false,
+        "reason": "Unvalidated player and formation coefficients are not applied to model goal rates."
+      },
+      "verified_xg_xga": {
+        "available": false,
+        "reason": "No licensed timestamped true xG feed configured; shots or scoring averages are not labelled xG."
+      }
+    },
+    "away_team": "Venezia",
+    "expected_goals_model_estimate_not_true_xG": {
+      "away": 0.9367583659932848,
+      "home": 1.550596620159727
+    },
+    "historical_matches": 540,
+    "home_team": "Torino",
+    "independent_sportmonks_xg": {
+      "status": "missing_or_unqualified"
+    },
+    "kickoff_utc": "2027-01-02T14:00:00.000000Z",
+    "league": "SA",
+    "probabilities_from_frozen_statistical_model": {
+      "away": 0.23076408412724575,
+      "draw": 0.25006970528804867,
+      "home": 0.5191662105847056
+    },
+    "professional_match_evidence": {
+      "ai_numeric_weight": 0.0,
+      "as_of_utc": "2027-01-01T15:47:15.962037+00:00",
+      "dossier_sha256": "4c9c8d66047b3f69bacfa3683b06d56c7b30b2ab814bd0cb50f8478e2d3ad7c4",
+      "external_calls_made": 0,
+      "features": {
+        "formations": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Source-reported formation only; no tactical-strength coefficient.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "goal_form": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Windows report actual counts; short samples are not padded.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 0,
+                "requested_matches": 10
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 0,
+                "requested_matches": 20
+              },
+              "last5": {
+                "complete_window": false,
+                "matches": 0,
+                "requested_matches": 5
+              }
+            },
+            "home": {
+              "last10": {
+                "btts_rate": 0.7,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.5,
+                "goals_against_per_match": 1.4,
+                "goals_for_per_match": 1.6,
+                "last_scores_for_against": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    1
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.7,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.6,
+                "source_fixture_ids": [
+                  "1378242",
+                  "1378225",
+                  "1378222",
+                  "1378213",
+                  "1378202",
+                  "1378184",
+                  "1378183",
+                  "1378170",
+                  "1378161",
+                  "1378151"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.55,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.65,
+                "goals_against_per_match": 1.75,
+                "goals_for_per_match": 1.2,
+                "last_scores_for_against": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    6
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 20,
+                "over_2_5_rate": 0.65,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.4,
+                "source_fixture_ids": [
+                  "1378242",
+                  "1378225",
+                  "1378222",
+                  "1378213",
+                  "1378202",
+                  "1378184",
+                  "1378183",
+                  "1378170",
+                  "1378161",
+                  "1378151",
+                  "1378143",
+                  "1378131",
+                  "1378118",
+                  "1378112",
+                  "1378096",
+                  "1378092",
+                  "1378075",
+                  "1378072",
+                  "1378054",
+                  "1378053"
+                ]
+              },
+              "last5": {
+                "btts_rate": 0.8,
+                "clean_sheet_rate": 0.0,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.8,
+                "goals_against_per_match": 1.8,
+                "goals_for_per_match": 1.4,
+                "last_scores_for_against": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 0.8,
+                "requested_matches": 5,
+                "scored_2plus_rate": 0.6,
+                "source_fixture_ids": [
+                  "1378242",
+                  "1378225",
+                  "1378222",
+                  "1378213",
+                  "1378202"
+                ]
+              }
+            }
+          }
+        },
+        "goalkeeper": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Starting XI names do not establish goalkeeper identity, fitness, availability or shot-stopping quality.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "head_to_head": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Descriptive context; no fitted H2H adjustment.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "injuries_absences": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Reported absences only; no reports does not confirm a fully fit squad.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "markets_1x2": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Dated complete bookmaker market; estimate includes quoted source timestamps.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "available",
+          "value": {
+            "last_source_update_utc": "2027-01-01T08:15:38+00:00",
+            "n_bookmakers": 9,
+            "probabilities": {
+              "away": 0.2931311,
+              "draw": 0.2913529,
+              "home": 0.415516
+            },
+            "quote_timestamp_basis": [
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at",
+              "bookmaker_quote_updated_at"
+            ],
+            "quotes": [
+              {
+                "bookmaker": "1xBet",
+                "fair": {
+                  "away": 0.29310004,
+                  "draw": 0.29136572,
+                  "home": 0.41553424
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "Bet365",
+                "fair": {
+                  "away": 0.28718704,
+                  "draw": 0.2916053,
+                  "home": 0.42120766
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "BetVictor",
+                "fair": {
+                  "away": 0.29662921,
+                  "draw": 0.28134831,
+                  "home": 0.42202247
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "Betano",
+                "fair": {
+                  "away": 0.29753038,
+                  "draw": 0.28851431,
+                  "home": 0.41395531
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "Betfair",
+                "fair": {
+                  "away": 0.29113924,
+                  "draw": 0.29113924,
+                  "home": 0.41772152
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "Marathonbet",
+                "fair": {
+                  "away": 0.29314391,
+                  "draw": 0.29135645,
+                  "home": 0.41549963
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "Pinnacle",
+                "fair": {
+                  "away": 0.28553707,
+                  "draw": 0.2977994,
+                  "home": 0.41666353
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "SBO",
+                "fair": {
+                  "away": 0.31155974,
+                  "draw": 0.29692271,
+                  "home": 0.39151755
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              },
+              {
+                "bookmaker": "William Hill",
+                "fair": {
+                  "away": 0.29605263,
+                  "draw": 0.29605263,
+                  "home": 0.40789474
+                },
+                "market": "1x2",
+                "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                "source": "API-Football-prematch-odds",
+                "timestamp_basis": "bookmaker_quote_updated_at",
+                "updated_at_utc": "2027-01-01T08:15:38+00:00"
+              }
+            ]
+          }
+        },
+        "markets_totals_btts": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Only actually captured timestamped totals/BTTS prices.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "available",
+          "value": {
+            "over_2_5": {
+              "last_source_update_utc": "2027-01-01T08:15:38+00:00",
+              "n_bookmakers": 9,
+              "probabilities": {
+                "no": 0.5271739,
+                "yes": 0.4728261
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.52658228,
+                    "yes": 0.47341772
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.52631579,
+                    "yes": 0.47368421
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.52717391,
+                    "yes": 0.47282609
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.52971576,
+                    "yes": 0.47028424
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.52631579,
+                    "yes": 0.47368421
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.52617801,
+                    "yes": 0.47382199
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.53076923,
+                    "yes": 0.46923077
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "SBO",
+                  "fair": {
+                    "no": 0.53626943,
+                    "yes": 0.46373057
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.85526316,
+                    "yes": 0.14473684
+                  },
+                  "market": "over_2_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                }
+              ]
+            },
+            "over_3_5": {
+              "last_source_update_utc": "2027-01-01T08:15:38+00:00",
+              "n_bookmakers": 8,
+              "probabilities": {
+                "no": 0.7263125,
+                "yes": 0.2736875
+              },
+              "quote_timestamp_basis": [
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at",
+                "bookmaker_quote_updated_at"
+              ],
+              "quotes": [
+                {
+                  "bookmaker": "1xBet",
+                  "fair": {
+                    "no": 0.72151899,
+                    "yes": 0.27848101
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Bet365",
+                  "fair": {
+                    "no": 0.72916667,
+                    "yes": 0.27083333
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "BetVictor",
+                  "fair": {
+                    "no": 0.71269488,
+                    "yes": 0.28730512
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Betano",
+                  "fair": {
+                    "no": 0.72478992,
+                    "yes": 0.27521008
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Betfair",
+                  "fair": {
+                    "no": 0.73068894,
+                    "yes": 0.26931106
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Marathonbet",
+                  "fair": {
+                    "no": 0.72210066,
+                    "yes": 0.27789934
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "Pinnacle",
+                  "fair": {
+                    "no": 0.72783505,
+                    "yes": 0.27216495
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                },
+                {
+                  "bookmaker": "William Hill",
+                  "fair": {
+                    "no": 0.92724679,
+                    "yes": 0.07275321
+                  },
+                  "market": "over_3_5",
+                  "observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+                  "source": "API-Football-prematch-odds",
+                  "timestamp_basis": "bookmaker_quote_updated_at",
+                  "updated_at_utc": "2027-01-01T08:15:38+00:00"
+                }
+              ]
+            }
+          }
+        },
+        "player_impact": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No independently validated player-absence or formation coefficients; no numeric adjustment applied.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "rest_schedule": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Gap from latest known kickoff; incomplete competition history cannot prove actual team rest.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "days_since_latest_known_kickoff": null,
+              "latest_known_fixture_id": null,
+              "latest_known_kickoff_utc": null,
+              "schedule_complete": false,
+              "scope": "supplied provider/competition history only"
+            },
+            "home": {
+              "days_since_latest_known_kickoff": 222.802,
+              "latest_known_fixture_id": "1378242",
+              "latest_known_kickoff_utc": "2026-05-24T18:45:00+00:00",
+              "schedule_complete": false,
+              "scope": "supplied provider/competition history only"
+            }
+          }
+        },
+        "shot_xg_xga": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Genuine provider-reported historical Expected Goals only; not a future score or observed future-match xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "shots_on_target": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Actual historical source statistics from existing fixture-statistics responses; not estimated from xG.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "starting_lineups": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Provider-reported XI; absence of a response does not establish the expected lineup.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "suspensions": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "Only explicitly reported suspensions; absence is unknown.",
+          "source": "API-Football verified pre-match packet",
+          "source_observed_at_utc": "2027-01-01T15:47:03.155157+00:00",
+          "status": "missing",
+          "value": null
+        },
+        "travel": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No verified origin, destination or trip schedule; team names cannot establish travel distance.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        },
+        "venue_form": {
+          "available": true,
+          "numerical_weight_applied": false,
+          "reason": "Home team at home; away team away. Available competition history only.",
+          "source": "API-Football archived regulation results",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00",
+          "status": "partial",
+          "value": {
+            "away": {
+              "last10": {
+                "complete_window": false,
+                "matches": 0,
+                "requested_matches": 10
+              },
+              "last20": {
+                "complete_window": false,
+                "matches": 0,
+                "requested_matches": 20
+              },
+              "last5": {
+                "complete_window": false,
+                "matches": 0,
+                "requested_matches": 5
+              }
+            },
+            "home": {
+              "last10": {
+                "btts_rate": 0.7,
+                "clean_sheet_rate": 0.2,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.5,
+                "goals_against_per_match": 1.3,
+                "goals_for_per_match": 1.7,
+                "last_scores_for_against": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "matches": 10,
+                "over_2_5_rate": 0.7,
+                "requested_matches": 10,
+                "scored_2plus_rate": 0.6,
+                "source_fixture_ids": [
+                  "1378242",
+                  "1378222",
+                  "1378202",
+                  "1378183",
+                  "1378151",
+                  "1378131",
+                  "1378112",
+                  "1378092",
+                  "1378072",
+                  "1378053"
+                ]
+              },
+              "last20": {
+                "btts_rate": 0.6316,
+                "clean_sheet_rate": 0.2632,
+                "complete_window": false,
+                "conceded_2plus_rate": 0.5263,
+                "goals_against_per_match": 1.5263,
+                "goals_for_per_match": 1.4211,
+                "last_scores_for_against": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    3
+                  ],
+                  [
+                    0,
+                    0
+                  ]
+                ],
+                "matches": 19,
+                "over_2_5_rate": 0.6842,
+                "requested_matches": 20,
+                "scored_2plus_rate": 0.4737,
+                "source_fixture_ids": [
+                  "1378242",
+                  "1378222",
+                  "1378202",
+                  "1378183",
+                  "1378151",
+                  "1378131",
+                  "1378112",
+                  "1378092",
+                  "1378072",
+                  "1378053",
+                  "1378032",
+                  "1378012",
+                  "1378001",
+                  "1377981",
+                  "1377961",
+                  "1377941",
+                  "1377933",
+                  "1377901",
+                  "1377883"
+                ]
+              },
+              "last5": {
+                "btts_rate": 1.0,
+                "clean_sheet_rate": 0.0,
+                "complete_window": true,
+                "conceded_2plus_rate": 0.4,
+                "goals_against_per_match": 1.4,
+                "goals_for_per_match": 2.4,
+                "last_scores_for_against": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ]
+                ],
+                "matches": 5,
+                "over_2_5_rate": 1.0,
+                "requested_matches": 5,
+                "scored_2plus_rate": 1.0,
+                "source_fixture_ids": [
+                  "1378242",
+                  "1378222",
+                  "1378202",
+                  "1378183",
+                  "1378151"
+                ]
+              }
+            }
+          }
+        },
+        "weather": {
+          "available": false,
+          "numerical_weight_applied": false,
+          "reason": "No venue-matched forecast observed before this evidence cutoff.",
+          "source": null,
+          "source_observed_at_utc": null,
+          "status": "missing",
+          "value": null
+        }
+      },
+      "fixture": {
+        "away_team_id": "517",
+        "fixture_id": "1550255",
+        "home_team_id": "503",
+        "kickoff_utc": "2027-01-02T14:00:00+00:00",
+        "provider": "API-Football"
+      },
+      "historical_results": [
+        {
+          "away": "Juventus",
+          "away_team_id": "496",
+          "fixture_id": "1378242",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-05-24T18:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-24T21:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378225",
+          "home": "Cagliari",
+          "home_team_id": "490",
+          "kickoff_utc": "2026-05-17T18:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-17T21:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Sassuolo",
+          "away_team_id": "488",
+          "fixture_id": "1378222",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-05-08T18:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-08T21:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378213",
+          "home": "Udinese",
+          "home_team_id": "494",
+          "kickoff_utc": "2026-05-02T13:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-05-02T16:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Inter",
+          "away_team_id": "505",
+          "fixture_id": "1378202",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-04-26T16:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-26T19:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378184",
+          "home": "Cremonese",
+          "home_team_id": "520",
+          "kickoff_utc": "2026-04-19T10:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-19T13:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Hellas Verona",
+          "away_team_id": "504",
+          "fixture_id": "1378183",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-04-11T13:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-11T16:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378170",
+          "home": "Pisa",
+          "home_team_id": "801",
+          "kickoff_utc": "2026-04-05T16:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-04-05T19:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378161",
+          "home": "AC Milan",
+          "home_team_id": "489",
+          "kickoff_utc": "2026-03-21T17:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-21T20:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Parma",
+          "away_team_id": "523",
+          "fixture_id": "1378151",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-03-13T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            4,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-13T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378143",
+          "home": "Napoli",
+          "home_team_id": "492",
+          "kickoff_utc": "2026-03-06T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-06T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Lazio",
+          "away_team_id": "487",
+          "fixture_id": "1378131",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-03-01T17:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-03-01T20:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378118",
+          "home": "Genoa",
+          "home_team_id": "495",
+          "kickoff_utc": "2026-02-22T11:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-22T14:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Bologna",
+          "away_team_id": "500",
+          "fixture_id": "1378112",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-02-15T17:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-15T20:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378096",
+          "home": "Fiorentina",
+          "home_team_id": "502",
+          "kickoff_utc": "2026-02-07T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-07T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Lecce",
+          "away_team_id": "867",
+          "fixture_id": "1378092",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-02-01T11:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-02-01T14:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378075",
+          "home": "Como",
+          "home_team_id": "895",
+          "kickoff_utc": "2026-01-24T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            6,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-24T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "AS Roma",
+          "away_team_id": "497",
+          "fixture_id": "1378072",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-01-18T17:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-18T20:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378054",
+          "home": "Atalanta",
+          "home_team_id": "499",
+          "kickoff_utc": "2026-01-10T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-10T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Udinese",
+          "away_team_id": "494",
+          "fixture_id": "1378053",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2026-01-07T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-07T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378043",
+          "home": "Hellas Verona",
+          "home_team_id": "504",
+          "kickoff_utc": "2026-01-04T17:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2026-01-04T20:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Cagliari",
+          "away_team_id": "490",
+          "fixture_id": "1378032",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-12-27T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-12-27T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1378022",
+          "home": "Sassuolo",
+          "home_team_id": "488",
+          "kickoff_utc": "2025-12-21T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-12-21T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Cremonese",
+          "away_team_id": "520",
+          "fixture_id": "1378012",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-12-13T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-12-13T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "AC Milan",
+          "away_team_id": "489",
+          "fixture_id": "1378001",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-12-08T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-12-08T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1377989",
+          "home": "Lecce",
+          "home_team_id": "867",
+          "kickoff_utc": "2025-11-30T11:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-11-30T14:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Como",
+          "away_team_id": "895",
+          "fixture_id": "1377981",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-11-24T17:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            5
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-11-24T20:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1377969",
+          "home": "Juventus",
+          "home_team_id": "496",
+          "kickoff_utc": "2025-11-08T17:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-11-08T20:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Pisa",
+          "away_team_id": "801",
+          "fixture_id": "1377961",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-11-02T14:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            2
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-11-02T17:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1377945",
+          "home": "Bologna",
+          "home_team_id": "500",
+          "kickoff_utc": "2025-10-29T19:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-10-29T22:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Genoa",
+          "away_team_id": "495",
+          "fixture_id": "1377941",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-10-26T11:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-10-26T14:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Napoli",
+          "away_team_id": "492",
+          "fixture_id": "1377933",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-10-18T16:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            1,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-10-18T19:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1377919",
+          "home": "Lazio",
+          "home_team_id": "487",
+          "kickoff_utc": "2025-10-04T13:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            3,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-10-04T16:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1377910",
+          "home": "Parma",
+          "home_team_id": "523",
+          "kickoff_utc": "2025-09-29T16:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            2,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-09-29T19:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Atalanta",
+          "away_team_id": "499",
+          "fixture_id": "1377901",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-09-21T13:00:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            3
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-09-21T16:00:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1377891",
+          "home": "AS Roma",
+          "home_team_id": "497",
+          "kickoff_utc": "2025-09-14T10:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            1
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-09-14T13:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Fiorentina",
+          "away_team_id": "502",
+          "fixture_id": "1377883",
+          "home": "Torino",
+          "home_team_id": "503",
+          "kickoff_utc": "2025-08-31T16:30:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            0,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-08-31T19:30:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        },
+        {
+          "away": "Torino",
+          "away_team_id": "503",
+          "fixture_id": "1377868",
+          "home": "Inter",
+          "home_team_id": "505",
+          "kickoff_utc": "2025-08-25T18:45:00+00:00",
+          "provider": "API-Football",
+          "regulation_score": [
+            5,
+            0
+          ],
+          "result_availability_basis": "conservative_kickoff_plus_3h",
+          "result_available_at_utc": "2025-08-25T21:45:00+00:00",
+          "source_observed_at_utc": "2027-01-01T15:26:40.219566+00:00"
+        }
+      ],
+      "history_exclusions": {
+        "duplicate": 0
+      },
+      "limitations": [
+        "Missing features are unknown, never zero.",
+        "Source observation timestamps remain null where not archived.",
+        "Historical availability estimates are distinct from actual fetch times.",
+        "Descriptive features do not prove a prediction accuracy gain."
+      ],
+      "model_expected_goals_not_observed_shot_xg": {
+        "away": 0.9367583659932848,
+        "home": 1.550596620159727
+      },
+      "original_forecasts_changed": false,
+      "provider_snapshot_sha256": "6f1c811d098bfcc422f63be501a5a3ad7d453b196e7e7a6f9666b337db368b38",
+      "unvalidated_context_not_used": false,
+      "version": "professional-match-evidence-v1"
+    },
+    "top_exact_score_options": [
+      [
+        1,
+        0,
+        0.13178843058063766
+      ],
+      [
+        1,
+        1,
+        0.11753592681747363
+      ],
+      [
+        2,
+        0,
+        0.10053274110907404
+      ],
+      [
+        2,
+        1,
+        0.09280137760982005
+      ],
+      [
+        0,
+        0,
+        0.08127008163900895
+      ]
+    ],
+    "unavailable_features": [
+      "verified_xg",
+      "player_strength",
+      "confirmed_starting_xi_adjustment",
+      "independent_llm_votes"
+    ]
+  },
+  "shared_evidence_sha256": "38d3c8c2252cd7be8360cd2f7d9541b90f7f42e732aa0a297e365f891d305d35",
+  "shared_prompt_sha256": "944d5671e06be7778d5da52ed8f5847fb3868f3b5560b916e4cfd49d3ebe1d0e",
+  "source_captured_at_utc": "2026-12-31T19:05:58.678300Z",
+  "source_forecast_id": "0d667b56f5adccfb7cd3d637ae5404d77df68bfd1479034bd70004e6b5da6b1f",
+  "source_model": "v8_near",
+  "verified_source_packet_sha256": "6f1c811d098bfcc422f63be501a5a3ad7d453b196e7e7a6f9666b337db368b38",
+  "votes": {
+    "claude": {
+      "away": 0.27,
+      "draw": 0.29,
+      "factors": [
+        "The prior statistical model (51.9/25.0/23.1) favours Torino more than the market (41.6/29.1/29.3). My judgement leans toward the market because the model's inputs look stale or thi",
+        "Torino's archived form shows frequent scoring and conceding in the 5, 10 and 20-match windows (venue 20-window has only 19), but the latest known match is May 2026, so current form",
+        "Venezia has no matches in any 5, 10 or 20 window. The market's over 2.5 probability of about 47% suggests a fairly tight match."
+      ],
+      "home": 0.44,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "High: no Venezia form, no current-season history for either side in the packet, and no lineups, injuries, suspensions, shot data, verified xG, head-to-head or weather. The model's expected goals are estimates, not observ"
+    },
+    "cohere": {
+      "away": 0.23076408412724575,
+      "draw": 0.25006970528804867,
+      "factors": [
+        "Home team has a better recent goal-scoring record",
+        "Away team has a weaker away form",
+        "Home team has a stronger recent defensive record"
+      ],
+      "home": 0.5191662105847056,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Medium"
+    },
+    "gemini": {
+      "away": 0.26,
+      "draw": 0.28,
+      "factors": [
+        "Bookmaker and model consensus favor Torino at home with higher expected goals (~1.55 vs ~0.94).",
+        "Torino's recent home matches display high BTTS and over 2.5 trends.",
+        "Away team complete form windows and head-to-head records are largely missing from the provided packet."
+      ],
+      "home": 0.46,
+      "score": [
+        1,
+        1
+      ],
+      "uncertainty": "High uncertainty due to missing head-to-head data, lack of confirmed lineups, and partial away team form history."
+    },
+    "groqcloud": {
+      "away": 0.23076408412724575,
+      "draw": 0.25006970528804867,
+      "factors": [
+        "Home recent form strong (1.6 GF, 1.4 GA in last 10)",
+        "Away expected goals lower (0.94)",
+        "Venue advantage for home"
+      ],
+      "home": 0.5191662105847056,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "Limited data (no injuries, formations, xG or shots)"
+    },
+    "openai": {
+      "away": 0.23076408412724575,
+      "draw": 0.25006970528804867,
+      "factors": [
+        "Home team has a good scoring average.",
+        "Away team has poor recent form.",
+        "Statistical model favors home team."
+      ],
+      "home": 0.5191662105847056,
+      "score": [
+        1,
+        0
+      ],
+      "uncertainty": "some missing data"
+    }
+  }
+}
