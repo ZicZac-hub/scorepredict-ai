@@ -56,7 +56,7 @@ With equal stakes the break-even rate can differ a little from the one on the ca
 
 Expect about 12 to 14 winning cards in 100. In the Bet365 test each $100 staked was expected to return about $72 to $88. Seven wins is too few to show a profit. These are replays. They are never counted as live results.
 
-`python research/v69/check.py --replay` repeats the second row: 320 cards, 53 won, 320 identical.
+`python research/v69/check.py --replay` repeats the second row: 320 cards, 53 won, 320 identical. It uses the results that are stored today, so an old result that a collector adds later can turn a day on which two pairs were almost level. That happened on 1 January 2027: three results of July 2024 arrived (matches 1232388, 1232393 and 1232402), and 28 October 2026 took its second-best pair (13.453% against 13.450%), which won. The replay then gave 54 won and 319 identical, and without the three results exactly 53 and 320 again. The model and the measured numbers stay as they are.
 
 ## The record, and when V65 may be replaced
 
