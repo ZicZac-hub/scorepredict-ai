@@ -1,6 +1,8 @@
 {
- "as_of": "2027-01-01T10:57:52.272488+00:00",
+ "as_of": "2027-01-01T11:02:22.420523+00:00",
+ "coverage": 0.08627194864851212,
  "day": "2027-01-02",
+ "expires": "2027-01-01T12:30:33.306925+00:00",
  "fixtures": [
   {
    "away_team": "Bradford",
@@ -27,6 +29,44 @@
    "league_id": 135
   }
  ],
+ "lines": [
+  {
+   "first_probability": 0.13943523210416336,
+   "joint_probability": 0.02013072993822158,
+   "score1": "1-1",
+   "score2": "1-1",
+   "second_probability": 0.1443733383194225
+  },
+  {
+   "first_probability": 0.1191167616762853,
+   "joint_probability": 0.017197284533004356,
+   "score1": "0-1",
+   "score2": "1-1",
+   "second_probability": 0.1443733383194225
+  },
+  {
+   "first_probability": 0.13943523210416336,
+   "joint_probability": 0.016971334087770597,
+   "score1": "1-1",
+   "score2": "1-0",
+   "second_probability": 0.12171481935851315
+  },
+  {
+   "first_probability": 0.13943523210416336,
+   "joint_probability": 0.016048043536759184,
+   "score1": "1-1",
+   "score2": "0-1",
+   "second_probability": 0.11509317476353963
+  },
+  {
+   "first_probability": 0.13943523210416336,
+   "joint_probability": 0.01592455655275641,
+   "score1": "1-1",
+   "score2": "0-0",
+   "second_probability": 0.11420755222654319
+  }
+ ],
+ "prediction_engine": "V63",
  "preview_only": true,
  "readiness": [
   {
@@ -34,7 +74,7 @@
    "id": "1564509",
    "lineup": false,
    "match": "Wigan v Bradford",
-   "next_refresh": "2027-01-01T12:05:52.650694+00:00",
+   "next_refresh": "2027-01-01T12:20:33.306925+00:00",
    "prices": "READY",
    "refused": {},
    "stored": 8,
@@ -47,22 +87,81 @@
     },
     "rejected": {}
    },
-   "usable_until": "2027-01-01T12:15:52.650694+00:00"
+   "usable_until": "2027-01-01T12:30:33.306925+00:00"
   },
   {
-   "books": 0,
+   "books": 9,
    "id": "1550249",
    "lineup": false,
    "match": "Cagliari v Genoa",
-   "next_refresh": "2027-01-01T10:57:52.272488+00:00",
-   "prices": "PROVIDER_EXPIRED",
-   "reason": "PROVIDER_EXPIRED",
-   "refused": {
-    "PROVIDER_EXPIRED": 9
+   "next_refresh": "2027-01-01T12:20:34.396616+00:00",
+   "prices": "READY",
+   "refused": {},
+   "stored": 9,
+   "support": {
+    "accepted": 25,
+    "books": {
+     "1x2": 10,
+     "btts": 7,
+     "over_under": 8
+    },
+    "rejected": {}
    },
-   "stored": 9
+   "usable_until": "2027-01-01T12:30:34.396616+00:00"
   }
  ],
- "record_sha256": "5a90188a14032017b0dc9da74524bc32e4ba6d8c3ad85f837ca1a46c8d759ce6",
- "state": "waiting for inputs"
+ "record_sha256": "f0678acef4200d8f805d383e934c635b4752f269d50182364ef379bfcfc6c25f",
+ "risk": {
+  "any_line": 0.086272,
+  "matches": [
+   {
+    "covered": 0.258552,
+    "left_out": 0.741448,
+    "left_out_by_result": {
+     "away": 0.281482,
+     "draw": 0.15444,
+     "home": 0.305526
+    },
+    "match": "Wigan v Bradford",
+    "repeated": [
+     {
+      "lines": 4,
+      "score": "1-1"
+     }
+    ],
+    "same_goals_on_every_line": [
+     {
+      "chance": 0.362001,
+      "goals": 1,
+      "no_goal_chance": 0.279642,
+      "team": "Bradford"
+     }
+    ],
+    "scores": [
+     "1-1",
+     "0-1"
+    ]
+   },
+   {
+    "covered": 0.495389,
+    "left_out": 0.504611,
+    "left_out_by_result": {
+     "away": 0.218978,
+     "draw": 0.049075,
+     "home": 0.236558
+    },
+    "match": "Cagliari v Genoa",
+    "repeated": [],
+    "same_goals_on_every_line": [],
+    "scores": [
+     "1-1",
+     "1-0",
+     "0-1",
+     "0-0"
+    ]
+   }
+  ],
+  "no_line": 0.913728
+ },
+ "state": "preview only"
 }
