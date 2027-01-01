@@ -1,7 +1,7 @@
 {
- "checked_at": "2027-01-01T21:56:45.823707+00:00",
+ "checked_at": "2027-01-01T22:00:56.886166+00:00",
  "preview": {
-  "cutoff": "2027-01-01T21:54:09.027489+00:00",
+  "cutoff": "2027-01-01T21:58:38.866599+00:00",
   "day": "2027-01-03",
   "eligible_for_grading": false,
   "expires": "2027-01-01T22:33:12+00:00",
@@ -9,9 +9,9 @@
    "1607514",
    "1611484"
   ],
-  "made": "2027-01-01T21:56:51.142210+00:00",
+  "made": "2027-01-01T22:01:01.789173+00:00",
   "preview_only": true,
-  "source_sha256": "5b54b14d57c4863c891d4e43a7fc640a006aa0690f515110268d249615e831aa",
+  "source_sha256": "e1d55e4293198c505a80600d3550b9a7bd200e13e3982ee3ca1ee6846ccdff00",
   "state": "forecast",
   "v63": [
    [
@@ -63,7 +63,7 @@
  },
  "primary": "V63",
  "promotion": "manual review only",
- "record_sha256": "cd1d090524d7c08b18a5fd059c6ece73fcfc50ceb7946fe6ec047ca781b43342",
+ "record_sha256": "f22881939ffe091d7e2a43a87d54873a4f9084e7b5580d5f5b557584b9046453",
  "research_only": true,
  "rows": [
   {
@@ -331,9 +331,17 @@
    "news": "no qualifying absence",
    "primary_sha256": "875c6a900ac197b2bb4221f99d66058fcd0d36961f0a0a7b524f8b9cc3a54890",
    "same_lines": 5,
-   "state": "pending",
+   "scores": [
+    "2-1",
+    "3-1"
+   ],
+   "state": "verified",
    "track": "unofficial",
+   "v63_hit": false,
+   "v63_loss": 5.36524,
    "v63_mass": 0.079923188136762,
+   "v64_hit": false,
+   "v64_loss": 5.34971,
    "v64_mass": 0.081037856
   }
  ],
@@ -362,22 +370,22 @@
   "unofficial": {
    "invalid": 0,
    "news_tested": 0,
-   "pending": 1,
+   "pending": 0,
    "v63": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.29776,
+    "expected_hits": 0.37768,
     "hits": 0,
-    "mean_joint_log_loss": 5.56544,
+    "mean_joint_log_loss": 5.5254,
     "news_hits": 0
    },
    "v64": {
     "baseline_hits_on_news_sample": 0,
-    "expected_hits": 0.30657,
+    "expected_hits": 0.38761,
     "hits": 0,
-    "mean_joint_log_loss": 5.5303,
+    "mean_joint_log_loss": 5.49418,
     "news_hits": 0
    },
-   "verified": 4
+   "verified": 5
   }
  }
 }
