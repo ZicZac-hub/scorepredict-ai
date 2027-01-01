@@ -14,7 +14,7 @@ import v69_data as D
 import v69_model as N
 import v69_results as R
 import v69_worker as W
-from v69_world import DAY, MINE, at, finish, go, lists, locked, odds, scores_of, world
+from v69_world import DAY, LEAGUE, MINE, at, finish, go, lists, locked, odds, scores_of, world
 
 REPO = Path(__file__).resolve().parents[1]
 NIGHT = C.midnight(DAY)
@@ -37,7 +37,7 @@ def test_one_card_at_midnight_with_everything_it_needs(tmp_path):
     assert W.faults(rec) == [] and W.saved(tmp_path, DAY) == ("card", rec) and rec["route"] == "midnight" and rec["cutoff"] == NIGHT.isoformat() and rec["issued"] == (NIGHT + S20).isoformat()
     assert len(rec["fixtures"]) == 2 and len({tuple(x) for x in rec["lines"]}) == 5 == len(rec["odds"]) and rec["bookmaker"] == MINE and rec["testing"] and rec["official"] is False
     assert all(f["league"] == "First Division" and f["kickoff_utc"] for f in rec["fixtures"]) and len(rec["next_pairs"]) == 5 and set(rec["single_forecasts"]) == set(N.MODELS)
-    assert rec["research_only"]["label"] == "research only, not a card" and rec["counts"] == {"listed": 8, "not_started": 8, "senior_leagues": 8, "dates_fine": 8, "enough_history": 8, "with_odds": 8, "with_my_bookmakers": 8}
+    assert rec["research_only"]["label"] == "research only, not a card" and rec["counts"] == {"listed": 8, "not_started": 8, "senior_leagues": 8, "dates_fine": 8, "enough_history": 8, "with_odds": 8, "in_my_leagues": 8, "with_my_bookmakers": 8}
     assert rec["coverage"] == pytest.approx(sum(rec["chances"])) and rec["needed_to_break_even"] == pytest.approx(sum(1/o for o in rec["odds"]))
     assert rec["expected_back_per_100"] == pytest.approx(100*sum(c*o for c, o in zip(rec["chances"], rec["odds"]))/5)
     assert rec["next_pairs"] == sorted(rec["next_pairs"], key=lambda p: -p["coverage"]) and rec["next_pairs"][0]["coverage"] <= rec["coverage"] + 1e-12
@@ -171,7 +171,7 @@ def test_at_4_am_the_day_is_closed_with_its_reason_and_never_filled_in(tmp_path)
     assert W.next_step(tmp_path, C.settings(tmp_path), C.ends(DAY) - MINUTE) == C.ends(DAY)
     go(tmp_path, C.ends(DAY) + S20)
     skip = read(tmp_path, f"skips/{DAY}.json")
-    assert W.saved(tmp_path, DAY) == ("no card", skip) and skip["why"] == ["no pair of two matches that start at least an hour later has all five lines at Bet365"] and skip["research_only"]["label"] == "research only, not a card"
+    assert W.saved(tmp_path, DAY) == ("no card", skip) and skip["why"] == ["no pair of two matches that start at least an hour later has all five lines at Bet365 in the chosen leagues"] and skip["research_only"]["label"] == "research only, not a card"
     before = (tmp_path/"v69/skips"/f"{DAY}.json").read_bytes()
     for r in rows:
         odds(tmp_path, r, C.ends(DAY) + 5*MINUTE)
@@ -285,6 +285,72 @@ def test_only_the_owners_bookmaker_counts(tmp_path):
     go(tmp_path, NIGHT + S20)
     p = read(tmp_path, f"previews/{DAY}.json")
     assert p["card"] is None and p["research_only"]["lines"] and p["counts"]["with_odds"] == 8 and not W.closed(tmp_path, DAY)
+
+
+# ------------------------------------------------------------------ the owner's leagues
+
+def two_leagues(root, monkeypatch, mine):
+    """Eight matches, the first four of another league, and a card that may come from ``mine`` alone."""
+    monkeypatch.setattr(N, "enough_history", lambda x: True)              # the made-up second league has no past of its own
+    second = {"id": 2, "country": "Farland", "league": "Second League"}
+    rows = world(root, leagues=[x for x in (LEAGUE, second) if x["id"] in mine])
+    lists(root, DAY, [*({**r, "league_id": 2, "league": "Second League", "country": "Farland"} for r in rows[:4]), *rows[4:], {**rows[0], "fixture_id": "91", "home_team_id": "21", "away_team_id": "22", "kickoff_utc": (NIGHT - 6*HOUR).isoformat(), "status": "FT", "regulation_score": {"home": 1, "away": 0}}], NIGHT - 2*HOUR)
+    go(root, NIGHT + S20)
+    return read(root, f"decisions/{DAY}.json")
+
+
+def test_only_matches_of_the_owners_leagues_are_on_the_card(tmp_path, monkeypatch):
+    every, one, two = (two_leagues(tmp_path/str(n), monkeypatch, mine) for n, mine in enumerate(((1, 2), (1,), (2,))))
+    for rec, leagues in ((every, {1, 2}), (one, {1}), (two, {2})):
+        assert {f["league_id"] for f in rec["fixtures"]} <= leagues and rec["my_leagues"] == sorted(leagues) and W.faults(rec) == [] and rec["counts"]["in_my_leagues"] == 4*len(leagues)
+        assert rec["research_only"]["fixtures"] == every["research_only"]["fixtures"] and rec["research_only"]["chances"] == every["research_only"]["chances"]       # every league, and the same forecasts
+    assert every["coverage"] == max(x["coverage"] for x in (every, one, two)) and len({tuple(f["fixture_id"] for f in x["fixtures"]) for x in (one, two)}) == 2
+    wrong = C.seal({**one, "my_leagues": [2]})
+    assert W.faults(wrong) == ["a match is not from the owner's leagues"] and all({*p["fixture_ids"]} <= {"104", "105", "106", "107"} for p in one["next_pairs"])
+
+
+def test_without_a_match_in_the_owners_leagues_there_is_no_card(tmp_path):
+    world(tmp_path, leagues=[{"id": 39, "country": "England", "league": "Premier League"}])
+    go(tmp_path, NIGHT + S20)
+    p = read(tmp_path, f"previews/{DAY}.json")
+    assert not W.closed(tmp_path, DAY) and p["card"] is None and p["why"][0].endswith("at Bet365 in the chosen leagues") and p["research_only"]["lines"] and p["counts"]["in_my_leagues"] == 0
+
+
+def test_a_new_list_changes_the_preview_at_the_next_pass_and_no_locked_card(tmp_path):
+    world(tmp_path)
+    now = C.opens(DAY) + 5*MINUTE
+    go(tmp_path, now)
+    s = C.settings(tmp_path)
+    C.write(tmp_path, tmp_path/"v69/settings.json", C.make_settings([MINE], DAY, now, leagues=[{"id": 39, "country": "England", "league": "Premier League"}]))
+    go(tmp_path, now + 5*MINUTE)
+    assert [x["state"] for x in read(tmp_path, f"previews/{DAY}.json")["looks"]] == ["card", "no card"]
+    go(tmp_path, now + 10*MINUTE)
+    assert len(read(tmp_path, f"previews/{DAY}.json")["looks"]) == 2
+    C.write(tmp_path, tmp_path/"v69/settings.json", s)
+    go(tmp_path, NIGHT + S20)
+    before = (tmp_path/"v69/decisions"/f"{DAY}.json").read_bytes()
+    W.change_leagues(tmp_path, ["39"], NIGHT + MINUTE)
+    go(tmp_path, NIGHT + HOUR)
+    assert (tmp_path/"v69/decisions"/f"{DAY}.json").read_bytes() == before and W.check(tmp_path, NIGHT + HOUR) == []
+
+
+def test_the_list_of_leagues(tmp_path):
+    assert C.clean_leagues(C.LEAGUES) == sorted(C.LEAGUES, key=lambda x: x["id"]) and len(C.LEAGUES) == 40 and all(N.senior(x["country"], x["league"], x["id"]) for x in C.LEAGUES)
+    assert not {x["country"] for x in C.LEAGUES} & {"Ethiopia", "Mauritania", "Egypt", "Tunisia"}
+    for bad in ([], [{"id": "39", "country": "a", "league": "b"}], [LEAGUE, LEAGUE], [{"id": 1, "country": "", "league": "b"}]):
+        with pytest.raises(ValueError):
+            C.clean_leagues(bad)
+    world(tmp_path)
+    now = NIGHT - 5*HOUR
+    assert [x["id"] for x in W.change_leagues(tmp_path, ["40", " 39", "1", "39"], now)] == [1, 39, 40]
+    s = C.settings(tmp_path)
+    assert s["bookmakers"] == [MINE] and s["first_day"] == DAY and s["changes"] == [{"at": now.isoformat(), "leagues_added": [39, 40], "leagues_removed": []}] and s["leagues"][0] == LEAGUE
+    for bad in (["999999"], ["x"], [""]):
+        with pytest.raises(ValueError):
+            W.change_leagues(tmp_path, bad, now)
+    assert C.settings(tmp_path) == s
+    W.change_books(tmp_path, ["Bravo"], now)
+    assert C.settings(tmp_path)["leagues"] == s["leagues"]
 
 
 # ------------------------------------------------------------------ what arrives later

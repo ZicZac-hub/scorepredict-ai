@@ -12,6 +12,7 @@ Page: `https://ziczacscorepredict-ai.streamlit.app/?view=v69`
 - **Results only.** Prices, injuries, line-ups, head-to-head records and AI opinions have no weight. Odds decide one thing: can the card be bet on?
 - **Lines.** The five likeliest. Never a sixth line or a second card.
 - **Bet on.** The card is the likeliest pair for which one bookmaker of the owner's list prices all five lines.
+- **Leagues.** Only matches of the leagues in the owner's list can be on the card (owner, 1 January 2027, before the first card). The list holds 40 well-known competitions that a Bet365 account in Australia should show. There is no official list, so it is a careful start and not a guarantee. The model and every forecast stay as they are.
 - **Saved beside it.** The best pair of every league, priced or not, marked "research only, not a card". It is graded and counted apart.
 
 ## A day, in Sydney time
@@ -47,6 +48,8 @@ With equal stakes the break-even rate can differ a little from the one on the ca
 
 ## What was measured before the start
 
+These tests were made with every league, before the list of leagues came.
+
 | Test | Result |
 | --- | --- |
 | All leagues, three replay periods | 1,334 of 8,469 cards won (15.8%) |
@@ -75,6 +78,10 @@ On GitHub: Actions, "V69 testing engine", "Run workflow", write the names into t
 On a computer: `python v69_worker.py --bookmakers "Bet365, Unibet"`, then commit `data/v69/settings.json`.
 
 Do not edit `data/v69/settings.json` by hand. It is sealed, and V69 stops when the seal is broken.
+
+## Change the leagues
+
+`python v69_worker.py --leagues "39, 40, 41"` with the whole new list, by the provider's numbers, then commit `data/v69/settings.json`. `data/v69/settings.json` holds the list with numbers, countries and names. A number that is not known is refused. The new list counts from the next pass on, and the preview is made again at once. A locked card stays.
 
 ## Switch it off, or take it back
 
@@ -110,7 +117,7 @@ python research/v69/check.py --replay
 ## Limits
 
 - It knows only what the other engines' collectors have stored. When they stop, V69 finds old lists or no odds and says "no card".
-- The odds are the provider's copy of the bookmaker's list and can be hours old. Check them again before you bet.
+- The odds are the provider's copy of the bookmaker's list and can be hours old. They are not read from the owner's account. Bet365 can show other matches in Australia than the provider lists, so check that both matches and all five scores are there before you bet.
 - A line's odds are the two exact-score odds multiplied. Whether the bookmaker accepts the double is not checked.
 - GitHub can start a job late. When no job ran until 4 am, the day is "no card" with that reason.
 - When the likeliest pair has a match without a fixed kickoff time, no card is sealed until the provider fixes the time. In the stored lists that is very rare.

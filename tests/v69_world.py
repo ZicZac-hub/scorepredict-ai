@@ -8,6 +8,7 @@ from v67_world import fixtures, price_lists, prices, put, results, true_rates
 
 DAY = "2027-01-09"                                             # the Sydney match day of most tests
 MINE, OTHER = "Bet365", "Bravo"
+LEAGUE = {"id": 1, "country": "Testland", "league": "First Division"}
 
 
 def lists(root, day, rows, at):
@@ -33,7 +34,7 @@ def odds(root, row, at, books=(MINE, OTHER), without=()):
     return prices(root, row, at, lists=got)
 
 
-def world(root, day=DAY, *, hours=6, count=8, hours_before=7, books=(MINE, OTHER), priced=None, first_day=None):
+def world(root, day=DAY, *, hours=6, count=8, hours_before=7, books=(MINE, OTHER), priced=None, first_day=None, leagues=(LEAGUE,)):
     """Everything V69 needs to make a card for ``day``. Returns the day's fixture rows."""
     at = C.midnight(day) - timedelta(hours=hours_before)
     results(root, at)
@@ -41,7 +42,7 @@ def world(root, day=DAY, *, hours=6, count=8, hours_before=7, books=(MINE, OTHER
     lists(root, day, [*rows, yesterday(day, at)], at)
     for r in rows if priced is None else priced(rows):
         odds(root, r, at, books)
-    s = C.make_settings([MINE], first_day or day, at - timedelta(days=1))
+    s = C.make_settings([MINE], first_day or day, at - timedelta(days=1), leagues=leagues)
     C.write(root, root/"v69/settings.json", s)
     C.write(root, root/"v69/protocol.json", C.make_protocol(first_day or day, at - timedelta(days=1), s["sha256"]))
     C.write(root, root/"v69/switch.json", {"mode": "shadow"})

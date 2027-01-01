@@ -52,6 +52,7 @@ def test_the_locked_card(tmp_path):
         assert f'<td class="n">{100*c:.2f}%</td><td class="n">{o:.2f}</td>' in words and line[0] in words
     for label, value in (("Stated chance", f"{100*rec['coverage']:.1f}%"), ("Win rate needed to break even", f"{100*rec['needed_to_break_even']:.1f}%"), ("Expected return per $100", f"${rec['expected_back_per_100']:.0f}")):
         assert f"<b>{value}</b><small>{label}</small>" in words
+    assert "Check first that your own account shows both matches" in words and "1 well-known leagues of Testland" in words
     assert "It begins with the first locked card" not in words and "0 of 0" in words             # the live record has no replay in it
 
 

@@ -5,6 +5,7 @@
     python v69_worker.py --check             verify every saved record; an error code when one fails
     python v69_worker.py --status            what is saved and what comes next, without writing
     python v69_worker.py --bookmakers "Bet365, Unibet"     change the owner's list of bookmakers, from the next look on
+    python v69_worker.py --leagues "39, 40"  change the leagues a card may come from: the whole new list, by the provider's numbers
     python v69_worker.py --start             once, by the release: settings, comparison rules, switch
 
 It sends no request to a provider, an AI service or Telegram, and needs no key for one. It writes only below ``data/v69``, publishes only
@@ -133,19 +134,22 @@ def look(root, day, at, s):
     {"state": "card", "no card" or "failed", "why", "counts", "card", "research_only"}. Only the state "card" may be sealed."""
     at, books = C.utc(at), s["bookmakers"]
     why = [*stale(root, day, at), *stale_results(root, at)]
-    card, best, use, counts, tables = D.look(root, day, at, books)
+    _, best, use, counts, tables = D.look(root, day, at, books)
+    card, mine = None, {x["id"] for x in s["leagues"]}
+    if tables:                                   # the kit's own choice once more, with the odds of the owner's leagues alone. The forecasts stay as they are
+        lists = [N.newest_lists(D.quotes(root, f["id"]), at, C.ODDS_AGE) if f["l"] in mine else {} for f in use]
+        counts.update(in_my_leagues=sum(f["l"] in mine for f in use), with_my_bookmakers=sum(any(b in x for b in books) for x in lists))
+        card, _ = N.choose(tables[0], [f["h"] for f in use], [f["a"] for f in use], [f["ko"] for f in use], lists, books, at.timestamp())
     out = {"day": str(day), "cutoff": at.isoformat(), "bookmakers": books, "counts": counts, "card": None, "research_only": None}
     if best:
         out["research_only"] = {"label": RESEARCH, **plain(best, use), "same_as_the_card": bool(card) and card["matches"] == best["matches"]}
     if card:
-        lists = [N.newest_lists(D.quotes(root, f["id"]), at, C.ODDS_AGE) for f in use]
-        counts["with_my_bookmakers"] = sum(any(b in x for b in books) for x in lists)
         more, passed = next_pairs(tables[0], use, lists, books, at, card)
         out["card"] = {**plain(card, use), **priced(card, lists), **singles(card, tables[1], tables[0]), "likelier_pairs_without_my_bookmakers": passed, "next_pairs": more}
     elif counts.get("enough_history", 0) < C.LEAST_MATCHES:
         why.append(f"only {counts.get('enough_history', 0)} usable matches, at least {C.LEAST_MATCHES} are needed")
     else:
-        why.append("no pair of two matches that start at least an hour later has all five lines at " + " or ".join(books))
+        why.append("no pair of two matches that start at least an hour later has all five lines at " + " or ".join(books) + " in the chosen leagues")
     failed = len(why) > (0 if card else 1)
     return {**out, "state": "failed" if failed else "card" if card else "no card", "why": why}
 
@@ -201,7 +205,7 @@ def seal_card(root, day, found, s, clock, route):
     if why:
         return False, "; ".join(why)
     rec = C.seal({"day": str(day), "engine": "V69", "version": C.VERSION, "testing": True, "official": False, "route": route, "cutoff": found["cutoff"], "issued": at.isoformat(), "first_kickoff": first.isoformat(),
-                  "counts": found["counts"], **card, "research_only": found["research_only"], "my_bookmakers": s["bookmakers"], "settings_sha256": s["sha256"], "code": CODE, "revision": os.environ.get("GITHUB_SHA")})
+                  "counts": found["counts"], **card, "research_only": found["research_only"], "my_bookmakers": s["bookmakers"], "my_leagues": [x["id"] for x in s["leagues"]], "settings_sha256": s["sha256"], "code": CODE, "revision": os.environ.get("GITHUB_SHA")})
     wrong = faults(rec)
     if wrong:
         return False, "the card failed its own check: " + "; ".join(wrong)
@@ -222,6 +226,8 @@ def faults(rec):
             out.append("it needs two matches and four different teams")
         if any(C.sydney_day(f["kickoff_utc"]) != day for f in fixtures):
             out.append("a match is not on this Sydney day")
+        if rec["version"] != "v69-testing-1" and any(f["league_id"] not in rec["my_leagues"] for f in fixtures):
+            out.append("a match is not from the owner's leagues")
         if len(lines) != C.LINES or len({tuple(x) for x in lines}) != C.LINES:
             out.append("it needs five different lines")
         if not cutoff <= issued <= first - C.LAST_SEAL or first < cutoff + C.LEAD or C.utc(rec["first_kickoff"]) != first:
@@ -310,9 +316,10 @@ def work(root, day, s, clock):
     """The look that is due at the open day, and the seal when it is time. Returns what happened, in words, or None."""
     now = C.utc(clock())
     rec = notes(root, day)
-    if closed(root, day) or next_look(day, now, rec["looks"]) > now:
-        return None
     what, at = phase(day, now), cutoff(day, now)
+    changed_rules = what == "preview" and bool(rec["looks"]) and rec["looks"][-1].get("settings") != s["sha256"]         # a preview of the old list would mislead him for up to an hour
+    if closed(root, day) or next_look(day, now, rec["looks"]) > now and not changed_rules:
+        return None
     found, sealed = {"day": str(day), "cutoff": at.isoformat(), "bookmakers": s["bookmakers"], "counts": {}, "card": None, "research_only": None}, False
     try:
         found = look(root, day, at, s)
@@ -323,7 +330,7 @@ def work(root, day, s, clock):
                 found = {**found, "state": "failed", "why": [why]}
     except Exception as exc:  # noqa: BLE001  whatever went wrong: it is written down, and tried again in ten minutes
         found = {**found, "state": "failed", "why": [f"the look stopped with an error: {type(exc).__name__}: {str(exc)[:200]}"]}
-    row = {"at": now.isoformat(), "cutoff": at.isoformat(), "phase": what, "state": found["state"], "why": found["why"]}
+    row = {"at": now.isoformat(), "cutoff": at.isoformat(), "phase": what, "state": found["state"], "why": found["why"], "settings": s["sha256"]}
     C.write(root, C.path_of(root, "previews", day), C.seal({**found, "locked": False, "label": "not locked, can change", "made": C.utc(clock()).isoformat(), "code": CODE, "sealed": sealed, "looks": [*rec["looks"], row]}))
     return f"{day}: {'card sealed' if sealed else found['state'] + (' (' + '; '.join(found['why']) + ')' if found['why'] else '')}"
 
@@ -567,7 +574,7 @@ def status(root=ROOT, now=None):
     out = {"mode": C.mode(root), "check": check(root, now), "sealed": {d: saved(root, d)[0] for d in days_of(root)[-7:]}}
     try:
         s = C.settings(root)
-        out.update(bookmakers=s["bookmakers"], first_day=s["first_day"], next_step=next_step(root, s, now).isoformat())
+        out.update(bookmakers=s["bookmakers"], leagues=[f"{x['country']}: {x['league']}" for x in s["leagues"]], first_day=s["first_day"], next_step=next_step(root, s, now).isoformat())
     except ValueError as exc:
         out["settings"] = str(exc)
     return out
@@ -588,8 +595,25 @@ def change_books(root, names, now):
         raise ValueError(f"no stored exact-score odds of: {', '.join(lost)}. Names that can be used: {', '.join(sorted(known.values())) or 'none at the moment'}")
     books = C.clean_books(known[n.casefold()] for n in asked)
     if books != s["bookmakers"]:
-        C.write(root, C.folder(root)/"settings.json", C.make_settings(books, s["first_day"], now, [*s["changes"], {"at": C.utc(now).isoformat(), "from": s["bookmakers"], "to": books}]))
+        C.write(root, C.folder(root)/"settings.json", C.make_settings(books, s["first_day"], now, [*s["changes"], {"at": C.utc(now).isoformat(), "from": s["bookmakers"], "to": books}], s["leagues"]))
     return books
+
+
+def change_leagues(root, numbers, now):
+    """The whole new list of leagues, by the provider's numbers. A number that no stored fixture list and no known list names is refused."""
+    import v67_select as S
+    s = C.settings(root)
+    known = {f["l"]: {"id": f["l"], "country": f.get("country") or "World", "league": f["league"]} for f in S.slate(root, now)[0].values() if N.senior(f.get("country"), f["league"], f["l"])}
+    known.update({x["id"]: x for x in (*C.LEAGUES, *s["leagues"])})
+    asked = [int(n) for n in numbers if str(n).strip()]
+    lost = [str(n) for n in asked if n not in known]
+    if lost:
+        raise ValueError("unknown league numbers: " + ", ".join(lost))
+    leagues, old = C.clean_leagues([known[n] for n in dict.fromkeys(asked)]), [x["id"] for x in s["leagues"]]
+    new = [x["id"] for x in leagues]
+    if new != old:
+        C.write(root, C.folder(root)/"settings.json", C.make_settings(s["bookmakers"], s["first_day"], now, [*s["changes"], {"at": C.utc(now).isoformat(), "leagues_added": sorted({*new} - {*old}), "leagues_removed": sorted({*old} - {*new})}], leagues))
+    return leagues
 
 
 def start(root, books, now):
@@ -611,7 +635,8 @@ def main(argv=None):
     p.add_argument("--status", action="store_true")
     p.add_argument("--check", action="store_true")
     p.add_argument("--bookmakers", metavar="NAMES", help="the owner's bookmakers, separated by commas")
-    p.add_argument("--publish", action="store_true", help="with --bookmakers: send the change to main")
+    p.add_argument("--leagues", metavar="NUMBERS", help="the leagues a card may come from, the whole list by the provider's numbers, separated by commas")
+    p.add_argument("--publish", action="store_true", help="with --bookmakers or --leagues: send the change to main")
     p.add_argument("--start", action="store_true", help="once: seal the settings and switch V69 on for testing, with Bet365")
     args = p.parse_args(argv)
     if args.check:
@@ -626,9 +651,12 @@ def main(argv=None):
         print(json.dumps(status(args.root), indent=1, ensure_ascii=False))
     elif args.start:
         print(json.dumps(start(args.root, ["Bet365"], _now()), indent=1, ensure_ascii=False))
-    elif args.bookmakers is not None:
+    elif args.bookmakers is not None or args.leagues is not None:
         try:
-            print("V69's bookmakers are now: " + ", ".join(change_books(args.root, args.bookmakers.split(","), _now())))
+            if args.bookmakers is not None:
+                print("V69's bookmakers are now: " + ", ".join(change_books(args.root, args.bookmakers.split(","), _now())))
+            if args.leagues is not None:
+                print("V69's leagues are now: " + ", ".join(f"{x['country']} {x['league']}" for x in change_leagues(args.root, args.leagues.split(","), _now())))
         except ValueError as exc:
             raise SystemExit(f"::error::Nothing was changed. {exc}") from None
         if args.publish and not publish():

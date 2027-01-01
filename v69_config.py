@@ -16,7 +16,7 @@ from pathlib import Path
 import tempfile
 from zoneinfo import ZoneInfo
 
-VERSION = "v69-testing-1"
+VERSION = "v69-testing-2"                    # 2: only leagues of the owner's list can be on a card (owner, 1 January 2027, before the first card)
 DIR = "v69"
 MODES = ("off", "shadow")
 UTC, SYDNEY = timezone.utc, ZoneInfo("Australia/Sydney")
@@ -37,9 +37,23 @@ FIRST_REVIEW = 100                           # settled V69 cards
 KIT = {"v69_model.py": "ae54bfac8023c1f023b3dd9452b2574b49be422b1b4554b1b4cb2165c3eca2ef",
        "v69_data.py": "3c2de9f1c8d83964e0983cef333ac6cd84d2a11e6d1b8a1b6915ff38646f98fe",
        "v69_atlas.json": "815af5c7bbca625bc8b668857bf734a9ae1c047383f61748a1b44015ad294c26"}
+# Leagues that a Bet365 account in Australia should show. There is no official list, so this is a careful start: well-known competitions only.
+# The provider's own numbers. The list that counts is the one in data/v69/settings.json.
+LEAGUES = [{"id": i, "country": c, "league": n} for i, c, n in (
+    (39, "England", "Premier League"), (40, "England", "Championship"), (41, "England", "League One"), (42, "England", "League Two"),
+    (179, "Scotland", "Premiership"), (180, "Scotland", "Championship"), (135, "Italy", "Serie A"), (136, "Italy", "Serie B"),
+    (140, "Spain", "La Liga"), (141, "Spain", "Segunda División"), (78, "Germany", "Bundesliga"), (79, "Germany", "2. Bundesliga"),
+    (61, "France", "Ligue 1"), (62, "France", "Ligue 2"), (88, "Netherlands", "Eredivisie"), (94, "Portugal", "Primeira Liga"),
+    (144, "Belgium", "Jupiler Pro League"), (203, "Turkey", "Süper Lig"), (197, "Greece", "Super League 1"), (218, "Austria", "Bundesliga"),
+    (207, "Switzerland", "Super League"), (119, "Denmark", "Superliga"), (103, "Norway", "Eliteserien"), (113, "Sweden", "Allsvenskan"),
+    (106, "Poland", "Ekstraklasa"), (188, "Australia", "A-League"), (98, "Japan", "J1 League"), (99, "Japan", "J2 League"),
+    (292, "South-Korea", "K League 1"), (169, "China", "Super League"), (307, "Saudi-Arabia", "Pro League"), (253, "USA", "Major League Soccer"),
+    (262, "Mexico", "Liga MX"), (71, "Brazil", "Serie A"), (72, "Brazil", "Serie B"), (128, "Argentina", "Liga Profesional Argentina"),
+    (2, "World", "UEFA Champions League"), (3, "World", "UEFA Europa League"), (848, "World", "UEFA Europa Conference League"), (17, "World", "AFC Champions League Elite"))]
 RULES = {"model": "the equal average of four football forecasts. Results only: prices, injuries, line-ups, head-to-head records and AI opinions have no weight",
          "card": "at most one a Sydney day: two matches, four different teams, the five likeliest lines",
          "priced": "the likeliest pair for which one bookmaker of the list prices all five lines",
+         "leagues": "only matches of the leagues in the owner's list can be on the card. The best pair of every league is still saved for research",
          "least_usable_matches": LEAST_MATCHES, "lines": LINES, "preview_from": "18:00", "lock": "midnight Sydney", "early_lock": "23:00 when the chosen card has a match before 01:00",
          "retry_minutes": 10, "retry_until": "04:00", "least_minutes_to_kickoff": 60, "fixture_list_hours": 16, "newest_result_hours": 24, "odds_hours": 12,
          "no_forced_pick": "a day without a valid card says no card and why. It is never filled in later"}
@@ -195,6 +209,18 @@ def clean_books(names):
     return out
 
 
+def clean_leagues(rows):
+    """The leagues a card may come from: known numbers, every one once, sorted."""
+    out = {}
+    for r in rows:
+        if type(r["id"]) is not int or r["id"] < 1 or not str(r["country"]).strip() or not str(r["league"]).strip() or r["id"] in out:
+            raise ValueError("the list of leagues cannot be used")
+        out[r["id"]] = {"id": r["id"], "country": str(r["country"]).strip(), "league": str(r["league"]).strip()}
+    if not out:
+        raise ValueError("the list of leagues is empty")
+    return [out[i] for i in sorted(out)]
+
+
 def settings(root):
     """The sealed settings. Damaged ones, other rules or another kit are refused, never repaired."""
     rec = read(folder(root)/"settings.json")
@@ -204,12 +230,14 @@ def settings(root):
         raise ValueError("data/v69/settings.json belongs to other rules or another kit")
     if clean_books(rec["bookmakers"]) != rec["bookmakers"]:
         raise ValueError("the list of bookmakers in data/v69/settings.json cannot be used")
+    if clean_leagues(rec["leagues"]) != rec["leagues"]:
+        raise ValueError("the list of leagues in data/v69/settings.json cannot be used")
     date.fromisoformat(rec["first_day"])
     return rec
 
 
-def make_settings(books, first_day, now, changes=()):
-    return seal({"version": VERSION, "bookmakers": clean_books(books), "first_day": date.fromisoformat(str(first_day)).isoformat(), "rules": RULES, "kit": KIT,
+def make_settings(books, first_day, now, changes=(), leagues=None):
+    return seal({"version": VERSION, "bookmakers": clean_books(books), "leagues": clean_leagues(LEAGUES if leagues is None else leagues), "first_day": date.fromisoformat(str(first_day)).isoformat(), "rules": RULES, "kit": KIT,
                  "written": utc(now).isoformat(), "changes": list(changes)})
 
 
