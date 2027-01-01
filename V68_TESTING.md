@@ -34,6 +34,7 @@ flowchart TD
 | Until 4 am | Tried again every ten minutes when no pair passes. Then the day has "no qualified pick" with its reasons |
 | 120, 90, 60, 45 and 25 minutes before | The same two matches again, each as its own record. A moment that passed is written down as missed and never made up |
 | After the lock, unofficial | Claude looks for prices API-Football did not have, and for absences. About 50 and 24 minutes before each kickoff it looks for the line-ups |
+| From six hours before each kickoff, last of all | RapidAPI gives the expected goalkeepers when API-Football, GOAL API and Claude have none. Five hours after the match it gives the statistics when API-Football measured no expected goals (`v68_last.py`) |
 | After the matches | Verified scores, grade, review, running record. A correction adds to the record and keeps the earlier grade |
 
 ## V68 on V65's official pair and on the owner's own pairs
@@ -55,6 +56,23 @@ Owner, 1 January 2027: V68 scores these pairs every day with the priority of an 
 - **Counted apart** (`named_by_others` in `scoreboard.json`). Nothing of it is part of V68's record or of `protocol.json`.
 - **Records**: `pairs` and `pair_moments` (written once), `pair_results`, `pair_views` (provisional). GitHub holds them. The PostgreSQL copy does not list these folders yet.
 - It has not been shown to win more often than V65's five on the same pair.
+
+## RapidAPI, the last option
+
+Owner, 1 January 2027: RapidAPI is asked last, for what it has. Code: `v68_last.py`, and `rapidapi_client.py` as the only door to it.
+
+| What | How |
+| --- | --- |
+| Which API | Free API Live Football Data, free plan: 100 requests a month. What was really received: match lists, an eleven for each team, 45 statistics of a finished match |
+| What it does not have | Injuries and suspensions. Its odds were empty for both matches that were looked at. Neither is asked |
+| For whom | The matches with a check card: V65's official pair first, then V68's and the owner's own. Statistics only for the official pair and the owner's own |
+| Elevens | Always "expected". The answer does not say whether a line-up was announced, and one was there two days ahead |
+| Refused | Another kickoff or swapped sides, two matches that look alike, not eleven players, players of another club, not one goalkeeper, an old line-up |
+| Cost | Each day gets its share of the month, the official pair's share is kept, and a tenth of the allowance is never touched. No request can subscribe or upgrade |
+| Weight | None. It fills the check card that the V65 and V68 pages show. `v68_last.known` gives the records to any version or agent, with a cutoff |
+| Off | Repository variable `RAPIDAPI=off` |
+
+Another subscription: run the workflow "RapidAPI subscriptions". It writes which APIs the key opens to `data/rapidapi/subscriptions.json`.
 
 ## The rules
 

@@ -24,6 +24,7 @@ import v67_players as P
 import v68_collect as collector
 import v68_config as C
 import v68_helper as H
+import v68_last
 import v68_math as M
 import v68_select as S
 from v68_view import View
@@ -131,8 +132,9 @@ def _one(root, view, day, fixture, who, now, row, settings, old, results):
             "items": items, "favourite": side and {"side": side, "team": fixture[f"{side}_team"], "chance": chances[side]}, "conflicts": [], "favourite_could_fail": None, "expected_line_ups": [], "cost": 0., "asked": [], "weight_in_any_forecast": 0, "version": VERSION}
 
 
-def with_finds(card, asks):
-    """The card with what Claude found for it. API-Football's own facts stay, and a different kickoff time is said as a conflict."""
+def with_finds(card, asks, last=None):
+    """The card with what Claude found for it. API-Football's own facts stay, and a different kickoff time is said as a conflict.
+    ``last``: RapidAPI's expected line-ups. They fill only what is still open after him (``v68_last``)."""
     items = {x["item"]: x for x in card["items"]}
     card = {**card, "cost": round(sum(a["dollars"] for a in asks), 5), "asked": [{"kind": a["kind"], "at": a["received"], "model": a["model"], "dollars": a["dollars"], "opened": len(a["pages"])} for a in asks]}
     for a in asks:
@@ -163,6 +165,7 @@ def with_finds(card, asks):
             elif x["state"] != "not found":
                 words = {"two sites differ": "the sites name different players", "one team confirmed by two sites": "one team's is confirmed by two sites, the other team's is not"}.get(x["state"], "on one site only. Two different sites are needed")
                 items["line-ups"] = _item("line-ups", "conflict" if x["state"] == "two sites differ" else "missing", words, ", ".join(x["sites"]), at)
+    card = v68_last.on_card(items, card, last, _item)
     return {**card, "items": [items[k] for k in ITEMS]}
 
 
@@ -183,7 +186,7 @@ def build(root, day, some, now, old=None):
     with View(root) as view:
         results = lru_cache(maxsize=1)(lambda: raw.known(raw.history(view.root, now)[0], now.timestamp()))
         made = [_one(root, view.root, day, f, who, now, rows.get(f["fixture_id"]), settings, (old or {}).get(f["fixture_id"]), results) for f, who in some]
-    return [with_finds(c, [a for kind in ("news", "line-ups") for a in H.asks(root, day, c["fixture_id"], kind)]) for c in made]
+    return [with_finds(c, [a for kind in ("news", "line-ups") for a in H.asks(root, day, c["fixture_id"], kind)], v68_last.known(root, c["fixture_id"], now)["line_ups"]) for c in made]
 
 
 def refresh(root, day, now, force=False):
