@@ -1,48 +1,52 @@
 {
- "checked_at_utc": "2027-01-01T10:42:20.592833+00:00",
+ "checked_at_utc": "2027-01-01T22:15:20.975334+00:00",
  "settlement": {
   "legs_by_state": {
    "v48_daily": {
-    "verified": 47,
+    "verified": 49,
     "void": 1,
     "pending": 2
    },
    "v51_big": {
-    "verified": 26
+    "verified": 26,
+    "pending": 2
    },
    "v52_big": {
-    "verified": 38
+    "verified": 40
    },
    "v51_world": {
-    "verified": 38,
-    "void": 2
+    "verified": 40,
+    "void": 2,
+    "pending": 2
    },
    "v52_world": {
-    "verified": 34,
-    "void": 2
+    "verified": 37,
+    "void": 2,
+    "pending": 1
    },
    "v51_single": {
     "verified": 14
    },
    "v52_single": {
-    "verified": 17
+    "verified": 18
    },
    "v51_every_game": {
-    "verified": 1335,
-    "void": 21
+    "verified": 1379,
+    "void": 23,
+    "pending": 2
    },
    "v52_every_game": {
-    "verified": 1659,
-    "void": 24,
-    "pending": 6
+    "verified": 1720,
+    "void": 26,
+    "pending": 2
    }
   },
   "latency": {
    "v48_daily": {
-    "verified_legs": 47,
+    "verified_legs": 49,
     "median_minutes_after_full_time": 8.0,
     "p90_minutes": 37.1,
-    "within_60_minutes": 46,
+    "within_60_minutes": 48,
     "over_4_hours": 1
    },
    "v51_big": {
@@ -53,24 +57,24 @@
     "over_4_hours": 1
    },
    "v52_big": {
-    "verified_legs": 38,
-    "median_minutes_after_full_time": 8.4,
+    "verified_legs": 40,
+    "median_minutes_after_full_time": 8.0,
     "p90_minutes": 20.2,
-    "within_60_minutes": 36,
+    "within_60_minutes": 38,
     "over_4_hours": 0
    },
    "v51_world": {
-    "verified_legs": 38,
+    "verified_legs": 40,
     "median_minutes_after_full_time": 8.0,
     "p90_minutes": 20.8,
-    "within_60_minutes": 37,
+    "within_60_minutes": 39,
     "over_4_hours": 0
    },
    "v52_world": {
-    "verified_legs": 34,
-    "median_minutes_after_full_time": 8.8,
+    "verified_legs": 37,
+    "median_minutes_after_full_time": 8.0,
     "p90_minutes": 16.9,
-    "within_60_minutes": 34,
+    "within_60_minutes": 37,
     "over_4_hours": 0
    },
    "v51_single": {
@@ -81,24 +85,24 @@
     "over_4_hours": 0
    },
    "v52_single": {
-    "verified_legs": 17,
+    "verified_legs": 18,
     "median_minutes_after_full_time": 8.9,
     "p90_minutes": 15.3,
-    "within_60_minutes": 16,
+    "within_60_minutes": 17,
     "over_4_hours": 0
    },
    "v51_every_game": {
-    "verified_legs": 1335,
-    "median_minutes_after_full_time": 6.7,
-    "p90_minutes": 245.0,
-    "within_60_minutes": 1118,
+    "verified_legs": 1379,
+    "median_minutes_after_full_time": 6.6,
+    "p90_minutes": 242.2,
+    "within_60_minutes": 1162,
     "over_4_hours": 142
    },
    "v52_every_game": {
-    "verified_legs": 1659,
-    "median_minutes_after_full_time": 6.1,
-    "p90_minutes": 263.5,
-    "within_60_minutes": 1385,
+    "verified_legs": 1720,
+    "median_minutes_after_full_time": 5.9,
+    "p90_minutes": 248.5,
+    "within_60_minutes": 1446,
     "over_4_hours": 175
    }
   },
@@ -106,7 +110,7 @@
  },
  "display": {
   "doubles_checked": 10,
-  "games_checked": 3035,
+  "games_checked": 3142,
   "problems": [
    {
     "kind": "game_final_differs",
@@ -154,27 +158,27 @@
   "performance_shown": {
    "single": {
     "wins": 15,
-    "losses": 7,
-    "settled": 22,
+    "losses": 8,
+    "settled": 23,
     "pending": 0,
     "void": 0,
-    "rate": 68.2
+    "rate": 65.2
    },
    "exact": {
-    "wins": 240,
-    "losses": 1742,
-    "settled": 1982,
-    "pending": 6,
-    "void": 21,
+    "wins": 248,
+    "losses": 1795,
+    "settled": 2043,
+    "pending": 2,
+    "void": 23,
     "rate": 12.1
    },
    "five": {
     "wins": 3,
-    "losses": 20,
-    "settled": 23,
+    "losses": 21,
+    "settled": 24,
     "pending": 1,
     "void": 0,
-    "rate": 13.0
+    "rate": 12.5
    },
    "ten": {
     "wins": 1,
@@ -186,59 +190,59 @@
    }
   },
   "outcome_summary": {
-   "total": 1982,
-   "correct": 1014,
-   "incorrect": 968,
+   "total": 2043,
+   "correct": 1045,
+   "incorrect": 998,
    "accuracy": 51.2,
    "loss_rate": 48.8,
    "counts": {
-    "win": 851,
-    "draw": 498,
-    "loss": 633
+    "win": 879,
+    "draw": 510,
+    "loss": 654
    },
    "rates": {
-    "win": 42.9,
-    "draw": 25.1,
-    "loss": 31.9
+    "win": 43.0,
+    "draw": 25.0,
+    "loss": 32.0
    }
   }
  },
  "data_sources": {
-  "legs": 1743,
+  "legs": 1805,
   "by_item": {
    "head_to_head": {
-    "API-Football": 1381,
-    "none": 362
+    "API-Football": 1434,
+    "none": 371
    },
    "injuries": {
-    "API-Football": 569,
-    "none": 1174
+    "API-Football": 580,
+    "none": 1225
    },
    "lineups": {
-    "none": 1732,
+    "none": 1794,
     "GOAL API (fallback)": 10,
     "API-Football": 1
    },
    "odds": {
-    "API-Football": 1743
+    "API-Football": 1805
    },
    "outside_prediction": {
-    "API-Football": 856,
-    "none": 887
+    "API-Football": 890,
+    "none": 915
    },
    "players": {
-    "API-Football": 430,
-    "none": 1313
+    "API-Football": 446,
+    "none": 1359
    },
    "provider_xg": {
-    "API-Football": 600,
-    "none": 1143
+    "API-Football": 635,
+    "none": 1170
    },
    "results_and_settlement": {
-    "API-Football": 1743
+    "API-Football": 1805
    },
    "team_history": {
-    "API-Football": 1679,
+    "API-Football": 1741,
     "none": 64
    }
   },
