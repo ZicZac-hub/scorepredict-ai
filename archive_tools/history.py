@@ -218,6 +218,7 @@ class Collector:
             (r"data/v68/bookmakers/odds/\d+/.+\.json$", self.odds),
             (r"data/v68/lineups/\d+/lineups_\w+\.json$", self.lineup_evidence),
             (r"data/v68/injuries/\d+/injuries_\w+\.json$", self.injuries),
+            (r"data/v69/(?:decisions|skips|results)/.+\.json$", self.v69),
             (r"data/zz_agents/v65/register/[\d-]+\.jsonl$", self.v65_register),
             (r"data/zz_agents/v65/(?:reviews/\w+|skips|critic|views|pairs|nominations|weekly|market|tactics)/[^/]+\.json$", self.v65_study),
             (r"data/zz_agents/findings/log/[\d-]+\.jsonl$", self.agent_reports),
@@ -535,6 +536,12 @@ class Collector:
         day = x.get("day") or next(p for p in Path(path).with_suffix("").parts[::-1] if p[:2] == "20")[:10]
         self.store.add("prediction-history/shadow/V68", path, x.get("issued") or x.get("received") or x.get("made") or x.get("at") or x.get("noted") or day,
                        {"day": day, "kind": kind, "official": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
+
+    def v69(self, path, x):
+        """The V69 testing engine's records, whole: the one card a day, the days without one, and the grades."""
+        day = x.get("day") or Path(path).stem[:10]
+        self.store.add("prediction-history/shadow/V69", path, x.get("issued") or x.get("at") or day,
+                       {"day": day, "kind": path.split("data/v69/", 1)[1].split("/", 1)[0], "official": False, "record": x, "sha256": file_sha(self.root / path), "raw": path})
 
     def v65_register(self, path, lines):
         """V65's and V64's grids of every registered match, one line per match, written before its kickoff."""

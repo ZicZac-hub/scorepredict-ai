@@ -175,7 +175,7 @@ def test_no_official_module_reads_v67():
     tests/test_v68_select.py."""
     allowed = {"matchday_site.py"}
     for path in REPO.glob("*.py"):
-        if not path.name.startswith(("v67_", "v68_")) and path.name not in allowed:
+        if not path.name.startswith(("v67_", "v68_", "v69_")) and path.name not in allowed:
             assert "v67" not in path.read_text(encoding="utf-8").casefold(), path.name
 
 
