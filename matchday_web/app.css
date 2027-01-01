@@ -356,7 +356,7 @@ details[open]>summary::after{transform:rotate(180deg)}details.card.review>summar
   .railfoot:not([hidden]){display:block;margin-top:auto;padding:14px;border-radius:12px;background:var(--surface);font-size:13px;line-height:1.4;color:var(--mut)}
   .railfoot .num{display:block;margin:5px 0;font-size:26px;color:var(--text)}
   .brand-inline{display:none}
-  main{padding:14px var(--side) 48px}
+  main{padding:14px var(--side) 126px}
   #strip{height:60px}.res{gap:16px}.flap{width:30px;height:40px;font-size:25px}.flap.sep{width:10px;font-size:18px}.res .txt b{font-size:15px}.res .txt small{font-size:13px}.badge{font-size:17px;min-width:60px}
   .ticker .track span{padding:0 20px}
   h1{font-size:48px}h1.long{font-size:44px}
@@ -366,7 +366,8 @@ details[open]>summary::after{transform:rotate(180deg)}details.card.review>summar
   .days,.chiprow{margin:0}.days{padding:3px 0}.days button[aria-pressed]{flex:none;min-width:68px}.chips{padding:0}
   .side-grid{grid-template-columns:1fr 1fr;align-items:start}
   .slip-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.panels{display:block;columns:2;column-gap:var(--gap)}.panels>*{break-inside:avoid;margin:0 0 var(--gap)!important}
-  .chatbtn{bottom:22px;right:22px;width:auto;padding:0 16px 0 13px;border-radius:14px}.chatbtn span{display:inline}.chat{bottom:82px;right:22px}
+  /* Streamlit lays its own "Manage app" bar over the bottom right corner: the chat stands clear above it */
+  .chatbtn{bottom:66px;right:22px;width:auto;padding:0 16px 0 13px;border-radius:14px}.chatbtn span{display:inline}.chat{bottom:126px;right:22px}
 }
 @media(min-width:1500px){:root{--rib:268px;--ball:244px}.page{max-width:1240px}.lead h1{font-size:68px}}
 @media(max-width:374px){.lead h1{font-size:34px}.tile .name{font-size:18px}.tile .chip{min-width:33px;padding:6px 5px;font-size:16px}button.tile{gap:0 9px}.big{height:72px;font-size:46px}.cell .chip{min-width:46px;font-size:21px;padding:6px 5px}.cell{gap:5px;font-size:12.5px}.dhead,.dline{column-gap:6px;grid-template-columns:14px minmax(0,1fr) 10px minmax(0,1fr) 46px}.dline .ch{font-size:16px}.match .end,.end{width:58px}button.card.match,.card.match{grid-template-columns:58px minmax(0,1fr) auto;gap:2px 9px;padding:10px 12px}.modes button{font-size:14px}}
