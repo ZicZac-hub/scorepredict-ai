@@ -1,0 +1,125 @@
+{
+ "chance_of_real_pair": 0.002813,
+ "changed_afterwards": [
+  {
+   "away": 0.4668,
+   "draw": 0.2688,
+   "home": 0.2644,
+   "newest_receipt": "2027-01-01T11:56:43.365855+00:00"
+  },
+  {
+   "away": 0.3111,
+   "draw": 0.268,
+   "home": 0.4209,
+   "newest_receipt": "2027-01-01T12:33:04.504468+00:00"
+  }
+ ],
+ "day": "2027-01-01",
+ "decision_sha256": "8126ee40fb41956030771051e69431fcdef2ffe38aa3a379ba9328bf28c78667",
+ "earlier": [],
+ "engine": "V65",
+ "explanations": [
+  {
+   "kind": "normal uncertainty",
+   "status": "finding",
+   "text": "The five lines had 6.5% together, so a miss was the normal outcome (94%)."
+  },
+  {
+   "kind": "fixture or score",
+   "status": "finding",
+   "text": "The real pair of scores was ranked 107 of 10,000 with a chance of 0.28%."
+  },
+  {
+   "kind": "shared dependence",
+   "status": "finding",
+   "text": "One event would have ended every line: 3 or more goals (49%)."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Millwall v Wolves: no match statistics and no goal and card minutes from the provider."
+  },
+  {
+   "kind": "missing evidence",
+   "status": "finding",
+   "text": "Abha v Al-Fateh: no match statistics and no goal and card minutes from the provider."
+  }
+ ],
+ "facts": [
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  },
+  {
+   "missing": [
+    "match statistics",
+    "goal and card minutes"
+   ]
+  }
+ ],
+ "known_before_kickoff": {
+  "any_line": 0.0649383543590125,
+  "lines": [
+   [
+    "1-1",
+    "1-1"
+   ],
+   [
+    "0-1",
+    "1-1"
+   ],
+   [
+    "1-2",
+    "1-1"
+   ],
+   [
+    "1-1",
+    "1-0"
+   ],
+   [
+    "1-1",
+    "0-1"
+   ]
+  ],
+  "locked_at": "2026-12-31T13:00:14.525191+00:00",
+  "matches": [
+   {
+    "bookmakers": 8,
+    "expected_goals": [
+     1.15,
+     1.55
+    ],
+    "kickoff": "2027-01-01T12:30:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Millwall v Wolves"
+   },
+   {
+    "bookmakers": 8,
+    "expected_goals": [
+     1.37,
+     1.27
+    ],
+    "kickoff": "2027-01-01T12:50:00+00:00",
+    "lineup_confirmed": false,
+    "match": "Abha v Al-Fateh"
+   }
+  ],
+  "needs": [
+   "All 5 lines miss if this happens in Abha v Al-Fateh — 3 or more goals (49%).",
+   "Assuming independent matches, the chance of at least one of these events (Millwall score 2 or more or 3 or more goals) is 66%."
+  ]
+ },
+ "next_test": "Would 1-1 & 2-1 (with 3 or more goals in Abha v Al-Fateh) in place of 1-1 & 0-1 hit more often? Counted on matched pairs.",
+ "official": true,
+ "rank_of_real_pair": 107,
+ "result": "miss",
+ "scores": [
+  "2-0",
+  "2-0"
+ ],
+ "track": "official",
+ "winning_line": null,
+ "written_at": "2027-01-01T14:55:19.919414+00:00"
+}
