@@ -1,19 +1,18 @@
 {
  "agents": {
   "zz-audit": {
-   "completed": 9510,
+   "completed": 9514,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T21:45:14.986696+00:00",
-   "last_result": "V66 shadow · 15 locks reviewed · 3 settled",
-   "last_success": "2027-01-01T21:45:14.986696+00:00",
+   "last_heartbeat": "2027-01-01T21:46:22.501123+00:00",
+   "last_result": "3 of 24 daily doubles won, 2.3 expected. Most common miss: neither real score was on any line (10 of 21)",
+   "last_success": "2027-01-01T21:46:22.501123+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2027-01-01T21:25:06.758898+00:00",
+    "at": "2027-01-01T21:46:21.877451+00:00",
     "baseline": 6.0,
     "follow_up": null,
     "samples": [
-     0,
      0,
      0,
      0,
@@ -60,10 +59,11 @@
      4,
      2,
      2,
-     2
+     2,
+     1
     ],
     "signal": "Unsettled matches",
-    "value": 2
+    "value": 1
    },
    "problems": {},
    "unavailable": 0
@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 29736,
+   "completed": 29745,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T21:45:11.536743+00:00",
-   "last_result": "V66 shadow · 2432 fixtures across 14 dates · 0 invalid sources",
-   "last_success": "2027-01-01T21:45:11.536743+00:00",
+   "last_heartbeat": "2027-01-01T21:49:41.491875+00:00",
+   "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-03: saved, not locked, 2 of 2 matches have prices the lock accepts",
+   "last_success": "2027-01-01T21:49:41.491875+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-01T21:45:03.964258+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 31407,
+   "completed": 31417,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T21:45:08.086265+00:00",
-   "last_result": "V66 shadow · 2432 fixtures checked · 0 updates · 0 dates need review",
-   "last_success": "2027-01-01T21:45:08.086265+00:00",
+   "last_heartbeat": "2027-01-01T21:49:40.820660+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2027-01-01T21:49:40.820660+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-01T21:35:01.843463+00:00",
@@ -480,19 +480,18 @@
    "unavailable": 0
   },
   "zz-scores": {
-   "completed": 4493,
+   "completed": 4496,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T21:45:02.957014+00:00",
-   "last_result": "0 matches added to the register, 300 so far, 2 frozen matches seen too late",
-   "last_success": "2027-01-01T21:45:02.957014+00:00",
+   "last_heartbeat": "2027-01-01T21:46:18.763195+00:00",
+   "last_result": "Five-line training used 680 historical pairs, 511 tested on later days",
+   "last_success": "2027-01-01T21:46:18.763195+00:00",
    "learning": {
     "anomalous": false,
-    "at": "2027-01-01T21:10:34.043231+00:00",
-    "baseline": 2.93325,
+    "at": "2027-01-01T21:46:12.830213+00:00",
+    "baseline": 2.9330499999999997,
     "follow_up": null,
     "samples": [
-     2.9348,
      2.9348,
      2.9348,
      2.9348,
@@ -539,10 +538,11 @@
      2.9289,
      2.9297,
      2.9297,
-     2.9297
+     2.9297,
+     2.9295
     ],
     "signal": "Score prediction loss",
-    "value": 2.9297
+    "value": 2.9295
    },
    "problems": {},
    "unavailable": 0
@@ -2093,22 +2093,15 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
-   "zz-critic",
    "zz-data",
-   "zz-design",
-   "zz-market",
-   "zz-news",
-   "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-pairs"
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2027-01-01T21:45:20.536457+00:00",
+  "last_tick": "2027-01-01T21:49:41.505582+00:00",
   "left": 0,
-  "ran": 20,
-  "seconds": 18.9
+  "ran": 2,
+  "seconds": 2.7
  },
  "reviews": [
   {
