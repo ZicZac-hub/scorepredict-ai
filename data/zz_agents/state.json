@@ -137,12 +137,12 @@
    "unavailable": 0
   },
   "zz-data": {
-   "completed": 28240,
+   "completed": 28249,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T10:15:24.943549+00:00",
-   "last_result": "V66 shadow · 2447 fixtures across 14 dates · 0 invalid sources",
-   "last_success": "2027-01-01T10:15:24.943549+00:00",
+   "last_heartbeat": "2027-01-01T10:19:49.994095+00:00",
+   "last_result": "Checked 0 candidate matches near kickoff, 0 met the history and price rules · named pair of 2027-01-02: saved, not locked, 1 of 2 matches have prices the lock accepts",
+   "last_success": "2027-01-01T10:19:49.994095+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-01T10:15:19.367010+00:00",
@@ -412,12 +412,12 @@
    "unavailable": 0
   },
   "zz-pairs": {
-   "completed": 29731,
+   "completed": 29741,
    "current_task": null,
    "failed": 0,
-   "last_heartbeat": "2027-01-01T10:15:22.854634+00:00",
-   "last_result": "V66 shadow · 2447 fixtures checked · 0 updates · 0 dates need review",
-   "last_success": "2027-01-01T10:15:22.854634+00:00",
+   "last_heartbeat": "2027-01-01T10:19:49.475532+00:00",
+   "last_result": "V65 Exact Five Double · Decision recorded",
+   "last_success": "2027-01-01T10:19:49.475532+00:00",
    "learning": {
     "anomalous": false,
     "at": "2027-01-01T10:05:18.057097+00:00",
@@ -1074,13 +1074,13 @@
   "zz-data.five_inputs|named_ready|Cagliari v Genoa": {
    "code": "named_ready",
    "first_seen": "2027-01-01T10:00:26.102298+00:00",
-   "last_seen": "2027-01-01T10:15:24.557703+00:00",
+   "last_seen": "2027-01-01T10:19:49.994095+00:00",
    "level": "warn",
    "owner": "zz-data",
    "source": "zz-data.five_inputs",
    "status": "open",
    "subject": "Cagliari v Genoa",
-   "text": "Named pair of 2027-01-02 not locked yet. Cagliari v Genoa: prices are 8 h 12 min old and the limit is 6 hours. 0 of 9 price lists accepted. Waiting for the bookmakers' next update"
+   "text": "Named pair of 2027-01-02 not locked yet. Cagliari v Genoa: prices are 8 h 16 min old and the limit is 6 hours. 0 of 9 price lists accepted. Waiting for the bookmakers' next update"
   },
   "zz-data.five_inputs|named_ready|El Gouna FC v Ghazl El Mehalla": {
    "code": "named_ready",
@@ -2103,22 +2103,15 @@
  ],
  "orchestrator": {
   "agents": [
-   "zz-audit",
-   "zz-critic",
    "zz-data",
-   "zz-design",
-   "zz-market",
-   "zz-news",
-   "zz-pairs",
-   "zz-scores",
-   "zz-update"
+   "zz-pairs"
   ],
   "executor": "continuous",
   "independent": true,
-  "last_tick": "2027-01-01T10:15:32.375039+00:00",
+  "last_tick": "2027-01-01T10:19:50.004098+00:00",
   "left": 0,
-  "ran": 19,
-  "seconds": 14.7
+  "ran": 2,
+  "seconds": 2.4
  },
  "reviews": [
   {
@@ -2686,7 +2679,7 @@
   "zz-pairs.daily_pick": 1998664,
   "zz-pairs.early_pick": 2997997,
   "zz-pairs.five_select": 5995995,
-  "zz-pairs.study": 499665,
+  "zz-pairs.study": 499666,
   "zz-pairs.v66": 5995995,
   "zz-pairs.week_plan": 999332,
   "zz-scores.compare_models": 499666,
