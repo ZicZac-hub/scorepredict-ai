@@ -88,7 +88,7 @@ Every version found in the history, in the order it reached main. The code of a 
 | [V66](V66/manifest.json) | 2026-12-28 13:46 | `version/V66` | 7 | V65 remains the official engine. No promotion is automatic. New forecasts are exploratory until prospective calibration, coverage, selection stability and an independent audit support a change approved by the owner. |
 | [V67](V67/manifest.json) | 2026-12-29 01:53 | `version/V67` | 11 | V67 makes one test pick a day: two matches, five exact-score lines. V65 stays the official engine. V67 reads no pick, forecast or shortlist of another engine and writes only below `data/v67`. |
 | [V68](V68/manifest.json) | 2026-12-30 16:40 | `version/V68` | 18 | Status words: live (runs on GitHub or the site today), research (runs, no say in a pick), stopped (kept, not running). |
-| [V69](V69/manifest.json) | 2027-01-01 07:49 | `version/V69` | 0 | V69 makes at most one test card for each Sydney day: two matches, four different teams, five exact-score lines. V65 stays the official engine. V69 writes only below `data/v69`. It sends no request to a provider, an AI service or Telegram and has no key for one, so it cannot spend anything. |
+| [V69](V69/manifest.json) | 2027-01-01 07:49 | `version/V69` | 1 | V69 makes at most one test card for each Sydney day: two matches, four different teams, five exact-score lines. V65 stays the official engine. V69 writes only below `data/v69`. It sends no request to a provider, an AI service or Telegram and has no key for one, so it cannot spend anything. |
 
 ## Not found
 
